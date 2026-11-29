@@ -131,6 +131,31 @@ Bu doğrulama fonksiyonunu yaz. **Öncelik sırası (çakışırsa üstteki kaza
 ## Neden
 Bazen iki kısıt aynı anda gerçekten gereklidir ve zaman zaman çakışırlar. Bu bir çelişki değil, gerçek bir ödünleşimdir. Model bunu tek başına çözerken hangisini feda edeceğini tahmin eder ve yanlış tahmin edebilir. Çözüm, kısıtları yasaklamak değil, onlara bir **öncelik sırası** vermektir: "çakışırsa üstteki kazanır." Böylece model kararı senin değer sıralamana göre verir, kendi varsayımına göre değil. Bu, çelişkiyi çözmenin olgun halidir. Sınırı: sıralama, gerçekten çakışan kısıtlar içindir. Aslında **çelişkili** olan ("kısa ol ama her detayı yaz") bir istekte öncelik vermek sorunu gizler; orada yapılacak şey isteği düzeltmektir (bkz. 08. bölüm, `celiski`).
 
+# given-when-then | Verilen / olduğunda / o zaman (Given/When/Then) | ai:false
+
+## Görev
+Bir kod ajanına "şifre sıfırlama bağlantısı" özelliğini veriyorsun. Görev tarifine, hem ajanın hem senin aynı biçimde denetleyebileceğiniz kabul kriterlerini **Verilen / Olduğunda / O zaman** (İng. *Given/When/Then*) kalıbıyla yaz.
+
+## Kötü örnek
+`şifre sıfırlama özelliğini ekle. güvenli olsun, süresi dolan linkler çalışmasın, kullanıcı dostu olsun.`
+
+## İpucu
+"Güvenli olsun", "kullanıcı dostu olsun" ölçülemez. Her kriteri üç parçaya böl: başlangıç durumu (Verilen), eylem (Olduğunda), gözlenebilir sonuç (O zaman). Yalnız mutlu yolu değil, sınırları ve kötüye kullanımı da yaz.
+
+## İdeal çözüm
+Şifre sıfırlama akışını ekle. Kabul kriterleri:
+1. **Verilen** kayıtlı bir e-posta, **olduğunda** `POST /api/v1/sifre-sifirla` çağrılır, **o zaman** 202 döner ve 30 dakika geçerli, tek kullanımlık bir bağlantı gönderilir.
+2. **Verilen** kayıtlı olmayan bir e-posta, **olduğunda** aynı uç çağrılır, **o zaman** yine 202 döner ve e-posta gönderilmez (hesabın var olup olmadığı dışarı sızmaz).
+3. **Verilen** 31 dakika önce üretilmiş bir bağlantının jetonu (token), **olduğunda** bu jetonla yeni şifre gönderilir (`POST /api/v1/sifre-sifirla/onayla`), **o zaman** 422 döner ve şifre değişmez.
+4. **Verilen** bir kez başarılı şifre değişikliğinde kullanılmış bir jeton, **olduğunda** aynı jetonla ikinci kez yeni şifre gönderilir, **o zaman** 422 döner. (Bağlantıyı yalnız açmak jetonu harcamaz; jeton, onunla yapılan başarılı istekte harcanır.)
+
+Her kriter bir otomatik teste dönüşsün; test adı kriter numarasını taşısın. Bir kriteri karşılayamıyorsan ya da iki kriter çelişiyorsa uygulamaya geçme, sor.
+
+## Neden
+Kabul kriteri alıştırmasında "bitti"yi önceden tanımladın. Verilen/Olduğunda/O zaman kalıbı bunu bir adım ileri götürür: her kriter bir başlangıç durumu, bir eylem ve gözlenebilir bir sonuç içerdiği için **doğrudan teste çevrilir**. Ajan artık "sanırım güvenli" diyemez; 2. kriterin testi ya geçer ya geçmez. Kalıp eksikleri de görünür kılar: "kayıtlı olmayan e-posta" satırını yazmaya kalkınca hesap varlığının sızmasını (STRIDE'daki bilgi ifşası) fark edersin. Kaynaklardaki "Tehdit Modelleme ve STRIDE" metninin anlattığı gibi kötüye kullanım durumları spec'in (spesifikasyon) girdisidir; bu kalıp onları yazmanın en kısa yoludur. Not: Cucumber'ın resmî Türkçe Gherkin anahtar kelimeleri (`# language: tr`) "Diyelim ki / Eğer ki / O zaman" biçimindedir; burada "Verilen / Olduğunda / O zaman" çalıştırılacak bir Gherkin dosyası için değil, düz metin olarak kullanılıyor.
+
+Şerh: kalıp düşünmeyi değil, yazımı düzenler. Yanlış bir kriteri bu kalıpla yazmak onu doğru yapmaz ve liste yine yalnız yazdığını kapsar. Aşırıya da kaçma: her alan doğrulaması için ayrı senaryo yazmak görevi boğar. Kalıbı davranışın sınırlarına ve hatanın pahalı olduğu yerlere sakla.
+
 # kisitlama-birlestir | Kısıtlamayı birleştir | ai:true
 
 ## Görev

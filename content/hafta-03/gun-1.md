@@ -31,6 +31,19 @@ Bu projeden gerçek bir görev: *"Gün kartlarına ilerleme yüzdesi ekle."*
 
 Bu tarifle ajan **kendi kendini denetler**: kodu yazar → `./mvnw verify` çalıştırır → ArchUnit "web repo'ya erişemez" diye hata verirse hesabı `IlerlemeService`'e taşır → tekrar çalıştırır → yeşil. Sen yalnızca sonucu onaylarsın.
 
+### Bitiş kriterini keskinleştir: kabul kriterleri (Verilen / Olduğunda / O zaman)
+Bitiş kriterinin en işe yarar biçimi **kabul kriterleridir** (acceptance criteria): her biri tek bir davranışı üç parçayla anlatır. Bu kalıp, Gherkin denen yazım biçiminden gelir; İngilizce anahtar kelimeleri **Given** (verilen: başlangıç durumu), **When** (olduğunda: tetikleyen eylem) ve **Then** (o zaman: beklenen sonuç) şeklindedir. Türkçe yazarken "Verilen / Olduğunda / O zaman" demen yeter. Not: Cucumber'ın resmî Türkçe Gherkin anahtar kelimeleri (dosya başında `# language: tr`) "Diyelim ki / Eğer ki / O zaman" biçimindedir; bu derste "Verilen / Olduğunda / O zaman" çalıştırılacak bir Gherkin dosyası için değil, düz metin olarak kullanılır.
+
+Neden işe yarar? "Düzgün çalışsın" cümlesini ajan kendi kafasına göre yorumlar. Verilen/Olduğunda/O zaman ise yoruma yer bırakmaz: başlangıç durumu kurulur, istek gönderilir, sonuç beklenenle karşılaştırılır. Her satır doğrudan bir teste dönüşür, test de makinenin "bitti" kararını verir. Ajan hangi durumları ele alması gerektiğini de bu satırlardan öğrenir: yazılmayan kenar durumu çoğu zaman kodda da yoktur.
+
+Bu projeden örnek, `POST /api/gorev/durum` (görevi işaretleme ucu):
+
+- **Verilen** isteğin gövdesinde `hafta` alanı yok, **olduğunda** istek gönderilir, **o zaman** yanıt `400` olur ve hiçbir kayıt yazılmaz.
+- **Verilen** müfredatta olmayan bir görev (Hafta 3 Gün 1'de 9. görev), **olduğunda** istek gönderilir, **o zaman** yanıt `404` olur ve kayıt oluşmaz.
+- **Verilen** görev zaten tamamlandı olarak işaretli, **olduğunda** aynı istek (`tamamlandi: true`) ikinci kez gönderilir, **o zaman** durum değişmez, yanıt yine `tamamlandi: true` olur. Yani tekrar denenen istek işareti geri almaz (idempotent: aynı isteği tekrarlamak sonucu değiştirmez).
+
+Kuralı spec'e yaz: **her kabul kriteri bir teste dönüşür**; testi olmayan kriter henüz kriter değildir, dilektir. Bu depoda bu ucun 400 senaryoları `ProgramControllerTest`'te gerçekten böyle test edilir. Testin kriteri gerçekten yakalayıp yakalamadığını kaynaklardaki `test-kalitesi-ai-cagi` metni, hata kodlarının (400/404) sözleşmede önceden tanımlanmasını da `api-sozlesme-once` metni anlatır.
+
 ### Sık yapılan hata
 - **Ölçülemez bitiş kriteri.** *"İlerleme yüzdesi düzgün görünsün, çalışsın."* Bu cümlede "düzgün"ü ölçen bir komut yok, hakem sensin. Doğrusu: *"`./mvnw verify` yeşil ve 3/5 senaryosunu doğrulayan yeni test geçiyor."* Hakem makine olunca, sen başında olmasan bile ajan haksız yere "bitti" diyemez; test kırmızıysa iş bitmemiştir.
 - **Kalıcı kuralı prompt'a doldurmak.** *"Katman yönüne uy"* her görevde geçerlidir; yeri `AGENTS.md`'dir (Hafta 2). *"content/'e dokunma"* yalnız bu göreve aittir; yeri spec'tir. Kalıcı kuralları her prompt'a kopyalamak, kıt olan bağlamı israf eder.

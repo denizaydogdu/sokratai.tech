@@ -214,6 +214,124 @@ Bir şerh de ekleyelim: "en küçük düzeltme" her zaman doğru düzeltme deği
 yamayla kapatmak borcu büyütür. Kapsam sınırlama, **kararı sana geri getirmek** içindir: ajan sana "burada
 asıl sorun şu" diye not bırakır, sen de büyük düzeltmeyi ayrı bir işte, bilerek yaparsın.
 
+# tehdit-modeli | Tehdit modeli iste (STRIDE) | ai:false
+
+## Görev
+Ekibin küçük bir özellik ekliyor: kullanıcı profil fotoğrafı yükleyecek, dosya diske yazılacak ve herkese açık bir adresten sunulacak. Bir ajandan bu özellik için tehdit modeli (İng. *threat model*: sistemde neyin ters gidebileceğinin sistemli listesi) iste. Ajan güven sınırlarını (İng. *trust boundary*: verinin güvenilmeyen taraftan güvenilen tarafa geçtiği yer) göstersin ve neyi **değerlendiremediğini** de söylesin.
+
+## Kötü örnek
+`bu dosya yükleme özelliği güvenli mi? açıkları söyle`
+
+## İpucu
+"Güvenli mi?" sorusu ya rahatlatıcı bir "evet" ya da genel geçer bir açık listesi getirir. Ajana bir çerçeve (STRIDE'ın altı kategorisi), bir harita (veri nereden nereye akıyor, güven nerede değişiyor) ve bir çıktı biçimi ver. Bir de "bilemediklerin" alanı aç: depoda yazmayan bir sunucu ayarını hiçbir model tahmin edemez.
+
+## İdeal çözüm
+Profil fotoğrafı yükleme özelliği için STRIDE tehdit modeli çıkar. **Kapsam:** `POST /api/v1/profil/foto` ucu, `FotoService`, diske yazma ve fotoğrafın herkese açık sunulması. **Kaynak:** yalnız `web/ProfilController.java`, `service/FotoService.java`, `config/GuvenlikYapilandirmasi.java` ve `docs/kurulum.md`.
+
+1. Önce veri akışını madde madde çiz (tarayıcı → ters vekil (reverse proxy) → uygulama → disk → herkese açık adres) ve **güven sınırlarını** işaretle.
+2. Her sınırda STRIDE'ın altı kategorisini tek tek sor: kimlik taklidi, kurcalama, inkâr, bilgi ifşası, hizmet engelleme, yetki yükseltme.
+3. Tablo ver: tehdit | mevcut önlem (dosya:satır) | kalan risk. Önlem yoksa "yok" yaz; önlemi kodda göstermeden "var" deme.
+4. Sonda ayrı bir başlık aç: **"Değerlendiremediklerim"**. Depoda görmediğin için yargılayamadığın her şeyi (sunucu ayarları, ters vekil yapılandırması, disk izinleri) buraya yaz.
+
+Kod yazma, düzeltme uygulama; yalnız modeli çıkar.
+
+## Neden
+Tehdit modellemenin dört sorusu vardır: ne üzerinde çalışıyoruz, ne ters gidebilir, ne yapacağız, iyi bir iş çıkardık mı? "Güvenli mi?" bu dördünü atlayıp doğrudan hükme gider. STRIDE ikinci soruyu altı kategoriye böler, böylece model (ve sen) aklına ilk geleni söyleyip durmaz; güven sınırı da nereye bakacağını gösterir. "dosya:satır" kuralı ajanın kendinden emin uydurmasına karşıdır: her önlem iddiasını açıp kontrol edebilirsin. "Değerlendiremediklerim" alanı en değerli kısımdır. Kaynaklardaki "Tehdit Modelleme ve STRIDE" metninde en pahalı tehditlerden biri koddan değil, canlı ortamdaki bir platform varsayılanından çıkmıştı.
+
+Şerh: ajanın listesi bir taslaktır. Hangi riskin kabul edileceği bir iş kararıdır ve onu sistemin sahibi verir. Mümkünse taslağı başka bir modele bağımsız çıkart (ona sonucu değil kodu ver) ve iki listenin ayrıştığı yere bak; iki modelin anlaşması doğruluğun kanıtı değildir.
+
+# test-kalitesi | Test kalitesini incelet | ai:false
+
+## Görev
+Ajan `IndirimService` için 14 test yazdı; hepsi yeşil, kapsam %95. Bu testlerin gerçekten hata yakalayıp yakalamadığını bir modele incelet.
+
+## Kötü örnek
+`bu testler yeterli mi? eksik varsa birkaç test daha yaz`
+
+## İpucu
+"Yeterli mi?" sorusu kapsama bakar. Kapsam kodun çalıştığını söyler, sonucun kontrol edildiğini söylemez. "Birkaç test daha yaz" da sorunu çoğaltır. Modele bilinen tuzakları say ve her test için somut bir soru sor: bu test hangi hatayı yakalar?
+
+## İdeal çözüm
+Aşağıdaki testleri **yeni test yazmadan** incele. Her test için şunları cevapla:
+1. Beklenen değer nereden geliyor: spec'ten (spesifikasyon) ya da elle yapılmış hesaptan mı, yoksa kodun kendi formülünden mi? İkincisiyse **totolojik test** (İng. *tautological test*) diye işaretle.
+2. Sahte nesne (mock) yalnız dış bağımlılıkta mı, yoksa test edilen sınıfın kendisi mi taklit edilmiş?
+3. Test dönen sonucu mu doğruluyor, yoksa yalnız "şu metot çağrıldı" mı diyor?
+4. Sınır değerleri (0, negatif tutar, %100 indirim, boş sepet, `null` kupon) denenmiş mi?
+
+Sonra kodda üç küçük bozulma (mutant) düşün: `>` yerine `>=`, indirim oranı 0,10 yerine 0,01, bir `if` bloğunun silinmesi. Her biri için **"hangi test kırmızı olur?"** sorusunu cevapla; hiçbiri olmuyorsa **"hayatta kalan mutant"** yaz.
+Çıktı: test adı | sorun | hayatta kalan mutant | eklenecek tek doğrulama satırı.
+
+```
+[IndirimService.java]
+[IndirimServiceTest.java]
+```
+
+## Neden
+Ajan bir saatte yüzlerce test üretir; inceleyen ise çoğu zaman yalnız test adlarını okur. Kaynaklardaki "AI Çağında Test Kalitesi" metninin saydığı tuzaklar (totolojik test, test edilen sistemi taklit etmek, davranış yerine uygulamayı doğrulamak, eksik sınır değeri) tam da yeşil ama işe yaramaz testler üretir: kapsam %95 olabilir ve testler hiçbir sonucu kontrol etmiyor olabilir. "Hangi mutant hayatta kalır?" sorusu mutasyon testinin (İng. *mutation testing*: kodu bilerek bozup testlerin bunu yakalayıp yakalamadığına bakmak) elle yapılmış küçük hâlidir. "Yeni test yazma" kısıtı da bilinçlidir: zayıf testin ilacı daha çok zayıf test değil, önce teşhistir.
+
+Şerh: modelin "bu mutant yakalanır" yargısı da bir tahmindir. Kesin cevabı bir mutasyon aracı (Java'da PIT) testleri gerçekten çalıştırarak verir; modelin incelemesi o aracın yerine geçmez, nereye bakacağını gösteren ilk süzgeçtir. Beklenen değerin nereden gelmesi gerektiğini ise yalnız amacı bilen insan yargılayabilir.
+
+# sozlesme-once | Önce sözleşme: sözleşmeye dokunma | ai:false
+
+## Görev
+Elinde bir OpenAPI parçası ve ekibin hata modeli var. Bir ajandan bu ucun uygulamasını iste. Ajan sözleşmeyi koda uydurmasın, kodu sözleşmeye uydursun.
+
+## Kötü örnek
+`sipariş iptal endpoint'ini yaz, dönüş formatını uygun gördüğün gibi ayarla`
+
+## İpucu
+"Uygun gördüğün gibi" dersen alan adlarını, durum kodlarını ve hata biçimini ajan seçer; o uca bağlı istemci (ör. mobil uygulama) kırılır. Sözleşmeyi bağlama koy, onu **değişmez** ilan et ve sözleşmeyi değiştirmesi gerekirse durup sormasını söyle.
+
+## İdeal çözüm
+Aşağıdaki sözleşmeyi **değiştirmeden** uygula. Sözleşme tek doğruluk kaynağı: alan adları, türler, durum kodları ve hata biçimi aynen kalır.
+
+```yaml
+/api/v1/siparisler/{id}/iptal:
+  post:
+    responses:
+      "200":
+        description: İptal edildi. Zaten iptalse yine 200 döner, ikinci kez yazılmaz.
+      "400":
+        description: İstek biçimi bozuk (ör. geçersiz id).
+      "404":
+        description: Sipariş yok ya da bu kullanıcıya ait değil.
+      "422":
+        description: Kargoya verilmiş sipariş iptal edilemez.
+```
+
+Hata gövdesi RFC 9457 biçiminde (`application/problem+json`): `type`, `title`, `status`, `detail` ve ek alan `errorCode` (ör. `SIPARIS_KARGODA`).
+**Kısıtlar:** 400 yalnız istek biçimi bozuksa; 422 veritabanındaki duruma bağlı iş kuralında. Uç idempotent olsun: aynı istek tekrar gelirse ikinci kez yazma. Başkasının siparişine 404 dön. **Sözleşmeyi ya da var olan bir sözleşme testini değiştirmen gerekirse dur ve bana sor.**
+**Bitti:** her yanıt kodu için bir controller testi var, hata gövdesi alan alan doğrulanıyor, `./mvnw verify` yeşil.
+
+## Neden
+Sözleşme önce (İng. *contract-first*) yaklaşımında doğruluk kaynağı, koddan önce yazılmış belgedir. Ajana sözleşmeyi verip "uygun gördüğün gibi" dersen sözleşme fiilen kodun kendisi olur ve her üretimde biraz kayar. Kaynaklardaki "Önce Sözleşme" metni ajanların bilinen bir kısa yolunu anlatır: test kırmızıysa testi değiştirmek. Sözleşmeyi kilitleyen bir testi değiştirmek gerekiyorsa sözleşme değişiyor demektir; bu bir kırıcı değişiklik (İng. *breaking change*) kararıdır ve insana aittir. Hata modelini (RFC 9457 Problem Details) ve 400/422 ayrımını bir kez açıkça yazmak, ajanın her uçta başka bir hata biçimi icat etmesini önler. İdempotentlik notu da tekrar denenen isteğin zarar vermesini önler.
+
+Şerh: var olan bir servisin kendine ait bir hata biçimi varsa (ör. `{hata, detay}`), yeni uçta RFC 9457'ye geçmek de bir sözleşme değişikliğidir. Ajana "doğrusu bu" diye yeni biçim dayattırma; mevcut biçimi yaz, geçişi ayrı bir iş yap.
+
+# once-kirmizi-test | Hatayı önce kırmızı testle kanıtlat | ai:false
+
+## Görev
+Kullanıcılar, ayın son gecesi verilen siparişlerin aylık raporda bir sonraki aya düştüğünü bildiriyor. Bir ajana bu hatayı düzelttir; ama önce hatanın gerçekten var olduğunu bir testle kanıtlatarak.
+
+## Kötü örnek
+`rapordaki ay sonu bug'ını düzelt, testler geçsin`
+
+## İpucu
+"Testler geçsin" hedefi ajana en kısa yolu açar: testi değiştirmek ya da belirtiyi gizlemek. Sırayı sen koy: önce yeniden üret, kırmızıyı gör ve sebebini oku, sonra düzelt. Var olan testlere dokunmayı yasakla.
+
+## İdeal çözüm
+Bu hatayı şu sırayla ele al ve her adımın çıktısını göster:
+1. **Yeniden üret:** hatayı gösteren en küçük testi yaz (ör. 31 Ocak 23:30'da, `Europe/Istanbul` saatinde verilen sipariş Ocak raporunda görünmeli).
+2. **Kırmızıyı göster:** testi çalıştır, çıktısını yapıştır. Test **doğru sebeple** kırmızı olmalı: hata mesajı bildirilen belirtiyle örtüşsün. Derleme hatası ya da eksik test verisi sayılmaz. Test yeşil çıkarsa dur: hatayı yeniden üretemedin demektir; düzeltmeye geçme, bana bildir.
+3. **Düzelt:** belirtiyi değil nedeni değiştir. Var olan hiçbir teste dokunma, test atlatan işaret (`@Disabled`) ekleme.
+4. **Yeşili göster:** önce yeni test, sonra bütün takım.
+5. Testin adı davranışı anlatsın; test regresyon testi (İng. *regression test*: düzeltilmiş bir hatanın geri dönmesini yakalayan test) olarak kalsın.
+
+## Neden
+Hata raporuna ilk refleks kodu açıp düzeltmektir. Ajanda bu refleks daha güçlüdür ve "testler geçsin" hedefi ona yasak kısa yolları açar. Kaynaklardaki "AI Çağında Test Kalitesi" metninin sistematik hata ayıklama bölümündeki "önce kırmızı test" sırası üç şey kazandırır: hatanın anlaşıldığını kanıtlar (yeniden üretemediğin hatayı düzelttiğini bilemezsin), düzeltmenin işe yaradığını ölçer (kırmızıdan yeşile) ve hatanın geri dönmesini yakalayan bir regresyon testi bırakır. "Test yeşil çıkarsa dur" maddesi kritiktir: yoksa ajan yanlış bir hipotezi "düzeltir" ve gerçek hata yerinde kalır.
+
+Şerh: her hata ucuz bir testle yeniden üretilemez (yarış durumu, yalnız canlıdaki yükte görülen yavaşlık). Orada önce gözlem gerekir: log, iz, ölçüm. Kaynaklardaki "Teslimat Hattı ve Gözlemlenebilirlik" metni bu yüzden hata ayıklamanın öbür yarısıdır. Hedef yine aynı kalır: kök neden bulununca onu bir teste çevir.
+
 # yazilim-birlestir | Yazılım tekniklerini birleştir | ai:true
 
 ## Görev

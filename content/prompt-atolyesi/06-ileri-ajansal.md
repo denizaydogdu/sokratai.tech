@@ -135,6 +135,28 @@ Düşünen modeller örneklerdeki her ayrıntıya çok dikkat eder; fazla ya da 
 
 Tersini de bil. Örnek vermenin hâlâ vazgeçilmez olduğu yerler var: kelimeyle tarif edilemeyen bir tarz, kuruma özgü bir etiket sistemi, alışılmadık bir çıktı düzeni. Orada bir-iki **tutarlı** örnek en kısa yoldur. Kural "örnek kötüdür" değil; **örneği ihtiyaç kanıtlanınca ekle**.
 
+# paralel-ajanlar | İşi paralel ajanlara böl | ai:false
+
+## Görev
+Birbirinden bağımsız üç iş var: yeni bir kaynak metni, bir servis düzeltmesi ve bir arayüz değişikliği. Bunları aynı anda üç ajana yaptıracaksın. Ajanların birbirinin işini bozmayacağı ve sonunda her şeyin **birlikte** çalıştığını doğrulayacağın bir talimat yaz.
+
+## Kötü örnek
+`şu üç işi üç ajana dağıt, hepsi bitince commit'le`
+
+## İpucu
+Paralel ajanların en sık iki kazası şudur: iki ajanın aynı dosyaya yazması ve aynı derleme dizinini (ör. `target/`) aynı anda kullanması. Her ajana kendi dosyalarını ver, ortak derlemeyi yasakla ve hepsi bitince tek bir doğrulama adımı koy.
+
+## İdeal çözüm
+(Her ajana giden talimat, A ajanı örneği:)
+**Sahipliğin:** yalnız `content/kaynaklar/` altındaki yeni dosyan. Başka hiçbir dosyaya dokunma; dokunman gerekirse dur ve nedenini bana yaz. **Derleme:** `./mvnw` çalıştırma, çünkü derleme dizini ortak ve diğer ajanlar da kullanıyor. Kendi doğrulamanı yalnız kendi dosyana bakan komutlarla yap (ör. uzun çizgi araması). **Commit atma.** **Teslim:** değiştirdiğin dosyaların tam listesi, yaptığın doğrulamalar ve emin olmadığın noktalar.
+
+(Hepsi bitince, kendin:) Üç ajanın dosya listelerini yan yana koy, kesişme var mı bak. Sonra birleşik kod üzerinde **bir kez** `./mvnw verify` çalıştır. Kırmızıysa hatanın hangi ajanın dosyasından geldiğini bul ve yalnız o işi geri gönder.
+
+## Neden
+Paralel ajanlar zamanı böler; ama işi güvenle bölmeleri için işlerin gerçekten bağımsız olması gerekir. Bu bağımsızlığı prompt'ta sen kurarsın: **dosya sahipliği** (her dosyanın tek yazarı), **ortak kaynakları yasaklamak** (aynı derleme dizinine aynı anda yazan iki süreç birbirinin çıktısını bozar ve sonuç yanıltıcı olur) ve **tek bir birleştirme kapısı**. Her ajanın "benim kısmım yeşil" demesi birlikte çalıştıklarının kanıtı değildir; entegrasyon hatası tam da iki işin kesiştiği yerde çıkar. Kaynaklardaki "Teslimat Hattı ve Gözlemlenebilirlik" metninin dediği gibi teslimat hattı bir sensör dizisidir: paralel işin sonunda o sensörlerin hepsi bir kez, birleşik kodun üzerinde çalışmalıdır.
+
+Şerh: paralellik bedava değildir. Her ajan ayrı bağlam ve ayrı maliyettir; üç raporu okuyup birleştirmek de senin işindir. İşler aynı dosyalara dokunuyorsa ya da biri ötekinin sonucuna bağlıysa sırayla yapmak daha hızlıdır. Her ajana ayrı çalışma kopyası (git worktree) vermek dosya çakışmasını önler, ama birleştirme anındaki çakışmayı ortadan kaldırmaz.
+
 # ileri-birlestir | İleri teknikleri birleştir | ai:true
 
 ## Görev

@@ -335,6 +335,52 @@ bütün öğleden sonrası" aynı düzlemin iki ayrı köşesidir; hiçbiri öte
 </svg>
 ```
 
+### 4.1 Üçüncü soru: model nerede çalışsın? Yerel model ödünleşimi
+Model ve effort düğmelerinin ikisi de modelin bir sağlayıcının sunucusunda çalıştığını varsayar. Bir
+seçenek daha var: **yerel model** (local model), yani ağırlıkları indirilebilen (open-weight) bir
+modeli kendi makinende çalıştırmak. Bunun en yaygın aracı Ollama'dır: modeli indirir, bilgisayarında
+çalıştırır ve varsayılan olarak yalnız `127.0.0.1:11434` adresinden bir API açar. §2'deki mekanik
+aynen geçerlidir (donmuş ağırlıklar, token token üretim); değişen yalnız hesabın **nerede** yapıldığıdır.
+Bu yer değişikliği beş ödünleşim (trade-off) getirir:
+
+- **Gizlilik:** Ollama'nın SSS sayfası açık yazar: yerelde çalıştırdığında prompt'larını ve verini
+  görmezler. Veri makineden çıkmaz; sözleşme, satıcı politikası ya da ağ yolu sorusu ortadan kalkar.
+  Dikkat: Ollama artık **bulut modelleri** de sunuyor; o modellerde çıkarım Ollama'nın
+  sunucularında yapılır, yani "Ollama kullanıyorum" demek tek başına "veri dışarı çıkmıyor" demek
+  değildir. Hangi modelin yerelde koştuğunu kontrol et.
+- **Maliyet:** token başına fatura yerine donanım ve elektrik ödersin. Hacim büyüdükçe bu hesap
+  lehine dönebilir, ama donanım peşin ve sabittir; boşta duran ekran kartı da para harcar.
+- **Gecikme (latency):** ağ gidiş-dönüşü yoktur, ama donanımın büyük ihtimalle bir veri merkezinden
+  yavaştır. §2'deki "her token bir geçiş" kuralı burada daha çok hissedilir. Ayrıca model önce
+  belleğe yüklenir; Ollama varsayılan olarak boşta kalan modeli 5 dakika sonra bellekten çıkarır,
+  sonraki ilk istek yeniden yüklemeyi bekler.
+- **Kalite farkı:** bir dizüstü ya da tek ekran kartına sığan açık modeller, en güçlü (frontier,
+  sınırdaki) bulut modellerinin gerisinde kalır. Fark işin zorluğuyla büyür: §4'ün diliyle bu bir
+  **bilgi** sorunudur ve effort'u yükseltmek onu kapatmaz. Fark ne kadar, sorusuna burada sayı
+  vermiyoruz: genel benchmark sonuçları senin işini ölçmez; kendi görevlerinle karşılaştır.
+- **İşletme yükü:** sürüm güncelleme, model seçimi, bellek ve bağlam ayarı artık senin işin. Örnek:
+  Ollama SSS'sine göre varsayılan bağlam penceresi 4096 token'dır (`OLLAMA_CONTEXT_LENGTH` ile
+  değişir); uzun bir dosyayı ya da ajan geçmişini veren biri bunu bilmezse model metnin bir kısmını
+  hiç görmeden cevap verir.
+
+**Ne zaman uyar?** Kodun ya da verinin makineden çıkmaması gerektiğinde (müşteri kodu, kişisel veri);
+çevrimdışı çalışmak zorunda olduğunda; çok sayıda **ucuz ve dar** iş olduğunda: sınıflandırma,
+etiketleme, embedding (anlam vektörü) üretimi. Ollama'nın kendi embedding uç noktası (`/api/embed`)
+anlamsal arama ve RAG için tasarlanmıştır; örnek model EmbeddingGemma'nın model sayfası onu
+300 milyon parametreli, telefon ve dizüstü gibi sınırlı donanımda çalışabilen, arama, sınıflandırma ve
+benzerlik işlerine uygun bir model olarak tanıtır.
+
+**Ne zaman uymaz?** Zor akıl yürütme (ince eşzamanlılık hatası, mimari karar) ve uzun ajan işleri:
+çok adımlı, araç çağıran, saatlerce süren bir görevde küçük modelin her adımdaki küçük hata oranı
+birikir, uzun bağlam ihtiyacı da yerel donanımı zorlar. Bu işler §4'teki "uzman" ve "uzmanın uzmanı"
+kademelerinin işidir.
+
+**SokratAI'de durum:** uygulama yerel model kullanmıyor. Sohbet de embedding de OpenRouter'ın
+OpenAI uyumlu API'si üzerinden gidiyor (ADR-0004, ADR-0005); canlı sitede ziyaretçi kendi OpenRouter
+anahtarını kullanıyor (ADR-0017). Ollama da OpenAI uyumlu uç noktaların bir alt kümesini sunduğu için
+(`/v1/chat/completions`, `/v1/embeddings`) adres değiştirerek denemek teknik olarak mümkün görünüyor,
+ama bu depoda denenmedi ve bir karar kaydı yok. Bu yüzden bir iddia değil, bir deney adayıdır.
+
 ### 5. ⚠️ ZORUNLU ŞERH: satıcının kendi yazdığı kaynağı okumak
 Bu yazı Anthropic'in **kendi ekibinden** geliyor ve bu, iki farklı okuma gerektirir:
 
@@ -408,6 +454,18 @@ sayılarına bak.
   çabalamak mı", X/Twitter yazısı, Tem 2026). *Şerh: mekanik anlatım güvenilir;
   karşılaştırmalı performans iddiaları "in our testing" sınıfındadır, maliyet eğrisi grafikleri
   yazının kendi beyanıyla gösterim amaçlıdır (§5).*
+- **Ollama dokümanı** (Kas 2026'da erişildi; §4.1'in kaynağı): SSS (https://docs.ollama.com/faq:
+  yerelde prompt/veri görülmemesi, `127.0.0.1:11434` varsayılanı, 5 dakikalık bellekte tutma, 4096
+  token varsayılan bağlam), bulut modelleri (https://docs.ollama.com/cloud), embedding
+  (https://docs.ollama.com/capabilities/embeddings), OpenAI uyumluluğu
+  (https://docs.ollama.com/api/openai-compatibility) ve EmbeddingGemma model sayfası
+  (https://ollama.com/library/embeddinggemma). *Şerh: Ollama kendi aracını anlatan taraftır; gizlilik
+  cümlesi yerel kullanım için mimari bir gerçektir (veri ağa çıkmaz), bulut modelleri için ise bir
+  politika beyanıdır. Varsayılan değerler sürümle değişebilir. Kalite karşılaştırması için bu metin
+  bilerek sayı vermez (§5 refleksi).*
+- **Bu deponun karar kayıtları:** ADR-0004 (OpenRouter sağlayıcısı), ADR-0005 (OpenRouter üzerinden
+  embedding), ADR-0017 (sitede ziyaretçinin kendi anahtarı): SokratAI'nin yerel model kullanmadığının
+  dayanağı.
 
 ### Bu programdaki ilgili kaynaklar
 - [`finops-ai-tokenomics.md`](finops-ai-tokenomics.md): maliyet eğrileri ve "başarılı çıktı başına

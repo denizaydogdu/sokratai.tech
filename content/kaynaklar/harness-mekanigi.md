@@ -223,6 +223,69 @@ birine **yalnız dokunabileceği dosyaların listesini** verdi (yeni dosyalar bi
 verebilir ama içerik tekrarı yasak) ve teslimde özet yerine bitirme kontrolünün **çıktısını**
 (svg sayısı önce/sonra, yasaklı CSS taraması) istedi.
 
+### 3.1 Kutu: Alt ajan mı, worktree ile paralel ajan mı?
+Claude Code'da "aynı anda birden fazla ajan" iki farklı biçimde kurulur ve ikisi farklı sorunları çözer.
+Karıştırınca ya gereksiz token yakarsın ya da birbirinin işini ezen iki oturumla uğraşırsın.
+
+**Alt ajan (subagent): aynı oturumun içinde, ayrı bir bağlam.** Dokümanın tarifiyle her alt ajan
+kendi bağlam penceresinde, kendi sistem prompt'u ve araç izinleriyle çalışır; temiz bir pencereyle
+başlar, ana konuşmanın geçmişini ve ana ajanın okuduğu dosyaları görmez. Dokümanın belirttiği tek
+istisna **fork**'tur (çatallanmış alt ajan, forked subagent): sıfırdan başlamaz, ana konuşmayı (parent
+conversation) devralır. İşi bitince sonuç ana konuşmaya döner. Doküman ne zaman kullanılacağını da açıkça söyler: bir yan iş ana konuşmayı bir daha
+bakmayacağın arama sonuçları, log'lar ya da dosya içerikleriyle dolduracaksa. Güçlü olduğu yer
+araştırma ve "yayılarak okuma"dır (fan-out: aynı anda birkaç yerde arama yapıp yalnız bulguyu
+getirmek). Bedeli üç kalemdir: alt ajan kendi isteklerini gönderir ve bunlar ana konuşmayla aynı
+kullanım sınırına sayılır; bağlamı sıfırdan kurduğu için gecikme ekleyebilir; döndürdüğü özet de
+kayıplıdır, çünkü ana ajan yalnız özeti görür (§3'teki okunabilirlik kuralı).
+
+**Worktree ile paralel oturum: ayrı çalışma kopyası, ayrı dal.** Bir git worktree, aynı deponun
+geçmişini ve uzak deposunu paylaşan ama kendi dosyaları ve kendi dalı olan ayrı bir çalışma
+dizinidir. Claude Code'da `claude --worktree <ad>` (kısaca `-w`) varsayılan olarak deponun kökünde
+`.claude/worktrees/<ad>/` altında, `worktree-<ad>` adlı yeni bir dalda bir oturum açar; başka bir
+terminalde başka bir adla ikinci, yalıtılmış bir oturum başlatırsın. Alt ajanlar da tanımlarına
+`isolation: worktree` yazılarak kendi worktree'lerinde çalıştırılabilir. Doküman sınırı da çizer:
+worktree'ler **dosya düzenlemelerini** yalıtır. Güçlü olduğu yer bağımsız uygulama işleridir: bir
+oturum özellik yazarken öteki bir hatayı düzeltir.
+
+Worktree'nin getirdiği yükler gerçektir:
+
+- **Ortam kurulumu:** worktree yeni bir checkout olduğu için bağımlılıkları orada yeniden kurman
+  gerekir; git dışı tutulan `.env` gibi dosyalar kendiliğinden gelmez (doküman bunun için
+  `.worktreeinclude` dosyasını önerir).
+- **Paylaşılan kaynaklar:** worktree yalnız dosyaları ayırır. Aynı makinedeki port, yerel veritabanı,
+  önbellek ya da depo dışındaki bir derleme dizini iki oturum arasında ortak kalır; ikisi aynı anda
+  `8090`'da uygulama açmaya kalkarsa biri düşer.
+- **Birleştirme:** iki dal sonunda birleşecektir. Aynı dosyaya dokunduysan çakışma (merge conflict)
+  çıkar; dokunmadıysan bile iki oturum birbiriyle çelişen tasarımlar ya da aynı işin iki kopyasını
+  üretmiş olabilir. Bu yüzden iş başlamadan net bir bölüşüm ve en sonda bir **entegrasyon adımı**
+  (birleştir, tüm testi koş, çelişkiyi çöz) gerekir.
+
+**Karar ölçütleri.** Dokümanın kendi karşılaştırması üç soru sorar: işi kim koordine ediyor, işçiler
+birbiriyle konuşmalı mı, işler aynı dosyalara dokunuyor mu? Bunu günlük karara çevirirsen:
+
+| Durum | Seçim |
+|---|---|
+| Yan iş çok okuma üretecek, sonuç kısa bir bulgu | alt ajan |
+| Birbirinden bağımsız birkaç soru araştırılacak | paralel alt ajanlar (yalnız okuma) |
+| Bağımsız uygulama işleri, ayrı dosyalar, saatlerce sürecek | worktree'de paralel oturumlar |
+| Paralel işler aynı dosyalara dokunabilir | her birine ayrı worktree, sonda entegrasyon |
+| İş tek satır ya da birkaç bilinen dosya | ajan açma, kendin yap |
+
+**Paralellik ne zaman kazandırmaz?** İşler birbirine bağımlıysa (B, A'nın vereceği karara ihtiyaç
+duyuyorsa) paralellik bekleme ve yeniden yazma üretir. Ortak arayüz henüz kararlaştırılmadıysa iki
+worktree iki ayrı arayüz icat eder. İş küçükse alt ajanı başlatmanın ve sonucunu okumanın yükü işin
+kendisini aşar. Doküman ayrıca birkaç oturum ya da alt ajanı birlikte koşmanın token kullanımını
+katladığını not eder: sürede kazandığını faturada ödersin.
+
+**Bu depodan vaka.** Faz 15'te dört yeni kaynak metni (test kalitesi, tehdit modelleme, API
+sözleşmesi, teslimat/gözlemlenebilirlik) dört paralel alt ajana yazdırıldı. Her biri yalnız kendi
+dosyasına dokundu ve `./mvnw` çalıştırmaması söylendi, çünkü hepsi aynı çalışma kopyasında, aynı
+`target/` derleme dizinini paylaşıyordu: dört eşzamanlı derleme birbirinin çıktısını ezerdi. Yazma
+sahipliği ayrı olduğu için worktree'ye gerek kalmadı; ortak kaynak (derleme dizini) ise yasakla
+korundu. Derleme ve testler (`./mvnw verify`) en sonda tek seferde koşuldu; ayrıca **bağımsız bir ajan** metinlerdeki SokratAI
+iddialarını depoya karşı tek tek denetledi (olgu kontrolü). Yani paralellik yazma aşamasında, kanıt
+toplama ise tek ve seri bir adımdaydı.
+
 ### 4. Hook'lar: deterministik kabuk
 Skills ve subagent'lar **modele** iş yaptırır; hook'lar ise **modelden bağımsız**, belirli
 olaylarda kabuğun (shell) koşturduğu betiklerdir. Kayıt `settings.json` içindedir:
@@ -686,6 +749,14 @@ Bu çerçeve senin için soyut değil, çünkü **kurulumun bu desenin ta kendis
 - **Anthropic, Claude Code dokümanı** (hooks, subagents, skills, settings referansı; Tem 2026'da
   erişilen mekanik). *Şerh: mekanik anlatım güvenilir; "en iyi pratik" önerileri satıcı/kurulum
   tercihidir, kendi telemetrinle doğrula (§8).*
+- **Anthropic, Claude Code dokümanı: alt ajanlar ve worktree'ler** (Kas 2026'da erişildi; §3.1'in
+  kaynağı): "Create custom subagents" (özel alt ajanlar oluşturmak,
+  https://code.claude.com/docs/en/sub-agents), "Run parallel sessions with worktrees" (worktree'lerle
+  paralel oturumlar, https://code.claude.com/docs/en/worktrees), "Run agents in parallel" (ajanları
+  paralel çalıştırmak, https://code.claude.com/docs/en/agents) ve "Common workflows" (yaygın iş
+  akışları, https://code.claude.com/docs/en/common-workflows). *Şerh: bayrak adları, dizin yolları ve
+  varsayılanlar sürümle değişebilir; kullanmadan önce güncel dokümana bak. Paylaşılan port/veritabanı
+  uyarısı dokümanın "worktree yalnız dosya düzenlemelerini yalıtır" cümlesinden bu metnin çıkarımıdır.*
 - **Bu deponun kendi kurulumu** (`~/.claude/rules/` 12 dosya, `agents/`, `settings.json` hook'ları,
   `skills/skill-rules.json`) ve **bu metni üreten oturumun gözlemlenen akışı**: birincil, doğrulanmış
   vaka (Diyagram 2).
