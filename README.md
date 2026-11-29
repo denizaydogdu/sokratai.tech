@@ -22,7 +22,7 @@ sunulabilir (yalnız yerel kullanım; site moduyla birlikte açılamaz); bu modd
 modeli çağırmaz, muhakemeyi bağlanan istemci (ör. Claude Code) yapar.
 
 Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 statik quiz sorusu**,
-**42 Türkçe çalışma metni** ve **8 kategoride 59 alıştırmalı bir Prompt Atölyesi**.
+**43 Türkçe çalışma metni** ve **8 kategoride 65 alıştırmalı bir Prompt Atölyesi**.
 
 ---
 
@@ -114,7 +114,7 @@ Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 sta
 - Sol menüde, haftalardan bağımsız ve **kilitsiz** bir laboratuvar: prompt (istem) yazma
   tekniklerini deneyerek öğrenme.
 - 8 kategori: Temel Yapı, Muhakeme, Yapılandırma, Kısıtlama & Kontrol, Yazılım-Özel,
-  İleri / Ajansal, Bağlam Mühendisliği, Anti-Pattern'ler — toplam **59 alıştırma**.
+  İleri / Ajansal, Bağlam Mühendisliği, Anti-Pattern'ler: toplam **65 alıştırma**.
 - Her alıştırma: teknik, görev, (varsa) kötü örnek, ipucu, ideal çözüm ve gerekçe. "İdeal çözümü
   göster" tamamen istemci tarafında çalışır (**token harcamaz**). Her kategorinin son "birleştir"
   alıştırmasında (`ai:true`) "AI Öğretmen değerlendirsin" düğmesi çıkar: yazdığınız prompt'u ideal
@@ -707,7 +707,7 @@ content/
 ├── hafta-01/ … hafta-12/
 │   ├── hafta.md               # hafta frontmatter'ı + statik quiz
 │   └── gun-1.md … gun-5.md    # gün dersi + görevler
-├── kaynaklar/                 # 42 Türkçe çalışma metni
+├── kaynaklar/                 # 43 Türkçe çalışma metni
 ├── prompt-atolyesi/           # 8 atölye kategorisi (01-…08-*.md)
 └── mulakat/                   # mülakat modülünün içeriği (modül kapalıyken okunmaz)
 ```

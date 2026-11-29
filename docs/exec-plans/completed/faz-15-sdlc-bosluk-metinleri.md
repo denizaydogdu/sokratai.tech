@@ -20,6 +20,9 @@
 ## Fazlar
 
 - [x] **15.0 Boşluk analizi ve plan** (bu belge)
+- **Yöntem (15.1–15.4):** dört metin dört paralel alt ajanla yazıldı; her ajan yalnız kendi dosyasına dokundu ve ortak
+  `target/` derleme dizini yüzünden `./mvnw` çalıştırmadı; doğrulama betiği ortak, tam derleme ana oturumda tek sefer.
+  Ardından ayrı bir ajan olguları depoya ve web'e karşı denetledi (15.5).
 - [x] **15.1 Test kalitesi:** `content/kaynaklar/test-kalitesi-ai-cagi.md` (etiket 3,4,9)
 - [x] **15.2 Tehdit modelleme:** `content/kaynaklar/tehdit-modelleme-stride.md` (etiket 4,7)
 - [x] **15.3 Önce sözleşme ile API:** `content/kaynaklar/api-sozlesme-once.md` (etiket 6,9)
@@ -48,10 +51,10 @@
   - Sonuç: dört metin `/api/kaynak/{slug}` → 3 svg; kaynak sayısı 38 → 42; `./mvnw verify` **542 test**, 0 hata,
     5 atlanan; qa-code-reviewer: engelleyici bulgu kapandı (`KullaniciIzolasyonTest` bağlamı).
 - [x] **15.6 Yayın:** `2978fe2` (içerik) + `01242df` (kod/belge) push, sızıntı taraması temiz; Dokploy Redeploy (2026-11-28): konteyner sağlıklı, `/api/saglik` 200, dört sayfa 200 ve 3 svg, sitemap 116 adres
-- [ ] **15.7 Küçük eklemeler:** Hafta 3 Gün 1 spec şablonuna GIVEN/WHEN/THEN; `harness-mekanigi`'ne alt ajan / worktree
+- [x] **15.7 Küçük eklemeler:** Hafta 3 Gün 1 spec şablonuna GIVEN/WHEN/THEN; `harness-mekanigi`'ne alt ajan / worktree
   bölümü; `model-ve-caba`'ya yerel model ödünleşimi; Hafta 12'ye "SokratAI deposunda bir işin yolu"; atölyeye 4–6 alıştırma
 
-## Faz 16 (ön plan, karar bekliyor): "Mimarın temel konuları" alanı
+## Faz 16 (kararlar verildi; ayrıntılı plan: faz-16-mimarin-kutuphanesi.md): "Mimarın temel konuları" alanı
 
 - **Bugün böyle bir alan yok:** kaynaklar yalnız hafta etiketiyle görünür (`app.js` `kaynakBolumu`), `types/Kaynak`'ta
   kategori alanı yok. "Temeller Tazeleme" metinleri (`temel-*`) yalnız ad önekiyle ayrışıyor.
@@ -85,9 +88,22 @@
   - Görüş: dil turu bu dalgada dağıtıcı olabilir, ayrı dalga olarak tutulabilir (karar kullanıcıda).
 - **Alana bağlanacak mevcut metinler:** `temel-*`, `cloud-saglayici-turu`, `api-tasarim-grpc`, `mikroservis-monolit-hatalar`,
   `system-design-interview` ve Faz 15'in dört metni.
-- **Açık sorular:** alanın adı; ilk dalganın konu ve sırası; başlıklar ürün adıyla mı (Kafka) kavramla mı (olay akışı).
+- **Kararlar (kullanıcı, 2026-11-28):** alan adı **"Mimarın Kütüphanesi"**; başlıklar **kavram + ürün** ("Olay Akışı ve
+  Kafka"); **ilk dalga:** (1) veri tutarlılığı (outbox/inbox, en az bir kez teslim, idempotent tüketici, saga/telafi),
+  (2) olay akışı ve Kafka (partition key ve sıra, tüketici ayarları, retry topic/DLT, mesaj kuyruğundan farkı),
+  (3) Kubernetes temelleri (pod, deployment, service, ingress, probe; çok pod'da zamanlanmış iş: ShedLock, claim
+  tablosu), (4) mimari stiller girişi (monolit, modüler monolit, mikroservis; Hafta 6'ya bağlanır). Dil turu ve
+  kalan adaylar ikinci dalga.
 
 ## Ertelenen
 
 - Araç kullanım dersleri (OpenCode vb.): araçlar hızlı değişiyor; kullanıcı "sonra bakalım" dedi (2026-11-28).
 - Kubernetes uygulamalı laboratuvarı: platform cluster işini doğrulayamaz; Faz 16'da kavram metni olarak.
+
+## 15.7 sonucu (2026-11-29)
+- Hafta 3 Gün 1: kabul kriterleri (Verilen / Olduğunda / O zaman; Cucumber'ın resmî Türkçe anahtarları notu).
+- `harness-mekanigi` §3.1 (alt ajan mı, worktree ile paralel ajan mı), `model-ve-caba` §4.1 (yerel model ödünleşimi).
+- Yeni kaynak `sokratai-bir-isin-yolu` (Hafta 12 capstone: Faz 15'in uçtan uca yolu); kaynak 42 → 43, sitemap 117.
+- Atölye: 6 yeni alıştırma (59 → 65), hepsi `ai:false`, her kategoride `ai:true` yine son alıştırma.
+- Bağımsız olgu kontrolü: yüksek önemde hata yok; orta/düşük bulguların hepsi düzeltildi. `./mvnw verify` 542 test yeşil.
+- Faz 15 kapandı; sıradaki: `faz-16-mimarin-kutuphanesi.md`.
