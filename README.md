@@ -179,8 +179,11 @@ Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 sta
 - Arayüzdeki sıfırlama düğmesi (onay ister) görev ilerlemesini, gönderimleri, quiz sonuçlarını,
   sohbet geçmişini, YZ'nin yazdığı öğrenci hafızasını ve haftalık rapor önbelleğini siler — yalnız
   **aktif kullanıcının** verisini.
-- **Korunanlar:** kitap notları, vektör deposu, dersler, müfredat ve (site modunda) ziyaretçi kimliği
-  (ilerleme kodu aynı kalır).
+- **Korunanlar:** kitap notları, vektör deposu, dersler, müfredat ve (yerel modda) AI kullanım kaydı
+  (kullanım ekranı).
+- **Site modunda (Faz 17.3)** ayrıca AI kullanım kaydı (`ai_kullanim`) ve ziyaretçi kaydı (`ziyaretci`) silinir.
+  Çerezdeki kimlik (ilerleme kodu) aynı kalır; sonraki yazma yeni, boş bir kayıt açar. O ana kadar kod başka
+  tarayıcıda geri yüklenemez.
 
 ### MCP sunucusu
 - Aynı müfredat, kaynaklar, atölye ve ilerleme işlemleri **8 araç, kaynaklar (resources) ve 5
@@ -240,8 +243,12 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
   sunucuda HTML olarak: `/dersler`, `/hafta/N`, `/hafta/N/gun/G`, `/kaynak/<slug>`; ayrıca `/llms.txt` ve
   `/llms-full.txt`. Salt okunur (kilit/ilerleme/quiz cevabı yok), çerezsiz; `sitemap.xml` hepsini listeler.
   Mülakat içeriği yayımlanmaz.
-- Ziyaretçi verisini kendisi "🔄 Sıfırla" ile silebilir; tamamen silinmesi için işletmen ilerleme
-  koduyla siler ([docs/kurulum-site.md](docs/kurulum-site.md) §7.3).
+- Ziyaretçi verisini kendisi "🔄 Sıfırla" ile tamamen ve hemen siler (Faz 17.3): ilerleme, quiz, sohbet, AI
+  notları, AI kullanım kaydı ve ziyaretçi kaydı. Çerez kalır; sonraki yazma yeni bir kayıt açar
+  ([docs/kurulum-site.md](docs/kurulum-site.md) §7.3).
+- **Güven sayfaları (Faz 17.3):** JS'siz `/hakkinda` ve `/gizlilik` (metin: `content/sayfalar/*.md`; çerezsiz,
+  `sitemap.xml` ve `llms.txt`'te). Uygulamanın alt bilgisi yalnız sitede bu sayfalara bağlanır; sohbet panelinde
+  her modda "AI Öğretmen bir yapay zekâdır, yanılabilir" notu durur.
 
 ---
 
@@ -1120,8 +1127,8 @@ yetkilidir) — ADR-0017.
 ./mvnw -Dtest='DegerlendirmeServiceTest#*' test # bir sınıfın tüm metotları (desen örneği)
 ```
 
-- `./mvnw clean verify` şu an **564 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
-  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **31 Playwright gerçek tarayıcı testi** koşar
+- `./mvnw clean verify` şu an **582 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
+  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **33 Playwright gerçek tarayıcı testi** koşar
   (`OnYuzDavranisTest`, ADR-0021; Chromium kurulu olmalı — kurulu değilse CI'da hata verir).
 - Testler katman katman düzenlenmiştir: `ai/` (prompt doldurma, JSON ayrıştırma, anlam araması),
   `repo/` (içerik ve atölye ayrıştırıcıları, kullanım sorguları, şema taşınabilirliği), `service/`

@@ -201,7 +201,25 @@ class SitePostgresEntegrasyonTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}")).andExpect(status().isOk());
 
+        // yetim (ziyaretçi satırı olmayan "z-") kimlik: gece temizliği siler (Faz 17.3; UNION + NOT EXISTS + LIKE)
+        String yetim = ZiyaretciKullaniciBaglami.ONEK + ZiyaretciCerezi.yeniKimlik();
+        jdbc.update("INSERT INTO sohbet_mesaj (kullanici_id, hafta, rol, icerik) VALUES (?,1,'USER','x')", yetim);
+        jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model, input_tokens, output_tokens) "
+                + "VALUES (?, 'SOHBET', 'sahte', 1, 1)", yetim);
+
+        String eposta = "z-ali@firma-ornek.com.tr"; // 24 karakter ama ziyaretçi biçiminde değil → dokunulmaz
+        jdbc.update("INSERT INTO sohbet_mesaj (kullanici_id, hafta, rol, icerik) VALUES (?,1,'USER','x')", eposta);
+
         assertThat(temizlik.temizle()).isPositive();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sohbet_mesaj WHERE kullanici_id = ?", Integer.class,
+                eposta)).isEqualTo(1);
+        jdbc.update("DELETE FROM sohbet_mesaj WHERE kullanici_id = ?", eposta);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id = ?", Integer.class, yetim))
+                .as("bekçi satırı silmeyle birlikte gider").isZero();
+        for (String tablo : new String[]{"sohbet_mesaj", "ai_kullanim"}) {
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM " + tablo + " WHERE kullanici_id = ?",
+                    Integer.class, yetim)).as("yetim " + tablo).isZero();
+        }
 
         for (String tablo : new String[]{"gorev_ilerleme", "ai_kullanim"}) {
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM " + tablo + " WHERE kullanici_id = ?",

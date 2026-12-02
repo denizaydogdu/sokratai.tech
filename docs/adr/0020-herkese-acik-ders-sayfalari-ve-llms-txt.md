@@ -61,3 +61,12 @@ Uygulayıcı kararları:
   tarayıcı/cihaz bilgisi) ayrıca ekler — ADR-0019.
 - SVG izin listesi mülakat diyagramlarına da uygulanır (MulakatService aynı `semalariAc`'ı kullanır); `<!-- -->`
   yorumları doğrulamadan ve çıktıdan önce silinir. Tüm kaynak + mülakat diyagramları testte taranır.
+
+## Ek (Faz 17.3, 2026-12-02): güven sayfaları
+- `/hakkinda` ve `/gizlilik` aynı yoldan sunulur: metin `content/sayfalar/<ad>.md` (frontmatter `baslik`,
+  `aciklama`, `tarih`), ortak `MarkdownCizici` ile çizilir, açılışta üretilir, çerezsizdir (`TaramaYolu`).
+  Yayımlanan adlar sabit listedir (`AcikDersService.BILGI_SAYFALARI`): dizine düşen başka dosya sayfa olmaz.
+- Site haritasında yer alırlar (`lastmod` = frontmatter `tarih`), `llms.txt` "Hakkında" bölümünde bağlanırlar,
+  tüm açık sayfaların alt bilgisinde bağlantıları vardır. schema.org: `AboutPage` ve `WebPage`.
+- Uygulamanın (SPA) alt bilgisi bu sayfalara yalnız sitede bağlanır (`data-yalniz-site`): yerel modda bu uçlar
+  yoktur ve gizlilik metni site işletimini anlatır, yerel kurulumu değil.

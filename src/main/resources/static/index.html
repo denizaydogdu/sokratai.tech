@@ -62,6 +62,7 @@
       programıdır: günlük dersler, görevler, Türkçe kaynak metinleri ve Sokratik AI öğretmen. Etkileşimli uygulama
       için JavaScript gerekir; tüm ders ve kaynak metinlerini JavaScript olmadan da okuyabilirsin:
       <a href="/dersler">Ders içeriği</a>.</p>
+    <p><a href="/hakkinda">Hakkında</a> · <a href="/gizlilik">Gizlilik</a></p>
   </div>
 </noscript>
 
@@ -224,6 +225,8 @@
         <!-- Yalnız sohbet dersin altına indiğinde görünür (style.css ≤ 1200 px), Faz 17.2 -->
         <button type="button" class="btn-ikincil derse-don" id="derse-don" aria-label="Derse dön">↑ Derse dön</button>
       </div>
+      <!-- AI bildirimi (Faz 17.3): her modda, anahtar olsun olmasın görünür; JS'in temizlediği mesaj alanının dışında. -->
+      <p class="ai-not">AI Öğretmen bir yapay zekâdır, yanılabilir. Önemli bilgiyi ders metinleriyle doğrula.</p>
       <div class="chat-mesajlar" id="chat-mesajlar"></div>
       <div class="chat-giris">
         <div class="gorev-bar" id="gorev-bar" hidden></div>
@@ -234,6 +237,13 @@
   </div>
 
 </div>
+
+<!-- Güven sayfaları (Faz 17.3, ADR-0020): /hakkinda ve /gizlilik yalnız site profilinde var → alt bilgi yalnız sitede
+     açılır (app.js moduMetinleriUygula). -->
+<footer class="uygulama-alt" data-yalniz-site hidden>
+  <nav aria-label="Site bilgileri"><a href="/hakkinda">Hakkında</a> · <a href="/gizlilik">Gizlilik</a> ·
+    <a href="/dersler">Ders içeriği</a></nav>
+</footer>
 
 <!-- ≤ 1200 px'te sohbet paneli dersin altına düşer: bu sabit düğme panele götürür (app.js, Faz 17.2). -->
 <button type="button" class="ai-git" id="ai-git" aria-label="AI Öğretmen sohbetine git">💬 AI Öğretmen</button>

@@ -232,10 +232,12 @@ ve kategori yazılır (`AI sağlayıcı hatası: islem=SOHBET kod=401 neden=ANAH
 
 ### 7.2 180 gün temizliği
 Her gece 03:30'da (sunucu saati) 180 gündür gelmeyen ziyaretçilerin bütün satırları ve hafıza dizini silinir.
+Aynı turda yetim taraması da çalışır (Faz 17.3): ziyaretçi satırı olmayan `z-` kimliklerinin satırları ve hafıza
+dizini (Sıfırla'dan sonra biten geç istek bırakmış olabilir) silinir; `yerel` ve öneksiz eski kimlikler korunur.
 Kontrol:
 ```bash
 sudo journalctl -u ai-ogretmen-site --since today | grep 'Ziyaretçi temizliği'
-#   → "Ziyaretçi temizliği tamam: N ziyaretçi silindi, M geri döndüğü için atlandı, K başarısız"
+#   → "Ziyaretçi temizliği tamam: N ziyaretçi silindi, M geri döndüğü için atlandı, K başarısız, Y yetim kimlik temizlendi"
 ```
 `… başarısız (sonraki turda yeniden denenecek)` görürsen o ziyaretçinin silinmesi geri alınmıştır; sonraki
 gece yeniden denenir. `kişisel dizin silinemedi` nedeninde hafıza/rapor dizini (izin, disk) silinemediği için
@@ -244,8 +246,11 @@ veritabanı satırları da geri alınmıştır — izinleri düzelt, sonraki gec
 korundu; özetteki "atlandı" sayısına girer, "başarısız"a girmez.
 
 ### 7.3 Bir ziyaretçinin verisini silme (KVKK talebi)
-Ziyaretçi kendi tarayıcısında "🔄 Sıfırla" düğmesiyle ilerlemesini silebilir. Tamamen silinmesini
-isterse **ilerleme kodunu** göndermesi gerekir (başka tanımlayıcı yok):
+Faz 17.3'ten beri ziyaretçi bunu kendisi yapar: "🔄 Sıfırla" düğmesi bu tarayıcıya bağlı HER ŞEYİ hemen siler
+(aşağıdaki tabloların tümü + `ai_kullanim` + `ziyaretci` satırı + hafıza/rapor dizinleri; `SifirlamaService`).
+Gizlilik sayfası (`/gizlilik` §6) ayrı bir silme talebi kanalı sunmaz; tam silme için Sıfırla'yı gösterir.
+Aşağıdaki elle silme yalnız işletmecinin kendi kararıyla (ör. ziyaretçi Sıfırla'ya basamıyorsa) ve **ilerleme
+kodu** ile yapılır (başka tanımlayıcı yok):
 ```bash
 K='z-<ilerleme-kodu>'
 sudo -u postgres psql -d ai_ogretmen -v k="$K" <<'SQL'

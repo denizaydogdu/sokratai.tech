@@ -179,4 +179,24 @@ class SiteOnYuzIcerikTest {
                 .doesNotContain(".kimlik-mesaj").doesNotContain(".goz-btn");
         assertThat(css).contains(".kimlik-kart");
     }
+
+    /**
+     * Faz 17.3: AI bildirimi sohbet panelinin SABİT parçası (index.html, her modda): JS'in her çizimde temizlediği
+     * mesaj alanının ({@code #chat-mesajlar}) DIŞINDA, panelin içinde durur. Alt bilgi bağlantıları yalnız sitede
+     * açılır ({@code data-yalniz-site}: /hakkinda ve /gizlilik yalnız site profilinde var); JS'siz ziyaretçi için
+     * noscript notunda da bağlantı var.
+     */
+    @Test
+    void sohbetPanelindeSabitAiNotuVeSiteAltBilgisi() throws IOException {
+        String index = oku("index.html");
+        int panel = index.indexOf("id=\"chat-panel\"");
+        int not = index.indexOf("class=\"ai-not\"");
+        int mesajlar = index.indexOf("id=\"chat-mesajlar\"");
+        assertThat(panel).isPositive();
+        assertThat(not).as("AI notu sohbet panelinde, mesaj alanından önce").isGreaterThan(panel).isLessThan(mesajlar);
+        assertThat(index).contains("AI Öğretmen bir yapay zekâdır, yanılabilir. Önemli bilgiyi ders metinleriyle doğrula.");
+        assertThat(index).containsPattern("<footer class=\"uygulama-alt\" data-yalniz-site hidden>")
+                .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/hakkinda\".*href=\"/gizlilik\".*</footer>")
+                .containsPattern("(?s)<noscript>.*href=\"/hakkinda\".*href=\"/gizlilik\".*</noscript>");
+    }
 }

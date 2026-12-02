@@ -140,4 +140,19 @@ dersleri ve Kubernetes laboratuvarı zaten ertelendi.
   ajan güvenliği (Hafta 4 Gün 4 + ASI01–10 tablosu), mevzuat güncel durum (Omnibus 2026/1744), atıflar, rubrik, depo bağlantısı,
   yazarın kişisel izleri ve gerçek adı örnekten çıkarıldı. Bağımsız olgu kontrolü: yüksek önemde hata yok, bulgular düzeltildi.
   Kaynak 43 → 49, sitemap 123.
-- [ ] 17.3 hakkında + gizlilik (metin kullanıcıya gösterilmeden yayın YOK) · [ ] 17.4 SEO/okuma deneyimi
+- [x] 17.3 (2026-12-02): JS'siz `/hakkinda`, `/gizlilik` (`content/sayfalar/`, kullanıcı onaylı metin; işletici yalnız
+  "Velzon"; sunucu Almanya, yedek yok, erişim logu kapalı); sohbet panelinde AI bildirimi, sistem prompt'unda kimlik kuralı (v3);
+  Sıfırla sitede her şeyi siler (ziyaretçi + ai_kullanim); silinemeyen kişisel dizinde geri alma; gece yetim kimlik
+  süpürmesi (yalnız `z-` + 22 karakter, bekçi INSERT ile yarışsız). qa-code-reviewer iki tur + Codex bulguları kapandı.
+  582 test, 33 Playwright; PostgreSQL entegrasyonu 5/5.
+- [ ] 17.4 SEO/okuma deneyimi
+- Açık iş (kullanıcı kararı bekliyor): sitenin yedeği yok (Dokploy'da otomatik yedek tanımlı değil)
+
+## Sonraki iş (kullanıcı kararı 2026-12-02, ertelendi): depoyu "velzon" GitHub organizasyonuna taşımak
+- Neden: herkese açık sayfalarda kişi adı geçmeyecek, işletici yalnız "Velzon"; ama geri bildirim ve depo bağlantılarının
+  adresi (`github.com/denizaydogdu/sokratai.tech`) kişisel kullanıcı adını gösteriyor.
+- Yapılacaklar: GitHub'da organizasyon + depo aktarımı (GitHub eski adresten yönlendirir); kodda `DEPO_URL`
+  (`service/MarkdownCizici`), içerikteki depo bağlantıları (`content/hafta-01/gun-1.md`, `hafta-02/gun-1.md`, `hafta-04/gun-3.md`),
+  README/AGENTS.md/ARCHITECTURE, hakkında/gizlilik sayfaları, `llms.txt`; Dokploy'un Git kaynağı.
+- Dikkat (AGENTS.md "Repo ve yayın"): yerelde var olan `origin` remote'unun URL'si ÇEVRİLMEZ; yeni adresle YENİ bir remote
+  adı eklenir (eski izleme ref'leri sızıntı kancasını yanıltmasın). Sızıntı taraması ve `eski-gecmis` kuralı aynen geçerli.

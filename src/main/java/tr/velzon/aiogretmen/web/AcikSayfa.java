@@ -94,7 +94,8 @@ final class AcikSayfa {
         yolHaritasi(h, b.yolHaritasi());
         h.append(b.govdeHtml())
                 .append("</main>\n<footer class=\"acik-alt\">\n  <p><a href=\"/\">Etkileşimli uygulama</a> · ")
-                .append("<a href=\"/dersler\">Ders içeriği</a> · <a href=\"/llms.txt\">llms.txt</a></p>\n")
+                .append("<a href=\"/dersler\">Ders içeriği</a> · <a href=\"/hakkinda\">Hakkında</a> · ")
+                .append("<a href=\"/gizlilik\">Gizlilik</a> · <a href=\"/llms.txt\">llms.txt</a></p>\n")
                 .append("  <p>SokratAI: ücretsiz, Türkçe, 12 haftalık yapay zekâ mühendisliği programı. Giriş/kayıt yok; ")
                 .append("AI öğretmenle sohbet için kendi OpenRouter anahtarını kullanırsın.</p>\n</footer>\n")
                 .append("</body>\n</html>\n");

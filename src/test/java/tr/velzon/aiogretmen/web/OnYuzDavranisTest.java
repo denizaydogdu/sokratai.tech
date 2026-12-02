@@ -842,6 +842,40 @@ class OnYuzDavranisTest {
         assertThat(kartlar.nth(0).locator(".atolye-ai-not").textContent()).contains("bölümün son alıştırmasını");
     }
 
+    // ---------- güven sayfaları ve AI bildirimi (Faz 17.3) ----------
+
+    static final String AI_NOTU = "AI Öğretmen bir yapay zekâdır, yanılabilir. Önemli bilgiyi ders metinleriyle doğrula.";
+
+    /** Sohbet panelinde anahtar olsun olmasın her zaman görünen kısa not; sitede alt bilgide Hakkında + Gizlilik. */
+    @Test
+    void sohbetPanelindeAiNotuVeSitedeAltBilgiBaglantilari() {
+        anaSayfa("/");
+        var not = sayfa.locator(".chat-panel .ai-not");
+        assertThat(not.isVisible()).as("anahtarsız panelde AI notu görünür").isTrue();
+        assertThat(not.textContent().strip()).isEqualTo(AI_NOTU);
+        var alt = sayfa.locator("footer.uygulama-alt");
+        assertThat(alt.isVisible()).as("sitede alt bilgi görünür").isTrue();
+        assertThat(alt.locator("a[href='/hakkinda']").textContent()).isEqualTo("Hakkında");
+        assertThat(alt.locator("a[href='/gizlilik']").textContent()).isEqualTo("Gizlilik");
+
+        // anahtar eklenince (sohbet açık) not yerinde kalır
+        sayfa.fill("#anahtar-girdi", TEST_ANAHTARI);
+        sayfa.click(".anahtar-kaydet");
+        sayfa.locator("#chat-girdi").waitFor();
+        assertThat(not.isVisible()).as("sohbet açıkken de AI notu görünür").isTrue();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Yerel modda /hakkinda ve /gizlilik yok (yalnız site profili): alt bilgi gizli, AI notu yine görünür. */
+    @Test
+    void yerelModdaAltBilgiGizliAiNotuGorunur() {
+        sayfa.route(Pattern.compile(".*/api/ozellikler$"), r -> r.fulfill(new Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setBody("{\"site\":false,\"sunucuAi\":true,\"mulakat\":false}")));
+        anaSayfa("/");
+        assertThat(sayfa.locator(".chat-panel .ai-not").isVisible()).isTrue();
+        assertThat(sayfa.locator("footer.uygulama-alt").isVisible()).as("yerelde alt bilgi gizli").isFalse();
+    }
+
     // ---------- yardımcılar ----------
 
     private static Map<String, String> sorgu(String url) {

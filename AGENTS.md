@@ -3,7 +3,7 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (564 test, 5 atlanan PostgreSQL opt-in; 31 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (582 test, 5 atlanan PostgreSQL opt-in; 33 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
@@ -17,7 +17,7 @@
   - Site dağıtımı/işletmesi: `docs/kurulum-site.md` (runbook) + `deploy/` (systemd, nginx, env, PostgreSQL
     şablonları — gerçek host/IP/sır YOK); nginx arkasında `APP_SITE_IZINLI_ORIGINLER`
   - SEO + GA4 (isteğe bağlı, ADR-0019): `APP_SITE_TEMEL_URL` (canonical/sitemap) + `APP_SITE_GA_OLCUM_KIMLIGI` (boş = analitik yok); `docs/kurulum-site.md` §10.7
-  - JS'siz herkese açık ders sayfaları (ADR-0020, yalnız site): `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>`, `/llms.txt`, `/llms-full.txt` — çerezsiz, mülakat HARİÇ
+  - JS'siz herkese açık ders sayfaları (ADR-0020, yalnız site): `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>`, `/llms.txt`, `/llms-full.txt`; güven sayfaları `/hakkinda`, `/gizlilik` (metin `content/sayfalar/`, Faz 17.3) — çerezsiz, mülakat HARİÇ
   - Docker imajı (Dokploy + Traefik, ADR-0018): `docker build -t ai-ogretmen .` — kurulum/ortam/volume/sağlık
     (canlılık `/api/saglik/canli`, hazırlık `/api/saglik`): `docs/kurulum-site.md` §10
 - PostgreSQL uyumluluk testi (opt-in, atılabilir DB ile): `PG_TEST_URL=jdbc:postgresql://localhost:5432/<db>

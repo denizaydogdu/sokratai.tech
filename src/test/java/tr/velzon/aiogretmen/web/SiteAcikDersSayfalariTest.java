@@ -138,15 +138,21 @@ class SiteAcikDersSayfalariTest {
     }
 
     /** Tüm başlıklar benzersiz (her sayfa ayrı dizinlenir). */
-    @Test
-    void basliklarBenzersiz() throws Exception {
-        Set<String> basliklar = new HashSet<>();
-        List<String> yollar = new java.util.ArrayList<>(List.of("/dersler"));
+    /** Tüm herkese açık HTML sayfaları: dizin, haftalar, günler, kaynaklar ve güven sayfaları (Faz 17.3). */
+    private List<String> tumYollar() {
+        List<String> yollar = new java.util.ArrayList<>(List.of("/dersler", "/hakkinda", "/gizlilik"));
         for (Hafta h : icerik.haftalar()) {
             yollar.add("/hafta/" + h.no());
             h.gunler().forEach(g -> yollar.add("/hafta/" + h.no() + "/gun/" + g.gun()));
         }
         icerik.kaynaklar().forEach(k -> yollar.add("/kaynak/" + k.slug()));
+        return yollar;
+    }
+
+    @Test
+    void basliklarBenzersiz() throws Exception {
+        Set<String> basliklar = new HashSet<>();
+        List<String> yollar = tumYollar();
         Pattern baslik = Pattern.compile("<title>([^<]+)</title>");
         for (String yol : yollar) {
             Matcher m = baslik.matcher(sayfa(yol).getResponse().getContentAsString());
@@ -159,7 +165,7 @@ class SiteAcikDersSayfalariTest {
     void acikSayfalarCerezYazmazZiyaretciSatiriAcmazOnbelleklenir() throws Exception {
         int once = jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class);
         for (String yol : List.of("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/00-baslangic-kilavuzu",
-                "/llms.txt", "/llms-full.txt", "/style.css")) {
+                "/hakkinda", "/gizlilik", "/llms.txt", "/llms-full.txt", "/style.css")) {
             MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
                     .andExpect(status().isOk()).andReturn();
             assertThat(r.getResponse().getHeaders("Set-Cookie")).as(yol + " çerez yazmaz").isEmpty();
@@ -173,6 +179,52 @@ class SiteAcikDersSayfalariTest {
         MvcResult bas = mvc.perform(head("/hafta/2/gun/3")).andExpect(status().isOk()).andReturn();
         assertThat(bas.getResponse().getHeaders("Set-Cookie")).isEmpty();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class)).isEqualTo(once);
+    }
+
+    /**
+     * Faz 17.3: JS'siz güven sayfaları. Metin content/sayfalar/*.md'den ortak MarkdownCizici ile çizilir; doğrulama
+     * notları (HTML yorumu) yayımlanmaz, yer tutucu kalmaz, işletici yalnız "Velzon" (kişi adı yok).
+     */
+    @Test
+    void hakkindaVeGizlilikSayfalari() throws Exception {
+        String hakkinda = sayfa("/hakkinda").getResponse().getContentAsString();
+        String gizlilik = sayfa("/gizlilik").getResponse().getContentAsString();
+
+        assertThat(hakkinda).contains("<title>Hakkında | SokratAI</title>")
+                .contains("<link rel=\"canonical\" href=\"" + KOK + "/hakkinda\">")
+                .contains("<h1>Hakkında</h1>").contains("<nav class=\"acik-yol\"")
+                .contains("<li aria-current=\"page\">Hakkında</li>")
+                .contains("Velzon").contains("resmî").contains("href=\"/kaynak/temel-solid\"")
+                .contains("href=\"https://github.com/denizaydogdu/sokratai.tech/issues\"")
+                .contains("Son güncelleme: 2026-12-02");
+        assertThat(gizlilik).contains("<title>Gizlilik | SokratAI</title>")
+                .contains("<link rel=\"canonical\" href=\"" + KOK + "/gizlilik\">")
+                .contains("<h1>Gizlilik</h1>").contains("<li aria-current=\"page\">Gizlilik</li>")
+                .contains("hukuki danışmanlık değildir").contains("Almanya").contains("Hostinger")
+                .contains("Sıfırla").contains("ziyaretçi kaydın").contains("180 gün")
+                .contains("Anthropic").contains("Son güncelleme: 2026-12-02")
+                .contains("<table>");
+        for (String html : List.of(hakkinda, gizlilik)) {
+            assertThat(html).doesNotContain("DOĞRULAMA NOTLARI").doesNotContain("YAYINLANMAZ")
+                    .doesNotContain("&lt;!--").doesNotContain("<!--")
+                    .doesNotContainPattern("\\[[A-ZÇĞİÖŞÜ ]{6,}")       // [SUNUCU KONUMU…] gibi yer tutucu
+                    .doesNotContain("Deniz").doesNotContain("Aydoğdu")
+                    .contains("href=\"/hakkinda\"").contains("href=\"/gizlilik\""); // alt bilgi
+        }
+        assertThat(jsonLd(hakkinda).path("@type").asText()).isEqualTo("AboutPage");
+        assertThat(jsonLd(gizlilik).path("@type").asText()).isEqualTo("WebPage");
+        JsonNode ld = jsonLd(gizlilik);
+        assertThat(ld.path("url").asText()).isEqualTo(KOK + "/gizlilik");
+        assertThat(ld.path("inLanguage").asText()).isEqualTo("tr");
+        assertThat(ld.path("dateModified").asText()).isEqualTo("2026-12-02");
+
+        // rota/çerezsiz yol (config/TaramaYolu) ile yayımlanan sayfa listesi (AcikDersService) aynı
+        assertThat(AcikDersService.BILGI_SAYFALARI.stream().map(AcikDersService::bilgiSayfasiYolu))
+                .containsExactly(tr.velzon.aiogretmen.config.TaramaYolu.HAKKINDA,
+                        tr.velzon.aiogretmen.config.TaramaYolu.GIZLILIK);
+        // ders sayfalarının alt bilgisinde de bağlantılar var
+        assertThat(sayfa("/dersler").getResponse().getContentAsString())
+                .contains("<a href=\"/hakkinda\">Hakkında</a>").contains("<a href=\"/gizlilik\">Gizlilik</a>");
     }
 
     @Test
@@ -189,7 +241,8 @@ class SiteAcikDersSayfalariTest {
 
     @Test
     void mulakatIcerigiHicbirYerdeYok() throws Exception {
-        for (String yol : List.of("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/dersler")) {
+        for (String yol : List.of("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/dersler", "/hakkinda",
+                "/gizlilik")) {
             String govde = mvc.perform(get(yol)).andReturn().getResponse().getContentAsString();
             // mülakat sayfası/URL'si yok (kaynak metni düz yazıda repo yolunu anabilir — bağlantı değil)
             assertThat(govde).as(yol).doesNotContain(KOK + "/mulakat").doesNotContain("href=\"/mulakat")
@@ -206,7 +259,8 @@ class SiteAcikDersSayfalariTest {
         String xml = mvc.perform(get("/sitemap.xml")).andExpect(status().isOk()).andReturn()
                 .getResponse().getContentAsString();
         int gunSayisi = icerik.haftalar().stream().mapToInt(h -> h.gunler().size()).sum();
-        int beklenen = 1 + 1 + icerik.haftalar().size() + gunSayisi + icerik.kaynaklar().size();
+        // ana sayfa + /dersler + güven sayfaları (/hakkinda, /gizlilik; Faz 17.3) + haftalar + günler + kaynaklar
+        int beklenen = 1 + 1 + 2 + icerik.haftalar().size() + gunSayisi + icerik.kaynaklar().size();
         assertThat(xml.split("<loc>", -1)).hasSize(beklenen + 1);
         assertThat(xml).contains("<loc>" + KOK + "/</loc>").contains("<loc>" + KOK + "/dersler</loc>")
                 .contains("<loc>" + KOK + "/hafta/12/gun/5</loc>")
@@ -214,7 +268,10 @@ class SiteAcikDersSayfalariTest {
                 // ders dosyası zamanı dağıtımda ilerler → ders sayfalarında lastmod YOK
                 .contains("<loc>" + KOK + "/hafta/1/gun/1</loc></url>")
                 .contains("<loc>" + KOK + "/hafta/1</loc></url>")
-                .contains("<loc>" + KOK + "/dersler</loc></url>");
+                .contains("<loc>" + KOK + "/dersler</loc></url>")
+                // güven sayfalarında lastmod = frontmatter tarihi
+                .contains("<loc>" + KOK + "/hakkinda</loc><lastmod>2026-12-02</lastmod>")
+                .contains("<loc>" + KOK + "/gizlilik</loc><lastmod>2026-12-02</lastmod>");
     }
 
     @Test
@@ -235,6 +292,7 @@ class SiteAcikDersSayfalariTest {
         for (Kaynak k : icerik.kaynaklar()) {
             assertThat(t).contains("](" + KOK + "/kaynak/" + k.slug() + ")");
         }
+        assertThat(t).contains("- [Hakkında](" + KOK + "/hakkinda)").contains("- [Gizlilik](" + KOK + "/gizlilik)");
     }
 
     @Test
@@ -284,12 +342,7 @@ class SiteAcikDersSayfalariTest {
     /** Repo-göreli bağlantılar sitede kırık kalmaz: kaynak→kaynak {@code /kaynak/x}, diğerleri GitHub; ölçüm yoksa betik yok. */
     @Test
     void sayfalardaGoreliBaglantiVeBetikYok() throws Exception {
-        List<String> yollar = new java.util.ArrayList<>(List.of("/dersler"));
-        for (Hafta h : icerik.haftalar()) {
-            yollar.add("/hafta/" + h.no());
-            h.gunler().forEach(g -> yollar.add("/hafta/" + h.no() + "/gun/" + g.gun()));
-        }
-        icerik.kaynaklar().forEach(k -> yollar.add("/kaynak/" + k.slug()));
+        List<String> yollar = tumYollar();
         Pattern goreli = Pattern.compile("href=\"(?!https?://|/|#)[^\"]*\"");
         for (String yol : yollar) {
             String html = sayfa(yol).getResponse().getContentAsString();

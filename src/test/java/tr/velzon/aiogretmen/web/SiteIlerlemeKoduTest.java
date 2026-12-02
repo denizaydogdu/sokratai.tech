@@ -48,6 +48,8 @@ class SiteIlerlemeKoduTest {
     private static final String OLMAYAN_ISTEYEN = "NNNNNNNNNNNNNNNNNNNNNb";
     private static final String BOZUK_ISTEYEN = "BBBBBBBBBBBBBBBBBBBBBz";
     private static final String KIRPMA = "PPPPPPPPPPPPPPPPPPPPPa";
+    private static final String SIFIRLAYAN = "SSSSSSSSSSSSSSSSSSSSSa";
+    private static final String KOMSU = "SSSSSSSSSSSSSSSSSSSSSb";
 
     @Autowired
     MockMvc mvc;
@@ -181,5 +183,50 @@ class SiteIlerlemeKoduTest {
         mvc.perform(post("/api/ziyaretci/geri-yukle").cookie(cerez(BOZUK_ISTEYEN))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"kod\":\"" + TARAYICI_A + "\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    private int say(String tablo, String kimlik) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM " + tablo + " WHERE kullanici_id = ?", Integer.class,
+                ZiyaretciKullaniciBaglami.ONEK + kimlik);
+    }
+
+    /**
+     * Faz 17.3 (Gizlilik §6): Sıfırla bu tarayıcıya bağlı her şeyi siler: ilerleme, AI kullanım kaydı ve
+     * ziyaretçi kaydı. Başkasınınki kalır. Çerez aynı kalır; kayıt yokken eski kod geri yüklenemez; sonraki
+     * yazma yeni bir kayıt açar ve uygulama sorunsuz çalışmaya devam eder.
+     */
+    @Test
+    void sifirlaZiyaretciKaydiniVeAiKullaniminiSilerSonrakiYazmaYeniKayitAcar() throws Exception {
+        gorevIsaretle(SIFIRLAYAN);
+        gorevIsaretle(KOMSU);
+        for (String k : List.of(SIFIRLAYAN, KOMSU)) {
+            jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES (?,'SOHBET','m')",
+                    ZiyaretciKullaniciBaglami.ONEK + k);
+        }
+        assertThat(satir(SIFIRLAYAN)).isEqualTo(1);
+
+        mvc.perform(post("/api/sifirla").cookie(cerez(SIFIRLAYAN)).with(csrf())).andExpect(status().isOk());
+
+        assertThat(satir(SIFIRLAYAN)).as("ziyaretçi kaydı silindi").isZero();
+        assertThat(say("ai_kullanim", SIFIRLAYAN)).as("AI kullanım kaydı silindi").isZero();
+        assertThat(say("gorev_ilerleme", SIFIRLAYAN)).isZero();
+        assertThat(satir(KOMSU)).as("başkasının kaydı kalır").isEqualTo(1);
+        assertThat(say("ai_kullanim", KOMSU)).isEqualTo(1);
+        assertThat(say("gorev_ilerleme", KOMSU)).isEqualTo(1);
+
+        // salt okuma kayıt açmaz; kod hâlâ aynı ama kayıt yokken başka tarayıcıda geri yüklenemez
+        mvc.perform(get("/api/program").cookie(cerez(SIFIRLAYAN)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].tamamlananGorev").value(0));
+        mvc.perform(get("/api/ziyaretci/kod").cookie(cerez(SIFIRLAYAN)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.kod").value(SIFIRLAYAN));
+        assertThat(satir(SIFIRLAYAN)).isZero();
+        assertThat(geriYukle(KOMSU, "{\"kod\":\"" + SIFIRLAYAN + "\"}").getResponse().getStatus())
+                .isEqualTo(422);
+
+        // sonraki yazma yeni kayıt açar
+        gorevIsaretle(SIFIRLAYAN);
+        assertThat(satir(SIFIRLAYAN)).isEqualTo(1);
+        mvc.perform(get("/api/program").cookie(cerez(SIFIRLAYAN)))
+                .andExpect(jsonPath("$[0].tamamlananGorev").value(1));
     }
 }

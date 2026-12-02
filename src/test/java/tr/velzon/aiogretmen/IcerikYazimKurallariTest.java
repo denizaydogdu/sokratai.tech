@@ -51,6 +51,9 @@ class IcerikYazimKurallariTest {
         assertThat(dosyalar).anyMatch(p -> p.startsWith(Path.of("content", "kaynaklar")));
         assertThat(dosyalar).anyMatch(p -> p.startsWith(Path.of("content", "hafta-01")));
         assertThat(dosyalar).anyMatch(p -> p.startsWith(Path.of("content", "prompt-atolyesi")));
+        // Faz 17.3: güven sayfaları (hakkında, gizlilik) da Türkçe yayın metnidir
+        assertThat(dosyalar).contains(Path.of("content", "sayfalar", "hakkinda.md"),
+                Path.of("content", "sayfalar", "gizlilik.md"));
         assertThat(dosyalar).anyMatch(p -> p.startsWith(Path.of("prompts")));
         assertThat(dosyalar).contains(Path.of("src", "main", "resources", "static", "index.html"));
         assertThat(dosyalar).anyMatch(p -> p.startsWith(Path.of("src", "main", "resources", "static", "error")));

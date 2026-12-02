@@ -47,4 +47,17 @@ class PromptFactoryTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("boyle-sablon-yok");
     }
+
+    /**
+     * Faz 17.3 (AI bildirimi): ortak sistem kimliği, sorulduğunda yapay zekâ olduğunu açıkça söyleme ve asla insan
+     * olduğunu iddia etmeme kuralını taşır; her AI çağrısının başına eklendiği için tüm işlemleri kapsar.
+     */
+    @Test
+    void sistemKimligiYapayZekaOldugunuSoylemeKuraliniTasir() {
+        String s = factory.doldur("sistem-kimlik", Map.of("hafta_icerik", "", "gun_icerik", "", "ilerleme_ozeti", "",
+                "hafiza", "", "kitaplar", "", "kaynaklar", ""));
+
+        assertThat(s).contains("## Kimliğin").contains("yapay zekâ (AI) öğretmen").contains("insan değilsin")
+                .contains("İnsan olduğunu asla söyleme");
+    }
 }

@@ -147,3 +147,23 @@ demekti; kazancı yok. Site birden çok örneğe çıkarsa bu karar yeniden aç�
 - AI maliyeti sitenin değil, sohbeti kullanan ziyaretçinin. Sunucuda kimsenin sırrı birikmez.
 - Çerez silinirse ilerleme kaybolur — ilerleme kodu ile hafifletilir.
 - Eski `kullanici`/`kullanici_token` tabloları mevcut veritabanında kalır; silinmeleri ayrı karar.
+
+## Ek (Faz 17.3, 2026-12-02): Sıfırla her şeyi siler, yetim taraması
+- Sitede "Sıfırla" artık `ai_kullanim` ve `ziyaretci` satırını da siler (Gizlilik sayfası §6; ayrı silme talebi
+  kanalı yok). Çerez kalır; sonraki yazma yeni satır açar.
+- Kişisel dizin denetimi `SifirlamaService`'e taşındı (Sıfırla düğmesi ve gece temizliği ortak): sitede
+  hafıza/rapor dizini silinemezse istisna → tüm işlem geri alınır, kullanıcı hata görür ve yeniden dener. Ziyaretçi
+  satırı silinip dizin kalsaydı dizin yetim kalırdı (temizlik satırdan yola çıkar).
+- **Yetim taraması:** Sıfırla commit edildikten sonra biten yavaş bir istek (sohbet, hafıza güncellemesi), satırı
+  olmayan kimliğe satır/dizin yazabilir. Gece temizliği 180 gün turundan sonra kullanıcı tablolarında satırı olup
+  `ziyaretci` satırı olmayan `z-` kimliklerini (`ZiyaretciRepo.yetimKimlikler`: UNION + NOT EXISTS, imleçli
+  partiler) bulur ve her birini tek işlemde siler (satırlar + dizinler). Yalnız ziyaretçi kimliği biçimindeki
+  kimlikler: sorguda `LIKE 'z-%'` + `LENGTH = 24`, serviste ayrıca çerez biçimi (`[A-Za-z0-9_-]{22}`); `yerel`,
+  öneksiz eski kimlikler ve `z-` ile başlayan e-posta gibi kimlikler hiç silinmez.
+- **Bekçi INSERT (yarış):** her yetimin işlemi `ziyaretci` satırı EKLEYEREK başlar (okuma değil). Satır varsa
+  (ziyaretçi arada geri geldi) birincil anahtar çakışır, işlem geri alınır, hiçbir şey silinmez. Eklenirse satır
+  commit'e kadar kilitli kalır: eşzamanlı bir yazmanın `dokun` INSERT'i bekler; silme (bekçi satırı dahil,
+  `kaldir`) commit edilince yeni satırı açar ve yazısı korunur. Silme ile yeni yazma iç içe geçmez. Dizinler SHA-256 özetiyle adlandığından dizin listesinden
+  gidilmez: satırı hiç olmayan bir dizin (sohbet satırı silindikten sonra biten hafıza yazımı) taranmaz; pencere
+  çok dar, kabul edildi.
+

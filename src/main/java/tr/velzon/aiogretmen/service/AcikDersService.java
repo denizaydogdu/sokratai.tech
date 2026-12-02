@@ -9,6 +9,8 @@ import org.commonmark.renderer.text.TextContentRenderer;
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
+import tr.velzon.aiogretmen.repo.SayfaRepo;
+import tr.velzon.aiogretmen.types.BilgiSayfasi;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
@@ -26,6 +28,8 @@ import java.util.regex.Pattern;
  *
  * <p>Ziyaretçi/ilerleme bilgisi YOK: haftalık kilit, görev durumu, quiz puanı uygulanmaz — her şey okunur. Quiz
  * cevapları yayımlanmaz (yalnız ders metni + görev metni).
+ *
+ * <p>Güven sayfaları (Faz 17.3: Hakkında, Gizlilik) {@code content/sayfalar}'dan gelir; yalnız {@link #BILGI_SAYFALARI}.
  *
  * <p>Markdown güvenliği ve bağlantı çözümü {@link MarkdownCizici}'de (uygulamadaki okuma paneli ve ders metniyle ortak).
  */
@@ -46,10 +50,33 @@ public class AcikDersService {
     private final KaynakRepo kaynakRepo;
     private final MarkdownCizici cizici;
 
-    public AcikDersService(ContentRepo contentRepo, KaynakRepo kaynakRepo) {
+    /**
+     * Yayımlanan güven sayfaları (Faz 17.3), bu sırayla: {@code content/sayfalar/<ad>.md} → {@code /<ad>}. Liste
+     * sabittir: dizine düşen başka bir dosya kendiliğinden sayfa olmaz (rotası {@code web/AcikDersController}'da
+     * tek tek tanımlı, çerezsiz yolu {@code config/TaramaYolu}'nda).
+     */
+    public static final List<String> BILGI_SAYFALARI = List.of("hakkinda", "gizlilik");
+    private final SayfaRepo sayfaRepo;
+
+    public AcikDersService(ContentRepo contentRepo, KaynakRepo kaynakRepo, SayfaRepo sayfaRepo) {
         this.contentRepo = contentRepo;
         this.kaynakRepo = kaynakRepo;
+        this.sayfaRepo = sayfaRepo;
         this.cizici = new MarkdownCizici(kaynakRepo);
+    }
+
+    /** @return dosyası olan güven sayfaları, {@link #BILGI_SAYFALARI} sırasıyla. */
+    public List<BilgiSayfasi> bilgiSayfalari() {
+        return BILGI_SAYFALARI.stream().map(sayfaRepo::bul).flatMap(Optional::stream).toList();
+    }
+
+    /** @return yalnız {@link #BILGI_SAYFALARI}'ndaki ad için (dosyası varsa) sayfa. */
+    public Optional<BilgiSayfasi> bilgiSayfasi(String ad) {
+        return BILGI_SAYFALARI.contains(ad) ? sayfaRepo.bul(ad) : Optional.empty();
+    }
+
+    public static String bilgiSayfasiYolu(String ad) {
+        return "/" + ad;
     }
 
     public List<Hafta> haftalar() {
@@ -114,6 +141,9 @@ public class AcikDersService {
 
     /** Boşlukları sadeleştirir; uzunsa sözcük sınırında keser ve {@code …} ekler. */
     public static String kirp(String metin, int sinir) {
+        if (sinir <= 0) {
+            return "";
+        }
         String s = metin == null ? "" : metin.replaceAll("\\s+", " ").strip();
         if (s.length() <= sinir) {
             return s;
@@ -143,8 +173,9 @@ public class AcikDersService {
     }
 
     /**
-     * @return {@code /dersler} + her hafta + her gün + her kaynak sayfası (ana sayfa HARİÇ — o SPA kabuğudur);
-     *         mülakat/atölye hiçbir zaman. {@code lastmod} yalnız kaynak metinlerinde (frontmatter {@code tarih});
+     * @return {@code /dersler} + her hafta + her gün + her kaynak sayfası + güven sayfaları (Faz 17.3; ana sayfa
+     *         HARİÇ — o SPA kabuğudur); mülakat/atölye hiçbir zaman. {@code lastmod} yalnız kaynak metinlerinde ve
+     *         güven sayfalarında (frontmatter {@code tarih});
      *         ders dosyalarının zamanı dağıtımda (git checkout / Docker COPY) ilerlediğinden yanıltıcı olurdu.
      */
     public List<SayfaYolu> sayfaYollari() {
@@ -159,14 +190,22 @@ public class AcikDersService {
         for (Kaynak k : kaynaklar()) {
             yollar.add(new SayfaYolu(kaynakYolu(k.slug()), kaynakTarihi(k).orElse(null)));
         }
+        for (BilgiSayfasi b : bilgiSayfalari()) {
+            yollar.add(new SayfaYolu(bilgiSayfasiYolu(b.ad()), isoTarih(b.tarih()).orElse(null)));
+        }
         return List.copyOf(yollar);
     }
 
     /** Kaynak tarihi: frontmatter {@code tarih} geçerli bir YYYY-AA-GG ise o; değilse yok. */
     public Optional<LocalDate> kaynakTarihi(Kaynak k) {
-        if (k.tarih() != null && ISO_TARIH.matcher(k.tarih()).matches()) {
+        return isoTarih(k.tarih());
+    }
+
+    /** Frontmatter tarihi geçerli bir YYYY-AA-GG ise o; değilse (boş, biçimsiz, takvimde yok) boş. */
+    public static Optional<LocalDate> isoTarih(String tarih) {
+        if (tarih != null && ISO_TARIH.matcher(tarih).matches()) {
             try {
-                return Optional.of(LocalDate.parse(k.tarih()));
+                return Optional.of(LocalDate.parse(tarih));
             } catch (DateTimeParseException e) {
                 // geçersiz takvim tarihi (ör. 2026-02-31) → lastmod yazılmaz
             }

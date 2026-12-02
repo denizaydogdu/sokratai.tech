@@ -2080,7 +2080,11 @@ function degerlendirmeKart(d) {
 
 /** Temiz başlangıç: ilerleme + sohbet + gönderim + quiz siler (kitaplar/vektör/içerik korunur). */
 async function sifirla() {
-  if (!confirm("Tüm ilerlemen, sohbet geçmişin ve AI'ın seninle ilgili notları SİLİNECEK.\n(Kitaplığın, dersler ve müfredat korunur.)\nEmin misin?")) return;
+  // Sitede (Faz 17.3, Gizlilik §6) Sıfırla bu tarayıcıya bağlı her şeyi siler: AI kullanım ve ziyaretçi kaydı dahil.
+  const soru = durum.site
+    ? "Bu tarayıcıya bağlı tüm verin sunucudan SİLİNECEK: ilerlemen, quiz sonuçların, sohbetlerin, AI'ın seninle ilgili notları, AI kullanım kaydın ve ziyaretçi kaydın.\nSilinen veri geri getirilemez. (Dersler korunur.)\nEmin misin?"
+    : "Tüm ilerlemen, sohbet geçmişin ve AI'ın seninle ilgili notları SİLİNECEK.\n(Kitaplığın, dersler ve müfredat korunur.)\nEmin misin?";
+  if (!confirm(soru)) return;
   try {
     await api("/api/sifirla", { method: "POST" });
     location.reload();
@@ -2096,7 +2100,9 @@ function sifirlaButonuEkle() {
   const btn = el("button", "sifirla-btn", "🔄 Sıfırla");
   btn.id = "sifirla-ac";
   btn.type = "button";
-  btn.title = "Temiz başlangıç: ilerleme ve sohbet verini siler (kitaplığın ve dersler korunur)";
+  btn.title = durum.site
+    ? "Temiz başlangıç: bu tarayıcıya bağlı tüm verini sunucudan siler (dersler korunur)"
+    : "Temiz başlangıç: ilerleme ve sohbet verini siler (kitaplığın ve dersler korunur)";
   btn.addEventListener("click", sifirla);
   kilavuz.parentNode.insertBefore(btn, kilavuz);
 }

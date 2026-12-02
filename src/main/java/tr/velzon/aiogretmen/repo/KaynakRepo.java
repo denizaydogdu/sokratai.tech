@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -66,24 +65,9 @@ public class KaynakRepo {
             throw new UncheckedIOException("kaynak okunamadı: " + dosya, e);
         }
 
-        Map<String, String> fm = new HashMap<>();
-        String govde = icerik;
-        if (icerik.startsWith("---")) {
-            int kapanis = icerik.indexOf("\n---", 3);
-            if (kapanis > 0) {
-                for (String satir : icerik.substring(3, kapanis).split("\n")) {
-                    int ayrac = satir.indexOf(':');
-                    if (ayrac > 0) {
-                        String deger = satir.substring(ayrac + 1).strip();
-                        if (deger.length() >= 2 && deger.startsWith("\"") && deger.endsWith("\"")) {
-                            deger = deger.substring(1, deger.length() - 1);
-                        }
-                        fm.put(satir.substring(0, ayrac).strip(), deger);
-                    }
-                }
-                govde = icerik.substring(kapanis + 4).strip();
-            }
-        }
+        Onbilgi.Ayrik ayrik = Onbilgi.ayir(icerik);
+        Map<String, String> fm = ayrik.alanlar();
+        String govde = ayrik.govde();
 
         List<Integer> etiketler = new ArrayList<>();
         for (String parca : fm.getOrDefault("etiketler", "").split(",")) {

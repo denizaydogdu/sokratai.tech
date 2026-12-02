@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
+import tr.velzon.aiogretmen.repo.SayfaRepo;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,7 +30,21 @@ class AcikDersServiceTest {
                 "---\nbaslik: \"İyi\"\ntarih: \"2026-07-10\"\netiketler: 1\n---\nGövde.");
         Files.writeString(kaynaklar.resolve("tarihsiz.md"), "---\nbaslik: \"Tarihsiz\"\netiketler: 2\n---\nGövde.");
         Files.writeString(kaynaklar.resolve("Kotu Ad.md"), "---\nbaslik: \"URL'siz\"\n---\nGövde.");
-        return new AcikDersService(new ContentRepo(kok), new KaynakRepo(kaynaklar));
+        Path sayfalar = Files.createDirectories(kok.resolve("sayfalar"));
+        Files.writeString(sayfalar.resolve("gizlilik.md"),
+                "---\nbaslik: \"Gizlilik\"\naciklama: \"A\"\ntarih: \"2026-12-02\"\n---\nGövde.");
+        Files.writeString(sayfalar.resolve("hakkinda.md"), "---\nbaslik: \"Hakkında\"\n---\nGövde.");
+        Files.writeString(sayfalar.resolve("taslak.md"), "---\nbaslik: \"Rotası yok\"\n---\nGövde.");
+        return new AcikDersService(new ContentRepo(kok), new KaynakRepo(kaynaklar), new SayfaRepo(sayfalar));
+    }
+
+    @Test
+    void kirpSifirYaDaNegatifSinirdaPatlamazBosDoner() {
+        // Codex incelemesi (Faz 17.3): sinir <= 0 iken substring(0, -1) StringIndexOutOfBounds fırlatıyordu
+        org.assertj.core.api.Assertions.assertThat(AcikDersService.kirp("bir metin", 0)).isEmpty();
+        org.assertj.core.api.Assertions.assertThat(AcikDersService.kirp("bir metin", -5)).isEmpty();
+        org.assertj.core.api.Assertions.assertThat(AcikDersService.kirp("", 0)).isEmpty();
+        org.assertj.core.api.Assertions.assertThat(AcikDersService.kirp("abc", 1)).isEqualTo("…");
     }
 
     @Test
@@ -62,10 +77,12 @@ class AcikDersServiceTest {
     void sayfaYollariDerslerHaftaGunVeUrlUygunKaynaklar() throws IOException {
         List<AcikDersService.SayfaYolu> yollar = servis().sayfaYollari();
         assertThat(yollar).extracting(AcikDersService.SayfaYolu::yol)
-                .containsExactly("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/iyi-kaynak", "/kaynak/tarihsiz");
-        // lastmod yalnız frontmatter tarihli kaynakta (ders dosya zamanı dağıtımda ilerler → yazılmaz)
+                .containsExactly("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/iyi-kaynak", "/kaynak/tarihsiz",
+                        "/hakkinda", "/gizlilik");
+        // lastmod yalnız frontmatter tarihli kaynakta/sayfada (ders dosya zamanı dağıtımda ilerler → yazılmaz);
+        // rotası olmayan sayfa dosyası (taslak.md) site haritasına girmez (Faz 17.3)
         assertThat(yollar).extracting(AcikDersService.SayfaYolu::sonDegisiklik)
-                .containsExactly(null, null, null, LocalDate.of(2026, 7, 10), null);
+                .containsExactly(null, null, null, LocalDate.of(2026, 7, 10), null, null, LocalDate.of(2026, 12, 2));
     }
 
     @Test
@@ -103,5 +120,19 @@ class AcikDersServiceTest {
                 .contains("href=\"" + AcikDersService.DEPO_URL + "src/A.java\"")
                 .contains("href=\"https://x.example\"")
                 .doesNotContain("javascript:");
+    }
+
+    /** Faz 17.3: güven sayfaları sabit sırayla (hakkında, gizlilik); dosyası olmayan atlanır, bilinmeyen dosya yok sayılır. */
+    @Test
+    void bilgiSayfalariSabitSirayla() throws IOException {
+        AcikDersService s = servis();
+        assertThat(s.bilgiSayfalari()).extracting("ad").containsExactly("hakkinda", "gizlilik");
+        assertThat(s.bilgiSayfasi("gizlilik")).hasValueSatisfying(b -> {
+            assertThat(b.baslik()).isEqualTo("Gizlilik");
+            assertThat(b.aciklama()).isEqualTo("A");
+            assertThat(b.govde()).isEqualTo("Gövde.");
+        });
+        assertThat(s.bilgiSayfasi("taslak")).isEmpty();
+        assertThat(AcikDersService.BILGI_SAYFALARI).containsExactly("hakkinda", "gizlilik");
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tr.velzon.aiogretmen.config.SiteAyarlari;
 import tr.velzon.aiogretmen.config.TaramaYolu;
 import tr.velzon.aiogretmen.service.AcikDersService;
+import tr.velzon.aiogretmen.types.BilgiSayfasi;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
@@ -34,6 +35,7 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>{@code /dersler} (program dizini), {@code /hafta/{n}}, {@code /hafta/{n}/gun/{g}}, {@code /kaynak/{slug}}</li>
  *   <li>{@code /llms.txt} (llmstxt.org biçimi) ve {@code /llms-full.txt} (tüm ders + kaynak metinleri, markdown)</li>
+ *   <li>Güven sayfaları (Faz 17.3): {@code /hakkinda}, {@code /gizlilik} ({@code content/sayfalar/*.md})</li>
  * </ul>
  * İçerik çalışırken değişmediğinden TÜM sayfalar açılışta bir kez üretilir (istekte yalnız sözlükten sunulur; bozuk
  * içerik açılışı düşürür). {@code APP_SITE_GA_OLCUM_KIMLIGI} ayarlıysa sayfalar harici {@code /s.js} ile sayfa
@@ -105,6 +107,16 @@ public class AcikDersController {
         return sun(AcikDersService.kaynakYolu(slug));
     }
 
+    @GetMapping(TaramaYolu.HAKKINDA)
+    public ResponseEntity<String> hakkinda() {
+        return sun(TaramaYolu.HAKKINDA);
+    }
+
+    @GetMapping(TaramaYolu.GIZLILIK)
+    public ResponseEntity<String> gizlilik() {
+        return sun(TaramaYolu.GIZLILIK);
+    }
+
     /** Açılışta üretilmiş sayfayı sunar; yoksa HTML 404. Yol yalnız sözlük anahtarıdır (dosya/şablon yolu değil). */
     private ResponseEntity<String> sun(String yol) {
         String html = sayfalar.get(yol);
@@ -124,6 +136,9 @@ public class AcikDersController {
         }
         for (Kaynak k : icerik.kaynaklar()) {
             m.put(AcikDersService.kaynakYolu(k.slug()), kaynakCiz(k));
+        }
+        for (BilgiSayfasi b : icerik.bilgiSayfalari()) {
+            m.put(AcikDersService.bilgiSayfasiYolu(b.ad()), bilgiSayfasiCiz(b));
         }
         return Map.copyOf(m);
     }
@@ -269,6 +284,32 @@ public class AcikDersController {
                 g.toString()));
     }
 
+    /**
+     * Güven sayfası (Faz 17.3): başlık frontmatter'dan h1 olur, gövde ortak {@code MarkdownCizici} ile çizilir
+     * (ham HTML kaçışlı, bağlantılar çözülür). schema.org: Hakkında {@code AboutPage}, diğerleri {@code WebPage}.
+     */
+    private String bilgiSayfasiCiz(BilgiSayfasi b) {
+        String yol = AcikDersService.bilgiSayfasiYolu(b.ad());
+        String aciklama = AcikDersService.kirp(b.aciklama().isBlank() ? icerik.ozet(b.govde(), ACIKLAMA_SINIRI)
+                : b.aciklama(), ACIKLAMA_SINIRI);
+        String govde = "<article class=\"acik-icerik\">\n<h1>" + AcikSayfa.kac(b.baslik()) + "</h1>\n"
+                + "<div class=\"oku-metin\">\n" + icerik.html(b.govde(), "content/sayfalar") + "</div>\n</article>\n";
+
+        Map<String, Object> ld = new LinkedHashMap<>();
+        ld.put("@context", "https://schema.org");
+        ld.put("@type", TaramaYolu.HAKKINDA.equals(yol) ? "AboutPage" : "WebPage");
+        ld.put("name", b.baslik());
+        ld.put("description", aciklama);
+        ld.put("inLanguage", "tr");
+        if (!temelUrl.isEmpty()) {
+            ld.put("url", temelUrl + yol);
+        }
+        AcikDersService.isoTarih(b.tarih()).ifPresent(t -> ld.put("dateModified", t.toString()));
+        ld.put("isPartOf", Map.of("@type", "WebSite", "name", AcikSayfa.SITE_ADI));
+        return sayfa(new AcikSayfa.Bilgi(b.baslik() + " | SokratAI", b.baslik(), aciklama, yol, "website", ld,
+                List.of(adim("SokratAI", "/"), adim(b.baslik(), yol)), govde));
+    }
+
     // ---------- llms.txt ----------
 
     @GetMapping(TaramaYolu.LLMS)
@@ -313,6 +354,11 @@ public class AcikDersController {
                 .append("vermez, sorularla ")
                 .append("öğrenciyi cevaba götürür. Sohbet için öğrenci kendi OpenRouter anahtarını kullanır ")
                 .append("(bring-your-own key); anahtar sunucuda saklanmaz.\n");
+        for (BilgiSayfasi b : icerik.bilgiSayfalari()) {
+            t.append("- [").append(mdBaglantiMetni(b.baslik())).append("](")
+                    .append(mutlak(AcikDersService.bilgiSayfasiYolu(b.ad()))).append("): ")
+                    .append(tekSatir(b.aciklama())).append('\n');
+        }
         return t.toString();
     }
 

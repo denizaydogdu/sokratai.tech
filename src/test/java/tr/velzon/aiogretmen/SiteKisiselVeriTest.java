@@ -230,6 +230,39 @@ class SiteKisiselVeriTest {
         assertThat(rapor(kullanici("sifir-a")).resolve("hafta-01.md")).hasContent("A rapor");
     }
 
+    /**
+     * Faz 17.3 incelemesi: sitede Sıfırla ziyaretçi satırını da siler. Kişisel hafıza dizini silinemezse dizin
+     * sahipsiz (yetim) kalmasın: işlem TÜMÜYLE geri alınır (satırlar kalır), kullanıcı hata görür ve yeniden dener.
+     */
+    @Test
+    void sifirlamaDiziniSilinemezseHicbirSeySilinmezYenidenDenenebilir() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeFalse("root".equals(System.getProperty("user.name")),
+                "chmod root'ta etkisiz");
+        Cookie c = ziyaretci("sifir-kilitli");
+        String id = kullanici("sifir-kilitli");
+        mvc.perform(post("/api/gorev/durum").cookie(c).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}")).andExpect(status().isOk());
+        jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES (?,'SOHBET','m')", id);
+        Path dizin = hafiza(id);
+        yaz(dizin.resolve("OGRENCI.md"), "profil");
+        var eski = Files.getPosixFilePermissions(dizin);
+        Files.setPosixFilePermissions(dizin, java.nio.file.attribute.PosixFilePermissions.fromString("r-xr-xr-x"));
+        try {
+            mvc.perform(post("/api/sifirla").cookie(c).with(csrf())).andExpect(status().isInternalServerError());
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id = ?", Integer.class, id))
+                    .as("ziyaretçi satırı kalır").isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_kullanim WHERE kullanici_id = ?", Integer.class,
+                    id)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM gorev_ilerleme WHERE kullanici_id = ?",
+                    Integer.class, id)).isEqualTo(1);
+        } finally {
+            Files.setPosixFilePermissions(dizin, eski);
+        }
+        mvc.perform(post("/api/sifirla").cookie(c).with(csrf())).andExpect(status().isOk());
+        assertThat(dizin).doesNotExist();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id = ?", Integer.class, id)).isZero();
+    }
+
     // ---------- ortak kitap/vektör deposu sitede kapalı ----------
 
     @Test

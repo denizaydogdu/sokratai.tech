@@ -8,12 +8,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import tr.velzon.aiogretmen.config.AppProperties;
+import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
+import tr.velzon.aiogretmen.config.ZiyaretciKullaniciBaglami;
 import tr.velzon.aiogretmen.repo.KullanimRepo;
 import tr.velzon.aiogretmen.repo.ZiyaretciRepo;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -22,6 +21,7 @@ import java.util.List;
 /**
  * Terk edilmiş ziyaretçi verisinin temizliği (Faz 10, ADR-0017): {@value #SAKLAMA_GUN} gündür gelmeyen
  * ziyaretçinin tüm verisi (ilerleme, gönderim, quiz, sohbet, mülakat, ai_kullanim, hafıza/rapor dizinleri) silinir.
+ * Ardından yetim taraması: ziyaretçi satırı olmayan {@code "z-"} kimliklerin satırları ve dizinleri (Faz 17.3).
  *
  * <p>ShedLock YOK: tek JVM çalışır ve iş idempotenttir — ziyaretçi başına tüm adımlar TEK işlemde olduğundan
  * ortada çöken bir tur (ya da silinemeyen kişisel dizin) her şeyi geri alır, sonraki gece aynı ziyaretçi yeniden
@@ -42,19 +42,16 @@ public class ZiyaretciTemizlikService {
     private final TransactionTemplate islem;
     private final Clock saat;
     private final int parti;
-    /** Ziyaretçi başına dizin açılan kökler: öğrenci hafızası + rapor önbelleği (servislerle aynı çözüm). */
-    private final List<Path> kisiselKokler;
 
     @Autowired
     public ZiyaretciTemizlikService(ZiyaretciRepo ziyaretciRepo, SifirlamaService sifirlamaService,
-                                    KullanimRepo kullanimRepo, PlatformTransactionManager islemYoneticisi,
-                                    AppProperties props) {
-        this(ziyaretciRepo, sifirlamaService, kullanimRepo, islemYoneticisi, props, Clock.systemUTC(), PARTI);
+                                    KullanimRepo kullanimRepo, PlatformTransactionManager islemYoneticisi) {
+        this(ziyaretciRepo, sifirlamaService, kullanimRepo, islemYoneticisi, Clock.systemUTC(), PARTI);
     }
 
     ZiyaretciTemizlikService(ZiyaretciRepo ziyaretciRepo, SifirlamaService sifirlamaService,
                              KullanimRepo kullanimRepo, PlatformTransactionManager islemYoneticisi,
-                             AppProperties props, Clock saat, int parti) {
+                             Clock saat, int parti) {
         this.ziyaretciRepo = ziyaretciRepo;
         this.sifirlamaService = sifirlamaService;
         this.kullanimRepo = kullanimRepo;
@@ -63,15 +60,17 @@ public class ZiyaretciTemizlikService {
         this.islem = new TransactionTemplate(islemYoneticisi);
         this.saat = saat;
         this.parti = parti;
-        this.kisiselKokler = List.of(Path.of(props.hafizaDir()),
-                Path.of(props.raporDir() == null ? RaporService.VARSAYILAN_RAPOR_DIR : props.raporDir()));
     }
 
     /**
      * Bir turun sonucu: {@code atlanan} = listeleme ile silme arasında geri dönen ziyaretçi (hata DEĞİL, verisi
      * korundu); {@code basarisiz} = silinemeyen, sonraki gece yeniden denenecek ziyaretçi.
      */
-    record TemizlikSonucu(int silinen, int atlanan, int basarisiz) {
+    record TemizlikSonucu(int silinen, int atlanan, int basarisiz, int yetim) {
+        /** Yetim taramasının sonucunu ekler ({@code basarisiz} toplanır). */
+        TemizlikSonucu ile(int yetimSilinen, int yetimBasarisiz) {
+            return new TemizlikSonucu(silinen, atlanan, basarisiz + yetimBasarisiz, yetim + yetimSilinen);
+        }
     }
 
     private enum SilmeSonucu { SILINDI, GERI_DONDU, BASARISIZ }
@@ -88,8 +87,8 @@ public class ZiyaretciTemizlikService {
     public void zamanlanmisTemizlik() {
         try {
             TemizlikSonucu s = temizleAyrintili();
-            log.info("Ziyaretçi temizliği tamam: {} ziyaretçi silindi, {} geri döndüğü için atlandı, {} başarısız",
-                    s.silinen(), s.atlanan(), s.basarisiz());
+            log.info("Ziyaretçi temizliği tamam: {} ziyaretçi silindi, {} geri döndüğü için atlandı, {} başarısız, "
+                    + "{} yetim kimlik temizlendi", s.silinen(), s.atlanan(), s.basarisiz(), s.yetim());
         } catch (RuntimeException e) {
             log.error("Ziyaretçi temizliği başarısız: {}", e.toString());
         }
@@ -133,15 +132,82 @@ public class ZiyaretciTemizlikService {
             log.warn("Ziyaretçi temizliği: {} silindi, {} başarısız (sonraki turda yeniden denenecek)", silinen,
                     basarisiz);
         }
-        return new TemizlikSonucu(silinen, atlanan, basarisiz);
+        return yetimleriTemizle(new TemizlikSonucu(silinen, atlanan, basarisiz, 0));
+    }
+
+    /**
+     * Yetim taraması (Faz 17.3 incelemesi): Sıfırla ziyaretçi satırını da siler; o commit'ten SONRA biten yavaş bir
+     * istek (sohbet, hafıza güncellemesi) satırı olmayan kimliğe yazabilir ve 180 gün turu onu hiç görmez (satırdan
+     * yola çıkar). Burada {@link ZiyaretciRepo#yetimKimlikler} ile bu kimlikler imleçli partilerle bulunur ve her
+     * biri TEK işlemde silinir: satırlar + hafıza/rapor dizini ({@link SifirlamaService}; dizin silinemezse işlem
+     * geri alınır, sonraki gece yeniden denenir). İşlem bir bekçi INSERT'iyle başlar
+     * ({@link ZiyaretciRepo#yetimBekcisiEkle}): arada geri dönen (satır açan) ziyaretçide çakışır ve hiçbir şey
+     * silinmez; eklenirse satır commit'e kadar kilitlidir, eşzamanlı yazma bekler. Yalnız ziyaretçi kimliği
+     * biçimindekiler ({@code "z-"} + 22 karakter; sorguda önek + uzunluk, burada {@link ZiyaretciCerezi#gecerliMi}):
+     * {@code yerel} ve eski girişli dönemin kimliklerine ({@code "z-ali@…"} dahil) dokunulmaz. Dizinler kimliğin SHA-256
+     * özetiyle adlandığından (geri çevrilemez) dizin listesinden değil, yalnız satırı olan yetimlerden gidilir.
+     */
+    private TemizlikSonucu yetimleriTemizle(TemizlikSonucu onceki) {
+        int silinen = 0;
+        int basarisiz = 0;
+        String sonId = "";
+        while (true) {
+            List<String> sayfa = ziyaretciRepo.yetimKimlikler(sonId, parti);
+            for (String id : sayfa) {
+                if (!ziyaretciKimligiMi(id)) {
+                    continue; // "z-" ile başlayan ama ziyaretçi biçiminde olmayan (ör. e-posta) kimliğe dokunma
+                }
+                switch (yetimSil(id)) {
+                    case SILINDI -> silinen++;
+                    case GERI_DONDU -> { }
+                    case BASARISIZ -> basarisiz++;
+                }
+            }
+            if (sayfa.size() < parti) {
+                break;
+            }
+            sonId = sayfa.get(sayfa.size() - 1);
+        }
+        if (basarisiz > 0) {
+            log.warn("Yetim taraması: {} kimlik temizlendi, {} başarısız (sonraki turda yeniden denenecek)", silinen,
+                    basarisiz);
+        }
+        return onceki.ile(silinen, basarisiz);
+    }
+
+    /** {@code "z-"} + geçerli çerez kimliği biçimi ({@link ZiyaretciCerezi#gecerliMi}). */
+    static boolean ziyaretciKimligiMi(String kullaniciId) {
+        return kullaniciId != null && kullaniciId.startsWith(ZiyaretciKullaniciBaglami.ONEK)
+                && ZiyaretciCerezi.gecerliMi(kullaniciId.substring(ZiyaretciKullaniciBaglami.ONEK.length()));
+    }
+
+    private SilmeSonucu yetimSil(String kullaniciId) {
+        try {
+            islem.executeWithoutResult(durum -> {
+                // Bekçi: okuma değil INSERT. Satır varsa (ziyaretçi geri geldi) çakışır → atla; yoksa satır bu işlemde
+                // kilitli kalır, sifirla() içindeki kaldir() onu da siler (eşzamanlı dokun commit'i bekler).
+                if (!ziyaretciRepo.yetimBekcisiEkle(kullaniciId, saat.instant())) {
+                    throw new GeriDondu();
+                }
+                sifirlamaService.sifirla(kullaniciId);
+                kullanimRepo.deleteByKullaniciId(kullaniciId);
+            });
+            return SilmeSonucu.SILINDI;
+        } catch (GeriDondu e) {
+            return SilmeSonucu.GERI_DONDU;
+        } catch (RuntimeException e) {
+            log.warn("Yetim kimlik silinemedi ({}…): {}", onEk(kullaniciId), e.toString());
+            return SilmeSonucu.BASARISIZ;
+        }
     }
 
     /**
      * Tek ziyaretçi, TEK okuma-yazma işlemi. Önce {@code ziyaretci} satırı YAŞ YENİDEN DENETLENEREK silinir
      * (son inceleme #2): {@code eskiler} ile bu an arasında geri dönen (son_gorulme tazelenen) ziyaretçide 0 satır
      * → işlem geri alınır, hiçbir veri ya da dosya silinmez; bu hata değildir (INFO, "atlanan"). Dosya silme
-     * {@link SifirlamaService} içinde hata yutar (yerel "temiz başlangıç" için doğru); burada kişisel hafıza/rapor
-     * dizini hâlâ duruyorsa istisna → işlem geri alınır, {@code ziyaretci} satırı kalır ve sonraki gece yeniden
+     * {@link SifirlamaService} içinde hata yutar (yerel "temiz başlangıç" için doğru); sitede ise kişisel
+     * hafıza/rapor dizini hâlâ duruyorsa {@link SifirlamaService} istisna atar (Faz 17.3'ten beri denetim orada,
+     * Sıfırla düğmesiyle ortak) → işlem geri alınır, {@code ziyaretci} satırı kalır ve sonraki gece yeniden
      * denenir (tech-debt #16).
      */
     private SilmeSonucu sil(String kullaniciId, Instant esik) {
@@ -151,11 +217,6 @@ public class ZiyaretciTemizlikService {
                     throw new GeriDondu();
                 }
                 sifirlamaService.sifirla(kullaniciId);
-                for (Path kok : kisiselKokler) {
-                    if (Files.exists(KisiselDizin.coz(kok, kullaniciId))) {
-                        throw new IllegalStateException("kişisel dizin silinemedi (" + kok.getFileName() + ")");
-                    }
-                }
                 kullanimRepo.deleteByKullaniciId(kullaniciId);
             });
             return SilmeSonucu.SILINDI;

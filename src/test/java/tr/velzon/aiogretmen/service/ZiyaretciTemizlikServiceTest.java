@@ -292,7 +292,7 @@ class ZiyaretciTemizlikServiceTest {
         var sonuc = assertTimeoutPreemptively(Duration.ofSeconds(10),
                 () -> servis(bozuk, kullanimRepo, 3).temizleAyrintili());
 
-        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(1, 0, 3));
+        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(1, 0, 3, 0));
         assertThat(ziyaretciRepo.varMi(arkadaki)).isFalse();
         assertThat(sifirKalan(arkadaki)).isTrue();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class)).isEqualTo(3);
@@ -318,7 +318,7 @@ class ZiyaretciTemizlikServiceTest {
         var sonuc = servis(sifirlamaYap(), kullanimRepo, ZiyaretciTemizlikService.PARTI).temizleAyrintili();
 
         // kalıntı #2: geri dönen ziyaretçi başarısızlık değil, ayrı sayılır
-        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(0, 1, 0));
+        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(0, 1, 0, 0));
         assertThat(ziyaretciRepo.varMi(ESKI)).isTrue();
         assertThat(say("gorev_ilerleme", ESKI)).isEqualTo(1);
         assertThat(say("sohbet_mesaj", ESKI)).isEqualTo(1);
@@ -352,14 +352,178 @@ class ZiyaretciTemizlikServiceTest {
         };
 
         assertThat(servis(sifirlamaYap(), kullanimRepo, 3).temizleAyrintili())
-                .isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(3, 1, 0));
+                .isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(3, 1, 0, 0));
 
         assertThat(ziyaretciRepo.varMi(a)).isTrue();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class)).isEqualTo(1);
     }
 
+    // ---------- yetim süpürme (Faz 17.3 incelemesi) ----------
+
+    private static final String YETIM = "z-YYYYYYYYYYYYYYYYYYYYYa";
+
+    /** Ziyaretçi satırı olmayan "z-" kimliğinin satırları (Sıfırla ile yarışan geç istek) ve hafıza dizini. */
+    private void yetimYaz(String id) throws Exception {
+        jdbc.update("INSERT INTO gorev_ilerleme (kullanici_id, hafta, gun, gorev_index, tamamlandi) VALUES (?,1,1,0,TRUE)", id);
+        jdbc.update("INSERT INTO sohbet_mesaj (kullanici_id, hafta, rol, icerik) VALUES (?,1,'ASSISTANT','x')", id);
+        jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES (?,'SOHBET','m')", id);
+        Path d = KisiselDizin.coz(hafizaKok, id);
+        Files.createDirectories(d);
+        Files.writeString(d.resolve("OGRENCI.md"), "geç yazılmış profil");
+    }
+
+    /**
+     * Sıfırla commit edildikten SONRA biten yavaş bir istek (sohbet, hafıza güncellemesi) ziyaretçi satırı olmayan
+     * bir kimliğe satır/dizin yazabilir. Gece temizliği bunları siler; satırı olan komşuya, yerel kullanıcıya ve
+     * "z-" önekli olmayan (eski girişli dönem) kimliklere dokunmaz.
+     */
+    @Test
+    void yetimSatirlarVeDiziniSilinirKomsuYerelVeOneksizKalir() throws Exception {
+        yetimYaz(YETIM);
+        veriYaz(YENI, 1);
+        jdbc.update("INSERT INTO sohbet_mesaj (kullanici_id, hafta, rol, icerik) VALUES ('yerel',1,'USER','x')");
+        jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES ('yerel','SOHBET','m')");
+        jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES ('a@ornek.com','SOHBET','m')");
+        Files.createDirectories(hafizaKok);
+        Files.writeString(hafizaKok.resolve("OGRENCI.md"), "yerel profil");
+
+        var sonuc = servis.temizleAyrintili();
+
+        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(0, 0, 0, 1));
+        assertThat(sifirKalan(YETIM)).isTrue();
+        assertThat(Files.exists(KisiselDizin.coz(hafizaKok, YETIM))).isFalse();
+        assertThat(ziyaretciRepo.varMi(YETIM)).as("yetim için satır açılmaz").isFalse();
+
+        assertThat(say("gorev_ilerleme", YENI)).isEqualTo(1);
+        assertThat(say("ai_kullanim", YENI)).isEqualTo(1);
+        assertThat(Files.exists(KisiselDizin.coz(hafizaKok, YENI).resolve("OGRENCI.md"))).isTrue();
+        assertThat(say("sohbet_mesaj", "yerel")).isEqualTo(1);
+        assertThat(say("ai_kullanim", "yerel")).isEqualTo(1);
+        assertThat(say("ai_kullanim", "a@ornek.com")).isEqualTo(1);
+        assertThat(hafizaKok.resolve("OGRENCI.md")).hasContent("yerel profil");
+    }
+
+    /**
+     * İkinci inceleme #1: "z-" ile başlayan ama ziyaretçi kimliği biçiminde OLMAYAN (giriş dönemi e-posta) kimlik
+     * yetim sayılmaz. Biri 24 karakter (SQL uzunluk süzgecinden geçer, Java biçim bekçisi durdurur), biri kısa.
+     */
+    @Test
+    void ziyaretciBicimindeOlmayanZOnekliKimlikKalir() throws Exception {
+        String uzun = "z-ali@firma-ornek.com.tr";   // 24 karakter, '@' ve '.' içerir
+        String kisa = "z-x@ornek.com";
+        for (String id : java.util.List.of(uzun, kisa)) {
+            jdbc.update("INSERT INTO sohbet_mesaj (kullanici_id, hafta, rol, icerik) VALUES (?,1,'USER','x')", id);
+            jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES (?,'SOHBET','m')", id);
+        }
+
+        var sonuc = servis.temizleAyrintili();
+
+        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(0, 0, 0, 0));
+        for (String id : java.util.List.of(uzun, kisa)) {
+            assertThat(say("sohbet_mesaj", id)).as(id).isEqualTo(1);
+            assertThat(say("ai_kullanim", id)).as(id).isEqualTo(1);
+        }
+        assertThat(ziyaretciRepo.yetimKimlikler("", 10)).as("kısa kimlik sorguya hiç girmez").doesNotContain(kisa);
+    }
+
+    /**
+     * İkinci inceleme #2: tarama ile silme arasında ziyaretçi geri gelip satır açarsa (dokun) hiçbir şey silinmez.
+     * İşlem başındaki bekçi INSERT birincil anahtarda çakışır → atlanır; ziyaretçi satırı ve verisi kalır.
+     */
+    @Test
+    void yetimAradaGeriGelirseHicbirSeySilinmez() throws Exception {
+        yetimYaz(YETIM);
+        ziyaretciRepo = new ZiyaretciRepo(jdbc) {
+            @Override
+            public java.util.List<String> yetimKimlikler(String sonId, int enCok) {
+                java.util.List<String> sonuc = super.yetimKimlikler(sonId, enCok);
+                dokun(YETIM, SIMDI); // ziyaretçi tam bu arada yazdı
+                return sonuc;
+            }
+        };
+
+        var sonuc = servis(sifirlamaYap(), kullanimRepo, ZiyaretciTemizlikService.PARTI).temizleAyrintili();
+
+        assertThat(sonuc).isEqualTo(new ZiyaretciTemizlikService.TemizlikSonucu(0, 0, 0, 0));
+        assertThat(ziyaretciRepo.varMi(YETIM)).isTrue();
+        assertThat(say("sohbet_mesaj", YETIM)).isEqualTo(1);
+        assertThat(say("ai_kullanim", YETIM)).isEqualTo(1);
+        assertThat(Files.exists(KisiselDizin.coz(hafizaKok, YETIM).resolve("OGRENCI.md"))).isTrue();
+    }
+
+    /**
+     * Denetim ile silme arasındaki pencere: "var mı?" okuması bayatlasa bile (burada hep "yok" der, satır ise var)
+     * silme yapılmaz; karar okumaya değil işlem içindeki bekçi INSERT'ine dayanır.
+     */
+    @Test
+    void bayatVarMiOkumasiSilmeyeYolAcmaz() throws Exception {
+        yetimYaz(YETIM);
+        ziyaretciRepo = new ZiyaretciRepo(jdbc) {
+            @Override
+            public java.util.List<String> yetimKimlikler(String sonId, int enCok) {
+                java.util.List<String> sonuc = super.yetimKimlikler(sonId, enCok);
+                dokun(YETIM, SIMDI);
+                return sonuc;
+            }
+
+            @Override
+            public boolean varMi(String kullaniciId) {
+                return false; // denetim anında henüz yoktu; satır hemen sonra açıldı
+            }
+        };
+
+        var sonuc = servis(sifirlamaYap(), kullanimRepo, ZiyaretciTemizlikService.PARTI).temizleAyrintili();
+
+        assertThat(sonuc.yetim()).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id = ?", Integer.class, YETIM))
+                .isEqualTo(1);
+        assertThat(say("sohbet_mesaj", YETIM)).isEqualTo(1);
+    }
+
+    /** Bekçi satırı silme işleminin içinde kalır: başarılı silmeden sonra ziyaretçi satırı yoktur. */
+    @Test
+    void yetimSilininceBekciSatiriKalmaz() throws Exception {
+        yetimYaz(YETIM);
+        assertThat(servis.temizleAyrintili().yetim()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class)).isZero();
+    }
+
+    /** Yetim kimlikler de imleçli partilerle gezilir (tech-debt #17): 3'lük partilerle 7 yetim tamamen silinir. */
+    @Test
+    void yetimlerPartiPartiSilinir() throws Exception {
+        for (int i = 1; i <= 7; i++) {
+            yetimYaz(String.format("z-Y%021d", i));
+        }
+        var sonuc = servis(sifirlamaYap(), kullanimRepo, 3).temizleAyrintili();
+
+        assertThat(sonuc.yetim()).isEqualTo(7);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_kullanim", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sohbet_mesaj", Integer.class)).isZero();
+    }
+
+    /** Yetimin dizini silinemezse satırları da kalır (işlem geri alınır), sonraki gece yeniden denenir. */
+    @Test
+    void yetimDiziniSilinemezseSatirlariKalir() throws Exception {
+        assumeFalse("root".equals(System.getProperty("user.name")), "chmod root'ta etkisiz");
+        yetimYaz(YETIM);
+        Path dizin = KisiselDizin.coz(hafizaKok, YETIM);
+        Set<PosixFilePermission> eski = Files.getPosixFilePermissions(dizin);
+        Files.setPosixFilePermissions(dizin, PosixFilePermissions.fromString("r-xr-xr-x"));
+        try {
+            var sonuc = servis.temizleAyrintili();
+            assertThat(sonuc.yetim()).isZero();
+            assertThat(sonuc.basarisiz()).isEqualTo(1);
+            assertThat(say("sohbet_mesaj", YETIM)).isEqualTo(1);
+            assertThat(say("ai_kullanim", YETIM)).isEqualTo(1);
+        } finally {
+            Files.setPosixFilePermissions(dizin, eski);
+        }
+        assertThat(servis.temizleAyrintili().yetim()).isEqualTo(1);
+        assertThat(sifirKalan(YETIM)).isTrue();
+    }
+
     private ZiyaretciTemizlikService servis(SifirlamaService sifirlama, KullanimRepo kullanim, int parti) {
-        return new ZiyaretciTemizlikService(ziyaretciRepo, sifirlama, kullanim, islemYoneticisi, props,
+        return new ZiyaretciTemizlikService(ziyaretciRepo, sifirlama, kullanim, islemYoneticisi,
                 Clock.fixed(SIMDI, ZoneOffset.UTC), parti);
     }
 
@@ -367,7 +531,7 @@ class ZiyaretciTemizlikServiceTest {
         HafizaService hafiza = new HafizaService(props, mock(OgretmenAiClient.class),
                 new PromptFactory(Path.of("prompts")), new JsonCevapParser(), () -> "yerel");
         return new SifirlamaService(ilerlemeRepo, gonderimRepo, quizSonucRepo, sohbetRepo, mulakatCevapRepo, hafiza,
-                mock(RaporService.class), () -> "yerel");
+                mock(RaporService.class), () -> "yerel", kullanimRepo, java.util.Optional.of(ziyaretciRepo), props);
     }
 
     private void veriYaz(String id, int gunOnce) throws Exception {
