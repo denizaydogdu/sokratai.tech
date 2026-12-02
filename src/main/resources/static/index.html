@@ -65,16 +65,26 @@
   </div>
 </noscript>
 
-<dialog id="kilavuz">
+<dialog id="kilavuz" aria-labelledby="kilavuz-baslik">
   <div class="kilavuz-icerik">
-    <h2>📖 Bu sayfa nasıl kullanılır?</h2>
+    <div class="kilavuz-ust">
+      <h2 id="kilavuz-baslik">📖 Bu sayfa nasıl kullanılır?</h2>
+      <button type="button" class="kilavuz-x" data-kilavuz-kapat aria-label="Kılavuzu kapat">✕</button>
+    </div>
     <!-- Moda özgü metin (Faz 10, ADR-0017): data-yalniz-yerel sitede gizlenir, data-yalniz-site yalnız sitede
-         açılır (app.js moduMetinleriUygula). -->
-    <p class="kilavuz-ozet" data-yalniz-yerel>Kısa özet: <strong>Dersi oku → Görevi AI öğretmenle üstünden geç
-      (öğretmen “geçtin” deyince sistem işaretler) → Takılınca Sohbet'te sor → Hafta bitince quiz + rapor</strong></p>
-    <p class="kilavuz-ozet" data-yalniz-site hidden>Kısa özet: <strong>Dersi oku → Görevi yap ve ✓ düğmesiyle kendin
-      işaretle → Hafta bitince quiz → sonraki hafta açılır.</strong> AI öğretmen isteğe bağlı: kendi OpenRouter
-      anahtarınla sohbet edebilirsin.</p>
+         açılır (app.js moduMetinleriUygula). Faz 17.2: görünen kısım 3 kısa adım, gerisi "Ayrıntılar"da katlı. -->
+    <ol class="kilavuz-adimlar">
+      <li><strong>Haftayı seç, dersi oku.</strong> Sol menüden haftayı, sonra gün kartını aç.</li>
+      <li data-yalniz-yerel><strong>Görevleri sırayla yap.</strong> Her görevi AI öğretmenle üstünden geç;
+        öğretmen “geçtin” deyince sistem işaretler. Takılınca sohbette sor.</li>
+      <li data-yalniz-site hidden><strong>Görevleri sırayla yap.</strong> Bitirdiğin görevi ✓ düğmesiyle kendin
+        işaretle. AI öğretmen isteğe bağlı: kendi OpenRouter anahtarınla sohbet edebilirsin.</li>
+      <li data-yalniz-yerel><strong>Haftayı quiz ve raporla kapat.</strong> %60 ve üstü alınca sonraki hafta açılır.</li>
+      <li data-yalniz-site hidden><strong>Haftayı quiz'le kapat.</strong> %60 ve üstü alınca sonraki hafta açılır.</li>
+    </ol>
+
+    <details class="kilavuz-ayrinti">
+    <summary>Ayrıntılar</summary>
 
     <h3>Ekranda ne ne demek?</h3>
     <p><strong>Hafta başlığı ve altındaki cümle</strong> → o haftanın hedefi: hafta bitince
@@ -148,8 +158,9 @@
     <p class="kilavuz-ritim">💡 Önerilen ritim: her sabah e-postadan önce 20 dakika
       (Richards &amp; Ford'un “20 dakika kuralı”). Bir günün dersini tek oturuşta bitirmek zorunda değilsin,
       kaldığın yerden devam et.</p>
+    </details>
 
-    <button class="btn" id="kilavuz-kapat">Anladım, başlayalım</button>
+    <button class="btn" id="kilavuz-kapat" type="button" data-kilavuz-kapat>Anladım, başlayalım</button>
   </div>
 </dialog>
 
@@ -200,16 +211,18 @@
     </details>
   </aside>
 
-  <main id="icerik">
+  <main id="icerik" tabindex="-1">
     <div class="panel" id="hafta-paneli">Yükleniyor…</div>
   </main>
 
   <div class="chat-aside">
-    <div class="chat-panel">
+    <div class="chat-panel" id="chat-panel" tabindex="-1" aria-label="AI Öğretmen sohbeti" role="region">
       <div class="chat-head">
         <span class="dot" id="chat-dot"></span>
         <span class="t">AI Öğretmen</span>
         <span class="s mono" id="chat-durum">…</span>
+        <!-- Yalnız sohbet dersin altına indiğinde görünür (style.css ≤ 1200 px), Faz 17.2 -->
+        <button type="button" class="btn-ikincil derse-don" id="derse-don" aria-label="Derse dön">↑ Derse dön</button>
       </div>
       <div class="chat-mesajlar" id="chat-mesajlar"></div>
       <div class="chat-giris">
@@ -221,6 +234,9 @@
   </div>
 
 </div>
+
+<!-- ≤ 1200 px'te sohbet paneli dersin altına düşer: bu sabit düğme panele götürür (app.js, Faz 17.2). -->
+<button type="button" class="ai-git" id="ai-git" aria-label="AI Öğretmen sohbetine git">💬 AI Öğretmen</button>
 
 <script src="app.js"></script>
 <script src="mulakat.js"></script>

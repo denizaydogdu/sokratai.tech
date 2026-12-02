@@ -85,10 +85,12 @@ function analitikOlay(ad, sayilar) {
 // ---------- analitik sonu ----------
 
 // ---------- sol menü (Faz 13) ----------
-// "Eğitim — Program Haritası" bölümü geniş ekranda (≥ 900 px) varsayılan AÇIK, dar ekranda kapalı. Kullanıcı
+// "Eğitim: Program Haritası" bölümü geniş ekranda (> 860 px) varsayılan AÇIK, dar ekranda kapalı. Kullanıcı
 // başlığa tıklayarak açıp kapatırsa seçimi hatırlanır (localStorage; erişilemezse yalnız varsayılan).
 const MENU_YERI = "aio.menuAcik";
-const MENU_GENIS_EKRAN = "(min-width: 900px)";
+// Eşik style.css'teki tek sütun kırılımıyla (max-width: 860px) AYNI olmalı (Faz 17.2): arada menü yanda durur.
+// "not all and (max-width)" = CSS kuralının tam tümleyeni: kesirli genişlikte (860.5 px) boşluk kalmaz.
+const MENU_GENIS_EKRAN = "not all and (max-width: 860px)";
 function menuKur() {
   const menu = document.getElementById("egitim-menu");
   if (!menu) return;
@@ -188,6 +190,18 @@ async function openRouterIleBaglan(hatirla) {
   window.location.assign(OPENROUTER_YETKI + "?callback_url=" + encodeURIComponent(geriDonus)
       + "&code_challenge=" + meydan + "&code_challenge_method=S256&state=" + encodeURIComponent(durumDegeri));
 }
+
+/** Açılış adresi derin bağ mı (Faz 17.2): ?hafta/?gun (herkese açık ders sayfasından) ya da OpenRouter dönüşü
+ *  (?code/?state). Bu durumda ilk ziyaret kılavuzu kendiliğinden açılmaz. code/state aşağıda URL'den silindiği
+ *  için adres betik yüklenirken, silinmeden ÖNCE okunur. */
+const DERIN_BAGLA_ACILDI = (() => {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    return ["hafta", "gun", "code", "state"].some((k) => p.has(k));
+  } catch (e) {
+    return false;
+  }
+})();
 
 /**
  * Sayfa açılışında (zaman uyumlu, analitik ve diğer isteklerden ÖNCE): URL'de ?code varsa code/state'i URL'den
@@ -318,6 +332,22 @@ function el(etiket, sinif, icerik) {
   if (icerik !== undefined) e.textContent = icerik;
   return e;
 }
+/** Tıklanan satır/başlık/şık = gerçek düğme (Faz 17.2): klavyeyle odaklanır, Enter/Boşluk tıklama üretir. */
+function dugme(sinif, icerik) {
+  const b = el("button", sinif, icerik);
+  b.type = "button";
+  return b;
+}
+/** Ekranda görünmeyen, ekran okuyucunun okuduğu ek metin (ör. kilit simgesinin anlamı). */
+function gizliMetin(metin) {
+  return el("span", "gizli-metin", metin);
+}
+/** Gün akordeonu: açık/kapalı sınıfı ve başlığın aria-expanded değeri birlikte. */
+function gunAcikYaz(gun, acik) {
+  gun.classList.toggle("open", acik);
+  const bas = gun.querySelector(":scope > .day-head");
+  if (bas) bas.setAttribute("aria-expanded", acik ? "true" : "false");
+}
 
 // ---------- lineer ilerleme kilidi (kullanıcı: adım adım) ----------
 /** Hafta "tamam" = tüm görevler bitti VE quiz ≥%60 geçildi. */
@@ -335,7 +365,7 @@ function haritaCiz() {
   const kok = document.getElementById("katman-haritasi");
   kok.innerHTML = "";
   // Hafta 1'den ÖNCE: kilitsiz "Başlangıç Kılavuzu" — diyagramlı program haritası (kaynak drawer'ında açılır)
-  const bas0 = el("div", "layer baslangic");
+  const bas0 = dugme("layer baslangic");
   bas0.append(el("span", "no mono", "📘"), el("span", "nm", "Başlangıç Kılavuzu"),
       el("span", "pct mono", "oku →"));
   bas0.title = "Önce bunu oku: bu eğitim neden var, 12 haftada ne öğreneceksin?";
@@ -343,7 +373,8 @@ function haritaCiz() {
       { slug: "00-baslangic-kilavuzu", baslik: "Başlangıç Kılavuzu: 12 Haftada AI Çağı Yazılım Mimarı" }));
   kok.appendChild(bas0);
   // Prompt Atölyesi — kilitsiz ayrı görünüm (Başlangıç Kılavuzu'nun altında; hafta/kilit mantığına dokunmaz)
-  const atolyeRow = el("div", "layer atolye" + (durum.gorunum === "atolye" ? " active" : ""));
+  const atolyeRow = dugme("layer atolye" + (durum.gorunum === "atolye" ? " active" : ""));
+  if (durum.gorunum === "atolye") atolyeRow.setAttribute("aria-current", "true");
   atolyeRow.append(el("span", "no mono", "🧪"), el("span", "nm", "Prompt Atölyesi"),
       el("span", "pct mono", "aç →"));
   atolyeRow.title = "Prompt (istem) yazma tekniklerini deneyerek öğren (kilitsiz alıştırmalar)";
@@ -352,13 +383,17 @@ function haritaCiz() {
   // kullanıcı tercihi: hafta 1 en üstte, hafta 12 en altta (okuma sırası)
   [...durum.ozetler].sort((a, b) => a.no - b.no).forEach((h) => {
     const acik = haftaAcikMi(h.no);
-    const kat = el("div", "layer" + (durum.gorunum === "program" && h.no === durum.aktifHafta ? " active" : "")
+    const aktif = durum.gorunum === "program" && h.no === durum.aktifHafta;
+    const kat = dugme("layer" + (aktif ? " active" : "")
         + (h.ilerlemeYuzde >= 100 ? " done" : "") + (acik ? "" : " kilitli"));
-    const dolgu = el("div", "fillbar");
+    if (aktif) kat.setAttribute("aria-current", "true");
+    const dolgu = el("span", "fillbar");
+    dolgu.setAttribute("aria-hidden", "true");
     dolgu.style.width = h.ilerlemeYuzde + "%";
     kat.append(dolgu, el("span", "no mono", "H" + String(h.no).padStart(2, "0")),
         el("span", "nm", h.baslik),
         el("span", "pct mono", acik ? (h.ilerlemeYuzde + "%") : "🔒"));
+    if (!acik) kat.append(gizliMetin(" (kilitli)"));
     kat.addEventListener("click", () => haftaSec(h.no)); // TÜM haftalar görüntülenebilir (içerik açık)
     if (!acik) kat.title = "İçeriği görebilirsin; görevler, değerlendirme ve quiz önceki haftayı bitirince açılır";
     kok.appendChild(kat);
@@ -413,7 +448,7 @@ function haftaCiz() {
       gunCiz(g, haftaKilitli ? false : (aktifGunIdx !== -1 && i > aktifGunIdx), haftaKilitli)));
   if (durum.acikGun) { // accordion: yalnız kullanıcının açtığı gün açık kalır (ilk açılışta hepsi kapalı)
     const acik = panel.querySelector(`.day[data-gun="${durum.acikGun}"]`);
-    if (acik) acik.classList.add("open");
+    if (acik) gunAcikYaz(acik, true);
   }
   panel.appendChild(kaynakBolumu(d.no)); // kaynaklar görevlerin ALTINDA + katlı — okuma HER zaman açık
   panel.appendChild(quizCiz(d, "STATIK", haftaKilitli || !gunlerBitti, haftaKilitli)); // hafta kilitli VEYA günler bitmedi → quiz kilitli
@@ -444,7 +479,7 @@ function kaynakBolumu(hafta) {
   });
 
   eslesen.forEach((k) => {
-    const satir = el("div", "kaynak-satir");
+    const satir = dugme("kaynak-satir");
     satir.append(el("span", "kaynak-ad", k.baslik),
         el("span", "kaynak-meta mono", `${k.yazar} · ${k.tarih}`));
     satir.addEventListener("click", () => { durum.okunanGorev = null; kaynakDrawerYukle(k); }); // browse (göreve bağlı değil)
@@ -644,7 +679,7 @@ function kaynakSecimDraweri() {
   d.querySelector(".oku-drawer-alt").innerHTML = "";
   const liste = el("div", "oku-secim-liste");
   adaylar.forEach((k) => {
-    const satir = el("div", "kaynak-satir");
+    const satir = dugme("kaynak-satir");
     satir.append(el("span", "kaynak-ad", k.baslik),
         el("span", "kaynak-meta mono", `${k.yazar} · ${k.tarih}`));
     satir.addEventListener("click", () => kaynakDrawerYukle(k)); // aynı drawer o kaynağı yükler
@@ -748,20 +783,24 @@ function gunCiz(g, kilitli = false, haftaKilitli = false) {
   const gun = el("div", "day" + (kilitli ? " gun-kilitli" : ""));
   gun.dataset.gun = g.gun; // görev barının "sonraki güne geç" butonu bu günü bulabilsin
   gun.dataset.gun = g.gun;
-  const bas = el("div", "day-head");
+  const bas = dugme("day-head");
+  bas.setAttribute("aria-expanded", "false");
+  if (kilitli) bas.setAttribute("aria-disabled", "true"); // odaklanır, title okunur; tıklama bir şey yapmaz
   const biten = g.gorevler.filter((t) => t.tamamlandi).length;
   const tumBitti = biten === g.gorevler.length && g.gorevler.length > 0;
   const stat = el("span", "dstat mono" + (tumBitti ? " done" : ""), `${biten}/${g.gorevler.length}`);
   bas.append(el("span", "dno mono", "GÜN " + g.gun), el("span", "dtitle", g.baslik), stat,
       el("span", "chev", kilitli ? "🔒" : "▶"));
+  bas.lastChild.setAttribute("aria-hidden", "true");
+  if (kilitli) bas.append(gizliMetin(" (kilitli)"));
   if (kilitli) bas.title = "Önce önceki günleri bitir";
   bas.addEventListener("click", () => {
     if (kilitli) return; // kilitli gün açılmaz
     const aciliyor = !gun.classList.contains("open");
     if (aciliyor && gun.parentElement) { // accordion: aynı anda tek gün açık — diğerlerini kapat
-      gun.parentElement.querySelectorAll(".day.open").forEach((d) => d.classList.remove("open"));
+      gun.parentElement.querySelectorAll(".day.open").forEach((d) => gunAcikYaz(d, false));
     }
-    gun.classList.toggle("open", aciliyor);
+    gunAcikYaz(gun, aciliyor);
     durum.acikGun = aciliyor ? g.gun : null;
     if (aciliyor) {
       const hNo = durum.detay ? durum.detay.no : durum.aktifHafta;
@@ -1407,11 +1446,15 @@ function quizCiz(d, tur = "STATIK", kilitli = false, haftaKilitli = false) {
     const q = el("div", "q");
     q.appendChild(el("div", "qt", `S${si + 1}. ${soru.soru}`));
     soru.secenekler.forEach((secenek, oi) => {
-      const opt = el("div", "opt", secenek);
+      const opt = dugme("opt", secenek);
+      opt.setAttribute("aria-pressed", "false");
       opt.addEventListener("click", () => {
         if (yerel.bitti) return;
         yerel.secimler[si] = oi;
-        q.querySelectorAll(".opt").forEach((o, i) => o.classList.toggle("secili", i === oi));
+        q.querySelectorAll(".opt").forEach((o, i) => {
+          o.classList.toggle("secili", i === oi);
+          o.setAttribute("aria-pressed", i === oi ? "true" : "false");
+        });
       });
       q.appendChild(opt);
     });
@@ -1442,8 +1485,9 @@ async function quizBitir(d, quizEl, btn, yerel, tur) {
     const hedef = d.quiz[si].dogruIndex;
     if (secim === hedef) dogru++;
     q.querySelectorAll(".opt").forEach((o, oi) => {
-      if (oi === hedef) o.classList.add("dogru");
-      else if (oi === secim) o.classList.add("yanlis");
+      // renk tek başına yetmez (Faz 17.2): sonuç ekran okuyucuya metinle de söylenir
+      if (oi === hedef) { o.classList.add("dogru"); o.append(gizliMetin(" (doğru cevap)")); }
+      else if (oi === secim) { o.classList.add("yanlis"); o.append(gizliMetin(" (senin cevabın, yanlış)")); }
     });
   });
 
@@ -2255,22 +2299,55 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
   }
 })();
 
-// Kullanım kılavuzu (ilk ziyarette kendiliğinden açılır)
+// Kullanım kılavuzu: ilk ziyarette kendiliğinden açılır; derin bağla gelende açılmaz (dersin önüne geçmesin).
+// "Görüldü" bayrağı açılınca değil KAPANINCA yazılır (Faz 17.2): üstteki ✕, alttaki düğme ve Escape aynı yoldan.
 (() => {
   const dlg = document.getElementById('kilavuz');
   const ac = document.getElementById('kilavuz-ac');
-  const kapat = document.getElementById('kilavuz-kapat');
-  if (!dlg || !ac || !kapat) return;
+  if (!dlg || !ac) return;
   ac.addEventListener('click', () => dlg.showModal());
-  kapat.addEventListener('click', () => dlg.close());
+  const gorulduYaz = () => {
+    try { localStorage.setItem('kilavuzGoruldu', '1'); } catch (e) { /* localStorage kapalıysa sessizce geç */ }
+  };
+  // düğmede eşzamanlı yazılır; 'close' olayı (Escape dahil) sonradan gelir ve aynı değeri yazar (eşgüçlü)
+  dlg.querySelectorAll('[data-kilavuz-kapat]').forEach((b) => b.addEventListener('click', () => { gorulduYaz(); dlg.close(); }));
+  dlg.addEventListener('close', gorulduYaz);
   // Metin moda göre seçilsin diye ilk açılış özellik bayraklarını bekler (sitede rapor paragrafı görünmesin)
   ozellikler.then((oz) => {
     moduMetinleriUygula(!!oz.site);
     try {
-      if (!localStorage.getItem('kilavuzGoruldu')) {
-        dlg.showModal();
-        localStorage.setItem('kilavuzGoruldu', '1');
-      }
+      if (!DERIN_BAGLA_ACILDI && !localStorage.getItem('kilavuzGoruldu') && !dlg.open) dlg.showModal();
     } catch (e) { /* localStorage kapalıysa sessizce geç */ }
   });
+})();
+
+// ≤ 1200 px'te sohbet paneli dersin altına düşer (Faz 17.2): sabit "AI Öğretmen" düğmesi panele götürür, paneldeki
+// "Derse dön" geri getirir. Görünürlük yalnız CSS'te (≤ 1200 px); panel ekrandayken düğme gizlenir (girdiyi örtmesin).
+(() => {
+  const git = document.getElementById('ai-git');
+  const don = document.getElementById('derse-don');
+  const panel = document.querySelector('.chat-panel');
+  const icerik = document.getElementById('icerik');
+  if (!git || !don || !panel || !icerik) return;
+  const azHareket = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const kaydirVeOdakla = (hedef, odak) => {
+    // yapışkan üst bar hedefin başını örtmesin: onun yüksekliği kadar yukarıda dur
+    const ust = document.querySelector('header');
+    const pay = (ust ? ust.getBoundingClientRect().height : 0) + 8;
+    const y = Math.max(0, hedef.getBoundingClientRect().top + window.scrollY - pay);
+    window.scrollTo({ top: y, behavior: azHareket() ? 'auto' : 'smooth' });
+    odak.focus({ preventScroll: true });
+  };
+  git.addEventListener('click', () => {
+    const girdi = document.getElementById('chat-girdi');
+    const anahtar = document.getElementById('anahtar-girdi');
+    const odak = girdi && !girdi.hidden && !girdi.disabled ? girdi : anahtar && anahtar.offsetParent ? anahtar : panel;
+    kaydirVeOdakla(panel, odak);
+  });
+  don.addEventListener('click', () => kaydirVeOdakla(icerik, icerik));
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((kayitlar) => {
+      kayitlar.forEach((k) => git.classList.toggle('panel-gorunur', k.isIntersecting));
+    }, { threshold: 0.25 }).observe(panel);
+  }
 })();

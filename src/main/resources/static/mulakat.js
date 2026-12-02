@@ -24,7 +24,7 @@ function mulakatHaritaCiz() {
   kok.innerHTML = "";
 
   // En üstte kilitsiz "Hatalı Cevaplar" satırı (app.js .layer.atolye deseni).
-  const tekrar = el("div", "layer atolye" + (durum.gorunum === "mulakat-tekrar" ? " active" : ""));
+  const tekrar = dugme("layer atolye" + (durum.gorunum === "mulakat-tekrar" ? " active" : ""));
   tekrar.append(el("span", "no mono", "❌"),
       el("span", "nm", `Hatalı Cevaplar (${durum.mulakatHataliSayi})`),
       el("span", "pct mono", "tekrar →"));
@@ -33,7 +33,7 @@ function mulakatHaritaCiz() {
   kok.appendChild(tekrar);
 
   // "Doğru Cevaplar" takip satırı — doğru cevapladıkça büyür (Hatalı'nın simetriği, yeşil).
-  const dogrular = el("div", "layer atolye dogrular" + (durum.gorunum === "mulakat-dogru" ? " active" : ""));
+  const dogrular = dugme("layer atolye dogrular" + (durum.gorunum === "mulakat-dogru" ? " active" : ""));
   dogrular.append(el("span", "no mono", "✅"),
       el("span", "nm", `Doğru Cevaplar (${durum.mulakatDogruSayi})`),
       el("span", "pct mono", "göster →"));
@@ -57,7 +57,7 @@ function mulakatHaritaCiz() {
     const toplam = alan.konular.length;
     const biten = alan.konular.filter((k) => durum.mulakatBitenKonu[alan.slug + "/" + k.slug]).length;
     const done = toplam > 0 && biten === toplam;
-    const row = el("div", "layer"
+    const row = dugme("layer"
         + (durum.gorunum === "mulakat" && durum.mulakatAktifAlan === alan.slug ? " active" : "")
         + (done ? " done" : ""));
     row.append(el("span", "no mono", "💼"),
@@ -172,7 +172,8 @@ async function mulakatAlanSec(alanSlug) {
 function mulakatKonuCiz(alanSlug, k, nesil) {
   const kart = el("div", "day");
   kart.dataset.konu = k.slug;
-  const bas = el("div", "day-head");
+  const bas = dugme("day-head"); // klavyeyle açılır (Faz 17.2, app.js gunCiz ile aynı)
+  bas.setAttribute("aria-expanded", "false");
   const stat = el("span", "dstat mono");
   mulakatKonuRozetYaz(stat, alanSlug, k);
   // Konu numarası (frontmatter `sira`) başlıkta görünür: çalışma planları konuya numarayla
@@ -185,9 +186,9 @@ function mulakatKonuCiz(alanSlug, k, nesil) {
   bas.addEventListener("click", async () => {
     const aciliyor = !kart.classList.contains("open");
     if (aciliyor && kart.parentElement) { // accordion: aynı anda tek konu açık
-      kart.parentElement.querySelectorAll(".day.open").forEach((d) => d.classList.remove("open"));
+      kart.parentElement.querySelectorAll(".day.open").forEach((d) => gunAcikYaz(d, false));
     }
-    kart.classList.toggle("open", aciliyor);
+    gunAcikYaz(kart, aciliyor);
     if (!aciliyor || yuklendi) return;
     yuklendi = true;
     govde.innerHTML = "";
@@ -268,10 +269,20 @@ function mulakatSoruCiz(soru, baglam = {}, sira) {
   const q = el("div", "q");
   const sikElemanlari = [];
   (soru.secenekler || []).forEach((secenek, oi) => {
+    // <button> DEĞİL (Faz 17.2 incelemesi): soru + şık + açıklama sürükleyerek seçilip AI'ya yapıştırılır; düğme
+    // içinde seçim başlamaz/olmaz. Seçilebilir div + role/tabindex + Enter/Boşluk ile klavyeden de cevaplanır.
     const opt = el("div", "opt", secenek);
+    opt.setAttribute("role", "button");
+    opt.tabIndex = 0;
+    opt.setAttribute("aria-pressed", "false");
     sikElemanlari.push(opt);
     // aciklamaEl aşağıda tanımlı; tıklama SONRADAN çalışır (TDZ yok) → o an atanmış olur.
     opt.addEventListener("click", () => mulakatCevapla(soru, oi, wrap, sikElemanlari, aciklamaEl, baglam, durumEl));
+    opt.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault(); // Boşluk sayfayı kaydırmasın
+      if (!ev.repeat) opt.click();
+    });
     q.appendChild(opt);
   });
 
@@ -307,7 +318,8 @@ function mulakatSonucBoya(sonuc, wrap, sikElemanlari, aciklamaEl, durumEl) {
     o.querySelectorAll(".opt-not").forEach((n) => n.remove()); // varsa "← önceki cevabın" etiketi
     if (i === sonuc.dogruIndex) o.classList.add("dogru");
     else if (i === sonuc.secilenIndex) o.classList.add("yanlis");
-    else o.classList.add("pasif"); // diğer tüm şıklar sönük + tıklanamaz
+    else { o.classList.add("pasif"); o.setAttribute("aria-disabled", "true"); } // diğer şıklar sönük + tıklanamaz
+    o.setAttribute("aria-pressed", i === sonuc.secilenIndex ? "true" : "false");
     // Şıka özel statik AI notu KENDİ şıkkında kalır (textContent — innerHTML değil).
     const not = sonuc.siklar && sonuc.siklar[i] && sonuc.siklar[i].aiNot;
     if (not) o.appendChild(el("span", "aciklama", "🤖 " + not));
@@ -339,7 +351,10 @@ async function mulakatCevapla(soru, secilenIndex, wrap, sikElemanlari, aciklamaE
   if (wrap.dataset.gonderiliyor || wrap.classList.contains("bitti")) return;
   wrap.dataset.gonderiliyor = "1";
   const nesil = mulakatNesli;
-  sikElemanlari.forEach((o, i) => o.classList.toggle("secili", i === secilenIndex));
+  sikElemanlari.forEach((o, i) => {
+    o.classList.toggle("secili", i === secilenIndex);
+    o.setAttribute("aria-pressed", i === secilenIndex ? "true" : "false");
+  });
   try {
     const sonuc = await api("/api/mulakat/cevap", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -362,7 +377,7 @@ async function mulakatCevapla(soru, secilenIndex, wrap, sikElemanlari, aciklamaE
       setTimeout(() => { if (wrap.parentElement) wrap.remove(); mulakatTekrarBosMu(); }, 1200);
     }
   } catch (h) {
-    sikElemanlari.forEach((o) => o.classList.remove("secili"));
+    sikElemanlari.forEach((o) => { o.classList.remove("secili"); o.setAttribute("aria-pressed", "false"); });
     alert("Cevap gönderilemedi: " + h.message);
   } finally {
     delete wrap.dataset.gonderiliyor; // başarı → 'bitti' zaten kilitler; hata → yeniden denenebilir

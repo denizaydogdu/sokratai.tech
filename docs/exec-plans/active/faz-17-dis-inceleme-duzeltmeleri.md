@@ -129,3 +129,15 @@ dersleri ve Kubernetes laboratuvarı zaten ertelendi.
   bağlantısı aynı panelde açılır.
 - İçerik fazları: doğrulama betiği + yazım testi + olgu kontrolü ajanı.
 - Her faz sonu: commit (kod/içerik ayrı) → push (sızıntı taraması) → Dokploy Redeploy → canlı kontrol → vault.
+
+## İlerleme
+- [x] 17.1 (2026-12-02): `88cbb93` canlıda. Drawer bağlantıları `MarkdownCizici` ile `/kaynak/<slug>`, aynı panelde açılır, geri dönüş;
+  `javascript:`/güvensiz SVG uygulama içi yolda da temizlenir; devam düğmesi quiz'i sayar; ilerleme metni düzeltildi. 552 test.
+- [x] 17.2 (2026-12-02): klavye (button öğeleri, aria), görünür odak, kırılım 860 tek değer, ≤1200px "AI Öğretmen" düğmesi,
+  kılavuz (üstte kapat, kapanınca bayrak, derin bağda açılmaz, kısaltıldı), kilitli öğeler AA. Mülakat şıkları seçilebilir div
+  (role=button) kaldı: soru+şık kopyalama iş akışı. qa-code-reviewer: 1 önemli + 4 küçük bulgu kapandı. 564 test, 31 Playwright.
+- [x] 17.5 + 17.6 içerik: 6 yeni metin (Hafta 1–4 görsel özet, DDD stratejik tasarım, terim sözlüğü), FoSA soruları özgün,
+  ajan güvenliği (Hafta 4 Gün 4 + ASI01–10 tablosu), mevzuat güncel durum (Omnibus 2026/1744), atıflar, rubrik, depo bağlantısı,
+  yazarın kişisel izleri ve gerçek adı örnekten çıkarıldı. Bağımsız olgu kontrolü: yüksek önemde hata yok, bulgular düzeltildi.
+  Kaynak 43 → 49, sitemap 123.
+- [ ] 17.3 hakkında + gizlilik (metin kullanıcıya gösterilmeden yayın YOK) · [ ] 17.4 SEO/okuma deneyimi

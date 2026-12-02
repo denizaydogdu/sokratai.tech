@@ -18,7 +18,8 @@
   --radius-sm: 8px;      /* küçük öğeler */
   --shadow-sm: 0 1px 2px rgba(16,24,40,.05);
   --shadow-md: 0 4px 12px -2px rgba(16,24,40,.08);
-  --focus: 0 0 0 3px rgba(79,70,229,.12);
+  --focus: 0 0 0 3px rgba(79,70,229,.12); /* yalnız yumuşak hale; GÖRÜNÜR odak = --odak-renk outline (Faz 17.2) */
+  --odak-renk: #4338CA;  /* beyaz/açık zeminde 8:1'in üstünde: odak halkası (WCAG 2.4.7, 1.4.11) */
   --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
@@ -81,6 +82,12 @@ aside { position: sticky; top: 96px; align-self: start; }
 .layer.active { border-color: var(--amber); }
 .layer.baslangic { border-style: dashed; border-color: var(--amber); background: rgba(199,122,23,.07); margin-bottom: 4px; }
 .layer.baslangic .no { font-size: 15px; width: auto; }
+/* satırlar <button> (Faz 17.2): tarayıcı düğme görünümü sıfırlanır, görünüm değişmez.
+   :where() = sıfır özgüllük: sınıf kuralları (.opt font-size vb.) üstün kalır. */
+:where(button.layer, button.day-head, button.opt, button.kaynak-satir) {
+  font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; text-align: left; width: 100%;
+  background: transparent; border: 0;
+}
 .layer.baslangic .pct { color: var(--amber); }
 .layer .fillbar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(37,128,76,.10); z-index: 0; transition: width .4s ease; }
 .layer > * { position: relative; z-index: 1; }
@@ -168,7 +175,7 @@ aside { position: sticky; top: 96px; align-self: start; }
   padding: 10px 18px; cursor: pointer; transition: background .15s, box-shadow .15s;
 }
 .btn:hover { background: var(--primary-hover); }
-.btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.btn:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
 .btn:disabled { background: var(--line-soft); color: var(--muted); cursor: not-allowed; }
 .quiz-sonuc { font-weight: 700; font-size: 15px; margin-top: 10px; }
 .quiz-sonuc.gecti { color: var(--green); }
@@ -285,6 +292,14 @@ aside { position: sticky; top: 96px; align-self: start; }
 .kilavuz-ozet{background:#eef4ff;border-radius:8px;padding:8px 12px;font-size:13px}
 .kilavuz-ritim{background:#fff7ea;border-radius:8px;padding:8px 12px;margin-top:14px}
 #kilavuz-kapat{margin-top:16px;width:100%}
+.kilavuz-ust{display:flex;align-items:flex-start;gap:12px}
+.kilavuz-ust h2{flex:1}
+.kilavuz-x{flex-shrink:0;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--ink);
+  color:var(--paper);font-size:16px;line-height:1;cursor:pointer}
+.kilavuz-x:hover{background:var(--line-soft)}
+.kilavuz-adimlar{margin:6px 0 4px 22px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5;color:#33415e}
+.kilavuz-ayrinti{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+.kilavuz-ayrinti > summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--cyan);padding:4px 0}
 #kilavuz-ac{white-space:nowrap;margin-left:16px}
 .ipucu{font-size:12px;color:#5b6b8c;background:#f4f7fd;border-left:3px solid #c3d4f5;
   border-radius:0 8px 8px 0;padding:6px 10px;margin:6px 0 10px;line-height:1.5}
@@ -380,7 +395,7 @@ body.oku-acik { overflow: hidden; }
 .aktif-gorev-tamam:disabled { opacity: .7; cursor: default; }
 
 /* ---------- sıralı görev kilidi ---------- */
-.task.task-kilitli { opacity: .45; }
+.task.task-kilitli { color: var(--muted); border-style: dashed; }
 .task.task-kilitli:hover { background: none; border-color: var(--line-soft); }
 .task.task-aktif { border-color: var(--primary); background: var(--primary-soft); }
 .task-aksiyon:disabled { opacity: .5; cursor: not-allowed; }
@@ -389,9 +404,12 @@ body.oku-acik { overflow: hidden; }
 .simdi-rozet { font-size: 10px; font-family: var(--mono); color: var(--primary); background: #fff; border: 1px solid var(--primary); border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0; }
 
 /* ---------- lineer kilit: hafta / gün / quiz ---------- */
-.layer.kilitli { opacity: .45; cursor: not-allowed; }
+/* Kilitli satırlar AA karşıtlıkta (Faz 17.2): saydamlık yerine kesikli kenar + ikincil metin rengi (#64748B, 4.7:1)
+   + kilit simgesi; ekran okuyucuya "(kilitli)" metni gider. İçerik görüntülenebilir: tıklanabilir kalır. */
+.layer.kilitli { border-style: dashed; }
+.layer.kilitli .nm, .layer.kilitli .no { color: var(--muted); }
 .layer.kilitli:hover { transform: none; }
-.day.gun-kilitli { opacity: .5; }
+.day.gun-kilitli .day-head { color: var(--muted); background: var(--ink-2); }
 .day.gun-kilitli .day-head { cursor: not-allowed; }
 .quiz-kilit { color: var(--muted); background: var(--line-soft); border-radius: 8px; padding: 12px 14px; font-size: 13px; margin-top: 4px; }
 
@@ -596,7 +614,7 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .anahtar-kaldir { font-family: var(--sans); font-size: 12px; color: var(--muted); background: transparent; border: 0;
   border-radius: var(--radius-sm); padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 .anahtar-kaldir:hover { color: var(--red); background: rgba(190,68,51,.07); }
-.anahtar-kaldir:focus-visible { outline: none; box-shadow: var(--focus); }
+.anahtar-kaldir:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
 
 /* "Okudum ✓ / Yaptım ✓ / Tartıştım ✓": görevi kendin işaretleme düğmesi (tamamlanma rengi) */
 .task-aksiyon.task-isaretle { background: var(--ink-2); color: var(--green); border-color: var(--green); }
@@ -651,3 +669,36 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .acik-gezinme { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
 .acik-alt { max-width: 860px; margin: 0 auto; padding: 18px 16px 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .acik-alt p { margin: 4px 0; }
+
+/* ---------- Faz 17.2: erişilebilirlik ve mobil ---------- */
+/* Görünür odak halkası: klavyeyle gezen herkes nerede olduğunu görsün (yalnız :focus-visible; fare tıklamasında yok). */
+:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
+/* taşmayı gizleyen kapların (.day overflow:hidden) içindeki başlıkta halka içeride çizilir */
+.day-head:focus-visible { outline-offset: -3px; }
+/* outline:none veren girdiler (:focus kuralları) klavye odağında da halkayı gösterir */
+.chat-giris textarea:focus-visible, .kitap-arac input[type="text"]:focus-visible, .calisma-girdi:focus-visible,
+.atolye-girdi:focus-visible, .anahtar-girdi:focus-visible, .kod-deger:focus-visible {
+  outline: 2px solid var(--odak-renk); outline-offset: 1px;
+}
+/* programla odaklanan kaplar (Derse dön / AI Öğretmen hedefi) halka çizmez: hedef zaten ekrana kaydırılır */
+#icerik:focus, #chat-panel:focus { outline: none; }
+
+/* yalnız ekran okuyucu için metin */
+.gizli-metin { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* sohbet dersin altındayken: sabit "AI Öğretmen" düğmesi ve paneldeki "Derse dön" (görünürlük ≤ 1200 px kuralında) */
+.ai-git { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 40; align-items: center; gap: 6px;
+  min-height: 48px; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--primary); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(16,24,40,.25);
+  transition: opacity .15s; }
+.ai-git:hover { background: var(--primary-hover); }
+.ai-git.panel-gorunur { visibility: hidden; } /* panel ekrandayken: görünmez ve Tab sırasından çıkar */
+.chat-head .derse-don { display: none; margin-left: 8px; white-space: nowrap; }
+.chat-head .t { white-space: nowrap; }
+/* ≤ 1200 px: sohbet paneli dersin altına iner (yukarıdaki YERLEŞİM kuralı); düğmeler aynı eşikte görünür */
+@media (max-width: 1200px) {
+  body { padding-bottom: 80px; } /* sabit düğme içeriğin son satırını örtmesin */
+  .ai-git { display: inline-flex; }
+  .chat-head .derse-don { display: inline-block; }
+}

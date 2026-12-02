@@ -22,7 +22,7 @@ sunulabilir (yalnız yerel kullanım; site moduyla birlikte açılamaz); bu modd
 modeli çağırmaz, muhakemeyi bağlanan istemci (ör. Claude Code) yapar.
 
 Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 statik quiz sorusu**,
-**43 Türkçe çalışma metni** ve **8 kategoride 65 alıştırmalı bir Prompt Atölyesi**.
+**49 Türkçe çalışma metni** ve **8 kategoride 65 alıştırmalı bir Prompt Atölyesi**.
 
 ---
 
@@ -707,7 +707,7 @@ content/
 ├── hafta-01/ … hafta-12/
 │   ├── hafta.md               # hafta frontmatter'ı + statik quiz
 │   └── gun-1.md … gun-5.md    # gün dersi + görevler
-├── kaynaklar/                 # 43 Türkçe çalışma metni
+├── kaynaklar/                 # 49 Türkçe çalışma metni
 ├── prompt-atolyesi/           # 8 atölye kategorisi (01-…08-*.md)
 └── mulakat/                   # mülakat modülünün içeriği (modül kapalıyken okunmaz)
 ```
@@ -1120,8 +1120,8 @@ yetkilidir) — ADR-0017.
 ./mvnw -Dtest='DegerlendirmeServiceTest#*' test # bir sınıfın tüm metotları (desen örneği)
 ```
 
-- `./mvnw clean verify` şu an **552 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
-  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **19 Playwright gerçek tarayıcı testi** koşar
+- `./mvnw clean verify` şu an **564 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
+  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **31 Playwright gerçek tarayıcı testi** koşar
   (`OnYuzDavranisTest`, ADR-0021; Chromium kurulu olmalı — kurulu değilse CI'da hata verir).
 - Testler katman katman düzenlenmiştir: `ai/` (prompt doldurma, JSON ayrıştırma, anlam araması),
   `repo/` (içerik ve atölye ayrıştırıcıları, kullanım sorguları, şema taşınabilirliği), `service/`

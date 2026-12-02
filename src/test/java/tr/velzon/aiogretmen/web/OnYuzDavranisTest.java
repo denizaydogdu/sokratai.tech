@@ -60,6 +60,11 @@ class OnYuzDavranisTest {
             + "-Dexec.args=\"install chromium\" -Dexec.classpathScope=test";
     static final int MASAUSTU_GENISLIK = 1280;
     static final int DAR_GENISLIK = 600;
+    /** Tek kırılım (Faz 17.2): ≤ 860 px tek sütun; 861 px ve üstünde sol menü yanda ve varsayılan açık. */
+    static final int ESIK_USTU_GENISLIK = 880;
+    static final int MOBIL_GENISLIK = 390;
+    /** 861-1200 px: sol menü yanda ama sohbet paneli dersin ALTINA iner (style.css ≤ 1200 px kuralı). */
+    static final int TABLET_GENISLIK = 1024;
     static final String TEST_ANAHTARI = "sk-or-v1-" + "0123456789abcdef".repeat(4);
 
     private static Playwright playwright;
@@ -127,11 +132,18 @@ class OnYuzDavranisTest {
 
     /** Yeni ziyaretçi (yeni çerezler/depo) + verilen genişlikte sayfa. Kılavuz ilk ziyarette açılmasın. */
     private void sayfaAc(int genislik) {
+        sayfaAc(genislik, true);
+    }
+
+    /** {@code kilavuzGorulmus=false}: gerçekten ilk kez gelen ziyaretçi (kılavuz bayrağı yok). */
+    private void sayfaAc(int genislik, boolean kilavuzGorulmus) {
         if (baglam != null) {
             baglam.close();
         }
         baglam = tarayici.newContext(new Browser.NewContextOptions().setViewportSize(genislik, 900));
-        baglam.addInitScript("try { localStorage.setItem('kilavuzGoruldu', '1'); } catch (e) {}");
+        if (kilavuzGorulmus) {
+            baglam.addInitScript("try { localStorage.setItem('kilavuzGoruldu', '1'); } catch (e) {}");
+        }
         // Gerçek ağ YOK: kendi sunucumuz dışındaki her istek kaydedilir ve kesilir (özel route'lar sonra eklenir,
         // Playwright son ekleneni önce dener).
         baglam.route(u -> !u.startsWith(taban()), r -> {
@@ -204,7 +216,7 @@ class OnYuzDavranisTest {
     @Test
     void masaustundeMenuVarsayilanAcikVeKapatmaHatirlanir() {
         anaSayfa("/");
-        assertThat(menuAcik()).as("≥ 900 px: varsayılan açık").isTrue();
+        assertThat(menuAcik()).as("> 860 px: varsayılan açık").isTrue();
         sayfa.click("#egitim-menu > summary");
         assertThat(menuAcik()).isFalse();
         sayfa.reload();
@@ -217,12 +229,255 @@ class OnYuzDavranisTest {
     void darEkrandaMenuVarsayilanKapaliVeAcmaHatirlanir() {
         sayfaAc(DAR_GENISLIK);
         anaSayfa("/");
-        assertThat(menuAcik()).as("< 900 px: varsayılan kapalı").isFalse();
+        assertThat(menuAcik()).as("≤ 860 px: varsayılan kapalı").isFalse();
         sayfa.click("#egitim-menu > summary");
         assertThat(menuAcik()).isTrue();
         sayfa.reload();
         haritaCizildi();
         assertThat(menuAcik()).as("kullanıcının açması hatırlanır").isTrue();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Faz 17.2: JS menü eşiği CSS yerleşim kırılımıyla aynı (860 px); arada menü yanda durur ve açık başlar. */
+    @Test
+    void kirilimUstundeMenuAcikVeYandadir() {
+        sayfaAc(ESIK_USTU_GENISLIK);
+        anaSayfa("/");
+        assertThat(menuAcik()).as("880 px: sol menü yanda, varsayılan açık").isTrue();
+        assertThat(sayfa.evaluate("() => getComputedStyle(document.querySelector('.layout')).gridTemplateColumns"
+                + ".trim().split(/\\s+/).length")).as("iki sütun").isEqualTo(2);
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    // ---------- klavye ve odak (Faz 17.2) ----------
+
+    /** Belgedeki odaklı öğe verilen seçiciye uyuyor mu. */
+    private boolean odakta(String secici) {
+        return (Boolean) sayfa.evaluate("(s) => !!document.activeElement && document.activeElement.matches(s)", secici);
+    }
+
+    /** Odaklı öğenin görünür odak halkası: en az 2 px, "none" olmayan outline. */
+    private void odakHalkasiGorunur(String neden) {
+        Object genislik = sayfa.evaluate("() => { const s = getComputedStyle(document.activeElement);"
+                + " return s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth); }");
+        assertThat(((Number) genislik).doubleValue()).as(neden + ": görünür odak halkası (≥ 2 px)").isGreaterThanOrEqualTo(2.0);
+    }
+
+    @Test
+    void klavyeIleHaftaSecilirVeOdakHalkasiGorunur() {
+        anaSayfa("/");
+        sayfa.focus("#egitim-menu > summary");
+        sayfa.keyboard().press("Tab");
+        assertThat(odakta("#katman-haritasi .layer.baslangic")).as("Tab → Başlangıç Kılavuzu satırı").isTrue();
+        odakHalkasiGorunur("menü satırı");
+        sayfa.keyboard().press("Tab");
+        assertThat(odakta("#katman-haritasi .layer.atolye")).as("Tab → Prompt Atölyesi satırı").isTrue();
+        sayfa.keyboard().press("Tab");
+        assertThat(odakta("#katman-haritasi .layer:not(.baslangic):not(.atolye)")).as("Tab → Hafta 1").isTrue();
+        sayfa.keyboard().press("Enter");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
+        assertThat(sayfa.locator(".week-head h2").textContent()).isNotBlank();
+        // Kilitli hafta erişilebilir adla "kilitli" der (yalnız kilit simgesine güvenilmez).
+        var kilitli = sayfa.locator("#katman-haritasi .layer.kilitli").first();
+        assertThat(kilitli.evaluate("(e) => e.textContent")).asString().contains("kilitli");
+        assertThat(kilitli.evaluate("(e) => getComputedStyle(e).opacity")).isEqualTo("1");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    @Test
+    void klavyeIleGunAcilir() {
+        anaSayfa("/?hafta=1");
+        var bas = sayfa.locator(".day[data-gun=\"1\"] .day-head");
+        bas.focus();
+        assertThat(odakta(".day[data-gun=\"1\"] .day-head")).as("gün başlığı odaklanabilir").isTrue();
+        assertThat(bas.getAttribute("aria-expanded")).isEqualTo("false");
+        sayfa.keyboard().press("Enter");
+        assertThat(sayfa.locator(".day[data-gun=\"1\"].open").count()).as("Enter → gün açıldı").isEqualTo(1);
+        assertThat(bas.getAttribute("aria-expanded")).isEqualTo("true");
+        sayfa.keyboard().press("Space");
+        assertThat(sayfa.locator(".day[data-gun=\"1\"].open").count()).as("Boşluk → gün kapandı").isZero();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    @Test
+    void klavyeIleQuizSikkiSecilir() {
+        // Quiz yalnız günler bitince açılır: hafta yanıtında tüm görevler tamam gösterilir (gerçek veri değişmez).
+        baglam.route(taban() + "/api/hafta/1", r -> {
+            var yanit = r.fetch();
+            try {
+                var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(yanit.text());
+                json.get("gunler").forEach(g -> g.get("gorevler").forEach(t ->
+                        ((com.fasterxml.jackson.databind.node.ObjectNode) t).put("tamamlandi", true)));
+                r.fulfill(new Route.FulfillOptions().setResponse(yanit).setBody(json.toString()));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        anaSayfa("/?hafta=1");
+        var sik = sayfa.locator(".quiz .q").first().locator(".opt").nth(1);
+        sik.waitFor();
+        sik.focus();
+        assertThat(odakta(".quiz .opt")).as("quiz şıkkı odaklanabilir").isTrue();
+        odakHalkasiGorunur("quiz şıkkı");
+        sayfa.keyboard().press("Enter");
+        assertThat(sik.getAttribute("class")).contains("secili");
+        assertThat(sik.getAttribute("aria-pressed")).isEqualTo("true");
+        var ilk = sayfa.locator(".quiz .q").first().locator(".opt").first();
+        ilk.focus();
+        sayfa.keyboard().press("Space");
+        assertThat(ilk.getAttribute("aria-pressed")).isEqualTo("true");
+        assertThat(sik.getAttribute("aria-pressed")).isEqualTo("false");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    @Test
+    void girdilerdeOdakHalkasiGorunur() {
+        anaSayfa("/");
+        sayfa.focus("#anahtar-girdi");
+        odakHalkasiGorunur("anahtar girdisi");
+        sayfa.focus("#kilavuz-ac");
+        odakHalkasiGorunur("üst bar düğmesi");
+    }
+
+    /**
+     * İnceleme: mülakat şıkları &lt;button&gt; olunca soru + şık + açıklama sürükleyerek seçilip AI'ya yapıştırılamıyordu
+     * (düğme içinde seçim başlamaz). Şık seçilebilir metin (div, role=button) kalır; klavyeyle yine cevaplanır.
+     */
+    @Test
+    void mulakatSikkiSecilebilirMetinVeKlavyeyleCevaplanir() {
+        AtomicReference<String> cevap = new AtomicReference<>();
+        sayfa.route(Pattern.compile(".*/api/mulakat/cevap$"), r -> {
+            cevap.set(r.request().postData());
+            r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                    .setBody("{\"secilenIndex\":1,\"dogru\":true,\"dogruIndex\":1,\"aciklama\":\"çünkü\",\"siklar\":[]}"));
+        });
+        // cevap sonrası rozet tazelemesi (modül bu profilde kapalı → 404 konsol hatası olmasın)
+        sayfa.route(Pattern.compile(".*/api/mulakat(/tekrar|/dogrular)?$"), r -> r.fulfill(new Route.FulfillOptions()
+                .setStatus(200).setContentType("application/json").setBody("[]")));
+        anaSayfa("/");
+        sayfa.evaluate("() => { const s = mulakatSoruCiz({ id: 7, soru: 'Soru metni', secenekler: ['Birinci şık',"
+                + " 'İkinci şık'] }, {}, 1); s.open = true; s.id = 'deneme-soru';"
+                + " document.getElementById('hafta-paneli').replaceChildren(s); }");
+        var siklar = sayfa.locator("#deneme-soru .opt");
+        assertThat(siklar.count()).isEqualTo(2);
+        assertThat(siklar.first().evaluate("(e) => e.tagName")).isEqualTo("DIV");
+        assertThat(siklar.first().getAttribute("role")).isEqualTo("button");
+        assertThat(siklar.first().getAttribute("aria-pressed")).isEqualTo("false");
+
+        // sürükleyerek seçim: ilk şıkkın içinden başlayıp ikinci şıkkın sonuna
+        var a = siklar.first().boundingBox();
+        var b = siklar.nth(1).boundingBox();
+        sayfa.mouse().move(a.x + 12, a.y + a.height / 2);
+        sayfa.mouse().down();
+        sayfa.mouse().move(b.x + b.width - 4, b.y + b.height / 2, new com.microsoft.playwright.Mouse.MoveOptions().setSteps(8));
+        sayfa.mouse().up();
+        assertThat(String.valueOf(sayfa.evaluate("() => String(window.getSelection())")))
+                .as("şık metni sürükleyerek seçilebilir").contains("İkinci şık");
+        assertThat(cevap.get()).as("sürükleme cevap göndermez").isNull();
+
+        sayfa.evaluate("() => window.getSelection().removeAllRanges()");
+        siklar.nth(1).focus();
+        assertThat(odakta("#deneme-soru .opt")).as("şık klavyeyle odaklanır").isTrue();
+        sayfa.keyboard().press("Enter");
+        sayfa.locator("#deneme-soru .opt.dogru").waitFor();
+        assertThat(cevap.get()).contains("\"secilenIndex\":1");
+        sayfa.waitForLoadState(LoadState.NETWORKIDLE); // rozet istekleri bitsin, sonra konsola bak
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    // ---------- mobilde sohbete geçiş (Faz 17.2) ----------
+
+    @Test
+    void mobildeAiOgretmenDugmesiSohbetiGosterir() {
+        aiOgretmenDugmesiSohbetiGosterir(MOBIL_GENISLIK);
+    }
+
+    /** İnceleme: panel 1200 px altında dersin altına iner; düğme yalnız ≤ 860 px'te çıkıyordu. */
+    @Test
+    void tablettedeAiOgretmenDugmesiSohbetiGosterir() {
+        aiOgretmenDugmesiSohbetiGosterir(TABLET_GENISLIK);
+    }
+
+    private void aiOgretmenDugmesiSohbetiGosterir(int genislik) {
+        sayfaAc(genislik);
+        anaSayfa("/?hafta=1");
+        var dugme = sayfa.locator("#ai-git");
+        assertThat(dugme.isVisible()).as("dar ekranda AI Öğretmen düğmesi").isTrue();
+        assertThat(dugme.getAttribute("aria-label")).contains("AI Öğretmen");
+        assertThat(sayfa.evaluate("() => { const r = document.querySelector('.chat-panel').getBoundingClientRect();"
+                + " return r.top > innerHeight; }")).as("sohbet önce dersin altında, ekranda değil").isEqualTo(true);
+        dugme.click();
+        sayfa.waitForFunction("() => { const r = document.querySelector('.chat-panel').getBoundingClientRect();"
+                + " const ust = document.querySelector('header').getBoundingClientRect().bottom;"
+                + " return r.top >= ust && r.top < innerHeight / 2; }");
+        assertThat(odakta(".chat-panel, .chat-panel *")).as("odak sohbet paneline taşındı").isTrue();
+        // Panelden derse dönüş
+        var don = sayfa.locator("#derse-don");
+        assertThat(don.isVisible()).isTrue();
+        don.click();
+        sayfa.waitForFunction("() => { const r = document.getElementById('icerik').getBoundingClientRect();"
+                + " const ust = document.querySelector('header').getBoundingClientRect().bottom;"
+                + " return r.top >= ust - 1 && r.top < innerHeight / 2; }");
+        assertThat(odakta("#icerik")).isTrue();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    @Test
+    void masaustundeAiOgretmenDugmesiGizli() {
+        anaSayfa("/");
+        assertThat(sayfa.locator("#ai-git").isVisible()).isFalse();
+        assertThat(sayfa.locator("#derse-don").isVisible()).isFalse();
+    }
+
+    // ---------- ilk açılış kılavuzu (Faz 17.2) ----------
+
+    private boolean kilavuzAcik() {
+        return (Boolean) sayfa.evaluate("() => document.getElementById('kilavuz').open");
+    }
+
+    @Test
+    void kilavuzIlkZiyaretteAcilirKapaninceGorulduSayilir() {
+        sayfaAc(MASAUSTU_GENISLIK, false);
+        anaSayfa("/");
+        sayfa.waitForFunction("() => document.getElementById('kilavuz').open");
+        assertThat(depo("localStorage", "kilavuzGoruldu")).as("açılmak görmek değildir").isNull();
+        // Görünür kısım kısa: 3 adım; ayrıntı katlı.
+        assertThat(sayfa.locator("#kilavuz .kilavuz-adimlar > li:visible").count()).isEqualTo(3);
+        assertThat(sayfa.locator("#kilavuz details.kilavuz-ayrinti").evaluate("(d) => d.open")).isEqualTo(false);
+        sayfa.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Kılavuzu kapat")).click();
+        assertThat(kilavuzAcik()).isFalse();
+        assertThat(depo("localStorage", "kilavuzGoruldu")).isEqualTo("1");
+        sayfa.reload();
+        haritaCizildi();
+        sayfa.waitForLoadState(LoadState.NETWORKIDLE);
+        assertThat(kilavuzAcik()).as("kapatılan kılavuz yeniden açılmaz").isFalse();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    @Test
+    void kilavuzEscapeIleKapaninceDeGorulduSayilir() {
+        sayfaAc(MASAUSTU_GENISLIK, false);
+        anaSayfa("/");
+        sayfa.waitForFunction("() => document.getElementById('kilavuz').open");
+        assertThat(depo("localStorage", "kilavuzGoruldu")).isNull();
+        sayfa.keyboard().press("Escape");
+        assertThat(kilavuzAcik()).isFalse();
+        // 'close' olayı kapanıştan sonra ayrı bir görevde gelir
+        sayfa.waitForFunction("() => localStorage.getItem('kilavuzGoruldu') === '1'");
+    }
+
+    @Test
+    void kilavuzDerinBaglaGelendeAcilmaz() {
+        sayfaAc(MASAUSTU_GENISLIK, false);
+        anaSayfa("/?hafta=1&gun=1");
+        sayfa.waitForSelector(".day[data-gun=\"1\"].open");
+        // İnceleme: kılavuz kararı özellikler gelince verilir; o karar verilmeden (mod metinleri uygulanmadan)
+        // önce bakmak testi yanlış nedenle geçirebilirdi. Sitede yerel-mod metni gizlenince karar verilmiştir.
+        sayfa.waitForFunction("() => document.querySelector('#kilavuz [data-yalniz-yerel]').hidden");
+        sayfa.waitForLoadState(LoadState.NETWORKIDLE);
+        assertThat(kilavuzAcik()).as("derin bağla gelen ziyaretçinin dersi kapanmaz").isFalse();
+        assertThat(depo("localStorage", "kilavuzGoruldu")).as("görmediği kılavuz görüldü sayılmaz").isNull();
         assertThat(konsolHatalari).isEmpty();
     }
 
