@@ -263,3 +263,10 @@ dayandır.
    savunulabilir, çünkü her sınır aynı riski taşımaz. Yeter ki gerekçe ADR'ye yazılsın.
 6. Faturası artan sınıf ve dolaylı çağrı sayısıdır. İş kuralları zengin **değilse** ya da
    sistemin ömrü kısaysa bu maliyet karşılıksız kalır.
+
+## Kaynak ve lisans
+- Ana kaynak: Tom Hombergs, *Get Your Hands Dirty on Clean Architecture*, 2. baskı (Packt,
+  2023). Kitabın sayfası: https://www.oreilly.com/library/view/get-your-hands/9781805128373/
+- Kavramların kökeni: Alistair Cockburn (Hexagonal Architecture / Ports and Adapters) ve
+  Robert C. Martin (Clean Architecture); kitap bu iki yaklaşımı Java koduyla uygular.
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur.

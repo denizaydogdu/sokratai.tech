@@ -39,8 +39,8 @@ Bir fark not etmeye değer: ArchUnit derlenmiş sınıfları (bytecode) inceler,
 En sık hata, aracı kurup **bloklayıcı yapmamaktır**. `lint-imports` yerelde çalışır, herkes çıktısını görür, kimse durmaz. Böylece araç yalnızca rapor üreten bir şeye dönüşür ve ihlaller birikir. Kuralın gerçek olması için CI'da işi **durdurması** gerekir (Gün 1: "çiğnendiğini bana kim söyleyecek?"). İkinci hata, sözleşmeleri projenin gerçek yapısına bakmadan yazmaktır: mevcut kodla hiç örtüşmeyen bir katman listesi yüzlerce ihlal üretir, ekip de en kolay yolu seçip sözleşmeyi gevşetir. Bu, Gün 2'deki tuzağın aynısıdır.
 
 ### Görevlere geçmeden önce
-Senin projen Java, dolayısıyla bugün bir şey **kurmak zorunda değilsin**; asıl kazanç eşleştirmeyi görmek. Önce üç sözleşme tipini oku ve her birinin ArchUnit karşılığını yaz. Sonra ikisinin CI'da nasıl bloklayıcı kapıya dönüştüğünü karşılaştır (senin projende ArchUnit bu işi zaten yapıyor). İstersen küçük bir Python örneğinde `lint-imports` çalıştırıp kırmızı yanışını kendi gözünle gör.
+Bugün bir şey **kurmak zorunda değilsin**; asıl kazanç eşleştirmeyi görmek. Önce üç sözleşme tipini oku ve her birinin ArchUnit karşılığını yaz. Sonra ikisinin CI'da nasıl bloklayıcı kapıya dönüştüğünü karşılaştır. Kendi projende ArchUnit yoksa (ya da projen Java değilse) karşılaştırmayı bu programın deposundaki örnek üzerinden yap: `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java`, herkese açık depoda: [github.com/denizaydogdu/sokratai.tech](https://github.com/denizaydogdu/sokratai.tech). Projen Python ise import-linter'ı doğrudan kendi kodunda deneyebilirsin. İstersen küçük bir Python örneğinde `lint-imports` çalıştırıp kırmızı yanışını kendi gözünle gör.
 
 ## Görevler
 - [ ] import-linter'ın layers / forbidden / independence sözleşmelerini incele; ArchUnit karşılıklarını eşleştir
-- [ ] ArchUnit ve import-linter'ın CI'da nasıl bloklayıcı kapı olduğunu karşılaştır (senin projende ArchUnit zaten var); istersen küçük bir Python örneğinde dene
+- [ ] ArchUnit ve import-linter'ın CI'da nasıl bloklayıcı kapı olduğunu karşılaştır (projende ArchUnit yoksa bu programın deposundaki örneğe bak); istersen küçük bir Python örneğinde dene

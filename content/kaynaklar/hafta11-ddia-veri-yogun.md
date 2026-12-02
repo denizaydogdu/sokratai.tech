@@ -299,3 +299,9 @@ yazma noktası kalır ve türetilmiş her şey aynı sıralı akışı izler. Ya
 6. Çünkü kaynak veritabanından **yeniden üretilebilir**; silinse yeniden kurulur. CDC şu arızayı
    ortadan kaldırır: iki yere ayrı ayrı yazarken birinin başarısız olması ve sistemlerin sessizce
    ayrışması.
+
+## Kaynak ve lisans
+- Ana kaynak: Martin Kleppmann, Chris Riccomini, *Designing Data-Intensive Applications*,
+  2. baskı (O'Reilly, 2026). Yayıncı sayfası:
+  https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur.

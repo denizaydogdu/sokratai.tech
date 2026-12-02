@@ -1187,3 +1187,10 @@ makinesine gömer**; böylece geçersiz durum baştan imkânsız hâle gelir.
     demek gerekiyor?
 13. *(2026)* Yapay zekâ `Sozlesme` yerine `ContractManager` yazdı. Bu hangi olgudur, kitabın
     Bölüm 9'undaki hangi derdin devamıdır ve panzehiri nedir?
+
+## Kaynak ve lisans
+- Ana kaynak: Stefan Hofer, Henning Schwentner, *Domain Storytelling: A Collaborative, Visual,
+  and Agile Way to Build Domain-Driven Software* (Addison-Wesley, 2021). Yayıncı sayfası:
+  https://www.oreilly.com/library/view/domain-storytelling-a/9780137458974/ · Yöntemin resmî
+  sitesi: https://domainstorytelling.org
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur. "(2026)" diye işaretli bölümler ve sorular kitapta yoktur; bu programın eklemeleridir.

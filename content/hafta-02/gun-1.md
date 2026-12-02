@@ -20,13 +20,13 @@ Bağlam kıtlığının **iki** yüzü var; karıştırma:
 2. **Dikkat sınırı (yer var ama gözden kaçıyor).** Valiz yarı doluyken bile, 100 satırlık bir metindeki kritik cümleyi bulmak 2000 satırlıktakinden çok daha kolaydır. Gürültü arttıkça sinyal kaybolur. *"Yer var, hepsini koyalım"* savunması bu yüzden yanlıştır.
 
 ### Somut örnek
-Bu deponun kendi `AGENTS.md`'si: bugün **~100 satır, 5 başlık** (güncel sayıyı `wc -l AGENTS.md` ile ölç; neden ölçtüğümüzü Gün 5'te göreceksin). Başlıklardan üçü haritanın iskeletidir:
+Bu deponun kendi `AGENTS.md`'si (herkese açık depoda kökte duruyor: [github.com/denizaydogdu/sokratai.tech](https://github.com/denizaydogdu/sokratai.tech)): bu ders yazılırken **yaklaşık 100 satır ve 5 başlıktı**. Güncel sayıyı `wc -l AGENTS.md` ile kendin ölç; neden ölçtüğümüzü Gün 5'te göreceksin. Başlıklardan üçü haritanın iskeletidir:
 - **Komutlar:** `./mvnw verify`, `./mvnw -Dtest=MimariTestleri test`. Ajan "nasıl doğrularım?" sorusunu tek satırda çözer; Maven kılavuzunu okumasına gerek kalmaz.
 - **Sınırlar:** *"ALWAYS: types → config → repo → service → ai → web katman yönüne uy"*, *"ASK FIRST: yeni bağımlılık (önce docs/adr/'ye ADR)"*. Kuralın kendisi burada; kuralın **gerekçesi** burada DEĞİL.
-- **Nerede ne var:** *"Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0021) · Planlar: docs/exec-plans/"*. Bu satırlar birer işaretçidir: içerik değil, yol tarifi verirler.
-- **Sonuç:** Ajan "OpenRouter'ı neden seçmişiz?" diye merak ederse cevabı AGENTS.md'de bulamaz ama `docs/adr/0004-openrouter-saglayici.md`'ye gitmesi gerektiğini öğrenir. Bu bir eksiklik değil, **tasarımdır**: 21 ADR'nin tamamı valizde değil, **rafta** durur; ajan sadece gerekeni indirir.
+- **Nerede ne var:** *"Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ · Planlar: docs/exec-plans/"* (gerçek satır, o günkü ADR numara aralığını da yazar). Bu satırlar birer işaretçidir: içerik değil, yol tarifi verirler.
+- **Sonuç:** Ajan "OpenRouter'ı neden seçmişiz?" diye merak ederse cevabı AGENTS.md'de bulamaz ama `docs/adr/0004-openrouter-saglayici.md`'ye gitmesi gerektiğini öğrenir. Bu bir eksiklik değil, **tasarımdır**: ADR'lerin tamamı (bu ders yazılırken 21 taneydi, sayı büyümeye devam ediyor) valizde değil, **rafta** durur; ajan sadece gerekeni indirir.
 
-Aynı bilgi ansiklopedi tarzında yazılsaydı, AGENTS.md'nin içinde 21 ADR'nin, mimari tablosunun ve borç listesinin **tam metni** olurdu. Ajan her küçük görevde bu yükü taşır, asıl kodu okuyacak yeri kalmazdı.
+Aynı bilgi ansiklopedi tarzında yazılsaydı, AGENTS.md'nin içinde bütün ADR'lerin, mimari tablosunun ve borç listesinin **tam metni** olurdu. Ajan her küçük görevde bu yükü taşır, asıl kodu okuyacak yeri kalmazdı.
 
 ### Sık yapılan hata
 Her aksilikten sonra AGENTS.md'ye "makul" bir kural daha eklemek. Tek tek hepsi haklıdır; toplamı zehirdir. **Bu depoda gerçekten yaşandı:** `AGENTS.md` tek bir günde, üç ayrı commit'le 29 satırdan 85 satıra çıktı. Yani ilkeyi öğreten metin ile o ilkeyi çiğneyen davranış aynı depoda, aynı gün yan yana duruyordu. Talimat şişmesi kötü niyetten değil, **iyi niyetin birikiminden** doğar ve ancak ölçülürse fark edilir: `wc -l AGENTS.md`.

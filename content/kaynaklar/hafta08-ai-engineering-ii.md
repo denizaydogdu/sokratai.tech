@@ -366,7 +366,7 @@ modeli her istekte çağır" bir anti-pattern'dir (yaygın ama zararlı bir alı
     aday getiremez, recall değişmez.
 
 ## Kaynak ve lisans
-- Ana kaynak: Chip Huyen, *AI Engineering* (O'Reilly, 2025). Bu özetin gövdesi bu kitaba dayanır.
+- Ana kaynak: Chip Huyen, *AI Engineering* (O'Reilly; Aralık 2024'te yayımlandı, künyede 2025). Bu özetin gövdesi bu kitaba dayanır.
 - §1'deki "Kitap dışı ek (AIEFS)" kutusu: *AI Engineering from Scratch* (Rohit Ghumare, MIT
   lisansı, © 2026), dersler `19-capstone-projects/65-hybrid-retrieval-bm25-dense` ve
   `66-reranker-cross-encoder` (github.com/rohitg00/ai-engineering-from-scratch). Çeviri değil,

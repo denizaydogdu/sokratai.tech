@@ -204,3 +204,9 @@ kısa sürede gerçeği yansıtmayan bir duvar süsüne döner.
    sadece bir kayıt işi değil de sürecin çalışmasının şartıdır?
 8. Advice process'in çalışması için hangi önkoşullar gerekir? Bu koşullar yoksa süreç ne hâle
    gelir?
+
+## Kaynak ve lisans
+- Ana kaynak: Andrew Harmel-Law, *Facilitating Software Architecture: Empowering Teams to Make
+  Architectural Decisions* (O'Reilly, 2024). Yayıncı sayfası:
+  https://www.oreilly.com/library/view/facilitating-software-architecture/9781098151850/
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur.

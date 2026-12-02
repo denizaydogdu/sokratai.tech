@@ -229,3 +229,9 @@ anlamlıdır; yoksa yalnızca değiştirmiş olursun.
    Hangi tür işlerde düşük, hangilerinde yüksek tutarsın?
 8. "Benchmark kontaminasyonu" nedir ve bir modelin lider tablosundaki puanını neden şüpheli
    kılar?
+
+## Kaynak ve lisans
+- Ana kaynak: Chip Huyen, *AI Engineering: Building Applications with Foundation Models*
+  (O'Reilly; Aralık 2024'te yayımlandı, künyede 2025). Yayıncı sayfası:
+  https://www.oreilly.com/library/view/ai-engineering/9781098166298/
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur.

@@ -255,6 +255,13 @@ Pratik notlar:
   **anlattığın** yerde olur. Bir kavramı kendi cümlelerinle anlatamıyorsan, henüz öğrenmemişsindir.
 - **Kaynaklar** (bu belge gibi diyagramlı özetler) her haftanın altında listelenir. Bir kitabı aylarca
   okumak yerine özünü dakikalar içinde veren yardımcı metinlerdir; dersin yerine geçmez, dersi **derinleştirir.**
+- **Temellerin paslandıysa önce bunları oku.** Program SOLID, temiz kod, tasarım kalıpları, test ve
+  güvenli kodlama gibi temelleri bildiğini varsayar. Bunları uzun süredir kullanmadıysan Hafta 1'den
+  önce beş "Temeller Tazeleme" metnine göz at: `temel-solid`, `temel-clean-code`,
+  `temel-design-patterns`, `temel-developer-testing` ve `temel-secure-coding`. Zorunlu değiller ama
+  önerilen önkoşuldurlar; özellikle Hafta 4, 5, 6 ve 9 bu temellerin üstüne kurulur.
+- **Bilmediğin bir terimle karşılaşırsan** `terim-sozlugu` metnine bak: derslerde geçen terimlerin
+  Türkçe karşılıkları ve kısa açıklamaları orada toplu durur.
 
 ## Başlamadan önce: küçük bir anlaşma
 Bu program seni "AI kod yazıyor, ben ne yapacağım?" kaygısından çıkarıp, **"AI'nin yapamadığını ben

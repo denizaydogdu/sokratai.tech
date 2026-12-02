@@ -277,3 +277,12 @@ olmadan aynı cümleyi kuruyor mu?** Kurmuyorsa elindeki bir belge değil, bir r
 6. Bir kuruluşun ürettiği tasarım, o kuruluşun iletişim yapısını taklit eder. Ters manevra
    hedeflenen mimariye uygun ekip sınırlarını önce kurar. Garanti değildir: yasa bir
    gözlemdir ve mimariyi eski kod (legacy), teslim baskısı ve araçlar da biçimlendirir.
+
+## Kaynak ve lisans
+- Ana kaynak: Mark Richards, Neal Ford, *Fundamentals of Software Architecture: A Modern
+  Engineering Approach*, 2. baskı (O'Reilly, 2025). Yayıncı sayfası:
+  https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/
+- C4 modeli: **Simon Brown**'ın geliştirdiği diyagramlama yaklaşımıdır (Context, Container,
+  Component, Code). Resmî kaynak ve güncel anlatım: https://c4model.com
+- Conway yasası: Melvin E. Conway, "How Do Committees Invent?" (*Datamation*, 1968).
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur.

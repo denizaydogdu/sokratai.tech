@@ -17,7 +17,7 @@ Bugün tek bir şeyi kavrayacaksın: yazılım mühendisinin işi "kod yazmak"ta
 - **Spec (spesifikasyon):** yapılacak işin ve "bitti" sayılma koşulunun yazılı hâli.
 
 ### Somut örnek
-Guide ile sensor'ün birlikte nasıl çalıştığını, şu an kullandığın uygulamanın kendi deposunda görebilirsin:
+Guide ile sensor'ün birlikte nasıl çalıştığını, şu an kullandığın uygulamanın kendi deposunda görebilirsin. Depo herkese açık: [github.com/denizaydogdu/sokratai.tech](https://github.com/denizaydogdu/sokratai.tech). Aşağıda adı geçen dosyaları orada açıp okuyabilirsin; derslerde "bu depo" ya da "bu proje" dendiğinde kastedilen bu depodur.
 - **Guide:** Depo kökündeki `AGENTS.md` şunu yazar: *"katman yönü: types → config → repo → service → ai → web"* ve *"Claude çağrısı yalnız ai/ paketinden"*. Ajan kod yazmadan **önce** bu dosyayı okur.
 - **Sensor:** `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` (ArchUnit) aynı kuralı **otomatik** olarak denetler. Ajan web katmanından doğrudan repo katmanına erişirse `./mvnw verify` başarısız olur (kırmızı yanar) ve hatanın ne olduğunu testin adı söyler: `katman_kurali`.
 - **Döngü:** ajan kodu yazar → test başarısız olur → ajan hata mesajını okur → hatayı kendisi düzeltir → test geçer. Sen katman kuralını elle kontrol etmezsin; kuralı test korur.

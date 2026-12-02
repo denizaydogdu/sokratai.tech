@@ -28,8 +28,21 @@ Fark cümlenin uzunluğunda değil: ikincisi maliyeti, faydayı ve **geri dönü
 ### Sık yapılan hata
 İki tuzak: (1) **Capstone'u demo sanmak.** Değerlendirilen şey çalışan ekran değil, **karar zinciridir**: spec var mı, ADR'de reddedilen alternatif yazılı mı, inceleme mühürlü mü, dokümantasyon güncel mi? (2) **Teknik borcu ahlaki bir mesele yapmak.** "Doğru olan bu" demek karar aldırmaz; borcu iş etkisine çevirmek aldırır. Ve unutma: bilinçli alınmış, yazılı ve ölçülen borç bir hata değil, **bir karardır**.
 
+### Değerlendirme rubriği (puanlı)
+Capstone'u bu tabloyla puanla. Her kriter 0-3 puan alır; toplam 15 puan. **Geçme koşulu: en az 10 puan ve hiçbir kriterde 0 yok.** 13 ve üstü, işi bir mülakatta ya da ekip içi mimari incelemede savunabileceğin düzeydedir.
+
+| Kriter | 1 puan: başlangıç | 2 puan: yeterli | 3 puan: güçlü |
+|---|---|---|---|
+| **Mimari görünüm (C4)** | Kutu-ok çizimi var ama lejant, kutu tipi ya da ok açıklaması yok | Context + Container diyagramı var, kutularda ad + tip + sorumluluk yazıyor | Diyagram koddaki gerçek yapıyla örtüşüyor, lejantlı; bir yabancı açıklama istemeden okuyabiliyor |
+| **Kararlar (ADR)** | Karar yazılmış ama alternatif ya da gerekçe yok | En az iki ADR: bağlam, karar, reddedilen alternatif, sonuç | ADR'ler ödünleşimi açıkça adlandırıyor ve geri alınabilirliği söylüyor (kolay geri alınan mı, kalıcı mı) |
+| **Nitelikler ve otomatik denetim** | Nitelikler sayılmış ama sıralanmamış | Fayda ağacı (utility tree) var, en önemli 2-3 nitelik seçilmiş | Seçilen niteliklerden en az biri fitness function ya da ArchUnit testiyle CI'da otomatik denetleniyor |
+| **Riskler ve iş diline tercüme** | Riskler genel ifadelerle listelenmiş | Riskler, hassas noktalar ve ödünleşim noktaları ayrılmış | En büyük risk ya da teknik borç sayıyla anlatılmış (süre, hata sayısı, maliyet) ve bir azaltma adımı önerilmiş |
+| **AI kullanım kanıtı** | "AI kullandım" deniyor ama iz yok | Spec, ajanla yapılan oturumun özeti ve inceleme notları saklanmış | Ajanın önerip senin reddettiğin en az bir karar gerekçesiyle yazılı; AI'ın ürettiği kod test ve inceleme kapısından geçmiş |
+
+Kriterde hiçbir iz yoksa o kriter 0 puandır. Puanı kendine verirken dürüst olmanın kolay yolu şu: her puan için **kanıtı göster** (dosya yolu, test adı, ADR numarası). Kanıt gösteremediğin puanı alma.
+
 ### Görevlere geçmeden önce
-Sunumunu 15 dakikaya sığdırmak için üç soruyu cevaplayacak biçimde kur: ne karar verdim, neyi feda ettim, yanılırsam nasıl geri döneceğim? Sonra final quiz'ini çöz ve 1-11. haftalardan karma tekrar iste. Program bittiğinde iş bitmiyor: **harness'ini her yeni modelde yeniden gözden geçir.**
+Sunumunu 15 dakikaya sığdırmak için üç soruyu cevaplayacak biçimde kur: ne karar verdim, neyi feda ettim, yanılırsam nasıl geri döneceğim? Bu program tek kişilik çalışmaya göre kurulu; sunacağın bir ekip yoksa iki yoldan birini seç: (1) 15 dakikalık bir anlatım kaydı al (ekran kaydı ya da ses), ya da (2) aynı üç soruyu cevaplayan bir sayfalık yazılı özet hazırla. Kaydı ya da yazıyı AI öğretmene ya da güvendiğin bir meslektaşa ver; yukarıdaki rubrikle puanlamasını ve en zayıf kriteri söylemesini iste. Ekibin varsa sunumu canlı yap, rubriği dinleyicilere dağıt. Sonra final quiz'ini çöz ve 1-11. haftalardan karma tekrar iste. Program bittiğinde iş bitmiyor: **harness'ini her yeni modelde yeniden gözden geçir.**
 
 ## Görevler
 - [ ] Capstone projesini tamamla ve ekibe 15 dk sun

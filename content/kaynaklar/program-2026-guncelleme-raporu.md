@@ -55,7 +55,8 @@ Bu yüzden burada diyagram yok: anlatılan bir konu değil, tutulan bir defter v
 12 haftalık programın kaynakları 4 Temmuz 2026'da ~45 web aramasıyla denetlendi.
 **Genel hüküm: programın omurgası doğru ve öncü çıktı** (iSAQB'nin yeni SWARC4AI
 modülü ve SFIA AI beceri çerçevesi programın yönünü bağımsız olarak doğruluyor). Ama
-kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı.
+kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu beş boşluğun hepsi
+15-17 Temmuz 2026'da kapatıldı; ayrıntı aşağıdaki "KAPATILDI" bölümünde.)*
 
 ## Hafta 1: Harness Mühendisliği
 
@@ -134,7 +135,8 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı.
   agents" (kodlama ajanları için geri besleme sensörleri: derleyici/linter/test → ajan
   döngüsüne otomatik düzeltme sensörü). Temalar: fazla yetki isteyen ajanları güvenceye almak,
   ajanları kısa tasmada tutmak, **AI kaynaklı bilişsel borç (cognitive debt)**.
-- KRİTİK BOŞLUK: **Ajan güvenliği**. OWASP "Top 10 for Agentic Applications
+- KRİTİK BOŞLUK (**KAPATILDI, 2026-07-15**: `llm-uygulama-guvenligi.md`, ayrıntı "KAPATILDI"
+  bölümünde): **Ajan güvenliği**. OWASP "Top 10 for Agentic Applications
   2026" (ajan uygulamaları için en önemli 10 risk; 9 Ara 2025): Agent Goal Hijack (ajanın
   hedefinin ele geçirilmesi), Tool Misuse (aracın kötüye kullanımı), Identity & Privilege
   Abuse (kimlik ve yetki istismarı),
@@ -143,9 +145,13 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı.
   bakıyor; "AI sisteminin KENDİSİNİN güvenliği" ayrı bir tehdit modeli. Savunma:
   en az yetkiyle (least-privilege) araç erişimi, sandbox içinde yürütme, talimat hiyerarşisi,
   çıktının şemaya göre doğrulanması.
-- EKLEME: **SBOM/CRA**. AB Cyber Resilience Act raporlaması 11 Eylül 2026'da
-  başlıyor (24 saatte ENISA bildirimi; ceza 15M€/%2,5 ciro). CycloneDX ile
-  Maven SBOM üretimi temel beceri.
+- EKLEME: **SBOM/CRA**. AB Cyber Resilience Act'in raporlama yükümlülüğü 11 Eylül 2026'da
+  başladı (durum: 2026-12-02 itibarıyla; Avrupa Komisyonu'nun CRA sayfası bu tarihte bir
+  değişiklik göstermiyor): üretici, aktif olarak istismar edilen bir açığı ya da ciddi bir
+  olayı öğrendiğinde 24 saat içinde erken uyarı verir (yetkili CSIRT ve ENISA, ortak bildirim
+  platformu üzerinden). Asıl ürün yükümlülükleri 11 Aralık 2027'de uygulanmaya başlar; temel
+  gereksinim ihlallerinde ceza üst sınırı 15M€ ya da küresel yıllık cironun %2,5'idir (hangisi
+  yüksekse). CycloneDX ile Maven SBOM üretimi temel beceri.
 
 ## Hafta 7-8: AI Engineering (kitap notlarına ek)
 
@@ -168,9 +174,18 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı.
   "Evaluations Engineering" kadroları). H8 dersi "eval pipeline'ı + CI
   regresyon kapısı" pratiğine yükseltilmeli.
 
-## Hafta 10: The Hard Parts
+## Hafta 10 ve "The Hard Parts" kitabı
 
-- 2. baskı YOK; saga/dağıtık transaction/veri sahipliği (data ownership) içeriği hâlâ temel
+> **Sonraki not (2026-12-02):** Bu bölüm yazıldığında Hafta 10'un ana kaynağı *Software
+> Architecture: The Hard Parts* kitabıydı. Program sonradan değişti: Hafta 10 bugün **"Mimari
+> Kararları Kolaylaştırmak (Advice Process)"** haftasıdır ve *Facilitating Software Architecture*
+> (Harmel-Law) kitabına dayanır. Hard Parts'ın konuları (saga, dağıtık transaction (işlem bütünlüğü),
+> veri sahipliği (data ownership), servis büyüklüğü (granularity)) Hafta 10'dan çıkarıldı. Bu
+> konular şu an Hafta 6'ya bağlı `mikroservis-monolit-hatalar.md` metninde kısa olarak işleniyor;
+> ayrı bir "veri tutarlılığı" metni planlandı ama henüz yazılmadı. Aşağıdaki maddeler kitap
+> hakkındaki tazelik bulgusu olarak geçerli, ama artık bir haftanın dersini anlatmıyor.
+
+- 2. baskı YOK; saga/dağıtık transaction/veri sahipliği içeriği hâlâ temel
   başvuru (kanonik).
 - **2026 okuma notu**: mikroservisleri birleştirme (konsolidasyon) yönündeki genel kanı, kitabın
   ayrıştırma düzeyi (granularity) bölümlerini yeniden çerçeveliyor. Varsayılan cevap artık "böl"
@@ -220,18 +235,25 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı.
   GenAI" (üretken AI çağında etkili mühendislik ekiplerini yönetmek); iSAQB SWARC4AI
   müfredatı öz-denetim listesi olarak kullanılabilir.
 - EKLEME: **Mevzuatı uygulamaya dökmek (operasyonelleştirme)**. AI Act Madde 50 şeffaflık
-  yükümlülükleri **2 Ağustos 2026'da yürürlükte** (Omnibus bunu ERTELEMEDİ):
-  sohbet botunun AI olduğunun kullanıcıya bildirilmesi + sentetik içeriğin makinenin
-  okuyabileceği biçimde işaretlenmesi. KVKK Üretken YZ Rehberi (24 Kas 2025, 64 sayfa,
+  yükümlülükleri **2 Ağustos 2026'da uygulanmaya başladı**: sohbet botunun AI olduğunun
+  kullanıcıya bildirilmesi + sentetik içeriğin makinenin okuyabileceği biçimde işaretlenmesi.
+  *(Durum: 2026-12-02 itibarıyla.)* AI Omnibus (Tüzük (AB) 2026/1744, 27 Temmuz 2026'da
+  yürürlüğe girdi) Madde 50'yi genel olarak ertelemedi; yalnız 2 Ağustos 2026'dan önce piyasaya
+  çıkmış sistemlere makine-okunur işaretleme (Md. 50(2)) için 2 Aralık 2026'ya kadar geçiş süresi
+  tanıdı. Aynı paket yüksek riskli sistem yükümlülüklerini erteledi: Ek III sistemleri için
+  2 Aralık 2027, Ek I'deki ürünlere gömülü sistemler için 2 Ağustos 2028. KVKK Üretken YZ Rehberi (24 Kas 2025, 64 sayfa,
   15 soru); bunu kendi uygulamanın data/hafiza/ altındaki öğrenci verisine uygula.
 
 ## Öncelikli "Programa Ekle" Listesi
 
-1. **Ajan güvenliği → H4**: OWASP Agentic Top 10 + least-privilege + sandbox.
-2. **AI observability → H8**: OTel GenAI ile LLM tracing (experimental notuyla).
-3. **Context engineering → H1**: Anthropic rehberi eksenli alt modül.
-4. **Mevzuat → H12/H4**: AI Act Md. 50 (2 Ağu 2026!) + KVKK rehberi.
-5. **FinOps/tokenomics → H7-8**: kendi OpenRouter uygulamasında maliyet ölçümü.
+> Bu listenin beş maddesi de sonradan kapatıldı; nasıl kapatıldığı hemen aşağıdaki
+> "KAPATILDI" bölümünde.
+
+1. **Ajan güvenliği → H4** (kapatıldı): OWASP Agentic Top 10 + least-privilege + sandbox.
+2. **AI observability → H8** (kapatıldı): OTel GenAI ile LLM tracing (experimental notuyla).
+3. **Context engineering → H1** (kapatıldı): Anthropic rehberi eksenli alt modül.
+4. **Mevzuat → H12/H4** (kapatıldı): AI Act Md. 50 (2 Ağustos 2026'da uygulanmaya başladı) + KVKK rehberi.
+5. **FinOps/tokenomics → H7-8** (kapatıldı): kendi OpenRouter uygulamasında maliyet ölçümü.
 
 Ayrıca ayrı hafta olarak değil, lab olarak: MCP sunucu yazma (Spring AI @McpTool ile
 kendi uygulamanın bir portunu MCP adapter olarak dışa açmak; H9) ve Spring
@@ -253,7 +275,7 @@ Yukarıdaki boşlukların büyük kısmı yeni kaynak/atölye kategorisiyle kapa
    `07-context-muhendisligi.md` eklendi: bağlam bütçesi, bellek/durum, retrieval
    orkestrasyonu, araç tanımı, gürültü atma, bağlam hijyeni (7 alıştırma).
 4. **Mevzuat/yönetişim → H8/H11** ✓ `kaynaklar/ai-yonetisim-uyum.md`
-   (etiket 8,11): KVKK/GDPR, EU AI Act (2 Ağu 2026), PII maskeleme, RAG'de
+   (etiket 8,11): KVKK/GDPR, EU AI Act (2 Ağustos 2026 takvimi), PII maskeleme, RAG'de
    silme/embedding tuzağı, veri soyağacı. 3 diyagram + 10 öz-sınav.
 5. **FinOps/tokenomics** ~ kısmen: eval ve yönetişim kaynaklarında
    "başarılı çıktı başına maliyet" çerçevesi olarak işlendi (ayrı kaynak olarak değil).

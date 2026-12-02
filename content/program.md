@@ -43,7 +43,7 @@ Programın yanında sırasız iki bölüm daha var: **Prompt Atölyesi** (yapay 
 - Hafta 7: [AI Engineering I: Stack, Modeller, Prompt](hafta-07/hafta.md). Chip Huyen'in kitabının ilk yarısı: AI katmanları (AI stack), temel model (foundation model) seçimi, prompt mühendisliği (prompt engineering) disiplini.
 - Hafta 8: [AI Engineering II: RAG, Fine-tune Kararı, Evaluation](hafta-08/hafta.md). Kitabın ikinci yarısı: RAG mimarisi, ince ayarın (fine-tuning) ne zaman gerektiği, modeli hakem olarak kullanarak (AI-as-judge) değerlendirme, maliyet ve gecikme.
 - Hafta 9: [Hexagonal / Clean Mimari (Ellerini Kirlet)](hafta-09/hafta.md). Get Your Hands Dirty on Clean Architecture kitabıyla port-adapter mimarisini Java'da uygula; kuralları ArchUnit testleriyle sabitle.
-- Hafta 10: [The Hard Parts: Dağıtık Kararlar](hafta-10/hafta.md). Servis büyüklüğü (granularity), bağlaşım (coupling), dağıtık veri ve transaction (işlem bütünlüğü): 'kolay cevabı olmayan' kararlar için bir çerçeve.
+- Hafta 10: [Mimari Kararları Kolaylaştırmak (Advice Process)](hafta-10/hafta.md). Facilitating Software Architecture kitabıyla merkeziyetsiz mimari karar: danışma süreci (Advice Process), mimari danışma forumu, ADR ve teknoloji radarı; insan ve ajan kararlarını aynı çizgide tutan liderlik.
 - Hafta 11: [Veri-Yoğun Sistemler (DDIA)](hafta-11/hafta.md). DDIA kitabının (2. baskı) çekirdeği: depolama motorları, replikasyon, bölümleme (partitioning), tutarlılık. Veri mimarisi refleksi kazan.
 - Hafta 12: [Liderlik, Mentorluk ve Capstone](hafta-12/hafta.md). Junior mentorluk sistemini kur, ekip anlaşmasını yayınla, mimari kata (mimari tasarım alıştırması) ile her şeyi birleştir.
 

@@ -30,8 +30,8 @@ ve bir ajana asla devredilmemesi gereken işlerin nerede başladığı.
   gruplara ayrıldığı, bir grubun bir müdahaleyi alıp diğerinin almadığı bilimsel deney düzeni.
 
 ## Neden bu özet
-Program 5–11. haftalarda her hafta için bir görsel özet veriyor; **12. hafta bunsuz kalmıştı**.
-Oysa burada öğrendiğin şey en soyut olanı: *başkalarının* (ve ajanların) nasıl çalışacağına karar
+Programın her haftası için bir görsel özet var; bu metin 12. haftanın özetidir.
+Burada öğrendiğin şey en soyut olanı: *başkalarının* (ve ajanların) nasıl çalışacağına karar
 vermek. Bu haftanın üç fikri bir yaprakta:
 
 1. **Beceri körelmesi**: AI'ı yanlış kullanan junior hızlanır ama öğrenmez; panzehiri var ve ölçülmüş.

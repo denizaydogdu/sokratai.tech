@@ -24,8 +24,9 @@ Bu özet aynı soruyu **hukuki ve mimari** açıdan sorar: giden veri **kişisel
 Çünkü senin gerçek uygulaman olan "AI Öğretmen" öğrenci gönderimlerini, sohbet geçmişini ve
 **hafızasını** işliyor; yani tam da bunu yapıyor. Öğrenci Türkiye'de olduğu için **KVKK** (Kişisel
 Verilerin Korunması Kanunu) doğrudan geçerli. İçerik AB kaynaklıysa ya da AB'li bir kullanıcıyı
-ilgilendiriyorsa **GDPR** (Genel Veri Koruma Tüzüğü) devreye girer. **2 Ağustos 2026** itibarıyla da
-**EU AI Act**'in (AB Yapay Zekâ Yasası) genel yükümlülükleri tam yürürlüğe girer.
+ilgilendiriyorsa **GDPR** (Genel Veri Koruma Tüzüğü) devreye girer. **EU AI Act** (AB Yapay Zekâ
+Yasası) da **2 Ağustos 2026**'da büyük ölçüde uygulanmaya başladı; yüksek riskli sistemlere ilişkin
+yükümlülükler ise ertelendi (ayrıntı §4; durum: 2026-12-02 itibarıyla).
 
 Yönetişim (governance) "sonradan eklenen bir uyum katmanı" değildir. **Bir mimari karardır**,
 tıpkı katman yönü ya da sınırlı bağlam (bounded context) gibi. Aşağıdaki üç diyagram bu kararın üç kritik anını
@@ -38,7 +39,7 @@ LLM uygulaması yazdığın an, farkında olsan da olmasan da bir **veri işleme
 kullanıcının yazdığı metnin bir kısmı senin sunucundan çıkıp **üçüncü taraf bir model sağlayıcıya**
 gidiyor. Somut bir örnek: AI Öğretmen'de bir öğrenci şunu gönderiyor:
 
-> *"Ben Deniz Aydoğdu, 11. sınıf. Geçen sınavda trigonometriden 40 aldım, babam çok kızdı.
+> *"Ben Ayşe Yılmaz, 11. sınıf. Geçen sınavda trigonometriden 40 aldım, babam çok kızdı.
 > Şu soruyu çözemedim: ..."*
 
 Bu tek gönderimde en az dört tür veri var: **kimlik** (ad-soyad), **eğitim durumu** (sınıf, not),
@@ -78,11 +79,11 @@ Sağlayıcıya giden sızıntıyı durdurmanın mühendislik yolu üç adımdır
 **(b) Maskeleme / anonimleştirme (masking / anonymization).** Sağlayıcıya gitmesi gereken **teknik
 öz** ile tanımlayıcıyı ayır. Örnek dönüşüm:
 
-> Ham: *"Ben Deniz Aydoğdu, trigonometriden 40 aldım..."*
+> Ham: *"Ben Ayşe Yılmaz, trigonometriden 40 aldım..."*
 > Maskeli: *"Öğrenci [ÖĞRENCI_1], [DERS] konusunda düşük not aldı..."*
 
 Burada **takma adlaştırma (pseudonymization)** ile **anonimleştirme (anonymization)** farkı kritik:
-- **Takma adlaştırma**: `Deniz Aydoğdu → ÖĞRENCI_1` eşlemesini bir yerde tutarsın; geri
+- **Takma adlaştırma**: `Ayşe Yılmaz → ÖĞRENCI_1` eşlemesini bir yerde tutarsın; geri
   çevrilebilir. GDPR açısından **hâlâ kişisel veridir** (çünkü eşleme tablosuyla kimlik geri
   kurulabilir).
 - **Anonimleştirme**: geri dönüşü **imkânsız** kılar; artık kişisel veri sayılmaz. Ama gerçek
@@ -123,7 +124,7 @@ sağlayıcıya geçer. Sınırı geçen ile geçmeyen net biçimde ayrışır.
   <text x="324" y="130" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">2) Maskele / takma adlaştır</text>
   <text x="324" y="148" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">3) Minimize et (gereksizi at)</text>
   <rect x="252" y="162" width="144" height="46" rx="7" fill="#FFFFFF" stroke="#5D7789" stroke-width="1.3"/>
-  <text x="324" y="180" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">Deniz Aydoğdu → [ÖĞRENCI_1]</text>
+  <text x="324" y="180" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">Ayşe Yılmaz → [ÖĞRENCI_1]</text>
   <text x="324" y="197" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">eşleme tablosu SENDE kalır</text>
 
   <line x1="184" y1="147" x2="234" y2="147" stroke="#186399" stroke-width="2" marker-end="url(#gov-a)"/>
@@ -221,31 +222,44 @@ artar.
   işaretlenmelidir.
 - **Minimal risk.** Spam filtresi, oyun yapay zekâsı gibi çoğu sistem. Serbest.
 
-**GPAI ve zaman çizelgesi.** Yasa kademeli yürürlüğe girer; kritik kilometre taşı **2 Ağustos
-2026**'dır: bu tarihte **genel yükümlülükler tam yürürlüğe** girer, **genel amaçlı yapay zekâ
-(GPAI / general-purpose AI)** modelleri için Komisyon'un **yaptırım yetkisi** ve **para cezaları**
-işlemeye başlar. Cezalar caydırıcıdır: GPAI ihlallerinde **15 milyon euro ya da küresel yıllık
-cironun %3'ü** (hangisi yüksekse). Aynı tarihte **Madde 10 (veri yönetişimi / data governance)**
-yürürlüğe girer. Bu madde, yüksek riskli sistemlerin **eğitim, doğrulama ve test verisinin**
-kalite, temsil edicilik ve yanlılık (bias) açısından yönetilmesini zorunlu kılar.
+**GPAI ve zaman çizelgesi** (durum: 2026-12-02 itibarıyla). Yasa 1 Ağustos 2024'te yürürlüğe
+girdi ve kademeli uygulanıyor: yasaklar 2 Şubat 2025'te, **genel amaçlı yapay zekâ (GPAI /
+general-purpose AI)** modeli yükümlülükleri 2 Ağustos 2025'te başladı. Kritik kilometre taşı
+**2 Ağustos 2026** idi: yasanın büyük kısmı bu tarihte uygulanmaya başladı. Madde 50'nin şeffaflık
+kuralları da bu tarihte başladı. GPAI modelleri için Komisyon'un (AI Office) **yaptırım yetkisi** ve
+**para cezaları** da bu tarihten beri işliyor. Cezalar caydırıcıdır: GPAI ihlallerinde **15 milyon
+euro ya da küresel yıllık cironun %3'ü** (hangisi yüksekse; Madde 101).
 
-> **Neden bugün önemli?** Bu metin yazılırken takvim 15 Temmuz 2026'yı gösteriyordu: genel
-> yükümlülüklerin tam yürürlüğüne **üç haftadan az** kalmıştı. AI Öğretmen'i eğitim alanında
-> konumlandırıyorsan, veri yönetişimini "sonra hallederiz" diye erteleyemezsin, çünkü Madde 10 tam da
-> senin Hafta 8/11'de kurduğun veri hattını hedef alıyor. (Tarihleri okurken §7'nin şerhini
-> unutma: mevzuat takvimi hareketli bir hedeftir.)
+**Yüksek risk ertelendi.** Yasanın asıl metninde yüksek riskli sistemlerin yükümlülükleri, bu
+arada **Madde 10 (veri yönetişimi / data governance)** da, 2 Ağustos 2026'da başlayacaktı. Madde 10,
+yüksek riskli sistemlerin **eğitim, doğrulama ve test verisinin** kalite, temsil edicilik ve yanlılık
+(bias) açısından yönetilmesini zorunlu kılar. Avrupa Komisyonu'nun Kasım 2025'te önerdiği **AI
+Omnibus** (Dijital Omnibus paketinin yapay zekâ kısmı) bu takvimi değiştirdi: Tüzük (AB) 2026/1744 olarak 24 Temmuz 2026'da Resmî
+Gazete'de (Official Journal) yayımlandı, 27 Temmuz 2026'da yürürlüğe girdi. Eğitim gibi Ek III
+alanlarındaki yüksek riskli sistemler için yükümlülükler artık **2 Aralık 2027**'de, Ek I'deki
+ürünlere gömülü sistemler için **2 Ağustos 2028**'de başlıyor. Madde 50 genel olarak ertelenmedi;
+yalnız 2 Ağustos 2026'dan önce piyasaya çıkmış sistemlere, üretilen içeriği makinenin okuyabileceği
+biçimde işaretleme yükümlülüğü (Md. 50(2)) için 2 Aralık 2026'ya kadar geçiş süresi tanındı.
+
+> **Erteleme neden rahatlama değil?** Bu metin ilk yazıldığında (15 Temmuz 2026) Madde 10'un
+> başlamasına üç haftadan az kalmıştı; erteleme ancak 27 Temmuz'da yürürlüğe girdi. Yani takvim, bir
+> ürün ekibinin plan yapacağı süreden daha kısa bir sürede değişti. AI Öğretmen'i eğitim alanında
+> konumlandırıyorsan, veri yönetişimini 2027'ye bırakma: Madde 10 tam da senin Hafta 8/11'de kurduğun
+> veri hattını hedef alıyor ve o hattı sonradan değiştirmek, baştan doğru kurmaktan pahalıdır. Madde
+> 50'nin şeffaflık kuralı ise ertelenmedi, bugün geçerli. (Tarihleri okurken §7'nin şerhini unutma:
+> mevzuat takvimi hareketli bir hedeftir.)
 
 ## Diyagram 2: EU AI Act risk katmanları ve 2 Ağustos 2026
-Risk arttıkça yükümlülük artar. Sağdaki zaman çizgisi, genel yükümlülüklerin tam yürürlük anını ve
-GPAI yaptırımlarını gösterir. AI Öğretmen büyük olasılıkla "yüksek risk" (eğitim) katmanındadır.
+Risk arttıkça yükümlülük artar. Sağdaki zaman çizgisi, 2 Ağustos 2026'da neyin başladığını, GPAI
+yaptırımlarını ve yüksek risk için ertelenen tarihleri gösterir (durum: 2026-12-02 itibarıyla). AI Öğretmen büyük olasılıkla "yüksek risk" (eğitim) katmanındadır.
 
 ```svg
-<svg viewBox="0 0 640 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sol tarafta dört katmanlı risk piramidi: tepede yasak, altında yüksek risk, sonra sınırlı risk, en altta minimal risk; sağ tarafta 2 Ağustos 2026 kilometre taşı ve GPAI yaptırımları">
+<svg viewBox="0 0 640 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sol tarafta dört katmanlı risk piramidi: tepede yasak, altında yüksek risk, sonra sınırlı risk, en altta minimal risk; sağ tarafta 2 Ağustos 2026 kilometre taşı, GPAI yaptırımları ve AI Omnibus ile ertelenen yüksek risk tarihleri">
   <defs>
     <marker id="gov-c" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/></marker>
   </defs>
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">EU AI Act: risk temelli sınıflandırma + zaman</text>
-  <text x="320" y="44" text-anchor="middle" font-size="11.5" fill="#5D7789" font-family="system-ui">Risk arttıkça yükümlülük artar; 2 Ağustos 2026 = genel yükümlülükler tam yürürlükte</text>
+  <text x="320" y="44" text-anchor="middle" font-size="11.5" fill="#5D7789" font-family="system-ui">Risk arttıkça yükümlülük artar; yüksek risk yükümlülükleri AI Omnibus ile ertelendi</text>
 
   <polygon points="194,100 206,100 239,156 161,156" fill="#FBEAE7" stroke="#BE4433" stroke-width="1.6"/>
   <text x="200" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE4433" font-family="system-ui">YASAK</text>
@@ -271,20 +285,20 @@ GPAI yaptırımlarını gösterir. AI Öğretmen büyük olasılıkla "yüksek r
   <circle cx="392" cy="180" r="6" fill="#4F46E5"/>
   <rect x="410" y="150" width="214" height="66" rx="8" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.7"/>
   <text x="517" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5" font-family="system-ui">2 AĞUSTOS 2026</text>
-  <text x="517" y="187" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Genel yükümlülükler TAM yürürlükte</text>
-  <text x="517" y="202" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Madde 10 (veri yönetişimi) yürürlüğe girer</text>
+  <text x="517" y="187" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Yasanın büyük kısmı uygulamada</text>
+  <text x="517" y="202" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Md. 50 şeffaflık kuralları başladı</text>
 
   <circle cx="392" cy="270" r="6" fill="#BE4433"/>
   <rect x="410" y="240" width="214" height="66" rx="8" fill="#FBEAE7" stroke="#BE4433" stroke-width="1.7"/>
-  <text x="517" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#BE4433" font-family="system-ui">GPAI yaptırımları başlar</text>
+  <text x="517" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#BE4433" font-family="system-ui">GPAI yaptırımları başladı</text>
   <text x="517" y="277" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Komisyon yaptırım yetkisi + para cezası</text>
   <text x="517" y="292" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">15 M€ ya da küresel cironun %3'ü</text>
 
   <rect x="410" y="322" width="214" height="42" rx="8" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
-  <text x="517" y="340" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C77A17" font-family="system-ui">Bugün: 15 Temmuz 2026</text>
-  <text x="517" y="355" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Tam yürürlüğe üç haftadan az kaldı</text>
+  <text x="517" y="340" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C77A17" font-family="system-ui">Ertelendi: yüksek risk</text>
+  <text x="517" y="355" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Ek III: 2 Ara 2027 · Ek I: 2 Ağu 2028</text>
 
-  <text x="320" y="386" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">GPAI = genel amaçlı yapay zekâ (general-purpose AI). Kademe yükseldikçe yükümlülük ağırlaşır.</text>
+  <text x="320" y="386" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">GPAI = genel amaçlı yapay zekâ (general-purpose AI). Takvim durumu: 2 Aralık 2026 itibarıyla.</text>
 </svg>
 ```
 
@@ -295,7 +309,7 @@ metnin anlamını temsil eden sayı dizilerine çevirip sakladık. Sorun şu:
 
 > **Embedding'ler klasik PII taramasının DIŞINDA kalır.**
 
-Bir PII tarayıcısı metinde "Deniz Aydoğdu" ya da bir TC numarası arar. Ama embedding **sayılardan
+Bir PII tarayıcısı metinde "Ayşe Yılmaz" ya da bir TC numarası arar. Ama embedding **sayılardan
 oluşur**: `[0.021, -0.88, 0.13, ...]`. İçinde açık bir isim yoktur, düzenli ifade (regex)
 yakalayamaz. Yine de o vektör kaynak metnin anlamını taşır. Araştırmalar, embedding'lerden orijinal
 metnin **kısmen geri kurulabildiğini (inversion / tersine çevirme)** gösterdi.
@@ -452,11 +466,13 @@ hem de faturayı düşürür. İyi yönetişim, üç hedefi tek kararla vurur.
 Bu özet bir **mühendislik çalışma metnidir, hukuki görüş değildir.** Gerçek bir üründe karar
 alırken bu metne değil, birincil kaynağa ve gerekiyorsa bir hukukçuya dayan. Üç ayrı uyarı:
 
-- **Tarihler hareketli hedeftir.** EU AI Act'in takvimi, yasa yürürlükteyken bile tartışıldı:
+- **Tarihler hareketli hedeftir.** EU AI Act'in takvimi, yasa yürürlükteyken bile değişti:
   Avrupa Komisyonu Kasım 2025'te açıkladığı **"Dijital Omnibus"** paketiyle, özellikle **yüksek
-  riskli** sistemlere ilişkin bazı yükümlülüklerin **ertelenmesini önerdi**. Bu metin yazıldığında
-  teklif hâlâ yasama sürecindeydi; yani **kabul edilmiş bir kural değil, bir öneriydi.** Bu
-  yüzden "2 Ağustos 2026" tarihini ezberleme; **kullanacağın gün yürürlük durumunu doğrula**
+  riskli** sistemlere ilişkin yükümlülüklerin **ertelenmesini önerdi**. Bu metin ilk yazıldığında
+  (15 Temmuz 2026) teklif hâlâ yasama sürecindeydi, yani **kabul edilmiş bir kural değil, bir
+  öneriydi.** Dokuz gün sonra Tüzük (AB) 2026/1744 olarak yayımlandı ve 27 Temmuz 2026'da yürürlüğe
+  girdi (durum: 2026-12-02 itibarıyla; §4). Ders şu: öneri ile kabul edilmiş kural arasındaki fark
+  haftalar içinde kapanabilir. Bu yüzden "2 Ağustos 2026" tarihini ezberleme; **kullanacağın gün yürürlük durumunu doğrula**
   (EUR-Lex ya da Komisyon'un kendi sayfası). Ezberlenecek olan takvim değil, **risk kademesi
   mantığıdır**: sistem insan hayatını ne kadar etkiliyorsa yükümlülük o kadar ağırdır.
 - **"Yüksek risk" bir yorumdur, kesin bir tespit değildir.** Metinde "AI Öğretmen büyük olasılıkla
@@ -476,14 +492,14 @@ alırken bu metne değil, birincil kaynağa ve gerekiyorsa bir hukukçuya dayan.
 > üçünün *parametresi* değişir; *varlıkları* değişmez.
 
 ## Öz-sınav (kendini test et)
-1. Bir öğrenci AI Öğretmen'e *"Ben Deniz, babam sınav notuma kızdı, şu integrali çözemedim"* yazıyor.
+1. Bir öğrenci AI Öğretmen'e *"Ben Ayşe, babam sınav notuma kızdı, şu integrali çözemedim"* yazıyor.
    Bu tek gönderimdeki dört veri türünü ayır. Sağlayıcıya **hangisi gitmeli, hangisi gitmemeli** ve
    maskeleme kararı kodun **neresinde** yaşar?
 2. Saklama (retention) ve veri ikameti (residency) farklı iki sorudur. OpenRouter gibi bir
    **yönlendirici** (router) kullandığında bu iki sorunun neden **ikişer kez** (router için ve
    arkasındaki asıl model için ayrı ayrı) sorulması gerekir?
 3. Takma adlaştırma (pseudonymization) ile anonimleştirme (anonymization) arasındaki farkı açıkla.
-   `Deniz Aydoğdu → ÖĞRENCI_1` eşlemesini **sende** tutarsan, GDPR açısından bu veri hâlâ kişisel
+   `Ayşe Yılmaz → ÖĞRENCI_1` eşlemesini **sende** tutarsan, GDPR açısından bu veri hâlâ kişisel
    veri midir? Neden?
 4. Veri minimizasyonu "en ucuz koruma" olarak niteleniyor. Bir öğrencinin **adını** matematik
    sorusuyla birlikte göndermemek, hangi üç ayrı problemi (sızıntı, saklama, soyağacı) aynı anda
@@ -493,8 +509,9 @@ alırken bu metne değil, birincil kaynağa ve gerekiyorsa bir hukukçuya dayan.
    anonim" olmak neden zordur?
 6. AI Öğretmen'i EU AI Act'in dört risk kademesinden hangisine yerleştirirsin ve **neden**? Bu kademe,
    Madde 10 (veri yönetişimi) açısından senin Hafta 8/11 veri hattına hangi yükümlülükleri getirir?
-7. **2 Ağustos 2026** tarihinde tam olarak ne yürürlüğe giriyor? GPAI için para cezasının iki
-   ölçütünü (mutlak tutar ve ciro yüzdesi) söyle ve "hangisi uygulanır" kuralını açıkla.
+7. **2 Ağustos 2026** tarihinde tam olarak ne uygulanmaya başladı, AI Omnibus neyi erteledi? GPAI
+   için para cezasının iki ölçütünü (mutlak tutar ve ciro yüzdesi) söyle ve "hangisi uygulanır"
+   kuralını açıkla.
 8. Bir embedding vektörü `[0.021, -0.88, ...]` biçimindedir; içinde açık isim yoktur. Buna rağmen
    neden **kişisel veri** sayılır ve klasik bir PII/regex tarayıcısı onu neden yakalayamaz?
 9. Bir kullanıcı "verimi sil" dedi. Kaynak belgeyi sildin ama vektör DB'deki embedding kaldı. Bu
@@ -531,15 +548,18 @@ Hepsi **birincil metindir**; ikincil blog özetleri yerine bunlara git (§7).
   eur-lex.europa.eu
 - **EU AI Act: (AB) 2024/1689 Yapay Zekâ Yasası** (risk kademeleri, Madde 10 veri yönetişimi,
   Madde 14 insan gözetimi, Madde 101 GPAI para cezaları, Madde 113 yürürlük takvimi): eur-lex.europa.eu.
-  *Şerh: takvim, Komisyon'un "Dijital Omnibus" önerisiyle tartışmaya açıldı; kullanmadan önce
-  güncel durumu doğrula (§7).*
+  *Şerh: takvim, AI Omnibus (Tüzük (AB) 2026/1744) ile değişti; kullanmadan önce güncel durumu
+  doğrula (§7).*
 - **AI Engineering from Scratch (Rohit Ghumare, MIT lisansı, © 2026)**: ders
   `18-ethics-safety-alignment/27-data-provenance-training-governance` (§5.1'in "ağırlıklar
   unutamaz" mekanizması); github.com/rohitg00/ai-engineering-from-scratch. Çeviri değil, bu
   programa uyarlanmış sentezdir; dersteki otorite kararları ve yüzdeler doğrulanmadığı için
   aktarılmadı.
-- **Avrupa Komisyonu: Dijital Omnibus paketi** (Kasım 2025 önerisi; bu metin yazıldığında
-  **yasama sürecindeydi**, kabul edilmiş kural değildi): commission.europa.eu
+- **Avrupa Komisyonu: Dijital Omnibus paketi** (Kasım 2025 önerisi; bu metin ilk yazıldığında
+  **yasama sürecindeydi**). AI Act'e ilişkin kısmı Tüzük (AB) 2026/1744 olarak kabul edildi
+  (Resmî Gazete: 24 Temmuz 2026, yürürlük: 27 Temmuz 2026). Güncel takvim: Komisyon'un AI Act
+  sayfası, digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai (2026-12-02'de
+  kontrol edildi).
 
 ### Bu programdaki ilgili kaynaklar
 - [`ai-verimlilik-olcumu.md`](ai-verimlilik-olcumu.md): kaynağı tartma refleksi (döngüsel

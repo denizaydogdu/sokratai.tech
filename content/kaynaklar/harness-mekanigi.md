@@ -1,6 +1,6 @@
 ---
 baslik: "Harness Mekaniği: Skills, Subagent'lar ve Hook'lar Gerçekte Nasıl Çalışır"
-yazar: "AI Öğretmen çalışma metni: Anthropic Claude Code dokümanı + vaka olarak bu deponun kendi ~/.claude kurulumu"
+yazar: "AI Öğretmen çalışma metni: Anthropic Claude Code dokümanı + vaka olarak örnek bir ~/.claude kurulumu"
 tarih: "2026-07-20"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 1,3
@@ -32,10 +32,12 @@ adımın deterministik olarak zorlandığı. Hafta 1'in çekirdek tezi bunu tek 
 > Bu özet o denklemin ikinci teriminin **mekaniğini** verir: Claude Code'da skills / subagent'lar /
 > hook'lar makinede *gerçekte* ne yapar?
 
-Bu soyut bir merak değil, çünkü **elindeki kurulum bu desenin canlı örneği**: `~/.claude/rules/`
-altında 12 kural dosyası, düzinelerce skill, `agents/` altında subagent tanımları, `settings.json`'da
-kayıtlı hook'lar. Dahası: **bu metni üreten oturumun kendisi** bu mekanikleri gözünün önünde çalıştırdı
-(§4 ve Diyagram 2). Kardeş kaynak [`harness-engineering-openai.md`](harness-engineering-openai.md)
+Bu soyut bir merak değil. **Örnek bir kurulumda** bu desenin bütün parçaları bir arada görülür:
+`~/.claude/rules/` altında bir düzine kadar kural dosyası, düzinelerce skill, `agents/` altında
+subagent tanımları, `settings.json`'da kayıtlı hook'lar. Metin boyunca vaka olarak bu örnek kurulumu
+ve onunla yürütülmüş **örnek bir çalışma oturumunu** kullanıyoruz; o oturumda bu mekaniklerin nasıl
+çalıştığı adım adım görülüyor (§4 ve Diyagram 2). Senin kurulumun farklı olabilir; önemli olan
+parçaların adı ve görevi. Kardeş kaynak [`harness-engineering-openai.md`](harness-engineering-openai.md)
 harness'ı **kültür/ilke** düzeyinde (AGENTS.md haritası, guide/sensor, ölç-ve-buda) anlatır; bu özet
 aynı harness'ın **çalışan parçalarını** tek tek açar: hangi dosya, hangi olay, hangi sıra.
 
@@ -72,7 +74,7 @@ Model ortada donmuş bir çekirdektir (ne kadar *bildiğini* belirler); etrafın
 subagent'lar işi izole pencereye devreder.
 
 ```svg
-<svg viewBox="0 0 660 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harness anatomisi: ortada donmuş model çekirdeği vardır ve modelin ne kadar bildiğini temsil eder; etrafını dört harness parçası sarar ve modelin ne yapabildiğini belirler; üstte skills yani koşullu yüklenen uzman talimatı, solda rules yani her oturumda daima bağlama giren on iki kalıcı kural dosyası, sağda hook'lar yani modelin değil kabuğun deterministik çalıştırdığı betikler, altta subagent'lar yani ana bağlamı yakmadan işi izole bir pencerede yaptıran alt-ajanlar; rules ve skills modele metin enjekte eder yani yönlendirir öğretmez, hook'lar ise modelden bağımsız kod çalıştırır yani zorlar; sonuç olarak model donmuş satıcının malıdır ama harness kullanıcı tarafından kurulur">
+<svg viewBox="0 0 660 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harness anatomisi: ortada donmuş model çekirdeği vardır ve modelin ne kadar bildiğini temsil eder; etrafını dört harness parçası sarar ve modelin ne yapabildiğini belirler; üstte skills yani koşullu yüklenen uzman talimatı, solda rules yani her oturumda daima bağlama giren kalıcı kural dosyaları, sağda hook'lar yani modelin değil kabuğun deterministik çalıştırdığı betikler, altta subagent'lar yani ana bağlamı yakmadan işi izole bir pencerede yaptıran alt-ajanlar; rules ve skills modele metin enjekte eder yani yönlendirir öğretmez, hook'lar ise modelden bağımsız kod çalıştırır yani zorlar; sonuç olarak model donmuş satıcının malıdır ama harness kullanıcı tarafından kurulur">
   <defs>
     <marker id="hm-1a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/></marker>
   </defs>
@@ -138,8 +140,8 @@ Peki skill'in o işe uygun olduğuna kim, nasıl karar verir? İki katman var:
   içindeki **anahtar kelime** (keyword) listeleri ve **regex** (düzenli ifade: metin içinde kalıp
   arayan küçük bir arama dili) niyet kalıplarıyla eşleştirir ve bir *"SKILL ACTIVATION CHECK"*
   (skill etkinleştirme kontrolü) hatırlatması basar. Kayıttaki `enforcement` alanı `suggest` (öner) ya da `block`
-  (zorla) olabilir. **Bu metni üreten oturumda tam olarak bu oldu:** ilk mesajda hook, `create_handoff`
-  / `continuity_ledger` / `test-driven-development` skill'lerini "kritik" diye önümüze koydu.
+  (zorla) olabilir. **Örnek oturumda tam olarak bu oldu:** ilk mesajda hook, `create_handoff`
+  / `continuity_ledger` / `test-driven-development` skill'lerini "kritik" diye öne çıkardı.
 
 Yani skill tetikleme, saf model kararı değil; **model sezgisi + deterministik kural eşleşmesi**nin
 birleşimidir: guide (öneri) ile sensor (zorlama) arasında ayarlanabilir bir kadran (§5). İnce nokta:
@@ -218,7 +220,7 @@ koordinasyon problemine çevirir:
   kanıt çıktısı (komut + sonuç) gelir. Birleştirirken bir işçinin sonucunun çoğunu yeniden yazmak
   gerekiyorsa hata işçide değil, **işin bölünüşündedir**.
 
-Vaka: bu metni genişleten içerik çalışması tam böyle kuruldu. Ana oturum işi alt-ajanlara böldü, her
+Vaka: örnek kurulumda yürütülen bir içerik çalışması tam böyle kuruldu. Ana oturum işi alt-ajanlara böldü, her
 birine **yalnız dokunabileceği dosyaların listesini** verdi (yeni dosyalar birbirine link
 verebilir ama içerik tekrarı yasak) ve teslimde özet yerine bitirme kontrolünün **çıktısını**
 (svg sayısı önce/sonra, yasaklı CSS taraması) istedi.
@@ -306,20 +308,20 @@ ya da `python3`** işleyicisi; sarmalayıcı girdiyi bu işleyiciye borulayarak 
 şudur: **karar modelin değil, harness'ındır**: hook, model "gerek yok" dese bile her seferinde çalışır.
 Guide/sensor ayrımının **sensor** tarafı budur.
 
-Bunun soyut olmadığının kanıtı: **bu metni üreten oturum**, sen hiçbir şey yapmadan şu hook'ları
-çalıştırdı:
+Bunun soyut olmadığının kanıtı: **örnek oturumda** kullanıcı hiçbir şey yapmadan şu hook'lar
+çalıştı:
 
 - **SessionStart → `session-start-continuity.sh`:** oturum açılışında `superpowers` skill talimatını
   ve devamlılık defteri bağlamını yükledi.
 - **UserPromptSubmit → `skill-activation-prompt.sh`** (skill tetik kontrolü, §2) **+
   `smart-context-inject.py`** (AwesomeDesign tasarım standardı ve Firecrawl/Codex hatırlatmalarını
-  bağlama enjekte etti). Sen bunları istemedin; harness deterministik olarak koydu.
+  bağlama enjekte etti). Kullanıcı bunları istemedi; harness deterministik olarak koydu.
 - **Stop → `codex-review-stop.sh`:** iş bitince değişen dosyalara karşıt (adversarial) Codex incelemesi
   koşturmaya hazır bekliyor.
 
-## Diyagram 2: Bir isteğin harness'tan geçişi (bu oturumun kendi akışı)
+## Diyagram 2: Bir isteğin harness'tan geçişi (örnek oturumun akışı)
 Bir prompt modele "çıplak" ulaşmaz: önce hook kapıları, sonra model muhakemesi, gerekirse izole
-subagent, ardından araç + PostToolUse hook, en sonda Stop hook. Aşağıdaki akış bu oturumda gerçekten
+subagent, ardından araç + PostToolUse hook, en sonda Stop hook. Aşağıdaki akış örnek oturumda gerçekten
 yaşandı.
 
 ```svg
@@ -659,14 +661,15 @@ Bu metin iki tür bilgiyi karıştırmamalı; okurken ikisini ayır:
   değerini **kendi çıktından** ölç.
 
 > **Pratik sonuç:** "bu hook/skill işe yarıyor mu" sorusunun cevabını dokümandan değil, **kendi
-> çalışmandan** al; bu oturumun kendisi kanıt üretti (Diyagram 2). Satıcının şeması *nasıl çalıştığını*
+> çalışmandan** al; örnek oturum da kanıtı böyle üretti (Diyagram 2). Satıcının şeması *nasıl çalıştığını*
 > söyler; senin gözlemin *sende işe yarayıp yaramadığını* söyler.
 
 ### 9. Bu projedeki bağ
-Bu çerçeve senin için soyut değil, çünkü **kurulumun bu desenin ta kendisi.** Üç düzlemde bağlanır:
+Bu çerçeve soyut değil; örnek bir kurulumda ve bu programın deposunda **desenin ta kendisi** görülür. Üç düzlemde bağlanır:
 
-1. **Ajan harness'ın (bu depoda çalışırken kullandığın araç):** 12 kural (guide) + `agents/` subagent tipleri +
-   `settings.json` hook'ları (sensor). "Agent = Model + Harness" denkleminin senin makinendeki hali.
+1. **Ajanın harness'ı (depoda çalışırken kullanılan araç):** örnek kurulumdaki kural dosyaları (guide) +
+   `agents/` subagent tipleri + `settings.json` hook'ları (sensor). "Agent = Model + Harness"
+   denkleminin bir makinedeki hali; kendi kurulumunu da aynı üç parçaya ayırabilirsin.
 2. **Uygulamanın (AI Öğretmen) kendi harness'ı:** LLM'i `ai/` paketine hapseden ArchUnit
    `MimariTestleri` = sensor; `prompts/` dizininden gelen şablonlar + `AGENTS.md` = guide. Yani
    yazdığın uygulama, seni kodlarken kuşatan harness'ın **aynı desenini** kendi içinde uygular.
@@ -686,7 +689,7 @@ Bu çerçeve senin için soyut değil, çünkü **kurulumun bu desenin ta kendis
 3. Bir skill'in `SKILL.md` frontmatter'ındaki `description` alanı ne işe yarar? Tetikleme yalnız
    modelin sezgisine mi bırakılır? `skill-rules.json` + `skill-activation-prompt.sh` bu işe nasıl
    girer ve `enforcement: suggest` ile `block` farkı nedir?
-4. Bu metni üreten oturumda ilk mesajda hangi mekanizma hangi skill'leri önümüze koydu? Bu, saf model
+4. Örnek oturumda ilk mesajda hangi mekanizma hangi skill'leri öne çıkardı? Bu, saf model
    kararı mı yoksa "model sezgisi + deterministik eşleşme" birleşimi mi? Cevabını guide/sensor
    kadranına yerleştir.
 5. **Subagent neden bağlam ekonomisidir?** 2000 token'lık dosya okuması nereye gider, ana pencereye ne
@@ -698,8 +701,8 @@ Bu çerçeve senin için soyut değil, çünkü **kurulumun bu desenin ta kendis
 7. Bir hook'u kaydettiğin dosya hangisidir ve şema nedir (`hooks → Olay → ...`)? Şu olayları ne zaman
    tetiklendiklerine göre eşle: **UserPromptSubmit, PostToolUse, PreCompact, SessionStart, Stop**. "Karar
    modelin değil harness'ındır" cümlesi hook'u skill'den nasıl ayırır?
-8. Bu oturumun kendisinden **üç** canlı hook örneği ver (hangi olay → hangi betik → ne yaptı). Sen
-   istemediğin hâlde çalışmış olmaları, bunların guide değil **sensor** olduğunu neden kanıtlar?
+8. Örnek oturumdan **üç** canlı hook örneği ver (hangi olay → hangi betik → ne yaptı). Kullanıcı
+   istemediği hâlde çalışmış olmaları, bunların guide değil **sensor** olduğunu neden kanıtlar?
 9. **Guide vs sensor:** rules, skills, hooks ve ArchUnit `MimariTestleri` parçalarının her birini doğru sütuna koy.
    "Yalnız guide" ve "yalnız sensor" kurmanın ayrı ayrı arızası nedir? Sağlam harness neden ikisinin
    *bileşimi*dir?
@@ -757,9 +760,9 @@ Bu çerçeve senin için soyut değil, çünkü **kurulumun bu desenin ta kendis
   akışları, https://code.claude.com/docs/en/common-workflows). *Şerh: bayrak adları, dizin yolları ve
   varsayılanlar sürümle değişebilir; kullanmadan önce güncel dokümana bak. Paylaşılan port/veritabanı
   uyarısı dokümanın "worktree yalnız dosya düzenlemelerini yalıtır" cümlesinden bu metnin çıkarımıdır.*
-- **Bu deponun kendi kurulumu** (`~/.claude/rules/` 12 dosya, `agents/`, `settings.json` hook'ları,
-  `skills/skill-rules.json`) ve **bu metni üreten oturumun gözlemlenen akışı**: birincil, doğrulanmış
-  vaka (Diyagram 2).
+- **Örnek bir `~/.claude` kurulumu** (`~/.claude/rules/` altında kural dosyaları, `agents/`,
+  `settings.json` hook'ları, `skills/skill-rules.json`) ve **onunla yürütülen örnek oturumun
+  gözlemlenen akışı**: gözlemlenmiş örnek vaka (Diyagram 2).
 - **LangChain blog: "The Anatomy of an Agent Harness" (Vivek Trivedy, Mar 2026)** (Bir ajan
   harness'ının anatomisi): §6–§7'nin kaynağı (ortak evrim döngüsü, Terminal Bench gözlemi, harness'ın geleceği ve
   açık problemler). *Şerh: LangChain kendi harness kütüphanesini (deepagents) ve platformunu (LangSmith) satan

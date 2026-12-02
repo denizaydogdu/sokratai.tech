@@ -11,7 +11,7 @@ baslik: "Kademeli Açma (Progressive disclosure) pratiği"
 
 ### Temel kavramlar
 - **Kademeli açma (progressive disclosure):** bilgiyi baştan yüklemek yerine **ihtiyaç anına ertelemek**. Benzetme: havaalanı. Girişte sana 400 sayfalık el kitabı vermezler; **tabela** koyarlar: *"Gidiş ▲ 2. kat"*. 2. katta yeni bir tabela: *"Check-in D kontuarları →"*. Her adımda yalnız bir sonraki adım kadar bilgi alırsın, yine de doğru kapıya varırsın.
-- **Katman 1 (her zaman okunan; küçük, sabit):** `AGENTS.md`. Her oturumda bağlama girer, bu yüzden kısa tutulur (bu depoda bugün ~100 satır; ölç: `wc -l AGENTS.md`).
+- **Katman 1 (her zaman okunan; küçük, sabit):** `AGENTS.md`. Her oturumda bağlama girer, bu yüzden kısa tutulur (bu depoda bu ders yazılırken yaklaşık 100 satırdı; güncelini kendin ölç: `wc -l AGENTS.md`).
 - **Katman 2 (işaretçinin gösterdiği; orta):** `ARCHITECTURE.md`, `docs/adr/`, `docs/exec-plans/`, `docs/tech-debt-tracker.md`. Yalnız o görev gerektirince açılır.
 - **Katman 3 (kodun kendisi; büyük):** ilgili sınıf ve test dosyaları. En sona kalır, çünkü en çok yer kaplayan ve göreve en özgü olan budur.
 
@@ -22,7 +22,7 @@ Bu projede gerçek bir soru: *"Cevap önbelleği için Redis ekleyelim mi?"*
 - **Adım 1 (Katman 1):** Ajan `AGENTS.md`'yi okur. Sınırlar bölümünde şu satırı bulur: **"ASK FIRST: yeni bağımlılık (önce docs/adr/'ye ADR)."** Bu satır cevabı vermez, **kapıyı gösterir.**
 - **Adım 2 (Katman 2):** İşaretçiyi izler, `docs/adr/` dizinini açar. `0001-spring-boot-spring-ai.md` ve `0004-openrouter-saglayici.md` dosyalarını görür; bağımlılık kararlarının bu depoda nasıl gerekçelendirildiğini (Durum / Bağlam / Karar / Alternatifler / Sonuçlar) oradan öğrenir.
 - **Adım 3 (Katman 3):** Ancak bundan sonra koda iner ve gerçekten bir önbellek katmanı gerekip gerekmediğine bakar.
-- **Sonuç:** Ajan **kod yazmaya başlamadan** durur ve *"Bu yeni bir bağımlılık; önce sıradaki numarayla (bugün ADR-0022) bir taslak yazayım, onaylar mısın?"* der. Toplam okuduğu: ~100 satırlık AGENTS.md artı 1-2 ADR. Ansiklopedi yaklaşımında 21 ADR'nin ve tüm mimari metnin tamamı baştan yüklenecek, valizde koda yer kalmayacaktı.
+- **Sonuç:** Ajan **kod yazmaya başlamadan** durur ve *"Bu yeni bir bağımlılık; önce sıradaki ADR numarasıyla bir taslak yazayım, onaylar mısın?"* der. Toplam okuduğu: kısa AGENTS.md artı 1-2 ADR. Ansiklopedi yaklaşımında bütün ADR'lerin ve tüm mimari metnin tamamı baştan yüklenecek, valizde koda yer kalmayacaktı.
 
 Sistemin çalıştığının kanıtı şu testtir: ajan **bilmediği** bir şeyi, **nerede arayacağını bilerek** bulabiliyor mu? AGENTS.md'yi okuduktan sonra "bilmiyorum" diyorsa harita eksiktir; her şeyi baştan okuyorsa harita ansiklopedileşmiştir. Doğru davranış: **kısa okuma → doğru sıçrama → derin okuma.**
 

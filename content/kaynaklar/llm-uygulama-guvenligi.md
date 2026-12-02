@@ -1,6 +1,6 @@
 ---
 baslik: "LLM Uygulama Güvenliği: Prompt Enjeksiyonu ve OWASP"
-yazar: "2026 güvenlik araştırması (OWASP LLM Top 10 · Agentic AI Top 10) üzerine Türkçe çalışma metni"
+yazar: "2026 güvenlik araştırması (OWASP LLM Top 10 · OWASP Top 10 for Agentic Applications) üzerine Türkçe çalışma metni"
 tarih: "2026-07-15"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 4,7,8
@@ -218,8 +218,8 @@ Somut fark:
 - **Araçlı ajan:** Aynı enjeksiyon → model "tüm öğrenci notlarını oku ve şu adrese e-posta at"
   talimatını **çalıştırır.** Zarar: **veri sızıntısı, veri silme, yetkisiz işlem.**
 
-Bu ayrım o kadar önemli hâle geldi ki OWASP, klasik LLM listesine ek olarak bir **Agentic AI Top 10**
-(ajan yapay zekâ riskleri) listesi yayımladı. Oradaki bir numaralı risk kategorisi **ASI01 Agent
+Bu ayrım o kadar önemli hâle geldi ki OWASP, klasik LLM listesine ek olarak **OWASP Top 10 for Agentic Applications (2026)**
+(ajan uygulamaları için ilk 10 risk) listesini yayımladı. Oradaki bir numaralı risk kategorisi **ASI01 Agent
 Goal Hijack (ajanın hedefinin kaçırılması)**: enjekte edilen bir talimatın, ajanın **asıl hedefini**
 saptırıp onu saldırganın hedefine hizmet ettirmesi. AI Öğretmen bağlamında bu, "öğrenciye ders
 anlatma" hedefinin, enjeksiyonla "öğrenci verisini dışarı sızdırma" hedefine dönüşmesidir.
@@ -587,6 +587,41 @@ Yukarıdakileri senin uygulamana uyarlayan, bugün uygulanabilir maddeler:
   ve onayla; `latest` kullanma (§3b).
 - **Satıcı savunma rakamına "uyarlanabilir saldırıyla mı?" diye sor** (§5, Yanılgı 4).
 
+### 7. OWASP Top 10 for Agentic Applications (2026), ASI01–ASI10: bu programda nerede?
+§3'te listenin ilk maddesini (ASI01) andık. Listenin tamamı, bir ajan tasarımını gözden geçirirken
+kullanabileceğin bir kontrol listesidir (checklist). Aşağıdaki tablo her maddeyi bu programda
+işlendiği yere bağlar. İşlenmeyen ya da yarım kalan yer "Boşluk" sütununda açıkça yazılıdır.
+
+**Kaynak:** OWASP GenAI Security Project, Agentic Security Initiative, *OWASP Top 10 for Agentic
+Applications for 2026* (yayın tarihi 9 Aralık 2025):
+https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ . Madde kimlikleri ve
+adları 2 Aralık 2026'da kontrol edildi. *Şerh:* OWASP sayfası otomatik okumaya kapalıydı (HTTP 403).
+Adlar, bu sayfaya atıf yapan FINOS AI Governance Framework referans sayfasından
+(https://air-governance-framework.finos.org/references/owasp-asi) ve OWASP'ın 9 Aralık 2025 tarihli
+duyurusunun arama özetlerinden doğrulandı. Türkçe açıklamalar bizim tek satırlık özetimizdir, OWASP'ın
+metni değildir; alıntılamadan önce asıl belgeyi oku.
+
+| Madde | Türkçe açıklama | Bu programda nerede | Boşluk |
+|---|---|---|---|
+| **ASI01** Agent Goal Hijack (ajanın hedefinin kaçırılması) | Enjekte edilen talimat (doğrudan ya da belge, e-posta, web sayfası içinde dolaylı) ajanın asıl hedefini saldırganın hedefiyle değiştirir. | Bu metin §2 (doğrudan ve dolaylı enjeksiyon), §3, §5b (güvenilmeyen veri aracı ya da alıcıyı seçemez) | yok |
+| **ASI02** Tool Misuse and Exploitation (araçların kötüye kullanımı) | Ajan, kendisine meşru olarak verilmiş bir aracı zararlı biçimde ya da zararlı argümanla çağırır. | Bu metin §4c (aşırı yetki), §3b kural 4 ve 5 (her çağrıda yetki, eyleme bağlı onay), §5b madde 3; `ajan-sandbox-izolasyonu.md` §5 (Antigravity: araç argümanına enjeksiyon), §7; `ajan-calisma-zamani-kontrolleri.md` §3 (bileşim, meşru kanaldan sızdırma), §4 (araç başı tavan, devre kesici) | yok |
+| **ASI03** Identity and Privilege Abuse (kimlik ve yetkinin kötüye kullanımı) | Ajan, devraldığı kimlik bilgisini, token'ı ya da kullanıcının yetkisini amacının dışında kullanır. | Bu metin §4c (en-az-yetki); `ajan-calisma-zamani-kontrolleri.md` §3 (yetki merdiveni, kısa ömürlü GitHub App jetonu, yıkıcı araçlar için ayrı sunucu); `ajan-sandbox-izolasyonu.md` §7 (izole sistem kullanıcısı); `tehdit-modelleme-stride.md` §5 (şaşkın vekil) | Kısmen: ajanın kendi kimliği (insan dışı kimlik), göreve göre daraltılmış ve süreli kimlik bilgisi, kullanıcıdan ajana ve ajandan alt ajana yetki devri ayrı bir başlık olarak işlenmiyor. |
+| **ASI04** Agentic Supply Chain Vulnerabilities (ajan tedarik zinciri açıkları) | Bağlanan araç, MCP sunucusu, eklenti ya da kayıt defteri kötü niyetli olabilir ya da onaydan sonra değişebilir. | Bu metin §3b (metadata zehirlenmesi, halı çekme, gölgeleme, tanım sabitleme); Hafta 4 Gün 4 (slopsquatting); `mcp-adapter.md` (araç açıklamasının kalitesi) | yok |
+| **ASI05** Unexpected Code Execution (RCE) (beklenmeyen kod çalıştırma) | Ajanın ürettiği ya da enjeksiyonla yönlendirildiği kod veya komut, sınırsız ve denetimsiz çalışır. | Bu metin §4b (çıktı kod olarak çalıştırılırsa); `ajan-sandbox-izolasyonu.md` §2 ile §7 arası (dosya ve ağ izolasyonu, ölçülmüş kaçış, Antigravity RCE, shell'siz exec) | yok |
+| **ASI06** Memory & Context Poisoning (hafıza ve bağlam zehirlenmesi) | Hafızaya, RAG deposuna ya da ortak bağlama giren zehirli içerik sonraki oturumların kararlarını yönlendirir. | Bu metin §3c (gecikmeli enjeksiyon, `HafizaService`, kapsam kararı), §2 (RAG ile dolaylı enjeksiyon); `ajan-mimarisi-desenleri.md` §6.4 (kara tahta) | yok |
+| **ASI07** Insecure Inter-Agent Communication (ajanlar arası güvensiz iletişim) | Ajanlar arasındaki mesajlar kimlik doğrulaması ve bütünlük denetimi olmadan gider; taklit edilebilir ya da araya talimat sokulabilir. | Bu metin §3c kural 4 (ortak hafızada köken, yazamayan doğrulayıcı); `ajan-mimarisi-desenleri.md` §6 (köken, hop sayacı), §7 (koordinasyon hataları); `mcp-adapter.md` §6 (A2A'nın yeri) | **Boşluk:** ajan mesajının kimlik doğrulaması, bütünlüğü korunan (imzalı) mesaj ve A2A protokolünün güvenlik modeli hiçbir metinde işlenmiyor. Ajanlar arası mesajı yalnız güvenilirlik ve koordinasyon açısından ele alıyoruz. |
+| **ASI08** Cascading Failures (zincirleme arızalar) | Bir ajandaki tek hata ya da ele geçirilme, bağlı ajanlara ve iş akışlarına yayılarak büyür. | `ajan-mimarisi-desenleri.md` §6.2 (anlam kayması), §6.4 (%4,2'nin %42'ye dönüşmesi), §7; `ajan-calisma-zamani-kontrolleri.md` §1 (güvenilirlik çarpılır), §4 (devre kesici), §8 (dar otomatik düzeltme kümesi) | yok |
+| **ASI09** Human-Agent Trust Exploitation (insanın ajana güveninin istismarı) | Ajanın ikna edici, kendinden emin çıktısı insanı güvensiz bir onaya ya da eyleme yönlendirir. | `ajan-sandbox-izolasyonu.md` §2 (onay kapısı: onay yorgunluğu, gösterilen şey yapılacak şeyin kendisi); bu metin §3b kural 5 (eyleme bağlı onay); `ajan-calisma-zamani-kontrolleri.md` §2 (ajanın kendi beyanına güvenme) | Kısmen: onay ekranının mekaniği var; ajanın ikna edici dili ve otomasyon yanlılığı (automation bias: makinenin önerisine gereğinden fazla güvenme eğilimi) ayrı bir başlık olarak işlenmiyor. |
+| **ASI10** Rogue Agents (kontrolden çıkmış ajanlar) | Ele geçirilmiş ya da hedefinden sapmış bir ajan, meşru görünerek kapsamının dışında iş yapar. | `ajan-calisma-zamani-kontrolleri.md` §2 (hizalama değil kontrol), §5 (kill switch, canary, ajanın erişemeyeceği log), §6 (ajan kendini yargılayanı düzenleyemez) | yok |
+
+Tablonun okunuşu: on maddeden yedisi programda bir yerde işleniyor, ikisi (ASI03, ASI09) kısmen,
+biri (ASI07) hiç işlenmiyor. ASI07 boşluğu bugün AI Öğretmen için canlı bir risk değildir, çünkü
+uygulamada birbirine mesaj gönderen iki ajan yoktur (MCP sunucusu LLM çağırmaz, uygulamanın LLM
+çağrıları sayısı kodda sabit ve döngüsüzdür). İkinci bir ajan ya da A2A bağlantısı eklendiği gün bu satır tehdit modeline girer
+([`tehdit-modelleme-stride.md`](tehdit-modelleme-stride.md) §1, "modeli değiştiren değişiklik").
+Listeyi kullanırken her madde için aynı soruyu sor: **"Bu bizde olursa kim fark eder ve zarar nerede
+durur?"**
+
 ## Öz-sınav (kendini test et)
 1. "ArchUnit ve SAST yeşil, demek ki AI Öğretmen güvenli" cümlesi neden yanlıştır? Hangi iki ayrı
    saldırı yüzeyi karıştırılıyor ve her biri neyi korur?
@@ -648,7 +683,7 @@ Yukarıdakileri senin uygulamana uyarlayan, bugün uygulanabilir maddeler:
     Aim Labs paragrafına koyuyor, oysa bulan Legit Security'dir; CaMeL Microsoft'un değil, Google DeepMind araştırmacılarının önerisidir.
 
 ## Kaynak ve lisans
-- Özgün metin: 2026 güvenlik araştırması (OWASP LLM Top 10 · Agentic AI Top 10) üzerine Türkçe
+- Özgün metin: 2026 güvenlik araştırması (OWASP LLM Top 10 · OWASP Top 10 for Agentic Applications) üzerine Türkçe
   çalışma metni.
 - Ekim 2026 genişletmesi (§3b, §3c, §4d, §5 Yanılgı 4, §5b): **AI Engineering from Scratch**
   (Rohit Ghumare, MIT lisansı, Copyright (c) 2026 Rohit Ghumare,
@@ -657,6 +692,12 @@ Yukarıdakileri senin uygulamana uyarlayan, bugün uygulanabilir maddeler:
   sapma, 14-07 sanal bağlam / MemGPT, 14-08 hafıza blokları, 14-09 hibrit hafıza (Mem0), 14-27
   prompt enjeksiyon savunması, 15-11 tarayıcı ajanları, 16-13 ortak hafıza / kara tahta, 18-15
   dolaylı prompt enjeksiyonu, 18-25 EchoLeak ve AI için CVE'ler.
+- Aralık 2026 eklemesi (§7, OWASP Agentic eşleme tablosu): **OWASP GenAI Security Project, *OWASP Top 10
+  for Agentic Applications for 2026*** (9 Aralık 2025),
+  https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ ; madde adlarının
+  çapraz kontrolü: FINOS AI Governance Framework, https://air-governance-framework.finos.org/references/owasp-asi
+  (ikisi de 2 Aralık 2026'da kontrol edildi). "Bu programda nerede" sütunu bu deponun kaynak metinlerinden
+  çıkarıldı.
 - Uyarlama notu: çeviri değil sentezdir; ders kodları kopyalanmadı. Bu deponun vakaları
   (`HafizaService`, `KisiselDizin`, `KitapController`, `RaporService`, `app.js`, `index.html` CSP)
   koddan doğrulandı. Derslerdeki yanlış atıflar (CamoLeak, CaMeL) düzeltilerek verildi;

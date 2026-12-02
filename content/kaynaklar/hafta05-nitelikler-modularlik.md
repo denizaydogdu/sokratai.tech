@@ -218,3 +218,9 @@ korumanın kendisini yok eder.
    misin? Çıkaramıyorsan, yeşil ışık tam olarak neyi kanıtlar?
 7. `hesapla(3, "TL", true)` çağrısını `hesapla(tutar: 3, para: "TL", vergiDahil: true)`
    biçimine çevirmek hangi connascence türünü hangisine dönüştürür? Bu neden bir ilerlemedir?
+
+## Kaynak ve lisans
+- Ana kaynak: Mark Richards, Neal Ford, *Fundamentals of Software Architecture: A Modern
+  Engineering Approach*, 2. baskı (O'Reilly, 2025). Yayıncı sayfası:
+  https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/
+- Bu metin kitabın çevirisi değildir: kitaptaki kavramları kendi örnekleriyle anlatan özgün bir Türkçe çalışma özetidir. Kitaptan yapılan kısa alıntılar tırnak içinde verilir; ayrıntı ve tam anlatım için kitabın kendisine başvur.
