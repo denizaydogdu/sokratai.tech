@@ -22,7 +22,19 @@ class KaynakServiceTest {
         Map<String, Object> k = servis.oku("test-kaynagi");
 
         assertThat(k.get("baslik")).isEqualTo("Test Kaynağı");
-        assertThat((String) k.get("html")).contains("<h2>").contains("KAYNAK_GOVDE_ISARETI");
+        assertThat((String) k.get("html")).contains("<h2 id=\"b-calisma-metni\">").contains("KAYNAK_GOVDE_ISARETI");
+    }
+
+    /** Faz 17.4: okuma paneli için tahmini okuma süresi ve içindekiler (başlık metni + kimlik + düzey). */
+    @Test
+    void okuOkumaSuresiVeIcindekilerDondurur() {
+        Map<String, Object> k = servis.oku("test-kaynagi");
+        assertThat(k.get("okumaDk")).isEqualTo(1);
+        assertThat(k.get("icindekiler")).asList().hasSize(1);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> ilk = ((java.util.List<Map<String, Object>>) k.get("icindekiler")).get(0);
+        assertThat(ilk).containsEntry("metin", "Çalışma metni").containsEntry("kimlik", "b-calisma-metni")
+                .containsEntry("duzey", 2);
     }
 
     @Test

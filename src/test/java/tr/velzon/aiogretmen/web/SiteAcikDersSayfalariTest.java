@@ -63,6 +63,17 @@ class SiteAcikDersSayfalariTest {
         return r;
     }
 
+    /** Sayfadaki tüm JSON-LD blokları (Faz 17.4: sayfa nesnesi + BreadcrumbList). */
+    private static List<JsonNode> jsonLdHepsi(String html) throws Exception {
+        Matcher m = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL)
+                .matcher(html);
+        List<JsonNode> l = new java.util.ArrayList<>();
+        while (m.find()) {
+            l.add(JSON.readTree(m.group(1)));
+        }
+        return l;
+    }
+
     private static JsonNode jsonLd(String html) throws Exception {
         Matcher m = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL)
                 .matcher(html);
@@ -89,7 +100,8 @@ class SiteAcikDersSayfalariTest {
                 .contains(AcikSayfa.kac(g.gorevler().get(0)))
                 .contains("href=\"/hafta/1/gun/2\"");
         // ders metni sunucuda çizilmiş (JS yok): gün dosyasının ilk alt başlığı HTML'de
-        assertThat(html).contains("<h3>Bugün ne öğreneceksin?</h3>");
+        // Faz 17.4: h1'den sonra h3'e atlanmaz; dersin ilk alt başlığı h2 olur (içerik dosyası değişmeden)
+        assertThat(html).contains("<h2 id=\"b-bugun-ne-ogreneceksin\">Bugün ne öğreneceksin?</h2>");
         // satır içi çalıştırılabilir betik yok
         Matcher m = Pattern.compile("<script([^>]*)>").matcher(html);
         while (m.find()) {
@@ -105,6 +117,9 @@ class SiteAcikDersSayfalariTest {
         assertThat(ld.path("url").asText()).isEqualTo(KOK + "/hafta/1/gun/1");
         assertThat(ld.path("isPartOf").path("@type").asText()).isEqualTo("Course");
         assertThat(ld.path("isPartOf").path("url").asText()).isEqualTo(KOK + "/dersler");
+        // ders dosyasının içerik tarihi yok → tarih alanı uydurulmaz
+        assertThat(ld.has("dateModified")).isFalse();
+        assertThat(ld.has("datePublished")).isFalse();
     }
 
     @Test
@@ -353,5 +368,112 @@ class SiteAcikDersSayfalariTest {
         }
         String html = sayfa("/kaynak/model-ve-caba").getResponse().getContentAsString();
         assertThat(html).containsPattern("href=\"/kaynak/[a-z0-9-]+(#[^\"]*)?\"");
+    }
+
+    // ---------- Faz 17.4: SEO ve okuma deneyimi ----------
+
+    /** Kaynak sayfasında tarih frontmatter'dan (dateModified + datePublished); güven sayfalarında dateModified. */
+    @Test
+    void jsonLdTarihleri() throws Exception {
+        Kaynak k = icerik.kaynak("00-baslangic-kilavuzu").orElseThrow();
+        JsonNode ld = jsonLd(sayfa("/kaynak/" + k.slug()).getResponse().getContentAsString());
+        assertThat(ld.path("dateModified").asText()).isEqualTo(k.tarih()).isEqualTo("2026-07-15");
+        assertThat(ld.path("datePublished").asText()).isEqualTo("2026-07-15");
+        assertThat(jsonLd(sayfa("/hakkinda").getResponse().getContentAsString()).path("dateModified").asText())
+                .isEqualTo("2026-12-02");
+        for (String yol : List.of("/hafta/1", "/dersler")) {
+            JsonNode d = jsonLd(sayfa(yol).getResponse().getContentAsString());
+            assertThat(d.has("dateModified")).as(yol).isFalse();
+        }
+    }
+
+    /** Her sayfada HTML sayfa yolunun (nav.acik-yol) birebir aynısı BreadcrumbList olarak JSON-LD'de. */
+    @Test
+    void breadcrumbListHtmlSayfaYoluylaAyni() throws Exception {
+        Pattern adim = Pattern.compile("<li><a href=\"([^\"]+)\">([^<]+)</a></li>|<li aria-current=\"page\">([^<]+)</li>");
+        for (String yol : tumYollar()) {
+            String html = sayfa(yol).getResponse().getContentAsString();
+            String nav = html.substring(html.indexOf("<nav class=\"acik-yol\""), html.indexOf("</nav>",
+                    html.indexOf("<nav class=\"acik-yol\"")));
+            List<String[]> beklenen = new java.util.ArrayList<>();
+            Matcher m = adim.matcher(nav);
+            while (m.find()) {
+                beklenen.add(m.group(3) != null ? new String[]{m.group(3), yol} : new String[]{m.group(2), m.group(1)});
+            }
+            assertThat(beklenen).as(yol).hasSizeGreaterThanOrEqualTo(2);
+            JsonNode bc = jsonLdHepsi(html).stream().filter(n -> "BreadcrumbList".equals(n.path("@type").asText()))
+                    .findFirst().orElseThrow(() -> new AssertionError(yol + ": BreadcrumbList yok"));
+            assertThat(bc.path("@context").asText()).isEqualTo("https://schema.org");
+            JsonNode ogeler = bc.path("itemListElement");
+            assertThat(ogeler.size()).as(yol).isEqualTo(beklenen.size());
+            for (int i = 0; i < beklenen.size(); i++) {
+                JsonNode o = ogeler.get(i);
+                assertThat(o.path("@type").asText()).isEqualTo("ListItem");
+                assertThat(o.path("position").asInt()).isEqualTo(i + 1);
+                assertThat(AcikSayfa.kac(o.path("name").asText())).as(yol).isEqualTo(beklenen.get(i)[0]);
+                assertThat(o.path("item").asText()).as(yol).isEqualTo(KOK + beklenen.get(i)[1].replace("&amp;", "&"));
+            }
+        }
+    }
+
+    /** Hiçbir sayfada başlık düzeyi atlanmaz (h1 → h3 yok); tek h1 en başta. */
+    @Test
+    void baslikDuzeyiAtlanmaz() throws Exception {
+        Pattern baslik = Pattern.compile("<h([1-6])[ >]");
+        for (String yol : tumYollar()) {
+            String html = sayfa(yol).getResponse().getContentAsString();
+            String ana = html.substring(html.indexOf("<main"), html.indexOf("</main>"));
+            Matcher m = baslik.matcher(ana);
+            int onceki = 0;
+            int h1 = 0;
+            while (m.find()) {
+                int d = Integer.parseInt(m.group(1));
+                if (d == 1) {
+                    h1++;
+                }
+                assertThat(d).as(yol + ": h" + onceki + " → h" + d + " atlaması").isLessThanOrEqualTo(onceki + 1);
+                onceki = d;
+            }
+            assertThat(h1).as(yol + ": tek h1").isEqualTo(1);
+        }
+    }
+
+    /** Kaynak sayfası: tahmini okuma süresi + başlıklardan içindekiler; her bağlantının hedefi sayfada, kimlikler benzersiz. */
+    @Test
+    void kaynakSayfasiOkumaSuresiVeIcindekilerTasir() throws Exception {
+        for (Kaynak k : icerik.kaynaklar()) {
+            String html = sayfa("/kaynak/" + k.slug()).getResponse().getContentAsString();
+            assertThat(html).as(k.slug()).containsPattern("<p class=\"okuma-sure[^\"]*\">Tahmini okuma: [0-9]+ dk</p>");
+            Matcher kim = Pattern.compile(" id=\"(b-[a-z0-9-]+)\"").matcher(html);
+            Set<String> kimlikler = new HashSet<>();
+            while (kim.find()) {
+                assertThat(kimlikler.add(kim.group(1))).as(k.slug() + " yinelenen kimlik " + kim.group(1)).isTrue();
+            }
+            Matcher bag = Pattern.compile("href=\"#(b-[a-z0-9-]+)\"").matcher(html);
+            int bagSayisi = 0;
+            while (bag.find()) {
+                bagSayisi++;
+                assertThat(kimlikler).as(k.slug()).contains(bag.group(1));
+            }
+            if (bagSayisi > 0) {
+                assertThat(html).as(k.slug()).contains("<details class=\"icindekiler\">")
+                        .contains("<summary>İçindekiler</summary>").contains("<nav aria-label=\"İçindekiler\">");
+            }
+        }
+        String kilavuz = sayfa("/kaynak/00-baslangic-kilavuzu").getResponse().getContentAsString();
+        assertThat(kilavuz).contains("<a href=\"#b-yol-haritasi-12-hafta-6-faz\">Yol haritası: 12 hafta, 6 faz</a>")
+                .contains("<h2 id=\"b-yol-haritasi-12-hafta-6-faz\">")
+                .contains("<h2 id=\"b-bu-metin-ne-anlatiyor\">Bu metin ne anlatıyor?</h2>");
+        // içindekiler metnin ÖNÜNDE
+        assertThat(kilavuz.indexOf("<details class=\"icindekiler\">")).isLessThan(kilavuz.indexOf("<div class=\"oku-metin\">"));
+    }
+
+    /** /dersler ve llms.txt Prompt Atölyesi'ne uygulamadaki derin bağla bağlanır (?alan=atolye). */
+    @Test
+    void derslerPromptAtolyesineBaglanir() throws Exception {
+        assertThat(sayfa("/dersler").getResponse().getContentAsString()).contains("href=\"/?alan=atolye\"")
+                .contains("Prompt Atölyesi");
+        assertThat(mvc.perform(get("/llms.txt")).andReturn().getResponse().getContentAsString())
+                .contains("[Prompt Atölyesi](" + KOK + "/?alan=atolye)");
     }
 }

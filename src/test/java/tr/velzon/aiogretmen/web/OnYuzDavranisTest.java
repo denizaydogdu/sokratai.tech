@@ -876,6 +876,134 @@ class OnYuzDavranisTest {
         assertThat(sayfa.locator("footer.uygulama-alt").isVisible()).as("yerelde alt bilgi gizli").isFalse();
     }
 
+    // ---------- Faz 17.4: okuma yardımları, atölye derin bağı, uygulama içi arama ----------
+
+    private static final String GOVDE = "#oku-drawer .oku-drawer-govde";
+
+    /** Başlık okuma panelinin görünür alanında mı (panel kaydırıldı, sayfa değil). */
+    private boolean paneldeGorunur(String kimlik) {
+        return (Boolean) sayfa.evaluate("(k) => { const g = document.querySelector('" + GOVDE + "');"
+                + " const h = document.getElementById(k); const a = g.getBoundingClientRect();"
+                + " const b = h.getBoundingClientRect(); return b.top >= a.top - 2 && b.top < a.bottom; }", kimlik);
+    }
+
+    /** İçindekiler bağlantısı ve metindeki #parça bağlantısı panel İÇİNDE kaydırır; sayfa adresi değişmez. */
+    @Test
+    void okumaPanelindeIcindekilerPanelIcindeKaydirirAdresDegismez() {
+        anaSayfa("/");
+        String adres = sayfa.url();
+        sayfa.click("#katman-haritasi .layer.baslangic");
+        sayfa.waitForSelector(GOVDE + " .oku-metin h2[id]");
+        assertThat(sayfa.locator(GOVDE + " .okuma-sure").textContent()).matches("Tahmini okuma: [0-9]+ dk");
+        var icindekiler = sayfa.locator(GOVDE + " details.icindekiler");
+        assertThat(icindekiler.evaluate("(d) => d.open")).as("varsayılan katlı").isEqualTo(false);
+        sayfa.click(GOVDE + " details.icindekiler > summary");
+        sayfa.click(GOVDE + " details.icindekiler a[href=\"#b-baslamadan-once-kucuk-bir-anlasma\"]");
+        sayfa.waitForFunction("() => document.querySelector('" + GOVDE + "').scrollTop > 200");
+        sayfa.waitForFunction("(k) => { const g = document.querySelector('" + GOVDE + "');"
+                + " return Math.abs(document.getElementById(k).getBoundingClientRect().top - g.getBoundingClientRect().top) < 40; }",
+                "b-baslamadan-once-kucuk-bir-anlasma");
+        assertThat(paneldeGorunur("b-baslamadan-once-kucuk-bir-anlasma")).isTrue();
+        assertThat(sayfa.url()).as("adres (hash dahil) değişmedi").isEqualTo(adres);
+        assertThat(sayfa.evaluate("() => window.scrollY")).as("arka sayfa kaymadı").isEqualTo(0);
+        assertThat(odakta("#b-baslamadan-once-kucuk-bir-anlasma")).as("odak hedef başlıkta").isTrue();
+
+        // metnin içindeki #parça bağlantısı da (yazarın iç bağlantısı) aynı yoldan
+        sayfa.evaluate("() => { document.querySelector('" + GOVDE + "').scrollTop = 0;"
+                + " const a = document.createElement('a'); a.href = '#b-oz-sinav-kendini-test-et'; a.id = 'test-parca';"
+                + " a.textContent = 'öz-sınava git'; document.querySelector('" + GOVDE + " .oku-metin').prepend(a); }");
+        sayfa.click("#test-parca");
+        sayfa.waitForFunction("(k) => { const g = document.querySelector('" + GOVDE + "');"
+                + " return Math.abs(document.getElementById(k).getBoundingClientRect().top - g.getBoundingClientRect().top) < 40; }",
+                "b-oz-sinav-kendini-test-et");
+        assertThat(sayfa.url()).isEqualTo(adres);
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** {@code ?alan=atolye}: Prompt Atölyesi açılır, derin bağ sayılır (ilk ziyaret kılavuzu açılmaz). */
+    @Test
+    void alanAtolyeDerinBagiAtolyeyiAcarKilavuzAcilmaz() {
+        sayfaAc(MASAUSTU_GENISLIK, false);
+        anaSayfa("/?alan=atolye");
+        sayfa.waitForSelector(".atolye-sekmeler");
+        assertThat(sayfa.locator(".week-head h2").textContent()).isEqualTo("Prompt Atölyesi");
+        assertThat(sayfa.locator("#katman-haritasi .layer.atolye.active").count()).isEqualTo(1);
+        sayfa.waitForFunction("() => document.querySelector('#kilavuz [data-yalniz-yerel]').hidden");
+        assertThat(kilavuzAcik()).as("derin bağla gelen ziyaretçiye kılavuz açılmaz").isFalse();
+        assertThat(konsolHatalari).isEmpty();
+
+        // bilinmeyen alan değeri: karşılama (değer DOM'a yazılmaz)
+        sayfaAc(MASAUSTU_GENISLIK);
+        anaSayfa("/?alan=%3Cimg%20src%3Dx%3E");
+        sayfa.waitForSelector(".karsilama");
+        assertThat(sayfa.locator(".atolye-sekmeler").count()).isZero();
+        assertThat(sayfa.content()).doesNotContain("<img src=\"x\">");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Arama: Türkçe büyük/küçük harf (İ → i) doğru eşleşir, sonuç sayısı duyurulur, sonuç okuma panelinde açılır. */
+    @Test
+    void aramaTurkceBuyukHarfleKaynakBulurVePaneldeAcar() {
+        anaSayfa("/");
+        assertThat(sayfa.locator("label[for=\"arama-girdi\"]").count()).as("etiketli girdi").isEqualTo(1);
+        assertThat(sayfa.locator("#arama-durum").getAttribute("aria-live")).isEqualTo("polite");
+        sayfa.fill("#arama-girdi", "GÜVENLİK");
+        var sonuc = sayfa.locator("#arama-sonuc button", new Page.LocatorOptions().setHasText("Görsel Özet: Tabela"));
+        sonuc.first().waitFor();
+        assertThat(sayfa.locator("#arama-durum").textContent()).matches("[0-9]+ sonuç.*");
+        // yazar adıyla da bulunur, hafta başlıkları da listelenir
+        sayfa.fill("#arama-girdi", "hafta 4");
+        sayfa.locator("#arama-sonuc button", new Page.LocatorOptions().setHasText("Hafta 4")).first().waitFor();
+        sayfa.fill("#arama-girdi", "zzqqxx-yok");
+        sayfa.waitForFunction("() => document.getElementById('arama-durum').textContent.startsWith('Sonuç yok')");
+        assertThat(sayfa.locator("#arama-sonuc li").count()).isZero();
+
+        sayfa.fill("#arama-girdi", "güvenlik");
+        sonuc.first().waitFor();
+        sonuc.first().focus();
+        sayfa.keyboard().press("Enter");
+        sayfa.waitForFunction("() => document.querySelector('#oku-drawer .oku-drawer-baslik').textContent"
+                + ".startsWith('Hafta 4 Görsel Özet') && !!document.querySelector('#oku-drawer .oku-metin')");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /**
+     * Arama ASCII küçük harfle yazılan sorguda Türkçe büyük harfli başlığı bulur: "ai" → "AI …", "api" → "API …",
+     * "kilavuz" → "Kılavuzu" (I/ı/i ve işaretler katlanır; yalnız tr küçük harf "AI"yı "aı" yapıp kaçırırdı).
+     */
+    @Test
+    void aramaAsciiKucukHarfleTurkceBasliklariBulur() {
+        anaSayfa("/");
+        Map<String, String> beklenen = new java.util.LinkedHashMap<>();
+        beklenen.put("ai", "AI Yönetişimi ve Uyum");
+        beklenen.put("api", "API Tasarımı: REST ve gRPC");
+        beklenen.put("kilavuz", "Başlangıç Kılavuzu");
+        beklenen.put("KILAVUZ", "Başlangıç Kılavuzu");
+        beklenen.put("yonetisim", "AI Yönetişimi ve Uyum");
+        beklenen.put("GÜVENLİK", "Görsel Özet: Tabela");
+        beklenen.forEach((sorgu, baslik) -> {
+            sayfa.fill("#arama-girdi", sorgu);
+            sayfa.locator("#arama-sonuc button", new Page.LocatorOptions().setHasText(baslik)).first()
+                    .waitFor(new com.microsoft.playwright.Locator.WaitForOptions().setTimeout(3000));
+        });
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Arama, yüklü haftanın gün başlıklarını da bulur; sonuç o günü açar. */
+    @Test
+    void aramaGunBasliginiBulurVeGunuAcar() {
+        anaSayfa("/?hafta=1");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
+        String baslik = sayfa.locator(".day[data-gun=\"1\"] .dtitle").textContent();
+        String parca = baslik.substring(0, Math.min(12, baslik.length())).toUpperCase(new java.util.Locale("tr"));
+        sayfa.fill("#arama-girdi", parca);
+        var sonuc = sayfa.locator("#arama-sonuc button", new Page.LocatorOptions().setHasText("Gün 1:"));
+        sonuc.first().waitFor();
+        sonuc.first().click();
+        sayfa.waitForSelector(".day[data-gun=\"1\"].open");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
     // ---------- yardımcılar ----------
 
     private static Map<String, String> sorgu(String url) {

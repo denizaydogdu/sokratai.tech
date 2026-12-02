@@ -75,4 +75,19 @@ class SiteSeoAyarsizTest {
                 .getContentAsString();
         assertThat(llms).contains("](/hafta/1)").contains("](/llms-full.txt)");
     }
+
+    /**
+     * Faz 17.4: temel URL yokken BreadcrumbList yazılmaz (ListItem'da zorunlu {@code item} mutlak adres olmadan
+     * eksik kalırdı); sayfa nesnesinin JSON-LD bloğu ve HTML sayfa yolu yerinde kalır.
+     */
+    @Test
+    void temelUrlYokkenBreadcrumbListYazilmaz() throws Exception {
+        for (String yol : java.util.List.of("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/00-baslangic-kilavuzu",
+                "/hakkinda")) {
+            String html = mvc.perform(get(yol)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            assertThat(html).as(yol).doesNotContain("BreadcrumbList").doesNotContain("\"ListItem\"")
+                    .contains("<nav class=\"acik-yol\"");
+            assertThat(html.split("<script type=\"application/ld\\+json\">", -1)).as(yol).hasSize(2);
+        }
+    }
 }

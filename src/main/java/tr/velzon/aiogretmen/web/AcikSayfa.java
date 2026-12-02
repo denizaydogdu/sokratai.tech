@@ -3,13 +3,16 @@ package tr.velzon.aiogretmen.web;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Herkese açık, JS'siz ders sayfalarının HTML iskeleti (Faz 12, ADR-0020) — küçük dize kurucusu, şablon motoru yok.
  *
- * <p>CSP-temiz: satır içi betik/stil YOK; tek {@code <script>} çalıştırılmayan JSON-LD veri bloğudur ve içindeki
+ * <p>CSP-temiz: satır içi betik/stil YOK; {@code <script>} blokları yalnız çalıştırılmayan JSON-LD verisidir (sayfa
+ * nesnesi + {@code BreadcrumbList}) ve içindeki
  * {@code < > &} JSON kaçışlarıyla ({@code <}…) yazılır → {@code </script>} ile bloktan çıkılamaz. Tüm metin
  * alanları {@link #kac} ile HTML-kaçışlıdır; yalnız {@code govdeHtml} hazır (güvenli) HTML'dir.
  */
@@ -80,6 +83,10 @@ final class AcikSayfa {
                 .append("<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n")
                 .append("<link rel=\"stylesheet\" href=\"/style.css\">\n")
                 .append("<script type=\"application/ld+json\">").append(jsonLd(b.jsonLd())).append("</script>\n");
+        if (!temelUrl.isEmpty()) { // ListItem.item mutlak adres ister; canonical/og:url ile aynı koşul
+            h.append("<script type=\"application/ld+json\">").append(jsonLd(yolListesi(b.yolHaritasi(), temelUrl)))
+                    .append("</script>\n");
+        }
         if (olcum) {
             h.append("<script src=\"").append(BETIK).append("\" data-k=\"").append(kac(gaKimligi))
                     .append("\" defer></script>\n");
@@ -113,6 +120,27 @@ final class AcikSayfa {
             }
         }
         h.append("</ol>\n</nav>\n");
+    }
+
+    /**
+     * Sayfa yolunun schema.org {@code BreadcrumbList} karşılığı (Faz 17.4): HTML'deki {@code nav.acik-yol} ile aynı
+     * adımlar, aynı sıra. {@code item} mutlak adrestir; temel URL yoksa blok hiç yazılmaz ({@link #ciz}).
+     */
+    static Map<String, Object> yolListesi(List<String[]> adimlar, String temelUrl) {
+        List<Map<String, Object>> ogeler = new ArrayList<>();
+        for (int i = 0; i < adimlar.size(); i++) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            o.put("@type", "ListItem");
+            o.put("position", i + 1);
+            o.put("name", adimlar.get(i)[0]);
+            o.put("item", temelUrl + adimlar.get(i)[1]);
+            ogeler.add(o);
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("@context", "https://schema.org");
+        m.put("@type", "BreadcrumbList");
+        m.put("itemListElement", ogeler);
+        return m;
     }
 
     /** schema.org nesnesi → {@code <script>} içine güvenle gömülebilen JSON ({@code < > &} kaçışlı). */

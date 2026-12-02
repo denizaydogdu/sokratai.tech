@@ -113,6 +113,14 @@ public class AcikDersService {
         return cizici.html(md, tabanDizin);
     }
 
+    /**
+     * Herkese açık sayfa gövdesi (Faz 17.4): {@link #html} kuralları + başlık düzeyi düzeltmesi (h1 → h3 atlanmaz) +
+     * içindekiler için başlık kimlikleri: {@link MarkdownCizici#okumaCizimi}.
+     */
+    public MarkdownCizici.Cizim okumaCizimi(String md, String tabanDizin) {
+        return cizici.okumaCizimi(md, tabanDizin);
+    }
+
     /** Repo-göreli bağlantıyı sitede çalışan mutlak adrese çevirir: {@link MarkdownCizici#baglantiCoz}. */
     String baglantiCoz(String href, String tabanDizin) {
         return cizici.baglantiCoz(href, tabanDizin);

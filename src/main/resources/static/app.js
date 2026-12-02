@@ -191,13 +191,13 @@ async function openRouterIleBaglan(hatirla) {
       + "&code_challenge=" + meydan + "&code_challenge_method=S256&state=" + encodeURIComponent(durumDegeri));
 }
 
-/** Açılış adresi derin bağ mı (Faz 17.2): ?hafta/?gun (herkese açık ders sayfasından) ya da OpenRouter dönüşü
- *  (?code/?state). Bu durumda ilk ziyaret kılavuzu kendiliğinden açılmaz. code/state aşağıda URL'den silindiği
- *  için adres betik yüklenirken, silinmeden ÖNCE okunur. */
+/** Açılış adresi derin bağ mı (Faz 17.2): ?hafta/?gun (herkese açık ders sayfasından), ?alan (Faz 17.4,
+ *  /dersler'den Prompt Atölyesi) ya da OpenRouter dönüşü (?code/?state). Bu durumda ilk ziyaret kılavuzu
+ *  kendiliğinden açılmaz. code/state aşağıda URL'den silindiği için adres betik yüklenirken, silinmeden ÖNCE okunur. */
 const DERIN_BAGLA_ACILDI = (() => {
   try {
     const p = new URLSearchParams(window.location.search);
-    return ["hafta", "gun", "code", "state"].some((k) => p.has(k));
+    return ["hafta", "gun", "alan", "code", "state"].some((k) => p.has(k));
   } catch (e) {
     return false;
   }
@@ -536,24 +536,92 @@ function okumaDraweriAl() {
   return d;
 }
 
-/** Okunan metindeki /kaynak/<slug> bağlantısını okuma panelinde açar (sol tık; Ctrl/⌘ ile yeni sekme serbest). */
+/** Okunan metindeki /kaynak/<slug> bağlantısını okuma panelinde açar (sol tık; Ctrl/⌘ ile yeni sekme serbest).
+ *  Panelde #parça bağlantısı (içindekiler ya da metnin kendi iç bağlantısı, Faz 17.4) panel İÇİNDE kaydırır:
+ *  adres çubuğu (hash) değişmez, arkadaki sayfa kaymaz. */
 function kaynakBaglantisiTikla(e) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const panelden = !!(e.currentTarget && e.currentTarget.classList && e.currentTarget.classList.contains("oku-drawer-govde"));
+  const parcaBag = panelden && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if (parcaBag) {
+    e.preventDefault();
+    paneldeParcayaGit(e.currentTarget, parcaKimligi(parcaBag.getAttribute("href").slice(1)));
+    return;
+  }
   const a = e.target.closest ? e.target.closest('a[href^="/kaynak/"]') : null;
   if (!a) return;
-  const m = /^\/kaynak\/([a-z0-9][a-z0-9-]{0,99})(?:#.*)?$/.exec(a.getAttribute("href"));
+  const m = /^\/kaynak\/([a-z0-9][a-z0-9-]{0,99})(?:#(.*))?$/.exec(a.getAttribute("href"));
   if (!m) return;
   e.preventDefault();
+  const parca = m[2] ? parcaKimligi(m[2]) : null;
+  if (panelden && okumaSimdiki && okumaSimdiki.slug === m[1]) { // aynı metin: yeniden yükleme, yerinde kaydır
+    if (parca) paneldeParcayaGit(e.currentTarget, parca);
+    return;
+  }
   const kaynak = durum.kaynaklar.find((k) => k.slug === m[1]) || { slug: m[1], baslik: a.textContent.trim() };
   // Panel içinden izlenen bağlantı: şimdiki okuma (görev bağlamıyla) geçmişe girer, "←" ile dönülür.
   // Ders/çalışma kartındaki bağlantı paneli YENİ açar (panel kapalıyken geçmiş zaten boş).
-  const panelden = e.currentTarget && e.currentTarget.classList.contains("oku-drawer-govde");
   if (panelden && okumaSimdiki) {
     okumaGecmisi.push({ kaynak: okumaSimdiki, okunanGorev: durum.okunanGorev });
     if (okumaGecmisi.length > OKUMA_GECMISI_EN_COK) okumaGecmisi.shift();
   }
   durum.okunanGorev = null; // bağlantıyla açılan metin göreve bağlı okuma değil ("Okudum" çıkmaz)
-  kaynakDrawerYukle(kaynak, { icGezinme: panelden });
+  kaynakDrawerYukle(kaynak, { icGezinme: panelden, parca });
+}
+
+/** URL parçası → başlık kimliği (yüzde kodlaması çözülür; bozuksa olduğu gibi). Yalnız kimlik araması için. */
+function parcaKimligi(parca) {
+  try { return decodeURIComponent(parca); } catch (e) { return parca; }
+}
+
+/** Okuma panelinde verilen kimlikli öğeye kaydırır (yalnız panel kayar) ve odağı oraya taşır. Bulamazsa false. */
+function paneldeParcayaGit(govde, kimlik) {
+  if (!govde || !kimlik) return false;
+  let hedef = null;
+  try { hedef = govde.querySelector("#" + CSS.escape(kimlik)); } catch (e) { hedef = null; }
+  if (!hedef) return false;
+  const y = hedef.getBoundingClientRect().top - govde.getBoundingClientRect().top + govde.scrollTop - 8;
+  let azHareket = false;
+  try { azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* eski tarayıcı */ }
+  govde.scrollTo({ top: Math.max(0, y), behavior: azHareket ? "auto" : "smooth" });
+  if (!hedef.hasAttribute("tabindex")) hedef.setAttribute("tabindex", "-1"); // ekran okuyucu oradan devam etsin
+  hedef.focus({ preventScroll: true });
+  return true;
+}
+
+/** Okuma yardımı (Faz 17.4): tahmini süre + katlı içindekiler; herkese açık /kaynak sayfasıyla aynı yapı.
+ *  Metinler textContent ile yazılır (HTML olarak yorumlanmaz). */
+function okumaYardimiCiz(k) {
+  const kutu = el("div", "okuma-yardim");
+  if (Number.isInteger(k.okumaDk)) kutu.appendChild(el("p", "okuma-sure", "Tahmini okuma: " + k.okumaDk + " dk"));
+  const liste = Array.isArray(k.icindekiler) ? k.icindekiler : [];
+  if (liste.length) {
+    const det = el("details", "icindekiler");
+    det.appendChild(el("summary", null, "İçindekiler"));
+    const nav = el("nav");
+    nav.setAttribute("aria-label", "İçindekiler");
+    const ol = el("ol");
+    let sonUst = null;
+    let alt = null;
+    liste.forEach((b) => {
+      const li = el("li");
+      const a = el("a", null, b.metin);
+      a.setAttribute("href", "#" + b.kimlik);
+      li.appendChild(a);
+      if (b.duzey === 3 && sonUst) {
+        if (!alt) { alt = el("ol"); sonUst.appendChild(alt); }
+        alt.appendChild(li);
+      } else {
+        ol.appendChild(li);
+        sonUst = li;
+        alt = null;
+      }
+    });
+    nav.appendChild(ol);
+    det.appendChild(nav);
+    kutu.appendChild(det);
+  }
+  return kutu;
 }
 
 /** "← önceki": geçmişteki son okumayı VE onun görev bağlamını geri yükler ("✓ Okudum" geri gelir). */
@@ -620,8 +688,9 @@ let drawerNesli = 0; // son açılan kaynak kazansın — bayat /api/kaynak yan�
 /**
  * Bir kaynağı (liste nesnesi) yan-sayfada açar; başlık listeden, gövde /api/kaynak'tan.
  * {@code icGezinme}: metin içi bağlantı ya da "←" ile gelindi, geçmiş korunur; aksi hâlde (görev, liste) silinir.
+ * {@code parca}: açılınca kaydırılacak başlık kimliği ({@code /kaynak/x#b-…} bağlantısı).
  */
-async function kaynakDrawerYukle(kaynak, { icGezinme = false } = {}) {
+async function kaynakDrawerYukle(kaynak, { icGezinme = false, parca = null } = {}) {
   const nesil = ++drawerNesli;
   const d = okumaDraweriAl();
   if (!icGezinme) okumaGecmisi = [];
@@ -643,8 +712,9 @@ async function kaynakDrawerYukle(kaynak, { icGezinme = false } = {}) {
     const icerik = el("div", "oku-metin");
     icerik.innerHTML = k.html; // güvenilir backend HTML'i
     disBaglantilariAyarla(icerik);
-    govde.appendChild(icerik);
+    govde.append(okumaYardimiCiz(k), icerik);
     govde.scrollTop = 0;
+    if (parca) paneldeParcayaGit(govde, parca);
     // "✓ Okudum" butonu: göreve bağlı okuma VE görev henüz bitmemişse (DOM checkbox'a bağlı DEĞİL —
     // görev barından da çağrılabilir; kutu null olabilir). Tamamlama artık öğretmen kapısından geçer.
     if (durum.okunanGorev && durum.okunanGorev.t && !durum.okunanGorev.t.tamamlandi) {
@@ -2262,6 +2332,25 @@ function derinBag() {
   }
 }
 
+/** Derin bağla açılacak görünüm (Faz 17.4): {@code ?alan=atolye} (/dersler'deki bağlantı). Yalnız bilinen değer
+ *  kabul edilir; değer DOM'a/metne yazılmaz. Bilinmeyen/eksik → null. */
+function derinAlan() {
+  try {
+    return new URLSearchParams(window.location.search).get("alan") === "atolye" ? "atolye" : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Görüntülenen haftanın günü açık değilse açar (gün başlığı tıklaması: kilitli gün açılmaz) ve ekrana getirir. */
+function gunuAc(gunNo) {
+  const gunEl = document.querySelector(`.day[data-gun="${Number(gunNo)}"]`);
+  const bas = gunEl ? gunEl.querySelector(".day-head") : null;
+  if (!bas) return;
+  if (!gunEl.classList.contains("open")) bas.click();
+  bas.scrollIntoView({ block: "nearest" });
+}
+
 /** Özellik bayrakları (ADR-0011) — tek istek, app.js ve mulakat.js aynı Promise'i bekler.
  *  Hata durumunda güvenli varsayılan: mülakat KAPALI. */
 const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
@@ -2297,12 +2386,100 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
         const bas = gunEl ? gunEl.querySelector(".day-head") : null;
         if (bas && !gunEl.classList.contains("open")) bas.click(); // tıklama: kilitli gün açılmaz
       }
+    } else if (derinAlan() === "atolye") {
+      await atolyeAc(); // /dersler'deki "Prompt Atölyesi'ni aç" bağlantısı
     } else {
       karsilamaCiz(ilkAcik); // Hafta 1 otomatik açılmaz — genel karşılama sayfası
     }
   } catch (h) {
     document.getElementById("hafta-paneli").textContent = "Yüklenemedi: " + h.message;
   }
+})();
+
+// ---------- uygulama içi arama (Faz 17.4) ----------
+// Sunucuya istek YOK: elde olan veride süzer. Kaynak metinleri (başlık + yazar), hafta başlıkları ve o an yüklü
+// haftanın gün başlıkları. Harf katlaması aramaNormal'da (İ/I/ı/i ve işaretler eşlenir). Sonuç sayısı aria-live
+// ile duyurulur; sonuçlar gerçek düğmedir (Tab/Enter), ok tuşları girdiyle sonuçlar arasında gezdirir.
+const ARAMA_EN_COK = 12;
+
+/** Arama katlaması (sorgu ve adaylar AYNI kuralla; OkumaYardimi.kimlik ile tutarlı): Türkçe küçük harf (İ → i),
+ *  ı → i (yalnız tr küçük harf "AI"yı "aı" yapar, "ai" sorgusu kaçardı), işaretler atılır (ç → c, ğ → g, ö → o…). */
+function aramaNormal(s) {
+  return String(s == null ? "" : s).toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/\p{M}+/gu, "");
+}
+
+function aramaAdaylari() {
+  const l = [];
+  (durum.kaynaklar || []).forEach((k) => l.push({ tur: "kaynak", ad: k.baslik, ek: k.yazar || "", ac: () => {
+    durum.okunanGorev = null; // aramadan açılan okuma göreve bağlı değil ("Okudum" çıkmaz)
+    kaynakDrawerYukle(k);
+  } }));
+  [...(durum.ozetler || [])].sort((a, b) => a.no - b.no).forEach((h) => l.push(
+      { tur: "hafta", ad: "Hafta " + h.no + ": " + h.baslik, ek: "", ac: () => haftaSec(h.no) }));
+  const d = durum.detay;
+  if (d && Array.isArray(d.gunler)) {
+    d.gunler.forEach((g) => l.push({ tur: "gün", ad: "Hafta " + d.no + " · Gün " + g.gun + ": " + g.baslik, ek: "",
+      ac: async () => {
+        if (durum.gorunum !== "program" || !durum.detay || durum.detay.no !== d.no) await haftaSec(d.no);
+        gunuAc(g.gun);
+      } }));
+  }
+  return l;
+}
+
+function aramaCiz() {
+  const girdi = document.getElementById("arama-girdi");
+  const liste = document.getElementById("arama-sonuc");
+  const bilgi = document.getElementById("arama-durum");
+  const q = aramaNormal(girdi.value).trim();
+  liste.innerHTML = "";
+  if (q.length < 2) {
+    liste.hidden = true;
+    bilgi.textContent = "";
+    return;
+  }
+  const bulunan = aramaAdaylari().filter((a) => aramaNormal(a.ad + " " + a.ek).includes(q));
+  bulunan.slice(0, ARAMA_EN_COK).forEach((a) => {
+    const b = dugme("arama-satir");
+    b.append(el("span", "arama-tur mono", a.tur), el("span", "arama-ad", a.ad));
+    if (a.ek) b.append(el("span", "arama-ek", a.ek));
+    b.addEventListener("click", () => { a.ac(); });
+    const li = el("li");
+    li.appendChild(b);
+    liste.appendChild(li);
+  });
+  liste.hidden = bulunan.length === 0;
+  bilgi.textContent = bulunan.length === 0 ? "Sonuç yok."
+      : bulunan.length > ARAMA_EN_COK ? `${bulunan.length} sonuç; ilk ${ARAMA_EN_COK} gösteriliyor.`
+      : `${bulunan.length} sonuç.`;
+}
+
+(() => {
+  const girdi = document.getElementById("arama-girdi");
+  const liste = document.getElementById("arama-sonuc");
+  if (!girdi || !liste) return;
+  const dugmeler = () => [...liste.querySelectorAll("button.arama-satir")];
+  girdi.addEventListener("input", aramaCiz);
+  girdi.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && dugmeler().length) {
+      e.preventDefault();
+      dugmeler()[0].focus();
+    } else if (e.key === "Enter" && dugmeler().length) {
+      e.preventDefault();
+      dugmeler()[0].click();
+    } else if (e.key === "Escape" && girdi.value) {
+      girdi.value = "";
+      aramaCiz();
+    }
+  });
+  liste.addEventListener("keydown", (e) => {
+    const hepsi = dugmeler();
+    const i = hepsi.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === "ArrowDown" && i < hepsi.length - 1) { e.preventDefault(); hepsi[i + 1].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? hepsi[i - 1] : girdi).focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); girdi.focus(); }
+  });
 })();
 
 // Kullanım kılavuzu: ilk ziyarette kendiliğinden açılır; derin bağla gelende açılmaz (dersin önüne geçmesin).

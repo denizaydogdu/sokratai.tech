@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import tr.velzon.aiogretmen.config.SiteAyarlari;
 import tr.velzon.aiogretmen.config.TaramaYolu;
 import tr.velzon.aiogretmen.service.AcikDersService;
+import tr.velzon.aiogretmen.service.KaynakService;
+import tr.velzon.aiogretmen.service.MarkdownCizici;
+import tr.velzon.aiogretmen.service.OkumaYardimi;
 import tr.velzon.aiogretmen.types.BilgiSayfasi;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
@@ -53,6 +56,8 @@ public class AcikDersController {
     private static final Pattern SAYI = Pattern.compile("^[0-9]{1,3}$");
     private static final int ACIKLAMA_SINIRI = 155;
 
+    /** Uygulamada Prompt Atölyesi görünümünü açan derin bağ (Faz 17.4; {@code app.js} {@code derinAlan}). */
+    static final String ATOLYE_BAGI = "/?alan=atolye";
     static final String PROGRAM_ADI = "AI Çağı Yazılım Mimarlığı: 12 Haftalık Yapay Zekâ Mühendisliği Programı";
     static final String PROGRAM_OZETI = "Ücretsiz, Türkçe, 12 haftalık yapay zekâ mühendisliği ve yazılım mimarlığı "
             + "programı: günlük dersler, görevler, Türkçe kaynak metinleri ve Sokratik AI öğretmen.";
@@ -171,7 +176,10 @@ public class AcikDersController {
             }
             g.append("</li>\n");
         }
-        g.append("</ul>\n</article>\n");
+        g.append("</ul>\n<h2>Prompt Atölyesi</h2>\n<p>Prompt (istem) yazma tekniklerini kısa alıştırmalarla dene: ")
+                .append("kilit yok, sıra yok. Kendi prompt'unu yaz, ideal çözümle karşılaştır.</p>\n");
+        etkilesimliBag(g, ATOLYE_BAGI, "Prompt Atölyesi'ni aç →");
+        g.append("</article>\n");
 
         Map<String, Object> ld = program();
         ld.put("@context", "https://schema.org");
@@ -222,7 +230,9 @@ public class AcikDersController {
                 .append(gun.gun()).append(" · ").append(AcikSayfa.kac(h.baslik())).append("</p>\n<h1>")
                 .append(AcikSayfa.kac(gun.baslik())).append("</h1>\n");
         etkilesimliBag(g, "/?hafta=" + h.no() + "&amp;gun=" + gun.gun(), "Bu dersi etkileşimli çalış →");
-        g.append("<div class=\"ders oku-metin\">\n").append(icerik.html(gun.ders(), String.format("content/hafta-%02d", h.no()))).append("</div>\n");
+        g.append("<div class=\"ders oku-metin\">\n")
+                .append(icerik.okumaCizimi(gun.ders(), String.format("content/hafta-%02d", h.no())).html())
+                .append("</div>\n");
         if (!gun.gorevler().isEmpty()) {
             g.append("<h2>Görevler</h2>\n<ol class=\"acik-gorevler\">\n");
             for (String gorev : gun.gorevler()) {
@@ -275,10 +285,17 @@ public class AcikDersController {
             g.append("</p>\n");
         }
         etkilesimliBag(g, "/", "Programı etkileşimli çalış →");
-        g.append("<div class=\"oku-metin\">\n").append(icerik.html(k.govde(), "content/kaynaklar")).append("</div>\n</article>\n");
+        MarkdownCizici.Cizim cizim = icerik.okumaCizimi(k.govde(), "content/kaynaklar");
+        okumaYardimi(g, OkumaYardimi.dakika(k.govde()), cizim.basliklar());
+        g.append("<div class=\"oku-metin\">\n").append(cizim.html()).append("</div>\n</article>\n");
 
         Map<String, Object> ld = kaynakNesnesi(k.baslik(), aciklama, yol);
         ozgunUrl(k).ifPresent(u -> ld.put("isBasedOn", u));
+        // Faz 17.4: kaynağın tek tarihi (yazım/çeviri) hem yayım hem son değişiklik; ders dosyalarında tarih yok
+        icerik.kaynakTarihi(k).ifPresent(t -> {
+            ld.put("datePublished", t.toString());
+            ld.put("dateModified", t.toString());
+        });
         return sayfa(new AcikSayfa.Bilgi(k.baslik() + " | SokratAI", k.baslik(), aciklama, yol, "article", ld,
                 List.of(adim("SokratAI", "/"), adim("Ders içeriği", TaramaYolu.DERSLER), adim(k.baslik(), yol)),
                 g.toString()));
@@ -293,7 +310,8 @@ public class AcikDersController {
         String aciklama = AcikDersService.kirp(b.aciklama().isBlank() ? icerik.ozet(b.govde(), ACIKLAMA_SINIRI)
                 : b.aciklama(), ACIKLAMA_SINIRI);
         String govde = "<article class=\"acik-icerik\">\n<h1>" + AcikSayfa.kac(b.baslik()) + "</h1>\n"
-                + "<div class=\"oku-metin\">\n" + icerik.html(b.govde(), "content/sayfalar") + "</div>\n</article>\n";
+                + "<div class=\"oku-metin\">\n" + icerik.okumaCizimi(b.govde(), "content/sayfalar").html()
+                + "</div>\n</article>\n";
 
         Map<String, Object> ld = new LinkedHashMap<>();
         ld.put("@context", "https://schema.org");
@@ -353,7 +371,9 @@ public class AcikDersController {
                 .append("başka cihaza taşınır, 180 gün hiç gelinmezse silinir. Sokratik AI öğretmen hazır cevap ")
                 .append("vermez, sorularla ")
                 .append("öğrenciyi cevaba götürür. Sohbet için öğrenci kendi OpenRouter anahtarını kullanır ")
-                .append("(bring-your-own key); anahtar sunucuda saklanmaz.\n");
+                .append("(bring-your-own key); anahtar sunucuda saklanmaz.\n")
+                .append("- [Prompt Atölyesi](").append(mutlak(ATOLYE_BAGI)).append("): prompt (istem) yazma ")
+                .append("tekniklerini kilitsiz alıştırmalarla deneme alanı (etkileşimli uygulamada).\n");
         for (BilgiSayfasi b : icerik.bilgiSayfalari()) {
             t.append("- [").append(mdBaglantiMetni(b.baslik())).append("](")
                     .append(mutlak(AcikDersService.bilgiSayfasiYolu(b.ad()))).append("): ")
@@ -416,6 +436,48 @@ public class AcikDersController {
     private static void etkilesimliBag(StringBuilder g, String hedefHtml, String metin) {
         g.append("<p class=\"acik-cta\"><a class=\"btn\" href=\"").append(hedefHtml).append("\">")
                 .append(AcikSayfa.kac(metin)).append("</a></p>\n");
+    }
+
+    /**
+     * Kaynak sayfasının okuma yardımı (Faz 17.4): tahmini okuma süresi + h2/h3 başlıklarından katlı içindekiler.
+     * JS yok: düz {@code <details>} ve sayfa içi {@code #b-…} bağlantıları. h3, önündeki h2'nin alt listesine girer.
+     */
+    private static void okumaYardimi(StringBuilder g, int dakika, List<MarkdownCizici.Baslik> basliklar) {
+        g.append("<div class=\"okuma-yardim\">\n<p class=\"okuma-sure acik-soluk\">Tahmini okuma: ").append(dakika)
+                .append(" dk</p>\n");
+        List<Map<String, Object>> liste = KaynakService.icindekiler(basliklar);
+        if (!liste.isEmpty()) {
+            g.append("<details class=\"icindekiler\"><summary>İçindekiler</summary>\n")
+                    .append("<nav aria-label=\"İçindekiler\">\n<ol>\n");
+            boolean altAcik = false;
+            boolean ustVar = false;
+            for (Map<String, Object> b : liste) {
+                boolean alt = ((Integer) b.get("duzey")) == 3 && ustVar;
+                if (alt && !altAcik) {
+                    g.append("<ol>\n");
+                    altAcik = true;
+                } else if (!alt) {
+                    if (altAcik) {
+                        g.append("</ol>");
+                        altAcik = false;
+                    }
+                    if (ustVar) {
+                        g.append("</li>\n");
+                    }
+                    ustVar = true;
+                }
+                g.append("<li><a href=\"#").append(AcikSayfa.kac((String) b.get("kimlik"))).append("\">")
+                        .append(AcikSayfa.kac((String) b.get("metin"))).append("</a>");
+                if (alt) {
+                    g.append("</li>\n");
+                }
+            }
+            if (altAcik) {
+                g.append("</ol>");
+            }
+            g.append("</li>\n</ol>\n</nav>\n</details>\n");
+        }
+        g.append("</div>\n");
     }
 
     private void kaynakListesi(StringBuilder g, int hafta) {

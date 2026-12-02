@@ -70,3 +70,10 @@ Uygulayıcı kararları:
   tüm açık sayfaların alt bilgisinde bağlantıları vardır. schema.org: `AboutPage` ve `WebPage`.
 - Uygulamanın (SPA) alt bilgisi bu sayfalara yalnız sitede bağlanır (`data-yalniz-site`): yerel modda bu uçlar
   yoktur ve gizlilik metni site işletimini anlatır, yerel kurulumu değil.
+
+## Ek (Faz 17.4, 2026-12-02): okuma yardımları ve yapılandırılmış veri
+- Her herkese açık sayfada HTML breadcrumb ile aynı listeden `BreadcrumbList` JSON-LD (yalnız `APP_SITE_TEMEL_URL`
+  verilince; mutlak `item` zorunlu). Kaynak sayfalarında `datePublished`/`dateModified` frontmatter `tarih`'ten.
+- Başlık düzeyleri çizimde ana hatta göre düzeltilir (gövdenin ilk başlığı h2; atlama yok) ve `b-<slug>` kimliği alır;
+  kaynak sayfalarında tahmini okuma süresi + `<details>` içindekiler (JS'siz). Kanonik adres değişmez.
+- `/dersler` ve llms.txt Prompt Atölyesi'ne uygulamanın `/?alan=atolye` derin bağıyla bağlanır (atölyenin JS'siz sayfası yok).

@@ -1,6 +1,6 @@
 # Faz 17: Dış incelemelerin süzülmesi ve düzeltmeler
 
-- **Durum:** sürüyor (başlangıç 2026-12-02). Faz 16 BEKLEMEDE (kullanıcı kararı).
+- **Durum:** bitti (2026-12-02). Faz 16 BEKLEMEDE (kullanıcı kararı).
 
 ## Context
 
@@ -145,7 +145,10 @@ dersleri ve Kubernetes laboratuvarı zaten ertelendi.
   Sıfırla sitede her şeyi siler (ziyaretçi + ai_kullanim); silinemeyen kişisel dizinde geri alma; gece yetim kimlik
   süpürmesi (yalnız `z-` + 22 karakter, bekçi INSERT ile yarışsız). qa-code-reviewer iki tur + Codex bulguları kapandı.
   582 test, 33 Playwright; PostgreSQL entegrasyonu 5/5.
-- [ ] 17.4 SEO/okuma deneyimi
+- [x] 17.4 (2026-12-02): BreadcrumbList + kaynak tarihleri (JSON-LD), başlık düzeyi atlamaz (`b-` kimlikli başlıklar),
+  okuma süresi + içindekiler (sayfa ve okuma paneli), `/dersler` → `/?alan=atolye`, uygulama içi arama (Türkçe katlama:
+  "ai" → "AI", "kilavuz" → "Kılavuzu"). qa-code-reviewer: 1 önemli + 1 küçük bulgu kapandı. 599 test, 38 Playwright.
+  `og:image` bilinçli olarak yok (ikili dosya, sızıntı tarayıcısı onayı gerekir).
 - Açık iş (kullanıcı kararı bekliyor): sitenin yedeği yok (Dokploy'da otomatik yedek tanımlı değil)
 
 ## Sonraki iş (kullanıcı kararı 2026-12-02, ertelendi): depoyu "velzon" GitHub organizasyonuna taşımak

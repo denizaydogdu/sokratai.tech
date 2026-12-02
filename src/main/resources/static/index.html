@@ -199,6 +199,14 @@
 <div class="layout">
 
   <aside>
+    <!-- Uygulama içi arama (Faz 17.4): istemci tarafı süzme; kaynak metinleri, haftalar, yüklü haftanın günleri. -->
+    <div class="arama" role="search">
+      <label class="arama-etiket" for="arama-girdi">Ara: kaynak, hafta, gün</label>
+      <input type="search" id="arama-girdi" class="arama-girdi" autocomplete="off" spellcheck="false"
+             placeholder="ör. güvenlik" aria-controls="arama-sonuc" aria-describedby="arama-durum">
+      <p class="arama-durum" id="arama-durum" aria-live="polite"></p>
+      <ul class="arama-sonuc" id="arama-sonuc" aria-label="Arama sonuçları" hidden></ul>
+    </div>
     <!-- Açık/kapalı: app.js menuKur: ≥ 900 px varsayılan açık, dar ekranda kapalı; kullanıcı seçimi hatırlanır. -->
     <details class="menu-bolum" id="egitim-menu">
       <summary class="map-title">Eğitim: Program Haritası (Başlangıç + Hafta 1 → 12)</summary>

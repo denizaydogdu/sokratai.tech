@@ -46,10 +46,21 @@ public class KaynakService {
     public Map<String, Object> oku(String slug) {
         Kaynak k = kaynakRepo.bul(slug)
                 .orElseThrow(() -> new BulunamadiException("Kaynak bulunamadı: " + slug));
+        // Faz 17.4: herkese açık kaynak sayfasıyla aynı okuma çizimi (başlık düzeyi + kimlik) ve okuma yardımları
+        MarkdownCizici.Cizim cizim = cizici.okumaCizimi(k.govde(), TABAN_DIZIN);
         return Map.of(
                 "slug", k.slug(), "baslik", k.baslik(), "yazar", k.yazar(),
                 "tarih", k.tarih(), "url", k.url(), "etiketler", k.etiketler(),
-                "html", cizici.html(k.govde(), TABAN_DIZIN));
+                "html", cizim.html(),
+                "okumaDk", OkumaYardimi.dakika(k.govde()),
+                "icindekiler", icindekiler(cizim.basliklar()));
+    }
+
+    /** İçindekiler: yalnız h2/h3 (daha derini listeyi kalabalıklaştırır); düzey, düz metin, kimlik. */
+    public static List<Map<String, Object>> icindekiler(List<MarkdownCizici.Baslik> basliklar) {
+        return basliklar.stream().filter(b -> b.duzey() <= 3)
+                .map(b -> Map.<String, Object>of("duzey", b.duzey(), "metin", b.metin(), "kimlik", b.kimlik()))
+                .toList();
     }
 
     /**
