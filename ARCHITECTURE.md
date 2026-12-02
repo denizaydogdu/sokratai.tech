@@ -48,12 +48,15 @@ types → config → repo → service → ai → web
   anahtarı görmez, yalnız sohbet isteğinin `X-OpenRouter-Anahtar` başlığında gelir.
 - **Prompt Atölyesi AI değerlendirmesi (Faz 14):** yalnız yerel modda ve yalnız `ai:true` alıştırmada (her
   kategorinin son "birleştir" alıştırması); `AtolyeService.degerlendir` `ai:false` için model çağırmadan 400 döner.
+- **Markdown çizimi (Faz 17):** ders, kaynak (uygulama içi okuma paneli) ve herkese açık sayfalar tek
+  `service/MarkdownCizici` üzerinden HTML'e çevrilir: `escapeHtml` + `sanitizeUrls`, kardeş `x.md` bağlantısı
+  `/kaynak/x`'e, diğer depo yolları GitHub'a, ```svg blokları `SvgSuzgeci` izin listesinden geçer.
 - **İçerik ve dil (Faz 14):** `content/` tek doğruluk kaynağı (HTML dönüştürücü çalıştırılmaz). Türkçe metin
   `docs/yazim-kilavuzu.md`'ye uyar; `IcerikYazimKurallariTest` içerik, prompt ve HTML'de uzun çizgiyi (—) yakalar.
 - **`mcp` / `mcp-http`** (ADR-0007/0008): MCP sunucusu; `mcp-http` JWT kimlikli.
 
 ## Doğrulama
-`./mvnw verify`: 542 test (5 atlanan PostgreSQL opt-in) + ön yüz için 16 Playwright gerçek tarayıcı testi (ADR-0021).
+`./mvnw verify`: 552 test (5 atlanan PostgreSQL opt-in) + ön yüz için 19 Playwright gerçek tarayıcı testi (ADR-0021).
 Bu kurallar `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` (ArchUnit) ile test edilir; kural ihlali =
 build kırmızı. Sunucu tarafı CI yok: kapı, merge/push öncesi yerelde koşan `./mvnw verify` ve push öncesi sızıntı
 taraması kancasıdır (AGENTS.md "PR / commit kuralları").

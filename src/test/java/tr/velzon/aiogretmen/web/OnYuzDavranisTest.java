@@ -255,6 +255,106 @@ class OnYuzDavranisTest {
         assertThat(sayfa.locator("#kod-mesaj").isHidden()).isTrue();
     }
 
+    // ---------- okuma paneli bağlantıları (Faz 17.1) ----------
+
+    /** Kaynak metnindeki başka bir kaynağa bağlantı aynı panelde açılır; sayfa adresi değişmez (önceden 404). */
+    @Test
+    void okumaPanelindekiKaynakBaglantisiAyniPaneldeAcilir() {
+        anaSayfa("/");
+        String adres = sayfa.url();
+        sayfa.evaluate("() => { durum.okunanGorev = null; kaynakDrawerYukle(durum.kaynaklar.find("
+                + "(k) => k.slug === 'ajan-mimarisi-desenleri')); }");
+        var bag = sayfa.locator("#oku-drawer .oku-metin a[href=\"/kaynak/harness-mekanigi\"]").first();
+        bag.waitFor();
+        // Dış bağlantılar yeni sekmede ve opener'sız açılır.
+        var dis = sayfa.locator("#oku-drawer .oku-metin a[href^=\"https://\"]").first();
+        assertThat(dis.getAttribute("target")).isEqualTo("_blank");
+        assertThat(dis.getAttribute("rel")).contains("noopener");
+
+        bag.click();
+        sayfa.waitForFunction("() => document.querySelector('#oku-drawer .oku-drawer-baslik').textContent"
+                + ".startsWith('Harness Mekaniği') && !!document.querySelector('#oku-drawer .oku-metin')");
+        assertThat(sayfa.url()).as("sayfa değişmedi").isEqualTo(adres);
+        assertThat(sayfa.locator("#oku-drawer").isVisible()).isTrue();
+        assertThat(sayfa.locator("#oku-drawer .oku-metin").innerText()).contains("Skill");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /**
+     * Görevden açılan okumada metindeki bağlantı izlenince görev bağlamı kaybolmaz: "← önceki" ile dönülür, başlık ve
+     * "✓ Okudum" geri gelir. Panel kapanınca geçmiş silinir (yeniden açılışta geri düğmesi yok).
+     */
+    @Test
+    void gorevOkumasindanBaglantiyaGidipGeriDonunceOkudumKalir() {
+        // Görevin açtığı metin sabit bir /kaynak bağlantısı taşısın: test içerik değişikliğinden bağımsız.
+        // Bağlantının hedefi (harness-mekanigi) gerçek sunucudan gelir.
+        baglam.route(taban() + "/api/kaynak/**", r -> {
+            if (r.request().url().endsWith("/api/kaynak/harness-mekanigi")) {
+                r.resume();
+                return;
+            }
+            String slug = r.request().url().replaceAll("^.*/api/kaynak/", "");
+            r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                    .setBody("{\"slug\":\"" + slug + "\",\"baslik\":\"x\",\"yazar\":\"y\",\"tarih\":\"2026-01-01\","
+                            + "\"url\":\"\",\"etiketler\":[1],\"html\":\"<p>Bkz. "
+                            + "<a href=\\\"/kaynak/harness-mekanigi\\\">Harness Mekaniği</a></p>\"}"));
+        });
+        anaSayfa("/?hafta=1&gun=1");
+        String okuDugmesi = ".day[data-gun=\"1\"] .task button.task-aksiyon.tip-oku:not(.task-isaretle)";
+        sayfa.locator(okuDugmesi).first().click();
+        sayfa.waitForSelector("#oku-drawer .oku-metin, #oku-drawer .oku-secim-liste");
+        if (sayfa.locator("#oku-drawer .oku-secim-liste").count() > 0) { // eşleşme yoksa listeden seçtirir
+            sayfa.locator("#oku-drawer .oku-secim-liste .kaynak-satir").first().click();
+        }
+        var okudum = sayfa.locator("#oku-drawer .oku-okudum-btn");
+        okudum.waitFor();
+        var baslik = sayfa.locator("#oku-drawer .oku-drawer-baslik");
+        String ilkBaslik = baslik.textContent();
+        var geri = sayfa.locator("#oku-drawer .oku-drawer-geri");
+        assertThat(geri.isVisible()).as("geçmiş yokken geri düğmesi yok").isFalse();
+
+        sayfa.locator("#oku-drawer .oku-metin a[href=\"/kaynak/harness-mekanigi\"]").click();
+        sayfa.waitForFunction("() => document.querySelector('#oku-drawer .oku-drawer-baslik').textContent"
+                + ".startsWith('Harness Mekaniği') && !!document.querySelector('#oku-drawer .oku-metin')");
+        assertThat(okudum.count()).as("bağlantıyla açılan metin göreve bağlı değil").isZero();
+        assertThat(geri.isVisible()).isTrue();
+        assertThat(geri.textContent()).isEqualTo("← " + ilkBaslik);
+
+        geri.click();
+        okudum.waitFor();
+        assertThat(baslik.textContent()).isEqualTo(ilkBaslik);
+        assertThat(geri.isVisible()).as("geçmiş boşaldı").isFalse();
+
+        // Kapanınca geçmiş silinir: bağlantıya git, kapat, görevden yeniden aç → geri düğmesi yok.
+        sayfa.locator("#oku-drawer .oku-metin a[href=\"/kaynak/harness-mekanigi\"]").click();
+        geri.waitFor();
+        sayfa.keyboard().press("Escape");
+        sayfa.locator("#oku-drawer").waitFor(new com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
+        sayfa.locator(okuDugmesi).first().click();
+        sayfa.waitForSelector("#oku-drawer .oku-metin, #oku-drawer .oku-secim-liste");
+        assertThat(geri.isVisible()).as("panel kapanınca geçmiş silinir").isFalse();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    // ---------- karşılama: kaldığın yerden devam (Faz 17.1) ----------
+
+    /** Görevleri bitmiş ama quiz'i geçilmemiş hafta "bitmiş" sayılmaz: buton kilitli sonraki haftaya götürmez. */
+    @Test
+    void devamDugmesiQuiziGecilmemisHaftayaGotururKilitliyeDegil() {
+        baglam.route(taban() + "/api/program", r -> r.fulfill(new Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setBody("["
+                        + "{\"no\":1,\"baslik\":\"H1\",\"hedef\":\"h\",\"toplamGorev\":2,\"tamamlananGorev\":2,"
+                        + "\"ilerlemeYuzde\":100,\"sonQuizPuan\":40},"
+                        + "{\"no\":2,\"baslik\":\"H2\",\"hedef\":\"h\",\"toplamGorev\":2,\"tamamlananGorev\":0,"
+                        + "\"ilerlemeYuzde\":0,\"sonQuizPuan\":null}]")));
+        anaSayfa("/");
+        var dugme = sayfa.locator(".karsilama-kart button.btn").first();
+        dugme.waitFor();
+        assertThat(dugme.textContent()).isEqualTo("Hafta 1 ile devam et");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
     // ---------- anahtar kartı ----------
 
     @Test

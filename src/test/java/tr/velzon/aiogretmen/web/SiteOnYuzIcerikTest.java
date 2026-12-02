@@ -160,6 +160,17 @@ class SiteOnYuzIcerikTest {
         assertThat(index).contains("data-yalniz-yerel").contains("data-yalniz-site");
     }
 
+    /**
+     * Faz 17.1: ilerleme TARAYICIDA tutulmaz (ADR-0017): sunucuda saklanır, bu tarayıcının çereziyle eşleşir, başka
+     * cihaza ilerleme koduyla taşınır, 180 gün gelmeyen ziyaretçinin verisi silinir. Kılavuz bunu doğru söyler.
+     */
+    @Test
+    void kilavuzIlerlemeninSunucudaOldugunuSoyler() throws IOException {
+        String index = oku("index.html");
+        assertThat(index).doesNotContain("ilerlemen bu tarayıcıda tutulur").doesNotContain("İlerlemen bu tarayıcıda<");
+        assertThat(index).contains("İlerlemen sunucumuzda saklanır").contains("çerez").contains("180 gün");
+    }
+
     /** Silinen kimlik sayfalarının CSS'i kalmadı; hata sayfalarının kullandığı kart kaldı. */
     @Test
     void oluKimlikCssYok() throws IOException {

@@ -1,9 +1,5 @@
 package tr.velzon.aiogretmen.service;
 
-import org.commonmark.Extension;
-import org.commonmark.ext.gfm.tables.TablesExtension;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
 import tr.velzon.aiogretmen.types.BulunamadiException;
@@ -31,15 +27,16 @@ public class KaynakService {
     static final Pattern SVG_MD_FENCE =
             Pattern.compile("^```svg$.*?^```$", Pattern.DOTALL | Pattern.MULTILINE);
 
+    /** Kaynak metinlerinin repo içindeki yeri: göreli bağlantılar buna göre çözülür ({@link MarkdownCizici}). */
+    static final String TABAN_DIZIN = "content/kaynaklar";
+
     private final KaynakRepo kaynakRepo;
-    /** GFM tablo eklentisi — commonmark çekirdeği tablo bilmez (ADR-0006). escapeHtml korunur. */
-    private static final List<Extension> MD_EKLENTILER = List.of(TablesExtension.create());
-    private final Parser mdParser = Parser.builder().extensions(MD_EKLENTILER).build();
-    private final HtmlRenderer htmlRenderer = HtmlRenderer.builder()
-            .extensions(MD_EKLENTILER).escapeHtml(true).build();
+    /** Herkese açık sayfayla ortak çizim: {@code x.md} → {@code /kaynak/x}, güvensiz şema atılır (Faz 17.1). */
+    private final MarkdownCizici cizici;
 
     public KaynakService(KaynakRepo kaynakRepo) {
         this.kaynakRepo = kaynakRepo;
+        this.cizici = new MarkdownCizici(kaynakRepo);
     }
 
     public List<Kaynak> liste() {
@@ -52,7 +49,7 @@ public class KaynakService {
         return Map.of(
                 "slug", k.slug(), "baslik", k.baslik(), "yazar", k.yazar(),
                 "tarih", k.tarih(), "url", k.url(), "etiketler", k.etiketler(),
-                "html", semalariAc(htmlRenderer.render(mdParser.parse(k.govde()))));
+                "html", cizici.html(k.govde(), TABAN_DIZIN));
     }
 
     /**

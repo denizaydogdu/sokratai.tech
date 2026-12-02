@@ -307,6 +307,10 @@ body.oku-acik { overflow: hidden; }
 .oku-drawer-kapat { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink);
   color: var(--muted); font-size: 15px; cursor: pointer; flex-shrink: 0; transition: background .15s; }
 .oku-drawer-kapat:hover { background: var(--line-soft); }
+.oku-drawer-geri-bar { padding: 8px 20px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.oku-drawer-geri { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line);
+  background: var(--ink); color: var(--cyan); border-radius: 8px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
+.oku-drawer-geri:hover { background: var(--line-soft); }
 .oku-drawer-govde { flex: 1; overflow-y: auto; padding: 24px 28px; }
 .oku-drawer-govde .oku-metin { max-width: 68ch; font-size: 17px; line-height: 1.7; color: var(--paper); }
 .oku-drawer-govde .oku-metin h2 { font-size: 21px; margin: 22px 0 8px; }

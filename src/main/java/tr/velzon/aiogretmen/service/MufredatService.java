@@ -1,12 +1,9 @@
 package tr.velzon.aiogretmen.service;
 
-import org.commonmark.Extension;
-import org.commonmark.ext.gfm.tables.TablesExtension;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.IlerlemeRepo;
+import tr.velzon.aiogretmen.repo.KaynakRepo;
 import tr.velzon.aiogretmen.repo.QuizSonucRepo;
 import tr.velzon.aiogretmen.types.BulunamadiException;
 import tr.velzon.aiogretmen.types.GorevDurum;
@@ -28,16 +25,15 @@ public class MufredatService {
     private final ContentRepo contentRepo;
     private final IlerlemeRepo ilerlemeRepo;
     private final QuizSonucRepo quizSonucRepo;
-    /** GFM tablo eklentisi — commonmark çekirdeği tablo bilmez (ADR-0006). escapeHtml korunur. */
-    private static final List<Extension> MD_EKLENTILER = List.of(TablesExtension.create());
-    private final Parser mdParser = Parser.builder().extensions(MD_EKLENTILER).build();
-    private final HtmlRenderer htmlRenderer = HtmlRenderer.builder()
-            .extensions(MD_EKLENTILER).escapeHtml(true).build();
+    /** Herkese açık ders sayfasıyla ortak çizim (GFM tablo, escapeHtml, güvenli bağlantı çözümü; Faz 17.1). */
+    private final MarkdownCizici cizici;
 
-    public MufredatService(ContentRepo contentRepo, IlerlemeRepo ilerlemeRepo, QuizSonucRepo quizSonucRepo) {
+    public MufredatService(ContentRepo contentRepo, IlerlemeRepo ilerlemeRepo, QuizSonucRepo quizSonucRepo,
+                           KaynakRepo kaynakRepo) {
         this.contentRepo = contentRepo;
         this.ilerlemeRepo = ilerlemeRepo;
         this.quizSonucRepo = quizSonucRepo;
+        this.cizici = new MarkdownCizici(kaynakRepo);
     }
 
     public List<HaftaOzeti> programOzeti(String kullaniciId) {
@@ -75,7 +71,7 @@ public class MufredatService {
 
         Set<String> tamamlananlar = tamamlananAnahtarlar(kullaniciId, no);
         List<GunDetay> gunler = hafta.gunler().stream()
-                .map(g -> gunDetay(g, tamamlananlar))
+                .map(g -> gunDetay(no, g, tamamlananlar))
                 .toList();
 
         return new HaftaDetay(hafta.no(), hafta.baslik(), hafta.hedef(), hafta.kaynak(),
@@ -90,12 +86,12 @@ public class MufredatService {
                 toplamGorev, tamamlanan, yuzde, sonQuizPuan(kullaniciId, hafta.no()));
     }
 
-    private GunDetay gunDetay(Gun gun, Set<String> tamamlananlar) {
+    private GunDetay gunDetay(int hafta, Gun gun, Set<String> tamamlananlar) {
         List<GorevDurum> gorevler = java.util.stream.IntStream.range(0, gun.gorevler().size())
                 .mapToObj(i -> new GorevDurum(i, gun.gorevler().get(i),
                         tamamlananlar.contains(gun.gun() + ":" + i)))
                 .toList();
-        String dersHtml = htmlRenderer.render(mdParser.parse(gun.ders()));
+        String dersHtml = cizici.html(gun.ders(), String.format("content/hafta-%02d", hafta));
         return new GunDetay(gun.gun(), gun.baslik(), dersHtml, gorevler);
     }
 

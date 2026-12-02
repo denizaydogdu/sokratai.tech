@@ -479,9 +479,20 @@ function okumaDraweriAl() {
   kapat.addEventListener("click", okumaDraweriKapat);
   head.appendChild(kapat);
 
+  // "← önceki başlık": metindeki bağlantıyla başka kaynağa geçildiyse önceki okumaya döner (görev bağlamıyla).
+  const geriBar = el("div", "oku-drawer-geri-bar");
+  geriBar.hidden = true;
+  const geri = el("button", "oku-drawer-geri");
+  geri.type = "button";
+  geri.addEventListener("click", okumaGeriDon);
+  geriBar.appendChild(geri);
+
   const govde = el("div", "oku-drawer-govde");
+  // Metindeki başka bir kaynağa bağlantı (/kaynak/x) sayfadan çıkmadan AYNI panelde açılır (Faz 17.1).
+  // Tek delege dinleyici: gövde her kaynakta yeniden doldurulur, dinleyici kalır. Satır içi işleyici YOK (CSP).
+  govde.addEventListener("click", kaynakBaglantisiTikla);
   const alt = el("div", "oku-drawer-alt mono");
-  d.append(head, govde, alt);
+  d.append(head, geriBar, govde, alt);
   document.body.append(backdrop, d);
 
   document.addEventListener("keydown", (e) => {
@@ -489,6 +500,63 @@ function okumaDraweriAl() {
   });
   return d;
 }
+
+/** Okunan metindeki /kaynak/<slug> bağlantısını okuma panelinde açar (sol tık; Ctrl/⌘ ile yeni sekme serbest). */
+function kaynakBaglantisiTikla(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest ? e.target.closest('a[href^="/kaynak/"]') : null;
+  if (!a) return;
+  const m = /^\/kaynak\/([a-z0-9][a-z0-9-]{0,99})(?:#.*)?$/.exec(a.getAttribute("href"));
+  if (!m) return;
+  e.preventDefault();
+  const kaynak = durum.kaynaklar.find((k) => k.slug === m[1]) || { slug: m[1], baslik: a.textContent.trim() };
+  // Panel içinden izlenen bağlantı: şimdiki okuma (görev bağlamıyla) geçmişe girer, "←" ile dönülür.
+  // Ders/çalışma kartındaki bağlantı paneli YENİ açar (panel kapalıyken geçmiş zaten boş).
+  const panelden = e.currentTarget && e.currentTarget.classList.contains("oku-drawer-govde");
+  if (panelden && okumaSimdiki) {
+    okumaGecmisi.push({ kaynak: okumaSimdiki, okunanGorev: durum.okunanGorev });
+    if (okumaGecmisi.length > OKUMA_GECMISI_EN_COK) okumaGecmisi.shift();
+  }
+  durum.okunanGorev = null; // bağlantıyla açılan metin göreve bağlı okuma değil ("Okudum" çıkmaz)
+  kaynakDrawerYukle(kaynak, { icGezinme: panelden });
+}
+
+/** "← önceki": geçmişteki son okumayı VE onun görev bağlamını geri yükler ("✓ Okudum" geri gelir). */
+function okumaGeriDon() {
+  const onceki = okumaGecmisi.pop();
+  if (!onceki) return;
+  durum.okunanGorev = onceki.okunanGorev;
+  kaynakDrawerYukle(onceki.kaynak, { icGezinme: true });
+}
+
+/** Geri düğmesi: geçmiş boşsa gizli, değilse "← <önceki başlık>" (textContent: başlık HTML olarak yorumlanmaz). */
+function okumaGeriCiz() {
+  const d = document.getElementById("oku-drawer");
+  if (!d) return;
+  const bar = d.querySelector(".oku-drawer-geri-bar");
+  const onceki = okumaGecmisi[okumaGecmisi.length - 1];
+  bar.hidden = !onceki;
+  d.querySelector(".oku-drawer-geri").textContent = onceki ? "← " + (onceki.kaynak.baslik || "Kaynak") : "";
+}
+
+/** Panel kapanınca ya da görev/liste üzerinden yeniden açılınca geçmiş silinir. */
+function okumaGecmisiniSil() {
+  okumaGecmisi = [];
+  okumaGeriCiz();
+}
+
+/** Dış (http/https) bağlantılar yeni sekmede ve opener'sız açılır: okuma yeri ve uygulama kaybolmaz. */
+function disBaglantilariAyarla(kok) {
+  kok.querySelectorAll('a[href^="http://"], a[href^="https://"]').forEach((a) => {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
+}
+
+// Okuma paneli geçmişi (yalnız metin içi bağlantı gezinmesi): { kaynak, okunanGorev } yığını.
+const OKUMA_GECMISI_EN_COK = 20;
+let okumaGecmisi = [];
+let okumaSimdiki = null; // panelde şu an açık kaynak (seçim listesindeyken null)
 
 let drawerKapatTimer = null; // kapanış timeout'u — 240ms içinde yeni açılış olursa iptal (#r5)
 function okumaDraweriGoster() {
@@ -505,6 +573,8 @@ function okumaDraweriKapat() {
   const d = document.getElementById("oku-drawer");
   const b = document.getElementById("oku-backdrop");
   if (!d || d.hidden) return;
+  okumaSimdiki = null;
+  okumaGecmisiniSil();
   d.classList.remove("acik");
   b.classList.remove("acik");
   document.body.classList.remove("oku-acik");
@@ -512,10 +582,16 @@ function okumaDraweriKapat() {
 }
 
 let drawerNesli = 0; // son açılan kaynak kazansın — bayat /api/kaynak yanıtı ekranı ezmesin (#7)
-/** Bir kaynağı (liste nesnesi) yan-sayfada açar; başlık listeden, gövde /api/kaynak'tan. */
-async function kaynakDrawerYukle(kaynak) {
+/**
+ * Bir kaynağı (liste nesnesi) yan-sayfada açar; başlık listeden, gövde /api/kaynak'tan.
+ * {@code icGezinme}: metin içi bağlantı ya da "←" ile gelindi, geçmiş korunur; aksi hâlde (görev, liste) silinir.
+ */
+async function kaynakDrawerYukle(kaynak, { icGezinme = false } = {}) {
   const nesil = ++drawerNesli;
   const d = okumaDraweriAl();
+  if (!icGezinme) okumaGecmisi = [];
+  okumaSimdiki = kaynak;
+  okumaGeriCiz();
   const baslikEl = d.querySelector(".oku-drawer-baslik");
   const govde = d.querySelector(".oku-drawer-govde");
   const alt = d.querySelector(".oku-drawer-alt");
@@ -531,6 +607,7 @@ async function kaynakDrawerYukle(kaynak) {
     govde.innerHTML = "";
     const icerik = el("div", "oku-metin");
     icerik.innerHTML = k.html; // güvenilir backend HTML'i
+    disBaglantilariAyarla(icerik);
     govde.appendChild(icerik);
     govde.scrollTop = 0;
     // "✓ Okudum" butonu: göreve bağlı okuma VE görev henüz bitmemişse (DOM checkbox'a bağlı DEĞİL —
@@ -559,6 +636,8 @@ function kaynakSecimDraweri() {
     return;
   }
   const d = okumaDraweriAl();
+  okumaSimdiki = null;
+  okumaGecmisiniSil(); // görevden yeni açılış
   d.querySelector(".oku-drawer-baslik").textContent = "Hangi kaynağı okumak istersin?";
   const govde = d.querySelector(".oku-drawer-govde");
   govde.innerHTML = "";
@@ -700,6 +779,8 @@ function gunCiz(g, kilitli = false, haftaKilitli = false) {
   const govde = el("div", "day-body");
   const ders = el("div", "ders");
   ders.innerHTML = g.dersHtml; // backend commonmark ile üretir (escapeHtml açık)
+  disBaglantilariAyarla(ders);
+  ders.addEventListener("click", kaynakBaglantisiTikla); // dersteki kaynak bağlantısı okuma panelinde açılır
   govde.appendChild(ders);
 
   const liste = el("div", "tasklist");
@@ -1078,6 +1159,8 @@ function calismaGorunumuAc() {
     bag.appendChild(el("summary", null, "📎 Görevin dayandığı konu: bu günün dersi"));
     const ic = el("div", "calisma-baglam-ic");
     ic.innerHTML = gv.g.dersHtml; // güvenilir backend HTML'i
+    disBaglantilariAyarla(ic);
+    ic.addEventListener("click", kaynakBaglantisiTikla);
     bag.appendChild(ic);
     kart.appendChild(bag);
   }
@@ -2149,8 +2232,9 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
     durum.sohbetAcik = sohbetAcikHesapla();
     durum.kaynaklar = await api("/api/kaynaklar").catch(() => []);
     await ozetYenile();
-    // kaldığın yerden devam: %100 olmayan ilk hafta (karşılamadaki butona yansır)
-    const ilkAcik = durum.ozetler.find((h) => h.ilerlemeYuzde < 100);
+    // kaldığın yerden devam: bitmemiş ilk hafta (karşılamadaki butona yansır). "Bitti" kilidin kuralıyla aynı
+    // (haftaTamamMi: görevler %100 VE quiz ≥ 60); yalnız görev yüzdesine bakmak kilitli haftaya götürüyordu.
+    const ilkAcik = durum.ozetler.find((h) => !haftaTamamMi(h));
     aiPaneliKur(durum.site ? oauthHata : null);
     if (oauthHata && !durum.site) mesajEkle("sistem", oauthHata); // anahtar kartı yok → panelde tek satır
     sifirlaButonuEkle();

@@ -308,7 +308,9 @@ public class AcikDersController {
         }
         t.append("\n## Hakkında\n\n")
                 .append("- [Etkileşimli uygulama](").append(mutlak("/")).append("): ücretsiz ve Türkçe; giriş/kayıt ")
-                .append("yok, ilerleme tarayıcıda tutulur. Sokratik AI öğretmen hazır cevap vermez, sorularla ")
+                .append("yok. İlerleme sunucuda saklanır ve tarayıcıdaki bir çerezle eşleşir; ilerleme koduyla ")
+                .append("başka cihaza taşınır, 180 gün hiç gelinmezse silinir. Sokratik AI öğretmen hazır cevap ")
+                .append("vermez, sorularla ")
                 .append("öğrenciyi cevaba götürür. Sohbet için öğrenci kendi OpenRouter anahtarını kullanır ")
                 .append("(bring-your-own key); anahtar sunucuda saklanmaz.\n");
         return t.toString();

@@ -5,7 +5,6 @@ import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.Node;
 import org.commonmark.node.Paragraph;
 import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.text.TextContentRenderer;
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.repo.ContentRepo;
@@ -28,31 +27,29 @@ import java.util.regex.Pattern;
  * <p>Ziyaretçi/ilerleme bilgisi YOK: haftalık kilit, görev durumu, quiz puanı uygulanmaz — her şey okunur. Quiz
  * cevapları yayımlanmaz (yalnız ders metni + görev metni).
  *
- * <p>Markdown güvenliği: {@code escapeHtml(true)} (içerikteki ham HTML kaçışlı metin olur) + {@code sanitizeUrls(true)}
- * ({@code javascript:} gibi bağlantı şemaları atılır); yalnız {@link SvgSuzgeci} izin listesine uyan ```svg
- * diyagramları canlı açılır ({@link KaynakService#semalariAc}).
+ * <p>Markdown güvenliği ve bağlantı çözümü {@link MarkdownCizici}'de (uygulamadaki okuma paneli ve ders metniyle ortak).
  */
 @Service
 public class AcikDersService {
 
     /** Herkese açık URL'de kullanılabilen slug (dosya adı bu biçimde değilse sayfa/site haritası dışında kalır). */
-    private static final Pattern SLUG = Pattern.compile("^[a-z0-9][a-z0-9-]{0,99}$");
+    private static final Pattern SLUG = MarkdownCizici.SLUG;
     private static final Pattern ISO_TARIH = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
 
     private static final List<Extension> MD_EKLENTILER = List.of(TablesExtension.create());
     private final Parser mdParser = Parser.builder().extensions(MD_EKLENTILER).build();
     /** İçerikteki repo-göreli bağlantıların gittiği yer (kaynak kodun herkese açık deposu). */
-    public static final String DEPO_URL = "https://github.com/denizaydogdu/sokratai.tech/blob/main/";
-    private static final Pattern SEMA = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:");
-    private static final Pattern KAYNAK_DOSYASI = Pattern.compile("^content/kaynaklar/([a-z0-9][a-z0-9-]{0,99})\\.md$");
+    public static final String DEPO_URL = MarkdownCizici.DEPO_URL;
     private final TextContentRenderer metinRenderer = TextContentRenderer.builder().build();
 
     private final ContentRepo contentRepo;
     private final KaynakRepo kaynakRepo;
+    private final MarkdownCizici cizici;
 
     public AcikDersService(ContentRepo contentRepo, KaynakRepo kaynakRepo) {
         this.contentRepo = contentRepo;
         this.kaynakRepo = kaynakRepo;
+        this.cizici = new MarkdownCizici(kaynakRepo);
     }
 
     public List<Hafta> haftalar() {
@@ -84,60 +81,14 @@ public class AcikDersService {
         return kaynaklar().stream().filter(k -> k.etiketler().contains(hafta)).toList();
     }
 
-    /**
-     * Markdown → güvenli HTML parçası (ham HTML kaçışlı, güvensiz bağlantı şeması atılır, izinli SVG açılır).
-     * Repo-göreli bağlantılar {@code tabanDizin}'e (ör. {@code content/kaynaklar}) göre çözülür: başka bir kaynak
-     * metnine giden ({@code x.md}) → {@code /kaynak/x}; repodaki diğer dosyalar → {@link #DEPO_URL}. {@code http(s):},
-     * {@code #…}, {@code /…} ve başka şemalar dokunulmaz.
-     */
+    /** Markdown → güvenli HTML parçası; kural tek yerde: {@link MarkdownCizici#html}. */
     public String html(String md, String tabanDizin) {
-        HtmlRenderer renderer = HtmlRenderer.builder()
-                .extensions(MD_EKLENTILER).escapeHtml(true).sanitizeUrls(true)
-                .attributeProviderFactory(c -> (node, etiket, oznitelikler) -> {
-                    if (node instanceof org.commonmark.node.Link && oznitelikler.containsKey("href")) {
-                        oznitelikler.put("href", baglantiCoz(oznitelikler.get("href"), tabanDizin));
-                    }
-                })
-                .build();
-        return KaynakService.semalariAc(renderer.render(mdParser.parse(md == null ? "" : md)));
+        return cizici.html(md, tabanDizin);
     }
 
-    /** Repo-göreli bağlantıyı sitede çalışan mutlak adrese çevirir (bkz. {@link #html}). */
+    /** Repo-göreli bağlantıyı sitede çalışan mutlak adrese çevirir: {@link MarkdownCizici#baglantiCoz}. */
     String baglantiCoz(String href, String tabanDizin) {
-        if (href == null || href.isEmpty() || href.startsWith("#") || href.startsWith("/")
-                || SEMA.matcher(href).find()) {
-            return href;
-        }
-        int kes = href.length();
-        for (char c : new char[]{'#', '?'}) {
-            int i = href.indexOf(c);
-            if (i >= 0 && i < kes) {
-                kes = i;
-            }
-        }
-        String yol = href.substring(0, kes);
-        String ek = href.substring(kes);
-        java.util.Deque<String> parcalar = new java.util.ArrayDeque<>();
-        for (String p : (tabanDizin + "/" + yol).split("/")) {
-            if (p.isEmpty() || p.equals(".")) {
-                continue;
-            }
-            if (p.equals("..")) {
-                if (parcalar.isEmpty()) {
-                    return href; // repo kökünün dışına çıkıyor — dokunma
-                }
-                parcalar.removeLast();
-            } else {
-                parcalar.addLast(p);
-            }
-        }
-        String cozulen = String.join("/", parcalar);
-        java.util.regex.Matcher m = KAYNAK_DOSYASI.matcher(cozulen);
-        if (m.matches() && kaynak(m.group(1)).isPresent()) {
-            int parca = ek.indexOf('#'); // sorgu atılır, parça (sorgudan sonra gelse de) korunur
-            return kaynakYolu(m.group(1)) + (parca >= 0 ? ek.substring(parca) : "");
-        }
-        return DEPO_URL + cozulen.replace(" ", "%20") + ek;
+        return cizici.baglantiCoz(href, tabanDizin);
     }
 
     /** @return ```svg blokları tamamen çıkarılmış markdown (llms-full.txt için; diyagram markup'ı metin değil). */

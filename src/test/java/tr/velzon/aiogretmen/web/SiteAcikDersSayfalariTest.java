@@ -225,6 +225,9 @@ class SiteAcikDersSayfalariTest {
         assertThat(t).startsWith("# SokratAI\n\n> ");
         assertThat(t).contains("\n## Program\n").contains("\n## Kaynaklar\n").contains("\n## Hakkında\n")
                 .contains("OpenRouter").contains("(" + KOK + "/llms-full.txt)");
+        // Faz 17.1: ilerleme tarayıcıda değil sunucuda (ADR-0017); çerezle eşleşir, 180 gün gelinmezse silinir.
+        assertThat(t).doesNotContain("ilerleme tarayıcıda tutulur")
+                .contains("İlerleme sunucuda saklanır").contains("çerez").contains("180 gün");
         assertThat(t.indexOf("## Program")).isLessThan(t.indexOf("## Kaynaklar"));
         for (Hafta h : icerik.haftalar()) {
             assertThat(t).containsPattern("\\n- \\[Hafta " + h.no() + ": [^\\]]+\\]\\(" + Pattern.quote(KOK + "/hafta/" + h.no()) + "\\): .+");

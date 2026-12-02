@@ -31,6 +31,15 @@ Küçük, sürekli ödemeler ilkesi: borç birikmeden hafta kapanışlarında 1 
 | 18 | Faz 10 için bütün dalın son incelemesi (whole-branch review) yapılmamıştı | 2026-11-25 son inceleme: kritik/önemli yok; 9 küçük bulgu bu turda kapandı — `a87528a` (temizlik imleçli/keyset sayfalar, geri dönen ziyaretçi "atlanan" sayılır — `a87528a` sonrası kalıntılar ayrı commit; #17'deki "hiç silme yapamayan parti turu bitirir" kuralı kalktı; silmede yaş yeniden denetlenir; GET `son_gorulme`'yi tazeler; `APP_SITE_HIZ_*` ile ayarlanabilir hız sınırları; belge düzeltmeleri) |
 | — | Sızıntı tarayıcısı boşlukları (Faz 11–13): noktalı/IPv6 adresler, dosya/klasör adları, sembolik bağ hedefleri, ref adları, etiket ve commit üstverisi, ikili dosya izin listesi, noktalama ile başlayan şifre atamaları | `tools/sizinti-tara.sh` + `pre-push` kancası bunların hepsini tarar; ikili izin listesi yayınlanmış sürümden okunur, yeni girdi `SIZINTI_IKILI_ONAY=<uç sha12>` ister; 84+ senaryo testi (`tools/sizinti-tara-test.sh`) `./mvnw verify` içinde koşar. Tek bilinen küçük sınır: uzaktaki sızıntılı bir etiketi silmek kancada `--no-verify` ister (şu an etiket yok) |
 
+## Kararlar (borç değil)
+- **Yerel profilde uygulama içi kaynak bağlantısı yeni sekmede 404 verir (Faz 17.1, 2026-12-02).** Okuma panelindeki
+  ve ders metnindeki kaynak bağlantıları `/kaynak/<slug>` biçimindedir. Bu sayfa yalnız site profilinde vardır
+  (`AcikDersController`, `@Profile("site")`). Yerel profilde sol tık sorun çıkarmaz: `app.js`
+  `kaynakBaglantisiTikla` tıklamayı yakalar ve metni aynı panelde açar. "Yeni sekmede aç" (orta tık, Ctrl/⌘ tık,
+  sağ tık menüsü) ise tarayıcıyı doğrudan `/kaynak/<slug>` adresine götürür ve yerelde 404 alınır. Bu bir gerileme
+  değil: Faz 17.1'den önce aynı bağlantılar göreli `x.md` idi ve her iki profilde de 404 veriyordu. Yeniden bak:
+  yerel mod herkese açık ders sayfalarını (ADR-0020) da sunmaya başlarsa ya da yerel kullanım yeniden ana yol olursa.
+
 ## MCP araç hata sözleşmesi — kategorili yapıya yükseltme (2026-07-19)
 - **Durum:** Araçlar zaten zarif `isError:true` dönüyor (çıplak istisna sızmıyor) — sözleşmenin
   çekirdeği yerinde. Borç: mesajlar düz metin; `error_category`/`retryable`/kurtarma-yolu alanlı

@@ -27,7 +27,8 @@ class MufredatServiceTest {
     ContentRepo contentRepo = new ContentRepo(Path.of("src/test/resources/test-content"));
     IlerlemeRepo ilerlemeRepo = mock(IlerlemeRepo.class);
     QuizSonucRepo quizSonucRepo = mock(QuizSonucRepo.class);
-    MufredatService service = new MufredatService(contentRepo, ilerlemeRepo, quizSonucRepo);
+    MufredatService service = new MufredatService(contentRepo, ilerlemeRepo, quizSonucRepo,
+            new tr.velzon.aiogretmen.repo.KaynakRepo(Path.of("src/test/resources/test-content/kaynaklar")));
 
     static final String YEREL = "yerel";
 
