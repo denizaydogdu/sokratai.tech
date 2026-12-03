@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: mimari stiller (Software Architecture: The
 tarih: "2026-07-11"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 6
+kutuphane: mimari-stiller
 ---
 
 ### Bu metin ne anlatıyor?

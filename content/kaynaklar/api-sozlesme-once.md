@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: API sözleşmesi konusu"
 tarih: "2026-11-28"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 6,9
+kutuphane: mimari-stiller
 ---
 
 ### Bu metin ne anlatıyor?

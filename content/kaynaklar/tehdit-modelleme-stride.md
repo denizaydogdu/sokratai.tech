@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: tehdit modelleme (STRIDE) konusu"
 tarih: "2026-11-28"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 4,7
+kutuphane: guvenlik
 ---
 
 ### Bu metin ne anlatıyor?

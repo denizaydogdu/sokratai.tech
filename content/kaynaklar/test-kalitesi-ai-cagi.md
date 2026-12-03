@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: test kalitesi konusu"
 tarih: "2026-11-28"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 3,4,9
+kutuphane: temeller
 ---
 
 ### Bu metin ne anlatıyor?

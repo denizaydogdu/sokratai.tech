@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: mikroservis konusu"
 tarih: "2026-07-10"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 6
+kutuphane: mimari-stiller
 ---
 
 ### Bu metin ne anlatıyor?

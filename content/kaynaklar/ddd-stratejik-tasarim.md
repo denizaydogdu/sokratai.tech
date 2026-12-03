@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: mimari stiller konusu"
 tarih: "2026-12-02"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 6,9
+kutuphane: mimari-stiller
 ---
 
 ### Bu metin ne anlatıyor?

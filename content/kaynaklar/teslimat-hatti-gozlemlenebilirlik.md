@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: teslimat hattı ve gözlemlenebilirlik kon
 tarih: "2026-11-28"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 4,8,11
+kutuphane: teslimat-isletim
 ---
 
 ### Bu metin ne anlatıyor?

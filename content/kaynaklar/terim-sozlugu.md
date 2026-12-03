@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: başvuru sözlüğü"
 tarih: "2026-12-02"
 dil: "Türkçe başvuru sözlüğü"
 etiketler: 1,2,3,4,5,6,7,8,9,10,11,12
+kutuphane: temeller
 ---
 
 ### Bu metin ne anlatıyor?

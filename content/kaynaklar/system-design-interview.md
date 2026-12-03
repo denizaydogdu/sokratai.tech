@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: bitirme projesi (capstone) konusu"
 tarih: "2026-07-10"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 12
+kutuphane: veri-dagitik
 ---
 
 ### Bu metin ne anlatıyor?

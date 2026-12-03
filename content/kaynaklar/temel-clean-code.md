@@ -4,6 +4,7 @@ yazar: "Faz 0: Mühendislik Temelleri"
 tarih: "2026-07-10"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 4,5
+kutuphane: temeller
 ---
 
 ### Bu metin ne anlatıyor?

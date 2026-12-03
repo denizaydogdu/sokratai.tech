@@ -4,6 +4,7 @@ yazar: "AI Öğretmen ek okuma metni: veri ve dağıtım konusu"
 tarih: "2026-07-10"
 dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 11
+kutuphane: teslimat-isletim
 ---
 
 ### Bu metin ne anlatıyor?
