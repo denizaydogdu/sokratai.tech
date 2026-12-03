@@ -38,4 +38,11 @@ Bugün iki şeyi bilerek yapacaksın: her işe ayrı oturum açacaksın ve bir i
 
 ## Görevler
 - [ ] Bugünkü işinde görev başına ayrı oturum kuralını uygula
+  > Oturum 1: sipariş iptali Adım 2. Bitince ExecPlan güncellendi, oturum kapandı.
+  > Oturum 2: ödeme istemcisine zaman aşımı ekleme. Yeni oturum; iptal işinden kalan deneme ve çıktılar yok.
+  > Gözlem: ikinci oturumda ajan iptal işindeki terk edilmiş yaklaşımı geri getirmedi.
 - [ ] Bir işi bilerek /clear + devir notu ile ikinci oturumda sürdür, deneyimi not al
+  > Devir notu: hedef (sipariş iptali), biten (Adım 1-2), sıradaki (Adım 3: iptal ucu), karar notu, dokunulan dosyalar.
+  > /clear sonrası yeni oturum notu okudu ve Adım 3'ten başladı.
+  > Sorduğu tek soru: "Hangi durumdaki sipariş iptal edilemez?" Notta yoktu; ekledim (kargoya verilmiş sipariş).
+  > Ders: kararı yazmıştım ama kabul kriterini yazmamıştım.

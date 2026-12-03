@@ -49,3 +49,8 @@ Eskizini beş kutuyla çiz: kaynak → chunk → embed → ara → cevapla. Her 
 ## Görevler
 - [ ] Türkçe çalışma metnini oku ('Bu haftanın kaynakları' kutusundan; kaynak: kitap RAG bölümü)
 - [ ] Kendi ürünün için 1 RAG boru hattı eskizi çiz (kaynak → chunk → embed → ara → cevapla)
+  > Kaynak: iade politikası, kargo kuralları ve garanti belgeleri (Markdown). Chunk: başlık bazında, her parça tek bir kural bölümü.
+  > Embed: tek embedding modeli; model değişirse bütün belgeler yeniden indekslenir.
+  > Ara: en yakın 5 parça; sipariş ve ürün kodları için kelime araması da var (hibrit). Re-rank: yok, koleksiyon küçük.
+  > Cevapla: parçalar "yalnız bunlara dayan" kuralıyla prompt'a eklenir, cevapta bölüm başlığı kaynak olarak gösterilir.
+  > Hiçbir şey bulunamazsa: model cevap üretmez; "politikada bulunamadı" deyip talebi temsilciye aktarır.

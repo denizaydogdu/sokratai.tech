@@ -27,4 +27,10 @@ Bitmiş sayılman için üç kanıt iste: (1) domain sınıfların hiçbir çer�
 
 ## Görevler
 - [ ] Mini modülü tamamla (ajan kullanımı serbest, mimari kararlar sende)
+  > Use-case: "Müşteri sepetteki ürünlerle sipariş oluşturur; stok yetmezse sipariş reddedilir"
+  > Benim kararlarım: port'lar domain'de, JPA yalnız adapter'da, sınırda iki yönlü eşleme
+  > Ajana verdiğim iş: JpaSiparisAdapter ve SiparisController kodu, port arayüzlerine dokunmaması şartıyla
+  > Kanıt: domain çerçeve tipi import etmiyor, iş kuralı testi sahte adapter'la koşuyor, ./mvnw verify yeşil
 - [ ] Haftalık quiz'i çöz
+  > Yanlış yaptığım soru: outgoing port'u adapter paketine koymanın tersine çevirmeyi bozduğunu kaçırdım
+  > Haftanın cümlesine bağladım: bağımlılık daima içeriye, domain'e doğru akar

@@ -46,4 +46,10 @@ Uygulama ayrıntısı: `MimariTestleri` içindeki `[Guidance: ...]` notları şu
 
 ## Görevler
 - [ ] 1 özel lint kuralına düzeltme talimatı (remediation guidance) ekle
+  > Kural: katman_kurali (ArchUnit). Önce çıktı yalnız kural adını ve ihlal eden sınıfları veriyordu.
+  > Eklenen: .because("controller yalnız service'i çağırır; çağrıyı SiparisService üzerinden yap, kuralı gevşetme (bkz. AGENTS.md)")
+  > Ne bozuldu: ArchUnit çıktısında zaten var. Neden ve nasıl düzeltileceği artık mesajda.
+  > Deneme: bilerek ihlal yazdım; ajan mesajı okudu, çağrıyı service'e taşıdı, bana soru sormadı.
 - [ ] Haftalık quiz'i çöz
+  > Her soru için: seçtiğin şık ve tek cümle gerekçe (ör. "Kör mesaj ajanı tahmine iter; neden ve nasıl kısmı eksik").
+  > Yanlış yaptığın soru için: dönüp okuyacağın gün (ör. "forbidden ile independence'ı karıştırdım: Gün 3").

@@ -40,4 +40,11 @@ Görevde yalnız iki seviye isteniyor: **Context ve Container**. Pratikte en ço
 
 ## Görevler
 - [ ] Kendi sistemin için Context + Container diyagramı çiz (Structurizr/draw.io/mermaid)
+  > Context: Müşteri → Sipariş sistemi (tek kutu) → Ödeme sağlayıcısı (dış sistem). 3 kutu, 2 ok.
+  > Container: Web/mobil istemci →(HTTPS/JSON)→ Sipariş API (Spring Boot)
+  > Sipariş API →(JDBC)→ PostgreSQL (siparişler, stok); Sipariş API →(HTTPS/JSON, ödeme başlatır)→ Ödeme sağlayıcısı
+  > Her kutuda ad + sorumluluk, her okta fiil + protokol var; Component ve Code seviyesi çizilmedi.
 - [ ] Diyagramı docs/design-docs/ altına koy ve AGENTS.md'den işaret et
+  > Dosya: docs/design-docs/c4-context-container.md (iki mermaid bloğu, altında iki satırlık not)
+  > AGENTS.md "Nerede ne var" bölümüne tek satır: Mimari diyagram (Context + Container): docs/design-docs/c4-context-container.md
+  > Not: diyagram, ilgili kodu değiştiren PR'ın içinde güncellenir.

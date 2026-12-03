@@ -33,4 +33,12 @@ Sekiz-on teknolojiyi yerleştirirken adil ol: bir-iki tanesi Caution'a düşmüy
 
 ## Görevler
 - [ ] Ekibinin kullandığı 8-10 teknolojiyi 4 halkaya yerleştir
+  > Adopt: Spring Boot, PostgreSQL, Flyway, Testcontainers (yeni iş bunların üstüne kurulur)
+  > Trial: Resilience4j devre kesici, yalnız ödeme çağrısında
+  > Assess: Redis önbellek, OpenTelemetry izleme (okuyup deniyoruz, üretimde yok)
+  > Caution (Hold): JPA entity'lerinde Lombok @Data, elle çalıştırılan SQL betikleri (mevcut kalır, yenisi eklenmez)
 - [ ] 1 'Hold' ve 1 'Trial' kararını gerekçesiyle yaz
+  > Hold (Caution): elle çalıştırılan SQL betikleri; bedeli ortamlar arası şema sapması (drift)
+  > Mevcut betikler kalır, yeni şema değişikliği yalnız Flyway migration'ı olarak girer
+  > Trial: Resilience4j devre kesici, yalnız ödeme çağrısında
+  > Başarı ölçütü: sağlayıcı yavaşladığında sipariş uçlarının p99'u bozulmuyor; karar tarihi 3 ay sonra

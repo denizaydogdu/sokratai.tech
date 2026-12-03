@@ -40,4 +40,14 @@ Ekibine koyacağın eşik tek cümledir: **"Merge ettiğin kodu kendi cümleleri
 
 ## Görevler
 - [ ] Çalışmanın bulgularını ekip sunumu için 5 slayta sığdır
+  > Slayt 1: Soru: AI yardımı juniorun öğrenmesini hızlandırıyor mu, durduruyor mu?
+  > Slayt 2: Deney: Ocak 2026'da yayımlanan randomize kontrollü çalışma; ölçülen şey kavrama
+  > Slayt 3: Bulgu: tam delege edenler %40'ın altında, kavramsal sorgulayanlar %65 ve üstünde
+  > Slayt 4: Fark AI'ı kullanmakta değil, kullanma biçiminde; tek çalışma, doğa yasası değil
+  > Slayt 5: Eşiğimiz: merge ettiğin kodu kendi cümlelerinle anlatamıyorsan o kod merge edilmez
 - [ ] Bu haftanın kaynaklarındaki 'Haftalık Junior Mentorluk Akışı' şablonunu kendi ekibine uyarla
+  > Pazartesi: junior "sipariş iptali" işini spec'e döker, ben 15 dakikada gözden geçiririm
+  > Salı: AI'ı yalnız soru için kullanır ("iptalde stok iadesi neden aynı transaction'da?")
+  > Çarşamba öğleden sonra: AI'sız yarım gün; küçük bir hata düzeltmesini kendisi çözer
+  > Perşembe: PR incelemesinde "bu retry'ı bana anlat" diye sorarım
+  > Cuma: 10 dakikalık retro: "bu hafta AI olmadan yapamayacağın ne öğrendin?"

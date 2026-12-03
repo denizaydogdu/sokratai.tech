@@ -37,4 +37,11 @@ Bugün gerçek bir PR üzerinde döngüyü kur. Önce kontrol listesini yaz (do�
 
 ## Görevler
 - [ ] Bir PR'da ajana kendi işini bir inceleme kontrol listesine (doğruluk, güvenlik, dış sözleşme, test) karşı incelet
+  > Doğruluk: aynı iptal isteği iki kez gelirse stok iki kez iade ediliyor. Bulgu.
+  > Güvenlik: iptal ucu, siparişin isteği yapan kullanıcıya ait olup olmadığını kontrol etmiyor. Bulgu.
+  > Dış sözleşme: mevcut yanıt alanları korunmuş. Sorun yok.
+  > Test: kargoya verilmiş siparişin iptal edilemediğini gösteren test yok. Bulgu.
 - [ ] İnceleyici (reviewer) prompt'una 'sadece doğruluk/gereksinim etkileyenler' sınırını ekle
+  > Eklenen satır: "Yalnız doğruluğu, güvenliği veya gereksinimleri etkileyen bulguları işaretle. Stil ve tercih meselelerini raporlama."
+  > Sınırsız inceleme: arayüz çıkar, önbellek ekle, isimlendirme gibi önerilerle uzun bir liste.
+  > Aynı PR, sınırlı inceleme: yalnız çift iade, sahiplik kontrolü ve eksik test kaldı; üçü de gerçek sorun.

@@ -36,3 +36,7 @@ En yaygın hata **ortalamaya bakıp rahatlamaktır**. Ortalama, kuyruktaki (en y
 ## Görevler
 - [ ] Bu haftanın kaynaklarındaki DDIA Türkçe çalışma metnini oku (İngilizce kitabın 1. bölümü isteğe bağlı tamamlayıcıdır)
 - [ ] Kendi sisteminin yük parametrelerini ve p99 hedefini yaz
+  > Yük parametreleri: tepe saatte saniyedeki sipariş oluşturma isteği, sipariş başına ürün kalemi sayısı
+  > Ek parametre: eşzamanlı ödeme çağrısı sayısı (dış sağlayıcıya bağlı en yavaş adım)
+  > 10 katında ilk kırılacak yer: stok satırlarındaki kilit beklemesi ve veritabanı bağlantı havuzu
+  > Hedef: POST /siparisler için p99 < 800 ms (ödeme çağrısı dahil); aşılınca alarm çalar

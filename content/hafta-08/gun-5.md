@@ -38,4 +38,12 @@ Ağacı çizerken her düğüme **karar kriterini** yaz, sadece seçeneği deği
 
 ## Görevler
 - [ ] Karar ağacını çiz ve docs/design-docs/ altına koy
+  > Dosya: docs/design-docs/ai-karar-agaci.md (mermaid flowchart, her düğümde kriter)
+  > 1) AI gerekli mi? Kriter: anahtar kelime kuralı altın kümede yeterli mi; yeterliyse AI yok.
+  > 2) Prompt yeter mi? Kriter: altın kümede %90'ın üstünde mi. 3) Bilgi mi eksik? Kriter: hatalar politika bilgisinden mi; öyleyse RAG.
+  > 4) Davranış mı eksik? Kriter: biçim hatası prompt düzeltmesinden sonra sürüyor ve birkaç yüz temiz örnek var mı; öyleyse fine-tune.
+  > 5) Ölçüm: altın küme + rubrik + ayrı judge. Çalışma anı dalı: bağlamı kırp, sınıflandırmayı ucuz modele indir.
 - [ ] Haftalık quiz'i çöz
+  > Yanlış (Gün 1): embedding modeli değişince yalnız yeni belgeleri çevirmek yeter sandım; bütün koleksiyon yeniden indekslenir.
+  > Yanlış (Gün 3): pozisyon yanlılığını uzunluk yanlılığıyla karıştırdım; çözümü çifti ters sırayla yeniden sormak.
+  > Doğru şıkkı bulduktan sonra öteki üç şıkkın neden yanlış olduğunu birer cümleyle yazdım.

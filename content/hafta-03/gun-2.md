@@ -37,4 +37,13 @@ En yaygın hata, planı **yalnız adım listesi** sanmaktır. Adımlar yazılır
 
 ## Görevler
 - [ ] Claude Code'da plan modunu bir görevde kullan (shift+tab)
+  > Görev: sipariş iptal edilince stok geri eklensin. Plan modunda yalnız plan istedim, kod yazdırmadım.
+  > Ajanın planı: StokService'e stok iadesi, SiparisService'e iptal metodu, controller'a yeni uç.
+  > Yakaladığım eksik: ödenmiş siparişte para iadesi planda yoktu; kod yazılmadan tek cümleyle ekledim.
+  > Planı onayladıktan sonra uygulama başladı.
 - [ ] Orta boy bir iş için docs/exec-plans/active/ altına ExecPlan yaz
+  > Dosya: docs/exec-plans/active/siparis-iptali.md · Durum: Adım 1 bitti, Adım 2 sırada
+  > Adım 1 (BİTTİ): StokService.iadeEt() ve birim testi. Doğrulama: ./mvnw test yeşil.
+  > Adım 2 (SIRADA): SiparisService.iptalEt(); ödenmiş siparişte ödeme sağlayıcısına iade çağrısı.
+  > Adım 3: POST /api/v1/siparisler/{id}/iptal ucu ve controller testi.
+  > Karar notu: stok iadesi ve durum değişikliği tek transaction'da; para iadesi dış çağrı olduğu için transaction dışında.

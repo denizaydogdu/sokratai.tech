@@ -70,3 +70,7 @@ Bu kavramlar Hafta 4'teki ArchUnit testlerinin "neden"idir: `MimariTestleri` asl
 ## Görevler
 - [ ] Türkçe çalışma metnini oku ("Bu haftanın kaynakları" kutusundan)
 - [ ] Kod tabanında 1 yüksek-coupling örneği bul; connascence türünü adlandır (yukarıdaki listeden) ve statik mi dinamik mi olduğunu söyle
+  > Örnek: SiparisService durumu "ODENDI" metniyle yazıyor, ayrı paketteki StokService aynı metni karşılaştırıp stoğu düşüyor.
+  > Tür: Anlam/Uzlaşı (Meaning); iki taraf "ODENDI" metninin ne demek olduğunda anlaşmak zorunda.
+  > Statik: kodu okuyarak bulunur, ama metindeki bir yazım hatasını derleyici yakalamaz. Bağ iki paket arasında, yani uzak.
+  > Zayıflatma: durumu ortak bir SiparisDurumu enum'una taşımak; bağ Ad (Name) bağına döner, IDE her kullanımı gösterir.

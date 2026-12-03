@@ -35,3 +35,7 @@ Kendi kodunda tek bir uç noktayı izle: dışarıdan giren veri kaç kez şekil
 ## Görevler
 - [ ] Türkçe çalışma metnini/görsel özeti oku ("Bu haftanın kaynakları" kutusundan; kaynak: kitap mapping bölümü)
 - [ ] Kendi API→domain eşlemende dört stratejiden hangisini kullandığını adlandır, bilinçli bir karara çevir
+  > Şu an: no mapping; SiparisEntity hem JSON'a dönüyor hem iş kuralını taşıyor
+  > Bedeli: tabloya kargo_notu sütunu eklenince API cevabı da değişti, mobil istemci etkilendi
+  > Karar: sipariş uçlarında iki yönlü eşleme; web adapter SiparisIstegi'ni domain'deki Siparis'e çevirir
+  > Yönetim ekranının basit okuma uçları no mapping kalır: küçük, tek okuyucusu var, bilinçli seçim

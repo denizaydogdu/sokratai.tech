@@ -88,4 +88,13 @@ Outgoing port'u adapter paketine koymak: o an ok tersine döner ve tersine çevi
 
 ## Görevler
 - [ ] Kitabın örnek yapısını (buckpal) incele
+  > adapter/in/web: SendMoneyController, SendMoneyUseCase arayüzünü çağırıyor (incoming port'un kullanıcısı)
+  > port/out: LoadAccountPort ve UpdateAccountStatePort, domain'in dışarıdan ihtiyacını tanımlıyor
+  > adapter/out/persistence: AccountPersistenceAdapter iki outgoing port'u da uyguluyor, JPA yalnız burada
+  > Sipariş servisime çıkarım: SiparisOlusturUseCase, StokSorgulaPort ve OdemeAlPort aynı kalıba oturur
 - [ ] Küçük bir modülü port/adapter yapısına taslak olarak böl (kağıt üstünde)
+  > Modül: sipariş oluşturma
+  > Incoming port: SiparisOlusturUseCase; SiparisController çağırır, domain uygular
+  > Outgoing port'lar (domain'de): SiparisKaydetPort, StokSorgulaPort, OdemeAlPort
+  > Adapter'lar: JpaSiparisAdapter, StokRestAdapter, OdemeSaglayiciAdapter; her biri bir outgoing port'u uygular
+  > Test: OdemeAlPort için Map tabanlı sahte adapter, iş kuralı veritabanı olmadan koşar

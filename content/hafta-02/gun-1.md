@@ -40,5 +40,17 @@ Aşağıdaki görevler sırasıyla: örneği incele, kendi haritanı yaz (satır
 
 ## Görevler
 - [ ] AGENTS.md şablonunu incele: ~100 satır, yalnızca 'içindekiler' (komutlar, sınırlar, nerede-ne-var)
+  > Komutlar: derleme ve test tek satırda (./mvnw verify); ajan "nasıl doğrularım?" sorusunu buradan çözüyor.
+  > Sınırlar: ALWAYS / ASK FIRST / NEVER diye ayrılmış; kuralın kendisi burada, gerekçesi docs/adr/ altında.
+  > Nerede ne var: her satır bir adres (Kararlar: docs/adr/), içerik değil.
+  > Çıkarımım: eklemek istediğim her satıra "bu bir cevap mı, adres mi?" diye soracağım.
 - [ ] Kendi projen için taslak AGENTS.md yaz (<120 satır)
+  > Komutlar: ./mvnw verify (derleme + test), ./mvnw spring-boot:run (yerelde çalıştır)
+  > ALWAYS: controller → service → repository yönüne uy. NEVER: ödeme sağlayıcısının anahtarını koda ya da git'e yazma.
+  > ASK FIRST: yeni bağımlılık ve veritabanı şema değişikliği (migration)
+  > Nerede ne var: Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ · Ödeme akışı: docs/odeme-akisi.md
+  > Toplam 40 satır; ödeme akışının ayrıntısı burada değil, kendi belgesinde.
 - [ ] ln -s AGENTS.md CLAUDE.md symlink'ini kur
+  > Depo kökünde: ln -s AGENTS.md CLAUDE.md
+  > Kontrol: ls -l CLAUDE.md çıktısında "CLAUDE.md -> AGENTS.md" görünüyor.
+  > İkisi de commit'lendi; artık yalnız AGENTS.md düzenleniyor, iki dosya birbirinden sapamaz.

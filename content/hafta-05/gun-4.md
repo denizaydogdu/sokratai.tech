@@ -43,4 +43,12 @@ Bir de karşı örnek: "Yanıt 200 ms'de dönsün" bir nitelik hedefidir ama bu 
 
 ## Görevler
 - [ ] Mevcut mimari testlerini 'hangi karakteristiği koruyor?' diye etiketle
+  > katmanKurali (web → service → repo yönü): bakım kolaylığı
+  > odemeYalnizOdemePaketinden (ödeme istemcisini yalnız odeme paketi çağırır): değiştirilebilirlik
+  > domainSpringdenBagimsiz (domain paketi Spring'e bağlanmaz): test edilebilirlik (testability)
+  > Etiketlerken fark ettim: güvenliği koruyan hiçbir mimari test yok.
 - [ ] Eksik kalan 1 karakteristik için yeni fitness function fikri yaz
+  > Eksik nitelik: güvenlik. Bugün "başkasının siparişini göremezsin" kuralı yalnız kod incelemesine emanet.
+  > Güvenlik niteliğini korumak için, "yolunda {id} olan her uç başka kullanıcının kaydına 404 döner" koşulunu, her derlemede sınayacağım.
+  > Taslak: test, uygulamadaki uç listesini gezer; her {id} ucuna ikinci bir kullanıcının oturumuyla istek atar.
+  > Atomik bir fitness function: tek kuralı sınar, yeni uç eklendiğinde kendiliğinden kapsamına girer.

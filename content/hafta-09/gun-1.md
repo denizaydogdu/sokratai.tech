@@ -32,3 +32,6 @@ Elinde iki soru olsun: (1) bu kod parçası veritabanı olmadan çalıştırıl�
 ## Görevler
 - [ ] İlk bölümleri oku
 - [ ] Kendi kod tabanında 'domain'e sızmış altyapı' 2 örneği bul
+  > 1) SiparisService iş kuralını JPA'nın SiparisEntity nesnesi üzerinde çalıştırıyor; kural tablonun şekline bağlı
+  > 2) "Stok yeterli mi?" kuralı StokRepository'deki bir SQL sorgusunun WHERE koşulunda yaşıyor
+  > İkisi de veritabanı olmadan test edilemiyor; ikincisini okumak için SQL okumak gerekiyor

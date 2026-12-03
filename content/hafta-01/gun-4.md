@@ -37,3 +37,8 @@ Aşağıdaki iki görev bu farkı sana **okutmaz, gösterir**: aynı işi bir ke
 ## Görevler
 - [ ] Claude Code/Codex'te küçük bir işi yaptır, sonra AYNI oturumda 'işini değerlendir' de ve cevabı gözlemle
 - [ ] Aynı işi TEMİZ bir oturumda 'bu kodu eleştirel incele' diye ver ve farkı not al
+  > İş: sipariş tutarına indirim kuponu uygulayan 30 satırlık metot.
+  > Aynı oturum: "Kod temiz, sınır durumları ele alınmış, testler yeterli." Somut kusur yok, yalnız övgü.
+  > Temiz oturum: kupon tutarı sipariş tutarından büyükse toplam eksiye düşüyor; testlerde bu durum yok.
+  > Temiz oturum ayrıca: aynı kupon iki kez uygulanabiliyor; metodun adı, kuponu "kullanıldı" işaretleme yan etkisini gizliyor.
+  > Fark: temiz oturum kodu kıran girdi örneği verdi, aynı oturum yalnız iddia etti.

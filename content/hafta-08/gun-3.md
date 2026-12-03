@@ -49,3 +49,8 @@ Rubriğini yazarken her madde için "tam puan neye denir" cümlesini de yaz. Bu 
 ## Görevler
 - [ ] Evaluation bölümünü oku
 - [ ] Kendi AI özelliğin için 5 maddelik bir değerlendirme rubriği yaz
+  > Doğruluk (0-20): tam puan = taslaktaki her iade koşulu politika metniyle uyuşuyor.
+  > Kaynağa dayanma (0-20): tam puan = her iddianın yanında politikadaki bölüm adı var, uydurma bölüm yok.
+  > Eksiksizlik (0-20): tam puan = müşterinin sorduğu her şey (süre, kargo ücreti, para iadesi) cevaplanmış.
+  > Sonraki adım (0-20): tam puan = müşteri ne yapacağını tek okumada anlıyor.
+  > Üslup (0-20): tam puan = kibar, kısa ve şirket diline uygun; uzunluk tek başına puan getirmez.

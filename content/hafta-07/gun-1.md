@@ -48,3 +48,7 @@ Tek soruyu ezberle: **"Modelin eksiği bilgi mi, davranış mı, yoksa sadece k�
 ## Görevler
 - [ ] Türkçe çalışma metnini oku ('Bu haftanın kaynakları' kutusundan; kaynak: kitap Böl. 1)
 - [ ] Şirketindeki AI kullanım senaryolarını 'adaptasyon tekniği' eksenine yerleştir (prompt mu, RAG mi, fine-tune mu?)
+  > Müşterinin iade mesajını kategoriye ayırmak: prompt. Eksik olan talimat; kategori listesi ve birkaç örnek yetiyor.
+  > Temsilcinin "iade politikası bu durumda ne diyor?" sorusu: RAG. Model şirketin politikasını bilmiyor ve politika sık değişiyor.
+  > Kodlama ajanının ekip biçiminde commit mesajı yazması: prompt. Biçim kuralı ve iki örnek AGENTS.md'de duruyor.
+  > Fine-tune'a düşen senaryo yok: hiçbirinde prompt denenip ölçülerek elenmedi.

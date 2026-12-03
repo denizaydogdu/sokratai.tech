@@ -33,4 +33,12 @@ Aşağıdaki görevler bu kavramı kendi işine uyarlaman için: önce kaynağı
 ## Görevler
 - [ ] OpenAI Harness Engineering yazısını oku (belgedeki metin sende var)
 - [ ] Kendi cümlelerinle 5 maddede 'benim yeni rolüm ne?' yaz
+  > 1. Kodu ben yazmıyorum; ajanın güvenilir çalışacağı ortamı (harness) kuruyorum.
+  > 2. İşi yazılı tarif ederim: ne yapılacak ve ne zaman "bitti" sayılacak.
+  > 3. Ajan yanlış yapınca "bir daha dene" demem; ortamda hangi kuralın ya da kontrolün eksik olduğunu sorarım.
+  > 4. Tekrar eden hatayı otomatik kontrole (test, CI) çeviririm; ajan hatayı oradan okuyup kendisi düzeltir.
+  > 5. Önceliği ve son kararı ben veririm; doğrulamayı otomatik kontroller yapar.
 - [ ] Kendi (ya da bildiğin bir ekibin) iş akışında insanların hâlâ elle yaptığı 3 işi listele
+  > Her PR'da controller'ın veritabanına doğrudan gidip gitmediğini gözle kontrol ediyoruz.
+  > Ödeme sağlayıcısının yeni hata kodlarını, sağlayıcının belgesine bakıp elle eşliyoruz.
+  > Stok kontrolünü denemek için test verisini her seferinde elle hazırlıyoruz.

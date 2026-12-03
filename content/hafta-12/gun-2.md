@@ -32,3 +32,7 @@ Toplantıya "onaylayın" diye değil, **üç soruyla** git: (1) Hangi işlerde A
 ## Görevler
 - [ ] Ekip toplantısında anlaşmayı tartışıp v1'i yayınla
 - [ ] Prompt/skill kütüphanesi için repo dizinini aç (.claude/commands veya .agents/skills)
+  > Dizin: .claude/commands/ (ekip Claude Code kullanıyor)
+  > İlk dosyalar: migration-incele.md (geri alma planı var mı?), yeni-uc-ekle.md (DTO, doğrulama, test)
+  > Kural: kişisel not defterindeki iyi prompt buraya PR ile girer; sahibi ve tarihi yazılır
+  > Dizindeki ilk not: "Bu prompt'lara gerçek müşteri verisi ve sır yazılmaz"

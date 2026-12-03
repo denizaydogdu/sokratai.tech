@@ -43,3 +43,7 @@ Danışmanın iki listesini ayrı tut: **etkilenenler** (bu kararla yaşayacak o
 ## Görevler
 - [ ] Türkçe çalışma metnini oku ("Bu haftanın kaynakları" kutusundan)
 - [ ] Son verdiğin bir teknik kararı al; kimlere (etkilenen + uzman) danışman gerekirdi, listele
+  > Karar: ödeme sağlayıcı çağrısına 3 denemeli yeniden deneme (retry) ekledim
+  > Etkilenenler: nöbet ekibi (alarm ve yük), muhasebe (çift tahsilat riski), mobil ekip (bekleme süresi)
+  > Uzmanlar: ödeme entegrasyonunu daha önce yazan arkadaş, sağlayıcının teknik destek ekibi
+  > Danışsaydım değişirdi: idempotency anahtarı olmadan retry çift tahsilat yapabilir, bunu sonradan fark ettim

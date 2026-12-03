@@ -32,4 +32,9 @@ Mevcut bir ADR'yi genişletirken "Alınan danışma" bölümüne üç şey yaz: 
 
 ## Görevler
 - [ ] Bir ADR'yi 'alınan danışma' bölümü ekleyerek genişlet
+  > ADR-0003 (sipariş numarası PostgreSQL sequence ile üretilir) için "Alınan danışma" bölümü:
+  > Raporlama ekibi: numaralar boşluksuz mu olmalı diye sordu; boşluk olabileceğini kabul ettiler
+  > Veritabanı uzmanı: sequence geri alınan işlemlerde boşluk bırakır, iş kuralı buna dayanmasın dedi
+  > Almadığım tavsiye: UUID kullanmak; müşteri numarayı telefonda okuyabilmeli
 - [ ] Advice Process + ADR'yi ekip anlaşmasına bir cümleyle yaz
+  > Geri dönmesi pahalı kararı onu gören verir, önce etkilenene ve uzmana danışır, kararı docs/adr/ altına yazar; değişirse eskisi superseded olur.

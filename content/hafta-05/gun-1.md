@@ -37,3 +37,7 @@ Kaynak kitap FoSA'nın (Fundamentals of Software Architecture, Richards ve Ford,
 ## Görevler
 - [ ] Bölüm 1–2'yi oku
 - [ ] Kendi sistemindeki 1 kararı 'trade-off' diliyle yeniden yaz (kazanılan/feda edilen)
+  > Ödeme servisini sipariş oluşturma isteğinin içinde senkron çağırma kararını verdim.
+  > Kazandığım: kullanıcı cevabı aldığında ödemenin sonucu da belli; akış basit, hata ayıklaması kolay.
+  > Feda ettiğim: ödeme servisi yavaşlarsa sipariş isteği de yavaşlar; ödeme servisi çökerse sipariş alınamaz.
+  > Bunu kabul edilebilir kılan bağlam: günde birkaç bin sipariş, üç kişilik ekip; kuyruk altyapısını işletecek kimse yok.

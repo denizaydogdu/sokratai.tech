@@ -46,6 +46,18 @@ Sunumunu 15 dakikaya sığdırmak için üç soruyu cevaplayacak biçimde kur: n
 
 ## Görevler
 - [ ] Capstone projesini tamamla ve ekibe 15 dk sun
+  > Ne karar verdim: sipariş modülünü ödeme ve stoktan port'larla ayırdım (ADR-0007, ADR-0008)
+  > Neyi feda ettim: daha fazla kod ve eşleme sınıfı; ilk özellik bir hafta gecikti
+  > Yanılırsam nasıl dönerim: port arayüzü sabit, eski adapter'a dönmek tek bir sınıf değişikliği
+  > İş diliyle: değişiklik başına kırılan yer sayısı ve bu alandaki üretim hataları, önce ve sonra
+  > Rubrik öz-puanı ve en zayıf kriter: AI kullanım kanıtı (reddettiğim ajan kararını yazmamışım)
 - [ ] Final quiz'ini çöz + AI öğretmenden 1-11. haftalardan KARMA final tekrarı iste (geri getirme
       pratiği: 12 haftanın kalıcılığını yeniden okuma değil, hatırlama sağlar)
+  > Final quiz'inde yanlış yaptığım konu: ATAM'da hassas nokta ile ödünleşim noktası farkı
+  > Tekrar isteğim: "1-11. haftalardan karışık 10 soru sor, cevabı ben yazayım, sonra düzelt"
+  > Hatırlayamadıklarım: Hafta 4 fitness function, Hafta 7 sınırda ayrıştırma; bunları yeniden soracağım
 - [ ] Programı bitirdin. Şimdi harness'ini her yeni modelde gözden geçirmeyi unutma 🏗️
+  > Yeni model çıkınca AGENTS.md'deki kuralları tek tek oku, artık gereksiz olanı sil
+  > Aynı 3 görevi (sipariş ucu, migration, retry) yeni modelle yeniden yaptır, testlerin sonucunu karşılaştır
+  > Model hangi hatayı artık yapmıyor, hangi yeni hatayı yapıyor: sensor'leri buna göre ekle ya da kaldır
+  > Bir sonraki gözden geçirme tarihi takvimde

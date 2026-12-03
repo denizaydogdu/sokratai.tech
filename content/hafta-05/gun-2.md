@@ -41,4 +41,11 @@ Adlandırılmamış nitelik = **ölçülemeyen** nitelik = **korunamayan** nitel
 
 ## Görevler
 - [ ] Kendi ürünün için en kritik 3 karakteristiği seç ve gerekçele
+  > Güvenlik (security): ödeme ve müşteri verisi taşıyor. Ölçüm: başkasının siparişine istek atan test 404 almalı.
+  > Güvenilirlik (reliability): aynı sipariş iki kez ödenmemeli. Ölçüm: aynı isteği iki kez gönderen test tek ödeme görmeli.
+  > Bakım kolaylığı (maintainability): ekip ve kodlama ajanı aynı kodda çalışıyor. Ölçüm: ArchUnit katman testi her derlemede yeşil.
+  > Bilinçli olarak dışarıda: elasticity; kampanya günü yok, trafik gün içinde düzenli.
 - [ ] Bu 3 nitelikten hangi ikisinin birbiriyle çatıştığını yaz
+  > Güvenilirlik ile bakım kolaylığı çatışıyor.
+  > Çift ödemeyi önlemek için idempotency anahtarı, yeniden deneme (retry) ve gece mutabakat işi ekledik; her biri yeni kod ve yeni hata yolu.
+  > Seçimim: ödeme yolunda güvenilirlik önde; stok raporu gibi kenar işlerde basit kodu koruyoruz.

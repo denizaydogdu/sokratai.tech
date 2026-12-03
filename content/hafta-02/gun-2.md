@@ -43,5 +43,18 @@ Aşağıdaki üç görevle iskeleti gerçekten kuracaksın: önce dizinleri aça
 
 ## Görevler
 - [ ] docs/ iskeletini repoya ekle
+  > docs/adr/ (ilk karar kaydı yarın), docs/exec-plans/active/ ve completed/, docs/tech-debt-tracker.md
+  > Boş klasörler git'te görünsün diye içlerine .gitkeep konuldu; kökte ARCHITECTURE.md
+  > Açmadıklarım: product-specs/, references/; dolduracak içeriğim henüz yok.
+  > AGENTS.md "Nerede ne var" başlığına her yeni dal için tek satır yol eklendi.
 - [ ] ARCHITECTURE.md'ye mevcut sistemin 10 satırlık haritasını çiz
+  > İstemci → SiparisController (REST, /api/v1/siparisler) → SiparisService
+  > SiparisService → StokService (stok kontrolü) ve OdemeIstemcisi (dış ödeme sağlayıcısına HTTP çağrısı)
+  > SiparisService ve StokService → repository sınıfları → PostgreSQL
+  > Kural: controller repository'ye doğrudan gitmez; dış çağrı yalnız OdemeIstemcisi'nden çıkar.
+  > Ayrıntı: Kararlar docs/adr/ · Ödeme akışı docs/odeme-akisi.md
 - [ ] tech-debt-tracker.md dosyasını başlat, bilinen 3 borcu yaz
+  > 1. Ödeme çağrısında zaman aşımı ayarlı değil; sağlayıcı yavaşlarsa istek uzun süre asılı kalıyor.
+  > 2. Aynı ürüne eşzamanlı gelen iki siparişte stoğun eksiye düşüp düşmediğini gösteren test yok.
+  > 3. İndirim hesabı SiparisController içinde; SiparisService'e taşınacak.
+  > Her satırda: eklenme tarihi ve neden ertelendiği.

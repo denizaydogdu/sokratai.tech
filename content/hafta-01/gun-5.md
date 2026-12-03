@@ -36,4 +36,11 @@ Yeni rolün üç direği ortamı kurmak, geri besleme döngüsü kurmak ve niyet
 
 ## Görevler
 - [ ] 1 sayfalık 'Harness 101' (harness'a giriş) özetini kendi kelimelerinle yaz (yukarıdaki 5 halkayı kendi cümlelerinle birbirine bağla)
+  > Rol: kodu ajan yazar; ben ortamı kurarım, önceliği ve kararı veririm. Bu ortamın adı harness.
+  > Mekanizma: harness iki parçalı; guide işten önce yönlendirir (AGENTS.md, spec), sensor işten sonra ölçer (test, CI).
+  > Koşul: guide ve sensor ancak repoda yazılıysa işe yarar; Slack'te kalan karar ajan için yoktur.
+  > Kalite: ajan kendi işini över; bu yüzden incelemeyi temiz bir oturumdaki ayrı ajana yaptırırım.
+  > Evrim: her parça bir model eksiğini varsayar; eksik kapanınca o parçayı sökerim, mimari kararı koruyan testleri tutarım.
 - [ ] Haftalık quiz'i çöz (aşağıda)
+  > Her soru için: seçtiğin şık ve tek cümle gerekçe (ör. "Linter CI'da bloklayıcı koşuyor, bu yüzden sensor").
+  > Yanlış yaptığın soru için: karıştırdığın kavram ve doğrusu (ör. "Sökülebilirliği modülerlikle karıştırdım").

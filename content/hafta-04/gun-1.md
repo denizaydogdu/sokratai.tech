@@ -41,4 +41,11 @@ Bugünün pratik ölçütü tek soruda toplanır: *"Bu kural çiğnenirse, çiğ
 
 ## Görevler
 - [ ] Projendeki 'yazılı ama zorlanmayan' 3 kuralı tespit et
+  > 1. Controller repository'yi doğrudan çağırmaz (AGENTS.md'de yazılı, testi yok).
+  > 2. Ödeme sağlayıcısının anahtarı koda ya da application.yml'ye yazılmaz (yazılı, taraması yok).
+  > 3. Her dış HTTP çağrısının zaman aşımı vardır (yalnız kod incelemesinde soruluyor).
+  > "Çiğnenirse bana kim söyler?" Üçünde de cevap "ben fark ederim"; yani üçü de fiilen yok.
 - [ ] Her biri için hangi araçla otomatik olarak zorlanabileceğini not et
+  > 1. Katman kuralı → ArchUnit layeredArchitecture() testi; ./mvnw verify içinde koşar.
+  > 2. Anahtar sızıntısı → gitleaks; CI'da bloklayıcı adım, CI yoksa push öncesi kanca.
+  > 3. Zaman aşımı → ArchUnit: HTTP istemcisi yalnız config paketindeki ortak fabrikada kurulur; ayarı o fabrikanın birim testi doğrular.

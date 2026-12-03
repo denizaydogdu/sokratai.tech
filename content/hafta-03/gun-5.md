@@ -34,4 +34,9 @@ En sık hata, ajan sayısını **çözüm sanmaktır**: iş yürümeyince "bir d
 
 ## Görevler
 - [ ] Kendi işlerinden hangisinin 'uzun süren iş' sınıfına girdiğini belirle
+  > Uzun süren iş: ödeme sağlayıcısını değiştirmek (istemci, hata kodları, iade akışı, testler); günlere yayılır.
+  > Tek oturumluk iş: sipariş yanıtına yeni bir alan eklemek; tek ajan ve ./mvnw verify yeter.
+  > Uzun iş için desen: hazırlayıcı ajan mevcut ödeme akışını ve ilgili ADR'leri çıkarıp ExecPlan yazar, kodlayıcı ajan temiz bağlamla uygular.
 - [ ] Haftalık quiz'i çöz
+  > Her soru için: şık, tek cümle gerekçe ve sorunun ait olduğu gün (ör. "Not bırakmadan /clear hafıza kaybıdır: Gün 3").
+  > Yanlış yaptığın soru için: karıştırdığın kavram ve dönüp okuyacağın gün (ör. "compaction ile context reset: Gün 3").

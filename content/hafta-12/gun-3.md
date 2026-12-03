@@ -31,4 +31,13 @@ Kontrol listesini PR şablonuna gömerken iki madde mutlaka bulunsun: **"Bu değ
 
 ## Görevler
 - [ ] Kontrol listesini PR şablonuna göm (GitHub PR template)
+  > Dosya: .github/pull_request_template.md, her PR açılışında otomatik gelir
+  > Madde: Bu değişiklik geri alınabilir mi? Migration varsa geri alma planı nerede?
+  > Madde: Gönderen değişikliği kendi cümleleriyle anlatabiliyor ve elenen bir alternatifi söyleyebiliyor mu?
+  > Madde: Yeni davranışın testi var mı, test davranışı mı doğruluyor yoksa yalnız yeşil mi?
+  > İnsan onayına sabit: şema değişikliği, sipariş API sözleşmesi değişikliği, veri silme
 - [ ] İlk 3 PR'da listeyi mentorluk aracı olarak kullan (juniora sorular sorarak)
+  > PR 1 (iptal ucu): "Bu migration'ı geri alman gerekse hangi adımı atarsın?"
+  > PR 2 (ödeme retry'ı): "Sağlayıcı isteği aldı ama cevap gelmedi; retry çift tahsilat yapar mı?"
+  > PR 3 (stok düşme): "İki sipariş aynı anda gelirse bu kod ne yapar?"
+  > Cevaplayamadığı soruyu araştırma görevi olarak bıraktım, cevabı ben vermedim

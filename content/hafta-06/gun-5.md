@@ -43,7 +43,18 @@ Bir senaryonun tam çözümü, kopyalayacağın şablon:
 
 ## Görevler
 - [ ] 3 mini senaryo yaz, her birine stil öner + 2 takas (trade-off) yaz
+  > 1) Üç kişilik ekip, günde birkaç bin sipariş: katmanlı monolit.
+  > Takas: elasticity'den vazgeçtim (trafik düzenli); bağımsız dağıtımdan vazgeçtim (ekip zaten birbirini beklemiyor).
+  > 2) Altı ekipli pazar yeri, kampanya günü ani yük: mikroservis. Takas: anında tutarlılıktan ve düşük işletme maliyetinden vazgeçtim.
+  > 3) Gece sipariş dökümünden muhasebe raporu: pipeline. Takas: etkileşimli sorgu yok; ara adım çökerse yeniden başlatma gerekir.
 - [ ] Haftalık quiz'i çöz
+  > Yanlış (Gün 2): dağıtık monoliti servis sayısıyla tanımladım; asıl işaret ortak veritabanı ve birlikte dağıtım.
+  > Yanlış (Gün 3): C4'teki Container'ı Docker konteyneri sandım; kendi başına çalışan birim demek.
+  > Her yanlış için ilgili günün kavramını kapatıp bir cümleyle yeniden yazdım.
 - [ ] Program ortası KARMA tekrar: AI öğretmenden 1-5. haftalardan karışık bir quiz iste ve çöz.
       (Geri getirme pratiği, yani testing effect: hatırlamaya çalışmak, yeniden okumaktan daha kalıcı öğretir;
       etki, aradan geçen süre uzadıkça BÜYÜR. Bu yüzden 5 hafta önceki harness sorusu tam yerinde.)
+  > İstek: 1-5. haftalardan karışık 8 soru hazırla, her haftadan en az bir soru olsun; cevapları ben çözünce göster.
+  > Zorlandığım 1: Hafta 1, guide ile sensor ayrımı (ADR yol gösterir, ArchUnit testi kırmızı yanar).
+  > Zorlandığım 2: Hafta 4, ArchUnit testinin hangi bağın yönünü sabitlediği.
+  > Hafta 7'ye girmeden bu iki konunun kavram bölümünü yeniden okuyup birer cümleyle yazacağım.

@@ -47,4 +47,12 @@ Bu, Hafta 1'deki OpenAI deneyinde (üç mühendisin ajanlarla elle kod yazmadan 
 
 ## Görevler
 - [ ] Container diyagramını mermaid'e çevirip ARCHITECTURE.md'ye göm
+  > ARCHITECTURE.md içinde "Container diyagramı" başlığı altında bir mermaid bloğu:
+  > I[Web/mobil istemci] -->|HTTPS/JSON| A[Sipariş API, Spring Boot]
+  > A -->|JDBC| DB[(PostgreSQL: siparişler, stok)]
+  > A -->|HTTPS/JSON, ödeme başlatır| P[Ödeme sağlayıcısı]
+  > Eski draw.io dosyası silindi; diyagramın tek kopyası artık burada.
 - [ ] Ajana 'sistemin mimarisini anlat' diye sor; diyagramı kullanıp kullanmadığını gözle
+  > Doğru: istemci → API → PostgreSQL akışını ve ödeme okunu protokolleriyle anlattı; diyagramı okumuş.
+  > Uydurdu: stok için ayrı bir önbellek olduğunu söyledi; diyagramda stok verisinin nerede durduğu yazmıyordu.
+  > Düzeltme: PostgreSQL kutusuna "siparişler, stok" etiketi eklendi; deneyi tekrarladım, uydurma kalktı.

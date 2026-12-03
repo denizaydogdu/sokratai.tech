@@ -40,3 +40,8 @@ Görevde sınıflandırma yaparken şu cümleyi tamamla: *"Bu özellik yanlış 
 ## Görevler
 - [ ] İlgili bölümü oku
 - [ ] Kendi AI özelliğinde 'yanlış cevabın maliyeti'ni sınıflandır (düşük/orta/felaket) ve savunma kat sayısını buna göre belirle
+  > Özellik: iade mesajına yanıt taslağı. Yanlışsa müşteriye yanlış iade koşulu gider; bunu ancak müşteri şikâyet edince fark ederiz.
+  > Sınıf: orta (itibar kaybı ve ek destek yükü). Savunma 3 katman:
+  > 1) Prompt kuralı: politikada yoksa "bilgi yok" de. 2) İade politikası metnine dayandırma ve kaynak gösterme.
+  > 3) Makine doğrulaması: taslaktaki sipariş numarası ve tutar veritabanındakiyle aynı mı?
+  > Parayı gerçekten iade eden adım ise felaket sınıfında: bütün katmanlar + zorunlu temsilci onayı.

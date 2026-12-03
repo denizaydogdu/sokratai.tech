@@ -39,3 +39,8 @@ Buna karşılık olay güdümlü yaklaşımın küçük bir dozu bu projede zate
 ## Görevler
 - [ ] Dağıtık stiller bölümünü oku
 - [ ] 'Sistemimi neden mikroservise BÖLMEMELİYİM' başlıklı 5 maddelik savunma yaz (şeytanın avukatı egzersizi)
+  > 1. Conway: ekip üç kişi; sipariş, ödeme ve stok servislerini aynı kişiler dağıtıp izler, özerklik kazancı yok.
+  > 2. Veri tutarlılığı: sipariş kaydı ile stok düşümü bugün tek transaction'da; bölünürse tek commit kalmaz, telafi adımı gerekir.
+  > 3. İşletme yükü: servis başına log, alarm ve dağıtık izleme (tracing) kurmak gerekir; hata ayıklama ağ üzerinden yapılır.
+  > 4. Ağ: stok kontrolü bugün bir metot çağrısı; HTTP'ye dönünce zaman aşımı, yeniden deneme ve hata yolu yazmak gerekir.
+  > 5. Ölçek sorunumuz yok. Bölmeyi haklı çıkaracak koşul: ayrı ekiplerin dağıtım için birbirini beklemeye başlaması.

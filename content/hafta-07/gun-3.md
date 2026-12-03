@@ -37,3 +37,8 @@ Görevde bir prompt'u dosyaya taşırken şunları da ekle: dosyanın başına *
 ## Görevler
 - [ ] Prompt bölümünü oku
 - [ ] Ekipte tekrar kullanılan 1 prompt'u versiyonlanır dosya haline getir (repoya)
+  > Dosya: prompts/iade-siniflandir.st (repoda, değişiklikler PR ile incelenir)
+  > İlk satır amaç yorumu: müşterinin iade mesajını 5 kategoriden birine ayırır.
+  > Gövde sırası: rol → görev → kısıt (yalnız listedeki kategoriler) → biçim → 2 örnek → {mesaj} yer tutucusu
+  > Sonda beklenen biçim: tek satır JSON, kategori ve tek cümlelik gerekçe alanları.
+  > Yanında 5 örnek mesaj ve beklenen kategorileri; prompt her değiştiğinde bu liste yeniden koşulur.

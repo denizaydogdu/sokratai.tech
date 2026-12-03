@@ -35,4 +35,13 @@ Bu haftayı bu projenin kendisi üzerinden okuyabilirsin: model seçimi ayar dos
 
 ## Görevler
 - [ ] Yarım sayfalık özet yaz
+  > Gün 1: Model kiraladığım bir bileşen; kötü talimatı prompt, eksik bilgiyi RAG, yanlış davranışı fine-tune çözer.
+  > Gün 2: Model seçimi kalite, gecikme ve maliyet arasında bir takas; kararı lider tablosu değil kendi örnek kümem verir.
+  > Gün 3: Prompt koddur: dosyada durur, sürümlenir, değişince aynı örneklerle yeniden sınanır.
+  > Gün 4: Uydurma, tasarımın yan ürünü; savunma katmanlarının sayısını yanlış cevabın maliyeti belirler.
+  > Ana fikir: hazır modeli al, disiplinle adapte et, ölç. Bu hafta: koda gömülü iade prompt'unu prompts/ altına taşıyacağım.
 - [ ] Haftalık quiz'i çöz
+  > Yanlış (Gün 1): şirket belgesi eksikliğine fine-tune dedim; eksik olan bilgi olduğu için çözüm RAG.
+  > Yanlış (Gün 3): sıcaklığı yükseltmenin tutarlılığı artırdığını sandım; tersine, çeşitliliği artırır.
+  > Her yanlış için ilgili günün Temel kavramlar bölümüne döndüm, kavramı bir cümleyle yeniden yazdım.
+  > Doğru bulduğum sorularda öteki üç şıkkın neden yanlış olduğunu da birer cümleyle yazdım.

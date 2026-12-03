@@ -37,4 +37,11 @@ Aşağıdaki iki görev ADR'yi alışkanlığa çevirir. İlki kasıtlı olarak 
 
 ## Görevler
 - [ ] Kendi projende (ya da bildiğin bir projede) geçmişte alınmış 1 önemli kararı geriye dönük ADR-0001 olarak yaz
+  > ADR-0001: Veritabanı olarak PostgreSQL · Durum: Accepted (kabul edildi)
+  > Bağlam: sipariş, sipariş kalemleri ve stok birbirine bağlı; stok düşme ile sipariş kaydı aynı transaction'da tutarlı kalmalı.
+  > Karar: PostgreSQL kullanılır; şema değişiklikleri sürümlenen migration dosyalarıyla yapılır.
+  > Alternatifler: MongoDB elendi; veri ilişkisel, ekip de ilişkisel veritabanında deneyimli.
+  > Sonuçlar: artı: güçlü tutarlılık, bilinen araçlar. Eksi: şema değişiklikleri planlama ister, yatay ölçekleme zor.
 - [ ] Koddan ADR'ye yorum bağı ekle (// bkz docs/adr/0001)
+  > SiparisService.siparisOlustur() üstüne: // bkz docs/adr/0001 (stok düşme ve sipariş kaydı tek transaction'da)
+  > Amaç: @Transactional'ı "gereksiz" sanıp kaldırmak isteyen ajan, önce kararı okusun.

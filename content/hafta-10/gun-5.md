@@ -31,4 +31,11 @@ Beş maddeni yazarken şu iskeleti kullan: (1) ajanın önerisini karar olarak a
 
 ## Görevler
 - [ ] 'Ajanın verdiği mimari kararı advice process'ten nasıl geçiririm' 5 madde
+  > 1) Ajan "siparişleri Redis'te önbelleğe alalım" dedi: bunu mimari karar olarak adlandırırım
+  > 2) Etkilenen (nöbet ekibi) ve uzman (Redis işletmiş arkadaş) listesini çıkarır, onlara danışırım
+  > 3) Radara bakarım: Redis Assess halkasında, üretime girmeden önce Trial'a alınması gerekir
+  > 4) Kararı ve alınan danışmayı docs/adr/ altına yazarım; karar sahibi ben, ajan değil
+  > 5) Kuralı teste çeviririm: ArchUnit ile Redis istemcisi yalnız adapter paketinde kullanılabilir
 - [ ] Haftalık quiz'i çöz (aşağıda)
+  > Yanlış yaptığım soru: Advice Process'i konsensüs sandım; aslında tek karar verici var, veto yok
+  > Haftanın cümlesi: karar tek kişide kalır, danışma zorunludur, kayıt geleceğe konuşur

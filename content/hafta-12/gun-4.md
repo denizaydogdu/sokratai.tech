@@ -33,5 +33,19 @@ Kata'ya girerken tek hedef koy: **kararını değil, kararının gerekçesini sa
 
 ## Görevler
 - [ ] Solo kata protokolüyle (kaynaktaki 5 adım) bugünkü RFP'yi uçtan uca çöz: gereksinim sorgusu → tasarım → AI'a savun → ATAM-lite (fayda ağacı + riskler)
+  > Sorgu: şube internetsizken satış sürmeli mi? Reçete verisi kaç yıl saklanacak, kim erişecek?
+  > Kalite senaryosu: şube 2 saat internetsiz kalırsa satış sürer, bağlantı gelince stok 5 dk içinde eşitlenir
+  > Tasarım: şubede yerel kayıt, merkezde PostgreSQL; çevrimdışı satışlar sonra eşitlenir, eksi stok uyarı üretir
+  > Savunma: "Tek lider olsa ne kaybederdin?" İnternetsiz şubede satışı; bu bir iş kararı
+  > ATAM-lite: fayda ağacında kullanılabilirlik ve tutarlılık başta; risk: eşitleme çakışması
 - [ ] Ekiple 90 dk'lık ilk kata seansını planla ve yap
+  > 0-10 dk: RFP okunur, moderatör rolü bir kıdemliye verilir (sorulmayanı söylemez)
+  > 10-30 dk: gereksinim sorgusu, kalite senaryoları tahtaya yazılır
+  > 30-60 dk: iki küçük grup ayrı ayrı taslak mimari çizer
+  > 60-80 dk: her grup 10 dk sunar ve çapraz sorguya cevap verir
+  > 80-90 dk: ATAM-lite özeti; cevaplanamayan sorular risk kaydı olarak ADR taslağına girer
 - [ ] Çıkan mimariyi C4 Context+Container ile çizdir (juniorlara)
+  > Context: Eczane Stok ve Reçete Sistemi; kullanıcılar eczacı ve merkez ofis; dış sistem: e-reçete sistemi
+  > Container: şube uygulaması (yerel kayıtlı), merkez API (Spring Boot), merkez PostgreSQL, eşitleme servisi
+  > Her kutuda ad, tip ve sorumluluk; oklarda protokol (HTTPS, toplu eşitleme)
+  > Juniora görev: çizimi o yapar, ben "bu ok koparsa ne olur?" diye sorarım

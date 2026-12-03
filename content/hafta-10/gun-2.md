@@ -30,4 +30,13 @@ Forum tasarımını beş maddede yazarken şu beş soruya cevap ver: (1) ne sık
 
 ## Görevler
 - [ ] Ekibinde nasıl bir danışma forumu kurulabilir, 5 maddede tasarla
+  > 1) Sıklık: her perşembe 40 dakika; gündem boşsa toplantı yapılmaz
+  > 2) Gündem: karar sahibi en geç çarşamba ortak sayfaya kararını bir satırla ekler
+  > 3) Katılım: açık; juniorlar ve nöbet ekibi de davetli, sınır yok
+  > 4) Çıktı: karar sahibi aynı gün docs/adr/ altına kaydı açar
+  > 5) Yasak cümle: "onaylıyorum" ve "reddediyorum"; yalnız soru, deneyim ve risk konuşulur
 - [ ] Bir kararı forumda sunar gibi 'karar + kime danıştım + ne dediler' formatında yaz
+  > Karar: stok kontrolünü senkron REST çağrısıyla yapacağım
+  > Kime danıştım: stok servisinin sahibi, nöbet ekibi, ödeme akışını bilen kıdemli geliştirici
+  > Ne dediler: stok servisi yavaşlarsa sipariş de yavaşlar; zaman aşımı ve devre kesici (circuit breaker) şart
+  > Ne yaptım: 2 sn zaman aşımı ve devre kesici ekledim; kuyruk önerisini ekipte mesaj kuyruğu olmadığı için almadım

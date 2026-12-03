@@ -37,4 +37,12 @@ Aşağıdaki iki görev sistemi iki yönden sınar: birincisi haritadan ağaca d
 
 ## Görevler
 - [ ] AGENTS.md'ndeki her başlığın docs/ altında karşılığı olduğunu doğrula
+  > Kararlar: docs/adr/ → var, 1 dosya. Tamam.
+  > Ödeme akışı: docs/odeme-akisi.md → var. Tamam.
+  > Planlar: docs/exec-plans/ → klasör var ama AGENTS.md'de hiç geçmiyordu; işaretçi eklendi.
+  > Kırık işaretçi: "Güvenlik: docs/SECURITY.md" yazıyor ama dosya yok; satır silindi.
 - [ ] Claude Code/Codex'e repoda bir soru sor; doğru belgeye gidip gitmediğini izle
+  > Soru: "Ödeme çağrısı zaman aşımına düşerse neden yeniden denemiyoruz?"
+  > Açtığı dosyalar: AGENTS.md → docs/odeme-akisi.md → OdemeIstemcisi.java
+  > Sonuç: kodu okumadan önce kararı buldu; cevabı belgedeki gerekçeyle verdi.
+  > Gözlem: AGENTS.md'den önce src/ içinde "retry" kelimesini aradı; sıçrama doğru ama ilk adım gereksizdi.

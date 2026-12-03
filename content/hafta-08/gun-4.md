@@ -39,3 +39,8 @@ Görevde bir iş akışı seç ve adımlarını tek tek yaz. Her adım için ü�
 ## Görevler
 - [ ] İlgili bölümü oku
 - [ ] Bir AI iş akışında kademeleme fırsatı bul: hangi adım ucuz modele inebilir?
+  > Akış: 1) iade mesajını sınıflandır, 2) politikada ara, 3) yanıt taslağı yaz, 4) temsilci onaylar.
+  > Sınıflandırma: kullanıcıyı bekletmiyor, çıktısı makineye gidiyor, yanlışsa taslak adımında fark ediliyor; ucuz modele iner.
+  > Yanıt taslağı: müşteriye gidiyor, hatası pahalı; güçlü modelde kalır.
+  > Eşik: ucuz model listede olmayan bir kategori döndürürse ya da emin olmadığını söylerse istek güçlü modele yükselir.
+  > İndirmeden önce altın kümeyi iki modelde de koşturup kalite kaybını ölçeceğim.

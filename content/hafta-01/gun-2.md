@@ -37,5 +37,14 @@ Aşağıdaki üç görevde bu çerçeveyle kendi projenin envanterini çıkaraca
 
 ## Görevler
 - [ ] Kendi projende (ya da bildiğin bir projede) mevcut guide'ları listele (varsa)
+  > README.md: yerelde çalıştırma ve test komutları
+  > Şirket wiki'sinde eski bir mimari sayfası (repoda değil, ajan göremez)
+  > Yok: AGENTS.md, karar kaydı, kod şablonu ya da örnek spec; ajan her seferinde sıfırdan başlıyor
 - [ ] Mevcut sensor'ları listele: test, lint, CI kapıları
+  > Birim testleri: sipariş tutarı hesabı ve stok düşme (./mvnw verify)
+  > Checkstyle: CI'da çalışıyor ama yalnız uyarı veriyor, birleştirmeyi durdurmuyor; bu hâliyle tam bir sensor değil
+  > CI kapısı: testler kırmızıysa PR birleştirilemiyor
+  > Yok: katman kuralını ya da ödeme çağrısının zaman aşımını denetleyen test
 - [ ] Her listede en büyük 1 boşluğu işaretle
+  > Guide boşluğu: ödeme çağrısıyla ilgili kararlar (zaman aşımında ne olacağı) hiçbir yerde yazılı değil.
+  > Sensor boşluğu: katman kuralı yalnız kod incelemesinde göze takılırsa yakalanıyor; bunu denetleyen bir test yok.

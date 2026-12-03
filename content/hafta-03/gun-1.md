@@ -53,4 +53,14 @@ Spec, Hafta 1'deki **Guide** fikrinin en somut hâlidir: iş başlamadan yönlen
 
 ## Görevler
 - [ ] Spec çatısını (Goal/Context/Constraints/Completion) bir şablon dosyası olarak repoya koy, ekibine uyarla
+  > Dosya: docs/spec-sablonu.md; dört başlık, her birinin altında tek satır yönerge
+  > Hedef: işin sonunda ne olacak (yöntem değil, sonuç). Bağlam: dokunulacak sınıflar ve ilgili ADR.
+  > Kısıtlar: yalnız bu göreve ait yasaklar; kalıcı kurallar AGENTS.md'de kalır.
+  > Bitiş kriteri: çalıştırılabilir komut ve Verilen / Olduğunda / O zaman satırları.
+  > Ekibe uyarlama: "Veritabanı şeması değişiyor mu?" sorusu eklendi.
 - [ ] Gerçek bir görevi bu şablonla yaz
+  > Hedef: stokta olmayan ürün içeren sipariş reddedilsin, stok ve ödeme hiç değişmesin.
+  > Bağlam: SiparisService.siparisOlustur(), StokService; tek transaction kararı docs/adr/0001'de.
+  > Kısıtlar: yeni bağımlılık yok; yanıttaki mevcut alanlar silinmez; ödeme çağrısı stok kontrolünden önce yapılmaz.
+  > Kabul: Verilen ürünün stoğu 0, olduğunda POST /api/v1/siparisler gönderilir, o zaman 422 döner ve stok değişmez.
+  > Bitiş: ./mvnw verify yeşil ve bu kabul kriterinin testi geçiyor.

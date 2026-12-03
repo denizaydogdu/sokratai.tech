@@ -48,3 +48,8 @@ Layered (katmanlı) monolitin puan kartı:
 ## Görevler
 - [ ] Monolitik stiller bölümünü oku
 - [ ] Kendi sisteminin hangi stile en yakın olduğunu ve puan kartını yaz
+  > Stil: katmanlı (layered) monolit; controller → service → repository, tek JAR, tek PostgreSQL.
+  > Basitlik ★★★: tek proje, tek dağıtım; yeni gelen bir günde ayağa kaldırır.
+  > Test edilebilirlik ★★: servisler ayrık, ama uçtan uca test için PostgreSQL ve ödeme sahtesi gerekir.
+  > Elasticity ★: kampanyada yalnız stok kontrolünü ölçekleyemeyiz, tüm uygulamanın kopyası çıkar.
+  > Layered stilini seçtim; basitlik kazandım, elasticity feda ettim; trafik düzenli olduğu için bu kaybın değeri düşük.

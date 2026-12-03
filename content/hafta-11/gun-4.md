@@ -33,3 +33,7 @@ En yaygın yanılgı: **"Veritabanım ACID, o hâlde eşzamanlılık sorunlarım
 ## Görevler
 - [ ] Bu haftanın kaynaklarındaki DDIA Türkçe çalışma metnini oku (İngilizce kitabın ilgili bölümleri isteğe bağlı tamamlayıcıdır)
 - [ ] Kendi DB'nin izolasyon seviyesini öğren ve 1 potansiyel anomaliyi adlandır
+  > Veritabanı: PostgreSQL, varsayılan read committed (SHOW default_transaction_isolation ile doğruladım)
+  > Anomali: kayıp güncelleme (lost update)
+  > Senaryo: iki sipariş stok=1'i aynı anda okuyor, ikisi de 0 yazıyor; tek kalan ürün iki kez satılıyor
+  > Önlem adayı: stoğu tek atomik UPDATE ile düşürmek (adet > 0 koşuluyla) ya da SELECT ... FOR UPDATE

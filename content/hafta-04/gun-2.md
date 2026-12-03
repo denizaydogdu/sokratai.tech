@@ -53,5 +53,16 @@ Sırayla git: önce bağımlılığı test kapsamına ekle, sonra kuralı yaz ve
 
 ## Görevler
 - [ ] ArchUnit bağımlılığını test kapsamına (test scope) ekle
+  > Yeni bağımlılık olduğu için önce kısa bir ADR yazıldı: docs/adr/0002-archunit.md
+  > pom.xml: groupId com.tngtech.archunit, artifactId archunit-junit5, scope test
+  > Kontrol: ./mvnw dependency:tree çıktısında archunit-junit5 yalnız test kapsamında görünüyor.
 - [ ] Katman testini yaz ve çalıştır; ihlaller listelensin
+  > Katmanlar: Web (..siparis.web..), Service (..siparis.service..), Repo (..siparis.repo..)
+  > Kural: Web'e hiçbir katman erişemez; Repo'ya yalnız Service erişebilir. withOptionalLayers(false) ile boş katman da kırmızı.
+  > ./mvnw -Dtest=MimariTestleri test: kırmızı, 2 ihlal
+  > İhlal 1: SiparisController → SiparisRepository (iptal ucunda findById)
+  > İhlal 2: RaporController → StokRepository
 - [ ] İhlalleri tech-debt-tracker.md'ye kaydet (hemen düzeltme)
+  > 4. SiparisController iptal ucunda SiparisRepository'yi doğrudan çağırıyor; çağrı SiparisService'e taşınacak.
+  > 5. RaporController stok raporunu StokRepository'den okuyor; StokService'e rapor metodu eklenecek.
+  > İkisinde de: bulunduğu tarih, yakalayan test (katman_kurali) ve "kural gevşetilmedi" notu.

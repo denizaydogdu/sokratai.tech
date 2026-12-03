@@ -35,4 +35,9 @@ Buradan iki pratik kural çıkar:
 
 ## Görevler
 - [ ] Takvimine haftalık 30 dk 'doc-gardening' bloğu koy
+  > Her cuma 16.00-16.30, tekrar eden takvim bloğu: "doc-gardening"
+  > Tur listesi: AGENTS.md işaretçileri var olan dosyalara mı gidiyor, ARCHITECTURE.md koda uyuyor mu, kapanan borç var mı?
+  > Bulduğum bayat belgeyi ajana düzelttiririm; ben yalnız PR'ı onaylarım.
 - [ ] Haftalık quiz'i çöz
+  > Her soru için: seçtiğin şık ve tek cümle gerekçe (ör. "Kabul edilmiş ADR düzenlenmez, yerine yenisi yazılır").
+  > Yanlış yaptığın soru için: dönüp okuyacağın gün (ör. "Rejected ile Superseded'ı karıştırdım: Gün 3").

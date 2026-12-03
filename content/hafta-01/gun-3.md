@@ -35,4 +35,12 @@ Aşağıdaki iki görev ilkeyi doğrudan uygulatır: önce yalnız insanların a
 
 ## Görevler
 - [ ] Kendi ekibinde (ya da bildiğin bir projede) 'sadece Slack/kafalarda yaşayan' 3 kritik bilgiyi tespit et
+  > Ödeme sağlayıcısı zaman aşımına düşerse sipariş "ödendi" sayılmaz; durum sonradan sorgulanır. Yalnız ödeme işini yazan kişi biliyor.
+  > Stok düşme ve sipariş kaydı aynı transaction (işlem bütünlüğü) içinde olmalı; bir kez Slack'te konuşuldu.
+  > Yerelde ödeme sağlayıcısının test hesabı kullanılır; hangi ortam değişkeninin ayarlanacağını yalnız iki kişi biliyor.
 - [ ] Bunlardan 1 tanesini markdown'a çevirip repoya koy
+  > Dosya: docs/odeme-akisi.md
+  > Durum: ödeme sağlayıcısı bazen cevap vermeden bağlantıyı kesiyor.
+  > Kural: zaman aşımında sipariş "ödeme bekliyor" durumunda kalır, sonuç sağlayıcıdan sonradan sorgulanır.
+  > Gerekçe: körlemesine yeniden deneme müşteriden iki kez para çekebilir.
+  > README.md'ye tek satır bağ eklendi: "Ödeme akışını değiştirmeden önce docs/odeme-akisi.md'yi oku"

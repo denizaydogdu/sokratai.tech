@@ -34,4 +34,13 @@ Kuralı yazarken en küçük hâliyle başla: tek bir yasak ("domain paketi adap
 
 ## Görevler
 - [ ] Hexagonal sınırları ArchUnit kuralına dök
+  > Kural 1: siparis.domain paketi adapter paketlerindeki hiçbir sınıfa bağımlı olamaz
+  > Kural 2: domain paketi org.springframework ve jakarta.persistence tiplerini import edemez
+  > Kural 3: paketler arasında döngüsel bağımlılık yok
+  > Kasten kırdım: domain'e @RestController import ettim, test kırmızı yandı, import'u geri aldım
+  > Javadoc notu: "Kırmızıysa bağımlılığı ters çevir, kuralı gevşetme"
 - [ ] CI'da bloklayıcı yap
+  > ArchUnit testleri ./mvnw verify içinde koşuyor; CI işi her PR'da bu komutu çalıştırıyor
+  > main dalında koruma: CI işi geçmeden merge düğmesi kapalı (zorunlu durum kontrolü)
+  > Kontrol: kuralı bilerek ihlal eden bir deneme PR'ı açtım, merge engellendi
+  > Testi @Disabled yapan ya da istisna listesi ekleyen değişiklik ayrıca inceleme ister

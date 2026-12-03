@@ -43,4 +43,8 @@ Bugün bir şey **kurmak zorunda değilsin**; asıl kazanç eşleştirmeyi görm
 
 ## Görevler
 - [ ] import-linter'ın layers / forbidden / independence sözleşmelerini incele; ArchUnit karşılıklarını eşleştir
+  > layers ↔ layeredArchitecture(): katman sırası; alttaki üsttekini kullanamaz.
+  > forbidden ↔ noClasses().should().dependOnClassesThat(): şu modül şuna asla bağımlı olamaz.
+  > independence ↔ slices().should().notDependOnEachOther(): kardeş modüller birbirine hiç dokunmaz.
+  > Fark: ArchUnit derlenmiş sınıfları (bytecode), import-linter kaynak koddaki import satırlarını inceler.
 - [ ] ArchUnit ve import-linter'ın CI'da nasıl bloklayıcı kapı olduğunu karşılaştır (projende ArchUnit yoksa bu programın deposundaki örneğe bak); istersen küçük bir Python örneğinde dene

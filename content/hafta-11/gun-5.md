@@ -31,4 +31,11 @@ Bu haftanın kavramları **Hafta 5'in mimari karakteristikleri** ile **Hafta 6'n
 
 ## Görevler
 - [ ] 'Veri mimarisi karar listem': 10 maddelik kişisel kontrol listesi yaz
+  > 1) Sipariş verisinin kayıt sistemi hangisi; arama indeksi ve önbellek ondan nasıl türüyor?
+  > 2) Yükü tarif eden parametre ne, p99 hedefim kaç ve kim ölçüyor?
+  > 3) Müşteri sipariş verdikten hemen sonra kendi siparişini görmeli mi (read-your-writes)?
+  > 4) Stok düşen işlemin izolasyon seviyesi hangi anomaliyi açık bırakıyor?
+  > 5) Satış raporu gece batch'iyle mi, akışla mı üretilmeli? (kalan 5 madde de aynı soru biçiminde)
 - [ ] Haftalık quiz'i çöz
+  > Yanlış yaptığım soru: snapshot izolasyonunun yazma eğriltmesini (write skew) engellediğini sandım
+  > Doğrusu: write skew'i yalnız serializable engeller; bunu karar listemin 4. maddesine not ettim

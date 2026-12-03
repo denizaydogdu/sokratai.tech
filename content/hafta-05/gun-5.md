@@ -49,4 +49,12 @@ Haritayı elle çizmen de yeter; mermaid kullanırsan harita repoda metin olarak
 
 ## Görevler
 - [ ] 1 sayfalık kavram haritası çiz (elle/mermaid)
+  > İskelet satır: ADR-0004 (OpenRouter takası) → değiştirilebilirlik → LLM çağrısı yalnız ai/ → claude_yalniz_ai_paketinden testi
+  > Kendi satırım: ödeme senkron çağrılır (ADR) → bu yüzden güvenilirlik birinci sınıf nitelik
+  > → bu yüzden ödeme istemcisi tek pakette, tek sınıfta (bağ yerelleştirildi)
+  > → bu yüzden ArchUnit testi: ödeme istemcisini yalnız odeme paketi çağırabilir
+  > Kesikli ok: test kırılırsa önce ADR'ye bakarım; bağlam değiştiyse yeni ADR yazarım, testi gevşetmem.
 - [ ] Haftalık quiz'i çöz
+  > Yanlış (Gün 3): yürütme sırası (Execution) bağını statik sandım; yalnız çalışma anında ortaya çıktığı için dinamik.
+  > Yanlış (Gün 2): elasticity (ani yüke otomatik uyum) ile scalability'yi (büyüyen yükü taşıma) karıştırdım.
+  > Gelecek haftanın tekrar konusu: Gün 2 ve Gün 3.
