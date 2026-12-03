@@ -20,11 +20,11 @@ Bugün dün açtığın `docs/adr/` klasörünü dolduracak biçimi öğreneceks
 `docs/adr/0004-openrouter-saglayici.md` dosyasını aç ve bölümleri say:
 - **Durum:** Accepted (kabul edildi), 2026-07-03.
 - **Bağlam:** Faz 2'ye kadar doğrudan Anthropic API hedefleniyordu; kullanıcı tek anahtarla çok sağlayıcı, kullanım paneli ve harcama limiti istedi.
-- **Karar:** OpenAI uyumlu OpenRouter API'si kullanılır; `base-url` ve model kimlikleri yapılandırma özelliği olarak tanımlanır; model istemcisi yalnızca `ai/` paketinde kurulur.
+- **Karar:** OpenAI uyumlu (OpenAI'ın API'siyle aynı istek biçimini kullanan) OpenRouter API'si kullanılır; `base-url` ve model kimlikleri yapılandırma özelliği olarak tanımlanır; model istemcisi yalnızca `ai/` paketinde kurulur.
 - **Alternatifler:** doğrudan Anthropic API. Resmi yol buydu ve satıcıya özgü özelliklerin hepsi kullanılabilirdi; ama kullanıcı OpenRouter istedi. Kritik cümle şurada: *"Geri dönüş kolay: bu ADR'yi supersede et, starter'ı ve base-url'ü değiştir."* Yani ADR yalnız kararı değil, **kararı geri almanın maliyetini** de kaydetmiş.
 - **Sonuçlar:** Artı: değişiklik yalnız `ai/` paketine ve config'e dokundu. Eksi: satıcıya özgü gelişmiş özellikler sınırlandı, araya bir sağlayıcı daha girdi.
 
-Bu dosyanın değeri şurada: altı ay sonra biri (insan ya da ajan) `base-url` satırını görüp *"yanlışlıkla kalmış"* diye düzeltmeye kalkarsa, ADR onu durdurur. Fikir gerçekten değişirse de yapılacak iş bellidir. Dosyayı düzenlemezsin; `0010-...` adlı yeni bir ADR yazar, 0004'ün durumunu *"Superseded by ADR-0010"* (yerini yeni ADR aldı) yaparsın.
+Bu dosyanın değeri şurada: altı ay sonra biri (insan ya da ajan) `base-url` satırını görüp *"yanlışlıkla kalmış"* diye düzeltmeye kalkarsa, ADR onu durdurur. Fikir gerçekten değişirse de yapılacak iş bellidir. Dosyayı düzenlemezsin; sıradaki boş numarayla (diyelim `00XX-...`; `ls docs/adr/` son numarayı gösterir, bir sonrakini al) yeni bir ADR yazar, 0004'ün durumunu *"Superseded by ADR-00XX"* (yerini yeni ADR aldı) yaparsın.
 
 ### Sık yapılan hata
 - **Kabul edilmiş ADR'yi güncellemek.** En yaygın hata. Fikir değişti diye Karar bölümünü yeniden yazarsan tarihçe yok olur: dosya artık "biz hep böyle düşünmüştük" der ve düşünce değişiminin sebebi kaybolur. Accepted bir ADR **dondurulmuştur**; üstüne yenisi yazılır.

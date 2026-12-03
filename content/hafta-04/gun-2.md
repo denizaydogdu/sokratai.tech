@@ -11,7 +11,7 @@ Dün "kuralı otomatik denetime bağla" dedik. Bugün bunu Java'da gerçekten ya
 
 ### Temel kavramlar
 - **ArchUnit:** Java kodunun **yapısını** test eden kütüphane. Normal testler davranışı ("2+2=4 mü?") sınar; ArchUnit yapıyı ("web katmanı repo'ya erişiyor mu?") sınar. JUnit ile aynı yerde, test kapsamında (test scope) çalışır.
-- **Katman (layer):** benzer sorumluluğu taşıyan paketler kümesi. Bu projede: `types` → `config` → `repo` → `service` → `ai` → `web` / `mcp`.
+- **Katman (layer):** benzer sorumluluğu taşıyan paketler kümesi. Bu projede: `types` → `config` → `repo` → `service` → `ai` → `web` / `mcp` (MCP sunucusu: başka ajanların bu uygulamanın araçlarını çağırabilmesi için kurulur; MCP, Model Context Protocol).
 - **Katman yönü:** bağımlılığın hangi yöne akabileceği. Üst katman alta bakar; alt katman üstü **tanımaz**.
 - **Döngüsel bağımlılık (cycle):** A paketi B'ye, B de A'ya bağımlıysa oluşan halka. Test etmeyi, taşımayı ve anlamayı zorlaştırır; ajanın da bağlamını şişirir.
 - **`layeredArchitecture()`:** katman yönünü zorlayan ArchUnit kuralı.
@@ -43,7 +43,7 @@ Okuması sandığından kolay: önce hangi paketin hangi katman olduğunu **tan�
 
 Küçük ama kritik bir ayrıntı: `withOptionalLayers(false)`. Bu satır, tanımlanan bir katman **boş kalırsa** testi kırmızıya çevirir. Neden önemli? Biri paketi yeniden adlandırırsa (`repo` → `repository`), katman boşalır; bu satır olmasa kural sessizce **her şeyi geçirir** ve sen hâlâ korunduğunu sanırsın. Sessizce geçen bir kural, olmayan bir kuraldan daha tehlikelidir.
 
-Bu dosyada başka çitler de var: `claude_yalniz_ai_paketinden` (LLM çağrısı yalnız `ai/` paketinden yapılır), `mcp_llmsiz` (MCP katmanı LLM kullanan servislere bağlanamaz, ADR-0009) ve `types_bagimsiz`. Hepsi aynı mantığın farklı kurallara uygulanmış hâlidir.
+Bu dosyada başka çitler de var: `claude_yalniz_ai_paketinden` (LLM, yani büyük dil modeli çağrısı yalnız `ai/` paketinden yapılır), `mcp_llmsiz` (MCP katmanı LLM kullanan servislere bağlanamaz, ADR-0009) ve `types_bagimsiz`. Hepsi aynı mantığın farklı kurallara uygulanmış hâlidir.
 
 ### Sık yapılan hata
 İlk çalıştırmada **kırmızı** almak normaldir; mevcut kodda birikmiş ihlaller vardır. Buradaki tuzak, kuralı ihlallere uydurmaktır: erişimi gevşetmek, katmanı silmek, testi `@Disabled` yapmak. Bu, kuralı yazmamış olmakla aynı kapıya çıkar. Doğru refleks: kuralı **doğru hâliyle bırak**, ihlalleri listele, `docs/tech-debt-tracker.md`'ye kaydet ve planlı biçimde kapat. İkinci tuzak, ArchUnit'i uygulama kapsamına (main scope) eklemektir; ArchUnit yalnız **test** kapsamına girer, ürün koduyla dağıtılmaz.

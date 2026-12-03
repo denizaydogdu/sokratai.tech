@@ -7,7 +7,7 @@ baslik: "Kendini değerlendirme tuzağı"
 ## Ders
 
 ### Bugün ne öğreneceksin?
-Bugün sensor'ların en kırılgan türünü tanıyacaksın: **ajanın kendi işini değerlendirmesi.** Ölçümle doğrulanmış bulgu şu: ajan kendi çıktısını kendinden emin bir dille över. Bu yüzden işi YAPAN ile YARGILAYAN ayrılır; ayrım prompt'ta değil, **oturumda** yapılır.
+Bugün sensor'ların en kırılgan türünü tanıyacaksın: **ajanın kendi işini değerlendirmesi.** Anthropic'in ölçtüğü bir davranış şu: ajan kendi çıktısını kendinden emin bir dille över. Bu yüzden işi YAPAN ile YARGILAYAN ayrılır. Ayrım prompt'ta (modele yazdığın metinde) değil, **oturumda** yapılır: oturum, ajanla açtığın ve kendi geçmişini taşıyan ayrı bir konuşmadır.
 
 ### Temel kavramlar
 - **Üretici (generator):** işi yapan ajan, yani kodu yazan taraf.
@@ -20,7 +20,7 @@ Aynı 30 satırlık fonksiyonu iki farklı biçimde sorgula:
 1. **Aynı oturumda:** ajana fonksiyonu yazdır, hemen ardından "işini değerlendir" de. Tipik cevap: *"Kod temiz, hata yönetimi yerinde, testler yeterli."* Bir onay listesi ve övgü alırsın.
 2. **Temiz oturumda:** yeni bir oturum aç, yalnız kodu ver ve *"bu kodu eleştirel incele, 3 somut kusur bul"* de. Tipik cevap: eksik sınır durumu, yanıltıcı isimlendirme, testin gerçekte neyi doğrulamadığı.
 
-Fark, ikinci modelin daha zeki olmasından değil, ikinci oturumda ajanın **savunacak bir geçmişi olmamasından** gelir. OpenAI'ın deneyinde bu bir döngüye dönüşmüştü: kodu yazan ajan, PR'ı (pull request: kod değişikliğini birleştirme isteği) bitirmek için AYRI inceleyici ajanlardan geri bildirim ister, düzeltir, tekrar ister. Bu, bütün inceleyiciler tatmin olana kadar sürer (Gün 1'de gördüğün "Ralph Wiggum döngüsü"). İnsan bu döngüye yalnız yargı gerektiğinde girer.
+Fark, ikinci oturumdaki modelin daha zeki olmasından değil (çoğu zaman aynı modeldir), ikinci oturumda ajanın **savunacak bir geçmişi olmamasından** gelir. OpenAI'ın deneyinde bu bir döngüye dönüşmüştü: kodu yazan ajan, PR'ı (pull request: kod değişikliğini birleştirme isteği) bitirmek için AYRI inceleyici ajanlardan geri bildirim ister, düzeltir, tekrar ister. Bu, bütün inceleyiciler tatmin olana kadar sürer (Gün 1'de gördüğün "Ralph Wiggum döngüsü"). İnsan bu döngüye yalnız yargı gerektiğinde girer.
 
 Önemli bir sınır: ayrı değerlendirici de sonuçta bir modeldir, o da yanılır. En güvenilir sensor hâlâ **fikri olmayan** sensor'dur: derleyici, test, ArchUnit. Değerlendirici ajan, otomatikleştiremediğin yargılar (okunabilirlik, isimlendirme, tasarım kokusu, yani kötü tasarımı ele veren belirtiler) için vardır; testin yerine değil, **yanına** konur.
 

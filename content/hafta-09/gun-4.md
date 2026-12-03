@@ -17,7 +17,7 @@ baslik: "Mimarî mühürleme: ArchUnit ile hexagonal"
 Fikir basittir: Hafta 4'te öğrendiğin ArchUnit'i bu haftanın hexagonal kuralına bağlarsın. "Domain, adapter'ı import etmesin" cümlesi artık bir wiki maddesi değil, build'in geçme şartıdır.
 
 ### Somut örnek (bu proje)
-`src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` bunun canlı hâlidir; dört kural içerir:
+`src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` bunun canlı hâlidir; beş kural içerir. Hexagonal yapıyla doğrudan ilgili dördü şunlar (beşincisi `mcp_llmsiz`, MCP katmanının LLM çağırmamasını denetler):
 
 - `katman_kurali`: `types → config → repo → service → ai → {web, mcp}` yönünü zorlar. `whereLayer("Web").mayNotBeAccessedByAnyLayer()` satırı, "web'i kimse çağıramaz" der; yani dış halka iç halka tarafından görülemez. Ayrıca `withOptionalLayers(false)` vardır: bir paket yeniden adlandırılırsa katman boşalır ve build **yine** kırmızı olur. Kitabın Bölüm 12'deki uyarısı budur: sessizce geçen bir fitness function işe yaramaz.
 - `dongusuz`: paketler arası döngüsel bağımlılığı yasaklar; döngü, sınırın çoktan eridiğinin işaretidir.

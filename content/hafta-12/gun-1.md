@@ -7,23 +7,23 @@ baslik: "Beceri körelmesi: kanıt ve panzehir"
 ## Ders
 
 ### Bugün ne öğreneceksin?
-Bugün AI yardımcılarının juniorların öğrenmesini neden bazen hızlandırıp bazen durdurduğunu ve bunun AI'ı kullanıp kullanmamakla değil, **nasıl** kullandığınla ilgili olduğunu öğreneceksin. Sonunda ekibine koyabileceğin somut bir eşiğin olacak.
+Bugün Anthropic'in Ocak 2026'da yayımladığı randomize kontrollü bir deneyden (AI yardımının kodlama becerisine etkisini ölçen çalışma) yola çıkarak, AI yardımcılarının juniorların öğrenmesini neden bazen hızlandırıp bazen durdurduğunu ve bunun AI'ı kullanıp kullanmamakla değil, **nasıl** kullandığınla ilgili olduğunu öğreneceksin. Sonunda ekibine koyabileceğin somut bir eşiğin olacak.
 
 ### Temel kavramlar
 - **Mentorluk:** Birinin yerine iş yapmak değil, o kişinin **kendi başına karar verebilir hâle gelmesini** sağlamak. Cevabı vermek kısa vadede hızlıdır; soruyu sordurmak uzun vadede yetkin bir ekip yetiştirir.
 - **Beceri körelmesi (skill atrophy):** Bir yeteneğin, kullanılmadığı için zamanla zayıflaması. Kod bağlamında: iş teslim edilir, ama teslim edenin kafasında sistemin **zihinsel modeli** oluşmaz.
 - **Tam delege (full delegation):** Görevi AI'a verip çıktıyı okumadan kabul etmek.
 - **Conceptual Inquiry (kavramsal sorgulama):** AI'ı cevap makinesi değil, "neden böyle?" diye düşündüren bir öğretmen gibi kullanmak.
-- **Üretken zorlanma (productive struggle):** Öğrenmenin, biraz zorlanmadan gerçekleşmediği gerçeği. Zorlanmayı ortadan kaldıran her kısayol, öğrenmeyi de kaldırır.
+- **Üretken zorlanma (productive struggle):** Öğrenmenin, biraz zorlanmadan gerçekleşmediği gerçeği. Zorlanmayı tümüyle ortadan kaldıran kısayol, çoğu zaman öğrenmeyi de azaltır.
 
 Benzetme: tam delege, spor salonuna gidip **ağırlıkları başkasına kaldırtmaktır**. Ağırlık kalkar, kayıtta "20 tekrar" yazar, ama senin kasın büyümez. Conceptual Inquiry ise antrenörle çalışmaktır: ağırlığı **sen** kaldırırsın, antrenör "neden bu duruş, bu hareketin riski ne?" diye sorar. Daha yorucudur ama büyüyen kas seninkidir.
 
 ### Somut örnek
 Aynı görevi alan iki junior: *"Sipariş servisine yeniden deneme (retry) mantığı ekle."*
 
-**Junior A: tam delege.** AI'a yazar, çıkan kodu okumadan kopyalar, testler yeşil, merge. İş **20 dakikada** biter. Ama "neden üstel geri çekilme (exponential backoff) var?" sorusuna cevabı yoktur; retry'ın idempotent olmayan (tekrarlandığında aynı sonucu vermeyen) bir çağrıda **aynı siparişi iki kez** oluşturabileceğini fark etmemiştir. Kavrama sınavında puanı %40'ın altında kalır. Üç ay sonra gece 03:00'te alarm çaldığında, **kendi merge ettiği** kodun neden öyle davrandığını açıklayamaz: elinde kod var, model yok.
+**Junior A: tam delege.** AI'a yazar, çıkan kodu okumadan kopyalar, testler yeşil, merge. İş **20 dakikada** biter. Ama "neden üstel geri çekilme (exponential backoff) var?" sorusuna cevabı yoktur; retry'ın idempotent olmayan (tekrarlandığında aynı sonucu vermeyen) bir çağrıda **aynı siparişi iki kez** oluşturabileceğini fark etmemiştir. Çalışmada bu biçimde çalışanların kavrama puanı %40'ın altında kalmıştı. Üç ay sonra gece 03:00'te alarm çaldığında, **kendi merge ettiği** kodun neden öyle davrandığını açıklayamaz: elinde kod var, model yok.
 
-**Junior B: Conceptual Inquiry.** Aynı görevi AI'a verir ama çıktıyı sorguya çeker: *"Bunu neden böyle yaptın? Alternatifi neydi? Hangi durumda bozulur? Çalışmadığını nereden anlarım?"* AI cevaplar: sabit aralıklı retry, zaten boğulmuş servisi aynı ritimde döverek çöküşü derinleştirir (retry storm: yeniden deneme fırtınası). Sonra Junior B **kendi cümleleriyle**, ekrana bakmadan anlatır: "Retry geçici hatayı kurtarır ama servis yüklüyse yükü artırır; o yüzden aralık büyür. Çağrı idempotent değilse çift kayıt olur; o yüzden istek anahtarı gerekir." Aynı iş **45 dakika** sürer, yani yaklaşık iki katı. Kavrama puanı %65 ve üzeri. Üç ay sonra alarmı **açıklayabilir**.
+**Junior B: Conceptual Inquiry.** Aynı görevi AI'a verir ama çıktıyı sorguya çeker: *"Bunu neden böyle yaptın? Alternatifi neydi? Hangi durumda bozulur? Çalışmadığını nereden anlarım?"* AI cevaplar: sabit aralıklı retry, zaten boğulmuş servisi aynı ritimde döverek çöküşü derinleştirir (retry storm: yeniden deneme fırtınası). Sonra Junior B **kendi cümleleriyle**, ekrana bakmadan anlatır: "Retry geçici hatayı kurtarır ama servis yüklüyse yükü artırır; o yüzden aralık büyür. Çağrı idempotent değilse çift kayıt olur; o yüzden istek anahtarı gerekir." Aynı iş **45 dakika** sürer, yani yaklaşık iki katı. Çalışmada bu biçimde çalışanlar %65 ve üzerine çıkmıştı. Üç ay sonra alarmı **açıklayabilir**.
 
 | | Junior A | Junior B |
 |---|---|---|

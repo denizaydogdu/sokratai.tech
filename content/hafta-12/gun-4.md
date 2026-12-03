@@ -15,7 +15,7 @@ Bugün mimari düşünme kasını en hızlı büyüten egzersizi tanıyacaksın:
 - **Moderatör:** Müşteriyi canlandıran kişi. Sorulmayan hiçbir şeyi söylemez. Buradaki ders şudur: gerçek hayatta da kimse sana bilmediğin kısıtı kendiliğinden anlatmaz.
 - **Trade-off (ödünleşim):** "En iyi mimari" yoktur; her seçim bir şeyi kazanıp başka bir şeyi kaybeder (Hafta 5'in dili). Kata'nın notu, seçtiğin mimariye değil, **ödünleşimi anlatabilmene** verilir.
 - **Savunma:** Kata tek atışla bitmez; teslim, çapraz sorguyla biter ("neden mikroservis? tek servis olsa ne kaybederdin? bu karar geri alınabilir mi?"). Dünya standardı böyledir: O'Reilly katası çok turludur ve jüri geri bildirim verir; iSAQB CPSA-A sınavı yazılı vaka + **sözlü savunma** ister.
-- **ATAM-lite:** Bir mimariyi değerlendirmenin kısa yolu. **Fayda ağacı** (utility tree): kalite hedeflerini önem ve zorluk sırasına dizmek. Sonra **senaryolar** ("yük 10 katına çıkarsa?"), **riskler** ve **hassas noktalar** (küçük bir değişikliğin çok şeyi bozduğu yerler).
+- **ATAM-lite:** Bir mimariyi değerlendirmenin kısa yolu: SEI'nin (Carnegie Mellon Yazılım Mühendisliği Enstitüsü) ATAM yönteminin (Architecture Tradeoff Analysis Method: mimari ödünleşim analizi) sadeleştirilmiş hâli. **Fayda ağacı** (utility tree): kalite hedeflerini önem ve zorluk sırasına dizmek. Sonra **senaryolar** ("yük 10 katına çıkarsa?"), **riskler** ve **hassas noktalar** (küçük bir değişikliğin çok şeyi bozduğu yerler).
 - **C4:** Mimariyi dört yakınlaştırma (zoom) seviyesinde çizme yöntemi (Hafta 6). Kata çıktısını Context + Container seviyesinde çizmek yeterlidir.
 
 ### Somut örnek

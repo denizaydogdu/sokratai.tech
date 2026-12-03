@@ -21,7 +21,7 @@ Bir junior, AI ile üretilmiş bir göçü (migration) merge ediyor; göç bir s
 
 **Kötü tepki:** "Kim merge etti?" Junior savunmaya geçer, bir daha inisiyatif almaz, ekip hiçbir şey öğrenmez.
 
-**Suçsuz postmortem:** Zaman çizelgesi yazılır, sonra sistem sorgulanır. Bulgular: (a) PR şablonunda "geri dönüşü zor mu?" diye soran bir madde yoktu, (b) göçleri ayrı bir onaya bağlayan kural yoktu, (c) üretim öncesi yedek doğrulanmamıştı. **Aksiyonlar:** PR şablonuna geri-dönülemezlik maddesi, göç dosyalarına zorunlu ikinci onay, yedekten geri dönüş tatbikatı. Dikkat: aksiyonların hiçbiri "daha dikkatli ol" değil; hepsi **sistemi** değiştiriyor. Bu tam da Hafta 11'de gördüğün derse benzer: kimse hata yapmamıştı, sistem hatayı mümkün kılıyordu.
+**Suçsuz postmortem:** Zaman çizelgesi yazılır, sonra sistem sorgulanır. Bulgular: (a) PR şablonunda "geri dönüşü zor mu?" diye soran bir madde yoktu, (b) göçleri ayrı bir onaya bağlayan kural yoktu, (c) üretim öncesi yedek doğrulanmamıştı. **Aksiyonlar:** PR şablonuna geri-dönülemezlik maddesi, göç dosyalarına zorunlu ikinci onay, yedekten geri dönüş tatbikatı. Dikkat: aksiyonların hiçbiri "daha dikkatli ol" değil; hepsi **sistemi** değiştiriyor. Bu, Hafta 11'deki replikasyon örneğine benzer: orada da sorunu tek bir kişinin hatası değil, sistemin kuruluşu doğuruyordu.
 
 ### Sık yapılan hata
 İki tuzak: (1) **"Testler yeşil, onaylandı."** Yeşil test, kodun anlaşıldığını göstermez; AI çağında incelemenin işi tam olarak burada başlar. (2) **Suçsuzluğu "kimse hesap vermez" sanmak.** Suçsuz postmortem hesap vermeyi kaldırmaz, hedefini değiştirir: kişiden sisteme. Üçüncü ve sessiz tuzak: olayı hiç yazmamak. O zaman aynı arıza altı ay sonra bir başkasının başına gelir.

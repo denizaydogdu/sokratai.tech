@@ -11,7 +11,7 @@ Bu hafta bir bilgi sistemi kurdun: AGENTS.md haritası (Gün 1) → docs/ ağac�
 
 ### Temel kavramlar
 - **Bayat belge (stale doc):** kod değişmiş ama belge eski hâlini anlatıyor. Yanlış olduğu dışarıdan belli değildir; en tehlikeli yanı budur.
-- **Çekici tehlike (attractive nuisance):** hukuktan ödünç alınmış bir terim: çocukları kendine çeken bakımsız bir havuz gibi, güven verip zarar veren şey. Bayat belge tam olarak budur: ajan ona **güvenir**, çünkü depoda durmaktadır ve depodaki bilgi "doğru" varsayılır.
+- **Çekici tehlike (attractive nuisance):** hukuktan ödünç alınmış bir terim. Hukuktaki tipik örnek, çocukları kendine çeken bakımsız bir havuzdur: insanı kendine çeker, sonra zarar verir. Bayat belge tam olarak budur: ajan ona **güvenir**, çünkü depoda durmaktadır ve depodaki bilgi "doğru" varsayılır.
 - **Doküman bahçıvanlığı (doc-gardening):** düzenli aralıklarla belgeleri tarayıp bayatlayanları düzelten ritüel. Bahçe benzetmesi kasıtlı: tek seferlik bir iş değil, **mevsimlik bakım**.
 - **Entropi:** düzenin kendiliğinden bozulması. Kimse belgeyi bozmaya çalışmaz; kod değiştikçe belge kendiliğinden yanlış hâle gelir.
 

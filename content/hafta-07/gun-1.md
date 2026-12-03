@@ -12,19 +12,19 @@ Bugüne kadar mimari konuştuk; bu hafta **yapay zekâ mühendisliği** başlıy
 ### Temel kavramlar
 - **Dil modeli (LLM, Large Language Model: "büyük dil modeli"):** İnternet ölçeğinde metinle beslenmiş, tek bir şey yapan bir program: *"bu metinden sonra en olası devam nedir?"* Cevabı kelime kelime tahmin ederek üretir. Düşünmez, aramaz, hatırlamaz; yalnızca **tahmin eder**. Bu cümleyi aklında tut, çünkü haftanın yarısı bu fikre dayanıyor.
 - **Token:** Modelin gördüğü en küçük metin parçası; kabaca bir kelime ya da kelimenin bir parçası. Model harf değil token sayar ve ücretlendirme token başınadır.
-- **Prompt (yönerge):** Modele verdiğin yazılı talimat. Modelin gördüğü tek gerçeklik budur; prompt'ta olmayan hiçbir şeyi bilmez.
+- **Prompt (yönerge):** Modele verdiğin yazılı talimat. Model, eğitimde öğrendiği genel bilginin dışında yalnız prompt'ta yazanı bilir; senin projeni, belgelerini, o anki durumunu prompt'ta yoksa bilemez.
 - **Temel model (foundation model):** Başkasının milyonlarca dolar harcayarak eğittiği, genel amaçlı dev model. Sen onu eğitmezsin, **kiralarsın**.
-- **Adaptasyon:** Hazır modeli kendi işine uydurma. Üç yolu var: prompt, RAG, fine-tune.
+- **Adaptasyon:** Hazır modeli kendi işine uydurma. Üç yolu var: prompt, RAG ve fine-tune (üçü aşağıda stajyer benzetmesiyle açıklanıyor).
 
 Klasik makine öğrenmesi: veri topla → model eğit → yayına al. AI mühendisliği: **hazır modeli al → adapte et → değerlendir → servis et.** Giriş bariyeri düştü; ama model artık senin ürettiğin bir şey olmadığı için **değerlendirme** işin en zor parçası hâline geldi.
 
 Üç adaptasyon yolunu, modeli **çok zeki ama şirketini hiç tanımayan yeni bir stajyer** gibi düşünerek ayır:
 
 - **Prompt = "soruyu düzgün sor."** Stajyer zeki; "bir şeyler yap" dersen saçmalar, "şu faturayı, şu biçimde, şu 3 adımla çıkar" dersen yapar. Modele dokunmazsın, talimatı düzeltirsin.
-- **RAG = "yanına açık kitap koy."** Stajyer sizin belgelerinizi hiç okumamış. Ezberletmezsin; soru gelince **ilgili sayfaları önüne koyarsın**, o da okuyup cevaplar.
+- **RAG = "yanına açık kitap koy."** (RAG: Retrieval-Augmented Generation, getirmeyle güçlendirilmiş üretim.) Stajyer sizin belgelerinizi hiç okumamış. Ezberletmezsin; soru gelince **ilgili sayfaları önüne koyarsın**, o da okuyup cevaplar.
 - **Fine-tune (ince ayar) = "kişiyi alıştır."** Binlerce örnek üzerinde çalıştırırsın; davranışı, üslubu, biçimi kemikleşir. **Modelin ağırlıkları (parametreleri) değişir.**
 
-> **RAG = BİLGİ ekler. Fine-tune = DAVRANIŞ/ÜSLUP kazandırır.** Fine-tune, yeni bilgi öğretmek için pahalı ve güvenilmez bir yoldur. Bilgi eksikse cevap her zaman **RAG**'dır.
+> **RAG = BİLGİ ekler. Fine-tune = DAVRANIŞ/ÜSLUP kazandırır.** Fine-tune, yeni bilgi öğretmek için pahalı ve güvenilmez bir yoldur. Bilgi eksikse ilk bakılacak yol **RAG**'dır.
 
 | | Prompt | RAG | Fine-tune |
 |---|---|---|---|

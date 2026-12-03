@@ -7,7 +7,7 @@ baslik: "Ajan okunabilirliği (agent legibility)"
 ## Ders
 
 ### Bugün ne öğreneceksin?
-Bugün tek bir cümleyi kavrayacaksın: **ajanın çalışırken bağlamında göremediği bilgi, fiilen yoktur.** Bu ilke, dün öğrendiğin guide ve sensor'ların önkoşuludur: repoda yazılı olmayan bir guide, guide sayılmaz. Kavramın adı **ajan okunabilirliği**.
+Bugün tek bir cümleyi kavrayacaksın: **ajanın çalışırken önündeki metinde (bağlamında) göremediği bilgi, fiilen yoktur.** Bu ilke, dün öğrendiğin guide ve sensor'ların önkoşuludur: repoda yazılı olmayan bir guide, guide sayılmaz. Kavramın adı **ajan okunabilirliği**.
 
 ### Temel kavramlar
 - **Bağlam (context):** ajanın o an önünde duran metnin tamamı: senin isteğin, okuduğu dosyalar, kurallar, buraya kadarki konuşma. Ajanın "gördüğü" tek yer burasıdır; bağlamın dışı onun için karanlıktır.
@@ -16,11 +16,11 @@ Bugün tek bir cümleyi kavrayacaksın: **ajanın çalışırken bağlamında g�
 - **Kurumsal örtük bilgi (tribal knowledge):** yalnız insanların kafasında ve sohbetlerde yaşayan, hiçbir yere yazılmamış bilgi. Ekip büyüdükçe en pahalı kayıp kalemi budur.
 
 ### Somut örnek
-Bu depoda gerçek bir karar var: model erişimi doğrudan Anthropic API yerine **OpenRouter** üzerinden yapılıyor. Karar bir konuşmada alındı. İki senaryoyu karşılaştır:
+Bu depoda gerçek bir karar var: model erişimi, Claude modellerini üreten Anthropic'in kendi API'si yerine **OpenRouter** üzerinden yapılıyor. OpenRouter, birçok model sağlayıcısına tek anahtarla erişim veren aracı bir servistir. Karar bir konuşmada alındı. İki senaryoyu karşılaştır:
 - **Yazılmasaydı:** Ajan yapılandırmada `base-url: https://openrouter.ai/api` satırını görür, "bu garip, resmi Anthropic başlangıç paketine (starter) geçireyim" der ve **iyi niyetle** kararı bozar. Sen fark edene kadar karar bozuk kalır; fark edince ajana yeniden anlatırsın, ama sonraki oturumda yine bozar.
 - **Yazıldığı için:** Karar `docs/adr/0004-openrouter-saglayici.md` dosyasında yazılı duruyor: bağlamı ("tek anahtarla çok sağlayıcı, harcama limiti"), kararın kendisi, elenen alternatif ve artı/eksi sonuçlarıyla birlikte. Ajan dosyayı okur, kararın **gerekçesini** görür ve bozmaz; gerçekten değişmesi gerekiyorsa yeni bir karar kaydı önerir.
 
-Sınama cümlesi şu: *"Üç ay sonra işe girecek birine bu bilgi görünür mü?"* Cevap hayırsa ajana da görünmez. Aynı ölçüt bu depoda kural olarak yazılıdır: anlamlı bir iş bitince onu yaz. Neyin yazmaya değer olduğunu şu soru belirler: *"3 ay sonraki okuyucu bunu bilmek ister mi?"*
+Sınama cümlesi şu: *"Üç ay sonra işe girecek birine bu bilgi görünür mü?"* Cevap hayırsa ajana da görünmez. Bu deponun `AGENTS.md` dosyası da aynı ölçütü kural olarak kullanır: anlamlı bir iş bitince geliştirici onu not olarak yazar. Neyin yazmaya değer olduğunu şu soru belirler: *"3 ay sonraki okuyucu bunu bilmek ister mi?"* Bir farka dikkat et: bu kural, notun geliştiricinin git dışındaki kişisel not kasasına (Obsidian adlı not uygulamasına) yazılmasını ister. O not geliştiricinin kendi hafızası içindir; ajanın bilmesi gereken kural ve kararlar yine repoya (`AGENTS.md`, `docs/adr/`) yazılır.
 
 ### Sık yapılan hata
 Üç tuzak var, üçü de yaygın:

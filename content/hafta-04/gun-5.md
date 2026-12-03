@@ -18,7 +18,7 @@ Bu hafta çitleri kurdun: mekanik zorlama (Gün 1), ArchUnit (Gün 2), import-li
 
 Benzetme: **yazıcı.** Kâğıdı bitmiş bir yazıcı ekrana `Error 0x8007000E` yazarsa arama motoruna koşarsın. **"Kâğıt bitti: 2. çekmeceye A4 koyun"** yazarsa 20 saniyede halledersin. Hata aynı hatadır; fark, mesajın **ne yapacağını söylemesidir**.
 
-Ajan için de böyledir, ama bir farkla: **ajanın arama motoru yoktur, senin reponden başka referansı yoktur.** Mesaj körse tahmine başlar; en sık seçtiği yol kuralı gevşetmek ya da testi devre dışı bırakmaktır. Bu da çiti kesip patikayı açmak demektir (Gün 1).
+Ajan için de böyledir, ama bir farkla: **ajan takıldığında çoğu zaman dışarıda arama yapmaz; elindeki ipucu hata mesajı ve senin repondur.** Mesaj körse tahmine başlar; en sık seçtiği yol kuralı gevşetmek ya da testi devre dışı bırakmaktır. Bu da çiti kesip patikayı açmak demektir (Gün 1).
 
 İyi mesajın üç parçası vardır:
 - **NE bozuldu:** ihlal edilen kural, insan diliyle (yalnız kural adıyla değil).

@@ -11,13 +11,13 @@ Dün port ve adapter'ı kurduk. Bugün sıra o sınırdan **verinin nasıl geçt
 
 ### Temel kavramlar
 - **Eşleme (mapping):** bir verinin bir şekilden başka bir şekle çevrilmesi. Örneğin dışarıdan gelen JSON'daki `{"tutar": "150.75"}` metnini, domain'in beklediği `Para` nesnesine (kuruş cinsinden `15075`) dönüştürmek.
-- **Sınır (boundary):** dış dünya ile domain'in temas ettiği yer, yani adapter. "Sınırda ayrıştır (parse et)" ilkesi tam olarak burada uygulanır: ham veri buraya kadar gelir, içeri **çevrilmiş** ve doğrulanmış hâlde girer.
+- **Sınır (boundary):** dış dünya ile domain'in temas ettiği yer, yani adapter. Hafta 7'de gördüğün "Sınırda ayrıştır (parse et)" ilkesi (dışarıdan gelen ham veriyi sınırda bir kez güvenli bir tipe çevir) tam olarak burada uygulanır: ham veri buraya kadar gelir, içeri **çevrilmiş** ve doğrulanmış hâlde girer.
 - **Model:** veriyi tutan sınıf. Aynı kavramın üç ayrı modeli olabilir: web modeli (JSON'a uygun), domain modeli (iş kurallarına uygun), persistence modeli (tabloya uygun).
 
 Dört strateji, en ucuzdan en pahalıya:
 
 1. **No mapping (eşleme yok):** tek sınıf her katmanda dolaşır. En az kod, en hızlı başlangıç. Bedeli: aynı sınıf hem JSON alanı hem tablo sütunu hem iş kuralı taşır; tabloya bir sütun eklemek API'yi değiştirir. Küçük CRUD işleri için yeterlidir.
-2. **One-way mapping (tek yönlü):** katmanlar ortak bir arayüzü (ör. "durum" davranışı) paylaşır; dönüşüm tek yönde yapılır. Orta yol, ama kimin kimi çevirdiği kafa karıştırabilir.
+2. **One-way mapping (tek yönlü):** her katmanın modeli aynı ortak arayüzü uygular (ör. yalnız okuma metotlarından oluşan bir "durum" arayüzü); katman, gelen nesneyi bu arayüz üzerinden okur ve yalnız kendi modeline doğru, tek yönde çevirir. Orta yol, ama kimin kimi çevirdiği kafa karıştırabilir.
 3. **Two-way mapping (çift yönlü):** her adapter kendi modelini domain modeline ve geri çevirir. Domain temiz kalır, çeviri kodu adapter'da toplanır. En sık kullanılan denge budur.
 4. **Full mapping (tam eşleme):** her use-case kendi giriş modelini alır. En izole, en açık; ama en çok kod ve en çok tekrar.
 

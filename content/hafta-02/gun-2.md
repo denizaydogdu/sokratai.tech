@@ -22,12 +22,12 @@ OpenAI'ın deneyindeki ağaç şuydu: `design-docs/`, `exec-plans/active` + `exe
 
 Bu depo aynı fikrin küçük hâlini uyguluyor:
 - `ARCHITECTURE.md`: katman tablosu ve tek yönlü bağımlılık kuralları. Kökte durur, çünkü en sık bakılan belgedir.
-- `docs/adr/`: numaralı karar kayıtları (`0001-spring-boot-spring-ai.md` … `0009-...`).
+- `docs/adr/`: numaralı karar kayıtları (`0001-spring-boot-spring-ai.md` ile başlar; güncel listeyi `ls docs/adr/` gösterir).
 - `docs/exec-plans/`: faz planları.
 - `docs/tech-debt-tracker.md`: bilinen borçlar.
 - `docs/SECURITY.md`: güvenlik notları.
 
-Kritik nokta: `AGENTS.md`'nin "Nerede ne var" başlığı bu dosyaların **tam yolunu** verir. Yapı ile harita birbirine bağlıdır: ağaca yeni bir dal eklersen haritaya da bir satır eklersin. Haritada karşılığı olmayan dal ajan için görünmezdir.
+Kritik nokta: `AGENTS.md`'nin "Nerede ne var" başlığı bu dosyaların **tam yolunu** vermelidir. Yapı ile harita birbirine bağlıdır: ağaca yeni bir dal eklersen haritaya da bir satır eklersin. Haritada karşılığı olmayan dal ajan için görünmezdir. Bu depoda da kontrol etmesi kolay: yukarıdaki listede `docs/SECURITY.md` var; `AGENTS.md`'nin haritasında da var mı, bak. Yoksa o dosya ajan için görünmez kalır.
 
 Boş dizin bile işe yarar. `docs/exec-plans/` bugün boşsa bile, yarın plan yazman gerektiğinde "bunu nereye koysam?" diye düşünmezsin. Daha da önemlisi, o planı AGENTS.md'nin içine yazma dürtüsüne kapılmazsın. İskeletin asıl işi, yanlış yere yazmayı **zorlaştırmaktır**.
 

@@ -25,7 +25,7 @@ Ağaca bir de **çalışma anı** dalı ekle: seçilen çözümün maliyeti ne, 
 Kendini şu dört soruyla sına: (1) Bilgi eksikliğiyle davranış eksikliğini nasıl ayırt ederim? (2) Embedding modelini değiştirirsem ne yapmam gerekir? (3) Judge'ın en bilinen iki yanlılığı nedir ve nasıl azaltılır? (4) Faturayı düşürmenin ilk hamlesi hangisidir?
 
 ### Somut örnek
-Ağacı bu projenin kendi kararları üzerinden okuyabilirsin: öğretmenin üslubu **prompt** ile kuruldu (`prompts/`), kitap notlarına erişim **RAG** ile çözüldü (ADR-0005), re-ranking bilinçli olarak **eklenmedi** çünkü koleksiyon küçük, modeller **kademeli** kullanıldı (güçlü/hızlı), bağlam ise sabit bir sınırda kırpılıyor. Fine-tune ise hiç yapılmadı, çünkü üslup hâlâ değişiyor ve prompt'ta düzeltmek yalnızca bir dosya değişikliği. Kendi ağacını çizerken her dala böyle bir "neden bu, neden şu değil" notu düş; karar belgesini değerli kılan şey seçilen yol değil, **elenen yolun gerekçesidir.**
+Ağacı bu projenin kendi kararları üzerinden okuyabilirsin: öğretmenin üslubu **prompt** ile kuruldu (`prompts/`), kitap notlarına erişim (yerel modda) **RAG** ile çözüldü (ADR-0005), re-ranking bilinçli olarak **eklenmedi** çünkü koleksiyon küçük, modeller **kademeli** kullanıldı (güçlü/hızlı), bağlam ise sabit bir sınırda kırpılıyor. Fine-tune ise hiç yapılmadı, çünkü üslup hâlâ değişiyor ve prompt'ta düzeltmek yalnızca bir dosya değişikliği. Kendi ağacını çizerken her dala böyle bir "neden bu, neden şu değil" notu düş; karar belgesini değerli kılan şey seçilen yol değil, **elenen yolun gerekçesidir.**
 
 ### Sık yapılan hata
 - **Ağacı en alttan başlatmak.** Toplantılar çoğu zaman "fine-tune mu yapsak?" diye açılır; doğru açılış "prompt'u düzgün yazdık mı?"dır.

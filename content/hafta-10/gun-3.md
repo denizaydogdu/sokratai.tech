@@ -20,7 +20,7 @@ Kilit ayrım: ADR burada bir **dayatma** aracı değil, bir **kolaylaştırma** 
 Bir de rahatlatıcı taraf: ADR yazmak kararı ağırlaştırmaz, **hafifletir**. Karar geri alınabilir olduğunda insanlar daha hızlı karar verir. Yanlış çıktığında yapılacak şey suçlu aramak değil, yeni bilgiyle yeni bir kayıt açmaktır.
 
 ### Somut örnek (bu proje)
-`docs/adr/` dizinindeki dokuz kaydın hepsi aynı dört başlığı taşır: **Durum (Status)**, **Bağlam (Context)**, **Karar (Decision)**, **Sonuçlar (Consequences)**; çoğunda bir de **Değerlendirilen alternatifler** bölümü vardır. Alternatifler bölümü, danışmanın yazıya dökülmüş hâlidir: "şunu da düşündük, şu yüzden almadık".
+`docs/adr/` dizinindeki kayıtlar aynı iskeleti izler: **Durum (Status)**, **Bağlam (Context)**, **Karar (Decision)**, **Sonuçlar (Consequences)**. İlk kayıtlarda dördü de ayrı başlıktır; sonrakiler daha kısa bir biçim kullanır (durum, başlık yerine tek satırlık bir madde olur). Çoğunda bir de **Değerlendirilen alternatifler** bölümü vardır. Alternatifler bölümü, danışmanın yazıya dökülmüş hâlidir: "şunu da düşündük, şu yüzden almadık".
 
 ADR-0005 geri alınabilirliğin ders kitabı örneğidir. Vektör deposu olarak bellek-içi `SimpleVectorStore` seçilir, ama karar kendi ömrünü peşinen ilan eder: not tabanı büyürse pgvector'a geçiş bu ADR'yi **supersede** eder ve `AnlamArama` arayüzü sayesinde service değişmez. Yani karar hem yazılıdır, hem tarihlidir, hem de geri alınması ucuz olacak şekilde tasarlanmıştır (Hafta 9'un port'u burada işe yarar). ADR-0007 ise başka bir kalıbı gösterir: karar aynı kalır, ama fazlar geçtikçe kaydın altına tarihli notlar eklenir.
 

@@ -32,7 +32,7 @@ Gerçek bir sahne: **Ayşe** sipariş sorgularının yavaşladığını görüyo
 | Advice Process | Karar sahibi (tek kişi) | Danışma emek ister; karşılığında hız, bağlam ve net sorumluluk |
 
 ### Somut örnek (bu proje)
-`docs/adr/0004-openrouter-saglayici.md` bu yaklaşımın küçük ölçekli bir örneğidir: sağlayıcı seçimi bir kişinin kararıdır, ama bağlamı, alternatifleri ve sonuçları yazılıdır. `docs/adr/0005` ise vektör deposu için aynı şeyi yapar ve peşinen "not tabanı büyürse pgvector'a geçiş bu ADR'yi supersede eder" der, yani yeni karar bu kaydın yerine geçecektir. Karar en baştan **geri alınabilir** ilan edilmiştir.
+`docs/adr/0004-openrouter-saglayici.md` bu yaklaşımın kayıt tarafının küçük ölçekli bir örneğidir: sağlayıcı seçimi bir kişinin kararıdır ve tek kişilik projede danışılacak bir ekip yoktur, ama bağlamı, alternatifleri ve sonuçları yazılıdır. `docs/adr/0005` ise vektör deposu için aynı şeyi yapar ve peşinen "not tabanı büyürse pgvector'a geçiş bu ADR'yi supersede eder" der, yani yeni karar bu kaydın yerine geçecektir. Karar en baştan **geri alınabilir** ilan edilmiştir.
 
 ### Sık yapılan hata
 En yaygın hata, danışmayı onaya çevirmektir: "Herkes olur derse yaparım." O an konsensüse geçmişsindir ve süreç durur. İkincisi, gelen her tavsiyeyi uygulamak zorunda olduğunu sanmak; bu da kararı kalabalığa devretmektir. Üçüncüsü, danışmayı kararı verdikten sonra yapmak; buna danışma değil, duyuru denir.

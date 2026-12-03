@@ -19,15 +19,15 @@ Dün tek bir görevin tarifini yazdın. Bugün **birkaç güne yayılan** işler
 Altın kural tek cümledir: **yalnızca ExecPlan'e bakarak işi kaldığı yerden sürdürmek mümkün olmalı.** Benzetme: ExecPlan bir **yemek tarifidir**, sohbet geçmişi değil. Tarif kâğıda yazılıysa mutfağa başka bir aşçı girse bile yemek biter. "Dün ne konuşmuştuk?" diye hafızayla çalışıyorsan, aşçı değişince yemek yarım kalır.
 
 ### Somut örnek
-Dünkü "ilerleme yüzdesi" görevinin planı, `docs/exec-plans/active/ilerleme-yuzdesi.md`:
+Dünkü "ilerleme yüzdesi" alıştırması için örnek bir plan. Depoda böyle bir dosya yok; yazılsaydı yeri `docs/exec-plans/active/ilerleme-yuzdesi.md` olurdu (depodaki gerçek planları `docs/exec-plans/completed/` altında okuyabilirsin):
 
 - **Durum:** Adım 2'ye kadar tamam, Adım 3 sırada. *(Bu satır her adım sonunda güncellenir; "yaşayan belge" bu demektir.)*
 - **Adım 1 (BİTTİ):** `service/IlerlemeService`'e `yuzde(hafta, gun)` hesabı ve birim testi eklendi. Doğrulama: `./mvnw test` yeşil.
 - **Adım 2 (BİTTİ):** `web/ProgramController` yanıtına `yuzde` alanı eklendi, mevcut alanlar korundu. Doğrulama: `./mvnw verify` yeşil.
 - **Adım 3 (SIRADA):** `static/app.js` içindeki gün kartına `3/5 görev (%60)` metnini göster.
-- **Karar notu:** Yüzde web'de değil service'te hesaplanıyor. Sebep katman kuralı; ArchUnit `MimariTestleri` bu kuralı zorunlu kılıyor.
+- **Karar notu:** Yüzde web'de değil service'te hesaplanıyor. Sebep katman kuralı: web, ilerleme verisine (repo) doğrudan erişemez, service üzerinden gider; ArchUnit `MimariTestleri` bu erişim kuralını zorunlu kılar. Hesabın nerede yapıldığını ise test değil kod incelemesi denetler.
 
-Bu dosya varken oturum çökse bile kayıp yoktur: yeni ajan dosyayı okur, **Adım 3'ten** devam eder, Adım 1-2'yi tekrar yapmaz ve karar notu sayesinde hesabı yanlışlıkla web katmanına taşımaz. Bu projede işin bilgisini oturumlar arasında taşıyan ikinci bir yer daha var: `thoughts/ledgers/` altındaki oturum defterleri. Plan "ne yapılacak"ı, defter "şu an neredeyiz"i tutar.
+Bu dosya varken oturum çökse bile kayıp yoktur: yeni ajan dosyayı okur, **Adım 3'ten** devam eder, Adım 1-2'yi tekrar yapmaz ve karar notu sayesinde hesabı yanlışlıkla web katmanına taşımaz. Bu projede işin bilgisini oturumlar arasında taşıyan ikinci bir yer daha var: `thoughts/ledgers/` altındaki oturum defterleri. Defterler sunucu ayrıntısı içerdiği için git dışında tutulur; herkese açık depoda dosyaları göremezsin, kuralı ise `AGENTS.md`'de okuyabilirsin. Plan "ne yapılacak"ı, defter "şu an neredeyiz"i tutar.
 
 ### Sık yapılan hata
 En yaygın hata, planı **yalnız adım listesi** sanmaktır. Adımlar yazılır, gerekçeler sohbette bırakılır. Sonuç: yeni oturum adımları uygular ama *neden* öyle yapıldığını bilmediği için ilk fırsatta bozar (örneğin yüzdeyi "daha kolay" diye web katmanına taşır), mimari test kırmızı yanar, iş başa döner. İkinci sık hata, planı yazıp **güncellememektir**: durumu eski kalan plan, güvenilmez olduğu için okunmaz hâle gelir ve kimsenin bakmadığı bir dosyaya dönüşür.

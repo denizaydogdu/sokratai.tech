@@ -24,17 +24,17 @@ Bir senaryonun tam çözümü, kopyalayacağın şablon:
 
 > **Senaryo:** İki kişilik ekip, ayda 500 kullanıcılı bir randevu uygulaması yazıyor; yatırımcı demosu altı hafta sonra.
 > **Bağlam:** küçük ekip, düşük yük, sıkı süre. **Birinci sınıf nitelik:** teslim hızı ve basitlik.
-> **Öneri:** Modüler monolit (Layered), tek dağıtım.
+> **Öneri:** Monolit (Layered ya da modüler monolit), tek dağıtım.
 > **Takas 1:** Elasticity'den vazgeçtim, çünkü 500 kullanıcıda ani sıçrama yok; gerekirse tüm uygulamanın kopyasını çıkarmak yeter.
 > **Takas 2:** Bağımsız dağıtımdan vazgeçtim, çünkü iki kişilik ekipte zaten kimse kimseyi beklemiyor (Conway); mikroservisin çözdüğü örgütsel sorun bu ekipte yok.
 
-Karşı örnek olarak bu projeyi hatırla: AI Öğretmen tek dağıtım birimi. Yerelde tek kişilik, 127.0.0.1'e bağlı bir araç; canlıda tek konteynerde çalışan, trafiği küçük, herkese açık bir eğitim sitesi. Aynı üçlü burada Layered'ı işaret ediyor ve `MimariTestleri.katman_kurali` bu kararı her derlemede sınıyor. Yani stil bu projede bir etiket değil, **sınanabilir bir taahhüt**.
+İkinci bir örnek olarak bu projeyi hatırla: AI Öğretmen tek dağıtım birimi. Yerelde tek kişilik, 127.0.0.1'e bağlı bir araç; canlıda tek konteynerde çalışan, trafiği küçük, herkese açık bir eğitim sitesi. Aynı üçlü burada Layered'ı işaret ediyor ve `MimariTestleri.katman_kurali` bu kararı her derlemede sınıyor. Yani stil bu projede bir etiket değil, **sınanabilir bir taahhüt**.
 
 ### Sık yapılan hata
 - **Senaryosuz stil tartışmak.** "Mikroservis mi monolit mi?" sorusunun bağlamsız cevabı yoktur; ilk yapılacak iş soruyu bağlamla doldurmaktır.
 - **Takas yerine avantaj listelemek.** İki maddenin de kazanç olduğu bir öneri, mimari değil pazarlamadır.
 - **Quiz'i ezberle çözmeye çalışmak.** Sorular tanım değil ayrım ölçer: mikroservisin kazancı ile bedeli, puan kartının doğru okunuşu, Conway'in pratik sonucu.
-- **Karma tekrarı atlamak.** En zor görünen görev, en çok işe yarayanıdır.
+- **Karma tekrarı (1–5. haftalardan karışık sorulan tekrar görevi) atlamak.** En zor görünen görev, en çok işe yarayanıdır.
 
 ### Görevlere geçmeden önce
 Üç senaryoyu **bilerek farklı** seç: biri küçük ekip/düşük yük, biri çok ekipli/yüksek yük, biri veri işleme ağırlıklı (pipeline stilinin en güçlü olduğu yer). Aynı stili üç kez önerdiysen senaryolar birbirine çok benziyordur.

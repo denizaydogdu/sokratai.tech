@@ -15,7 +15,7 @@ Bugün 12 haftanın tüm ipliklerini tek bir projede toplamayı ve son bir lider
 - **Teknik borç (technical debt):** Bugün hızlı gitmek için bilinçli seçilen kısayolun, ileride faiziyle ödenmesi. Krediye benzer: borç almak kötü değildir, **faizini görmemek** kötüdür. Faiz burada "her yeni özellik biraz daha yavaş çıkıyor" şeklinde ödenir.
 - **İş etkisine tercüme:** Yöneticiler "kod karmaşık" cümlesiyle karar veremez. Aynı gerçeği ölçülebilir sonuçlara çevirmek gerekir: teslim süresi, arıza sıklığı, arızadan dönüş süresi, harcanan adam-gün, kaybedilen gelir. Teknik borcu **sayıyla** anlatamıyorsan, o borç bütçe almaz.
 - **Kararın geri alınabilirliği:** Kolay geri alınan kararı hızlı ver; geri alınamayan kararı yavaşlat, danış (Hafta 10) ve yaz. Capstone sunumunda bu ayrımı gösterebilmek, kıdemli mimarı acemiden ayıran şeydir.
-- **Geri getirme pratiği (retrieval practice):** Bilgiyi tekrar **okumak** değil, kapalı kitap **hatırlamaya çalışmak**. Kalıcılığı sağlayan budur; final tekrarını bu yüzden karma soru olarak istiyorsun.
+- **Geri getirme pratiği (retrieval practice):** Bilgiyi tekrar **okumak** değil, kapalı kitap **hatırlamaya çalışmak**. Kalıcılığı sağlayan budur; final tekrarını bu yüzden AI öğretmenden karma sorular hâlinde isteyeceksin.
 
 ### Somut örnek
 Capstone sunumunda aynı gerçeğin iki anlatımı:
@@ -42,7 +42,7 @@ Capstone'u bu tabloyla puanla. Her kriter 0-3 puan alır; toplam 15 puan. **Geç
 Kriterde hiçbir iz yoksa o kriter 0 puandır. Puanı kendine verirken dürüst olmanın kolay yolu şu: her puan için **kanıtı göster** (dosya yolu, test adı, ADR numarası). Kanıt gösteremediğin puanı alma.
 
 ### Görevlere geçmeden önce
-Sunumunu 15 dakikaya sığdırmak için üç soruyu cevaplayacak biçimde kur: ne karar verdim, neyi feda ettim, yanılırsam nasıl geri döneceğim? Bu program tek kişilik çalışmaya göre kurulu; sunacağın bir ekip yoksa iki yoldan birini seç: (1) 15 dakikalık bir anlatım kaydı al (ekran kaydı ya da ses), ya da (2) aynı üç soruyu cevaplayan bir sayfalık yazılı özet hazırla. Kaydı ya da yazıyı AI öğretmene ya da güvendiğin bir meslektaşa ver; yukarıdaki rubrikle puanlamasını ve en zayıf kriteri söylemesini iste. Ekibin varsa sunumu canlı yap, rubriği dinleyicilere dağıt. Sonra final quiz'ini çöz ve 1-11. haftalardan karma tekrar iste. Program bittiğinde iş bitmiyor: **harness'ini her yeni modelde yeniden gözden geçir.**
+Sunumunu 15 dakikaya sığdırmak için üç soruyu cevaplayacak biçimde kur: ne karar verdim, neyi feda ettim, yanılırsam nasıl geri döneceğim? Bu program tek kişilik çalışmaya göre kurulu; sunacağın bir ekip yoksa iki yoldan birini seç: (1) 15 dakikalık bir anlatım kaydı al (ekran kaydı ya da ses), ya da (2) aynı üç soruyu cevaplayan bir sayfalık yazılı özet hazırla. Yazılı özeti ya da kaydının metin dökümünü AI öğretmenin sohbet kutusuna yapıştır (sohbet yalnız metin kabul eder) ya da kaydı güvendiğin bir meslektaşa ver; yukarıdaki rubrikle puanlamasını ve en zayıf kriteri söylemesini iste. Ekibin varsa sunumu canlı yap, rubriği dinleyicilere dağıt. Sonra final quiz'ini çöz ve 1-11. haftalardan karma tekrar iste. Program bittiğinde iş bitmiyor: **harness'ini her yeni modelde yeniden gözden geçir.**
 
 ## Görevler
 - [ ] Capstone projesini tamamla ve ekibe 15 dk sun

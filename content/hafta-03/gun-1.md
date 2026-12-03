@@ -22,7 +22,7 @@ Benzetme: bir ustaya iş veriyorsun. Kötü emir: *"şu duvarı bir düzelt."* �
 Dört unsurun her biri farklı bir kazayı önler: hedef yoksa ajan **yanlış işi kusursuz** yapar; bağlam yoksa var olan kodu bulamaz ve **paralel bir kopyasını** yazar; kısıt yoksa hedefe ulaşırken mimariyi kırar; bitiş kriteri yoksa "bitti" demenin hakemi **sen** olursun; elle doğrulama ise ölçeklenmez.
 
 ### Somut örnek
-Bu projeden gerçek bir görev: *"Gün kartlarına ilerleme yüzdesi ekle."*
+Bu projeye uygun bir alıştırma görevi (depoda yapılmadı: ilerleme yüzdesi bugün yalnız hafta kartlarında görünür, gün kartlarında yok): *"Gün kartlarına ilerleme yüzdesi ekle."*
 
 - **Hedef:** Hafta sayfasındaki her gün kartında tamamlanma oranı görünsün: `3/5 görev (%60)`.
 - **Bağlam:** Görev işaretleri `GOREV_ILERLEME` tablosunda `types/GorevIlerlemeKaydi` olarak tutulur; okuma `repo/IlerlemeRepo`, iş kuralı `service/IlerlemeService` üzerinden yapılır. Bir günün toplam görev sayısı içerikten gelir (`types/Gun` kaydındaki `gorevler` listesi). Kartların HTML'i `static/app.js` içinde üretilir, veriyi `web/ProgramController` servis eder.
@@ -32,7 +32,7 @@ Bu projeden gerçek bir görev: *"Gün kartlarına ilerleme yüzdesi ekle."*
 Bu tarifle ajan **kendi kendini denetler**: kodu yazar → `./mvnw verify` çalıştırır → ArchUnit "web repo'ya erişemez" diye hata verirse hesabı `IlerlemeService`'e taşır → tekrar çalıştırır → yeşil. Sen yalnızca sonucu onaylarsın.
 
 ### Bitiş kriterini keskinleştir: kabul kriterleri (Verilen / Olduğunda / O zaman)
-Bitiş kriterinin en işe yarar biçimi **kabul kriterleridir** (acceptance criteria): her biri tek bir davranışı üç parçayla anlatır. Bu kalıp, Gherkin denen yazım biçiminden gelir; İngilizce anahtar kelimeleri **Given** (verilen: başlangıç durumu), **When** (olduğunda: tetikleyen eylem) ve **Then** (o zaman: beklenen sonuç) şeklindedir. Türkçe yazarken "Verilen / Olduğunda / O zaman" demen yeter. Not: Cucumber'ın resmî Türkçe Gherkin anahtar kelimeleri (dosya başında `# language: tr`) "Diyelim ki / Eğer ki / O zaman" biçimindedir; bu derste "Verilen / Olduğunda / O zaman" çalıştırılacak bir Gherkin dosyası için değil, düz metin olarak kullanılır.
+Bitiş kriterinin en işe yarar biçimi **kabul kriterleridir** (acceptance criteria): her biri tek bir davranışı üç parçayla anlatır. Bu kalıp, Gherkin denen yazım biçiminden gelir; İngilizce anahtar kelimeleri **Given** (verilen: başlangıç durumu), **When** (olduğunda: tetikleyen eylem) ve **Then** (o zaman: beklenen sonuç) şeklindedir. Türkçe yazarken "Verilen / Olduğunda / O zaman" demen yeter. Not: Cucumber'ın (Gherkin dosyalarını test olarak çalıştıran araç) resmî Türkçe Gherkin anahtar kelimeleri (dosya başında `# language: tr`) "Diyelim ki / Eğer ki / O zaman" biçimindedir; bu derste "Verilen / Olduğunda / O zaman" çalıştırılacak bir Gherkin dosyası için değil, düz metin olarak kullanılır.
 
 Neden işe yarar? "Düzgün çalışsın" cümlesini ajan kendi kafasına göre yorumlar. Verilen/Olduğunda/O zaman ise yoruma yer bırakmaz: başlangıç durumu kurulur, istek gönderilir, sonuç beklenenle karşılaştırılır. Her satır doğrudan bir teste dönüşür, test de makinenin "bitti" kararını verir. Ajan hangi durumları ele alması gerektiğini de bu satırlardan öğrenir: yazılmayan kenar durumu çoğu zaman kodda da yoktur.
 

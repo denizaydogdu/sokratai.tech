@@ -23,16 +23,16 @@ Kaç katman koyacağını **yanlış cevabın maliyeti** belirler. Üç kutuya a
 - **Orta:** hata iş yükü ya da itibar kaybı yaratır (müşteriye giden özet) → dayandırma + doğrulama.
 - **Felaket:** geri alınamaz (para, hukuk, sağlık, veri silme) → hepsi + zorunlu insan onayı.
 
-Buradaki disiplin yeni değil: Hafta 4'te öğrendiğin "sınırda doğrula" kuralının AI çıktısına uygulanmış hâli. Model çıktısı, dışarıdan gelen bir kullanıcı girdisiyle aynı güven seviyesinde, yani **güvenilmez** kabul edilir. "Parse, don't validate" (doğrulamakla yetinme, ayrıştır) ilkesi de burada işler: gelen metni sınırda güvenli bir tipe dönüştür, sisteme serbest metin olarak sızmasın.
+Buradaki disiplin yeni değil: Hafta 4'te öğrendiğin "sunucu tarafı girdi doğrulama" kuralının (dışarıdan gelen veriyi sunucuda kontrol et) AI çıktısına uygulanmış hâli. Hafta 1'deki OpenAI kaynağı aynı fikri "veriyi sınırda parse et" diye söyler. Model çıktısı, dışarıdan gelen bir kullanıcı girdisiyle aynı güven seviyesinde, yani **güvenilmez** kabul edilir. "Parse, don't validate" (doğrulamakla yetinme, ayrıştır) ilkesi de burada işler: gelen metni sınırda güvenli bir tipe dönüştür, sisteme serbest metin olarak sızmasın.
 
 ### Somut örnek
-Bu projede AI Öğretmen sana ders anlatırken kendi hafızasından değil, `content/` altındaki hafta metinlerinden ve `content/kaynaklar/` altındaki Türkçe çalışma notlarından besleniyor: bu metinler prompt'a eklenir ve sistem kimliğinde "bu kaynaklara dayan" talimatı vardır. Bir de sistemin doğrulama katmanı var: quiz üretimi serbest metin olarak kabul edilmez, beklenen biçimde ayrıştırılır. Biçim tutmazsa çıktı reddedilir ve öğrenciye bozuk soru gitmez.
+Bu projede AI Öğretmen sana ders anlatırken modelin eğitimde öğrendiklerinden değil, `content/` altındaki hafta metinlerinden ve `content/kaynaklar/` altındaki Türkçe çalışma notlarından besleniyor: bu metinler prompt'a eklenir ve sistem kimliğinde "bu kaynaklara dayan" talimatı vardır. Bir de sistemin doğrulama katmanı var (yerel modda; sitede AI ile quiz üretimi kapalı): quiz üretimi serbest metin olarak kabul edilmez, beklenen biçimde ayrıştırılır. Biçim tutmazsa çıktı reddedilir ve öğrenciye bozuk soru gitmez.
 
 ### Sık yapılan hata
 - **"RAG halüsinasyonu bitirir" sanmak.** Bitirmez, **azaltır.** Yanlış belge getirilirse model yanlış belgeye sadık kalarak yine yanlış cevap verir; ayrıca doğru belgeyi yanlış yorumlayabilir. RAG'ın asıl kazancı, cevabın **kaynağının gösterilebilmesi** ve hatanın izlenebilir hâle gelmesidir.
 - **Daha büyük modele geçerek çözmeye çalışmak.** Oran düşer, sorun kalır.
 - **Kullanıcıya "hatalı olabilir" yazıp geçmek.** Bu bir savunma katmanı değil, sorumluluk kaydırmadır.
-- **Modelin kendine "emin misin?" diye sordurulması.** Model kendi güvenini ölçemez; sorunca çoğu zaman aynı yanlışı daha kararlı tekrarlar. Kontrol dışarıdan gelmeli.
+- **Modelin kendine "emin misin?" diye sordurulması.** Model kendi güvenini güvenilir biçimde ölçemez; sorunca ya aynı yanlışı tekrarlar ya da doğru cevabını bile değiştirebilir. Kontrol dışarıdan gelmeli.
 
 ### Görevlere geçmeden önce
 Görevde sınıflandırma yaparken şu cümleyi tamamla: *"Bu özellik yanlış cevap verirse, en kötü ihtimalle ______ olur ve bunu ______ fark eder."* İkinci boşluk "hiç kimse" çıkıyorsa, risk düşündüğünden yüksektir ve bir doğrulama katmanı eklemen gerekir.

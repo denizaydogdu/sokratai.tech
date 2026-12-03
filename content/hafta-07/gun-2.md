@@ -22,7 +22,7 @@ Seçim her zaman bir **üçgen dengesi**dir: kalite ↔ gecikme ↔ maliyet. Ü�
 Benchmark'lar büsbütün işe yaramaz değildir: kaba bir eleme yapmanı sağlar ("bu model kod yazabiliyor mu?"). Ama karar mercii değildir, çünkü genel yeteneği ölçerler, senin ürününün başarı ölçütünü değil. Karar, **kendi değerlendirme kümenden** çıkar: 20-50 gerçek örnek, beklenen cevaplarıyla birlikte. Bu küçük kümeyi iki aday modele koşturmak, tüm lider tablolarından daha çok şey söyler.
 
 ### Somut örnek
-Bu projede model seçimi koda gömülü değil, `application.yml` içinde ayar olarak duruyor ve iki kademe var: **güçlü** model uzun sokratik sohbet için, **hızlı** model kısa yardımcı işler için. Sağlayıcı olarak OpenRouter seçildi (ADR-0004). OpenRouter'da tek bir adres üzerinden farklı satıcıların modellerine erişilebildiği için model değiştirmek kod değişikliği değil, ayar değişikliğidir. Bu, "en iyi model" tartışmasını **geri alınabilir bir karara** çevirmenin mimari yoludur.
+Bu projede model seçimi koda gömülü değil, `application.yml` içinde ayar olarak duruyor ve iki kademe var: **güçlü** model uzun sokratik sohbet (cevabı hazır vermeyip soru sorarak düşündüren öğretme biçimi) için, **hızlı** model kısa yardımcı işler için. Sağlayıcı olarak OpenRouter seçildi (ADR-0004). OpenRouter'da tek bir adres üzerinden farklı satıcıların modellerine erişilebildiği için model değiştirmek kod değişikliği değil, ayar değişikliğidir. Bu, "en iyi model" tartışmasını **geri alınabilir bir karara** çevirmenin mimari yoludur.
 
 ### Sık yapılan hata
 - **Lider tablosuna bakıp seçmek.** Sınav birincisi senin işinde ikinci olabilir; üstelik soruları görmüş olabilir.

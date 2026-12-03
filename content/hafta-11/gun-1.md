@@ -17,14 +17,14 @@ Hiç duymadığını varsayarak sıfırdan tanımlıyoruz:
 - **Yük parametresi (load parameter):** Yükü tarif eden **sayı**. "Sistem yoğun" demek yerine: saniyedeki yazma sayısı, eşzamanlı kullanıcı sayısı, kullanıcı başına ortalama takipçi sayısı... Doğru parametreyi seçmek işin yarısıdır, çünkü yanlış parametreyi optimize edersen boşa çalışırsın.
 - **Ölçeklenebilirlik (scalability):** Bir sistemin sahip olduğu bir **özellik değil**, sorulan bir **sorudur**: "Şu yük parametresi 10 katına çıkarsa, performansı korumak için neyi değiştirmem gerekir?" "Sistemimiz ölçeklenebilir" cümlesi tek başına anlamsızdır.
 - **Yüzdelik dilim (percentile):** 100 isteği süreye göre sıralarsan **p50** ortadaki, **p99** sondan ikincidir. "p99 = 300 ms" demek: isteklerin %99'u 300 ms'nin altında bitti, %1'i daha uzun sürdü. p99 en yavaş dilimin eşiğidir, en hızlının değil.
-- **Bakım kolaylığı (maintainability/operability):** Sistemi üç yıl sonra, gece 03:00'te, seni hiç tanımayan biri ayağa kaldıracak. Operasyonel sadelik bir mimari niteliktir; Hafta 5'te öğrendiğin mimari niteliklerin ("-ility'ler") veri katmanındaki yüzüdür.
+- **Bakım kolaylığı (maintainability/operability):** Sistemin yıllar içinde başkaları tarafından da kolayca işletilebilmesi, anlaşılabilmesi ve değiştirilebilmesi. Düşün: sistemi üç yıl sonra, gece 03:00'te, seni hiç tanımayan biri ayağa kaldıracak. Operasyonel sadelik bir mimari niteliktir; Hafta 5'te öğrendiğin mimari niteliklerin ("-ility'ler") veri katmanındaki yüzüdür.
 
 ### Somut örnek
 Bu projeyi (AI Öğretmen) ele alalım. "Uygulama yavaş" cümlesini sayıya çevirmek şöyle görünür:
 
 - **Yük parametreleri:** eşzamanlı öğrenci sayısı, günde sorulan soru sayısı, soru başına gönderilen bağlam uzunluğu (token).
-- **Ölçüm:** ortalama yanıt 2 saniye. Kulağa iyi geliyor. Ama p99 = 9 saniye.
-- **Ne demek bu?** Her 100 sorudan 1'i dokuz saniye bekliyor. O soru da rastgele değil: en uzun bağlamı gönderen, yani **en çok çalışan öğrencinin** sorusu. Ortalama, tam da en değerli kullanıcının yaşadığı sorunu gizledi.
+- **Ölçüm (varsayımsal sayılar):** ortalama yanıt 2 saniye. Kulağa iyi geliyor. Ama p99 = 9 saniye.
+- **Ne demek bu?** Her 100 sorudan 1'i dokuz saniye bekliyor. O soru da büyük olasılıkla rastgele değil: en uzun bağlamı gönderen, yani **en çok çalışan öğrencinin** sorusu. Ortalama, tam da en değerli kullanıcının yaşadığı sorunu gizledi.
 - **Karar:** "p99 < 4 sn" hedefini yaz, hedef aşılınca çalan bir alarm kur. Artık tartışma "yavaş mı?" değil, "hedefi tutturuyor muyuz?" olur.
 
 ### Sık yapılan hata

@@ -21,7 +21,7 @@ Sınav kağıdını öğrencinin kendisi okumaz. Kağıdı, elinde rubrik olan *
 Judge kurulumunun dört parçası: **girdi** (değerlendirilecek çıktı + görev), **rubrik**, **judge** (üreten modelden bağımsız bir çağrı, ideal olarak farklı model), **çıktı** (madde madde puan + **gerekçe**; yalnız sayı isteme).
 
 ### Somut örnek
-"AI Öğretmen'in gün özeti" için 5 maddelik rubrik (her biri 0-20, toplam 100):
+Örnek: AI Öğretmen'den sohbette bir günün dersini özetlemesini istediğini düşün. Bu "gün özeti" için 5 maddelik rubrik (her biri 0-20, toplam 100):
 - **Doğruluk:** Olgusal hata var mı? Tam puan = tek bir yanlış ifade yok.
 - **Eksiksizlik:** Günün ana kavramı ve alt maddeleri kapsandı mı? Tam puan = kilit kavram atlanmamış.
 - **Gerekçe:** "Şöyledir" demekle kalmayıp **neden** öyle olduğunu açıklıyor mu?
@@ -29,8 +29,8 @@ Judge kurulumunun dört parçası: **girdi** (değerlendirilecek çıktı + gör
 - **Netlik:** Jargon açıklanmış mı, taranabilir mi? Tam puan = yeni başlayan okur takılmadan anlıyor.
 
 Tuzaklar, hepsi somut:
-- **Pozisyon yanlılığı:** İki cevabı yan yana verirsen judge **önce geleni** kayırır. *Çözüm:* aynı çifti sırayı ters çevirip ikinci kez sor; kazanan değişiyorsa sonuç güvenilmezdir.
-- **Kendine benzeyeni kayırma:** Judge kendi ürettiğine ya da kendi üslubuna benzeyene yüksek puan verir. Bu, Hafta 1'deki "ajan kendi işini abartır" eğiliminin judge'daki karşılığıdır. *Çözüm:* üreten ve yargılayan ayrı çağrılar, tercihen ayrı modeller.
+- **Pozisyon yanlılığı:** İki cevabı yan yana verirsen judge çoğu zaman cevabın sıradaki konumuna göre birini (genelde **önce geleni**) kayırır. *Çözüm:* aynı çifti sırayı ters çevirip ikinci kez sor; kazanan değişiyorsa sonuç güvenilmezdir.
+- **Kendine benzeyeni kayırma:** Judge kendi ürettiğine ya da kendi üslubuna benzeyene yüksek puan verir. Bu, Hafta 1, Gün 4'te gördüğün eğilimin (ajan kendi çıktısını kendinden emin bir dille över) judge'daki karşılığıdır. *Çözüm:* üreten ve yargılayan ayrı çağrılar, tercihen ayrı modeller.
 - **Uzunluk yanlılığı:** Uzun cevap "daha çalışılmış" görünür. *Çözüm:* rubrikte uzunluk maddesi **yok**; kısa ve eksiksiz cevap tam puan alır.
 - **Gerekçesiz puan:** Yalnız "78/100" isteyen judge tutarsızdır. *Çözüm:* her madde için 1 cümle gerekçe zorunlu.
 - **Judge'ın sınırı:** Judge nihai hakem değildir. Öznel ve yüksek riskli kararlarda, rastgele seçilmiş örnekleri bir insanın denetlemesi şarttır; judge puanlarını arada bir insan puanlarıyla karşılaştırıp kalibre et.
@@ -44,7 +44,7 @@ Tuzaklar, hepsi somut:
 ### Görevlere geçmeden önce
 Rubriğini yazarken her madde için "tam puan neye denir" cümlesini de yaz. Bu cümle yoksa madde ölçüt değil, temennidir. Sonra rubriği bir tanıdığına ver ve aynı çıktıyı puanlatmayı düşün: iki puan birbirine yakın çıkmıyorsa rubrik yeterince net değildir.
 
-**Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Değerlendirme-Güdümlü Geliştirme (EDD) ve LLM Gözlemlenebilirliği** metninin §10 "Ölçümü ölçmek: beş ek disiplin (AIEFS ekleri)" bölümü, bugünkü judge'ın yanlış şeyi ölçmemesi için somut araçlar verir. Oradaki §10.2 (eşleştirilmiş karşılaştırma + bootstrap, yani yeniden örnekleme), küçük bir altın kümede "A, B'den iyi" demeden önce farkın gürültü mü gerçek mi olduğunu sınar; §10.3 ise bir koruma filtresini iki yönden, eksik ret ve aşırı ret olarak ölçmeyi öğretir, çünkü tek bir sayı iki farklı arızayı birbirine karıştırır. Rubriği yazmak için şart değil; önce/sonra karşılaştırmana güvenmek istersen oku.
+**Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Değerlendirme-Güdümlü Geliştirme (EDD) ve LLM Gözlemlenebilirliği** metninin §10 "Ölçümü ölçmek: beş ek disiplin (AIEFS ekleri)" bölümü (AIEFS: metnin yararlandığı *AI Engineering from Scratch* ders dizisi), bugünkü judge'ın yanlış şeyi ölçmemesi için somut araçlar verir. Oradaki §10.2 (eşleştirilmiş karşılaştırma + bootstrap, yani yeniden örnekleme), küçük bir altın kümede "A, B'den iyi" demeden önce farkın gürültü mü gerçek mi olduğunu sınar; §10.3 ise bir koruma filtresini iki yönden, eksik ret ve aşırı ret olarak ölçmeyi öğretir, çünkü tek bir sayı iki farklı arızayı birbirine karıştırır. Rubriği yazmak için şart değil; önce/sonra karşılaştırmana güvenmek istersen oku.
 
 ## Görevler
 - [ ] Evaluation bölümünü oku

@@ -11,7 +11,7 @@ Dün "harness" diye bir şey olduğunu öğrendin. Bugün onu **ikiye** bölecek
 
 ### Temel kavramlar
 - **Guide (yol gösterici) / ileri besleme:** ajanın işe başlamadan ÖNCE okuduğu metin. AGENTS.md, spec, kod şablonu, mimari belgesi. Belirleyici özelliği **metin** olmasıdır: ajan okur, uyabilir de **atlayabilir** de.
-- **Sensor (sensör) / geri besleme:** iş BİTTİKTEN sonra çalışan, modelden bağımsız otomatik kontrol. Test, derleyici, tip denetimi (type check), mimari test, CI. Belirleyici özelliği **kod** olmasıdır: ajan onu atlayamaz.
+- **Sensor (sensör) / geri besleme:** iş BİTTİKTEN sonra çalışan, modelden (ajanın arkasında metin üreten yapay zekâ modelinden) bağımsız otomatik kontrol. Test, derleyici, tip denetimi (type check), mimari test, CI. Belirleyici özelliği **kod** olmasıdır: ajan onu atlayamaz.
 - **CI (sürekli entegrasyon / continuous integration):** her değişiklikte testleri otomatik koşturan süreç. "Kapı" (gate): kontrolden geçemeyen değişiklik ana koda birleştirilemez.
 - **Tip denetimi (type check):** kodun veri tiplerinin tutarlı olup olmadığını, kodu çalıştırmadan kontrol eden adım.
 
@@ -23,7 +23,7 @@ Bu deponun kendi harness'ını iki sütuna ayıralım:
 - **Sensor tarafı:** `./mvnw verify` ile koşan birim testleri, ArchUnit `MimariTestleri` (katman yönü ve "Claude çağrısı yalnız ai/ paketinden" kuralı), derleyicinin kendisi.
 
 Dikkat et, katman kuralı **iki kez** yazılmış: hem AGENTS.md'de bir cümle olarak (guide) hem de `katman_kurali` adlı bir testte (sensor). Bu tekrar israf değil, tasarımdır:
-- Yalnız **guide** kurarsan, ajan uzun bir bağlamda o cümleyi unutur ya da atlar; kimse fark etmez.
+- Yalnız **guide** kurarsan, ajan uzun bir çalışmanın ortasında o cümleyi unutur ya da atlar; kimse fark etmez.
 - Yalnız **sensor** kurarsan, ajan kuralın *sebebini* bilmediği için testi geçecek en ucuz numarayı arar; kuralın amacına değil, yalnızca yazılı hâline uyar.
 - İkisi birlikte: guide niyeti anlatır ("neden böyle"), sensor kritik olanı garanti eder ("atlayamazsın").
 

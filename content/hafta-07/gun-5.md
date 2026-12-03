@@ -22,7 +22,7 @@ Ortak iplik tek cümlede: **hazır modeli al, disiplinli adapte et, sıkı değe
 Özeti yazarken kendini şu dört soruyla sına: (1) LLM ne yapan bir programdır? (2) Prompt/RAG/fine-tune arasındaki karar hangi tek soruyla verilir? (3) Bir modeli neye göre seçerim? (4) Yanlış cevabın maliyeti yükselince ne değişir?
 
 ### Somut örnek
-Bu haftayı bu projenin kendisi üzerinden okuyabilirsin: model seçimi ayar dosyasında ve iki kademeli, prompt'lar `prompts/` altında ayrı dosyalarda sürümleniyor, ders içeriği `content/` altından prompt'a ekleniyor, çıktılar ise serbest metin olarak kabul edilmeden ayrıştırılıyor. Yani dört günün dördü de tek bir uygulamada aynı anda çalışıyor. Özetini yazarken örneklerini buradan seçmen, kavramları havada kalmaktan kurtarır.
+Bu haftayı bu projenin kendisi üzerinden okuyabilirsin: model seçimi ayar dosyasında ve iki kademeli, prompt'lar `prompts/` altında ayrı dosyalarda sürümleniyor, ders içeriği `content/` altından prompt'a ekleniyor, quiz üretimi gibi yapılandırılmış çıktılar ise (yerel modda) serbest metin olarak kabul edilmeden ayrıştırılıyor. Yani dört günün dördü de tek bir uygulamada aynı anda çalışıyor. Özetini yazarken örneklerini buradan seçmen, kavramları havada kalmaktan kurtarır.
 
 ### Sık yapılan hata
 - **Özeti kopyalayarak yazmak.** Metne bakarak yazılan özet öğrenmez; kapat, yaz, sonra karşılaştır.

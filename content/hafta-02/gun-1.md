@@ -22,14 +22,14 @@ Bağlam kıtlığının **iki** yüzü var; karıştırma:
 ### Somut örnek
 Bu deponun kendi `AGENTS.md`'si (herkese açık depoda kökte duruyor: [github.com/denizaydogdu/sokratai.tech](https://github.com/denizaydogdu/sokratai.tech)): bu ders yazılırken **yaklaşık 100 satır ve 5 başlıktı**. Güncel sayıyı `wc -l AGENTS.md` ile kendin ölç; neden ölçtüğümüzü Gün 5'te göreceksin. Başlıklardan üçü haritanın iskeletidir:
 - **Komutlar:** `./mvnw verify`, `./mvnw -Dtest=MimariTestleri test`. Ajan "nasıl doğrularım?" sorusunu tek satırda çözer; Maven kılavuzunu okumasına gerek kalmaz.
-- **Sınırlar:** *"ALWAYS: types → config → repo → service → ai → web katman yönüne uy"*, *"ASK FIRST: yeni bağımlılık (önce docs/adr/'ye ADR)"*. Kuralın kendisi burada; kuralın **gerekçesi** burada DEĞİL.
+- **Sınırlar:** *"ALWAYS: types → config → repo → service → ai → web katman yönüne uy"*, *"ASK FIRST: yeni bağımlılık (önce docs/adr/'ye ADR)"*. ADR, mimari karar kaydıdır (Architecture Decision Record): bir kararı gerekçesiyle tutan kısa dosya; Gün 3'te ayrıntısıyla göreceksin. Kuralın kendisi burada; kuralın **gerekçesi** burada DEĞİL.
 - **Nerede ne var:** *"Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ · Planlar: docs/exec-plans/"* (gerçek satır, o günkü ADR numara aralığını da yazar). Bu satırlar birer işaretçidir: içerik değil, yol tarifi verirler.
 - **Sonuç:** Ajan "OpenRouter'ı neden seçmişiz?" diye merak ederse cevabı AGENTS.md'de bulamaz ama `docs/adr/0004-openrouter-saglayici.md`'ye gitmesi gerektiğini öğrenir. Bu bir eksiklik değil, **tasarımdır**: ADR'lerin tamamı (bu ders yazılırken 21 taneydi, sayı büyümeye devam ediyor) valizde değil, **rafta** durur; ajan sadece gerekeni indirir.
 
 Aynı bilgi ansiklopedi tarzında yazılsaydı, AGENTS.md'nin içinde bütün ADR'lerin, mimari tablosunun ve borç listesinin **tam metni** olurdu. Ajan her küçük görevde bu yükü taşır, asıl kodu okuyacak yeri kalmazdı.
 
 ### Sık yapılan hata
-Her aksilikten sonra AGENTS.md'ye "makul" bir kural daha eklemek. Tek tek hepsi haklıdır; toplamı zehirdir. **Bu depoda gerçekten yaşandı:** `AGENTS.md` tek bir günde, üç ayrı commit'le 29 satırdan 85 satıra çıktı. Yani ilkeyi öğreten metin ile o ilkeyi çiğneyen davranış aynı depoda, aynı gün yan yana duruyordu. Talimat şişmesi kötü niyetten değil, **iyi niyetin birikiminden** doğar ve ancak ölçülürse fark edilir: `wc -l AGENTS.md`.
+Her aksilikten sonra AGENTS.md'ye "makul" bir kural daha eklemek. Tek tek hepsi haklıdır; toplamı zehirdir. **Bu depoda gerçekten yaşandı:** `AGENTS.md` bir günden kısa sürede (yaklaşık 16 saatte, iki takvim gününe yayılan üç commit'le) 29 satırdan 85 satıra çıktı. Yani ilkeyi öğreten metin ile o ilkeyi çiğneyen davranış aynı depoda, aynı günlerde yan yana duruyordu. (Bu commit'ler deponun herkese açık sürümünden önceki eski geçmişte kaldı; bugünkü geçmişte göremezsin.) Talimat şişmesi kötü niyetten değil, **iyi niyetin birikiminden** doğar ve ancak ölçülürse fark edilir: `wc -l AGENTS.md`.
 
 İkinci hata: ajanın zaten bildiği genel iyi pratikleri yazmak ("okunaklı kod yaz", "önce düşün"). Süzgeç şudur: *bu satır, ajanın **varsayılan** davranışından sapmayı mı anlatıyor?* Sapmıyorsa sil, çünkü ajan onu zaten biliyor. Sapıyorsa kalsın, ama tek satır artı tek işaretçi olsun.
 

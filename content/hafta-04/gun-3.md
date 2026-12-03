@@ -31,7 +31,7 @@ layers = ["ai_ogretmen.web", "ai_ogretmen.ai", "ai_ogretmen.service", "ai_ogretm
 
 Listede üstte olan alttakini kullanabilir; alttaki üsttekini **kullanamaz**. `web` içinde `from ai_ogretmen.repo import ...` satırı belirdiği an `lint-imports` kırmızı yanar. Bu, `./mvnw verify` sırasında ArchUnit'in *"Layer 'Repo' may only be accessed by ['Service', 'Ai']"* (Repo katmanına yalnız Service ve Ai erişebilir) demesiyle aynı şeydir.
 
-Eşleştirme böylece netleşir: `layers` ↔ `layeredArchitecture()`, `forbidden` ↔ `noClasses()...dependOnClassesThat()`, `independence` ↔ dilimlerin birbirine değmemesi. İki araç da aynı üç şeyi yapar: **kuralı koda çevirir**, **CI'da bloklar**, **ihlali isimle raporlar.**
+Eşleştirme böylece netleşir: `layers` ↔ `layeredArchitecture()`, `forbidden` ↔ `noClasses()...dependOnClassesThat()`, `independence` ↔ `slices()...should().notDependOnEachOther()` (dilimlerin birbirine hiç bağımlı olmaması; Gün 2'deki döngü yasağından daha katıdır). İki araç da aynı üç şeyi yapar: **kuralı koda çevirir**, **CI'da bloklar**, **ihlali isimle raporlar.**
 
 Bir fark not etmeye değer: ArchUnit derlenmiş sınıfları (bytecode) inceler, import-linter kaynak koddaki `import` satırlarını. Pratik sonuç: import-linter yalnız import ile kurulan bağımlılıkları görür; dinamik yükleme ile kaçış mümkündür. Yani araç ne kadar iyi olursa olsun, kaçış yolları hep kalır. Bu yüzden mekanik kural, kod incelemesinin yerine değil, **ona ek olarak** kurulur.
 

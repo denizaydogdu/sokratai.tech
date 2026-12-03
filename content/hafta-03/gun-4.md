@@ -17,12 +17,12 @@ Bugün ajanın işini **teslim etmeden önce denetlenmesini** sağlayan döngüy
 - **Aşırı mühendislik (over-engineering):** gerekmediği hâlde soyutlama, katman ve seçenek ekleyerek işi büyütmek.
 - **Kapsam sınırı (scope boundary):** inceleyiciye "neyi rapor etmeyeceğini" söyleyen cümle.
 
-Bu, Hafta 1 Gün 4'teki **"yapan ≠ yargılayan"** ilkesinin pratik hâlidir. Görünürde bir çelişki var: "ajan kendi ödevini notlandıramaz" demiştik, şimdi kendi işini denetlettiriyoruz. Aslında çelişki yok: orada yasaklanan, ajanın **kendi işini öznel olarak övmesiydi** ("bence çok iyi oldu"). Burada denetim **dışarıdan verilmiş nesnel kriterlere** (ya da ayrı bir ajana) karşı yapılıyor. Ölçüt ajanın kendi kanısı değil, listenin kendisi.
+Bu, Hafta 1 Gün 4'teki **"yapan ≠ yargılayan"** ilkesinin pratik hâlidir. Görünürde bir çelişki var: "işi yapan ajan kendi işini yargılamasın" demiştik, şimdi kendi işini denetlettiriyoruz. Aslında çelişki yok: orada yasaklanan, ajanın **kendi işini öznel olarak övmesiydi** ("bence çok iyi oldu"). Burada denetim **dışarıdan verilmiş nesnel kriterlere** (ya da ayrı bir ajana) karşı yapılıyor. Ölçüt ajanın kendi kanısı değil, listenin kendisi.
 
 ### Somut örnek
 Bu projede döngünün nesnel ayağı hazır: `./mvnw verify` hem birim testleri hem `MimariTestleri`'ni çalıştırır. Yani "katman kuralı çiğnendi mi?" sorusunun cevabını **kimse yorumlamaz**, komut söyler. İnceleme döngüsü bunun üstüne kurulur:
 
-- **Tur 1:** Ajan `yuzde` alanını ekler, `./mvnw verify` çalıştırır → ArchUnit kırmızı: hesap `web` katmanında.
+- **Tur 1:** Ajan `yuzde` alanını ekler, `./mvnw verify` çalıştırır → ArchUnit kırmızı: `web/ProgramController` görev sayılarını okumak için doğrudan `repo/IlerlemeRepo`'ya erişmiş, oysa katman kuralı web'in repo'ya erişmesini yasaklar.
 - **Tur 2:** Hesabı `service/IlerlemeService`'e taşır, tekrar çalıştırır → yeşil.
 - **Tur 3:** Şimdi *makinenin göremediği* kısım gelir. Ayrı bir inceleyici ajana PR'ı verirsin ve şu listeye karşı denetletirsin: **doğruluk** (0 görevli günde sıfıra bölme var mı?), **güvenlik** (yanıtta sızan bilgi var mı?), **dış sözleşme** (var olan bir API alanı silinmiş veya adı değişmiş mi?), **test** (yeni davranışın testi var mı?).
 - İnceleyicinin prompt'unda tek satırlık sınır bulunur: *"Yalnız doğruluğu, güvenliği veya gereksinimleri etkileyen bulguları işaretle. Stil ve tercih meselelerini raporlama."*
