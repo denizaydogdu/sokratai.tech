@@ -359,7 +359,8 @@ body.oku-acik { overflow: hidden; }
 .calisma-cip { margin-left: auto; font-size: 11px; font-family: var(--mono); color: var(--primary);
   background: var(--primary-soft); border-radius: 999px; padding: 3px 10px; }
 .calisma-gorev { font-size: 19px; line-height: 1.4; color: var(--paper); margin: 0 0 14px; font-weight: 700; }
-.calisma-baglam { margin: 0 0 16px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(24,99,153,.04); padding: 0 14px; }
+.calisma-yonerge { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: var(--paper); }
+.calisma-baglam { margin: 16px 0 0; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(24,99,153,.04); padding: 0 14px; }
 .calisma-baglam summary { cursor: pointer; padding: 11px 0; font-size: 12.5px; font-weight: 600; color: var(--cyan); list-style: none; }
 .calisma-baglam summary::-webkit-details-marker { display: none; }
 .calisma-baglam summary::before { content: "▸ "; }

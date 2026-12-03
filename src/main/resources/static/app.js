@@ -1302,18 +1302,10 @@ function calismaGorunumuAc(taslak) {
   kart.appendChild(bas);
   kart.appendChild(el("h3", "calisma-gorev", gv.metin)); // el() → textContent (XSS-güvenli)
 
-  // BAĞLAM: workspace takeover o günün dersini gizliyor → görevin "neye göre" olduğunu burada hatırlat.
-  if (gv.g && gv.g.dersHtml) {
-    const bag = el("details", "calisma-baglam");
-    bag.open = true;
-    bag.appendChild(el("summary", null, "📎 Görevin dayandığı konu: bu günün dersi"));
-    const ic = el("div", "calisma-baglam-ic");
-    ic.innerHTML = gv.g.dersHtml; // güvenilir backend HTML'i
-    disBaglantilariAyarla(ic);
-    ic.addEventListener("click", kaynakBaglantisiTikla);
-    bag.appendChild(ic);
-    kart.appendChild(bag);
-  }
+  // NE YAZACAĞINI SÖYLE: ziyaretçi dersi zaten okuyup geldi; burada dersi yeniden basmak yerine yazmaya yönlendir.
+  kart.appendChild(el("p", "calisma-yonerge", "Ne yazacaksın? Yukarıdaki görevin cevabını aşağıdaki kutuya kendi "
+      + "cümlelerinle yaz. Görev bir liste istiyorsa her maddeyi ayrı satıra yaz. Kısa ve somut olması yeterli; "
+      + "emin olamazsan dersi en alttan açıp yeniden bakabilirsin."));
 
   // Kullanıcıyı butonlara YÖNLENDİR: terim/görev anlaşılmadıysa ne yapacağını söyle.
   // Soruyu aç / örnek cevap sunucu AI'ı ister (/api/aciklama, /api/ornek): sitede kapalı, düğmeler de yok.
@@ -1321,7 +1313,7 @@ function calismaGorunumuAc(taslak) {
 
   const ta = el("textarea", "calisma-girdi");
   ta.id = "calisma-girdi";
-  ta.placeholder = "Her maddeyi yeni satıra yaz…";
+  ta.placeholder = "Cevabını buraya yaz…";
   ta.rows = 9;
   ta.maxLength = 20000; // sunucudaki üst sınır (GirdiSiniri) ile aynı
   if (taslak) ta.value = taslak;
@@ -1355,6 +1347,18 @@ function calismaGorunumuAc(taslak) {
     gonderBtn.type = "button";
     gonderBtn.addEventListener("click", () => calismaDegerlendir(ta, gonderBtn, sonuc));
     kart.append(gonderBtn, sonuc);
+  }
+
+  // DERS: yalnız hatırlatma için, kapalı ve en altta (yazma alanını aşağı itmesin); istenirse açılır.
+  if (gv.g && gv.g.dersHtml) {
+    const bag = el("details", "calisma-baglam");
+    bag.appendChild(el("summary", null, "📖 Bu günün dersini yeniden görmek istersen aç"));
+    const ic = el("div", "calisma-baglam-ic");
+    ic.innerHTML = gv.g.dersHtml; // güvenilir backend HTML'i
+    disBaglantilariAyarla(ic);
+    ic.addEventListener("click", kaynakBaglantisiTikla);
+    bag.appendChild(ic);
+    kart.appendChild(bag);
   }
 
   panel.appendChild(kart);
@@ -1920,9 +1924,9 @@ function atolyeCiz(kategoriler) {
   const kat = kategoriler[durum.atolyeKat];
   if (kat.aciklama) panel.appendChild(el("p", "atolye-kat-aciklama", kat.aciklama));
   if (kat.girisHtml) { // bölümün girişi: "Bu bölümde ne öğreneceksin?" + sözlük (Faz 19)
+    // kapalı gelir: alıştırma kartlarını aşağı itmesin; her kartın "Görev" bölümü ne yazılacağını zaten söyler
     const giris = el("details", "atolye-giris");
-    giris.open = true;
-    giris.appendChild(el("summary", null, "Bu bölüme giriş ve sözlük"));
+    giris.appendChild(el("summary", null, "📖 Bu bölüme giriş ve sözlük (okumak istersen aç)"));
     giris.appendChild(atolyeHtml(kat.girisHtml, "atolye-giris-ic atolye-md"));
     panel.appendChild(giris);
   }

@@ -1154,6 +1154,22 @@ class OnYuzDavranisTest {
         sayfa.locator(".calisma-kart").waitFor();
     }
 
+    /** Yazma ekranı yazmaya odaklı: ne yazılacağı söylenir, ders yeniden basılmaz (kapalı, en altta, istenirse açılır). */
+    @Test
+    void yazGoreviEkraniYonergeGosterirDersKapaliVeEnAltta() {
+        birinciGunYazGoreviniAc();
+        assertThat(sayfa.locator(".calisma-yonerge").textContent()).contains("Ne yazacaksın?");
+        var ders = sayfa.locator(".calisma-baglam");
+        assertThat(ders.count()).isEqualTo(1);
+        assertThat(ders.getAttribute("open")).as("ders kapalı gelir").isNull();
+        assertThat(sayfa.locator(".calisma-baglam-ic").isVisible()).isFalse();
+        Object sonda = sayfa.evaluate("() => document.querySelector('.calisma-kart').lastElementChild"
+                + ".classList.contains('calisma-baglam')");
+        assertThat(sonda).as("ders, yazma alanından ve düğmelerden sonra gelir").isEqualTo(true);
+        ders.locator("summary").click();
+        assertThat(sayfa.locator(".calisma-baglam-ic").isVisible()).as("istenirse açılır").isTrue();
+    }
+
     /** Sitede yaz görevi artık "Yaptım ✓" değil: çalışma alanı açılır, cevap sunucuda saklanır ve geri gelir. */
     @Test
     void sitedeYazGoreviCalismaAlaniAcarKaydetIsaretlerKayitliCevapGeriGelir() {
@@ -1216,12 +1232,17 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
-    /** Atölye: bölümün giriş bloğu (sözlük) görünür; ham **kalın** / ters tırnak işaretleri görünmez. */
+    /** Atölye: bölümün giriş bloğu (sözlük) kapalı gelir (alıştırmaları aşağı itmez), açılınca görünür;
+     *  ham **kalın** / ters tırnak işaretleri görünmez. */
     @Test
     void atolyeGirisBloguVeVurgularCizilir() {
         anaSayfa("/");
         atolyeAc();
         var giris = sayfa.locator(".atolye-giris");
+        assertThat(giris.getAttribute("open")).as("giriş kapalı gelir").isNull();
+        assertThat(sayfa.locator(".atolye-giris-ic").isVisible()).isFalse();
+        giris.locator("summary").click();
+        assertThat(sayfa.locator(".atolye-giris-ic").isVisible()).as("istenirse açılır").isTrue();
         assertThat(giris.textContent()).contains("Bu bölümde ne öğreneceksin?").contains("Önce sözlük.");
         assertThat(giris.locator("strong").count()).isGreaterThan(0);
         var ilkKart = sayfa.locator(".atolye-kart").first();
