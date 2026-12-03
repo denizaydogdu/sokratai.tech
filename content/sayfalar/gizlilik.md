@@ -1,7 +1,7 @@
 ---
 baslik: "Gizlilik"
 aciklama: "SokratAI hangi verileri tutar, nerede ve ne kadar süre: ziyaretçi çerezi, sunucudaki ilerleme, AI sohbeti, Google Analytics ve verini Sıfırla ile silme."
-tarih: "2026-12-02"
+tarih: "2026-12-03"
 ---
 
 > Bu metin sitenin verileri nasıl işlediğini anlatır; hukuki danışmanlık değildir.
@@ -36,6 +36,9 @@ Bir şey kaydettiğin andan itibaren sunucudaki veritabanında, çerezdeki kimli
 tutulur:
 
 - İşaretlediğin görevler ve quiz sonuçların (puan ve verdiğin cevaplar).
+- Yaz görevlerinde yazıp kaydettiğin cevaplar. Her görev için son kaydettiğin metin tutulur; böylece görevi
+  yeniden açtığında yazdığın yerinde durur. Cevabını AI öğretmene değerlendirttiysen, değerlendirme (puan ve geri
+  bildirim) de aynı cevabın yanında saklanır.
 - AI öğretmenle yaptığın sohbetler: senin mesajların ve AI'ın cevapları, hafta hafta. Bunlar sayfayı yeniden
   açtığında sohbete kaldığın yerden devam edebilmen için saklanır.
 - AI öğretmenin senin hakkında tuttuğu kısa notlar. AI, sohbette her dört mesajında bir, neyi anladığını ve
@@ -58,8 +61,8 @@ gibi sakla, kimseyle paylaşma, herkese açık bir yere (ör. GitHub) yazma.
 
 - **Nerede:** Veriler sitenin veritabanında ve sunucunun veri diskinde tutulur. Sunucu, Almanya'daki bir veri
   merkezinde çalışır (Hostinger).
-- **Ne kadar:** 180 gün boyunca hiç gelmezsen, kimliğine bağlı **bütün** veriler (ilerleme, quiz, sohbetler,
-  AI notları, AI kullanım kaydı ve ziyaretçi kaydı) silinir. Silme işi her gece otomatik çalışır. Beklemek
+- **Ne kadar:** 180 gün boyunca hiç gelmezsen, kimliğine bağlı **bütün** veriler (ilerleme, quiz, yazdığın
+  cevaplar ve değerlendirmeleri, sohbetler, AI notları, AI kullanım kaydı ve ziyaretçi kaydı) silinir. Silme işi her gece otomatik çalışır. Beklemek
   istemiyorsan **Sıfırla** düğmesi aynı verileri hemen siler (bkz. 6. bölüm).
 - **Yedekler:** Şu an veritabanının ayrı bir yedeği alınmıyor; veriler yalnız bu sunucuda durur. Bu yüzden
   silinen veri geri getirilemez.
@@ -79,8 +82,8 @@ AI öğretmeni kullanmak isteğe bağlıdır. Kullanırsan kendi OpenRouter anah
 
 - Anahtarın yalnız senin tarayıcında saklanır. **Bu cihazda hatırla** işaretliyse tarayıcı kapanıp açılsa da
   kalır (`localStorage`). İşaretli değilse sekmeyi kapatınca silinir (`sessionStorage`).
-- Anahtar yalnız AI öğretmene mesaj gönderdiğinde, o isteğin içinde sunucumuza gelir. Sunucu onu o mesajı
-  OpenRouter'a iletmek için kullanır ve unutur. Anahtar veritabanına, dosyaya ya da loglara **yazılmaz.**
+- Anahtar yalnız AI öğretmene mesaj gönderdiğinde ya da bir yaz görevindeki cevabını değerlendirttiğinde, o
+  isteğin içinde sunucumuza gelir. Sunucu onu o isteği OpenRouter'a iletmek için kullanır ve unutur. Anahtar veritabanına, dosyaya ya da loglara **yazılmaz.**
 - **OpenRouter ile bağlan** düğmesini kullanırsan OpenRouter'ın sayfasına gidersin. Dönüşte anahtarı senin
   tarayıcın doğrudan OpenRouter'dan alır; bu adımda anahtar sunucumuzdan geçmez.
 - İstediğin an sohbet panelindeki **Anahtarı kaldır** düğmesiyle anahtarı bu tarayıcıdan silebilirsin.
@@ -98,11 +101,26 @@ OpenRouter bu isteği, seçilen modelin sağlayıcısına (şu an Anthropic) ile
 gizlilik kuralları geçerlidir; verinin orada nasıl işlendiği ve saklandığı onların politikasına bağlıdır:
 [OpenRouter Gizlilik Politikası](https://openrouter.ai/privacy). Sohbete kişisel ya da gizli bilgi yazma.
 
+**Yaz görevini değerlendirtirsen ne gider?**
+
+Cevabını yalnız kaydedersen (**Kaydet ve işaretle**) hiçbir yere gitmez, yalnız sunucumuzda saklanır.
+**Cevabımı AI öğretmene değerlendirt** düğmesine basarsan sunucumuz şunları senin anahtarınla OpenRouter'a
+gönderir:
+
+- yazdığın cevap ve görevin metni,
+- o haftanın ve günün ders metni ile ilgili kaynak metinleri,
+- o haftadaki ilerlemenin kısa özeti,
+- AI öğretmenin senin hakkındaki notları.
+
+Ardından AI öğretmen, değerlendirmeyi de hesaba katarak senin hakkındaki notlarını günceller; bu ikinci bir
+istektir ve o da senin anahtarınla yapılır. Yukarıdaki OpenRouter ve sağlayıcı kuralları burada da geçerlidir.
+Cevabına kişisel ya da gizli bilgi yazma.
+
 Çerezdeki kimliğin, ilerleme kodun ya da adın OpenRouter'a gönderilmez. Ücret senin OpenRouter hesabına
 yazılır.
 
-**AI bir programdır ve yanılabilir.** AI öğretmen insan değildir. Cevaplarını ders metinleriyle ve kendi
-aklınla sına.
+**AI bir programdır ve yanılabilir.** AI öğretmen insan değildir. Cevaplarını ve verdiği puanları ders
+metinleriyle ve kendi aklınla sına.
 
 ## 4. Google Analytics
 
@@ -139,7 +157,7 @@ bilgisayarda **Bu cihazda hatırla**'yı işaretlememek.
 ## 5. Tarayıcında tutulanlar
 
 Çerezlerin dışında site, tarayıcının kendi deposuna (`localStorage` ve `sessionStorage`) şunları yazar. Bunlar
-sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla gider).
+sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla ve değerlendirme isteğiyle gider).
 
 | Ad | Nerede | Ne için |
 |---|---|---|
@@ -151,8 +169,8 @@ sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla gider).
 ## 6. Verilerini nasıl silersin?
 
 - **Sıfırla:** Üst bardaki **Sıfırla** düğmesi bu tarayıcıya bağlı her şeyi sunucudan hemen siler:
-  ilerlemeni, quiz sonuçlarını, sohbetlerini, AI öğretmenin senin hakkındaki notlarını, AI kullanım kaydını ve
-  ziyaretçi kaydını (kimlik ve tarihler). Aynı ilerleme kodunu başka bir tarayıcıda da kullanıyorsan oradaki
+  ilerlemeni, quiz sonuçlarını, yazdığın cevapları ve değerlendirmelerini, sohbetlerini, AI öğretmenin senin
+  hakkındaki notlarını, AI kullanım kaydını ve ziyaretçi kaydını (kimlik ve tarihler). Aynı ilerleme kodunu başka bir tarayıcıda da kullanıyorsan oradaki
   ilerleme de silinir, çünkü ikisi aynı kayda bağlıdır. Çerez tarayıcında kalır: sıfırladıktan sonra ilk kez bir
   şey kaydettiğinde yeni, boş bir kayıt açılır. Yedek alınmadığı için silinen veri geri getirilemez.
 - **Anahtarı kaldır:** Sohbet panelindeki düğme, OpenRouter anahtarını bu tarayıcıdan siler.
@@ -172,4 +190,4 @@ anahtarını yazma.**
 
 Site değiştikçe bu metin de güncellenir. Önemli bir değişiklik olursa tarihi aşağıda yenilenir.
 
-Son güncelleme: 2026-12-02
+Son güncelleme: 2026-12-03
