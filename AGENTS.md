@@ -59,6 +59,7 @@
 - Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0021) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–15, 17; beklemede: Faz 16)
 - Müfredat: content/ (frontmatter'lı md) · Prompt şablonları: prompts/
 - Öğrenci hafızası (Faz 2, AI yazar): data/hafiza/ (git dışı)
+- Güvenlik ve tehdit modeli, bilinçli kabul edilen riskler: docs/SECURITY.md
 - Borç listesi: docs/tech-debt-tracker.md
 - Oturum defterleri: thoughts/ledgers/ (git DIŞI — sunucu/SSH ayrıntısı içerir; /clear öncesi güncellenir)
 - İkinci beyin (git dışı): `~/Documents/Obsidian Vault/AI ÖĞRETMEN/` — kurallar:

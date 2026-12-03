@@ -12,5 +12,9 @@
 - [x] **18.2 Düzeltme (2026-12-03):** 31 olgu düzeltmesi (bağımsız doğrulamayla) + 106 anlatım düzeltmesi (betikle, `önce` metni birebir eşleşenler) + inceleme ajanının 9 bulgusu; 58 dosya, yalnız cümle değişimi (görev/quiz/başlık/kod aynı). Açık: Hafta 2 Gün 5 "insan bulur, ajan düzeltir" (yazar niyeti bekleniyor).
   Eski plan: haftalık fazlar, en sorunlu haftalardan başlayarak; her faz olgu kontrolü + yapı denetimi
   (görev listesi, quiz, kod blokları değişmez) + `IcerikYazimKurallariTest`, sonra yayın.
-- [ ] **18.3 Kaynak metinleri:** aynı standartla ölçüm; en kötüler düzeltilir (baştan yazım yalnız gerekirse).
+- [x] **18.3 Kaynak metinleri (2026-12-03):** 49 metin ölçüldü (3 ajan, puan 3–5/5; baştan yazım gerekmedi): 135 bulgu,
+  30 olgu hatası. 30 olgu + 8 ortak konu (trigonometri örneği → Java geliştiricisi, availability = "kullanılabilirlik
+  (availability)", radar Hold → Caution/dikkat, Assess = "araştır", yazarın kişisel kurulumu depoya ait gibi anlatılmaz,
+  kırık bağlantılar, doğrulanamayan ICML iddiası kaldırıldı) + 91 anlatım düzeltmesi + bağımsız incelemenin 12 bulgusu.
+  Hafta 2 Gün 5 niyeti metinden çıkarıldı (doğru iş bölümü: insan bulur, ajan düzeltir); AGENTS.md haritasına SECURITY.md.
 - [ ] **18.4 Prompt Atölyesi:** ölçüm + sorunlu alıştırmalar.

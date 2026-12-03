@@ -66,6 +66,7 @@ istediğinden emin değilsen dokunma, not düş.
 | trade-off | ödünleşim (trade-off): bir şeyi kazanırken başka bir şeyden vazgeçmek |
 | coupling / cohesion | bağlaşım (coupling) / uyum (cohesion) |
 | latency | gecikme (latency) |
+| availability | kullanılabilirlik (availability): sistemin istenince çalışır durumda olması |
 | retry | yeniden deneme (retry) |
 | hash | hash (özet değeri) |
 | migration | migration (veritabanı şema değişikliği) |
