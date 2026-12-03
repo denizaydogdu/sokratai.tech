@@ -37,7 +37,7 @@ class OgretmenMcpKaynaklariTest {
         when(kaynak.liste()).thenReturn(List.of(
                 new Kaynak("dip", "Dependency Injection", "Fowler", "2004", "u", List.of(1), null)));
         when(atolye.kategoriler()).thenReturn(List.of(
-                new AtolyeKategori("temel", "Temel Yapı", "açıklama", List.of())));
+                new AtolyeKategori("temel", "Temel Yapı", "açıklama", "", List.of())));
     }
 
     static String metin(ReadResourceResult r) {

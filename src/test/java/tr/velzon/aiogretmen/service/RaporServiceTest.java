@@ -60,7 +60,7 @@ class RaporServiceTest {
         when(quizSonucRepo.findByKullaniciIdAndHaftaOrderByTarihDesc(anyString(), anyInt())).thenReturn(List.of(
                 new QuizSonucKaydi(1L, "yerel", 1, "STATIK", 80, null, Instant.now())));
         when(gonderimRepo.findByKullaniciIdAndHaftaOrderByTarihDesc(anyString(), anyInt())).thenReturn(List.of(
-                new Gonderim(1L, "yerel", 1, 1, "OZET", "özet içeriği", "{\"puan\":65}", 65, Instant.now())));
+                new Gonderim(1L, "yerel", 1, 1, "OZET", "özet içeriği", "{\"puan\":65}", 65, Instant.now(), null, null)));
         when(sohbetRepo.findByKullaniciIdAndHaftaOrderByTarihAsc(anyString(), anyInt())).thenReturn(List.of(
                 new SohbetMesaji(1L, "yerel", 1, "USER", "harness nedir", Instant.now())));
         when(aiClient.cagir(any())).thenReturn(new AiYanit("# Hafta 1 Raporu\n## Güçlü yönler\n- iyi", 100, 200, "m"));

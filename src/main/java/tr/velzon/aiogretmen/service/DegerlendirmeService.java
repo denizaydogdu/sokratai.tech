@@ -67,6 +67,23 @@ public class DegerlendirmeService {
         Gonderim gonderim = gonderimRepo.save(
                 Gonderim.yeni(kullaniciBaglami.aktifKullanici(), hafta, gun, tur, icerik));
 
+        Degerlendirme d = rubrikleDegerlendir(sistem, tur, icerik, gorevMetni);
+        gonderim = gonderimRepo.save(gonderim.degerlendirildi(jsonYaz(d), d.puan()));
+
+        hafizayaIsle(hafta, tur, icerik, d);
+
+        return new Sonuc(gonderim.id(), d);
+    }
+
+    /**
+     * Yalnız rubrikli AI değerlendirmesi (kayıt yok): bozuk JSON'da 1 düzeltme çağrısı, yine bozuksa ham metinle zarif
+     * düşüş. Faz 19: sitede görev cevabı ({@link GorevDegerlendirmeService}) da bunu kullanır.
+     */
+    public Degerlendirme rubrikleDegerlendir(int hafta, Integer gun, String tur, String icerik, String gorevMetni) {
+        return rubrikleDegerlendir(baglamServisi.sistemBaglami(hafta, gun), tur, icerik, gorevMetni);
+    }
+
+    private Degerlendirme rubrikleDegerlendir(String sistem, String tur, String icerik, String gorevMetni) {
         String istekMetni = promptFactory.doldur("degerlendirme",
                 Map.of("tur", tur, "icerik", icerik, "gorev", gorevBolumu(gorevMetni)));
 
@@ -89,14 +106,13 @@ public class DegerlendirmeService {
                 sonuc = Optional.of(Degerlendirme.hamMetinden(duzeltme.metin())); // zarif düşüş
             }
         }
+        return sonuc.get();
+    }
 
-        Degerlendirme d = sonuc.get();
-        gonderim = gonderimRepo.save(gonderim.degerlendirildi(jsonYaz(d), d.puan()));
-
+    /** Değerlendirmeyi öğrenci hafızasına işler (hata yutulur, akış etkilenmez: {@link HafizaService#guncelle}). */
+    public void hafizayaIsle(int hafta, String tur, String icerik, Degerlendirme d) {
         hafizaService.guncelle(hafta, "DEGERLENDIRME",
                 "Öğrencinin gönderimi (%s):\n%s\n\nÖğretmen değerlendirmesi:\n%s".formatted(tur, icerik, jsonYaz(d)));
-
-        return new Sonuc(gonderim.id(), d);
     }
 
     /**

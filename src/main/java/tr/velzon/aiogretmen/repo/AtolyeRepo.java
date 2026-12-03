@@ -25,6 +25,7 @@ import java.util.stream.Stream;
  * "# &lt;id&gt; | &lt;teknik&gt; | ai:&lt;true|false&gt;" satırıyla başlar; ardından
  * "## Görev", "## Kötü örnek" (opsiyonel), "## İpucu", "## İdeal çözüm", "## Neden" bölümleri.
  * Bölüm içeriği bir sonraki "## " ya da "# " başlığına kadardır (kod fence dahil, çok satırlı).
+ * İlk alıştırmadan önceki gövde ("Bu bölümde ne öğreneceksin?" + sözlük) kategorinin {@code giris}'idir (Faz 19).
  */
 @org.springframework.stereotype.Repository
 public class AtolyeRepo {
@@ -74,21 +75,28 @@ public class AtolyeRepo {
             throw new UncheckedIOException("dosya okunamadı: " + dosya, e);
         }
         Map<String, String> fm = new HashMap<>();
-        int bas = frontmatterOku(satirlar, fm);
-        List<AtolyeAlistirma> alistirmalar = alistirmalariParse(satirlar, bas);
+        int bas = frontmatterOku(satirlar, fm, dosya);
+        List<String> giris = new ArrayList<>();
+        List<AtolyeAlistirma> alistirmalar = alistirmalariParse(satirlar, bas, giris);
         return new AtolyeKategori(
                 fm.getOrDefault("slug", ""),
                 fm.getOrDefault("baslik", ""),
                 fm.getOrDefault("aciklama", ""),
+                String.join("\n", giris).strip(),
                 alistirmalar);
     }
 
-    /** "---" ile çevrili frontmatter'ı fm'e yazar; gövdenin başladığı satır indeksini döner. */
-    private static int frontmatterOku(List<String> satirlar, Map<String, String> fm) {
+    /**
+     * "---" ile çevrili frontmatter'ı fm'e yazar; gövdenin başladığı satır indeksini döner. Açılıp kapanmayan
+     * frontmatter sessizce boş kategori olmaz: açılışta {@link IllegalStateException} (dosya adıyla).
+     * {@code Onbilgi} burada kullanılmadı: o kapanışsız frontmatter'ı gövde sayar (sessiz) ve tırnak atar; atölye
+     * değerlerinin bugünkü hâli değişmesin, hata hızlı ve dosyaya özgü olsun.
+     */
+    private static int frontmatterOku(List<String> satirlar, Map<String, String> fm, Path dosya) {
         int i = 0;
-        if (!satirlar.isEmpty() && satirlar.get(0).equals("---")) {
+        if (!satirlar.isEmpty() && satirlar.get(0).strip().equals("---")) {
             i = 1;
-            while (i < satirlar.size() && !satirlar.get(i).equals("---")) {
+            while (i < satirlar.size() && !satirlar.get(i).strip().equals("---")) {
                 String satir = satirlar.get(i);
                 int ayrac = satir.indexOf(':');
                 if (ayrac > 0) {
@@ -96,12 +104,17 @@ public class AtolyeRepo {
                 }
                 i++;
             }
+            if (i >= satirlar.size()) {
+                throw new IllegalStateException("Atölye dosyasında frontmatter kapanmamış (\"---\" yok): "
+                        + dosya.getFileName());
+            }
             i++; // kapanış "---"
         }
         return i;
     }
 
-    private static List<AtolyeAlistirma> alistirmalariParse(List<String> satirlar, int basla) {
+    /** @param giris ilk alıştırma başlığından önceki satırlar buraya eklenir (giriş bloğu) */
+    private static List<AtolyeAlistirma> alistirmalariParse(List<String> satirlar, int basla, List<String> giris) {
         List<AtolyeAlistirma> sonuc = new ArrayList<>();
         String id = null, teknik = null;
         boolean aiDegerlendir = false;
@@ -126,7 +139,7 @@ public class AtolyeRepo {
                     aktifBolum = null;
                     continue;
                 }
-                if (satir.startsWith("## ")) {
+                if (satir.startsWith("## ") && id != null) { // girişteki "## " başlık girişin parçasıdır
                     aktifBolum = satir.substring(3).strip();
                     if (bolumler != null) {
                         bolumler.put(aktifBolum, new ArrayList<>());
@@ -136,6 +149,8 @@ public class AtolyeRepo {
             }
             if (aktifBolum != null && bolumler != null) {
                 bolumler.get(aktifBolum).add(satir);
+            } else if (id == null) {
+                giris.add(satir); // ilk alıştırmadan önce: giriş bloğu (### başlıklar ve kod fence'i dahil)
             }
         }
         if (id != null) {

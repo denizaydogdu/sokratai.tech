@@ -487,10 +487,17 @@ body.oku-acik { overflow: hidden; }
   text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
 .atolye-etiket.kotu { color: var(--red); }
 .atolye-bolum-ic { font-size: 14px; line-height: 1.6; color: var(--paper); }
-.atolye-p { margin: 4px 0; white-space: pre-wrap; }
-.atolye-kod { background: rgba(16,24,40,.05); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
-  padding: 10px 12px; margin: 6px 0; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; }
-.atolye-kod code { font-family: var(--mono); white-space: pre; }
+.atolye-md p { margin: 4px 0; }
+.atolye-md ul, .atolye-md ol { margin: 4px 0; padding-left: 20px; }
+.atolye-md h3, .atolye-md h4 { margin: 8px 0 4px; font-size: 1em; }
+.atolye-md code { font-family: var(--mono); font-size: .92em; }
+.atolye-md pre { background: rgba(16,24,40,.05); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+  padding: 10px 12px; margin: 6px 0; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+.atolye-md pre code { white-space: pre; }
+.atolye-giris { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+.atolye-giris > summary { cursor: pointer; font-weight: 600; }
+.calisma-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ai-degerlendirme-notu { margin: 8px 0 0; font-size: .85em; opacity: .75; }
 .atolye-kotu { border-left: 3px solid var(--red); background: rgba(190,68,51,.05); border-radius: var(--radius-sm);
   padding: 8px 12px; font-family: var(--mono); font-size: 13px; color: var(--paper); white-space: pre-wrap; }
 .atolye-girdi { width: 100%; min-height: 110px; resize: vertical; font-family: var(--sans); font-size: 14.5px;

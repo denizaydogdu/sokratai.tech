@@ -28,16 +28,17 @@ class SiteAyarlariTest {
     @Test
     void ayarYoksaVarsayilanlar() {
         calistirici.run(b -> assertThat(b.getBean(SiteAyarlari.class).hiz())
-                .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 20)));
+                .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 20, 5, 30)));
     }
 
     /** yml'deki {@code ${APP_SITE_HIZ_…:}} ortam değişkeni yoksa boş dize üretir → @DefaultValue. */
     @Test
     void bosDegerVarsayilanaDuser() {
         calistirici.withPropertyValues("app.site.hiz.yazma-dakika=", "app.site.hiz.sohbet-dakika=",
-                        "app.site.hiz.geri-yukle-saat=", "app.site.hiz.yeni-ziyaretci-saat=7")
+                        "app.site.hiz.geri-yukle-saat=", "app.site.hiz.yeni-ziyaretci-saat=7",
+                        "app.site.hiz.degerlendirme-dakika=", "app.site.hiz.cevap-dakika=12")
                 .run(b -> assertThat(b.getBean(SiteAyarlari.class).hiz())
-                        .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 7)));
+                        .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 7, 5, 12)));
     }
 
     @Test
@@ -113,11 +114,26 @@ class SiteAyarlariTest {
                 .run(b -> assertThat(b.getBean(SiteAyarlari.class).temelUrl()).isEqualTo("http://127.0.0.1:8090"));
     }
 
+    /** Geçerli port ve çok etiketli ana makine kabul edilir (sıkılaştırma bunları düşürmemeli). */
+    @Test
+    void gecerliPortVeEtiketlerKabulEdilir() {
+        assertThat(SiteAyarlari.temelUrlNormallestir("https://ornek.example:65535", false))
+                .isEqualTo("https://ornek.example:65535");
+        assertThat(SiteAyarlari.temelUrlNormallestir("https://a-b.c1.ornek.example:1/", false))
+                .isEqualTo("https://a-b.c1.ornek.example:1");
+        assertThat(SiteAyarlari.temelUrlNormallestir("http://localhost:8090", true)).isEqualTo("http://localhost:8090");
+    }
+
     /** Yol, sorgu, tırnak, şemasız adres → boş + WARN (canonical/sitemap'e keyfi metin girmesin). */
     @Test
     void gecersizTemelUrlBosSayilir(CapturedOutput cikti) {
         for (String kotu : new String[]{"ornek.example", "https://ornek.example/yol", "https://ornek.example?x=1",
-                "https://ornek\".example", "javascript:alert(1)", "ftp://ornek.example"}) {
+                "https://ornek\".example", "javascript:alert(1)", "ftp://ornek.example",
+                // Codex bulgusu: boş etiketli ana makine ve aralık dışı port
+                "https://...", "https://.ornek.example", "https://ornek..example", "https://ornek.example.",
+                "https://ornek.example:65536", "https://ornek.example:99999", "https://ornek.example:0",
+                "https://-ornek.example", "https://ornek-.example", "https://ornek.example#x",
+                "https://kisi@ornek.example", "https://ornek.example:"}) {
             assertThat(SiteAyarlari.temelUrlNormallestir(kotu, true)).as(kotu).isEmpty();
         }
         assertThat(cikti.getOut()).contains("APP_SITE_TEMEL_URL");

@@ -222,7 +222,9 @@ class SiteAcikDersSayfalariTest {
                 .contains("<h1>Gizlilik</h1>").contains("<li aria-current=\"page\">Gizlilik</li>")
                 .contains("hukuki danışmanlık değildir").contains("Almanya").contains("Hostinger")
                 .contains("Sıfırla").contains("ziyaretçi kaydın").contains("180 gün")
-                .contains("Anthropic").contains("Son güncelleme: 2026-12-02")
+                .contains("Anthropic").contains("Son güncelleme: 2026-12-03")
+                // Faz 19 (ADR-0022): yazılan cevaplar ve değerlendirme isteği
+                .contains("Yaz görevlerinde yazıp kaydettiğin cevaplar").contains("Yaz görevini değerlendirtirsen")
                 .contains("<table>");
         for (String html : List.of(hakkinda, gizlilik)) {
             assertThat(html).doesNotContain("DOĞRULAMA NOTLARI").doesNotContain("YAYINLANMAZ")
@@ -236,7 +238,7 @@ class SiteAcikDersSayfalariTest {
         JsonNode ld = jsonLd(gizlilik);
         assertThat(ld.path("url").asText()).isEqualTo(KOK + "/gizlilik");
         assertThat(ld.path("inLanguage").asText()).isEqualTo("tr");
-        assertThat(ld.path("dateModified").asText()).isEqualTo("2026-12-02");
+        assertThat(ld.path("dateModified").asText()).isEqualTo("2026-12-03");
 
         // rota/çerezsiz yol (config/TaramaYolu) ile yayımlanan sayfa listesi (AcikDersService) aynı
         assertThat(AcikDersService.BILGI_SAYFALARI.stream().map(AcikDersService::bilgiSayfasiYolu))
@@ -293,7 +295,7 @@ class SiteAcikDersSayfalariTest {
                 .contains("<loc>" + KOK + "/kutuphane</loc></url>")
                 // güven sayfalarında lastmod = frontmatter tarihi
                 .contains("<loc>" + KOK + "/hakkinda</loc><lastmod>2026-12-02</lastmod>")
-                .contains("<loc>" + KOK + "/gizlilik</loc><lastmod>2026-12-02</lastmod>");
+                .contains("<loc>" + KOK + "/gizlilik</loc><lastmod>2026-12-03</lastmod>");
     }
 
     @Test

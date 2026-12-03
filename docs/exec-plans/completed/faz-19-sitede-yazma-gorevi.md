@@ -1,6 +1,6 @@
 # Faz 19: Sitede "Yaz" görevi ve atölye görünümü
 
-- **Durum:** planlandı (2026-12-03); Faz 16'nın kod hattı bitince başlar (`app.js` ortak dosya).
+- **Durum:** bitti (2026-12-03). Karar: ADR-0022. Gizlilik metni taslağı kullanıcı onayı bekliyor.
 - **İstek (kullanıcı, 2026-12-03):** "'Yaz' görevi: sitede hâlâ yalnız 'Yaptım ✓' … yap". Dış incelemelerin en çok vurguladığı
   nokta: yazma görevlerinde cevap ne kaydediliyor ne değerlendiriliyor (ADR-0017 §6: sohbet dışı AI uçları sitede kapalı).
 
@@ -35,9 +35,20 @@
 
 ## Fazlar
 
-- [ ] 19.0 ADR-0022 + testler önce (site: kayıt, değerlendirme ziyaretçi anahtarıyla, anahtarsız 400/401 davranışı,
+- [x] 19.0 ADR-0022 + testler önce (site: kayıt, değerlendirme ziyaretçi anahtarıyla, anahtarsız 400/401 davranışı,
   hız sınırı, sahiplik, Sıfırla siler; atölye markdown XSS; giriş bloğu görünür)
-- [ ] 19.1 Sunucu: uçların site profili, `gonderim` kaydı/okuma, değerlendirmenin ziyaretçi anahtarı yolu
-- [ ] 19.2 Ön yüz: çalışma alanı sitede, kaydet/değerlendir düğmeleri, kayıtlı cevabı gösterme, atölye çizimi
-- [ ] 19.3 Gizlilik metni + README/ARCHITECTURE/AGENTS.md; qa-code-reviewer + Codex (güvenlik değişikliği: zorunlu)
-- [ ] 19.4 Yayın + canlı kontrol
+- [x] 19.1 Sunucu: uçların site profili, `gonderim` kaydı/okuma, değerlendirmenin ziyaretçi anahtarı yolu
+- [x] 19.2 Ön yüz: çalışma alanı sitede, kaydet/değerlendir düğmeleri, kayıtlı cevabı gösterme, atölye çizimi
+- [x] 19.3 Gizlilik metni + README/ARCHITECTURE/AGENTS.md; qa-code-reviewer + Codex (güvenlik değişikliği: zorunlu)
+- [x] 19.4 Yayın + canlı kontrol
+
+## Uygulama notları (2026-12-03)
+- Uçlar (yalnız site): `GET /api/gorev/cevap/{hafta}/{gun}/{gorevIndex}`, `POST /api/gorev/cevap` (kaydet + işaretle),
+  `POST /api/gorev/cevap/degerlendir` (ziyaretçi anahtarı şart). Görev metni müfredattan alınır.
+- Depolama: `gonderim.gorev_index` ve `gonderim.surum` (NULL'a izin veren, eklemeli), görev başına tek satır
+  (benzersiz `ux_gonderim_kullanici_gorev`; metin kaydı sürümle karşılaştır-ve-artır); yeniden kayıt eski
+  değerlendirmeyi düşürür. Sıfırla ve 180 gün/yetim temizliği zaten `gonderim`'i siliyordu (test eklendi).
+- Hız: `APP_SITE_HIZ_DEGERLENDIRME_DAKIKA` (5), `APP_SITE_HIZ_CEVAP_DAKIKA` (30), ziyaretçi başına.
+- Atölye: sunucuda `MarkdownCizici` (istemci biçimlendiricisi reddedildi: giriş bloğu liste/başlık içeriyor).
+- Codex bulgusu (aynı fazda kapandı): `AtolyeRepo` kapanmayan frontmatter'da dosya adıyla hata verir.
+- Gizlilik ve kılavuz metni kullanıcı onaylı (2026-12-03). Codex: 3 bulgu (zaman damgası yarışı, eşzamanlı kayıt, ilk kayıt yarışı) kapandı: sürüm sütunu + tekil indeks. 654 test, 48 Playwright.

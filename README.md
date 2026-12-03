@@ -231,9 +231,11 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
 - **"OpenRouter ile bağlan" (Faz 13, ADR-0021 testleriyle korunur):** anahtarı elle yapıştırmak yerine tek tıkla
   OpenRouter'a gidilir (OAuth PKCE); dönüşte anahtarı tarayıcı doğrudan OpenRouter'dan alır ve yalnız tarayıcıda
   saklar — sunucu anahtarı görmez. Elle yapıştırma kutusu kartın üstünde durur. Sol menü masaüstünde (>= 900px) açık gelir.
-- **Görevler:** anahtarı olmayan ziyaretçi görevleri **kendisi işaretler** ("Okudum ✓", "Yaptım ✓",
-  "Tartıştım ✓"); anahtarı olan oku ve tartış görevlerini isterse YZ öğretmenle geçer. Yaz görevi
-  sitede herkes için "Yaptım ✓" ile biter (YZ değerlendirmesi sitede yok). Sıra/kilit mantığı aynıdır.
+- **Görevler:** anahtarı olmayan ziyaretçi oku ve tartış görevlerini **kendisi işaretler** ("Okudum ✓",
+  "Tartıştım ✓"; yaz görevi "Kaydet ve işaretle" ile ya da görev kutusuyla biter); anahtarı olan oku ve tartış görevlerini isterse YZ öğretmenle geçer. Yaz görevi
+  sitede de yazma alanını açar (Faz 19, ADR-0022): "Kaydet ve işaretle" cevabı sunucuda saklar ve görevi
+  işaretler; anahtarı olan ayrıca "Cevabımı AI öğretmene değerlendirt" ile kendi anahtarıyla puan ve geri
+  bildirim alır. Sıra/kilit mantığı aynıdır.
 - **Herkes yalnız kendi verisini görür:** görev ilerlemesi, gönderimler, quiz sonuçları, sohbet,
   YZ kullanım sayacı ve öğrenci hafızası (ziyaretçi başına dizin). Yönetici paneli ve sıralama
   tablosu **yoktur**.
@@ -866,7 +868,8 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 > başlığında taşımalıdır; yoksa **403**. Veri uçları yalnız o ziyaretçinin verisini okur/yazar.
 > Sohbet dışındaki YZ uçları (`/api/degerlendir`, `/api/ornek`, `/api/aciklama`, `/api/quiz/uret`,
 > `/api/rapor/**`, `/api/atolye/degerlendir`), kitap uçları ve `/api/mulakat/**` sitede kayıtlı
-> değildir (404). `POST /api/sohbet` ziyaretçinin anahtarını `X-OpenRouter-Anahtar` başlığında ister
+> değildir (404). Tek istisna yaz görevi değerlendirmesidir (`POST /api/gorev/cevap/degerlendir`, ADR-0022):
+> yalnız sitede ve yalnız ziyaretçinin anahtarıyla. `POST /api/sohbet` ziyaretçinin anahtarını `X-OpenRouter-Anahtar` başlığında ister
 > (yoksa 400 `{"hata": …, "neden": "ANAHTAR_GEREKLI"}`, biçimsizse 400 `neden: "ANAHTAR_BICIMI"`);
 > OpenRouter anahtarı reddederse 401, kredi biterse 402, çok istekte 429 döner. Hız sınırı aşımı 429.
 
@@ -880,6 +883,13 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 | POST | `/api/gorev/durum` | Görevi istenen duruma ayarlar (idempotent; tekrar denemek sonucu değiştirmez) — gövde: `{hafta, gun, gorevIndex, tamamlandi}`; dört alan da zorunlu, eksikse 400; müfredatta olmayan görev 404 ve kayıt yazılmaz (Faz 15) |
 | POST | `/api/quiz/statik-sonuc` | Quiz sonucunu kaydeder — gövde: `{hafta, puan, detay, tur}` |
 | POST | `/api/sifirla` | Temiz başlangıç (bkz. Özellikler) |
+
+### Yaz görevi cevabı (`GorevCevapController`, yalnız site, Faz 19, ADR-0022)
+| Metot | Yol | Amaç |
+|---|---|---|
+| GET | `/api/gorev/cevap/{hafta}/{gun}/{gorevIndex}` | Bu ziyaretçinin kayıtlı cevabı: `{kayitli: false}` ya da `{kayitli: true, icerik, tarih, degerlendirme?}` |
+| POST | `/api/gorev/cevap` | "Kaydet ve işaretle": cevabı saklar (görev başına tek satır), görevi tamamlar; YZ yok. Gövde `{hafta, gun, gorevIndex, icerik}`; boş/20 000 karakterden uzun 400, müfredatta olmayan görev 404 |
+| POST | `/api/gorev/cevap/degerlendir` | Aynı gövde; `X-OpenRouter-Anahtar` ŞART (yoksa 400 `ANAHTAR_GEREKLI`, YZ çağrılmaz). Cevabı saklar, rubrikle değerlendirir (görev metni müfredattan), görevi tamamlar: `{degerlendirme, tamamlandi}` |
 
 ### YZ öğretmen (`OgretmenController`)
 | Metot | Yol | Amaç |
@@ -902,7 +912,7 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 ### Prompt Atölyesi (`AtolyeController`)
 | Metot | Yol | Amaç |
 |---|---|---|
-| GET | `/api/atolye` | Tüm kategoriler ve alıştırmalar |
+| GET | `/api/atolye` | Tüm kategoriler ve alıştırmalar; metinler sunucuda güvenli HTML (`girisHtml`, `gorevHtml`, `ipucuHtml`, `idealCozumHtml`, `nedenHtml`; Faz 19) |
 | POST | `/api/atolye/degerlendir` | Öğrenci prompt'unun YZ değerlendirmesi — `{alistirmaId, ogrenciPrompt}` |
 
 ### Kitap notları (`KitapController`, yalnız yerel mod)
@@ -1165,8 +1175,8 @@ yetkilidir) — ADR-0017.
 ./mvnw -Dtest='DegerlendirmeServiceTest#*' test # bir sınıfın tüm metotları (desen örneği)
 ```
 
-- `./mvnw clean verify` şu an **625 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
-  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **45 Playwright gerçek tarayıcı testi** koşar
+- `./mvnw clean verify` şu an **654 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
+  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **48 Playwright gerçek tarayıcı testi** koşar
   (`OnYuzDavranisTest`, ADR-0021; Chromium kurulu olmalı — kurulu değilse CI'da hata verir).
 - Testler katman katman düzenlenmiştir: `ai/` (prompt doldurma, JSON ayrıştırma, anlam araması),
   `repo/` (içerik ve atölye ayrıştırıcıları, kullanım sorguları, şema taşınabilirliği), `service/`
@@ -1277,6 +1287,7 @@ kayıtlıdır.
 | 0019 | Google Analytics 4 ve SEO | Çerez onay penceresi yok (kullanıcı kararı); ölçüm kimliği yalnız `APP_SITE_GA_OLCUM_KIMLIGI` ile, boşsa analitik kapalı; Google'a ziyaretçi kimliği/ilerleme kodu/sohbet/anahtar gitmez; `APP_SITE_TEMEL_URL` ile canonical + sitemap; `/api/**` `noindex`; CSP yalnız gerekli Google adreslerine genişler |
 | 0020 | Herkese açık JS'siz ders sayfaları ve `llms.txt` | `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>` sunucuda HTML (salt okunur, çerezsiz, mülakat HARİÇ), `/llms.txt`, `/llms-full.txt`, 112 adreslik sitemap; AI tarayıcılarına açık izin; sayfalar açılışta üretilir, gzip; SVG izin listesi süzgeci |
 | 0021 | Playwright ön yüz davranış testleri | Playwright for Java (`test` kapsamı) ile gerçek Chromium'da 14 test (`OnYuzDavranisTest`); profil `onyuz-testleri`, Docker derlemesi `-Donyuz.atla -Dmaven.test.skip=true`; kurulu tarayıcı yoksa CI'da hata; tech-debt #11 kapandı |
+| 0022 | Sitede "Yaz" görevi ve değerlendirme | Sitede yaz görevi çalışma alanını açar; "Kaydet ve işaretle" cevabı çereze bağlı saklar (`gonderim.gorev_index`); kendi anahtarı olan ziyaretçi cevabını değerlendirtebilir (ADR-0017 §6'nın tek istisnası, sunucu anahtarı yine okunmaz); yeni hız kovaları; atölye metni sunucuda güvenli HTML |
 
 ---
 
@@ -1394,11 +1405,11 @@ O tarayıcının önceki ilerlemesi birleştirilmez, üzerine geçilir. Kod şif
 paylaşma. Hiçbir görevi işaretlemeden alınan kod geri yüklenemez ("kayıtlı ilerleme bulunamadı").
 
 **(Site) Sohbet botu için anahtar şart mı? Maliyeti kim öder?**
-Hayır, sohbet isteğe bağlıdır; anahtarsız ziyaretçi görevleri "Okudum ✓ / Yaptım ✓ / Tartıştım ✓"
-düğmeleriyle kendisi işaretler. Sohbet etmek istersen openrouter.ai'de hesap aç, **harcama limiti
+Hayır, sohbet isteğe bağlıdır; anahtarsız ziyaretçi görevleri "Okudum ✓ / Tartıştım ✓" düğmeleriyle,
+yaz görevlerini de "Kaydet ve işaretle" ile kendisi işaretler. Sohbet etmek istersen openrouter.ai'de hesap aç, **harcama limiti
 koyarak** bir anahtar oluştur ve sohbet paneline yapıştır; maliyet senin OpenRouter hesabına yazılır.
 Anahtar tarayıcında durur ("Bu cihazda hatırla" işaretli değilse sekme kapanınca silinir), yalnız
-sohbet isteğiyle gönderilir ve sunucuda saklanmaz. "Anahtarın geçersiz" uyarısında anahtar silinir,
+sohbet ve yaz görevi değerlendirme istekleriyle gönderilir ve sunucuda saklanmaz. "Anahtarın geçersiz" uyarısında anahtar silinir,
 yenisini ekleyebilirsin.
 
 **(Site) Verilerimi nasıl silerim?**

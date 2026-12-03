@@ -35,11 +35,14 @@ public record SiteAyarlari(@DefaultValue List<String> izinliOriginler,
     /** GA4 web akışı ölçüm kimliği (eski UA-/AW- kimlikleri ve keyfi metin dışarıda kalır). */
     private static final Pattern GA_KIMLIGI = Pattern.compile("^G-[A-Z0-9]{4,20}$");
 
-    /** Yalnız https + ASCII ana makine (+ isteğe bağlı port, sondaki {@code /}); yol/sorgu/tırnak yok → HTML/XML-güvenli. */
-    private static final Pattern TEMEL_URL = Pattern.compile("^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$");
+    /**
+     * Kaba biçim: şema + ASCII ana makine (+ isteğe bağlı port, sondaki {@code /}); yol/sorgu/tırnak yok →
+     * HTML/XML-güvenli. Ana makine etiketleri ve port aralığı ayrıca {@link #temelUrlGecerli} ile denetlenir.
+     */
+    private static final Pattern TEMEL_URL = Pattern.compile("^(https?)://([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?/?$");
 
-    /** Yerel http denemesi ({@code guvenliCerez=false}) için http de kabul eden biçim. */
-    private static final Pattern TEMEL_URL_HTTP = Pattern.compile("^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$");
+    /** DNS etiketi: 1-63 karakter, harf/rakam/tire, tireyle başlamaz/bitmez. */
+    private static final Pattern ETIKET = Pattern.compile("^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$");
 
     public SiteAyarlari {
         gaOlcumKimligi = gaKimligiNormallestir(gaOlcumKimligi);
@@ -68,11 +71,47 @@ public record SiteAyarlari(@DefaultValue List<String> izinliOriginler,
         if (deger.isEmpty()) {
             return "";
         }
-        if (!(httpIzinli ? TEMEL_URL_HTTP : TEMEL_URL).matcher(deger).matches()) {
+        if (!temelUrlGecerli(deger, httpIzinli)) {
             log.warn("APP_SITE_TEMEL_URL geçersiz (beklenen biçim https://alan-adi, yol yok) — canonical/sitemap KAPALI");
             return "";
         }
         return deger.endsWith("/") ? deger.substring(0, deger.length() - 1) : deger;
+    }
+
+    /**
+     * Şema https (yerel denemede http de), ana makine boş etiketsiz geçerli DNS etiketlerinden (en çok 253 karakter;
+     * {@code https://...}, {@code a..b}, sondaki nokta yok), port yoksa ya da 1-65535; kullanıcı bilgisi, yol, sorgu,
+     * parça yok. {@link java.net.URI} çözümlemesiyle de çapraz denetlenir.
+     */
+    private static boolean temelUrlGecerli(String deger, boolean httpIzinli) {
+        java.util.regex.Matcher m = TEMEL_URL.matcher(deger);
+        if (!m.matches() || (!httpIzinli && !"https".equals(m.group(1)))) {
+            return false;
+        }
+        String host = m.group(2);
+        if (host.length() > 253) {
+            return false;
+        }
+        for (String etiket : host.split("\\.", -1)) {
+            if (!ETIKET.matcher(etiket).matches()) {
+                return false;
+            }
+        }
+        int port = -1;
+        if (m.group(3) != null) {
+            port = Integer.parseInt(m.group(3));
+            if (port < 1 || port > 65535) {
+                return false;
+            }
+        }
+        try {
+            java.net.URI uri = new java.net.URI(deger);
+            return host.equalsIgnoreCase(uri.getHost()) && uri.getPort() == port && uri.getRawUserInfo() == null
+                    && uri.getRawQuery() == null && uri.getRawFragment() == null
+                    && (uri.getRawPath() == null || uri.getRawPath().isEmpty() || "/".equals(uri.getRawPath()));
+        } catch (java.net.URISyntaxException e) {
+            return false;
+        }
     }
 
     /**
@@ -85,14 +124,19 @@ public record SiteAyarlari(@DefaultValue List<String> izinliOriginler,
      * @param sohbetDakika       sohbet mesajı / dakika / ziyaretçi
      * @param geriYukleSaat      ilerleme kodu geri yükleme / saat / IP
      * @param yeniZiyaretciSaat  yeni ziyaretçi satırı / saat / IP
+     * @param degerlendirmeDakika yaz görevi AI değerlendirmesi / dakika / ziyaretçi (Faz 19, ADR-0022)
+     * @param cevapDakika        yaz görevi cevap kaydı / dakika / ziyaretçi (Faz 19, ADR-0022)
      */
     public record Hiz(@DefaultValue("60") Integer yazmaDakika,
                       @DefaultValue("20") Integer sohbetDakika,
                       @DefaultValue("10") Integer geriYukleSaat,
-                      @DefaultValue("20") Integer yeniZiyaretciSaat) {
+                      @DefaultValue("20") Integer yeniZiyaretciSaat,
+                      @DefaultValue("5") Integer degerlendirmeDakika,
+                      @DefaultValue("30") Integer cevapDakika) {
 
         public Hiz {
-            for (Integer deger : new Integer[]{yazmaDakika, sohbetDakika, geriYukleSaat, yeniZiyaretciSaat}) {
+            for (Integer deger : new Integer[]{yazmaDakika, sohbetDakika, geriYukleSaat, yeniZiyaretciSaat,
+                    degerlendirmeDakika, cevapDakika}) {
                 if (deger == null || deger < 1) {
                     throw new IllegalArgumentException("app.site.hiz.* sınırları en az 1 olmalı");
                 }

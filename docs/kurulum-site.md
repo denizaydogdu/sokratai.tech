@@ -279,7 +279,8 @@ Sitede kota yok; AI maliyeti ziyaretçinin kendi anahtarına yazılır. Ziyaret�
 
 ### 7.6 Hız sınırları (bilgi)
 Aşımda 429 Türkçe mesaj döner: yazan istekler IP başına 60/dk, sohbet ziyaretçi başına 20/dk, ilerleme kodu
-geri yükleme IP başına 10/saat, yeni ziyaretçi IP başına 20/saat (varsayılanlar). Sayaçlar bellekte; restart
+geri yükleme IP başına 10/saat, yeni ziyaretçi IP başına 20/saat, yaz görevi AI değerlendirmesi ziyaretçi başına 5/dk,
+yaz görevi cevap kaydı ziyaretçi başına 30/dk (varsayılanlar; son ikisi Faz 19, ADR-0022). Sayaçlar bellekte; restart
 sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanır (sonra `systemctl restart`):
 
 | Değişken | Varsayılan | Anlamı |
@@ -288,6 +289,8 @@ sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanı
 | `APP_SITE_HIZ_SOHBET_DAKIKA` | 20 | sohbet mesajı / dakika / ziyaretçi |
 | `APP_SITE_HIZ_GERI_YUKLE_SAAT` | 10 | ilerleme kodu geri yükleme / saat / IP |
 | `APP_SITE_HIZ_YENI_ZIYARETCI_SAAT` | 20 | yeni ziyaretçi / saat / IP |
+| `APP_SITE_HIZ_DEGERLENDIRME_DAKIKA` | 5 | yaz görevi AI değerlendirmesi / dakika / ziyaretçi (Faz 19) |
+| `APP_SITE_HIZ_CEVAP_DAKIKA` | 30 | yaz görevi cevap kaydı / dakika / ziyaretçi (Faz 19) |
 
 **Tek NAT arkasında sınıf/ofis:** herkes aynı genel IP'den gelir, IP başına sınırlar bütün sınıfa paylaşılır
 (ör. 30 kişilik sınıf ilk derste 20 yeni ziyaretçiden sonra 429 alır). Böyle bir kullanım bekleniyorsa

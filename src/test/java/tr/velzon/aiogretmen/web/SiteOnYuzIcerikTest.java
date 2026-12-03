@@ -32,18 +32,51 @@ class SiteOnYuzIcerikTest {
         return n;
     }
 
-    /** Anahtar başlığı app.js'te tek yerde kurulur — başka bir uca sızmanın en ucuz bekçisi. */
+    /**
+     * Anahtar başlığı app.js'te tek yerde ({@code anahtarliBasliklar}) kurulur ve yalnız iki uca gider: sohbet ve
+     * (Faz 19, ADR-0022) yaz görevi değerlendirmesi. Başka bir uca sızmanın en ucuz bekçisi.
+     */
     @Test
     void anahtarBasligiTekCagriNoktasinda() throws IOException {
         String app = oku("app.js");
         assertThat(say(app, "X-OpenRouter-Anahtar")).isEqualTo(1);
-        // tek çağrı noktası sohbet isteğinin yanında olmalı
+        int tanim = app.indexOf("function anahtarliBasliklar(");
+        assertThat(tanim).isPositive();
         int baslik = app.indexOf("X-OpenRouter-Anahtar");
-        int sohbet = app.lastIndexOf("\"/api/sohbet\"", baslik);
-        assertThat(sohbet).isPositive();
-        assertThat(baslik - sohbet).isLessThan(400);
+        assertThat(baslik).isBetween(tanim, app.indexOf("\n}", tanim));
+        // tanım + iki çağrı; her çağrı izinli uçlardan birinin hemen yanında
+        assertThat(say(app, "anahtarliBasliklar(")).isEqualTo(3);
+        int cagri = app.indexOf("anahtarliBasliklar(", tanim + 1);
+        int izinli = 0;
+        while (cagri >= 0) {
+            String once = app.substring(Math.max(0, cagri - 300), cagri);
+            if (once.contains("\"/api/sohbet\"") || once.contains("\"/api/gorev/cevap/degerlendir\"")) {
+                izinli++;
+            }
+            cagri = app.indexOf("anahtarliBasliklar(", cagri + 1);
+        }
+        assertThat(izinli).isEqualTo(2);
         // mülakat modülü anahtarı hiç bilmez
         assertThat(oku("mulakat.js")).doesNotContain("X-OpenRouter-Anahtar").doesNotContain("aio.openrouter");
+    }
+
+    /**
+     * Faz 19 QA bulguları: (1) yanıt geldiğinde başka haftaya geçilmişse yanlış haftanın görevi işaretlenmesin:
+     * hafta istek anında alınır ve {@code gorevYereldeTamamlandi}'ye verilir; (2) "Cevabın kaydedildi" ancak 401'de
+     * söylenir (ANAHTAR_GEREKLI/BICIMI'de sunucu hiçbir şey yazmaz); (3) değerlendirme sürerken kaydet düğmesi kilitli.
+     */
+    @Test
+    void yazGoreviYanitiIstekHaftasinaVeGercegeGoreIsler() throws IOException {
+        String app = oku("app.js");
+        assertThat(app).contains("async function gorevYereldeTamamlandi(hafta, gun, gorevIndex)");
+        assertThat(say(app, "gorevYereldeTamamlandi(hafta, gv.gun, gv.index)")).isEqualTo(2);
+        int fn = app.indexOf("async function gorevYereldeTamamlandi(");
+        assertThat(app.substring(fn, app.indexOf("\n}", fn))).doesNotContain("sohbetHaftasi()");
+        assertThat(app).contains("(h.status === 401 ? \" Cevabın kaydedildi;")
+                .doesNotContain("(anahtarHatasi ? \" Cevabın kaydedildi");
+        int deg = app.indexOf("async function siteCalismaDegerlendir(");
+        String govde = app.substring(deg, app.indexOf("\n}", deg));
+        assertThat(govde).contains("kaydetBtn.disabled = true").contains("kaydetBtn.disabled = false");
     }
 
     /**
@@ -53,12 +86,15 @@ class SiteOnYuzIcerikTest {
     @Test
     void gecDonen401YeniAnahtariSilmez() throws IOException {
         String app = oku("app.js");
-        int hataDali = app.indexOf("h.status === 401 ||");
-        assertThat(hataDali).isPositive();
-        int karsilastir = app.indexOf("if (anahtarOku() === anahtar)", hataDali);
-        int sil = app.indexOf("anahtarSil();", hataDali);
-        assertThat(karsilastir).isPositive();
-        assertThat(karsilastir).isLessThan(sil); // silme yalnız karşılaştırmanın içinde
+        // her anahtar hatası dalı (sohbet + Faz 19 değerlendirme) aynı kurala uyar
+        assertThat(say(app, "h.status === 401 ||")).isEqualTo(2);
+        for (int hataDali = app.indexOf("h.status === 401 ||"); hataDali >= 0;
+             hataDali = app.indexOf("h.status === 401 ||", hataDali + 1)) {
+            int karsilastir = app.indexOf("if (anahtarOku() === anahtar)", hataDali);
+            int sil = app.indexOf("anahtarSil();", hataDali);
+            assertThat(karsilastir).isPositive();
+            assertThat(karsilastir).isLessThan(sil); // silme yalnız karşılaştırmanın içinde
+        }
     }
 
     /**
@@ -102,13 +138,17 @@ class SiteOnYuzIcerikTest {
     }
 
     /**
-     * Sitede anahtarla: kutucuk yalnız AI kapısının işaretlediği oku/tartış görevinde kilitli; kendin
-     * işaretlenen (yaz) görev geri alınabilsin.
+     * Kutucuk yalnız AI kapısının işaretlediği görevde salt-durumdur: oku/tartış sohbet açıkken, yaz yalnız sunucu
+     * AI'ında (yerel). Sitede yaz görevi (Faz 19: "Kaydet ve işaretle") anahtar olsa da geri alınabilir.
      */
     @Test
     void kendinIsaretlenenGorevKutusuKilitlenmez() throws IOException {
-        assertThat(oku("app.js")).contains("(durum.sohbetAcik && !kendinIsaretler(tip))")
+        String app = oku("app.js");
+        assertThat(app).contains("kutu.disabled = haftaKilitli || kilitli || kutuSaltDurum(tip);")
                 .doesNotContain("kilitli || durum.sohbetAcik;");
+        int tanim = app.indexOf("function kutuSaltDurum(");
+        assertThat(app.substring(tanim, app.indexOf("\n}", tanim)))
+                .contains("tip === \"yaz\" ? durum.sunucuAi : durum.sohbetAcik");
     }
 
     /** Anahtar hiçbir zaman konsola yazılmaz (ön yüzde console çağrısı yok). */

@@ -182,3 +182,9 @@ demekti; kazancı yok. Site birden çok örneğe çıkarsa bu karar yeniden aç�
   olduğu için bu risk kabul edildi.
 - Kopya sayısı 1'in üstüne çıkarılırsa bu karar yeniden açılır (ShedLock ya da claim tablosu).
 
+
+## Ek (Faz 19, 2026-12-03): §5 ve §6 ADR-0022 ile daraltıldı
+- Sitede "Yaz" görevi artık "Yaptım ✓" değil, çalışma alanını açar: "Kaydet ve işaretle" cevabı sunucuda saklar.
+- §6'nın tek istisnası: yaz görevi değerlendirmesi (`POST /api/gorev/cevap/degerlendir`), yalnız ziyaretçinin
+  kendi anahtarıyla; sunucu anahtarı sitede yine hiç okunmaz. Diğer sohbet dışı AI uçları kapalı kalır.
+  Ayrıntı: ADR-0022.

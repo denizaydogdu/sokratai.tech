@@ -44,7 +44,7 @@ class DegerlendirmeServiceTest {
             Gonderim g = inv.getArgument(0);
             return g.id() != null ? g
                     : new Gonderim(42L, g.kullaniciId(), g.hafta(), g.gun(), g.tur(), g.icerik(),
-                            g.degerlendirmeJson(), g.puan(), g.tarih());
+                            g.degerlendirmeJson(), g.puan(), g.tarih(), g.gorevIndex(), g.surum());
         });
     }
 

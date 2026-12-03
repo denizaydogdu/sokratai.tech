@@ -57,6 +57,12 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
     static final Duration SOHBET_PENCERE = Duration.ofMinutes(1);
     static final Duration GERI_YUKLE_PENCERE = Duration.ofHours(1);
     static final Duration YENI_ZIYARETCI_PENCERE = Duration.ofHours(1);
+    static final Duration DEGERLENDIRME_PENCERE = Duration.ofMinutes(1);
+    static final Duration CEVAP_PENCERE = Duration.ofMinutes(1);
+
+    /** Faz 19 (ADR-0022): yaz görevi cevap kaydı ve AI değerlendirmesi (ayrı kovalar, ziyaretçi başına). */
+    static final String CEVAP_YOLU = "/api/gorev/cevap";
+    static final String DEGERLENDIRME_YOLU = "/api/gorev/cevap/degerlendir";
 
     private static final Set<String> YAZMA_YONTEMLERI = Set.of("POST", "PUT", "DELETE");
 
@@ -96,7 +102,7 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
         String kimlik = istek.getAttribute(ZiyaretciCerezi.ISTEK_OZNITELIGI) instanceof String k
                 && ZiyaretciCerezi.gecerliMi(k) ? k : null;
 
-        List<Kova> kovalar = new ArrayList<>(3);
+        List<Kova> kovalar = new ArrayList<>(4);
         kovalar.add(new Kova("yaz|" + ip, sinirlar.yazmaDakika(), YAZMA_PENCERE));
         // Geri yükleme eski kimlik için kayıt açmaz (dokunma interceptor'ı da /api/ziyaretci/**'yi atlar).
         if (kimlik != null && !yol.startsWith("/api/ziyaretci/")
@@ -105,6 +111,13 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
         }
         if (post && "/api/sohbet".equals(yol) && kimlik != null) {
             kovalar.add(new Kova("sohbet|" + ZiyaretciKullaniciBaglami.ONEK + kimlik, sinirlar.sohbetDakika(), SOHBET_PENCERE));
+        }
+        if (post && CEVAP_YOLU.equals(yol) && kimlik != null) {
+            kovalar.add(new Kova("cevap|" + ZiyaretciKullaniciBaglami.ONEK + kimlik, sinirlar.cevapDakika(), CEVAP_PENCERE));
+        }
+        if (post && DEGERLENDIRME_YOLU.equals(yol) && kimlik != null) {
+            kovalar.add(new Kova("degerlendir|" + ZiyaretciKullaniciBaglami.ONEK + kimlik,
+                    sinirlar.degerlendirmeDakika(), DEGERLENDIRME_PENCERE));
         }
         if (post && "/api/ziyaretci/geri-yukle".equals(yol)) {
             kovalar.add(new Kova("geri|" + ip, sinirlar.geriYukleSaat(), GERI_YUKLE_PENCERE));

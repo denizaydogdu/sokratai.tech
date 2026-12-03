@@ -7,10 +7,11 @@ import org.springframework.context.annotation.Import;
 import tr.velzon.aiogretmen.config.VarsayilanGuvenlikYapilandirma;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tr.velzon.aiogretmen.service.AtolyeKatalogService;
 import tr.velzon.aiogretmen.service.AtolyeService;
-import tr.velzon.aiogretmen.types.AtolyeAlistirma;
+import tr.velzon.aiogretmen.types.AtolyeAlistirmaGorunumu;
 import tr.velzon.aiogretmen.types.AtolyeDegerlendirme;
-import tr.velzon.aiogretmen.types.AtolyeKategori;
+import tr.velzon.aiogretmen.types.AtolyeKategoriGorunumu;
 import tr.velzon.aiogretmen.types.AiDevreDisiException;
 
 import java.util.List;
@@ -33,17 +34,25 @@ class AtolyeControllerTest {
     @MockitoBean
     AtolyeService atolyeService;
 
+    @MockitoBean
+    AtolyeKatalogService atolyeKatalogService;
+
+    /** Faz 19: ön yüz güvenli HTML alır (giriş bloğu + bölümler); ham markdown alanları gitmez (kötü örnek hariç). */
     @Test
-    void kategorileriDoner() throws Exception {
-        when(atolyeService.kategoriler()).thenReturn(List.of(
-                new AtolyeKategori("temel-yapi", "Temel Yapı", "İskelet",
-                        List.of(new AtolyeAlistirma("net-gorev", "Net görev", "Görev metni",
-                                "kötü", "ipucu", "ideal", "neden", false)))));
+    void kategorileriCizilmisHalleriyleDoner() throws Exception {
+        when(atolyeKatalogService.gorunum()).thenReturn(List.of(
+                new AtolyeKategoriGorunumu("temel-yapi", "Temel Yapı", "İskelet", "<h3>Bu bölümde</h3>",
+                        List.of(new AtolyeAlistirmaGorunumu("net-gorev", "Net görev", "kötü", false,
+                                "<p><strong>Görev</strong></p>", "<p>ipucu</p>", "<p>ideal</p>", "<p>neden</p>")))));
 
         mvc.perform(get("/api/atolye"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].slug").value("temel-yapi"))
+                .andExpect(jsonPath("$[0].girisHtml").value("<h3>Bu bölümde</h3>"))
                 .andExpect(jsonPath("$[0].alistirmalar[0].id").value("net-gorev"))
+                .andExpect(jsonPath("$[0].alistirmalar[0].gorevHtml").value("<p><strong>Görev</strong></p>"))
+                .andExpect(jsonPath("$[0].alistirmalar[0].kotuOrnek").value("kötü"))
+                .andExpect(jsonPath("$[0].alistirmalar[0].gorev").doesNotExist())
                 .andExpect(jsonPath("$[0].alistirmalar[0].aiDegerlendir").value(false));
     }
 

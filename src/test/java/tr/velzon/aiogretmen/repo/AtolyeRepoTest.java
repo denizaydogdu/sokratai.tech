@@ -60,6 +60,26 @@ class AtolyeRepoTest {
         assertThat(netGorev.neden()).isNotBlank();
     }
 
+    /** Faz 19: ilk alıştırmadan önceki giriş bloğu ("Bu bölümde ne öğreneceksin?" + sözlük) atılmaz. */
+    @Test
+    void ilkAlistirmadanOncekiGirisBloguKorunur() {
+        AtolyeKategori temel = repo.kategoriler().get(0);
+        assertThat(temel.giris()).startsWith("### Bu bölümde ne öğreneceksin?")
+                .contains("**Önce sözlük.**", "- **Model**", "Bir uyarı:")
+                .doesNotContain("# net-gorev", "## Görev");
+        // her kategorinin bir girişi var (içerik konvansiyonu)
+        assertThat(repo.kategoriler()).allSatisfy(k -> assertThat(k.giris()).isNotBlank());
+    }
+
+    @Test
+    void girisYoksaBosString(@org.junit.jupiter.api.io.TempDir Path dizin) throws Exception {
+        java.nio.file.Files.writeString(dizin.resolve("01-x.md"),
+                "---\nslug: x\nbaslik: X\naciklama: a\n---\n# a | A | ai:false\n## Görev\ng\n");
+        AtolyeKategori k = new AtolyeRepo(dizin).kategoriler().get(0);
+        assertThat(k.giris()).isEmpty();
+        assertThat(k.alistirmalar()).hasSize(1);
+    }
+
     @Test
     void birlestirAlistirmasiAiDegerlendirir() {
         AtolyeAlistirma birlestir = alistirma("birlestir");
@@ -81,6 +101,17 @@ class AtolyeRepoTest {
         AtolyeKategori anti = repo.kategoriler().get(1);
         assertThat(anti.alistirmalar()).isNotEmpty();
         assertThat(anti.alistirmalar()).anyMatch(AtolyeAlistirma::aiDegerlendir);
+    }
+
+    /** Codex bulgusu: kapanmayan frontmatter sessizce boş kategori olmaz, dosya adıyla hata verir. */
+    @Test
+    void kapanmayanFrontmatterNetHataVerir(@org.junit.jupiter.api.io.TempDir Path dizin) throws Exception {
+        java.nio.file.Files.writeString(dizin.resolve("01-bozuk.md"),
+                "---\nslug: bozuk\nbaslik: Bozuk\n# a | A | ai:false\n## Görev\ng\n");
+        assertThatThrownBy(() -> new AtolyeRepo(dizin))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("01-bozuk.md")
+                .hasMessageContaining("frontmatter");
     }
 
     @Test

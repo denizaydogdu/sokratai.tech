@@ -268,9 +268,21 @@ async function oauthAnahtarAl(donus) {
 function sohbetAcikHesapla() {
   return durum.site ? !!anahtarOku() : durum.sunucuAi;
 }
-/** Görev "kendin işaretle" ile mi biter? Yaz: değerlendirme yalnız sunucu AI'da; oku/tartış: sohbet kapalıysa. */
+/** Yaz görevi çalışma alanını açar mı? Yerelde sunucu AI'ı varsa; sitede herkes için (Faz 19: kaydet, anahtarla değerlendir). */
+function yazCalismaAlani() {
+  return durum.sunucuAi || durum.site;
+}
+/** Görev doğrudan "kendin işaretle" düğmesiyle mi biter? Yaz: çalışma alanı yoksa; oku/tartış: sohbet kapalıysa. */
 function kendinIsaretler(tip) {
-  return tip === "yaz" ? !durum.sunucuAi : !durum.sohbetAcik;
+  return tip === "yaz" ? !yazCalismaAlani() : !durum.sohbetAcik;
+}
+/** Kutucuk salt-durum mu (yalnız AI kapısı işaretler)? Yaz yalnız yerel sunucu AI'ında; sitede yaz geri alınabilir. */
+function kutuSaltDurum(tip) {
+  return tip === "yaz" ? durum.sunucuAi : durum.sohbetAcik;
+}
+/** Ziyaretçi anahtarını isteğe ekleyen TEK yer (ADR-0017, ADR-0022): yalnız sohbet ve yaz görevi değerlendirmesi. */
+function anahtarliBasliklar(basliklar, anahtar) {
+  return anahtar ? { ...basliklar, "X-OpenRouter-Anahtar": anahtar } : basliklar;
 }
 /** Sunucunun anahtar yok/biçimsiz 400'lerinde döndürdüğü kararlı kodlar (HataYonetimi). */
 const ANAHTAR_400_NEDENLERI = ["ANAHTAR_GEREKLI", "ANAHTAR_BICIMI"];
@@ -927,6 +939,7 @@ function gunCiz(g, kilitli = false, haftaKilitli = false) {
         : durum.sunucuAi
           ? "💡 Görevleri SIRAYLA yap: birini bitirince sıradaki açılır. Sağdaki butona bas; kutucuğu sistem işaretler."
           : "💡 Görevleri SIRAYLA yap: birini bitirince sıradaki açılır. Bitirdiğin görevi ✓ düğmesiyle kendin işaretle."
+            + (durum.site ? " Yaz görevlerinde cevabını yazıp kaydedersin." : "")
             + (durum.sohbetAcik ? " Oku ve tartış görevlerini istersen AI öğretmenle de tamamlayabilirsin." : "")));
     const aktifIdx = g.gorevler.findIndex((t) => !t.tamamlandi);
     g.gorevler.forEach((t, i) => {
@@ -941,7 +954,7 @@ function gunCiz(g, kilitli = false, haftaKilitli = false) {
       kutu.checked = t.tamamlandi;
       // kilitli hafta → tamamlanamaz; AI kapısının işaretlediği görevde (sohbet açıkken oku/tartış, sunucu AI'da yaz)
       // kutu salt-durum. Kendin işaretlenen görev (ör. sitede anahtarla "yaz") geri alınabilsin.
-      kutu.disabled = haftaKilitli || kilitli || (durum.sohbetAcik && !kendinIsaretler(tip));
+      kutu.disabled = haftaKilitli || kilitli || kutuSaltDurum(tip);
       kutu.addEventListener("change", async () => {
         // haftaCiz: yalnız tasklistCiz değil — günün son görevi bitince SONRAKİ GÜN kilidi de kalksın (#r5)
         // kutu.checked = tıklamadan SONRAKİ (istenen) durum — sunucuya hedef olarak gider (idempotent)
@@ -1132,7 +1145,9 @@ function gorevBariGuncelle() {
     bar.classList.add("suruyor");
     const metin = bar.querySelector(".gorev-bar-metin");
     if (yazAlaniAcik) {
-      metin.textContent = `✍️ ${N}. görevin cevabını yazıyorsun: ortadaki alana yaz, sonra "değerlendirt"e bas.`;
+      // sitede anahtarsız ziyaretçide değerlendirme düğmesi yok: yalnız "Kaydet ve işaretle" var
+      const sonAdim = durum.site && !anahtarOku() ? '"Kaydet ve işaretle"ye' : '"değerlendirt"e';
+      metin.textContent = `✍️ ${N}. görevin cevabını yazıyorsun: ortadaki alana yaz, sonra ${sonAdim} bas.`;
       const b = el("button", "gorev-bar-btn", "↓ Yazma alanına dön");
       b.type = "button";
       b.addEventListener("click", () => {
@@ -1226,7 +1241,7 @@ function tartisBaslat(g, t) {
 function gorevAksiyon(tip, g, t, kutu, satir, stat) {
   if (tip === "oku") { okuAksiyonu(g, t, kutu, satir, stat); return; }
 
-  // AI yolu kapalı (anahtarsız sohbet / sitede yaz) → "Yaptım ✓"/"Tartıştım ✓": doğrudan tamamla
+  // AI yolu kapalı (anahtarsız sohbet; yerelde sunucu AI'sı yoksa yaz) → "Yaptım ✓"/"Tartıştım ✓": doğrudan tamamla
   if (kendinIsaretler(tip)) { kendinIsaretle(g, t, kutu, satir, stat); return; }
 
   // yaz / tartis: AI paneliyle entegre
@@ -1263,8 +1278,10 @@ function okuAksiyonu(g, t, kutu, satir, stat) {
 }
 
 // ---------- orta kolon: geniş çalışma görünümü (yazma görevleri) ----------
-/** Aktif yaz görevi için #hafta-paneli'ni odaklı, ferah bir çalışma kartıyla değiştirir. */
-function calismaGorunumuAc() {
+/** Aktif yaz görevi için #hafta-paneli'ni odaklı, ferah bir çalışma kartıyla değiştirir.
+ *  taslak: yeniden çizimde (ör. anahtar değişti) yazılmış metin korunsun. Sitede (Faz 19, ADR-0022) "Kaydet ve
+ *  işaretle" herkese, "değerlendirt" yalnız tarayıcıda anahtar varsa; kayıtlı cevap sunucudan yüklenir. */
+function calismaGorunumuAc(taslak) {
   const gv = durum.aktifGorev;
   if (!gv) return;
   const panel = document.getElementById("hafta-paneli");
@@ -1299,6 +1316,56 @@ function calismaGorunumuAc() {
   }
 
   // Kullanıcıyı butonlara YÖNLENDİR: terim/görev anlaşılmadıysa ne yapacağını söyle.
+  // Soruyu aç / örnek cevap sunucu AI'ı ister (/api/aciklama, /api/ornek): sitede kapalı, düğmeler de yok.
+  if (durum.sunucuAi) calismaAraclariEkle(kart);
+
+  const ta = el("textarea", "calisma-girdi");
+  ta.id = "calisma-girdi";
+  ta.placeholder = "Her maddeyi yeni satıra yaz…";
+  ta.rows = 9;
+  ta.maxLength = 20000; // sunucudaki üst sınır (GirdiSiniri) ile aynı
+  if (taslak) ta.value = taslak;
+  ta.addEventListener("input", () => {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(220, ta.scrollHeight) + "px";
+  });
+  kart.appendChild(ta);
+
+  const sonuc = el("div", "calisma-sonuc");
+  if (durum.site) {
+    const dugmeler = el("div", "calisma-dugmeler");
+    const kaydetBtn = el("button", "btn calisma-kaydet", "Kaydet ve işaretle");
+    kaydetBtn.type = "button";
+    kaydetBtn.addEventListener("click", () => calismaKaydet(ta, kaydetBtn, sonuc));
+    dugmeler.appendChild(kaydetBtn);
+    if (anahtarOku()) {
+      const degBtn = el("button", "btn-ikincil calisma-degerlendir", "Cevabımı AI öğretmene değerlendirt");
+      degBtn.type = "button";
+      degBtn.addEventListener("click", () => calismaDegerlendir(ta, degBtn, sonuc));
+      dugmeler.appendChild(degBtn);
+    }
+    kart.appendChild(dugmeler);
+    if (!anahtarOku()) {
+      kart.appendChild(el("p", "ipucu calisma-anahtar-ipucu", "Cevabın bu tarayıcının ilerleme kodu ile sunucuda saklanır. "
+          + "AI öğretmenin değerlendirmesini istersen sohbet panelinden kendi OpenRouter anahtarını ekle."));
+    }
+    kart.appendChild(sonuc);
+  } else {
+    const gonderBtn = el("button", "btn calisma-gonder", "Cevabımı AI öğretmene değerlendirt");
+    gonderBtn.type = "button";
+    gonderBtn.addEventListener("click", () => calismaDegerlendir(ta, gonderBtn, sonuc));
+    kart.append(gonderBtn, sonuc);
+  }
+
+  panel.appendChild(kart);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  ta.focus();
+  gorevBariGuncelle(); // bar artık "yazma alanı AÇIK" durumunu bilsin (→ "yazıyorsun")
+  if (durum.site) kayitliCevapYukle(gv, ta, sonuc);
+}
+
+/** Yerel mod (sunucu AI'ı): "Soruyu aç" ve "Örnek cevap göster" araçları. */
+function calismaAraclariEkle(kart) {
   const ipucu = el("p", "calisma-arac-ipucu");
   ipucu.append(
     el("span", null, "Görevi ya da bir terimi (ör. spec, harness, doğrulama) anlamadın mı? "),
@@ -1321,27 +1388,75 @@ function calismaGorunumuAc() {
   ornekBtn.addEventListener("click", () => calismaOrnek(ornekKutu, ornekBtn));
   arac.append(acBtn, ornekBtn);
   kart.append(ipucu, arac, acKutu, ornekKutu);
+}
 
-  const ta = el("textarea", "calisma-girdi");
-  ta.id = "calisma-girdi";
-  ta.placeholder = "Her maddeyi yeni satıra yaz…";
-  ta.rows = 9;
-  ta.addEventListener("input", () => {
-    ta.style.height = "auto";
-    ta.style.height = Math.max(220, ta.scrollHeight) + "px";
-  });
-  kart.appendChild(ta);
+/** Görevin sunucu yolu (hafta/gün/görev). */
+function gorevCevapYolu(gv) {
+  return `/api/gorev/cevap/${sohbetHaftasi()}/${gv.gun}/${gv.index}`;
+}
 
-  const gonderBtn = el("button", "btn calisma-gonder", "Cevabımı AI öğretmene değerlendirt");
-  gonderBtn.type = "button";
-  const sonuc = el("div", "calisma-sonuc");
-  gonderBtn.addEventListener("click", () => calismaDegerlendir(ta, gonderBtn, sonuc));
-  kart.append(gonderBtn, sonuc);
+/** Sitede kayıtlı cevabı (ve varsa değerlendirmesini) yükler. Bu arada başka göreve geçildiyse ya da kullanıcı
+ *  yazmaya başladıysa yazılanı ezmez. */
+async function kayitliCevapYukle(gv, ta, sonuc) {
+  try {
+    const c = await api(gorevCevapYolu(gv));
+    if (durum.aktifGorev !== gv || !ta.isConnected || !c.kayitli) return;
+    if (!ta.value) {
+      ta.value = c.icerik; // textarea değeri: metin, HTML değil
+      ta.dispatchEvent(new Event("input"));
+    }
+    sonuc.innerHTML = "";
+    sonuc.appendChild(el("p", "qmeta mono", "Kayıtlı cevabın yüklendi."));
+    if (c.degerlendirme) sonuc.appendChild(aiDegerlendirmeKarti(c.degerlendirme));
+  } catch (h) {
+    if (ta.isConnected) sonuc.appendChild(el("p", "ipucu", "Kayıtlı cevap yüklenemedi: " + h.message));
+  }
+}
 
-  panel.appendChild(kart);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  ta.focus();
-  gorevBariGuncelle(); // bar artık "yazma alanı AÇIK" durumunu bilsin (→ "yazıyorsun")
+/** Değerlendirme kartı + AI notu (sitede; Faz 19). */
+function aiDegerlendirmeKarti(d) {
+  const kart = degerlendirmeKart(d);
+  kart.appendChild(el("p", "ai-degerlendirme-notu", "Bu bir AI değerlendirmesidir, yanılabilir."));
+  return kart;
+}
+
+/** Sunucu görevi tamamladıysa bellekteki modeli de günceller (gorevTamamla'nın POST'suz eşi). */
+async function gorevYereldeTamamlandi(hafta, gun, gorevIndex) {
+  // hafta İSTEK anındaki haftadır: yanıt gelene dek başka haftaya geçildiyse yanlış haftanın görevi işaretlenmesin
+  const kayit = gorevKaydiBul(hafta, gun, gorevIndex);
+  if (kayit && !kayit.tamamlandi) {
+    kayit.tamamlandi = true;
+    analitikOlay("gorev_tamamlandi", { hafta, gun });
+  }
+  await ozetYenile();
+}
+
+/** Sitede "Kaydet ve işaretle": cevap sunucuda saklanır, görev tamamlanır (AI yok, anahtar gitmez). */
+async function calismaKaydet(ta, btn, sonuc) {
+  const metin = ta.value.trim();
+  if (!metin) { alert("Önce cevabını yaz."); return; }
+  const gv = durum.aktifGorev;
+  if (!gv) return;
+  const hafta = sohbetHaftasi();
+  btn.disabled = true;
+  try {
+    const yanit = await api("/api/gorev/cevap", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hafta, gun: gv.gun, gorevIndex: gv.index, icerik: metin }),
+    });
+    if (yanit.tamamlandi) await gorevYereldeTamamlandi(hafta, gv.gun, gv.index);
+    if (!sonuc.isConnected) return;
+    sonuc.innerHTML = "";
+    sonuc.appendChild(el("div", "calisma-tamam-not", "✓ Cevabın kaydedildi, görev tamamlandı olarak işaretlendi."));
+    gorevBariGuncelle();
+  } catch (h) {
+    if (sonuc.isConnected) {
+      sonuc.innerHTML = "";
+      sonuc.appendChild(el("p", "quiz-sonuc kaldi", "Kaydedilemedi: " + h.message));
+    }
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 /** "N madde"/"N iş" ipucu çipi (textarea'yı DOLDURMAZ — yalnız bilgi amaçlı). */
@@ -1411,6 +1526,7 @@ async function calismaDegerlendir(ta, btn, sonuc) {
   btn.disabled = true;
   sonuc.innerHTML = "";
   sonuc.appendChild(el("p", "qmeta mono", "değerlendiriliyor…"));
+  if (durum.site) { await siteCalismaDegerlendir(metin, gv, btn, sonuc); return; }
   try {
     const yanit = await api("/api/degerlendir", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -1436,6 +1552,54 @@ async function calismaDegerlendir(ta, btn, sonuc) {
     sonuc.appendChild(el("p", "quiz-sonuc kaldi", "Değerlendirilemedi: " + h.message));
   } finally {
     btn.disabled = false;
+  }
+}
+
+/**
+ * Sitede değerlendirme (Faz 19, ADR-0022): ziyaretçinin kendi anahtarıyla; görev metnini sunucu müfredattan alır.
+ * Anahtar hatası sohbetteki gibi: 401 ya da ANAHTAR_GEREKLI/BICIMI → anahtar (hâlâ aynıysa) silinir, kart açılır.
+ */
+async function siteCalismaDegerlendir(metin, gv, btn, sonuc) {
+  const anahtar = anahtarOku();
+  if (!anahtar || !gv) {
+    btn.disabled = false;
+    sonuc.innerHTML = "";
+    if (!anahtar) sonuc.appendChild(el("p", "ipucu", "AI değerlendirmesi için önce sohbet panelinden kendi OpenRouter anahtarını ekle."));
+    return;
+  }
+  const hafta = sohbetHaftasi();
+  // Değerlendirme sürerken "Kaydet ve işaretle" de kilitli: yarışan kayıt sunucuda zaten ezilmez (koşullu yazım),
+  // ama kullanıcı iki işlemi birden başlatıp hangisinin kaldığını şaşırmasın.
+  const kaydetBtn = btn.parentElement ? btn.parentElement.querySelector(".calisma-kaydet") : null;
+  if (kaydetBtn) kaydetBtn.disabled = true;
+  try {
+    const yanit = await api("/api/gorev/cevap/degerlendir", {
+      method: "POST", headers: anahtarliBasliklar({ "Content-Type": "application/json" }, anahtar),
+      body: JSON.stringify({ hafta, gun: gv.gun, gorevIndex: gv.index, icerik: metin }),
+    });
+    if (yanit.tamamlandi) await gorevYereldeTamamlandi(hafta, gv.gun, gv.index);
+    if (!sonuc.isConnected) return;
+    sonuc.innerHTML = "";
+    sonuc.appendChild(aiDegerlendirmeKarti(yanit.degerlendirme));
+    if (yanit.tamamlandi) sonuc.appendChild(el("div", "calisma-tamam-not", "✓ Cevabın kaydedildi, görev tamamlandı olarak işaretlendi."));
+    gorevBariGuncelle();
+  } catch (h) {
+    const anahtarHatasi = h.status === 401 || (h.status === 400 && ANAHTAR_400_NEDENLERI.includes(h.neden));
+    if (sonuc.isConnected) {
+      sonuc.innerHTML = "";
+      sonuc.appendChild(el("p", "quiz-sonuc kaldi", "Değerlendirilemedi: " + h.message
+          // yalnız 401'de cevap önceden kaydedilmiştir; ANAHTAR_GEREKLI/BICIMI'de sunucu hiçbir şey yazmaz
+          + (h.status === 401 ? " Cevabın kaydedildi; yeni bir anahtar ekleyip yeniden deneyebilirsin." : "")));
+    }
+    if (anahtarHatasi) {
+      if (anahtarOku() === anahtar) { // compare-and-clear: bu arada yeni anahtar eklendiyse onu silme
+        anahtarSil();
+        anahtarDegisti(h.status === 401 ? h.message + " Yeni bir anahtar oluşturup buraya ekle." : h.message);
+      }
+    }
+  } finally {
+    btn.disabled = false;
+    if (kaydetBtn) kaydetBtn.disabled = false;
   }
 }
 
@@ -1755,36 +1919,32 @@ function atolyeCiz(kategoriler) {
 
   const kat = kategoriler[durum.atolyeKat];
   if (kat.aciklama) panel.appendChild(el("p", "atolye-kat-aciklama", kat.aciklama));
+  if (kat.girisHtml) { // bölümün girişi: "Bu bölümde ne öğreneceksin?" + sözlük (Faz 19)
+    const giris = el("details", "atolye-giris");
+    giris.open = true;
+    giris.appendChild(el("summary", null, "Bu bölüme giriş ve sözlük"));
+    giris.appendChild(atolyeHtml(kat.girisHtml, "atolye-giris-ic atolye-md"));
+    panel.appendChild(giris);
+  }
 
   const kartlar = el("div", "atolye-kartlar");
   kat.alistirmalar.forEach((a) => kartlar.appendChild(atolyeKartCiz(a)));
   panel.appendChild(kartlar);
 }
 
-/** Düz metni XSS-güvenli basar: ``` kod fence'leri <pre>, aradaki metin <p> (textContent). */
-function atolyeMetin(metin) {
-  const frag = document.createDocumentFragment();
-  const parcalar = (metin || "").split("```");
-  parcalar.forEach((p, i) => {
-    if (i % 2 === 1) { // fence içi (tek indeksler)
-      const kod = p.replace(/^[a-zA-Z0-9_-]*\n/, "").replace(/\n$/, ""); // olası dil etiketi satırını at
-      const pre = el("pre", "atolye-kod");
-      pre.appendChild(el("code", null, kod)); // el() → textContent
-      frag.appendChild(pre);
-    } else {
-      const t = p.trim();
-      if (t) frag.appendChild(el("p", "atolye-p", t)); // textContent; white-space: pre-wrap satırları korur
-    }
-  });
-  return frag;
+/** Sunucunun çizdiği güvenli atölye HTML'i (Faz 19): MarkdownCizici ham HTML'i kaçışlı metne çevirir, tehlikeli
+ *  bağlantı şemalarını atar (ders kartı ve okuma paneliyle aynı kural). İstemci metin birleştirip HTML ÜRETMEZ. */
+function atolyeHtml(html, sinif) {
+  const kutu = el("div", sinif || "atolye-md");
+  kutu.innerHTML = html || ""; // güvenilir backend HTML'i (escapeHtml + sanitizeUrls)
+  disBaglantilariAyarla(kutu);
+  return kutu;
 }
 
-function atolyeBolum(etiket, metin, etiketSinif) {
+function atolyeBolum(etiket, html, etiketSinif) {
   const b = el("div", "atolye-bolum");
   b.appendChild(el("div", "atolye-etiket" + (etiketSinif ? " " + etiketSinif : ""), etiket));
-  const ic = el("div", "atolye-bolum-ic");
-  ic.appendChild(atolyeMetin(metin));
-  b.appendChild(ic);
+  b.appendChild(atolyeHtml(html, "atolye-bolum-ic atolye-md"));
   return b;
 }
 
@@ -1796,7 +1956,7 @@ function atolyeKartCiz(a) {
   kbas.append(el("h3", "atolye-teknik", a.teknik), el("span", "atolye-id mono", a.id));
   kart.appendChild(kbas);
 
-  kart.appendChild(atolyeBolum("Görev", a.gorev));
+  kart.appendChild(atolyeBolum("Görev", a.gorevHtml));
 
   if (a.kotuOrnek) { // opsiyonel — bazı alıştırmalarda yok
     const kb = el("div", "atolye-bolum");
@@ -1814,9 +1974,7 @@ function atolyeKartCiz(a) {
 
   const ipucu = el("details", "atolye-ipucu");
   ipucu.appendChild(el("summary", null, "💡 İpucu"));
-  const ipic = el("div", "atolye-ipucu-ic");
-  ipic.appendChild(atolyeMetin(a.ipucu));
-  ipucu.appendChild(ipic);
+  ipucu.appendChild(atolyeHtml(a.ipucuHtml, "atolye-ipucu-ic atolye-md"));
   kart.appendChild(ipucu);
 
   // "İdeal çözümü göster": JS toggle — backend çağrısı YOK, sınırsız pratik
@@ -1824,8 +1982,8 @@ function atolyeKartCiz(a) {
   cozumBtn.type = "button";
   const cozum = el("div", "atolye-cozum");
   cozum.hidden = true;
-  cozum.appendChild(atolyeBolum("İdeal çözüm", a.idealCozum));
-  cozum.appendChild(atolyeBolum("Neden", a.neden));
+  cozum.appendChild(atolyeBolum("İdeal çözüm", a.idealCozumHtml));
+  cozum.appendChild(atolyeBolum("Neden", a.nedenHtml));
   cozumBtn.addEventListener("click", () => {
     cozum.hidden = !cozum.hidden;
     cozumBtn.textContent = cozum.hidden ? "✓ İdeal çözümü göster" : "İdeal çözümü gizle";
@@ -2097,13 +2255,18 @@ let anahtarNesli = 0;
 /** Anahtar eklendi/silindi/geçersiz çıktı: bayrağı yeniden hesapla, paneli ve görev düğmelerini yeniden çiz. */
 function anahtarDegisti(hataMetni) {
   anahtarNesli++;
+  // Açık yaz çalışma alanı (sitede, Faz 19) kapanmasın: yazılan metinle yeniden çizilir (değerlendir düğmesi güncel)
+  const calismaGirdi = document.getElementById("calisma-girdi");
+  const calisma = calismaGirdi && durum.aktifGorev && durum.aktifGorev.tip === "yaz"
+      ? { gv: durum.aktifGorev, taslak: calismaGirdi.value } : null;
   durum.sohbetAcik = sohbetAcikHesapla();
   if (!durum.sohbetAcik) { // öğretmen kapısı artık kapanamaz — bekleyen kapıyı bırak; görev kendin işaretlenir
     durum.gorevBekleyen = null;
     aktifGorevTemizle();
   }
   sohbetPaneliCiz(hataMetni);
-  if (durum.gorunum === "program" && durum.detay) haftaCiz(); // görev düğmeleri (Okudum ✓ …) yeni duruma göre
+  if (calisma) { durum.aktifGorev = calisma.gv; calismaGorunumuAc(calisma.taslak); }
+  else if (durum.gorunum === "program" && durum.detay) haftaCiz(); // görev düğmeleri (Okudum ✓ …) yeni duruma göre
   else gorevBariGuncelle();
 }
 
@@ -2151,7 +2314,7 @@ async function gonder() {
   try {
     const basliklar = { "Content-Type": "application/json" };
     const yanit = await api("/api/sohbet", {
-      method: "POST", headers: anahtar ? { ...basliklar, "X-OpenRouter-Anahtar": anahtar } : basliklar,
+      method: "POST", headers: anahtarliBasliklar(basliklar, anahtar),
       body: JSON.stringify({ hafta: sohbetHaftasi(), gun: durum.sohbetGun, mesaj: metin }),
     });
     if (nesil !== haftaSecNesli) { bekleyen.remove(); return; } // hafta değişti — bayat yanıtı basma (#race)

@@ -1127,6 +1127,109 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
+    // ---------- Faz 19: sitede "Yaz" görevi ve atölye çizimi ----------
+
+    static final String AI_DEGERLENDIRME_NOTU = "Bu bir AI değerlendirmesidir, yanılabilir.";
+
+    /** Görevi sunucuda tamamlar (sayfanın kendi çerezleri + CSRF başlığıyla), sonra sayfayı yeniler. */
+    private void gorevuSunucudaTamamla(int hafta, int gun, int index) {
+        Object kod = sayfa.evaluate("async ([h, g, i]) => {"
+                + " const m = document.cookie.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/);"
+                + " const r = await fetch('/api/gorev/durum', { method: 'POST', headers: { 'Content-Type': 'application/json',"
+                + " 'X-XSRF-TOKEN': m ? decodeURIComponent(m[1]) : '' },"
+                + " body: JSON.stringify({ hafta: h, gun: g, gorevIndex: i, tamamlandi: true }) });"
+                + " return r.status; }", List.of(hafta, gun, index));
+        assertThat(((Number) kod).intValue()).isEqualTo(200);
+        sayfa.reload();
+        sayfa.waitForSelector(".day[data-gun=\"" + gun + "\"] .task");
+    }
+
+    /** Hafta 1, gün 1: görev 0 "oku", görev 1 "yaz" (5 madde). Görev 0 bitince görev 1'in düğmesine basar. */
+    private void birinciGunYazGoreviniAc() {
+        anaSayfa("/?hafta=1&gun=1");
+        gorevuSunucudaTamamla(1, 1, 0);
+        var yaz = sayfa.locator(".day[data-gun=\"1\"] .task").nth(1).locator("button.task-aksiyon");
+        assertThat(yaz.textContent()).contains("Yaz");
+        yaz.click();
+        sayfa.locator(".calisma-kart").waitFor();
+    }
+
+    /** Sitede yaz görevi artık "Yaptım ✓" değil: çalışma alanı açılır, cevap sunucuda saklanır ve geri gelir. */
+    @Test
+    void sitedeYazGoreviCalismaAlaniAcarKaydetIsaretlerKayitliCevapGeriGelir() {
+        birinciGunYazGoreviniAc();
+        assertThat(sayfa.locator(".calisma-girdi").isVisible()).isTrue();
+        assertThat(sayfa.locator(".calisma-kaydet").textContent()).contains("Kaydet ve işaretle");
+        assertThat(sayfa.locator(".calisma-degerlendir").count()).as("anahtarsız: değerlendirme düğmesi yok").isZero();
+        assertThat(sayfa.locator(".calisma-anahtar-ipucu").textContent()).contains("kendi OpenRouter anahtarını");
+        assertThat(sayfa.locator(".calisma-arac").count()).as("sitede kapalı uçlara giden araçlar yok").isZero();
+
+        String cevap = "1. Ortamı tasarlarım.\n2. Niyeti yazarım.";
+        sayfa.fill(".calisma-girdi", cevap);
+        sayfa.click(".calisma-kaydet");
+        sayfa.locator(".calisma-tamam-not").waitFor();
+
+        sayfa.click(".calisma-geri");
+        var gun = sayfa.locator(".day[data-gun=\"1\"]");
+        gun.locator(".task").nth(1).locator("input[type=checkbox]:checked").waitFor();
+
+        sayfa.reload();
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .task");
+        sayfa.locator(".day[data-gun=\"1\"] .task").nth(1).locator("button.task-aksiyon").click();
+        sayfa.waitForFunction("(m) => document.querySelector('.calisma-girdi')"
+                + " && document.querySelector('.calisma-girdi').value === m", cevap);
+        assertThat(yerelIstekler).noneMatch(r -> r.headers().containsKey("x-openrouter-anahtar"));
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Anahtarlı ziyaretçi: "değerlendirt" düğmesi görünür, anahtar YALNIZ bu istekte gider, sonuçta AI notu var. */
+    @Test
+    void anahtarlaDegerlendirmeDugmesiAnahtariYalnizBuIstekteGonderirSonuctaAiNotu() {
+        baglam.addInitScript("try { sessionStorage.setItem('aio.openrouter', '" + TEST_ANAHTARI + "'); } catch (e) {}");
+        AtomicReference<String> giden = new AtomicReference<>();
+        sayfa.route(Pattern.compile(".*/api/gorev/cevap/degerlendir$"), r -> {
+            giden.set(r.request().headers().get("x-openrouter-anahtar"));
+            r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                    .setBody("{\"tamamlandi\":true,\"degerlendirme\":{\"puan\":81,\"ozet\":"
+                            + jsonDizesi("<img src=x onerror=\"window.__xss=1\">İyi") + ",\"dogru_noktalar\":[\"net\"],"
+                            + "\"eksikler\":[],\"yanlis_anlamalar\":[]}}"));
+        });
+        birinciGunYazGoreviniAc();
+        assertThat(sayfa.locator(".calisma-kaydet").isVisible()).isTrue();
+        assertThat(sayfa.locator(".calisma-degerlendir").isVisible()).isTrue();
+        assertThat(sayfa.locator(".calisma-anahtar-ipucu").count()).isZero();
+
+        sayfa.fill(".calisma-girdi", "Benim cevabım.");
+        sayfa.click(".calisma-degerlendir");
+        sayfa.locator(".calisma-sonuc .dk").waitFor();
+
+        assertThat(giden.get()).isEqualTo(TEST_ANAHTARI);
+        assertThat(sayfa.locator(".calisma-sonuc .dk-puan").textContent()).isEqualTo("%81");
+        assertThat(sayfa.locator(".calisma-sonuc .ai-degerlendirme-notu").textContent().strip())
+                .isEqualTo(AI_DEGERLENDIRME_NOTU);
+        assertThat(sayfa.locator(".calisma-sonuc img").count()).isZero();
+        assertThat(sayfa.evaluate("() => typeof window.__xss")).isEqualTo("undefined");
+        sayfa.locator(".calisma-tamam-not").waitFor();
+        // anahtar başlığı yalnız sohbet ve değerlendirme isteklerinde (kayıt/okuma/görev uçlarında asla)
+        assertThat(yerelIstekler).filteredOn(r -> r.headers().containsKey("x-openrouter-anahtar"))
+                .allSatisfy(r -> assertThat(r.url()).matches(".*/api/(sohbet|gorev/cevap/degerlendir)$"));
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Atölye: bölümün giriş bloğu (sözlük) görünür; ham **kalın** / ters tırnak işaretleri görünmez. */
+    @Test
+    void atolyeGirisBloguVeVurgularCizilir() {
+        anaSayfa("/");
+        atolyeAc();
+        var giris = sayfa.locator(".atolye-giris");
+        assertThat(giris.textContent()).contains("Bu bölümde ne öğreneceksin?").contains("Önce sözlük.");
+        assertThat(giris.locator("strong").count()).isGreaterThan(0);
+        var ilkKart = sayfa.locator(".atolye-kart").first();
+        assertThat(ilkKart.locator(".atolye-bolum-ic").first().textContent()).doesNotContain("**");
+        assertThat(ilkKart.locator(".atolye-bolum-ic strong").count()).isGreaterThan(0);
+        assertThat(konsolHatalari).isEmpty();
+    }
+
     // ---------- yardımcılar ----------
 
     private static Map<String, String> sorgu(String url) {

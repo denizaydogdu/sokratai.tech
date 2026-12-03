@@ -36,6 +36,11 @@ types → config → repo → service → ai → web
   istek başına; sunucu anahtarı okunmaz, anahtar hiçbir yerde saklanmaz). Sohbet dışı AI uçları
   `@Profile("!site")`. IP/ziyaretçi hız sınırları (`web.HizSiniriInterceptor`), 180 gün temizliği
   (`service.ZiyaretciTemizlikService`).
+- **Sitede "Yaz" görevi (Faz 19, ADR-0022):** `web.GorevCevapController` (yalnız `site`): cevap `gonderim`'de görev
+  başına tek satır (`gorev_index`; `service.GorevCevapService`, token-SIZ), "Kaydet ve işaretle" görevi tamamlar.
+  Sohbet dışındaki tek site AI yolu `POST /api/gorev/cevap/degerlendir` (`service.GorevDegerlendirmeService` →
+  `DegerlendirmeService` rubriği), yalnız ziyaretçi anahtarıyla. Atölye metni `AtolyeKatalogService.gorunum()` ile
+  sunucuda `MarkdownCizici` üzerinden güvenli HTML (giriş bloğu dahil); MCP ham katalogu kullanır.
 - **Dağıtım (Faz 11, ADR-0018):** `site` profili canlıda **sokratai.tech** olarak Hostinger VPS üzerinde Dokploy
   (Docker konteyneri + Traefik/TLS + Dokploy PostgreSQL, kalıcı `/app/data`) ile çalışır; konteyner içinde
   `0.0.0.0:8090`, host portu yayınlanmaz. Canlılık ucu `GET /api/saglik/canli` (Docker `HEALTHCHECK`, DB'siz), hazırlık/izleme
@@ -61,7 +66,7 @@ types → config → repo → service → ai → web
 - **`mcp` / `mcp-http`** (ADR-0007/0008): MCP sunucusu; `mcp-http` JWT kimlikli.
 
 ## Doğrulama
-`./mvnw verify`: 625 test (5 atlanan PostgreSQL opt-in) + ön yüz için 45 Playwright gerçek tarayıcı testi (ADR-0021).
+`./mvnw verify`: 654 test (5 atlanan PostgreSQL opt-in) + ön yüz için 48 Playwright gerçek tarayıcı testi (ADR-0021).
 Bu kurallar `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` (ArchUnit) ile test edilir; kural ihlali =
 build kırmızı. Sunucu tarafı CI yok: kapı, merge/push öncesi yerelde koşan `./mvnw verify` ve push öncesi sızıntı
 taraması kancasıdır (AGENTS.md "PR / commit kuralları").
