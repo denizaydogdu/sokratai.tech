@@ -199,4 +199,33 @@ class SiteOnYuzIcerikTest {
                 .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/hakkinda\".*href=\"/gizlilik\".*</footer>")
                 .containsPattern("(?s)<noscript>.*href=\"/hakkinda\".*href=\"/gizlilik\".*</noscript>");
     }
+
+    /**
+     * Faz 16: kütüphane görünümü sunucudan gelen başlık/açıklamayı yalnız textContent ile basar (innerHTML'e yalnız
+     * boş dize); {@code ?alan} derin bağı izin listesiyle çözülür, değer DOM'a yazılmaz.
+     */
+    @Test
+    void kutuphaneCizimiMetinOlarakVeDerinAlanIzinListesi() throws IOException {
+        String app = oku("app.js");
+        for (String islev : new String[]{"function kutuphaneCiz(", "async function kutuphaneAc("}) {
+            int bas = app.indexOf(islev);
+            assertThat(bas).as(islev).isPositive();
+            String govde = app.substring(bas, app.indexOf("\n}\n", bas));
+            assertThat(govde.replace("innerHTML = \"\"", "")).as(islev).doesNotContain("innerHTML")
+                    .doesNotContain("insertAdjacentHTML").doesNotContain("outerHTML");
+        }
+        int bas = app.indexOf("function derinAlan()");
+        String derin = app.substring(bas, app.indexOf("\n}\n", bas));
+        assertThat(derin).contains("DERIN_ALANLAR.includes(");
+        assertThat(app).contains("const DERIN_ALANLAR = [\"atolye\", \"kutuphane\"];")
+                .contains("derinAlan() === \"kutuphane\"")
+                .contains("analitikSayfa(kutuphaneBasligi(), \"/kutuphane\")");
+        // menü satırı sunucunun kurduğu kütüphaneden (bölüm sayısı), kaynak listesindeki alandan değil
+        assertThat(app).contains("function kutuphaneVar()").doesNotContain("durum.kaynaklar.some((k) => k.kutuphane)");
+        // bayat çizim koruması: başka görünüme geçildiyse hata dalı o görünümün panelini silmez
+        int atolye = app.indexOf("async function atolyeAc(");
+        String atolyeGovde = app.substring(atolye, app.indexOf("\n}\n", atolye));
+        String yakala = atolyeGovde.substring(atolyeGovde.indexOf("} catch (h) {"));
+        assertThat(yakala).contains("if (durum.gorunum !== \"atolye\") return;");
+    }
 }

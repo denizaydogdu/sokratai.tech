@@ -59,6 +59,14 @@ final class AcikSayfa {
      *                  ve CSP {@code script-src 'none'} kalır
      */
     static String ciz(Bilgi b, String temelUrl, String gaKimligi) {
+        return ciz(b, temelUrl, gaKimligi, "");
+    }
+
+    /**
+     * @param kutuphaneBasligi Mimarın Kütüphanesi yayımlanıyorsa (Faz 16; üyesi olan en az bir grup) katalog başlığı:
+     *                         alt bilgide bu adla {@code /kutuphane} bağlantısı; boşsa bağlantı yazılmaz (404'e gitmesin)
+     */
+    static String ciz(Bilgi b, String temelUrl, String gaKimligi, String kutuphaneBasligi) {
         boolean olcum = gaKimligi != null && !gaKimligi.isEmpty();
         StringBuilder h = new StringBuilder(8192 + b.govdeHtml().length());
         h.append("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n")
@@ -101,7 +109,10 @@ final class AcikSayfa {
         yolHaritasi(h, b.yolHaritasi());
         h.append(b.govdeHtml())
                 .append("</main>\n<footer class=\"acik-alt\">\n  <p><a href=\"/\">Etkileşimli uygulama</a> · ")
-                .append("<a href=\"/dersler\">Ders içeriği</a> · <a href=\"/hakkinda\">Hakkında</a> · ")
+                .append("<a href=\"/dersler\">Ders içeriği</a> · ")
+                .append(kutuphaneBasligi == null || kutuphaneBasligi.isBlank() ? ""
+                        : "<a href=\"" + tr.velzon.aiogretmen.config.TaramaYolu.KUTUPHANE + "\">" + kac(kutuphaneBasligi) + "</a> · ")
+                .append("<a href=\"/hakkinda\">Hakkında</a> · ")
                 .append("<a href=\"/gizlilik\">Gizlilik</a> · <a href=\"/llms.txt\">llms.txt</a></p>\n")
                 .append("  <p>SokratAI: ücretsiz, Türkçe, 12 haftalık yapay zekâ mühendisliği programı. Giriş/kayıt yok; ")
                 .append("AI öğretmenle sohbet için kendi OpenRouter anahtarını kullanırsın.</p>\n</footer>\n")

@@ -41,13 +41,18 @@ types → config → repo → service → ai → web
   `0.0.0.0:8090`, host portu yayınlanmaz. Canlılık ucu `GET /api/saglik/canli` (Docker `HEALTHCHECK`, DB'siz), hazırlık/izleme
   `GET /api/saglik` (DB). Loopback dışı bind yalnız `site` profiliyle (`config/BindAdresiDenetimi`). Adımlar: `docs/kurulum-site.md` §10.
 - **Herkese açık sayfalar ve SEO (Faz 12, ADR-0019/0020, yalnız `site`):** JS'siz, çerezsiz, salt okunur `/dersler`,
-  `/hafta/N[/gun/G]`, `/kaynak/<slug>` (mülakat HARİÇ), `/hakkinda`, `/gizlilik` (Faz 17.3), `/llms.txt`, `/llms-full.txt`, `robots.txt`, `sitemap.xml`
-  (125 adres, 2026-12-02); sayfalar açılışta üretilir, gzip'lenir. GA4 yalnız `APP_SITE_GA_OLCUM_KIMLIGI` verilirse yüklenir
+  `/hafta/N[/gun/G]`, `/kaynak/<slug>` (mülakat HARİÇ), `/hakkinda`, `/gizlilik` (Faz 17.3), `/kutuphane` (Faz 16), `/llms.txt`,
+  `/llms-full.txt`, `robots.txt`, `sitemap.xml` (130 adres, 2026-12-03); sayfalar açılışta üretilir, gzip'lenir. GA4 yalnız `APP_SITE_GA_OLCUM_KIMLIGI` verilirse yüklenir
   (onay bandı yok); canonical/sitemap `APP_SITE_TEMEL_URL` ile; `/api/**` `X-Robots-Tag: noindex`.
 - **"OpenRouter ile bağlan" (Faz 13):** OAuth PKCE tamamen tarayıcıda (CSP `connect-src` + `openrouter.ai`); sunucu
   anahtarı görmez, yalnız sohbet isteğinin `X-OpenRouter-Anahtar` başlığında gelir.
 - **Prompt Atölyesi AI değerlendirmesi (Faz 14):** yalnız yerel modda ve yalnız `ai:true` alıştırmada (her
   kategorinin son "birleştir" alıştırması); `AtolyeService.degerlendir` `ai:false` için model çağırmadan 400 döner.
+- **Mimarın Kütüphanesi (Faz 16):** üyelik kaynak metninin frontmatter'ında (`kutuphane: <grup-kodu>`, `types.Kaynak`),
+  grup kataloğu `content/kutuphane.md` (`repo.KutuphaneRepo`, `## <kod> | <Ad>`, dosya sırası). `service.KutuphaneService`
+  açılışta doğrular (bilinmeyen kod = açılış durur), katalog sırasıyla gruplar, grup içini Türkçe `Collator` ile sıralar;
+  `GET /api/kutuphane` (`web.KutuphaneController`) SPA'ya, `AcikDersService` herkese açık `/kutuphane` dizinine ve site
+  haritasına verir. Metinlerin kanonik adresi `/kaynak/<slug>` kalır.
 - **Markdown çizimi (Faz 17):** ders, kaynak (uygulama içi okuma paneli) ve herkese açık sayfalar tek
   `service/MarkdownCizici` üzerinden HTML'e çevrilir: `escapeHtml` + `sanitizeUrls`, kardeş `x.md` bağlantısı
   `/kaynak/x`'e, diğer depo yolları GitHub'a, ```svg blokları `SvgSuzgeci` izin listesinden geçer.
@@ -56,7 +61,7 @@ types → config → repo → service → ai → web
 - **`mcp` / `mcp-http`** (ADR-0007/0008): MCP sunucusu; `mcp-http` JWT kimlikli.
 
 ## Doğrulama
-`./mvnw verify`: 599 test (5 atlanan PostgreSQL opt-in) + ön yüz için 38 Playwright gerçek tarayıcı testi (ADR-0021).
+`./mvnw verify`: 625 test (5 atlanan PostgreSQL opt-in) + ön yüz için 45 Playwright gerçek tarayıcı testi (ADR-0021).
 Bu kurallar `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` (ArchUnit) ile test edilir; kural ihlali =
 build kırmızı. Sunucu tarafı CI yok: kapı, merge/push öncesi yerelde koşan `./mvnw verify` ve push öncesi sızıntı
 taraması kancasıdır (AGENTS.md "PR / commit kuralları").

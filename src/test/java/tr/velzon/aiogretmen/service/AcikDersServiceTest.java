@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
+import tr.velzon.aiogretmen.repo.KutuphaneRepo;
 import tr.velzon.aiogretmen.repo.SayfaRepo;
 
 import java.io.IOException;
@@ -35,7 +36,19 @@ class AcikDersServiceTest {
                 "---\nbaslik: \"Gizlilik\"\naciklama: \"A\"\ntarih: \"2026-12-02\"\n---\nGövde.");
         Files.writeString(sayfalar.resolve("hakkinda.md"), "---\nbaslik: \"Hakkında\"\n---\nGövde.");
         Files.writeString(sayfalar.resolve("taslak.md"), "---\nbaslik: \"Rotası yok\"\n---\nGövde.");
-        return new AcikDersService(new ContentRepo(kok), new KaynakRepo(kaynaklar), new SayfaRepo(sayfalar));
+        return new AcikDersService(new ContentRepo(kok), new KaynakRepo(kaynaklar), new SayfaRepo(sayfalar),
+                new KutuphaneService(new KaynakRepo(kaynaklar), new KutuphaneRepo(kok.resolve("kutuphane.md"))));
+    }
+
+    /** Faz 16: kütüphanede üye varsa {@code /kutuphane} dizin sayfası /dersler'in hemen ardından site haritasına girer. */
+    @Test
+    void kutuphaneUyesiVarsaSayfaYollarindaKutuphaneDizini() throws IOException {
+        servis();
+        Files.writeString(kok.resolve("kutuphane.md"), "---\nbaslik: \"Mimarın Kütüphanesi\"\n---\n## temeller | Temeller\nT.\n");
+        Files.writeString(kok.resolve("kaynaklar").resolve("uye.md"),
+                "---\nbaslik: \"Üye\"\nkutuphane: temeller\netiketler: 1\n---\nGövde.");
+        assertThat(servis().sayfaYollari()).extracting(AcikDersService.SayfaYolu::yol)
+                .startsWith("/dersler", "/kutuphane").containsOnlyOnce("/kutuphane");
     }
 
     @Test

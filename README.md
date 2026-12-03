@@ -110,6 +110,17 @@ Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 sta
 - Her metnin `etiketler` alanı ilgili hafta numaralarını taşır; aktif haftayla eşleşen metinler
   YZ'nin sistem bağlamına (SVG'leri ayıklanmış olarak) eklenir.
 
+### Mimarın Kütüphanesi (Faz 16)
+- Mimarın bilmesi gereken ana konuların (temeller, mimari stiller ve API tasarımı, veri ve dağıtık sistemler,
+  teslimat ve işletim, güvenlik) metinleri tek dizinde, gruplu. Sol menüde Prompt Atölyesi'nin altında kilitsiz
+  "🏛 Mimarın Kütüphanesi" satırı (yalnız en az bir metin kütüphanedeyse); metinler okuma panelinde açılır.
+  Herkese açık JS'siz dizin: `/kutuphane`; uygulamada doğrudan açmak için `/?alan=kutuphane`.
+- Üyelik metnin kendi frontmatter'ında tek satırdır (`kutuphane: <grup-kodu>`); gruplar ve sıraları
+  `content/kutuphane.md` kataloğundadır. Üyelik `etiketler`'i değiştirmez: metin haftasında da görünür.
+  Katalogda olmayan bir grup kodu uygulamanın açılışını dosya adıyla durdurur (fail-fast).
+- Her metnin tek kanonik adresi `/kaynak/<slug>`; `/kutuphane/<slug>` sayfası yoktur. Uygulama içi aramada
+  kütüphane üyeleri "kütüphane" türüyle listelenir.
+
 ### Prompt Atölyesi
 - Sol menüde, haftalardan bağımsız ve **kilitsiz** bir laboratuvar: prompt (istem) yazma
   tekniklerini deneyerek öğrenme.
@@ -242,7 +253,9 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
   tarayıcıları (GPTBot, ClaudeBot, PerplexityBot…) için 12 haftanın tüm dersleri ve Türkçe kaynak metinleri
   sunucuda HTML olarak: `/dersler`, `/hafta/N`, `/hafta/N/gun/G`, `/kaynak/<slug>`; ayrıca `/llms.txt` ve
   `/llms-full.txt`. Salt okunur (kilit/ilerleme/quiz cevabı yok), çerezsiz; `sitemap.xml` hepsini listeler.
-  Mülakat içeriği yayımlanmaz.
+  Mülakat içeriği yayımlanmaz. Mimarın Kütüphanesi dizini `/kutuphane` (Faz 16) de bu sayfalardandır:
+  `/dersler`, alt bilgi ve üye metnin kaynak sayfası ("Mimarın Kütüphanesi: <grup>", `#grup` çapasıyla)
+  ona bağlanır; `llms.txt` dizine bağlanır, `llms-full.txt` yalnız dizini ekler (gövdeler tekrarlanmaz).
 - Ziyaretçi verisini kendisi "🔄 Sıfırla" ile tamamen ve hemen siler (Faz 17.3): ilerleme, quiz, sohbet, AI
   notları, AI kullanım kaydı ve ziyaretçi kaydı. Çerez kalır; sonraki yazma yeni bir kayıt açar
   ([docs/kurulum-site.md](docs/kurulum-site.md) §7.3).
@@ -711,6 +724,7 @@ uzun çizgi (—) yok, çeviri kokan cümle yok, terimler kılavuzdaki sözlükl
 ```
 content/
 ├── program.md                 # program tanıtımı ve hafta indeksi
+├── kutuphane.md               # Mimarın Kütüphanesi grup kataloğu (Faz 16)
 ├── hafta-01/ … hafta-12/
 │   ├── hafta.md               # hafta frontmatter'ı + statik quiz
 │   └── gun-1.md … gun-5.md    # gün dersi + görevler
@@ -766,7 +780,26 @@ dil: "Türkçe kavram özeti (diyagramlı)"
 etiketler: 5,6,9
 ---
 ```
-Dosya adı (uzantısız) metnin `slug`'ıdır; `etiketler` ilgili haftalardır.
+Dosya adı (uzantısız) metnin `slug`'ıdır; `etiketler` ilgili haftalardır. İsteğe bağlı `kutuphane: <grup-kodu>`
+satırı metni Mimarın Kütüphanesi'nin o grubuna koyar (Faz 16; kod `content/kutuphane.md`'de olmalı, yoksa açılış
+durur).
+
+### Mimarın Kütüphanesi kataloğu (`content/kutuphane.md`)
+```markdown
+---
+baslik: "Mimarın Kütüphanesi"
+aciklama: "Sayfa açıklaması (meta description, llms.txt)"
+---
+
+## temeller | Temeller
+Grubun tek paragraf açıklaması.
+
+## mimari-stiller | Mimari stiller ve API tasarımı
+…
+```
+Dosya sırası grup sırasıdır; grup içi sıra metin başlığına göre Türkçe alfabe. Kod `^[a-z0-9-]+$` ve benzersiz
+olmalı, ad boş olamaz; ilk başlıktan önceki metin (ör. HTML yorumu) yayımlanmaz. Üyesi olmayan grup gösterilmez.
+Katalog yoksa ve hiçbir metin `kutuphane:` kullanmıyorsa kütüphane boştur (menü satırı ve sayfa yok).
 
 **Kaynak metni konvansiyonu** (yeni veya büyüyen metinler için):
 - **3 satır içi SVG diyagram** — ` ```svg ` çitiyle. İçerik Güvenlik Politikası (CSP) gereği
@@ -860,6 +893,11 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 | GET | `/api/rapor/{hafta}` | Haftalık rapor (önbellekte varsa oradan) |
 | POST | `/api/rapor/{hafta}/yenile` | Raporu yeniden üretir |
 | GET | `/api/kullanim` | Token kullanım istatistiği + `aiAktif` |
+
+### Mimarın Kütüphanesi (`KutuphaneController`, Faz 16)
+| Metot | Yol | Amaç |
+|---|---|---|
+| GET | `/api/kutuphane` | `{baslik, aciklama, bolumler: [{kod, ad, aciklama, kaynaklar: [...]}]}`: katalog sırasıyla gruplar ve gövdesiz üye metinler (üyesiz grup yok) |
 
 ### Prompt Atölyesi (`AtolyeController`)
 | Metot | Yol | Amaç |
@@ -1127,8 +1165,8 @@ yetkilidir) — ADR-0017.
 ./mvnw -Dtest='DegerlendirmeServiceTest#*' test # bir sınıfın tüm metotları (desen örneği)
 ```
 
-- `./mvnw clean verify` şu an **599 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
-  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **38 Playwright gerçek tarayıcı testi** koşar
+- `./mvnw clean verify` şu an **625 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
+  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **45 Playwright gerçek tarayıcı testi** koşar
   (`OnYuzDavranisTest`, ADR-0021; Chromium kurulu olmalı — kurulu değilse CI'da hata verir).
 - Testler katman katman düzenlenmiştir: `ai/` (prompt doldurma, JSON ayrıştırma, anlam araması),
   `repo/` (içerik ve atölye ayrıştırıcıları, kullanım sorguları, şema taşınabilirliği), `service/`
@@ -1174,6 +1212,7 @@ dropdb ai_ogretmen_test_x
 ├── mimar-programi_1.html      # Müfredatın ilk üretildiği HTML kaynak
 ├── content/                   # Müfredat, kaynak metinleri, atölye (Markdown)
 │   ├── program.md
+│   ├── kutuphane.md           # Mimarın Kütüphanesi grup kataloğu (Faz 16)
 │   ├── hafta-01 … hafta-12/
 │   ├── kaynaklar/
 │   ├── prompt-atolyesi/

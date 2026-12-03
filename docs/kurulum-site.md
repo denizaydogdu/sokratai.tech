@@ -463,7 +463,8 @@ kullanır. Ayrıca https ile girince `aio_ziyaretci` çerezi `Secure` olmalı (d
   eklenir, `sitemap.xml` açılır (yoksa 404). `www` kullanıyorsan tercih ettiğin TEK adresi yaz.
 - **JS'siz ders sayfaları (ADR-0020):** GPTBot, ClaudeBot, PerplexityBot gibi AI tarayıcılarının çoğu JavaScript
   çalıştırmaz; SPA'yı göremezler. Aynı içerik sunucuda HTML olarak da sunulur: `/dersler` (program dizini),
-  `/hafta/N`, `/hafta/N/gun/G`, `/kaynak/<slug>` (+ `/llms.txt`, `/llms-full.txt`). Bu sayfalar salt okunurdur
+  `/hafta/N`, `/hafta/N/gun/G`, `/kaynak/<slug>`, Mimarın Kütüphanesi dizini `/kutuphane` (Faz 16; yalnız en az bir
+  metin kütüphanedeyse) (+ `/llms.txt`, `/llms-full.txt`). Bu sayfalar salt okunurdur
   (kilit/ilerleme yok, quiz cevabı yok), çerez yazmaz, ziyaretçi kaydı açmaz, `Cache-Control: public, max-age=3600`.
   Mülakat içeriği hiç yayımlanmaz. `sitemap.xml` ana sayfa + bu sayfaların hepsini listeler. "Bu dersi etkileşimli
   çalış" bağlantısı `/?hafta=N&gun=G` ile uygulamada o haftayı/günü açar.
@@ -476,7 +477,8 @@ kullanır. Ayrıca https ile girince `aio_ziyaretci` çerezi `Secure` olmalı (d
 - **Canlı denetim (dağıtımdan sonra):** `curl -s https://<alan-adi>/llms.txt | head` → `# SokratAI` ile başlamalı;
   `curl -sI https://<alan-adi>/hafta/1/gun/1` → `200`, `Cache-Control: max-age=3600, public`, `Set-Cookie` YOK;
   `curl -s -H 'Accept-Encoding: gzip' -D - -o /dev/null https://<alan-adi>/llms-full.txt | grep -i content-encoding` → `gzip`;
-  `curl -s https://<alan-adi>/sitemap.xml | grep -c '<loc>'` → ana sayfa + `/dersler` + hafta + gün + kaynak sayısı.
+  `curl -s https://<alan-adi>/sitemap.xml | grep -c '<loc>'` → ana sayfa + `/dersler` + `/kutuphane` (kütüphane boş değilse) + `/hakkinda` + `/gizlilik` + hafta + gün + kaynak
+  sayısı.
   `curl -s https://<alan-adi>/robots.txt` → `GPTBot`, `ClaudeBot`… grupları `Allow: /`.
   Canlı sokratai.tech'te bu kontroller geçti (sitemap ilk kurulumda 112, Faz 15 yayınında 116, 2026-11-29 itibarıyla 117, Faz 17 içerikleriyle 123 adres).
 - **Google Search Console:** <https://search.google.com/search-console> → *Mülk ekle* → **Alan adı** →

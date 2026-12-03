@@ -84,6 +84,7 @@ public class KaynakRepo {
                 fm.getOrDefault("tarih", ""),
                 fm.getOrDefault("url", ""),
                 List.copyOf(etiketler),
+                fm.getOrDefault("kutuphane", ""), // Faz 16: Mimarın Kütüphanesi grup kodu (isteğe bağlı)
                 govde);
     }
 }

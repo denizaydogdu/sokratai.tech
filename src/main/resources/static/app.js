@@ -19,10 +19,11 @@ const durum = {
   aktifGorev: null, // {gun, index, metin, tip, kutu, satir, stat, g} — panelde işlenen görev
   okunanGorev: null,// okuma yan-sayfası açık görev bağlamı
   gorevBekleyen: null, // {hafta, gun, index, tip} — bir oku/tartış görevi öğretmen kapısında cevap bekliyorken dolu
-  gorunum: "program", // "program" | "atolye" | "mulakat" | "mulakat-tekrar" — orta panelin modu
+  gorunum: "program", // "program" | "atolye" | "kutuphane" | "mulakat" | "mulakat-tekrar" — orta panelin modu
                       // (atölye + mülakat ayrı görünümler; hafta/kilit mantığı bozulmaz. mülakat: mulakat.js)
   atolye: null,     // GET /api/atolye (bir kez yüklenir, cache)
   atolyeKat: 0,     // seçili atölye kategorisi (sekme) indeksi
+  kutuphane: null,  // GET /api/kutuphane (Faz 16; bir kez yüklenir, cache)
   mulakatEtkin: false, // GET /api/ozellikler → mulakat (ADR-0011; varsayılan KAPALI — bölüm/kart gizli)
   site: false,      // GET /api/ozellikler → site (ADR-0017): girişsiz site — anahtar kartı, ilerleme kodu, site metinleri
 };
@@ -363,9 +364,14 @@ function haftaAcikMi(no) {
 // ---------- sol: katman haritası ----------
 function haritaCiz() {
   const kok = document.getElementById("katman-haritasi");
+  // Menü baştan çizilir: odak bir satırdaysa (klavyeyle Enter, tıklama) yeni çizimde AYNI satıra geri konur,
+  // yoksa silinen düğmeyle birlikte body'ye düşer ve klavye kullanıcısı yerini kaybeder.
+  const odak = document.activeElement;
+  const odakAnahtari = odak && odak !== kok && kok.contains(odak) && odak.dataset ? odak.dataset.anahtar : null;
   kok.innerHTML = "";
   // Hafta 1'den ÖNCE: kilitsiz "Başlangıç Kılavuzu" — diyagramlı program haritası (kaynak drawer'ında açılır)
   const bas0 = dugme("layer baslangic");
+  bas0.dataset.anahtar = "baslangic";
   bas0.append(el("span", "no mono", "📘"), el("span", "nm", "Başlangıç Kılavuzu"),
       el("span", "pct mono", "oku →"));
   bas0.title = "Önce bunu oku: bu eğitim neden var, 12 haftada ne öğreneceksin?";
@@ -374,18 +380,31 @@ function haritaCiz() {
   kok.appendChild(bas0);
   // Prompt Atölyesi — kilitsiz ayrı görünüm (Başlangıç Kılavuzu'nun altında; hafta/kilit mantığına dokunmaz)
   const atolyeRow = dugme("layer atolye" + (durum.gorunum === "atolye" ? " active" : ""));
+  atolyeRow.dataset.anahtar = "atolye";
   if (durum.gorunum === "atolye") atolyeRow.setAttribute("aria-current", "true");
   atolyeRow.append(el("span", "no mono", "🧪"), el("span", "nm", "Prompt Atölyesi"),
       el("span", "pct mono", "aç →"));
   atolyeRow.title = "Prompt (istem) yazma tekniklerini deneyerek öğren (kilitsiz alıştırmalar)";
   atolyeRow.addEventListener("click", atolyeAc);
   kok.appendChild(atolyeRow);
+  // Mimarın Kütüphanesi (Faz 16): yalnız sunucunun kurduğu kütüphanede en az bir bölüm varsa (GET /api/kutuphane)
+  if (kutuphaneVar()) {
+    const kutRow = dugme("layer kutuphane" + (durum.gorunum === "kutuphane" ? " active" : ""));
+    kutRow.dataset.anahtar = "kutuphane";
+    if (durum.gorunum === "kutuphane") kutRow.setAttribute("aria-current", "true");
+    kutRow.append(el("span", "no mono", "🏛"), el("span", "nm", kutuphaneBasligi()),
+        el("span", "pct mono", "aç →"));
+    kutRow.title = "Mimarın bilmesi gereken ana konuların metinleri, konu gruplarına ayrılmış";
+    kutRow.addEventListener("click", kutuphaneAc);
+    kok.appendChild(kutRow);
+  }
   // kullanıcı tercihi: hafta 1 en üstte, hafta 12 en altta (okuma sırası)
   [...durum.ozetler].sort((a, b) => a.no - b.no).forEach((h) => {
     const acik = haftaAcikMi(h.no);
     const aktif = durum.gorunum === "program" && h.no === durum.aktifHafta;
     const kat = dugme("layer" + (aktif ? " active" : "")
         + (h.ilerlemeYuzde >= 100 ? " done" : "") + (acik ? "" : " kilitli"));
+    kat.dataset.anahtar = "h" + h.no;
     if (aktif) kat.setAttribute("aria-current", "true");
     const dolgu = el("span", "fillbar");
     dolgu.setAttribute("aria-hidden", "true");
@@ -398,6 +417,11 @@ function haritaCiz() {
     if (!acik) kat.title = "İçeriği görebilirsin; görevler, değerlendirme ve quiz önceki haftayı bitirince açılır";
     kok.appendChild(kat);
   });
+
+  if (odakAnahtari) {
+    const yeni = [...kok.querySelectorAll("[data-anahtar]")].find((e) => e.dataset.anahtar === odakAnahtari);
+    if (yeni) yeni.focus();
+  }
 
   const toplam = durum.ozetler.reduce((t, h) => t + h.toplamGorev, 0);
   const biten = durum.ozetler.reduce((t, h) => t + h.tamamlananGorev, 0);
@@ -1609,6 +1633,72 @@ async function haftaSec(no) {
   if (acik && durum.sohbetAcik) await sohbetGecmisiYukle(nesil); // kilitli önizlemede sohbet YENİDEN yüklenmez
 }
 
+// ---------- orta panel: Mimarın Kütüphanesi görünümü (Faz 16) ----------
+/** Sunucunun kurduğu kütüphanede bölüm var mı (açılışta GET /api/kutuphane; menü satırı ve arama türü buna bakar). */
+function kutuphaneVar() {
+  return !!(durum.kutuphane && Array.isArray(durum.kutuphane.bolumler) && durum.kutuphane.bolumler.length > 0);
+}
+
+/** Katalog başlığı (content/kutuphane.md frontmatter'ı); kütüphane yüklenmediyse varsayılan ad. */
+function kutuphaneBasligi() {
+  return (durum.kutuphane && durum.kutuphane.baslik) || "Mimarın Kütüphanesi";
+}
+
+/** Metin sunucunun kütüphanesinde mi (bölüm üyesi slug'ları; kaynak listesindeki alana değil sunucuya güvenilir). */
+function kutuphaneUyesi(slug) {
+  return kutuphaneVar() && durum.kutuphane.bolumler.some((b) => (b.kaynaklar || []).some((k) => k.slug === slug));
+}
+
+/** Sol menü "🏛 Mimarın Kütüphanesi" satırı → orta paneli kütüphane görünümüne çevirir (GET /api/kutuphane, cache). */
+async function kutuphaneAc() {
+  durum.gorunum = "kutuphane";
+  analitikSayfa(kutuphaneBasligi(), "/kutuphane");
+  haritaCiz(); // sol menü aktif durumu: kütüphane satırı active, hafta active kalkar
+  const panel = document.getElementById("hafta-paneli");
+  panel.innerHTML = "";
+  panel.appendChild(el("p", "qmeta mono", "kütüphane yükleniyor…"));
+  try {
+    if (!durum.kutuphane) durum.kutuphane = await api("/api/kutuphane");
+    if (durum.gorunum !== "kutuphane") return; // bu arada başka görünüme geçilmiş: bayat çizim yapma
+    kutuphaneCiz(durum.kutuphane);
+  } catch (h) {
+    if (durum.gorunum !== "kutuphane") return; // başka görünüme geçilmiş: onun panelini silme
+    panel.innerHTML = "";
+    panel.appendChild(el("p", "quiz-sonuc kaldi", "Kütüphane yüklenemedi: " + h.message));
+  }
+}
+
+/** Kütüphane görünümü: katalog sırasıyla gruplar, her grupta üye metinler (düğme → okuma paneli). Yalnız el()/textContent. */
+function kutuphaneCiz(kut) {
+  const panel = document.getElementById("hafta-paneli");
+  panel.innerHTML = "";
+  const bas = el("div", "week-head");
+  bas.append(el("span", "tag", "🏛 Kütüphane"), el("h2", null, kut.baslik || kutuphaneBasligi()));
+  panel.appendChild(bas);
+  if (kut.aciklama) panel.appendChild(el("p", "week-goal", kut.aciklama));
+  const bolumler = Array.isArray(kut.bolumler) ? kut.bolumler : [];
+  if (bolumler.length === 0) {
+    panel.appendChild(el("p", "ipucu", "Kütüphanede henüz metin yok."));
+    return;
+  }
+  bolumler.forEach((b) => {
+    const bolum = el("section", "kutuphane-bolum");
+    bolum.dataset.kod = b.kod;
+    bolum.appendChild(el("h3", "kutuphane-grup-ad", b.ad));
+    if (b.aciklama) bolum.appendChild(el("p", "kutuphane-grup-aciklama", b.aciklama));
+    const liste = el("div", "kutuphane-liste");
+    (b.kaynaklar || []).forEach((k) => {
+      const satir = dugme("kaynak-satir kutuphane-uye");
+      const haftalar = (k.etiketler || []).map((n) => "H" + n).join(", ");
+      satir.append(el("span", "kaynak-ad", k.baslik), el("span", "kaynak-meta mono", haftalar));
+      satir.addEventListener("click", () => { durum.okunanGorev = null; kaynakDrawerYukle(k); }); // göreve bağlı değil
+      liste.appendChild(satir);
+    });
+    bolum.appendChild(liste);
+    panel.appendChild(bolum);
+  });
+}
+
 // ---------- orta panel: Prompt Atölyesi görünümü ----------
 /** Atölye kategorilerini bir kez yükler (cache). GET /api/atolye anahtarsız da çalışır. */
 async function atolyeYukle() {
@@ -1629,6 +1719,7 @@ async function atolyeAc() {
     if (durum.gorunum !== "atolye") return; // bu arada haftaya dönülmüş — bayat çizim yapma
     atolyeCiz(kategoriler);
   } catch (h) {
+    if (durum.gorunum !== "atolye") return; // başka görünüme geçilmiş: onun panelini silme
     panel.innerHTML = "";
     panel.appendChild(el("p", "quiz-sonuc kaldi", "Atölye yüklenemedi: " + h.message));
   }
@@ -2332,11 +2423,15 @@ function derinBag() {
   }
 }
 
-/** Derin bağla açılacak görünüm (Faz 17.4): {@code ?alan=atolye} (/dersler'deki bağlantı). Yalnız bilinen değer
- *  kabul edilir; değer DOM'a/metne yazılmaz. Bilinmeyen/eksik → null. */
+/** Derin bağla açılabilen görünümler (izin listesi): Prompt Atölyesi (Faz 17.4), Mimarın Kütüphanesi (Faz 16). */
+const DERIN_ALANLAR = ["atolye", "kutuphane"];
+
+/** Derin bağla açılacak görünüm: {@code ?alan=atolye|kutuphane} (/dersler ve /kutuphane'deki bağlantılar). Yalnız
+ *  izin listesindeki değer kabul edilir; değer DOM'a/metne yazılmaz. Bilinmeyen/eksik → null. */
 function derinAlan() {
   try {
-    return new URLSearchParams(window.location.search).get("alan") === "atolye" ? "atolye" : null;
+    const alan = new URLSearchParams(window.location.search).get("alan");
+    return DERIN_ALANLAR.includes(alan) ? alan : null;
   } catch (e) {
     return null;
   }
@@ -2370,6 +2465,7 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
     }
     durum.sohbetAcik = sohbetAcikHesapla();
     durum.kaynaklar = await api("/api/kaynaklar").catch(() => []);
+    durum.kutuphane = await api("/api/kutuphane").catch(() => null); // Faz 16: menü satırı + arama türü
     await ozetYenile();
     // kaldığın yerden devam: bitmemiş ilk hafta (karşılamadaki butona yansır). "Bitti" kilidin kuralıyla aynı
     // (haftaTamamMi: görevler %100 VE quiz ≥ 60); yalnız görev yüzdesine bakmak kilitli haftaya götürüyordu.
@@ -2388,6 +2484,8 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
       }
     } else if (derinAlan() === "atolye") {
       await atolyeAc(); // /dersler'deki "Prompt Atölyesi'ni aç" bağlantısı
+    } else if (derinAlan() === "kutuphane") {
+      await kutuphaneAc(); // /kutuphane'deki "Kütüphaneyi etkileşimli aç" bağlantısı
     } else {
       karsilamaCiz(ilkAcik); // Hafta 1 otomatik açılmaz — genel karşılama sayfası
     }
@@ -2410,7 +2508,9 @@ function aramaNormal(s) {
 
 function aramaAdaylari() {
   const l = [];
-  (durum.kaynaklar || []).forEach((k) => l.push({ tur: "kaynak", ad: k.baslik, ek: k.yazar || "", ac: () => {
+  // Mimarın Kütüphanesi üyesi (Faz 16) "kütüphane" türüyle listelenir
+  (durum.kaynaklar || []).forEach((k) => l.push({ tur: kutuphaneUyesi(k.slug) ? "kütüphane" : "kaynak", ad: k.baslik,
+    ek: k.yazar || "", ac: () => {
     durum.okunanGorev = null; // aramadan açılan okuma göreve bağlı değil ("Okudum" çıkmaz)
     kaynakDrawerYukle(k);
   } }));

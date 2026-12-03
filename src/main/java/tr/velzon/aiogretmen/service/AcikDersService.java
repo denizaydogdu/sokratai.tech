@@ -14,6 +14,8 @@ import tr.velzon.aiogretmen.types.BilgiSayfasi;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
+import tr.velzon.aiogretmen.types.Kutuphane;
+import tr.velzon.aiogretmen.types.KutuphaneGrubu;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -58,10 +60,15 @@ public class AcikDersService {
     public static final List<String> BILGI_SAYFALARI = List.of("hakkinda", "gizlilik");
     private final SayfaRepo sayfaRepo;
 
-    public AcikDersService(ContentRepo contentRepo, KaynakRepo kaynakRepo, SayfaRepo sayfaRepo) {
+    /** Mimarın Kütüphanesi (Faz 16): {@code /kutuphane} dizini yalnız üyesi varsa yayımlanır. */
+    private final KutuphaneService kutuphaneService;
+
+    public AcikDersService(ContentRepo contentRepo, KaynakRepo kaynakRepo, SayfaRepo sayfaRepo,
+                           KutuphaneService kutuphaneService) {
         this.contentRepo = contentRepo;
         this.kaynakRepo = kaynakRepo;
         this.sayfaRepo = sayfaRepo;
+        this.kutuphaneService = kutuphaneService;
         this.cizici = new MarkdownCizici(kaynakRepo);
     }
 
@@ -77,6 +84,19 @@ public class AcikDersService {
 
     public static String bilgiSayfasiYolu(String ad) {
         return "/" + ad;
+    }
+
+    /** Mimarın Kütüphanesi dizininin yolu (Faz 16): çerezsiz tarama yolu listesindekiyle aynı sabit. */
+    public static final String KUTUPHANE_YOLU = tr.velzon.aiogretmen.config.TaramaYolu.KUTUPHANE;
+
+    /** @return Mimarın Kütüphanesi (Faz 16); üyesi yoksa {@link Kutuphane#bosMu()} ve sayfa yayımlanmaz. */
+    public Kutuphane kutuphane() {
+        return kutuphaneService.kutuphane();
+    }
+
+    /** @return metnin kütüphane grubu (kaynak sayfasındaki "Mimarın Kütüphanesi: grup" bağlantısı için); yoksa boş. */
+    public Optional<KutuphaneGrubu> kutuphaneGrubu(Kaynak k) {
+        return kutuphaneService.grup(k.kutuphane());
     }
 
     public List<Hafta> haftalar() {
@@ -181,7 +201,8 @@ public class AcikDersService {
     }
 
     /**
-     * @return {@code /dersler} + her hafta + her gün + her kaynak sayfası + güven sayfaları (Faz 17.3; ana sayfa
+     * @return {@code /dersler} + (üyesi varsa) {@code /kutuphane} (Faz 16) + her hafta + her gün + her kaynak sayfası +
+     *         güven sayfaları (Faz 17.3; ana sayfa
      *         HARİÇ — o SPA kabuğudur); mülakat/atölye hiçbir zaman. {@code lastmod} yalnız kaynak metinlerinde ve
      *         güven sayfalarında (frontmatter {@code tarih});
      *         ders dosyalarının zamanı dağıtımda (git checkout / Docker COPY) ilerlediğinden yanıltıcı olurdu.
@@ -189,6 +210,9 @@ public class AcikDersService {
     public List<SayfaYolu> sayfaYollari() {
         List<SayfaYolu> yollar = new java.util.ArrayList<>();
         yollar.add(new SayfaYolu("/dersler", null));
+        if (!kutuphane().bosMu()) {
+            yollar.add(new SayfaYolu(KUTUPHANE_YOLU, null));
+        }
         for (Hafta h : haftalar()) {
             yollar.add(new SayfaYolu(haftaYolu(h.no()), null));
             for (Gun g : h.gunler()) {

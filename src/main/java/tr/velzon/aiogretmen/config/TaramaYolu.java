@@ -14,7 +14,8 @@ import java.util.Set;
  *
  * <p>Herkese açık, JS'siz ders sayfaları (ADR-0020) da aynı muafiyeti alır: {@value #DERSLER},
  * {@code /hafta/**}, {@code /kaynak/**}, {@value #LLMS}, {@value #LLMS_FULL}, güven sayfaları {@value #HAKKINDA} ve
- * {@value #GIZLILIK} (Faz 17.3) ve sayfaların kullandığı {@value #STIL}, {@value #BETIK} — salt okunur içerik,
+ * {@value #GIZLILIK} (Faz 17.3), Mimarın Kütüphanesi dizini {@value #KUTUPHANE} (Faz 16)
+ * ve sayfaların kullandığı {@value #STIL}, {@value #BETIK} — salt okunur içerik,
  * kişiye özel durum taşımaz.
  */
 public final class TaramaYolu {
@@ -31,12 +32,14 @@ public final class TaramaYolu {
     /** Güven sayfaları (Faz 17.3); {@code service/AcikDersService.BILGI_SAYFALARI} ile aynı adlar. */
     public static final String HAKKINDA = "/hakkinda";
     public static final String GIZLILIK = "/gizlilik";
+    /** Mimarın Kütüphanesi dizini (Faz 16); {@code service/AcikDersService.KUTUPHANE_YOLU} bunu kullanır. */
+    public static final String KUTUPHANE = "/kutuphane";
     /** Önek yollar: {@code /hafta/{n}}, {@code /hafta/{n}/gun/{g}}, {@code /kaynak/{slug}}. */
     public static final String HAFTA_ONEKI = "/hafta/";
     public static final String KAYNAK_ONEKI = "/kaynak/";
 
     private static final Set<String> YOLLAR = Set.of(ROBOTS, SITEMAP, FAVICON, STIL, BETIK, DERSLER, LLMS, LLMS_FULL,
-            HAKKINDA, GIZLILIK);
+            HAKKINDA, GIZLILIK, KUTUPHANE);
 
     private TaramaYolu() {
     }

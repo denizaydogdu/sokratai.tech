@@ -273,7 +273,10 @@ class OnYuzDavranisTest {
         sayfa.keyboard().press("Tab");
         assertThat(odakta("#katman-haritasi .layer.atolye")).as("Tab → Prompt Atölyesi satırı").isTrue();
         sayfa.keyboard().press("Tab");
-        assertThat(odakta("#katman-haritasi .layer:not(.baslangic):not(.atolye)")).as("Tab → Hafta 1").isTrue();
+        assertThat(odakta("#katman-haritasi .layer.kutuphane")).as("Tab → Mimarın Kütüphanesi satırı (Faz 16)").isTrue();
+        sayfa.keyboard().press("Tab");
+        assertThat(odakta("#katman-haritasi .layer:not(.baslangic):not(.atolye):not(.kutuphane)")).as("Tab → Hafta 1")
+                .isTrue();
         sayfa.keyboard().press("Enter");
         sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
         assertThat(sayfa.locator(".week-head h2").textContent()).isNotBlank();
@@ -1001,6 +1004,126 @@ class OnYuzDavranisTest {
         sonuc.first().waitFor();
         sonuc.first().click();
         sayfa.waitForSelector(".day[data-gun=\"1\"].open");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    // ---------- Faz 16: Mimarın Kütüphanesi ----------
+
+    @SuppressWarnings("unchecked")
+    private List<String> apiKutuphaneKodlari() {
+        return (List<String>) sayfa.evaluate(
+                "async () => (await (await fetch('/api/kutuphane')).json()).bolumler.map((b) => b.kod)");
+    }
+
+    /**
+     * Sol menüdeki "Mimarın Kütüphanesi" satırı gerçek düğmedir (klavyeyle Enter); gruplar sunucunun sırasıyla
+     * (content/kutuphane.md) çizilir, üye okuma panelinde açılır, satır etkin görünür.
+     */
+    @Test
+    void kutuphaneMenudenKlavyeyleAcilirGruplarSiraylaUyeOkumaPanelindeAcilir() {
+        anaSayfa("/");
+        var satir = sayfa.locator("#katman-haritasi button.layer.kutuphane");
+        assertThat(satir.count()).isEqualTo(1);
+        assertThat(satir.textContent()).contains("Mimarın Kütüphanesi");
+        satir.focus();
+        sayfa.keyboard().press("Enter");
+        sayfa.waitForSelector(".kutuphane-bolum");
+        assertThat(sayfa.locator(".week-head h2").textContent()).isEqualTo("Mimarın Kütüphanesi");
+        assertThat(sayfa.locator("#katman-haritasi .layer.kutuphane.active").count()).isEqualTo(1);
+        assertThat(sayfa.locator("#katman-haritasi .layer.kutuphane").getAttribute("aria-current")).isEqualTo("true");
+        // menü yeniden çizilse de klavye odağı kaybolmaz: yeni (etkin) kütüphane satırında
+        assertThat(odakta("#katman-haritasi .layer.kutuphane")).as("odak kütüphane satırında").isTrue();
+        @SuppressWarnings("unchecked")
+        List<String> dom = (List<String>) sayfa.evaluate(
+                "() => [...document.querySelectorAll('.kutuphane-bolum')].map((b) => b.dataset.kod)");
+        assertThat(dom).isNotEmpty().isEqualTo(apiKutuphaneKodlari());
+
+        var uye = sayfa.locator(".kutuphane-bolum[data-kod=\"temeller\"] button.kutuphane-uye",
+                new Page.LocatorOptions().setHasText("SOLID"));
+        uye.first().focus();
+        sayfa.keyboard().press("Enter");
+        sayfa.waitForFunction("() => document.querySelector('#oku-drawer .oku-drawer-baslik').textContent"
+                + ".includes('SOLID') && !!document.querySelector('#oku-drawer .oku-metin')");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /**
+     * Satırın görünürlüğü sunucunun kurduğu kütüphaneden gelir ({@code /api/kutuphane} boş bölümle taklit edilir):
+     * kaynak listesinde {@code kutuphane} alanı dolu olsa bile sunucu kütüphanesi boşsa satır yok.
+     */
+    @Test
+    void uyeYoksaKutuphaneSatiriGizli() {
+        baglam.route(u -> u.startsWith(taban() + "/api/kutuphane"), r -> r.fulfill(new Route.FulfillOptions()
+                .setStatus(200).setContentType("application/json")
+                .setBody("{\"baslik\":\"Mimarın Kütüphanesi\",\"aciklama\":\"\",\"bolumler\":[]}")));
+        anaSayfa("/");
+        assertThat(sayfa.locator("#katman-haritasi .layer.atolye").count()).isEqualTo(1);
+        assertThat(sayfa.locator("#katman-haritasi .layer.kutuphane").count()).isZero();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Atölye satırı da klavyeyle açılınca odak yeniden çizilen menüde, atölye satırında kalır (body'ye düşmez). */
+    @Test
+    void atolyeSatiriKlavyeyleAcilincaOdakKorunur() {
+        anaSayfa("/");
+        sayfa.focus("#katman-haritasi .layer.atolye");
+        sayfa.keyboard().press("Enter");
+        sayfa.waitForSelector("#katman-haritasi .layer.atolye.active");
+        sayfa.locator(".atolye-kart").first().waitFor();
+        assertThat(odakta("#katman-haritasi .layer.atolye")).as("odak atölye satırında").isTrue();
+        assertThat(sayfa.evaluate("() => document.activeElement === document.body")).isEqualTo(false);
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** İzin listesi dışındaki {@code ?alan} değeri (mülakat, HTML) hiçbir özel görünüm açmaz: karşılama çizilir. */
+    @Test
+    void bilinmeyenAlanDerinBagiOzelGorunumAcmaz() {
+        for (String alan : List.of("mulakat", "%3Cx%3E", "KUTUPHANE")) {
+            sayfaAc(MASAUSTU_GENISLIK);
+            anaSayfa("/?alan=" + alan);
+            sayfa.waitForSelector(".karsilama");
+            assertThat(sayfa.locator(".kutuphane-bolum").count()).as(alan).isZero();
+            assertThat(sayfa.locator(".atolye-sekmeler").count()).as(alan).isZero();
+            assertThat(sayfa.locator("#katman-haritasi .layer.active").count()).as(alan).isZero();
+            assertThat(sayfa.content()).as(alan).doesNotContain("<x>");
+            assertThat(konsolHatalari).as(alan).isEmpty();
+        }
+    }
+
+    /** Üyelik haftayı değiştirmez: kütüphanedeki metin kendi haftasının kaynak listesinde de durur. */
+    @Test
+    void kutuphaneUyesiHaftasindaDaGorunur() {
+        anaSayfa("/?hafta=5");
+        sayfa.waitForSelector(".kaynak-blok .kaynak-katli-baslik");
+        sayfa.click(".kaynak-blok .kaynak-katli-baslik");
+        sayfa.locator(".kaynak-liste button.kaynak-satir", new Page.LocatorOptions().setHasText("SOLID")).first()
+                .waitFor();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** {@code ?alan=kutuphane}: kütüphane açılır, derin bağ sayılır (ilk ziyaret kılavuzu açılmaz). */
+    @Test
+    void alanKutuphaneDerinBagiKutuphaneyiAcarKilavuzAcilmaz() {
+        sayfaAc(MASAUSTU_GENISLIK, false);
+        anaSayfa("/?alan=kutuphane");
+        sayfa.waitForSelector(".kutuphane-bolum");
+        assertThat(sayfa.locator(".week-head h2").textContent()).isEqualTo("Mimarın Kütüphanesi");
+        sayfa.waitForFunction("() => document.querySelector('#kilavuz [data-yalniz-yerel]').hidden");
+        assertThat(kilavuzAcik()).as("derin bağla gelen ziyaretçiye kılavuz açılmaz").isFalse();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Arama: kütüphane üyesi "kütüphane" türüyle listelenir ve okuma panelinde açılır. */
+    @Test
+    void aramaKutuphaneUyesiniTuruyleGosterir() {
+        anaSayfa("/");
+        sayfa.fill("#arama-girdi", "solid");
+        var sonuc = sayfa.locator("#arama-sonuc button", new Page.LocatorOptions().setHasText("SOLID"));
+        sonuc.first().waitFor();
+        assertThat(sonuc.first().locator(".arama-tur").textContent()).isEqualTo("kütüphane");
+        sonuc.first().click();
+        sayfa.waitForFunction("() => document.querySelector('#oku-drawer .oku-drawer-baslik').textContent"
+                + ".includes('SOLID')");
         assertThat(konsolHatalari).isEmpty();
     }
 

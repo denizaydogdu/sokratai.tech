@@ -51,6 +51,7 @@ public class KaynakService {
         return Map.of(
                 "slug", k.slug(), "baslik", k.baslik(), "yazar", k.yazar(),
                 "tarih", k.tarih(), "url", k.url(), "etiketler", k.etiketler(),
+                "kutuphane", k.kutuphane(), // Faz 16: grup kodu ya da ""
                 "html", cizim.html(),
                 "okumaDk", OkumaYardimi.dakika(k.govde()),
                 "icindekiler", icindekiler(cizim.basliklar()));

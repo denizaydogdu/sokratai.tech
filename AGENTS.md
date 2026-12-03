@@ -3,7 +3,7 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (599 test, 5 atlanan PostgreSQL opt-in; 38 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (625 test, 5 atlanan PostgreSQL opt-in; 45 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
@@ -17,7 +17,7 @@
   - Site dağıtımı/işletmesi: `docs/kurulum-site.md` (runbook) + `deploy/` (systemd, nginx, env, PostgreSQL
     şablonları — gerçek host/IP/sır YOK); nginx arkasında `APP_SITE_IZINLI_ORIGINLER`
   - SEO + GA4 (isteğe bağlı, ADR-0019): `APP_SITE_TEMEL_URL` (canonical/sitemap) + `APP_SITE_GA_OLCUM_KIMLIGI` (boş = analitik yok); `docs/kurulum-site.md` §10.7
-  - JS'siz herkese açık ders sayfaları (ADR-0020, yalnız site): `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>`, `/llms.txt`, `/llms-full.txt`; güven sayfaları `/hakkinda`, `/gizlilik` (metin `content/sayfalar/`, Faz 17.3) — çerezsiz, mülakat HARİÇ; uygulamada derin bağ `/?hafta=N&gun=G`, `/?alan=atolye`
+  - JS'siz herkese açık ders sayfaları (ADR-0020, yalnız site): `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>`, `/llms.txt`, `/llms-full.txt`; güven sayfaları `/hakkinda`, `/gizlilik` (metin `content/sayfalar/`, Faz 17.3); Mimarın Kütüphanesi dizini `/kutuphane` (Faz 16) — çerezsiz, mülakat HARİÇ; uygulamada derin bağ `/?hafta=N&gun=G`, `/?alan=atolye`, `/?alan=kutuphane`
   - Docker imajı (Dokploy + Traefik, ADR-0018): `docker build -t ai-ogretmen .` — kurulum/ortam/volume/sağlık
     (canlılık `/api/saglik/canli`, hazırlık `/api/saglik`): `docs/kurulum-site.md` §10
 - PostgreSQL uyumluluk testi (opt-in, atılabilir DB ile): `PG_TEST_URL=jdbc:postgresql://localhost:5432/<db>
@@ -45,6 +45,10 @@
   diyagram** (```svg çit; CSP-temiz — `<style>`/`class` YOK, yalnız presentation attribute;
   dosyaya özgü marker id öneki) + öz-sınav + satıcı iddiasına şerh. Render doğrula:
   `/api/kaynak/{slug}` → 3 svg. İstisna: rapor/soru bankası türü metinler diyagramsız kalabilir.
+- ALWAYS: Mimarın Kütüphanesi'ne (Faz 16) metin eklemek = metnin frontmatter'ına tek satır `kutuphane: <grup-kodu>`;
+  yeni grup = `content/kutuphane.md`'de `## <kod> | <Ad>` + bir paragraf (dosya sırası = grup sırası). Kod katalogda
+  yoksa açılış DURUR (fail-fast); `etiketler` değişmez, metin haftasında da görünür. AI'a özgü ve `haftaNN-*` metinleri
+  kütüphaneye girmez.
 - ALWAYS: Türkçe metin (ders, kaynak, atölye, arayüz, prompt) `docs/yazim-kilavuzu.md`'ye uyar: uzun çizgi
   (—) YOK (işlevine göre iki nokta / yeni cümle / virgül / parantez), çeviri kokan cümle yok, terimler
   kılavuzdaki sözlükle tutarlı. `IcerikYazimKurallariTest` içerik, prompt ve HTML sayfalarında uzun çizgiyi yakalar (app.js ve Java dizeleri incelemeyle); anlamı insan gözü/inceleme denetler.
@@ -56,7 +60,7 @@
   yeniden üretmek.
 
 ## Nerede ne var
-- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0021) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–15, 17; beklemede: Faz 16)
+- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0021) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–18; sırada: Faz 19)
 - Müfredat: content/ (frontmatter'lı md) · Prompt şablonları: prompts/
 - Öğrenci hafızası (Faz 2, AI yazar): data/hafiza/ (git dışı)
 - Güvenlik ve tehdit modeli, bilinçli kabul edilen riskler: docs/SECURITY.md

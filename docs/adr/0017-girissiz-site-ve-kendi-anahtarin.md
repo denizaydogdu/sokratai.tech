@@ -167,3 +167,15 @@ demekti; kazancı yok. Site birden çok örneğe çıkarsa bu karar yeniden aç�
   gidilmez: satırı hiç olmayan bir dizin (sohbet satırı silindikten sonra biten hafıza yazımı) taranmaz; pencere
   çok dar, kabul edildi.
 
+## Ek (Faz 16 incelemesi, 2026-12-03): §8 dağıtım gerekçesinin güncel hâli
+- §8'deki "systemd, tek örnek; Docker/k8s yok" gerekçesi yazıldığı günün dağıtımını anlatır. Site artık tek bir
+  Dokploy/Docker konteyneri olarak çalışır (ADR-0018, `docs/kurulum-site.md` §10); systemd birimi
+  (`deploy/ai-ogretmen-site.service`) yalnız alternatif kurulum şablonu olarak durur.
+- ShedLock kullanmama kararı değişmedi. 03:30 işini tek örnekte tutan şey artık Dokploy ayarlarıdır: servis tek
+  kopya (replicas = 1) çalışır ve yeniden dağıtım "önce durdur, sonra başlat" (stop-first) sırasıyla yapılır; eski ve
+  yeni konteyner aynı anda ayakta kalmaz.
+- Bir yeniden dağıtım sırasında iki örnek kısa süre üst üste binse bile zarar yoktur: iş idempotenttir (ikinci tur
+  silinecek satır bulamaz; yaş yeniden denetlenir, işlem ziyaretçi başına tektir).
+- Kopya sayısı 1'in üstüne çıkarılırsa ya da güncelleme sırası "önce başlat" (start-first) yapılırsa bu karar
+  yeniden açılır (ShedLock ya da claim tablosu).
+

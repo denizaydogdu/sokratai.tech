@@ -13,6 +13,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 import tr.velzon.aiogretmen.service.AcikDersService;
+import tr.velzon.aiogretmen.service.KutuphaneService;
+import tr.velzon.aiogretmen.types.KutuphaneBolumu;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
@@ -55,6 +57,9 @@ class SiteAcikDersSayfalariTest {
 
     @Autowired
     AcikDersService icerik;
+
+    @Autowired
+    KutuphaneService kutuphane;
 
     private MvcResult sayfa(String yol) throws Exception {
         MvcResult r = mvc.perform(get(yol).accept("text/html")).andExpect(status().isOk()).andReturn();
@@ -155,7 +160,7 @@ class SiteAcikDersSayfalariTest {
     /** Tüm başlıklar benzersiz (her sayfa ayrı dizinlenir). */
     /** Tüm herkese açık HTML sayfaları: dizin, haftalar, günler, kaynaklar ve güven sayfaları (Faz 17.3). */
     private List<String> tumYollar() {
-        List<String> yollar = new java.util.ArrayList<>(List.of("/dersler", "/hakkinda", "/gizlilik"));
+        List<String> yollar = new java.util.ArrayList<>(List.of("/dersler", "/kutuphane", "/hakkinda", "/gizlilik"));
         for (Hafta h : icerik.haftalar()) {
             yollar.add("/hafta/" + h.no());
             h.gunler().forEach(g -> yollar.add("/hafta/" + h.no() + "/gun/" + g.gun()));
@@ -180,7 +185,7 @@ class SiteAcikDersSayfalariTest {
     void acikSayfalarCerezYazmazZiyaretciSatiriAcmazOnbelleklenir() throws Exception {
         int once = jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class);
         for (String yol : List.of("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/00-baslangic-kilavuzu",
-                "/hakkinda", "/gizlilik", "/llms.txt", "/llms-full.txt", "/style.css")) {
+                "/hakkinda", "/gizlilik", "/kutuphane", "/llms.txt", "/llms-full.txt", "/style.css")) {
             MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
                     .andExpect(status().isOk()).andReturn();
             assertThat(r.getResponse().getHeaders("Set-Cookie")).as(yol + " çerez yazmaz").isEmpty();
@@ -257,7 +262,7 @@ class SiteAcikDersSayfalariTest {
     @Test
     void mulakatIcerigiHicbirYerdeYok() throws Exception {
         for (String yol : List.of("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/dersler", "/hakkinda",
-                "/gizlilik")) {
+                "/gizlilik", "/kutuphane", "/api/kutuphane")) {
             String govde = mvc.perform(get(yol)).andReturn().getResponse().getContentAsString();
             // mülakat sayfası/URL'si yok (kaynak metni düz yazıda repo yolunu anabilir — bağlantı değil)
             assertThat(govde).as(yol).doesNotContain(KOK + "/mulakat").doesNotContain("href=\"/mulakat")
@@ -274,8 +279,9 @@ class SiteAcikDersSayfalariTest {
         String xml = mvc.perform(get("/sitemap.xml")).andExpect(status().isOk()).andReturn()
                 .getResponse().getContentAsString();
         int gunSayisi = icerik.haftalar().stream().mapToInt(h -> h.gunler().size()).sum();
-        // ana sayfa + /dersler + güven sayfaları (/hakkinda, /gizlilik; Faz 17.3) + haftalar + günler + kaynaklar
-        int beklenen = 1 + 1 + 2 + icerik.haftalar().size() + gunSayisi + icerik.kaynaklar().size();
+        // ana sayfa + /dersler + /kutuphane (Faz 16) + güven sayfaları (/hakkinda, /gizlilik; Faz 17.3) + haftalar
+        // + günler + kaynaklar
+        int beklenen = 1 + 1 + 1 + 2 + icerik.haftalar().size() + gunSayisi + icerik.kaynaklar().size();
         assertThat(xml.split("<loc>", -1)).hasSize(beklenen + 1);
         assertThat(xml).contains("<loc>" + KOK + "/</loc>").contains("<loc>" + KOK + "/dersler</loc>")
                 .contains("<loc>" + KOK + "/hafta/12/gun/5</loc>")
@@ -284,6 +290,7 @@ class SiteAcikDersSayfalariTest {
                 .contains("<loc>" + KOK + "/hafta/1/gun/1</loc></url>")
                 .contains("<loc>" + KOK + "/hafta/1</loc></url>")
                 .contains("<loc>" + KOK + "/dersler</loc></url>")
+                .contains("<loc>" + KOK + "/kutuphane</loc></url>")
                 // güven sayfalarında lastmod = frontmatter tarihi
                 .contains("<loc>" + KOK + "/hakkinda</loc><lastmod>2026-12-02</lastmod>")
                 .contains("<loc>" + KOK + "/gizlilik</loc><lastmod>2026-12-02</lastmod>");
@@ -475,5 +482,126 @@ class SiteAcikDersSayfalariTest {
                 .contains("Prompt Atölyesi");
         assertThat(mvc.perform(get("/llms.txt")).andReturn().getResponse().getContentAsString())
                 .contains("[Prompt Atölyesi](" + KOK + "/?alan=atolye)");
+    }
+
+    // ---------- Faz 16: Mimarın Kütüphanesi ----------
+
+    /**
+     * {@code /kutuphane}: JS'siz dizin. Grup sırası katalogdan ({@code content/kutuphane.md}) okunur, başlık sabit
+     * değildir; her grup çapalı bir h2, üyeler kanonik {@code /kaynak/<slug>} adresine bağlanır.
+     */
+    @Test
+    void kutuphaneSayfasiGruplariKatalogSirasiylaListeler() throws Exception {
+        List<KutuphaneBolumu> bolumler = kutuphane.kutuphane().bolumler();
+        assertThat(bolumler).hasSizeGreaterThanOrEqualTo(5);
+        String html = sayfa("/kutuphane").getResponse().getContentAsString();
+        assertThat(html).contains("<title>Mimarın Kütüphanesi | SokratAI</title>")
+                .contains("<link rel=\"canonical\" href=\"" + KOK + "/kutuphane\">")
+                .contains("<h1>Mimarın Kütüphanesi</h1>")
+                .contains("<li aria-current=\"page\">Mimarın Kütüphanesi</li>")
+                .contains("script-src 'none'")
+                .containsPattern("<meta name=\"description\" content=\"[^\"]{40,160}\">");
+        int onceki = -1;
+        int uyeSayisi = 0;
+        for (KutuphaneBolumu b : bolumler) {
+            String bas = "<h2 id=\"" + b.kod() + "\">" + AcikSayfa.kac(b.ad()) + "</h2>";
+            int yer = html.indexOf(bas);
+            assertThat(yer).as(b.kod() + " başlığı").isGreaterThan(onceki);
+            onceki = yer;
+            int uyeOnceki = yer;
+            for (Kaynak k : b.kaynaklar()) {
+                int u = html.indexOf("<a href=\"/kaynak/" + k.slug() + "\">", uyeOnceki);
+                assertThat(u).as(b.kod() + " / " + k.slug() + " sırası").isGreaterThan(uyeOnceki);
+                uyeOnceki = u;
+                uyeSayisi++;
+            }
+        }
+        // AI'a özgü ya da haftaya bağlı metinler kütüphanede değil
+        assertThat(html).doesNotContain("href=\"/kaynak/llm-uygulama-guvenligi\"")
+                .doesNotContainPattern("href=\"/kaynak/hafta[0-9]{2}-");
+        JsonNode ld = jsonLd(html);
+        assertThat(ld.path("@type").asText()).isEqualTo("CollectionPage");
+        assertThat(ld.path("url").asText()).isEqualTo(KOK + "/kutuphane");
+        assertThat(ld.path("inLanguage").asText()).isEqualTo("tr");
+        assertThat(ld.path("hasPart").size()).isEqualTo(uyeSayisi);
+        assertThat(ld.path("hasPart").get(0).path("url").asText()).startsWith(KOK + "/kaynak/");
+    }
+
+    /** İçerik (16.1): beş grup ve planın ilk üyeleri; metin haftasında da görünür (çoklu üyelik). */
+    @Test
+    void kutuphaneKataloguVeIlkUyeler() throws Exception {
+        assertThat(kutuphane.kutuphane().bolumler()).extracting(KutuphaneBolumu::kod)
+                .startsWith("temeller", "mimari-stiller", "veri-dagitik", "teslimat-isletim", "guvenlik");
+        java.util.Map<String, String> beklenen = new java.util.LinkedHashMap<>();
+        for (String s : List.of("temel-solid", "temel-clean-code", "temel-design-patterns", "temel-developer-testing",
+                "test-kalitesi-ai-cagi", "terim-sozlugu")) {
+            beklenen.put(s, "temeller");
+        }
+        for (String s : List.of("mikroservis-monolit-hatalar", "api-tasarim-grpc", "api-sozlesme-once",
+                "ddd-stratejik-tasarim")) {
+            beklenen.put(s, "mimari-stiller");
+        }
+        beklenen.put("system-design-interview", "veri-dagitik");
+        beklenen.put("teslimat-hatti-gozlemlenebilirlik", "teslimat-isletim");
+        beklenen.put("cloud-saglayici-turu", "teslimat-isletim");
+        beklenen.put("temel-secure-coding", "guvenlik");
+        beklenen.put("tehdit-modelleme-stride", "guvenlik");
+        beklenen.forEach((slug, grup) -> assertThat(icerik.kaynak(slug).orElseThrow().kutuphane()).as(slug)
+                .isEqualTo(grup));
+        assertThat(icerik.kaynak("llm-uygulama-guvenligi").orElseThrow().kutuphane()).isEmpty();
+        // üyelik etiketleri değiştirmez: temel-solid 5. haftanın sayfasında da listelenir
+        assertThat(sayfa("/hafta/5").getResponse().getContentAsString()).contains("href=\"/kaynak/temel-solid\"");
+    }
+
+    /** /dersler, alt bilgi ve üye kaynak sayfası kütüphaneye bağlanır; üye olmayan kaynakta bağlantı yok. */
+    @Test
+    void kutuphaneBaglantilari() throws Exception {
+        String dersler = sayfa("/dersler").getResponse().getContentAsString();
+        assertThat(dersler).contains("<h2>Mimarın Kütüphanesi</h2>").contains("<a class=\"btn\" href=\"/kutuphane\">")
+                .contains("<a href=\"/kutuphane\">Mimarın Kütüphanesi</a>"); // alt bilgi
+        String ad = kutuphane.grup("temeller").orElseThrow().ad();
+        assertThat(sayfa("/kaynak/temel-solid").getResponse().getContentAsString())
+                .contains("<a href=\"/kutuphane#temeller\">Mimarın Kütüphanesi: " + AcikSayfa.kac(ad) + "</a>");
+        assertThat(sayfa("/kaynak/00-baslangic-kilavuzu").getResponse().getContentAsString())
+                .doesNotContain("href=\"/kutuphane#");
+    }
+
+    /** llms.txt dizine bağlanır; llms-full yalnız dizini ekler, metin gövdelerini ikinci kez yazmaz. */
+    @Test
+    void llmsKutuphaneDizini() throws Exception {
+        String llms = mvc.perform(get("/llms.txt")).andReturn().getResponse().getContentAsString();
+        assertThat(llms).contains("- [Mimarın Kütüphanesi](" + KOK + "/kutuphane): ");
+        String full = mvc.perform(get("/llms-full.txt")).andReturn().getResponse().getContentAsString();
+        assertThat(full).contains("\n# Mimarın Kütüphanesi\n").contains("URL: " + KOK + "/kutuphane\n");
+        for (KutuphaneBolumu b : kutuphane.kutuphane().bolumler()) {
+            assertThat(full).contains("\n## " + b.ad() + "\n");
+            for (Kaynak k : b.kaynaklar()) {
+                assertThat(full).contains("- [" + k.baslik().replace("[", "\\[").replace("]", "\\]") + "]("
+                        + KOK + "/kaynak/" + k.slug() + ")");
+                assertThat(full.split(Pattern.quote("URL: " + KOK + "/kaynak/" + k.slug() + "\n"), -1))
+                        .as(k.slug() + " gövdesi bir kez").hasSize(2);
+            }
+        }
+        assertThat(full.indexOf("# Kaynak metinleri")).isLessThan(full.indexOf("# Mimarın Kütüphanesi"));
+    }
+
+    /** {@code GET /api/kutuphane}: SPA'nın kullandığı JSON; sıra sunucudaki kütüphaneyle aynı, gövde taşımaz. */
+    @Test
+    void apiKutuphaneJson() throws Exception {
+        String json = mvc.perform(get("/api/kutuphane")).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString();
+        JsonNode k = JSON.readTree(json);
+        assertThat(k.path("baslik").asText()).isEqualTo("Mimarın Kütüphanesi");
+        List<KutuphaneBolumu> bolumler = kutuphane.kutuphane().bolumler();
+        assertThat(k.path("bolumler").size()).isEqualTo(bolumler.size());
+        for (int i = 0; i < bolumler.size(); i++) {
+            JsonNode b = k.path("bolumler").get(i);
+            assertThat(b.path("kod").asText()).isEqualTo(bolumler.get(i).kod());
+            assertThat(b.path("ad").asText()).isEqualTo(bolumler.get(i).ad());
+            assertThat(b.path("kaynaklar").size()).isEqualTo(bolumler.get(i).kaynaklar().size());
+            assertThat(b.path("kaynaklar").get(0).path("govde").isNull()).isTrue();
+            assertThat(b.path("kaynaklar").get(0).path("kutuphane").asText()).isEqualTo(bolumler.get(i).kod());
+        }
+        assertThat(json).doesNotContain("mulakat");
     }
 }

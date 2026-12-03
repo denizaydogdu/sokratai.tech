@@ -451,6 +451,21 @@ body.oku-acik { overflow: hidden; }
 .layer.atolye .pct { color: var(--primary); }
 .layer.atolye.active { border-style: solid; border-color: var(--primary); }
 
+
+/* ---------- Mimarın Kütüphanesi (Faz 16) ---------- */
+/* sol menü satırı: kilitsiz, mavi vurgulu (Prompt Atölyesi'nin altında) */
+.layer.kutuphane { border-style: dashed; border-color: var(--cyan); background: rgba(24,99,153,.07); margin-bottom: 4px; }
+.layer.kutuphane .no { font-size: 15px; width: auto; }
+.layer.kutuphane .pct { color: var(--cyan); }
+.layer.kutuphane.active { border-style: solid; border-color: var(--cyan); }
+.kutuphane-bolum { margin: 22px 0 8px; }
+.kutuphane-grup-ad { font-size: 16px; margin: 0 0 4px; }
+.kutuphane-grup-aciklama { color: var(--muted); font-size: 14px; margin: 0 0 8px; line-height: 1.5; }
+.kutuphane-liste { display: flex; flex-direction: column; gap: 8px; }
+/* herkese açık /kutuphane: grup içindekiler listesi */
+.kutuphane-gruplar ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.kutuphane-grup h2 { scroll-margin-top: 12px; }
+
 /* kategori sekmeleri */
 .atolye-sekmeler { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
 .atolye-sekme { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--muted);

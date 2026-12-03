@@ -77,3 +77,17 @@ Uygulayıcı kararları:
 - Başlık düzeyleri çizimde ana hatta göre düzeltilir (gövdenin ilk başlığı h2; atlama yok) ve `b-<slug>` kimliği alır;
   kaynak sayfalarında tahmini okuma süresi + `<details>` içindekiler (JS'siz). Kanonik adres değişmez.
 - `/dersler` ve llms.txt Prompt Atölyesi'ne uygulamanın `/?alan=atolye` derin bağıyla bağlanır (atölyenin JS'siz sayfası yok).
+
+## Ek (Faz 16, 2026-12-03): Mimarın Kütüphanesi dizini
+- `/kutuphane` JS'siz, çerezsiz (`TaramaYolu.KUTUPHANE`), açılışta üretilen bir **dizin** sayfasıdır: gruplar
+  `content/kutuphane.md` kataloğunun sırasıyla (çapalı h2), üyeler (frontmatter `kutuphane: <grup-kodu>`) kanonik
+  `/kaynak/<slug>` adresine bağlanır. `/kutuphane/<slug>` sayfası YOK: her metnin tek kanonik adresi kalır, yinelenen
+  içerik oluşmaz. schema.org `CollectionPage` (`hasPart` = üyeler) + `BreadcrumbList`.
+- Site haritasına `/dersler`'in ardından tek adres olarak girer (`lastmod` yok). `llms.txt` "Program" bölümünde dizine
+  bağlanır; `llms-full.txt` sonuna yalnız dizini (grup adı, açıklama, üye bağlantıları) ekler, metin gövdeleri
+  "Kaynak metinleri" bölümünde bir kez kalır.
+- `/dersler`, tüm açık sayfaların alt bilgisi ve üye metnin kaynak sayfası ("Mimarın Kütüphanesi: <grup>",
+  `/kutuphane#<kod>`) dizine bağlanır. Hiçbir metin kütüphanede değilse sayfa, bağlantılar ve site haritası satırı
+  hiç yazılmaz. Uygulamada açmak için derin bağ: `/?alan=kutuphane`.
+- Katalogda olmayan grup kodu açılışı durdurur (fail-fast; `service/KutuphaneService`): yazım hatası canlıda boş
+  ya da eksik bir dizin olarak sessizce kalmaz.
