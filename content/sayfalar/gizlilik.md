@@ -57,6 +57,16 @@ Adın, e-posta adresin, telefonun ya da şifren yoktur, çünkü sitede hesap yo
 **Geri yükle** ile senin ilerlemeni ve sohbetlerini kendi tarayıcısına getirebilir. Bu yüzden kodu bir şifre
 gibi sakla, kimseyle paylaşma, herkese açık bir yere (ör. GitHub) yazma.
 
+### Hata bildirimi
+
+Üst bardaki "Hata bildir" düğmesiyle bize bir hata bildirirsen, yazdığın metin, seçtiğin bölüm, bulunduğun
+sayfanın adresi ve gönderim zamanı e-postayla site sorumlusuna (info@velzon.tr) iletilir. E-postayı Google
+Workspace (Gmail) hesabımız üzerinden göndeririz; bu yüzden bildirim Google'ın sunucularından geçer, bu sunucular
+Türkiye dışında da olabilir, ve posta kutumuzda saklanır. Ziyaretçi kimliğin, IP adresin, çerezlerin ya da tarayıcı
+bilgin bildirime eklenmez ve bildirimler sitenin veritabanına yazılmaz; IP adresin yalnız kötüye kullanımı
+sınırlamak için kısa süre bellekte sayılır. Lütfen metne adını, e-posta adresini ya da başka kişisel bilgi yazma;
+yazarsan o da bize ulaşır. Gönderdiğin bir bildirimin silinmesini istersen info@velzon.tr adresine yazabilirsin.
+
 ## 2. Veriler nerede ve ne kadar süre duruyor?
 
 - **Nerede:** Veriler sitenin veritabanında ve sunucunun veri diskinde tutulur. Sunucu, Almanya'daki bir veri
