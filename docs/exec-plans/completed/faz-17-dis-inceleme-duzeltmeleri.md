@@ -149,7 +149,7 @@ dersleri ve Kubernetes laboratuvarı zaten ertelendi.
   okuma süresi + içindekiler (sayfa ve okuma paneli), `/dersler` → `/?alan=atolye`, uygulama içi arama (Türkçe katlama:
   "ai" → "AI", "kilavuz" → "Kılavuzu"). qa-code-reviewer: 1 önemli + 1 küçük bulgu kapandı. 599 test, 38 Playwright.
   `og:image` bilinçli olarak yok (ikili dosya, sızıntı tarayıcısı onayı gerekir).
-- Açık iş (kullanıcı kararı bekliyor): sitenin yedeği yok (Dokploy'da otomatik yedek tanımlı değil)
+- Karar (kullanıcı, 2026-12-03): sitenin yedeği alınmayacak; yedek sunucusu yok. Gizlilik sayfası bunu açıkça yazar ("silinen veri geri getirilemez").
 
 ## Sonraki iş (kullanıcı kararı 2026-12-02, ertelendi): depoyu "velzon" GitHub organizasyonuna taşımak
 - Neden: herkese açık sayfalarda kişi adı geçmeyecek, işletici yalnız "Velzon"; ama geri bildirim ve depo bağlantılarının
