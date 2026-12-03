@@ -16,7 +16,7 @@ yazılan rastgele bir kimlikle tanıyoruz.
 
 ### Ziyaretçi çerezi
 
-Siteyi ilk açtığında tarayıcına `aio_ziyaretci` adlı bir çerez yazılır. İçinde 22 karakterlik, rastgele
+Siteyi ilk açtığında tarayıcına `__Host-aio_ziyaretci` adlı bir çerez yazılır. Adındaki `__Host-` öneki, tarayıcıya bu çerezin yalnız sokratai.tech'e ait olduğunu ve başka bir adresin onu değiştiremeyeceğini söyler. İçinde 22 karakterlik, rastgele
 üretilmiş bir kimlik vardır. Bu kimlik senin kim olduğunu söylemez; yalnız "bu tarayıcı, daha önce gelen
 tarayıcıyla aynı" demeye yarar.
 
@@ -25,7 +25,7 @@ tarayıcıyla aynı" demeye yarar.
 - Siteyi yalnız okuyorsan bu kimlik veritabanına hiç yazılmaz. Kayıt, ilk kez bir şey kaydettiğinde (ör. bir
   görevi işaretlediğinde) açılır.
 
-Site ayrıca `XSRF-TOKEN` adlı teknik bir çerez yazar. Bu çerez yalnız sahte istekleri engellemek içindir
+Site ayrıca `__Host-XSRF-TOKEN` adlı teknik bir çerez yazar. Bu çerez yalnız sahte istekleri engellemek içindir
 (CSRF koruması); seninle ilgili bir bilgi taşımaz.
 
 JavaScript olmadan açılan ders sayfaları (`/dersler`, `/hafta/...`, `/kaynak/...`) bu iki çerezi yazmaz.

@@ -187,7 +187,7 @@ dışı:** yerel mod (tek kullanıcı, yalnız `127.0.0.1`), MCP profilleri, sun
 Dokploy panelinin güvenliği, OpenRouter'ın kendi iç güvenliği.
 
 Sistemin özeti (kodla doğrulandı):
-- **Giriş yok.** Ziyaretçi `aio_ziyaretci` çereziyle tanınır: 128 bitlik rastgele kimlik
+- **Giriş yok.** Ziyaretçi `__Host-aio_ziyaretci` çereziyle tanınır (yerel http denemesinde öneksiz `aio_ziyaretci`): 128 bitlik rastgele kimlik
   (`SecureRandom`), `HttpOnly`, `SameSite=Lax`, `Path=/`, 365 gün ömür; `Secure` bayrağı
   `APP_SITE_GUVENLI_CEREZ` açıksa her zaman, değilse istek HTTPS ile geldiyse konur
   (`config/ZiyaretciCerezi`). Oturum yoktur
@@ -301,10 +301,12 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
   `SiteZiyaretciCokluCerezTest`). Geri yükleme IP başına saatte 10 denemeyle sınırlıdır ve yalnız kayıtlı
   kodu kabul eder (`web/HizSiniriInterceptor`, `ZiyaretciController`). Hiçbir uç dışarıdan `kullanici_id`
   almaz (ADR-0017).
-- *Kalan risk:* (1) Çerez `__Host-` önekli değil. Alan adı altındaki bir alt alan adını kontrol eden biri,
-  ziyaretçinin ilk gelişinde tek bir çerez yerleştirip kimliği sabitleyebilir. Karar yazılı: tech-debt
-  #19, işletme kuralı "güvenilmeyen alt alan adı açma", tetik koşulu "alan adına başka proje bağlanırsa
-  `__Host-` önekine geç". (2) İlerleme kodu bir taşıyıcı sırdır (bearer secret): kodu bilen herkes o
+- *Kalan risk:* (1) Çerez uzun süre `__Host-` önekli değildi. Alan adı altındaki bir alt alan adını kontrol
+  eden biri, ziyaretçinin ilk gelişinde tek bir çerez yerleştirip kimliği sabitleyebilirdi. Karar yazılıydı:
+  tech-debt #19, işletme kuralı "güvenilmeyen alt alan adı açma", tetik koşulu "alan adına başka proje
+  bağlanırsa `__Host-` önekine geç". 2026-12-03'te önek eklendi (ADR-0018 eki): eski adlı çerezle gelen
+  ziyaretçi 2027-06-15'e kadar yeni ada taşınır, bu geçiş süresince risk sürer, süre dolunca kalkar.
+  Geçiş kodunun silinmesini, tarih geçince kırmızıya dönen bir test hatırlatır (yine bir sensor). (2) İlerleme kodu bir taşıyıcı sırdır (bearer secret): kodu bilen herkes o
   ziyaretçidir. Kimlik `HttpOnly` çerezde durur, ama `GET /api/ziyaretci/kod` onu aynı kökten çalışan
   JavaScript'e bilerek verir. Yani sayfaya sızan bir XSS (cross-site scripting: saldırganın betiğinin
   kurbanın tarayıcısında çalışması), `HttpOnly`'ye rağmen kimliği okuyabilir. Bu durumda asıl duvar
@@ -634,7 +636,9 @@ bir "Codex bulgusu" kaydeder: boş ya da süzülmüş cevapta `ai_kullanim` sat�
 fırlatılmadan önce yazılıyor. Bu, R satırındaki önlemin ta kendisidir. Sınırı da aynı kayıtlarda
 görürsün: hiçbir inceleme `__Host-` önekini "düzeltmedi", çünkü düzeltmenin bir bedeli vardı (yerel http
 denemesi kırılır, mevcut çerezler geçersiz olur). O risk, tetik koşuluyla birlikte bir insan kararı olarak
-tech-debt #19'a yazıldı. Modeller bulur; insan karar verir ve kararı yazar.
+tech-debt #19'a yazıldı. Modeller bulur; insan karar verir ve kararı yazar. Kabul edilen risk de kalıcı
+değildir: 2026-12-03'te bu karar yeniden açıldı ve önek, mevcut ziyaretçileri kaybetmemek için bir geçiş
+süresiyle eklendi.
 
 ### 8. ⚠️ ZORUNLU ŞERH: "AI tehdit modelini otomatik çıkarır" ve satıcı vaatleri
 Pazarlama dilinde karşına çıkabilecek üç iddia var. Üçü de yarı doğrudur.
@@ -729,7 +733,7 @@ taslak yazar, farklı bir model bağımsız inceler, insan kararları verir ve y
 4. S kimlik doğrulama, T bütünlük, R inkâr edilemezlik, I gizlilik, D kullanılabilirlik, E yetkilendirme.
 5. T, I ve D. Log "kim ne yaptı" sorusunun kanıtıdır; silinir ya da değiştirilirse inkâr mümkün olur.
 6. Azalt, ortadan kaldır, devret, kabul et. Yazılı ve tetik koşullu ise karar, yazılmamışsa unutulmuş
-   risk. Kabul: `__Host-` öneki (tech-debt #19). Ortadan kaldırma: sohbet dışı AI uçlarının sitede hiç
+   risk. Kabul: `__Host-` öneki (tech-debt #19; sonradan, 2026-12-03'te kapatıldı). Ortadan kaldırma: sohbet dışı AI uçlarının sitede hiç
    kayıtlı olmaması. Devretme: AI maliyetinin ziyaretçinin kendi anahtarına yazılması (ADR-0017).
 7. `GET /api/ziyaretci/kod` kimliği aynı kökten çalışan JavaScript'e verir; XSS bu ucu çağırıp okur. Asıl
    duvar: `index.html`'deki CSP ve güvenilmeyen metnin `textContent` ile basılması.
