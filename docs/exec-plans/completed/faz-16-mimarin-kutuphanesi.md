@@ -1,6 +1,6 @@
 # Faz 16: Mimarın Kütüphanesi
 
-- **Durum:** sürüyor (başlangıç 2026-11-29)
+- **Durum:** bitti (2026-12-03; başlangıç 2026-11-29)
 - **İstek (kullanıcı, 2026-11-28):** mimarın bilmesi gereken ana konular (Kubernetes, Kafka vb.) ayrı bir alanda.
   Kararlar: alan adı "Mimarın Kütüphanesi"; başlıklar kavram + ürün ("Olay Akışı ve Kafka"); ilk dalga 4 metin
   (veri tutarlılığı, olay akışı ve Kafka, Kubernetes temelleri, mimari stiller girişi); dil turu ikinci dalga.
@@ -34,7 +34,7 @@
 
 ## Fazlar
 
-- [ ] **16.0 Kod (TDD, içerikten ayrı commit):**
+- [x] **16.0 Kod (TDD, içerikten ayrı commit):**
   1. types: `Kaynak.kutuphane` (yoksa ""), `KutuphaneGrubu`, `KutuphaneKatalogu`, `KutuphaneBolumu`, `Kutuphane`.
   2. repo: `KaynakRepo` alanı okur; yeni `KutuphaneRepo` (`content/kutuphane.md`). Testler: alan okunur/yoksa boş; katalog
      sırası; eksik dosya = boş; tekrar/biçimsiz kod hata.
@@ -47,15 +47,25 @@
      `el()`/textContent), `?alan=kutuphane` derin bağı, `analitikSayfa("Mimarın Kütüphanesi", "/kutuphane")`, CSS.
   6. Testler: `SiteAcikDersSayfalariTest` (sayfa, çerezsiz liste, başlık benzersizliği, sitemap formülü, llms, mülakat yok),
      `OnYuzDavranisTest` (menü + grup sırası, drawer açılır, üye haftasında da görünür, derin bağ), `SiteOnYuzIcerikTest`.
-- [ ] **16.1 Katalog ve etiketleme (içerik):** `content/kutuphane.md` + mevcut 13 metne `kutuphane:` satırı.
-- [ ] **16.2–16.5 Dört metin (paralel ajanlar, Faz 15 konvansiyonu):** veri-tutarliligi-idempotency (etiket 6,11),
+- [x] **16.1 Katalog ve etiketleme (içerik):** `content/kutuphane.md` + mevcut 13 metne `kutuphane:` satırı.
+- [x] **16.2–16.5 Dört metin (paralel ajanlar, Faz 15 konvansiyonu):** veri-tutarliligi-idempotency (etiket 6,11),
   olay-akisi-kafka (6,11), kubernetes-temelleri (8,11), mimari-stiller-giris (6). Uygulayıcı görüşündeki başlıklar
   (outbox/inbox, sıra ve partition key, tüketici ayarları, retry topic/DLT, ShedLock/claim tablosu, migration geri
   uyumu, ORM tuzakları, bağlantı havuzu bütçesi, graceful shutdown) bu metinlere dağıtılır.
-- [ ] **16.6 Denetim:** doğrulama betiği, yazım/SVG testleri, bağımsız olgu kontrolü, qa-code-reviewer, `./mvnw verify`.
-- [ ] **16.7 Belgeler ve yayın:** README (özellik, frontmatter alanı, katalog biçimi, API, ağaç), ARCHITECTURE, AGENTS.md
+- [x] **16.6 Denetim:** doğrulama betiği, yazım/SVG testleri, bağımsız olgu kontrolü, qa-code-reviewer, `./mvnw verify`.
+- [x] **16.7 Belgeler ve yayın:** README (özellik, frontmatter alanı, katalog biçimi, API, ağaç), ARCHITECTURE, AGENTS.md
   (ALWAYS satırı + test sayısı), `docs/kurulum-site.md` sitemap formülü, ADR-0020 "Sonuçlar" notu; commit (kod / içerik
   ayrı), push, Redeploy, canlı kontrol; vault.
+
+## Sonuç (2026-12-03)
+
+- Kod: `/kutuphane` (JS'siz, çerezsiz, JSON-LD CollectionPage + BreadcrumbList), `GET /api/kutuphane`, uygulamada
+  "🏛 Mimarın Kütüphanesi" satırı ve `/?alan=kutuphane` derin bağı; katalog bilinmeyen grup kodunda açılışı durdurur;
+  HTML yorumları ayrıştırılmaz. 625 test (5 atlanan), 45 Playwright; sitemap 130 adres.
+- İçerik: katalog 5 grup; 15 mevcut metin etiketlendi; 4 yeni metin (veri tutarlılığı, olay akışı ve Kafka,
+  Kubernetes temelleri, mimari stillere giriş). Kaynak sayısı 53.
+- Denetim: iki bağımsız olgu kontrolü (19 olgu + ~40 anlatım düzeltmesi), qa-code-reviewer (9 MINOR, hepsi kapandı),
+  Codex (1 bulgu, kapandı). İçerik kodla aynı yayında: kod testleri katalog ve üyelere dayanır, içerik önce commit'lenir.
 
 ## Riskler
 
