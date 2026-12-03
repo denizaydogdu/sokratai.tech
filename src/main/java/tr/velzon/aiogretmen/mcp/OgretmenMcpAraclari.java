@@ -77,7 +77,7 @@ public class OgretmenMcpAraclari {
                         "Bir haftanın tüm detayı: günlük dersler (HTML), görevler ve durumları, "
                                 + "quiz soruları. 'no' = hafta numarası (1-12).",
                         sema(Map.of("no", tamsayiAlan("Hafta numarası (1-12)")), List.of("no")),
-                        (ex, req) -> json(om, mufredatService.haftaDetay(
+                        (ex, req) -> json(om, mufredatService.haftaDetayOrnekCevapsiz(
                                 McpKullaniciKimligi.kullaniciKimligiVeyaYerel(), tamsayi(req.arguments(), "no")))),
 
                 arac("kaynaklar",

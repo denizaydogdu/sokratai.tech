@@ -1312,6 +1312,20 @@ function calismaGorunumuAc(taslak) {
       + "cümlelerinle yaz. Görev bir liste istiyorsa her maddeyi ayrı satıra yaz. Kısa ve somut olması yeterli; "
       + "emin olamazsan dersi en alttan açıp yeniden bakabilirsin."));
 
+  // ÖRNEK CEVAP (içerikte görevin altındaki "  > ..." satırları): kapalı gelir, istenirse açılır. Düz metin:
+  // her satır ayrı öğe, textContent ile (asla innerHTML değil).
+  const ornek = gorevOrnegi(gv);
+  if (ornek) {
+    const ornekKutu = el("details", "calisma-ornek");
+    ornekKutu.appendChild(el("summary", null, "💡 Örnek bir cevap görmek istersen aç"));
+    ornekKutu.appendChild(el("p", "calisma-ornek-not", "Örnek, hayali bir sipariş servisi üzerinden yazıldı. "
+        + "Sen kendi projeni ya da bildiğin bir projeyi yaz; birebir kopyalama."));
+    const satirlar = el("div", "calisma-ornek-satirlar");
+    ornek.split("\n").forEach((satir) => satirlar.appendChild(el("div", "calisma-ornek-satir", satir)));
+    ornekKutu.appendChild(satirlar);
+    kart.appendChild(ornekKutu);
+  }
+
   // Kullanıcıyı butonlara YÖNLENDİR: terim/görev anlaşılmadıysa ne yapacağını söyle.
   // Soruyu aç / örnek cevap sunucu AI'ı ister (/api/aciklama, /api/ornek): sitede kapalı, düğmeler de yok.
   if (durum.sunucuAi) calismaAraclariEkle(kart);
@@ -1371,6 +1385,12 @@ function calismaGorunumuAc(taslak) {
   ta.focus();
   gorevBariGuncelle(); // bar artık "yazma alanı AÇIK" durumunu bilsin (→ "yazıyorsun")
   if (durum.site) kayitliCevapYukle(gv, ta, sonuc);
+}
+
+/** Aktif görevin içerikte yazılmış örnek cevabı (yoksa ""). Gün nesnesinden okunur; görev indeksi değişmez. */
+function gorevOrnegi(gv) {
+  const kayit = gv && gv.g && gv.g.gorevler ? gv.g.gorevler.find((t) => t.index === gv.index) : null;
+  return kayit && typeof kayit.ornek === "string" ? kayit.ornek : "";
 }
 
 /** Yerel mod (sunucu AI'ı): "Soruyu aç" ve "Örnek cevap göster" araçları. */

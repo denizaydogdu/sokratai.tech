@@ -367,6 +367,16 @@ body.oku-acik { overflow: hidden; }
 .calisma-baglam[open] summary::before { content: "▾ "; }
 .calisma-baglam-ic { font-size: 13.5px; line-height: 1.6; color: var(--paper); padding: 0 0 12px; }
 .calisma-baglam-ic p { margin: 4px 0; }
+/* Görevin içerikteki örnek cevabı: .calisma-baglam ailesinden, yönergenin hemen altında, kapalı gelir.
+   details.* seçicisi yerel moddaki AI kutusu div.calisma-ornek'in kenarlık/dolgu kuralını ezer. */
+details.calisma-ornek { margin: 0 0 14px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(24,99,153,.04); padding: 0 14px; }
+details.calisma-ornek summary { cursor: pointer; padding: 10px 0; font-size: 12.5px; font-weight: 600; color: var(--cyan); list-style: none; }
+details.calisma-ornek summary::-webkit-details-marker { display: none; }
+details.calisma-ornek summary::before { content: "▸ "; }
+details.calisma-ornek[open] summary::before { content: "▾ "; }
+.calisma-ornek-not { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.calisma-ornek-satirlar { padding: 0 0 12px; font-size: 13.5px; line-height: 1.6; color: var(--paper); }
+.calisma-ornek-satir { white-space: pre-wrap; min-height: 1.6em; }
 .calisma-arac-ipucu { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 4px 0 10px; }
 .calisma-arac-ipucu strong { color: var(--mavi, #1c5fd0); font-weight: 600; }
 .calisma-arac { margin-bottom: 8px; }

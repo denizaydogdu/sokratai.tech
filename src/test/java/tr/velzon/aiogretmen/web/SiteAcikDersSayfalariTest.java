@@ -181,6 +181,25 @@ class SiteAcikDersSayfalariTest {
         }
     }
 
+    /** Görevlerin örnek cevapları yalnız uygulamanın yazma ekranında: JS'siz gün sayfasına ve llms metnine girmez. */
+    @Test
+    void gunSayfasiVeLlmsGorevOrnekCevabiTasimaz() throws Exception {
+        Gun g = icerik.hafta(1).orElseThrow().gunler().stream().filter(x -> x.gun() == 2).findFirst().orElseThrow();
+        assertThat(g.gorevOrnegi(1)).as("içerikte örnek var (test anlamlı)")
+                .contains("CI kapısı: testler kırmızıysa PR birleştirilemiyor");
+        String html = sayfa("/hafta/1/gun/2").getResponse().getContentAsString();
+        String llms = mvc.perform(get("/llms-full.txt")).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(html).contains(AcikSayfa.kac(g.gorevler().get(1)));
+        for (String ornek : g.gorevOrnekleri()) {
+            for (String satir : ornek.split("\n")) {
+                if (satir.isBlank()) continue;
+                assertThat(html).as("gün sayfası").doesNotContain(AcikSayfa.kac(satir));
+                assertThat(llms).as("llms-full.txt").doesNotContain(satir);
+            }
+        }
+    }
+
     @Test
     void acikSayfalarCerezYazmazZiyaretciSatiriAcmazOnbelleklenir() throws Exception {
         int once = jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class);

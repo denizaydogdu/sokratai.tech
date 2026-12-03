@@ -84,8 +84,14 @@ public class BaglamServisi {
 
     private String ilerlemeOzeti(int hafta) {
         String kullaniciId = kullaniciBaglami.aktifKullanici();
+        // Yalnız müfredatta var olan görev indeksleri sayılır (içerik düzeltmesinden kalan eski kayıt sayılmaz).
         long tamamlanan = ilerlemeRepo.findByKullaniciIdAndHafta(kullaniciId, hafta).stream()
-                .filter(GorevIlerlemeKaydi::tamamlandi).count();
+                .filter(GorevIlerlemeKaydi::tamamlandi)
+                .filter(k -> contentRepo.hafta(hafta).flatMap(h -> h.gunler().stream()
+                        .filter(g -> g.gun() == k.gun()).findFirst())
+                        .map(g -> k.gorevIndex() >= 0 && k.gorevIndex() < g.gorevler().size())
+                        .orElse(false))
+                .count();
         int toplam = contentRepo.hafta(hafta)
                 .map(h -> h.gunler().stream().mapToInt(g -> g.gorevler().size()).sum())
                 .orElse(0);

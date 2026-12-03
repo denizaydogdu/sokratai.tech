@@ -60,6 +60,8 @@ class MufredatServiceTest {
         assertThat(detay.gunler()).hasSize(2);
         assertThat(detay.gunler().get(0).dersHtml()).contains("<p>").contains("Bu ders içeriğidir.");
         assertThat(detay.gunler().get(0).gorevler()).hasSize(2);
+        assertThat(detay.gunler().get(0).gorevler().get(0).ornek()).startsWith("ÖRNEKSATIR bir");
+        assertThat(detay.gunler().get(0).gorevler().get(1).ornek()).isEmpty();
         assertThat(detay.quiz()).hasSize(2);
     }
 
@@ -72,6 +74,29 @@ class MufredatServiceTest {
 
         assertThat(detay.gunler().get(0).gorevler().get(0).tamamlandi()).isFalse();
         assertThat(detay.gunler().get(0).gorevler().get(1).tamamlandi()).isTrue();
+    }
+
+    /** MCP (AI) için hafta detayı örnek cevabı taşımaz; görev listesi ve indeksler aynı kalır. */
+    @Test
+    void ornekCevapsizHaftaDetayOrnegiBosDoner() {
+        HaftaDetay detay = service.haftaDetayOrnekCevapsiz(YEREL, 1);
+
+        assertThat(detay.gunler().get(0).gorevler()).extracting(g -> g.ornek()).containsOnly("");
+        assertThat(detay.gunler().get(0).gorevler()).extracting(g -> g.metin())
+                .containsExactly("Birinci görev", "İkinci görev");
+    }
+
+    /** İçerikte artık olmayan görev indeksinin eski kaydı (ör. gün 1'de index 7, gün 9) yüzdeyi şişirmez. */
+    @Test
+    void programOzetiOlmayanGorevKaydiniSaymaz() {
+        when(ilerlemeRepo.findByKullaniciIdAndHafta(YEREL, 1)).thenReturn(List.of(
+                new GorevIlerlemeKaydi(1L, YEREL, 1, 1, 0, true, Instant.now()),
+                new GorevIlerlemeKaydi(2L, YEREL, 1, 1, 7, true, Instant.now()),
+                new GorevIlerlemeKaydi(3L, YEREL, 1, 9, 0, true, Instant.now())));
+
+        HaftaOzeti h1 = service.programOzeti(YEREL).get(0);
+        assertThat(h1.tamamlananGorev()).isEqualTo(1);
+        assertThat(h1.ilerlemeYuzde()).isEqualTo(33);
     }
 
     @Test

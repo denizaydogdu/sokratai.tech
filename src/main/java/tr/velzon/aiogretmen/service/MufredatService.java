@@ -65,13 +65,23 @@ public class MufredatService {
         return ham;
     }
 
+    /** Uygulamanın (SPA) hafta detayı: görevlerin örnek cevapları dahil. */
     public HaftaDetay haftaDetay(String kullaniciId, int no) {
+        return haftaDetay(kullaniciId, no, true);
+    }
+
+    /** AI'a giden (MCP) hafta detayı: görevlerin örnek cevapları boş ("") gelir. */
+    public HaftaDetay haftaDetayOrnekCevapsiz(String kullaniciId, int no) {
+        return haftaDetay(kullaniciId, no, false);
+    }
+
+    private HaftaDetay haftaDetay(String kullaniciId, int no, boolean ornekliCevap) {
         Hafta hafta = contentRepo.hafta(no)
                 .orElseThrow(() -> new BulunamadiException("Hafta bulunamadı: " + no));
 
         Set<String> tamamlananlar = tamamlananAnahtarlar(kullaniciId, no);
         List<GunDetay> gunler = hafta.gunler().stream()
-                .map(g -> gunDetay(no, g, tamamlananlar))
+                .map(g -> gunDetay(no, g, tamamlananlar, ornekliCevap))
                 .toList();
 
         return new HaftaDetay(hafta.no(), hafta.baslik(), hafta.hedef(), hafta.kaynak(),
@@ -80,16 +90,23 @@ public class MufredatService {
 
     private HaftaOzeti ozetle(String kullaniciId, Hafta hafta) {
         int toplamGorev = hafta.gunler().stream().mapToInt(g -> g.gorevler().size()).sum();
-        int tamamlanan = tamamlananAnahtarlar(kullaniciId, hafta.no()).size();
+        // Yalnız müfredatta VAR olan görevler sayılır: içerik düzeltmesiyle kaybolan bir görev indeksinin eski kaydı
+        // (ör. sarılmış görev metninin eskiden ayrı sayılan devam satırı) yüzdeyi şişirmez.
+        Set<String> anahtarlar = tamamlananAnahtarlar(kullaniciId, hafta.no());
+        int tamamlanan = (int) hafta.gunler().stream()
+                .flatMap(g -> java.util.stream.IntStream.range(0, g.gorevler().size()).mapToObj(i -> g.gun() + ":" + i))
+                .filter(anahtarlar::contains)
+                .count();
         int yuzde = toplamGorev == 0 ? 0 : Math.round(100f * tamamlanan / toplamGorev);
         return new HaftaOzeti(hafta.no(), hafta.baslik(), hafta.hedef(),
                 toplamGorev, tamamlanan, yuzde, sonQuizPuan(kullaniciId, hafta.no()));
     }
 
-    private GunDetay gunDetay(int hafta, Gun gun, Set<String> tamamlananlar) {
+    private GunDetay gunDetay(int hafta, Gun gun, Set<String> tamamlananlar, boolean ornekliCevap) {
         List<GorevDurum> gorevler = java.util.stream.IntStream.range(0, gun.gorevler().size())
                 .mapToObj(i -> new GorevDurum(i, gun.gorevler().get(i),
-                        tamamlananlar.contains(gun.gun() + ":" + i)))
+                        tamamlananlar.contains(gun.gun() + ":" + i),
+                        ornekliCevap ? gun.gorevOrnegi(i) : ""))
                 .toList();
         String dersHtml = cizici.html(gun.ders(), String.format("content/hafta-%02d", hafta));
         return new GunDetay(gun.gun(), gun.baslik(), dersHtml, gorevler);

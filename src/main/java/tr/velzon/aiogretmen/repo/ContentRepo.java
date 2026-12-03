@@ -30,6 +30,10 @@ public class ContentRepo {
     private static final Pattern GUN_DOSYA = Pattern.compile("gun-(\\d+)\\.md");
     private static final Pattern QUIZ_SORU = Pattern.compile("^### S\\d+: (.+)$");
     private static final Pattern QUIZ_SECENEK = Pattern.compile("^- \\[([ x])] (.+)$");
+    /** Görevin hemen altındaki, girintili "> ..." örnek cevap satırı (görev sayılmaz, önceki göreve bağlanır). */
+    private static final Pattern GOREV_ORNEK = Pattern.compile("^\\s+>\\s?(.*)$");
+    /** Görev metninin girintili devam satırı (örnek satırı değil): önceki görevin metnine boşlukla eklenir. */
+    private static final Pattern GOREV_DEVAM = Pattern.compile("^\\s+[^\\s>].*$");
     private static final Pattern QUIZ_ACIKLAMA = Pattern.compile("^> Açıklama: (.+)$");
 
     private final List<Hafta> haftalar;
@@ -64,13 +68,34 @@ public class ContentRepo {
         return hamOku(dosya);
     }
 
-    /** Ham gun-N.md içeriği; gün yoksa boş string. Hafta yoksa {@link BulunamadiException}. */
+    /**
+     * Ham gun-N.md içeriği; gün yoksa boş string. Hafta yoksa {@link BulunamadiException}.
+     * Görevlerin örnek cevap satırları ("## Görevler" altındaki girintili "> ...") ÇIKARILIR: bu metin AI
+     * bağlamına ve MCP'ye gider, örnek cevap yalnız uygulamanın yazma ekranında gösterilir.
+     */
     public String hamGun(int hafta, int gun) {
         if (hafta(hafta).isEmpty()) {
             throw new BulunamadiException("Hafta bulunamadı: " + hafta);
         }
         Path dosya = haftaDizini(hafta).resolve("gun-" + gun + ".md");
-        return Files.isRegularFile(dosya) ? hamOku(dosya) : "";
+        return Files.isRegularFile(dosya) ? gorevOrnekleriniCikar(hamOku(dosya)) : "";
+    }
+
+    /** "## Görevler" bölümündeki örnek cevap satırlarını siler; diğer bölümlere (ör. Ders'teki alıntılar) dokunmaz. */
+    static String gorevOrnekleriniCikar(String ham) {
+        StringBuilder sonuc = new StringBuilder(ham.length());
+        boolean gorevlerde = false;
+        for (String satir : ham.split("(?<=\n)", -1)) {
+            String govde = satir.endsWith("\n") ? satir.substring(0, satir.length() - 1) : satir;
+            govde = govde.endsWith("\r") ? govde.substring(0, govde.length() - 1) : govde;
+            if (govde.startsWith("## ")) {
+                gorevlerde = govde.substring(3).strip().equals("Görevler");
+            } else if (gorevlerde && GOREV_ORNEK.matcher(govde).matches()) {
+                continue;
+            }
+            sonuc.append(satir);
+        }
+        return sonuc.toString();
     }
 
     private Path haftaDizini(int no) {
@@ -142,16 +167,41 @@ public class ContentRepo {
     private static Gun gunOku(Path gunMd) {
         Belge belge = Belge.oku(gunMd);
         Map<String, String> fm = belge.frontmatter();
-        List<String> gorevler = belge.bolum("Görevler").stream()
-                .map(s -> s.replaceFirst("^- \\[[ x]] ", ""))
-                .filter(s -> !s.isBlank())
-                .toList();
+        List<String> gorevler = new ArrayList<>();
+        List<List<String>> ornekSatirlari = new ArrayList<>();
+        for (String satir : belge.bolum("Görevler")) {
+            Matcher mOrnek = GOREV_ORNEK.matcher(satir);
+            if (mOrnek.matches()) {
+                if (gorevler.isEmpty()) {
+                    throw new IllegalStateException("'## Görevler' bölümünde görevden önce örnek satırı ('  >') var: "
+                            + gunMd.toAbsolutePath());
+                }
+                ornekSatirlari.get(ornekSatirlari.size() - 1).add(mOrnek.group(1));
+                continue;
+            }
+            if (GOREV_DEVAM.matcher(satir).matches()) {
+                // Görev metninin girintili devam satırı: ayrı görev DEĞİL, önceki görevin metnine eklenir.
+                if (gorevler.isEmpty() || !ornekSatirlari.get(ornekSatirlari.size() - 1).isEmpty()) {
+                    throw new IllegalStateException("'## Görevler' bölümünde girintili satır bir görev satırının "
+                            + "hemen altında değil (görevden önce ya da örnek satırlarından sonra): " + gunMd.toAbsolutePath());
+                }
+                int son = gorevler.size() - 1;
+                gorevler.set(son, gorevler.get(son).stripTrailing() + " " + satir.strip());
+                continue;
+            }
+            String gorev = satir.replaceFirst("^- \\[[ x]] ", "");
+            if (!gorev.isBlank()) {
+                gorevler.add(gorev);
+                ornekSatirlari.add(new ArrayList<>());
+            }
+        }
         return new Gun(
                 Integer.parseInt(fm.get("hafta")),
                 Integer.parseInt(fm.get("gun")),
                 fm.getOrDefault("baslik", ""),
                 String.join("\n", belge.bolum("Ders")).strip(),
-                gorevler);
+                List.copyOf(gorevler),
+                ornekSatirlari.stream().map(o -> String.join("\n", o)).toList());
     }
 
     private static List<QuizSorusu> quizParse(List<String> satirlar) {

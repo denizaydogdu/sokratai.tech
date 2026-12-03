@@ -1189,6 +1189,62 @@ class OnYuzDavranisTest {
         assertThat(sayfa.locator(".calisma-baglam-ic").isVisible()).as("istenirse açılır").isTrue();
     }
 
+    /**
+     * Hafta 1 yanıtında gün 1'in görevlerine örnek cevap koyar (gerçek içerik değişmez): {@code ornek} null ise
+     * tüm görevlerde "" olur (içerik yazarları örnek eklese de "örneksiz" senaryo sabit kalır).
+     */
+    private void gun1GorevOrnegiVer(Integer gorevIndex, String ornek) {
+        baglam.route(taban() + "/api/hafta/1", r -> {
+            var yanit = r.fetch();
+            try {
+                var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(yanit.text());
+                json.get("gunler").forEach(g -> g.get("gorevler").forEach(t -> {
+                    var n = (com.fasterxml.jackson.databind.node.ObjectNode) t;
+                    boolean hedef = g.get("gun").asInt() == 1 && gorevIndex != null && t.get("index").asInt() == gorevIndex;
+                    n.put("ornek", hedef ? ornek : "");
+                }));
+                r.fulfill(new Route.FulfillOptions().setResponse(yanit).setBody(json.toString()));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    /** İçerikteki örnek cevap: yönergenin hemen altında, kapalı gelir; açılınca her satır ayrı ve düz metin. */
+    @Test
+    void yazGoreviOrnekCevabiKapaliGelirAcilincaSatirlariGosterir() {
+        gun1GorevOrnegiVer(1, "AGENTS.md: derleme komutları\n<img src=x onerror=\"window.__xss=1\">");
+        birinciGunYazGoreviniAc();
+        var ornek = sayfa.locator("details.calisma-ornek");
+        assertThat(ornek.count()).isEqualTo(1);
+        assertThat(ornek.getAttribute("open")).as("örnek kapalı gelir").isNull();
+        assertThat(ornek.locator("summary").textContent()).isEqualTo("💡 Örnek bir cevap görmek istersen aç");
+        Object yonergedenSonra = sayfa.evaluate("() => document.querySelector('.calisma-yonerge')"
+                + ".nextElementSibling.matches('details.calisma-ornek')");
+        assertThat(yonergedenSonra).as("yönergenin hemen altında").isEqualTo(true);
+        assertThat(ornek.locator(".calisma-ornek-satir").first().isVisible()).isFalse();
+
+        ornek.locator("summary").click();
+        assertThat(ornek.locator(".calisma-ornek-not").textContent()).contains("hayali bir sipariş servisi");
+        var satirlar = ornek.locator(".calisma-ornek-satir");
+        assertThat(satirlar.count()).isEqualTo(2);
+        assertThat(satirlar.first().isVisible()).as("açılınca görünür").isTrue();
+        assertThat(satirlar.allTextContents()).containsExactly(
+                "AGENTS.md: derleme komutları", "<img src=x onerror=\"window.__xss=1\">");
+        assertThat(ornek.locator("img").count()).as("düz metin, HTML olarak çizilmez").isZero();
+        assertThat(sayfa.evaluate("() => window.__xss === undefined")).isEqualTo(true);
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Örneği olmayan görevde örnek kutusu hiç çizilmez. */
+    @Test
+    void ornegiOlmayanYazGorevindeOrnekKutusuYok() {
+        gun1GorevOrnegiVer(null, null);
+        birinciGunYazGoreviniAc();
+        assertThat(sayfa.locator("details.calisma-ornek").count()).isZero();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
     /** Sitede yaz görevi artık "Yaptım ✓" değil: çalışma alanı açılır, cevap sunucuda saklanır ve geri gelir. */
     @Test
     void sitedeYazGoreviCalismaAlaniAcarKaydetIsaretlerKayitliCevapGeriGelir() {

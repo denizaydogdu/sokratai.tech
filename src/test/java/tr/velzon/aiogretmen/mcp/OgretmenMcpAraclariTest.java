@@ -80,7 +80,7 @@ class OgretmenMcpAraclariTest {
 
     @Test
     void haftaDetayNoArgumaniniGecirir() {
-        when(mufredat.haftaDetay("yerel", 2)).thenReturn(
+        when(mufredat.haftaDetayOrnekCevapsiz("yerel", 2)).thenReturn(
                 new HaftaDetay(2, "İkinci Hafta", "hedef", "k", List.of(), List.of(), null));
 
         assertThat(metin(cagir("hafta_detay", Map.of("no", 2)))).contains("İkinci Hafta");
@@ -88,7 +88,7 @@ class OgretmenMcpAraclariTest {
 
     @Test
     void haftaDetayBulunamadiZarifHataDoner() {
-        when(mufredat.haftaDetay("yerel", 99)).thenThrow(new BulunamadiException("Hafta bulunamadı: 99"));
+        when(mufredat.haftaDetayOrnekCevapsiz("yerel", 99)).thenThrow(new BulunamadiException("Hafta bulunamadı: 99"));
 
         CallToolResult r = cagir("hafta_detay", Map.of("no", 99));
 

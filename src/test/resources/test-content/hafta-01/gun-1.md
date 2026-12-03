@@ -10,4 +10,6 @@ Bu ders içeriğidir.
 
 ## Görevler
 - [ ] Birinci görev
+  > ÖRNEKSATIR bir: sipariş servisi
+  >   ÖRNEKSATIR iki girintili
 - [ ] İkinci görev
