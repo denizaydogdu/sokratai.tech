@@ -6,7 +6,7 @@ aciklama: Modeli sınırlar içinde tutan teknikler: kapsam, kabul kriteri, "emi
 
 ### Bu bölümde ne öğreneceksin?
 
-Model neyi yapacağını bilmek kadar, **nerede duracağını** da bilmelidir. Bu bölümde işin sınırlarını çizmeyi, "bitti"nin ne demek olduğunu önceden tanımlamayı ve modelin bilmediğini uydurmasını engellemeyi öğreneceksin. Ayrıca 2026'nın ters köşesi: bağırarak yazmak artık işe yaramıyor, hatta zarar veriyor.
+Model neyi yapacağını bilmek kadar, **nerede duracağını** da bilmelidir. Bu bölümde işin sınırlarını çizmeyi, "bitti"nin ne demek olduğunu önceden tanımlamayı ve modelin bilmediğini uydurmasını engellemeyi öğreneceksin. Ayrıca 2026'nın ters köşesi: bağırarak yazmak yeni modellerde çoğu zaman işe yaramıyor, hatta zarar verebiliyor.
 
 **Bu bölümün yeni terimleri:**
 
@@ -91,7 +91,7 @@ Bağıran, "MUTLAKA/ASLA/KRİTİK" dolu talimatlar yeni modellerde ters teper: m
 Bir kod değişikliği yaptıktan sonra ilgili testleri çalıştır. Bir dosyanın içeriğinden emin değilsen, değiştirmeden önce oku. Testler kırmızıysa, düzeltmeden işi bitmiş sayma.
 
 ## Neden
-2026'nın ince tuzağı: yeni modeller talimatlara çok duyarlı hale geldi. Eski "MUTLAKA / ASLA / KRİTİK / her zaman" tarzı bağıran dil artık **aşırı-tetiklemeye** (overtrigger) yol açıyor: model gereksiz yere araç çağırır, gereğinden fazla dosya okur, basit işi büyütür. Bu dil, modellerin daha isteksiz olduğu eski dönemde onları harekete geçirmek için doğmuştu; o ihtiyaç ortadan kalktı, alışkanlık kaldı.
+2026'nın ince tuzağı: yeni modeller talimatlara çok duyarlı hale geldi. Eski "MUTLAKA / ASLA / KRİTİK / her zaman" tarzı bağıran dil artık **aşırı-tetiklemeye** (overtrigger) yol açabiliyor: model gereksiz yere araç çağırır, gereğinden fazla dosya okur, basit işi büyütür. Bu dil, modellerin daha isteksiz olduğu eski dönemde onları harekete geçirmek için doğmuştu; o ihtiyaç ortadan kalktı, alışkanlık kaldı.
 
 Aynı talimatı sakin, koşullu dille vermek ("şu durumda şunu yap") daha isabetli davranış üretir. Güç, ünlem sayısında değil, **koşulun netliğinde**. Şerh: vurgu tümüyle yasak değil. Gerçekten yıkıcı bir sınır için (örn. "veritabanını silme") tek bir net vurgu yerindedir. Kural şu: vurgu **nadir** olmalı ki anlamı kalsın.
 
@@ -112,7 +112,7 @@ Bu teknik kararı (neden PostgreSQL yerine Redis seçtik) **teknik olmayan bir y
 ## Neden
 Uzunluk ve ton söylenmezse model kendi varsayımına göre yazar: sen kısa ve sade isterken genelde uzun ve teknik yazar. Bunları açıkça sınırlamak ("en fazla 3 cümle", "teknik olmayan yöneticiye", "jargonsuz") çıktıyı hedef kitleye oturtur. Bu bir kısıtlamadır ama aynı zamanda bir netlik aracı: model kime yazdığını bilince doğru kelimeleri seçer.
 
-İki pratik not: (1) Sayı sınırları yaklaşıktır; "en fazla 3 cümle" genelde tutar, "tam 250 kelime" tutmaz, çünkü model kelime saymaz. Kesin uzunluk gerekiyorsa çıktıyı sen kırp. (2) Kısalık her zaman iyi değildir: karmaşık bir kararı üç cümleye sıkıştırmak, gerekli ödünleşimleri (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) dışarıda bırakabilir. Uzunluğu **okuyucunun ihtiyacına** göre seç, alışkanlıktan değil.
+İki pratik not: (1) Sayı sınırları yaklaşıktır; "en fazla 3 cümle" genelde tutar, "tam 250 kelime" çoğu zaman tutmaz, çünkü model kelimeleri güvenilir biçimde sayamaz. Kesin uzunluk gerekiyorsa çıktıyı sen kırp. (2) Kısalık her zaman iyi değildir: karmaşık bir kararı üç cümleye sıkıştırmak, gerekli ödünleşimleri (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) dışarıda bırakabilir. Uzunluğu **okuyucunun ihtiyacına** göre seç, alışkanlıktan değil.
 
 # oncelik-ver | Çakışan kısıtlara öncelik ver | ai:false
 
@@ -129,7 +129,7 @@ Bir işte gerçekten gerekli iki kısıt çakışabilir (ör. güvenlik ile hız
 Bu doğrulama fonksiyonunu yaz. **Öncelik sırası (çakışırsa üstteki kazanır):** 1. güvenlik (hiçbir geçersiz girdi geçmesin), 2. okunabilirlik, 3. performans. Yani okunabilirlik ile güvenlik çakışırsa güvenliği seç; performans için okunabilirliği feda etme.
 
 ## Neden
-Bazen iki kısıt aynı anda gerçekten gereklidir ve zaman zaman çakışırlar. Bu bir çelişki değil, gerçek bir ödünleşimdir. Model bunu tek başına çözerken hangisini feda edeceğini tahmin eder ve yanlış tahmin edebilir. Çözüm, kısıtları yasaklamak değil, onlara bir **öncelik sırası** vermektir: "çakışırsa üstteki kazanır." Böylece model kararı senin değer sıralamana göre verir, kendi varsayımına göre değil. Bu, çelişkiyi çözmenin olgun halidir. Sınırı: sıralama, gerçekten çakışan kısıtlar içindir. Aslında **çelişkili** olan ("kısa ol ama her detayı yaz") bir istekte öncelik vermek sorunu gizler; orada yapılacak şey isteği düzeltmektir (bkz. 08. bölüm, `celiski`).
+Bazen iki kısıt aynı anda gerçekten gereklidir ve zaman zaman çakışırlar. Bu bir çelişki değil, gerçek bir ödünleşimdir. Model bunu tek başına çözerken hangisini feda edeceğini tahmin eder ve yanlış tahmin edebilir. Çözüm, kısıtları yasaklamak değil, onlara bir **öncelik sırası** vermektir: "çakışırsa üstteki kazanır." Böylece model kararı senin değer sıralamana göre verir, kendi varsayımına göre değil. Bu, çelişkiyi çözmenin olgun halidir. Sınırı: sıralama, gerçekten çakışan kısıtlar içindir. Aslında **çelişkili** olan ("kısa ol ama her detayı yaz") bir istekte öncelik vermek sorunu gizler; orada yapılacak şey isteği düzeltmektir (bkz. "Anti-Pattern'ler" bölümü, `celiski`).
 
 # given-when-then | Verilen / olduğunda / o zaman (Given/When/Then) | ai:false
 
@@ -152,14 +152,14 @@ Bir kod ajanına "şifre sıfırlama bağlantısı" özelliğini veriyorsun. Gö
 Her kriter bir otomatik teste dönüşsün; test adı kriter numarasını taşısın. Bir kriteri karşılayamıyorsan ya da iki kriter çelişiyorsa uygulamaya geçme, sor.
 
 ## Neden
-Kabul kriteri alıştırmasında "bitti"yi önceden tanımladın. Verilen/Olduğunda/O zaman kalıbı bunu bir adım ileri götürür: her kriter bir başlangıç durumu, bir eylem ve gözlenebilir bir sonuç içerdiği için **doğrudan teste çevrilir**. Ajan artık "sanırım güvenli" diyemez; 2. kriterin testi ya geçer ya geçmez. Kalıp eksikleri de görünür kılar: "kayıtlı olmayan e-posta" satırını yazmaya kalkınca hesap varlığının sızmasını (STRIDE'daki bilgi ifşası) fark edersin. Kaynaklardaki "Tehdit Modelleme ve STRIDE" metninin anlattığı gibi kötüye kullanım durumları spec'in (spesifikasyon) girdisidir; bu kalıp onları yazmanın en kısa yoludur. Not: Cucumber'ın resmî Türkçe Gherkin anahtar kelimeleri (`# language: tr`) "Diyelim ki / Eğer ki / O zaman" biçimindedir; burada "Verilen / Olduğunda / O zaman" çalıştırılacak bir Gherkin dosyası için değil, düz metin olarak kullanılıyor.
+Kabul kriteri alıştırmasında "bitti"yi önceden tanımladın. Verilen/Olduğunda/O zaman kalıbı bunu bir adım ileri götürür: her kriter bir başlangıç durumu, bir eylem ve gözlenebilir bir sonuç içerdiği için **doğrudan teste çevrilir**. Ajan artık "sanırım güvenli" diyemez; 2. kriterin testi ya geçer ya geçmez. Kalıp eksikleri de görünür kılar: "kayıtlı olmayan e-posta" satırını yazmaya kalkınca hesap varlığının sızmasını fark edersin. Bu, STRIDE'daki "bilgi ifşası" tehdididir (STRIDE: güvenlik tehditlerini altı türe ayıran kontrol listesi). Kaynaklardaki "Tehdit Modelleme ve STRIDE" metninin anlattığı gibi kötüye kullanım durumları spec'in (spesifikasyon) girdisidir; bu kalıp onları yazmanın en kısa yoludur. Not: Cucumber'ın resmî Türkçe Gherkin anahtar kelimeleri (`# language: tr`) "Diyelim ki / Eğer ki / O zaman" biçimindedir; burada "Verilen / Olduğunda / O zaman" çalıştırılacak bir Gherkin dosyası için değil, düz metin olarak kullanılıyor.
 
 Şerh: kalıp düşünmeyi değil, yazımı düzenler. Yanlış bir kriteri bu kalıpla yazmak onu doğru yapmaz ve liste yine yalnız yazdığını kapsar. Aşırıya da kaçma: her alan doğrulaması için ayrı senaryo yazmak görevi boğar. Kalıbı davranışın sınırlarına ve hatanın pahalı olduğu yerlere sakla.
 
 # kisitlama-birlestir | Kısıtlamayı birleştir | ai:true
 
 ## Görev
-Öğrendiğin kısıtlama tekniklerini birleştir. Senaryo: bir yapay zekâ ajanına, üretimdeki (production: gerçek kullanıcılara hizmet veren canlı ortam) bir hatayı düzeltecek küçük ve güvenli bir yama (İng. *patch*: küçük düzeltme) yazdırmak istiyorsun; risk düşük olmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Öğrendiğin kısıtlama tekniklerini birleştir. Senaryo: bir yapay zekâ ajanına, üretimdeki (production: gerçek kullanıcılara hizmet veren canlı ortam) bir hatayı düzeltecek küçük ve güvenli bir yama (İng. *patch*: küçük düzeltme) yazdırmak istiyorsun; risk düşük olmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Kapsamı daralt (yalnızca bu hata), kabul kriteri koy (ne "bitti" sayılır), uydurmayı engelle (emin değilsen sor), ve bunu sakin, net bir dille yaz; bağırma.

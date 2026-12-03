@@ -1,7 +1,7 @@
 ---
 slug: context-muhendisligi
 baslik: Bağlam Mühendisliği
-aciklama: Prompt'un ötesi. 2026'da odak kaydı: mesele iyi tek bir cümle yazmak değil, modelin her çağrıda GÖRDÜĞÜ her şeyi (sistem talimatı, geçmiş, getirilen belge, araç tanımı, bellek) bilinçli olarak tasarlamak. Ajanlar prompt hatasından değil, bağlam ya da durum hatasından çöker.
+aciklama: Prompt'un ötesi. 2026'da odak kaydı: mesele iyi tek bir cümle yazmak değil, modelin her çağrıda GÖRDÜĞÜ her şeyi (sistem talimatı, geçmiş, getirilen belge, araç tanımı, bellek) bilinçli olarak tasarlamak. Ajanlar çoğu zaman prompt hatasından değil, bağlam ya da durum hatasından çöker.
 ---
 
 ### Bu bölümde ne öğreneceksin?
@@ -10,7 +10,7 @@ aciklama: Prompt'un ötesi. 2026'da odak kaydı: mesele iyi tek bir cümle yazma
 
 **Bu bölümün yeni terimleri:**
 
-- **Bağlam penceresi** (İng. *context window*; hatırlatma): modelin tek seferde görebildiği toplam token miktarı. 2026'da bir milyon token'a kadar çıkabiliyor; ama "sığıyor" ile "iyi kullanılıyor" aynı şey değil.
+- **Bağlam penceresi** (İng. *context window*; hatırlatma): modelin tek seferde görebildiği toplam token miktarı. 2026'da bazı modellerde bir milyon token ve üstüne çıkabiliyor; ama "sığıyor" ile "iyi kullanılıyor" aynı şey değil.
 - **Token bütçesi**: bir çağrıda bağlam penceresine neyi koyup neyi koymayacağının bilinçli kararı. Her token para, gecikme ve dikkat demek.
 - **Sistem talimatı** (İng. *system prompt*): her çağrıda en başta duran, modelin rolünü ve sınırlarını belirleyen sabit metin.
 - **RAG** (İng. *retrieval-augmented generation*, getirmeli üretim): soruya cevap vermeden önce bir arama yapıp bulunan belge parçalarını prompt'a koyma yöntemi. Model böylece kendi bilmediği, sana ait bilgiyle konuşabilir.
@@ -33,7 +33,7 @@ Bağlam penceresi sonsuz değil ve doldurmak bedava değil: doldurdukça hem mal
 Şu hatayı düzelteceğiz: `[hata]`. Önce **hangi dosyalara ihtiyacın olduğunu söyle**; ben sadece onları vereceğim. Tahmininle başla: hata mesajındaki sınıf + onun doğrudan bağımlılıkları. Gereksiz dosyayı isteme; bağlamı dar ve ilgili tut.
 
 ## Neden
-Bağlam penceresine ne koyduğun bir **bütçe** kararıdır: her token maliyet demektir. Alakasız bilgi de modeli hem yavaşlatır hem de "ortada kaybolma" (uzun metnin ortasındaki bilginin gözden kaçması) yüzünden doğru bilgiyi gölgeler. 2026'nın dersi: "daha çok bağlam = daha iyi" yanlış. İyi bağlam mühendisliği, modele **tam gerektiği kadar** ilgili bilgiyi verir: ne eksik (halüsinasyon), ne fazla (gürültü + maliyet). Modele "neye ihtiyacın var?" diye sormak, kör yapıştırmadan iyidir.
+Bağlam penceresine ne koyduğun bir **bütçe** kararıdır: her token (modelin metni işlediği küçük parça) maliyet demektir. Alakasız bilgi de modeli hem yavaşlatır hem de "ortada kaybolma" (uzun metnin ortasındaki bilginin gözden kaçması) yüzünden doğru bilgiyi gölgeler. 2026'nın dersi: "daha çok bağlam = daha iyi" yanlış. İyi bağlam mühendisliği, modele **tam gerektiği kadar** ilgili bilgiyi verir: ne eksik (halüsinasyon), ne fazla (gürültü + maliyet). Modele "neye ihtiyacın var?" diye sormak, kör yapıştırmadan iyidir.
 
 Şerh: bu yöntem bir tahmine dayanır ve tahmin yanlış olabilir. Model isteyeceği dosyayı bilmiyorsa dar bağlam, eksik bağlam olur ve hatanın kök nedeni gözden kaçar. Bu yüzden ajanlara arama araçları verilir: dosyayı önceden seçmek yerine, ajan gerektikçe kendi çeker.
 
@@ -52,7 +52,7 @@ Ajanlar sohbet botlarından farklı çöker: sorun genelde kötü prompt değil,
 Bu hata ayıklama oturumunu sürdürüyoruz. Devam etmeden önce **şu ana kadarki bulguları tek bir özet nota sıkıştır** (denenen şeyler, elenen sebepler, şu anki hipotez). Sonra ayrıntılı geçmişi bırakıp bu özetle ilerleyeceğiz. Özeti ver.
 
 ## Neden
-Ajan mimarisinde en yaygın hata **durum (İng. *state*) yönetimi** hatasıdır, prompt hatası değil. Uzun bir oturumda tüm geçmişi taşımak pencereyi taşırır, maliyeti şişirir ve modeli eski/ilgisiz ayrıntıya boğar. Çözüm bir bellek stratejisidir: önemli olanı **özetleyip sakla** (denenen, elenen, mevcut hipotez), gerisini at. Buna **sıkıştırma** (compaction) denir; 2026'da birçok araç bunu otomatik yapıyor.
+Uzun ajan oturumlarında sorunların büyük kısmı prompt'tan değil, **durum (İng. *state*) yönetiminden** çıkar. Uzun bir oturumda tüm geçmişi taşımak pencereyi taşırır, maliyeti şişirir ve modeli eski/ilgisiz ayrıntıya boğar. Çözüm bir bellek stratejisidir: önemli olanı **özetleyip sakla** (denenen, elenen, mevcut hipotez), gerisini at. Buna **sıkıştırma** (compaction) denir; 2026'da birçok araç bunu otomatik yapıyor.
 
 İki yolu ayırt et:
 - **Sıkıştırma (compaction):** geçmişi özete indirir, iş kaldığı yerden sürer. Avantajı süreklilik; riski, özetin **yanlış şeyi** saklamasıdır, çünkü atılan ayrıntı bir daha geri gelmez ve model neyi kaybettiğini bilmez.
@@ -104,7 +104,7 @@ adresi elindeyse kullan; isim/telefonla arama yapmaz. Bulunamazsa boş döner
 ## Neden
 Ajansal sistemlerde araç tanımı (İng. *tool description*) aslında bir **prompt'tur**: ajan hangi aracı, ne zaman, hangi parametreyle çağıracağını bu açıklamadan çıkarır. "Veritabanı işlemleri yapar" gibi muğlak bir açıklama, ajanı yanlış araç seçimine, eksik parametreye ve hata döngülerine sokar. İyi araç tanımı üç şeyi net söyler: **ne yapar**, **ne zaman kullanılmalı (ve kullanılmamalı)**, **parametreler ve sınır durumları**. Bağlam mühendisliğinin en gözden kaçan ama en etkili parçasıdır.
 
-Bir de sayı meselesi var: her araç tanımı bağlamda yer kaplar ve seçenekleri çoğaltır. Otuz aracı olan bir ajan, beş aracı olandan daha kararsızdır. Araç setini göreve göre dar tut; gerekmeyeni hiç verme.
+Bir de sayı meselesi var: her araç tanımı bağlamda yer kaplar ve seçenekleri çoğaltır. Otuz aracı olan bir ajan, beş aracı olana göre genelde daha sık yanlış araç seçer. Araç setini göreve göre dar tut; gerekmeyeni hiç verme.
 
 # gurultu-at | Gürültüyü at | ai:false
 
@@ -151,7 +151,7 @@ Biten bir işin ayrıntıları, yeni işe taşındığında gürültüdür ve mo
 # context-birlestir | Bağlam mühendisliğini birleştir | ai:true
 
 ## Görev
-Öğrendiğin bağlam mühendisliği tekniklerini birleştir. Senaryo: bir RAG-tabanlı destek ajanı kuruyorsun; kullanıcı sorusu geliyor, sen belge getiriyorsun, ajanın bir de araç erişimi var. Modele verilecek bağlamı baştan sona tasarlayan bir yaklaşım yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Öğrendiğin bağlam mühendisliği tekniklerini birleştir. Senaryo: bir RAG-tabanlı destek ajanı kuruyorsun; kullanıcı sorusu geliyor, sen belge getiriyorsun, ajanın bir de araç erişimi var. Modele verilecek bağlamı baştan sona tasarlayan bir yaklaşım yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Bağlam bütçesini düşün (ne kadar), getirme adımını yönet (filtrele/rerank), araç tanımını net yaz, gürültüyü at ve belleği/durumu yönet. Hepsini senaryoya göre dengele, tıkıştırma.
@@ -160,6 +160,6 @@ Bağlam bütçesini düşün (ne kadar), getirme adımını yönet (filtrele/rer
 Destek ajanının her çağrısında bağlamı şöyle kur: **(1) Sistem talimatı**: rol, sınırlar, "yalnızca getirilen belgeye dayan, uydurma". **(2) Getirme**: soruyla en alakalı 3 parçayı ver (10 getir, ilgisizi ele, en iyi 3'ü sırala); alakalı yoksa "belgede yok" de. **(3) Araç tanımları**: yalnızca bu görevde gereken araçlar, her biri ne zaman kullanılacağıyla. **(4) Bellek**: önceki turların tek satırlık özeti (tam geçmiş değil). **(5) Kullanıcı sorusu**: en sonda. Alakasız hiçbir şey ekleme.
 
 ## Neden
-Bağlam mühendisliği, prompt yazmanın üstündeki katmandır: modelin bir çağrıda **gördüğü her şeyin** (sistem talimatı, getirilen belge, araç tanımı, bellek, kullanıcı girdisi) bilinçli olarak tasarlanmasıdır. 2026'da ajanların çoğu kötü prompt'tan değil, **kötü bağlamdan** (şişmiş, gürültülü ya da yanlış durum bilgisi taşıyan bağlamdan) çöker. İyi bağlam mühendisi her parçayı bilinçli seçer: tam gerektiği kadar, doğru sırada, temiz. Prompt teknikleri bu katmanın içindeki tek bir öğedir.
+Bağlam mühendisliği, prompt yazmanın üstündeki katmandır: modelin bir çağrıda **gördüğü her şeyin** (sistem talimatı, yani her çağrının başında duran sabit rol ve kural metni; getirilen belge, araç tanımı, bellek, kullanıcı girdisi) bilinçli olarak tasarlanmasıdır. 2026'da ajanlar çoğu zaman kötü prompt'tan değil, **kötü bağlamdan** (şişmiş, gürültülü ya da yanlış durum bilgisi taşıyan bağlamdan) çöker. İyi bağlam mühendisi her parçayı bilinçli seçer: tam gerektiği kadar, doğru sırada, temiz. Prompt teknikleri bu katmanın içindeki tek bir öğedir.
 
 Son bir uyarı: bu tasarım tek seferlik bir iş değil. Kullanıcı soruları, belgeler ve araçlar değiştikçe bağlam kurgusu eskir. Bağlam mühendisliği, ölçüp düzeltmeye devam ettiğin sürece işe yarar; bir kez kurup unutulacak bir şablon değildir.

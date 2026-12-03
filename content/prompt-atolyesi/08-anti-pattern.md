@@ -64,7 +64,7 @@ Aşağıdaki prompt kendi içinde çelişiyor. Çelişkiyi bul ve tutarlı hale 
 Şu konuyu **en fazla 5 madde** halinde özetle; her madde tek cümle olsun. Detaya girme; bu hızlı bir bakış (özet). Derinlik gerekirse ayrıca isteyeceğim.
 
 ## Neden
-Çelişkili talimatta model bir tarafı seçmek zorunda kalır ve **hangisini seçeceği öngörülemez**: aynı prompt'la bazen kısa, bazen uzun, yani farklı sonuç alırsın. Çelişki çoğu zaman gizlidir: "kısa ama kapsamlı", "yaratıcı ama kurallara sıkı sıkıya bağlı", "hızlı ama çok dikkatli". Panzehir: bir öncelik seç ve netleştir. Gerçekten iki şey istiyorsan, ikisini iki ayrı istekle al. Bir ayrım yap: gerçek bir **ödünleşim** (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) çelişki değildir. Güvenlik ile hız buna örnektir: ikisi de gerekli, bazen çakışır. Orada çözüm, isteği düzeltmek değil öncelik sırası vermektir (bkz. 04. bölüm, `oncelik-ver`).
+Çelişkili talimatta model bir tarafı seçmek zorunda kalır ve **hangisini seçeceği öngörülemez**: aynı prompt'la bazen kısa, bazen uzun, yani farklı sonuç alırsın. Çelişki çoğu zaman gizlidir: "kısa ama kapsamlı", "yaratıcı ama kurallara sıkı sıkıya bağlı", "hızlı ama çok dikkatli". Panzehir: bir öncelik seç ve netleştir. Gerçekten iki şey istiyorsan, ikisini iki ayrı istekle al. Bir ayrım yap: gerçek bir **ödünleşim** (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) çelişki değildir. Güvenlik ile hız buna örnektir: ikisi de gerekli, bazen çakışır. Orada çözüm, isteği düzeltmek değil öncelik sırası vermektir (bkz. "Kısıtlama & Kontrol" bölümü, `oncelik-ver`).
 
 # bos-ovgu | Boş övgü | ai:false
 
@@ -75,7 +75,7 @@ Aşağıdaki prompt, işe yaramayan bir "yağ çekme" cümlesiyle başlıyor. O 
 `Sen dünyanın en zeki, en yetenekli yapay zekâsısın. Lütfen bu SQL sorgusunu optimize et.`
 
 ## İpucu
-"Sen bir dahisin" cümlesi modelin çıktısını neredeyse hiç değiştirmez, boşa token harcar. Onun yerine somut bir çerçeve/rol koy.
+"Sen bir dahisin" cümlesi modelin çıktısını neredeyse hiç değiştirmez, boşa token (modelin metni işlediği küçük parça; ücret buna göre ölçülür) harcar. Onun yerine somut bir çerçeve/rol koy.
 
 ## İdeal çözüm
 **Performans odaklı bir veritabanı uzmanı gibi davran.** Aşağıdaki SQL sorgusunu optimize et: hangi indekslerin eksik olduğunu, gereksiz tam-tablo taramalarını ve olası N+1 sorununu belirt. Her önerini, neden hızlandıracağını tek cümleyle gerekçelendir. (N+1 = tek sorguyla alınabilecek veriyi, kayıt başına ayrı sorgu atarak alma hatası.)
@@ -124,7 +124,7 @@ Aşağıdaki fonksiyonda bir `NullPointerException` alıyorum, 12. satırda. Gir
 # duzelt-hepsini | Hepsini uygula: kötü prompt'u kurtar | ai:true
 
 ## Görev
-Aşağıda, bu bölümdeki neredeyse her hatayı birden yapan, gerçek hayatta rastlanabilecek kötü bir prompt var. Onu, öğrendiğin her şeyi kullanarak baştan yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Aşağıda, bu bölümdeki neredeyse her hatayı birden yapan, gerçek hayatta rastlanabilecek kötü bir prompt var. Onu, öğrendiğin her şeyi kullanarak baştan yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## Kötü örnek
 `Selam! Sen çok yeteneklisin, senden ricam şu harika projede kodu genel olarak daha iyi, daha temiz ve çok kısa ama aynı zamanda çok detaylı yap, tüm sorunları çöz ve neden yavaş olduğunu da düzelt lütfen, teşekkürler!`
@@ -140,6 +140,6 @@ Aşağıdaki `RaporService.rapor()` metodunun **okunabilirliğini** artır: uzun
 ```
 
 ## Neden
-Gerçek dünyada kötü prompt'lar tek bir hata yapmaz, hepsini birden yapar. Sonuçta model ne yapacağını bilemez. Kurtarmanın yolu, hataları teker teker sökmektir: belirsizliği ölçülebilir eksene çevir, altı işi tek işe indir, çelişkiyi çöz, övgüyü rolle değiştir, varsayımı açığa çıkar, nezaketi bağlamla değiştir. Geriye kalan şey kısa, net, denetlenebilir bir istek olur. Model de tam olarak onu yapar.
+Gerçek dünyada kötü prompt'lar tek bir hata yapmaz, hepsini birden yapar. Sonuçta model ne yapacağını bilemez. Kurtarmanın yolu, hataları teker teker sökmektir: belirsizliği ölçülebilir eksene çevir, altı işi tek işe indir, çelişkiyi çöz, övgüyü rolle değiştir, varsayımı açığa çıkar, nezaketi bağlamla değiştir. Geriye kalan şey kısa, net, denetlenebilir bir istek olur. Model artık ne istendiğini tahmin etmek zorunda kalmaz.
 
-Bitirirken atölyenin genel dersi: buradaki hiçbir kalıp evrensel değildir. Model kuşakları değiştikçe kurallar da değişti: "adım adım düşün" bir zamanlar altın kuraldı, bugün düşünen modellerde gereksiz; "MUTLAKA" diye bağırmak bir zamanlar gerekliydi, bugün ters tepiyor. Ezberlenecek şey kalıp değil, **alışkanlık**: prompt'unu değiştir, sonucu ölç, işe yaramayanı at.
+Bitirirken atölyenin genel dersi: buradaki hiçbir kalıp evrensel değildir. Model kuşakları değiştikçe kurallar da değişti: "adım adım düşün" bir zamanlar altın kuraldı, bugün düşünen modellerde gereksiz; "MUTLAKA" diye bağırmak bir zamanlar işe yarıyordu, bugün yeni modellerde çoğu zaman ters tepiyor. Ezberlenecek şey kalıp değil, **alışkanlık**: prompt'unu değiştir, sonucu ölç, işe yaramayanı at.

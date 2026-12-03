@@ -56,7 +56,7 @@ Uzun bir belgenin ortasına gömülen bilgi ve başa sıkıştırılan soru zay�
 Yukarıdaki belgeye dayanarak şu soruyu yanıtla: [soru (talimat ve soru EN SONDA)]. Yalnızca belgede yazana dayan; belgede yoksa "belgede yok" de.
 
 ## Neden
-"Ortada kaybolma" (lost in the middle) 2026'da hâlâ gerçek bir sorun; bir milyon token'lık dev bağlam pencerelerinde bile görülüyor. Modeller, uzun bir girdinin **başındaki ve sonundaki** bilgiyi ortasındakinden daha iyi hatırlar. Pratik kural: **uzun veriyi (belge) en üste, soruyu/talimatı en sona** koy. Testlerde soruyu sona koymak yanıt kalitesini belirgin biçimde artırabiliyor. Kritik bir bilgiyi asla uzun bir metnin tam ortasına gömme. Etkinin büyüklüğü modele ve işe göre değişir: kısa girdilerde fark neredeyse yoktur, çok uzun girdilerde belirgindir. Sıralama bir ilk savunma; asıl çözüm metni kısaltmak ve yalnızca ilgili kısmı vermektir (bkz. 07. bölüm).
+"Ortada kaybolma" (lost in the middle) 2026'da hâlâ gerçek bir sorun; bir milyon token'lık dev bağlam pencerelerinde bile görülüyor. Modeller, uzun bir girdinin **başındaki ve sonundaki** bilgiyi ortasındakinden daha iyi hatırlar. Pratik kural: **uzun veriyi (belge) en üste, soruyu/talimatı en sona** koy. Testlerde soruyu sona koymak yanıt kalitesini belirgin biçimde artırabiliyor. Kritik bir bilgiyi asla uzun bir metnin tam ortasına gömme. Etkinin büyüklüğü modele ve işe göre değişir: kısa girdilerde fark neredeyse yoktur, çok uzun girdilerde belirgindir. Sıralama bir ilk savunma; asıl çözüm metni kısaltmak ve yalnızca ilgili kısmı vermektir (bkz. "Bağlam Mühendisliği" bölümü).
 
 # iskele | Çıktı iskeleti ver | ai:false
 
@@ -83,7 +83,7 @@ Aşağıdaki karar için bir ADR yaz. **Tam olarak şu iskeleti doldur, başlık
 Karar: `[karar]`
 
 ## Neden
-Çıktı iskeleti (şablon), modele **doldurulacak boşluklar** vererek biçimi tamamen senin kontrolüne alır. Model başlık uydurmaz, sırayı şaşırmaz; sadece boşlukları doldurur. Bu, "çıktı formatı belirtme"nin en katı halidir ve tekrar eden belgelerde (ADR, rapor, PR açıklaması) tutarlılığı garantiler. Bonus: çıktı öngörülebilir olduğu için onu bir sonraki adımda bir programla işlemek de kolaylaşır. Bedeli: iskelet, düşünmeyi de kalıba sokar. Konuya uymayan bir başlık varsa model onu **boş bırakmak yerine doldurmaya** çalışır ve gereksiz içerik uydurur. Çare: iskelete "ilgili değilse 'yok' yaz" izni eklemek.
+Çıktı iskeleti (şablon), modele **doldurulacak boşluklar** vererek biçimi tamamen senin kontrolüne alır. Model başlık uydurmaz, sırayı şaşırmaz; sadece boşlukları doldurur. Bu, "çıktı formatı belirtme"nin en katı halidir ve tekrar eden belgelerde (ADR, rapor, PR açıklaması) biçim tutarlılığını büyük ölçüde sağlar. Bonus: çıktı öngörülebilir olduğu için onu bir sonraki adımda bir programla işlemek de kolaylaşır. Bedeli: iskelet, düşünmeyi de kalıba sokar. Konuya uymayan bir başlık varsa model onu **boş bırakmak yerine doldurmaya** çalışır ve gereksiz içerik uydurur. Çare: iskelete "ilgili değilse 'yok' yaz" izni eklemek.
 
 # sema | Yapılandırılmış çıktı (şema) | ai:false
 
@@ -108,7 +108,7 @@ Aşağıdaki kodda en fazla 3 güvenlik riski bul. Çıktıyı **yalnızca şu J
 ```
 
 ## Neden
-Çıktıyı bir programa besleyeceksen, kesin bir şema (JSON) şart. 2026'da bu artık çoğu sağlayıcıda **yapılandırılmış çıktı** (structured output) olarak sağlanıyor: model şemaya uymaya API seviyesinde zorlanıyor, yani biçim hatası ihtimali ortadan kalkıyor. Bu, sadece prompt'ta "JSON ver" demekten daha güvenilirdir; imkânın varsa onu kullan.
+Çıktıyı bir programa besleyeceksen, kesin bir şema (JSON) şart. (Şema: verinin hangi alanlardan oluşacağını ve her alanın tipini önceden tanımlayan sözleşme.) 2026'da bu artık çoğu sağlayıcıda **yapılandırılmış çıktı** (structured output) olarak sağlanıyor: model şemaya uymaya API seviyesinde zorlanıyor, yani biçim hatası neredeyse ortadan kalkıyor. (Cevap token sınırında yarıda kesilirse ya da model isteği reddederse çıktı yine şemaya uymayabilir; kodun bu durumu ele almalı.) Bu, sadece prompt'ta "JSON ver" demekten daha güvenilirdir; imkânın varsa onu kullan.
 
 Ama bir uyarı var: sırf JSON'a zorlamak bazen **muhakeme kalitesini düşürebilir** ("format vergisi"). Model hem düşünüp hem katı biçime uymaya çalışınca ikisi de zarar görebilir. Ayrıca şema, alanların **doğru doldurulduğunu** garanti etmez, yalnızca alanların var olduğunu garanti eder. `"seviye": "yüksek"` biçimsel olarak geçerlidir, doğru olduğu anlamına gelmez. Çözüm bir sonraki alıştırmada: önce düşündür, sonra formatla.
 
@@ -129,7 +129,7 @@ Modeli aynı anda hem derin düşünmeye hem katı biçime uymaya zorlarsan ikis
 **2. adım (analiz gelince):** Şimdi yukarıdaki analizini şu JSON şemasına dök: `[{"darbogaz": "...", "etki": "...", "cozum": "..."}]`. Yeni bilgi ekleme, sadece formatla.
 
 ## Neden
-"Format vergisi" (format tax) 2026'da bilinen bir tuzak: modeli aynı anda hem zor bir muhakeme yapmaya hem de katı bir çıktı biçimine uymaya zorlarsan modelin dikkati bölünür ve genelde **ikisi de zayıflar**. Bu, özellikle büyük ya da karmaşık şemalarda olur. Çözüm işi ikiye ayırmaktır: **önce serbest muhakeme** (biçim kaygısı yok), **sonra formatlama** (yeni düşünme yok, sadece dönüştürme). Böylece her adım tek işe odaklanır. Ne zaman gereksiz: şema küçükse (2-3 alan) ya da iş zaten kolaysa, iki aşama sadece iki kat maliyet ve gecikme demektir. Düşünen modellerde de etki azalır, çünkü muhakeme zaten biçimlendirmeden ayrı bir adımda yapılır. Kuralı basit tut: **zor iş + karmaşık şema** olduğunda böl.
+"Format vergisi" (format tax) bilinen bir tuzak: modeli aynı anda hem zor bir muhakeme yapmaya hem de katı bir çıktı biçimine uymaya zorlarsan modelin dikkati bölünür ve genelde **ikisi de zayıflar**. Bu, özellikle büyük ya da karmaşık şemalarda olur. Çözüm işi ikiye ayırmaktır: **önce serbest muhakeme** (biçim kaygısı yok), **sonra formatlama** (yeni düşünme yok, sadece dönüştürme). Böylece her adım tek işe odaklanır. Ne zaman gereksiz: şema küçükse (2-3 alan) ya da iş zaten kolaysa, iki aşama sadece iki kat maliyet ve gecikme demektir. Düşünen modellerde de etki azalır, çünkü muhakeme zaten biçimlendirmeden ayrı bir adımda yapılır. Kuralı basit tut: **zor iş + karmaşık şema** olduğunda böl.
 
 # yasak-degil-yap | "Yapma" yerine "yap" de | ai:false
 
@@ -173,8 +173,8 @@ yürütüyorsan açıkça belirt. **5.** Örnek çıktı: `[geçen çeyreğin ö
 ## Neden
 Katmanların her birini ayrı alıştırmalarda öğrendin (rol, bölümleme, sıralama, iskelet, few-shot).
 Bu alıştırma **tarifi** verir: malzemeyi bilmek ile yemeği yapmak farklı becerilerdir. Kritik ilke,
-**asıl isteğin en sona konması**: model önce kimliği, veriyi ve kuralları okur, sonra göreve
-odaklanır. Bu, "ortada kaybolma"nın (bkz. `siralama`) tersinden kullanımıdır: en önemli şey en güçlü
+**asıl isteğin sona konması** (ardından yalnız kısa format satırı gelir): model önce kimliği, veriyi ve
+kuralları okur, sonra göreve odaklanır. Bu, "ortada kaybolma"nın (bkz. `siralama`) tersinden kullanımıdır: en önemli şey en güçlü
 pozisyonda durur.
 
 Bu sıra bir yasa değil, iyi bir varsayılan; kısa bir istekte yedi katmanı kurmak gereksiz tören olur.
@@ -186,7 +186,7 @@ iskelet + şemadır (bkz. `iskele`, `sema`). Eskimiş tekniği ezberleme, neden 
 # yapilandirma-birlestir | Yapılandırmayı birleştir | ai:true
 
 ## Görev
-Öğrendiğin yapılandırma tekniklerini birleştir. Senaryo: modele uzun bir hata günlüğü (İng. *log*: programın çalışırken yazdığı olay kaydı) verip, içinden en kritik 3 hatayı yapılandırılmış biçimde çıkarttırmak istiyorsun. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Öğrendiğin yapılandırma tekniklerini birleştir. Senaryo: modele uzun bir hata günlüğü (İng. *log*: programın çalışırken yazdığı olay kaydı) verip, içinden en kritik 3 hatayı yapılandırılmış biçimde çıkarttırmak istiyorsun. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Uzun veriyi (log) nereye koyacaksın, soruyu nereye? Parçaları nasıl böleceksin? Çıktı şemasını nasıl dikte edeceksin?

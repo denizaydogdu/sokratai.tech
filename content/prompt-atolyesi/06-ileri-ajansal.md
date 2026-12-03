@@ -19,7 +19,7 @@ aciklama: Tek prompt'un ötesine geçen teknikler: zincirleme, düşün-eylem d�
 # zincirleme | Prompt zincirleme | ai:false
 
 ## Görev
-Tek bir dev prompt yerine, bir işi **birbirini besleyen adımlara** bölen bir zincir kur. Senaryo: bir metni önce taslak yaz, sonra gözden geçir, sonra düzelt.
+Tek bir dev prompt yerine, bir işi **birbirini besleyen adımlara** bölen bir zincir kur. Senaryo: model bir metni önce taslak olarak yazsın, sonra gözden geçirsin, sonra düzeltsin.
 
 ## Kötü örnek
 `bu API için mükemmel, hatasız, cilalı bir dokümantasyon yaz`
@@ -53,7 +53,7 @@ Model, elinde veri olmadan tahmin eder. Ona önce düşünmesini, sonra bir ara�
 Veritabanının neden yavaş olduğunu bul. Şu döngüyle ilerle: **Düşün** (olası sebep nedir), **Eylem** (bunu doğrulamak için hangi sorguyu/aracı çalıştıracaksın), **Gözlem** (sonuç ne). Her adımı yaz; bir sebebi elemeden diğerine geçme. Elinde `EXPLAIN` çıktısı (veritabanının bir sorguyu nasıl çalıştırdığını gösteren rapor) ve şema var.
 
 ## Neden
-ReAct (Reasoning + Acting, yani muhakeme + eylem), modeli "düşün → bir eylem yap (araç çağır) → sonucu gözle → tekrar düşün" döngüsüne sokar. Böylece model havadan tahmin etmek yerine **gerçek bilgi toplayarak** ilerler. 2026'da kod ajanları bu döngüyü **kendi içinde otomatik** çalıştırıyor; sen her adımı yazmıyorsun. Ama deseni bilmek şart: hem ajana doğru çerçeveyi vermek, hem de bir ajan yanlış gittiğinde onun izini (trace) okuyup hatayı bulmak için.
+ReAct (Reasoning + Acting, yani muhakeme + eylem), modeli "düşün → bir eylem yap (araç çağır) → sonucu gözle → tekrar düşün" döngüsüne sokar. Böylece model havadan tahmin etmek yerine **gerçek bilgi toplayarak** ilerler. 2026'da kod ajanları bu döngüyü **kendi içinde otomatik** çalıştırıyor; sen her adımı yazmıyorsun. Ama deseni bilmek şart: hem ajana doğru çerçeveyi vermek, hem de bir ajan yanlış gittiğinde onun izini (trace: ajanın attığı bütün adımların kaydı) okuyup hatayı bulmak için.
 
 Döngünün kendi riski de var: model yanlış bir hipoteze kilitlenip aynı türden araç çağrılarını tekrarlayabilir ve dönüp durur. Panzehir: bir adım sınırı ("en fazla 5 deneme") ve "aynı sebebi ikinci kez doğrulamaya çalışma" kısıtı.
 
@@ -74,7 +74,7 @@ Kullanıcı kayıt akışını kuracağız. Şu sırayla, **her adımı bitirinc
 ## Neden
 Büyük, bulanık bir görevi tek seferde bir ajana vermek, onu kapsamı kaçırmaya, yanlış yerden başlamaya ya da yarıda dağılmaya iter. Görevi net alt-adımlara bölüp **her adımda durup göstermesini** istemek, hem ajanı yolda tutar hem sana her aşamada müdahale şansı verir. Bu, "büyük problemi böl"ün ajansal hali: fark, adımlar arasına **onay kapıları** koymandır.
 
-Ödünleşimi (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) bil: her onay kapısı senin zamanını harcar. Yeni modeller uzun süre kendi başına (otonom) çalıştıklarında iyi sonuç veriyor; düşük riskli işlerde kapı sayısını azaltıp sonucu topluca denetlemek daha verimli olabilir. Kapıları **hatanın pahalı olduğu** yerlere koy.
+Ödünleşimi (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) bil: her onay kapısı senin zamanını harcar. Yeni modeller giderek daha uzun süre kendi başına (otonom) çalışıp iyi sonuç verebiliyor; düşük riskli işlerde kapı sayısını azaltıp sonucu topluca denetlemek daha verimli olabilir. Kapıları **hatanın pahalı olduğu** yerlere koy.
 
 # meta-prompt | Meta-prompting | ai:false
 
@@ -91,7 +91,7 @@ Model, iyi prompt'un neye benzediğini bilir. Ona doğrudan cevap ürettirmeden 
 Sana birazdan bir görev vereceğim ama önce prompt'u birlikte iyileştirelim. Şu isteği daha iyi bir prompt haline getir: "bir blog yazısı yaz". **Hangi bilgileri sana vermem gerektiğini** (konu, kitle, uzunluk, ton, amaç) bir kontrol listesi olarak çıkar; yazıyı henüz yazma. Listeyi doldurunca yazarsın.
 
 ## Neden
-Meta-prompting'de modeli **prompt'unu iyileştirmek** için kullanırsın: model, iyi bir prompt'un hangi bilgileri içermesi gerektiğini zaten bilir; sen de ona sorarsın. Bu, ne istediğinden emin olmadığında ya da bir prompt'u sistematik güçlendirmek istediğinde işe yarar. 2026'da bu fikir otomatik prompt optimizasyonuna kadar uzandı: araçlar prompt'ları kendileri iyileştiriyor.
+Meta-prompting'de modeli **prompt'unu iyileştirmek** için kullanırsın: model, iyi bir prompt'un hangi bilgileri içermesi gerektiğini zaten bilir; sen de ona sorarsın. Bu, ne istediğinden emin olmadığında ya da bir prompt'u sistematik güçlendirmek istediğinde işe yarar. Bu fikrin otomatikleşmiş bir biçimi de var: prompt optimizasyonu araçları, prompt'un farklı sürümlerini bir örnek kümesi üzerinde deneyip ölçüte göre en iyisini seçer.
 
 Şerh: modelin ürettiği "daha iyi prompt" genelde **daha uzun** prompt olur ve uzunluk kalite değildir. Ayrıca model senin bağlamını bilmez; ürettiği kontrol listesi seni gerçekten önemli olan yerine genel geçer maddelere sürükleyebilir. Listeyi bir başlangıç kabul et, sonuç değil.
 
@@ -117,7 +117,7 @@ Karar için dört soru: iş çok adımlı mı? adımlar önceden yazılamayacak 
 # zero-shot-once | Düşünen modelde önce örneksiz dene | ai:false
 
 ## Görev
-Bir düşünen modelden bir çıktı istiyorsun ve refleksle beş örnek (few-shot) yığmak üzeresin. Bunun yerine **önce örneksiz** deneyen, gerekirse tek örnek ekleyen bir yaklaşım yaz.
+Bir düşünen modelden (cevabı yazmadan önce kendi içinde akıl yürüten model) bir çıktı istiyorsun ve refleksle beş örnek (few-shot: istenen biçimi örneklerle göstermek) yığmak üzeresin. Bunun yerine **önce örneksiz** deneyen, gerekirse tek örnek ekleyen bir yaklaşım yaz.
 
 ## Kötü örnek
 `şu tarzda commit mesajı yaz: [örnek1] [örnek2] [örnek3] [örnek4] [örnek5]` (kendi içinde muhakeme yapan bir modele)
@@ -131,7 +131,7 @@ Düşünen modeller örneklerdeki her ayrıntıya çok dikkat eder; fazla ya da 
 **2.** Çıktı biçimi tam oturmazsa, **tek** net örnek ekle: "Şuna benzesin: `[faz-2] Token tablosunu ekle`."
 
 ## Neden
-2026 nüansı: klasik "ne kadar çok örnek o kadar iyi" varsayımı düşünen modellerde geçerli değil. Bu modeller örneklerdeki **her ayrıntıya** çok dikkat eder. Bu yüzden talimatla çelişen ya da gereksiz bir örnek, istemediğin bir deseni öğretebilir ve çıktıyı bozabilir. Önerilen yol: **önce örneksiz** (zero-shot: net talimat, örneksiz) dene; yalnızca çıktı biçimi tam oturmazsa **bir** temiz örnek ekle. Örnek bir çözüm değil, son çare bir ince ayardır.
+2026 nüansı: klasik "ne kadar çok örnek o kadar iyi" varsayımı düşünen modellerde geçerli değil. Bu modeller örneklerdeki **her ayrıntıya** çok dikkat eder. Bu yüzden talimatla çelişen ya da gereksiz bir örnek, istemediğin bir deseni öğretebilir ve çıktıyı bozabilir. Önerilen yol: **önce örneksiz** (zero-shot: net talimat, örneksiz) dene; yalnızca çıktı biçimi tam oturmazsa **bir** temiz örnek ekle. Düşünen modelde örnek ilk adım değil, gerekince eklenen bir ince ayardır.
 
 Tersini de bil. Örnek vermenin hâlâ vazgeçilmez olduğu yerler var: kelimeyle tarif edilemeyen bir tarz, kuruma özgü bir etiket sistemi, alışılmadık bir çıktı düzeni. Orada bir-iki **tutarlı** örnek en kısa yoldur. Kural "örnek kötüdür" değil; **örneği ihtiyaç kanıtlanınca ekle**.
 
@@ -153,14 +153,14 @@ Paralel ajanların en sık iki kazası şudur: iki ajanın aynı dosyaya yazmas�
 (Hepsi bitince, kendin:) Üç ajanın dosya listelerini yan yana koy, kesişme var mı bak. Sonra birleşik kod üzerinde **bir kez** `./mvnw verify` çalıştır. Kırmızıysa hatanın hangi ajanın dosyasından geldiğini bul ve yalnız o işi geri gönder.
 
 ## Neden
-Paralel ajanlar zamanı böler; ama işi güvenle bölmeleri için işlerin gerçekten bağımsız olması gerekir. Bu bağımsızlığı prompt'ta sen kurarsın: **dosya sahipliği** (her dosyanın tek yazarı), **ortak kaynakları yasaklamak** (aynı derleme dizinine aynı anda yazan iki süreç birbirinin çıktısını bozar ve sonuç yanıltıcı olur) ve **tek bir birleştirme kapısı**. Her ajanın "benim kısmım yeşil" demesi birlikte çalıştıklarının kanıtı değildir; entegrasyon hatası tam da iki işin kesiştiği yerde çıkar. Kaynaklardaki "Teslimat Hattı ve Gözlemlenebilirlik" metninin dediği gibi teslimat hattı bir sensör dizisidir: paralel işin sonunda o sensörlerin hepsi bir kez, birleşik kodun üzerinde çalışmalıdır.
+Paralel ajanlar zamanı böler; ama işi güvenle bölmeleri için işlerin gerçekten bağımsız olması gerekir. Bu bağımsızlığı prompt'ta sen kurarsın: **dosya sahipliği** (her dosyanın tek yazarı), **ortak kaynakları yasaklamak** (aynı derleme dizinine aynı anda yazan iki süreç birbirinin çıktısını bozar ve sonuç yanıltıcı olur) ve **tek bir birleştirme kapısı**. Her ajanın "benim kısmım yeşil" demesi birlikte çalıştıklarının kanıtı değildir; entegrasyon hatası tam da iki işin kesiştiği yerde çıkar. Kaynaklardaki "Teslimat Hattı ve Gözlemlenebilirlik" metninin dediği gibi teslimat hattı bir sensör dizisidir (sensör: işin doğru gidip gitmediğini otomatik denetleyen kontrol; test, derleme, mimari kuralı gibi): paralel işin sonunda o sensörlerin hepsi bir kez, birleşik kodun üzerinde çalışmalıdır.
 
 Şerh: paralellik bedava değildir. Her ajan ayrı bağlam ve ayrı maliyettir; üç raporu okuyup birleştirmek de senin işindir. İşler aynı dosyalara dokunuyorsa ya da biri ötekinin sonucuna bağlıysa sırayla yapmak daha hızlıdır. Her ajana ayrı çalışma kopyası (git worktree) vermek dosya çakışmasını önler, ama birleştirme anındaki çakışmayı ortadan kaldırmaz.
 
 # ileri-birlestir | İleri teknikleri birleştir | ai:true
 
 ## Görev
-Öğrendiklerini birleştir. Senaryo: bir kod ajanından mevcut bir hatayı bulup düzeltmesini istiyorsun. Ama önce araştırıp anlamasını, sonra plan yapmasını, sonra uygulamasını ve her aşamada durmasını istiyorsun. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Öğrendiklerini birleştir. Senaryo: bir kod ajanından mevcut bir hatayı bulup düzeltmesini istiyorsun. Ama önce araştırıp anlamasını, sonra plan yapmasını, sonra uygulamasını ve her aşamada durmasını istiyorsun. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Görevi denetlenebilir adımlara böl (araştır → planla → uygula), araçla bilgi toplamasını iste (düşün-eylem-gözlem), her adımda durup göstermesini iste, ve emir kipi kullan.
@@ -171,4 +171,4 @@ Görevi denetlenebilir adımlara böl (araştır → planla → uygula), araçla
 ## Neden
 İleri/ajansal prompt'lamanın özü, tek dev istek yerine **denetlenebilir bir akış** kurmaktır: araştır (bilgi topla) → planla (onaylat) → uygula (emir kipiyle). Düşün-eylem-gözlem döngüsü kök nedeni gerçek veriyle daraltır; adımlar arasındaki durak noktaları sana müdahale şansı verir; "emin değilsen sor" uydurmayı engeller. 2026'da ajanlar bu akışı kendi içinde yürütse de, onu doğru çerçevelemek ve yanlış gittiğinde izini sürmek senin işin.
 
-Ölçüyü kaçırma: bu üç aşamalı akış, kök nedeni belirsiz gerçek hatalar içindir. Tek satırlık, nedeni bariz bir düzeltmede "araştır → planla → uygula" töreni, işi üç katına çıkarır ve hiçbir şey kazandırmaz.
+Ölçüyü kaçırma: bu üç aşamalı akış, kök nedeni belirsiz gerçek hatalar içindir. Tek satırlık, nedeni bariz bir düzeltmede "araştır → planla → uygula" töreni, işi üç katına çıkarır ama karşılığında pek bir şey kazandırmaz.

@@ -36,7 +36,7 @@ Muğlak "iyi/temiz" kuralları ajanı yönlendirmez. Kural spesifik olsun ve mü
 ```
 
 ## Neden
-2026'da AGENTS.md (ve Claude Code için CLAUDE.md) kod ajanları için **yaygın bir standart** oldu: ajan her seferinde bu dosyayı okur ve kurallara uyar. İyi bir talimat dosyasının üç kuralı var: **kısa tut** (uzun dosya dikkati dağıtır), **kural başına bir örnek koy** ("göster, anlatma"), ve **yalnızca varsayılandan sapan kuralları yaz** (ajanın zaten bildiği genel şeyleri değil). "İyi kod yaz" bir kural değil; "servis değişikliğine aynı PR'da test ekle" bir kuraldır.
+2026'da AGENTS.md (ve Claude Code için CLAUDE.md) kod ajanları için **yaygın bir standart** oldu: ajan her oturumda bu dosyayı okur ve kurallara uymaya çalışır. İyi bir talimat dosyasının üç kuralı var: **kısa tut** (uzun dosya dikkati dağıtır), **kural başına bir örnek koy** ("göster, anlatma"), ve **yalnızca varsayılandan sapan kuralları yaz** (ajanın zaten bildiği genel şeyleri değil). "İyi kod yaz" bir kural değil; "servis değişikliğine aynı PR'da (pull request: değişikliği ekibin onayına sunma isteği) test ekle" bir kuraldır.
 
 Şerh: bu dosya bir garanti değil, bir yönlendirmedir. Ajan kuralı kaçırabilir, özellikle dosya uzadıkça. Gerçekten uyulması şart olan kuralları **makineye zorlatmalısın**: derleme, test, mimari kuralı denetleyen otomatik kontroller. Talimat dosyası niyeti taşır; kapıyı kod tutar.
 
@@ -55,7 +55,7 @@ Her ara adımı yazmak modeli boğar ve senin işini artırır. Ne istediğini (
 **Hedef:** Sözleşmeleri kimliğine (id) göre getiren bir depo (İng. *repository*: veriye erişimden sorumlu katman) ekle. **Kısıtlar:** mevcut katman yönüne uy (repo yalnızca types'a bağlı), bulunamayan kimlikte boş Optional dön, yeni bağımlılık ekleme. **Çıktı:** repo arayüzü + implementasyon + bir birim testi. Ara adımları bana sormana gerek yok; bu sözleşmeye uyduğun sürece uygulama detayı sana ait.
 
 ## Neden
-Modern, düşünen modeller detayı doldurmakta iyidir. Onlara her ara adımı dikte etmek (mikro-yönetim) hem zaman kaybıdır hem de modelin kendi iyi çözümünü bulmasını engeller. 2026 önerisi **hedefe dayalı** (spec-driven) çalışmak: net bir hedef, güçlü kısıtlar, açık bir çıktı sözleşmesi ver; "nasıl"ı modele bırak. Sen sonucu **sözleşmeye göre** denetlersin. Bu, "önce planla" ile birleşir: büyük işte önce planı onaylat, sonra sözleşmeyle serbest bırak.
+Modern, düşünen modeller detayı doldurmakta iyidir. Onlara her ara adımı dikte etmek (mikro-yönetim) hem zaman kaybıdır hem de modelin kendi iyi çözümünü bulmasını engeller. 2026 önerisi **spesifikasyona dayalı** (spec-driven) çalışmak: net bir hedef, güçlü kısıtlar, açık bir çıktı sözleşmesi ver; "nasıl"ı modele bırak. Sen sonucu **sözleşmeye göre** denetlersin. Bu, "önce planla" ile birleşir: büyük işte önce planı onaylat, sonra sözleşmeyle serbest bırak.
 
 Ne zaman ters teper: hedef gerçekten belirsizse ya da doğru çözüm senin bildiğin ama modelin göremeyeceği bir yerel kısıta bağlıysa, serbest bırakmak yanlış yöne hızlı gitmek olur. Böyle durumlarda önce planı gör, sonra serbest bırak.
 
@@ -162,7 +162,7 @@ Sayısal kısmın **kesin** olmasını garanti eden bir prompt yaz.
 `şu harcama listesinin toplamını, ortalamasını ve dikkat çeken kalemleri söyle: [veri]`
 
 ## İpucu
-Model olasılıksal bir metin üreticidir; aritmetik ise deterministik iş ister. Kafadan hesap bazen
+Model olasılıksal bir metin üreticidir (aynı soruya her seferinde aynı cevabı vermeyebilir); aritmetik ise deterministik iş ister (aynı girdiye her seferinde aynı sonuç). Kafadan hesap bazen
 tutar, bazen **ikna edici biçimde yanlış** olur. En tehlikelisi de budur. İki işi ayır: hesabı kim
 yapmalı, yorumu kim?
 
@@ -176,12 +176,15 @@ Modelin iki farklı yeteneğini karıştırmamak, üretimde (canlı ortamda) ça
 **yorum/muhakeme modele, deterministik hesap koda (araca).** Model aritmetikte yanılabilir ve
 yanlış sonucu kendinden emin açıklar. Bu, halüsinasyonun sayısal yüzüdür. "Kod yazarak hesapla ve çalıştır"
 talimatı işi deterministik bir yürütücüye devreder; model sonra o **kesin** sonucu yorumlar. Bu,
-büyük ölçekte araç çağırmanın (tool calling; araçları modele bağlayan standart protokol MCP) varlık nedenidir: araçlar, modelin olasılıksal
-dünyasına deterministik adalar açar. Kural: sayı, tarih, para söz konusuysa **asla kafadan değil, daima kodla.**
+büyük ölçekte araç çağırmanın (tool calling: modelin bir işi dışarıdaki bir programa yaptırıp sonucu geri alması;
+MCP de araçları modele bağlamak için yaygın kullanılan standart protokoldür) varlık nedenidir: araçlar, modelin olasılıksal
+dünyasına deterministik adalar açar. Kural: sonucun kesin olması gereken sayı, tarih ve para hesaplarını **kafadan değil, kodla** yaptır.
 
 Şerh: bu, hatayı yok etmez, **yerini değiştirir**. Model yanlış formülü kodlarsa sonuç yine yanlış olur,
 ama artık yanlışlık görünür ve denetlenebilir bir yerdedir. Ayrıca araç çağırmanın da bedeli vardır:
-her çağrı zaman ve token demek. İki sayıyı toplatmak için kod çalıştırmaya gerek yok.
+her çağrı zaman ve token demek. İki sayıyı toplatmak için kod çalıştırmaya gerek yok. Son olarak, "kodu çalıştır" talimatı
+yalnız kod çalıştırma aracı olan bir ortamda (kod ajanı, kod yorumlayıcılı sohbet) anlamlıdır. Aracı olmayan bir sohbette
+model kodu çalıştırmış gibi yapıp sonucu yine kafadan yazabilir; orada kodu yazdır, sen çalıştır.
 
 # cerrahi-degisiklik | Cerrahi değişiklik (kapsam sınırlama) | ai:false
 
@@ -243,7 +246,7 @@ Tehdit modellemenin dört sorusu vardır: ne üzerinde çalışıyoruz, ne ters 
 # test-kalitesi | Test kalitesini incelet | ai:false
 
 ## Görev
-Ajan `IndirimService` için 14 test yazdı; hepsi yeşil, kapsam %95. Bu testlerin gerçekten hata yakalayıp yakalamadığını bir modele incelet.
+Ajan `IndirimService` için 14 test yazdı; hepsi yeşil, kod kapsamı (coverage: testlerin çalıştırdığı kod satırlarının oranı) %95. Bu testlerin gerçekten hata yakalayıp yakalamadığını bir modele incelet.
 
 ## Kötü örnek
 `bu testler yeterli mi? eksik varsa birkaç test daha yaz`
@@ -274,7 +277,7 @@ Ajan bir saatte yüzlerce test üretir; inceleyen ise çoğu zaman yalnız test 
 # sozlesme-once | Önce sözleşme: sözleşmeye dokunma | ai:false
 
 ## Görev
-Elinde bir OpenAPI parçası ve ekibin hata modeli var. Bir ajandan bu ucun uygulamasını iste. Ajan sözleşmeyi koda uydurmasın, kodu sözleşmeye uydursun.
+Elinde bir OpenAPI parçası (REST uçlarını, alanlarını ve yanıt kodlarını YAML ya da JSON ile tanımlayan standart sözleşme biçimi) ve ekibin hata modeli (hata yanıtlarının ortak gövde biçimi) var. Bir ajandan bu ucun uygulamasını iste. Ajan sözleşmeyi koda uydurmasın, kodu sözleşmeye uydursun.
 
 ## Kötü örnek
 `sipariş iptal endpoint'ini yaz, dönüş formatını uygun gördüğün gibi ayarla`
@@ -335,7 +338,7 @@ Hata raporuna ilk refleks kodu açıp düzeltmektir. Ajanda bu refleks daha gü�
 # yazilim-birlestir | Yazılım tekniklerini birleştir | ai:true
 
 ## Görev
-Öğrendiklerini birleştir. Senaryo: bir kod ajanına, mevcut bir servise yeni bir metot ekletmek istiyorsun. Değişiklik projenin kurallarına uygun, test edilmiş ve doğrudan uygulanmış olmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Öğrendiklerini birleştir. Senaryo: bir kod ajanına, mevcut bir servise yeni bir metot ekletmek istiyorsun. Değişiklik projenin kurallarına uygun, test edilmiş ve doğrudan uygulanmış olmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Hedef+kısıt+çıktı sözleşmesi ver (spec-driven), emir kipi kullan (uygula, öner değil), davranışı testle tanımla, ve projenin talimat dosyasındaki kurala (test ekle) uymasını iste.
@@ -344,6 +347,6 @@ Hedef+kısıt+çıktı sözleşmesi ver (spec-driven), emir kipi kullan (uygula,
 **Hedef:** `RaporService`'e, bir haftanın tamamlanma yüzdesini dönen bir metot ekle. **Kısıtlar:** mevcut katman yönüne uy, yeni bağımlılık ekleme, imzayı `int haftaYuzdesi(int haftaNo)` yap. **Çıktı sözleşmesi:** metot + aynı PR'da davranışını doğrulayan bir birim testi (boş hafta → 0, tam hafta → 100). Değişikliği **doğrudan uygula**, sonra testi çalıştır. Ara adımları sormana gerek yok.
 
 ## Neden
-Gerçek kod işinde teknikler birlikte çalışır: spec-driven ile hedefi/kısıtı/çıktıyı verirsin (mikro-yönetmeden), emir kipiyle uygulatırsın (öneri değil), testle davranışı kesinleştirirsin, ve projenin talimat dosyasındaki kurallara (test ekle, katmana uy) uymasını istersin. Bu birleşim, kod ajanını güvenle yönetmenin özüdür; programın 12 haftada öğrettiği her şeyin prompt seviyesindeki karşılığıdır.
+Gerçek kod işinde teknikler birlikte çalışır: spec-driven ile hedefi/kısıtı/çıktıyı verirsin (mikro-yönetmeden), emir kipiyle uygulatırsın (öneri değil), testle davranışı kesinleştirirsin, ve projenin talimat dosyasındaki kurallara (test ekle, katmana uy) uymasını istersin. Bu birleşim, kod ajanını güvenle yönetmenin özüdür; programda öğrendiğin ajan yönetimi ilkelerinin prompt seviyesindeki karşılığıdır.
 
 Son hatırlatma: bu kalıp iyi bir varsayılan, evrensel bir reçete değil. Keşif işinde (henüz ne istediğini bilmiyorsun) sözleşme yazamazsın; orada önce konuşup öğrenirsin. Kalıbı, **hedefin net olduğu** işlerde kullan.

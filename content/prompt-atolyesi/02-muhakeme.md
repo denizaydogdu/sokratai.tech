@@ -19,7 +19,7 @@ Bu bölüm, modele bir işi nasıl "düşündüreceğinle" ilgili. Adım adım i
 # adim-adim | Adım adım düşündürme (klasik) | ai:false
 
 ## Görev
-Modelden çok adımlı bir hesabı (bir leasing sözleşmesinin toplam maliyetini) yapmasını istiyorsun. **Düşünme özelliği KAPALI**, sıradan bir modelle çalışıyorsun. Modeli, sonucu doğrudan söylemeden önce **ara adımları göstermeye** yönlendiren bir prompt yaz.
+Modelden çok adımlı bir hesabı (bir leasing, yani finansal kiralama sözleşmesinin toplam maliyetini) yapmasını istiyorsun. **Düşünme özelliği KAPALI**, sıradan bir modelle çalışıyorsun. (Düşünme özelliği: bazı modellerin cevabı yazmadan önce kendi içinde, çoğu zaman sana göstermeden akıl yürütmesi; ürüne göre açılıp kapatılır.) Modeli, sonucu doğrudan söylemeden önce **ara adımları göstermeye** yönlendiren bir prompt yaz.
 
 ## Kötü örnek
 `bu sözleşmenin toplam maliyeti ne?`
@@ -35,14 +35,14 @@ Sözleşme: `[fiyat, vade, faiz, peşinat]`
 ## Neden
 Düşünme özelliği kapalı bir modelde, ara adımları görünür kılmak (zincirleme düşünce, chain-of-thought) doğruluğu artırır: model "sonraki adım" için önceki adımı okur, tek atışta uydurmaz.
 
-Aynı ailenin ikinci tekniği **öz-tutarlılık** (self-consistency): aynı soruyu birkaç kez sorup en çok tekrar eden cevabı almak. Bu teknik, modelin olasılıksal olması sayesinde çalışır: yanıtlar biraz farklılaşır, doğru cevap genelde en sık tekrar edendir. Bedeli ağırdır: kaç kez sorarsan maliyet ve süre o kadar katına çıkar. Ve **yalnızca tek doğru cevabı olan işlerde** anlamlıdır (bir sayı, bir sınıflandırma); serbest metinde "en sık cevap" diye bir şey yoktur. 2026'da düşünen modeller bu tekniği çoğu durumda gereksiz kılıyor.
+Aynı ailenin ikinci tekniği **öz-tutarlılık** (self-consistency): aynı soruyu birkaç kez sorup en çok tekrar eden cevabı almak. Bu teknik, modelin olasılıksal olması sayesinde çalışır: yanıtlar biraz farklılaşır, doğru cevap genelde en sık tekrar edendir. Bedeli ağırdır: kaç kez sorarsan maliyet ve süre o kadar katına çıkar. Ve **yalnızca tek doğru cevabı olan işlerde** anlamlıdır (bir sayı, bir sınıflandırma); serbest metinde "en sık cevap" diye bir şey yoktur. 2026'da düşünen modeller bu tekniği birçok durumda gereksiz kılıyor.
 
 **AMA 2026'nın kritik uyarısı bir sonraki alıştırmada:** zincirleme düşünce, kendi içinde düşünen modellerde gereksiz, hatta zararlı hale gelir.
 
 # dusunmeyi-birak | Düşünen modele "adım adım" DEME | ai:false
 
 ## Görev
-Bu sefer **düşünme özelliği AÇIK** bir modelle (üst seviye Claude, GPT ve Gemini modellerinin güncel sürümleri böyle çalışır) aynı karmaşık kararı çözüyorsun. Az önceki "adım adım düşün" alışkanlığını **bırakıp** bu modele uygun bir prompt yaz.
+Bu sefer **düşünme özelliği AÇIK** bir modelle (üst seviye Claude, GPT ve Gemini modellerinin güncel sürümlerinde bu özellik var; kimisinde varsayılan olarak açık, kimisinde ayarla açılıyor) bir mimari kararı çözüyorsun. Az önceki "adım adım düşün" alışkanlığını **bırakıp** bu modele uygun bir prompt yaz.
 
 ## Kötü örnek
 `adım adım düşün ve muhakemeni tek tek açıkla: iki mikroservis arasındaki iletişim REST mi gRPC mi olmalı?`
@@ -54,7 +54,7 @@ Düşünen model zaten kendi içinde muhakeme yapıyor. Ona "nasıl düşünece�
 İki yüksek-hacimli iç mikroservis arasındaki iletişim için REST mi gRPC mi seçmeliyim? Kararı **performans, sözleşme netliği ve ekip aşinalığı** ödünleşimleriyle değerlendir ve net bir öneriyle bitir. İyice düşün.
 
 ## Neden
-2026'nın en önemli değişimi bu: düşünen modeller muhakemeyi **kendi içinde** yapar; en yeni üst seviye modellerde bu özellik varsayılan olarak açık gelir. Onlara "adım adım düşün" ya da "muhakemeni açıkla" demek **gereksizdir ve bazen performansı düşürür**, çünkü modelin kendi ürettiği plan çoğu zaman senin önceden yazacağından iyidir. Zincirleme düşünceyi elle istemek artık yalnız **düşünme kapalıyken** başvurulan bir yedek yol. Düşünen modelde senin işin düşünme adımlarını yazmak değil, **hedefi, kısıtları ve çıktı biçimini** net vermek.
+2026'nın en önemli değişimi bu: düşünen modeller muhakemeyi **kendi içinde** yapar; en yeni üst seviye modellerin bir kısmında bu özellik varsayılan olarak açık gelir, bir kısmında API ayarıyla açılır. Onlara "adım adım düşün" ya da "muhakemeni açıkla" demek **gereksizdir ve bazen performansı düşürür**, çünkü modelin kendi ürettiği plan çoğu zaman senin önceden yazacağından iyidir. Zincirleme düşünceyi elle istemek artık yalnız **düşünme kapalıyken** başvurulan bir yedek yol. Düşünen modelde senin işin düşünme adımlarını yazmak değil, **hedefi, kısıtları ve çıktı biçimini** net vermek.
 
 Şerh: "hiç düşün deme" de mutlak bir kural değil. Model işi hafife alıp yüzeysel geçiyorsa, işin zorluğunu belirtmek ("bu çok adımlı bir karar, aceleyle cevaplama") hâlâ işe yarar. Fark şu: modele **ne kadar derine ineceğini** söylüyorsun, **hangi adımları izleyeceğini** değil.
 
@@ -113,7 +113,7 @@ Aşağıdaki gereksinim için bir fonksiyon yaz. **Bitirmeden önce kendi çıkt
 Gereksinim: `[gereksinim]`
 
 ## Neden
-Kendini denetletme (öz-denetim / self-critique), modelin ilk taslağını bir kalite süzgecinden geçirir ve çoğu işte ölçülebilir kazanç sağlar. **Ama 2026 uyarısı:** doğrulaması zor ya da kritik alanlarda model, hatasını düzeltmek yerine **onu haklı çıkarmaya çalışabilir**, yani yanlış cevabı savunur. Bu yüzden denetimi **somut, kontrol edilebilir kriterlere** bağla ("boş girdiyi ele alıyor mu"), muğlak "iyi mi" sorusuna değil.
+Kendini denetletme (öz-denetim / self-critique), modelin ilk taslağını bir kalite süzgecinden geçirir ve çoğu işte ölçülebilir kazanç sağlar. **Ama bir uyarı:** doğrulaması zor ya da kritik alanlarda model, hatasını düzeltmek yerine **onu haklı çıkarmaya çalışabilir**, yani yanlış cevabı savunur. Bu yüzden denetimi **somut, kontrol edilebilir kriterlere** bağla ("boş girdiyi ele alıyor mu"), muğlak "iyi mi" sorusuna değil.
 
 İkinci şerh: en yeni modellerin bir kısmı kendi çıktısını **sen söylemeden zaten** denetliyor. Böyle bir modelde "kendini kontrol et" demek fazladan tur ve token demek olabilir; önce denetim talimatı olmadan dene, sonuç kötüyse ekle. Kritik yerlerde ise modelin öz-denetimine hiç güvenme: harici doğrulama (test çalıştırmak, gerçek veriyle denemek) tek güvenilir yoldur.
 
@@ -141,7 +141,7 @@ Rubrik (başarı kriteri), "iyi"yi modelin tahminine bırakmak yerine **ölçül
 # muhakeme-birlestir | Muhakemeyi birleştir | ai:true
 
 ## Görev
-Öğrendiğin muhakeme tekniklerini birleştir. Senaryo: **düşünme özelliği açık** bir modele dağınık, eski bir fonksiyonu güvenli biçimde yeniden düzenletmek (refactor) istiyorsun; ama denetim sende kalmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirecek.
+Öğrendiğin muhakeme tekniklerini birleştir. Senaryo: **düşünme özelliği açık** bir modele dağınık, eski bir fonksiyonu güvenli biçimde yeniden düzenletmek (refactor) istiyorsun; ama denetim sende kalmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Düşünen modelde "adım adım düşün" deme. Onun yerine: önce plan iste (onaylayacaksın), net kısıt koy (davranış değişmesin), ve bitişte kendi kendini somut kriterle denetletmesini iste.
@@ -154,4 +154,4 @@ Aşağıdaki fonksiyonu okunabilirlik için yeniden düzenleyeceğiz. **Önce bi
 ```
 
 ## Neden
-İyi muhakeme yönlendirmesi 2026'da şu dengeyi kurar: modele **nasıl düşüneceğini** dikte etme (düşünen model bunu senden iyi yapar), ama muhakemenin **denetlenebilir noktalarını** talep et: önceden bir plan (sen onaylarsın), net kısıtlar ve sonda somut kriterlerle öz-denetim. Böylece modelin gücünü kullanır ama kontrolü kaybetmezsin. Unutma: bu üç katman da bedava değil. Küçük ve düşük riskli bir değişiklikte plan + öz-denetim istemek, işi iki katına çıkarıp hiçbir şey kazandırmaz. Katmanları **riskle orantılı** kullan.
+İyi muhakeme yönlendirmesi 2026'da şu dengeyi kurar: modele **nasıl düşüneceğini** dikte etme (düşünen model bunu senden iyi yapar), ama muhakemenin **denetlenebilir noktalarını** talep et: önceden bir plan (sen onaylarsın), net kısıtlar ve sonda somut kriterlerle öz-denetim. Böylece modelin gücünü kullanır ama kontrolü kaybetmezsin. Unutma: bu üç katman da bedava değil. Küçük ve düşük riskli bir değişiklikte plan + öz-denetim istemek, işi iki katına çıkarır ama karşılığında pek bir şey kazandırmaz. Katmanları **riskle orantılı** kullan.
