@@ -44,7 +44,7 @@ vermek. Bu haftanın üç fikri bir yaprakta:
 ---
 
 ## 1. Beceri körelmesi ve panzehiri: aynı görev, iki junior
-Anthropic'in çalışması iki deseni ayırıyor: işi **tam delege eden** junior (kodu AI yazar, junior
+Randomize kontrollü deney (RCT), katılımcıları kurayla gruplara ayırıp sonuçlarını karşılaştıran çalışmadır. Anthropic böyle bir deney yayımladı (29 Ocak 2026, "How AI assistance impacts the formation of coding skills"). Aşağıdaki yüzdeler bu deneyin gruplar arası karşılaştırmasından değil, AI kullanan grubun kendi içindeki kullanım desenlerinden çıkar ve iki deseni ayırır: işi **tam delege eden** junior (kodu AI yazar, junior
 yalnızca birleştirir) kavramada **%40'ın altında** kalıyor; AI'ı *"bu neden böyle, alternatifi ne"* diye
 **kavramsal soru** için kullanan junior **%65+**'a çıkıyor. İkisi de işi bitiriyor; fark
 teslim edilen kodda değil, **kafada kalan modelde**.
@@ -98,7 +98,7 @@ kaldırtmaktır.** Ağırlık kalkar, kayıtta "20 tekrar" yazar, ama kas senin 
 Mentorluk "kapım açık" demek değildir; bir **takvimdir**. Amaç junior'ı AI ile hızlandırırken
 **üretken zorlanma (productive struggle)** içinde tutmak: zor kısmı AI'a tümüyle devredip
 kavrayışını köreltmesini engellemek. Ritmi kendi ekibinin takvimine uyarla; önemli olan günler değil,
-**her haftada bu beş işlevin bulunması**.
+**her haftada bu beş işlevin bulunması**: haftalık hedef ve spec, kavramsal soru günü, AI'sız yarım gün, incelemede "bana anlat" sorusu ve retrospektif.
 
 ```svg
 <svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Haftalık junior mentorluk ritmi beş adımlı bir döngüdür: pazartesi haftalık hedef ve spec, salı kavramsal soru günü, çarşamba yapay zekasız yarım gün, perşembe review'da anlat sorusu, cuma retrospektif; cuma tekrar pazartesiye bağlanır ve döngü haftalık olarak tekrarlanır">
@@ -145,10 +145,10 @@ kavrayışını köreltmesini engellemek. Ritmi kendi ekibinin takvimine uyarla;
 ---
 
 ## 3. Otonomi sınırı: insan onayına sabitlenen kararlar
-Ajana ne kadar güvenirsen güven, bazı işlemler **geri dönüşü zordur**. Bunları otonominin dışında
+Ajana ne kadar güvenirsen güven, bazı işlemler **geri dönüşü zordur**: şema değişikliği (migration), dış sözleşme (API) değişikliği ve veri silme. Bunları otonominin dışında
 tutarsın. Kritik ayrım şu: **`AGENTS.md` ihtimali azaltır, asıl korumayı politika + sandbox verir.**
 
-`AGENTS.md` (bu projede `CLAUDE.md`), ajanın işe başlarken okuduğu talimat dosyasıdır: projenin
+`AGENTS.md` (bu projede `CLAUDE.md` ona sembolik bağdır), ajanın işe başlarken okuduğu talimat dosyasıdır: projenin
 kuralları, sınırları ve alışkanlıkları burada yazılıdır. Ajan bunu okur ve **genellikle** uyar,
 ama uyacağının garantisi yoktur, çünkü metin bir yönlendirmedir, bir kısıt değil. Talimat dosyası
 bir *rica*dır; sandbox bir *duvar*: izin verilmemiş bir işlem denendiğinde ajan onu yapamaz (yani
@@ -228,7 +228,7 @@ bir *rica*dır; sandbox bir *duvar*: izin verilmemiş bir işlem denendiğinde a
 9. Bir junior "AI ile 3 kat hızlıyım" diyor. Bu iddiayı **kanıt** olarak kabul eder misin?
    Etmiyorsan, yerine ne ölçerdin? (Cevabı yokladıktan sonra `ai-verimlilik-olcumu` kaynağına bak.)
 10. Bu haftanın üç resmi (körelme · ritim · sınır) tek bir liderlik ilkesinde birleşiyor. O ilkeyi
-    kendi cümlenle yaz. Sonra mimari kata'nda (RFP) nerede işine yarayacağını göster.
+    kendi cümlenle yaz. Sonra mimari kata'nda (tasarım alıştırması; senaryosu `hafta12-liderlik-sablonlari` §5'te) nerede işine yarayacağını göster.
 11. Ajan bir PR'da hem biçim düzeltmesi hem de bir sorgu değişikliği öneriyor; iki inceleyici model
     sorgu değişikliğinde anlaşmıyor. Hangisi otomatik uygulanabilir, hangisi kime gider? Onay
     beklerken süreç yeniden başlarsa ne olmamalı? *(İpucu: biçim, dar güvenli kümede → otomatik;

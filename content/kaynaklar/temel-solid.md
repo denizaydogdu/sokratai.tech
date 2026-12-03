@@ -16,7 +16,7 @@ abartıya kaçar" uyarısı bulacaksın.
 ## Neden bu özet
 SOLID, sınıf ve modül tasarımının değişime dayanıklı olmasını sağlayan beş prensiptir;
 kötü bağımlılık yönü ve şişkin sorumluluklar sistem büyüdükçe onu kırılganlaştırır. Bu özet
-aynı zamanda AI'ya verdiğimiz talimatlara (prompt) da giriyor: yapay zekânın ürettiği kod bu
+AI'ya vereceğin talimatlarda (prompt) da işine yarar: yapay zekânın ürettiği kod bu
 prensiplere uygun mu diye ölçmek için ortak bir dile ihtiyacımız var. Amaç ezber değil;
 terimleri net tanımlamak ve her prensibin "ne zaman dogmaya dönüştüğü" sınırını göstermek.
 

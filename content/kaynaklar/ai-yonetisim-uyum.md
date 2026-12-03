@@ -15,10 +15,10 @@ kanunlar (KVKK, GDPR, AB Yapay Zekâ Yasası) senden tam olarak ne istiyor. Ana 
 **uyum sonradan yapıştırılan bir etiket değil, bir mimari karardır.**
 
 ## Neden bu özet
-Hafta 8'de bir LLM (büyük dil modeli) uygulamasında **veri akışını** çizdik: kullanıcıdan gelen
-metin, uygulamanın işlediği bağlam ve model sağlayıcıya (ör. OpenRouter) giden prompt.
-Hafta 11'de bu akışın **kalıcı** hâlini (veritabanları, vektör depoları, öğrenci hafızası)
-konuştuk. Bu iki hafta teknik olarak "veri nereye gidiyor, nerede duruyor" sorusunu sorar.
+Hafta 8'de bir LLM (büyük dil modeli) uygulamasının parçalarını gördük (RAG, değerlendirme, maliyet);
+bu parçalar birlikte bir **veri akışı** kurar: kullanıcıdan gelen metin, uygulamanın işlediği bağlam
+ve model sağlayıcıya (ör. OpenRouter) giden prompt. Hafta 11'de verinin **kalıcı** hâlini
+(depolama motorları, replikasyon, bölümleme) konuştuk. Bu iki hafta teknik olarak "veri nereye gidiyor, nerede duruyor" sorusunu sorar.
 
 Bu özet aynı soruyu **hukuki ve mimari** açıdan sorar: giden veri **kişisel veri** ise ne olur?
 Çünkü senin gerçek uygulaman olan "AI Öğretmen" öğrenci gönderimlerini, sohbet geçmişini ve
@@ -29,7 +29,7 @@ Yasası) da **2 Ağustos 2026**'da büyük ölçüde uygulanmaya başladı; yük
 yükümlülükler ise ertelendi (ayrıntı §4; durum: 2026-12-02 itibarıyla).
 
 Yönetişim (governance) "sonradan eklenen bir uyum katmanı" değildir. **Bir mimari karardır**,
-tıpkı katman yönü ya da sınırlı bağlam (bounded context) gibi. Aşağıdaki üç diyagram bu kararın üç kritik anını
+tıpkı katman yönü ya da sınırlı bağlam (bounded context: bir modelin ve terimlerinin tek anlamlı olduğu bölge) gibi. Aşağıdaki üç diyagram bu kararın üç kritik anını
 gösterir; ayrıntı metindedir.
 
 ## Türkçe çalışma metni
@@ -39,11 +39,11 @@ LLM uygulaması yazdığın an, farkında olsan da olmasan da bir **veri işleme
 kullanıcının yazdığı metnin bir kısmı senin sunucundan çıkıp **üçüncü taraf bir model sağlayıcıya**
 gidiyor. Somut bir örnek: AI Öğretmen'de bir öğrenci şunu gönderiyor:
 
-> *"Ben Ayşe Yılmaz, 11. sınıf. Geçen sınavda trigonometriden 40 aldım, babam çok kızdı.
-> Şu soruyu çözemedim: ..."*
+> *"Ben Ayşe Yılmaz, bir bankada Java geliştiricisiyim. Hafta 6 quizinden 40 aldım, ekip liderim
+> çok kızdı. Şu kodu anlayamadım: ..."*
 
-Bu tek gönderimde en az dört tür veri var: **kimlik** (ad-soyad), **eğitim durumu** (sınıf, not),
-**aile/duygusal bağlam** (babası kızdı) ve **asıl teknik içerik** (matematik sorusu). Sağlayıcının
+Bu tek gönderimde en az dört tür veri var: **kimlik** (ad-soyad), **iş ve eğitim durumu** (işyeri, quiz notu),
+**duygusal bağlam** (ekip lideri kızdı) ve **asıl teknik içerik** (Java sorusu). Sağlayıcının
 model çalıştırması için yalnızca sonuncusu gereklidir; gerisi **sızıntıdır**.
 
 Bir mimar olarak üç soruyu **kod yazmadan önce** yanıtlaman gerekir:
@@ -72,15 +72,15 @@ Sağlayıcıya giden sızıntıyı durdurmanın mühendislik yolu üç adımdır
 (PII, personally identifiable information: kişiyi tanımlayan bilgi) mi?* İki alt tür önemli:
 - **Doğrudan tanımlayıcılar:** ad-soyad, e-posta, telefon, TC kimlik no, öğrenci numarası.
 - **Özel nitelikli (hassas) veri:** KVKK'nın **6. maddesi** sağlık, din, etnik köken, biyometrik
-  gibi verileri "özel nitelikli" sayar ve **daha katı** korur. AI Öğretmen'de "babası kızdı,
+  gibi verileri "özel nitelikli" sayar ve **daha katı** korur. AI Öğretmen'de "ekip lideri kızdı,
   motivasyonu düşük" gibi ifadeler duygusal/psikolojik bağlam taşır; bunları hassas veri gibi ele
   almak doğru olur.
 
 **(b) Maskeleme / anonimleştirme (masking / anonymization).** Sağlayıcıya gitmesi gereken **teknik
 öz** ile tanımlayıcıyı ayır. Örnek dönüşüm:
 
-> Ham: *"Ben Ayşe Yılmaz, trigonometriden 40 aldım..."*
-> Maskeli: *"Öğrenci [ÖĞRENCI_1], [DERS] konusunda düşük not aldı..."*
+> Ham: *"Ben Ayşe Yılmaz, Hafta 6 quizinden 40 aldım..."*
+> Maskeli: *"Öğrenci [ÖĞRENCI_1], [QUIZ] quizinden düşük not aldı..."*
 
 Burada **takma adlaştırma (pseudonymization)** ile **anonimleştirme (anonymization)** farkı kritik:
 - **Takma adlaştırma**: `Ayşe Yılmaz → ÖĞRENCI_1` eşlemesini bir yerde tutarsın; geri
@@ -92,7 +92,7 @@ Burada **takma adlaştırma (pseudonymization)** ile **anonimleştirme (anonymiz
 
 **(c) Veri minimizasyonu (data minimization) / minimum veri ilkesi.** En güçlü koruma, veriyi
 **hiç göndermemektir**. Soru: *bu alan modelin görevini yapması için gerçekten gerekli mi?* Öğrenci
-adı bir matematik sorusunu çözmek için gereksizdir → gönderme. Bu ilke hem KVKK hem GDPR'ın
+adı bir Java sorusunu açıklamak için gereksizdir → gönderme. Bu ilke hem KVKK hem GDPR'ın
 **temel taşıdır** ve mühendislikte en ucuz korumadır: göndermediğin veri sızmaz, saklanmaz,
 soyağacı gerektirmez.
 
@@ -113,7 +113,7 @@ sağlayıcıya geçer. Sınırı geçen ile geçmeyen net biçimde ayrışır.
   <text x="100" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Öğrenci verisi</text>
   <text x="100" y="108" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">(kaynak: AI Öğretmen)</text>
   <text x="28" y="130" text-anchor="start" font-size="9.5" fill="#1C3247" font-family="system-ui">• ad-soyad · öğrenci no</text>
-  <text x="28" y="147" text-anchor="start" font-size="9.5" fill="#1C3247" font-family="system-ui">• sınıf · not (eğitim)</text>
+  <text x="28" y="147" text-anchor="start" font-size="9.5" fill="#1C3247" font-family="system-ui">• işyeri · quiz notu</text>
   <text x="28" y="164" text-anchor="start" font-size="9.5" fill="#1C3247" font-family="system-ui">• duygusal bağlam</text>
   <text x="28" y="181" text-anchor="start" font-size="9.5" fill="#1C3247" font-family="system-ui">• sohbet hafızası</text>
   <text x="28" y="205" text-anchor="start" font-size="9.5" font-weight="700" fill="#25804C" font-family="system-ui">• SORU metni (teknik öz)</text>
@@ -141,7 +141,7 @@ sağlayıcıya geçer. Sınırı geçen ile geçmeyen net biçimde ayrışır.
   <text x="476" y="149" text-anchor="start" font-size="9.5" fill="#25804C" font-family="system-ui">✓ soru metni gider</text>
   <text x="476" y="170" text-anchor="start" font-size="9.5" fill="#BE4433" font-family="system-ui">✗ ad-soyad GİTMEZ</text>
   <text x="476" y="187" text-anchor="start" font-size="9.5" fill="#BE4433" font-family="system-ui">✗ TC / no GİTMEZ</text>
-  <text x="476" y="204" text-anchor="start" font-size="9.5" fill="#BE4433" font-family="system-ui">✗ aile bağlamı GİTMEZ</text>
+  <text x="476" y="204" text-anchor="start" font-size="9.5" fill="#BE4433" font-family="system-ui">✗ kişisel bağlam GİTMEZ</text>
 
   <line x1="16" y1="248" x2="624" y2="248" stroke="#D6DEE5" stroke-width="1"/>
   <text x="16" y="268" text-anchor="start" font-size="10.5" font-weight="700" fill="#1C3247" font-family="system-ui">Sınırın ötesinde iki soru daha:</text>
@@ -162,11 +162,12 @@ sağlayıcıya geçer. Sınırı geçen ile geçmeyen net biçimde ayrışır.
 ### 3. KVKK ve GDPR: aynı ruh, iki ayrı yükümlülük
 Öğrencin Türkiye'de olduğu için **KVKK** (2016, 6698 sayılı Kanun) doğrudan uygulanır; içerik ya da
 kullanıcı AB ile bağlantılıysa **GDPR** (2018) da geçerli olur. İkisi büyük ölçüde aynı ilkeleri
-paylaşır (GDPR pek çok açıdan KVKK'nın da esin kaynağıdır), ama pratik ayrıntılarda ayrışırlar.
+paylaşır (KVKK, GDPR'ın öncülü olan AB'nin 95/46/EC sayılı Veri Koruma Direktifi örnek alınarak yazıldı), ama pratik ayrıntılarda ayrışırlar.
 Bir mühendisin bilmesi gereken **ortak ilkeler**:
 
 - **Açık rıza (explicit consent).** Kişisel veriyi işlemek, özellikle de bir model sağlayıcıya
-  göndermek için kullanıcının **bilgilendirilmiş ve özgür** rızası gerekir. "Verinizi yapay zekâ
+  göndermek için bir hukuki dayanak gerekir. Rıza bunlardan yalnız biridir (sözleşmenin ifası, meşru
+  menfaat gibi başkaları da var); rızaya dayanıyorsan rıza **bilgilendirilmiş ve özgür** olmalıdır. "Verinizi yapay zekâ
   sağlayıcısına gönderiyoruz" bilgisi gizlilik politikasında değil, **kullanıcının anlayacağı**
   biçimde verilmelidir. Özel nitelikli veride rıza çıtası daha yüksektir.
 - **Amaçla sınırlılık (purpose limitation).** Veriyi yalnızca topladığın amaç için kullan. Öğrenci
@@ -244,7 +245,7 @@ biçimde işaretleme yükümlülüğü (Md. 50(2)) için 2 Aralık 2026'ya kadar
 > **Erteleme neden rahatlama değil?** Bu metin ilk yazıldığında (15 Temmuz 2026) Madde 10'un
 > başlamasına üç haftadan az kalmıştı; erteleme ancak 27 Temmuz'da yürürlüğe girdi. Yani takvim, bir
 > ürün ekibinin plan yapacağı süreden daha kısa bir sürede değişti. AI Öğretmen'i eğitim alanında
-> konumlandırıyorsan, veri yönetişimini 2027'ye bırakma: Madde 10 tam da senin Hafta 8/11'de kurduğun
+> konumlandırıyorsan, veri yönetişimini 2027'ye bırakma: Madde 10 tam da senin Hafta 8/11'de gördüğün
 > veri hattını hedef alıyor ve o hattı sonradan değiştirmek, baştan doğru kurmaktan pahalıdır. Madde
 > 50'nin şeffaflık kuralı ise ertelenmedi, bugün geçerli. (Tarihleri okurken §7'nin şerhini unutma:
 > mevzuat takvimi hareketli bir hedeftir.)
@@ -303,9 +304,9 @@ yaptırımlarını ve yüksek risk için ertelenen tarihleri gösterir (durum: 2
 ```
 
 ### 5. RAG'e özgü tuzak: embedding'ler ve "bir kullanıcıyı unutmak"
-Şimdi bu özetin en ince ve en çok gözden kaçan noktasına geldik. Hafta 11'de RAG için bir **vektör
-veritabanı** (vector database) kurduk: belgeleri **embedding'lere (anlam vektörlerine)**, yani her
-metnin anlamını temsil eden sayı dizilerine çevirip sakladık. Sorun şu:
+Şimdi bu özetin en ince ve en çok gözden kaçan noktasına geldik. Hafta 8, Gün 1'de RAG için bir **vektör
+veritabanı** (vector database) gördük: belgeleri **embedding'lere (anlam vektörlerine)**, yani her
+metnin anlamını temsil eden sayı dizilerine çevirip saklayan bir depo. Sorun şu:
 
 > **Embedding'ler klasik PII taramasının DIŞINDA kalır.**
 
@@ -492,7 +493,7 @@ alırken bu metne değil, birincil kaynağa ve gerekiyorsa bir hukukçuya dayan.
 > üçünün *parametresi* değişir; *varlıkları* değişmez.
 
 ## Öz-sınav (kendini test et)
-1. Bir öğrenci AI Öğretmen'e *"Ben Ayşe, babam sınav notuma kızdı, şu integrali çözemedim"* yazıyor.
+1. Bir öğrenci AI Öğretmen'e *"Ben Ayşe, ekip liderim quiz notuma kızdı, şu Java kodunu anlayamadım"* yazıyor.
    Bu tek gönderimdeki dört veri türünü ayır. Sağlayıcıya **hangisi gitmeli, hangisi gitmemeli** ve
    maskeleme kararı kodun **neresinde** yaşar?
 2. Saklama (retention) ve veri ikameti (residency) farklı iki sorudur. OpenRouter gibi bir
@@ -501,7 +502,7 @@ alırken bu metne değil, birincil kaynağa ve gerekiyorsa bir hukukçuya dayan.
 3. Takma adlaştırma (pseudonymization) ile anonimleştirme (anonymization) arasındaki farkı açıkla.
    `Ayşe Yılmaz → ÖĞRENCI_1` eşlemesini **sende** tutarsan, GDPR açısından bu veri hâlâ kişisel
    veri midir? Neden?
-4. Veri minimizasyonu "en ucuz koruma" olarak niteleniyor. Bir öğrencinin **adını** matematik
+4. Veri minimizasyonu "en ucuz koruma" olarak niteleniyor. Bir öğrencinin **adını** Java
    sorusuyla birlikte göndermemek, hangi üç ayrı problemi (sızıntı, saklama, soyağacı) aynı anda
    ortadan kaldırır?
 5. KVKK'nın yurt dışına aktarım hükmü, öğrenci verisini Türkiye dışındaki bir sağlayıcıya göndermeni

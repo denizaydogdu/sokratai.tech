@@ -7,7 +7,7 @@ etiketler: 3,6,9
 ---
 
 ### Bu metin ne anlatıyor?
-Yazılım projelerinin çoğu teknik sebeplerle değil, **yanlış anlaşılma** yüzünden batar: işi bilen
+Kitabın yazarlarına göre yazılım projeleri çoğu zaman teknik sebeplerle değil, **yanlış anlaşılma** yüzünden batar: işi bilen
 kişi bir şey anlatır, kodu yazan kişi başka bir şey anlar. Bu metin, o yanlış anlaşılmayı daha ilk
 gün yakalayan bir yöntemi anlatıyor. Yöntem çok basit: işi bilen kişi **tek bir somut olayı**
 baştan sona anlatırken, dinleyen kişi onu aynı anda çöp adamlar ve oklarla **çizer**, sonra çizdiği
@@ -37,7 +37,7 @@ Kitap üç haftaya birden bağlanıyor:
 - **Hafta 6 (mimari stiller, sınırlar, modülerlik):** Bölüm 10, tek bir COARSE-GRAINED (kaba taneli,
   yani geniş açıdan bakan) hikâyeden alt-domain'leri, oradan **sınırlı bağlamları** (bounded
   context: içinde her terimin tek ve net bir anlamı olan model bölgesi;
-  ayrıntısı §9'da), oradan da **Conway yasasıyla** takım sınırlarını türetir. Monolit bölmenin ve mikroservis sınırı çizmenin "domain tarafı" burasıdır.
+  ayrıntısı §9'da), oradan da **Conway yasasıyla** (sistemin yapısı onu kuran ekiplerin yapısını kopyalar) takım sınırlarını türetir. Monolit bölmenin ve mikroservis sınırı çizmenin "domain tarafı" burasıdır.
 - **Hafta 9 (hexagonal / clean):** Bölüm 12, "iş nesneleri sınıfa, faaliyetler metoda dönüşür"
   altın kuralını verir. Kitabın bir dipnotu da katmanlı mimarinin neden yetmediğini, domain'in
   neden bir **katman değil bir halka** olduğunu söyler. Bu, tam da Hafta 9'un konusu.

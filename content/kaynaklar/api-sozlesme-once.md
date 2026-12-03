@@ -33,7 +33,7 @@ SokratAI deposuna bakacağız: hangi parça var, hangisi yok, olmayan parça ne 
 metin o maddeleri açıyor. Kaynak modelini ve REST ile gRPC karşılaştırmasını tekrar etmiyor.
 
 Hafta 6'nın stilleri (servis tabanlı, mikroservis, olay güdümlü) sonunda birer sözleşmeye dayanır. Hafta 9'un
-altıgen (hexagonal) mimarisinde HTTP sözleşmesi bir **gelen adaptörün** (driving adapter) dış yüzüdür:
+altıgen (hexagonal) mimarisinde HTTP sözleşmesi bir **gelen adaptörün** (driving adapter: dışarıdan gelen isteği uygulamanın çekirdeğine çeviren parça, ör. bir controller) dış yüzüdür:
 doğrulama ve hata kodu orada, çekirdek HTTP'yi bilmez. Ortak soru: kapının dış yüzünü kim, ne zaman ve ne
 kadar kesin yazar?
 

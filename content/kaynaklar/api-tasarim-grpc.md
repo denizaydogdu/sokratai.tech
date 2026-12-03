@@ -27,7 +27,7 @@ az sorun çıkardığını görmek.
 Mikroservisler birbirlerinin içini bilmez; yalnızca **sözleşme** (contract) üzerinden
 konuşur. Bir servis diğerine "şu adrese, şu biçimde iste, şu yanıtı al" der. Bu
 sözleşmeyi tasarlamanın iki baskın yolu var: **REST** (kaynak ve HTTP fiilleri
-üzerinden) ve **gRPC** (protobuf sözleşmesi üzerinden ikili çağrı). İkisi rakip değil,
+üzerinden) ve **gRPC** (protobuf adlı şema diliyle yazılmış sözleşme üzerinden, metin yerine ikili veriyle çağrı). İkisi rakip değil,
 farklı işlere iyi gelen iki araçtır.
 
 ## Türkçe çalışma metni
@@ -121,7 +121,7 @@ gRPC farklı bir felsefeden gelir. Önce **sözleşme yazılır**: `.proto` dosy
 - **İkili biçim** (binary): mesajlar JSON gibi metin değil, sıkı ikili paket olarak
   gider. İnsan okuyamaz ama küçüktür ve hızlı çözülür.
 - **Tip güvenliği** (type safety): alanın türü sözleşmede yazar (sayı mı, metin mi).
-  Yanlış türü göndermek, ağa çıkmadan derleme sırasında hata verir.
+  Java gibi tipli bir dilde yanlış türü göndermek, ağa çıkmadan derleme sırasında hata verir.
 
 #### 3.1. Taşıma katmanı: HTTP/2 ne getiriyor
 gRPC her zaman **HTTP/2** üzerinde çalışır. HTTP/2, web'in taşıma dilinin yeni sürümüdür
@@ -129,8 +129,9 @@ ve üç şey kazandırır:
 
 - **Çoğullama** (multiplexing): Tek bir ağ bağlantısında birden çok istek-yanıt aynı anda
   akar. HTTP/1.1'de her bağlantı sırayla çalışırdı; öndeki yavaş istek arkadakileri
-  bekletirdi (buna "baş engelleme", head-of-line blocking denir). HTTP/2 bunu ortadan
-  kaldırır.
+  bekletirdi (buna "baş engelleme", head-of-line blocking denir). HTTP/2 bunu HTTP düzeyinde ortadan
+  kaldırır. HTTP/2 hâlâ TCP üstünde çalıştığı için bir paket kaybolduğunda TCP düzeyindeki baş engelleme
+  sürer; onu HTTP/3 (QUIC) çözer.
 - **Başlık sıkıştırma** (header compression): Her istekte tekrarlanan başlık bilgileri
   (kimlik doğrulama token'ı, içerik türü…) sıkıştırılarak gönderilir; böylece tekrar eden
   veriden tasarruf edilir.

@@ -19,9 +19,9 @@ yetenek lazım?" diye düşünebilmek ve satıcının reklamıyla gerçeği ayı
   kendi bilgisayarınmış gibi görünen, yazılımla kurulmuş makine.
 - **Yönetilen hizmet** (managed service): Kurulumunu, yedeğini, güncellemesini sağlayıcının
   üstlendiği hazır hizmet (ör. yönetilen bir veritabanı).
-- **Bölge ve erişilebilirlik alanı** (region / availability zone): Sağlayıcının makinelerinin
-  fiziksel olarak durduğu yer. *Bölge* bir coğrafya (ör. Frankfurt); *erişilebilirlik alanı*
-  o bölgedeki birbirinden bağımsız veri merkezidir. Aynı bölgede iki alana yayılmak, tek bir
+- **Bölge ve kullanılabilirlik alanı** (region / availability zone): Sağlayıcının makinelerinin
+  fiziksel olarak durduğu yer. *Bölge* bir coğrafya (ör. Frankfurt); *kullanılabilirlik alanı*
+  o bölgedeki, elektriği ve ağı ayrı, bir ya da birkaç veri merkezinden oluşan bölümdür. Aynı bölgede iki alana yayılmak, tek bir
   binanın elektriği gittiğinde ayakta kalmanı sağlar.
 - **SLA** (Service Level Agreement, hizmet düzeyi anlaşması): Sağlayıcının "hizmet şu oranda
   ayakta olacak" taahhüdü ve tutmazsa vereceği bedel (genelde para iadesi/kredi).
@@ -179,9 +179,9 @@ herkese açık bırakırsan bu senin hatan, sağlayıcının değil.
 </svg>
 ```
 
-## Bölge ve erişilebilirlik alanı: "bulut hiç çökmez" efsanesi
+## Bölge ve kullanılabilirlik alanı: "bulut hiç çökmez" efsanesi
 Bulut, tek bir dev makine değildir. Sağlayıcı makinelerini **bölgelere** (region) ayırır;
-her bölgenin içinde birbirinden bağımsız elektrik ve ağ beslemesi olan **erişilebilirlik
+her bölgenin içinde birbirinden bağımsız elektrik ve ağ beslemesi olan **kullanılabilirlik
 alanları** (availability zone) bulunur.
 
 Bunun mimari sonucu şudur: dayanıklılık otomatik gelmez, **sen tasarlarsan** gelir.
@@ -245,7 +245,7 @@ sağlayıcıya özgü özelliğin kazandırdığı hız ile ileride ödenecek ta
    hamlelerini yapabilir?
 5. "Sağlayıcıdan bağımsız düşün ama eşlemeyi bil" cümlesi pratikte ne demek? Bir örnekle
    açıkla.
-6. Bölge (region) ile erişilebilirlik alanı (availability zone) arasındaki fark nedir?
+6. Bölge (region) ile kullanılabilirlik alanı (availability zone) arasındaki fark nedir?
    Uygulamanı tek alanda çalıştırırsan hangi arıza seni düşürür?
 7. Bir sağlayıcı "%99,99 SLA" diyor. Bu cümle **ne taahhüt eder, ne taahhüt etmez**?
 8. "Bulut her zaman daha ucuzdur" iddiasına iki karşı argüman üret. Faturada sonradan

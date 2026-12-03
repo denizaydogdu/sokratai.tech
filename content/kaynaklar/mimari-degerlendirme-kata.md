@@ -244,7 +244,7 @@ sezgisinin, itirazının ve kör nokta çeşitliliğinin yerini tutmaz. Solo kat
 **antrenman simülatörüdür**, kendisi değil.
 
 ### 5. Solo kata protokolü: bu programda nasıl çalışır?
-Beş adım; hepsi mevcut AI öğretmenle çalışır (Sokratik sohbet + değerlendirme rubriği yeterli,
+Beş adım; hepsi mevcut AI öğretmenle çalışır (sitede Sokratik sohbet yeterli; değerlendirme rubriği yalnız yerel modda var,
 **yeni kod gerekmez**):
 
 1. **RFP al.** AI'dan bir kata senaryosu iste (ya da aşağıdaki bankadan seç). AI =
@@ -263,10 +263,10 @@ Her biri kasıtlı olarak farklı bir kalite eksenini zorlar; böylece beş kata
 fayda ağacı çıkarmış olursun:
 
 - **(a) İlçe belediyesi randevu sistemi:** yoğun saat trafiği, yani sabah açılışında yığılan
-  istekler; performans + erişilebilirlik ekseni (Diyagram 2'nin örneği budur).
+  istekler; performans + kullanılabilirlik (availability) ekseni (Diyagram 2'nin örneği budur).
 - **(b) E-ticaret iade/İYS entegrasyonu:** dış sözleşmeler, yani senin kontrolünde olmayan
   API'lerle yaşamak; entegrasyon sınırları ve hata toleransı ekseni.
-- **(c) Hastane tahlil sonuç bildirimi:** KVKK + erişilebilirlik, yani kişisel sağlık verisinin
+- **(c) Hastane tahlil sonuç bildirimi:** KVKK + kullanılabilirlik, yani kişisel sağlık verisinin
   korunması ile "sonuç zamanında ulaşmalı" baskısının çatıştığı yer; güvenlik/mahremiyet ekseni.
 - **(d) Canlı skor platformu:** yayılım ve ölçek, yani bir gol anında milyonlarca istemciye aynı
   saniyede veri göndermek; ölçeklenme ve dağıtım ekseni.
@@ -288,7 +288,7 @@ Kök "Kalite", dallar nitelikler, yapraklar test edilebilir senaryolar. Öncelik
 (iş değeri, teknik risk): H = yüksek, M = orta.
 
 ```svg
-<svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belediye randevu sistemi için kalite niteliği fayda ağacı örneği: kökteki kalite düğümünden dört dal çıkar; performans dalının yaprağı pazartesi 09:00 tepe yükünde bin eşzamanlı istekte p95 yanıt süresinin bir saniyenin altında kalması yüksek öncelikli senaryo; erişilebilirlik dalının yaprağı mesai saatinde sunucu çökmesinde beş dakika içinde otomatik kurtarma; güvenlik dalının yaprağı yetkisiz erişim denemesinde KVKK gereği reddetme ve kayıt tutma; değiştirilebilirlik dalının yaprağı yeni ilçe veya hizmet türünün kod değişikliği olmadan yapılandırmayla eklenmesi; her yaprakta uyarandan yanıta giden senaryo ve iş değeri ile teknik risk öncelik çifti bulunur">
+<svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belediye randevu sistemi için kalite niteliği fayda ağacı örneği: kökteki kalite düğümünden dört dal çıkar; performans dalının yaprağı pazartesi 09:00 tepe yükünde bin eşzamanlı istekte p95 yanıt süresinin bir saniyenin altında kalması yüksek öncelikli senaryo; kullanılabilirlik dalının yaprağı mesai saatinde sunucu çökmesinde beş dakika içinde otomatik kurtarma; güvenlik dalının yaprağı yetkisiz erişim denemesinde KVKK gereği reddetme ve kayıt tutma; değiştirilebilirlik dalının yaprağı yeni ilçe veya hizmet türünün kod değişikliği olmadan yapılandırmayla eklenmesi; her yaprakta uyarandan yanıta giden senaryo ve iş değeri ile teknik risk öncelik çifti bulunur">
   <defs>
     <marker id="mdk-2a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/></marker>
   </defs>
@@ -302,7 +302,7 @@ Kök "Kalite", dallar nitelikler, yapraklar test edilebilir senaryolar. Öncelik
   <rect x="152" y="62" width="150" height="40" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="227" y="87" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Performans</text>
   <rect x="152" y="152" width="150" height="40" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="227" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Erişilebilirlik</text>
+  <text x="227" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Kullanılabilirlik</text>
   <rect x="152" y="242" width="150" height="40" rx="9" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
   <text x="227" y="267" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C77A17" font-family="system-ui">Güvenlik</text>
   <rect x="152" y="332" width="150" height="40" rx="9" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.5"/>
@@ -341,7 +341,7 @@ duyarlılık noktalarını ve trade-off analizini çoğu durumda öğrencilerden
 
 ⚠️ **Şerh: bu bulguyu büyütme.** Bu bir **ilk çalışmadır**; tek ders, tek model, tek bağlam.
 "AI, ATAM'ı kısmen otomatikleştirir" gibi bir genelleme bu kaynaktan **çıkarılamaz**; o genel
-sonuç bizim doğrulamamızda ÇÜRÜTÜLDÜ. Doğru okuma daha mütevazıdır: AI, **solo öğrencinin**
+sonuç, bu kaynak hazırlanırken yapılan kaynak doğrulamasında desteklenmedi (üç doğrulayıcının üçü de reddetti). Doğru okuma daha mütevazıdır: AI, **solo öğrencinin**
 savunma ve değerlendirme **pratiği için yeterli bir sparring partneridir** (idman eşi);
 sertifika jürisinin ya da deneyimli bir insan değerlendirme ekibinin **yerine geçtiği
 kanıtlanmamıştır.** §4'teki dürüst sınırın veri tarafı budur: antrenman simülatörü olarak

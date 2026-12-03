@@ -15,7 +15,7 @@ tek cümlede: **kimsenin beyanına değil, kendi sayına bak.**
 
 ## Neden bu özet
 Program boyunca bir varsayım sessizce taşınıyor: **AI araçları geliştirmeyi hızlandırır.** Hafta 7–8 bu
-araçları mühendislik disiplinine bağlıyor, Hafta 4 kaliteyi otomatik kapılarla (ArchUnit, SAST)
+araçları mühendislik disiplinine bağlıyor, Hafta 4 kaliteyi otomatik kapılarla (ArchUnit; SAST, yani kodu çalıştırmadan güvenlik açığı arayan tarama)
 güvenceye alıyor, Hafta 12 mimarın karar sorumluluğunu işliyor. Ama hiçbiri şunu doğrudan sormuyor:
 **"Hızlandığını nereden biliyorsun?"** Bu özet o açığı kapatır ve dört haftaya birden dokunur:
 
@@ -69,7 +69,7 @@ Kaynağın kendi cümlesiyle:
 
 Asıl bulgu **-%19 rakamı değil**; **deneyimin kendisinin bile algıyı düzeltmemesidir.** Yavaşladın, saat
 tuttun, sonra "hızlandım" dedin. Bu sıradan bir tahmin hatası değil; sistematik ve **dirençli** bir
-sapmadır. METR bunu Mayıs 2026'da bağımsız bir anketle yeniden ölçtü ve doğruladı:
+sapmadır. METR, Mayıs 2026'da yaptığı ayrı bir ankette aynı yönde bir sapma buldu:
 
 > *"people overestimated AI's effect on their time spent on tasks by 40 percentage points on average"*
 >
@@ -539,7 +539,7 @@ daha hızlıyız" demesi §1'e göre bilgi değil, gürültüdür. Peki bunun ye
   token'ı). Öz-beyan değil **kayıt**tır.
 - **`KullanimService.istatistik()`:** toplam kullanımı `GET /api/kullanim` üzerinden gösterir: "ne kadar
   harcadım" sorusunun ölçülmüş cevabı.
-- **Eval puanları** (`AtolyeDegerlendirme.puan`, `UretilenQuiz` şema geçerliliği): "ne kadar iyi"
+- **Eval puanları** (`AtolyeDegerlendirme.puan`, `UretilenQuiz` şema geçerliliği; ikisi de yalnız yerel modda üretilir, sitede atölye değerlendirmesi ve quiz üretimi kapalı): "ne kadar iyi"
   sorusunun ölçülmüş cevabı.
 - **`MimariTestleri` / `./mvnw verify`:** kapı geçti mi, kaç kez kırmızı yandı? Bu, kararlılık
   ekseninin ham verisidir.
@@ -566,7 +566,7 @@ tersine çevirince mimarın rolü netleşir:
 > çarpılan negatifse sonuç daha hızlı batmaktır. Mimarın işi çarpanı büyütmek değil (o zaten kendiliğinden
 > büyüyor), **çarpılanı pozitif tutmaktır.**
 
-> **"AI bizi hızlandırdı mı?" diye sorma: bu ölçülemez ve algın sana yalan söyler. Bunun yerine sor: "Değişim
+> **"AI bizi hızlandırdı mı?" diye sorma: bunu kendi ekibinde ölçmek çok zordur ve algın seni yanıltır. Bunun yerine sor: "Değişim
 > hacmim arttı mı? Kapılarım hâlâ tutuyor mu? Başarılı çıktı başına maliyetim ne yönde gidiyor?"
 > Üçünün de cevabı senin telemetrinde yazılı.**
 

@@ -37,6 +37,6 @@ kaynak: "Kitap: Facilitating Software Architecture (Harmel-Law, O'Reilly 2024): 
 ### S5: Technology Radar'ın dört halkası (ring) hangileridir?
 - [ ] Öner / Onayla / Reddet / Beklet
 - [ ] Adopt / Trial / Deprecate / Retire
-- [x] Adopt / Trial / Assess / Hold
+- [x] Adopt / Trial / Assess / Caution (eski adıyla Hold)
 - [ ] Assess / Approve / Audit / Adopt
-> Açıklama: Adopt (benimse, varsayılan seçim), Trial (riski göze alınabilecek bir işte dene), Assess (araştır, henüz üretime koyma), Hold (yeni yerde kullanma). Halkalar bir onay/ret makamı değil, ekibin ortak duruş beyanıdır.
+> Açıklama: Adopt (benimse, varsayılan seçim), Trial (riski göze alınabilecek bir işte dene), Assess (araştır, henüz üretime koyma), Caution (dikkat; eski adıyla Hold: yeni yerde kullanma). Halkalar bir onay/ret makamı değil, ekibin ortak duruş beyanıdır.

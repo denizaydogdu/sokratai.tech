@@ -27,7 +27,7 @@ sürerken yargılar. Ana kurallar şunlar:
    Her yeni araç, ajanın döngüye girebileceği yeni bir kapıdır; kendi tavanını ve alarmını ister.
 5. **Canary token** (yem jeton), meşru hiçbir işin dokunmadığı sahte bir anahtar ya da kayıttır.
    Ona dokunulması alarmın kendisidir.
-6. **İnsan onayı beklemesi bellekte tutulmaz, kalıcı durumda tutulur** (checkpoint + resume).
+6. **İnsan onayı beklemesi bellekte tutulmaz, kalıcı durumda tutulur** (checkpoint + resume: durumu diske kaydedip yeniden başlatmada kaldığı yerden sürdürmek).
    Yeniden başlatmada tamamlanmış yan etkiler tekrar koşmaz, verilmiş onaylar tekrar sorulmaz. Uzun
    bir aradan sonra devam ederken "durum hâlâ onaylandığı gibi mi?" diye yeniden bakılır.
 7. **Otonomi dardır:** yalnız geri alınabilir ve önceden onaylanmış düzeltmeler otomatik yapılır.
@@ -580,7 +580,7 @@ Hafta 4'ün guardrail'ları (koruma kuralları) ile bu metnin kontrolleri sık k
 |---|---|---|
 | Yargıladığı | **Ürün**: üretilen kod | **Davranış**: eylemler, harcama, yetki |
 | Ne zaman | Bir sınırda: `./mvnw verify`, PR, merge | Sürekli: her önemli eylemden önce |
-| Bu depoda | `MimariTestleri` (`katman_kurali`, `dongusuz`, `claude_yalniz_ai_paketinden`, `mcp_llmsiz`, `types_bagimsiz`), gitleaks/Semgrep önerisi (Hafta 4 Gün 4) | İzin modu + sınıflandırıcı, `soft_deny` kalıpları, `tools/git-kancalari/pre-push`, `BaglamKirpici` bağlam tavanı |
+| Bu depoda | `MimariTestleri` (`katman_kurali`, `dongusuz`, `claude_yalniz_ai_paketinden`, `mcp_llmsiz`, `types_bagimsiz`), gitleaks/Semgrep önerisi (Hafta 4 Gün 4) | `tools/git-kancalari/pre-push`, `BaglamKirpici` bağlam tavanı; depoda değil, §3'teki örnek ajan kurulumunda: izin modu + sınıflandırıcı, `soft_deny` kalıpları |
 | Kaçırdığı | Ajanın `rm -rf` koşmasını, para yakan döngüyü, bir sırrı dışarı göndermesini **görmez** | Bir katman ihlalini ya da güvensiz bir kod kalıbını **görmez** |
 | Zayıf noktası | Ajanın düzenleyebildiği dosyalarda durur (§6) | Ajanın yanında, aynı yetkiyle çalışıyorsa kapı değil süstür (§5) |
 
@@ -609,8 +609,9 @@ sohbet 20/dk/ziyaretçi, yazma 60/dk/IP, yeni ziyaretçi 20/saat/IP (ADR-0017 §
 herkesin kullanabileceği açık bir vekile (open proxy) dönüşmesini önler.
 
 **LAB (yalnız düşün ve yaz; kod değiştirmeden önce ADR):**
-1. Bu oturumu süren ajan için "ajan `git push --force` ya da `MimariTestleri.java` düzenlemesi
-   denerse kim söyler?" sorusunu cevapla. Şu an cevap sınıflandırıcıdır. Deterministik bir
+1. §3'teki tipik kişisel kurulumla bu depoda çalışan bir ajan için "ajan `git push --force` ya da
+   `MimariTestleri.java` düzenlemesi denerse kim söyler?" sorusunu cevapla. O kurulumda cevap
+   sınıflandırıcıdır. Deterministik bir
    `deny` kuralı ya da `PreToolUse` kapısı gerekir mi?
 2. `ai_kullanim` verisinden "10 dakikada şu kadar token" eşiği türet. Bunu kotadan ayrı bir
    **devre kesici** olarak tanımla (kota koymadan; sitedeki hız sınırlarına, ADR-0017 §7, ek bir katman olarak). Tetiklenince ne

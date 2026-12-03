@@ -28,11 +28,12 @@ rubrik, yargıç-model (AI-as-judge), yargıcın yanlılıkları. Bu özet o kav
    berabere sayılır); koruma filtresinde gereksiz reddi VE kaçırılan reddi birlikte ölç; dalkavukluğu
    çerçeveleme testiyle, puanlamadaki yanlılığı isim değiştirme (değişmezlik) testiyle yakala.
 
-Neden şimdi? Çünkü öğrencinin gerçek uygulaması (AI Öğretmen) artık üretimde çalışan bir sistem gibi davranıyor:
-öğrenci gönderimini puanlayan `Degerlendirme`, quiz üreten `UretilenQuiz` (brief 7.4), atölye
-prompt'unu yargıç-modele puanlatan `AtolyeDegerlendirme` (`prompt-degerlendirme.st`, brief 7.5) ve
-token kaydını tutan `AiKullanim`/`KullanimService` (brief 7.6). Bunların hepsi **olasılıksal** çıktı
-üretir; bu yüzden "çalışıyor mu?" sorusunun cevabı tek bir örnekle bilinemez. Bu özet, o soruyu ölçülebilir ve
+Neden şimdi? Çünkü AI Öğretmen'in yerel modunda olasılıksal çıktı üreten üç parça var:
+öğrenci gönderimini puanlayan `Degerlendirme`, quiz üreten `UretilenQuiz` ve atölye
+prompt'unu yargıç-modele puanlatan `AtolyeDegerlendirme` (`prompts/prompt-degerlendirme.st`).
+Bu üçü sitede kapalıdır; sitede yalnız sohbet ve öğrenci hafızasının güncellenmesi çalışır, onlar da
+olasılıksal çıktı üretir. Maliyet ise ayrıca `AiKullanim`/`KullanimService` ile token kaydı olarak izlenir.
+Model çıktısı **olasılıksal** olduğu için "çalışıyor mu?" sorusunun cevabı tek bir örnekle bilinemez. Bu özet, o soruyu ölçülebilir ve
 sürdürülebilir kılan iki aracı verir.
 
 > **Tek cümle:** Kod için testin, mimari için ArchUnit'in yaptığını LLM kalitesi için **eval** yapar;
@@ -48,7 +49,7 @@ kod ona uyar. EDD aynı ters sırayı (önce ölçüt, sonra kod) dil modeline u
 > "İyi çıktının tanımı" önce gelir; prompt sonra ona uyar.
 
 Somut örnek: AI Öğretmen'in quiz üretimi (`UretilenQuiz`). Klasik refleks: önce
-`prompt-quiz.st`'yi yaz, birkaç quiz üret, gözle bak, "iyi görünüyor" de. EDD refleksi bunun tersidir.
+`prompts/quiz-uret.st`'yi yaz, birkaç quiz üret, gözle bak, "iyi görünüyor" de. EDD refleksi bunun tersidir.
 Önce **eval'ı** tanımlarsın:
 
 - Üretilen her `QuizSorusu`'nun tam **4 seçeneği** olmalı,
@@ -399,7 +400,7 @@ trafik üzerinde örnekleme + izleme → drift alarmı.
 
 ### 7. AI ekonomisi köprüsü: "başarılı çıktı başına maliyet"
 AI Öğretmen'de token takibi zaten var: `AiKullanim(islem, model, inputTokens, outputTokens)` her çağrıyı
-kaydeder, `KullanimService` toplar, `GET /api/kullanim` gösterir (brief 7.6). Ama bu tek başına yanıltıcı
+kaydeder, `KullanimService` toplar, `GET /api/kullanim` gösterir. Ama bu tek başına yanıltıcı
 bir metrik verir. Klasik refleks **token başına maliyeti** (cost-per-token) düşürmektir: daha ucuz
 modele geç, prompt'u kısalt. Sorun şu:
 
@@ -421,7 +422,7 @@ birlikte** verdirir; token grafiği tek başına A'yı seçtirir ve yanıltır.
 > olmadan diğeri kör; ikisi birlikte "para başına gerçek değer"i ölçer.
 
 ### 8. Yeni meslek: "evals engineering" (eval mühendisliği)
-Bu bir kişisel alışkanlık değil, doğmakta olan bir **meslek**. 2023'te böyle bir rol yoktu; 2026'da
+Bu bir kişisel alışkanlık değil, doğmakta olan bir **meslek**. 2023'te bu rol nadirdi; 2026'da
 üretim yapan AI ekiplerinde **eval mühendisi (evals engineer)** var: işi model eğitmek değil, "iyi
 çıktının tanımını" kodlayan eval paketlerini inşa etmek, sürdürmek, yargıç-modelleri insan puanıyla
 kalibre etmek ve drift'i izlemek.
@@ -451,7 +452,7 @@ Aşağıdaki tablo, AI'la üretim yapan herkesin eninde sonunda yaşadığı dok
 | 4 | Zincirde birikimli hata | Atölye `zincirleme`: her adımdan sonra kontrol; orijinali referans tut |
 | 5 | Oturumlar-arası hafıza | Atölye `bellek` + uygulamanın kendi `data/hafiza` sistemi (canlı örnek) |
 | 6 | Prompt hassasiyeti / format bozulması | Atölye `iskele`, `sema`, `tam-iskelet` + bu kaynağın CI kapısı (§4) |
-| 7 | Alan bilgisi vs anahtar-kelime eşleştirme | Atölye `rubrik verme` (muhakeme): operatör sezgisini açık kurala dök; modelin hâlâ kaçırdığını **belgele** |
+| 7 | Alan bilgisi vs anahtar-kelime eşleştirme | Atölye `rubrik` ("Rubrik / başarı kriteri ver", muhakeme): operatör sezgisini açık kurala dök; modelin hâlâ kaçırdığını **belgele** |
 | 8 | Deterministik hesap | Atölye `hesap-koda`: sayı/tarih/para asla kafadan, daima koda |
 | 9 | Önerilen ≠ yapılabilir otomasyon | Atölye `ajan-gerekmez` + **hızlı lab:** her otomasyon önerisini "hangi araç/erişim gerekir, bizde var mı?" sorusuyla sına; açığı belgele |
 
@@ -501,7 +502,7 @@ sınıfına göre ayır (birebir terim içeren, başka kelimelerle sorulmuş, ç
 eskir:** belge arşivi değiştikçe "doğru parça" da değişir; altın kümenin etiketlerini periyodik
 gözden geçir.
 
-AI Öğretmen'deki karşılığı: ADR-0005'in anlam araması (`AnlamArama.benzerleri(sorgu, k)`,
+AI Öğretmen'deki karşılığı (yalnız yerel modda, kitap notları sitede yok): ADR-0005'in anlam araması (`AnlamArama.benzerleri(sorgu, k)`,
 `SimpleVectorStore` üzerinde yalnız cosine) kitap notlarını getiriyor. Onun için 20–30 soruluk
 küçük bir qrels kümesi ("bu soru için doğru notlar şunlar") recall@k'yı ölçer; Sokratik cevabın
 kalitesi ayrı bir sadakat ölçümüdür. İkisini tek "cevap iyi mi?" puanında birleştirirsen, kötü bir

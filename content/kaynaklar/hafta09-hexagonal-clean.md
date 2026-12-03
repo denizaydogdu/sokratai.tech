@@ -172,13 +172,13 @@ gerçek uygulamayı çıkarıp sahtesini takabildiğin yer.
 - **Çekirdek testi:** hiçbir çerçeve, hiçbir veritabanı; saf birim testi (unit test),
   milisaniyeler sürer. Giden portların yerine sahte (mock/stub) nesne koyarsın; "kayıt
   bulunamadı", "ödeme reddedildi" gibi durumları kurmak bir satırdır.
-- **Adaptör testi:** dar kapsamlı test (slice test). Web adaptörü için yalnız web katmanı, kalıcılık adaptörü için
+- **Adaptör testi:** dar kapsamlı test (slice test; Spring'de `@WebMvcTest` ya da `@DataJpaTest` gibi). Web adaptörü için yalnız web katmanı, kalıcılık adaptörü için
   yalnız veritabanı katmanı ayağa kalkar.
 - **Uçtan uca test (end-to-end):** her şeyi birden çalıştırır; en yavaş ve en kırılgan
   olanıdır, bu yüzden **en az sayıda** yazılır.
 
 ## Diyagram 3: ArchUnit Mührü (katman yönü tek yön)
-Bu projede katman bağımlılığı tek yönlüdür: types → config → repo → service → ai → web.
+Bu proje altıgen değil katmanlı bir düzen kullanır (types → config → repo → service → ai → web); ArchUnit'in mühürleme tekniği iki stilde de aynıdır: bağımlılık yönünü testle kilitler.
 ArchUnit bu yönü zorlar; ters bağımlılık (örn. service → web) derlemede/testte kırmızı olur.
 
 ```svg

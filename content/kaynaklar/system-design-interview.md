@@ -44,7 +44,7 @@ Panik yapmadan ilerlemenin yolu sabit bir sıra izlemektir. Her adım bir öncek
    - *Fonksiyonel (functional):* sistem NE yapmalı? (ör. "kısa link üret, tıklayınca
      yönlendir").
    - *Fonksiyonel olmayan (non-functional):* NASIL yapmalı? Ölçek, gecikme (latency),
-     erişilebilirlik (availability), tutarlılık (consistency). Sayı iste:
+     kullanılabilirlik (availability), tutarlılık (consistency). Sayı iste:
      "Günde kaç istek? Okuma/yazma oranı?"
 2. **Kaba tahmin (back-of-the-envelope estimation).** Trafiği ve depolamayı kabaca
    hesapla: saniyedeki istek (QPS = queries per second), günlük yeni kayıt, 5 yıllık
@@ -108,7 +108,8 @@ da özetlenir. Adı geçen altı şeyden birini hiç konuşmadıysan, tasarım e
 - **Tepe yükü:** trafik gün boyu eşit dağılmaz; günün yoğun saatinde ortalamanın 2-3 katını
   bekle → ~3.500 okuma/saniye tasarım hedefi.
 - **Depolama:** kayıt başına ~500 bayt (kısa kod, uzun adres, sahip, tarih) × günde 10 M =
-  ~5 GB/gün → yılda ~1,8 TB, 5 yılda ~9 TB. Sonuç: tek makineye sığmaz, **parçalama
+  ~5 GB/gün → yılda ~1,8 TB, 5 yılda ~9 TB. Sonuç: tek bir veritabanı sunucusunu yedekleme, indeks boyutu ve büyüme payıyla
+  zorlamaya başlar, **parçalama
   (sharding) gündeme gelir**. Bunu tahmin yaptığın için biliyorsun; tahmin yapmasan bilemezdin.
 
 Dikkat: burada amaç doğru sayıyı bulmak değil, **doğru büyüklük mertebesini** bulmaktır.
@@ -124,7 +125,7 @@ yeter:
   hedef adres; bulunamazsa `404`
 
 Bu iki satır bile bir takas doğurur ve mülakatçı tam bunu bekler: **301** tarayıcıya
-"bunu ezberle" der. Sonraki tıklamalar sunucuna hiç uğramaz; yükün düşer ama **tıklama
+"bunu ezberle" der. Aynı tarayıcıdan gelen sonraki tıklamalar sunucuna uğramaz; yükün düşer ama **tıklama
 sayacın tutmaz**. **302**'de her tıklama sunucuya uğrar: istatistiğin doğru olur ama yükün
 artar. Hangisini seçtiğini ve neden seçtiğini söylemek, tasarımın kendisinden daha
 değerlidir.

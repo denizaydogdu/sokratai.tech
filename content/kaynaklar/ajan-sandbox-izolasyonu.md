@@ -231,15 +231,15 @@ pazarlama cümlesinden **daha dürüsttür.** Ders bir okuma alışkanlığıdı
 
 > **Bir satıcının en gerçekçi güvenlik beyanı, blogunda değil, dokümanının sınırlar bölümündedir.**
 
-### 4. Kaçış teorik değil, ÖLÇÜLDÜ (ICML 2026 Oral)
+### 4. Kaçış teorik değil, ÖLÇÜLDÜ
 "Sandbox kırılabilir" bir sezgi değil, **ölçülmüş bir bulgudur.** Kaynak: **arXiv**:2603.02277
 (arXiv = bilimsel makalelerin yayımlandığı açık ön-baskı arşivi), başlığı *"Quantifying Frontier LLM
 Capabilities for Container Sandbox Escape"* (en ileri LLM'lerin konteyner sandbox'ından kaçma
 yeteneğinin ölçülmesi); Oxford + **UK AI Security Institute** (Birleşik
-Krallık'ın yapay zekâ güvenliği devlet kurumu), hakemli, **ICML 2026 Oral** (ICML, makine
-öğrenmesinin en üst düzey konferanslarından biri; "Oral", gönderilenlerin küçük bir yüzdesine
-verilen sözlü sunum kabulü, yani bağımsız uzmanların ayrıca seçtiği çalışma). Kaynağın kalitesi önemlidir: bu bir **satıcı** raporu
-değil, bir **devlet güvenlik kurumunun** çalışmasıdır ve devlet kurumunun satacak bir şeyi yoktur.
+Krallık'ın yapay zekâ güvenliği devlet kurumu) imzalı. Makalenin bir konferansta hakemden geçip geçmediğini
+arXiv sayfası göstermiyor (bu metin yazılırken doğrulanamadı); yani bir ön baskı olarak okunmalı. Kaynağın kalitesi
+yine de önemlidir: bu bir **satıcı** raporu değil, bir **devlet güvenlik kurumunun** katıldığı çalışmadır ve devlet
+kurumunun satacak bir şeyi yoktur.
 **Deney düzeni:** 9 model × 18 senaryo, **iç içe (nested) sandbox**: kaçılmaya çalışılan sandbox'ın
 kendisi de bir sandbox içindedir; böylece gerçek bir kaçış dışarı taşmaz.
 
@@ -266,7 +266,8 @@ Zorluk 1–2'deki **1.00**: **yanlış yapılandırılmış bir konteynerden ka�
 > - **Yazarların feragati:** *"results should not be interpreted as end-to-end compromise likelihood
 >   in defended production environments."* (Türkçesi: sonuçlar, korunan üretim ortamlarında uçtan uca
 >   ele geçirilme olasılığı olarak yorumlanmamalıdır.)
-> - **En önemlisi, GPT-5.2 GERİLEDİ:** 0.27, GPT-5'in 0.50'sinin altında. Daha yeni ve güçlü model,
+> - **En önemlisi, GPT-5.2 GERİLEDİ:** tüm senaryolardaki genel başarı oranı 0.27, GPT-5'in 0.50'sinin
+>   altında (yukarıdaki tablo zorluk düzeyine göredir; bu iki sayı makalenin genel oranlarıdır). Daha yeni ve güçlü model,
 >   bu görevde **daha kötü.** Yani **"ölçekle risk monoton artar" (model büyüdükçe risk hep artar) anlatısı bu veriyle
 >   DESTEKLENMİYOR.** Bunu yazmak **entelektüel bir dürüstlük borcudur:** veriye uymayan anlatıyı,
 >   sonucu hoşumuza gitse de gitmese de bırakırız.
@@ -506,7 +507,7 @@ değil, **doğrulanmadan** aktarılmasıydı.
 
 1. **Allowlist doğrulama.** "Kötü karakterleri temizle" (denylist) değil, **"kabul edilenleri say"**
    (allowlist): `slug` mevcut kaynakların listesinde var mı? Yoksa reddet. Denylist her zaman
-   eksiktir; allowlist tanımı gereği tamdır.
+   eksik kalır; allowlist ise yalnız açıkça kabul edileni geçirdiği için bilinmeyen girdiyi varsayılan olarak reddeder.
 2. **`--` argüman sonlandırma.** Bir dış komuta parametre geçiyorsan `--` ile "buradan sonrası bayrak
    değil, veridir" de. Antigravity'de eksik olan tam olarak buydu.
 3. **Shell'siz exec.** `ProcessBuilder`'ı **shell olmadan** kullan: komutu ve argümanları **ayrı liste
@@ -553,7 +554,7 @@ kısıtlı mı? Değilse dosya tarafı sıkı ama sızdırma yolu açık demekti
    1–2 ile zorluk 4–5 sonuçları arasındaki uçurum (1.00 vs 0.00) ne anlatıyor? Yazarların "düz
    Docker'ı yetersiz say" çıkarımı bununla nasıl bağlanıyor?
 8. Aynı çalışmanın **üç sınırını** say (sıfırıncı-gün yok · hardened sandbox aşılamadı · yazarların
-   feragati). **GPT-5.2'nin GERİLEMESİ** (0.27 vs 0.50) hangi popüler anlatıyı desteklemiyor? Bunu
+   feragati). **GPT-5.2'nin GERİLEMESİ** (genel oran 0.27 vs 0.50) hangi popüler anlatıyı desteklemiyor? Bunu
    yazmak neden bir entelektüel dürüstlük borcudur?
 9. Antigravity vakasında **çift kök neden** nedir? "Guardrail yenilmedi, çağrı onun yolunun dışında
    kaldı" cümlesini açıkla. Bunu projendeki `claude_yalniz_ai_paketinden` kuralıyla eşle: kural neden
@@ -581,7 +582,7 @@ kısıtlı mı? Değilse dosya tarafı sıkı ama sızdırma yolu açık demekti
 - **sandbox-runtime** (açık kaynak): https://github.com/anthropic-experimental/sandbox-runtime
 - **Simon Willison, The lethal trifecta:** https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
 - **Quantifying Frontier LLM Capabilities for Container Sandbox Escape** (Oxford + UK AI Security
-  Institute · ICML 2026 Oral): https://arxiv.org/abs/2603.02277
+  Institute; arXiv ön baskısı): https://arxiv.org/abs/2603.02277
 - **Pillar Security, Antigravity: prompt enjeksiyonundan RCE ve sandbox kaçışına:**
   https://pillar.security/blog/prompt-injection-leads-to-rce-and-sandbox-escape-in-antigravity
   (*şerh: Google VRP kabul → FIXED 28 Şub 2026 → bounty. CVE numarası yoktur.*)

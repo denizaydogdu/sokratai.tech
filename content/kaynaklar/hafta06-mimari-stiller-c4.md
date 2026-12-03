@@ -14,7 +14,7 @@ Sonra bu kararı başkasına anlatmanın standart yolunu (**C4 diyagramları**) 
 sonunda kendini sınayacağın sorularla biter.
 
 ## Neden bu özet
-Hafta 6 mimari stilleri ve C4 ile diyagramlamayı işliyor. Üç görsel, kitabın anlattığı
+Hafta 6 mimari stilleri ve C4 ile diyagramlamayı işliyor. Üç görsel, haftanın kitabı *Fundamentals of Software Architecture*'ın (Richards ve Ford) anlattığı
 ayrımların kafada netleşmesi için bir çırpıda bakılacak referanstır; aradaki metin ise
 stilleri tek tek tanımlar ve hiçbir terimi "zaten bilirsin" varsaymaz.
 
@@ -57,7 +57,7 @@ birim olarak kurulur; ama içerisi alan sınırlarına göre modüllere ayrılm�
 birbirinin içine elini sokamaz. *Optimize ettiği:* alan sınırlarının netliği ile dağıtım
 basitliğini aynı anda elde etmek; ileride mikroservise geçmen gerekirse kesme çizgileri
 hazırdır. *Faturası:* sınırlar kendiliğinden durmaz. Onları otomatik zorlayan bir kontrol
-(bu projedeki ArchUnit testleri gibi) yoksa altı ayda erir. Ayrıca modüller aynı süreçte
+(bu projedeki ArchUnit testleri gibi) yoksa zamanla erir. Ayrıca modüller aynı süreçte
 çalıştığı için bağımsız ölçeklenemez.
 
 **4. Mikroservis (microservices): her yetenek ayrı dağıtılabilir servis.** Her servisin
@@ -206,7 +206,7 @@ Adı da buradan gelir: dört seviyenin İngilizce baş harfleri **C**ontext, **C
 ## Dört seviye tek tek: kime neyi gösterir
 **Seviye 1 · Bağlam (Context).** Ortada tek bir kutu vardır: senin sistemin. Etrafında onu
 kullanan **insanlar** ve konuştuğu **dış sistemler** durur; içini hiç açmazsın. Teknik
-olmayan bir yöneticiye gösterebileceğin tek diyagram budur.
+olmayan bir yöneticiye göstermek için en uygun diyagram budur.
 
 **Seviye 2 · Konteyner (Container).** Birinci seviyedeki kutunun içini açarsın: **ayrı
 çalışan ve ayrı dağıtılan** şeyler görünür: web uygulaması, mobil uygulama, API servisi,

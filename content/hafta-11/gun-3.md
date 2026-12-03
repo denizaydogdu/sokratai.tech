@@ -20,9 +20,9 @@ Can alıcı nokta: **kâtip anında yetişemez.** Satırın kopyaya geçmesi 5 m
 |---|---|---|---|
 | **Single-leader** (tek lider) | Tek düğüm. Kopyalar salt okunur. | Varsayılan seçim; klasik PostgreSQL/MySQL. | Lider darboğaz ve tek arıza noktası; çökerse yeni lider seçilene (failover) kadar yazma durur. |
 | **Multi-leader** (çok lider) | Birden çok düğüm; sonra birbirlerine kopyalarlar. | Ayrı veri merkezleri; çevrimdışı çalışan istemciler (takvim uygulaması). | **Yazma çakışması:** iki lider aynı satırı farklı değiştirirse biri kazanmalı. Çakışma çözümü, çoğu ekibin başını yaktığı yerdir. |
-| **Leaderless** (lidersiz) | Herhangi bir düğüm; istemci birden çok düğüme yazar. | Erişilebilirlik şartsa; Dynamo tarzı (Cassandra, Riak). | Tutarlılığı **istemci** hesaplar: toplam n kopyadan kaçına yaz (w), kaçından oku (r)? `w + r > n` ise güncel veriyi görme ihtimalin yüksektir. Eskimiş düğümü onarmak (read repair) sana kalır. |
+| **Leaderless** (lidersiz) | Herhangi bir düğüm; istemci birden çok düğüme yazar. | Kullanılabilirlik (availability) şartsa; Dynamo tarzı (Cassandra, Riak). | Tutarlılığı **istemci** hesaplar: toplam n kopyadan kaçına yaz (w), kaçından oku (r)? `w + r > n` ise güncel veriyi görme ihtimalin yüksektir. Eskimiş düğümü onarmak (read repair) sana kalır. |
 
-**Pratik kural:** Emin değilsen single-leader ile başla. Diğer ikisi sana erişilebilirlik verir, karşılığında **çakışma çözümünü** sırtına yükler. Üstelik bunlar kod değil, iş kuralı kararlarıdır ("aynı anda iki şehirden değişen adres alanında hangisi kazanır?").
+**Pratik kural:** Emin değilsen single-leader ile başla. Diğer ikisi sana kullanılabilirlik verir, karşılığında **çakışma çözümünü** sırtına yükler. Üstelik bunlar kod değil, iş kuralı kararlarıdır ("aynı anda iki şehirden değişen adres alanında hangisi kazanır?").
 
 ### Somut örnek
 Bir alışveriş sitesinde ürünün altına **yorum yazıyorsun**. Yazma ANA DEFTERE gider; sayfayı yenilediğinde okuma **rastgele bir KOPYAdan** gelir.

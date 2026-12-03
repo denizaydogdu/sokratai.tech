@@ -48,7 +48,7 @@ gittikçe **bağımsızlık artar** ama **karmaşıklık da artar**.
   varsayılanı.** Mikroservisin faydalarının çoğunu (net sınır, ekip ayrımı) ağ
   bedeli ödemeden verir.
 - **SOA (hizmet odaklı mimari):** Kaba taneli (coarse-grained) paylaşılan hizmetler,
-  çoğu zaman merkezi bir orkestrasyon/veri katmanı. Ne zaman? Kurumsal entegrasyon,
+  çoğu zaman hizmetler arasındaki çağrı sırasını yöneten merkezi bir orkestrasyon (orchestration) ve veri katmanı. Ne zaman? Kurumsal entegrasyon,
   paylaşılan yetenekleri birden çok uygulamaya sunma.
 - **Mikroservis:** İnce taneli, bağımsız dağıtılan, **her biri kendi verisine sahip**
   servisler. Ne zaman? Aşağıdaki (b) maddesindeki ihtiyaçlar KANITLANINCA.
@@ -125,7 +125,7 @@ Bunun üç sonucu var:
 
 1. **Senkron zinciri kısalt.** Bir isteğin dokunduğu servis sayısı, kullanılabilirliğin
    doğrudan üssüdür.
-2. **Zorunlu olmayan çağrıyı asenkrona çevir.** Mesaj kuyruğuna bırakılan iş, alıcı o an
+2. **Zorunlu olmayan çağrıyı asenkrona çevir.** Kalıcı (durable) bir mesaj kuyruğuna bırakılan iş, alıcı o an
    ayakta değilse bile kaybolmaz; zinciri kırar.
 3. **Her çağrıya arıza planı koy.** Zaman aşımı (timeout), yeniden deneme (retry) ve
    **devre kesici** (circuit breaker: sürekli hata veren bir servise çağrı yapmayı bir

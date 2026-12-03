@@ -17,7 +17,7 @@ kısaca tanımlanıyor.
 ## Neden bu özet
 Kod, yapay zekâ ajanları tarafından yazılsa bile insan tarafından **okunacak, doğrulanacak
 ve değiştirilecek**. Değişime hazır kod, temiz koddur (clean code). Bu özet, ileride
-mimari kararlar alırken (Faz 4-5) altında sağlam bir zemin kalsın diye temel
+mimari kararlar alırken (Hafta 5-6) altında sağlam bir zemin kalsın diye temel
 disiplinleri tazeler: kodun sade, doğru ve anlaşılır kalmasını sağlayan alışkanlıklar.
 Amaç ezber değil; bir değişiklik geldiğinde kodun sana direnmemesi.
 
@@ -115,7 +115,7 @@ satırıdır. Yorum bir borçtur: kod değişir, yorum güncellenmezse **yalan s
 İlk tercih kodun kendini anlatmasıdır: açık isimler, küçük fonksiyonlar,
 sihirli sayılar yerine adlandırılmış sabitler. **Sihirli sayı (magic number)**, kodun
 ortasında açıklamasız duran çıplak bir değerdir (`if (gun > 30)`); onu
-`const int AZAMI_KIRA_GUNU = 30;` gibi adı olan bir sabite çevirirsen sayı kendini
+`static final int AZAMI_KIRA_GUNU = 30;` gibi adı olan bir sabite çevirirsen sayı kendini
 anlatır. Yorumu, kodun söyleyemediği şey için
 sakla: **neden** böyle yapıldığı. Bu bir iş kuralı, bir dış kısıt ya da bilinçli bir ödünleşim
 (trade-off) olabilir.
@@ -162,7 +162,7 @@ yaptığın iş artık refactoring değil, yeni özellik ya da hata düzeltmesid
 yapmak hatanın kaynağını bulmayı zorlaştırır.
 
 Refactoring'in ön koşulu testtir: davranışın aynı kaldığını sana ancak testler söyler. Bu
-yüzden temiz kod ile test disiplini birbirine bağlıdır (bkz. Developer Testing metni). Pratik
+yüzden temiz kod ile test disiplini birbirine bağlıdır (bkz. [`temel-developer-testing.md`](temel-developer-testing.md)). Pratik
 sıra: önce testler yeşil olsun → küçük bir düzenleme yap → testleri tekrar çalıştır → devam et.
 
 ## Öz-sınav (kendini test et)

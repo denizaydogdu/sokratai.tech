@@ -14,7 +14,7 @@ modele verdiğin metni (prompt) nasıl ciddiye alırsın. Önce hiç bilmeyen bi
 sözlük geliyor; sonra üç bölüm.
 
 ### Bu metinde geçen temel terimler
-Metnin geri kalanı bunların bilindiğini varsayıyor; hiçbiri için ön bilgi gerekmiyor.
+Metnin geri kalanı bu terimleri kullanıyor; hepsi burada sıfırdan tanımlandığı için ön bilgi gerekmiyor.
 
 - **Model:** Veriden örüntü öğrenmiş bir program. Kendisine bir girdi verirsin, bir çıktı üretir.
 - **LLM (Large Language Model / büyük dil modeli):** Çok büyük miktarda metinle eğitilmiş,
@@ -123,7 +123,7 @@ Ve sakın lider tablosuna (leaderboard: modelleri ortak sınavlardaki puanına g
 tablo) kanma. İki tuzağı vardır: **benchmark kontaminasyonu** (sınav sorularının modelin eğitim
 verisine karışmış olması; model soruyu çözmemiş, ezberlemiş olabilir) ve o sınavın senin kullanım
 senaryonla (use-case) alakasızlığı. **Kararı kendi değerlendirme (eval) setin verir:** kendi
-işinden topladığın 30–50 gerçek örnek, herhangi bir genel sıralamadan daha bilgilendiricidir.
+işinden topladığın 30–50 gerçek örnek, senin işin için genel bir sıralamadan daha bilgilendiricidir.
 
 ```svg
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Model seçim ekseni kapalı-API ile açık-model arasında ve boyut gecikme maliyet kalite dengesi">

@@ -14,7 +14,7 @@ karşılığında hangi yeni sorunların doğduğunu ve bir tasarımın iyi olup
 
 ## Neden bu özet
 Veri-yoğun sistemlerde asıl iş tek bir doğru cevabı bulmak değil, **ödünleşimleri (trade-off)**
-tartmaktır: bir şeyi kazanırken neyden vazgeçtiğini bilmek. Bu özet, DDIA'nın üç temel kavramını
+tartmaktır: bir şeyi kazanırken neyden vazgeçtiğini bilmek. Bu özet, haftanın kitabı *Designing Data-Intensive Applications*'ın (DDIA, Martin Kleppmann) üç temel kavramını
 üç diyagramla, tek bakışta hatırlanacak biçimde toplar: replikasyon (replication), bölümleme
 (partitioning) ve fonksiyonel-olmayan gereksinimler (nonfunctional requirements).
 
@@ -84,7 +84,7 @@ sessizce veri kaybettirir.
 **3. Lidersiz (leaderless).** Lider yoktur; istemci aynı yazmayı birden çok kopyaya gönderir,
 okurken de birden çok kopyadan okur. Kural **çoğunluktur (quorum)**: `w + r > n`. Yani yazılan ve
 okunan kopya sayılarının toplamı toplam kopya sayısını aşarsa, okurken en az bir güncel kopyayı
-görmüş olursun. Cassandra ve DynamoDB bu ailedendir. Bedeli: tutarlılık garantileri zayıflar ve
+görmüş olursun. Cassandra ve Riak bu ailedendir (Amazon'un 2007 tarihli Dynamo makalesinden türeyen aile; adı benzeyen bugünkü DynamoDB hizmeti ise her bölümde bir liderle çalışır). Bedeli: tutarlılık garantileri zayıflar ve
 eskimiş kopyaları **okuma onarımı (read repair)** gibi ek mekanizmalarla düzeltmek gerekir.
 
 Her modelde bir seçim daha var: **senkron replikasyon** (lider, takipçi onaylamadan "tamam"
@@ -109,7 +109,7 @@ Asıl ders: **"nihai tutarlılık" (eventual consistency) bir vaat değil, bir b
 "Sonunda tutarlı olur" cümlesi *ne zaman* sorusuna cevap vermez; kullanıcıya hangi anomaliyi
 yaşatmayı göze alamayacağını önceden yazmak zorundasın.
 
-Bölümleme (partitioning / sharding), tek bir düğümün taşıyamayacağı kadar büyük
+Sıradaki diyagram ikinci kavramı, bölümlemeyi gösterir. Bölümleme (partitioning / sharding), tek bir düğümün taşıyamayacağı kadar büyük
 veriyi anahtara göre (by key) parçalara böler. Böylece her düğüm yalnızca kendi
 dilimini tutar ve sistem yatay olarak (horizontal scale) büyüyebilir.
 

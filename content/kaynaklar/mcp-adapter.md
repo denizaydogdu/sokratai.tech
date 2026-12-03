@@ -85,8 +85,9 @@ MCP'nin sunduğu üç şey var (bkz. **Diyagram 2**):
 > `hafta_detay` aracı ise modelin kendi başına çağırdığı okumadır (ADR-0007).
 
 ### 3. Kritik nokta: token kimin? (ve MCP neden bir adapter)
-Programın ana derdi hep şuydu: uygulaman AI'yı çağırıyor, yani **her kullanıcı senin OpenRouter
-token'ını yakıyor.** Çok kullanıcı = fatura patlar. MCP bunu tersine çevirir (bkz. **Diyagram 3**):
+Sunucu anahtarıyla çalışan bir kurulumda (yerel mod ya da tek anahtarla çok kişiye açılan bir site)
+dert şudur: uygulaman AI'yı çağırıyor, yani **her kullanıcı senin OpenRouter token'ını yakıyor.**
+(Bugünkü sokratai.tech bu dertten ziyaretçinin kendi anahtarıyla kurtulur, ADR-0017.) Çok kullanıcı = fatura patlar. MCP bunu tersine çevirir (bkz. **Diyagram 3**):
 
 - **Klasik model:** Kullanıcı → **senin uygulaman → LLM (OpenRouter)**. Muhakemeyi sunucun yapar,
   **token sende yanar.**
@@ -114,9 +115,10 @@ Hafta 9'da teorisini gördüğün port-adapter, burada gerçek bir MCP adapter'�
 "MCP LLM çağırmasın ki token kullanıcıda kalsın" bir **niyet** değil, **derleme-zamanı garantisi**
 olabilir. Bu uygulamanın **ArchUnit** (Java projelerinde mimari kuralları normal bir test gibi
 yazıp doğrulatan kütüphane) kuralı (`MimariTestleri` → `claude_yalniz_ai_paketinden`), Spring
-AI / Claude sınıflarına yalnız `ai/` paketinin bağlanmasına izin verir. Yeni `mcp/` paketi Spring
-AI'yı **import etmediği sürece** LLM çağıramaz. Yanlışlıkla çağırmaya kalkarsan **build (derleme)
-kırmızı olur.** Yani Hafta 4'te öğrendiğin "guardrail" (koruma kuralı; belgeleme değil, zorlama),
+AI / Claude sınıflarına yalnız `ai/` paketinin bağlanmasına izin verir. Yani `mcp/` paketi Spring
+AI'yı import edemez. Import etmese de LLM çağıran bir servise bağlanarak dolaylı yoldan model
+çağırabilirdi; bunu ikinci kural `mcp_llmsiz` (ADR-0009) kapatır: `mcp/` paketi `@LlmKullanan` işaretli
+hiçbir sınıfa bağımlı olamaz. Yanlışlıkla çağırmaya kalkarsan **build (derleme) kırmızı olur.** Yani Hafta 4'te öğrendiğin "guardrail" (koruma kuralı; belgeleme değil, zorlama),
 token modelini de mühürler:
 maliyet güvencesi bir yorum satırı değil, geçen ya da kalan bir testtir.
 
@@ -135,7 +137,7 @@ protokolün *ne söylediği* değil, *nasıl iletildiği*. MCP bugün iki taşı
   KVKK/gizlilik (bkz. `ai-yonetisim-uyum` kaynağı) mimari bir karar hâline gelir.
 
 > **Tarih notu (güncellendi: Ekim 2026, eskiyebilir):** Uzak bağlantı için ilk sürümlerde ayrı bir
-> "HTTP+SSE" taşıması vardı; 2025'teki revizyonda yerini **Streamable HTTP**'ye bıraktı. Eski bir
+> "HTTP+SSE" taşıması vardı (SSE, Server-Sent Events: sunucunun açık bir HTTP bağlantısı üzerinden istemciye art arda mesaj gönderdiği yöntem); 2025'teki revizyonda yerini **Streamable HTTP**'ye bıraktı. Eski bir
 > eğitim metni "SSE endpoint'i aç" diyorsa, o metin bu değişiklikten önceye aittir.
 > Sonra daha büyük bir değişiklik geldi. Resmî belirtimin sürüm sayfasına göre **güncel (current)
 > sürüm 2026-07-28'dir** (taslak değil; https://modelcontextprotocol.io/specification/versioning).

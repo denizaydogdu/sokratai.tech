@@ -21,7 +21,7 @@ bilerek verilmedi.
 Bu yüzden burada diyagram yok: anlatılan bir konu değil, sınanan bir düşünme biçimi var.
 
 **Nasıl kullanılır:** İlgili bölümü ya da haftanın dersini çalıştıktan sonra soruları **kaynağa
-bakmadan** yanıtlamayı dene; cevabını sağ paneldeki Değerlendir'e yazıp öğretmene puanlat. Cevabı
+bakmadan** yanıtlamayı dene; cevabını sohbet paneline yazıp öğretmenle tartış (yerel modda Değerlendir'e yazıp puanlatabilirsin; sitede bu özellik kapalı). Cevabı
 hemen aramak yerine önce zorlanmak, öğrenmeyi kalıcı kılan şeyin ta kendisidir (buna *geri getirme
 pratiği*, retrieval practice denir). Her başlıktaki hafta numarası, konunun programda işlendiği
 haftayı gösterir.

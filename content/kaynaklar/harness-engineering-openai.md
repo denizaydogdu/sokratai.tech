@@ -36,7 +36,7 @@ tek bir denklemin ikinci terimini anlatır: **Ajan = Model + Harness.**
 atıldı. İskeleti bile Codex üretti: depo yapısı, **CI** (sürekli entegrasyon: her değişiklikte testleri ve
 denetimleri otomatik koşan sistem), biçimlendirme kuralları, uygulama çatısı ve
 ajanlara yol gösteren ilk **AGENTS.md** dosyası (deponun ajanlar için yazılmış talimat/harita
-dosyası; bu projedeki karşılığı `CLAUDE.md`). Beş ay sonra: ~1 milyon satır kod, ~1.500
+dosyası; bu projede de `AGENTS.md`, `CLAUDE.md` ona sembolik bağ). Beş ay sonra: ~1 milyon satır kod, ~1.500
 birleştirilmiş **PR** (pull request: "şu değişikliği ana koda al" isteği), mühendis başına günde
 ortalama 3,5 PR. Ekip 3 kişiden 7 kişiye çıktıkça mühendis başına verim **düşmedi, arttı**. Ürün
 gerçek: şirket içi günlük kullanıcıları ve dış **alfa testçileri** (ürünü henüz olgunlaşmadan
@@ -175,9 +175,10 @@ bir içindekiler tablosudur" ilkesinin uygulamadaki hâlidir: kural dosyası **y
 **ansiklopedi** tutmaz.
 
 > **Canlı vaka: bu projeden ve dürüst olmak gerekirse utanç verici.** Bu metnin anlattığı ilkeyi
-> uygulayan bu projenin kendi `AGENTS.md`'si **tek bir günde 29 satırdan 85 satıra çıktı** (üç ayrı
-> commit; her biri "makul" bir kural ekliyordu). Yani ilkeyi öğreten metin ile onu ihlal eden davranış
-> aynı depoda, aynı gün. **Ders:** talimat şişmesi kötü niyetten değil, **iyi niyetin birikiminden**
+> uygulayan bu projenin kendi `AGENTS.md`'si **bir günden kısa sürede (yaklaşık 16 saatte) 29 satırdan
+> 85 satıra çıktı** (iki takvim gününe yayılan üç ayrı commit; her biri "makul" bir kural ekliyordu. Bu
+> commit'ler herkese açık sürümden önceki eski geçmişte kaldı, bugünkü geçmişte göremezsin). Yani ilkeyi öğreten metin ile onu ihlal eden davranış
+> aynı depoda, aynı günlerde. **Ders:** talimat şişmesi kötü niyetten değil, **iyi niyetin birikiminden**
 > doğar ve ancak **ölçülürse** fark edilir (`wc -l AGENTS.md`). Sezgi burada da yanıltır; bkz.
 > [`ai-verimlilik-olcumu`](ai-verimlilik-olcumu.md): inandığın şey, ölçtüğün şey değildir.
 
@@ -195,16 +196,17 @@ development"* ve *"harness engineering"* gibi terimler anlamları oturmadan tuta
 
 **Canlı vaka 2: "Karpathy skills" reposu (2026'nın viral örneği).** İnternette karşılaşacaksın:
 Karpathy'nin bir tweet'inden türetilmiş, dört ilkelik **2,3 KB'lık** bir `CLAUDE.md` altı ayda
-**194 bin GitHub yıldızı** aldı (üçüncü bir kişinin derlemesi; Karpathy'nin onayı yok ama kaynak dürüstçe
+**çok sayıda GitHub yıldızı** aldı (üçüncü bir kişinin derlemesi; Karpathy'nin onayı yok ama kaynak dürüstçe
 belirtilmiş). İki ders: (1) **Kısalık işe yarıyor:** viral olan şişmiş bir ansiklopedi değil, iki sayfalık
 bir harita; "talimat şişmesi"nin tam tersi. (2) **Ama içeriğine dikkat:** dört ilkenin üçü (önce düşün,
 önce sadelik, hedef-güdümlü yürütme) modelin *zaten eğitildiği* genel iyi pratiklerdir. Bunlar bu
 programda Hafta 3 (spec-driven), atölye ("emin değilsen sor", "her işe ajan gerekmez") ve EDD olarak
 derinlemesine işleniyor. Bu dosyayı kendi reponla birleştirmeden önce §4'ün testini uygula:
 *hangi satır, senin projenin varsayılan davranıştan nerede ayrıldığını anlatıyor?* Genel bir ilke,
-popüler diye talimat dosyana girmemeli. Girerse, 194 bin kişinin beğendiği dosya senin bağlam bütçeni yer.
+popüler diye talimat dosyana girmemeli. Girerse, binlerce kişinin beğendiği dosya senin bağlam bütçeni yer.
 
-**Lab (bu depoda, şimdi):** `wc -l AGENTS.md` ve `.claude/rules/` toplamını ölç. Her kural için sor:
+**Lab (bu depoda, şimdi):** `wc -l AGENTS.md` ile ölç; kendi ajan kurulumunda ayrı kural dosyaları varsa (örnek bir
+kurulumda `~/.claude/rules/`; bu depoda böyle bir dizin yok) onları da topla. Her kural için sor:
 *bu, ajanın **varsayılan** davranışından sapıyor mu?* Sapmıyorsa sil, çünkü ajan bunu zaten biliyor.
 Sapıyorsa kalsın ama **tek satır + tek örnek** olsun, gerisi için bağlantı ver. Sildiğin her satır,
 asıl işe ayrılan bağlama geri döner.
@@ -387,7 +389,7 @@ genelleşeceğini varsayma."* Aynı refleks [`claude-code-koken-miti.md`](claude
    mekanizma** doğruluyor?
 4. **Talimat şişmesi → bağlam çürümesi** zincirini adım adım anlat. Bu arızanın en tehlikeli hâli
    neden "kural dosyada duruyor ama ajan onu fiilen okumuyor"dur? Bu depodaki AGENTS.md vakası
-   (bir günde 29 → 85 satır) bunu nasıl gösterir ve şişmeyi hangi tek komut görünür kılar?
+   (yaklaşık 16 saatte 29 → 85 satır) bunu nasıl gösterir ve şişmeyi hangi tek komut görünür kılar?
 5. "Ajanın çalışırken bağlamından erişemediği bilgi fiilen yoktur" ilkesi hangi günlük alışkanlığı
    bozar (Slack tartışması, Google Docs'taki karar)? Aynı ilke, "sıkıcı teknoloji tercih et" ve
    "opak bir kütüphaneyle boğuşmak yerine küçük bir alt kümesini ajana yeniden yazdır" kararlarını

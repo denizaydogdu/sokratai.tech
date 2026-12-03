@@ -26,7 +26,7 @@ teknoloji seçiminin ortak bir dille nasıl hizalandığını (radar) gösteriyo
 ## Neden bu özet
 Mimari kararları tek bir mimara ya da bir onay komitesine bağlamak, sistem büyüdükçe bir
 darboğaz (bottleneck) yaratır: kararı verecek kişi işi en iyi bilenden uzaktır ve herkes
-onay için bekler. Harmel-Law tam tersini önerir: *advice process* (danışma süreci) karar
+onay için bekler. Haftanın kitabının (*Facilitating Software Architecture*) yazarı Andrew Harmel-Law tam tersini önerir: *advice process* (danışma süreci) karar
 verme yetkisini dağıtır ama danışmayı zorunlu kılar. Aşağıdaki üç görsel, kitabın
 merkeziyetsiz (decentralized) karar modeline tek bakışta göz atabileceğin bir başvuru kaynağıdır.
 
@@ -41,7 +41,7 @@ Bu ayrımı kaçırmamak için üç karar yöntemini yan yana koy:
 |---|---|---|---|
 | **Oylama** | Çoğunluk | yok | Azınlığın haklı olduğu durumu ezer |
 | **Konsensüs** | Herkes birlikte | Sonsuz | Bir kişi itiraz ederse iş durur |
-| **Advice process** | **Tek kişi** (işi yapan) | **Zorunlu** | Yok: karar hiçbir yerde beklemez |
+| **Advice process** | **Tek kişi** (işi yapan) | **Zorunlu** | Düşük: karar onay sırasında beklemez, yalnız danışma süresi kadar sürer |
 
 Advice process bir konsensüs ya da komite oylaması **değildir**: karar tek bir kişinindir,
 danışma ise pazarlık konusu değildir. Kimsenin veto hakkı yoktur, ama kimse danışmayı da atlayamaz.
@@ -158,18 +158,19 @@ cevabını bulabilir.
 ## 3. Technology Radar (Teknoloji radarı)
 Teknoloji seçimini de merkeziyetsiz ama hizalı tutmanın yolu radardır. Fikir, Thoughtworks'ün
 altı ayda bir yayımladığı Technology Radar'dan gelir; ekipler bu düzeni kendi iç radarlarını
-kurmak için uyarlar. Her aday teknoloji dört halkadan birine yerleştirilir. Merkeze yakın olan
+kurmak için uyarlar. Her aday teknoloji dört halkadan birine yerleştirilir: Adopt (benimse), Trial (dene), Assess (araştır), Hold (beklet). Merkeze yakın olan
 daha olgun ve güvenlidir; dışa doğru gittikçe temkin artar. Böylece ekipler kendi seçimlerini
 yapar ama ortak bir dil paylaşır. "Bu kütüphane bizde Assess'te" cümlesi uzun bir tartışmayı
 tek kelimeye indirir.
 
-Radar bir yasak listesi değildir: **Hold**, "kullanmak yasak" demek değil, "yeni işlerde bunu
+Radar bir yasak listesi değildir: **Hold** (kitabın kullandığı ad; Thoughtworks Nisan 2026'dan beri bu
+halkaya **Caution**, dikkat, diyor), "kullanmak yasak" demek değil, "yeni işlerde bunu
 varsayılan seçme, seçeceksen gerekçeni yaz" demektir. Radarın değeri, hangi teknolojinin nerede
 durduğunun **düzenli aralıklarla yeniden konuşulmasıdır**; bir kez doldurulup unutulan radar,
 kısa sürede gerçeği yansıtmayan bir duvar süsüne döner.
 
 ```svg
-<svg viewBox="0 0 660 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Technology Radar dört halkası: Adopt benimse, Trial denemeye değer, Assess araştır, Hold kullanmayı ertele">
+<svg viewBox="0 0 660 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Technology Radar dört halkası: Adopt benimse, Trial denemeye değer, Assess araştır, Hold kullanmayı beklet">
   <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Technology Radar: dört halka</text>
   <text x="330" y="44" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">teknoloji seçimini merkeziyetsiz ama hizalı yapar; merkeze yakın = daha olgun</text>
   <rect x="30" y="58" width="290" height="78" rx="11" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -185,7 +186,7 @@ kısa sürede gerçeği yansıtmayan bir duvar süsüne döner.
   <text x="46" y="196" font-size="10.5" fill="#1C3247" font-family="system-ui">izle ve incele; henüz</text>
   <text x="46" y="213" font-size="10.5" fill="#1C3247" font-family="system-ui">ciddi işe bağlanma.</text>
   <rect x="340" y="148" width="290" height="78" rx="11" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
-  <text x="356" y="176" font-size="12.5" font-weight="700" fill="#C77A17" font-family="system-ui">Hold · Kullanmayı ertele</text>
+  <text x="356" y="176" font-size="12.5" font-weight="700" fill="#C77A17" font-family="system-ui">Hold · Kullanmayı beklet</text>
   <text x="356" y="196" font-size="10.5" fill="#1C3247" font-family="system-ui">yeni işlerde başlama;</text>
   <text x="356" y="213" font-size="10.5" fill="#1C3247" font-family="system-ui">mevcutta temkinli ol.</text>
   <text x="330" y="248" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Sıra (olgunluktan temkine): Adopt → Trial → Assess → Hold</text>

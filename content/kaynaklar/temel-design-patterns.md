@@ -11,7 +11,7 @@ Bu metin, yazılımda sık karşılaşılan üç soruna verilmiş hazır çözü
 nesneleri kim yaratsın (Factory), aynı işin birden çok yapılış yolu varken hangisini nasıl
 seçelim (Strategy), bir nesneye erişimi nasıl denetleyelim (Proxy). Her biri için hangi
 problemi çözdüğü, iskeleti ve **ne zaman kullanılmaması gerektiği** var. Sonunda birbirine
-benzeyen ve sınavda en çok karıştırılan kalıpların farkını ayıran kısa bir bölüm bulacaksın.
+benzeyen ve en çok karıştırılan kalıpların farkını ayıran kısa bir bölüm bulacaksın.
 
 ## Neden bu özet
 Tasarım kalıbı (design pattern) = **tekrar eden bir tasarım sorununa verilmiş, isimli

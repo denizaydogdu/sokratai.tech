@@ -48,13 +48,13 @@ niyeti hem insana hem ajana net anlatan **mimar** olmayı. Bir cümlede özeti �
 2. Bir repoyu, hem insanın hem ajanın güvenebileceği bir **"kayıt sistemine"** (bilginin doğru ve
    güncel hâlinin tutulduğu tek yer) çevireceksin: AGENTS.md, karar kayıtları (ADR) ve düzenli bakımı yapılan belgelerle.
 3. Belirsiz bir isteği **net bir spec'e (şartnameye)** dökecek ve mimari kuralı **otomatik zorlayan**
-   testler (ArchUnit gibi) yazacaksın. Kural yalnız belgede kalmayacak; test onu her seferinde denetleyecek (**çalışan sınır**).
+   testler (ArchUnit gibi: paketler arası bağımlılık kurallarını birim testi olarak yazdıran Java kütüphanesi) yazacaksın. Kural yalnız belgede kalmayacak; test onu her seferinde denetleyecek (**çalışan sınır**).
 4. Bir mimari kararı, moda ya da alışkanlıkla değil, **mimari nitelikler ve ödünleşimlerle**
-   gerekçelendirebileceksin; kararı bir **C4 diyagramıyla** anlatabileceksin.
+   gerekçelendirebileceksin; kararı bir **C4 diyagramıyla** (sistemi genel bağlamdan koda kadar dört yakınlık düzeyinde çizen yöntem) anlatabileceksin.
 5. AI'yi bir oyuncak değil, bir **sistem parçası** olarak inşa edeceksin: model seçimi, **RAG**
    (retrieval-augmented generation: modelin bilmediği bilgiyi soru anında ona okutma yöntemi),
    değerlendirme (evaluation), gecikme (latency) ve **maliyet**.
-6. Temiz mimariyi (**hexagonal / port-adapter**) sadece anlatmayacak, **kendi elinle koda dökecek**
+6. Temiz mimariyi (**hexagonal / port-adapter**: iş kurallarını veritabanı ve web gibi dış parçalardan ayıran yapı) sadece anlatmayacak, **kendi elinle koda dökecek**
    ve ArchUnit'le mühürleyeceksin.
 7. Kararı tek kişinin sırtından alıp **ekibe ve sürece** taşıyacaksın (danışarak karar verme süreci:
    Advice Process) ve bir junior'ı (yeni başlayan geliştirici)

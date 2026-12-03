@@ -27,9 +27,9 @@ Bir LLM özelliği tasarlarken ilk mimari soru "hangi framework?" değildir. İl
 4. **Ajanın "başardım" demesine değil, son duruma bak.** Kayıt gerçekten oluştu mu? Ajanı
    değerlendirirken de transkripte (konuşma dökümüne) değil son duruma bakılır.
 5. **Tekli ajandan çoklu ajana** ancak tek bağlam ya da tek rol tıkandığında geçilir. Sıra şöyledir:
-   tekli ajan + iş akışı → supervisor (2–4 uzman) → sürü (swarm) → hiyerarşi. Her devirde (handoff)
+   tekli ajan + iş akışı → supervisor (bir lider ajanın 2–4 uzman ajana iş dağıtması) → sürü (swarm: ortak kuyruktan iş çeken eş ajanlar) → hiyerarşi (iç içe supervisor'lar). Her devirde (handoff)
    bir hop sayacı (devir sayısını tutan sayaç) tutulur.
-6. Çoklu ajan hatalarının en büyük payı **tanım (spec)** eksiğinden gelir (MAST taksonomisi).
+6. Çoklu ajan hatalarının en büyük payı **tanım (spec)** eksiğinden gelir (MAST: çoklu ajan hatalarını sınıflandıran 2025 tarihli bir çalışma, §7.1).
    **Eleştirmen (LLM) ≠ doğrulayıcı (kod).** **Aynı modelin N kopyası bağımsız oy değildir.**
 
 Bu deponun kendisi bir vaka. **AI Öğretmen bir ajan değil, bir iş akışıdır**; kanıtı §8'de.
@@ -573,7 +573,7 @@ tek hata birçok sistemi etkileyen bir olaya dönüşür. Önlemler:
 - **Yönlendirme statik.** Hangi işin hangi modele gideceğine (`ModelTuru.GUCLU` / `HIZLI`) bir
   sınıflandırıcı LLM değil, ADR-0003'ün tablosu karar veriyor.
 
-Değerlendirme akışı **kod kapılı bir zincirdir**: bağlam (kod) → gönderim kaydı (`gonderimRepo.save`)
+Değerlendirme akışı (yalnız yerel modda çalışır, sitede kapalı) **kod kapılı bir zincirdir**: bağlam (kod) → gönderim kaydı (`gonderimRepo.save`)
 → değerlendirme (`degerlendirme.st`,
 GUCLU) → kapı (`JsonCevapParser`) → gerekirse tek düzeltme turu → zarif düşüş (graceful degradation)
 (`Degerlendirme.hamMetinden`) → değerlendirmeli kayıt (ikinci `gonderimRepo.save`) → hafıza güncelleme (`hafiza-guncelle.st`,

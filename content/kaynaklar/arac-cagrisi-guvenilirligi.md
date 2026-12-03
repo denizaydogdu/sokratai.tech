@@ -12,16 +12,16 @@ Ajan bir aracı çağırır, yanıt gelmez, ajan yeniden dener. Sonuç: ödeme i
 iki kez gider, işaretlediğin görev geri açılır. Bu metin, ajanın dış dünyada değişiklik yapan araç
 çağrılarını **tekrarlandığında zarar vermeyecek** biçimde kurmayı anlatır. Akılda kalacak altı kural:
 
-1. **Yeni istek kimliği (RPC id) idempotency değildir** (idempotency: aynı isteğin tekrarı sonucu
+1. **Yeniden denemede verilen yeni mesaj numarası (RPC id) idempotency sağlamaz** (idempotency: aynı isteğin tekrarı sonucu
    değiştirmez). Şunlar şart: aynı iş niyetini tanıyan bir **idempotency anahtarı**, argümanların
    **parmak izi** (aynı anahtar + farklı argüman = reddet) ve anahtarı sahiplenmeyi asıl etkiyle
-   **tek bir transaction (işlem bütünlüğü)** içinde (ya da outbox'ta) birleştiren bir sınır.
+   **tek bir transaction (işlem bütünlüğü)** içinde (ya da outbox'ta: dış etkiyi aynı transaction'da bir tabloya yazıp ayrı bir işleyiciyle göndermek, §2) birleştiren bir sınır.
 2. **Yeniden denemeyi sınıflandır:** yan etkisiz okuma = güvenli; anahtarlı yazma = koşullu (yalnız
    *aynı anahtar + aynı argümanla* denenir); anahtarsız yazma = güvensiz: otomatik deneme yok, önce
    durumu yeniden oku. Denemeler bütçeli, üstel geri çekilmeli ve **jitter**'lı (rastgele bekleme
    paylı) olur.
 3. **İki saat kur:** boşta kalma süresi (her ilerleme bildirimi onu sıfırlar) + kesin üst sınır
-   (hiçbir şey onu uzatamaz). İptal bir yarıştır. Ajan döngüsünün bir tavanı ve bir devre kesicisi
+   (hiçbir şey onu uzatamaz). İptal ile işin bitmesi aynı anda olabilir ve iki taraf hangisinin önce geldiğini kesin bilemez (§4). Ajan döngüsünün bir tavanı ve bir devre kesicisi
    (circuit breaker) olur.
 4. **Uzun ömürlü durum paylaşılan depoda yaşar** ve istemcinin her çağrıda açıkça taşıdığı bir
    tutamaçla (handle, ör. sepet kimliği) bulunur; yapışkan oturumda (sticky session) değil.

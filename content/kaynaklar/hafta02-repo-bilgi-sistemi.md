@@ -15,7 +15,7 @@ koruyan düzenli bakım. Bu dört parça birlikte, ajana bilgiyi ihtiyaç anınd
 Yeni bilgi eklemiyor; haftanın derslerini ve kaynak metinlerini özetleyip üç diyagramla gösteriyor.
 
 ### Bu metinde geçen temel terimler
-- **AGENTS.md:** deponun kökünde duran, ajanın her oturumda okuduğu yönlendirme dosyası. Claude Code
+- **AGENTS.md:** deponun kökünde duran, ajanın her oturumda okuduğu yönlendirme dosyası. Anthropic'in kodlama ajanı Claude Code
   aynı içeriği `CLAUDE.md` adıyla arar.
 - **İşaretçi (pointer):** cevabın kendisi değil, cevabın adresi. "Kararlar: docs/adr/" bir işaretçidir.
 - **ADR (Mimari Karar Kaydı / Architecture Decision Record):** tek bir kararı bağlamı, gerekçesi ve
@@ -77,7 +77,9 @@ Sapmıyorsa (örneğin "okunaklı kod yaz") sil, çünkü ajan bunu zaten biliyo
 tek satır artı tek işaretçi olsun.
 
 Bu ilkeyi çiğnemek kolaydır, çünkü her ihlal o an iyi bir fikir gibi görünür. Bu depoda gerçekten
-yaşandı: `AGENTS.md` tek bir günde, üç ayrı commit'le 29 satırdan 85 satıra çıktı. Tek tek her
+yaşandı: `AGENTS.md` bir günden kısa sürede (yaklaşık 16 saatte, iki takvim gününe yayılan üç
+commit'le) 29 satırdan 85 satıra çıktı. (Bu commit'ler deponun herkese açık sürümünden önceki eski
+geçmişte kaldı; bugünkü geçmişte göremezsin.) Tek tek her
 ekleme makuldü; toplamı zehirdi. Talimat şişmesi kötü niyetten değil, iyi niyetin birikiminden
 doğar ve ancak ölçülürse fark edilir: `wc -l AGENTS.md`.
 
@@ -286,7 +288,7 @@ metni okuyan bir ajan "demek ki şişmemiş, bir kural daha ekleyebilirim" diye 
 bilgi hiç yazılmasaydı, ajan `wc -l AGENTS.md` çalıştırıp gerçeği ölçerdi.
 
 ```svg
-<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repo bilgi sisteminin iki arızası: solda şişme, her aksilikte makul bir kural eklenir, AGENTS.md bir günde 29 satırdan 85 satıra çıkar, ortadaki kural görünmez olur; panzehiri cevabı docs klasörüne adresi AGENTS.md'ye koymak, varsayılandan sapma süzgeci ve wc -l ile ölçmek. Sağda bayatlama, kod değişir belge yerinde kalır, ajan belgeye güvenir, yanlış bilgi yanlış karara dönüşür; panzehiri aynı commit'te düzeltmek, sayı yerine ölçme komutu yazmak ve düzenli bahçıvanlık">
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repo bilgi sisteminin iki arızası: solda şişme, her aksilikte makul bir kural eklenir, AGENTS.md yaklaşık 16 saatte 29 satırdan 85 satıra çıkar, ortadaki kural görünmez olur; panzehiri cevabı docs klasörüne adresi AGENTS.md'ye koymak, varsayılandan sapma süzgeci ve wc -l ile ölçmek. Sağda bayatlama, kod değişir belge yerinde kalır, ajan belgeye güvenir, yanlış bilgi yanlış karara dönüşür; panzehiri aynı commit'te düzeltmek, sayı yerine ölçme komutu yazmak ve düzenli bahçıvanlık">
   <defs>
     <marker id="g2-ok6" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#B3402F"/></marker>
     <marker id="g2-ok7" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#25804C"/></marker>
@@ -298,7 +300,7 @@ bilgi hiç yazılmasaydı, ajan `wc -l AGENTS.md` çalıştırıp gerçeği öl�
   <text x="169" y="76" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">her aksilikte "makul" bir kural daha</text>
   <line x1="169" y1="88" x2="169" y2="100" stroke="#B3402F" stroke-width="1.4" marker-end="url(#g2-ok6)"/>
   <rect x="24" y="102" width="290" height="32" rx="8" fill="#FFFFFF" stroke="#B3402F" stroke-width="1.3"/>
-  <text x="169" y="122" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">bu depoda: bir günde 29 → 85 satır</text>
+  <text x="169" y="122" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">bu depoda: ~16 saatte 29 → 85 satır</text>
   <line x1="169" y1="134" x2="169" y2="146" stroke="#B3402F" stroke-width="1.4" marker-end="url(#g2-ok6)"/>
   <rect x="24" y="148" width="290" height="32" rx="8" fill="#FBF0DE" stroke="#B3402F" stroke-width="1.5"/>
   <text x="169" y="168" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B3402F" font-family="system-ui">bağlam çürümesi: kural var ama görünmez</text>
@@ -391,7 +393,7 @@ Haftanın kuralları güçlüdür ama bazı sayılarını doğru sınıfa koyman
 ## Öz-sınav (kendini test et)
 1. Bağlam kıtlığının iki yüzü nedir? "Yer var, hepsini koyalım" savunması hangisini gözden kaçırır?
 2. `AGENTS.md`'ye bir satır eklemeden önce hangi iki soruyu sorarsın?
-3. Bu depoda `AGENTS.md` bir günde 29 satırdan 85 satıra çıktı. Bu neden kötü niyetin değil iyi
+3. Bu depoda `AGENTS.md` bir günden kısa sürede (yaklaşık 16 saatte) 29 satırdan 85 satıra çıktı. Bu neden kötü niyetin değil iyi
    niyetin sonucudur ve şişmeyi hangi komut görünür kılar?
 4. `ln -s AGENTS.md CLAUDE.md` neden yalnız bir kolaylık değil, bir sapma önlemidir?
 5. `docs/` altında menüdeki bütün dalları açıp boş bırakmak neden zararlıdır? Boş bir dal hangi

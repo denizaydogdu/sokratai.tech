@@ -53,15 +53,15 @@ Bu yüzden burada diyagram yok: anlatılan bir konu değil, tutulan bir defter v
 - **Drift** (sapma): Sistemin zamanla tasarlanan hâlinden sessizce uzaklaşması.
 
 12 haftalık programın kaynakları 4 Temmuz 2026'da ~45 web aramasıyla denetlendi.
-**Genel hüküm: programın omurgası doğru ve öncü çıktı** (iSAQB'nin yeni SWARC4AI
-modülü ve SFIA AI beceri çerçevesi programın yönünü bağımsız olarak doğruluyor). Ama
+**Genel hüküm: programın omurgası doğru çıktı** (iSAQB'nin yeni SWARC4AI
+modülü ve SFIA AI beceri çerçevesi programla aynı konulara ağırlık veriyor). Ama
 kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu beş boşluğun hepsi
 15-17 Temmuz 2026'da kapatıldı; ayrıntı aşağıdaki "KAPATILDI" bölümünde.)*
 
 ## Hafta 1: Harness Mühendisliği
 
 - OpenAI "Harness Engineering" (Şub 2026) hâlâ kurucu metin; ekosistem hızla büyüdü.
-  **LangChain'in ampirik kanıtı**: aynı model, farklı harness → Terminal Bench'te
+  **LangChain'in ampirik kanıtı**: aynı model, farklı harness → Terminal Bench'te (ajanların terminalde verilen görevleri ne kadar çözdüğünü ölçen kıyaslama testi)
   %52,8 → %66,5. "Harness engineering 2026'nın en etkili terimi."
   ⚠️ **Şerh:** Bu ölçümü, harness araçları satan bir şirket kendi yaptı ve tek bir
   kıyaslama testi (Terminal Bench) üzerinde yaptı. "Harness fark yaratır" yönü makul; ama
@@ -109,10 +109,10 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   kısmıdır ve tamamı satıcı duyurularına dayanır. Model adlarını ezberleme; öğrenilecek şey
   ürün ismi değil, **desendir**: plan modu, uzaktan çalıştırma, alt-ajanlara devretme, geniş
   bağlam. Bir ada göre karar vereceksen sağlayıcının güncel belgesinden doğrula.
-- Spec-driven yaklaşım artık niş değil, standart: GitHub Spec Kit 90 binden fazla yıldız aldı
+- Spec-driven yaklaşım artık niş değil, hızla yaygınlaşıyor: GitHub Spec Kit 90 binden fazla yıldız aldı
   (v0.8.7, May 2026);
   Amazon **Kiro** uluslararası lansman yaptı ve Amazon Q Developer'ın yerini aldı.
-- Çerçeve değişimi: R→P→E→R→S akışı geçerli, ama spec-driven artık
+- Çerçeve değişimi: Hafta 3'teki spec güdümlü akış geçerli, ama spec-driven artık
   **context engineering şemsiyesinin alt kümesi**. Yeni pratik: kod incelemesine
   benzer biçimde **spec incelemesi / bağlam denetimi (spec review / context audit)**.
 
@@ -227,7 +227,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   birinci taraf. "AI kullanmak öğrenmeyi %17 düşürür" diye genelleme **çıkarılamaz**;
   çıkarılabilen şey daha dar ve zaten programın tezidir: *kavramsal soru soranlar ile işi
   tümüyle delege edenler farklı sonuç alıyor.* Sayıyı değil, ayrımı öğret.
-- **Bu bulgu programın yöntemini doğruluyor**: "Değerlendir'e teslim et,
+- **Bu bulgu programın yöntemiyle örtüşüyor**: "Değerlendir'e teslim et (yerel modda; sitede kapalı),
   AI'dan çözüm isteme" akışı, ölçümde başarılı çıkan kullanım biçimiyle örtüşüyor. Kata
   pratiğinin 2026 hâli: önce kendin çöz, sonra LLM'i **karşı-mimar/jüri** olarak kullan.
 - nealford.com/katas hâlâ yayında; O'Reilly "AI Kata" formatı ekledi. Yeni liderlik
@@ -320,8 +320,8 @@ gerileme olurdu. Programdaki tek yeri, kaçınılması gereken bir kalıp (anti-
 8. **Ajan sandbox izolasyonu** ✓ `kaynaklar/ajan-sandbox-izolasyonu.md` (etiket 4,9).
    Bu bir tekrar değil, **ayrı bir katman**: `llm-uygulama-guvenligi` *önlemeyi*, bu kaynak ise
    *sınırlamayı* (containment) anlatır; yani enjeksiyon başarılı olduğunda hasarın yayılabileceği
-   alanı (blast radius) daraltmayı. Kanıt güçlü: **ICML 2026'da sözlü sunuma (Oral) seçilen** bir
-   çalışma (Oxford + UK AI Security Institute) en ileri modellerin (frontier models) yanlış
+   alanı (blast radius) daraltmayı. Kanıt dikkate değer ama henüz hakem süzgecinden geçmedi:
+   **Oxford ve UK AI Security Institute imzalı bir arXiv ön baskısı (2603.02277)** en ileri modellerin (frontier models) yanlış
    yapılandırılmış konteynerden kaçış oranını ölçtü (zorluk 1-2'de oran 1.00'e kadar çıkıyor;
    zorluk 4-5'te **tüm modeller 0.00**; sertleştirilmiş sandbox hiç aşılamadı;
    **GPT-5.2 geriledi** → "ölçekle risk monoton artar" desteklenmiyor). İkinci kanıt, Google'ın kendisinin
@@ -339,7 +339,7 @@ gerileme olurdu. Programdaki tek yeri, kaçınılması gereken bir kalıp (anti-
     ekipler *deniyor*, üretimde kullanmıyor; üstelik araç hızla eskiyor (v0.10.0 bir grup komut
     satırı bayrağını (flag) kaldırdı, öğreticiler bozuldu). Araç yerine
     **araçtan bağımsız bir arıza modeli** öğretiliyor. Canlı vaka olarak
-    projenin kendi `AGENTS.md`'sinin bir günde 29→85 satıra çıkması kullanıldı.
+    projenin kendi `AGENTS.md`'sinin bir günden kısa sürede (yaklaşık 16 saatte) 29→85 satıra çıkması kullanıldı.
 
 ### KALICI OLARAK KAPANDI: iki turda kanıt üretilemedi
 - **AI ile eski sistem (legacy) modernizasyonu:** iki bağımsız turda doğrulamayı geçen
@@ -392,7 +392,7 @@ savunabiliyor ve başkasınınkini sorgulayabiliyor mu?"* sorusuyla ölçüyor.
   testing effect) ve aralıklı tekrar. Roediger & Karpicke: 1 hafta sonra test grubunda %61,
   yeniden okuma grubunda %40; etki, aralık uzadıkça BÜYÜR. Mekanizma eklendi:
   H6 Gün 5'e program ortası karma tekrar quizi (hafta 1-5), H12 Gün 5'e karma final tekrarı
-  (hafta 1-11). Mevcut AI quiz üretimi yeterli olduğu için kod gerekmedi.
+  (hafta 1-11). Mevcut AI quiz üretimi (yalnız yerel modda; sitede aynı istek sohbette yapılır) yeterli olduğu için kod gerekmedi.
 - **EKLENMEDİ:** ayrı "dokümantasyon" kaynağı (iSAQB ADOC ayrı modül tutuyor ama bizde ADR+C4
   zaten var; eksik olan doküman *yazmak* değil, dokümanın **notlandırılan teslimat** olmasıydı;
   bu da capstone protokolüne girdi). Sertifika hedefi (CPSA-F/A) yalnız bir dipnot, çünkü program

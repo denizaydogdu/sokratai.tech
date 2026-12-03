@@ -29,7 +29,7 @@ yeni terimleri geçtikleri yerde tanımlanıyor.
   bilgi. Model "bilmiyorum" demek yerine olası görünen bir devam ürettiği için ortaya çıkar.
 
 ## Neden bu özet
-Hafta 8, Huyen'in kitabının ikinci yarısını işliyor: modele nasıl bilgi eklenir (RAG),
+Hafta 8, Chip Huyen'in *AI Engineering* kitabının ikinci yarısını işliyor: modele nasıl bilgi eklenir (RAG),
 ne zaman fine-tune yapılır ve çıktı nasıl değerlendirilir (evaluation). Buradaki üç görsel, üç
 ayrımı kafanda netleştirmek için tek bakışta başvurabileceğin özetlerdir: "bilgi eklemek
 fine-tune değildir", "önce ucuz olanı dene" ve "yargıç modelin de yanlılıkları vardır".
@@ -224,7 +224,7 @@ başka bir modelin çıktısını bir **rubrikle** (rubric: neyin kaç puan alac
 ölçüt listesi) puanlar.
 
 Ama yargıç modelin de yanlılıkları (bias: sistematik sapmalar) vardır: pozisyon yanlılığı,
-kendini-sevme ve uzunluk yanlılığı. Azaltmak için net rubrik + örnekli **kalibrasyon**
+kendini-sevme (yargıcın kendi model ailesinin cevabını kayırması) ve uzunluk yanlılığı (uzun cevaba fazladan puan vermesi); pozisyon yanlılığı ise önce gösterilen cevabı kayırmasıdır. Azaltmak için net rubrik + örnekli **kalibrasyon**
 (yargıca "bu cevap 3 puandır, bu 5" diye önceden puanlanmış örnek göstermek) + **swap**
 (yer değiştirme) testi + insan referansı kullanılır; ayrıca benchmark kontaminasyonuna (test
 sorularının modelin eğitim verisine sızmış olmasına) dikkat edilir. Swap testi şudur: aynı iki

@@ -118,7 +118,7 @@ komut yeşil ya da kırmızı yanar.
 Derste kullanılan örnek, gün kartlarına ilerleme yüzdesi eklemekti. Kısıtlardan biri "yüzde hesabı
 service katmanında yapılır, çünkü `web/` doğrudan `repo/`'ya erişemez" idi; bitiş kriterinde
 `./mvnw verify`, sıfıra bölmeyi de kapsayan yeni birim testi ve mimari testler vardı. Bu tarifle ajan
-kendi kendini denetler: ArchUnit kırmızı yanarsa hesabı `IlerlemeService`'e taşır, tekrar çalıştırır.
+kendi kendini denetler: ArchUnit (katman kuralını test olarak denetleyen Java kütüphanesi) kırmızı yanarsa hesabı `IlerlemeService`'e taşır, tekrar çalıştırır.
 
 İki ayrım bu halkayı sağlam tutar:
 
@@ -170,7 +170,7 @@ girer. "Güvenli olsun" bir kriter değildir; çalıştırılabilen olumsuz bir 
 ### 3. ExecPlan: plan "ne yapılacak"ı, defter "neredeyiz"i tutar
 Tek bir tarif, birkaç güne yayılan işte yetmez. Gün 2'nin cevabı **plan modu** (plan mode) ve
 **ExecPlan**'dir. Plan modunda ajan kod yazmadan önce yalnız araştırır ve yol haritası önerir;
-Claude Code'da `shift+tab` ile açılır. Faydası şudur: yanlış yolu kod yazılmadan yakalarsın,
+Claude Code'da (Anthropic'in kodlama ajanı) `shift+tab` ile modlar arasında geçilerek açılır. Faydası şudur: yanlış yolu kod yazılmadan yakalarsın,
 düzeltmenin bedeli bir PR değil, bir cümledir.
 
 ExecPlan'in altın kuralı tek cümle: **yalnızca plana bakarak işi kaldığı yerden sürdürmek mümkün

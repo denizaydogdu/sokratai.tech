@@ -10,7 +10,7 @@ etiketler: 8,9
 ### Bu metin ne anlatıyor?
 Yapay zekâ özelliği dizüstü bilgisayarında çalışınca iş bitmez; canlıda (production) dört soru doğar:
 **ne kadar hızlı**, **hangi kapıdan çıkıyor**, **bozulunca ne oluyor**, **yeni sürümü nasıl güvenle
-açıyorum**. Metin bu dört soruya karar kuralları verir:
+açıyorum**. Metin bu dört soruya karar kuralları verir; aşağıdaki kısaltmaların hepsi ilgili bölümde örnekle açılır, ilk okumada yalnız kuralları aklında tut:
 
 1. **Gecikmeyi tek sayı sanma, üçe ayır.** İlk token süresi (TTFT = kuyruk + ağ + prompt'u işleme)
    prompt uzadıkça büyür; token başına süre (TPOT) çıktı uzadıkça birikir; **uçtan uca = TTFT +
@@ -20,13 +20,13 @@ açıyorum**. Metin bu dört soruya karar kuralları verir:
    level objective.) Bir istek ancak *bütün* kısıtları aynı anda sağlarsa "iyi"dir (TTFT ≤ a **VE**
    TPOT ≤ b **VE** E2E ≤ c); goodput iyi isteklerin payıdır. Yük testinde tek prompt'u tekrarlama:
    önbellek, kapasiteyi olduğundan yüksek gösterir.
-3. **AI gateway (yapay zekâ ağ geçidi) bir giden port'un (outgoing port) adaptörüdür.** Yönlendirme,
+3. **AI gateway (yapay zekâ ağ geçidi), uygulamanın model sağlayıcılarına giden bütün çağrılarını tek kapıdan geçiren katmandır.** Yönlendirme,
    yedek model, yeniden deneme, hız sınırı, sır yönetimi, gözlem, guardrail (koruma kuralı): hepsi
    tek yerde. Ürün için kritik çağrıda **en az iki bağımsız sağlayıcı** olmalı.
 4. **Üç hata katmanı, üç ayrı ilaç:** API hatası → geri çekilmeli (backoff: her denemede biraz daha
    uzun bekleyen) yeniden deneme; model hatası → doğrulama hatasını içeren yeniden deneme; bağımlılık
    hatası → zarif düşüş (graceful degradation: ana işi koruyup ikincil özelliği bırakmak). Yedek model
-   zinciri kaliteyi erişilebilirliğe takas eder; her katman ayrı yeniden deneme yaparsa yük **çarpılarak**
+   zinciri kaliteyi kullanılabilirliğe (availability) takas eder; her katman ayrı yeniden deneme yaparsa yük **çarpılarak**
    artar.
 5. **Yayın merdiveni:** gölge (shadow) → kanarya (canary; LLM kapıları: istek başı maliyet, ret
    oranı, çıktı uzunluğu) → gerekiyorsa A/B. Eval (değerlendirme testi) "işi yapabiliyor mu?", A/B
@@ -76,7 +76,7 @@ model) kazandırır.
 TTFT'den sonra metni görmeye başlar; akışsız çağrıda kullanıcı **E2E'nin tamamını** boş ekranda
 bekler.
 
-**Bu projedeki bağ.** `SpringAiOgretmenClient` modeli akışsız çağırır (`chatModel.call(...)`; kodda
+**Bu projedeki bağ** (rapor, quiz ve görsel üretimi yalnız yerel modda çalışır; sitede açık olan sohbet ve hafıza güncellemesidir). `SpringAiOgretmenClient` modeli akışsız çağırır (`chatModel.call(...)`; kodda
 akış yok). Yani öğrenci her zaman E2E'yi bekler. `AiYapilandirma` bunu bilerek bir zaman bütçesi
 kurar: bağlantı 5 sn, okuma 120 sn, yeniden deneme penceresi 30 sn; en kötü durum ~157 sn, ön yüzün
 180 sn'lik kesme süresinin altında. Kod yorumu okuma süresinin neden 120 sn olduğunu da söyler:
@@ -200,7 +200,7 @@ Klasik bir yük testi aynı isteği binlerce kez gönderir. LLM'de bu, ölçtü�
   atlanır ve kapasite olduğundan çok yüksek görünür. Canlı trafik ise farklı uzunlukta, farklı
   önekli isteklerden oluşur. Çözüm: prompt uzunluğunu ve içeriğini **bir dağılımdan örnekle**
   (gerçek trafikten ya da ortalama + standart sapmayla).
-- **Kendi önbelleğin de aynı yalanı söyler.** Bu depoda haftalık rapor `RaporService`'te dosyaya
+- **Kendi önbelleğin de aynı yalanı söyler.** Bu depoda (yerel modda; rapor sitede kapalı) haftalık rapor `RaporService`'te dosyaya
   önbelleklenir (`data/raporlar/...`); yenileme istenmezse model hiç çağrılmaz. `GET /api/rapor/{hafta}`
   ucuna aynı hafta için 500 istek atan bir test **sıfır** model çağrısını ölçer.
 - **Test aracı darboğaz olabilir.** Ders, token ölçümünü istemci tarafında Python'da yapan bir yük
@@ -284,7 +284,8 @@ kendisini bağımsız yapmaz. Aynı gateway üzerinden iki farklı modele gitmek
 çöktüğünde seni kurtarmaz, çünkü ikisi aynı **arıza alanını** (failure domain) paylaşır. Yani gateway
 de tek arıza noktasıdır; kritik çağrıda onun çökmesine karşı da bir yedek yol düşünülmelidir.
 
-**Bu depodaki durum.** Tek dış gateway (OpenRouter), tek anahtar, tek model ailesi. ADR-0004 bunu
+**Bu depodaki durum.** Tek dış gateway (OpenRouter), tek model ailesi; yerel modda tek sunucu anahtarı, sitede her ziyaretçinin
+kendi anahtarı. ADR-0004 bunu
 bilerek kabul eder: "Araya bir sağlayıcı daha girdi (gecikme + kullanım koşulları); kişisel eğitim
 aracı için kabul edilebilir." Bu bir eğitim aracı için doğru karardır: bir öğrencinin değerlendirmesi
 bir saat gecikse kimse para kaybetmez. Aynı mimari bir müşteri ürününde kabul edilemezdi; fark
@@ -294,7 +295,7 @@ mimari değil, **kritiklik sınıfı**dır. Mimarın işi bu sınıfı ADR'ye ya
 GPU kapasitesini sana ayırır: kuyruk değişkenliği azalır, TTFT öngörülebilir olur, ama **kullanmadığın
 saatlerde de ödersin**. Mekanik basittir: rezerve kapasitenin saatlik bedeli, aynı saatte isteğe bağlı (on-demand)
 ödeyeceğin tutardan düşükse kazanırsın. Bu da ancak **sürekli** yüksek kullanımda olur. Gündüz
-yoğun, gece boş, hafta sonu ölü bir iş yükü (50–60 geliştiricinin eğitim sitesi tam budur)
+yoğun, gece boş, hafta sonu ölü bir iş yükü (herkese açık bir eğitim sitesi de büyük olasılıkla böyledir)
 isteğe bağlı fiyatlamada kalmalıdır. Rezerve kapasiteyi gecikme SLO'su gerektiriyorsa al, "indirim"
 diye alma.
 
@@ -325,7 +326,7 @@ LLM'de 200 OK içinde **bozuk** bir cevap gelebilir. Onu aynı prompt'la körü 
 
 **Yedek model zinciri (fallback chain).** Birincil model erişilemezken sırayla düşülen basamaklar:
 birincil model → **başka sağlayıcıdaki** eşdeğer model → daha küçük/ucuz model → önbellekteki son
-iyi cevap → dürüst "şu an hizmet veremiyoruz" mesajı. Her basamak **kaliteyi erişilebilirliğe
+iyi cevap → dürüst "şu an hizmet veremiyoruz" mesajı. Her basamak **kaliteyi kullanılabilirliğe
 takas eder.** Mimarın kararı zinciri kurmak değil, **işlem başına** zinciri seçmektir: sohbet için
 küçük modele düşmek kabul edilebilir; öğrencinin ödevini puanlayan değerlendirmede küçük modelin
 verdiği yanlış puan, "şu an puanlayamıyoruz" mesajından **daha kötüdür**. Bazı işlemlerde zincirin
@@ -359,7 +360,7 @@ eden bir adaptör testte yeterlidir. Canlıda kaos için önkoşullar ise yazıl
 geri alma ve runbook'tur (adım adım müdahale kılavuzu); biri eksikse deney gerçek bir olaya dönüşür.
 
 ```svg
-<svg viewBox="0 0 660 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gateway'li altıgen akış ve yedek model zinciri: solda çekirdek servisler, örneğin DegerlendirmeService ve SohbetService, yalnız OgretmenAiClient giden port arayüzünü görür; port, SpringAiOgretmenClient adaptörüne bağlanır; adaptör yeniden deneme şablonu, AiHataCevirici ve ai_kullanim kaydını içerir; adaptör dış gateway OpenRouter'a gider, OpenRouter da arkadaki model sağlayıcılarına dağıtır. ArchUnit Spring AI'yı yalnız ai paketine mühürler. Altta yedek model zinciri: birincil model, başka sağlayıcıdaki eşdeğer model, küçük model, önbellekteki cevap, dürüst hata mesajı; her basamak kaliteyi erişilebilirliğe takas eder; bu depoda zincir yoktur, kırmızı ile işaretli; değerlendirme gibi işlemlerde doğru son basamak dürüst hatadır">
+<svg viewBox="0 0 660 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gateway'li altıgen akış ve yedek model zinciri: solda çekirdek servisler, örneğin DegerlendirmeService ve SohbetService, yalnız OgretmenAiClient giden port arayüzünü görür; port, SpringAiOgretmenClient adaptörüne bağlanır; adaptör yeniden deneme şablonu, AiHataCevirici ve ai_kullanim kaydını içerir; adaptör dış gateway OpenRouter'a gider, OpenRouter da arkadaki model sağlayıcılarına dağıtır. ArchUnit Spring AI'yı yalnız ai paketine mühürler. Altta yedek model zinciri: birincil model, başka sağlayıcıdaki eşdeğer model, küçük model, önbellekteki cevap, dürüst hata mesajı; her basamak kaliteyi kullanılabilirliğe takas eder; bu depoda zincir yoktur, kırmızı ile işaretli; değerlendirme gibi işlemlerde doğru son basamak dürüst hatadır">
   <defs>
     <marker id="lu-2a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/></marker>
     <marker id="lu-2b" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#B3402F"/></marker>
@@ -398,7 +399,7 @@ geri alma ve runbook'tur (adım adım müdahale kılavuzu); biri eksikse deney g
   <text x="577" y="156" text-anchor="middle" font-size="8" fill="#B3402F" font-family="system-ui">tek anahtar = tek</text>
   <text x="577" y="168" text-anchor="middle" font-size="8" fill="#B3402F" font-family="system-ui">arıza alanı</text>
 
-  <text x="330" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="#1C3247" font-family="system-ui">Yedek model zinciri: her basamak kaliteyi erişilebilirliğe takas eder</text>
+  <text x="330" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="#1C3247" font-family="system-ui">Yedek model zinciri: her basamak kaliteyi kullanılabilirliğe takas eder</text>
 
   <rect x="20" y="228" width="110" height="52" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="75" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="#25804C" font-family="system-ui">Birincil model</text>
@@ -591,7 +592,7 @@ Bir eğitim aracı için "property değiştir, yeniden başlat" yeterli olabilir
 | Gecikme ayrıştırması | Akışsız; kullanıcı E2E bekler; zaman bütçesi kodda (157 sn) | Rapor TPOT baskın |
 | Goodput | Veri var: `ai_kullanim.sure_ms` (E2E, yeniden denemeler dahil; ADR-0016); TTFT/TPOT yok (akışsız) | SLO hâlâ yazılmadı: `islem` başına E2E kısıtı |
 | Port/adaptör | Var, ArchUnit mühürlü | Port `ai/` paketinde (şerh §4) |
-| İki sağlayıcı | Yok: tek gateway, tek anahtar | ADR-0004 bilerek kabul eder |
+| İki sağlayıcı | Yok: tek gateway (yerel modda tek anahtar) | ADR-0004 bilerek kabul eder |
 | Hata katmanları | Üçü de var (çevirici, toleranslı ayrıştırıcı, no-op düşüş) | 429 denenmez; bunu bilinçli bir seçim olarak oku |
 | Yedek zinciri | Yok, bilinçli olarak (ADR-0016 karar 4); sağlayıcı yedeği OpenRouter'da | Yeniden açma: tek modelin süreğen kesintisi `ai_kullanim`'da görünürse |
 | Yayın merdiveni | Yok: model property'de, değişiklik yeniden başlatma ister | Bayrak eksik; cevaptaki model kimliği artık kayıtlı (`yanit_model`) |

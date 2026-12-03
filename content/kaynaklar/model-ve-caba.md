@@ -16,7 +16,7 @@ ona verdiğin talimattadır.
 
 ## Neden bu özet
 Claude Code'da "cevabı iyileştiren" iki ayar var gibi görünür: **model** ve **çaba (effort)
-seviyesi**. Bu programı Claude Code ile yürütüyorsun ve bu iki düğmeyi her gün çeviriyorsun. Ama
+seviyesi**. Claude Code (Anthropic'in terminalde çalışan kodlama ajanı) bu programda sık geçen bir araç; onunla çalışıyorsan bu iki düğmeyi sık sık çevirirsin. Ama
 ikisinin **farklı şeyleri** kontrol ettiğini bilmeden düğme çevirmek, her arızayı aynı aletle onarmaya
 çalışmaktır.
 Bu özet, Anthropic'in Claude Code ekibinden Lydia Hallie'nin yazısını çalışma metnine çevirir ve tek
@@ -73,7 +73,7 @@ anlatır: eğitim bitti, ağırlıklar donmuş, model kullanılıyor. Bunun prat
 
 > **Bağlam yönlendirir (steering), öğretmez (teaching).** Eğitim verisinde olmayan bir kütüphaneyi
 > bağlama koyarsan Claude onu **o istekte** kullanır, ama model hiçbir şey ÖĞRENMEMİŞTİR; sonraki
-> istekte bundan iz kalmaz. RAG da tam olarak budur (`hafta08` konusu): **getirme**dir, öğretme değil.
+> istekte bundan iz kalmaz. RAG da tam olarak budur (Hafta 8'in konusu): **getirme**dir, öğretme değil.
 > "Modele dokümanlarımızı öğrettik" cümlesi teknik olarak yanlıştır; "her isteğe dokümanlarımızı
 > iliştiriyoruz" doğrusudur.
 
@@ -404,13 +404,14 @@ buradadır: refleksi sevdiğin satıcıya da uygulayabiliyorsan refleks gerçekt
 
 > **Pratik sonuç:** "hangi model/effort bende daha iyi çalışıyor" sorusunun cevabını yazıdan değil,
 > **kendi telemetrinden** (kendi kullanım ölçümlerinden) al: `KullanimService.istatistik()` zaten
-> model bazında token ve çağrı sayıyor. Satıcının eğrisi yön gösterir; kararı ise senin sayıların belirler.
+> işlem bazında (sohbet, hafıza, quiz...) token ve çağrı sayıyor; model bazında kırılım için `ai_kullanim`
+> tablosunun `model` sütununa SQL ile bakarsın. Satıcının eğrisi yön gösterir; kararı ise senin sayıların belirler.
 
 ### 6. Bu projedeki bağ
 Bu çerçeve senin için soyut değil, çünkü **uygulamanın kendisi model kademeleme yapıyor**:
 ADR-0003, işe göre model seçimini `OgretmenAiClient` katmanında mimari bir karar olarak kaydeder.
 "Bilgisi mi yetmedi, çabası mı" sorusu, kendi AI Öğretmen'inin hangi işine hangi modeli
-bağlayacağın sorusunun ta kendisidir: quiz değerlendirmesi gibi rutinleşmiş, net tarif edilmiş bir
+bağlayacağın sorusunun ta kendisidir: quiz üretimi ve hafıza güncellemesi gibi rutinleşmiş, net tarif edilmiş bir
 iş küçük modelin adayıdır; açık uçlu Sokratik tartışma gibi belirsizlik taşıyan bir iş ise büyük modelin.
 Karar verirken de §5'in kuralı geçerli: satıcı broşürüne değil, `AI_KULLANIM` tablosundaki kendi
 sayılarına bak.

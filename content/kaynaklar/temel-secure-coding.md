@@ -29,7 +29,7 @@ kanıtlanana kadar **kötü niyetli** sayılır. Doğrulamanın altın kuralı: 
 - **Kara-liste** "şu kötü şeyleri engelle" der. Ama saldırganın bulacağı yeni bir kötü
   girdi biçimini asla önceden bilemezsin; liste hep eksik kalır.
 - **İzin-listesi** "yalnızca şu geçerli biçime izin ver, gerisini reddet" der. Kapsam
-  dar ve kapalıdır; bilinmeyen saldırı biçimleri de otomatik olarak dışarıda kalır.
+  dar ve kapalıdır; bilinmeyen saldırı biçimlerinin çoğu da dışarıda kalır, ama izin verilen biçime sığan bir saldırı yine geçebilir.
 
 Örnek: bir kullanıcı adı için "şu özel karakterleri yasakla" (kara-liste) yerine
 "yalnızca `[a-z0-9_]` ve 3-20 karakter" (izin-listesi) kuralını uygula.

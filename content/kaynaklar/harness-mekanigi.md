@@ -12,7 +12,7 @@ Bu metin, yapay zekâ ajanının **etrafındaki düzeneğin** (harness) parça p
 yüklenen uzman talimatları (skills), işi ayrı bir pencerede yaptıran yardımcı ajanlar
 (subagent'lar) ve modelden bağımsız çalışan otomatik betikler (hook'lar). Amaç şunu görmen:
 modelin kendisini değiştiremezsin, ama etrafındaki bu dört parçayı sen kurarsın. Günlük işte
-sonucu asıl belirleyen de bu parçalardır. Metnin ortasında (§5.1–5.3) en güçlü sensor'un nasıl
+sonucu asıl belirleyen de bu parçalardır. Metnin ortasında (§5.1–5.3) en güçlü otomatik kontrolün (sensor: modelden bağımsız çalışan, atlanamayan denetim) nasıl
 kurulduğunu göreceksin: **"bitti" sohbetteki bir cümle değil, kayıtlı bir çıkış kodudur**; kapıdaki
 kararı bir LLM yargıç vermez; işin kapsamı, değişikliğin (diff) izinli/yasaklı dosya desenleriyle
 karşılaştırılarak denetlenir; ajan kendisini yargılayan testi/hook'u düzenleyemez; her düzeltme de
@@ -32,7 +32,7 @@ adımın deterministik olarak zorlandığı. Hafta 1'in çekirdek tezi bunu tek 
 > Bu özet o denklemin ikinci teriminin **mekaniğini** verir: Claude Code'da skills / subagent'lar /
 > hook'lar makinede *gerçekte* ne yapar?
 
-Bu soyut bir merak değil. **Örnek bir kurulumda** bu desenin bütün parçaları bir arada görülür:
+Bu soyut bir merak değil. **Örnek bir kurulumda** (deponun sahibinin kişisel `~/.claude` dizini; herkese açık depoda yok, dosyalarını göremezsin) bu desenin bütün parçaları bir arada görülür:
 `~/.claude/rules/` altında bir düzine kadar kural dosyası, düzinelerce skill, `agents/` altında
 subagent tanımları, `settings.json`'da kayıtlı hook'lar. Metin boyunca vaka olarak bu örnek kurulumu
 ve onunla yürütülmüş **örnek bir çalışma oturumunu** kullanıyoruz; o oturumda bu mekaniklerin nasıl
@@ -398,8 +398,8 @@ Hafta 1'in çerçevesi harness parçalarını bağlayıcılığa göre iki sın�
   sensor esnekliği öldürür, çünkü her ayrıntıyı önceden betiğe dökemezsin.
 
 Sağlam harness **ikisinin bileşimidir**: guide niyeti söyler, sensor kritik olanı garanti eder. Bu
-deponun kendisi bunu iki düzlemde birden yapar: hem *ajan* harness'ında (rules = guide,
-`codex-review-stop.sh` = sensor), hem *uygulama* mimarisinde (AGENTS.md = guide, **ArchUnit**
+proje bunu iki düzlemde birden yapar: hem geliştiricinin *ajan* harness'ında (depoda değil, örnek
+kurulumda `~/.claude/` altında; rules = guide, `codex-review-stop.sh` = sensor), hem *uygulama* mimarisinde (AGENTS.md = guide, **ArchUnit**
 (Java'da mimari kuralları test olarak yazmayı sağlayan kütüphane) ile yazılmış **`MimariTestleri`**
 = sensor: katman yönünü model değil, derleme zorlar).
 
@@ -495,8 +495,8 @@ yargılayan bir model bile değil, bir fonksiyondur.
 
 Bu depodan gerçek vaka: `MimariTestleri` katman kuralı, katmanlardan biri **boş** kalırsa (örneğin
 paket yeniden adlandırılınca) sessizce geçiyordu ("sıfır sınıf = sıfır ihlal"). Kontrol yeşildi ama
-kırılması gereken durumda kırılmıyordu. Düzeltme (commit `3816c30`, `withOptionalLayers(false)`)
-kayıp bir katmanı build'i kırmızı yapan bir hataya çevirdi; böylece kanıtın kendisi kanıtlanmış oldu.
+kırılması gereken durumda kırılmıyordu. Düzeltme (herkese açık geçmişten önceki eski geçmişte kalan bir commit; bugünkü kodda
+`MimariTestleri.java` içindeki `withOptionalLayers(false)` satırı) kayıp bir katmanı build'i kırmızı yapan bir hataya çevirdi; böylece kanıtın kendisi kanıtlanmış oldu.
 
 > *Şerh:* Bu bölümün dayandığı dersler kapı fikrini "Anthropic 2026 Hybrid Norm" diye bir **etiketle**
 > ve "specsmaxxing" adlı bir kapsam-kayması anekdotunun **rakamlarıyla** destekliyor; ilki için
@@ -525,7 +525,7 @@ Bu depodaki bugünkü durum, dürüstçe:
 - Ajan harness'ının kullanıcı düzeyi hook'ları depo dışında, kullanıcının ana dizinindeki harness
   yapılandırmasında durur ve oradaki ayar dosyasında kayıtlıdır. Bu yol, proje görevinin
   dokunacağı yerde değildir ama aynı kullanıcı yetkisiyle çalışan bir ajan için ulaşılmaz da değildir.
-- Kuralın kendisi meşru olarak değişebilir (`3816c30` gibi); bu bir **insan kararıdır** ve kendi
+- Kuralın kendisi meşru olarak değişebilir (yukarıdaki `withOptionalLayers(false)` düzeltmesi gibi); bu bir **insan kararıdır** ve kendi
   commit'inde, gerekçesiyle gelir. Doğal sonraki adım, §5.1'in diliyle: bu yolları kapsam
   sözleşmesinin **yasaklı** desenlerine koymak (görev "mimari kuralı değiştir" değilse, ona dokunan
   diff otomatik olarak engellenir) ve bu dosyaların hash (özet değeri) karşılaştırmasını yapmak. Ayrıntısı

@@ -14,7 +14,7 @@ Bugün haftanın dört parçasını tek bir sisteme bağlayacaksın: **Advice Pr
 - **Minimum viable agreement (asgari yeterli hizalama):** herkesin her konuda anlaşması değil, birlikte çalışmayı mümkün kılacak **en az** ortak karar. Fazlası bürokrasi, azı kaostur.
 - **Ajan kararı:** bir ajan "şu kütüphaneyi ekleyelim", "bu mantığı service'e koyalım" dediğinde aslında bir mimari karar önermiş olur; üstelik genellikle en kısa yolu seçerek. Kararı **sen** verirsin; ajan uygular.
 
-Ajanlar için kural değişmez, sadece süreç somutlaşır. Ajanın önerdiği karar için de (1) etkilenenlere ve uzmana danışılmalı (pratikte bu, kararın insan gözünden geçmesi ve gerekirse forumda konuşulması demektir); (2) karar ADR'ye yazılmalı; (3) radardaki halkalara uyulmalı: Hold'daki bir teknolojiyi ajan "pratik" diye geri getiremez.
+Ajanlar için kural değişmez, sadece süreç somutlaşır. Ajanın önerdiği karar için de (1) etkilenenlere ve uzmana danışılmalı (pratikte bu, kararın insan gözünden geçmesi ve gerekirse forumda konuşulması demektir); (2) karar ADR'ye yazılmalı; (3) radardaki halkalara uyulmalı: Caution (eski adıyla Hold) halkasındaki bir teknolojiyi ajan "pratik" diye geri getiremez.
 
 Bir de şu asimetriyi unutma: ajan çok hızlı üretir, ama bağlamı senin kadar taşımaz. Bu yüzden hızın karşılığında **makinenin denetlediği bir sınır** koyarsın: Hafta 9'da yazdığın ArchUnit kuralları, ajanın danışmadan verdiği ve bu kuralları çiğneyen bir kararı kırmızı yanan bir build ile durdurur. Yönetişimin ajan çağındaki hâli budur: insan için yazılı süreç, makine için çalışan kural.
 

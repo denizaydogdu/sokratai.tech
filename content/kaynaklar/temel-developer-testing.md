@@ -20,7 +20,7 @@ değiştirebilmenin sigortasıdır. Bu programda yapay zekâ ajanlarına kod yaz
 geçerli: burada **ajan (agent)**, verilen görevi kendi başına adım adım yürüten yapay zekâ
 programıdır; **harness** ise o ajanı çalıştıran, ona araç ve geri bildirim sağlayan çerçeve
 düzenektir. Bu düzenekte testler ajanın **sensörüdür** (sensor): bir değişikliğin doğru mu
-yanlış mı olduğunu ajana söyleyen geri bildirim kanalıdır. Bu bilgiyi **okunur (legible)**,
+yanlış mı olduğunu ajana söyleyen geri bildirim kanalıdır. Testler bu geri bildirimi **okunur (legible)**,
 yani makinenin anlayacağı biçimde ve **zorlanabilir (enforceable)**, yani test geçmeden
 ilerlenemeyecek biçimde verir.
 
@@ -149,7 +149,7 @@ Onların yerine, aynı arayüzü uygulayan ama test için üretilmiş nesneler k
 ortak adı **test sahtesi ya da test dublörü (test double)**. Ad, sinemadaki dublörden
 gelir: dublör oyuncunun yerine geçer, ama yalnızca o sahne için.
 
-Günlük konuşmada hepsine "mock" denir; oysa beşi farklı işler yapar ve sınavda ayrımı
+Günlük konuşmada hepsine "mock" denir; oysa beşi farklı işler yapar ve mülakatlarda ayrımı
 sorulur:
 
 - **Dummy:** Hiç kullanılmayan, sadece parametre listesini doldurmak için verilen nesne.

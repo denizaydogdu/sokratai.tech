@@ -50,7 +50,9 @@ sonraki ajan onu çoğaltır. Sapma budur ve sessizce büyür.
 Aynı kural bu projede iki hâlde durur. Tabela hâli `AGENTS.md`'deki "types → config → repo → service →
 ai → web katman yönüne uy" cümlesidir; ajan unutursa `web/ProgramController` içine doğrudan bir
 `repo/IlerlemeRepo` çağrısı girer ve kontrolden geçer. Çit hâli `MimariTestleri` içindeki
-`katman_kurali`'dır; aynı ihlal `./mvnw verify` sırasında kırmızı yanar ve kod birleştirilemez.
+`katman_kurali`'dır; aynı ihlal `./mvnw verify` sırasında kırmızı yanar. Proje kuralı "birleştirmeden önce verify yeşil"
+olduğu için kod birleştirilemez (bu depoda CI yok, kuralı geliştirici uygular; bir CI hattı bu adımı
+otomatik kapıya çevirir).
 **Kural değişmedi, denetleyici değişti.** İnsan denetleyici ölçeklenmez: 10 PR'a bakarsın, 100 PR'a
 bakamazsın. Makine her satıra her seferinde aynı titizlikle bakar.
 
@@ -124,7 +126,7 @@ araçtan ayırmaktır:
 | `forbidden` | `noClasses()...dependOnClassesThat()` | Belirli bir bağımlılığın hiç olmaması |
 | `independence` | dilimlerin birbirine değmemesi | Kardeş modüllerin birbirine dokunmaması |
 
-İki araç da aynı üç şeyi yapar: kuralı koda çevirir, CI'da bloklar, ihlali isimle raporlar. Bir fark
+İki araç da aynı üç şeyi yapar: kuralı koda çevirir, CI'da (her değişiklikte testleri otomatik koşan sistem) bloklar, ihlali isimle raporlar. Bir fark
 not etmeye değer: ArchUnit derlenmiş sınıflara bakar, import-linter kaynaktaki `import` satırlarına.
 Dinamik yüklemeyle kaçış mümkündür. Mekanik kural kod incelemesinin yerine değil, ona ek olarak kurulur.
 

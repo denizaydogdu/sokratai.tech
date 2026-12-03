@@ -157,7 +157,7 @@ tehdit modelleme eğitimindeki tablodan alındı:
 | T | Kurcalama (tampering) | Bütünlük (integrity) | Veri ya da kod yolda veya depoda değiştirilebilir mi? | TLS, imza ya da özet, girdi doğrulama, CSRF koruması |
 | R | İnkâr (repudiation) | İnkâr edilemezlik (non-repudiation) | Biri "bunu ben yapmadım" diyebilir mi, aksini kanıtlayabilir misin? | Denetim kaydı (audit log), zaman damgası, kaydın korunması |
 | I | Bilgi ifşası (information disclosure) | Gizlilik (confidentiality) | Görmemesi gereken biri veriyi görebilir mi? | Şifreleme, erişim kontrolü, iç ayrıntı vermeyen hata mesajı, log maskeleme |
-| D | Hizmet engelleme (denial of service) | Erişilebilirlik (availability) | Sistem yavaşlatılabilir ya da durdurulabilir mi? | Hız sınırı (rate limit), girdi boyutu sınırı, zaman aşımı, kota |
+| D | Hizmet engelleme (denial of service) | Kullanılabilirlik (availability) | Sistem yavaşlatılabilir ya da durdurulabilir mi? | Hız sınırı (rate limit), girdi boyutu sınırı, zaman aşımı, kota |
 | E | Yetki yükseltme (elevation of privilege) | Yetkilendirme (authorization) | Biri yetkisi olmayan bir işi yapabilir mi? | En az yetki, sunucuda yetki kontrolü, kapalı varsayılanlar |
 
 Bazı kaynaklar S için "özgünlük" (authenticity) der. İkisi aynı soruya bakar: karşındaki gerçekten iddia
@@ -725,7 +725,7 @@ taslak yazar, farklı bir model bağımsız inceler, insan kararları verir ve y
 3. Dış varlık, süreç, veri deposu, veri akışı, güven sınırı. Sınırda güven, sahiplik ya da yetki değişir;
    bir tarafın varsayımı öteki tarafta geçmez, doğrulama orada yapılır. GS1: internetten sunucuya (TLS).
    GS2: Docker ağı (Traefik'ten uygulamaya, komşu konteyner). GS3: üçüncü taraf (OpenRouter).
-4. S kimlik doğrulama, T bütünlük, R inkâr edilemezlik, I gizlilik, D erişilebilirlik, E yetkilendirme.
+4. S kimlik doğrulama, T bütünlük, R inkâr edilemezlik, I gizlilik, D kullanılabilirlik, E yetkilendirme.
 5. T, I ve D. Log "kim ne yaptı" sorusunun kanıtıdır; silinir ya da değiştirilirse inkâr mümkün olur.
 6. Azalt, ortadan kaldır, devret, kabul et. Yazılı ve tetik koşullu ise karar, yazılmamışsa unutulmuş
    risk. Kabul: `__Host-` öneki (tech-debt #19). Ortadan kaldırma: sohbet dışı AI uçlarının sitede hiç

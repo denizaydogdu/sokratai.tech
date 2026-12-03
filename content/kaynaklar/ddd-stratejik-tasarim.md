@@ -9,12 +9,12 @@ etiketler: 6,9
 ### Bu metin ne anlatıyor?
 Büyük bir yazılımda en pahalı hata çoğu zaman yanlış teknoloji değil, **yanlış çizilmiş sınırdır**.
 Domain-Driven Design (DDD: yazılımı işin kendi diline ve kurallarına göre modelleme yaklaşımı) bu
-soruna iki düzeyde bakar. Taktik tasarım bir modelin içini (varlık, değer nesnesi, aggregate) kurar.
+soruna iki düzeyde bakar. Taktik tasarım bir modelin içini (varlık, değer nesnesi, aggregate: birlikte tutarlı tutulan nesne kümesi) kurar.
 **Stratejik tasarım** ise daha önce gelen soruyu sorar: hangi modeller var, nerede biter, birbirleriyle
 nasıl konuşur ve paranı hangisine yatırmalısın? Bu metin stratejik tasarımın dört aracını anlatıyor:
 **her yerde geçerli dil** (ubiquitous language), **alt-domain** türleri (subdomain: çekirdek,
 destekleyici, jenerik), **sınırlı bağlam** (bounded context) ve bağlamlar arası ilişkileri gösteren
-**bağlam haritası** (context map) ile onun sekiz ilişki deseni (OHS ve PL ayrı sayılır) ve dokuzuncu
+**bağlam haritası** (context map) ile onun sekiz ilişki deseni (§5'teki tablo) ve dokuzuncu
 olarak büyük çamur topu. Sonra üç bağlantı kuruyor: sınırlı bağlamın neden otomatik olarak bir
 mikroservis olmadığı (Hafta 6), her bağlamın neden kendi altıgeni olduğu (Hafta 9) ve açık bağlam sınırlarının bir AI ajanına (agent) neden doğrudan yaradığı.
 

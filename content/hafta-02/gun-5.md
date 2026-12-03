@@ -28,7 +28,7 @@ Buradan iki pratik kural çıkar:
 - **"Belgeyi sonra güncellerim."** Sonra gelmez. Kural: belgeyi bozan değişiklikle **aynı** commit'te düzelt. Ayrı bir iş olarak planlanan doküman güncellemesi hiç yapılmaz.
 - **Doğrulayamadığın bayat belgeyi silmek yerine "biraz düzeltmek".** Emin olmadığın bir belgeyi silmek, yanlış bırakmaktan iyidir. Boşluk dürüsttür; yanlış bilgi değildir.
 - **Bahçıvanlığı gönüllülüğe bırakmak.** Takvimde bunun için ayrılmış bir zaman yoksa ritüel sayılmaz. Sabit 30 dakikalık haftalık tur, ayda bir yapılacak "büyük temizlik" girişiminden çok daha fazla iş görür, çünkü büyük temizlik hiç başlamaz.
-- **Yalnız insan turu kurmak.** İnsanın yaptığı tur sorunu bulur, düzeltmeyi ajan yapar. Taramayı ve düzeltme önerisini otomatikleştirdiğin ölçüde ritüel yaşamaya devam eder.
+- **Yalnız insan turu kurmak.** Her şeyi insan yaparsa tur zamanla aksar. Doğru iş bölümü şudur: haftalık turda insan sorunu bulur, düzeltmeyi ajan yapar. Taramayı ve düzeltme önerisini ne kadar otomatikleştirirsen ritüel o kadar uzun yaşar.
 
 ### Görevlere geçmeden önce
 İlk görev bilerek küçüktür: bu haftanın bütün kazanımını koruyan şey kurduğun yapı değil, o yapıya **düzenli olarak dokunmayı sürdürmen**. Takvime konmayan bakım yapılmaz. İkinci görev haftanın kavramlarını ölçer: quiz'de yanlış yaptığın soru, hangi günü tekrar okuman gerektiğini söyler.

@@ -29,7 +29,7 @@ başvuru metni olarak bir araya getiriyor: iki yasa, mimari karakteristikler (ni
 modülerlik (cohesion · coupling · connascence) ve uygunluk fonksiyonu (fitness function).
 
 ## 1. İki yasa
-FoSA 2e'nin başlangıç noktası iki cümleye sığar. Birincisi: **"Yazılım mimarisindeki her
+Haftanın kitabı *Fundamentals of Software Architecture*'ın (FoSA, 2. baskı) başlangıç noktası iki cümleye sığar. Birincisi: **"Yazılım mimarisindeki her
 şey bir trade-off'tur."** Mimarın işi, mükemmel kararı bulmak değil, eldeki koşullarda en az
 kötü olan uzlaşmayı seçmektir. İkincisi: **"Neden, nasıldan önemlidir."** İki mimar aynı
 çözüme (nasıl) varabilir ama biri gerekçesini (neden) bilir. İşte bu yüzden kararlar
@@ -45,7 +45,7 @@ kısaca **nitelik** deniyor; İngilizcede çoğu *-ility* ekiyle bittiği için 
 anılırlar. Üç öbekte toplanır:
 
 - **Operasyonel (çalışma zamanı):** ölçeklenebilirlik (scalability: artan yükü kaldırma),
-  elastikiyet (elasticity), erişilebilirlik (availability: ayakta kalma süresi).
+  elastikiyet (elasticity), kullanılabilirlik (availability: ayakta kalma süresi).
 - **Yapısal (kod / iç düzen):** sürdürülebilirlik (maintainability: değiştirme kolaylığı),
   dağıtılabilirlik (deployability: sık ve düşük riskli dağıtım).
 - **Çapraz kesen (cross-cutting):** güvenlik (security) gibi tek öbeğe sığmayan, sistemin
@@ -93,7 +93,7 @@ Aşağıdaki görsel, tek bir sistem hedefinin etrafındaki nitelikleri ve arala
 ```
 
 ## 3. Modülerlik: cohesion, coupling ve connascence
-İyi bir yapının iki ölçütü vardır. **Yüksek cohesion (bağlılık):** bir modülün içindeki
+İyi bir yapının iki ölçütü vardır. **Yüksek uyum (cohesion):** bir modülün içindeki
 parçalar aynı işe hizmet eder, dağınık değildir. **Düşük coupling (bağlaşım):** modüller
 birbirine az bağlıdır, biri değişince öbürü kolayca kırılmaz. Hedef, ikisini birlikte sağlamaktır.
 
@@ -164,11 +164,11 @@ geçirme adımı).
 
 Bu projedeki **ArchUnit** bir örnektir. ArchUnit, kodun yapısı hakkında kural yazmayı sağlayan
 bir Java test kütüphanesidir: "katman yönü (types → config → repo → service → ai → web)
-bozulmasın" cümlesini çalışan bir teste çevirir. Bu test **CI kapısı** olarak koşar.
-CI (continuous integration / sürekli entegrasyon), her kod gönderiminde testleri otomatik
-çalıştıran sunucu düzenidir; "kapı" ise testler geçmeden değişikliğin ana koda katılamaması
+bozulmasın" cümlesini çalışan bir teste çevirir. Bu test `./mvnw verify` içinde koşar; bir CI hattına (her gönderimde testleri otomatik koşan sunucu düzeni) bağlandığında **CI kapısı** olur.
+CI, continuous integration (sürekli entegrasyon) demektir; "kapı" ise testler geçmeden değişikliğin ana koda katılamaması
 demektir. Kural bozulursa CI derlemesi kırmızı yanar (başarısız olur) ve sapma, değişiklik ana
-koda birleşmeden yakalanır.
+koda birleşmeden yakalanır. (Bu depoda CI hattı yok; aynı işi "birleştirmeden önce `./mvnw verify`
+yeşil olmalı" proje kuralı görür, kapıyı makine değil geliştirici kapatır.)
 
 **Şerh (abartıya karşı):** Uygunluk fonksiyonu sihirli bir kalite ölçeri değildir. Yalnızca
 *senin yazdığın* kuralı ölçer; yazmadığın hiçbir şeyi korumaz. Tüm testlerin yeşil olması

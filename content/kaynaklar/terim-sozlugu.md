@@ -159,6 +159,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Kimlik doğrulama | authentication | Karşıdaki kişinin ya da sistemin gerçekten iddia ettiği kişi olup olmadığını denetlemek. | 4 |
 | Kod incelemesi | code review | Bir değişikliğin birleştirilmeden önce başka biri tarafından okunup değerlendirilmesi. | 12 |
 | Konsensüs | consensus | Bir grubun herkesin onayıyla karar vermesi; dağıtık sistemlerde düğümlerin tek bir değerde anlaşması. | 10 |
+| Kullanılabilirlik | availability | Sistemin istenince çalışır durumda olması; çökme ya da bakım anında da hizmet verebilmesi. | 5 |
 
 ### L
 | Terim | İngilizce | Ne demek? | İlk hafta |
@@ -235,7 +236,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Talimat şişmesi | instruction bloat | Kural dosyasının sürekli büyüyüp sonunda ajanın kuralları göremez hâle gelmesi. | 2 |
 | Tek doğruluk kaynağı | single source of truth | Bir bilginin tek yetkili ve güncel tutulduğu yer. | 2 |
 | Teknik borç | technical debt | Bugün kestirme bir çözüm seçildiği için ileride ödenecek ek düzeltme işi. | 2 |
-| Teknoloji radarı | technology radar | Bir ekibin araç ve teknolojileri benimse, dene, değerlendir ve dikkat (eski adıyla beklet) halkalarına yerleştirdiği harita. | 10 |
+| Teknoloji radarı | technology radar | Bir ekibin araç ve teknolojileri benimse (adopt), dene (trial), araştır (assess) ve dikkat (caution; eski adıyla beklet, hold) halkalarına yerleştirdiği harita. | 10 |
 | Temel model | foundation model | Çok geniş veriyle eğitilip pek çok farklı işe uyarlanabilen büyük model. | 7 |
 | Token | token | Modelin metni işlerken kullandığı küçük parça; ücret ve bağlam sınırı token ile ölçülür. | 7 |
 | Toplu işleme | batch processing | Veriyi geldikçe değil, birikince büyük parçalar hâlinde işlemek. | 8 |

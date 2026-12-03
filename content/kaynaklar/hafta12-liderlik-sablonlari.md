@@ -233,11 +233,6 @@ rakam değil, gözlem olsun: junior kendi gönderdiği kodu anlatabiliyor mu?
 > İpucu: Junior takılınca hemen cevabı verme; önce "sence neden olmuyor, ilk nereye
 > bakarsın?" diye sor. Zorlanma anı öğrenmenin gerçekleştiği andır.
 
-> Hazır başlangıç malzemesi: Junior'ın (ya da ekipteki teknik olmayan birinin) Claude'la HİÇ
-> tanışıklığı yoksa, sıfırdan başlayan Türkçe bir rehber var: bahadir.digital "Yeni Başlayanlar
-> İçin Claude" (17 sayfa, interaktif; kurulumdan prompt temellerine). Sen mimari tarafı öğret,
-> tanışma turunu bu rehbere bırak; mentorluk saatini temellere harcama.
-
 ---
 
 ## 5. Örnek Mimari Kata (RFP)
@@ -337,5 +332,5 @@ savunması.
   choose-the-smallest-testable-slice, 51 write-specifications-that-preserve-judgment, 52
   design-success-metrics; Faz 19 bitirme projeleri 06 (DevOps teşhis ajanı), 09 (kod göçü ajanı),
   16 (issue'dan PR'a ajan), 17 (kişisel AI öğretmen). *Uyarlama notu: çeviri değil sentezdir; ders
-  kodları alınmadı, örnekler bu projenin dosyalarıyla değiştirildi. §10'daki ölçüm örneği dersin
+  kodları alınmadı, örnekler bu projenin dosyalarıyla değiştirildi. §1 şablonunun 10. alanındaki (ölçüm planı) örnek dersin
   kendi örnek eşikleridir; bir hedef değil, biçim örneğidir.*

@@ -22,8 +22,7 @@ Cat Wu ve dış kullanıcılar). Bir mühendislik dokümanı gibi okunmaz; **iki
 > **Sağ göz:** Bu bir **köken mitidir** (satıcının kendi başarı anlatısı). Anlatının yanlılığını gör,
 > "başka türlü olamazdı" diyen kaçınılmazlık hissine kapılma (§4). İki göz aynı anda açık olmalı.
 
-Bu yüzden kaynak metinlerindeki 3 diyagram kuralı burada uygulanmaz (CLAUDE.md istisnası: rapor/soru
-bankası türü metinler diyagramsız kalabilir; bu metin rapor türündendir).
+Bu yüzden metinde yalnız bir diyagram var (rapor türü metinler diyagramsız kalabilir).
 Tek diyagram, yazının görselleştirmeye en uygun fikrini taşır.
 İlgili kaynaklar: [`model-ve-caba.md`](model-ve-caba.md) "model donmuş" der; bu metin o donmuşluğa
 **zaman eksenini** ekler. [`harness-engineering-openai.md`](harness-engineering-openai.md) primitif ve harness
@@ -159,12 +158,12 @@ kendisi taraflı:
 - **"Bir sonraki model için inşa et":** AI Öğretmen'i bugünün modelinin sınırına göre değil, bir üst
   eşiğe göre tasarla. ADR-0003'teki model kademelemesi bu esnekliği zaten sağlıyor. Sokratik tartışma
   bugün orta düzeyde çalışıyorsa bu "yanlış özellik" değil, "erken özellik" olabilir.
-- **Primitif minimalizmi:** MCP araç (tool) sayısını bilinçli olarak 8'de tuttun (bağlam vergisi). Bu,
+- **Primitif minimalizmi:** bu projenin MCP sunucusu (bugün yalnız yerelde çalışır) bilinçli olarak 8 araçla sınırlı tutuldu (bağlam vergisi). Bu,
   Ray'in "read+edit+bash" (oku + düzenle + çalıştır) dersinin senin projendeki karşılığı. Yeni araç eklemeden önce sor: bu bir primitif mi, yoksa var
   olanların kompozisyonu mu?
 - **Tek kişilik ekip + dogfooding** (kendi ürününü her gün kendin kullanmak; "kendi köpek mamanı ye"
   deyiminden)**:** Boris'in "takımı küçük tutmak bizi Claude'u daha çok kullanmaya
-  zorladı, aşırı mühendislikten uzak tuttu" dersi senin durumunla birebir örtüşüyor: kısıt, disiplini
+  zorladı, aşırı mühendislikten uzak tuttu" dersi bu tek geliştiricili projenin durumuyla örtüşüyor: kısıt, disiplini
   zorunlu kılıyor. Bu, Hafta 12'nin liderlik/kaynak yönetimi temasına bağlanır.
 
 ## Öz-sınav (kendini test et)

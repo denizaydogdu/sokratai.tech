@@ -7,7 +7,7 @@ etiketler: 12
 ---
 
 ### Bu metin ne anlatıyor?
-Hafta 12 Gün 5 bitirme projesini (capstone) bir demo olarak değil, bir **karar zinciri** olarak
+Hafta 12 Gün 5'teki ders, bitirme projesini (capstone) bir demo olarak değil, bir **karar zinciri** olarak
 değerlendirir: spec var mı, ADR'de reddedilen seçenek yazılı mı, inceleme yapıldı mı, belgeler güncel mi?
 Bu metin o zinciri gerçek bir örnek üzerinde baştan sona yürütüyor. Örnek, bu sitenin kendi deposu
 SokratAI'da 28 Kasım 2026'da yapılan **Faz 15** işi: belirsiz bir istekle başlıyor, dört yeni çalışma
@@ -381,7 +381,7 @@ belirler. Alttaki şerit dört yolun ortak kuralıdır.
 AGENTS.md'nin "PR / commit kuralları" bölümünde bir OVERRIDE (genel kuralı bilinçli olarak değiştiren
 satır) var: genel ekip standardı güvenlik, dağıtım, Dockerfile ya da migration (veritabanı şema
 değişikliği) içeren değişiklikte ikinci bir **insan** gözden geçirici ister. Bu depoda tek geliştirici
-olduğu için bunun yerine `qa-code-reviewer` ve Codex incelemesi zorunludur ve bulgular push'tan önce
+olduğu için bunun yerine `qa-code-reviewer` (Claude tabanlı inceleme ajanı) ve Codex (OpenAI'ın kodlama ajanı) incelemesi zorunludur ve bulgular push'tan önce
 kapatılır. Gerekçe satırın içinde yazılı. Faz 15'in kod commit'i `docs/SECURITY.md` ve bir ADR'ye
 dokunduğu için bu kural devreye girdi.
 
@@ -423,7 +423,7 @@ Plan 15.5 bulguyu "kullanıcı kararı + ADR/SECURITY kaydı" diye işaretledi; 
 `01242df`'de ADR-0019'un "Sonuçlar" bölümüne girdi ve iyi bir risk kabulünün dört parçasını taşıyor:
 
 1. **Risk:** betik aynı origin'de çalışır, `localStorage` ya da `sessionStorage`'daki anahtarı okuyabilir.
-2. **Gerekçe:** tek üçüncü taraf betik Google'ın kendi etiketi; anahtar kartı harcama limiti öneriyor.
+2. **Gerekçe:** tek üçüncü taraf betik Google'ın kendi etiketi; sayfadaki anahtar kartı ziyaretçiye anahtarına harcama limiti koymasını öneriyor.
 3. **Reddedilen seçenekler:** sohbet açıkken GA'yı yüklememek (kod değişikliği), GA'yı tamamen kapatmak.
 4. **Yeniden açma koşulu:** sayfaya başka bir üçüncü taraf betik (etiket yöneticisi, reklam, sohbet aracı)
    eklenmesi.
@@ -463,7 +463,8 @@ push siteyi kendiliğinden güncellemez. Bu bilinçli bir frendir: yayın anı b
 sonrası plan 15.6 dört kontrolü kaydeder: konteyner sağlıklı, `/api/saglik` 200 (hazırlık yoklaması,
 §10.4), dört yeni sayfa 200 ve her birinde üç SVG, site haritasında 116 adres.
 
-Son sayıyı kendin doğrulayabilirsin ve bu iyi bir alışkanlıktır: ana sayfa (1) + `/dersler` (1) + 12 hafta
+Faz 15 yayınındaki sayıyı kendin hesaplayabilirsin ve bu iyi bir alışkanlıktır (sonraki eklemelerle sayı
+büyüdü; formül aynı, güncel değer `docs/kurulum-site.md` §10.7'de): ana sayfa (1) + `/dersler` (1) + 12 hafta
 + 60 gün + 42 kaynak = 116. Faz 15'ten önce kaynak sayısı 38 iken harita 112 adresti. `docs/kurulum-site.md`
 §10.7 iki sayıyı da yazar: ilk kurulumda 112, Faz 15 yayınında 116 (bu metnin eklenmesiyle 117). Canlı doğrulamada beklenen değeri önceden hesaplamak, "bir sayı
 döndü, demek ki çalışıyor" tuzağından korur.

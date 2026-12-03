@@ -11,7 +11,7 @@ Yapay zekâya sorulan her soru para harcar. Bu metin o parayı anlatıyor: nered
 kullanıcı sayısıyla birlikte büyüyor ve nasıl küçültülür. Asıl iddiası şu: hangi modeli seçtiğin
 sadece bir "kalite" tercihi değil, faturanın nasıl büyüyeceğini belirleyen bir **tasarım** kararıdır.
 Üstelik sonradan düzeltilemeyecek türden bir karar. Sonunda bunu kendi projenin farklı yüzlerinde
-(sunucu anahtarlı web arayüzü, MCP sunucusu ve ziyaretçinin kendi anahtarıyla çalışan site) göreceksin.
+(yerel modda sunucu anahtarıyla çalışan web arayüzü, yalnız yerelde çalışan MCP sunucusu ve ziyaretçinin kendi anahtarıyla çalışan canlı site) göreceksin.
 
 > **Baştan tek terim: token.** Dil modeli metni kelime kelime değil, **token** denen küçük
 > parçalarla işler (bir token kabaca birkaç harf ya da kısa bir kelimedir; Türkçede uzun kelimeler
@@ -46,7 +46,7 @@ gereklidir ama yeterli değildir. Çünkü:
 
 - Aynı işi yapabilen iki model arasında **10-100x maliyet farkı** olabilir. Yetenek ekseninde ikisi de
   "yapabiliyor" kutusuna girer; maliyette ise biri diğerinin katlarca pahalısıdır.
-- Yetenek eksenini tek başına optimize eden ekip, en güçlü modeli seçer ve **ölçekte iflas eder.**
+- Yetenek eksenini tek başına optimize eden ekip, en güçlü modeli seçer ve kullanıcı arttıkça **faturayı taşıyamaz hâle gelebilir.**
 - Maliyet eksenini tek başına optimize eden ekip, en ucuz modeli seçer ve **kalitede iflas eder**:
   ucuz model daha çok deneme/başarısızlık üretirse gerçek maliyet artabilir (§5).
 
@@ -282,7 +282,8 @@ iş bulutta.**
 
 Pratik sonuç: SLM'i **bir karar çerçevesi** olarak kullan (hangi işler küçüğe devredilebilir? veri
 dışarı çıkmamalı mı? gecikme kritik mi?), **yerleşik bir pratik** olarak değil. Bu proje için bugün
-geçerli değil (muhakeme zaten istemcide yapılıyor, §6), ama veri ikametgâhı sorunu olan bir kurumda ilk
+geçerli değil (proje kendi modelini çalıştırmıyor: muhakemeyi OpenRouter'daki modeller ya da MCP'de kullanıcının
+kendi Claude'u yapıyor, §6), ama veri ikametgâhı sorunu olan bir kurumda ilk
 bakacağın eksen budur.
 
 #### 5.2. Üç büyük maliyet kaldıracı daha: önbellek, toplu işleme, yönlendirme
@@ -346,7 +347,7 @@ Beş kaldıracın eşleme tablosu (senaryo sorusu geldiğinde neyin pahalı oldu
 > ⚠️ **Eskime şerhi:** buradaki oranlar ve limitler (≈10x okuma indirimi, birkaç dakikalık varsayılan
 > TTL, işaret sayısı sınırı) **bugünün ürün değerleridir**. Mekanizma kalıcı, sayılar eskir; güncel
 > değeri sağlayıcının dokümanından doğrula. Bu bölümün çekirdeği Claude Certified Architect sınavının
-> topluluk rehberinden (Daron Yöndem) süzülmüştür. Rehber resmî Anthropic dokümanı değildir, ilkeler oradan
+> topluluk rehberinden (Daron Yöndem) süzülmüştür. Rehber resmî Anthropic dokümanı değildir; ilkeler sağlayıcıların kendi dokümanından ayrıca
 > teyitlidir.
 
 Bu projedeki bağ: MCP sunucumuz LLM çağırmadığı için önbellek MCP tarafında konu dışı; ama **web
