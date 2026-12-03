@@ -115,3 +115,24 @@ istediğinden emin değilsen dokunma, not düş.
 
 "Sen" diliyle, kısa ve net. Argo yok; günlük konuşma dili serbest ("test patlar" yerine "test başarısız
 olur" daha açık). Vurgu için büyük harf ve kalın yazı ölçülü kullanılır.
+
+## 6. Anlatım standardı (Faz 18)
+
+Dil doğru olabilir ama anlatım yine kopuk olabilir. Hedef okur: **Java bilen ama yapay zekâ (AI) ile hiç çalışmamış
+geliştirici.** Bir cümleyi bu okur ilk okuyuşta anlamıyorsa düzelt. Yedi sık sorun ve doğru biçimi:
+
+| # | Sorun | Önce | Sonra |
+|---|---|---|---|
+| 1 | **Sorunsuz tanım:** kavram hangi sorunu çözdüğünü söylemiyor | "RAG: soru geldiğinde ilgili belge parçalarını bulup prompt'a eklemek." | "Dil modeli yalnız eğitildiği metinleri bilir; senin belgelerini bilmez. RAG bu boşluğu kapatır: sistem önce belgelerin arasında soruyla ilgili parçaları arar, bulduklarını soruyla birlikte modele verir." |
+| 2 | **Öznesiz ya da sıkıştırılmış cümle:** kim, neyi, nereden yapıyor belli değil | "Düzeltme işini sistemin kendisine yaptırırsın." | "Hataları otomatik kontroller yakalar, ajan da onları kendisi düzeltir." |
+| 3 | **Açıklanmamış terim:** ilk geçişte açıklaması yok | "Örnek: test, derleyici, CI." | "Örnek: test, derleyici, CI (her değişiklikte testleri otomatik çalıştıran sistem)." |
+| 4 | **Kopuk atıf ya da sıra:** önceki haftaya ya da sonraki tanıma yaslanıyor | "Hafta 7'de RAG'ı açık kitap diye duydun." (benzetme yeniden kurulmuyor) | Benzetmeyi bir cümleyle yeniden kur; terimi tanımından önce kullanma ya da yanında kısaca açıkla. |
+| 5 | **Okurun erişemediği örnek:** yalnız yerel modda var, okur göremez ya da deneyemez | "AI Öğretmen sana cevap verirken senin kitap notlarına bakıyor." | "Yerel modda (sitede kapalı): …" diye etiketle; mümkünse okurun deneyebileceği bir örnek ekle. |
+| 6 | **Kötü ya da bulanık örnek:** örnek, anlatmak istediği şeyi bulandırıyor | "'Köpek havladı' ile 'It havladı'" | Aynı anlamı farklı kelimelerle veren açık bir çift: "'Araba bozuldu' ile 'Otomobil arıza yaptı'". |
+| 7 | **Fazla iddia:** "her zaman", "hiçbir koşulda", "tamamen" gibi kanıtsız kesinlik | "Bu özellik uygulamayı hiçbir koşulda bozmaz." | "Bu yedek yol, arama başarısız olsa da uygulamanın çalışmaya devam etmesini sağlar." |
+
+Yeni bir kavram anlatırken sıra: **sorun → nasıl çalışır (özneli, kısa cümle) → gündelik örnek → İngilizce adı ve
+bu programdan bir örnek.** Bir cümlede en fazla bir yeni terim olsun.
+
+Düzeltme hedeflidir: yalnız sorunlu cümleler değişir, doğru olan korunur. Bir dersin anlatım kısmının yarısından
+çoğu sorunluysa o kısım baştan yazılır. Görev listesi, quiz ve §4'teki "dokunulmayacaklar" bu standartta da geçerlidir.
