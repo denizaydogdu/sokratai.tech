@@ -674,6 +674,26 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .kod-kapat { margin-left: 0; align-self: flex-end; }
 @media (max-width: 520px) { .kod-satir { flex-direction: column; } }
 
+/* Hata bildir penceresi (ADR-0023): ilerleme kodu penceresiyle aynı dil */
+.hata-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+.hata-btn:focus-visible, .oku-drawer-hata:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
+.hata-form { display: flex; flex-direction: column; gap: 8px; }
+.hata-form[hidden], .hata-tesekkur[hidden] { display: none; }
+.hata-etiket { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.hata-secim, .hata-metin { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); }
+.hata-metin { resize: vertical; min-height: 110px; }
+.hata-secim:focus-visible, .hata-metin:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 1px; }
+/* bal küpü: ekranda ve ekran okuyucuda yok, klavyeyle de odaklanmaz (tabindex=-1) */
+.hata-bal { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.hata-dugmeler { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.kod-icerik .hata-gizlilik { font-size: 12px; }
+.hata-tesekkur { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.kod-icerik .hata-tesekkur p { font-size: 14.5px; color: var(--green); }
+.oku-drawer-hata { font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink);
+  color: var(--muted); cursor: pointer; margin-right: 6px; white-space: nowrap; }
+.oku-drawer-hata:hover { color: var(--cyan); border-color: var(--cyan); }
+
 /* ---------- Herkese açık, JS'siz ders sayfaları (/dersler, /hafta/…, /kaynak/…; ADR-0020) ---------- */
 .ders-icerik-bag { margin-left: 0; text-decoration: none; }
 .noscript-not { max-width: 860px; margin: 16px auto; }

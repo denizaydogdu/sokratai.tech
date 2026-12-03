@@ -198,6 +198,45 @@
   </div>
 </dialog>
 
+<!-- Hata bildir (yalnız site + SMTP ayarlıyken, ADR-0023): app.js hataBildirKur üst bara düğmeyi ekler ve bu
+     pencereyi açar. Bildirim yalnız metni, bölümü ve sayfayı taşır; "web" alanı botlar için bal küpüdür (görünmez). -->
+<dialog id="hata-dialog" class="kod-dialog hata-dialog" aria-labelledby="hata-baslik">
+  <div class="kod-icerik">
+    <h2 id="hata-baslik">Hata bildir</h2>
+    <form id="hata-form" class="hata-form" novalidate>
+      <p>Yanlış bir bilgi, bozuk bir bağlantı ya da çalışmayan bir şey mi gördün? Kısaca yaz, bize e-postayla ulaşır.</p>
+      <label class="hata-etiket" for="hata-bolum">Nerede?</label>
+      <select id="hata-bolum" name="bolum" class="hata-secim">
+        <option value="ders">Ders metni</option>
+        <option value="gorev">Görev</option>
+        <option value="quiz">Quiz</option>
+        <option value="kaynak">Kaynak metni</option>
+        <option value="atolye">Prompt Atölyesi</option>
+        <option value="kutuphane">Mimarın Kütüphanesi</option>
+        <option value="arayuz">Arayüz ya da teknik sorun</option>
+        <option value="diger">Diğer</option>
+      </select>
+      <label class="hata-etiket" for="hata-metin">Ne gördün?</label>
+      <textarea id="hata-metin" name="metin" class="hata-metin" rows="5" maxlength="2000"
+                placeholder="Örneğin: Hafta 3 Gün 2'deki ikinci paragrafta komutun adı yanlış yazılmış."></textarea>
+      <div class="hata-bal" aria-hidden="true">
+        <label for="hata-web">Web sitesi</label>
+        <input id="hata-web" name="web" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="kod-mesaj hata" id="hata-mesaj" role="alert" hidden></p>
+      <div class="hata-dugmeler">
+        <button class="btn" id="hata-gonder" type="submit">Gönder</button>
+        <button class="btn btn-ikincil" type="button" data-hata-kapat>Vazgeç</button>
+      </div>
+      <p class="hata-gizlilik">Bildirimin yalnız yazdığın metni, seçtiğin bölümü ve bulunduğun sayfayı içerir; adın, e-postan ya da ziyaretçi kimliğin gönderilmez.</p>
+    </form>
+    <section id="hata-tesekkur" class="hata-tesekkur" hidden>
+      <p role="status">Teşekkürler, bildirimin bize ulaştı.</p>
+      <button class="btn" type="button" data-hata-kapat>Kapat</button>
+    </section>
+  </div>
+</dialog>
+
 <div class="layout">
 
   <aside>

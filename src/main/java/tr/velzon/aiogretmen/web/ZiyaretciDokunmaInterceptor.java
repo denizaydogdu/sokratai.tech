@@ -24,6 +24,7 @@ import java.util.Set;
  * ziyaretçi 180 gün temizliğinde "gelmeyen" sayılmasın (son inceleme #3). Statik dosyalar ({@code /api/**} dışı)
  * hiç dokunmaz; GET'teki tazeleme hatası ({@link DataAccessException}) okumayı düşürmez, WARN loglanır.
  * {@code /api/ziyaretci/**} hariç: geri yükleme isteği, terk edilecek eski kimlik için kayıt açmamalı.
+ * {@code POST /api/hata-bildir} hariç (ADR-0023): hata bildirimi ziyaretçi kimliğine bağlı değildir, satır açmaz.
  * {@code GET /api/saglik} ve {@code /api/saglik/canli} ({@link SaglikYolu}, ADR-0018) hariç: sağlık kontrolü veritabanına ziyaretçi yazmaz.
  *
  * <p>Yazma yöntemli her istekte (POST/PUT/DELETE) çalışır — işleyici isteği sonradan reddetse (400/422…) bile.
@@ -49,7 +50,8 @@ public class ZiyaretciDokunmaInterceptor implements HandlerInterceptor, WebMvcCo
 
     @Override
     public void addInterceptors(InterceptorRegistry kayit) {
-        kayit.addInterceptor(this).addPathPatterns("/api/**").excludePathPatterns("/api/ziyaretci/**");
+        kayit.addInterceptor(this).addPathPatterns("/api/**")
+                .excludePathPatterns("/api/ziyaretci/**", HizSiniriInterceptor.HATA_BILDIR_YOLU);
     }
 
     @Override

@@ -45,8 +45,28 @@ app:
       yeni-ziyaretci-saat: ${APP_SITE_HIZ_YENI_ZIYARETCI_SAAT:}   # yeni ziyaretçi / saat / IP
       degerlendirme-dakika: ${APP_SITE_HIZ_DEGERLENDIRME_DAKIKA:} # yaz görevi AI değerlendirmesi / dakika / ziyaretçi (Faz 19)
       cevap-dakika: ${APP_SITE_HIZ_CEVAP_DAKIKA:}                 # yaz görevi cevap kaydı / dakika / ziyaretçi (Faz 19)
+      hata-bildir-saat: ${APP_SITE_HIZ_HATA_BILDIR_SAAT:}         # hata bildirimi / saat / IP (ADR-0023; varsayılan 5)
+  # "Hata bildir" (ADR-0023): ziyaretçinin hata bildirimi düz metin e-postayla gelir. Özellik YALNIZ SMTP ayarları
+  # (aşağıda spring.mail) tamsa açılır; değilse uç 404, ön yüz bağlantıyı göstermez. Boş = config/HataBildirAyarlari
+  # varsayılanı (TEK kaynak: alıcı info@velzon.tr, gönderen "SokratAI <info@velzon.tr>", günlük üst sınır 50).
+  hata-bildir:
+    alici: ${APP_HATA_BILDIR_ALICI:}
+    gonderen: ${APP_HATA_BILDIR_GONDEREN:}
+    gunluk-ust-sinir: ${APP_HATA_BILDIR_GUNLUK_UST_SINIR:}       # tüm site / 24 saat (ortak Gmail kotası)
 
 spring:
+  # SMTP (ADR-0023, Google Workspace: smtp.gmail.com:587, STARTTLS, uygulama şifresi). Bağlantı bilgileri YALNIZ
+  # ortamdan, Spring'in standart adlarıyla: SPRING_MAIL_HOST, SPRING_MAIL_PORT (587), SPRING_MAIL_USERNAME,
+  # SPRING_MAIL_PASSWORD. host BURADA TANIMLANMAZ: boş bir host bile Boot'un JavaMailSender'ını kurardı; ortamda
+  # yoksa gönderici hiç kurulmaz ve özellik kapalı kalır. Şifre hiçbir dosyaya ve loga yazılmaz.
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true   # TLS'siz bağlantıda şifre gönderilmez, gönderim düşer
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   # AI (Faz 10, ADR-0017): sohbet ziyaretçinin KENDİ OpenRouter anahtarıyla (X-OpenRouter-Anahtar başlığı,
   # istek başına). Sunucu anahtarı sitede zorla boş — OPENROUTER_API_KEY ortamda olsa bile kullanılmaz
   # (AiYapilandirma site yolunda bu özelliği zaten okumaz; bu satır ikinci kilit).

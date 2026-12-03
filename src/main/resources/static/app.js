@@ -26,6 +26,7 @@ const durum = {
   kutuphane: null,  // GET /api/kutuphane (Faz 16; bir kez yüklenir, cache)
   mulakatEtkin: false, // GET /api/ozellikler → mulakat (ADR-0011; varsayılan KAPALI — bölüm/kart gizli)
   site: false,      // GET /api/ozellikler → site (ADR-0017): girişsiz site — anahtar kartı, ilerleme kodu, site metinleri
+  hataBildir: false, // GET /api/ozellikler → hataBildir (ADR-0023): yalnız sitede ve SMTP ayarlıyken "Hata bildir" görünür
 };
 
 // ---------- analitik (ADR-0019) ----------
@@ -553,6 +554,13 @@ function okumaDraweriAl() {
   kapat.type = "button";
   kapat.title = "Kapat";
   kapat.addEventListener("click", okumaDraweriKapat);
+  if (durum.hataBildir) { // okunan metinde hata: üst bar panelin arkasında kalır, bildirim buradan da açılır
+    const hata = el("button", "oku-drawer-hata", "🐞 Hata bildir");
+    hata.type = "button";
+    hata.title = "Bu metinde bir hata mı gördün? Bize bildir";
+    hata.addEventListener("click", hataBildirAc);
+    head.appendChild(hata);
+  }
   head.appendChild(kapat);
 
   // "← önceki başlık": metindeki bağlantıyla başka kaynağa geçildiyse önceki okumaya döner (görev bağlamıyla).
@@ -2542,6 +2550,127 @@ function ilerlemeKoduKur() {
   kilavuz.parentNode.insertBefore(geriAcBtn, kilavuz);
 }
 
+// ---------- hata bildir (yalnız site + SMTP ayarlı; ADR-0023) ----------
+// Bildirim yalnız seçilen bölümü, yazılan metni ve uygulamadaki konumu taşır. Ziyaretçi kimliği, anahtar, sohbet
+// gönderilmez (bu bölüm onlara erişmez). Metin DOM'a yalnız textContent/value ile girer.
+const HATA_METIN_EN_AZ = 10;
+const HATA_KISA_MESAJ = "Biraz daha ayrıntı yazar mısın? (en az 10 karakter)";
+
+/** "Nerede?" ön seçimi: açık okuma paneli → kaynak; atölye/kütüphane görünümü; hafta görünümünde yazma ekranı → görev,
+ *  ekranda quiz → quiz, yoksa ders; başka her yerde diğer. */
+function hataBolumuTahmin() {
+  const drawer = document.getElementById("oku-drawer");
+  if (drawer && !drawer.hidden) return "kaynak";
+  if (durum.gorunum === "atolye") return "atolye";
+  if (durum.gorunum === "kutuphane") return "kutuphane";
+  if (durum.gorunum === "program" && durum.detay) {
+    if (document.querySelector("#hafta-paneli .calisma-kart")) return "gorev";
+    const quiz = document.querySelector("#hafta-paneli .quiz");
+    if (quiz) {
+      const r = quiz.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.6 && r.bottom > 0) return "quiz";
+    }
+    return "ders";
+  }
+  return "diger";
+}
+
+/** Uygulamadaki konum: adres yolu + uygulamanın o anki görünümü (?hafta=N&gun=G, ?alan=…, ?kaynak=slug).
+ *  Adres çubuğundaki eski hafta/gün/alan değerleri atılır (gezinme adresi değiştirmez); oauth parametreleri asla gitmez. */
+function hataSayfasi() {
+  // Yalnız uygulamanın kendi konum alanları gönderilir: adres çubuğundaki başka sorgu parametreleri (ör. paylaşılan
+  // bağlantıdaki e-posta/token) e-postaya sızmasın diye adresten HİÇBİR şey kopyalanmaz.
+  const p = new URLSearchParams();
+  if (durum.gorunum === "program" && durum.detay) {
+    p.set("hafta", String(Number(durum.detay.no)));
+    if (durum.acikGun != null) p.set("gun", String(Number(durum.acikGun)));
+  } else if (durum.gorunum === "atolye" || durum.gorunum === "kutuphane") {
+    p.set("alan", durum.gorunum);
+  }
+  const drawer = document.getElementById("oku-drawer");
+  if (drawer && !drawer.hidden && okumaSimdiki && /^[a-z0-9-]{1,100}$/.test(okumaSimdiki.slug || "")) {
+    p.set("kaynak", okumaSimdiki.slug);
+  }
+  const sorgu = p.toString();
+  return (location.pathname + (sorgu ? "?" + sorgu : "")).slice(0, 300);
+}
+
+function hataMesaj(metin) {
+  const m = document.getElementById("hata-mesaj");
+  m.textContent = metin || "";
+  m.hidden = !metin;
+}
+
+/** Pencereyi açar; önceki bildirim gönderildiyse form temizlenir, yarım taslak (Vazgeç) korunur. */
+function hataBildirAc() {
+  const dlg = document.getElementById("hata-dialog");
+  if (!dlg || dlg.open) return;
+  const form = document.getElementById("hata-form");
+  const tesekkur = document.getElementById("hata-tesekkur");
+  if (!tesekkur.hidden) {
+    form.reset();
+    tesekkur.hidden = true;
+  }
+  form.hidden = false;
+  hataMesaj("");
+  document.getElementById("hata-gonder").disabled = false;
+  document.getElementById("hata-bolum").value = hataBolumuTahmin();
+  dlg.showModal();
+  document.getElementById("hata-metin").focus();
+}
+
+/** Üst bara "🐞 Hata bildir" düğmesini ekler ve pencerenin olaylarını bağlar (yalnız bayrak açıkken çağrılır). */
+function hataBildirKur() {
+  const dlg = document.getElementById("hata-dialog");
+  const kilavuz = document.getElementById("kilavuz-ac");
+  if (!dlg || !kilavuz || document.getElementById("hata-ac")) return;
+  const form = document.getElementById("hata-form");
+  const tesekkur = document.getElementById("hata-tesekkur");
+  const bolum = document.getElementById("hata-bolum");
+  const metin = document.getElementById("hata-metin");
+  const web = document.getElementById("hata-web");
+  const gonderBtn = document.getElementById("hata-gonder");
+
+  const btn = el("button", "sifirla-btn hata-btn", "🐞 Hata bildir");
+  btn.id = "hata-ac";
+  btn.type = "button";
+  btn.title = "Yanlış bir bilgi ya da çalışmayan bir şey mi gördün? Bize bildir";
+  btn.addEventListener("click", hataBildirAc);
+  kilavuz.parentNode.insertBefore(btn, kilavuz);
+
+  // Escape yalnız bu pencereyi kapatsın (doğal davranış); arkadaki okuma paneli de kapanmasın
+  dlg.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); });
+  dlg.querySelectorAll("[data-hata-kapat]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+  metin.addEventListener("input", () => {
+    if (metin.value.trim().length >= HATA_METIN_EN_AZ) hataMesaj("");
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (gonderBtn.disabled) return;
+    const yazi = metin.value.trim();
+    if (yazi.length < HATA_METIN_EN_AZ) {
+      hataMesaj(HATA_KISA_MESAJ);
+      metin.focus();
+      return;
+    }
+    gonderBtn.disabled = true;
+    hataMesaj("");
+    try {
+      await api("/api/hata-bildir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bolum: bolum.value, sayfa: hataSayfasi(), metin: yazi, web: web.value }),
+      }, 60000); // sunucudaki en kötü SMTP süresinden (5 sn bağlantı + ~8 komut × 5 sn) uzun: yinelenen bildirim olmasın
+      form.hidden = true;
+      tesekkur.hidden = false;
+      tesekkur.querySelector("button").focus();
+    } catch (h) {
+      hataMesaj(h.message);
+      gonderBtn.disabled = false;
+    }
+  });
+}
+
 /** Kılavuzdaki moda özgü paragraflar: sitede yerel-mod metni (rapor, AI değerlendirme) gizlenir, site metni açılır. */
 function moduMetinleriUygula(site) {
   document.querySelectorAll("[data-yalniz-yerel]").forEach((e) => { e.hidden = site; });
@@ -2666,6 +2795,8 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
     if (oauthHata && !durum.site) mesajEkle("sistem", oauthHata); // anahtar kartı yok → panelde tek satır
     sifirlaButonuEkle();
     if (durum.site) ilerlemeKoduKur();
+    durum.hataBildir = durum.site && oz.hataBildir === true;
+    if (durum.hataBildir) hataBildirKur();
     const bag = derinBag(); // herkese açık ders sayfasından gelindiyse (?hafta=N&gun=G) o hafta/gün açılır
     if (bag) {
       await haftaSec(bag.hafta); // kilit mantığı aynen: kilitli hafta = yalnız önizleme

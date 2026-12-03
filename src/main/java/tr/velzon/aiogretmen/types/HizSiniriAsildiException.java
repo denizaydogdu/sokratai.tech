@@ -11,7 +11,12 @@ public class HizSiniriAsildiException extends RuntimeException {
     private final long beklemeSaniye;
 
     public HizSiniriAsildiException(long beklemeSaniye) {
-        super(MESAJ);
+        this(beklemeSaniye, MESAJ);
+    }
+
+    /** Özel Türkçe mesajlı sınır (ör. hata bildiriminin günlük üst sınırı, ADR-0023). */
+    public HizSiniriAsildiException(long beklemeSaniye, String mesaj) {
+        super(mesaj);
         this.beklemeSaniye = Math.max(1, beklemeSaniye);
     }
 

@@ -126,17 +126,20 @@ public record SiteAyarlari(@DefaultValue List<String> izinliOriginler,
      * @param yeniZiyaretciSaat  yeni ziyaretçi satırı / saat / IP
      * @param degerlendirmeDakika yaz görevi AI değerlendirmesi / dakika / ziyaretçi (Faz 19, ADR-0022)
      * @param cevapDakika        yaz görevi cevap kaydı / dakika / ziyaretçi (Faz 19, ADR-0022)
+     * @param hataBildirSaat     hata bildirimi / saat / IP (ADR-0023; tüm sitenin günlük üst sınırı ayrıca
+     *                           {@link HataBildirAyarlari#gunlukUstSinir()})
      */
     public record Hiz(@DefaultValue("60") Integer yazmaDakika,
                       @DefaultValue("20") Integer sohbetDakika,
                       @DefaultValue("10") Integer geriYukleSaat,
                       @DefaultValue("20") Integer yeniZiyaretciSaat,
                       @DefaultValue("5") Integer degerlendirmeDakika,
-                      @DefaultValue("30") Integer cevapDakika) {
+                      @DefaultValue("30") Integer cevapDakika,
+                      @DefaultValue("5") Integer hataBildirSaat) {
 
         public Hiz {
             for (Integer deger : new Integer[]{yazmaDakika, sohbetDakika, geriYukleSaat, yeniZiyaretciSaat,
-                    degerlendirmeDakika, cevapDakika}) {
+                    degerlendirmeDakika, cevapDakika, hataBildirSaat}) {
                 if (deger == null || deger < 1) {
                     throw new IllegalArgumentException("app.site.hiz.* sınırları en az 1 olmalı");
                 }

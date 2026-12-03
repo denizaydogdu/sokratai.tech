@@ -1326,6 +1326,106 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
+    // ---------- Hata bildir (ADR-0023) ----------
+
+    static final String HATA_KISA_MESAJ = "Biraz daha ayrıntı yazar mısın? (en az 10 karakter)";
+    static final String HATA_TESEKKUR = "Teşekkürler, bildirimin bize ulaştı.";
+
+    /** Sunucuda SMTP ayarlı gibi: yalnız {@code hataBildir} bayrağı taklit edilir (gerçek sitede bayrak false). */
+    private void hataBildirAcikTaklit() {
+        sayfa.route(Pattern.compile(".*/api/ozellikler$"), r -> r.fulfill(new Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json")
+                .setBody("{\"site\":true,\"sunucuAi\":false,\"mulakat\":false,\"hataBildir\":true}")));
+    }
+
+    private boolean hataPenceresiAcik() {
+        return (Boolean) sayfa.evaluate("() => document.getElementById('hata-dialog').open");
+    }
+
+    /** Test sunucusunda SMTP ayarı yok → bayrak false → üst barda düğme hiç yok, pencere açılmaz. */
+    @Test
+    void hataBildirKapaliykenDugmeYok() {
+        anaSayfa("/");
+        sayfa.waitForSelector("#kod-ac"); // site düğmeleri eklendi (karar verildi)
+        assertThat(sayfa.locator("#hata-ac").count()).isZero();
+        assertThat(hataPenceresiAcik()).isFalse();
+        assertThat(yerelIstekler).noneMatch(r -> r.url().endsWith("/api/hata-bildir"));
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Açıkken: gün görünümünde "Ders metni" ön seçili; kısa metin istemcide uyarılır (istek yok); sunucu hatası pencerede
+     *  görünür ve Gönder yeniden açılır; başarıda teşekkür metni gelir. Gönderilen sayfa uygulamanın konumudur. */
+    @Test
+    void hataBildirPenceresiOnSecerUyarirVeGonderir() throws Exception {
+        hataBildirAcikTaklit();
+        AtomicReference<String> giden = new AtomicReference<>();
+        java.util.concurrent.atomic.AtomicInteger istekSayisi = new java.util.concurrent.atomic.AtomicInteger();
+        sayfa.route(Pattern.compile(".*/api/hata-bildir$"), r -> {
+            int n = istekSayisi.incrementAndGet();
+            giden.set(r.request().postData());
+            if (n == 1) {
+                r.fulfill(new Route.FulfillOptions().setStatus(503).setContentType("application/json").setBody(
+                        "{\"hata\":\"Bildirim şu an gönderilemedi, biraz sonra yeniden dene.\","
+                                + "\"detay\":\"Bildirim şu an gönderilemedi, biraz sonra yeniden dene.\"}"));
+            } else {
+                r.fulfill(new Route.FulfillOptions().setStatus(202).setContentType("application/json")
+                        .setBody("{\"durum\":\"alindi\"}"));
+            }
+        });
+        anaSayfa("/?hafta=1&gun=1&email=gizli%40ornek.com&token=abc"); // adresteki yabancı parametre e-postaya gitmez
+        sayfa.waitForSelector(".day[data-gun=\"1\"].open");
+        sayfa.click("#hata-ac");
+        assertThat(hataPenceresiAcik()).isTrue();
+        assertThat(sayfa.inputValue("#hata-bolum")).isEqualTo("ders");
+        assertThat((Boolean) sayfa.evaluate("() => document.activeElement.id === 'hata-metin'")).isTrue();
+
+        sayfa.fill("#hata-metin", "kısa");
+        sayfa.click("#hata-gonder");
+        assertThat(sayfa.textContent("#hata-mesaj")).isEqualTo(HATA_KISA_MESAJ);
+        assertThat(istekSayisi.get()).as("kısa metin sunucuya gitmez").isZero();
+
+        String metin = "Hafta 1 Gün 1'deki ikinci paragrafta komutun adı yanlış yazılmış.";
+        sayfa.fill("#hata-metin", metin);
+        sayfa.click("#hata-gonder");
+        sayfa.waitForFunction("() => document.getElementById('hata-mesaj').textContent.includes('gönderilemedi')");
+        assertThat(sayfa.isEnabled("#hata-gonder")).as("hatadan sonra yeniden denenebilir").isTrue();
+        assertThat(sayfa.locator("#hata-form").isVisible()).isTrue();
+
+        sayfa.click("#hata-gonder");
+        sayfa.locator("#hata-tesekkur").waitFor();
+        assertThat(sayfa.textContent("#hata-tesekkur p").strip()).isEqualTo(HATA_TESEKKUR);
+        assertThat(sayfa.locator("#hata-form").isVisible()).isFalse();
+        Map<String, Object> govde = new com.fasterxml.jackson.databind.ObjectMapper().readValue(giden.get(),
+                new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() { });
+        assertThat(govde.get("bolum")).isEqualTo("ders");
+        assertThat(govde.get("sayfa")).isEqualTo("/?hafta=1&gun=1");
+        assertThat(govde.get("metin")).isEqualTo(metin);
+        assertThat(govde.get("web")).isEqualTo("");
+        assertThat(govde.keySet()).containsExactlyInAnyOrder("bolum", "sayfa", "metin", "web");
+
+        sayfa.click("#hata-tesekkur button");
+        assertThat(hataPenceresiAcik()).isFalse();
+        // taklit 503'ün tarayıcı kaydı beklenir; başka hata (pageerror dahil) olmamalı
+        assertThat(konsolHatalari).allMatch(m -> m.startsWith("Failed to load resource") && m.contains("503"));
+    }
+
+    /** Atölye görünümünde "Prompt Atölyesi" ön seçili; Escape pencereyi kapatır; bal küpü klavyeyle odaklanmaz. */
+    @Test
+    void hataBildirAtolyedeOnSecerVeEscapeIleKapanir() {
+        hataBildirAcikTaklit();
+        anaSayfa("/");
+        atolyeAc();
+        sayfa.click("#hata-ac");
+        assertThat(hataPenceresiAcik()).isTrue();
+        assertThat(sayfa.inputValue("#hata-bolum")).isEqualTo("atolye");
+        assertThat(sayfa.getAttribute("#hata-web", "tabindex")).isEqualTo("-1");
+        assertThat((Boolean) sayfa.evaluate("() => document.getElementById('hata-web').getBoundingClientRect().right <= 0"))
+                .as("bal küpü ekranın dışında").isTrue();
+        sayfa.keyboard().press("Escape");
+        assertThat(hataPenceresiAcik()).isFalse();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
     // ---------- yardımcılar ----------
 
     private static Map<String, String> sorgu(String url) {

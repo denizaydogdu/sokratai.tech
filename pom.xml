@@ -94,6 +94,13 @@
             <artifactId>spring-boot-starter-data-jdbc</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+            <!-- "Hata bildir" (ADR-0023): ziyaretçinin hata bildirimi düz metin e-postayla gelir. Sürüm Spring Boot
+                 parent'tan. JavaMailSender yalnız spring.mail.host (ortamda SPRING_MAIL_HOST) verilince kurulur;
+                 yoksa özellik kapalıdır, açılış etkilenmez. -->
+        </dependency>
+        <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>

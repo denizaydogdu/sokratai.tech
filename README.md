@@ -592,7 +592,7 @@ Adım adım kurulum, güncelleme, yedekleme/geri yükleme, ziyaretçi verisi sil
 7. **nginx + TLS:** `deploy/nginx-site.conf.ornek` (http → https, HSTS, `X-Forwarded-*` başlıkları,
    180 sn okuma zaman aşımı) + certbot sertifikası.
 8. **Sağlık kontrolü:** kök adres 200; `__Host-aio_ziyaretci` ve `__Host-XSRF-TOKEN` çerezleri `Secure`;
-   `/api/ozellikler` → `{"mulakat":false,"site":true,"sunucuAi":false}`; bir görevi işaretle → ilerleme
+   `/api/ozellikler` → `{"mulakat":false,"site":true,"sunucuAi":false,"hataBildir":false}`; bir görevi işaretle → ilerleme
    kodunu başka tarayıcıda geri yükle.
 
 #### Dokploy ile (Docker + Traefik, ADR-0018)
@@ -892,6 +892,11 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 | POST | `/api/gorev/cevap` | "Kaydet ve işaretle": cevabı saklar (görev başına tek satır), görevi tamamlar; YZ yok. Gövde `{hafta, gun, gorevIndex, icerik}`; boş/20 000 karakterden uzun 400, müfredatta olmayan görev 404 |
 | POST | `/api/gorev/cevap/degerlendir` | Aynı gövde; `X-OpenRouter-Anahtar` ŞART (yoksa 400 `ANAHTAR_GEREKLI`, YZ çağrılmaz). Cevabı saklar, rubrikle değerlendirir (görev metni müfredattan), görevi tamamlar: `{degerlendirme, tamamlandi}` |
 
+### Hata bildir (`HataBildirController`, yalnız site, ADR-0023)
+| Metot | Yol | Amaç |
+|---|---|---|
+| POST | `/api/hata-bildir` | Ziyaretçinin hata bildirimini düz metin e-postayla iletir: `{bolum, sayfa, metin, web}` → 202 `{durum: "alindi"}`. `bolum` izin listesi (`ders, gorev, quiz, kaynak, atolye, kutuphane, arayuz, diger`), `sayfa` `/` ile başlar (en çok 300), `metin` 10-2000 karakter; geçersizse 400. `web` bal küpü: doluysa 202 ama e-posta yok. SMTP ayarı (`SPRING_MAIL_HOST/USERNAME/PASSWORD`) yoksa 404 ve `/api/ozellikler` `hataBildir: false`. IP başına 5/saat, tüm site 24 saatte 50 (429); gönderim hatası 503 |
+
 ### YZ öğretmen (`OgretmenController`)
 | Metot | Yol | Amaç |
 |---|---|---|
@@ -942,7 +947,7 @@ curl -s -X POST http://127.0.0.1:8090/api/kitap-notu/goruntu \
 ### Diğer
 | Metot | Yol | Amaç |
 |---|---|---|
-| GET | `/api/ozellikler` | Özellik bayrakları `{mulakat, site, sunucuAi}`. Yerel: `{"mulakat": true/false, "site": false, "sunucuAi": <sunucu anahtarı var mı>}` · Site: `{"mulakat": false, "site": true, "sunucuAi": false}` |
+| GET | `/api/ozellikler` | Özellik bayrakları `{mulakat, site, sunucuAi, hataBildir}`. Yerel: `{"mulakat": true/false, "site": false, "sunucuAi": <sunucu anahtarı var mı>, "hataBildir": false}` · Site: `{"mulakat": false, "site": true, "sunucuAi": false, "hataBildir": <SMTP ayarlı mı, ADR-0023>}` |
 | — | `/api/mulakat/**` | Yalnız yerel modda ve `app.mulakat.etkin=true` iken kayıtlıdır |
 
 ### Girdi sınırları ve hata kodları

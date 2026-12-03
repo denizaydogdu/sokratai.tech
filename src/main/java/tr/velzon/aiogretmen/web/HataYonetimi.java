@@ -19,6 +19,7 @@ import tr.velzon.aiogretmen.types.AiDevreDisiException;
 import tr.velzon.aiogretmen.types.AiSaglayiciException;
 import tr.velzon.aiogretmen.types.AnahtarBicimiException;
 import tr.velzon.aiogretmen.types.AnahtarGerekliException;
+import tr.velzon.aiogretmen.types.BildirimGonderilemediException;
 import tr.velzon.aiogretmen.types.BulunamadiException;
 import tr.velzon.aiogretmen.types.HizSiniriAsildiException;
 import tr.velzon.aiogretmen.types.IlerlemeKoduBulunamadiException;
@@ -61,6 +62,13 @@ public class HataYonetimi {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(e.beklemeSaniye()))
                 .body(Map.of("hata", e.getMessage()));
+    }
+
+    /** Hata bildirimi e-postası gönderilemedi (ADR-0023): sabit Türkçe metin; SMTP ayrıntısı yalnız logda (serviste). */
+    @ExceptionHandler(BildirimGonderilemediException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public Map<String, String> bildirimGonderilemedi(BildirimGonderilemediException e) {
+        return Map.of("hata", e.getMessage(), "detay", e.getMessage());
     }
 
     /** Jackson'ın ham mesajı Java sınıf adları taşır — kullanıcıya sabit Türkçe metin, ayrıntı logda. */
@@ -190,6 +198,10 @@ public class HataYonetimi {
                     e.toString());
             govde.put("hata", "Geçersiz istek");
             govde.put("detay", "İstek işlenemedi (HTTP " + durum.value() + "). Sayfayı yenileyip tekrar dene.");
+        }
+        // ErrorResponse'un başlıkları (ör. 405 → Allow, 415 → Accept) korunur: istemci desteklenen yöntemi görür.
+        if (e instanceof ErrorResponse er) {
+            er.getHeaders().forEach((ad, degerler) -> degerler.forEach(d -> yanit.addHeader(ad, d)));
         }
         if (sayfaIstegi(istek)) {
             yanit.sendError(durum.value()); // tarayıcı: Türkçe hata sayfası (static/error/*.html)

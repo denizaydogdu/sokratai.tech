@@ -59,10 +59,14 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
     static final Duration YENI_ZIYARETCI_PENCERE = Duration.ofHours(1);
     static final Duration DEGERLENDIRME_PENCERE = Duration.ofMinutes(1);
     static final Duration CEVAP_PENCERE = Duration.ofMinutes(1);
+    static final Duration HATA_BILDIR_PENCERE = Duration.ofHours(1);
 
     /** Faz 19 (ADR-0022): yaz görevi cevap kaydı ve AI değerlendirmesi (ayrı kovalar, ziyaretçi başına). */
     static final String CEVAP_YOLU = "/api/gorev/cevap";
     static final String DEGERLENDIRME_YOLU = "/api/gorev/cevap/degerlendir";
+
+    /** ADR-0023: hata bildirimi IP başına sayılır (ziyaretçi kimliği istenmez); yeni ziyaretçi kovasına girmez. */
+    static final String HATA_BILDIR_YOLU = "/api/hata-bildir";
 
     private static final Set<String> YAZMA_YONTEMLERI = Set.of("POST", "PUT", "DELETE");
 
@@ -105,7 +109,8 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
         List<Kova> kovalar = new ArrayList<>(4);
         kovalar.add(new Kova("yaz|" + ip, sinirlar.yazmaDakika(), YAZMA_PENCERE));
         // Geri yükleme eski kimlik için kayıt açmaz (dokunma interceptor'ı da /api/ziyaretci/**'yi atlar).
-        if (kimlik != null && !yol.startsWith("/api/ziyaretci/")
+        // hata bildirimi ziyaretçi satırı açmaz (ZiyaretciDokunmaInterceptor dışı) → "yeni ziyaretçi" sayılmaz
+        if (kimlik != null && !yol.startsWith("/api/ziyaretci/") && !HATA_BILDIR_YOLU.equals(yol)
                 && !ziyaretciService.varMi(ZiyaretciKullaniciBaglami.ONEK + kimlik)) {
             kovalar.add(new Kova("yeni|" + ip, sinirlar.yeniZiyaretciSaat(), YENI_ZIYARETCI_PENCERE));
         }
@@ -118,6 +123,9 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
         if (post && DEGERLENDIRME_YOLU.equals(yol) && kimlik != null) {
             kovalar.add(new Kova("degerlendir|" + ZiyaretciKullaniciBaglami.ONEK + kimlik,
                     sinirlar.degerlendirmeDakika(), DEGERLENDIRME_PENCERE));
+        }
+        if (post && HATA_BILDIR_YOLU.equals(yol)) {
+            kovalar.add(new Kova("hata|" + ip, sinirlar.hataBildirSaat(), HATA_BILDIR_PENCERE));
         }
         if (post && "/api/ziyaretci/geri-yukle".equals(yol)) {
             kovalar.add(new Kova("geri|" + ip, sinirlar.geriYukleSaat(), GERI_YUKLE_PENCERE));

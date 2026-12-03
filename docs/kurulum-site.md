@@ -280,7 +280,8 @@ Sitede kota yok; AI maliyeti ziyaretçinin kendi anahtarına yazılır. Ziyaret�
 ### 7.6 Hız sınırları (bilgi)
 Aşımda 429 Türkçe mesaj döner: yazan istekler IP başına 60/dk, sohbet ziyaretçi başına 20/dk, ilerleme kodu
 geri yükleme IP başına 10/saat, yeni ziyaretçi IP başına 20/saat, yaz görevi AI değerlendirmesi ziyaretçi başına 5/dk,
-yaz görevi cevap kaydı ziyaretçi başına 30/dk (varsayılanlar; son ikisi Faz 19, ADR-0022). Sayaçlar bellekte; restart
+yaz görevi cevap kaydı ziyaretçi başına 30/dk (son ikisi Faz 19, ADR-0022), hata bildirimi IP başına 5/saat ve tüm
+site için 24 saatte 50 (ADR-0023; varsayılanlar). Sayaçlar bellekte; restart
 sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanır (sonra `systemctl restart`):
 
 | Değişken | Varsayılan | Anlamı |
@@ -291,11 +292,38 @@ sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanı
 | `APP_SITE_HIZ_YENI_ZIYARETCI_SAAT` | 20 | yeni ziyaretçi / saat / IP |
 | `APP_SITE_HIZ_DEGERLENDIRME_DAKIKA` | 5 | yaz görevi AI değerlendirmesi / dakika / ziyaretçi (Faz 19) |
 | `APP_SITE_HIZ_CEVAP_DAKIKA` | 30 | yaz görevi cevap kaydı / dakika / ziyaretçi (Faz 19) |
+| `APP_SITE_HIZ_HATA_BILDIR_SAAT` | 5 | hata bildirimi / saat / IP (ADR-0023) |
+| `APP_HATA_BILDIR_GUNLUK_UST_SINIR` | 50 | hata bildirimi / 24 saat / tüm site; aşımda 429 "Bugün çok sayıda hata bildirimi geldi…" (ortak posta kotasını korur, ADR-0023) |
 
 **Tek NAT arkasında sınıf/ofis:** herkes aynı genel IP'den gelir, IP başına sınırlar bütün sınıfa paylaşılır
 (ör. 30 kişilik sınıf ilk derste 20 yeni ziyaretçiden sonra 429 alır). Böyle bir kullanım bekleniyorsa
 `APP_SITE_HIZ_YENI_ZIYARETCI_SAAT` (ör. 60) ve `APP_SITE_HIZ_YAZMA_DAKIKA` (ör. 300) yükseltilir; sohbet sınırı
 ziyaretçi başına olduğundan etkilenmez. Değerler en az 1 olmalı (yoksa uygulama açılmaz).
+
+### 7.7 Hata bildirimi e-postası (isteğe bağlı, ADR-0023)
+
+> **Ön koşul:** `/gizlilik` sayfasında "Hata bildirimi" bölümü yayında olmadan SMTP değişkenlerini girme (e-posta
+> Google Workspace üzerinden, Türkiye dışında da işlenebilir; ziyaretçiye önceden söylenmeli).
+
+Ziyaretçi üst bardaki **🐞 Hata bildir** düğmesiyle (okuma panelinde de var) kısa bir bildirim yazar; bildirim düz metin
+e-postayla gelir. E-postada yalnız seçilen bölüm, uygulamadaki sayfa, UTC zaman ve ziyaretçinin metni vardır; ziyaretçi
+kimliği, IP, çerez, tarayıcı bilgisi yoktur. Özellik **yalnız** aşağıdaki üç SMTP değişkeni de doluysa açılır; biri
+eksikse `POST /api/hata-bildir` 404 döner, `/api/ozellikler` `hataBildir: false` verir ve düğme görünmez (site yine açılır).
+
+| Değişken | Değer |
+|---|---|
+| `SPRING_MAIL_HOST` | `smtp.gmail.com` (Google Workspace) |
+| `SPRING_MAIL_PORT` | `587` (STARTTLS; uygulama STARTTLS'i ZORUNLU tutar, TLS'siz bağlantıda gönderim düşer) |
+| `SPRING_MAIL_USERNAME` | gönderen Workspace hesabının adresi |
+| `SPRING_MAIL_PASSWORD` | o hesabın **uygulama şifresi** (2 adımlı doğrulama açık olmalı; hesap şifresi değil). Hiçbir dosyaya, loga, vault'a yazılmaz |
+| `APP_HATA_BILDIR_ALICI` | İsteğe bağlı; varsayılan `info@velzon.tr` |
+| `APP_HATA_BILDIR_GONDEREN` | İsteğe bağlı; varsayılan `SokratAI <info@velzon.tr>`. SMTP hesabının adresi ya da takma adı olmalı |
+| `APP_HATA_BILDIR_GUNLUK_UST_SINIR` | İsteğe bağlı; varsayılan `50` (§7.6) |
+
+Biçimi bozuk alıcı/gönderen adresi uygulamayı açtırmaz (fail-fast). Zaman aşımları: bağlantı, okuma ve yazma 5 sn (istemci 60 sn bekler)
+(`application-site.yml`). Gönderim düşerse ziyaretçi 503 "Bildirim şu an gönderilemedi, biraz sonra yeniden dene." görür;
+logda `HataBildirimService` satırı SMTP hatasını yazar (ziyaretçinin metni loglanmaz). Doğrulama: `curl -s
+https://<alan-adi>/api/ozellikler` → `"hataBildir":true`, sonra uygulamadan kısa bir deneme bildirimi gönder.
 
 ## 8. Sorun giderme
 
@@ -373,6 +401,8 @@ servisinin **dış portunu yayınlama**. Tablolar uygulamanın ilk açılışın
 | `APP_SITE_GUVENLI_CEREZ` | `true` |
 | `APP_SITE_GUVENILIR_VEKIL` | Traefik konteynerinin IP'si/alt ağı (Java regex) — §10.5 |
 | `APP_SITE_HIZ_*`, `APP_SITE_DB_HAVUZ` | İsteğe bağlı (§7.6) |
+| `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` / `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | İsteğe bağlı: "Hata bildir" e-postası (Google Workspace `smtp.gmail.com`, `587`, uygulama şifresi); üçü (host, kullanıcı, şifre) yoksa özellik kapalı (§7.7, ADR-0023) |
+| `APP_HATA_BILDIR_ALICI` / `APP_HATA_BILDIR_GONDEREN` / `APP_HATA_BILDIR_GUNLUK_UST_SINIR` | İsteğe bağlı; varsayılan `info@velzon.tr` / `SokratAI <info@velzon.tr>` / `50` (§7.7) |
 | `APP_SITE_DB_BAGLANTI_ZAMAN_ASIMI_MS` | İsteğe bağlı; varsayılan `5000` (Hikari bağlantı bekleme, ms) — §10.4 sağlık kontrolü |
 | `APP_SITE_TEMEL_URL` | İsteğe bağlı: `https://<alan-adi>` (şema dahil, yol yok) — canonical, `og:url`, `robots.txt` Sitemap satırı, `sitemap.xml`; boşsa bunlar yok (§10.7) |
 | `APP_SITE_GA_OLCUM_KIMLIGI` | İsteğe bağlı: GA4 ölçüm kimliği `G-XXXXXXXXXX`; boş = analitik tamamen kapalı, biçim dışı = boş + WARN (§10.7, ADR-0019) |

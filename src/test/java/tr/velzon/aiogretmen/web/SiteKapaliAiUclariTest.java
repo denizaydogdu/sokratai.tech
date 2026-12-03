@@ -82,6 +82,11 @@ class SiteKapaliAiUclariTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.site").value(true))
                 .andExpect(jsonPath("$.sunucuAi").value(false))
-                .andExpect(jsonPath("$.kullanici").doesNotExist());
+                .andExpect(jsonPath("$.kullanici").doesNotExist())
+                // ADR-0023: SMTP ayarı (SPRING_MAIL_*) yok → "Hata bildir" kapalı, site yine açılır
+                .andExpect(jsonPath("$.hataBildir").value(false));
+        mvc.perform(post("/api/hata-bildir").with(adres()).with(xsrf()).contentType("application/json")
+                        .content("{\"bolum\":\"ders\",\"sayfa\":\"/\",\"metin\":\"yeterince uzun bir metin\"}"))
+                .andExpect(status().isNotFound());
     }
 }

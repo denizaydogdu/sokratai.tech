@@ -51,7 +51,9 @@ class OzellikControllerTest {
                 .andExpect(jsonPath("$.sunucuAi").value(true))
                 .andExpect(jsonPath("$.site").value(false))
                 .andExpect(jsonPath("$.kullanici").doesNotExist())
-                .andExpect(jsonPath("$.gaOlcumKimligi").doesNotExist());
+                .andExpect(jsonPath("$.gaOlcumKimligi").doesNotExist())
+                // ADR-0023: "Hata bildir" yalnız sitede; yerelde bayrak her zaman false
+                .andExpect(jsonPath("$.hataBildir").value(false));
     }
 
     @Test

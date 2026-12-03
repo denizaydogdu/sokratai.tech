@@ -28,7 +28,7 @@ class SiteAyarlariTest {
     @Test
     void ayarYoksaVarsayilanlar() {
         calistirici.run(b -> assertThat(b.getBean(SiteAyarlari.class).hiz())
-                .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 20, 5, 30)));
+                .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 20, 5, 30, 5)));
     }
 
     /** yml'deki {@code ${APP_SITE_HIZ_…:}} ortam değişkeni yoksa boş dize üretir → @DefaultValue. */
@@ -36,9 +36,10 @@ class SiteAyarlariTest {
     void bosDegerVarsayilanaDuser() {
         calistirici.withPropertyValues("app.site.hiz.yazma-dakika=", "app.site.hiz.sohbet-dakika=",
                         "app.site.hiz.geri-yukle-saat=", "app.site.hiz.yeni-ziyaretci-saat=7",
-                        "app.site.hiz.degerlendirme-dakika=", "app.site.hiz.cevap-dakika=12")
+                        "app.site.hiz.degerlendirme-dakika=", "app.site.hiz.cevap-dakika=12",
+                        "app.site.hiz.hata-bildir-saat=")
                 .run(b -> assertThat(b.getBean(SiteAyarlari.class).hiz())
-                        .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 7, 5, 12)));
+                        .isEqualTo(new SiteAyarlari.Hiz(60, 20, 10, 7, 5, 12, 5)));
     }
 
     @Test

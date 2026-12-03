@@ -41,6 +41,11 @@ types → config → repo → service → ai → web
   Sohbet dışındaki tek site AI yolu `POST /api/gorev/cevap/degerlendir` (`service.GorevDegerlendirmeService` →
   `DegerlendirmeService` rubriği), yalnız ziyaretçi anahtarıyla. Atölye metni `AtolyeKatalogService.gorunum()` ile
   sunucuda `MarkdownCizici` üzerinden güvenli HTML (giriş bloğu dahil); MCP ham katalogu kullanır.
+- **Hata bildir (ADR-0023, yalnız `site`, isteğe bağlı):** `web.HataBildirController` → `service.HataBildirimService`
+  (`JavaMailSender`, `ObjectProvider` ile; Boot yalnız `SPRING_MAIL_HOST` verilince kurar) düz metin e-posta gönderir.
+  Host + kullanıcı + şifre tamsa açık, yoksa uç 404 ve `/api/ozellikler` `hataBildir: false`. Konu yalnız
+  `types.HataBolumu` izin listesinden; ziyaretçi kimliği/IP e-postaya girmez, uç ziyaretçi satırı açmaz. IP kovası
+  `HizSiniriInterceptor`'da, tüm site günlük üst sınırı serviste (`HizSiniri`); ayarlar `config.HataBildirAyarlari`.
 - **Dağıtım (Faz 11, ADR-0018):** `site` profili canlıda **sokratai.tech** olarak Hostinger VPS üzerinde Dokploy
   (Docker konteyneri + Traefik/TLS + Dokploy PostgreSQL, kalıcı `/app/data`) ile çalışır; konteyner içinde
   `0.0.0.0:8090`, host portu yayınlanmaz. Canlılık ucu `GET /api/saglik/canli` (Docker `HEALTHCHECK`, DB'siz), hazırlık/izleme

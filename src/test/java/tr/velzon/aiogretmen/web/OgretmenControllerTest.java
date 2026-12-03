@@ -195,6 +195,15 @@ class OgretmenControllerTest {
 
     // ---- Genel hata işleyici: istisna mesajı (sunucu yolu vb.) istemciye SIZMAZ ----
 
+    /** 405 gibi Spring durum istisnalarının başlıkları korunur: Allow başlığı istemciye ulaşır. */
+    @Test
+    void yontemDesteklenmezseAllowBasligiKorunur() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/sohbet"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Allow", org.hamcrest.Matchers.containsString("POST")));
+    }
+
     @Test
     void beklenmeyenHataIcDetayiSizdirmaz() throws Exception {
         when(sohbetService.mesajGonder(anyInt(), any(), anyString()))
