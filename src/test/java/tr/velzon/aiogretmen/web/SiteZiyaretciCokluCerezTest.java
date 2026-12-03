@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tr.velzon.aiogretmen.config.SiteGuvenlikYapilandirma;
 import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 import tr.velzon.aiogretmen.config.ZiyaretciKullaniciBaglami;
 
@@ -21,7 +22,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Faz 11 güvenlik notu (ADR-0018 §Güvenlik notu): aynı adla FARKLI değerli birden çok {@code aio_ziyaretci} çerezi,
+ * Faz 11 güvenlik notu (ADR-0018 §Güvenlik notu): aynı adla FARKLI değerli birden çok ziyaretçi çerezi
+ * (bu bağlam {@code guvenli-cerez=true}: {@code __Host-aio_ziyaretci}),
  * kardeş alt alan adından ana alan adına yerleştirilmiş bir çerez olabilir (kimlik sabitleme). Filtre hiçbirine
  * güvenmez: yeni kimlik üretip yazar, veri o yeni kimliğe gider. Aynı değerin tekrarı tek çerez sayılır.
  *
@@ -57,17 +59,17 @@ class SiteZiyaretciCokluCerezTest {
 
     @Test
     void farkliDegerliCokluCerezdeHicbirineGuvenilmez() throws Exception {
-        String xsrf = setCookieDegeri(mvc.perform(get("/")).andReturn(), "XSRF-TOKEN");
+        String xsrf = setCookieDegeri(mvc.perform(get("/")).andReturn(), SiteGuvenlikYapilandirma.CSRF_CEREZ_GUVENLI);
 
         MvcResult r = mvc.perform(post("/api/gorev/durum")
-                        .cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_A), new Cookie(ZiyaretciCerezi.AD, CEREZ_B),
-                                new Cookie("XSRF-TOKEN", xsrf))
+                        .cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_A), new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_B),
+                                new Cookie(SiteGuvenlikYapilandirma.CSRF_CEREZ_GUVENLI, xsrf))
                         .header("X-XSRF-TOKEN", xsrf)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}"))
                 .andExpect(status().isOk()).andReturn();
 
-        String yeni = setCookieDegeri(r, ZiyaretciCerezi.AD);
+        String yeni = setCookieDegeri(r, ZiyaretciCerezi.AD_GUVENLI);
         assertThat(ZiyaretciCerezi.gecerliMi(yeni)).isTrue();
         assertThat(yeni).isNotIn(CEREZ_A, CEREZ_B);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM gorev_ilerleme WHERE kullanici_id = ?", Integer.class,
@@ -82,9 +84,9 @@ class SiteZiyaretciCokluCerezTest {
     @Test
     void ayniDegerliTekrarliCerezKimligiKorur() throws Exception {
         MvcResult r = mvc.perform(get("/api/program")
-                        .cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_TEKRAR), new Cookie(ZiyaretciCerezi.AD, CEREZ_TEKRAR)))
+                        .cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_TEKRAR), new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_TEKRAR)))
                 .andExpect(status().isOk()).andReturn();
 
-        assertThat(setCookieDegeri(r, ZiyaretciCerezi.AD)).isEqualTo(CEREZ_TEKRAR);
+        assertThat(setCookieDegeri(r, ZiyaretciCerezi.AD_GUVENLI)).isEqualTo(CEREZ_TEKRAR);
     }
 }

@@ -40,7 +40,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -172,7 +172,7 @@ class SiteSohbetAnahtarTest {
         var istek = post("/api/sohbet").with(r -> {
                     r.setRemoteAddr(ip);
                     return r;
-                }).with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, cerez))
+                }).with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, cerez))
                 .contentType(MediaType.APPLICATION_JSON).content(MESAJ);
         if (anahtar != null) {
             istek.header("X-OpenRouter-Anahtar", anahtar);

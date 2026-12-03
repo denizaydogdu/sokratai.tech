@@ -13,6 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tr.velzon.aiogretmen.config.SiteGuvenlikYapilandirma;
 import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 import tr.velzon.aiogretmen.config.ZiyaretciKullaniciBaglami;
 import tr.velzon.aiogretmen.service.ZiyaretciService;
@@ -20,7 +21,6 @@ import tr.velzon.aiogretmen.service.ZiyaretciService;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,15 +30,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 
 /**
- * Faz 10 (ADR-0017): girişsiz site — her ziyaretçi rastgele {@code aio_ziyaretci} çereziyle tanınır.
+ * Faz 10 (ADR-0017): girişsiz site — her ziyaretçi rastgele ziyaretçi çereziyle tanınır (bu bağlam
+ * {@code guvenli-cerez=true}: {@code __Host-aio_ziyaretci}).
  * Giriş/yönlendirme yok, oturum ({@code JSESSIONID}) yok; CSRF korunur; veri çerez kimliğine göre ayrışır.
  *
  * <p>CSRF: {@code SecurityMockMvcRequestPostProcessors.csrf()} BURADA KULLANILMAZ — paylaşılan {@code CsrfFilter}'ın
  * deposunu kalıcı olarak oturum tabanlı {@code HttpSessionCsrfTokenRepository}'ye çevirir; bağlam önbellekte
- * yaşadığı için sonraki testlerde (sıraya bağlı) oturum açılır, {@code XSRF-TOKEN} çerezi yazılmaz. Yerine gerçek
- * çift gönderim: {@code XSRF-TOKEN} çerezi + aynı değerli {@code X-XSRF-TOKEN} başlığı ({@link #xsrf()}).
+ * yaşadığı için sonraki testlerde (sıraya bağlı) oturum açılır, CSRF çerezi yazılmaz. Yerine gerçek çift gönderim:
+ * ortak {@code config/SiteCsrfTestYardimcisi#xsrf()} (CSRF çerezi + aynı değerli {@code X-XSRF-TOKEN} başlığı).
  */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:siteziyaretci;DB_CLOSE_DELAY=-1",
@@ -58,7 +60,6 @@ class SiteZiyaretciKimlikTest {
     private static final String CEREZ_C = "CCCCCCCCCCCCCCCCCCCC_-";
     private static final String CEREZ_OKUYAN = "OOOOOOOOOOOOOOOOOOOOOo";
     private static final String CEREZ_YOK = "OOOOOOOOOOOOOOOOOOOOOy";
-    private static final String XSRF_TOKEN = "test-xsrf-token-0123456789";
 
     @Autowired
     MockMvc mvc;
@@ -74,8 +75,8 @@ class SiteZiyaretciKimlikTest {
     }
 
     private static String ziyaretciCerezi(MvcResult r) {
-        List<String> cerezler = setCookie(r, ZiyaretciCerezi.AD);
-        assertThat(cerezler).as("aio_ziyaretci çerezi yazılmalı").hasSize(1);
+        List<String> cerezler = setCookie(r, ZiyaretciCerezi.AD_GUVENLI);
+        assertThat(cerezler).as("__Host-aio_ziyaretci çerezi yazılmalı").hasSize(1);
         return cerezler.get(0);
     }
 
@@ -93,9 +94,40 @@ class SiteZiyaretciKimlikTest {
                 .contains("Path=/");
     }
 
+    /**
+     * Borç #19 (ADR-0018 eki 2026-12-03): canlı modda ({@code guvenli-cerez=true}) iki çerez de {@code __Host-}
+     * önekli; MockMvc isteği http olsa da Secure koşulsuz, Path=/, Domain yok. Eski adlar yazılmaz.
+     */
+    @Test
+    void guvenliModdaIkiCerezDeHostOnekli() throws Exception {
+        MvcResult r = mvc.perform(get("/")).andExpect(status().isOk()).andReturn();
+
+        String ziyaretci = ziyaretciCerezi(r);
+        assertThat(ziyaretci).startsWith("__Host-aio_ziyaretci=").contains("; Secure").contains("; Path=/")
+                .doesNotContainIgnoringCase("Domain");
+        List<String> csrf = setCookie(r, SiteGuvenlikYapilandirma.CSRF_CEREZ_GUVENLI);
+        assertThat(csrf).as("__Host-XSRF-TOKEN yazılmalı").hasSize(1);
+        // SameSite MockMvc'de görünmez (çerez nesnesi olarak yazılır); gerçek Tomcat'te: SiteHostCerezTest
+        assertThat(csrf.get(0)).contains("; Secure").contains("; Path=/")
+                .doesNotContainIgnoringCase("Domain").doesNotContainIgnoringCase("HttpOnly");
+        assertThat(setCookie(r, "aio_ziyaretci")).isEmpty();
+        assertThat(setCookie(r, "XSRF-TOKEN")).isEmpty();
+    }
+
+    /** Canlı modda eski adlı CSRF çerezi geçmez (yeni token verilir; ön yüz önce __Host- adını okur). */
+    @Test
+    void guvenliModdaEskiAdliCsrfCereziReddedilir() throws Exception {
+        MvcResult r = mvc.perform(post("/api/gorev/durum").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_CSRF))
+                        .with(xsrf(false)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":2,\"tamamlandi\":true}"))
+                .andExpect(status().isForbidden()).andReturn();
+        assertThat(setCookie(r, SiteGuvenlikYapilandirma.CSRF_CEREZ_GUVENLI)).as("403 yanıtı yeni token yazar")
+                .hasSize(1);
+    }
+
     @Test
     void gecersizCerezYenisiyleDegisir() throws Exception {
-        MvcResult r = mvc.perform(get("/api/program").cookie(new Cookie(ZiyaretciCerezi.AD, "../../x")))
+        MvcResult r = mvc.perform(get("/api/program").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, "../../x")))
                 .andExpect(status().isOk()).andReturn();
 
         String yeni = deger(ziyaretciCerezi(r));
@@ -105,7 +137,7 @@ class SiteZiyaretciKimlikTest {
 
     @Test
     void gecerliCerezAynenYenilenir() throws Exception {
-        MvcResult r = mvc.perform(get("/api/program").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_A)))
+        MvcResult r = mvc.perform(get("/api/program").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_A)))
                 .andExpect(status().isOk()).andReturn();
 
         assertThat(deger(ziyaretciCerezi(r))).isEqualTo(CEREZ_A); // kaydırmalı ömür: aynı kimlik, yeni Max-Age
@@ -124,8 +156,8 @@ class SiteZiyaretciKimlikTest {
     /** Başarısızlık ölçütü: aynı çerez aynı kullanıcı; A, B'nin verisini görmemeli (SiteKimlikTest'ten taşındı). */
     @Test
     void ayniCerezAyniKullanici() throws Exception {
-        Cookie a = new Cookie(ZiyaretciCerezi.AD, CEREZ_IZOLE_A);
-        Cookie b = new Cookie(ZiyaretciCerezi.AD, CEREZ_IZOLE_B);
+        Cookie a = new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_IZOLE_A);
+        Cookie b = new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_IZOLE_B);
 
         // A: görev işaretler, quiz kaydeder, sohbet geçmişi olur
         mvc.perform(post("/api/gorev/durum").cookie(a).with(xsrf()).contentType(MediaType.APPLICATION_JSON)
@@ -161,7 +193,7 @@ class SiteZiyaretciKimlikTest {
 
     @Test
     void ozelliklerSiteModunuSoylerKimligiSizdirmaz() throws Exception {
-        mvc.perform(get("/api/ozellikler").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_C)))
+        mvc.perform(get("/api/ozellikler").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_C)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.site").value(true))
                 .andExpect(jsonPath("$.kullanici").doesNotExist())
@@ -170,7 +202,7 @@ class SiteZiyaretciKimlikTest {
 
     @Test
     void csrfsizYazmaReddedilir() throws Exception {
-        mvc.perform(post("/api/gorev/durum").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_CSRF))
+        mvc.perform(post("/api/gorev/durum").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_CSRF))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":1,\"tamamlandi\":true}"))
                 .andExpect(status().isForbidden());
@@ -188,9 +220,9 @@ class SiteZiyaretciKimlikTest {
         Timestamp eski = Timestamp.from(Instant.now().minus(Duration.ofDays(100)));
         jdbc.update("INSERT INTO ziyaretci (id, olusturma, son_gorulme) VALUES (?, ?, ?)", okuyan, eski, eski);
 
-        mvc.perform(get("/api/program").with(ip()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_OKUYAN)))
+        mvc.perform(get("/api/program").with(ip()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_OKUYAN)))
                 .andExpect(status().isOk());
-        mvc.perform(get("/api/program").with(ip()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_YOK)))
+        mvc.perform(get("/api/program").with(ip()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_YOK)))
                 .andExpect(status().isOk());
 
         Instant son = jdbc.queryForObject("SELECT son_gorulme FROM ziyaretci WHERE id = ?", Timestamp.class, okuyan)
@@ -205,20 +237,8 @@ class SiteZiyaretciKimlikTest {
     void getTazelemeHatasiOkumayiDusurmez() throws Exception {
         doThrow(new DataAccessResourceFailureException("db yok")).when(ziyaretciService).tazele(anyString());
 
-        mvc.perform(get("/api/program").with(ip()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ_OKUYAN)))
+        mvc.perform(get("/api/program").with(ip()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ_OKUYAN)))
                 .andExpect(status().isOk());
-    }
-
-    /** Sitenin gerçek CSRF yolu: çerezdeki token başlıkta aynen geri gelir (düz işleyici, CookieCsrfTokenRepository). */
-    private static RequestPostProcessor xsrf() {
-        return r -> {
-            Cookie[] eski = r.getCookies() == null ? new Cookie[0] : r.getCookies();
-            Cookie[] yeni = Arrays.copyOf(eski, eski.length + 1);
-            yeni[eski.length] = new Cookie("XSRF-TOKEN", XSRF_TOKEN);
-            r.setCookies(yeni);
-            r.addHeader("X-XSRF-TOKEN", XSRF_TOKEN);
-            return r;
-        };
     }
 
     private static RequestPostProcessor ip() {

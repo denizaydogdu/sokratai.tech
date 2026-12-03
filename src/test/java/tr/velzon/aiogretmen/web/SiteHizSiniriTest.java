@@ -15,7 +15,7 @@ import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 import tr.velzon.aiogretmen.service.HizSiniri;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -57,8 +57,8 @@ class SiteHizSiniriTest {
     }
 
     private MvcResult gorev(String adres, String cerez) throws Exception {
-        return mvc.perform(post("/api/gorev/durum").with(ip(adres)).cookie(new Cookie(ZiyaretciCerezi.AD, cerez))
-                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(GOREV)).andReturn();
+        return mvc.perform(post("/api/gorev/durum").with(ip(adres)).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, cerez))
+                .with(xsrf()).contentType(MediaType.APPLICATION_JSON).content(GOREV)).andReturn();
     }
 
     @Test
@@ -81,8 +81,8 @@ class SiteHizSiniriTest {
     void reddedilenGeriYukleYazmaKovasiniTuketmez() throws Exception {
         for (int i = 1; i <= 50; i++) {   // 10 izinli (422) + 40 reddedilen (429)
             MvcResult r = mvc.perform(post("/api/ziyaretci/geri-yukle").with(ip("10.0.8.1"))
-                    .cookie(new Cookie(ZiyaretciCerezi.AD, "KKKKKKKKKKKKKKKKKKKKKa"))
-                    .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                    .cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, "KKKKKKKKKKKKKKKKKKKKKa"))
+                    .with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"kod\":\"NNNNNNNNNNNNNNNNNNNNNa\"}")).andReturn();
             assertThat(r.getResponse().getStatus()).as("geri-yükle " + i).isEqualTo(i <= 10 ? 422 : 429);
             if (i > 10) {
@@ -104,8 +104,8 @@ class SiteHizSiniriTest {
         String cerez = "SSSSSSSSSSSSSSSSSSSSSa";
         MvcResult son = null;
         for (int i = 1; i <= 21; i++) {
-            son = mvc.perform(post("/api/sohbet").with(ip("10.0.2.1")).cookie(new Cookie(ZiyaretciCerezi.AD, cerez))
-                    .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            son = mvc.perform(post("/api/sohbet").with(ip("10.0.2.1")).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, cerez))
+                    .with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"hafta\":1,\"mesaj\":\"merhaba\"}")).andReturn();
             if (i <= 20) {
                 assertThat(son.getResponse().getStatus()).as("istek " + i).isNotEqualTo(429);
@@ -120,8 +120,8 @@ class SiteHizSiniriTest {
         MvcResult son = null;
         for (int i = 1; i <= 11; i++) {
             son = mvc.perform(post("/api/ziyaretci/geri-yukle").with(ip("10.0.3.1"))
-                    .cookie(new Cookie(ZiyaretciCerezi.AD, "GGGGGGGGGGGGGGGGGGGGGa"))
-                    .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                    .cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, "GGGGGGGGGGGGGGGGGGGGGa"))
+                    .with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"kod\":\"NNNNNNNNNNNNNNNNNNNNNa\"}")).andReturn();
             if (i <= 10) {
                 assertThat(son.getResponse().getStatus()).as("istek " + i).isEqualTo(422);
@@ -152,7 +152,7 @@ class SiteHizSiniriTest {
         int once = hizSiniri.anahtarSayisi();
 
         MvcResult r = mvc.perform(post("/api/sohbet").with(ip("10.0.6.1"))
-                .cookie(new Cookie(ZiyaretciCerezi.AD, kimlik('R', 99))).with(csrf())
+                .cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, kimlik('R', 99))).with(xsrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"hafta\":1,\"mesaj\":\"m\"}")).andReturn();
 
         assertThat(r.getResponse().getStatus()).isEqualTo(429);
@@ -166,7 +166,7 @@ class SiteHizSiniriTest {
     @Test
     void yuzdeKodluSohbetYoluIsleyiciyeUlasmaz() throws Exception {
         MvcResult r = mvc.perform(post("/api/%73ohbet").with(ip("10.0.7.1"))
-                .cookie(new Cookie(ZiyaretciCerezi.AD, "EEEEEEEEEEEEEEEEEEEEEa")).with(csrf())
+                .cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, "EEEEEEEEEEEEEEEEEEEEEa")).with(xsrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"hafta\":1,\"mesaj\":\"m\"}")).andReturn();
 
         assertThat(r.getResponse().getStatus()).isEqualTo(400);

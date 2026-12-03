@@ -1,4 +1,5 @@
-# Girişsiz çok ziyaretçili eğitim sitesi profili (Faz 10, ADR-0017) — kimlik: ziyaretçi çerezi (aio_ziyaretci).
+# Girişsiz çok ziyaretçili eğitim sitesi profili (Faz 10, ADR-0017) — kimlik: ziyaretçi çerezi (__Host-aio_ziyaretci;
+# yerel http denemesinde aio_ziyaretci, ADR-0018 eki).
 # Çalıştırma:  java -jar target/ai-ogretmen-0.1.0-SNAPSHOT.jar --spring.profiles.active=site
 # Yerel http denemesi:  APP_SITE_GUVENLI_CEREZ=false (yoksa Secure çerez http'de geri gönderilmez)
 #
@@ -29,7 +30,7 @@ server:
 
 app:
   site:
-    guvenli-cerez: ${APP_SITE_GUVENLI_CEREZ:true}         # ziyaretçi + XSRF-TOKEN çerezleri için
+    guvenli-cerez: ${APP_SITE_GUVENLI_CEREZ:true}         # true: __Host- önekli ziyaretçi + CSRF çerezleri, hep Secure; false: eski adlar
     izinli-originler: ${APP_SITE_IZINLI_ORIGINLER:}       # ör. https://egitim.ornek.com (virgülle çoklu)
     # SEO + analitik (Faz 12, ADR-0019). Boş = kapalı: GA hiç yüklenmez/veri gitmez; canonical/og:url/sitemap yok.
     ga-olcum-kimligi: ${APP_SITE_GA_OLCUM_KIMLIGI:}       # GA4 ölçüm kimliği, ör. G-XXXXXXXXXX (biçim dışı = boş + WARN)

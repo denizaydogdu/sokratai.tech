@@ -23,7 +23,7 @@ tarayıcı ──https──▶ nginx (443, TLS, certbot) ──http──▶ uy
    │  yalnız sohbet isteğinde başlıkta)                     └──▶ OpenRouter (YALNIZ sohbet; ziyaretçinin anahtarıyla)
 ```
 
-- **Giriş/kayıt yok** (ADR-0017). Her ziyaretçi tarayıcısındaki rastgele `aio_ziyaretci` çereziyle tanınır;
+- **Giriş/kayıt yok** (ADR-0017). Her ziyaretçi tarayıcısındaki rastgele `__Host-aio_ziyaretci` çereziyle tanınır;
   ilerlemesi sunucuda o kimlikle saklanır. Başka tarayıcıda devam etmek için "İlerleme kodum" → "Geri yükle".
   Hesap, e-posta, şifre, ekip kodu, SMTP **yoktur**.
 - **Sunucuda OpenRouter anahtarı yoktur.** AI yalnız isteğe bağlı sohbet botudur; kullanmak isteyen ziyaretçi
@@ -150,7 +150,7 @@ sudo journalctl -u ai-ogretmen-site -f            # "Started AiOgretmenApplicati
 curl -sI http://127.0.0.1:8090/ | head -1         # HTTP/1.1 200
 curl -s http://127.0.0.1:8090/api/ozellikler      # {"mulakat":false,"site":true,"sunucuAi":false} (alan sırası değişebilir)
 curl -sI https://egitim.ornek.com/ | grep -i -E '^HTTP|strict-transport|set-cookie'
-#   → 200; HSTS bir kez; aio_ziyaretci ve XSRF-TOKEN çerezleri "Secure", aio_ziyaretci "HttpOnly"
+#   → 200; HSTS bir kez; __Host-aio_ziyaretci ve __Host-XSRF-TOKEN çerezleri "Secure", __Host-aio_ziyaretci "HttpOnly"
 sudo -u postgres psql -d ai_ogretmen -c '\dt'     # gorev_ilerleme, gonderim, quiz_sonuc, sohbet_mesaj, ziyaretci, ...
 ```
 Logda şu satır beklenir: `site profili — AI ziyaretçinin kendi OpenRouter anahtarıyla (istek başına); sunucu
@@ -440,7 +440,7 @@ yeniden başlatma) IP'si değişebilir → belirti yine sitenin tamamında `429`
 
 Not: ortam değişkeni adı tam bu olmalı; Spring ortam değişkenlerini küçük harfe çevirdiğinden sınıf adına göre
 (`..._HIZSINIRIINTERCEPTOR`) logger açılamaz — kod bu yüzden küçük harfli `tr.velzon.aiogretmen.vekil` logger'ını
-kullanır. Ayrıca https ile girince `aio_ziyaretci` çerezi `Secure` olmalı (değilse Traefik güvenilmiyor demektir;
+kullanır. Ayrıca https ile girince `__Host-aio_ziyaretci` çerezi `Secure` olmalı (değilse Traefik güvenilmiyor demektir;
 `X-Forwarded-Proto` da yok sayılıyordur).
 
 ### 10.6 İlk açılış, güncelleme, yedekleme
@@ -452,7 +452,8 @@ kullanır. Ayrıca https ile girince `aio_ziyaretci` çerezi `Secure` olmalı (d
   volume'ü (ör. `docker run --rm -v <volume-adi>:/v -v "$PWD":/yedek alpine tar czf /yedek/data.tgz -C /v .`).
   İkisi birlikte geri yüklenir; yalnız biri yetmez (hafıza dosyaları `z-<kimlik>` ile veritabanına bağlı).
 - Güvenlik notu: sitenin alan adı altında **güvenilmeyen bir alt alan adı açma** (çerez sabitleme riski — ADR-0018
-  §Güvenlik notu).
+  §Güvenlik notu). `__Host-` önekli çerezler bu riski kapatır; 2027-06-15'e kadar süren eski çerez geçişi
+  boyunca kural geçerli (ADR-0018 eki 2026-12-03).
 
 ### 10.7 SEO ve analitik
 > ADR-0019 (+ ADR-0020: JS'siz ders sayfaları, llms.txt). İki değişken de isteğe bağlıdır; verilmezse site eskisi gibi çalışır.

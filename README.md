@@ -212,8 +212,9 @@ Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 sta
 Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim sitesi gibi çalışır;
 **giriş, kayıt, şifre, e-posta yoktur**:
 
-- **Ziyaretçi çerezi:** ilk istekte tarayıcıya rastgele bir kimlik yazılır — `aio_ziyaretci` çerezi
-  (22 karakter, 128 bit `SecureRandom`; `HttpOnly`, `SameSite=Lax`, `Secure`; 365 gün, ziyarette
+- **Ziyaretçi çerezi:** ilk istekte tarayıcıya rastgele bir kimlik yazılır — `__Host-aio_ziyaretci` çerezi
+  (yerel http denemesinde `aio_ziyaretci`; 22 karakter, 128 bit `SecureRandom`; `HttpOnly`, `SameSite=Lax`, `Secure`,
+  `Path=/`, `Domain` yok; 365 gün, ziyarette
   yenilenir). Veritabanında `kullanici_id` = `z-<kimlik>`. Biçimi geçersiz çerez yok sayılır, yenisi
   üretilir. Ziyaretçi kaydı (`ziyaretci` tablosu) **yalnız ilk yazmada** açılır; sadece bakıp çıkan
   iz bırakmaz.
@@ -376,15 +377,15 @@ kullanılacağını Spring profili seçer. Servisler profil bilmez, yalnız "akt
 |---|---|---|---|
 | (yok) / `mcp` | `YerelKullaniciBaglami` — sabit `yerel` | `VarsayilanGuvenlikYapilandirma` (her şey açık; koruma `CsrfKoruma` filtresinde) | H2 dosya |
 | `mcp-http` | `JwtKullaniciBaglami` — JWT'deki `email` / `sub` | `McpHttpGuvenlikYapilandirma` (OAuth 2.1 kaynak sunucusu) | H2 dosya |
-| `site` | `ZiyaretciKullaniciBaglami` — `aio_ziyaretci` çerezinden `z-<kimlik>`; kimlik yoksa **hata** (asla `yerel`e düşmez) | `SiteGuvenlikYapilandirma` (girişsiz, oturumsuz + ziyaretçi çerezi + CSRF token) | PostgreSQL (yalnız ortam değişkeninden) |
+| `site` | `ZiyaretciKullaniciBaglami` — `__Host-aio_ziyaretci` çerezinden `z-<kimlik>`; kimlik yoksa **hata** (asla `yerel`e düşmez) | `SiteGuvenlikYapilandirma` (girişsiz, oturumsuz + ziyaretçi çerezi + CSRF token) | PostgreSQL (yalnız ortam değişkeninden) |
 
 **`site` güvenlik zinciri (`config/SiteGuvenlikYapilandirma`):**
 - **Kimlik doğrulama yok, oturum yok** (stateless; `JSESSIONID` oluşmaz). `config/ZiyaretciCerezi`
-  filtresi her isteğe `aio_ziyaretci` çerezinden kimlik koyar; çerez yoksa ya da biçimi geçersizse
+  filtresi her isteğe `__Host-aio_ziyaretci` çerezinden (yerel http denemesinde `aio_ziyaretci`) kimlik koyar; çerez yoksa ya da biçimi geçersizse
   yenisini üretip yazar. Bütün sayfalar ve `/api/**` herkese açıktır; veri uçları yalnız o
   ziyaretçinin verisini okur/yazar.
-- **CSRF token açık** (kimlik çerezle taşındığı için): `CookieCsrfTokenRepository` → `XSRF-TOKEN`
-  çerezi; ön yüz durum değiştiren isteklere `X-XSRF-TOKEN` başlığı ekler. `web/CsrfKoruma`
+- **CSRF token açık** (kimlik çerezle taşındığı için): `CookieCsrfTokenRepository` → `__Host-XSRF-TOKEN`
+  çerezi (yerel http denemesinde `XSRF-TOKEN`); ön yüz durum değiştiren isteklere `X-XSRF-TOKEN` başlığı ekler. `web/CsrfKoruma`
   (Origin / Sec-Fetch-Site) ek katman olarak çalışmaya devam eder.
 - `web/HizSiniriInterceptor` IP/ziyaretçi hız sınırlarını, `web/ZiyaretciDokunmaInterceptor` ilk
   yazmada ziyaretçi kaydını ve en çok günde bir `son_gorulme` güncellemesini yapar.
@@ -590,7 +591,7 @@ Adım adım kurulum, güncelleme, yedekleme/geri yükleme, ziyaretçi verisi sil
    **tek örnek** — hız sınırları bellekte, gece temizliği kilitsiz).
 7. **nginx + TLS:** `deploy/nginx-site.conf.ornek` (http → https, HSTS, `X-Forwarded-*` başlıkları,
    180 sn okuma zaman aşımı) + certbot sertifikası.
-8. **Sağlık kontrolü:** kök adres 200; `aio_ziyaretci` ve `XSRF-TOKEN` çerezleri `Secure`;
+8. **Sağlık kontrolü:** kök adres 200; `__Host-aio_ziyaretci` ve `__Host-XSRF-TOKEN` çerezleri `Secure`;
    `/api/ozellikler` → `{"mulakat":false,"site":true,"sunucuAi":false}`; bir görevi işaretle → ilerleme
    kodunu başka tarayıcıda geri yükle.
 
@@ -689,7 +690,7 @@ sunucuda şablonu `deploy/site.env.ornek`, yerelde `.env.ornek`'teki yorumlu sat
 | `APP_SITE_DB_HAVUZ` | `10` | Hikari bağlantı havuzu boyutu |
 | `APP_SITE_DB_BAGLANTI_ZAMAN_ASIMI_MS` | `5000` | Havuzdan bağlantı bekleme üst sınırı (Hikari `connection-timeout`, ms). Veritabanı düşükken `/api/saglik` en geç ~7 sn'de 503 döner (5 sn + 2 sn sorgu); health check zaman aşımı bundan büyük olmalı |
 | `APP_SITE_IZINLI_ORIGINLER` | boş | `CsrfKoruma`'nın yerel origin'e ek olarak kabul ettiği origin'ler, virgülle (ör. `https://egitim.ornek.com`; şema dahil, sonda `/` yok) |
-| `APP_SITE_GUVENLI_CEREZ` | `true` | `aio_ziyaretci` ve `XSRF-TOKEN` çerezlerinde `Secure`; yalnız yerel http denemesinde `false` |
+| `APP_SITE_GUVENLI_CEREZ` | `true` | `true`: çerezler `__Host-aio_ziyaretci` ve `__Host-XSRF-TOKEN`, hep `Secure`; `false` (yalnız yerel http denemesi): eski adlar `aio_ziyaretci` / `XSRF-TOKEN`, `Secure` isteğe göre |
 | `APP_SITE_GA_OLCUM_KIMLIGI` | boş | Google Analytics 4 ölçüm kimliği (`G-XXXXXXXXXX`); boş/biçim dışı = analitik tamamen kapalı (ADR-0019) |
 | `APP_SITE_TEMEL_URL` | boş | Sitenin kök adresi (ör. `https://egitim.ornek.com`, yol yok); canonical, `og:url`, `robots.txt` Sitemap satırı ve `sitemap.xml` için — boşsa bunlar yok |
 | `APP_SITE_GUVENILIR_VEKIL` | Tomcat varsayılanı | `X-Forwarded-*` başlıklarına güvenilen vekil (Java regex, `server.tomcat.remoteip.internal-proxies`). Docker/Dokploy'da Traefik'in IP'sine/alt ağına daraltılır (ADR-0018) |
@@ -863,8 +864,8 @@ yeniden yazıldığı için betiği mevcut içeriğin üzerine çalıştırmak b
 Tüm uçlar `http://127.0.0.1:8090` altındadır ve JSON döndürür. Tarayıcı kaynaklı siteler arası
 istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 
-> **Site modunda:** giriş yoktur; ziyaretçi `aio_ziyaretci` çereziyle tanınır (yoksa ilk istekte
-> yazılır). Durum değiştiren her istek (POST) `XSRF-TOKEN` çerezindeki değeri `X-XSRF-TOKEN`
+> **Site modunda:** giriş yoktur; ziyaretçi `__Host-aio_ziyaretci` çereziyle tanınır (yoksa ilk istekte
+> yazılır). Durum değiştiren her istek (POST) `__Host-XSRF-TOKEN` çerezindeki (yerel http denemesinde `XSRF-TOKEN`) değeri `X-XSRF-TOKEN`
 > başlığında taşımalıdır; yoksa **403**. Veri uçları yalnız o ziyaretçinin verisini okur/yazar.
 > Sohbet dışındaki YZ uçları (`/api/degerlendir`, `/api/ornek`, `/api/aciklama`, `/api/quiz/uret`,
 > `/api/rapor/**`, `/api/atolye/degerlendir`), kitap uçları ve `/api/mulakat/**` sitede kayıtlı
@@ -1091,7 +1092,7 @@ Yerel modda verinize yalnız sizin makineniz erişir; YZ özellikleri kullanıld
 |---|---|
 | PostgreSQL `ai_ogretmen` veritabanı | Yerel moddaki tablolar + `ziyaretci` (`id` = `z-<kimlik>`, `olusturma`, `son_gorulme`). Faz 9'dan kalan bir veritabanında eski `kullanici`/`kullanici_token` tabloları silinmez (ADR-0017) |
 | `data/hafiza/kullanicilar/<sha256(z-kimlik)>/` | O ziyaretçinin `OGRENCI.md` ve `hafta-NN/notlar.md` dosyaları |
-| Tarayıcı | `aio_ziyaretci` çerezi; ziyaretçi isterse OpenRouter anahtarı (`localStorage`/`sessionStorage`) — anahtar sunucuda **hiçbir yerde** saklanmaz |
+| Tarayıcı | `__Host-aio_ziyaretci` çerezi; ziyaretçi isterse OpenRouter anahtarı (`localStorage`/`sessionStorage`) — anahtar sunucuda **hiçbir yerde** saklanmaz |
 | Uygulama belleği | Hız sınırı sayaçları (yeniden başlatmada sıfırlanır) |
 
 Yedeklenecekler PostgreSQL (`pg_dump`) ve `data/` dizinidir; ayrıntı ve KVKK silme talebi için
@@ -1111,11 +1112,13 @@ ve ilerleme kodu yazılmaz; sağlayıcı hatasında yalnız HTTP kodu ve kategor
 - Kullanıcıya ayrılmamış ortak modüller (kitap notları + vektör deposu, mülakat, MCP) sitede kapalıdır.
 
 ### Site modu güvenlik önlemleri (ADR-0014/0017)
-- **Ziyaretçi çerezi** (`aio_ziyaretci`): 128 bit rastgele, `HttpOnly`, `Secure`, `SameSite=Lax`, 365 gün;
+- **Ziyaretçi çerezi** (`__Host-aio_ziyaretci`): 128 bit rastgele, `HttpOnly`, `Secure`, `SameSite=Lax`, 365 gün;
+  `__Host-` öneki kardeş alt alan adının çerez yerleştirmesini engeller (ADR-0018 eki; eski `aio_ziyaretci`
+  2027-06-15'e kadar bir kez benimsenip silinir);
   biçimi doğrulanır (çerezle gelen keyfi metin `kullanici_id`'ye ya da dosya yoluna girmez). Oturum yok.
 - **İlerleme kodu** şifre gibidir; tahmin edilemez (128 bit) ve geri yükleme IP başına saatte 10 ile
   sınırlıdır.
-- **CSRF:** Spring Security token'ı açık — `XSRF-TOKEN` çerezi (JavaScript okuyabilsin diye
+- **CSRF:** Spring Security token'ı açık — `__Host-XSRF-TOKEN` çerezi (JavaScript okuyabilsin diye
   `HttpOnly` değil; `Secure` + `SameSite=Lax`) ↔ `X-XSRF-TOKEN` başlığı. Ek olarak `CsrfKoruma`
   Origin / `Sec-Fetch-Site` kontrolü; nginx arkasındaki genel adres `APP_SITE_IZINLI_ORIGINLER` ile
   birebir izinlenir.
@@ -1283,7 +1286,7 @@ kayıtlıdır.
 | 0015 | Ortak kodla kayıt | **Geçersiz (ADR-0017):** kayıt ve işletmen şifre betiği kaldırıldı; tarihsel kayıt |
 | 0016 | Araç idempotency'si ve AI ölçümü | Görev işaretleme idempotent hedef durum (`POST /api/gorev/durum`, MCP `hedef_durum`); `ai_kullanim` süre + cevap modeli; `statik_quiz_kaydet` tekrarı, bağlam bütçesi ve yedek model zinciri yeniden açma koşullu kabul |
 | 0017 | Girişsiz site ve kendi anahtarın | Sitede giriş/kayıt/e-posta yok; `aio_ziyaretci` çerezi (`z-<kimlik>`) + ilerleme kodu; YZ yalnız sohbet, ziyaretçinin kendi OpenRouter anahtarıyla (sunucuda saklanmaz); anahtarsız ziyaretçi görevleri kendisi işaretler; IP/ziyaretçi hız sınırları; 180 gün temizliği (tek JVM, ShedLock'suz) |
-| 0018 | Dokploy (Docker + Traefik) konteyner dağıtımı | Bind kuralına konteyner istisnası (`SERVER_ADDRESS=0.0.0.0`, host portu yayınlanmaz, dış erişim yalnız Traefik/TLS); kalıcı volume `/app/data`; actuator yerine `GET /api/saglik`; `APP_SITE_GUVENILIR_VEKIL` ile vekil güveni daraltılır; çoklu ziyaretçi çerezinde yeni kimlik (sabitleme notu); systemd/nginx yolu başka sunucular için durur |
+| 0018 | Dokploy (Docker + Traefik) konteyner dağıtımı | Bind kuralına konteyner istisnası (`SERVER_ADDRESS=0.0.0.0`, host portu yayınlanmaz, dış erişim yalnız Traefik/TLS); kalıcı volume `/app/data`; actuator yerine `GET /api/saglik`; `APP_SITE_GUVENILIR_VEKIL` ile vekil güveni daraltılır; çoklu ziyaretçi çerezinde yeni kimlik (sabitleme notu); ek 2026-12-03: `__Host-` önekli çerezler, 2027-06-15'e kadar eski çerez geçişi; systemd/nginx yolu başka sunucular için durur |
 | 0019 | Google Analytics 4 ve SEO | Çerez onay penceresi yok (kullanıcı kararı); ölçüm kimliği yalnız `APP_SITE_GA_OLCUM_KIMLIGI` ile, boşsa analitik kapalı; Google'a ziyaretçi kimliği/ilerleme kodu/sohbet/anahtar gitmez; `APP_SITE_TEMEL_URL` ile canonical + sitemap; `/api/**` `noindex`; CSP yalnız gerekli Google adreslerine genişler |
 | 0020 | Herkese açık JS'siz ders sayfaları ve `llms.txt` | `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>` sunucuda HTML (salt okunur, çerezsiz, mülakat HARİÇ), `/llms.txt`, `/llms-full.txt`, 112 adreslik sitemap; AI tarayıcılarına açık izin; sayfalar açılışta üretilir, gzip; SVG izin listesi süzgeci |
 | 0021 | Playwright ön yüz davranış testleri | Playwright for Java (`test` kapsamı) ile gerçek Chromium'da 14 test (`OnYuzDavranisTest`); profil `onyuz-testleri`, Docker derlemesi `-Donyuz.atla -Dmaven.test.skip=true`; kurulu tarayıcı yoksa CI'da hata; tech-debt #11 kapandı |

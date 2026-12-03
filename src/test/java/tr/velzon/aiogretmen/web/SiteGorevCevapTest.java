@@ -38,7 +38,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -153,7 +153,7 @@ class SiteGorevCevapTest {
         return b.with(r -> {
             r.setRemoteAddr(ip);
             return r;
-        }).cookie(new Cookie(ZiyaretciCerezi.AD, cerez));
+        }).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, cerez));
     }
 
     private static String govde(int gorevIndex, String icerik) throws IOException {
@@ -161,12 +161,12 @@ class SiteGorevCevapTest {
     }
 
     private MvcResult kaydet(String ip, String cerez, String json) throws Exception {
-        return mvc.perform(istemci(post("/api/gorev/cevap"), ip, cerez).with(csrf())
+        return mvc.perform(istemci(post("/api/gorev/cevap"), ip, cerez).with(xsrf())
                 .contentType(MediaType.APPLICATION_JSON).content(json)).andReturn();
     }
 
     private MvcResult degerlendir(String ip, String cerez, String anahtar, String json) throws Exception {
-        var istek = istemci(post("/api/gorev/cevap/degerlendir"), ip, cerez).with(csrf())
+        var istek = istemci(post("/api/gorev/cevap/degerlendir"), ip, cerez).with(xsrf())
                 .contentType(MediaType.APPLICATION_JSON).content(json);
         if (anahtar != null) {
             istek.header("X-OpenRouter-Anahtar", anahtar);
@@ -277,7 +277,7 @@ class SiteGorevCevapTest {
         assertThat(kaydet("10.19.0.7", cerez, govde(1, "silinecek")).getResponse().getStatus()).isEqualTo(200);
         assertThat(gonderimSatiri(cerez)).isEqualTo(1);
 
-        MvcResult r = mvc.perform(istemci(post("/api/sifirla"), "10.19.0.7", cerez).with(csrf())).andReturn();
+        MvcResult r = mvc.perform(istemci(post("/api/sifirla"), "10.19.0.7", cerez).with(xsrf())).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(200);
 
         assertThat(gonderimSatiri(cerez)).isZero();

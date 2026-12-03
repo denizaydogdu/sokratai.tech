@@ -25,7 +25,7 @@ import java.util.Map;
  *   <li>{@code POST /api/gorev/cevap/degerlendir} (aynı gövde) → yalnız ziyaretçinin {@code X-OpenRouter-Anahtar}
  *       başlığıyla; yoksa 400 {@code ANAHTAR_GEREKLI}. {@code {"degerlendirme": {...}, "tamamlandi": true}}</li>
  * </ul>
- * Kimlik YALNIZ {@link KullaniciBaglami}'ndan (sitede {@code aio_ziyaretci} çerezi); gövdedeki başka alanlar yok
+ * Kimlik YALNIZ {@link KullaniciBaglami}'ndan (sitede ziyaretçi çerezi {@code __Host-aio_ziyaretci}); gövdedeki başka alanlar yok
  * sayılır. Girdi üst sınırı {@link GirdiSiniri} (400), hız sınırı {@link HizSiniriInterceptor} (429), CSRF site
  * güvenlik zincirinde (403).
  */

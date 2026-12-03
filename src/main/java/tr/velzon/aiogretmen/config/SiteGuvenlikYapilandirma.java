@@ -25,11 +25,12 @@ import java.io.IOException;
  * <ul>
  *   <li><strong>Giriş YOK:</strong> tüm sayfalar ve {@code /api/**} herkese açık; yönlendirme, form login, çıkış,
  *       HTTP Basic yok.</li>
- *   <li><strong>Ziyaretçi kimliği:</strong> {@link ZiyaretciCerezi} her isteğe {@code aio_ziyaretci} çerezinden (yoksa
+ *   <li><strong>Ziyaretçi kimliği:</strong> {@link ZiyaretciCerezi} her isteğe ziyaretçi çerezinden ({@code __Host-aio_ziyaretci}; yoksa
  *       yeni üretilmiş) kimliği koyar → {@link ZiyaretciKullaniciBaglami} {@code "z-" + kimlik} döndürür.</li>
  *   <li><strong>Oturum YOK:</strong> {@code STATELESS} → {@code JSESSIONID} oluşturulmaz.</li>
  *   <li><strong>CSRF token AÇIK</strong> (kimlik çerezle taşındığı için durum değiştiren uçlar hâlâ CSRF'e açık):
- *       {@link CookieCsrfTokenRepository} → {@code XSRF-TOKEN} çerezi (JS okur, HttpOnly DEĞİL) ↔
+ *       {@link CookieCsrfTokenRepository} → {@code __Host-XSRF-TOKEN} çerezi (yerel http denemesinde {@code XSRF-TOKEN};
+ *       JS okur, HttpOnly DEĞİL) ↔
  *       {@code X-XSRF-TOKEN} başlığı / {@code _csrf} form alanı. Düz (XOR'suz) işleyici: statik ön yüz çerezdeki
  *       değeri aynen geri yollar. {@link CsrfCerezFiltresi} her yanıtta token'ı yükler ki çerez ilk sayfa
  *       açılışında yazılsın. {@code web/CsrfKoruma} (Origin/Sec-Fetch-Site) ek katman olarak çalışmaya devam eder.</li>
@@ -42,6 +43,9 @@ import java.io.IOException;
 @Configuration
 @Profile("site")
 public class SiteGuvenlikYapilandirma {
+
+    /** Canlı CSRF çerezi adı ({@code guvenli-cerez=true}); yerel http denemesinde Spring'in {@code XSRF-TOKEN}'ı. */
+    public static final String CSRF_CEREZ_GUVENLI = "__Host-XSRF-TOKEN";
 
     /** Açılış denetimi: site + MCP birlikte ÇALIŞMAZ (ortam değişkeniyle yanlışlıkla açılmasın). */
     public SiteGuvenlikYapilandirma(Environment ortam) {
@@ -56,11 +60,16 @@ public class SiteGuvenlikYapilandirma {
     @Bean
     SecurityFilterChain siteGuvenlikZinciri(HttpSecurity http, SiteAyarlari ayarlar) throws Exception {
         CookieCsrfTokenRepository csrfDeposu = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        // guvenli-cerez=true → her zaman Secure; false (yalnız yerel http denemesi) → isteğe göre: nginx
-        // arkasında X-Forwarded-Proto=https gelirse yine Secure (ayar unutulsa da canlıda düz çerez olmaz).
+        // guvenli-cerez=true → __Host- önekli ad (kardeş alt alan adı CSRF çerezi yerleştiremez; ADR-0018 eki
+        // 2026-12-03), her zaman Secure, Path=/, Domain yok. false (yalnız yerel http denemesi) → eski ad, Secure
+        // isteğe göre: nginx arkasında X-Forwarded-Proto=https gelirse yine Secure. Başlık adı iki modda da aynı.
+        if (ayarlar.guvenliCerez()) {
+            csrfDeposu.setCookieName(CSRF_CEREZ_GUVENLI);
+        }
         csrfDeposu.setCookieCustomizer(c -> {
             if (ayarlar.guvenliCerez()) {
                 c.secure(true);
+                c.path("/");
             }
             c.sameSite("Lax");
         });
@@ -80,9 +89,9 @@ public class SiteGuvenlikYapilandirma {
     }
 
     /**
-     * Ertelenmiş CSRF token'ını her istekte yükler → {@code XSRF-TOKEN} çerezi ilk yanıtta yazılır
+     * Ertelenmiş CSRF token'ını her istekte yükler → CSRF çerezi ilk yanıtta yazılır
      * (Spring Security "SPA" deseni). Statik sayfalar token'ı sunucu şablonu olmadan çerezden okur.
-     * {@code GET /api/saglik} ve {@code /api/saglik/canli} ({@link SaglikYolu}) atlanır: sağlık kontrolü {@code XSRF-TOKEN} çerezi almaz
+     * {@code GET /api/saglik} ve {@code /api/saglik/canli} ({@link SaglikYolu}) atlanır: sağlık kontrolü CSRF çerezi almaz
      * (GET güvenli yöntem — CSRF denetimi zaten yok, token ertelenmiş kalır ve yazılmaz). Bot yolları
      * ({@link TaramaYolu}: {@code robots.txt}, {@code sitemap.xml}, {@code favicon.svg}) de aynı nedenle atlanır.
      */

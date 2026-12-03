@@ -33,7 +33,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -109,12 +109,12 @@ class SitePostgresEntegrasyonTest {
     void ziyaretciIlerlemeKullanimVeSifirlama() throws Exception {
         String kimlik = ZiyaretciCerezi.yeniKimlik();
         String kullanici = ZiyaretciKullaniciBaglami.ONEK + kimlik;
-        Cookie ziyaretci = new Cookie(ZiyaretciCerezi.AD, kimlik);
+        Cookie ziyaretci = new Cookie(ZiyaretciCerezi.AD_GUVENLI, kimlik);
 
         // görev işaretle (insert) → tekrar (idempotent, yazma yok) → geri al (update) → yeniden işaretle
         for (boolean beklenen : new boolean[]{true, true, false, true}) {
             String gorev = "{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":" + beklenen + "}";
-            mvc.perform(post("/api/gorev/durum").with(csrf()).cookie(ziyaretci)
+            mvc.perform(post("/api/gorev/durum").with(xsrf()).cookie(ziyaretci)
                             .contentType(MediaType.APPLICATION_JSON).content(gorev))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.tamamlandi").value(beklenen));
         }
@@ -122,7 +122,7 @@ class SitePostgresEntegrasyonTest {
                 Integer.class, kullanici)).isEqualTo(1);
 
         // quiz sonucu (TEXT kolon) + hafta görünümü + sohbet geçmişi (türetilmiş sorgular)
-        mvc.perform(post("/api/quiz/statik-sonuc").with(csrf()).cookie(ziyaretci)
+        mvc.perform(post("/api/quiz/statik-sonuc").with(xsrf()).cookie(ziyaretci)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"hafta\":1,\"puan\":80,\"detay\":\"{\\\"dogru\\\":4}\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.puan").value(80));
@@ -145,7 +145,7 @@ class SitePostgresEntegrasyonTest {
                 .andExpect(jsonPath("$..islem").value(org.hamcrest.Matchers.hasItem("RAPOR")));
 
         // temiz başlangıç: tüm tablolardaki kullanıcıya-özel DELETE'ler
-        mvc.perform(post("/api/sifirla").with(csrf()).cookie(ziyaretci)).andExpect(status().isOk());
+        mvc.perform(post("/api/sifirla").with(xsrf()).cookie(ziyaretci)).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM quiz_sonuc WHERE kullanici_id = ?", Integer.class,
                 kullanici)).isZero();
     }
@@ -157,7 +157,7 @@ class SitePostgresEntegrasyonTest {
         String b = ZiyaretciCerezi.yeniKimlik();
         String gorev = "{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}";
         for (String k : new String[]{a, b}) {
-            mvc.perform(post("/api/gorev/durum").with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, k))
+            mvc.perform(post("/api/gorev/durum").with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, k))
                     .contentType(MediaType.APPLICATION_JSON).content(gorev)).andExpect(status().isOk());
         }
         String ka = ZiyaretciKullaniciBaglami.ONEK + a;
@@ -165,7 +165,7 @@ class SitePostgresEntegrasyonTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id IN (?, ?)", Integer.class, ka, kb))
                 .isEqualTo(2);
 
-        mvc.perform(post("/api/sifirla").with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, b)))
+        mvc.perform(post("/api/sifirla").with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, b)))
                 .andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM gorev_ilerleme WHERE kullanici_id = ?", Integer.class,
                 kb)).isZero();
@@ -174,12 +174,12 @@ class SitePostgresEntegrasyonTest {
 
         // yeni bir tarayıcı A'nın koduyla geri yükler → çerez A'ya döner; kayıtsız kod 422
         String yeni = ZiyaretciCerezi.yeniKimlik();
-        mvc.perform(post("/api/ziyaretci/geri-yukle").with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, yeni))
+        mvc.perform(post("/api/ziyaretci/geri-yukle").with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, yeni))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"kod\":\"" + a + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie()
-                        .value(ZiyaretciCerezi.AD, a));
-        mvc.perform(post("/api/ziyaretci/geri-yukle").with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, yeni))
+                        .value(ZiyaretciCerezi.AD_GUVENLI, a));
+        mvc.perform(post("/api/ziyaretci/geri-yukle").with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, yeni))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"kod\":\"" + ZiyaretciCerezi.yeniKimlik() + "\"}"))
                 .andExpect(status().isUnprocessableEntity());
@@ -197,7 +197,7 @@ class SitePostgresEntegrasyonTest {
                 + "VALUES (?, 'SOHBET', 'sahte', 1, 1)", eski);
 
         String yeni = ZiyaretciCerezi.yeniKimlik();
-        mvc.perform(post("/api/gorev/durum").with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, yeni))
+        mvc.perform(post("/api/gorev/durum").with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, yeni))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}")).andExpect(status().isOk());
 

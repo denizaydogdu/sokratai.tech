@@ -96,6 +96,34 @@ erişemez, kilitlenme) yol açar — sabitlemeden iyidir, ama yine bir saldırı
 altında **güvenilmeyen bir alt alan adı açılmaz** (Dokploy'da aynı ana alan adına başka projeler bağlanacaksa
 bu risk yeniden değerlendirilir).
 
+**Ek (2026-12-03): `__Host-` öneki benimsendi (borç #19 kapandı).** Çerez adı yalnız `APP_SITE_GUVENLI_CEREZ`
+ayarına bağlıdır (dağıtım boyunca sabit):
+
+- `true` (canlı, varsayılan): ziyaretçi çerezi `__Host-aio_ziyaretci`, CSRF çerezi `__Host-XSRF-TOKEN` (başlık adı
+  `X-XSRF-TOKEN` değişmedi). İkisi de her zaman `Secure`, `Path=/`, `Domain` yok. Tarayıcı bu adla bir çerezi
+  kardeş alt alan adından ya da `Domain=` ile kabul etmez: ilk gelişte tek çerez yerleştirme (kimlik sabitleme) ve
+  CSRF çerezini ezme kapanır. Çoklu çerez kuralı (farklı değerler varsa hiçbirine güvenme) kalır.
+- `false` (yalnız yerel http denemesi): eski adlar `aio_ziyaretci` / `XSRF-TOKEN`, davranış öncekiyle aynı
+  (`__Host-` çerezi http'de yazılamaz). Yukarıdaki "yerel http denemesini kırar" itirazı böylece ortadan kalktı.
+
+**Geçiş (mevcut ziyaretçilerin ilerlemesi kaybolmasın):** canlı modda geçerli bir `__Host-aio_ziyaretci` yoksa ama
+isteğe tek değerli, biçimi geçerli eski `aio_ziyaretci` geldiyse o kimlik benimsenir, yeni çerez yazılır ve eski
+çerez `Max-Age=0` ile silinir. Geçerli `__Host-` çerezi varsa o kazanır, kalan eski çerez yine silinir. Farklı
+değerli birden çok eski çerez gelirse hiçbiri benimsenmez (yeni kimlik). Geçiş yalnız `2027-06-15T00:00:00Z`
+öncesinde çalışır (`ZiyaretciCerezi.GOC_BITISI`): dağıtım (2026-12-03 haftası) + 180 gün + birkaç gün pay. 180 gün
+gelmeyen ziyaretçi zaten silindiği için (ADR-0017 gece temizliği) o tarihte eski çerezle gelecek kayıtlı ziyaretçi
+kalmaz; sonrasında eski çerez yok sayılır. Dağıtım gecikirse tarih de aynı payla ileri alınır.
+Hatırlatıcı: `ZiyaretciCereziGecisTest#gecisSuresiDolmadi` sistem tarihi bitişi aşınca kırmızı olur ve geçiş
+kodunu, geçiş testlerini ve kendisini sildirir. Eski `XSRF-TOKEN` için geçiş yok: yeni token ilk yanıtta yazılır;
+dağıtım anında açık kalan bir sekmenin dağıtımdan sonraki İLK isteği yazma isteğiyse bir kez 403 alır (ön yüz
+yeniden denemez; yanıt yeni token'ı yazdığından ikinci deneme geçer).
+
+**Geçiş penceresindeki kalan risk:** pencere boyunca yerleştirilmiş tek bir eski adlı `aio_ziyaretci` çerezi,
+`__Host-` çerezi olmayan (yeni ya da ilk kez dönen) ziyaretçide hâlâ benimsenir: eski kalan riskin aynısı, yalnız
+2027-06-15'e kadar. İşletme kuralı ("güvenilmeyen alt alan adı açılmaz") o tarihe kadar geçerlidir. Testler:
+`ZiyaretciCereziGecisTest` (sabit saatle geçiş ve bitiş), `SiteHostCerezTest` (gerçek Tomcat, `__Host-` adlarıyla
+yazma), `SiteZiyaretciKimlikTest`, `OnYuzDavranisTest.csrfTokeniOnceHostOnekliCereztenOkunur`.
+
 ## Sonuçlar
 - Kalıcı volume `/app/data` şart; yedekleme = Postgres dökümü + bu volume.
 - Uygulama hâlâ **tek örnek** çalışmalı (hız sınırları JVM belleğinde, gece temizliği kilitsiz — ADR-0017);

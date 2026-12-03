@@ -18,7 +18,7 @@ import tr.velzon.aiogretmen.config.ZiyaretciKullaniciBaglami;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -58,7 +58,7 @@ class SiteIlerlemeKoduTest {
     JdbcTemplate jdbc;
 
     private static Cookie cerez(String kimlik) {
-        return new Cookie(ZiyaretciCerezi.AD, kimlik);
+        return new Cookie(ZiyaretciCerezi.AD_GUVENLI, kimlik);
     }
 
     private int satir(String kimlik) {
@@ -68,18 +68,18 @@ class SiteIlerlemeKoduTest {
 
     private static List<String> ziyaretciCerezleri(MvcResult r) {
         return r.getResponse().getHeaders("Set-Cookie").stream()
-                .filter(c -> c.startsWith(ZiyaretciCerezi.AD + "=")).toList();
+                .filter(c -> c.startsWith(ZiyaretciCerezi.AD_GUVENLI + "=")).toList();
     }
 
     private void gorevIsaretle(String kimlik) throws Exception {
-        mvc.perform(post("/api/gorev/durum").cookie(cerez(kimlik)).with(csrf())
+        mvc.perform(post("/api/gorev/durum").cookie(cerez(kimlik)).with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}"))
                 .andExpect(status().isOk());
     }
 
     private MvcResult geriYukle(String kimlik, String govde) throws Exception {
-        return mvc.perform(post("/api/ziyaretci/geri-yukle").cookie(cerez(kimlik)).with(csrf())
+        return mvc.perform(post("/api/ziyaretci/geri-yukle").cookie(cerez(kimlik)).with(xsrf())
                 .contentType(MediaType.APPLICATION_JSON).content(govde)).andReturn();
     }
 
@@ -118,12 +118,12 @@ class SiteIlerlemeKoduTest {
         // filtre eski kimliği (B) zaten yazmıştı; yanıtta YALNIZ geri yüklenen kimlik kalmalı
         List<String> cerezler = ziyaretciCerezleri(r);
         assertThat(cerezler).hasSize(1);
-        assertThat(cerezler.get(0)).startsWith(ZiyaretciCerezi.AD + "=" + TARAYICI_A + ";")
+        assertThat(cerezler.get(0)).startsWith(ZiyaretciCerezi.AD_GUVENLI + "=" + TARAYICI_A + ";")
                 .contains("HttpOnly").contains("SameSite=Lax");
         assertThat(satir(TARAYICI_B)).as("geri yükleme isteği B için kayıt açmaz").isZero();
 
         // B tarayıcısı artık A'nın çereziyle A'nın ilerlemesini görür
-        Cookie donenCerez = r.getResponse().getCookie(ZiyaretciCerezi.AD);
+        Cookie donenCerez = r.getResponse().getCookie(ZiyaretciCerezi.AD_GUVENLI);
         assertThat(donenCerez).as("yanıttaki çerez").isNotNull();
         mvc.perform(get("/api/program").cookie(donenCerez))
                 .andExpect(jsonPath("$[0].tamamlananGorev").value(1));
@@ -138,7 +138,7 @@ class SiteIlerlemeKoduTest {
                 .isEqualTo("{\"hata\":\"Bu kodla kayıtlı ilerleme bulunamadı.\"}");
         List<String> cerezler = ziyaretciCerezleri(r);
         assertThat(cerezler).hasSize(1);
-        assertThat(cerezler.get(0)).startsWith(ZiyaretciCerezi.AD + "=" + OLMAYAN_ISTEYEN + ";");
+        assertThat(cerezler.get(0)).startsWith(ZiyaretciCerezi.AD_GUVENLI + "=" + OLMAYAN_ISTEYEN + ";");
     }
 
     @Test
@@ -158,23 +158,28 @@ class SiteIlerlemeKoduTest {
         assertThat(r.getResponse().getStatus()).isEqualTo(200);
         List<String> cerezler = ziyaretciCerezleri(r);
         assertThat(cerezler).hasSize(1);
-        assertThat(cerezler.get(0)).startsWith(ZiyaretciCerezi.AD + "=" + KIRPMA + ";");
+        assertThat(cerezler.get(0)).startsWith(ZiyaretciCerezi.AD_GUVENLI + "=" + KIRPMA + ";");
         assertThat(satir(KIRPMA)).isEqualTo(1);
     }
 
-    /** Değiştirme yalnız aio_ziyaretci başlığını hedefler; aynı yanıttaki diğer çerezler (XSRF-TOKEN) kalır. */
+    /**
+     * Değiştirme yalnız ziyaretçi çerezi başlığını hedefler; aynı yanıttaki diğer çerezler (CSRF çerezi, geçişte
+     * eski adlı {@code aio_ziyaretci} çerezinin silinmesi) kalır.
+     */
     @Test
     void cerezDegistirmeDigerCerezleriKorur() {
         var istek = new MockHttpServletRequest();
         var yanit = new MockHttpServletResponse();
-        yanit.addHeader("Set-Cookie", "XSRF-TOKEN=abc; Path=/");
+        yanit.addHeader("Set-Cookie", "__Host-XSRF-TOKEN=abc; Path=/");
         ZiyaretciCerezi.yaz(istek, yanit, TARAYICI_B, true);
+        yanit.addHeader("Set-Cookie", "aio_ziyaretci=; Path=/; Max-Age=0");
 
         ZiyaretciCerezi.degistir(istek, yanit, TARAYICI_A, true);
 
-        assertThat(yanit.getHeaders("Set-Cookie")).hasSize(2)
-                .anySatisfy(c -> assertThat(c).startsWith("XSRF-TOKEN=abc"))
-                .anySatisfy(c -> assertThat(c).startsWith(ZiyaretciCerezi.AD + "=" + TARAYICI_A + ";"))
+        assertThat(yanit.getHeaders("Set-Cookie")).hasSize(3)
+                .anySatisfy(c -> assertThat(c).startsWith("__Host-XSRF-TOKEN=abc"))
+                .anySatisfy(c -> assertThat(c).startsWith("aio_ziyaretci=;"))
+                .anySatisfy(c -> assertThat(c).startsWith(ZiyaretciCerezi.AD_GUVENLI + "=" + TARAYICI_A + ";"))
                 .noneSatisfy(c -> assertThat(c).contains(TARAYICI_B));
     }
 
@@ -205,7 +210,7 @@ class SiteIlerlemeKoduTest {
         }
         assertThat(satir(SIFIRLAYAN)).isEqualTo(1);
 
-        mvc.perform(post("/api/sifirla").cookie(cerez(SIFIRLAYAN)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(post("/api/sifirla").cookie(cerez(SIFIRLAYAN)).with(xsrf())).andExpect(status().isOk());
 
         assertThat(satir(SIFIRLAYAN)).as("ziyaretçi kaydı silindi").isZero();
         assertThat(say("ai_kullanim", SIFIRLAYAN)).as("AI kullanım kaydı silindi").isZero();

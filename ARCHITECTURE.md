@@ -30,7 +30,7 @@ types → config → repo → service → ai → web
 ## Çalışma modları (profiller)
 - **Yerel** (profil yok): tek kullanıcı (`yerel`), kimlik yok; tüm AI özellikleri sunucu anahtarıyla
   (`OPENROUTER_API_KEY`).
-- **`site`** (ADR-0017): girişsiz, çok ziyaretçili. Kimlik = `aio_ziyaretci` çerezi → `kullanici_id` `z-<kimlik>`
+- **`site`** (ADR-0017): girişsiz, çok ziyaretçili. Kimlik = `__Host-aio_ziyaretci` çerezi (yerel http denemesinde `aio_ziyaretci`) → `kullanici_id` `z-<kimlik>`
   (`config.ZiyaretciKullaniciBaglami`, fail-closed); hesap/e-posta yok. AI yalnız sohbet ve **ziyaretçinin kendi
   anahtarıyla** (`X-OpenRouter-Anahtar` → `config.BaslikAiAnahtarBaglami` → `ai.ZiyaretciChatModelKaynagi`,
   istek başına; sunucu anahtarı okunmaz, anahtar hiçbir yerde saklanmaz). Sohbet dışı AI uçları

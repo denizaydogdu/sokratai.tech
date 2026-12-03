@@ -3,12 +3,12 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (654 test, 5 atlanan PostgreSQL opt-in; 48 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (672 test, 5 atlanan PostgreSQL opt-in; 50 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
     (yerelde: `SPRING_DATASOURCE_URL=... ./mvnw spring-boot:run -Dspring-boot.run.profiles=site`). Giriş/kayıt/
-    e-posta YOK; ziyaretçi `aio_ziyaretci` çereziyle tanınır. Sitede `OPENROUTER_API_KEY` GEREKMEZ (verilse de
+    e-posta YOK; ziyaretçi `__Host-aio_ziyaretci` çereziyle tanınır (yerel http denemesinde `aio_ziyaretci`; ADR-0018 eki). Sitede `OPENROUTER_API_KEY` GEREKMEZ (verilse de
     kullanılmaz) — sohbeti ziyaretçi kendi anahtarıyla yapar; sohbet dışı AI uçları sitede kapalı.
     Yerel http denemesi: `APP_SITE_GUVENLI_CEREZ=false`
   - Site veritabanı (ADR-0014): `SPRING_DATASOURCE_URL` (+ `_USERNAME`, `_PASSWORD`) ŞART — canlıda
@@ -103,6 +103,9 @@
 ## PR / commit kuralları
 - Küçük, tek amaçlı commit'ler; mesaj: `[faz-N] özet`
 - Merge öncesi `./mvnw verify` (birim + ArchUnit) YEŞİL olmalı.
+- Küçük değişiklikte (metin, başlık, tek satır arayüz) her adımda tam `./mvnw clean verify` KOŞMA: yalnız ilgili testi
+  koş; tam turu push öncesi TEK kez yap, küçük işleri birleştirip tek turda doğrula (kullanıcı kararı 2026-12-03).
+  Güvenlik/dağıtım değişikliğindeki zorunlu qa-code-reviewer + Codex incelemesi aynen geçerli.
 - OVERRIDE (tek kişilik repo, kullanıcı kararı 2026-11-27): genel standardın "Dockerfile/dağıtım/güvenlik/
   migration değişikliğinde ikinci insan gözden geçirici adı" kuralı yerine bu değişikliklerde `qa-code-reviewer`
   + Codex incelemesi ZORUNLU ve bulguları push'tan önce kapatılır. Gerekçe: repoda tek geliştirici var, ikinci

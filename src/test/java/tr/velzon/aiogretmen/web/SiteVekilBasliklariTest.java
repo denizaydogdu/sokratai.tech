@@ -75,6 +75,8 @@ class SiteVekilBasliklariTest {
             assertThat(cerez(vekil, ad)).contains("Secure");
             assertThat(cerez(dogrudan, ad)).doesNotContain("Secure");
         }
+        // çerez adı yalnız ayara bağlı (ADR-0018 eki 2026-12-03): guvenli-cerez=false → https istekte de eski adlar
+        assertThat(vekil.headers().allValues("Set-Cookie")).noneMatch(c -> c.startsWith("__Host-"));
     }
 
     @Test

@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,8 +28,8 @@ class SiteKimlikKaldirildiTest {
 
     @Test
     void kimlikUclariYok() throws Exception {
-        mvc.perform(post("/api/kimlik/kayit").with(csrf())).andExpect(status().isNotFound());
-        mvc.perform(post("/api/kimlik/giris").with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/api/kimlik/kayit").with(xsrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/api/kimlik/giris").with(xsrf())).andExpect(status().isNotFound());
         mvc.perform(get("/api/kimlik/ayarlar")).andExpect(status().isNotFound());
     }
 

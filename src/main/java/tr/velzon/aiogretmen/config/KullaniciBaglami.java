@@ -10,7 +10,7 @@ package tr.velzon.aiogretmen.config;
  *   <li><strong>mcp-http</strong> (JWT): çok kullanıcı → {@link JwtKullaniciBaglami} doğrulanmış
  *       token'ın email/sub kimliğini döndürür.</li>
  *   <li><strong>site</strong> (girişsiz, ADR-0017): çok kullanıcı → {@link ZiyaretciKullaniciBaglami}
- *       {@code aio_ziyaretci} çerezindeki ziyaretçi kimliğini {@code "z-"} önekiyle döndürür.</li>
+ *       ziyaretçi çerezindeki ({@code __Host-aio_ziyaretci}; yerel http denemesinde {@code aio_ziyaretci}) ziyaretçi kimliğini {@code "z-"} önekiyle döndürür.</li>
  * </ul>
  *
  * <p><strong>Katman/ArchUnit:</strong> {@code config} katmanındadır; repo/service/ai/web/mcp

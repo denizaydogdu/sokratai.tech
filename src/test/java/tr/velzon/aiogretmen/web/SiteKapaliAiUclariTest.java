@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -45,14 +45,14 @@ class SiteKapaliAiUclariTest {
     }
 
     private void postKapali(String yol) throws Exception {
-        mvc.perform(post(yol).with(adres()).with(csrf()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ))
+        mvc.perform(post(yol).with(adres()).with(xsrf()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ))
                         .contentType(MediaType.APPLICATION_JSON).content(GOVDE))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.hata").exists());
     }
 
     private void getKapali(String yol) throws Exception {
-        mvc.perform(get(yol).with(adres()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+        mvc.perform(get(yol).with(adres()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.hata").exists());
     }
@@ -72,13 +72,13 @@ class SiteKapaliAiUclariTest {
 
     @Test
     void sohbetGecmisiSitedeAcik() throws Exception {
-        mvc.perform(get("/api/sohbet/1").with(adres()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+        mvc.perform(get("/api/sohbet/1").with(adres()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                 .andExpect(status().isOk());
     }
 
     @Test
     void ozelliklerSitede() throws Exception {
-        mvc.perform(get("/api/ozellikler").with(adres()).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+        mvc.perform(get("/api/ozellikler").with(adres()).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.site").value(true))
                 .andExpect(jsonPath("$.sunucuAi").value(false))

@@ -186,7 +186,7 @@ class SiteAcikDersSayfalariTest {
         int once = jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class);
         for (String yol : List.of("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/00-baslangic-kilavuzu",
                 "/hakkinda", "/gizlilik", "/kutuphane", "/llms.txt", "/llms-full.txt", "/style.css")) {
-            MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+            MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                     .andExpect(status().isOk()).andReturn();
             assertThat(r.getResponse().getHeaders("Set-Cookie")).as(yol + " çerez yazmaz").isEmpty();
             assertThat(r.getRequest().getAttribute(ZiyaretciCerezi.ISTEK_OZNITELIGI)).as(yol).isNull();

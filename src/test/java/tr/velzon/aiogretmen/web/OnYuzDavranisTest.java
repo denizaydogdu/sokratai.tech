@@ -211,6 +211,25 @@ class OnYuzDavranisTest {
         assertThat(disIstekler).isEmpty();
     }
 
+    /**
+     * Borç #19 (ADR-0018 eki 2026-12-03): bu bağlam {@code guvenli-cerez=false} (http) → sunucu eski adı
+     * ({@code XSRF-TOKEN}) yazar ve ön yüz onu okur. Canlıdaki {@code __Host-XSRF-TOKEN} http'de yazılamadığından
+     * seçim sırası {@code document.cookie} taklidiyle denetlenir: önce önekli ad, yoksa eski ad, hiçbiri yoksa "".
+     */
+    @Test
+    void csrfTokeniOnceHostOnekliCereztenOkunur() {
+        anaSayfa("/");
+        assertThat(sayfa.evaluate("() => /(?:^|;\\s*)XSRF-TOKEN=/.test(document.cookie)")).isEqualTo(true);
+        assertThat(sayfa.evaluate("() => csrfToken().length > 0")).isEqualTo(true);
+
+        Object sonuc = sayfa.evaluate("() => {"
+                + " const oku = (c) => { Object.defineProperty(document, 'cookie', { get: () => c, configurable: true });"
+                + " return csrfToken(); };"
+                + " return [oku('XSRF-TOKEN=eski; __Host-XSRF-TOKEN=yeni%3D'), oku('a=1; XSRF-TOKEN=eski'),"
+                + " oku('a=1'), oku('x__Host-XSRF-TOKEN=sahte')]; }");
+        assertThat(sonuc).isEqualTo(List.of("yeni=", "eski", "", ""));
+    }
+
     // ---------- sol menü (Faz 13) ----------
 
     @Test

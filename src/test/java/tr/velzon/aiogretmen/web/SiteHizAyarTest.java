@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -37,7 +37,7 @@ class SiteHizAyarTest {
         return mvc.perform(post("/api/gorev/durum").with(r -> {
                     r.setRemoteAddr("10.0.41.1");
                     return r;
-                }).cookie(new Cookie(ZiyaretciCerezi.AD, cerez)).with(csrf())
+                }).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, cerez)).with(xsrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}"))
                 .andReturn().getResponse().getStatus();

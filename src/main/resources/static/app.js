@@ -307,10 +307,15 @@ function gorevTipiCikar(metin) {
 
 // ---------- yardımcılar ----------
 /** timeoutMs: AI uçları için uzun (varsayılan 180sn) — asılı kalan istek UI'ı kilitlemesin. */
-/** site profili (ADR-0012): Spring Security'nin XSRF-TOKEN çerezi. Yerel modda çerez yoktur → "". */
+/**
+ * site profili (ADR-0012): Spring Security'nin CSRF çerezi. Canlıda __Host-XSRF-TOKEN (ADR-0018 eki 2026-12-03),
+ * yerel http denemesinde XSRF-TOKEN; önce önekli ad okunur. Yerel modda çerez yoktur → "".
+ */
 function csrfToken() {
-  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-  return m ? decodeURIComponent(m[1]) : "";
+  const m = document.cookie.match(/(?:^|;\s*)__Host-XSRF-TOKEN=([^;]+)/)
+    || document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  if (!m) return "";
+  try { return decodeURIComponent(m[1]); } catch (h) { return m[1]; } // bozuk %-kodlu çerez api()'yi kilitlemesin
 }
 
 async function api(yol, secenekler = {}, timeoutMs = 180000) {
@@ -2535,7 +2540,7 @@ function karsilamaCiz(ilkAcik) {
   const panel = document.getElementById("hafta-paneli");
   panel.innerHTML = "";
   const wrap = el("div", "karsilama");
-  wrap.appendChild(el("h2", "karsilama-baslik", "AI Öğretmen · Mimar Defteri"));
+  wrap.appendChild(el("h2", "karsilama-baslik", "SokratAI · AI Öğretmen"));
   wrap.appendChild(el("p", "karsilama-ozet", durum.mulakatEtkin
       ? "İki bölüm var: 12 haftalık Eğitim programı ve Java Mülakat hazırlığı. "
         + "Soldaki menülerden gezinebilir ya da aşağıdan başlayabilirsin."

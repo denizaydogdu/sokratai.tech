@@ -82,7 +82,7 @@ class SiteSaglikTest {
     void cerezliSaglikIstegiZiyaretciSatiriAcmazCerezYenilemez() throws Exception {
         int once = ziyaretciSayisi();
 
-        MvcResult r = mvc.perform(get("/api/saglik").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+        MvcResult r = mvc.perform(get("/api/saglik").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -116,7 +116,7 @@ class SiteSaglikTest {
         doThrow(new CannotGetJdbcConnectionException("db-yok")).when(saglikRepo).selectBir();
         int once = ziyaretciSayisi();
 
-        MvcResult r = mvc.perform(get("/api/saglik/canli").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+        MvcResult r = mvc.perform(get("/api/saglik/canli").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                 .andExpect(status().isOk())
                 .andExpect(content().json("{\"durum\":\"canli\"}", JsonCompareMode.STRICT))
                 .andReturn();
@@ -140,7 +140,7 @@ class SiteSaglikTest {
     void digerApiUclariCerezYazmayaDevamEder() throws Exception {
         // istisna yalnız GET /api/saglik — başka uçlar ziyaretçi çerezini her zamanki gibi yazar
         MvcResult r = mvc.perform(get("/api/ozellikler")).andExpect(status().isOk()).andReturn();
-        assertThat(r.getResponse().getHeaders("Set-Cookie")).anyMatch(c -> c.startsWith(ZiyaretciCerezi.AD + "="));
+        assertThat(r.getResponse().getHeaders("Set-Cookie")).anyMatch(c -> c.startsWith(ZiyaretciCerezi.AD_GUVENLI + "="));
     }
 
     /**

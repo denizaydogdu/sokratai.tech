@@ -86,9 +86,9 @@ class SiteSeoAnalitikTest {
     /** M3: muafiyet yalnız okuyan yöntemlerde — {@code POST /robots.txt} ziyaretçi çerezi filtresinden geçer. */
     @Test
     void postRobotsCerezFiltresindenMuafDegil() throws Exception {
-        MvcResult r = mvc.perform(post("/robots.txt").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ))).andReturn();
+        MvcResult r = mvc.perform(post("/robots.txt").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ))).andReturn();
         assertThat(r.getRequest().getAttribute(ZiyaretciCerezi.ISTEK_OZNITELIGI)).isEqualTo(CEREZ);
-        assertThat(r.getResponse().getHeaders("Set-Cookie")).anyMatch(c -> c.startsWith(ZiyaretciCerezi.AD + "="));
+        assertThat(r.getResponse().getHeaders("Set-Cookie")).anyMatch(c -> c.startsWith(ZiyaretciCerezi.AD_GUVENLI + "="));
     }
 
     @Test
@@ -107,7 +107,7 @@ class SiteSeoAnalitikTest {
     void botUclariCerezYazmazZiyaretciSatiriAcmaz() throws Exception {
         int once = jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class);
         for (String yol : List.of("/robots.txt", "/sitemap.xml", "/favicon.svg")) {
-            MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+            MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                     .andExpect(status().isOk()).andReturn();
             assertThat(r.getResponse().getHeaders("Set-Cookie")).as(yol + " çerez yazmaz").isEmpty();
             assertThat(r.getRequest().getAttribute(ZiyaretciCerezi.ISTEK_OZNITELIGI)).as(yol).isNull();
@@ -128,7 +128,7 @@ class SiteSeoAnalitikTest {
                     .doesNotContain("seo:alan");
             assertThat(html).contains("<title>").contains("<script src=\"app.js\"></script>");
             assertThat(r.getResponse().getHeaders("Set-Cookie"))
-                    .anyMatch(c -> c.startsWith(ZiyaretciCerezi.AD + "="));
+                    .anyMatch(c -> c.startsWith(ZiyaretciCerezi.AD_GUVENLI + "="));
         }
     }
 
@@ -148,7 +148,7 @@ class SiteSeoAnalitikTest {
                         .as(m.group(1)).isTrue();
             }
         }
-        MvcResult r = mvc.perform(get("/s.js").cookie(new Cookie(ZiyaretciCerezi.AD, CEREZ)))
+        MvcResult r = mvc.perform(get("/s.js").cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                 .andExpect(status().isOk()).andReturn();
         assertThat(r.getResponse().getHeaders("Set-Cookie")).isEmpty();
     }

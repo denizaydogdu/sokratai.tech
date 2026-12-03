@@ -36,7 +36,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Başarısızlık ölçütü (plan): A'nın hafızası/raporu/kullanımı B'ye GÖRÜNMEMELİ; sıfırlama
  * yalnız sahibini etkilemeli; ortak kitap/vektör deposu sitede kapalı olmalı.
  *
- * <p>Girişsiz site (ADR-0017): kullanıcılar {@code aio_ziyaretci} çereziyle ayrışır ({@code kullanici_id = "z-" + kimlik}).
+ * <p>Girişsiz site (ADR-0017): kullanıcılar ziyaretçi çereziyle ({@code __Host-aio_ziyaretci}) ayrışır ({@code kullanici_id = "z-" + kimlik}).
  *
  * <p>AI istemcisi sahte: prompt'lar yakalanır → "A'nın OGRENCI.md'si B'nin prompt'una girmez" HTTP
  * düzeyinde kanıtlanır.
@@ -117,7 +117,7 @@ class SiteKisiselVeriTest {
     }
 
     private static Cookie ziyaretci(String etiket) {
-        return new Cookie(ZiyaretciCerezi.AD, kimlik(etiket));
+        return new Cookie(ZiyaretciCerezi.AD_GUVENLI, kimlik(etiket));
     }
 
     private List<AiIstek> yakalananIstekler() {
@@ -138,7 +138,7 @@ class SiteKisiselVeriTest {
         yaz(kok.resolve("hafiza/OGRENCI.md"), "YEREL_GIZLI"); // eski tek-kullanıcı kökü de sızmamalı
 
         clearInvocations(ai);
-        mvc.perform(post("/api/sohbet").cookie(b).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/sohbet").cookie(b).with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"hafta\":1,\"mesaj\":\"merhaba\"}")).andExpect(status().isOk());
         List<AiIstek> bIstekleri = yakalananIstekler();
         assertThat(bIstekleri).anySatisfy(i -> assertThat(i.sistemPrompt()).contains("B_PROFIL"));
@@ -146,7 +146,7 @@ class SiteKisiselVeriTest {
                 .doesNotContain("A_GIZLI").doesNotContain("YEREL_GIZLI"));
 
         clearInvocations(ai);
-        mvc.perform(post("/api/sohbet").cookie(a).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/sohbet").cookie(a).with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"hafta\":1,\"mesaj\":\"selam\"}")).andExpect(status().isOk());
         assertThat(yakalananIstekler()).anySatisfy(i -> assertThat(i.sistemPrompt())
                 .contains("A_GIZLI_PROFIL").contains("A_GIZLI_NOT").doesNotContain("B_PROFIL"));
@@ -222,7 +222,7 @@ class SiteKisiselVeriTest {
         yaz(hafiza(kullanici("sifir-b")).resolve("hafta-02/notlar.md"), "B not");
         yaz(rapor(kullanici("sifir-b")).resolve("hafta-01.md"), "B rapor");
 
-        mvc.perform(post("/api/sifirla").cookie(b).with(csrf())).andExpect(status().isOk());
+        mvc.perform(post("/api/sifirla").cookie(b).with(xsrf())).andExpect(status().isOk());
 
         assertThat(hafiza(kullanici("sifir-b"))).doesNotExist();
         assertThat(rapor(kullanici("sifir-b"))).doesNotExist();
@@ -240,7 +240,7 @@ class SiteKisiselVeriTest {
                 "chmod root'ta etkisiz");
         Cookie c = ziyaretci("sifir-kilitli");
         String id = kullanici("sifir-kilitli");
-        mvc.perform(post("/api/gorev/durum").cookie(c).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/gorev/durum").cookie(c).with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"hafta\":1,\"gun\":1,\"gorevIndex\":0,\"tamamlandi\":true}")).andExpect(status().isOk());
         jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES (?,'SOHBET','m')", id);
         Path dizin = hafiza(id);
@@ -248,7 +248,7 @@ class SiteKisiselVeriTest {
         var eski = Files.getPosixFilePermissions(dizin);
         Files.setPosixFilePermissions(dizin, java.nio.file.attribute.PosixFilePermissions.fromString("r-xr-xr-x"));
         try {
-            mvc.perform(post("/api/sifirla").cookie(c).with(csrf())).andExpect(status().isInternalServerError());
+            mvc.perform(post("/api/sifirla").cookie(c).with(xsrf())).andExpect(status().isInternalServerError());
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id = ?", Integer.class, id))
                     .as("ziyaretçi satırı kalır").isEqualTo(1);
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_kullanim WHERE kullanici_id = ?", Integer.class,
@@ -258,7 +258,7 @@ class SiteKisiselVeriTest {
         } finally {
             Files.setPosixFilePermissions(dizin, eski);
         }
-        mvc.perform(post("/api/sifirla").cookie(c).with(csrf())).andExpect(status().isOk());
+        mvc.perform(post("/api/sifirla").cookie(c).with(xsrf())).andExpect(status().isOk());
         assertThat(dizin).doesNotExist();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci WHERE id = ?", Integer.class, id)).isZero();
     }
@@ -269,8 +269,8 @@ class SiteKisiselVeriTest {
     void kitapUclariSitede404() throws Exception {
         Cookie a = ziyaretci("kitap-a");
         mvc.perform(get("/api/kitaplar").cookie(a)).andExpect(status().isNotFound());
-        mvc.perform(post("/api/kitap-notu").cookie(a).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/kitap-notu").cookie(a).with(xsrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"kitap\":\"K\",\"not\":\"n\"}")).andExpect(status().isNotFound());
-        mvc.perform(post("/api/kitap-notu/goruntu").cookie(a).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/api/kitap-notu/goruntu").cookie(a).with(xsrf())).andExpect(status().isNotFound());
     }
 }

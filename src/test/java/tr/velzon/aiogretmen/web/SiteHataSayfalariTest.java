@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Türkçe hata sayfaları (static/error/*.html) site profilinde, Spring Security zinciriyle GERÇEK
  * Tomcat'te: ziyaretçi olmayan sayfada 404 sayfası, bayat/eksik CSRF token'lı form gönderiminde 403
  * sayfası görür (Whitelabel değil); /api/** JSON kalır. Girişsiz site (ADR-0017): kimlik
- * {@code aio_ziyaretci} çereziyle.
+ * {@code aio_ziyaretci} çereziyle (bu bağlam {@code guvenli-cerez=false}, yerel http: eski, öneksiz adlar).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.datasource.url=jdbc:h2:mem:sitehatasayfa;DB_CLOSE_DELAY=-1",
