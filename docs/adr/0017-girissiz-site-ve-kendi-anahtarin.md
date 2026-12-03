@@ -171,11 +171,14 @@ demekti; kazancı yok. Site birden çok örneğe çıkarsa bu karar yeniden aç�
 - §8'deki "systemd, tek örnek; Docker/k8s yok" gerekçesi yazıldığı günün dağıtımını anlatır. Site artık tek bir
   Dokploy/Docker konteyneri olarak çalışır (ADR-0018, `docs/kurulum-site.md` §10); systemd birimi
   (`deploy/ai-ogretmen-site.service`) yalnız alternatif kurulum şablonu olarak durur.
-- ShedLock kullanmama kararı değişmedi. 03:30 işini tek örnekte tutan şey artık Dokploy ayarlarıdır: servis tek
-  kopya (replicas = 1) çalışır ve yeniden dağıtım "önce durdur, sonra başlat" (stop-first) sırasıyla yapılır; eski ve
-  yeni konteyner aynı anda ayakta kalmaz.
-- Bir yeniden dağıtım sırasında iki örnek kısa süre üst üste binse bile zarar yoktur: iş idempotenttir (ikinci tur
-  silinecek satır bulamaz; yaş yeniden denetlenir, işlem ziyaretçi başına tektir).
-- Kopya sayısı 1'in üstüne çıkarılırsa ya da güncelleme sırası "önce başlat" (start-first) yapılırsa bu karar
-  yeniden açılır (ShedLock ya da claim tablosu).
+- ShedLock kullanmama kararı değişmedi. Servis tek kopya (replicas = 1) çalışır. Yeniden dağıtım ise Dokploy'un
+  varsayılanı olan "önce başlat" (start-first) sırasıyla yapılır (canlı Swarm servisinde doğrulandı, 2026-12-03):
+  yeni konteyner sağlıklı olunca eski durdurulur, ikisi birkaç saniye üst üste çalışır. Bu bilinçli bir tercihtir:
+  yeniden dağıtımda kesinti olmaz.
+- Üst üste binme zararsızdır: 03:30 işi yalnız o saatte yapılan bir yeniden dağıtımda iki örnekte birden koşabilir ve
+  iş idempotenttir (ikinci tur silinecek satır bulamaz; yaş yeniden denetlenir, işlem ziyaretçi başına tektir).
+  Bellek içi hız sınırı sayaçları yeni örnekte sıfırdan başlar (zaten kabul edilmiş risk). İki örnek birkaç saniye aynı
+  `/app/data` volume'ünü görür ve bu sürede ikisi de istek alıp aynı ziyaretçi dosyasına yazabilir; pencere kısa
+  olduğu için bu risk kabul edildi.
+- Kopya sayısı 1'in üstüne çıkarılırsa bu karar yeniden açılır (ShedLock ya da claim tablosu).
 
