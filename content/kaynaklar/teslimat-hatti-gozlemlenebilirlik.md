@@ -107,6 +107,33 @@ bağlamıyorsa kapı değil, hatırlatmadır. Copilot kod incelemesi belgesine g
 varsayılan olarak zorunlu onay sayısına girmez, ama ayarlardan açılırsa Copilot'un onayı zorunlu onay kuralını karşılayabilir. O kutuyu
 işaretlemek bir mimari karardır (bkz. §12).
 
+### 2.1 Kutu: İnsan incelemesi ve AI incelemesi neyi yakalar? Farklı modelle çapraz kontrol
+**İnsan incelemesi.** Mäntylä ve Lassenius (IEEE TSE, 2009), kod incelemesinde bulunan kusurların yaklaşık
+%75'inin görünür işlevi etkilemediğini buldu: bunlar kodu anlamayı ve değiştirmeyi zorlaştıran evrilebilirlik
+(evolvability) kusurlarıydı. Bacchelli ve Bird'ün Microsoft'taki çalışması (ICSE 2013) da benzer bir tablo
+çizer: geliştiriciler incelemeyi en çok hata bulmak için yapar, ama incelemenin asıl ürünleri bilgi aktarımı,
+ekibin değişiklikten haberdar olması ve alternatif çözümlerdir. En zor kısım değişikliği anlamaktır.
+
+**AI incelemesi.** Cihan ve arkadaşlarının bir şirketteki LLM tabanlı inceleme aracını incelediği çalışmada
+(arXiv, Aralık 2024) otomatik yorumların %73,8'i çözüldü, yani geliştirici yorumu ele aldı. Ama PR'ların
+ortalama kapanma süresi 5 saat 52 dakikadan 8 saat 20 dakikaya çıktı; bildirilen sakıncalar hatalı inceleme,
+gereksiz düzeltme isteği ve alakasız yorumdu. ByteDance kendi sistemi BitsAI-CR için %75,0 kesinlik (precision:
+işaretlenen bulguların gerçekten sorun çıkma oranı) bildirir; bu, şirketin kendi raporudur. İki sayı da
+yakalama oranı değildir, çünkü kaçırılan hataları saymaz (§12).
+
+**Farklı modelle çapraz kontrol.** Kim ve arkadaşları (ICML 2025) model hatalarının bağımsız olmadığını
+gösterdi: bir sıralama tablosu veri kümesinde iki model birlikte yanıldığında yaklaşık %60 oranında aynı yanlış
+cevabı veriyor; daha büyük ve isabetli modellerin hataları, farklı sağlayıcı ve mimarilerde bile güçlü biçimde
+ilişkili. Panickssery ve arkadaşları (NeurIPS 2024) yargıç olarak kullanılan LLM'lerin kendi çıktılarını tanıyıp
+kayırdığını buldu (sonraki çalışmalar bu etkinin gücünü tartışıyor). "B modeli A modelinin kodunu incelerse kaç
+kusur daha bulunur?" sorusunu ölçen kontrollü bir çalışma bulamadık.
+
+**Bizim sentezimiz** (ölçüm değil, yukarıdakilerden çıkarım): insan tasarım ve evrilebilirlik sorunlarını
+yakalar, bilgiyi ekibe yayar. AI birçok yerel sorunu ucuza yakalar ama gürültüyle birlikte. Farklı sağlayıcıdan
+ikinci bir model kendini kayırma riskini azaltır, ama hataları ilkinden bağımsız olmadığı için deterministik
+kapıların ve insan incelemesinin yerini tutmaz. Bu depodaki düzen budur: `qa-code-reviewer` ile farklı bir
+sağlayıcının ajanı Codex birlikte inceler, ama kapı yine `./mvnw verify`'dır ve son kararı geliştirici verir.
+
 ### 3. Bir hattın iskeleti: GitHub Actions örneği
 Bu bir araç eğitimi değil, yalnız bir hattın neye benzediğini gösteren kısa bir örnek. GitHub Actions'ta
 hat bir iş akışıdır (workflow) ve `.github/workflows/` dizinindeki bir YAML dosyasıyla tanımlanır. Aşağıdaki
@@ -872,6 +899,8 @@ ya da sistemin gerçek çıktısıyla karşılaştır.**
     Bunları `ai_kullanim` ile aynı panoda gösterirken hangi üç tuzak var?
 15. **Şerh sorusu:** Bir satıcı "sıfır kesinti", bir başkası "AI incelememiz hataların çoğunu yakalar" diyor.
     Her iddiayı nasıl sınarsın? SokratAI'ın belgesinde "sıfır kesinti" ile çelişen cümle hangisi?
+16. Ekip "bir modelin yazdığı kodu başka sağlayıcının modeli incelesin, insan incelemesini kaldıralım" diyor.
+    §2.1'deki bulgularla ne cevap verirsin?
 
 ### Cevaplar
 1. İş bittikten sonra çalışır, modelden bağımsızdır, ajan atlayamaz. Belirleyici olan ne zaman çalıştığı ve
@@ -913,6 +942,11 @@ ya da sistemin gerçek çıktısıyla karşılaştır.**
 15. Sıfır kesinti: yayın sırasında dışarıdan sürekli yokla, başarısız istekleri say; hazırlık yoklamasını,
     bağlantı boşaltmayı, şema uyumunu sor. AI incelemesi: ölçüm kümesini, kaçırılanları ve yanlış alarmları
     sor. Çelişen cümle: yeniden başlatmada o anda süren bir sohbet isteği yarıda kalabilir.
+16. Farklı sağlayıcı kendini kayırma riskini azaltır, ama model hataları ilişkilidir (birlikte yanıldıklarında
+    yaklaşık %60 aynı yanlış) ve ikinci modelin kaç kusur daha bulduğunu ölçen kontrollü çalışma yok. İnsan
+    incelemesinin asıl ürünü evrilebilirlik bulguları ve bilgi aktarımıdır; AI tarafındaki sayılar (%73,8
+    çözülen yorum, %75,0 kesinlik) yakalama oranı değildir ve bir çalışmada PR süresi uzamıştır. Deterministik
+    kapı ve insan kararı kalır; ikinci model danışman olarak eklenir.
 
 ## Kaynaklar
 - Kubernetes, Liveness, Readiness, and Startup Probes:
@@ -950,6 +984,19 @@ ya da sistemin gerçek çıktısıyla karşılaştır.**
 - Claude Code, Monitoring: <https://code.claude.com/docs/en/monitoring-usage>
 - Spring AI, Observability: <https://docs.spring.io/spring-ai/reference/observability/index.html>
 - Playwright for Java, Continuous Integration: <https://playwright.dev/java/docs/ci>
+- §2.1 kutusunun kaynakları:
+  - Mika V. Mäntylä, Casper Lassenius, "What Types of Defects Are Really Discovered in Code Reviews?", IEEE
+    TSE 35(3), 2009: <https://doi.org/10.1109/TSE.2008.71>
+  - Alberto Bacchelli, Christian Bird, "Expectations, Outcomes, and Challenges of Modern Code Review", ICSE
+    2013 (Microsoft Research):
+    <https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/>
+  - Umut Cihan ve ark., "Automated Code Review In Practice" (arXiv, Aralık 2024; bir şirkette endüstriyel
+    çalışma): <https://arxiv.org/abs/2412.18531>
+  - Tao Sun ve ark., "BitsAI-CR: Automated Code Review via LLM in Practice", ByteDance (arXiv 2025; şirketin
+    kendi sistemini anlattığı rapor): <https://arxiv.org/abs/2501.15134>
+  - Elliot Kim ve ark., "Correlated Errors in Large Language Models", ICML 2025: <https://arxiv.org/abs/2506.07962>
+  - Arjun Panickssery ve ark., "LLM Evaluators Recognize and Favor Their Own Generations", NeurIPS 2024:
+    <https://arxiv.org/abs/2404.13076>
 - Bu deponun vakası (2026-11-28'de okundu): `Dockerfile`, `docs/kurulum-site.md`, ADR-0017, ADR-0018,
   ADR-0021, `AGENTS.md`, `ARCHITECTURE.md`, `README.md`, `pom.xml`, `schema.sql`, `SpringAiOgretmenClient`,
   `SaglikController`, `SaglikRepo`, `tools/git-kancalari/pre-push`, `tools/sizinti-tara.sh`.

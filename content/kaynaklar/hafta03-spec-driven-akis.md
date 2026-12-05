@@ -107,6 +107,24 @@ Zincirin gücü, iki tarafın aynı metne bağlanmasından gelir: spec'teki biti
 </svg>
 ```
 
+### 1.1 Kutu: 40/20/40 kuralı ve darboğazın yer değiştirmesi
+Yazılım çevrelerinde dolaşan bir pratik kural (rule of thumb) var: işin %40'ı planlama, %20'si kodlama,
+%40'ı test ve doğrulama. Bu kuralı kimin ortaya attığı belli değil ve arkasında bir ölçüm yok. Bulabildiğimiz
+en eski biçimleri DEV.to'daki blog yazıları; örneğin bir yazılım ajansının Kasım 2025 tarihli yazısı kuralı
+deneyime dayanarak anlatır. Üstelik kural ajanla kodlama için değil, bütün bir projenin emeği için söylenmişti.
+
+Aynı yöne bakan, kaynağı belli iki yazı Addy Osmani'den. "The 70% Problem" (yüzde 70 sorunu) yazısına göre
+AI seni işin kabaca %70'ine hızla götürür; kalan kısım, deneyimin fark yarattığı yerdir. 28 Ocak 2026 tarihli
+"The 80% Problem in Agentic Coding" (ajanla kodlamada yüzde 80 sorunu) yazısı ise bir adım öteye gider: kod
+incelemesi yeni darboğaz oldu.
+
+Oranları ölçüm gibi okuma. Asıl mesaj şu: kod yazmak ucuzladıkça maliyet, işi **tarif etmeye** ve sonucu
+**doğrulamaya** kayıyor. Bu haftanın zinciri tam bu kaymayı kurar: araştır, planla, uygula, incele, yayınla
+akışında yazma yalnız "uygula" adımıdır; spec ve plan ondan önce, inceleme ondan sonra gelir.
+
+**Şerh:** "%40/%20/%40" bir araştırma sonucu gibi sunulursa kaynağını sor; bulabildiğimiz kaynaklar anekdottur,
+Osmani'nin yazıları da kontrollü ölçüm değil, bir uygulayıcının gözlemidir.
+
 ### 2. Spec: dört başlık, dört kaza
 Gün 1'in tezi şu: ajan, model ve kod tabanı aynı kalsa bile iyi bir tarifle iş bir seferde biter,
 kötü bir tarifle gün düzeltmeyle geçer. Tarifin dört başlığı vardır ve her başlık ayrı bir kazayı
@@ -284,6 +302,42 @@ Kapının içinde LLM yargıç yoktur; okunabilirlik gibi nitel sorular inceleme
 </svg>
 ```
 
+### 5.1 Kutu: Beş eksenli inceleme ve davranışı koruyan sadeleştirme
+Addy Osmani'nin `agent-skills` deposu (MIT lisanslı, atıfla özetlendi) ajanla çalışmayı bu haftanın
+zincirine çok benzeyen altı aşamaya böler: tanımla, planla, inşa et, doğrula, incele, yayınla (Define → Plan →
+Build → Verify → Review → Ship). Her aşamanın bir skill'i (ajanın gerektiğinde yüklediği talimat paketi)
+vardır. İnceleme skill'i (`code-review-and-quality`) değişikliğe beş eksenden bakar:
+
+| Eksen | Sorulan soru |
+|---|---|
+| Doğruluk | Kod söylediğini yapıyor mu? |
+| Okunabilirlik ve sadelik | Başka bir mühendis ya da ajan, yazar açıklamadan anlar mı? |
+| Mimari | Sistemin tasarımına uyuyor mu? |
+| Güvenlik | Yeni bir açık getiriyor mu? |
+| Performans | Performans sorunu getiriyor mu? |
+
+Aynı skill'in pratik kuralları: değişiklik kusursuz olmasa da kodun genel sağlığını açıkça iyileştiriyorsa
+onayla. Yaklaşık 100 satırlık değişiklik incelenebilir, 1000 satır fazla büyüktür, böl. Yorumu etiketle:
+kritik (Critical), küçük ayrıntı (Nit), isteğe bağlı (Optional), bilgi (FYI). Yeniden düzenlemeyi
+(refactoring) yeni özellikle aynı değişikliğe koyma. Etiketler yukarıdaki kapsam sınırıyla çelişmez: işi
+yalnız kritik bulgu durdurur, gerisi işi büyütmeden not olarak kalır.
+
+Sadeleştirme skill'i (`code-simplification`) tek kurala dayanır: kodun **ne yaptığını** değil, yalnız **nasıl
+anlattığını** değiştir. Davranışın korunduğundan emin değilsen sadeleştirme. Neden orada olduğunu anlamadığın
+bir parçayı silme (Chesterton'ın çiti: yoldaki çitin neden konduğunu bilmeden onu sökme). Sadelik satır sayısı
+değil, kodun ne kadar hızlı anlaşıldığıdır; varsayılan hedef yakın zamanda değişen koddur. Anthropic'in resmî
+`code-simplifier` eklenti ajanı da aynı çekirdeği verir: işlevi koru, proje standartlarına (`CLAUDE.md`) uy,
+kısalık yerine açıklığı seç, iç içe üçlü koşuldan (nested ternary) ve sıkıştırılmış tek satırlardan kaçın,
+yalnız son dokunulan koda bak. Bu, Martin Fowler'ın yeniden düzenleme tanımıdır: dışarıdan görünen davranışı
+değiştirmeden iç yapıyı, anlaşılması kolay ve değiştirmesi ucuz olacak biçimde değiştirmek.
+
+"Davranış korundu" bir iddiadır; kanıtı, değişiklikten önce o davranışı koruyan testtir. Testin bu işi
+gerçekten yapıp yapmadığını [`test-kalitesi-ai-cagi.md`](test-kalitesi-ai-cagi.md) anlatır. Bu depoda inceleme
+`qa-code-reviewer` ajanı ve Codex incelemesidir (`AGENTS.md`); beş eksen bu incelemenin kontrol listesi olabilir.
+
+**Şerh:** Skill dosyaları bir uygulayıcının ve bir satıcının önerileridir, ölçülmüş sonuç değildir; "100
+satır" gibi sayılar da eşik değil, pratik kuraldır.
+
 ### 6. Yeşil ışık neyi kanıtlıyor?
 İnceleme döngüsü testlere yaslanır; testler boşsa döngü de boştur. `test-kalitesi-ai-cagi` kaynağı
 bu haftanın gizli varsayımını sorgular: kodu ve testi aynı oturumda aynı ajan yazıyorsa, kodu yazarken
@@ -377,6 +431,10 @@ halkayı sessizce çıkarıyor demektir. Hangi halkanın çıktığını ve o ha
 8. Kodu ve testi aynı oturumda aynı ajan yazdı ve her şey yeşil. Bu yeşil neyi kanıtlamayabilir? İlk
    hangi soruyu sorarsın?
 9. Bir ekip arkadaşın "iş yürümüyor, bir değerlendirici ajan ekleyelim" diyor. Ne cevap verirsin?
+10. Biri "40/20/40 kuralına göre kodlama işin yalnız %20'si" diyor. Bu oranı nasıl okursun? Bu haftanın
+    zinciriyle nasıl bağlarsın?
+11. İnceleyici ajan, yeni özelliğin yanında bir `null` kontrolünü "gereksiz" diye silip bir iç içe üçlü
+    koşulu tek satıra sıkıştırmayı öneriyor. §5.1'deki kurallara göre ne yaparsın?
 
 ### Cevap anahtarı (önce kendin cevapla, sonra bak)
 1. Hedef yoksa ajan yanlış işi kusursuz yapar; bağlam yoksa var olan kodu bulamayıp kopyasını yazar;
@@ -403,14 +461,31 @@ halkayı sessizce çıkarıyor demektir. Hangi halkanın çıktığını ve o ha
 9. Önce tarifin ve planın zayıf olup olmadığına bak; ajan sayısı çözüm değil maliyettir. Model işi tek
    başına güvenilir yapabiliyorsa ek ajan koyma; yapamıyorsa hangi adımda tökezlediğini bul ve ajanı
    oraya ekle, aralarına yazılı bir görev sözleşmesi koy.
+10. Ölçüm değil, kaynağı belirsiz bir pratik kural; ilk biçimleri blog yazılarıdır ve bütün proje için
+    söylenmiştir. Asıl mesaj maliyetin yazmaktan tarif etmeye ve doğrulamaya kaymasıdır. Zincirde spec ve
+    plan uygulamadan önce, inceleme sonra gelir; Osmani'nin yazısına göre de yeni darboğaz incelemedir.
+11. Kontrolün neden konduğunu anlamadan silme (Chesterton'ın çiti); davranışın korunduğunu ancak önceden
+    var olan bir test kanıtlar, emin değilsen sadeleştirme yapılmaz. Tek satıra sıkıştırmak sadelik değildir,
+    çünkü sadelik anlaşılma hızıdır. Yeniden düzenleme özellikle aynı değişikliğe girmez; öneri kritik
+    değilse "Nit" ya da "isteğe bağlı" olarak not kalır.
 
 ## Kaynak ve lisans
-Bu metin özgün Türkçe özettir, çeviri değil. Yeni olgu eklemez; aşağıdaki içerikleri özetler ve
-birbirine bağlar:
+Bu metin özgün Türkçe özettir, çeviri değil. İki kutu (§1.1, §5.1) dışında yeni olgu eklemez; aşağıdaki
+içerikleri özetler ve birbirine bağlar:
 - Hafta 3 dersleri: `content/hafta-03/hafta.md` ve Gün 1–5 (haftanın kaynağı: OpenAI Codex en iyi
   uygulamaları, Goal/Context/Constraints/Completion; Anthropic plan modu).
 - Bu programın kaynak metinleri: `harness-mekanigi`, `test-kalitesi-ai-cagi`,
   `harness-engineering-openai`, `domain-storytelling`, `tehdit-modelleme-stride`. Bu metinlerde geçen
   dış kaynaklara (OpenAI'ın Mart 2025 yazısı, Christiane Floyd) ilişkin bilgiler o kaynak metinlerin
   aktarımından alınmıştır; ayrıntılı künye ve lisans bilgisi ilgili metnin kendi kaynak bölümündedir.
+- §1.1 kutusunun kaynakları: 40/20/40 kuralının bulunabilen erken bir biçimi, bir yazılım ajansının blog
+  yazısı (Kasım 2025; anekdot, veri yok): <https://dev.to/sociilabs/what-is-the-40-20-40-rule-in-software-engineering-2bok>
+  · Addy Osmani, "The 80% Problem in Agentic Coding" (28 Ocak 2026, kişisel blog; gözlem, ölçüm değil):
+  <https://addyosmani.com/blog/the-80-problem-in-agentic-coding/> · Addy Osmani, "The 70% Problem":
+  <https://addyosmani.com/agentic-engineering/the-70-percent-problem/>
+- §5.1 kutusunun kaynakları: Addy Osmani, `agent-skills` deposu, `code-review-and-quality` ve
+  `code-simplification` skill'leri (MIT Lisansı, Copyright (c) 2025 Addy Osmani; atıfla özetlendi, metin
+  kopyalanmadı): <https://github.com/addyosmani/agent-skills> · Anthropic, resmî eklenti deposu,
+  `plugins/code-simplifier` (satıcının kendi aracı): <https://github.com/anthropics/claude-plugins-official>
+  · Martin Fowler, "DefinitionOfRefactoring": <https://martinfowler.com/bliki/DefinitionOfRefactoring.html>
 - Diyagramlar bu metin için çizildi.

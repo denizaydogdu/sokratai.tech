@@ -157,6 +157,26 @@ verilecek hedef "kapsam" değil, "şu davranışlar şu testlerle korunuyor" olm
 > Eklenirse doğru kullanımı kapı değil, **harita**dır: rapordaki kırmızı satırlara bakıp "bu riski kabul
 > ediyor muyuz?" diye sormak.
 
+### 2.1 Kutu: Doğrulama yoğunluğu: ucuz sinyal, kolay kandırılır
+Yukarıdaki doğrulama yoğunluğu (assertion density) sinyalinin arkasında ölçüm var mı? Kısmen:
+
+- **Üretim kodunda:** Kudrjavets, Nagappan ve Ball (Microsoft Research, 2006) iki ticari Microsoft bileşenine
+  baktı. Bir dosyada doğrulama yoğunluğu arttıkça hata yoğunluğu istatistiksel olarak anlamlı biçimde düşüyordu.
+  Üç uyarı: bu doğrulamalar testte değil, üretim kodunun içindeydi (sözleşme tarzı `assert`: "bu noktada şu
+  koşul doğru olmalı"); yalnız iki bileşen incelendi; bulunan şey ilişkidir, neden sonuç ilişkisi değil.
+- **Testlerde:** Zhang ve Mesbah (ESEC/FSE 2015) beş Java projesinde doğrulama sayısının ve doğrulama
+  kapsamının (assertion coverage: doğrulamaların gerçekten kontrol ettiği kod) mutasyon testiyle ölçülen test
+  etkililiğiyle güçlü biçimde ilişkili olduğunu buldu.
+- **LLM'in yazdığı testlerde:** Konstantinou, Degiovanni ve Papadakis, LLM'in ürettiği test kâhinlerinin
+  (test oracle: beklenen sonucu söyleyen doğrulama) çoğunlukla beklenen davranışı değil programın **gerçek**
+  davranışını yakaladığını gösterdi; bu yüzden hata bulmak zorlaşır, kod hatalıysa doğrulama hatayı dondurur.
+  Başka bir çalışma, LLM'in ürettiği JUnit testlerinde "doğrulama ruleti" (Assertion Roulette: açıklamasız çok
+  sayıda doğrulama; hangisinin neden kırıldığı anlaşılmaz) kokusunun sık görüldüğünü bildirir.
+
+Sonuç: yoğunluk ucuz bir **eleme** sinyalidir, doğrulamasız testi bulmaya yarar. Hedef yapılırsa kolay
+kandırılır: ajan her teste birkaç `assertNotNull` ekler, sayı yükselir, kontrolün gücü değişmez. Gücü ölçen
+daha sert kontrol mutasyon testidir (§3).
+
 ## Diyagram 1: Kapsam ve kontrol iki ayrı eksen
 Yatay eksen kodun çalışıp çalışmadığını, dikey eksen sonucun kontrol edilip edilmediğini gösterir. Kapsam
 aracı yalnız yatay ekseni görür. Sağ alttaki köşe, yani doğrulamasız ama yüksek kapsamlı test takımı, en
@@ -672,10 +692,12 @@ mü)? **Neyi ölçüyor** (çalışmayı mı, kontrolü mü, kabulü mü)? **Han
 6. Sınır değerleri (0, -1, üst sınır, boş, `null`) denenmiş mi? (§3'teki `dogruIndex` örneği.)
 7. Davranış motora özgüyse (kısıt, transaction, lehçe) test gerçek motora karşı mı koşuyor?
 8. Atlanan test var mı ve atlandığını biri görüyor mu?
+9. Doğrulamalar sayıca mı güçlü, içerikçe mi? Bir `assertNotNull` yığını mı var, yoksa spec'ten gelen somut
+   değerler mi kontrol ediliyor? (§2.1)
 
 Bu soruların hiçbiri ajanlara özgü değil. Ajanla birlikte değişen şey ölçektir: ajan çok sayıda test
-ürettiği için soruların bir kısmını makineye devretmek gerekir. 1 ve 6. soruların cevabını mutasyon testi
-verir; 8. soruyu CI'da atlamaya izin vermeyen bekçiler cevaplar. 2, 3 ve 4. sorular ise insan incelemesinde
+ürettiği için soruların bir kısmını makineye devretmek gerekir. 1, 6 ve 9. soruların cevabını mutasyon testi
+verir (9. sorunun ilk elemesini, yani doğrulamasız testi, basit bir betik de yapar); 8. soruyu CI'da atlamaya izin vermeyen bekçiler cevaplar. 2, 3 ve 4. sorular ise insan incelemesinde
 kalır, çünkü beklenen değerin nereden geldiğini ve bir test değişikliğinin meşru olup olmadığını yalnız
 amacı bilen biri yargılayabilir.
 
@@ -705,6 +727,8 @@ amacı bilen biri yargılayabilir.
 13. `tarama_bos_degil` hangi arızayı önler? Bu depodaki başka iki "boş geçme" korumasını say.
 14. **Şerh sorusu:** Bir araç "AI testlerimiz %100 kapsam sağlıyor, mühendisler önerilerimizin %73'ünü kabul
     etti" diyor. Bu iki sayıyı nasıl okursun, hangi soruları sorarsın?
+15. Ajanın yazdığı test takımında test başına ortalama altı doğrulama var. Bu iyi haber mi? Microsoft'un 2006
+    çalışması ve LLM test kâhinleri çalışması bu sayı hakkında ne söyler, sayıyı nasıl sınarsın?
 
 ### Cevap anahtarı (önce kendin cevapla, sonra bak)
 1. Satır kapsamı satırda en az bir komut çalıştı mı diye bakar. `a` ve `b` doğru olan tek bir test satırı
@@ -754,6 +778,11 @@ amacı bilen biri yargılayabilir.
     Kabul oranı mühendislerin öneriyi beğendiğini gösterir, testin hata yakaladığını göstermez. Sorular:
     doğrulama yoğunluğu ve mutasyon skoru ne, bu testler hangi gerçek hatayı yakaladı, ölçümü kim yaptı,
     hangi kod tabanında yapıldı?
+15. Tek başına bir şey söylemez: yoğunluk kontrolün varlığını gösterir, gücünü göstermez. Microsoft
+    çalışması üretim kodundaki doğrulamalara bakar, yalnız iki bileşendir ve ilişki gösterir, neden sonuç
+    göstermez. LLM'in yazdığı doğrulamalar çoğunlukla kodun gerçek davranışını kopyalar, yani hatayı
+    dondurabilir. Sına: doğrulamalar `assertNotNull` gibi gevşek mi, beklenen değer spec'ten mi geliyor,
+    mutasyon testinde mutantlar ölüyor mu?
 
 ## Kaynaklar
 - **Kent Beck, "Canon TDD"** (11 Aralık 2023). TDD'nin beş adımı ve her adımdaki hatalar; özellikle kodun
@@ -807,6 +836,19 @@ amacı bilen biri yargılayabilir.
   2024. Süzgeç oranları ve kabul oranı (şirketin kendi raporu). https://arxiv.org/abs/2402.09171
 - **Christopher Foster ve ark., "Mutation-Guided LLM-based Test Generation at Meta"** (2025). Dil modeliyle
   kaygıya özgü mutant ve onu öldüren test üretimi (şirketin kendi raporu). https://arxiv.org/abs/2501.12862
+- **Gunnar Kudrjavets, Nachiappan Nagappan, Thomas Ball, "Assessing the Relationship between Software
+  Assertions and Code Quality: An Empirical Investigation"**, Microsoft Research MSR-TR-2006-54 (2006). İki
+  ticari bileşende üretim kodundaki doğrulama yoğunluğu ile hata yoğunluğu arasındaki ters ilişki (şirketin
+  kendi bileşenleri, ilişki).
+  https://www.microsoft.com/en-us/research/publication/assessing-the-relationship-between-software-assertions-and-code-qualityan-empirical-investigation/
+- **Yucheng Zhang, Ali Mesbah, "Assertions Are Strongly Correlated with Test Suite Effectiveness"**,
+  ESEC/FSE 2015. Beş Java projesi; doğrulama sayısı ve doğrulama kapsamı ile mutasyona dayalı etkililik.
+  https://people.ece.ubc.ca/amesbah/resources/papers/fse15.pdf
+- **Michael Konstantinou, Renzo Degiovanni, Mike Papadakis, "Can we find bugs using LLM-generated
+  oracles?"** (arXiv 2024). LLM'in ürettiği test kâhinlerinin çoğunlukla gerçek davranışı yakalaması.
+  https://arxiv.org/abs/2410.21136
+- **Wendkûuni C. Ouédraogo ve ark., "On the Diffusion of Test Smells in LLM-Generated Unit Tests"** (arXiv
+  2024). LLM'in ürettiği testlerde doğrulama ruleti ve sihirli sayı kokuları. https://arxiv.org/abs/2410.10628
 - **Qodo Cover README.** Aracın kapsamı artırma amacı ve `--desired-coverage` parametresi; bakım durumu.
   https://github.com/qodo-ai/qodo-cover
 
