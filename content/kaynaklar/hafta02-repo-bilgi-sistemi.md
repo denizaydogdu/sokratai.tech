@@ -87,6 +87,15 @@ Gün 1'in son görevi küçük görünür ama önemlidir: `ln -s AGENTS.md CLAUD
 zamanla birbirinden sapar (drift); sembolik bağ bu sapmayı fiziksel olarak imkânsız kılar. Bu
 depoda `CLAUDE.md` tam olarak böyle bir bağdır.
 
+`AGENTS.md` ajanın okuduğu tek talimat da değildir; talimat katmanlar hâlinde gelir. **Kullanıcı
+katmanı** senin bütün projelerinde geçerlidir: Claude Code'da ev dizinindeki `~/.claude/CLAUDE.md`,
+sohbet uygulamalarında ayarlardaki profil ya da kişisel tercihler alanı. **Proje katmanı** depodaki
+`AGENTS.md`'dir ve ekiple paylaşılır. Hangi bilginin hangi katmana gideceği bir tasarım kararıdır.
+Kişisel tercih (yanıt dili, üslup, "varsayımlarımı sorgula") kullanıcı katmanına gider. Projenin kuralı
+(katman yönü, test komutu) depoya gider. Yanlış katman iki ayrı kaza doğurur: projenin kuralını kendi
+kullanıcı dosyana yazarsan ekip arkadaşının ajanı ve CI'daki ajan onu hiç görmez; kişisel tercihini
+depoya yazarsan herkese dayatmış olursun.
+
 ### 2. Raf: docs/ iskeleti, her bilgi türüne bir ev
 Harita bir yeri göstermelidir. Gün 2 o yeri kurar: `docs/` ağacı. Amaç, her bilgi türüne önceden bir
 ev vermektir, çünkü evi olmayan bilgi ya `AGENTS.md`'yi şişirir ya da hiç yazılmaz.

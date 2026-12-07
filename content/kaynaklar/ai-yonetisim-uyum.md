@@ -65,6 +65,20 @@ cevabı bir `buildPrompt()` metodudur; "sağlayıcıya sıfır saklama başlığ
 bir HTTP yapılandırma satırıdır. Yani yönetişim, `ai/` paketinin **tasarımının** parçasıdır;
 sonradan yapıştırılan bir etiket değildir.
 
+**Aynı üç soru, kod yazmayan çalışan için de geçerlidir.** Veri yalnız senin yazdığın uygulamadan
+çıkmaz. Bir finans uzmanı bütçe tablosunu bir sohbet uygulamasına yapıştırdığında da aynı akış kurulur.
+Burada kararı kod değil, **hangi planın kullanıldığı** verir, çünkü plan türü bir sözleşme türüdür.
+Somut örnek: Anthropic Ağustos 2025'te bireysel planlarının (Free, Pro, Max) kullanım şartlarında
+bir değişiklik duyurdu; değişiklik Eylül 2025 sonundan itibaren yeni ya da sürdürülen sohbetler için
+geçerli oldu. Bu planlarda sohbetlerin model eğitiminde kullanılması bir ayara bağlandı. Ayar açıksa
+veri beş yıl saklanır, kapalıysa saklama süresi 30 gündür. Kurumsal planlar (ekip ve kurumsal
+planlar, API) bu değişikliğin dışında kaldı. Yani yaygın "ücretli hesapta verilerim eğitimde
+kullanılmaz" inancı plana ve ayara bağlıdır, kendiliğinden doğru değildir. Kişisel veri içeren iş
+için kurumsal sözleşmeli bir plan ve yazılı bir "ne girer, ne girmez" kuralı gerekir. KVKK'nın Kasım
+2025'te yayımladığı "Üretken Yapay Zekâ ve Kişisel Verilerin Korunması Rehberi (15 Soruda)" bu
+kullanım için hukuki sebep, yurt dışına aktarım ve şeffaflık sorularını ele alır. Sağlayıcıların
+şartları sık değişir; karar vermeden önce şartların güncel hâlini ve hesabındaki ayarı kontrol et (§7).
+
 ### 2. Kişisel veri (PII) sınıflandırma → maskeleme → veri minimizasyonu
 Sağlayıcıya giden sızıntıyı durdurmanın mühendislik yolu üç adımdır (bkz. **Diyagram 1**):
 
@@ -561,6 +575,12 @@ Hepsi **birincil metindir**; ikincil blog özetleri yerine bunlara git (§7).
   (Resmî Gazete: 24 Temmuz 2026, yürürlük: 27 Temmuz 2026). Güncel takvim: Komisyon'un AI Act
   sayfası, digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai (2026-12-02'de
   kontrol edildi).
+- **KVKK: Üretken Yapay Zekâ ve Kişisel Verilerin Korunması Rehberi (15 Soruda)**, yayınlanma tarihi
+  24 Kasım 2025: kvkk.gov.tr/Icerik/8547/uretken-yapay-zeka-ve-kisisel-verilerin-korunmasi-rehberi-15-soruda
+  (2026-12-07'de kontrol edildi)
+- **Anthropic: "Updates to our consumer terms"** (Ağustos 2025; §1'deki bireysel plan örneği):
+  anthropic.com/news/updates-to-our-consumer-terms (2026-12-07'de okundu). Bu birincil kaynak bir
+  satıcı duyurusudur; şartların güncel hâlini satıcının şartlar sayfasından doğrula.
 
 ### Bu programdaki ilgili kaynaklar
 - [`ai-verimlilik-olcumu.md`](ai-verimlilik-olcumu.md): kaynağı tartma refleksi (döngüsel

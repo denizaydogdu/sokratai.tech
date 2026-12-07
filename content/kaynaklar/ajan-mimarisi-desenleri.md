@@ -279,7 +279,11 @@ yeniden deneme aynı işlemi iki kez yapmamalıdır. Bunun yolu **idempotency an
 [`arac-cagrisi-guvenilirligi.md`](arac-cagrisi-guvenilirligi.md)'nde (14-34 dersi de aynı uyarıyı
 yapar).
 
-Aynı ilkenin genel hâli 16-16 dersinden gelir: **mekanizma kodda, LLM yalnız anlatır.** Sayısal
+Aynı ilkenin genel hâli 16-16 dersinden gelir: **mekanizma kodda, LLM yalnız anlatır.** Kod dışından
+tanıdık bir örnek: finans ekipleri tablo programlarında modeli formül yazdırmak için kullanır, sayıyı
+ise tablonun kendisi hesaplar. Model formülü yanlış kurabilir, ama sayıyı model değil tablo hesaplar;
+yeter ki hücrede elle yazılmış sabit bir sayı değil, formül dursun. Formül de herkesin açıp kontrol
+edebileceği bir yerdedir. Sayısal
 teklifi (fiyat, süre, miktar) deterministik bir üretici hesaplar, LLM yalnız metnini yazar. Teklif bir
 yapıysa (görev ayrıştırması, rol ataması) LLM taslağı yazar, taslak şema ve kısıt denetiminden geçer.
 Ajanın özel karalama alanı (private scratchpad) karşı tarafa giden kanaldan ayrı tutulur.
@@ -310,6 +314,16 @@ turlarını yazarsan araç durumu ve hafıza yazmaları kurtarılamaz. **(b)** S
 API cevabı gibi deterministik olmayan girdiler kaydedilir; yoksa yeniden başlatılan adım farklı
 sonuç üretir. Her kenarı koşullu olan bir graf, üzerinde akıl yürütülemeyen bir durum makinesine
 döner; doğrusal zincir tercih edilir. Ayrıntı [`ajan-calisma-zamani-kontrolleri.md`](ajan-calisma-zamani-kontrolleri.md)'nde.
+
+> *Şerh: "Claude kullanıyorsan şu SDK, GPT kullanıyorsan bu SDK."* Ajan rehberlerinde sık görülen bu
+> karar ağacı framework'ü **modele göre** seçtirir. Başlamak için hızlı bir yoldur, ama gizli bir mimari
+> karar içerir: model sağlayıcısının kendi SDK'sı genelde o sağlayıcıya bağlar (vendor lock-in). Model
+> değiştirmek o noktada bir kütüphane ayarı olmaktan çıkar, kodu yeniden yazmak olur. Bu ödünleşim
+> bilinerek verilebilir. Bu depo tersini seçti: AI çağrıları tek bir `ai/` paketinde, sağlayıcıdan
+> bağımsız bir ağ geçidi (OpenRouter) üzerinden yapılır (ADR-0004). Bunun da bedeli ADR'de yazılı:
+> sağlayıcıya özgü bazı özellikler sınırlanır, ağ geçidinin kendisi de yeni bir bağımlılık ve tek arıza
+> noktasıdır (bkz. [`llm-uretim-yolu.md`](llm-uretim-yolu.md) §5). Hangisini seçersen seç, soru aynıdır:
+> modeli değiştirmem gerekirse kaç dosyaya dokunurum?
 
 ## 5. Tekli ajandan çoklu ajana: ne zaman ve hangi parçalarla
 Tekli ajan üç yerde kırılır (16-01): **bağlam doygunluğu** (araç sonuçları birikir, erken turdaki

@@ -338,6 +338,23 @@ yeniden açılır: `ai_kullanim` verisi tek modelin süreğen kesintisini göste
 `Islem` enum'u zaten zincirin anahtarı olabilecek konumdadır, haftalık rapor dosya önbelleği de doğal bir
 "önbellekteki cevap" basamağıdır.
 
+**Arıza alanı yalnız teknik değildir.** §5'te gateway için kurduğumuz kural (tek gateway arkasındaki iki
+sağlayıcı aynı arıza alanını paylaşır, kritik çağrıda **bağımsız** sağlayıcı gerekir) zincirin her
+basamağı için geçerlidir ve "bağımsız" sözcüğünün bir teknik, bir de
+teknik olmayan anlamı vardır. Bir model erişimi sunucu çöktüğü için kesilebileceği gibi, kalite ya da
+fiyatla ilgisi olmayan sebeplerle de kesilebilir: bir ülkenin ihracat kuralı belli ülkelerden erişimi
+kapatır, bir sağlayıcı kullanım şartı ihlali gerekçesiyle bir müşterinin erişimini sonlandırır, bir
+model senin bölgende hiç sunulmaz. Bu sebepler bir sağlayıcının **bütün** modellerini aynı anda
+etkiler. Birincil modelle aynı şirketten gelen yedek, aynı kararla birlikte düşer. Zinciri kurarken her
+basamak için şunu sor: birincili düşüren sebep bunu da düşürür mü? Bağımsızlık en az dört eksende
+okunur: farklı üretici, farklı hukuk (ülke), farklı lisans ve farklı erişim yolu (barındırılan API ile
+kendi çalıştırdığın açık ağırlıklı model).
+
+> *Şerh: "Her zaman açık olan biraz zayıf model, gitmiş olan en iyi modelden iyidir."* Model bağımlılığı
+> üzerine yazılan rehberlerde sık geçen bu cümle sohbet gibi işlemler için doğrudur, puanlama gibi
+> işlemler için değil (bkz. yukarıdaki "işlem başına zincir" kuralı). Erişilebilirlik bir değerdir ama
+> her işlemde kaliteden önce gelmez.
+
 **Yeniden denemeler yükü çarpar (retry amplification).** Varsayımsal bir yığın düşün: her katman
 kendi başına makul sayıda deneme yapıyor: ön yüz 2, adaptör 3, gateway 3. Sağlayıcı yavaşladığında tek bir kullanıcı tıklaması
 2 × 3 × 3 = **18** çağrıya dönüşebilir ve bu, sağlayıcının zaten zorlandığı anda olur. Ders bunu

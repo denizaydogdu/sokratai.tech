@@ -134,6 +134,15 @@ belgeye göre değişir; tahminle değil, ölçerek bulunur.
 > çekmek için üstüne şunlar gerekir: kaynak gösterme (cevabın hangi parçadan geldiğini yazdırma),
 > "bağlamda yoksa *bilmiyorum* de" talimatı ve düzenli değerlendirme. Kısacası RAG bir çözüm
 > değil, bir **risk azaltma** aracıdır.
+>
+> Bu şerhin iki gündelik sonucu var. Birincisi: "yalnız benim verdiğim kaynaklardan cevap veren"
+> not defteri araçları da birer RAG sistemidir ve aynı üç yerden yanılabilir. Cevabın yanındaki
+> kaynak numarası doğrulamayı **kolaylaştırır**, doğrulamanın yerini tutmaz. Numaraya tıklayıp cümlenin
+> kaynakta gerçekten o anlamda geçtiğini görmek senin işindir. İkincisi: kaynağa bağlı kalmak
+> uydurmayı azaltır ama cevabın kalitesini kaynakların kalitesine bağlar. Kaynakların daha seçilirken tek bir
+> yöne kaymasına **kaynak seçimi yanlılığı** (selection bias) denir. Beş podcast'i yüklersen beş kişinin görüşünü, kanıt gibi görünen
+> kaynak numaralarıyla geri alırsın. "Kaynakta yazıyor" ile "doğru" aynı şey değildir. Hangi
+> kaynakların seçildiği, onları kimin seçtiği ve neyin dışarıda kaldığı da cevabın parçasıdır.
 
 > **Kitap dışı ek (AIEFS): melez aramayı nasıl birleştirirsin, reranker'a kaç aday verirsin?**
 > Bu kutu Huyen'in kitabından değil, *AI Engineering from Scratch* derslerinden (19-65, 19-66)

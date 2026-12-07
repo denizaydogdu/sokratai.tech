@@ -503,6 +503,13 @@ Aynı torbaya atma. Her enstrüman farklı bir soruyu, farklı bir kesinlikle ce
   olarak hacimdir. Dahası §6'nın yayılma vergisi bulgusu ters yöne işaret eder: satırların bir
   kısmı **kopya** olabilir; yani satır sayısı arttıkça bakım borcu da artmış olabilir. Aynı işi
   yapan daha kısa kod genelde **daha iyi** koddur; bu metrik onu **cezalandırır**.
+  Aynı tuzağın en çok duyulan biçimi **"kodumuzun yüzde X'ini artık AI yazıyor"** cümlesidir. Büyük
+  teknoloji şirketlerinin yöneticileri 2025 ve 2026'da kodun önemli bir kısmının, hatta neredeyse
+  tamamının AI tarafından yazıldığını ya da yakında yazılacağını söyleyen beyanlar verdi; bu beyanların
+  bir kısmı ölçüm, bir kısmı tahmindir. Bu cümleleri okurken üç soru sor: Ne sayıldı (satır mı,
+  kabul edilen öneri mi, commit mi)? O kodu kim inceledi ve ne kadarı sonra geri alındı? Oran
+  arttığında hata ve bakım yükü ne yöne gitti? Bu sorulara cevap vermeyen bir oran hacim ölçüsüdür;
+  verimlilik hakkında bir şey söylemez.
 - **Birleştirilen PR sayısı.** Bir PR bir günlük iş de olabilir, tek satırlık yazım düzeltmesi de.
   Ekip metriğe göre değerlendirildiğini fark ettiği an, aynı işi daha çok PR'a bölmek kolay ve
   bedavadır: sayı yükselir, üretilen değer aynı kalır.
@@ -515,6 +522,11 @@ kullanıcıya değer veren yazılım) doğrudan değil, dolaylı ölçer. Vekil 
 
 Sebep insan kötülüğü değil, mekanizmadır: hedef ilan edilen sayıyı yükseltmenin, asıl işi
 iyileştirmekten **çok daha ucuz** yolları vardır ve sistem doğal olarak ucuz yolu bulur.
+
+Bireysel düzeyde de aynı tuzak vardır: **üretkenlik gösterisi.** Saatlerce bir araç ya da sayfa
+yaptırıp onu hiç kullanmamak, çok iş yapılmış gibi hissettirir ama değer üretmez. Basit bir ölçüt
+işe yarar: bir şeyi yaptırmak, sana kazandıracağı süreden uzun sürmesin. Bir kez bakılacak bir
+tablo için ayrı bir uygulama kurmak yerine sohbet içinde üretilen tek seferlik bir çıktı yeter.
 
 **Peki ne yapılır?** İki kural:
 

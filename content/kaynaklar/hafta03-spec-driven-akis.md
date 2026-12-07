@@ -154,6 +154,15 @@ tehdit modelinin spec'in girdisi olduğunu söyler: güven sınırı bağlama, t
 kısıtlara, her kötüye kullanım durumu (abuse case) da bir kabul kriteri ve testle bitiş kriterine
 girer. "Güvenli olsun" bir kriter değildir; çalıştırılabilen olumsuz bir cümle kriterdir.
 
+Spec'i ajana vermeden önce bir soru daha sorulur: **bu turda ne yapılmayacak?** Ajan, sınırı çizilmemiş
+işi kendiliğinden büyütmeye eğilimlidir; "hazır buradayken" bir özellik daha ekler, bir dosyayı daha
+düzenler. Kapsamı kesmenin basit bir yolu **MoSCoW** sıralamasıdır. İstenen her özellik dört kutudan
+birine konur: **Must** (olmazsa olmaz), **Should** (olmalı ama şart değil), **Could** (olsa iyi olur),
+**Won't** (bu turda yok). Önce yalnız Must'lar ele alınır, Should ve Could sonraki turlara kalır. Won't listesi de spec'e yazılır, çünkü ajanın
+yapmaması gerekeni bilmesi, yapması gerekeni bilmesi kadar önemlidir. Bu liste kısıtların bir parçası
+olur. Must'lar da birer birer yapılır: her biri çalışıp testi yeşil yanınca sıradakine geçilir. Böylece her tur küçük kalır,
+bir turdaki hata sonrakine taşınmaz.
+
 ```svg
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Görev tarifinin dört başlığı ve önledikleri kazalar: hedef yoksa ajan yanlış işi kusursuz yapar; bağlam yoksa var olan kodun kopyasını yazar; kısıt yoksa hedefe giderken mimariyi kırar; bitiş kriteri yoksa bitti demenin hakemi sen olursun; alttaki şerit bitiş kriterinin Verilen, Olduğunda, O zaman kalıbıyla keskinleştiğini, her kabul kriterinin teste dönüştüğünü ve kalıcı kuralın AGENTS.md dosyasına, göreve özgü kısıtın spec'e yazıldığını söyler">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Görev tarifi: dört başlık, dört kaza</text>

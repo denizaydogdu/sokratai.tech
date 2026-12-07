@@ -318,6 +318,36 @@ Araç tasarımı bir kez yapılıp bitmez; araç yayımlandıktan sonra **bir s�
 > gerekçesine dayanır (ad = seçim yüzeyi, ayrı araç = ayrı kapı); rakamlar dayanmaz. Kendi
 > değerlendirme setinle ölç (bkz. `ai-verimlilik-olcumu`).
 
+### 7.2 Araç tanımı bağlamda yer kaplar: priz bedava değil
+MCP'nin "bir kez yaz, her ajan bağlansın" vaadinin görünmeyen bir bedeli var. Ajan bir aracı
+çağırabilmek için önce onun tanımını okumalıdır: adını, açıklamasını, argüman şemasını. Bu tanımlar
+her istekte bağlam penceresine girer. Üç sunucu bağla, her biri yirmi araç getirsin; model daha senin
+sorunu okumadan altmış aracın tanımını okumuş olur. İki sorun birden doğar. Birincisi **maliyet ve
+yer**: tanımlar asıl iş için ayrılan bağlamı yer. Anthropic'in kendi mühendislik yazısı, iç
+denemelerinde araç tanımlarının iyileştirme öncesinde 134 bin token tuttuğunu bildirir. İkincisi
+**seçim doğruluğu**: birbirine benzeyen araç sayısı arttıkça model yanlış aracı seçmeye başlar
+(§7'deki "ad = seçim yüzeyi" kuralının tersinden görünüşü).
+
+Bu bedel teorik değil. Perplexity'nin teknoloji yöneticisi (CTO) Denis Yarats, Mart 2026'da bir
+konferansta şirketin kendi ajanlarında MCP'den uzaklaşıp doğrudan API ve komut satırı araçlarına
+döndüğünü söyledi. Haberlere yansıyan iki gerekçe şunlar: araç tanımlarının bağlamda kapladığı yer
+ve her sunucunun kendi kimlik doğrulama akışını getirmesinin yarattığı sürtünme.
+
+Çözüm "MCP kullanma" değil, **kademeli açmanın** (progressive disclosure) araçlara uygulanmasıdır.
+Bütün tanımları baştan yüklemek yerine ajan yalnız bir **araç arama** aracı görür; bir işe gerçekten
+ihtiyaç duyduğunda ilgili aracı arar ve yalnız onun tanımı bağlama girer. Anthropic API'sinde bu,
+araçların ertelenmiş yüklenmesi (`defer_loading`) ve araç arama aracıyla yapılır. Claude Code gibi
+ajan ortamları da kalabalık MCP araç listelerini bu yolla erteler. Skill'lerdeki "önce kısa açıklama,
+tam metin gerektiğinde" düzeninin ([`harness-mekanigi.md`](harness-mekanigi.md)) aynısıdır.
+
+> *Şerh:* Ajan rehberlerinde "10'dan az araçla tek ajanda kal", "15 aracı geçince çoklu ajana geç"
+> gibi eşikler dolaşır. Bunlar kaynağı gösterilmemiş pratik kurallardır; eşik model kuşağına, araç
+> açıklamalarının kalitesine ve araçların birbirine ne kadar benzediğine göre değişir. Taşınabilir
+> olan mekanizmadır: tanımlar bağlam yer, benzer araçlar seçimi bulandırır. Eşiği kendi
+> değerlendirme setinde araç seçim doğruluğunu ölçerek bulursun. Perplexity örneği için de bir not:
+> karar şirketin kendi iç kullanımı içindir ve ayrıntılar (yüzdeler, alıntılar) çoğunlukla ikincil
+> haberlerden gelir. "MCP öldü" sonucunu değil, "araç tanımının da bir bütçesi var" dersini çıkar.
+
 > Bu bölümün çerçevesi, Claude Certified Architect (Foundations) sınavının topluluk rehberinden
 > (Daron Yöndem) süzülmüştür. Sınav, araç arayüzünü ve hata sözleşmesini **mimari beceri** olarak
 > ölçüyor; bkz. Başlangıç Kılavuzu'ndaki dış hedef notu.
@@ -476,8 +506,11 @@ Araç tasarımı bir kez yapılıp bitmez; araç yayımlandıktan sonra **bir s�
     anlamına gelir mi? Bu depoda `gorev_isaretle` 2026-10-26'da aynı adla toggle'dan "ayarla"ya
     çevrildi (ADR-0016). Bu karar §7.1'deki sürümleme kuralını hangi koşullar sayesinde esnetebildi?
     Aynı değişiklik uzak, çok istemcili bir sunucuda yapılsaydı doğru yol ne olurdu?
+14. Ajanına beş MCP sunucusu bağladın ve ajan yanlış araçları seçmeye başladı. Bunun iki nedenini
+    §7.2'ye dayanarak açıkla. Sunucu çıkarmadan sorunu nasıl hafifletirsin? "15 araç sınırı"
+    kuralına neden güvenmezsin?
 
-### Cevaplar (11–13)
+### Cevaplar (11–14)
 11. Araç = model denetimli, kaynak = uygulama güdümlü, prompt = kullanıcı denetimli. `sokratik`
     kullanıcının açıkça seçtiği bir oturum kipidir (prompt); metnini sunucu yazar, muhakemeyi ajan
     yapar. Kaynak metni bağlama girer ama komut yetkisi taşımaz; içine gömülmüş "talimatı yok say"
@@ -493,6 +526,11 @@ Araç tasarımı bir kez yapılıp bitmez; araç yayımlandıktan sonra **bir s�
     tek istemci yerel; yeni `hedef_durum` opsiyonel; varsayılanı (`true`) adın anlamıyla uyumlu.
     Uzak, çok istemcili bir sunucuda anlam değişikliği kırıcıdır: yeni bir araç eklenir (ör.
     `gorev_durum_ayarla` ya da `..._v2`), eskisi bir sürüm boyunca kullanım dışı işaretlenip kaldırılır.
+14. Birincisi tanımlar her istekte bağlama girer ve asıl işe ayrılan yeri yer. İkincisi benzer araçlar
+    arttıkça seçim yüzeyi bulanıklaşır. Hafifletmek için araçları ertelenmiş yükle ve ajana bir araç
+    arama aracı ver (kademeli açma); sık kullanılan birkaç aracı baştan yüklü bırak; benzer araçların
+    ad ve açıklamalarını ayırt edici yap (§7). "15 araç" kaynağı belirsiz bir pratik kuraldır; doğru
+    eşik kendi değerlendirme setinde ölçülen seçim doğruluğundan çıkar.
 
 ## Kaynak ve lisans
 - **Bu deponun kendi vakası:** ADR-0007 (MCP sunucusu, `mcp-http` profili, OAuth 2.1 resource server),
@@ -503,6 +541,13 @@ Araç tasarımı bir kez yapılıp bitmez; araç yayımlandıktan sonra **bir s�
   (kimin denetlediği, annotation'ların güvenilmezliği, durumlu araç notu) ve Authorization sayfası
   (RFC 8707 kitle doğrulaması, token aktarımı yasağı, kapsam yükseltme, stdio istisnası). §2, §3,
   §5 ve §7.1'deki sürüm ve kural bilgileri bu sayfalardan doğrulandı.
+- **§7.2 (Aralık 2026 eklemesi):** Anthropic Engineering, "Introducing advanced tool use on the Claude
+  Developer Platform", https://www.anthropic.com/engineering/advanced-tool-use ve Claude platform
+  belgeleri, "Tool search tool", https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool
+  (134 bin token rakamı ve `defer_loading`); Perplexity kararı için ikincil haber:
+  https://awesomeagents.ai/news/perplexity-agent-api-mcp-shift/ (birincil kayıt bulunamadı; 7 Aralık
+  2026'da okundu). Çıkış noktası, Türkçe bir ajan mimarisi rehber yazısının değerlendirmesidir; yazıdan
+  metin alınmadı.
 - **AI Engineering from Scratch**, Rohit Ghumare, github.com/rohitg00/ai-engineering-from-scratch,
   MIT Lisansı, "Copyright (c) 2026 Rohit Ghumare". Büyütmede yararlanılan dersler: Faz 11 · 14 Model
   Context Protocol; Faz 13 · 05 Tool Schema Design, 06 MCP Fundamentals, 07 Building an MCP Server,

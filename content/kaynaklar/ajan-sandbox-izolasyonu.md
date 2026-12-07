@@ -108,6 +108,23 @@ Türkçesi ve mantığı:
 > **İki boyut ÇARPIMSALDIR, toplamsal değil: biri sıfırsa çarpım sıfırdır.** Ağ kapalı ama dosya
 > açık = kaçış yolu. Dosya kapalı ama ağ açık = sızdırma yolu. Sandbox ancak İKİSİ birden varken sandbox'tır.
 
+**Gündelik bir yanılgı: "klasör seçtim, ajan klasörde kalır."** Masaüstü kod ajanlarında işe başlarken
+bir çalışma klasörü seçersin. Bu seçim çoğu zaman ajanın **nerede çalışacağını** ve yeni dosyaları
+nereye yazacağını belirler; işletim sistemi düzeyinde bir dosya sınırı kurmaz. Uygulamanın kendi izin
+kuralları vardır (ör. klasör dışına yazmadan önce sormak), ama izin verdiğin sürece ajan bilgisayarındaki
+başka dosya ve klasörlere de erişebilir.
+Klasör bir başlangıç noktasıdır, duvar değildir. Duvar, yukarıdaki iki boyuttan dosya izolasyonudur ve
+ayrıca kurulur.
+
+**Yerel oturum mu, bulut oturumu mu?** Aynı ajan iki yerde çalışabilir. **Yerel oturumda** ajan senin
+bilgisayarında, senin kullanıcı hesabının yetkileriyle çalışır: SSH anahtarların, tarayıcı oturumların ve
+diğer projelerin de aynı makinededir. **Bulut oturumunda** ajan uzaktaki ayrı bir makinede, genelde
+yalnız o işe ait depo kopyasıyla çalışır ve uygulamayı kapatsan da devam eder. Bulut oturumu dosya
+boyutunda doğal bir yalıtım verir, çünkü senin makinendeki diğer dosyalar orada yoktur. Ama iki boyutun
+ikincisini kendiliğinden çözmez: o makinenin ağ erişimi ve ona verdiğin kimlik bilgileri (depo yazma
+yetkisi, API anahtarları) sızdırma yolu olmaya devam eder. Hangisini seçersen seç, soru aynıdır: bu
+süreç hangi dosyaya ve hangi ağa dokunabiliyor?
+
 Bunu kardeş kaynağın "aşırı yetki" (excessive agency) maddesiyle birleştir: orada "araca fazla yetki
 verme" deniyordu; burada bir katman aşağıdayız: **araç doğru yetkiyle tanımlanmış olsa bile** onu
 çalıştıran süreç neye dokunabiliyor? Yetki araç şemasında değil, **işletim sistemi seviyesinde**
@@ -130,6 +147,40 @@ yaramaz hâle gelir:
 3. **Kapı, aracın önünde değil, eylemin önünde durmalı.** §5'teki Antigravity vakasının
    tam da bu yüzden bir onay kapısı sorunu olduğunu göreceksin: kapı vardı, ama çağrı onun **yolunun
    dışından** geçti.
+
+**Gündelik vaka: her zaman açık kişisel asistan.** Tek kişilik işletmeler için anlatılan popüler bir
+kurgu şöyledir: mesajlaşma uygulamasından konuştuğun tek bir "yönetici" ajan vardır, arkasında on
+kadar alt ajan çalışır. Biri gelen e-postaları sınıflar, biri müşteri listesini ve faturaları izler,
+biri web'de araştırma yapar, biri de tarayıcıda gezip form dolduran ve takvime toplantı yazan "eller"
+katmanıdır. Bu kurgu, ölümcül üçlünün üç ayağını tek bir sistemde toplar. Özel veri vardır: e-posta
+kutun, müşteri kayıtların, faturaların. Güvenilmeyen içerik vardır: herkesin sana yazabildiği gelen
+e-postalar ve taranan web sayfaları. Dışarıya kanal vardır: tarayıcıda form gönderen, adres açan ajan.
+
+Bu kurguları anlatanlar genelde iyi bir kural da koyar: "Hiçbir ajan benim onayım olmadan dışarıya bir
+şey göndermez." Kural doğru, ama ancak yukarıdaki üç tasarım kuralıyla ve bir ek soruyla birlikte işe
+yarar:
+- **Günde kaç onay? (kural 1)** On alt ajan gün boyu onay isterse kısa sürede okumadan onaylamaya
+  başlarsın. Kapıları azalt, ama riskli olanları kaldırma.
+- **Onay ekranı neyi gösteriyor? (kural 2)** "Taslak hazır, onaylıyor musun?" yetmez. Alıcıyı, içeriğin
+  tamamını ve hangi alt ajanın, hangi e-postayı okuduktan sonra bu taslağı ürettiğini görmen gerekir.
+- **Kapı nerede duruyor? (kural 3)** Yalnız yönetici ajanın "e-postayı gönder" eyleminin önündeyse yetmez.
+  Tarayıcı ajanının bir formu göndermesi ya da bir adresi açması da dışarıya veri taşır; bir adresin
+  sonuna eklenmiş parametre bile veri sızdırabilir. Kapı her dış eylemin önünde durmalıdır, yalnız
+  insanın "gönder" diye düşündüğü eylemin önünde değil.
+- **Ek soru: kural prompt'ta mı, yetkide mi?** Bu kurguların çoğunda yasak, her ajanın rol tarifine yazılmış
+  bir cümledir: "asla kendin yayınlama, taslağı bana getir". Bu cümle bir guide'dır (modele metin
+  olarak verilen, atlanabilir talimat). Model onu çoğu zaman uygular ama her zaman değil; bir prompt
+  enjeksiyonu da onu ezebilir. Gerçek kapı, ajana yayınlama aracını hiç vermemektir: ajan taslağı bir
+  klasöre yazar, yayınlamayı yalnız insanın tetiklediği ayrı bir adım yapar. İstisnalar da kendiliğinden
+  sızar. "Hiçbir şey otomatik yayınlanmaz" diyen bir pazarlama kurgusunda, aynı listede "teknik SEO
+  sorunlarını otomatik düzelten" bir kod ajanı durabilir. Canlı sitede kendi başına değişiklik yapan
+  bir ajan, tanım gereği dışarıya bir şey yayınlıyordur.
+
+İki ayrıntı daha: Yönetici ajanla konuştuğun mesajlaşma botu bir ağ ucudur; ona kimin komut
+verebildiği de bir güvenlik sorusudur ([`harness-karsilastirma.md`](harness-karsilastirma.md)).
+"Arkadaki ajanları takip etmek bana düşmüyor" rahatlığı da bir bedelle gelir: bir şey ters gittiğinde
+hangi alt ajanın neyi okuyup neyi yaptığını görebileceğin bir iz (kayıt) yoksa, tek temas noktası tek
+kör noktaya dönüşür.
 
 ## Diyagram 1: Önleme ile sınırlama iki ayrı katmandır
 Üstte önleme: filtre saldırıların çoğunu tutar ama bir kısmı geçer. Altta sınırlama: geçen kısım

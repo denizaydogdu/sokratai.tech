@@ -288,6 +288,38 @@ açıklamayı yakalayamaz.
 > kapısının arayüz tarafı (onay yorgunluğu, gerçek eylemi göstermek):
 > [`ajan-sandbox-izolasyonu.md`](ajan-sandbox-izolasyonu.md).
 
+**Skill de tedarik zinciridir.** Aynı tehdit modeli, hazır skill (beceri) paketleri için de geçerlidir
+ve bugün daha sık karşına çıkar. Skill, `SKILL.md` adlı bir talimat dosyası ve yanında duran betik ya
+da kaynak dosyalarıdır ([`harness-mekanigi.md`](harness-mekanigi.md)). Herkese açık skill katalogları
+yüzlerce paketi "indir, klasöre koy, iş kendiliğinden devreye girsin" diye sunar. Bu cümlenin güvenlik
+karşılığı şudur: başkasının yazdığı bir talimatı ajanın bağlamına, başkasının yazdığı bir betiği de
+ajanın izinleriyle çalışacağı yere koyuyorsun. MCP araç açıklamasından farkı, skill'in yalnız metin
+olmamasıdır. Betiği ajan çalıştırır ve ajanın senin dosyalarına, terminaline ve ağına erişimi
+neyse betiğinki de odur. Özellikle eklenti (plugin) paketleri bir adım ileri gider: hook da taşıyabilirler. Hook,
+tanımlandığı olayda (ör. her araç çağrısından önce) modelin kararı beklenmeden çalışan bir komuttur.
+
+Bir skill'i kurmadan önce dört soru sor:
+1. **Betik var mı, ne yapıyor?** `SKILL.md`'nin yanındaki her dosyayı oku. Ağa çıkan, dosya silen ya da
+   kimlik bilgisi okuyan bir satır varsa nedenini bil.
+2. **Hangi araçları istiyor?** Bir yazım skill'inin kabuk komutu çalıştırmaya ya da web'e çıkmaya ihtiyacı
+   yoktur. İstenen yetki işle orantılı değilse kurma.
+3. **Sürüm sabit mi?** Bir depoyu her seferinde en son hâliyle çekmek, MCP'deki halı çekmenin aynısıdır:
+   onayladığın metin değil, sonraki güncelleme çalışır. Belirli bir commit'e sabitle; güncellemeyi
+   yeniden oku.
+4. **`description` alanı ne vaat ediyor?** Skill'in ne zaman devreye gireceğine bu alan karar verir.
+   Geniş bir açıklama ("her kod işinde kullan") skill'i hiç ilgisi olmayan işlere de sokar.
+
+Katalogdaki **yıldız sayısı** bu soruların hiçbirine cevap vermez. Yıldız bir paketin popüler olduğunu
+gösterir, güvenli olduğunu değil. Yukarıdaki üçüncü kural burada da geçerlidir: dizin bir onay değildir.
+
+Kataloglarda sık görülen bir örnek, ajana **giriş yapılmış tarayıcı oturumunu** kullandıran skill'lerdir:
+ajan senin açık tarayıcını, giriş yaptığın hesaplarla birlikte görür ve kullanır. Bu tek bir paket, ölümcül üçlünün (lethal
+trifecta) üç ayağını birden kurar ([`ajan-sandbox-izolasyonu.md`](ajan-sandbox-izolasyonu.md)). Özel
+veriye erişim vardır: e-postan, banka ve iş hesapların. Güvenilmeyen içerik vardır: ajanın açtığı her
+web sayfası. Dışarıya veri gönderme yolu da vardır: tarayıcının kendisi. Böyle bir skill'i kurmak bir
+araç eklemek değil, bir güvenlik sınırını kaldırmaktır. Kullanılacaksa ayrı bir tarayıcı profilinde,
+hiçbir hesaba giriş yapılmamış hâlde kullanılır.
+
 ### 3c. Kalıcı hafıza zehirlenmesi: gecikmeli enjeksiyon
 Bir ajan **hafızaya yazabiliyorsa**, enjeksiyonun zamanı kayar. Saldırgan metni bugün okunur,
 hafızaya "not" olarak girer; **yarın**, başka bir oturumda, hiçbir tetik görünmeden geri okunur ve
@@ -664,8 +696,11 @@ durur?"**
     test kümesinde) saldırı başarısını %1'e indiriyor" diyor. *The Attacker Moves Second* bulgusuna dayanarak bu iddiayı
     nasıl okursun, satıcıya hangi soruyu sorarsın? Filtre yerine hangi mimari kural (§5b)
     güvenceyi içerikten bağımsız kılar? Dersin CamoLeak ve CaMeL atıflarında hangi eksik/hatalar vardı?
+16. Bir katalogda 100 binden fazla yıldızı olan bir skill paketi buldun ve "indir, klasöre koy, kendiliğinden
+    devreye girer" yazıyor. Kurmadan önce hangi dört soruyu sorarsın? Yıldız sayısı bu soruların
+    hangisine cevap verir? Paket bir eklentiyse ve hook taşıyorsa risk neden büyür?
 
-### Yeni soruların (13–15) cevap anahtarı
+### Yeni soruların (13–16) cevap anahtarı
 13. `SohbetService` → `HafizaService.guncelle` → hızlı model cümleyi `OGRENCI.md`/`notlar.md`'nin
     yeni içeriğine işleyebilir → `hafizaBaglami` ile sonraki **her** çağrıda sistem bağlamına döner
     (gecikmeli enjeksiyon). Hafıza kullanıcı kapsamlıdır (`KisiselDizin`, kullanıcı başına dizin,
@@ -682,6 +717,11 @@ durur?"**
     denediniz mi, sonuç ne?" Mimari kural: güvenilmeyen veri değer doldurur, aracı/alıcıyı seçemez
     (IFC) + her araç çağrısında eylem anında kontrol. Atıf sorunları: ders CamoLeak'in bulucusunu adlandırmadan
     Aim Labs paragrafına koyuyor, oysa bulan Legit Security'dir; CaMeL Microsoft'un değil, Google DeepMind araştırmacılarının önerisidir.
+16. Dört soru: betik var mı ve ne yapıyor; hangi araçları istiyor ve bu işle orantılı mı; sürüm belirli
+    bir commit'e sabit mi; `description` alanı skill'i hangi işlere sokuyor. Yıldız sayısı hiçbirine
+    cevap vermez: popülerliği ölçer, güvenliği ölçmez (dizin onay değildir). Hook, tanımlandığı
+    olayda modelin kararı beklenmeden çalışır; skill'deki betik en azından ajanın seçmesiyle çalışırken
+    hook'ta o seçim bile yoktur.
 
 ## Kaynak ve lisans
 - Özgün metin: 2026 güvenlik araştırması (OWASP LLM Top 10 · OWASP Top 10 for Agentic Applications) üzerine Türkçe
@@ -693,6 +733,9 @@ durur?"**
   sapma, 14-07 sanal bağlam / MemGPT, 14-08 hafıza blokları, 14-09 hibrit hafıza (Mem0), 14-27
   prompt enjeksiyon savunması, 15-11 tarayıcı ajanları, 16-13 ortak hafıza / kara tahta, 18-15
   dolaylı prompt enjeksiyonu, 18-25 EchoLeak ve AI için CVE'ler.
+- Aralık 2026 eklemesi (§3b "Skill de tedarik zinciridir", öz-sınav 16): özgün metin. Çıkış noktası, herkese açık
+  bir Türkçe skill kataloğunun (yüzlerce skill ve MCP sunucusu, 7 Aralık 2026'da okundu) değerlendirmesidir;
+  katalogdan metin alınmadı.
 - Aralık 2026 eklemesi (§7, OWASP Agentic eşleme tablosu): **OWASP GenAI Security Project, *OWASP Top 10
   for Agentic Applications for 2026*** (9 Aralık 2025),
   https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ ; madde adlarının

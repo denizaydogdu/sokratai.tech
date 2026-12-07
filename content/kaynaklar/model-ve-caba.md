@@ -363,6 +363,25 @@ Bu yer değişikliği beş ödünleşim (trade-off) getirir:
   değişir); uzun bir dosyayı ya da ajan geçmişini veren biri bunu bilmezse model metnin bir kısmını
   hiç görmeden cevap verir.
 
+Yerel modeli seçerken üç kavram daha karşına çıkar:
+
+- **Nicemleme (quantization):** Model ağırlıkları normalde 16 bitlik sayılarla saklanır. Nicemleme
+  bu sayıları daha az bitle (örneğin 4 bitle) yazarak modeli sıkıştırır. 4 bitlik bir model, ağırlıklar
+  için 16 bitlik hâlinin aşağı yukarı dörtte biri kadar bellek ister; dizüstüne sığmayan bir model böylece
+  sığar. Bedeli bir miktar kalite kaybıdır. Bu kayıp çoğu gündelik işte küçüktür ama işe göre değişir;
+  uzun akıl yürütmede ve kodda daha çok hissedilebilir. Kayıplı bir fotoğraf sıkıştırması gibi düşün:
+  ekranda fark etmezsin, büyütünce görürsün. Hangi seviyenin yettiğini kendi görevlerinde ölçersin.
+- **Açık ağırlık, açık kaynak demek değildir.** Ağırlıkların indirilebilir olması, onları her işte
+  kullanabileceğin anlamına gelmez. Her modelin kendi lisansı vardır: Apache 2.0 ya da MIT gibi
+  serbest lisanslar ticari kullanımı kolaylaştırır; bazı üreticilerin kendi yazdığı lisanslar ise
+  kullanıcı sayısı, kullanım alanı ya da çıktının başka model eğitiminde kullanılması gibi konularda
+  sınır koyar. Ticari bir üründe kullanmadan önce lisansı oku.
+- **Model ile barındırıcı ayrı şeylerdir.** Aynı açık ağırlıklı modeli üreticinin kendi API'sinden,
+  başka bir bulut sağlayıcısından ya da kendi makinenden çalıştırabilirsin. Verin her durumda farklı
+  bir sunucudan ve farklı bir hukuktan geçer. "Bu model güvenli mi?" sorusunun yarısı aslında "bu
+  modeli kim, nerede çalıştırıyor?" sorusudur. Hassas veri için aynı modeli kendi sınırının içinde
+  çalıştırmak, modeli değiştirmeden veri yolunu değiştirir.
+
 **Ne zaman uyar?** Kodun ya da verinin makineden çıkmaması gerektiğinde (müşteri kodu, kişisel veri);
 çevrimdışı çalışmak zorunda olduğunda; çok sayıda **ucuz ve dar** iş olduğunda: sınıflandırma,
 etiketleme, embedding (anlam vektörü) üretimi. Ollama'nın kendi embedding uç noktası (`/api/embed`)
