@@ -62,7 +62,7 @@ class McpPromptServisiTest {
         // content/prompt-atolyesi'nde geçerli alıştırma id'si (AtolyeServiceTest ile aynı)
         String p = servis.atolyeDegerlendir("birlestir", "benim prompt'um");
 
-        assertThat(p).contains("Altı taşı birleştir")   // alıştırmanın tekniği rubriğe girdi
+        assertThat(p).contains("Yedi taşı birleştir")   // alıştırmanın tekniği rubriğe girdi
                 .contains("benim prompt'um");            // öğrencinin yazdığı prompt
     }
 

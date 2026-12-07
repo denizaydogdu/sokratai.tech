@@ -39,12 +39,12 @@ class AtolyeRepoTest {
     }
 
     @Test
-    void temelYapiYediAlistirmaIcerir() {
+    void temelYapiSekizAlistirmaIcerir() {
         AtolyeKategori temel = repo.kategoriler().get(0);
-        assertThat(temel.alistirmalar()).hasSize(7);
+        assertThat(temel.alistirmalar()).hasSize(8);
         assertThat(temel.alistirmalar())
                 .extracting(AtolyeAlistirma::id)
-                .containsExactly("net-gorev", "baglam", "rol", "format", "negatif", "few-shot", "birlestir");
+                .containsExactly("net-gorev", "baglam", "rol", "format", "negatif", "few-shot", "bitis-kriteri", "birlestir");
     }
 
     @Test
@@ -98,7 +98,9 @@ class AtolyeRepoTest {
 
     @Test
     void antiPatternKategorisindeAiDegerlendirenAlistirmaVar() {
-        AtolyeKategori anti = repo.kategoriler().get(1);
+        List<AtolyeKategori> kategoriler = repo.kategoriler();
+        AtolyeKategori anti = kategoriler.get(kategoriler.size() - 1);
+        assertThat(anti.slug()).isEqualTo("anti-pattern");
         assertThat(anti.alistirmalar()).isNotEmpty();
         assertThat(anti.alistirmalar()).anyMatch(AtolyeAlistirma::aiDegerlendir);
     }

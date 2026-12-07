@@ -1,12 +1,12 @@
 ---
 slug: temel-yapi
 baslik: Temel Yapı
-aciklama: Bir prompt'un iskeleti: net görev, bağlam, rol, çıktı formatı, sınır ve örnek. Bu altı taş oturmadan gerisi havada kalır.
+aciklama: Bir prompt'un iskeleti: net görev, bağlam, rol, çıktı formatı, sınır, örnek ve bitiş kriteri. Bu yedi taş oturmadan gerisi havada kalır.
 ---
 
 ### Bu bölümde ne öğreneceksin?
 
-Yapay zekâya iş yaptırmanın tek yolu, ne istediğini yazıyla anlatmaktır. Bu bölümde o yazının altı yapı taşını öğreneceksin: net görev, bağlam, rol, çıktı biçimi, sınır ve örnek. Sonunda altısını tek bir istekte birleştireceksin.
+Yapay zekâya iş yaptırmanın tek yolu, ne istediğini yazıyla anlatmaktır. Bu bölümde o yazının yedi yapı taşını öğreneceksin: net görev, bağlam, rol, çıktı biçimi, sınır, örnek ve bitiş kriteri. Sonunda yedisini tek bir istekte birleştireceksin.
 
 **Önce sözlük.** Aşağıdaki kelimeler bu atölyenin her yerinde geçiyor. Hiçbirini önceden bilmene gerek yok; hepsi burada tanımlı.
 
@@ -145,16 +145,40 @@ Değişiklik: `[değişikliğin özeti]`
 ## Neden
 Tarz, ton, biçim gibi bazı şeyleri tarif etmek göstermekten zordur. "Tek satır, emir kipi, etiketli" desen bile model senin kafandaki "etiket"i tam kestiremez. Üç örnek gösterdiğin anda desen netleşir: model örneklerdeki **ortak yapıyı** çıkarır ve tekrarlar. Buna **az örnekle öğretme** (İng. *few-shot*) denir; örneksiz, sadece talimatla istemeye de **örneksiz sorma** (İng. *zero-shot*) denir. Ne zaman işe yaramaz: "ne kadar çok örnek o kadar iyi" bir efsanedir. Birbiriyle çelişen ya da talimatla uyuşmayan örnekler yanlış deseni öğretir; cevaptan önce kendi içinde muhakeme yapan (akıl yürüten) yeni modellerde örnek yığmak çıktıyı bozabilir. Bu modellerde iyi bir başlangıç sırası: **önce örneksiz dene, tutmazsa tek temiz örnek ekle** (bkz. "İleri / Ajansal" bölümü, `zero-shot-once`).
 
-# birlestir | Altı taşı birleştir | ai:true
+# bitis-kriteri | Bitiş kriteri | ai:false
 
 ## Görev
-Şimdi öğrendiğin altı öğeyi (net görev, bağlam, rol, format, negatif kısıt, örnek) **tek bir prompt'ta** birleştir. Senaryo: bir yapay zekâ ajanının, projenin `README.md` dosyasına "Kurulum" bölümü yazmasını istiyorsun. Elinden gelen en iyi, eksiksiz prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
+Bir ajana, projendeki bir servis sınıfına yeni bir doğrulama kuralı ekletmek istiyorsun. Ajan işi yapıp "tamamlandı" diyecek. Prompt'una, **işin bittiğini neyle anlayacağını** söyleyen bir bitiş kriteri ekle: ajan hangi kontrolü çalıştırıp hangi sonucu görünce durmalı?
+
+## Kötü örnek
+`KullaniciService'e e-posta biçimi kontrolü ekle.`
 
 ## İpucu
-İyi bir birleşik prompt genelde şu katmanları içerir: bir rol (opsiyonel), net görev, gerekli bağlam, çıktı formatı, sınırlar (ne yapma) ve gerekirse bir örnek. Hepsini tıkıştırma; yalnız senaryoya gerçekten gerekli olanları koy.
+"Ekle" dediğinde işin sonu belirsizdir: kod yazıldığında mı bitti, derlendiğinde mi, test geçtiğinde mi? Bitiş kriteri gözle görülen ya da bir komutla kontrol edilen somut bir sonuçtur. "İyi çalışsın" ölçüt değildir; "şu test yeşil" ölçüttür.
 
 ## İdeal çözüm
-**Deneyimli bir teknik yazar gibi davran.** Bu proje için `README.md` dosyasına bir **"Kurulum"** bölümü yaz. Bağlam: proje bir Spring Boot (Java 17) uygulaması, Maven Wrapper (`./mvnw`) ile derleniyor, çalışması için bir ortam değişkeni (API anahtarı) gerekiyor, yerelde 8090 portunda açılıyor. Çıktı: numaralı adımlar halinde, her adım tek bir komut ya da tek bir eylem olsun; komutları kod bloğunda ver. **Şunları YAPMA:** projeyi tanıtan pazarlama cümleleri ekleme, var olmayan adım uydurma. Tarz şu örnekteki gibi kısa ve emir kipinde olsun: "1. Depoyu klonla: `git clone ...`".
+`KullaniciService.kaydet()` metoduna e-posta biçimi kontrolü ekle: biçim geçersizse `GecersizGirdiException` fırlat. Geçerli e-postalarda mevcut davranışı değiştirme.
+
+**Bitti sayılması için:**
+1. Geçersiz e-posta için yeni bir birim testi yaz; test önce kırmızı, değişiklikten sonra yeşil olsun.
+2. `./mvnw -Dtest=KullaniciServiceTest test` komutu hatasız bitsin.
+3. Başka bir test dosyasına dokunma. Mevcut (başka) bir test kırılırsa düzeltmeye çalışma, dur ve bana bildir.
+
+Bitince hangi dosyaları değiştirdiğini ve komutun çıktısını özetle.
 
 ## Neden
-Gerçek işlerde teknikler tek tek değil, **birlikte** kullanılır. İyi bir prompt bir katmanlar bütünüdür: rol perspektifi ayarlar, görev hedefi verir, bağlam modeli senin dünyana çeker, format çıktıyı kullanılabilir kılar, negatif kısıt gevezeliği keser, örnek tarzı sabitler. Ustalık hepsini koymakta değil, **senaryoya gerçekten gerekeni** seçip dengelemekte. Altı katmanı da her prompt'a doldurursan istek şişer, model önemliyi önemsizden ayıramaz ve sonuç kötüleşir. Kısa bir işte tek cümlelik net bir görev, altı katmanlı bir metinden iyidir.
+Ajan bir hedefe doğru adım adım ilerler, ama nerede duracağını bilmesi gerekir. Bitiş kriteri yoksa iki kötü sonuç çıkar: ajan ya kod derlenmeden "tamamlandı" der (erken bitirme) ya da işi büyütüp istemediğin dosyalara dokunmaya devam eder (kapsam kayması). Ölçüt, ajanın kendi işini kontrol edebileceği bir **geri bildirim** verir. Bu yüzden en iyi ölçüt ajanın kendisinin çalıştırabildiği bir komuttur (test, derleme, bir adresin döndürdüğü sonuç), çünkü onu ajan da sen de aynı biçimde okursunuz. Aynı fikir Hafta 3'te spec'in dört başlığından biri olarak geçer: bitiş kriteri (completion criteria), orada kabul kriterleriyle (acceptance criteria) keskinleşir. Bu depoda da kural böyle yazılır: yeni kaynak metni eklendiğinde `/api/kaynak/{slug}` adresi üç diyagram döndürmelidir. Sınırı da bil: yeşil test işin doğru olduğunu değil, yalnız testin kontrol ettiği şeyin doğru olduğunu gösterir. Testi zayıf olan işte bitiş kriteri yanlış bir güven verir; sonucu yine sen gözden geçirirsin.
+
+# birlestir | Yedi taşı birleştir | ai:true
+
+## Görev
+Şimdi öğrendiğin yedi öğeyi (net görev, bağlam, rol, format, negatif kısıt, örnek, bitiş kriteri) **tek bir prompt'ta** birleştir. Senaryo: bir yapay zekâ ajanının, projenin `README.md` dosyasına "Kurulum" bölümü yazmasını istiyorsun. Elinden gelen en iyi, eksiksiz prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
+
+## İpucu
+İyi bir birleşik prompt genelde şu katmanları içerir: bir rol (opsiyonel), net görev, gerekli bağlam, çıktı formatı, sınırlar (ne yapma), gerekirse bir örnek ve işin bittiğini gösteren bir ölçüt. Hepsini tıkıştırma; yalnız senaryoya gerçekten gerekli olanları koy.
+
+## İdeal çözüm
+**Deneyimli bir teknik yazar gibi davran.** Bu proje için `README.md` dosyasına bir **"Kurulum"** bölümü yaz. Bağlam: proje bir Spring Boot (Java 17) uygulaması, Maven Wrapper (`./mvnw`) ile derleniyor, çalışması için bir ortam değişkeni (API anahtarı) gerekiyor, yerelde 8090 portunda açılıyor. Çıktı: numaralı adımlar halinde, her adım tek bir komut ya da tek bir eylem olsun; komutları kod bloğunda ver. **Şunları YAPMA:** projeyi tanıtan pazarlama cümleleri ekleme, var olmayan adım uydurma. Tarz şu örnekteki gibi kısa ve emir kipinde olsun: "1. Depoyu klonla: `git clone ...`". **Bitti sayılması için:** yazdığın her komutu README'deki sırayla çalıştır; sonunda uygulama `http://127.0.0.1:8090` adresinde açılsın. Çalışmayan bir adım çıkarsa onu düzeltmeden bitirme.
+
+## Neden
+Gerçek işlerde teknikler tek tek değil, **birlikte** kullanılır. İyi bir prompt bir katmanlar bütünüdür: rol perspektifi ayarlar, görev hedefi verir, bağlam modeli senin dünyana çeker, format çıktıyı kullanılabilir kılar, negatif kısıt gevezeliği keser, örnek tarzı sabitler, bitiş kriteri işin ne zaman tamam olduğunu söyler. Ustalık hepsini koymakta değil, **senaryoya gerçekten gerekeni** seçip dengelemekte. Yedi katmanı da her prompt'a doldurursan istek şişer, model önemliyi önemsizden ayıramaz ve sonuç kötüleşir. Kısa bir işte tek cümlelik net bir görev, yedi katmanlı bir metinden iyidir.

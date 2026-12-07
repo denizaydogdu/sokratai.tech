@@ -67,7 +67,7 @@ class AtolyeServiceTest {
         String kullanici = istekler.getValue().kullaniciMesaji();
         assertThat(kullanici)
                 .contains("benim prompt'um")         // öğrencinin yazdığı prompt
-                .contains("Altı taşı birleştir");    // alıştırmanın tekniği rubriğe girmiş
+                .contains("Yedi taşı birleştir");    // alıştırmanın tekniği rubriğe girmiş
     }
 
     @Test

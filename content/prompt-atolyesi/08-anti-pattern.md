@@ -6,9 +6,9 @@ aciklama: İyi teknikleri öğrenmek kadar, kötü alışkanlıkları tanımak d
 
 ### Bu bölümde ne öğreneceksin?
 
-Bu bölüm tersinden çalışır: iyi bir kalıp öğretmek yerine, **sık yapılan altı hatayı** tanımayı ve düzeltmeyi öğreteceğiz. Her hata gerçek bir kötü prompt üzerinden gösteriliyor; senin işin onu iyisine çevirmek.
+Bu bölüm tersinden çalışır: iyi bir kalıp öğretmek yerine, **sık yapılan yedi hatayı** tanımayı ve düzeltmeyi öğreteceğiz. Her hata gerçek bir kötü prompt üzerinden gösteriliyor; senin işin onu iyisine çevirmek.
 
-**Anti-pattern** (Türkçesi *karşı-kalıp*): yaygın olduğu için doğru sanılan, ama düzenli olarak kötü sonuç veren çözüm biçimi. Bu bölümdeki altısı (belirsizlik, aşırı yükleme, çelişki, boş övgü, gömülü varsayım ve boş nezaket) prompt yazarken en sık karşılaşacağın karşı-kalıplardır.
+**Anti-pattern** (Türkçesi *karşı-kalıp*): yaygın olduğu için doğru sanılan, ama düzenli olarak kötü sonuç veren çözüm biçimi. Bu bölümdeki ilk altısı (belirsizlik, aşırı yükleme, çelişki, boş övgü, gömülü varsayım ve boş nezaket) tek bir prompt'un içindeki hatalardır. Yedincisi (hata yapıştırma döngüsü) tek prompt'ta değil, ajanla yapılan konuşmanın gidişatında ortaya çıkar.
 
 # belirsizlik | Belirsizlik | ai:false
 
@@ -120,6 +120,29 @@ Aşağıdaki fonksiyonda bir `NullPointerException` alıyorum, 12. satırda. Gir
 
 ## Neden
 İnsanlara karşı nezaket değerlidir; ama modele karşı "rica etsem acaba müsait misin" cümleleri **hiçbir işe yaramaz**, çünkü model zaten cevap verecek. Bu cümleler asıl isteği gömer, token harcar ve bazen modeli asıl sorudan uzaklaştırır. İyi prompt kaba değildir; sadece **doğrudandır**: ne olduğu, ne zaman olduğu, ne istediğin. Enerjiyi nezakete değil, bağlam ve netliğe harca. Küçük bir şerh: bir "lütfen" ya da "teşekkürler" ölçülebilir bir zarar vermez. Sorun kibarlık değil, **isteğin kendisini geciktiren uzun giriş**tir.
+
+# hata-dongusu | Hata yapıştırma döngüsü | ai:false
+
+## Görev
+Bir ajanla çalışıyorsun ve aynı yerde takıldın: ajan bir değişiklik yapıyor, test kırılıyor, sen hatayı yapıştırıyorsun, ajan başka bir şey değiştiriyor, yeni bir hata çıkıyor. Bu döngü yarım saattir sürüyor. Döngüyü kıran bir sonraki mesajı yaz.
+
+## Kötü örnek
+`yine hata verdi: [hata mesajı] düzelt`
+
+## İpucu
+Aynı yaklaşım iki üç denemede tutmadıysa bir deneme daha aynı yerde dönmek demektir. Ajanı düzeltmeye değil, durup teşhis koymaya yönlendir: ne denendi, neden tutmadı, kök neden ne olabilir? Gerekirse yeni bir oturumda, kısa bir özetle baştan başla.
+
+## İdeal çözüm
+Dur, kodu şimdilik değiştirme. Son üç denemede aynı testi düzeltmeye çalıştık ve her seferinde başka bir hata çıktı. Bu, yanlış yerde aradığımızı gösteriyor.
+
+1. Şimdiye kadar denediğin değişiklikleri ve her birinin neden tutmadığını kısaca listele.
+2. Testin asıl neyi doğruladığını ve kodun şu an ne yaptığını karşılaştır. Kök neden için en fazla iki hipotez yaz; her biri için hangi kanıtın onu doğrulayacağını söyle.
+3. Bir hipotezi kanıtla doğrulamadan kod yazma.
+
+Bu konuşma çok uzadıysa önce bu üç maddenin özetini yaz; yeni bir oturumu bu özetle başlatacağım.
+
+## Neden
+Bu kalıp "vibe coding" (sezgiyle kodlama) akımıyla yayıldı: kodu okumadan yapay zekâya yazdırmak, hata çıkınca mesajı olduğu gibi geri yapıştırmak. Küçük ve geri alınabilir işlerde bu yöntem işe yarar. Bir düğmenin rengini değiştirmek gibi, sonucu gözünle hemen görebildiğin bir işte "anlat, bak, düzelt" döngüsü hızlıdır ve hata ucuzdur. Döngü iki durumda bozulur. Birincisi hatanın sebebi görünen yerde değilse: her yapıştırılan hata ajanı belirtiyi bastırmaya iter ve her yama yeni bir belirti doğurur. İkincisi konuşma uzadıysa: başarısız denemeler bağlamda birikir ve modelin dikkatini asıl sorundan uzaklaştırır (bkz. "Bağlam Mühendisliği" bölümü). Panzehir, yaklaşımı değiştirmektir. Belirti yerine kök nedene bakmak "gömülü varsayım" alıştırmasındaki teşhis sırasının aynısıdır. Uzun konuşmayı özetle kapatıp yeni oturum açmak ise birikmiş gürültüyü temizler. Ayrım şöyle yapılır: **hata ucuzsa ve sonucu gözle kontrol edebiliyorsan** dağınık anlat, bak, düzelt. **Hata pahalıysa ya da gözle görülmüyorsa** (veri, güvenlik, API sözleşmesi) önce yaz, sonra yaptır (bkz. Hafta 3, "Spec-Driven Akış").
 
 # duzelt-hepsini | Hepsini uygula: kötü prompt'u kurtar | ai:true
 
