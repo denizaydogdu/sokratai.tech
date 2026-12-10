@@ -22,7 +22,7 @@ Bu projede gerçek bir soru: *"Cevap önbelleği için Redis ekleyelim mi?"*
 - **Adım 1 (Katman 1):** Ajan `AGENTS.md`'yi okur. Sınırlar bölümünde şu satırı bulur: **"ASK FIRST: yeni bağımlılık (önce docs/adr/'ye ADR)."** Bu satır cevabı vermez, **kapıyı gösterir.**
 - **Adım 2 (Katman 2):** İşaretçiyi izler, `docs/adr/` dizinini açar. `0001-spring-boot-spring-ai.md` ve `0004-openrouter-saglayici.md` dosyalarını görür; bağımlılık kararlarının bu depoda nasıl gerekçelendirildiğini (Durum / Bağlam / Karar / Alternatifler / Sonuçlar) oradan öğrenir.
 - **Adım 3 (Katman 3):** Ancak bundan sonra koda iner ve gerçekten bir önbellek katmanı gerekip gerekmediğine bakar.
-- **Sonuç:** Ajan **kod yazmaya başlamadan** durur ve *"Bu yeni bir bağımlılık; önce sıradaki ADR numarasıyla bir taslak yazayım, onaylar mısın?"* der. Toplam okuduğu: kısa AGENTS.md artı 1-2 ADR. Ansiklopedi yaklaşımında bütün ADR'lerin ve tüm mimari metnin tamamı baştan yüklenecek, valizde koda yer kalmayacaktı.
+- **Sonuç:** Ajan **kod yazmaya başlamadan** durur ve *"Bu yeni bir bağımlılık; önce sıradaki ADR numarasıyla bir taslak yazayım, onaylar mısın?"* der. Toplam okuduğu: kısa AGENTS.md artı 1-2 ADR. Ansiklopedi yaklaşımında bütün ADR'ler ve mimari metnin tamamı baştan yüklenecek, valizde koda yer kalmayacaktı.
 
 Sistemin çalıştığının kanıtı şu testtir: ajan **bilmediği** bir şeyi, **nerede arayacağını bilerek** bulabiliyor mu? AGENTS.md'yi okuduktan sonra "bilmiyorum" diyorsa harita eksiktir; her şeyi baştan okuyorsa harita ansiklopedileşmiştir. Doğru davranış: **kısa okuma → doğru sıçrama → derin okuma.**
 
@@ -133,7 +133,7 @@ onek: acma
 Aşağıdaki iki görev sistemi iki yönden sınar: birincisi haritadan ağaca doğru bakar (her başlığın gerçekten bir karşılığı var mı? Kırık işaretçi, hiç olmayan işaretçiden kötüdür), ikincisi ajanın gözünden bakar. İkinci görevde izleyeceğin şey cevabın doğruluğu değil, **ajanın hangi dosyaları açtığıdır**.
 
 ## Görevler
-- [ ] AGENTS.md'ndeki her başlığın docs/ altında karşılığı olduğunu doğrula
+- [ ] AGENTS.md'deki her başlığın docs/ altında karşılığı olduğunu doğrula
   > Kararlar: docs/adr/ → var, 1 dosya. Tamam.
   > Ödeme akışı: docs/odeme-akisi.md → var. Tamam.
   > Planlar: docs/exec-plans/ → klasör var ama AGENTS.md'de hiç geçmiyordu; işaretçi eklendi.

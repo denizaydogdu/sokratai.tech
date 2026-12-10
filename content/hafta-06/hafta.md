@@ -6,7 +6,7 @@ kaynak: "Kitap: FoSA (2. baskı), ikinci yarı + Simon Brown'un C4 kitabı (Temm
 ---
 
 ## Quiz
-### S1: C4 modelinin dört seviyesi, en geniş yakınlaştırma (zoom) düzeyinden en dara doğru hangisidir?
+### S1: C4 modelinin dört seviyesi, en geniş yakınlaştırma (zoom) düzeyinden en dar düzeye doğru hangisidir?
 - [ ] Concept, Container, Class, Code
 - [x] Context, Container, Component, Code
 - [ ] Context, Cluster, Class, Cloud

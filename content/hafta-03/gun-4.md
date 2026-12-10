@@ -11,7 +11,7 @@ Bugün ajanın işini **teslim etmeden önce denetlenmesini** sağlayan döngüy
 
 ### Temel kavramlar
 - **İnceleme döngüsü (review loop):** üret → denetle → düzelt → tekrar denetle sırasının, kriterler yeşile dönene kadar tekrarlanması.
-- **Öz-denetim (self-review):** ajanın kendi çıktısını denetlemesi. Yalnız **nesnel** bir listeye karşı yapılırsa işe yarar.
+- **Öz denetim (self-review):** ajanın kendi çıktısını denetlemesi. Yalnız **nesnel** bir listeye karşı yapılırsa işe yarar.
 - **İnceleyici ajan (reviewer agent):** işi yapan ajandan **ayrı** çalışan, tek görevi denetlemek olan ikinci ajan. Başlıktaki "ajandan ajana" ifadesi bunu anlatır.
 - **Nesnel kriter:** "iyi görünüyor" değil, tek tek işaretlenebilen madde: doğruluk, güvenlik, dış sözleşme, test kapsamı.
 - **Aşırı mühendislik (over-engineering):** gerekmediği hâlde soyutlama, katman ve seçenek ekleyerek işi büyütmek.
@@ -122,7 +122,7 @@ Bugün gerçek bir PR üzerinde döngüyü kur. Önce kontrol listesini yaz (do�
   > Güvenlik: iptal ucu, siparişin isteği yapan kullanıcıya ait olup olmadığını kontrol etmiyor. Bulgu.
   > Dış sözleşme: mevcut yanıt alanları korunmuş. Sorun yok.
   > Test: kargoya verilmiş siparişin iptal edilemediğini gösteren test yok. Bulgu.
-- [ ] İnceleyici (reviewer) prompt'una 'sadece doğruluk/gereksinim etkileyenler' sınırını ekle
+- [ ] İnceleyici (reviewer) prompt'una 'sadece doğruluğu/gereksinimleri etkileyenler' sınırını ekle
   > Eklenen satır: "Yalnız doğruluğu, güvenliği veya gereksinimleri etkileyen bulguları işaretle. Stil ve tercih meselelerini raporlama."
   > Sınırsız inceleme: arayüz çıkar, önbellek ekle, isimlendirme gibi önerilerle uzun bir liste.
   > Aynı PR, sınırlı inceleme: yalnız çift iade, sahiplik kontrolü ve eksik test kaldı; üçü de gerçek sorun.

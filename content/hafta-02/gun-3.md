@@ -33,7 +33,7 @@ Bu dosyanın değeri şurada: altı ay sonra biri (insan ya da ajan) `base-url` 
 - **Sonuçlar bölümüne yalnız artıları yazmak.** Eksiyi yazmayan ADR bir pazarlama metnidir; onu okuyan ajan da riski göremez, dolayısıyla riski yönetemez.
 
 ### Görevlere geçmeden önce
-Aşağıdaki iki görev ADR'yi alışkanlığa çevirir. İlki kasıtlı olarak **geriye dönüktür**: zaten verilmiş bir kararı yazmak, biçimi öğrenmenin en ucuz yoludur, çünkü sonucu zaten biliyorsun; tek işin, gerekçeyi unutulmadan kayda geçirmek. İkincisi bağı ters yönde kurar: koddan ADR'ye yorum bırakırsan, kararı okumadan kodu değiştirmek zorlaşır.
+Aşağıdaki iki görev ADR'yi alışkanlığa çevirir. İlki kasıtlı olarak **geriye dönüktür**: zaten verilmiş bir kararı yazmak, biçimi öğrenmenin en ucuz yoludur, çünkü sonucu zaten biliyorsun; tek işin, gerekçeyi unutulmadan önce kayda geçirmek. İkincisi bağı ters yönde kurar: koddan ADR'ye yorum bırakırsan, kararı okumadan kodu değiştirmek zorlaşır.
 
 ## Görevler
 - [ ] Kendi projende (ya da bildiğin bir projede) geçmişte alınmış 1 önemli kararı geriye dönük ADR-0001 olarak yaz

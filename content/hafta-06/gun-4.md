@@ -33,7 +33,7 @@ Yerel modu aynı diyagrama sıkıştırma: orada Traefik yoktur, uygulama 127.0.
 
 Bu blok üç işi aynı anda yapar: (1) sayfada diyagram olarak çizilir (render), (2) git'te satır bazında sürümlenir, (3) ajanın bağlamına düz metin olarak girer. Ajana "sistemin mimarisini anlat" dediğinde cevabında `content/` deposunu ve OpenRouter okunu görüyorsan, haritayı **okumuştur**; yalnızca dosya adlarını sayıyorsa okumamıştır. Bugünün ikinci görevi tam olarak bu deneydir. Bu deney bir **duman testidir** (smoke test: temel işlevin çalışıp çalışmadığına bakan hızlı deneme): haritanın işe yarayıp yaramadığını hızlıca sınarsın.
 
-Bu, Hafta 1'deki OpenAI deneyinde (üç mühendisin ajanlarla elle kod yazmadan ürün çıkardığı deney) anlatılan "domain (iş alanı) haritası + katman kuralı" pratiğinin genel hâlidir: ajanın işini kolaylaştıran şey daha uzun bir istem (prompt) değil, **repoda hazır duran doğru harita**dır.
+Haritayı repoda metin olarak tutmak, Hafta 1'deki OpenAI deneyinde (üç mühendisin ajanlarla elle kod yazmadan ürün çıkardığı deney) anlatılan "domain (iş alanı) haritası + katman kuralı" pratiğinin genel hâlidir: ajanın işini kolaylaştıran şey daha uzun bir istem (prompt) değil, **repoda hazır duran doğru harita**dır.
 
 ### Sık yapılan hata
 - **Diyagramı çizip repo dışında bırakmak.** Sunum dosyasındaki mimari, ne PR'da incelenir ne ajana ulaşır.
@@ -43,7 +43,7 @@ Bu, Hafta 1'deki OpenAI deneyinde (üç mühendisin ajanlarla elle kod yazmadan 
 - **Ajan çıktısını "onaylamak" için soru sormak.** Deneyin amacı ajanı övmek değil; haritanın **eksik yerini** bulmaktır. Ajanın yanlış anlattığı kısım, senin diyagramında etiketsiz kalan oktur.
 
 ### Görevlere geçmeden önce
-İlk görevde diyagramı olduğu gibi kopyalama; her oka **protokolü** yaz (dünkü kutu-ok tuzağı). İkinci görevde ajanın cevabını okurken şunu not al: hangi bilgiyi doğru, hangisini uydurdu? Uydurduğu her ayrıntı, haritada eksik olan bir satırın adresidir. Haritayı düzelt ve deneyi tekrarla. Yarın (Gün 5) haftayı toparlayıp quiz'i çözeceksin.
+İlk görevde diyagramı olduğu gibi kopyalama; her oka **protokolü** yaz (dünkü kutu-ok tuzağı). İkinci görevde ajanın cevabını okurken şunu not al: hangi bilgiyi doğru verdi, hangisini uydurdu? Uydurduğu her ayrıntı, haritada eksik olan bir satırın adresidir. Haritayı düzelt ve deneyi tekrarla. Yarın (Gün 5) haftayı toparlayıp quiz'i çözeceksin.
 
 ## Görevler
 - [ ] Container diyagramını mermaid'e çevirip ARCHITECTURE.md'ye göm

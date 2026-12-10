@@ -8,7 +8,7 @@ kaynak: "Kaynak: OpenAI 'Harness Engineering' yazısı + martinfowler.com (Böck
 ## Quiz
 ### S1: OpenAI deneyinde insan mühendislerin birincil işi neye dönüştü?
 - [ ] Ajanın ürettiği kodu satır satır elle gözden geçirip yeniden yazmak
-- [x] Ortam, niyet ve geri-besleme döngüsü tasarlamak
+- [x] Ortam, niyet ve geri besleme döngüsü tasarlamak
 - [ ] Aynı görevi daha iyi prompt'larla tekrar tekrar denemek
 - [ ] Kodlamayı tümüyle bırakıp yalnızca ürün önceliklendirmesi yapmak
 > Açıklama: Yazının özü 'design environments, specify intent, and build feedback loops' (ortamları tasarla, niyeti açıkça belirt, geri besleme döngüleri kur). Bir iş başarısız olunca soru 'daha çok deneyelim mi' değil, 'hangi yetenek eksikti ve bunu ajan için nasıl okunur ve zorlanabilir kılarız' olur. Önceliklendirme bu işin yalnızca bir parçasıdır.

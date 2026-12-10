@@ -136,7 +136,7 @@ Sırayla git: önce bağımlılığı test kapsamına ekle, sonra kuralı yaz ve
   > ./mvnw -Dtest=MimariTestleri test: kırmızı, 2 ihlal
   > İhlal 1: SiparisController → SiparisRepository (iptal ucunda findById)
   > İhlal 2: RaporController → StokRepository
-- [ ] İhlalleri tech-debt-tracker.md'ye kaydet (hemen düzeltme)
+- [ ] İhlalleri tech-debt-tracker.md'ye kaydet (henüz düzeltmeden)
   > 4. SiparisController iptal ucunda SiparisRepository'yi doğrudan çağırıyor; çağrı SiparisService'e taşınacak.
   > 5. RaporController stok raporunu StokRepository'den okuyor; StokService'e rapor metodu eklenecek.
   > İkisinde de: bulunduğu tarih, yakalayan test (katman_kurali) ve "kural gevşetilmedi" notu.

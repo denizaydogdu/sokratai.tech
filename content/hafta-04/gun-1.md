@@ -11,7 +11,7 @@ Hafta 2'de kuralları yazdın. Bugün öğreneceğin şey şu: **yazılı kural,
 
 ### Temel kavramlar
 - **Guardrail (koruma kuralı):** yanlışı, iş bitmiş sayılmadan önce otomatik **yakalayıp durduran** mekanizma. Uyarı değil, engel.
-- **Belge kuralı:** `AGENTS.md` gibi bir dosyada yazan kural. Denetleyicisi insandır.
+- **Belge kuralı:** `AGENTS.md` gibi bir dosyada yazılı olan kural. Denetleyicisi insandır.
 - **Mekanik kural:** bir test ya da linter (kod denetleyici program) hâline getirilmiş kural. Denetleyicisi makinedir.
 - **Drift (sapma):** kod tabanının, yazılı kurallardan zamanla ve sessizce uzaklaşması.
 - **Linter:** kodu çalıştırmadan tarayıp kural ihlallerini bildiren program.
@@ -37,7 +37,7 @@ En sık hata, ihlali gördüğünde **kuralı gevşetmektir**. Ajan (veya yorulm
 ### Görevlere geçmeden önce
 Bugünün pratik ölçütü tek soruda toplanır: *"Bu kural çiğnenirse, çiğnendiğini bana **kim** söyleyecek?"* Cevap "ben fark ederim" ise, o kural aslında **yoktur**. Cevap çalıştırılabilir bir komutsa (`./mvnw verify`), kural gerçekten vardır. Şimdi projendeki yazılı ama zorlanmayan kuralları çıkar ve her birinin karşısına hangi araçla çite dönüşeceğini yaz. Yarın ArchUnit ile ilkini kuracaksın.
 
-**Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Ajan Çalışma-Zamanı Kontrolleri** metninin §9 bölümü, bugünkü "tabela değil çit" fikrinin öbür yarısını gösterir. Bölüm, bu deponun kendi vakası üzerinden derleme zamanı kapısını çalışma zamanı kapısıyla karşılaştırır. `MimariTestleri` gibi bir çit **üretilen kodu** `./mvnw verify` anında yargılar, ama ajanın çalışırken yaptığı eylemleri (bir dosyayı silmesini, para yakan bir döngüyü, bir sırrı dışarı göndermesini) görmez. O davranışları yargılayan çite çalışma zamanı kapısı (runtime gate) denir; ikisi birbirinin yerine geçmez, birbirini tamamlar. Bugünkü görev için şart değil; "bu kural çiğnenirse bana kim söyleyecek?" sorusunu ajanın eylemlerine de sormak istersen oku.
+**Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Ajan Çalışma-Zamanı Kontrolleri** metninin §9 bölümü, bugünkü "tabela değil çit" fikrinin öbür yarısını gösterir. Bölüm, bu deponun kendi vakası üzerinden derleme zamanı kapısını çalışma zamanı kapısıyla karşılaştırır. `MimariTestleri` gibi bir çit **üretilen kodu** `./mvnw verify` anında yargılar, ama ajanın çalışırken yaptığı eylemleri (bir dosyayı silmesini, para yakan bir döngüye girmesini, bir sırrı dışarı göndermesini) görmez. O davranışları yargılayan çite çalışma zamanı kapısı (runtime gate) denir; ikisi birbirinin yerine geçmez, birbirini tamamlar. Bugünkü görev için şart değil; "bu kural çiğnenirse bana kim söyleyecek?" sorusunu ajanın eylemlerine de sormak istersen oku.
 
 ## Görevler
 - [ ] Projendeki 'yazılı ama zorlanmayan' 3 kuralı tespit et

@@ -39,4 +39,4 @@ kaynak: "Kaynak: ArchUnit / import-linter belgeleri + Veracode 2025 GenAI raporu
 - [ ] Kuralın adını, ihlalin dosya yolunu ve satır numarasını; gerisi fazlalıktır
 - [ ] Kuralı geçici olarak devre dışı bırakmak için çalıştırılacak komutu
 - [x] Ne bozuldu, neden yanlış ve nasıl düzeltilir bilgisinin üçünü birden
-> Açıklama: Böckeler'in kuralı şu: sensor çıktısı LLM'in (büyük dil modeli) işine yarayacak biçimde yazılırsa ajan kendini düzeltir ve döngü insanı beklemeden kapanır. Ne yapılacağını söylemeyen kör bir mesaj ("layer violation": katman ihlali) ajanı tahmine iter; genelde testi devre dışı bırakmayı dener. Bu projede düzeltme talimatı, ArchUnit'in `.because(...)` cümlesiyle ihlal çıktısının içine taşınır.
+> Açıklama: Böckeler'in kuralı şu: sensor çıktısı LLM'in (büyük dil modeli) işine yarayacak biçimde yazılırsa ajan kendini düzeltir ve döngü insanı beklemeden kapanır. Ne yapılacağını söylemeyen kör bir mesaj ("layer violation": katman ihlali) ajanı tahmine iter; ajan da genelde testi devre dışı bırakmayı dener. Bu projede düzeltme talimatı, ArchUnit'in `.because(...)` cümlesiyle ihlal çıktısının içine taşınır.

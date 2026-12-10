@@ -51,7 +51,7 @@ Ayrıntı "Bu haftanın kaynakları" kutusunda: `llm-uygulama-guvenligi` metni e
 Sırayla ilerle: önce `gitleaks`'i CI'ya ekle (en yüksek fayda/en düşük emek), sonra Semgrep OWASP setini PR hattına koy. En sonda geriye dönük bir iş var. Son 5 AI üretimi PR'ı dört maddelik listeyle tara: sır sızıntısı, sunucu tarafı girdi doğrulama, yetki kontrolü, eklenen bağımlılıkların gerçekliği. Bulduklarını düzelt; düzeltemediklerini `docs/tech-debt-tracker.md`'ye yaz ki kaybolmasınlar.
 
 ## Görevler
-- [ ] CI'a gitleaks ekle
+- [ ] CI'ya gitleaks ekle
   > CI hattına her PR'da çalışan gitleaks adımı; sızıntı bulursa adım başarısız olur, PR birleştirilemez.
   > İlk çalıştırmada bütün git geçmişi tarandı, yalnız son commit değil.
   > Test verisindeki sahte anahtarlar için .gitleaks.toml içinde dar bir izin listesi (allowlist).
@@ -60,7 +60,7 @@ Sırayla ilerle: önce `gitleaks`'i CI'ya ekle (en yüksek fayda/en düşük eme
   > PR hattına adım: semgrep scan --config p/owasp-top-ten --error (bulgu varsa adım başarısız).
   > İlk çalıştırma: rapor sorgusunda metin birleştirmeyle kurulan SQL bulundu; gerçek açık, düzeltildi.
   > Yanlış pozitif çıkan iki satır, gerekçesi yazılarak nosemgrep yorumuyla susturuldu.
-- [ ] Son 5 AI-üretimi PR'ı bir güvenlik kontrol listesiyle (sır sızıntısı, girdi doğrulama, yetki, bağımlılık) geriye dönük tara
+- [ ] Son 5 AI üretimi PR'ı bir güvenlik kontrol listesiyle (sır sızıntısı, girdi doğrulama, yetki, bağımlılık) geriye dönük tara
   > İptal ucu PR'ı: sır yok, girdi doğrulama var, yetki eksik (başkasının siparişi iptal edilebiliyor), bağımlılık yok.
   > Kupon PR'ı: sunucu tarafında doğrulama eksik; negatif kupon tutarı kabul ediliyor.
   > Fatura PDF PR'ı: yeni kütüphane eklenmiş; paketin gerçekten var ve doğru paket olduğu doğrulandı, eksik ADR açıldı.

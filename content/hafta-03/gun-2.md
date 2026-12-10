@@ -27,7 +27,7 @@ Dünkü "ilerleme yüzdesi" alıştırması için örnek bir plan. Depoda böyle
 - **Adım 3 (SIRADA):** `static/app.js` içindeki gün kartına `3/5 görev (%60)` metnini göster.
 - **Karar notu:** Yüzde web'de değil service'te hesaplanıyor. Sebep katman kuralı: web, ilerleme verisine (repo) doğrudan erişemez, service üzerinden gider; ArchUnit `MimariTestleri` bu erişim kuralını zorunlu kılar. Hesabın nerede yapıldığını ise test değil kod incelemesi denetler.
 
-Bu dosya varken oturum çökse bile kayıp yoktur: yeni ajan dosyayı okur, **Adım 3'ten** devam eder, Adım 1-2'yi tekrar yapmaz ve karar notu sayesinde hesabı yanlışlıkla web katmanına taşımaz. Bu projede işin bilgisini oturumlar arasında taşıyan ikinci bir yer daha var: `thoughts/ledgers/` altındaki oturum defterleri. Defterler sunucu ayrıntısı içerdiği için git dışında tutulur; herkese açık depoda dosyaları göremezsin, kuralı ise `AGENTS.md`'de okuyabilirsin. Plan "ne yapılacak"ı, defter "şu an neredeyiz"i tutar.
+Bu dosya varken oturum çökse bile kayıp yoktur: yeni ajan dosyayı okur, **Adım 3'ten** devam eder, Adım 1-2'yi tekrar yapmaz ve karar notu sayesinde hesabı yanlışlıkla web katmanına taşımaz. Bu projede işin bilgisini oturumlar arasında taşıyan ikinci bir yer daha var: `thoughts/ledgers/` altındaki oturum defterleri. Defterler sunucu ayrıntısı içerdiği için git dışında tutulur; herkese açık depoda bu dosyaları göremezsin, defterlerle ilgili kuralı ise `AGENTS.md`'de okuyabilirsin. Plan "ne yapılacak"ı, defter "şu an neredeyiz"i tutar.
 
 Aynı işi plan modundan oturumun çöktüğü ana kadar adım adım izle.
 

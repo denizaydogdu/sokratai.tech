@@ -41,11 +41,11 @@ Kesikli ok önemlidir: test kırmızı yandığında ilk gideceğin yer kod değ
 
 ### Sık yapılan hata
 - **Haritayı sözlük gibi çizmek.** Kutulara terim yazıp okları boş bırakmak hiçbir şey öğretmez; değerli olan okların üstündeki "bu yüzden"lerdir.
-- **Quiz'e ezberle girmek.** Sorular tanım değil, ayrım sorar: elasticity mi scalability mi, statik mi dinamik bağ. Terimi hatırlaman değil, **ikisini ayırabilmen** ölçülüyor.
+- **Quiz'e ezberle girmek.** Sorular tanım değil, ayrım sorar: elasticity mi scalability mi, statik bağ mı dinamik bağ mı. Terimi hatırlaman değil, **ikisini ayırabilmen** ölçülüyor.
 - **Zinciri tek yönlü öğrenmek.** Yalnız soldan sağa okuyabiliyorsan gerçek kod tabanında kaybolursun.
 
 ### Görevlere geçmeden önce
-Haritayı elle çizmen de yeter; mermaid kullanırsan harita repoda metin olarak durur ve ajan da okuyabilir (Hafta 6, Gün 4'te bunun adını koyacağız). Quiz'i çözerken yanlış yaptığın soruyu **hangi güne ait olduğunu** yazarak not al: eksik gün, gelecek haftanın tekrar konusudur. Hafta 6 aynı zincirin üstüne kuruluyor: bu haftanın diliyle söylersek, stil seçmek bir nitelik takasını seçmektir.
+Haritayı elle çizmen de yeter; mermaid kullanırsan harita repoda metin olarak durur ve ajan da okuyabilir (bu, Hafta 1 Gün 3'te öğrendiğin ajan okunabilirliği ilkesidir; Hafta 6 Gün 4'te onu diyagramlara uygulayacağız). Quiz'i çözerken yanlış yaptığın soruyu, **hangi güne ait olduğuyla** birlikte not al: eksik gün, gelecek haftanın tekrar konusudur. Hafta 6 aynı zincirin üstüne kuruluyor: bu haftanın diliyle söylersek, stil seçmek bir nitelik takasını seçmektir.
 
 ## Görevler
 - [ ] 1 sayfalık kavram haritası çiz (elle/mermaid)
