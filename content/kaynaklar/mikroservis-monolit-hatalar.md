@@ -52,7 +52,7 @@ gittikçe **bağımsızlık artar** ama **karmaşıklık da artar**.
   çoğu zaman hizmetler arasındaki çağrı sırasını yöneten merkezi bir orkestrasyon (orchestration) ve veri katmanı. Ne zaman? Kurumsal entegrasyon,
   paylaşılan yetenekleri birden çok uygulamaya sunma.
 - **Mikroservis:** İnce taneli, bağımsız dağıtılan, **her biri kendi verisine sahip**
-  servisler. Ne zaman? Aşağıdaki (b) maddesindeki ihtiyaçlar KANITLANINCA.
+  servisler. Ne zaman? Aşağıdaki (b) bölümündeki ihtiyaçlar KANITLANINCA.
 
 **Varsayılan kural:** "Önce modüler monolit." Sınırları kodun içinde ucuzken çiz;
 gerçekten gerekince o sınırdan bir servis kes.
@@ -94,10 +94,10 @@ gerekir, tahmin değil):
 
 - **Bağımsız ölçek (independent scaling):** Sistemin bir parçası (ör. arama) diğerinden
   10 kat fazla yük alıyor ve ayrı ölçeklenmesi para/kaynak kazandırıyor.
-- **Bağımsız deploy:** Bir parçayı, diğerlerini riske atmadan günde 20 kez yayına
+- **Bağımsız deploy (yayına alma):** Bir parçayı, diğerlerini riske atmadan günde 20 kez yayına
   almak gerekiyor.
-- **Ekip özerkliği (team autonomy):** Farklı ekipler farklı hızda ilerlemek, birbirinin
-  koduna dokunmadan sahiplenmek istiyor.
+- **Ekip özerkliği (team autonomy):** Farklı ekipler farklı hızda ilerlemek, kendi parçalarını
+  birbirinin koduna dokunmadan sahiplenmek istiyor.
 - **Farklı teknoloji ihtiyacı:** Bir parça için farklı bir dil/çalışma zamanı (runtime)
   ya da özel bir veri deposu gerçekten gerekli.
 
@@ -112,7 +112,7 @@ Servisleri bölmek, sistemin ayakta kalma oranını **kendiliğinden artırmaz**
 kurarsan düşürür. Sebep basit bir çarpma işlemidir.
 
 Bir isteği karşılamak için A servisi B'yi, B de C'yi **senkron** olarak çağırıyorsa, istek
-ancak üçü birden ayaktayken başarılı olur. Zincirin kullanılabilirliği, halkaların
+ancak üçü birden ayaktayken başarılı olur. Zincirin kullanılabilirliği (availability), halkaların
 kullanılabilirliğinin **çarpımıdır**:
 
 - Her servis tek başına %99,9 ayakta olsun (ayda ~43 dakika kesinti).
@@ -127,18 +127,21 @@ Bunun üç sonucu var:
 1. **Senkron zinciri kısalt.** Bir isteğin dokunduğu servis sayısı, kullanılabilirliğin
    doğrudan üssüdür.
 2. **Zorunlu olmayan çağrıyı asenkrona çevir.** Kalıcı (durable) bir mesaj kuyruğuna bırakılan iş, alıcı o an
-   ayakta değilse bile kaybolmaz; zinciri kırar.
+   ayakta değilse bile kaybolmaz; böylece senkron zincir kırılır.
 3. **Her çağrıya arıza planı koy.** Zaman aşımı (timeout), yeniden deneme (retry) ve
    **devre kesici** (circuit breaker: sürekli hata veren bir servise çağrı yapmayı bir
    süre tamamen durduran, böylece çöküşün yayılmasını engelleyen desen). Yedek yanıt
    (fallback) verebiliyorsan, o servisin çökmesi tüm isteği düşürmez.
+   Yalnız yeniden denemeye güvenme: zaten zorlanan bir servise her istemci aynı anda yeniden
+   denerse yük katlanır ve servis toparlanamaz (yeniden deneme fırtınası, retry storm). Devre
+   kesici tam bu anda çağrıları keserek servise nefes aldırır.
 
 > **Kural:** Mikroservis, kullanılabilirliği ancak parçalar **birbirinden bağımsız
 > çalışabildiğinde** artırır. Zincirleme senkron bağımlılık, bölmenin faydasını yiyip
 > bitirir.
 
 #### (b2) Conway yasası: sınırı çizen aslında ekip yapısıdır
-1967'de Melvin Conway'in ortaya koyduğu gözlem şudur: **bir kurum, ürettiği sistemi kendi
+1968'de Melvin Conway'in yayımladığı gözlem şudur: **bir kurum, ürettiği sistemi kendi
 iletişim yapısının kopyası olarak tasarlar.** Yani ekipler nasıl bölünmüşse, yazılım da o
 sınırlardan bölünmeye meyleder.
 
@@ -175,16 +178,16 @@ Her biri: **ne olduğu · neden kötü · nasıl kaçınılır.**
    boyunca çiz; bir servis bir işi baştan sona sahiplenmeli.
 3. **Paylaşılan veritabanı (shared database).** *Ne:* Birden çok servisin aynı
    veritabanına/şemaya doğrudan yazması. *Neden kötü:* Ortak şema servisleri birbirine bağlar,
-   bağımsız deploy imkânsızlaşır, gizli bağlaşım (coupling) oluşur. *Kaçın:* Her servis kendi
+   bağımsız deploy imkânsızlaşır, gizli bağlaşım oluşur. *Kaçın:* Her servis kendi
    verisine sahip olsun; başka servisin verisine yalnızca onun API'si üzerinden eriş.
-4. **Nano-servis (aşırı ince granülerlik).** *Ne:* Servisleri gereğinden çok küçük
+4. **Nano-servis (aşırı ince taneli bölme).** *Ne:* Servisleri gereğinden çok küçük
    parçalara (tek fonksiyon başına servis) bölmek. *Neden kötü:* Basit bir iş için
    onlarca ağ çağrısı gerekir; yönetim, dağıtım ve hata ayıklama yükü katlanarak artar. *Kaçın:* Servis
    sınırını iş yeteneği belirlesin; birlikte değişen şeyler birlikte kalsın.
 5. **Dağıtık veri tutarlılığı.** *Ne:* Bir iş birden çok servisin verisini
-   değiştirdiğinde tek ACID transaction artık yok. *Neden kötü:* Tutarlılığı elle
-   yönetmek zorundasın. **Saga** (işi küçük adımlara bölüp her adımın bir "geri alma"
-   adımı olduğu desen), **telafi işlemi** (compensation: yarıda kalan işin yaptığını
+   değiştirdiğinde artık tek bir ACID transaction yoktur. *Neden kötü:* Tutarlılığı elle
+   yönetmek zorundasın. **Saga** (işi küçük adımlara bölen ve her adıma bir "geri alma"
+   adımı eşleyen desen), **telafi işlemi** (compensation: yarıda kalan işin yaptığını
    geri alan ters adım, ör. "parayı iade et") ve **nihai tutarlılık** (eventual consistency:
    veri bir süre için servisler arasında farklı görünür, sonunda aynılaşır) karmaşıklığı sana kalır.
    *Kaçın:* Bir transaction'da
@@ -196,7 +199,7 @@ Her biri: **ne olduğu · neden kötü · nasıl kaçınılır.**
    *Kaçın:* Sınırları çağrıyı azaltacak şekilde çiz; kaba taneli çağrı, asenkron
    mesajlaşma ve gerektiğinde veri çoğaltma (replication) kullan.
 
-Aşağıdaki iki diyagram önce dağıtık monolit tuzağını (sözde vs. gerçek mikroservis),
+Aşağıdaki iki diyagram önce dağıtık monolit tuzağını (sözde mikroservis ile gerçek mikroservis),
 sonra altı hatayı kart olarak özetler.
 
 ```svg
@@ -267,7 +270,7 @@ sonra altı hatayı kart olarak özetler.
   <text x="472" y="114" text-anchor="start" font-size="10" fill="#5D7789" font-family="system-ui">gizli bağlaşım.</text>
   <rect x="16" y="146" width="208" height="94" rx="10" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.4"/>
   <text x="32" y="170" text-anchor="start" font-size="12" font-weight="700" fill="#4F46E5" font-family="system-ui">4 · Nano-servis</text>
-  <text x="32" y="192" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">Aşırı ince granülerlik → basit</text>
+  <text x="32" y="192" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">Aşırı ince bölme → basit</text>
   <text x="32" y="206" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">iş için onlarca çağrı,</text>
   <text x="32" y="220" text-anchor="start" font-size="10" fill="#5D7789" font-family="system-ui">yönetilemez trafik.</text>
   <rect x="236" y="146" width="208" height="94" rx="10" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.4"/>
@@ -286,7 +289,7 @@ sonra altı hatayı kart olarak özetler.
 ### (d) Altın kural
 > **Önce modüler monolit; gerçek bir bağımsızlık ihtiyacı KANITLANINCA servisi ayır.**
 
-Sam Newman ve *Software Architecture: The Hard Parts* çizgisi aynı yeri işaret eder:
+Sam Newman ve *Software Architecture: The Hard Parts* (Yazılım Mimarisi: Zor Kısımlar) çizgisi aynı yeri işaret eder:
 Mikroservis bir hedef değil, belirli bir problemi (ölçek, bağımsız deploy, ekip
 özerkliği) çözmek için ödenen bir bedeldir. Problem yoksa bu bedeli ödemenin de anlamı yoktur.
 Sınırları kodun içinde ucuzken (modül olarak) çiz, servise taşımayı gerçekten gerektiren kanıt gelince

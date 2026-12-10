@@ -45,15 +45,15 @@ hook mekaniğini burada tekrar etmiyoruz; gerektiğinde [`harness-mekanigi.md`](
 bağlantı veriyoruz.
 
 Kaynak yazının yazarı dört harness'ın kaynak kodunu belirli sürümlerde inceleyip anlattı (sürümler §1'de,
-uyarısı §12'de). Bu metin o yazının çevirisi değildir: kavramları kendi düzenimiz ve kendi örneklerimizle
+bunlara dair uyarı §12'de). Bu metin o yazının çevirisi değildir: kavramları kendi düzenimiz ve kendi örneklerimizle
 anlatır; diyagramlar da bizimdir.
 
 ## Türkçe çalışma metni
 
 ### 1. Aynı model, dört farklı ajan
 Dil modeli tek başına metin alıp metin veren bir makinedir. Okuduğu token'lara bakıp sıradaki token'ı
-üretir ve durur. Dosya açamaz, komut çalıştıramaz, dünkü konuşmayı hatırlamaz. Kaynak yazı bu sınırı iki
-parçayla çiziyor:
+üretir ve durur. Dosya açamaz, komut çalıştıramaz, dünkü konuşmayı hatırlamaz. Kaynak yazı model ile onun etrafındaki
+yazılım arasındaki sınırı iki parçayla çiziyor:
 
 - **Model ağırlıkları:** modelin kendisi. Durumsuzdur, kullanımda değişmez.
 - **Harness:** modelin ürettiği token'ları eyleme çeviren her şey. Prompt'u kurar, aracı çalıştırır,
@@ -239,8 +239,8 @@ girerse ajan iki işi birbirine karıştırabilir.
 
 **Claude Code karşılığı:** Claude Code'da ajan çalışırken yazıp Enter'a bastığın mesaj sıraya alınır.
 Araçlar çalışıyorsa, onlar biter bitmez aynı tur içinde modele verilir; bu Pi'nin yönlendirme mesajının
-karşılığıdır. Komutlar ise tur bitince çalışır. Rotayı hemen kesmek istersen `Esc` ile
-durdurup yeni talimat verirsin. Kendi kullanımında hangisinin olduğunu bir kez dene: uzun bir iş başlat,
+karşılığıdır. Sıraya aldığın eğik çizgi komutları (`/` ile başlayanlar) ise tur bitince çalışır. Rotayı hemen kesmek istersen `Esc` ile
+durdurup yeni talimat verirsin. Bu davranışı kendi kullanımında bir kez dene: uzun bir iş başlat,
 araya kısa bir not yaz, notun hangi adımda dikkate alındığına bak (programın "çıktıyı gözle" ilkesi).
 
 ## Diyagram 2: Çalışırken araya giren iki tür mesaj
@@ -312,7 +312,7 @@ bağlama koymak pencereyi tek hamlede doldurur.
 yolu** verilir. Kaynak yazının örneğinde 15 bin satırlık bir pytest çıktısı bu yolla işleniyor. Mantık
 basit: test hatası çoğunlukla çıktının sonundadır. Model sonu okur; daha fazlası gerekirse dosyayı
 kendisi arar. Yazar bunu "Agentic RAG" diye adlandırıyor: modelin ihtiyaç duyduğu parçayı kendi araçlarıyla
-bulup getirmesi. Bu bir **harness aracıdır**: model istemez, harness her seferinde uygular.
+bulup getirmesi. Bu bir **harness düzeneğidir**: model istemez, harness her seferinde uygular.
 
 **Sorun 2: tek satır için bütün dosya.** Ajanın elinde yalnız "dosyayı baştan yaz" aracı varsa tek satırlık
 düzeltme için bütün dosyayı yeniden üretir. Bu hem token harcar hem de dokunulmaması gereken satırları
@@ -320,14 +320,14 @@ bozma riski taşır.
 
 **Pi'nin yolu:** hedefli bir `edit` aracı. Model yalnız değişecek parçayı ve yerini verir. Kaynak yazıya
 göre bu üç düzenek (sıkıştırma, hedefli düzenleme, çıktı kırpma) dört üretim harness'ında da var; artık
-taban beklenti sayılabilir.
+temel beklenti sayılabilir.
 
 **Claude Code karşılığı:** Claude Code'da da iki ayrı araç var: `Write` dosyayı baştan yazar, `Edit` tam
 eşleşen bir metin parçasını değiştirir. Başarılı bir `Bash` komutunun çıktısı yaklaşık 30 bin karakteri
 aşarsa bir dosyaya yazılır; modele dosyanın yolu ve çıktının **başından** en fazla 2 bin karakterlik bir
 önizleme verilir. Fark dikkat çekici: Pi modele çıktının **sonunu** verir, Claude Code **başını**. Hata
-çıktının sonundaysa Claude Code'da modelin dosyada araması gerekir. Kendi işinde
-faydası şu: ajana "bütün çıktıyı göster" demek yerine "çıktıyı dosyaya yaz, sonra hatayı ara" demek
+çıktının sonundaysa Claude Code'da modelin dosyada araması gerekir. Kendi işin için
+çıkan pratik ders şu: ajana "bütün çıktıyı göster" demek yerine "çıktıyı dosyaya yaz, sonra hatayı ara" demek
 bağlamı korur.
 
 ## Diyagram 3: Bağlam bütçesi: sıkıştırma ve diske alma
@@ -434,7 +434,7 @@ tercihlerini **öğrenmek** zorunda; bunun için Hermes iki dosyayı **ajanın k
   konuşulmak istediği.
 
 Bölmenin faydası: proje bilgisi ile kişi bilgisi karışmaz. OpenClaw da benzer bir `MEMORY.md` tutuyor ve
-uzun süren oturumlarda günlük notları diske yazıp gerektiğinde içinde arama yapıyor.
+uzun süren oturumlarda günlük notları diske yazıp gerektiğinde bu notlarda arama yapıyor.
 
 **Riskler.** Ajanın kendi yazdığı hafıza güçlüdür ama iki yeni arıza türü getirir:
 
@@ -459,12 +459,12 @@ talimattır. Claude Code'da da ajanın kendi yazdığı bir otomatik hafıza (au
 oturumlarda varsayılan olarak açıktır: proje başına `~/.claude/projects/<proje>/memory/` klasörü, içinde
 bir `MEMORY.md` dizini ve not dosyaları. Notların bir türü kullanıcıya dairdir (Hermes'in `USER.md`'sine
 benzer). `/memory` ile görür, açar ya da kapatırsın. Bu hafıza da yukarıdaki iki riski taşır.
-Ondaki satırları ara ara oku; doğru olanı depoya taşı, yanlış olanı sil.
+Bu hafızadaki satırları ara ara oku; doğru olanı depoya taşı, yanlış olanı sil.
 
 ### 9. Ajanın kendi yazdığı skill'ler ve alt ajanla bağlam sıkıştırma
 **Kendi yazdığı skill.** Hermes bir adım daha ileri gidiyor: tekrar eden bir **yöntemi** de öğreniyor.
 Kaynak yazıya göre bir oturum 10'dan fazla araç çağrısı yaptığında, cevap kullanıcıya gittikten sonra arka
-planda bir inceleme ajanı çalışıyor. Bu ajan bütün izi okuyor ve "bu iş bir kalıba dönüştürülebilir mi?"
+planda bir inceleme ajanı çalışıyor. Bu ajan oturumun bütün kaydını okuyor ve "bu iş bir kalıba dönüştürülebilir mi?"
 diye soruyor; örneğin on adımda yapılan iş üç adımda yapılabilirdi. Cevap evetse yeni bir `SKILL.md`
 yazıyor ya da var olanı güncelliyor. Skill'lerin yüklenişi Claude Code'dakine benzer: başlangıçta yalnız
 kısa ad ve açıklama bağlamdadır, tam metin gerektiğinde açılır (kademeli açma, progressive disclosure;
@@ -494,7 +494,7 @@ keşif için hazır bir alt ajan tipi de bulunur. Mekaniği ve "alt ajan mı, wo
 **Kalp atışı (heartbeat).** Kodlama ajanları sen yazınca çalışır. Her zaman açık bir asistan ise
 kendiliğinden uyanmalıdır. Kaynak yazıya göre OpenClaw ajanı **30 dakikada bir** uyandırır ve
 `HEARTBEAT.md` dosyasındaki kurallara göre "yapmam gereken bir şey var mı?" diye sorar. Bir şey yoksa
-sessiz kalır; örneğin önemli bir e-posta geldiyse kullanıcıya haber verir. Belirli saatte belirli işi
+sessiz kalır; varsa (örneğin önemli bir e-posta geldiyse) kullanıcıya haber verir. Belirli saatte belirli işi
 yapan klasik zamanlanmış görevler (cron, her sabah 08.00'de özet gibi) bunun yanında ayrıca durur.
 
 Mimar gözüyle kalp atışı tanıdık bir desendir: **yoklama** (polling). Bedelleri de tanıdıktır: her uyanış
@@ -660,8 +660,8 @@ Bu metindeki düzeneklerin çoğu bu depoda çalışırken somut bir karşılık
    değişen nottur. Zehirlenme: okunan bir sayfadaki gizli talimat hafızaya "gerçek" olarak yazılır ve her
    oturumda bağlama girer. Sapma: "bu projede test yok" gibi yanlış bir genelleme düzeltilmeden kalır.
    Kural: ajan hafızası not defteridir; kalıcı bilgi insan incelemesiyle depoya (AGENTS.md, ADR) taşınır.
-10. Bir oturum 10'dan fazla araç çağrısı yaptığında, cevaptan sonra arka planda bir inceleme ajanı izi
-    okur ve işi bir kalıba dönüştürmeye değerse `SKILL.md` yazar ya da günceller. Skill bir prosedürdür;
+10. Bir oturum 10'dan fazla araç çağrısı yaptığında, cevaptan sonra arka planda bir inceleme ajanı
+    oturum kaydını okur ve işi bir kalıba dönüştürmeye değerse `SKILL.md` yazar ya da günceller. Skill bir prosedürdür;
     ajan ona güvenip adım adım uyguladığı için yanlış bir skill yanlış bir bilgiden daha çok iş bozar.
 11. Alt ajan önce: gürültünün ana bağlama hiç girmemesini sağlar (örnekte alt ajan yaklaşık 40 bin token
     harcar, ana ajana yaklaşık 200 token döner). Sıkıştırma sonra: zaten dolmuş konuşmayı küçültür.

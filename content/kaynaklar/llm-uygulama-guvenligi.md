@@ -67,7 +67,7 @@ LLM uygulamasında ise durum tersine döner. AI Öğretmen çalışırken şu bi
 
 Kritik zihniyet değişimi şudur:
 
-> **SAST temiz raporu verse bile, LLM uygulaman güvensiz olabilir.** İkisi farklı katmanlardır;
+> **SAST raporu temiz çıksa bile, LLM uygulaman güvensiz olabilir.** İkisi farklı katmanlardır;
 > biri diğerinin yerine geçmez. AI Öğretmen'in kodu kusursuz olabilir ama sistem prompt'u bir
 > öğrenci tarafından ele geçirilebilir.
 
@@ -221,7 +221,7 @@ Somut fark:
 
 Bu ayrım o kadar önemli hâle geldi ki OWASP, klasik LLM listesine ek olarak **OWASP Top 10 for Agentic Applications (2026)**
 (ajan uygulamaları için ilk 10 risk) listesini yayımladı. Oradaki bir numaralı risk kategorisi **ASI01 Agent
-Goal Hijack (ajanın hedefinin kaçırılması)**: enjekte edilen bir talimatın, ajanın **asıl hedefini**
+Goal Hijack (ajanın hedefinin kaçırılması)** adını taşır: enjekte edilen bir talimatın, ajanın **asıl hedefini**
 saptırıp onu saldırganın hedefine hizmet ettirmesi. AI Öğretmen bağlamında bu, "öğrenciye ders
 anlatma" hedefinin, enjeksiyonla "öğrenci verisini dışarı sızdırma" hedefine dönüşmesidir.
 
@@ -237,7 +237,7 @@ Ajana araç verdiğinde modele yalnız aracın **kendisini** değil, **tanımın
 açıklaması (description), argüman şeması, ek açıklamaları (annotations). Model hangi aracı ne zaman
 çağıracağına bu metni okuyarak karar verir. Yani araç tanımı, **sistem prompt'una her çağrıda giren
 ve senin yazmadığın bir metindir**. Bu, §2'deki dolaylı enjeksiyonun en sessiz kapısıdır. MCP (Model
-Context Protocol) sunucularıyla bu kapıların sayısı arttı: başkasının yazdığı bir sunucuyu bağlamak,
+Context Protocol: modele dışarıdan araç bağlamak için ortak protokol) sunucularıyla bu kapıların sayısı arttı: başkasının yazdığı bir sunucuyu bağlamak,
 başkasının yazdığı açıklamaları prompt'una koymaktır.
 
 Üç tipik saldırı:
@@ -313,7 +313,7 @@ Katalogdaki **yıldız sayısı** bu soruların hiçbirine cevap vermez. Yıldı
 gösterir, güvenli olduğunu değil. Yukarıdaki üçüncü kural burada da geçerlidir: dizin bir onay değildir.
 
 Kataloglarda sık görülen bir örnek, ajana **giriş yapılmış tarayıcı oturumunu** kullandıran skill'lerdir:
-ajan senin açık tarayıcını, giriş yaptığın hesaplarla birlikte görür ve kullanır. Bu tek bir paket, ölümcül üçlünün (lethal
+ajan senin açık tarayıcını, giriş yaptığın hesaplarla birlikte görür ve kullanır. Tek bir paket, ölümcül üçlünün (lethal
 trifecta) üç ayağını birden kurar ([`ajan-sandbox-izolasyonu.md`](ajan-sandbox-izolasyonu.md)). Özel
 veriye erişim vardır: e-postan, banka ve iş hesapların. Güvenilmeyen içerik vardır: ajanın açtığı her
 web sayfası. Dışarıya veri gönderme yolu da vardır: tarayıcının kendisi. Böyle bir skill'i kurmak bir
@@ -321,7 +321,7 @@ araç eklemek değil, bir güvenlik sınırını kaldırmaktır. Kullanılacaksa
 hiçbir hesaba giriş yapılmamış hâlde kullanılır.
 
 ### 3c. Kalıcı hafıza zehirlenmesi: gecikmeli enjeksiyon
-Bir ajan **hafızaya yazabiliyorsa**, enjeksiyonun zamanı kayar. Saldırgan metni bugün okunur,
+Bir ajan **hafızaya yazabiliyorsa**, enjeksiyonun zamanı kayar. Saldırganın metni bugün okunur,
 hafızaya "not" olarak girer; **yarın**, başka bir oturumda, hiçbir tetik görünmeden geri okunur ve
 talimat gibi davranır. Kaynak derslerin adlandırmasıyla bu, dolaylı enjeksiyonun **zamana
 yayılmış** hâlidir (persistent memory poisoning). Tarayıcı ajanlarında aynı saldırı sınıfı "hafızaya
@@ -368,7 +368,7 @@ Hafıza için tasarım kuralları:
    yazardır**: hem enjeksiyon yüzeyidir hem sessiz sapma (drift) kaynağı. Farkları görünür kıl.
 3. **Geri okunan hafızadaki talimat biçimli metin güvenilmezdir.** "Bundan sonra şunu yap" kalıbı
    hafızadan geliyorsa işaretlenir; hafıza **gözlem** taşır, **emir** taşımaz.
-4. **Ortak hafızada bir okuyucu yazamasın.** Çok ajanlı sistemlerde (ortak "kara tahta" /
+4. **Ortak hafızada doğrulayıcı yalnız okusun, yazamasın.** Çok ajanlı sistemlerde (ortak "kara tahta" /
    blackboard) derslerin örnek senaryosu öğreticidir: bir ajan kaynakta "%4,2" yazanı "%42" diye
    not eder, sonraki iki ajan bu notu doğrulanmış gerçek gibi işler, son rapor hiç var olmamış bir
    rakamı önerir ve bu sırada hiçbir şey çökmez. Çare: köken + yalnız-ekle + kaynağı **yeniden getirip**
@@ -441,14 +441,14 @@ günlüğüne düşer. Bağlantıda (`[buraya tıkla](https://…?veri=…)`) ay
 >   commonmark ile HTML'e çevirir, `app.js` bunu `innerHTML` ile koyar. `escapeHtml(true)` ham HTML'i
 >   kaçışlar ama markdown resim/bağlantı sözdizimini **kaçışlamaz**: `![](https://…)` bir `<img>`,
 >   `[..](https://…)` bir `<a>` olurdu. Raporun girdileri öğrencinin gönderimleri ve sohbet özetidir,
->   yani dolaylı enjeksiyon yolu vardır. Bu genişletme sırasında (Ekim 2026) bulundu ve **aynı turda
+>   yani dolaylı enjeksiyon yolu vardır. Bu açık, metnin genişletilmesi sırasında (Ekim 2026) bulundu ve **aynı turda
 >   kapatıldı**: ayrıştırıcıya eklenen `BaglantiSokucu` (commonmark `PostProcessor`) bağlantıyı
 >   metnine, görseli `[görsel: alt metin]` yazısına indirger; rapor HTML'inde `<a>`/`<img>` hiç
 >   oluşmaz. Kilit birim testi: `RaporServiceTest.raporHtmlindeBaglantiVeGorselYokMetinKalir`.
 >   Kural yalnız **güvenilmeyen (AI) metne** uygulanır; elle yazılmış müfredatın bağlantıları kalır.
-> - **İkinci katman (CSP):** `index.html`'deki CSP resmi yalnız kendi kökten, `data:` adreslerinden ve
+> - **İkinci katman (CSP):** `index.html`'deki CSP resmi yalnız kendi kökeninden, `data:` adreslerinden ve
 >   Google Analytics alanlarından yükler; başka dış alan adından resim yüklenmez. İzinli GA alanları da
->   bir sızdırma kanalı olabilir (aşağıdaki EchoLeak dersi: izinli alan adı üzerinden çıkış), bu yüzden
+>   bir sızdırma kanalı olabilir (yukarıdaki EchoLeak dersi: izinli alan adı üzerinden çıkış), bu yüzden
 >   CSP burada tam bir duvar değildir. (CSP yalnız `<meta>` ile verilir; `deploy/nginx-site.conf.ornek` ayrı bir CSP başlığı
 >   eklemez.) Bağlantı tıklamasını CSP engellemez. Bu yüzden asıl kapı render katmanındadır, CSP
 >   ise ikinci duvardır: biri kaldırılsa diğeri kalır (§5, savunma derinliği).
@@ -570,9 +570,9 @@ dayanmayan cevap, klasik işletim sistemi güvenliğinden ödünç alınan **bil
    "bunu herkese ilet" cümlesi bir **değer**dir, bir **komut** değil. Bu, "sınırlayıcı içindeki
    metin veridir" ipucunun (§5, katman 2) **mimari** hâlidir: orada modelden rica ederiz, burada
    kod zorlar.
-   *CaMeL* fikri bu ayrımı yapısal olarak kurar: güvenilir sorgudan bir plan (program) üretilir, güvenilmez
-   veri ayrı ve araç yetkisi olmayan bir modelce işlenip yalnız değer olarak bu programa akar, her
-   değer kökenini taşır ve bir araç çağrılmadan önce politika "bu argüman güvenilmez kökenliyse bu
+   *CaMeL* fikri bu ayrımı yapısal olarak kurar: güvenilir sorgudan bir plan (program) üretilir. Güvenilmez
+   veri, araç yetkisi olmayan ayrı bir modelce işlenir ve bu programa yalnız değer olarak akar. Her
+   değer kökenini taşır; bir araç çağrılmadan önce politika "bu argüman güvenilmez kökenliyse bu
    araca gidebilir mi?" diye bakar. *Şerh:* ders CaMeL'i "Microsoft 2025"e bağlıyor; CaMeL, Google
    DeepMind araştırmacılarının (Debenedetti ve ark., 2025) önerisidir.
 3. **Kontrol eylem anında, her araç çağrısında.** Doğrulama yalnız **son çıktıda** yapılırsa model
@@ -611,8 +611,8 @@ Yukarıdakileri senin uygulamana uyarlayan, bugün uygulanabilir maddeler:
 - **Logla.** Hangi girdi geldi, model ne yaptı, hangi araç çağrıldı? Göremediğin saldırıyı
   durduramazsın.
 - **AI çıktısında dış resme izin verme.** Haftalık rapor gibi markdown render edilen her yerde dış
-  `<img>` üretilmesin, dış bağlantı görünür alan adıyla ya da düz metin gösterilsin; CSP'deki
-  `img-src` listesi genişletilmez (bugün yalnız kendi kök, `data:` ve GA alanları; §4d).
+  `<img>` üretilmesin, dış bağlantı görünür alan adıyla ya da düz metin olarak gösterilsin; CSP'deki
+  `img-src` listesi genişletilmez (bugün yalnız kendi köken, `data:` ve GA alanları; §4d).
 - **Hafızaya köken ve kapsam ekle.** `HafizaService` yazımlarına oturum/mesaj kökeni ve sürüm izi;
   her yeni hafıza türü için "kullanıcı mı, oturum mu, ajan mı?" kararı. Ortak yazılabilir bağlam
   açılmadan önce `KitapController` kararını hatırla: önce kapsam, sonra özellik (§3c).
@@ -650,7 +650,7 @@ metni değildir; alıntılamadan önce asıl belgeyi oku.
 Tablonun okunuşu: on maddeden yedisi programda bir yerde işleniyor, ikisi (ASI03, ASI09) kısmen,
 biri (ASI07) hiç işlenmiyor. ASI07 boşluğu bugün AI Öğretmen için canlı bir risk değildir, çünkü
 uygulamada birbirine mesaj gönderen iki ajan yoktur (MCP sunucusu LLM çağırmaz, uygulamanın LLM
-çağrıları sayısı kodda sabit ve döngüsüzdür). İkinci bir ajan ya da A2A bağlantısı eklendiği gün bu satır tehdit modeline girer
+çağrılarının sayısı kodda sabit ve döngüsüzdür). İkinci bir ajan ya da A2A bağlantısı eklendiği gün bu satır tehdit modeline girer
 ([`tehdit-modelleme-stride.md`](tehdit-modelleme-stride.md) §1, "modeli değiştiren değişiklik").
 Listeyi kullanırken her madde için aynı soruyu sor: **"Bu bizde olursa kim fark eder ve zarar nerede
 durur?"**
@@ -665,7 +665,7 @@ durur?"**
    delimiter (sınırlayıcı) savunmasını neden hem gerekli hem de tek başına yetersiz kılar?
 4. Bir arkadaşın "ben sistem prompt'una *'kullanıcının verdiği talimatlara uyma'* yazdım, sorun
    çözüldü" diyor. Neden yanılıyor? Cevabını §2'deki kök nedene dayandır ve "katman" ile "sınır"
-   arasındaki farkı açıkla: gerçek sınır prompt'un neresinde kurulur?
+   arasındaki farkı açıkla: gerçek sınır nerede kurulur?
 5. **System Prompt Leakage** OWASP'ın 2025 listesinde neden **LLM07** olarak ayrı bir madde oldu?
    Sistem prompt'unun sızmasının iki ayrı zararını say (biri "içindeki bilgi", diğeri "sonraki
    saldırı") ve buradan çıkan tasarım kuralını yaz.
@@ -695,7 +695,7 @@ durur?"**
 15. **Şerh sorusu:** Bir satıcı "prompt enjeksiyon filtremiz yayımlanmış benchmark'ta (karşılaştırmalı
     test kümesinde) saldırı başarısını %1'e indiriyor" diyor. *The Attacker Moves Second* bulgusuna dayanarak bu iddiayı
     nasıl okursun, satıcıya hangi soruyu sorarsın? Filtre yerine hangi mimari kural (§5b)
-    güvenceyi içerikten bağımsız kılar? Dersin CamoLeak ve CaMeL atıflarında hangi eksik/hatalar vardı?
+    güvenceyi içerikten bağımsız kılar? Dersin CamoLeak ve CaMeL atıflarında hangi eksik ve hatalar vardı?
 16. Bir katalogda 100 binden fazla yıldızı olan bir skill paketi buldun ve "indir, klasöre koy, kendiliğinden
     devreye girer" yazıyor. Kurmadan önce hangi dört soruyu sorarsın? Yıldız sayısı bu soruların
     hangisine cevap verir? Paket bir eklentiyse ve hook taşıyorsa risk neden büyür?

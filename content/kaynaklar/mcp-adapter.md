@@ -45,8 +45,8 @@ konuşur: **M+N** tane iş. 3 ajan + 4 uygulamada fark 12'ye karşı 7'dir; 10 a
 - **İstemci (client):** sunucuya bağlanan taraf; ajan uygulamasının içinde yaşar ve her sunucu
   için bir tane bulunur.
 - **Barındırıcı (host):** istemcileri içinde çalıştıran ajan uygulamasının kendisi (Claude Desktop,
-  Claude Code). Dil modelini çağıran ve kararı veren odur, **sunucu değil.** Bu ayrım §3'teki
-  "token kimde yanar" sorusunun tüm cevabıdır.
+  Claude Code). Dil modelini çağıran ve kararı veren odur, **sunucu değil.** Bu ayrım, §3'teki
+  "token kimde yanar" sorusunun cevabını tek başına verir.
 
 Şu an senin AI Öğretmen uygulaman AI'yı **çağırıyor** (OpenRouter'a prompt gönderiyor); ok tek
 yönlü: `uygulama → AI`. MCP bunun **ters yönünü** açar: bir AI ajanı, senin uygulamandaki bir
@@ -58,7 +58,7 @@ MCP'nin sunduğu üç şey var (bkz. **Diyagram 2**):
 
 - **Araçlar (Tools):** Ajanın **çağırabileceği eylem/veri metotları.** Senin uygulamanda:
   "ilerlememi kaydet", "hafta detayını getir", "atölye kategorilerini listele". Bir araç, senin bir
-  servis metodunun (ör. `MufredatService.haftaDetay`) dışarıya açılmış halidir.
+  servis metodunun (ör. `MufredatService.haftaDetay`) dışarıya açılmış hâlidir.
 - **Kaynaklar (Resources):** Ajanın **okuyabileceği içerik.** Senin uygulamanda: haftalık ders
   metni, atölye alıştırmaları, çalışma kaynakları. Bir **URI** (web adresi gibi, bir şeyin benzersiz
   adresi) ile adreslenir: `content://hafta/3`.
@@ -72,7 +72,7 @@ MCP'nin sunduğu üç şey var (bkz. **Diyagram 2**):
 > **kaynak = uygulama güdümlü** (application-driven: barındırıcı uygulama neyi bağlama koyacağına
 > kendisi karar verir; listeden seçtirmek de olur, otomatik eklemek de),
 > **prompt = kullanıcı denetimli** (user-controlled: kullanıcı açıkça seçer, tipik olarak bir eğik
-> çizgi komutuyla `/sokratik`). Belirtim şunu da ekler: bu "kimin *ne zaman* kullandığı"
+> çizgi komutuyla: `/sokratik`). Belirtim şunu da ekler: bu "kimin *ne zaman* kullandığı"
 > sorusudur, içeriği kimin yazdığı değil. Prompt metnini sunucu yazar. Yukarıdaki "ajan alır"
 > cümlesinin doğru okuması da bu: prompt'u **kullanıcı seçer**, muhakemeyi **ajan** yapar.
 > İki pratik sonuç var. (1) Aynı işlemi üç yapı taşından birden sunma; kimin tetiklemesi
@@ -118,9 +118,8 @@ yazıp doğrulatan kütüphane) kuralı (`MimariTestleri` → `claude_yalniz_ai_
 AI / Claude sınıflarına yalnız `ai/` paketinin bağlanmasına izin verir. Yani `mcp/` paketi Spring
 AI'yı import edemez. Import etmese de LLM çağıran bir servise bağlanarak dolaylı yoldan model
 çağırabilirdi; bunu ikinci kural `mcp_llmsiz` (ADR-0009) kapatır: `mcp/` paketi `@LlmKullanan` işaretli
-hiçbir sınıfa bağımlı olamaz. Yanlışlıkla çağırmaya kalkarsan **build (derleme) kırmızı olur.** Yani Hafta 4'te öğrendiğin "guardrail" (koruma kuralı; belgeleme değil, zorlama),
-token modelini de mühürler:
-maliyet güvencesi bir yorum satırı değil, geçen ya da kalan bir testtir.
+hiçbir sınıfa bağımlı olamaz. Yanlışlıkla çağırmaya kalkarsan **build (derleme) kırmızı olur.** Yani Hafta 4'te öğrendiğin "guardrail" (koruma kuralı; belgeleme değil, zorlama)
+token modelini de mühürler: maliyet güvencesi bir yorum satırı değil, geçen ya da kalan bir testtir.
 
 ### 5. Yerelden uzağa: iki taşıma (transport)
 **Taşıma (transport)**, protokolün mesajlarının fiziksel olarak hangi kanaldan geçtiğidir. Yani
@@ -159,7 +158,7 @@ protokolün *ne söylediği* değil, *nasıl iletildiği*. MCP bugün iki taşı
 > hâlâ durum ister. Belirtimin önerisi, bu durumu bağlantıya değil, sunucunun ürettiği **açık bir
 > tutamaca** (handle: durumu gösteren kimlik değeri) bağlamak ve tutamacı sıradan bir araç argümanı
 > olarak taşımaktır. Ayrıntı, dört durum ömrü ve "yapışkan oturum (sticky session) neden çözüm değil"
-> sorusu için
+> sorusu için bkz.
 > [araç çağrısı güvenilirliği](arac-cagrisi-guvenilirligi.md) §5. Bu deponun sunucusu (MCP Java SDK
 > 0.18.3, ADR-0007) el sıkışmalı **eski nesilden** bir sürüm konuşur: ADR'deki doğrulama
 > `initialize` + `tools/list` ile yapıldı. SDK'nın `ProtocolVersions` sınıfı yalnız 2024-11-05,
@@ -195,14 +194,14 @@ kimlik bilgisini ortamdan almalıdır.) Üç kural ezber değerindedir:
 `mcp-server-security` modülünün `JwtResourceValidator`'ı `aud` değerinin MCP kaynak adresini
 (istek kökeni + `/mcp`) içermesini şart koşuyordu (`validate-audience: true`). Nginx arkasında
 bunun çalışması için `server.forward-headers-strategy: framework` gerekti; yoksa köken
-`http://127.0.0.1:8091` kalır ve audience eşleşmezdi. Auth0 tarafında `resource_parameter_profile=compatibility`
+`http://127.0.0.1:8091` kalırdı ve audience eşleşmezdi. Auth0 tarafında `resource_parameter_profile=compatibility`
 şarttı, çünkü Auth0 varsayılanda `resource=` parametresine değil `audience=`'a bakıyordu. Kural 2
 doğal olarak sağlanıyordu: sunucu hiçbir alt API çağırmıyor, LLM bile çağırmıyor (§4'ün ArchUnit
-mührü). Kural 3 ise **eksikti**: kodda kapsam kontrolü yok, geçerli bir token sekiz aracın hepsini
+mührü). Kural 3 ise **eksikti**: kodda kapsam kontrolü yoktu, geçerli bir token sekiz aracın hepsini
 açıyordu (yazan iki araç `gorev_isaretle` ve `statik_quiz_kaydet` dahil). Asgari kapsam ilkesine göre
 sonraki adım okuma/yazma kapsam ayrımı olurdu. Bir not daha: 2026-07-28 revizyonu Dinamik İstemci
 Kaydını (DCR) **İstemci Kimliği Üst Veri Belgeleri** (CIMD) lehine kullanım dışı bıraktı. ADR-0007'de
-Auth0 CIMD'yi reddettiği için onu kapatıp DCR'ye geçmiştik. Bugün yeniden kursaydık, CIMD'yi destekleyen
+Auth0 CIMD'yi reddettiği için CIMD'yi kapatıp DCR'ye geçmiştik. Bugün yeniden kursaydık, CIMD'yi destekleyen
 bir yetkilendirme sunucusu seçmek bir kriter olurdu.
 
 ### 6. MCP tek katman değil: A2A onun **üstünde** durur
@@ -245,13 +244,13 @@ mu, dursun mu? Üretimdeki bir araç hatayı SINIFLANDIRIR:
 |---|---|---|
 | Geçici altyapı | zaman aşımı, 503 | güvenliyse **aracın içinde** yeniden dene; model ilk başarısız denemeyi görmemeli |
 | Kalıcı doğrulama | bozuk tarih, geçersiz enum | yapılandırılmış ayrıntı dön; model düzeltsin ya da sorsun |
-| İş kuralı | uygun değil, mükerrer | yeniden-denenemez + kullanıcıya açıklama |
-| Yetki | erişim yok | yeniden-denenemez + yükseltme yolu |
+| İş kuralı | uygun değil, mükerrer | yeniden denenemez + kullanıcıya açıklama |
+| Yetki | erişim yok | yeniden denenemez + yükseltme yolu |
 | **Belirsiz yazma durumu** | ödeme/bildirim gönderildikten sonra zaman aşımı | **belirsizliği raporla, otomatik yeniden deneme YASAK** (yan etki olmuş olabilir) |
 
 MCP'de uygulama düzeyindeki hata, protokol hatası olarak değil, normal araç sonucunun içinde
 `isError: true` ile döner; yanında kategori, `retryable` ve sonraki adımlar alanları bulunur. Bu,
-`llm-uygulama-guvenligi`'ndeki "LLM-dostu hata" fikrinin araç sözleşmesine uygulanmış hâli.
+`llm-uygulama-guvenligi`'ndeki "LLM-dostu hata" fikrinin araç sözleşmesine uygulanmış hâlidir.
 
 **Bu projeye uygula (lab + doğrulanmış cevap):** 8 aracımızı bu gözle denetledik ve sonuç olumlu:
 `OgretmenMcpAraclari.arac()` sarmalayıcısı `BulunamadiException`/`IllegalArgumentException`'ı yakalayıp
@@ -313,7 +312,7 @@ Araç tasarımı bir kez yapılıp bitmez; araç yayımlandıktan sonra **bir s�
 
 > *Şerh:* Bu kuralların kaynağı olan ders (AIEFS 13-05), açıklama ve ad iyileştirmesinin seçim
 > doğruluğunu "10–20 puan" (Composio), "%62'den %89'a" (Databricks) artırdığını ve tek parça
-> araçların "%15–30 daha kötü seçildiğini" söyler. Bunlar satıcıların kendi iç benchmark'larıdır,
+> araçların "%15–30 daha kötü seçildiğini" söyler. Bunlar satıcıların kendi iç benchmark'larıdır (karşılaştırmalı ölçüm),
 > bağımsız olarak doğrulanmamıştır ve senin araç setine aynen uygulanamaz. Kuralların kendisi sağlam mühendislik
 > gerekçesine dayanır (ad = seçim yüzeyi, ayrı araç = ayrı kapı); rakamlar dayanmaz. Kendi
 > değerlendirme setinle ölç (bkz. `ai-verimlilik-olcumu`).
@@ -337,7 +336,7 @@ ve her sunucunun kendi kimlik doğrulama akışını getirmesinin yarattığı s
 Bütün tanımları baştan yüklemek yerine ajan yalnız bir **araç arama** aracı görür; bir işe gerçekten
 ihtiyaç duyduğunda ilgili aracı arar ve yalnız onun tanımı bağlama girer. Anthropic API'sinde bu,
 araçların ertelenmiş yüklenmesi (`defer_loading`) ve araç arama aracıyla yapılır. Claude Code gibi
-ajan ortamları da kalabalık MCP araç listelerini bu yolla erteler. Skill'lerdeki "önce kısa açıklama,
+ajan ortamları da kalabalık MCP araç listelerini bu yolla erteler. Bu, skill'lerdeki "önce kısa açıklama,
 tam metin gerektiğinde" düzeninin ([`harness-mekanigi.md`](harness-mekanigi.md)) aynısıdır.
 
 > *Şerh:* Ajan rehberlerinde "10'dan az araçla tek ajanda kal", "15 aracı geçince çoklu ajana geç"
@@ -348,7 +347,7 @@ tam metin gerektiğinde" düzeninin ([`harness-mekanigi.md`](harness-mekanigi.md
 > karar şirketin kendi iç kullanımı içindir ve ayrıntılar (yüzdeler, alıntılar) çoğunlukla ikincil
 > haberlerden gelir. "MCP öldü" sonucunu değil, "araç tanımının da bir bütçesi var" dersini çıkar.
 
-> Bu bölümün çerçevesi, Claude Certified Architect (Foundations) sınavının topluluk rehberinden
+> §7'nin (7.1 ve 7.2 dahil) çerçevesi, Claude Certified Architect (Foundations) sınavının topluluk rehberinden
 > (Daron Yöndem) süzülmüştür. Sınav, araç arayüzünü ve hata sözleşmesini **mimari beceri** olarak
 > ölçüyor; bkz. Başlangıç Kılavuzu'ndaki dış hedef notu.
 
@@ -526,7 +525,7 @@ tam metin gerektiğinde" düzeninin ([`harness-mekanigi.md`](harness-mekanigi.md
     tek istemci yerel; yeni `hedef_durum` opsiyonel; varsayılanı (`true`) adın anlamıyla uyumlu.
     Uzak, çok istemcili bir sunucuda anlam değişikliği kırıcıdır: yeni bir araç eklenir (ör.
     `gorev_durum_ayarla` ya da `..._v2`), eskisi bir sürüm boyunca kullanım dışı işaretlenip kaldırılır.
-14. Birincisi tanımlar her istekte bağlama girer ve asıl işe ayrılan yeri yer. İkincisi benzer araçlar
+14. Birincisi: tanımlar her istekte bağlama girer ve asıl işe ayrılan yeri yer. İkincisi: benzer araçlar
     arttıkça seçim yüzeyi bulanıklaşır. Hafifletmek için araçları ertelenmiş yükle ve ajana bir araç
     arama aracı ver (kademeli açma); sık kullanılan birkaç aracı baştan yüklü bırak; benzer araçların
     ad ve açıklamalarını ayırt edici yap (§7). "15 araç" kaynağı belirsiz bir pratik kuraldır; doğru
@@ -549,7 +548,7 @@ tam metin gerektiğinde" düzeninin ([`harness-mekanigi.md`](harness-mekanigi.md
   2026'da okundu). Çıkış noktası, Türkçe bir ajan mimarisi rehber yazısının değerlendirmesidir; yazıdan
   metin alınmadı.
 - **AI Engineering from Scratch**, Rohit Ghumare, github.com/rohitg00/ai-engineering-from-scratch,
-  MIT Lisansı, "Copyright (c) 2026 Rohit Ghumare". Büyütmede yararlanılan dersler: Faz 11 · 14 Model
+  MIT Lisansı, "Copyright (c) 2026 Rohit Ghumare". Metni genişletirken yararlanılan dersler: Faz 11 · 14 Model
   Context Protocol; Faz 13 · 05 Tool Schema Design, 06 MCP Fundamentals, 07 Building an MCP Server,
   09 MCP Transports, 10 MCP Resources and Prompts, 11 MCP Sampling, 16 MCP Security: OAuth 2.1.
   Uyarlama notu: çeviri değil sentezdir. Ders kodu kopyalanmadı. Derslerdeki satıcı benchmark

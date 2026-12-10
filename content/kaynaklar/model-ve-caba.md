@@ -27,8 +27,8 @@ bir karar sorusuna bağlar:
 > adımındadır (upstream, §4).
 
 Kardeş kaynak [FinOps for AI ve Tokenomics](finops-ai-tokenomics.md) model seçimini **maliyet
-mimarisi** ekseninde anlatır; bu özet aynı kararın **mekanik zeminini** verir: model ayarı çevirince
-makinede *fiilen* ne değişir, effort ayarı çevirince ne değişir? Bu zemini bilmeden karar
+mimarisi** ekseninde anlatır; bu özet aynı kararın **mekanik zeminini** verir: model ayarını çevirince
+makinede *fiilen* ne değişir, effort ayarını çevirince ne değişir? Bu zemini bilmeden karar
 çerçevesini yalnızca ezberlersin; zemini bilirsen üzerine akıl yürütebilirsin. Üstelik bu, soyut bir
 merak değil: uygulamanın kendisi **ADR-0003 ile model kademeleme** yapıyor. "Hangi işe hangi model"
 sorusu senin `OgretmenAiClient` katmanının da sorusu (§6).
@@ -45,21 +45,21 @@ kullanıyoruz.)
 
 - **Model** = daha büyük model, daha yetenekli. Bu doğru, ama hikâyenin yalnızca yarısı.
 - **Effort** ≠ sadece "daha uzun düşünme". Effort, Claude'un istek üzerinde yaptığı **TOPLAM işi**
-  kontrol eder: kaç dosya okuduğu, ne kadar doğruladığı, sana dönmeden çok-adımlı işte ne kadar
+  kontrol eder: kaç dosya okuduğu, ne kadar doğruladığı, sana dönmeden çok adımlı işte ne kadar
   ilerlediği. Düşük effort'ta Claude kendi başına token harcamak yerine **SANA sormayı** tercih eder.
 
 Yani iki eksen ayrıdır: **model ≈ ne kadar yetenekli, effort ≈ ne kadar titiz** (§4'te ayrıntılı
 anlatılır). Bu ayrımı iyi kavramak için önce makinenin içine bakmak gerekir.
 
 ### 2. Çıkarım (inference) mekaniği: model ayarının zemini
-Claude'a bir şey sorduğunda istek **tek API çağrısında** paketlenir: sistem promptu + araç
+Claude'a bir şey sorduğunda istek **tek API çağrısında** paketlenir: sistem prompt'u + araç
 tanımları + CLAUDE.md + konuşma geçmişi + okunan dosyalar. Model bunu düz metin olarak **GÖRMEZ**:
 
 - Önce **tokenizasyon** (token'lara ayırma) gelir: metin parçalara bölünür. Bu parçalara
   **token** denir; her biri kabaca bir kelime ya da bir kelime parçası kadardır. Her parça sabit bir
   sözlükten bir **TAMSAYIYA** eşlenir (`const`→1978 gibi; buradaki rakamlar **temsilîdir**,
-  gerçek sözlük değerleri değil). O andan itibaren isteğin bir **tamsayı dizisidir**.
-- Modelin işi tektir: sözlükteki **HER token için** bir olasılık hesaplayıp sıradakini seçmek.
+  gerçek sözlük değerleri değil). O andan itibaren istek bir **tamsayı dizisidir**.
+- Modelin işi tektir: sözlükteki **HER token için** bir olasılık hesaplayıp sıradaki token'ı seçmek.
   "const x = await" dizisinden sonra "fetch" yüksek olasılık alır, "banana" sıfıra yakın.
 - Olasılıkları üreten şey **ağırlıklardır (weights/parameters)**: milyarlarca sayı, büyük matrisler
   hâlinde. Tek bir token tahmini, girdinin o matrislerden geçmesi demektir: uzun bir **matris
@@ -80,7 +80,7 @@ anlatır: eğitim bitti, ağırlıklar donmuş, model kullanılıyor. Bunun prat
 **İkinci ders: halüsinasyonun doğası.** Var olmayan bir API'yi kendinden emin biçimde çağırmak,
 başarısız bir "arama" değildir: model bir veritabanında arayıp bulamamış değildir. Olan şey,
 ağırlıkların eğitimdeki örüntülerden **MAKUL GÖRÜNEN bir token dizisi** üretmesidir; makul görünmek ile var olmak ayrı
-şeylerdir. Bu, [`llm-uygulama-guvenligi.md`](llm-uygulama-guvenligi.md) §1'in "olasılıksal çıktı"
+şeylerdir. Bu, [`evals-llm-observability.md`](evals-llm-observability.md) §2'nin "olasılıksal çıktı"
 zemininin mekanik açıklamasıdır.
 
 Son parça: model cevabı tek seferde üretmez. Bir token tahmin eder, onu diziye ekler ve **TÜM
@@ -167,7 +167,7 @@ Yüksek güven eşiği daha çok token ister: daha çok dosya okumak, doğrulama
 - **Plan donuk değildir.** Yüksek effort'ta Claude plan yapar ama planı körü körüne izlemez: 3
   hipotezli bir hata ayıklamada 1. adım hatayı bulursa "2 ve 3'e gerek kalmadı" deyip atlar. Claude
   Code'daki görev listelerinin iş ortasında değişmesinin sebebi budur.
-- **Yüksek effort ≠ şişirme.** Yüksek effort çift-kontrol olasılığını artırır ama basit işte
+- **Yüksek effort ≠ şişirme.** Yüksek effort çift kontrol olasılığını artırır ama basit işte
   token kullanımını şişirmez, çünkü "aşırı düşünme" (overthinking) eğitimde
   **özellikle izlenen bir bozulmadır**.
 
@@ -343,20 +343,20 @@ modeli kendi makinende çalıştırmak. Bunun en yaygın aracı Ollama'dır: mod
 aynen geçerlidir (donmuş ağırlıklar, token token üretim); değişen yalnız hesabın **nerede** yapıldığıdır.
 Bu yer değişikliği beş ödünleşim (trade-off) getirir:
 
-- **Gizlilik:** Ollama'nın SSS sayfası açık yazar: yerelde çalıştırdığında prompt'larını ve verini
-  görmezler. Veri makineden çıkmaz; sözleşme, satıcı politikası ya da ağ yolu sorusu ortadan kalkar.
+- **Gizlilik:** Ollama'nın SSS sayfası açık yazar: yerelde çalıştırdığında Ollama prompt'larını ve verini
+  görmez. Veri makineden çıkmaz; sözleşme, satıcı politikası ya da ağ yolu sorusu ortadan kalkar.
   Dikkat: Ollama artık **bulut modelleri** de sunuyor; o modellerde çıkarım Ollama'nın
   sunucularında yapılır, yani "Ollama kullanıyorum" demek tek başına "veri dışarı çıkmıyor" demek
   değildir. Hangi modelin yerelde koştuğunu kontrol et.
 - **Maliyet:** token başına fatura yerine donanım ve elektrik ödersin. Hacim büyüdükçe bu hesap
-  lehine dönebilir, ama donanım peşin ve sabittir; boşta duran ekran kartı da para harcar.
+  senin lehine dönebilir, ama donanım peşin ve sabittir; boşta duran ekran kartı da para harcar.
 - **Gecikme (latency):** ağ gidiş-dönüşü yoktur, ama donanımın büyük ihtimalle bir veri merkezinden
   yavaştır. §2'deki "her token bir geçiş" kuralı burada daha çok hissedilir. Ayrıca model önce
   belleğe yüklenir; Ollama varsayılan olarak boşta kalan modeli 5 dakika sonra bellekten çıkarır,
   sonraki ilk istek yeniden yüklemeyi bekler.
 - **Kalite farkı:** bir dizüstü ya da tek ekran kartına sığan açık modeller, en güçlü (frontier,
   sınırdaki) bulut modellerinin gerisinde kalır. Fark işin zorluğuyla büyür: §4'ün diliyle bu bir
-  **bilgi** sorunudur ve effort'u yükseltmek onu kapatmaz. Fark ne kadar, sorusuna burada sayı
+  **bilgi** sorunudur ve effort'u yükseltmek onu kapatmaz. "Fark ne kadar?" sorusuna burada sayı
   vermiyoruz: genel benchmark sonuçları senin işini ölçmez; kendi görevlerinle karşılaştır.
 - **İşletme yükü:** sürüm güncelleme, model seçimi, bellek ve bağlam ayarı artık senin işin. Örnek:
   Ollama SSS'sine göre varsayılan bağlam penceresi 4096 token'dır (`OLLAMA_CONTEXT_LENGTH` ile
@@ -398,7 +398,7 @@ kademelerinin işidir.
 OpenAI uyumlu API'si üzerinden gidiyor (ADR-0004, ADR-0005); canlı sitede ziyaretçi kendi OpenRouter
 anahtarını kullanıyor (ADR-0017). Ollama da OpenAI uyumlu uç noktaların bir alt kümesini sunduğu için
 (`/v1/chat/completions`, `/v1/embeddings`) adres değiştirerek denemek teknik olarak mümkün görünüyor,
-ama bu depoda denenmedi ve bir karar kaydı yok. Bu yüzden bir iddia değil, bir deney adayıdır.
+ama bu depoda denenmedi ve bir karar kaydı yok. Bu yüzden bu bir iddia değil, bir deney adayıdır.
 
 ### 5. ⚠️ ZORUNLU ŞERH: satıcının kendi yazdığı kaynağı okumak
 Bu yazı Anthropic'in **kendi ekibinden** geliyor ve bu, iki farklı okuma gerektirir:
@@ -417,8 +417,8 @@ Bu yazı Anthropic'in **kendi ekibinden** geliyor ve bu, iki farklı okuma gerek
   testi" etiketi, sürüm ne olursa olsun geçerliliğini korur.
 
 Refleks, [`ai-verimlilik-olcumu.md`](ai-verimlilik-olcumu.md)'nun öğrettiği refleksin aynısıdır:
-**satıcı tezi ile bağımsız kanıtı ayır.** NVIDIA-SLM vakasında bu ayrımı bizim aleyhimize işleyen
-bir iddia üzerinde yaptık; burada aynısını **lehimize olan** bir üründe yapıyoruz. Ayrımın değeri de
+**satıcı tezi ile bağımsız kanıtı ayır.** [`finops-ai-tokenomics.md`](finops-ai-tokenomics.md) §5'teki
+NVIDIA-SLM vakasında bu ayrımı satıcının kendi ürününü öven bir iddiası üzerinde yaptık; burada aynısını **lehimize olan** bir üründe yapıyoruz. Ayrımın değeri de
 buradadır: refleksi sevdiğin satıcıya da uygulayabiliyorsan refleks gerçekten oturmuştur.
 
 > **Pratik sonuç:** "hangi model/effort bende daha iyi çalışıyor" sorusunun cevabını yazıdan değil,
@@ -447,11 +447,11 @@ sayılarına bak.
    doğru kullandı. Model bir şey öğrendi mi? "Yönlendirme (steering) ≠ öğretme (teaching)" ayrımını
    `hafta08`'in RAG anlatısına bağla. RAG hangisidir?
 5. Halüsinasyon neden "başarısız bir arama" değildir? Var olmayan API çağrısını §2'nin mekaniğiyle
-   açıkla ve [`llm-uygulama-guvenligi.md`](llm-uygulama-guvenligi.md) §1'in "olasılıksal çıktı"
+   açıkla ve [`evals-llm-observability.md`](evals-llm-observability.md) §2'nin "olasılıksal çıktı"
    zeminine bağla.
 6. "200 token'lık cevap = 200 ayrı geçiş" ne demek? Bekleme süresi ve çıktı token fiyatı bu
-   mekanikten nasıl doğar? `AI_KULLANIM` tablosunda girdi/çıktı token'larının **ayrı**
-   tutulması bu yüzden neden isabetlidir?
+   mekanikten nasıl doğar? `AI_KULLANIM` tablosunda girdi/çıktı token'larını **ayrı**
+   tutmak neden isabetlidir?
 7. Model ayarı fiilen **neyi seçer**, neyi **seçmez**? "Kaç token üretileceği" hangi ayarın etki
    alanıdır ve o ayar modele nasıl iletilir (davranış nerede öğrenilmiştir)?
 8. Claude yanlış bir sonuç verdi. Karar akışını baştan yürüt: ilk baktığın üç şey nedir ve neden
@@ -494,5 +494,5 @@ sayılarına bak.
   şerhin ölçüm tarafı.
 - [`harness-engineering-openai.md`](harness-engineering-openai.md): upstream bağlam/ortam tasarımı;
   karar akışının "Adım 0"ı.
-- [`llm-uygulama-guvenligi.md`](llm-uygulama-guvenligi.md): olasılıksal çıktı zemini; halüsinasyonun
-  güvenlik yüzü.
+- [`llm-uygulama-guvenligi.md`](llm-uygulama-guvenligi.md): halüsinasyonun güvenlik yüzü
+  (olasılıksal çıktı zemini için [`evals-llm-observability.md`](evals-llm-observability.md) §2).

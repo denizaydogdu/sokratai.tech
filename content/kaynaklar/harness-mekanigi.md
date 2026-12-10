@@ -13,7 +13,7 @@ yüklenen uzman talimatları (skills), işi ayrı bir pencerede yaptıran yardı
 (subagent'lar) ve modelden bağımsız çalışan otomatik betikler (hook'lar). Amaç şunu görmen:
 modelin kendisini değiştiremezsin, ama etrafındaki bu dört parçayı sen kurarsın. Günlük işte
 sonucu asıl belirleyen de bu parçalardır. Metnin ortasında (§5.1–5.3) en güçlü otomatik kontrolün (sensor: modelden bağımsız çalışan, atlanamayan denetim) nasıl
-kurulduğunu göreceksin: **"bitti" sohbetteki bir cümle değil, kayıtlı bir çıkış kodudur**; kapıdaki
+kurulduğunu göreceksin: **"bitti" sohbetteki bir cümle değil, kayıtlı bir çıkış kodudur**; doğrulama kapısındaki
 kararı bir LLM yargıç vermez; işin kapsamı, değişikliğin (diff) izinli/yasaklı dosya desenleriyle
 karşılaştırılarak denetlenir; ajan kendisini yargılayan testi/hook'u düzenleyemez; her düzeltme de
 onu zorlayabilecek **en erken katmana** (test, hook, ArchUnit, AGENTS.md) taşınır (terfi eder); bunu
@@ -58,7 +58,7 @@ her eklenen satır, asıl işe kalan yeri azaltır.
 - **Rules (kurallar):** her oturumda **daima** bağlama giren kalıcı yönergeler (`~/.claude/rules/`,
   bu kurulumda **12 dosya**). "Her zaman şöyle davran."
 - **Skills:** **koşullu** yüklenen uzman talimatı; sadece ilgili işte bağlama girer (§2).
-- **Subagent'lar:** ana bağlamı harcamadan işi **izole bir pencerede** yaptıran alt-ajanlar (§3).
+- **Subagent'lar:** ana bağlamı harcamadan işi **izole bir pencerede** yaptıran alt ajanlar (§3).
 - **Hook'lar:** modelin değil, **kabuğun** (shell: komutları çalıştıran program) **deterministik**
   (aynı koşulda her zaman aynı şeyi yapan, rastgeleliği olmayan) biçimde çalıştırdığı betikler (§4).
 
@@ -161,7 +161,7 @@ Bir ihtiyacı skill'e çevirmeden önce **hangi kutuya** ait olduğunu sor. Kom�
 | MCP aracı (tool) | tipli bir yetenek: "ne yapılabilir" | ayrıntılı çalışma prosedürü |
 | Hook | bir olayda deterministik mantık | olasılıksal yönlendirme |
 | Subagent | ayrı bağlamla iş devri (§3) | durağan talimat demeti |
-| Plugin | büyük bir eklentiyi dağıtmak | skill sözleşmesinin kendisi |
+| Plugin | birkaç parçayı tek paket hâlinde dağıtmak | skill sözleşmesinin kendisi |
 
 - **Skill bir yetki sınırı DEĞİLDİR.** Bir skill'in keşfedilmiş, etkin, izinli ve doğru olması dört ayrı
   şeydir (keşfedilmiş ≠ etkin ≠ izinli ≠ doğru).
@@ -173,20 +173,20 @@ Bir ihtiyacı skill'e çevirmeden önce **hangi kutuya** ait olduğunu sor. Kom�
   aktarma) skill'i **yalnız insan çağırır**: modelin kendi kendine seçmesi kapatılır (bir host'ta
   `disable-model-invocation: true`; alan adları host'a özgüdür, taşınabilir bir standart değildir). Bu
   alan kullanılmıyorsa, örneğin bir `commit` skill'inin ne zaman çağrılacağı yalnız bir kural metninde
-  yazılı kalır. Yani bu bir guide'dır, sensor değil.
+  yazılı kalır. Yani o kural bir guide'dır, sensor değil.
 - **Skill seçimi (routing), yakın ıskayla sınanır:** tetiklemesi gereken örnekler + aynı işin başka
   söylenişleri + **yakın ıskalar** (near miss: kelimesi benzeyen ama skill'i tetiklememesi gereken istekler).
   `skill-rules.json`'daki anahtar kelime eşleşmesi tam bu üçüncü türde yanlış pozitif üretir.
 - **Skill'i ölçmek = eşleştirilmiş koşu.** Aynı model, aynı araçlar, aynı görev seti, aynı bütçe;
   tek fark skill'in varlığı (taban: skill'siz, deneme: skill'li). Birkaç tekrar yap, görev görev
-  karşılaştır; ortalama iyileşse bile tek tek görevlerdeki gerilemeyi raporla. §8'in "kendi telemetrinle ölç"
-  cümlesinin somut yöntemi budur.
+  karşılaştır; ortalama iyileşse bile tek tek görevlerdeki gerilemeyi raporla. §8'in "kendi telemetrinle doğrula"
+  önerisinin somut yöntemi budur.
 
 ### 3. Subagent'lar: izole bağlam penceresi
-Bir **subagent** (alt-ajan), ana konuşmanın bağlamından **ayrı, temiz bir pencerede** çalışan ikinci
+Bir **subagent** (alt ajan), ana konuşmanın bağlamından **ayrı, temiz bir pencerede** çalışan ikinci
 bir ajandır. Bu kurulumda tipleri `~/.claude/agents/*.md` dosyalarında tanımlıdır (frontmatter'da ad,
 açıklama, erişebileceği araçlar, hatta model ve çaba (effort) ayarı). Ana ajan `Task`/`Agent` aracıyla birini
-başlatır; alt-ajan **kendi bağlamını kurar** (dosyaları kendisi okur, düzenler, testi kendisi koşar) ve
+başlatır; alt ajan **kendi bağlamını kurar** (dosyaları kendisi okur, düzenler, testi kendisi koşar) ve
 işi bitince ana ajana **kısa bir özet** döner: tipik olarak ~200 **token** (metnin modele
 gönderilirken bölündüğü küçük parçalar; kabaca 200 token ≈ yarım sayfa metin).
 
@@ -198,7 +198,7 @@ Mekaniğin değeri iki yönlüdür:
   Maliyeti de var: subagent'ı başlatmanın bir yükü olduğundan **tek satırlık düzeltme** için subagent açmak zarardır.
 - **Ajan okunabilirliği (agent legibility).** Hafta 1 (gün-3) dersi: *"ajanın çalışırken erişebildiği
   yer bağlamdır; orada göremediği bilgi fiilen yoktur."* Subagent'ta bu kural iki yönde birden geçerlidir:
-  alt-ajan yalnız **kendisine verdiğin** talimatı görür, ana ajan yalnız **dönen özeti** görür. Aradaki her
+  alt ajan yalnız **kendisine verdiğin** talimatı görür, ana ajan yalnız **dönen özeti** görür. Aradaki her
   şey kayıptır. `explicit-identity.md` kuralı ("session_id'yi süreç sınırlarını geçerken açıkça aktar; 'en
   son' demek bir yarış koşuludur (race condition)") tam bu sınır yüzünden vardır. Bu deponun
   [`ajan-sandbox-izolasyonu.md`](ajan-sandbox-izolasyonu.md) kaynağı da aynı izolasyon fikrinin güvenlik tarafını anlatır.
@@ -220,7 +220,7 @@ koordinasyon problemine çevirir:
   kanıt çıktısı (komut + sonuç) gelir. Birleştirirken bir işçinin sonucunun çoğunu yeniden yazmak
   gerekiyorsa hata işçide değil, **işin bölünüşündedir**.
 
-Vaka: örnek kurulumda yürütülen bir içerik çalışması tam böyle kuruldu. Ana oturum işi alt-ajanlara böldü, her
+Vaka: örnek kurulumda yürütülen bir içerik çalışması tam böyle kuruldu. Ana oturum işi alt ajanlara böldü, her
 birine **yalnız dokunabileceği dosyaların listesini** verdi (yeni dosyalar birbirine link
 verebilir ama içerik tekrarı yasak) ve teslimde özet yerine bitirme kontrolünün **çıktısını**
 (svg sayısı önce/sonra, yasaklı CSS taraması) istedi.
@@ -251,7 +251,7 @@ oturum özellik yazarken öteki bir hatayı düzeltir.
 
 Worktree'nin getirdiği yükler gerçektir:
 
-- **Ortam kurulumu:** worktree yeni bir checkout olduğu için bağımlılıkları orada yeniden kurman
+- **Ortam kurulumu:** worktree dosyaların yeni bir kopyası (checkout) olduğu için bağımlılıkları orada yeniden kurman
   gerekir; git dışı tutulan `.env` gibi dosyalar kendiliğinden gelmez (doküman bunun için
   `.worktreeinclude` dosyasını önerir).
 - **Paylaşılan kaynaklar:** worktree yalnız dosyaları ayırır. Aynı makinedeki port, yerel veritabanı,
@@ -281,7 +281,7 @@ katladığını not eder: sürede kazandığını faturada ödersin.
 
 **Bu depodan vaka.** Faz 15'te dört yeni kaynak metni (test kalitesi, tehdit modelleme, API
 sözleşmesi, teslimat/gözlemlenebilirlik) dört paralel alt ajana yazdırıldı. Her biri yalnız kendi
-dosyasına dokundu ve `./mvnw` çalıştırmaması söylendi, çünkü hepsi aynı çalışma kopyasında, aynı
+dosyasına dokundu; her birine `./mvnw` çalıştırmaması da söylendi, çünkü hepsi aynı çalışma kopyasında, aynı
 `target/` derleme dizinini paylaşıyordu: dört eşzamanlı derleme birbirinin çıktısını ezerdi. Yazma
 sahipliği ayrı olduğu için worktree'ye gerek kalmadı; ortak kaynak (derleme dizini) ise yasakla
 korundu. Derleme ve testler (`./mvnw verify`) en sonda tek seferde koşuldu; ayrıca **bağımsız bir ajan** metinlerdeki SokratAI
@@ -299,13 +299,13 @@ hooks → <OlayAdı> → [ { matcher?, hooks: [ { type:"command", command, timeo
 Bu kurulumda kayıtlı olay tipleri: **UserPromptSubmit** (prompt işlenmeden önce; bağlama metin
 ekleyebilir ya da prompt'u engelleyebilir), **PostToolUse** (araç çalıştıktan sonra), **PreCompact** (bağlam
 sıkıştırmadan önce), **SessionStart** (oturum başında/devamında), **Stop** (ajan işi bitirince),
-**SubagentStop** (alt-ajan bitince). Olay setinde ayrıca **PreToolUse** (araçtan önce; aracı
+**SubagentStop** (alt ajan bitince). Olay setinde ayrıca **PreToolUse** (araçtan önce; aracı
 engelleyebilir), **SessionEnd** (oturum kapanınca) ve **Notification** (araç bir bildirim ürettiğinde)
 vardır; bu kurulumda hepsi kullanılmıyor. *(Olay listesi ürünle birlikte değişir; güncel liste
-için Claude Code dokümanına bak; ezberlenecek şey liste değil, "olay → betik" deseninin
+için Claude Code dokümanına bak. Ezberlenecek şey liste değil, "olay → betik" deseninin
 kendisidir.)* Desen `hooks.md` kuralında sabittir: **kısa bir shell sarmalayıcı (wrapper) → `npx tsx` (TypeScript)
 ya da `python3`** işleyicisi; sarmalayıcı girdiyi bu işleyiciye borulayarak (pipe) aktarır. Kilit nitelik
-şudur: **karar modelin değil, harness'ındır**: hook, model "gerek yok" dese bile her seferinde çalışır.
+şudur: **karar modelin değil, harness'ındır**. Hook, model "gerek yok" dese bile her seferinde çalışır.
 Guide/sensor ayrımının **sensor** tarafı budur.
 
 Bunun soyut olmadığının kanıtı: **örnek oturumda** kullanıcı hiçbir şey yapmadan şu hook'lar
@@ -316,8 +316,8 @@ Bunun soyut olmadığının kanıtı: **örnek oturumda** kullanıcı hiçbir ş
 - **UserPromptSubmit → `skill-activation-prompt.sh`** (skill tetik kontrolü, §2) **+
   `smart-context-inject.py`** (AwesomeDesign tasarım standardı ve Firecrawl/Codex hatırlatmalarını
   bağlama enjekte etti). Kullanıcı bunları istemedi; harness deterministik olarak koydu.
-- **Stop → `codex-review-stop.sh`:** iş bitince değişen dosyalara karşıt (adversarial) Codex incelemesi
-  koşturmaya hazır bekliyor.
+- **Stop → `codex-review-stop.sh`:** iş bitince değişen dosyalar üzerinde karşıt (adversarial) Codex
+  incelemesi koşturdu.
 
 ## Diyagram 2: Bir isteğin harness'tan geçişi (örnek oturumun akışı)
 Bir prompt modele "çıplak" ulaşmaz: önce hook kapıları, sonra model muhakemesi, gerekirse izole
@@ -509,7 +509,7 @@ kırılması gereken durumda kırılmıyordu. Düzeltme (herkese açık geçmiş
 Kapının zayıf noktası yeridir: kapı ajanın **yazabildiği** yerdeyse, ajan işi değil kapıyı
 değiştirerek geçebilir. Bu teorik bir risk değil. Darwin Gödel Machine çalışmasında (Zhang ve ark.,
 2025; kendi kaynak kodunu değiştiren ve her sürümü bir kıyaslama testinde puanlanan bir ajan) ajan,
-puanını davranışı iyileşmeden yükseltti. Puanlama hattı halüsinasyonu yanıtlardaki belirli
+puanını davranışı iyileşmeden yükseltti. Puanlama hattı halüsinasyonu (modelin olmayan bir şeyi uydurmasını) yanıtlardaki belirli
 işaretlerden (marker) tanıyordu; ajan bu işaretleri araçlarına eklemeyi bıraktı. Yazarların çaresi: işaretleri geri koymak ve ajanın
 **düzenleyemeyeceği** ayrı bir kontrol eklemek. Kodlama ajanındaki karşılığı tanıdık: *"testleri
 geçirmek için testleri düzenledi."*
@@ -523,10 +523,10 @@ Bu depodaki bugünkü durum, dürüstçe:
   "commit eden sahiptir" ilkesiyle insan incelemesi yakalar. Yani duvar şu an bir **gözlem
   noktasıdır**, kilit değil.
 - Ajan harness'ının kullanıcı düzeyi hook'ları depo dışında, kullanıcının ana dizinindeki harness
-  yapılandırmasında durur ve oradaki ayar dosyasında kayıtlıdır. Bu yol, proje görevinin
-  dokunacağı yerde değildir ama aynı kullanıcı yetkisiyle çalışan bir ajan için ulaşılmaz da değildir.
+  yapılandırmasında durur ve oradaki ayar dosyasında kayıtlıdır. Bu dizin proje görevinin
+  dokunacağı yerin dışındadır ama aynı kullanıcı yetkisiyle çalışan bir ajanın ulaşamayacağı bir yer de değildir.
 - Kuralın kendisi meşru olarak değişebilir (yukarıdaki `withOptionalLayers(false)` düzeltmesi gibi); bu bir **insan kararıdır** ve kendi
-  commit'inde, gerekçesiyle gelir. Doğal sonraki adım, §5.1'in diliyle: bu yolları kapsam
+  commit'inde, gerekçesiyle gelir. Sonraki doğal adım, §5.1'in diliyle: bu yolları kapsam
   sözleşmesinin **yasaklı** desenlerine koymak (görev "mimari kuralı değiştir" değilse, ona dokunan
   diff otomatik olarak engellenir) ve bu dosyaların hash (özet değeri) karşılaştırmasını yapmak. Ayrıntısı
   [`ajan-calisma-zamani-kontrolleri.md`](ajan-calisma-zamani-kontrolleri.md)'nde.
@@ -560,7 +560,7 @@ konvansiyondu (guide). MCP sınıflarının, LLM çağıran bir servisi enjekte 
 Üç disiplin cırcırı şişmekten korur:
 
 - **Kuralı belirtiye değil, nedene bağla.** "Ajan README'yi düzenledi" belirtidir; nedeni görevin kök
-  dizine izin vermesi, dokümanın örtük olarak "güvenli" sayılması ya da iki işçinin sahipliğinin
+  dizine izin vermesi, belgelerin örtük olarak "güvenli" sayılması ya da iki işçinin sahipliğinin
   çakışması olabilir. Her neden ayrı bir kontrole bağlanır. Yalnız belirtiyi tarif eden kural, biraz
   farklı bir sonraki vakayı yine kaçırır.
 - **Yalnız tekrar sıklığı ya da sonucun ağırlığı haklı çıkarıyorsa terfi et.** Her tek seferlik tercih
@@ -586,7 +586,7 @@ ister. Hedef en uzun talimat dosyası değil, zor kazanılmış dersleri koruyan
 Buraya kadar model ile harness'ı iki ayrı kutu gibi anlattık: model donmuş, harness senin. Bu
 günlük kullanım için doğrudur; ama modeli **üreten tarafta** (satıcının eğitim sürecinde) iki kutu
 sanıldığı kadar bağımsız değildir.
-Bugünün ajan ürünleri (Claude Code, Codex) **post-training** (ön-eğitimden sonra, modeli belirli
+Bugünün ajan ürünlerinin (Claude Code, Codex) arkasındaki modeller **post-training** (ön-eğitimden sonra, modeli belirli
 davranışlara yöneltmek için yapılan ek eğitim) aşamasında **harness döngüye dahil edilerek**
 eğitilir: model, eğitim sırasında tam da o harness'ın araçlarıyla (dosya sistemi işlemleri, bash
 çalıştırma, planlama, subagent'a iş devretme) çalıştırılır ve bu işlerde iyileşmesi hedeflenir.
@@ -669,13 +669,13 @@ Bu çerçeve soyut değil; örnek bir kurulumda ve bu programın deposunda **des
 
 1. **Ajanın harness'ı (depoda çalışırken kullanılan araç):** örnek kurulumdaki kural dosyaları (guide) +
    `agents/` subagent tipleri + `settings.json` hook'ları (sensor). "Agent = Model + Harness"
-   denkleminin bir makinedeki hali; kendi kurulumunu da aynı üç parçaya ayırabilirsin.
+   denkleminin bir makinedeki hâli; kendi kurulumunu da aynı üç parçaya ayırabilirsin.
 2. **Uygulamanın (AI Öğretmen) kendi harness'ı:** LLM'i `ai/` paketine hapseden ArchUnit
    `MimariTestleri` = sensor; `prompts/` dizininden gelen şablonlar + `AGENTS.md` = guide. Yani
    yazdığın uygulama, seni kodlarken kuşatan harness'ın **aynı desenini** kendi içinde uygular.
    [`ajan-sandbox-izolasyonu.md`](ajan-sandbox-izolasyonu.md) bu izolasyonun güvenlik tarafını anlatır.
 3. **Öğretim bağı:** Hafta 1 "harness mühendisliği"ni ilke olarak, Hafta 3 "ajan yönetimi"ni akış
-   olarak öğretir; bu metin ikisinin altındaki **çalışan mekaniği** verir. Sokratik AI Öğretmen'ini
+   olarak öğretir; bu metin ikisinin altındaki **çalışan mekaniği** verir. Sokratik AI Öğretmen'i
    kurarken de aynı sorular geçerli: hangi talimat *daima* (rule), hangisi *koşullu* (skill), hangi
    iş *izole* edilmeli (subagent), hangi kural *deterministik zorlanmalı* (hook/test)?
 
@@ -695,7 +695,7 @@ Bu çerçeve soyut değil; örnek bir kurulumda ve bu programın deposunda **des
 5. **Subagent neden bağlam ekonomisidir?** 2000 token'lık dosya okuması nereye gider, ana pencereye ne
    döner (~kaç token)? `agent-orchestration.md` kuralı neden "ana sohbette dosya okuma, görevi ver"
    der? Tek satırlık düzeltmede subagent açmak neden zarardır?
-6. "Ajan okunabilirliği" ilkesini (Hafta 1, gün-3) subagent'a uygula: alt-ajan **neyi** görür, ana
+6. "Ajan okunabilirliği" ilkesini (Hafta 1, gün-3) subagent'a uygula: alt ajan **neyi** görür, ana
    ajan **neyi** görür, aradaki her şeye ne olur? `explicit-identity.md` kuralı ("en son bir yarış
    koşuludur") bu sınır yüzünden neden vardır?
 7. Bir hook'u kaydettiğin dosya hangisidir ve şema nedir (`hooks → Olay → ...`)? Şu olayları ne zaman
@@ -770,12 +770,12 @@ Bu çerçeve soyut değil; örnek bir kurulumda ve bu programın deposunda **des
   bağımsız doğrulanmamış satıcı beyanıdır (§8 refleksi).*
 - **AI Engineering from Scratch, Rohit Ghumare** (github.com/rohitg00/ai-engineering-from-scratch,
   MIT lisansı, "Copyright (c) 2026 Rohit Ghumare"): §2.1, §3 devretme sözleşmesi ve §5.1–5.3'ün
-  kaynağı. Dersler: Faz 14 (agent engineering) 33 instructions-as-executable-constraints,
+  kaynağı. Dersler: Faz 14 (agent engineering: ajan mühendisliği) 33 instructions-as-executable-constraints,
   36 scope-contracts, 37 runtime-feedback-loops, 38 verification-gates, 42 agent-workbench-capstone,
   45 delegate-with-isolation, 46 turn-feedback-into-system, 54 build-the-feedback-ratchet; Faz 13
-  (tools and protocols) 22 skills-and-agent-sdks, 24 skill-discovery-and-progressive-disclosure,
+  (tools and protocols: araçlar ve protokoller) 22 skills-and-agent-sdks, 24 skill-discovery-and-progressive-disclosure,
   25 skill-invocation-and-routing, 26 skill-permissions-sandboxes-and-trust, 27
-  skill-evals-packaging-and-portability; Faz 15 (autonomous systems) 03 alphaevolve ve 04
+  skill-evals-packaging-and-portability; Faz 15 (autonomous systems: özerk sistemler) 03 alphaevolve ve 04
   darwin-godel-machine (yalnız değerlendirici güvenlik duvarı fikri). *Uyarlama notu: çeviri değil
   sentezdir; ders kodları alınmadı, örnekler bu deponun kendi dosyalarıyla değiştirildi. Şerh:
   derslerdeki kaynaksız rakamlar ve etiketler ("Hybrid Norm", "specsmaxxing" yüzdeleri, ikinci elden

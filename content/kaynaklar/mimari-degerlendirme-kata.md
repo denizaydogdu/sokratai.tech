@@ -11,7 +11,7 @@ Bir yazılımın büyük yapısını tasarlamayı öğrenmek işin yarısıdır.
 şeyi başkası "neden böyle yaptın?" diye sorduğunda savunabilmek ve başkasının tasarımını
 sistemli biçimde sorgulayabilmektir. Bu metin işte o ikinci yarıyı anlatıyor: dünyada bu
 beceriyi ölçmek için kullanılan iki yöntem (ATAM ve QAW), bir alıştırma biçimi (kata) ve
-bunların tek başına, yapay zekâ yardımıyla nasıl çalışılabileceği. Sonunda somut bir
+bunları yapay zekâ yardımıyla tek başına nasıl çalışabileceğin. Sonunda somut bir
 protokol var: iki haftada bir tekrarlanan beş adımlı bir alıştırma.
 
 ### Bu metinde geçen temel terimler ve kısaltmalar
@@ -119,7 +119,7 @@ yerler) · **trade-off noktaları** (aynı kararın bir niteliği iyileştirip d
 yerler) · iş hedeflerini tehdit eden **risk temaları.** Değerlendirme, "bence iyi olmuş" cümlesi
 değil, **ölçülebilir artefakt** üretir.
 
-İki çıktı türü özellikle H5'in trade-off diliyle örtüşür ve karıştırılmamalıdır:
+İki çıktı türü özellikle H5'in trade-off diliyle örtüşür ve birbirine karıştırılmamalıdır:
 
 - **Duyarlılık noktası:** tek bir mimari kararın **tek bir** kalite niteliğini güçlü etkilediği
   yer. "Önbellek süresi uzarsa performans belirgin değişir." Bir nitelik, bir kaldıraç.
@@ -236,7 +236,7 @@ olsun, refleks üretmez; yalnızca o anın fotoğrafını çeker.
 
 ⚠️ **Dürüst sınır: bunu bilmeden devam etme.** Kata'nın çekirdek değeri **takım
 tartışmasıdır**: yabancılarla müzakere, rol dağılımı, grup içinde uzlaşıp grup olarak savunma.
-**Bu, solo+AI formatında UYARLANAMAZ.** Uyarlanabilenler şunlardır: Moderatör'ün müşteri rolü
+**Bu, solo+AI formatına UYARLANAMAZ.** Uyarlanabilenler şunlardır: Moderatör'ün müşteri rolü
 (AI oynayabilir), savunma çapraz sorgusu (AI sorabilir), jüri **rubriği** (değerlendirme
 ölçütlerinin puan puan yazıldığı tablo; AI uygulayabilir).
 Ama taklit ettiğin şeyin ne **olmadığını** bil: AI'ın sorgusu, üç farklı insanın üç farklı
@@ -264,7 +264,7 @@ fayda ağacı çıkarmış olursun:
 
 - **(a) İlçe belediyesi randevu sistemi:** yoğun saat trafiği, yani sabah açılışında yığılan
   istekler; performans + kullanılabilirlik (availability) ekseni (Diyagram 2'nin örneği budur).
-- **(b) E-ticaret iade/İYS entegrasyonu:** dış sözleşmeler, yani senin kontrolünde olmayan
+- **(b) E-ticaret iade/İYS entegrasyonu** (İYS: İleti Yönetim Sistemi, ticari ileti izinlerinin tutulduğu ulusal sistem): dış sözleşmeler, yani senin kontrolünde olmayan
   API'lerle yaşamak; entegrasyon sınırları ve hata toleransı ekseni.
 - **(c) Hastane tahlil sonuç bildirimi:** KVKK + kullanılabilirlik, yani kişisel sağlık verisinin
   korunması ile "sonuç zamanında ulaşmalı" baskısının çatıştığı yer; güvenlik/mahremiyet ekseni.
@@ -285,10 +285,10 @@ tek dayanak yazdıklarındır. Yazmadıysan yok; savunmadıysan bitmedi.
 
 ## Diyagram 2: Randevu sistemi için fayda ağacı (utility tree) örneği
 Kök "Kalite", dallar nitelikler, yapraklar test edilebilir senaryolar. Öncelik etiketi
-(iş değeri, teknik risk): H = yüksek, M = orta.
+(iş değeri, teknik risk): H = yüksek (high), M = orta (medium).
 
 ```svg
-<svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belediye randevu sistemi için kalite niteliği fayda ağacı örneği: kökteki kalite düğümünden dört dal çıkar; performans dalının yaprağı pazartesi 09:00 tepe yükünde bin eşzamanlı istekte p95 yanıt süresinin bir saniyenin altında kalması yüksek öncelikli senaryo; kullanılabilirlik dalının yaprağı mesai saatinde sunucu çökmesinde beş dakika içinde otomatik kurtarma; güvenlik dalının yaprağı yetkisiz erişim denemesinde KVKK gereği reddetme ve kayıt tutma; değiştirilebilirlik dalının yaprağı yeni ilçe veya hizmet türünün kod değişikliği olmadan yapılandırmayla eklenmesi; her yaprakta uyarandan yanıta giden senaryo ve iş değeri ile teknik risk öncelik çifti bulunur">
+<svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belediye randevu sistemi için kalite niteliği fayda ağacı örneği: kökteki fayda düğümünden dört dal çıkar; performans dalının yaprağı pazartesi 09:00 tepe yükünde bin eşzamanlı istekte p95 yanıt süresinin bir saniyenin altında kalması yüksek öncelikli senaryo; kullanılabilirlik dalının yaprağı mesai saatinde sunucu çökmesinde beş dakika içinde otomatik kurtarma; güvenlik dalının yaprağı yetkisiz erişim denemesinde KVKK gereği reddetme ve kayıt tutma; değiştirilebilirlik dalının yaprağı yeni ilçe veya hizmet türünün kod değişikliği olmadan yapılandırmayla eklenmesi; her yaprakta uyarandan yanıta giden senaryo ve iş değeri ile teknik risk öncelik çifti bulunur">
   <defs>
     <marker id="mdk-2a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/></marker>
   </defs>
@@ -296,7 +296,7 @@ Kök "Kalite", dallar nitelikler, yapraklar test edilebilir senaryolar. Öncelik
   <text x="330" y="44" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">yaprak = uyaran → yanıt + (iş değeri, teknik risk) önceliği</text>
 
   <rect x="16" y="184" width="96" height="56" rx="10" fill="#1C3247"/>
-  <text x="64" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="system-ui">Kalite</text>
+  <text x="64" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="system-ui">Fayda</text>
   <text x="64" y="226" text-anchor="middle" font-size="9" fill="#EAF1F7" font-family="system-ui">randevu sistemi</text>
 
   <rect x="152" y="62" width="150" height="40" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
@@ -353,8 +353,8 @@ kullanım talimatıdır: AI'ın sorularını da **sorgula**; isabetli olanı ris
 isabetsiz olanı gerekçesiyle reddet. Reddedebilmek de savunmanın bir parçasıdır.
 "Risk-olmayanlar" listesi de tam olarak böyle dolar.
 
-**Sertifika notu (kariyer):** iSAQB CPSA-F/A, dış hedef olarak mevcuttur; bu program sertifika
-**vermez.** Ama şunu verir: 2 haftada bir dönen kata'ların arşivi (ADR'ler + savunma
+**Sertifika notu (kariyer):** iSAQB CPSA-F/A sertifikaları programın dışında ayrıca
+hedeflenebilir; bu program sertifika **vermez.** Ama şunu verir: 2 haftada bir dönen kata'ların arşivi (ADR'ler + savunma
 kayıtları) **fiilî bir portfolyodur.** Ve yayında çalışan bir sistem (bu programda
 sokratai.tech) zaten kendisi bir portfolyo artefaktıdır: "mimari kurabiliyorum"un kanıtı çalışan sistem, "sorgulayabiliyorum"un kanıtı
 kata arşividir.
@@ -446,7 +446,7 @@ RFP'yi Moderatör'den iste.
    senin AI öğretmeninin `degerlendir` rubriğini kullanma biçimini nasıl şekillendirmeli?
 10. Kata bankasındaki (e) senaryosunu (AI destek botlu SaaS yardım masası) al: H7-8'de öğrendiğin
     maliyet / eval / guardrail bilgisiyle bu RFP'ye hangi 5 soruyu sorardın? C4 Container
-    diyagramında (H6) hangi kapları çizerdin ve en büyük trade-off cümlen (H5) ne olurdu?
+    diyagramında (H6) hangi konteynerleri çizerdin ve en büyük trade-off cümlen (H5) ne olurdu?
 
 ## Kaynaklar
 - **iSAQB, CPSA Advanced Level sınav düzeni** (~40 saatlik vaka + iki denetçi + sözlü savunma):

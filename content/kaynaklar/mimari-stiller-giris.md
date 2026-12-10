@@ -37,7 +37,7 @@ iki ayrı baskı başlar. Birincisi **kod içi** baskıdır: sipariş kodu ödem
 değişiklik beklenmedik bir yeri kırar. İkincisi **çalıştırma** baskısıdır: bir ekip günde birkaç kez
 yayına çıkmak ister ama başka bir ekibin yarım işi yüzünden bekler.
 
-Mimari stil bu iki baskıya verilen cevaptır. İki ayrı soruyu ayırmak işini çok kolaylaştırır:
+Mimari stil bu iki baskıya verilen cevaptır. Şu iki soruyu birbirinden ayırmak işini çok kolaylaştırır:
 
 1. **Kod nasıl bölünür?** Paketler, modüller, aralarındaki izinli bağımlılıklar. Hedef yüksek
    **uyum** (cohesion: bir parçanın içindekilerin aynı işe hizmet etmesi) ve düşük **bağlaşımdır**
@@ -79,7 +79,7 @@ korkuyorsun.
 **Nasıl çalışır:** Uygulama hâlâ tek jar, tek süreç, çoğu zaman tek veritabanıdır. Fark içeridedir:
 kod iş alanına göre modüllere bölünür (`siparis`, `odeme`, `stok`). Her modül dışarıya küçük bir arayüz
 (API paketi) açar, geri kalanını gizler. Bir modül ötekinin yalnız bu arayüzünü kullanabilir. En önemli
-kısım şu: bu kural yalnız belgede yazmaz, **bir test onu her derlemede kontrol eder.**
+kısım şu: bu kural yalnız belgede yazılı kalmaz, **bir test onu her derlemede kontrol eder.**
 
 **Gündelik örnek:** Tek bina, ama her dairenin kendi kapısı ve kilidi var. Aynı çatıyı, aynı suyu
 paylaşırlar; yine de komşu komşunun evine kapıdan girer, duvarı delerek değil.
@@ -219,7 +219,7 @@ Aşağıdaki diyagram aynı uygulamayı üç stilde yan yana gösterir.
 ```
 
 ### 5. Dağıtık monolit: iki dünyanın kötüsü
-**Sorun:** Ekip mikroservise geçti ama hiçbir şey hızlanmadı; aksine her yayın daha zor.
+**Sorun:** Ekip mikroservise geçti ama hiçbir şey hızlanmadı; aksine her yayın daha da zorlaştı.
 
 **Nasıl oluşur:** Servisler ayrı süreçlere bölünmüştür ama hâlâ birbirine sıkı bağlıdır. Aynı tablolara
 yazarlar, ortak bir DTO kütüphanesini paylaşırlar, bir isteği karşılamak için zincir hâlinde birbirini
@@ -232,16 +232,16 @@ kurye kasaya gidip geliyor; hiçbir şube ötekinden bağımsız açılamıyor.
 
 **Basit bir test:** "Bu servisi yarın sabah, öteki servislere dokunmadan tek başına yayına alabilir
 miyim?" Cevap çoğu zaman "hayır" ise elindeki şey mikroservis değil, dağıtık monolittir.
-[ddd-stratejik-tasarim.md](ddd-stratejik-tasarim.md) bunun çoğu zaman yanlış çizilmiş bir sınırın
+[ddd-stratejik-tasarim.md](ddd-stratejik-tasarim.md) dağıtık monolitin çoğu zaman yanlış çizilmiş bir sınırın
 belirtisi olduğunu anlatır. O metnin bir uyarısı burada da geçerli: **sınırlı bağlam (bounded context)
 otomatik olarak bir mikroservis değildir.** Sınırlı bağlam bir modelin geçerli olduğu alanı çizer ve bir
 servisin olabileceği en büyük boyutu belirler; o bağlamın ayrı bir servis mi yoksa modüler monolitin bir
 modülü mü olacağı ayrı bir karardır.
 
 ### 6. Hangisi ne zaman: karar tablosu
-Aşağıdaki tablo kesin bir algoritma değil, tartışmayı başlatan bir kontrol listesidir. Satırlar dört
-soruya dayanır: kaç ekip var, bağımsız dağıtım ne kadar gerekli, veri ayrılabiliyor mu ve ekip dağıtık
-bir sistemi işletebilecek olgunlukta mı?
+Aşağıdaki tablo kesin bir algoritma değil, tartışmayı başlatan bir kontrol listesidir. Satırlar beş
+soruya dayanır: kaç ekip var, bağımsız dağıtım ne kadar gerekli, veri ayrılabiliyor mu, ekip dağıtık
+bir sistemi işletebilecek olgunlukta mı ve bir parçanın ayrı ölçeklenmesi gerekiyor mu?
 
 | Soru | Monolit | Modüler monolit | Mikroservis |
 |---|---|---|---|
@@ -316,9 +316,8 @@ Bunu yetenek yetenek tekrarlarsın. Eski kod zamanla küçülür; bazen tamamen 
 çekirdek olarak kalır. Her adım küçük ve geri alınabilirdir: sorun çıkarsa yönlendiriciyi eski hâline
 getirirsin.
 
-**Gündelik örnek ve adı:** Martin Fowler bu yaklaşıma, Avustralya yağmur ormanlarında gördüğü
-**boğucu incir** (strangler fig) ağacından esinlenerek ad verdi; bu ağaçları 2001'de Avustralya'nın
-Queensland eyaletindeki yağmur ormanlarında görmüştü. Bu incir, başka bir ağacın kovuğunda filizlenir.
+**Gündelik örnek ve adı:** Martin Fowler bu yaklaşıma, 2001'de Avustralya'nın Queensland eyaletindeki
+yağmur ormanlarında gördüğü **boğucu incir** (strangler fig) ağacından esinlenerek ad verdi. Bu incir, başka bir ağacın kovuğunda filizlenir.
 Bir yandan köklerini toprağa, bir yandan dallarını ışığa doğru uzatır; kendi başına yaşayabilir hâle
 geldiğinde ev sahibi ağaç ölebilir. Fowler'ın yazısının ilk adı "Strangler Application" idi; "boğma"
 çağrışımını yumuşatmak ve bitkiye göndermeyi geri getirmek için adını sonradan "Strangler Fig
@@ -387,7 +386,7 @@ Bu programın kendi uygulaması iyi bir örnek, çünkü stil seçimi kodda ve t
   denetler: `katman_kurali` katman yönünü, `dongusuz` paketler arası döngü olmamasını,
   `claude_yalniz_ai_paketinden` yapay zekâ kütüphanesinin yalnız `ai` paketinde kullanılmasını zorlar.
 - **Dürüst etiket.** Buradaki modüller **teknik katmanlardır**, iş alanı modülleri değildir. Hafta 6,
-  Gün 1 de projeye "Layered" (katmanlı) monolit der. Kitaptaki anlamıyla modüler monolit iş
+  Gün 1'deki ders de projeye "Layered" (katmanlı) monolit der. Terimin yerleşik anlamıyla modüler monolit iş
   alanına göre bölünür (müfredat, ilerleme, sohbet gibi);
   [ddd-stratejik-tasarim.md](ddd-stratejik-tasarim.md) bu depo için aday bağlamları çıkarır ama kodun bu
   bağlamlara göre düzenlendiğini iddia etmez. En doğru tarif şu: **sınırları testle korunan katmanlı bir
@@ -399,8 +398,8 @@ Bu programın kendi uygulaması iyi bir örnek, çünkü stil seçimi kodda ve t
 ### 9. AI açısı: ajanlar net sınırı sever
 Kod yazan bir yapay zekâ ajanı (agent) için mimari stilin doğrudan bir etkisi var. Ajan her işte kod
 tabanının ancak bir kısmını bağlam penceresine (context window: modelin bir seferde görebildiği metin
-miktarı) alabilir. Sınırları belirsiz bir monolitte küçük bir değişiklik için bile yarım sistemi okuması
-gerekir ve bir modülün kuralını ötekine taşıyabilir. Sınırları net bir modüler monolitte ise ajana "yalnız
+miktarı) alabilir. Sınırları belirsiz bir monolitte ajanın küçük bir değişiklik için bile sistemin yarısını okuması
+gerekir; ajan bir modülün kuralını yanlışlıkla ötekine de taşıyabilir. Sınırları net bir modüler monolitte ise ajana "yalnız
 bu modül, yalnız bu API" diyebilirsin.
 
 Pratikte üç alışkanlık işe yarar:
@@ -433,9 +432,9 @@ kötü stil yoktur, senin niteliklerine uyan ya da uymayan stil vardır.
 
 **İki: anlatılan başarı hikâyeleri seçilmiş hikâyelerdir.** Çok büyük şirketlerin mikroservis
 hikâyeleri yüzlerce ekibin birbirini beklemesi sorununu çözer. Senin ekibin beş kişiyse bu sorun sende
-yoktur. Fowler'ın "MonolithFirst" gözlemi de bu yöne bakar: Fowler'ın duyduğu, sıfırdan mikroservis
-olarak kurulan sistemlerin neredeyse hepsi ciddi sorun yaşamıştır. Fowler da bunun kesin bir kanıt değil, tecrübeden çıkan bir
-eğilim olduğunu açıkça söyler; senin için doğru soru, mikroservisin çözdüğü sorunun sende olup
+yoktur. Fowler'ın "MonolithFirst" gözlemi de bu yöne bakar: Fowler, sıfırdan mikroservis
+olarak kurulduğunu duyduğu sistemlerin neredeyse hepsinin ciddi sorun yaşadığını söyler. Bunun kesin bir kanıt değil, tecrübeden çıkan bir
+eğilim olduğunu da açıkça belirtir; senin için doğru soru, mikroservisin çözdüğü sorunun sende olup
 olmadığıdır.
 
 **Üç: satıcının çıkarı vardır.** Daha çok servis, daha çok konteyner, daha çok izleme aracı ve daha çok
@@ -507,7 +506,7 @@ mikroservis doğru seçim olabilir. Ölçüt modernlik değil, **kanıtlanmış 
    yönlendirici geri alınır. Modüler monolitte API'si ve tabloları belli bir modülü kesmek, çamur topundan
    parça koparmaktan çok daha ucuzdur.
 10. Tek jar ve tek Docker imajı olarak Dokploy'da çalışan, katman yönü ArchUnit ile korunan katmanlı bir
-    monolit. Modülleri iş alanına göre değil teknik katmana göre bölündüğü için kitaptaki anlamıyla modüler
+    monolit. Modülleri iş alanına göre değil teknik katmana göre bölündüğü için terimin yerleşik anlamıyla modüler
     monolit değildir; o yolun yarısındadır.
 
 ## Kaynak ve lisans

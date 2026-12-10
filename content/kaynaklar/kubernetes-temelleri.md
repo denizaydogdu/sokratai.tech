@@ -45,7 +45,7 @@ artarsa iki kopya daha eklenmeli ve yük dağıtıcı bu yeni kopyaları tanıma
 sırayla kapanmalı. Bunları elle ya da betikle yapmak, kopya ve sunucu sayısı arttıkça yönetilemez hâle gelir.
 
 **Nasıl çalışır.** Kubernetes'te ne yapılacağını adım adım söylemezsin; **ne istediğini** yazarsın: "bu
-imajdan 3 kopya çalışsın, her biri en az 512 MB bellek alsın." Bu yazıya **istenen durum** (desired state)
+imajdan 3 kopya çalışsın, her biri en az 512 MB bellek alsın." Bu tanıma **istenen durum** (desired state)
 denir. Kümedeki **denetleyiciler** (controller) sürekli dönen bir döngü çalıştırır: gerçek durumu gözler,
 istenen durumla karşılaştırır, aradaki farkı kapatmak için bir adım atar. Kubernetes belgesi bu döngüyü bir
 termostata benzetir. Kopyalardan biri ölürse denetleyici "2 var, 3 istenmiş" görür ve yenisini açar. Bu
@@ -54,8 +54,8 @@ davranışa **kendi kendini onarma** (self-healing) denir.
 **Gündelik örnek.** Termostatı 22 dereceye ayarlarsın; kaloriferi ne zaman açacağını söylemezsin. Termostat
 ölçer, düşükse ısıtır. Pencereyi açıp odayı soğutsan da yeniden 22'ye çekmeye çalışır.
 
-**İngilizce adı.** Bu döngüye **uzlaştırma döngüsü** (reconciliation loop ya da control loop) denir. Önemli
-sonucu şudur: Kubernetes'e verdiğin her şey bir **hedef**tir, anlık bir komut değildir. `kubectl apply` "tamam"
+**İngilizce adı.** Bu döngüye **uzlaştırma döngüsü** (reconciliation loop ya da control loop) denir. Bu döngünün önemli
+bir sonucu var: Kubernetes'e verdiğin her şey bir **hedef**tir, anlık bir komut değildir. `kubectl apply` "tamam"
 dediğinde kopyalar henüz çalışmıyor olabilir; yalnız istek kaydedilmiştir. Bu yüzden dağıtım betiklerinde
 "uygulandı" ile "hazır" ayrı adımlardır (`kubectl rollout status`). İstenen durum, kümenin merkezindeki **API
 sunucusunda** saklanır; API sunucusu da veriyi **etcd** adlı dağıtık anahtar-değer deposuna yazar.
@@ -74,26 +74,25 @@ değiştirdiğinde Deployment `v2` için yeni bir ReplicaSet açar, yenisini ad�
 adım küçültür. Eski ReplicaSet sıfır kopyayla saklanır; geri alma (rollback) ona geri dönmektir. Kubernetes
 belgesi ReplicaSet'i doğrudan kullanmak yerine Deployment kullanmayı önerir. Durum tutmayan (stateless) bir
 Spring Boot servisi için doğru nesne Deployment'tır. Veritabanı gibi her kopyanın kalıcı kimliği ve diski olan
-uygulamalar için **StatefulSet** vardır. Java diliyle: Deployment bir **sınıf tanımı**, Pod onun bir
+uygulamalar için **StatefulSet** vardır. Java'ya benzetirsek: Deployment bir **sınıf tanımı**, Pod onun bir
 **örneği**dir (instance); örnekler gelir gider, tanım kalır.
 
 ### 3. Trafik: Service, Ingress ve Gateway API
-**Sorun.** Pod'lar ölüp yeniden doğdukça IP adresleri değişir. Uygulamanın önündeki istemci hangi adrese
+**Sorun.** Pod'lar ölüp yeniden doğdukça IP adresleri değişir. Uygulamayı çağıran istemci hangi adrese
 gidecek?
 
 **Service.** Bir grup Pod'un önünde duran **sabit bir ad ve sanal adres**tir. Service, etiket seçicisiyle
 (`app: ai-ogretmen` gibi) hangi Pod'lara trafik göndereceğini bulur ve isteği aralarında dağıtır. Kritik
 ayrıntı: Service yalnız **hazırlık yoklamasını** (readiness probe) geçen Pod'ları uç nokta listesine
 (EndpointSlice) koyar. Açılmakta ya da kapanmakta olan Pod listede "hazır değil" diye işaretlenir ve trafik
-almaz. Küme içindeki başka bir servis
-seni `http://ai-ogretmen:8090` gibi bir adla çağırır; ad küme içi DNS ile çözülür.
+almaz. Küme içindeki başka bir servis seni `http://ai-ogretmen:8090` gibi bir adla çağırır; ad küme içi DNS ile çözülür.
 
 **Ingress.** Kümenin dışından, tipik olarak HTTP ve HTTPS ile gelen trafiği alan adına ve yola göre doğru
 Service'e yönlendiren kurallar bütünüdür. Ingress nesnesi tek başına bir şey yapmaz; kuralları uygulayan bir
 **Ingress denetleyicisi** (Ingress controller) kurman gerekir. Traefik, NGINX tabanlı denetleyiciler ve bulut
 sağlayıcılarının yük dengeleyicileri bu rolü oynar. Topluluğun ingress-nginx projesinin bakımı Mart 2026'da
 sona erdi (Kubernetes blogu, 11 Kasım 2025); yeni kurulumda başka bir denetleyici ya da Gateway API seç. TLS
-sertifikası da genellikle burada sonlanır.
+şifrelemesi de genellikle bu katmanda sonlandırılır (sertifika burada durur).
 
 **Gateway API.** Kubernetes belgesi Ingress API'sinin dondurulduğunu yazar: kaldırılmayacak ama yeni özellik
 almayacak; yeni işler için **Gateway API** önerilir. Gateway API işi rollere böler: altyapı ekibi
@@ -101,8 +100,8 @@ almayacak; yeni işler için **Gateway API** önerilir. Gateway API işi rollere
 tanımlar. Var olan Ingress tanımları çalışmaya devam eder.
 
 ## Diyagram 1: İstenen durum, nesneler ve trafik
-Üstte istenen durumun yolu: sen YAML yazarsın, API sunucusu saklar, Deployment bir ReplicaSet'e, ReplicaSet
-Pod'lara dönüşür. Ortada denetleyici döngüsü çöken Pod'un yerine yenisini açar. Altta trafiğin yolu: istemci,
+Üstte istenen durumun yolu: sen YAML yazarsın, API sunucusu saklar, Deployment bir ReplicaSet açar, ReplicaSet
+de Pod'ları açar. Ortada denetleyici döngüsü çöken Pod'un yerine yenisini açar. Altta trafiğin yolu: istemci,
 Ingress ya da Gateway, Service ve yalnız hazır Pod'lar.
 
 ```svg
@@ -232,7 +231,7 @@ Yoklamaların ne işe yaradığını teslimat metni anlattı. Burada canlıda s�
 **1) Varsayılan zaman aşımı 1 saniyedir.** Kubernetes'te bir HTTP yoklamasının `timeoutSeconds` değeri
 varsayılan olarak 1, `periodSeconds` 10, `failureThreshold` 3'tür. SokratAI'ın `/api/saglik` ucu veritabanı
 tamamen düşükken yaklaşık 7 saniyede 503 döner (havuz bekleme süresi 5 sn + sorgu zaman aşımı 2 sn). Bu uç
-varsayılan ayarlarla hazırlık yoklaması yapılsaydı, veritabanı yavaşladığı anda bile yoklama "zaman aşımı"
+varsayılan ayarlarla hazırlık yoklaması olarak kullanılsaydı, veritabanı yavaşladığı anda bile yoklama "zaman aşımı"
 diye başarısız sayılırdı. Kural: yoklamanın zaman aşımı, ucun en kötü durumdaki cevap süresinden uzun olmalı.
 
 **2) Yavaş açılışı `initialDelaySeconds` ile değil, başlangıç yoklamasıyla çöz.** Sabit bir bekleme, uygulama
@@ -240,18 +239,18 @@ hızlı açıldığında boşa zaman harcatır, yavaş açıldığında yetmez. 
 `failureThreshold × periodSeconds` kadar bir üst süre tanır ve başarılı olduğu an diğer yoklamaları başlatır.
 
 **3) Hazırlık yoklaması geçici sorunlar içindir.** Pod'un trafiği geçici olarak reddetmesi gereken durumları
-anlatır: açılış sürüyor, önbellek ısınıyor, uygulama kapanıyor. Paylaşılan bir bağımlılığı (veritabanı)
+bildirir: açılış sürüyor, önbellek ısınıyor, uygulama kapanıyor. Paylaşılan bir bağımlılığı (veritabanı)
 hazırlığa koymanın bedeli, o bağımlılık düşünce bütün Pod'ların aynı anda trafikten çekilmesidir; bu ödünleşim
 (trade-off) teslimat metninin §8'inde tartışıldı.
 
 **4) Yoklama ucu ucuz olmalı.** Ağır sorgu çalıştırmamalı, çerez yazmamalı, hız sınırı (rate limit) sayacını
-tüketmemelidir. SokratAI'ın iki ucu bu kurallara uyar. Spring Boot Actuator hazır uçlar sunar
+tüketmemelidir. SokratAI'ın iki sağlık ucu (`/api/saglik/canli` ve `/api/saglik`) bu kurallara uyar. Spring Boot Actuator hazır uçlar sunar
 (`/actuator/health/liveness`, `/actuator/health/readiness`); ADR-0018 onu tek bir `SELECT 1` için gereksiz
 bir bağımlılık sayıp kendi `SaglikController`'ını seçti.
 
 ### 7. Kademeli güncellemenin ayarları ve PodDisruptionBudget
 **maxSurge ve maxUnavailable.** Deployment'ın varsayılan stratejisi kademeli güncellemedir (rolling update).
-İki ayar hızını ve güvenliğini belirler:
+İki ayar güncellemenin hızını ve güvenliğini belirler:
 
 - `maxSurge`: güncelleme sırasında istenen kopya sayısının **en fazla kaç fazlası** çalışabilir.
 - `maxUnavailable`: güncelleme sırasında istenen sayının **en fazla kaç eksiği** hazır olmayabilir.
@@ -303,11 +302,11 @@ kalmalı" (`minAvailable`) kuralını koyar. Belgedeki üç sınır önemli:
 3. Deployment'ın kendi kademeli güncellemesi PDB ile sınırlanmaz; onu `maxUnavailable` ve `maxSurge` yönetir.
 
 Tek kopyalı bir uygulamaya `minAvailable: 1` yazarsan düğüm tahliyesi, sen PDB'yi değiştirene ya da Pod'u elle
-silene kadar ilerlemez. PDB'nin anlamı
+silene kadar ilerlemez. PDB'nin anlamlı
 olması için en az iki kopya gerekir.
 
 ### 8. Zarif kapanma: SIGTERM, preStop ve Spring Boot
-**Sorun.** Kademeli güncelleme, ölçek küçültme ve düğüm bakımı, hepsi bir Pod'u kapatır. Kapanan Pod'da o anda
+**Sorun.** Kademeli güncellemenin, ölçek küçültmenin ve düğüm bakımının üçü de Pod kapatır. Kapanan Pod'da o anda
 süren istekler varsa ve süreç aniden öldürülürse kullanıcı hata görür. Daha sinsi bir sorun da var: Pod
 kapanırken bir süre daha ona yeni istek gelebilir.
 
@@ -323,8 +322,8 @@ kapanırken bir süre daha ona yeni istek gelebilir.
 **preStop neden sık "uyku" olur?** Çünkü uç nokta listesinin güncellenmesi ile SIGTERM yarışır. Uygulama SIGTERM
 alır almaz yeni bağlantı kabul etmeyi bırakırsa, listesi henüz güncellenmemiş yük dengeleyiciden gelen
 istekler reddedilir. preStop'ta birkaç saniye beklemek, trafiğin önce başka Pod'lara kaymasına zaman tanır.
-Kubernetes 1.30'dan beri varsayılan olarak açık olan (1.34'te kararlı sürüme geçen) bir `sleep` eylemi bunun
-için vardır (yukarıdaki YAML). Daha eski sürümlerde imajdaki `sleep` komutu `exec` ile çalıştırılırdı.
+Bunun için Kubernetes'te 1.30'dan beri varsayılan olarak açık olan (1.34'te kararlı sürüme geçen) bir `sleep`
+eylemi var (yukarıdaki YAML). Daha eski sürümlerde imajdaki `sleep` komutu `exec` ile çalıştırılırdı.
 
 **Spring Boot tarafı.** SIGTERM'i alan JVM kapanma kancalarını çalıştırır; Spring uygulama bağlamını kapatır.
 Spring Boot belgesine göre zarif kapanma (graceful shutdown) gömülü Tomcat, Jetty ve Reactor Netty için
@@ -407,9 +406,9 @@ Kubernetes bu sorunu senin yerine çözmez; her Pod'a aynı imajı ve aynı kodu
 
 İki yaygın çözüm var. Hangisini seçeceğin işin **şekline** bağlıdır.
 
-**(a) Dağıtık kilit: "bu işi bu tur yalnız bir kopya yapsın."** İş bölünemeyen tek bir parça ise (gece
+**(a) Dağıtık kilit: "bu işi bu turda yalnız bir kopya yapsın."** İş bölünemeyen tek bir parça ise (gece
 temizliği, günlük rapor), kopyalar işe başlamadan önce paylaşılan bir yerde kilit almaya çalışır; kilidi alan
-çalışır, ötekiler bu turu atlar. Java dünyasında bunun yaygın kütüphanesi **ShedLock**'tur. Kilit bir veritabanı
+kopya işi çalıştırır, ötekiler bu turu atlar. Java dünyasında bunun yaygın kütüphanesi **ShedLock**'tur. Kilit bir veritabanı
 tablosunda tutulur; README'ye göre JDBC tablosunun dört sütunu vardır: `name` (birincil anahtar), `lock_until`,
 `locked_at`, `locked_by`.
 
@@ -484,7 +483,7 @@ Claim tablosunun üç kuralı:
 
 **Hangisi ne zaman?** Bölünemeyen, kısa, günde birkaç kez çalışan iş: kilit. Çok parçalı, birikebilen,
 başka bir sistemin beklediği iş: claim tablosu. Mesaj kuyruğu (broker) olan bir sistemde ikinci tür işler çoğu
-zaman kuyruğa gider; kuyruk yoksa claim tablosu, ek altyapı istemeyen dürüst bir çözümdür.
+zaman kuyruğa gider; kuyruk yoksa claim tablosu, ek altyapı istemeyen yerinde bir çözümdür.
 
 ## Diyagram 3: Çok kopyada zamanlanmış iş: kilit ve claim tablosu
 Solda üç kopya aynı anda uyanır, yalnız kilidi alan çalışır; altta işin süresi `lockAtMostFor`'dan kısa
@@ -560,9 +559,9 @@ adımda koşar (bir CI adımı ya da Kubernetes `Job` nesnesi). Böylece on kopy
 çalışmaz. Geriye uyumlu değişiklik üç adıma bölünür:
 
 1. **Ekle (boş bırakılabilir).** Yeni sütun `NULL` kabul eder; eski kod onu görmez, zarar da görmez.
-2. **Doldur ve kullan.** Yeni kod sütuna yazar, boşu tolere ederek okur. Eski satırlar küçük partilerle
+2. **Doldur ve kullan.** Yeni kod sütuna yazar, okurken boş değeri tolere eder. Eski satırlar küçük partilerle
    doldurulur (backfill); tek bir dev `UPDATE`, tabloyu uzun süre kilitler.
-3. **Sıkılaştır.** Bütün kopyalar yeni sürümde ve doldurma bitmişken `NOT NULL` ya da kısıt eklenir. Eski yapıyı
+3. **Sıkılaştır.** Bütün kopyalar yeni sürüme geçmiş ve doldurma bitmişken `NOT NULL` ya da kısıt eklenir. Eski yapıyı
    silmek de bu son adımdadır ve ayrı bir yayındır.
 
 ```sql
@@ -641,8 +640,7 @@ disk sayısıyla sınırlıdır. Yazı başlangıç için `(çekirdek sayısı �
 "60 kişi, tek örnek: 10 bağlantı bol") ve havuz bekleme süresini Boot'un 30 saniyesinden **5 saniyeye** indirir
 (`APP_SITE_DB_BAGLANTI_ZAMAN_ASIMI_MS`). Gerekçe dosyada yazılı: veritabanı düştüğünde her istek 30 saniye asılı
 kalmasın, sağlık ucu (`/api/saglik`) dış izleme aracının 10 saniyelik zaman aşımına sığsın (kurulum belgesi
-§10.4). `repo/SaglikRepo.java` sağlık
-sorgusuna ayrıca 2 saniyelik sorgu zaman aşımı koyar. Genel bir `statement_timeout` ayarı yapılandırma
+§10.4). `repo/SaglikRepo.java` sağlık sorgusuna ayrıca 2 saniyelik sorgu zaman aşımı koyar. Genel bir `statement_timeout` ayarı yapılandırma
 dosyalarında yok. Tek kopyada bütçe 10 bağlantıdır; iki kopyada 20 olur, PostgreSQL'in tipik sınırının çok
 altında.
 
@@ -665,8 +663,8 @@ kind delete cluster --name deneme
 
 Bu metindeki deneyleri kind'da yapabilirsin: bir Pod'u `kubectl delete pod` ile öldürüp yenisini izle, bellek
 sınırını düşürüp `OOMKilled`'i gör, kendi yazdığın (örneğin dakikada bir çalışan) küçük bir `@Scheduled` işin
-iki kopyada iki kez çalıştığını günlükte gör. kind
-kavramları öğretir; gerçek bulut yük dengeleyicisi ve canlı kümenin disk ve ağ davranışı onda yoktur. SokratAI
+iki kopyada iki kez çalıştığını günlükte gör. kind kavramları
+öğretir; gerçek bulut yük dengeleyicisi ve canlı kümenin disk ve ağ davranışı onda yoktur. SokratAI
 imajı kind'da da bir veritabanı adresi ister (`SPRING_DATASOURCE_URL` yoksa site profili açılmaz); deneme için
 PostgreSQL ya da bir H2 dosya adresi verilebilir.
 
@@ -717,7 +715,7 @@ kopyaya çıkılsa neler bozulur, koda bakarak sayalım:
    kod düzeninden çıkarılan bir sonuçtur.)
 4. **Şema her açılışta çalışır** (§10): aynı anda açılan iki kopya aynı DDL'i çalıştırır.
 
-İyi haber de var: **ziyaretçi kimliği bellekte değildir.** Ziyaretçi `aio_ziyaretci` çereziyle tanınır, ilerleme
+İyi haber de var: **ziyaretçi kimliği bellekte değildir.** Ziyaretçi `__Host-aio_ziyaretci` çereziyle (yerel http denemesinde `aio_ziyaretci`) tanınır, ilerleme
 ve sohbet geçmişi PostgreSQL'dedir (ADR-0017). Yani bir ziyaretçinin hep aynı kopyaya gitmesini sağlayan
 "yapışkan oturum" (sticky session) gerekmez. Bağlantı bütçesi de sorun değildir (§11). Bu ayrım önemlidir:
 uygulamanın durum tutup tutmadığını, durumun **nerede** tutulduğu belirler.
@@ -733,7 +731,7 @@ Bu alanda üç tip iddiayı dikkatle oku:
    ağ eklentisi, Ingress ya da Gateway denetleyicisi, sertifikalar, izleme, yetki kuralları. Yönetilen hizmetler
    bunun bir kısmını üstlenir, hepsini değil. Tek servis, birkaç kopya ve küçük bir ekip için Compose, Swarm,
    Dokploy benzeri bir platform ya da bir PaaS çoğu zaman yeterlidir; SokratAI bunun canlı örneğidir. Doğru soru
-   "hangi sorunu çözmek için?" sorusudur: çok sayıda servis, çok ekip, otomatik ölçekleme ihtiyacı.
+   "hangi sorunu çözmek için?" sorusudur; cevap çok sayıda servis, çok ekip ya da otomatik ölçekleme ihtiyacı olabilir.
 2. **"Kubernetes'e taşı, uygulama ölçeklensin."** Kubernetes kopya sayısını artırır; uygulamanın birden çok
    kopyada **doğru** çalışmasını sağlamaz. Bellekteki sayaçlar, kilitsiz zamanlanmış işler, yerel dosyalar,
    açılışta çalışan şema betikleri ve bağlantı sınırı taşımadan önce çözülecek uygulama sorunlarıdır. Darboğaz
@@ -798,13 +796,12 @@ Bu alanda üç tip iddiayı dikkatle oku:
    dondurulmuştur; Gateway API rolleri ayırır (GatewayClass, Gateway, HTTPRoute) ve yeni işler için önerilir.
 4. base64 bir kodlamadır, şifreleme değildir; herkes geri çözer. Secret'lar varsayılan olarak etcd'de
    şifrelenmeden durur. Önlemler: etcd'de durağan veri şifrelemesi, RBAC ile en az yetki, harici sır deposu.
-5. İstek zamanlayıcının ayırdığı garanti miktardır, sınır üst tavandır. `OutOfMemoryError` JVM'in yığını
+5. İstek zamanlayıcının ayırdığı garanti miktardır, sınır tavandır. `OutOfMemoryError` JVM'in yığını
    dolduğunda fırlattığı hatadır, uygulama günlüğünde görünür. `OOMKilled`, konteynerin toplam belleği sınırı
    aştığında çekirdeğin süreci öldürmesidir; Pod durumunda (çıkış kodu genellikle 137) görünür.
-6. 1 saniye. Uç veritabanı düşükken yaklaşık 7 saniyede cevap verdiği için yoklama zaman aşımına düşer;
-   veritabanı yalnız yavaşladığında bile üst üste üç yoklama 1 saniyeyi aşar ve Pod yaklaşık 30 saniye içinde
-   trafikten çekilirdi. Zaman aşımı en kötü cevap süresinden uzun
-   olmalı.
+6. 1 saniye. Uç, veritabanı düşükken yaklaşık 7 saniyede cevap verdiği için yoklama zaman aşımına uğrardı;
+   veritabanı yalnız yavaşladığında bile üst üste üç yoklama 1 saniyeyi aşınca Pod yaklaşık 30 saniye içinde
+   trafikten çekilirdi. Zaman aşımı en kötü cevap süresinden uzun olmalı.
 7. Önce bir yeni Pod açılır, hazır olunca bir eski Pod kapanır; hazır Pod sayısı hiç düşmez. Güncelleme
    sırasında bir kopya fazla çalıştığı için bir havuz boyutu kadar fazla bağlantı açılır.
 8. Tahliye API'siyle yapılan gönüllü kesintileri sınırlar (düğüm bakımı gibi). Pod'u ya da Deployment'ı doğrudan

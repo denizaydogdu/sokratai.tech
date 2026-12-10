@@ -18,7 +18,7 @@ Bu metin iki aracı ailesini karşılaştırıyor: **mesaj kuyruğu** (RabbitMQ 
 Kafka gibi). Sonra Kafka'nın temel parçalarını (topic, partition, offset, tüketici grubu) ve Java
 geliştiricisinin en çok yanıldığı dört konuyu anlatıyor: sıra, teslim garantisi, tüketici ayarları ve hata
 yönetimi. Son bölümler şema değişikliği, adlandırma ve **Kafka'yı ne zaman kullanmaman gerektiği** üzerine.
-SokratAI'nin neden bir aracıya ihtiyaç duymadığını da kodu okuyarak göreceğiz.
+SokratAI'ın neden bir aracıya ihtiyaç duymadığını da kodu okuyarak göreceğiz.
 
 Hedef okur: Java ve Spring bilen, ama dağıtık sistemlerle (birden çok makinede birlikte çalışan programlar)
 yeni tanışan geliştirici.
@@ -41,7 +41,7 @@ Kafka'da bunun somut olarak nerede ortaya çıktığını gösteriyor.
 
 [Hafta 11'in DDIA özeti](hafta11-ddia-veri-yogun.md) bölümleme (partitioning), replikasyon (replication) ve
 değişiklik verisi yakalamayı (CDC) anlattı. Kafka'nın partition'ı bu bölümlemenin akış dünyasındaki
-karşılığıdır; burada tekrar anlatılmıyor, yalnız Kafka'ya özgü sonuçları ele alınıyor.
+karşılığıdır; burada tekrar anlatılmıyor, yalnız Kafka'ya özgü sonuçlar ele alınıyor.
 [Mikroservis hataları](mikroservis-monolit-hatalar.md) metni ise dağıtık veri tutarlılığını ve saga'yı
 "bilinçli seç" diye bıraktı. Olayın veritabanıyla tutarlı yayımlanması (outbox), tüketicinin tekrar gelen
 olayı ayıklaması (inbox) ve saga ayrıntısı [veri tutarlılığı ve idempotentlik](veri-tutarliligi-idempotency.md)
@@ -64,7 +64,7 @@ olay aracıda bekler; ayağa kalkınca kaldığı yerden okur. Yeni bir servis e
 dokunmadan yeni bir okuyucu eklemektir.
 
 Gündelik örnek: telefonla aramak ile mektup kutusuna not bırakmak. Aradığında karşı taraf açmazsa iş durur.
-Not bıraktığında karşı taraf eve gelince okur; sen o sırada başka işe geçmişsindir. Bu bırak ve devam et
+Not bıraktığında karşı taraf eve gelince okur; sen o sırada başka işe geçmişsindir. Bu "bırak ve devam et"
 iletişiminin adı **asenkron mesajlaşma**dır (asynchronous messaging).
 
 Bu kolaylığın bedeli de baştan bilinmeli. Ödeme servisi artık işin bitip bitmediğini anında bilmez: sistemin
@@ -104,11 +104,11 @@ Bu tasarımın iki sonucu vardır:
   baştan okuyabilir.
 
 Kleppmann DDIA'nın 11. bölümünde bu iki aileyi "AMQP/JMS tarzı aracı" ve "günlük tabanlı aracı" (log-based
-message broker) diye ayırır ve şu ölçütü verir: mesaj işlemesi pahalıysa, mesaj mesaj paralellik
+message broker) diye ayırır ve şu ölçütü verir: mesaj işlemesi pahalıysa, işi mesaj başına paralelleştirmek
 istiyorsan ve sıra önemli değilse kuyruk tarzı uygundur; mesaj hacmi yüksekse, her mesajın işlenmesi hızlıysa
 ve sıra önemliyse günlük tarzı iyi çalışır.
 
-Sınırlar bulanıklaşıyor, bunu da bil. RabbitMQ 3.9 ile **Streams** adında günlük tarzı, yeniden okunabilen bir
+Sınırlar bulanıklaşıyor, bunu da bil. RabbitMQ, 3.9 sürümüyle **Streams** adında günlük tarzı, yeniden okunabilen bir
 yapı ekledi. Kafka tarafında da kuyruk tarzı okuma için **share group** (KIP-932, "Queues for Kafka") Kafka
 4.0'da erken erişim olarak geldi ve Kafka 4.2'de üretimde kullanıma hazır ilan edildi. Yani soru artık "hangi ürün?" değil, "bu iş için kuyruk mu, günlük mü?"
 sorusudur.
@@ -226,7 +226,7 @@ gelene kadar o grupta hiçbir şey işlenmez. Bunu yumuşatmak için üç araç 
 - **Yeni grup protokolü** (KIP-848; KIP, Kafka'da her büyük değişikliğin numaralı tasarım önerisidir): dağıtım kararını istemciden alıp sunucuya taşır ve dengelemeyi
   kademeli yapar. Kafka 4.0'da genel kullanıma açıldı; Java istemcisinde `group.protocol=consumer` ile seçilir.
 
-Rebalance'ı **en çok neyin tetiklediği** konusu §7'de: çoğu zaman sebep ağ değil, senin kodunun yavaşlığıdır.
+Rebalance'ı **en çok neyin tetiklediği** §7'de anlatılıyor: çoğu zaman sebep ağ değil, senin kodunun yavaşlığıdır.
 
 ### 5. Sıra: yalnız bir partition içinde
 Kafka'nın sıra garantisi tek cümledir: **bir partition içindeki kayıtlar yazıldıkları sırayla okunur.** Topic
@@ -240,8 +240,8 @@ partition'larda olabilir ve aralarında sıra yoktur, ama buna genellikle ihtiya
 tutarlı tutulan nesne kümesi): anahtar olarak aggregate kimliğini seçmek bu yüzden varsayılan doğru cevaptır.
 
 Anahtar seçimi iki şeyi birden belirler: sırayı ve yük dağılımını. Çok kaba bir anahtar seçersen (örneğin
-ülke kodu) bütün Türkiye siparişleri tek partition'a yığılır; Hafta 11 özetindeki **sıcak nokta** (hot spot)
-sorununun aynısı. Çok ince bir anahtar seçersen (örneğin rastgele UUID) yük dağılır ama varlık başına sıra
+ülke kodu) bütün Türkiye siparişleri tek partition'a yığılır. Bu, Hafta 11 özetindeki **sıcak nokta** (hot spot)
+sorununun aynısıdır. Çok ince bir anahtar seçersen (örneğin rastgele UUID) yük dağılır ama varlık başına sıra
 kaybolur.
 
 #### Sıra hangi durumlarda sessizce bozulur?
@@ -370,8 +370,8 @@ tüketicisi yazarken "bu olay ikinci kez gelirse ne olur?" sorusunu kod inceleme
 Kafka'nın Java tüketicisi tek iş parçacıklı bir döngüyle çalışır: `poll()` ile bir parti kayıt alır, işler,
 yine `poll()` çağırır. Grubun "bu tüketici yaşıyor mu?" sorusuna verdiği cevap da bu döngüye bağlıdır. Dört
 ayar bu yüzden kritiktir (varsayılanlar Apache Kafka 4.x Java istemcisinin klasik grup protokolü içindir; `group.protocol=consumer`
-seçersen oturum süresi ve kalp atışı aralığı istemcide değil, aracıda `group.consumer.session.timeout.ms` ile
-ayarlanır):
+seçersen oturum süresi ve kalp atışı aralığı istemcide değil, aracıda `group.consumer.session.timeout.ms` ve
+`group.consumer.heartbeat.interval.ms` ile ayarlanır):
 
 | Ayar | Varsayılan | Ne anlatır |
 |---|---|---|
@@ -412,7 +412,7 @@ dene düzelmez; onu yeniden denemek yalnız zaman kaybıdır. Bozuk ve hiç işl
 mesaj** (poison pill) denir.
 
 **Bloklayan yeniden deneme (blocking retry).** Spring for Apache Kafka'nın `DefaultErrorHandler`'ı listener
-hata fırlattığında partideki başarısız kaydı ve kalan kayıtları için tüketiciyi geri sarar (seek). Bir sonraki
+hata fırlattığında partideki başarısız kayıt ve ondan sonra gelen kayıtlar için tüketiciyi geri sarar (seek). Bir sonraki
 `poll()` aynı kaydı yeniden getirir. Varsayılan geri çekilme (back-off) 9 yeniden deneme, aralarında bekleme yok,
 yani toplam 10 teslimdir. Denemeler tükenince bir **kurtarıcı** (recoverer) çalışır: varsayılanı hatayı
 loglayıp kaydı atlamaktır; `DeadLetterPublishingRecoverer` verirsen kayıt DLT'ye yazılır. Deserializasyon
@@ -509,7 +509,7 @@ en tehlikelisidir, çünkü hiçbir araç yakalayamaz.
 
 Kafka'nın kendisi mesajın içine bakmaz; ona göre her kayıt bir bayt dizisidir. Şema denetimini bir **şema
 kaydı** (schema registry) üstlenir: Confluent Schema Registry yaygın örnektir ve Avro, Protobuf ve JSON Schema
-destekler. Üretici bir olayı yazmadan önce şemasını kayda gönderir; kayıt, topic için seçilmiş uyum kuralına
+destekler. Üretici bir olayı yazmadan önce şemasını şema kaydına gönderir; şema kaydı, topic için seçilmiş uyum kuralına
 (`BACKWARD`, `FORWARD`, `FULL`, `NONE` ve bunların `_TRANSITIVE` türleri) göre yeni şemayı kabul ya da reddeder.
 Confluent'in varsayılan kuralı `BACKWARD`'dır. `_TRANSITIVE` türleri yeni şemayı yalnız bir öncekiyle değil,
 bütün eski sürümlerle karşılaştırır; uzun saklanan topic'lerde bu fark önemlidir.
@@ -534,8 +534,8 @@ anahtar: aggregate kimliği  örnek: ödeme kimliği ya da sipariş numarası
 - **Anahtar:** aggregate kimliği. §5'teki varlık başına sıra bu seçimle gelir.
 
 Bu bir Kafka zorunluluğu değil, bir ekip kuralıdır; önemli olan bir kuralın olması ve yazılı olmasıdır.
-RabbitMQ dünyasında aynı amaçla exchange ve kuyruk adlarına benzer bir kalıp (`<domain>.<amaç>.exchange`) ve
-her kuyruğa ayrı bir ölü mektup kuyruğu (DLQ) konur.
+RabbitMQ dünyasında aynı amaçla exchange ve kuyruk adları için benzer bir kalıp (`<domain>.<amaç>.exchange`) kullanılır,
+her kuyruğa da ayrı bir ölü mektup kuyruğu (dead letter queue, DLQ) konur.
 
 ### 11. Ne zaman Kafka kullanmamalı: SokratAI örneği
 Kafka güçlü ama ağır bir araçtır. Onu çalıştırmak bir küme (en az üç broker önerilir), KRaft denetleyicileri
@@ -552,15 +552,15 @@ işin bir kısmını alır ama faturası ve öğrenme yükü kalır.
 
 **SokratAI neden aracı kullanmıyor?** Bu metin yazılırken depoya bakıldı: `pom.xml`'de Kafka, RabbitMQ ya da
 başka bir mesajlaşma bağımlılığı yok. Uygulama tek bir JVM'dir; `docs/kurulum-site.md` §10'da canlı ortam için
-"Replika sayısı 1" yazar. Arka plan işi tek bir tanedir: `service/ZiyaretciTemizlikService` her gece sunucu saatiyle 03:30'da
+"Replika sayısı 1" yazar. Tek bir arka plan işi vardır: `service/ZiyaretciTemizlikService` her gece sunucu saatiyle 03:30'da
 `@Scheduled` ile çalışır ve uzun süredir gelmeyen ziyaretçilerin verisini siler. Zamanlama yalnız `site`
 profilinde açılır (`config/SiteZamanlama`). Sınıfın açıklaması neden dağıtık bir kilit (ShedLock: birden çok
 pod'da aynı zamanlanmış işin yalnız birinde çalışmasını sağlayan kütüphane) kullanmadığını da yazar: tek JVM
 çalışır ve iş idempotenttir; ziyaretçi başına bütün adımlar tek transaction'da olduğu için yarıda çöken bir tur
 her şeyi geri alır, ertesi gece aynı ziyaretçi yeniden denenir.
 
-Bu tasarımın dersi şu: "asenkron iş" ile "mesaj aracısı" aynı şey değildir. SokratAI'nin ihtiyacı olan gece
-temizliği için bir aracı, yalnız bakımı ve arızası yeni olan bir parça eklerdi. Uygulama bir gün birden çok pod'a
+Bu tasarımın dersi şu: "asenkron iş" ile "mesaj aracısı" aynı şey değildir. SokratAI'ın ihtiyacı yalnız bir gece
+temizliği; bunun için aracı eklemek, bakım isteyen ve arıza çıkarabilecek yeni bir parça getirmekten öteye geçmezdi. Uygulama bir gün birden çok pod'a
 çıkarsa bile sıradaki adım Kafka değildir; sıra şöyledir:
 
 1. `@Scheduled` işlere ShedLock ile bir kilit eklemek, böylece iş tek pod'da çalışır.
@@ -570,7 +570,7 @@ temizliği için bir aracı, yalnız bakımı ve arızası yeni olan bir parça 
    `@TransactionalEventListener`) kullanmak; bu olaylar bellektedir ve süreç çökerse kaybolur, bu yüzden yalnız
    kaybın kabul edildiği işlere uygundur.
 
-Bir aracı eklemek bir altyapı kararıdır: ADR ister, işletme sahibi ister. "Bir gün lazım olur" diye Kafka kurmak,
+Bir aracı eklemek bir altyapı kararıdır: ADR ister, onu işletecek bir sahip ister. "Bir gün lazım olur" diye Kafka kurmak,
 [mikroservis hataları](mikroservis-monolit-hatalar.md) metnindeki erken dağıtma hatasının mesajlaşma tarafındaki
 karşılığıdır.
 
@@ -601,12 +601,12 @@ Bu konuda dört iddiayla sık karşılaşırsın; hiçbiri olduğu gibi doğru d
 gerçektir, ama kapsamı Kafka'nın içidir: Kafka'dan oku, Kafka'ya yaz, offset'i aynı transaction'da kaydet. Veritabanı
 yazımı, e-posta, ödeme sağlayıcısı çağrısı bu transaction'a girmez (§6). Kafka belgesi ve Confluent'in yazıları da
 dış sistemler için ayrıca idempotent tasarım ya da dış sistemle koordinasyon gerektiğini söyler. Pazarlama
-cümlesinden kalan "exactly-once" kısmı doğru, "düşünmene gerek yok" kısmı yanlıştır.
+cümlesindeki "exactly-once" kısmı doğru, "düşünmene gerek yok" kısmı yanlıştır.
 
 **"Kafka bir kuyruktur, RabbitMQ'nun daha hızlısıdır."** İkisi farklı saklama modelleridir (§2). Kafka'yı iş kuyruğu
 gibi kullanırsan paralellik partition sayısıyla sınırlanır ve tek bir yavaş mesaj arkasındakileri bekletir.
 RabbitMQ'yu olay geçmişi gibi kullanırsan klasik kuyrukta yeniden oynatma yoktur. "Hangisi hızlı" değil, "hangi
-model bu işe uyar" sorusu sorulur. Kıyaslama grafikleri çoğu zaman üreticinin kendi seçtiği yük deseniyle
+model bu işe uyar" sorusu sorulur. Kıyaslama grafikleri çoğu zaman ürünü satan firmanın kendi seçtiği yük deseniyle
 çizilir.
 
 **"Kafka'yı tek doğruluk kaynağı yap, veritabanına gerek kalmaz."** Olay kaynaklı (event sourcing) sistemler ve
@@ -656,7 +656,7 @@ Garantileri dar ve kesindir; tüketicinin doğruluğu ise her zaman senin kodunu
     neden yeniden denenmemelidir?
 12. Geriye uyum ile ileriye uyum arasındaki fark nedir? Her birinde önce hangi taraf güncellenir?
 13. `odeme.alindi.v1` adının üç parçası neyi anlatır, anahtar olarak neden ödeme kimliği seçilir?
-14. **Şerh sorusu:** Bir ekip arkadaşın "SokratAI'ye Kafka ekleyelim, ileride lazım olur" diyor. Depodaki hangi
+14. **Şerh sorusu:** Bir ekip arkadaşın "SokratAI'ya Kafka ekleyelim, ileride lazım olur" diyor. Depodaki hangi
     olgulara dayanarak itiraz edersin ve uygulama büyürse sıradaki adımlar ne olur?
 
 ### Cevap anahtarı (önce kendin cevapla, sonra bak)

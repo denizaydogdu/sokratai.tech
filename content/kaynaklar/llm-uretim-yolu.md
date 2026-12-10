@@ -76,7 +76,7 @@ model) kazandırır.
 TTFT'den sonra metni görmeye başlar; akışsız çağrıda kullanıcı **E2E'nin tamamını** boş ekranda
 bekler.
 
-**Bu projedeki bağ** (rapor, quiz ve görsel üretimi yalnız yerel modda çalışır; sitede açık olan sohbet ve hafıza güncellemesidir). `SpringAiOgretmenClient` modeli akışsız çağırır (`chatModel.call(...)`; kodda
+**Bu projedeki bağ** (rapor, quiz ve görsel üretimi yalnız yerel modda çalışır; sitede açık olanlar sohbet, hafıza güncellemesi ve ziyaretçinin kendi anahtarıyla "Yaz" görevi değerlendirmesidir; ADR-0022). `SpringAiOgretmenClient` modeli akışsız çağırır (`chatModel.call(...)`; kodda
 akış yok). Yani öğrenci her zaman E2E'yi bekler. `AiYapilandirma` bunu bilerek bir zaman bütçesi
 kurar: bağlantı 5 sn, okuma 120 sn, yeniden deneme penceresi 30 sn; en kötü durum ~157 sn, ön yüzün
 180 sn'lik kesme süresinin altında. Kod yorumu okuma süresinin neden 120 sn olduğunu da söyler:
@@ -85,7 +85,7 @@ iş yüküdür: haftalık raporu hızlandırmanın yolu prompt'u kırpmak değil
 akışa geçmektir.
 
 **Ölçüm tuzağı.** Benchmark araçları ITL'i farklı tanımlar: biri ilk token'ı hesaba katmaz (2.
-token'dan başlar), diğeri katar. Aynı ölçüm çalıştırması için iki araç farklı TPOT raporlar. Kural: **bir gecikme
+token'dan başlar), diğeri katar. Aynı ölçümde iki araç farklı TPOT değeri raporlar. Kural: **bir gecikme
 rakamı aktarıyorsan aracın adını ve tanımını yaz.**
 
 > *Şerh:* Ders, belirli bir açık model + NVIDIA sunucu yığını için "ortalama TTFT 162 ms, TPOT 7,33
@@ -157,7 +157,7 @@ rakamı aktarıyorsan aracın adını ve tanımını yaz.**
 
 ## 2. Goodput: SLO'yu birden çok kısıtla yazmak
 "Saniyede 15.000 token işliyoruz" cümlesi ürün hakkında bir şey söylemez. İsteklerin %40'ı 2
-saniyeyi aşıyorsa kullanıcılar çoktan gitmiştir. **Verim (throughput)** bütün sistemin toplam verimini ölçer;
+saniyeyi aşıyorsa kullanıcılar çoktan gitmiştir. **Verim (throughput)** bütün sistemin toplam iş hacmini ölçer;
 tek tek isteklerin sağlığını ölçmez.
 
 Ürün için anlamlı ölçü **goodput**'tur: **bütün SLO kısıtlarını aynı anda sağlayan isteklerin payı.**
@@ -181,12 +181,12 @@ goodput başarısızlıktır; düşük verimde %99 goodput hedeftir.
   raporu yanlış alarm kaynağına çevirir.
 
 **Bu projedeki bağ: veri var, SLO yok.** `ai_kullanim` tablosu (`AiKullanim`: kullanıcı, işlem,
-model, girdi/çıktı token, tarih) 2026-10-26'ya kadar **süre kaydetmiyordu**; goodput hesaplanamıyor,
+model, girdi/çıktı token, tarih) 2026-10-26'ya kadar **süre kaydetmiyordu**; goodput hesaplanamıyordu,
 ancak log satırlarından tahmin edilebiliyordu. ADR-0016 (karar 4) tabloya iki sütun ekledi: `sure_ms`
 ve `yanit_model` (eski satırlarda boş). `sure_ms`, `SpringAiOgretmenClient`'ta `System.nanoTime()`
 ile ölçülen **duvar saati** süresidir (wall-clock, yani gerçekte geçen süre) ve `chatModel.call`'ın
 tamamını kapsar. Spring AI'nın kendi yeniden denemeleri (429/5xx) bu çağrının içinde olduğu için
-süreye **dahildir**. Yani kullanıcının gerçekten
+süreye **dahildir**. Yani ölçülen süre, kullanıcının gerçekten
 beklediği E2E'dir, tek denemenin süresi değil. Çağrı akışsız olduğu için TTFT ve TPOT ayrı ölçülmez;
 goodput bu depoda yalnız **E2E kısıtıyla** hesaplanabilir. Artık ölçülebilir veri var, ama asıl iş
 hâlâ yapılmadı: "`islem` başına hangi E2E kısıtı?" sorusunun cevabını yazmak. SLO yazılmadan süre sütunu
@@ -256,7 +256,7 @@ sayesinde servisler değişmez."
 | İş | Ne demek | Bu depoda |
 |---|---|---|
 | Yönlendirme (routing) | işe göre model/sağlayıcı seçimi | `ModelTuru` GUCLU/HIZLI, model kimlikleri `application.yml`'de (ADR-0003) |
-| Yedek (fallback) | 429/5xx/kalite hatasında başka yere git | **Uygulamada yok**: tek model (§6). OpenRouter aynı model için sağlayıcılar arası yedeği varsayılan yapar (`allow_fallbacks: true`); model yedeği (`models` dizisi) kullanılmıyor |
+| Yedek (fallback) | 429/5xx/kalite hatasında başka yere git | **Uygulamada yok**: tek model (§6). OpenRouter aynı model için sağlayıcılar arası yedeği varsayılan olarak yapar (`allow_fallbacks: true`); model yedeği (`models` dizisi) kullanılmıyor |
 | Yeniden deneme (retry) | sınırlı, geri çekilmeli | 3 deneme, yalnız 5xx/bağlantı hatası, 30 sn pencere (`AiYapilandirma`) |
 | Hız sınırı (rate limit) | kiracı (tenant)/anahtar/model başına | **Var (site)**: sohbet 20/dk/ziyaretçi, yazma 60/dk/IP, yeni ziyaretçi 20/saat/IP (ADR-0017 §7); kota yok, harcama tavanı ziyaretçinin kendi OpenRouter hesabında; bkz. [`finops-ai-tokenomics.md`](finops-ai-tokenomics.md) |
 | Sır referansı (secret reference) | anahtarı çalışma anında sır kasasından (vault) çek | Yerel modda ortam değişkeni `OPENROUTER_API_KEY`; sitede sunucu anahtarı yok: ziyaretçinin anahtarı istek başına `X-OpenRouter-Anahtar` başlığıyla gelir, hiçbir yere yazılmaz (ADR-0017) |
@@ -293,7 +293,7 @@ mimari değil, **kritiklik sınıfı**dır. Mimarın işi bu sınıfı ADR'ye ya
 
 **Rezerve kapasite (provisioned / reserved throughput) ne zaman karşılığını verir?** Bazı platformlar
 GPU kapasitesini sana ayırır: kuyruk değişkenliği azalır, TTFT öngörülebilir olur, ama **kullanmadığın
-saatlerde de ödersin**. Mekanik basittir: rezerve kapasitenin saatlik bedeli, aynı saatte isteğe bağlı (on-demand)
+saatlerde de ödersin**. Hesap basittir: rezerve kapasitenin saatlik bedeli, aynı saatte isteğe bağlı (on-demand)
 ödeyeceğin tutardan düşükse kazanırsın. Bu da ancak **sürekli** yüksek kullanımda olur. Gündüz
 yoğun, gece boş, hafta sonu ölü bir iş yükü (herkese açık bir eğitim sitesi de büyük olasılıkla böyledir)
 isteğe bağlı fiyatlamada kalmalıdır. Rezerve kapasiteyi gecikme SLO'su gerektiriyorsa al, "indirim"
@@ -331,7 +331,7 @@ takas eder.** Mimarın kararı zinciri kurmak değil, **işlem başına** zincir
 küçük modele düşmek kabul edilebilir; öğrencinin ödevini puanlayan değerlendirmede küçük modelin
 verdiği yanlış puan, "şu an puanlayamıyoruz" mesajından **daha kötüdür**. Bazı işlemlerde zincirin
 doğru son basamağı dürüst hatadır. Bu depoda zincir yok ve bu artık yazılı bir karar (ADR-0016
-karar 4): OpenRouter aynı model için sağlayıcılar arası yedeği zaten varsayılan yapar
+karar 4): OpenRouter aynı model için sağlayıcılar arası yedeği zaten varsayılan olarak yapar
 (`allow_fallbacks: true`); uygulamanın başka bir **modele** sessizce düşmesi quiz/değerlendirme JSON
 biçimini ve kaliteyi değiştirir; yedeğe geçiş de artık `yanit_model` ile görülebiliyor. Karar şu durumda
 yeniden açılır: `ai_kullanim` verisi tek modelin süreğen kesintisini gösterirse. Zincir kurulursa
@@ -341,7 +341,7 @@ yeniden açılır: `ai_kullanim` verisi tek modelin süreğen kesintisini göste
 **Arıza alanı yalnız teknik değildir.** §5'te gateway için kurduğumuz kural (tek gateway arkasındaki iki
 sağlayıcı aynı arıza alanını paylaşır, kritik çağrıda **bağımsız** sağlayıcı gerekir) zincirin her
 basamağı için geçerlidir ve "bağımsız" sözcüğünün bir teknik, bir de
-teknik olmayan anlamı vardır. Bir model erişimi sunucu çöktüğü için kesilebileceği gibi, kalite ya da
+teknik olmayan anlamı vardır. Bir modele erişim, sunucu çöktüğü için kesilebileceği gibi, kalite ya da
 fiyatla ilgisi olmayan sebeplerle de kesilebilir: bir ülkenin ihracat kuralı belli ülkelerden erişimi
 kapatır, bir sağlayıcı kullanım şartı ihlali gerekçesiyle bir müşterinin erişimini sonlandırır, bir
 model senin bölgende hiç sunulmaz. Bu sebepler bir sağlayıcının **bütün** modellerini aynı anda
@@ -352,10 +352,10 @@ kendi çalıştırdığın açık ağırlıklı model).
 
 > *Şerh: "Her zaman açık olan biraz zayıf model, gitmiş olan en iyi modelden iyidir."* Model bağımlılığı
 > üzerine yazılan rehberlerde sık geçen bu cümle sohbet gibi işlemler için doğrudur, puanlama gibi
-> işlemler için değil (bkz. yukarıdaki "işlem başına zincir" kuralı). Erişilebilirlik bir değerdir ama
+> işlemler için değil (bkz. yukarıdaki "işlem başına zincir" kuralı). Kullanılabilirlik bir değerdir ama
 > her işlemde kaliteden önce gelmez.
 
-**Yeniden denemeler yükü çarpar (retry amplification).** Varsayımsal bir yığın düşün: her katman
+**Yeniden denemeler yükü çarpar (retry amplification).** Varsayımsal bir yığın düşün; her katman
 kendi başına makul sayıda deneme yapıyor: ön yüz 2, adaptör 3, gateway 3. Sağlayıcı yavaşladığında tek bir kullanıcı tıklaması
 2 × 3 × 3 = **18** çağrıya dönüşebilir ve bu, sağlayıcının zaten zorlandığı anda olur. Ders bunu
 kaos deneylerinin (sisteme bilerek hata sokup davranışını gözlemleme) bir bulgusu olarak anlatır: sağlayıcı 429 dönünce gateway'in yeniden denemeleri
@@ -481,8 +481,8 @@ verir. (b) Küçük dilimde örnek azdır: %1'lik dilim gecikme için yeterli ve
 geri bildirimi için gürültülüdür; her basamakta yeterli örnek birikene kadar bekle.
 
 > *Şerh:* Ders "aynı eval setinde bir çalıştırmadan ötekine %15'e varan doğruluk farkı" der ve kaynak
-> göstermez;
-> eşik örnekleri (p99 > 1,5× taban, maliyet > %20, ret > 2×) bir standart değil, dersin örnek
+> göstermez.
+> Eşik örnekleri (p99 > 1,5× taban, maliyet > %20, ret > 2×) bir standart değil, dersin örnek
 > değerleridir. Kendi gürültü tabanını aynı sürümü iki kez koşturarak ölç.
 
 **3. A/B testi: isteğe bağlı basamak.** Yeni sürüm yalnızca "iyileştirilmiş aynı şey"se kanarya
@@ -718,7 +718,7 @@ Bu depodan birincil vaka: `ai/OgretmenAiClient`, `ai/SpringAiOgretmenClient`, `a
 - [`arac-cagrisi-guvenilirligi.md`](arac-cagrisi-guvenilirligi.md): yeniden deneme sınıfları,
   idempotency, devre kesici (§6'nın ayrıntısı).
 - [`ajan-calisma-zamani-kontrolleri.md`](ajan-calisma-zamani-kontrolleri.md): harcama tavanı, kill
-  switch (acil durdurma anahtarı), hız limiti.
+  switch (acil durdurma anahtarı), hız sınırı.
 - [`hafta09-hexagonal-clean.md`](hafta09-hexagonal-clean.md): port/adaptör ve "portu kim tanımlar".
 - [`hafta11-ddia-veri-yogun.md`](hafta11-ddia-veri-yogun.md): yüzdelik dilimler ve SLO.
 - [`mikroservis-monolit-hatalar.md`](mikroservis-monolit-hatalar.md): genel zaman aşımı / devre kesici.
