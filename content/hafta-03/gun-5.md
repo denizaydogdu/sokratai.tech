@@ -22,7 +22,7 @@ Haftanın akışını hatırla: **tarif (Gün 1) → plan (Gün 2) → temiz yü
 Bu projedeki iki işi yan yana koy:
 
 - **Kısa iş (tek ajan yeter):** "Gün kartına ilerleme yüzdesi ekle." Tek oturumda biter, dört-beş dosyaya dokunur, doğrulaması `./mvnw verify`. Buraya değerlendirici ajan koymak, iki dakikalık işe yarım saatlik tören eklemektir.
-- **Uzun süren iş (bölmeye değer):** `docs/exec-plans/completed/prompt-atolyesi.md` gibi, birden çok katmana (types → repo → service → ai → web) dokunan, günlere yayılan bir modül. Burada iki ajanlı desen doğrudan işe yarar: hazırlayıcı ajan mevcut yapıyı, ilgili ADR'leri (`docs/adr/`) ve dokunulacak dosyaları çıkarır, planı `docs/exec-plans/active/` altına yazar; kodlayıcı ajan **temiz bir bağlamla** yalnız o planı uygular. Değerlendiriciyi ancak iş, modelin tek başına güvenilir yapabileceği sınırı gerçekten aşıyorsa eklersin (çok adımlı, geri alması pahalı, kriterleri makineyle tam ölçülemeyen bir işse).
+- **Uzun süren iş (bölmeye değer):** `docs/exec-plans/completed/prompt-atolyesi.md` gibi, birden çok katmana (types → repo → ai → service → web) dokunan, günlere yayılan bir modül. Burada iki ajanlı desen doğrudan işe yarar: hazırlayıcı ajan mevcut yapıyı, ilgili ADR'leri (`docs/adr/`) ve dokunulacak dosyaları çıkarır, planı `docs/exec-plans/active/` altına yazar; kodlayıcı ajan **temiz bir bağlamla** yalnız o planı uygular. Değerlendiriciyi ancak iş, modelin tek başına güvenilir yapabileceği sınırı gerçekten aşıyorsa eklersin (çok adımlı, geri alması pahalı, kriterleri makineyle tam ölçülemeyen bir işse).
 
 Karar ölçütü tek cümledir: **model bu işi tek başına güvenilir yapabiliyorsa ek ajan koyma.** Yapamıyorsa, önce hangi adımda tökezlediğine bak; ajanı oraya ekle.
 

@@ -37,7 +37,7 @@
 - ALWAYS: KULLANICI İNGİLİZCE BİLMİYOR — verdiği İngilizce kaynaklar Türkçe çalışma
   metnine çevrilir (content/kaynaklar/), tüm eğitim içeriği ve AI çıktıları Türkçe olur;
   teknik terimlerin İngilizcesi parantezle verilir.
-- ALWAYS: types → config → repo → service → ai → web katman yönüne uy (ArchUnit zorlar).
+- ALWAYS: types → config → repo → ai → service → web katman yönüne uy (ArchUnit zorlar).
 - ALWAYS: Claude çağrısı yalnız ai/ paketinden; prompt'lar prompts/ dizininden.
 - ALWAYS: yeni davranışa test; API değişikliğinde bu dosyadaki komutları güncelle.
 - ALWAYS: ANLAMLI iş bitince Obsidian Vault'a yaz (eşik: "3 ay sonraki okuyucu bunu bilmek

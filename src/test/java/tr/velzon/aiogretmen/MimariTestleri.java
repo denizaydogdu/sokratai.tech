@@ -17,7 +17,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 class MimariTestleri {
 
     /**
-     * Katman yönü: types → config → repo → service → ai → {web, mcp} (tek yönlü).
+     * Katman yönü: types → config → repo → ai → service → {web, mcp} (tek yönlü).
      * Web ve Mcp aynı seviyede dış-arayüz adaptörleridir; ikisi de yalnız service (ve altını) kullanır.
      * Mcp katmanı LLM'siz kalır: {@link #claude_yalniz_ai_paketinden} MCP adaptörünün Spring AI'yı
      * import etmesini yasaklar → muhakeme bağlanan istemcide (ADR-0007).

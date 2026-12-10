@@ -335,7 +335,7 @@ KULLANMA (offline çalışsın) — backend commonmark ile HTML'e çevirip dönd
 - Sadece mimari testleri: ./mvnw -Dtest=MimariTestleri test
 
 ## Sınırlar
-- ALWAYS: types → config → repo → service → ai → web katman yönüne uy (ArchUnit zorlar).
+- ALWAYS: types → config → repo → ai → service → web katman yönüne uy (ArchUnit zorlar).
 - ALWAYS: Claude çağrısı yalnız ai/ paketinden; prompt'lar prompts/ dizininden.
 - ALWAYS: yeni davranışa test; API değişikliğinde bu dosyadaki komutları güncelle.
 - ASK FIRST: yeni bağımlılık (önce docs/adr/'ye ADR).

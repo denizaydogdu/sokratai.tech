@@ -23,7 +23,7 @@ Bir kural üç durumdan birindedir: **kafada** (kimse bilmez), **belgede** (bili
 
 | Kural | Koruduğu nitelik |
 |---|---|
-| `katman_kurali`: `types → config → repo → service → ai → web` yönü | **maintainability**: bağımlılık tek yöne akar, döngü oluşmaz |
+| `katman_kurali`: `types → config → repo → ai → service → web` yönü | **maintainability**: bağımlılık tek yöne akar, döngü oluşmaz |
 | `claude_yalniz_ai_paketinden`: LLM çağrısı yalnız `ai/` paketinden | **değiştirilebilirlik + maliyet denetimi**: sağlayıcı değişince tek paket değişir |
 | `types_bagimsiz`: `types` hiçbir üst katmana bağlanamaz | **testability**: en alt katman tek başına test edilebilir |
 | `mcp_llmsiz`: MCP adaptörü (uygulamanın derslerini Claude gibi dış AI araçlarına sunan arayüz; Model Context Protocol, yalnız yerelde) Spring AI'yı çağıramaz | **öngörülebilirlik**: dış istemci, sunucuda gizli LLM maliyeti doğuramaz |

@@ -3,7 +3,7 @@
 ## Katman haritası (tek yönlü, ArchUnit ile zorlanır)
 
 ```
-types → config → repo → service → ai → web
+types → config → repo → ai → service → web
 ```
 
 | Katman | Paket | İçerik | Erişebilir |

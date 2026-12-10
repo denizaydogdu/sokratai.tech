@@ -32,7 +32,7 @@ Layered (katmanlı) monolitin puan kartı:
 | **Dağıtılabilirlik** (deployability) | ★ | Tek satırlık düzeltme bile tüm uygulamanın yeniden dağıtımını gerektirir. |
 | **Hata izolasyonu** (fault tolerance) | ★ | Bir katmanda patlayan hata tüm uygulamayı düşürebilir; ayrı süreç yok. |
 
-- **Bu proje tam olarak Layered'dır.** Katman yönü bellidir (`types → config → repo → service → ai → web`) ve Hafta 4'teki ArchUnit testi (`MimariTestleri.katman_kurali`) bu yönü otomatik olarak zorlar. Yani stil burada bir slogan değil, **kırmızı yanan bir test**tir.
+- **Bu proje tam olarak Layered'dır.** Katman yönü bellidir (`types → config → repo → ai → service → web`) ve Hafta 4'teki ArchUnit testi (`MimariTestleri.katman_kurali`) bu yönü otomatik olarak zorlar. Yani stil burada bir slogan değil, **kırmızı yanan bir test**tir.
 - **Doğru okuma:** Tabloda iki ★★★ ve dört zayıf hane var; bu, seçimin yanlış olduğunu göstermez. AI Öğretmen başlangıçta yerelde (127.0.0.1) çalışan tek kişilik bir araçtı; bugün sokratai.tech'te herkese açık bir site olarak da çalışıyor. İki hâlde de **elasticity'nin değeri düşüktür**: küçük bir eğitim sitesinin trafiğini tek konteyner taşır, kötüye kullanımı hız sınırları keser. Basitliğin değeri ise çok yüksektir. ★★★'lar tam ihtiyacın olan hanelerde.
 - **Sonuç:** Puan kartının sorusu "kaç yıldız topladın" değildir. Sorusu şudur: **"Zayıf olduğu haneler, benim umursadığım haneler mi?"** Cevap "hayır"sa stil doğrudur.
 

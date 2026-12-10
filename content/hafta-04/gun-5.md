@@ -31,7 +31,7 @@ Bu projede `web` katmanı `repo`'ya doğrudan eriştiğinde:
 - **Kör mesaj (kötü):** `ERROR: layer violation in MimariTestleri.katman_kurali` (katman ihlali). Ajanın anladığı: "bir şey kırıldı." Muhtemel tepkisi: testi devre dışı bırakmak ya da katman tanımını değiştirmek.
 - **Yol gösteren mesaj (iyi):**
   `ERROR: web katmanı repo'ya doğrudan erişemez (ProgramController → IlerlemeRepo).`
-  `[Neden: katman yönü types → config → repo → service → ai → web tek yönlüdür; web yalnız service'i çağırır.]`
+  `[Neden: katman yönü types → config → repo → ai → service → web tek yönlüdür; web yalnız service'i çağırır.]`
   `[Düzeltme: Çağrıyı service/IlerlemeService üzerinden yap. Kuralı gevşetme. Gerçekten yeni bir katman gerekiyorsa önce docs/adr/ altına ADR aç; bkz. AGENTS.md katman kuralı.]`
 
 Döngü artık insanı beklemeden kapanır: ajan kodu yazar → `./mvnw verify` → **kırmızı** → mesajı okur → çağrıyı `IlerlemeService`'e taşır → tekrar çalıştırır → **yeşil**. Sen bu döngünün hiçbir adımında yoksun.

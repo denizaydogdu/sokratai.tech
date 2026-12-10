@@ -11,7 +11,7 @@ Dün "kuralı otomatik denetime bağla" dedik. Bugün bunu Java'da gerçekten ya
 
 ### Temel kavramlar
 - **ArchUnit:** Java kodunun **yapısını** test eden kütüphane. Normal testler davranışı ("2+2=4 mü?") sınar; ArchUnit yapıyı ("web katmanı repo'ya erişiyor mu?") sınar. JUnit ile aynı yerde, test kapsamında (test scope) çalışır.
-- **Katman (layer):** benzer sorumluluğu taşıyan paketler kümesi. Bu projede: `types` → `config` → `repo` → `service` → `ai` → `web` / `mcp` (MCP sunucusu: başka ajanların bu uygulamanın araçlarını çağırabilmesi için kurulur; MCP, Model Context Protocol).
+- **Katman (layer):** benzer sorumluluğu taşıyan paketler kümesi. Bu projede: `types` → `config` → `repo` → `ai` → `service` → `web` / `mcp` (MCP sunucusu: başka ajanların bu uygulamanın araçlarını çağırabilmesi için kurulur; MCP, Model Context Protocol).
 - **Katman yönü:** bağımlılığın hangi yöne akabileceği. Üst katman alta bakar; alt katman üstü **tanımaz**.
 - **Döngüsel bağımlılık (cycle):** A paketi B'ye, B de A'ya bağımlıysa oluşan halka. Test etmeyi, taşımayı ve anlamayı zorlaştırır; ajanın da bağlamını şişirir.
 - **`layeredArchitecture()`:** katman yönünü zorlayan ArchUnit kuralı.

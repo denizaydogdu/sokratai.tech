@@ -19,7 +19,7 @@ Fikir basittir: Hafta 4'te öğrendiğin ArchUnit'i bu haftanın hexagonal kural
 ### Somut örnek (bu proje)
 `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` bunun canlı hâlidir; beş kural içerir. Hexagonal yapıyla doğrudan ilgili dördü şunlar (beşincisi `mcp_llmsiz`, MCP katmanının LLM çağırmamasını denetler):
 
-- `katman_kurali`: `types → config → repo → service → ai → {web, mcp}` yönünü zorlar. `whereLayer("Web").mayNotBeAccessedByAnyLayer()` satırı, "web'i kimse çağıramaz" der; yani dış halka iç halka tarafından görülemez. Ayrıca `withOptionalLayers(false)` vardır: bir paket yeniden adlandırılırsa katman boşalır ve build **yine** kırmızı olur. Kitabın Bölüm 12'deki uyarısı budur: sessizce geçen bir fitness function işe yaramaz.
+- `katman_kurali`: `types → config → repo → ai → service → {web, mcp}` yönünü zorlar. `whereLayer("Web").mayNotBeAccessedByAnyLayer()` satırı, "web'i kimse çağıramaz" der; yani dış halka iç halka tarafından görülemez. Ayrıca `withOptionalLayers(false)` vardır: bir paket yeniden adlandırılırsa katman boşalır ve build **yine** kırmızı olur. Kitabın Bölüm 12'deki uyarısı budur: sessizce geçen bir fitness function işe yaramaz.
 - `dongusuz`: paketler arası döngüsel bağımlılığı yasaklar; döngü, sınırın çoktan eridiğinin işaretidir.
 - `claude_yalniz_ai_paketinden`: Spring AI/Anthropic tiplerinin `ai/` paketi dışında görünmesini yasaklar. Bu tam olarak bir **outgoing port mührüdür**: satıcı teknolojisi adapter'da kalır.
 - `types_bagimsiz`: en içteki halkanın hiçbir üst katmanı tanımamasını garanti eder.

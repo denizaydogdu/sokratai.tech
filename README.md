@@ -310,7 +310,7 @@ Kod, tek yönlü bir katman düzenine uyar ve bu düzen **ArchUnit** testleriyle
 aşamasında zorlanır (kural ihlali = kırmızı build):
 
 ```
-types → config → repo → service → ai → web
+types → config → repo → ai → service → web
                                    └──→ mcp
 ```
 
@@ -1306,7 +1306,7 @@ Proje kuralları `AGENTS.md`'de özetlenmiştir. Başlıcaları:
 - **Dil:** Tüm eğitim içeriği ve YZ çıktıları **Türkçe** olur; teknik terimlerin İngilizcesi
   parantezle verilir. İngilizce kaynaklar `content/kaynaklar/` altına Türkçe çalışma metni olarak
   çevrilir.
-- **Katman yönüne uyun:** `types → config → repo → service → ai → web` (+ `mcp`). ArchUnit zorlar.
+- **Katman yönüne uyun:** `types → config → repo → ai → service → web` (+ `mcp`). ArchUnit zorlar.
 - **YZ çağrısı yalnız `ai/` paketinden**, prompt'lar yalnız `prompts/` dizininden.
 - **Yeni davranışa test** yazın; API değişikliğinde `AGENTS.md`'deki komutları güncelleyin.
 - **Yeni bağımlılık eklemeden önce** `docs/adr/` altında bir ADR açın.

@@ -17,7 +17,7 @@ Bugün tek bir soruyu cevaplayacaksın: bir programın parçaları hangi sırayl
 - **Hexagonal (altıgen) mimari:** domain'i merkeze koyan, veritabanını/HTTP'yi/e-postayı merkeze *takılan parçalar* olarak gören yaklaşım. Asıl adı "ports & adapters"tır; altıgen çizimi rastlantısaldır, kenar sayısının bir anlamı yoktur.
 
 ### Somut örnek (bu proje)
-Bu projenin katman sırası şudur: `types → config → repo → service → ai → web`. Kural **tek yönlüdür**: `web`, `service`'i çağırabilir; `service`, `web`'i asla çağıramaz. (Sıra her bağımlılığın yönünü göstermez: örneğin `service`, `ai` katmanını kullanır.) Bu kural bir belge değil, çalışan bir testtir (`MimariTestleri`): ihlal edilirse build kırmızı yanar.
+Bu projenin katman sırası şudur: `types → config → repo → ai → service → web`. Kural **tek yönlüdür**: `web`, `service`'i çağırabilir; `service`, `web`'i asla çağıramaz. (Sıra her bağımlılığın yönünü göstermez: örneğin `service`, `ai` katmanını kullanır.) Bu kural bir belge değil, çalışan bir testtir (`MimariTestleri`): ihlal edilirse build kırmızı yanar.
 
 Şimdi tehlikeyi gör. Katmanlı bir projede işe genelde tablodan başlanır: önce `quiz_sonuc` tablosu, sonra ona birebir benzeyen bir entity, sonra o entity'yi taşıyan bir service, en sonda onu JSON'a çeviren bir controller. Bir süre sonra iş kuralı ("hafta tamamlandı mı?") artık bir `SELECT` sorgusunun `WHERE` cümlesinde yaşar. Kuralı okumak için SQL okuman, test etmek için veritabanı ayağa kaldırman gerekir. İş mantığı **altyapıya sızmıştır** (Hafta 5'in diliyle: yüksek bağlaşım, coupling).
 

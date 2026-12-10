@@ -20,13 +20,13 @@ Bugün bir **genişlik dersi** var: dünkü fikrin (katman kuralını otomatik o
 - **`lint-imports`:** sözleşmeleri denetleyen komut. İhlalde sıfırdan farklı çıkış kodu döner; bu yüzden CI'da **bloklayıcı kapı** olarak kullanılabilir.
 
 ### Somut örnek
-Bu projenin katman yönü şudur: `types` → `config` → `repo` → `service` → `ai` → `web`. Aynı kuralı Python'da kursaydın, `pyproject.toml` içine kabaca şunu yazardın:
+Bu projenin katman yönü şudur: `types` → `config` → `repo` → `ai` → `service` → `web`. Aynı kuralı Python'da kursaydın, `pyproject.toml` içine kabaca şunu yazardın:
 
 ```toml
 [[tool.importlinter.contracts]]
 name = "Katman yonu"
 type = "layers"
-layers = ["ai_ogretmen.web", "ai_ogretmen.ai", "ai_ogretmen.service", "ai_ogretmen.repo", "ai_ogretmen.types"]
+layers = ["ai_ogretmen.web", "ai_ogretmen.service", "ai_ogretmen.ai", "ai_ogretmen.repo", "ai_ogretmen.types"]
 ```
 
 Listede üstte olan alttakini kullanabilir; alttaki üsttekini **kullanamaz**. `web` içinde `from ai_ogretmen.repo import ...` satırı belirdiği an `lint-imports` kırmızı yanar. Bu, `./mvnw verify` sırasında ArchUnit'in *"Layer 'Repo' may only be accessed by ['Service', 'Ai']"* (Repo katmanına yalnız Service ve Ai erişebilir) demesiyle aynı şeydir.
