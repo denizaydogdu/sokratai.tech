@@ -449,6 +449,8 @@ silmek yerine kenara koymak ve "değişti" demeden önce gürültü bandına bak
   Claude Code belgeleri. *Şerh: komut ve ayar adları sürümle değişir; güncel belgeyle doğrula.*
 
 ### Bu programdaki ilgili kaynaklar
+- [`harness-anti-desenleri.md`](harness-anti-desenleri.md): hangi parçaların genellikle yük taşımadığına dair
+  aday liste (doğrulama ritüeli, ara inceleme, vurgu sözcüğü, zorunlu devir, küçük bütçe); bu metin onları ölçer.
 - [`hafta01-harness-temelleri.md`](hafta01-harness-temelleri.md): "yük taşımayan parça sökülür" ilkesi; bu
   metin onun ölçüm tarafı.
 - [`harness-mekanigi.md`](harness-mekanigi.md): skill, alt ajan ve hook'un gerçekte nasıl çalıştığı; neyin
