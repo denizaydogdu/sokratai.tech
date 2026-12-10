@@ -78,6 +78,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Terim | İngilizce | Ne demek? | İlk hafta |
 |---|---|---|---|
 | Çalışma zamanı | runtime | Programın gerçekten çalıştığı an ve ortam; derleme zamanının karşıtı. | 4 |
+| Çıkarım motoru | inference engine | Model ağırlıklarını GPU ya da CPU belleğine yükleyip istekleri sıraya koyan, toplu işleyen ve token üreten sunucu yazılımı (vLLM, llama.cpp gibi). | 8 |
 
 ### D
 | Terim | İngilizce | Ne demek? | İlk hafta |
@@ -161,6 +162,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Kod incelemesi | code review | Bir değişikliğin birleştirilmeden önce başka biri tarafından okunup değerlendirilmesi. | 12 |
 | Konsensüs | consensus | Bir grubun herkesin onayıyla karar vermesi; dağıtık sistemlerde düğümlerin tek bir değerde anlaşması. | 10 |
 | Kullanılabilirlik | availability | Sistemin istenince çalışır durumda olması; çökme ya da bakım anında da hizmet verebilmesi. | 5 |
+| KV önbelleği | KV cache | Modelin daha önce işlediği her token için sakladığı ara sonuçlar; bağlam uzadıkça ve kullanıcı arttıkça GPU belleğini en çok tüketen kalem. | 8 |
 
 ### L
 | Terim | İngilizce | Ne demek? | İlk hafta |
@@ -179,11 +181,13 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Model kademeleme | model cascading | İşi önce ucuz bir modelle denemek, gerekirse daha güçlü modele geçmek. | 8 |
 | Modül | module | Birlikte çalışan kodun, sınırı belli tek bir birim olarak gruplanması. | 5 |
 | Modüler monolit | modular monolith | Tek parça dağıtılan ama içinde net modül sınırları olan uygulama. | 6 |
+| MoE (uzman karışımı) | mixture of experts | Her token için modelin yalnız bir kısmının (seçilen uzmanların) çalıştığı mimari; bellek toplam, hız etkin parametreye göre hesaplanır. | 8 |
 | Monolit | monolith | Tamamı tek bir parça olarak paketlenip yayına alınan uygulama. | 6 |
 
 ### N
 | Terim | İngilizce | Ne demek? | İlk hafta |
 |---|---|---|---|
+| Nicemleme | quantization | Model ağırlıklarını daha az bitle (8 ya da 4 bit) saklayarak belleği küçültmek ve üretimi hızlandırmak; bedeli ölçülmesi gereken kalite kaybıdır. | 8 |
 | Nihai tutarlılık | eventual consistency | Verinin bir süre farklı kopyalarda farklı görünebilmesi, ama sonunda aynılaşması. | 6 |
 
 ### O ve Ö
@@ -201,6 +205,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 |---|---|---|---|
 | Plan modu | plan mode | Ajanın kod değiştirmeden önce yalnız okuyup bir plan çıkardığı çalışma biçimi. | 3 |
 | Port ve adaptör | port, adapter | Port, iş mantığının dış dünyayla konuştuğu arayüzdür; adaptör o arayüzü belirli bir teknolojiyle gerçekleştirir. | 9 |
+| Prefill ve decode | prefill, decode | Bir isteğin iki aşaması: prompt'un tek seferde işlendiği, hesap gücüyle sınırlı prefill ve token'ların tek tek üretildiği, bellek bant genişliğiyle sınırlı decode. | 8 |
 | Prompt | prompt | Modele yazılan ve ondan ne istendiğini anlatan metin. | 1 |
 | Prompt enjeksiyonu | prompt injection | Modelin okuduğu metne gizlenmiş talimatla modelin asıl talimatlarını ele geçirme saldırısı. | 4 |
 
@@ -230,6 +235,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Sökülebilirlik | rippability | Bir parçanın, gereksiz kaldığında sistemin geri kalanını bozmadan kolayca çıkarılabilmesi. | 1 |
 | Spec (spesifikasyon) | spec, specification | Bir işin hedefini, bağlamını, kısıtlarını ve bitiş ölçütünü yazan tarif. | 3 |
 | Suçsuz değerlendirme | blameless postmortem | Bir olaydan sonra suçlu aramadan neyin neden olduğunu ve sistemin nasıl düzeltileceğini inceleyen toplantı. | 12 |
+| Sürekli toplu işleme | continuous batching | Çıkarım motorunun biten isteği her adımda çıkarıp bekleyeni bir sonraki adımda katması; GPU daha dolu çalışır. | 8 |
 
 ### T
 | Terim | İngilizce | Ne demek? | İlk hafta |
@@ -240,6 +246,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Teknoloji radarı | technology radar | Bir ekibin araç ve teknolojileri benimse (adopt), dene (trial), araştır (assess) ve dikkat (caution; eski adıyla beklet, hold) halkalarına yerleştirdiği harita. | 10 |
 | Temel model | foundation model | Çok geniş veriyle eğitilip pek çok farklı işe uyarlanabilen büyük model. | 7 |
 | Token | token | Modelin metni işlerken kullandığı küçük parça; ücret ve bağlam sınırı token ile ölçülür. | 7 |
+| Tokenizer | tokenizer | Metni modelin gördüğü token'lara bölen parça; her model ailesinin kendi tokenizer'ı vardır ve aynı Türkçe metin farklı tokenizer'larda farklı sayıda token tutar. | 8 |
 | Toplu işleme | batch processing | Veriyi geldikçe değil, birikince büyük parçalar hâlinde işlemek. | 8 |
 | Transaction (işlem bütünlüğü) | transaction | Birden çok veri işleminin ya hep birlikte ya da hiç gerçekleşmemesini sağlayan birim. | 11 |
 | TTFT (ilk token süresi) | time to first token | İstek gönderildikten sonra modelin ilk token'ı üretmesine kadar geçen süre. | 8 |
