@@ -42,6 +42,9 @@ Yukarıdaki yerel model `local` için geçerlidir. `site` profili internete (ngi
   (kota korunur, bildirim kanalı geçici kapanır); kabul edildi, e-posta kanalının amacı kolaylıktır, tek iletişim yolu değildir.
 
 ## Bilinçli kabul edilen riskler
+- **AI öğretmenin kapsam sınırı yalnız prompt'ta (2026-12-10, ADR-0025):** konu dışı soru, canlı veri uydurmama ve
+  kişisel tavsiye yasağı sistem prompt'unda bir yönlendirmedir, güvenlik sınırı değil. Ziyaretçi kendi anahtarıyla
+  modeli kuralların dışına çekebilir; sonuç yalnız onun ekranında kalır (modelin aracı ve yazma yetkisi yok). Kabul edildi.
 - **Hafıza/kitap notu zehirleme (dolaylı prompt injection):** AI'nin ürettiği hafıza ve
   kitap özetleri sonraki prompt'lara girer. Tek kullanıcı + ayrıcalıksız asistan bağlamında
   zarar sınırlı (yanlış yönlendirme); dosyalar `data/` altında elle düzeltilebilir/silinebilir.

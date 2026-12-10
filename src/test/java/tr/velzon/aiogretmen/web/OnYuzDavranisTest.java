@@ -866,7 +866,7 @@ class OnYuzDavranisTest {
 
     // ---------- güven sayfaları ve AI bildirimi (Faz 17.3) ----------
 
-    static final String AI_NOTU = "AI Öğretmen bir yapay zekâdır, yanılabilir. Önemli bilgiyi ders metinleriyle doğrula.";
+    static final String AI_NOTU = "AI Öğretmen bir yapay zekâdır, yanılabilir. Yalnız bu programın konularında yardım eder; borsa, haber gibi güncel bilgiye erişimi yoktur. Önemli bilgiyi ders metinleriyle doğrula.";
 
     /** Sohbet panelinde anahtar olsun olmasın her zaman görünen kısa not; sitede alt bilgide Hakkında + Gizlilik. */
     @Test

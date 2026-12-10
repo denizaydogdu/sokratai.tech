@@ -74,6 +74,9 @@ Bilmen gerekenler:
   [Gizlilik](/gizlilik) sayfasında.
 - **AI yanılabilir.** AI öğretmen bir yapay zekâ programıdır, insan değildir. Verdiği bilgiyi ders metinleriyle
   ve kendi aklınla sına.
+- **AI öğretmen yalnız bu programın konularında yardım eder.** Yazılım mimarisi, yazılım geliştirme, AI mühendisliği
+  ve ekip liderliği dışındaki sorulara (ör. borsa yorumu, gündem, spor) cevap vermez, seni derse geri çağırır. İnternete
+  ve güncel veriye (borsa, döviz kuru, haber) erişimi yoktur; yatırım, sağlık ya da hukuk konusunda kişisel tavsiye vermez.
 
 ## İçerik nereden geliyor?
 

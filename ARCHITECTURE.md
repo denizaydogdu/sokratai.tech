@@ -71,10 +71,13 @@ types → config → repo → ai → service → web
   AI bağlamı, MCP ve llms-full.txt çitin düz metin hâlini (`SahneBicimi.metinHali`) alır.
 - **İçerik ve dil (Faz 14):** `content/` tek doğruluk kaynağı (HTML dönüştürücü çalıştırılmaz). Türkçe metin
   `docs/yazim-kilavuzu.md`'ye uyar; `IcerikYazimKurallariTest` içerik, prompt ve HTML'de uzun çizgiyi (—) yakalar.
+- **AI öğretmenin kapsamı (ADR-0025):** `prompts/sistem-kimlik.st` (her AI çağrısının başı) kapsamı, canlı veri
+  uydurmamayı, kişisel tavsiye yasağını ve kuralların değişmezliğini taşır; `prompts/sokratik-sohbet.st` kapsam dışı
+  soruya tek cümle sınır + derse dönüş der. Bir yönlendirmedir, güvenlik sınırı değil (`docs/SECURITY.md`).
 - **`mcp` / `mcp-http`** (ADR-0007/0008): MCP sunucusu; `mcp-http` JWT kimlikli.
 
 ## Doğrulama
-`./mvnw verify`: 654 test (5 atlanan PostgreSQL opt-in) + ön yüz için 48 Playwright gerçek tarayıcı testi (ADR-0021).
+`./mvnw verify`: 748 test (5 atlanan PostgreSQL opt-in; ön yüz için 60 Playwright gerçek tarayıcı testi dahil, ADR-0021).
 Bu kurallar `src/test/java/tr/velzon/aiogretmen/MimariTestleri.java` (ArchUnit) ile test edilir; kural ihlali =
 build kırmızı. Sunucu tarafı CI yok: kapı, merge/push öncesi yerelde koşan `./mvnw verify` ve push öncesi sızıntı
 taraması kancasıdır (AGENTS.md "PR / commit kuralları").

@@ -234,7 +234,7 @@ class SiteOnYuzIcerikTest {
         int mesajlar = index.indexOf("id=\"chat-mesajlar\"");
         assertThat(panel).isPositive();
         assertThat(not).as("AI notu sohbet panelinde, mesaj alanından önce").isGreaterThan(panel).isLessThan(mesajlar);
-        assertThat(index).contains("AI Öğretmen bir yapay zekâdır, yanılabilir. Önemli bilgiyi ders metinleriyle doğrula.");
+        assertThat(index).contains("AI Öğretmen bir yapay zekâdır, yanılabilir. Yalnız bu programın konularında yardım eder; borsa, haber gibi güncel bilgiye erişimi yoktur. Önemli bilgiyi ders metinleriyle doğrula.");
         assertThat(index).containsPattern("<footer class=\"uygulama-alt\" data-yalniz-site hidden>")
                 .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/hakkinda\".*href=\"/gizlilik\".*</footer>")
                 .containsPattern("(?s)<noscript>.*href=\"/hakkinda\".*href=\"/gizlilik\".*</noscript>");

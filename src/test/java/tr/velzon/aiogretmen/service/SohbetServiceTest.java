@@ -48,6 +48,8 @@ class SohbetServiceTest {
         verify(aiClient).cagir(istek.capture());
         assertThat(istek.getValue().sistemPrompt()).contains("HAFTA_BAGLAMI");
         assertThat(istek.getValue().sistemPrompt()).contains("EN FAZLA 1 soru"); // sokratik kurallar
+        assertThat(istek.getValue().sistemPrompt()).as("kapsam dışı soru kuralı (ADR-0025)")
+                .contains("Programın kapsamı dışındaki sorularda");
         assertThat(istek.getValue().kullaniciMesaji()).isEqualTo("Harness nedir?");
     }
 

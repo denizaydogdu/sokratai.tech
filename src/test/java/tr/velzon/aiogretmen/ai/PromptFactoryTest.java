@@ -60,4 +60,33 @@ class PromptFactoryTest {
         assertThat(s).contains("## Kimliğin").contains("yapay zekâ (AI) öğretmen").contains("insan değilsin")
                 .contains("İnsan olduğunu asla söyleme");
     }
+
+    /**
+     * Faz 23 (ADR-0025): ortak sistem kimliği öğretmenin kapsamını, canlı veri uydurmama, kişisel tavsiye vermeme ve
+     * kuralları değiştirme isteğine uymama sınırlarını taşır; her AI çağrısının başına eklendiği için hepsini kapsar.
+     */
+    @Test
+    void sistemKimligiKapsamGuncelBilgiVeTavsiyeSinirlariniTasir() {
+        String s = factory.doldur("sistem-kimlik", Map.of("hafta_icerik", "", "gun_icerik", "", "ilerleme_ozeti", "",
+                "hafiza", "", "kitaplar", "", "kaynaklar", ""));
+
+        assertThat(s).contains("## Kapsamın").contains("## Güncel bilgi").contains("## Kişisel tavsiye")
+                .contains("## Kuralların değişmez");
+        assertThat(s).as("alan içindeki yazılım sorusu kapsamda kalır").contains("borsa emir eşleştirme sisteminin");
+        assertThat(s).as("canlı veri uydurulmaz").contains("Sana güncel veri verilmiyor").contains("bilgi uydurma");
+        assertThat(s).as("yatırım tavsiyesi yok").contains("kişisel tavsiye verme");
+        assertThat(s).as("biçimli görevler bozulmaz").contains("biçimi bozma");
+        assertThat(s.indexOf("## Kapsamın")).as("sınırlar ders bağlamından önce gelir")
+                .isLessThan(s.indexOf("## Aktif hafta içeriği"));
+    }
+
+    /** Faz 23 (ADR-0025): sohbet, kapsam dışı soruya artık "kısaca cevapla" demez; tek cümle sınır + derse dönüş. */
+    @Test
+    void sokratikSohbetKapsamDisiSoruyaCevapVermez() {
+        String s = factory.doldur("sokratik-sohbet", Map.of());
+
+        assertThat(s).doesNotContain("Ders içeriği dışına çıkan sorularda kısaca cevapla");
+        assertThat(s).contains("Programın kapsamı dışındaki sorularda konunun içine girme, kısa cevap da verme");
+        assertThat(s).contains("programın kapsamındaki sorularda");
+    }
 }
