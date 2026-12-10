@@ -45,3 +45,13 @@ Her alt faz ayrı commit'tir (`[faz-22] ...`). Her birinin sonunda yazım ve sah
 
 Her alt faz sonunda: `./mvnw -Dtest='IcerikYazimKurallariTest,SahneIcerikTest,SiteAcikDersSayfalariTest' test`,
 farkın örneklemle gözden geçirilmesi (anlam kayması var mı), sonra commit.
+
+## Kaynak metinleri için ek kurallar (22.4–22.7)
+
+- Metinler çoğunlukla İngilizce kaynaklardan uyarlanmıştır: ```svg diyagramları, öz-sınav, satıcı iddiasına şerh ve
+  frontmatter (`kutuphane:`, `etiketler`) olduğu gibi kalır. Yalnız dil düzeltilir; teknik iddia, sayı, alıntının
+  anlamı, atıf ve kaynak bağlantısı değişmez.
+- Türkçesi verilmemiş İngilizce alıntının altına "(Türkçesi: …)" eklenir (okur İngilizce bilmiyor).
+- İç atıflar (§ numarası, başka metin, hafta/gün) hedef dosya açılarak doğrulanır.
+- SVG'de yalnız `<text>` içeriği düzeltilebilir; `&` yalnız `&amp; &lt; &gt; &quot; &#39;` biçiminde.
+- Rapor sonunda yalnız kullanıcının karar vermesi gereken gerçek içerik tutarsızlıkları listelenir (salt üslup notu değil).
