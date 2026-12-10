@@ -16,9 +16,9 @@ Kod için testin ne olduğunu biliyorsun: kırmızı yanar ve neyin yanlış old
 - **AI-as-judge (yargılayan model):** Bir çıktıyı, **ikinci bir modelin** rubriğe göre puanlaması. Kritik olan model değil, **rubriktir**: rubrik yoksa judge (hakem model) yalnız kanaat bildirir.
 - **Yayın öncesi (offline) ölçüm:** Altın küme üzerinde, kullanıcıya çıkmadan yapılan ölçüm. **Canlı (online) ölçüm:** gerçek kullanıcı davranışından gelen sinyal: cevap kopyalandı mı, kullanıcı soruyu tekrar sordu mu, başparmak yukarı/aşağı. İkisi birbirinin yerine geçmez: offline hızlı ve kontrollüdür ama gerçek kullanımı temsil etmeyebilir; online gerçektir ama yavaş, gürültülü ve zarar oluştuktan sonra gelir.
 
-Sınav kağıdını öğrencinin kendisi okumaz. Kağıdı, elinde rubrik olan **başka biri** okur. "Bu cevap iyi mi?" diye sorarsan herkes kendi cevabına iyi der; "gerekçe var mı, 0-20 puan" diye sorarsan cevap ölçülebilir hâle gelir.
+Sınav kâğıdını öğrencinin kendisi okumaz. Kâğıdı, elinde rubrik olan **başka biri** okur. "Bu cevap iyi mi?" diye sorarsan herkes kendi cevabına iyi der; "gerekçe var mı, 0-20 puan" diye sorarsan cevap ölçülebilir hâle gelir.
 
-Judge kurulumunun dört parçası: **girdi** (değerlendirilecek çıktı + görev), **rubrik**, **judge** (üreten modelden bağımsız bir çağrı, ideal olarak farklı model), **çıktı** (madde madde puan + **gerekçe**; yalnız sayı isteme).
+Judge kurulumunun dört parçası var: **girdi** (değerlendirilecek çıktı + görev), **rubrik**, **judge** (üreten modelden bağımsız bir çağrı, ideal olarak farklı model), **çıktı** (madde madde puan + **gerekçe**; yalnız sayı isteme).
 
 ### Somut örnek
 Örnek: AI Öğretmen'den sohbette bir günün dersini özetlemesini istediğini düşün. Bu "gün özeti" için 5 maddelik rubrik (her biri 0-20, toplam 100):

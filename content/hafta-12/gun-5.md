@@ -11,7 +11,7 @@ Bugün 12 haftanın tüm ipliklerini tek bir projede toplamayı ve son bir lider
 
 ### Temel kavramlar
 - **Capstone:** Ayrı ayrı öğrenilen becerilerin tek bir gerçek problem üzerinde birleştirildiği bitirme projesi. Yeni bir konu öğretmez; öğrendiklerinin **birlikte** çalıştığını gösterir.
-- **Zincir:** Gerçek bir iş problemi al ve şu adımları sırayla işlet: **spec yaz** (Hafta 3 + Spesifikasyon Şablonu) → **mimari karar ver ve ADR yaz** (Hafta 2 + Hafta 5 trade-off dili) → **ajanla uygula** (sen yönlendirirsin, ajan uygular; Hafta 1) → **incele ve mühürle**: Code-Review Kontrol Listesi + fitness function/ArchUnit (Gün 3 + Hafta 4/9) → **docs/'u güncelle** (Hafta 2).
+- **Zincir:** Gerçek bir iş problemi al ve şu adımları sırayla işlet: **spec yaz** (Hafta 3 + Spesifikasyon Şablonu) → **mimari karar ver ve ADR yaz** (Hafta 2 + Hafta 5 trade-off dili) → **ajanla uygula** (sen yönlendirirsin, ajan uygular; Hafta 1) → **incele ve mühürle**: Code-Review Kontrol Listesi + fitness function/ArchUnit (Gün 3 + Hafta 4, 5 ve 9) → **docs/'u güncelle** (Hafta 2).
 - **Teknik borç (technical debt):** Bugün hızlı gitmek için bilinçli seçilen kısayolun, ileride faiziyle ödenmesi. Krediye benzer: borç almak kötü değildir, **faizini görmemek** kötüdür. Faiz burada "her yeni özellik biraz daha yavaş çıkıyor" şeklinde ödenir.
 - **İş etkisine tercüme:** Yöneticiler "kod karmaşık" cümlesiyle karar veremez. Aynı gerçeği ölçülebilir sonuçlara çevirmek gerekir: teslim süresi, arıza sıklığı, arızadan dönüş süresi, harcanan adam-gün, kaybedilen gelir. Teknik borcu **sayıyla** anlatamıyorsan, o borç bütçe almaz.
 - **Kararın geri alınabilirliği:** Kolay geri alınan kararı hızlı ver; geri alınamayan kararı yavaşlat, danış (Hafta 10) ve yaz. Capstone sunumunda bu ayrımı gösterebilmek, kıdemli mimarı acemiden ayıran şeydir.
@@ -55,7 +55,7 @@ Sunumunu 15 dakikaya sığdırmak için üç soruyu cevaplayacak biçimde kur: n
       pratiği: 12 haftanın kalıcılığını yeniden okuma değil, hatırlama sağlar)
   > Final quiz'inde yanlış yaptığım konu: ATAM'da hassas nokta ile ödünleşim noktası farkı
   > Tekrar isteğim: "1-11. haftalardan karışık 10 soru sor, cevabı ben yazayım, sonra düzelt"
-  > Hatırlayamadıklarım: Hafta 4 fitness function, Hafta 7 sınırda ayrıştırma; bunları yeniden soracağım
+  > Hatırlayamadıklarım: Hafta 5 fitness function, Hafta 7 sınırda ayrıştırma; bunları yeniden soracağım
 - [ ] Programı bitirdin. Şimdi harness'ini her yeni modelde gözden geçirmeyi unutma 🏗️
   > Yeni model çıkınca AGENTS.md'deki kuralları tek tek oku, artık gereksiz olanı sil
   > Aynı 3 görevi (sipariş ucu, migration, retry) yeni modelle yeniden yaptır, testlerin sonucunu karşılaştır

@@ -24,7 +24,7 @@ Ayrımı tek satırda tut: **bilgi eksikse RAG, davranış eksikse fine-tune.** 
 
 Karşılığında ödediğin bedel **bakımdır**: temel model yeni sürüme geçtiğinde ince ayarını yeniden yapmak zorunda kalırsın, elinde ayrı bir eğitim verisi hattı ve ayrı bir sürüm yönetimi olur. Yani fine-tune bir seferlik iş değil, **süregiden bir yükümlülüktür.**
 
-Fine-tune'a geçmeden önce üç kapı: (1) Prompt ve few-shot gerçekten denendi mi, ölçülerek mi elendi? (2) Eksik olan şey bilgi değil, davranış mı (bilgiyse dur, cevap RAG)? (3) Elinde en az birkaç yüz, tercihen binlerce temiz örnek ve bunları güncel tutacak biri var mı? Üçüne de "evet" diyemiyorsan cevap hayırdır.
+Fine-tune'a geçmeden önce üç kapıdan geç: (1) Prompt ve few-shot gerçekten denendi mi, ölçülerek mi elendi? (2) Eksik olan şey bilgi değil, davranış mı (bilgiyse dur, cevap RAG)? (3) Elinde en az birkaç yüz, tercihen binlerce temiz örnek ve bunları güncel tutacak biri var mı? Üçüne de "evet" diyemiyorsan cevap hayırdır.
 
 ### Somut örnek
 Bu projede AI Öğretmen'in çok belirgin bir üslubu var: Türkçe konuşur, teknik terimlerin İngilizcesini parantezle verir, sokratik sorular sorar. Bu tam da bir "davranış/üslup" ihtiyacı, yani fine-tune adayı gibi görünür. Ama fine-tune yapılmadı; davranış `prompts/sistem-kimlik.st` ve `prompts/sokratik-sohbet.st` dosyalarındaki **düz metin talimatlarla** kuruldu. Sebebi net: üslup henüz oturmadı, prompt dosyaları hâlâ ara ara düzeltiliyor. Prompt'ta düzeltmek bir dosya değişikliği; fine-tune'da düzeltmek yeni bir eğitim turu demek. Öğrencinin kitap notlarına erişimi ise (yalnız yerel modda) bilgi ihtiyacı olduğu için RAG ile çözüldü (ADR-0005).

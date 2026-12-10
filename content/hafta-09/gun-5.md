@@ -7,7 +7,7 @@ baslik: "Mini uygulama + quiz"
 ## Ders
 
 ### Bugün ne öğreneceksin?
-Bugün okuduğunu ele alıp **çalışan koda** çevireceksin. Küçük bir use-case'i (kitabın buckpal örneğindeki gibi bir "para transferi") baştan sona hexagonal iskelede kuracaksın. Asıl öğreneceğin şey ise şu: mimari kararları sen verirsin, kodu ajan yazabilir. Bu iki işi birbirine karıştırmamak, ajanla çalışmada bütün farkı yaratır.
+Bugün okuduğunu ele alıp **çalışan koda** çevireceksin. Küçük bir use-case'i (kitabın buckpal örneğindeki gibi bir "para transferi") baştan sona hexagonal iskelede kuracaksın. Asıl öğreneceğin şey ise şu: mimari kararları sen verirsin, kodu ajan yazabilir. Bu iki işi birbirine karıştırmamak, ajanla çalışmada asıl farkı yaratır.
 
 ### Temel kavramlar
 - **Use-case (kullanım senaryosu):** kullanıcının sistemden istediği tek bir iş: "para transfer et", "quizi tamamla". Hexagonal'da her use-case bir incoming port'a karşılık gelir.

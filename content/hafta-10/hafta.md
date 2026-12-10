@@ -11,14 +11,14 @@ kaynak: "Kitap: Facilitating Software Architecture (Harmel-Law, O'Reilly 2024): 
 - [x] Etkilenenlere ve uzmanlara danışmak
 - [ ] En kıdemli mimarın onayını almak
 - [ ] Alınan tavsiyelerin hepsini uygulamak
-> Açıklama: Zorunlu olan danışmadır, uymak değil: karar veren, karardan etkilenenleri ve konunun uzmanlarını samimiyetle dinler, son sözü yine kendisi söyler. Oy/onay arayan şıklar süreci konsensüse çevirir; Advice Process tam olarak bunu reddeder.
+> Açıklama: Zorunlu olan danışmadır, uymak değil: karar veren, karardan etkilenenleri ve konunun uzmanlarını samimiyetle dinler, son sözü yine kendisi söyler. Oy toplamak süreci konsensüse, kıdemli mimarın onayını beklemek ise merkezî onaya çevirir; Advice Process ikisini de reddeder.
 
 ### S2: Advice Process ile verilen bir karar sonradan yanlış çıkarsa ne yapılır?
 - [ ] Danışılan uzmanlar sonuçtan sorumlu tutulur
 - [ ] Karar dokunulmazdır, sonuna kadar taşınır
 - [x] Karar yenilenir ve ADR güncellenir
 - [ ] Karar yetkisi baş mimara geri alınır
-> Açıklama: Kararlar kalıcı değil tarihlidir; bağlam değişince eski ADR "superseded" (yerine geçildi) işaretlenir ve yeni bir kayıt açılır. Danışanı suçlamak ya da yetkiyi geri toplamak, bir daha kimsenin karar vermemesine yol açar.
+> Açıklama: Kararlar kalıcı değil tarihlidir; bağlam değişince eski ADR "superseded" (yerine geçildi) işaretlenir ve yeni bir kayıt açılır. Danışılan uzmanları suçlamak ya da yetkiyi geri toplamak, bir daha kimsenin karar vermemesine yol açar.
 
 ### S3: Architecture Advice Forum'un temel amacı nedir?
 - [ ] Kararları oylayarak resmen onaylamak

@@ -26,7 +26,7 @@ Bu üçüncü soru bir tuzaktır ve **Hafta 11'e** bağlanır: çevrimdışı ç
 Yalnız çalışıyorsan **solo kata protokolü**: AI öğretmen önce Moderatör'ü (müşteri) oynar, sonra çapraz sorgucuyu. Beş adım: gereksinim sorgusu → taslak tasarım → AI'a savunma → ATAM-lite (fayda ağacı + riskler) → C4 çizimi. Ayrıntı "Mimari Değerlendirme ve Kata Pratiği" kaynağındadır.
 
 ### Sık yapılan hata
-Üç tuzak: (1) **Soru sormadan çizmeye başlamak.** Kata'nın asıl sınavı sorulardır, çizim sonra gelir. (2) **Tek atışta bitirmek.** Kata seri hâlinde yapılır; ikinci turda aynı RFP'yi farklı bir kısıtla ("bütçe yarıya indi") çözmek en öğretici andır. (3) **Modaya uymak.** "Mikroservis + Kafka" demek kolaydır; ama 400 şubelik bir eczanenin operasyon ekibi yoksa bu mimari bir yüke dönüşür. Savunamadığın mimari, yanlış mimaridir.
+Üç tuzak: (1) **Soru sormadan çizmeye başlamak.** Kata'nın asıl sınavı sorulardır, çizim sonra gelir. (2) **Tek atışta bitirmek.** Kata seri hâlinde yapılır; ikinci turda aynı RFP'yi farklı bir kısıtla ("bütçe yarıya indi") çözmek en öğretici andır. (3) **Modaya uymak.** "Mikroservis + Kafka" demek kolaydır; ama 400 şubelik bir eczane zincirinin operasyon ekibi yoksa bu mimari bir yüke dönüşür. Savunamadığın mimari, yanlış mimaridir.
 
 ### Görevlere geçmeden önce
 Kata'ya girerken tek hedef koy: **kararını değil, kararının gerekçesini savunmak.** Bir junior'a en hızlı öğreteceğin şey doğru cevap değil, doğru soruların sırasıdır.

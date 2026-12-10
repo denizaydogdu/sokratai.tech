@@ -19,7 +19,7 @@ Ajanlar için kural değişmez, sadece süreç somutlaşır. Ajanın önerdiği 
 Bir de şu asimetriyi unutma: ajan çok hızlı üretir, ama bağlamı senin kadar taşımaz. Bu yüzden hızın karşılığında **makinenin denetlediği bir sınır** koyarsın: Hafta 9'da yazdığın ArchUnit kuralları, ajanın danışmadan verdiği ve bu kuralları çiğneyen bir kararı kırmızı yanan bir build ile durdurur. Yönetişimin ajan çağındaki hâli budur: insan için yazılı süreç, makine için çalışan kural.
 
 ### Somut örnek (bu proje)
-Bu proje tam olarak bu üç katmanla yürür. **Yazılı süreç:** yeni bağımlılık eklenmeden önce `docs/adr/` altına ADR açılır; ekleyen ajan da olsa kural aynıdır. **Çalışan kural:** `MimariTestleri` içindeki `claude_yalniz_ai_paketinden` ve `mcp_llmsiz` kuralları, "LLM çağrısı yalnız `ai/` paketinden" ve "MCP katmanı LLM'siz kalır" kararlarını testle denetlenen kurallara çevirir; ADR-0009'un başlığı da bunu söyler: "MCP LLM-siz mührünün mekanikleştirilmesi". **Hafıza:** ADR-0005 gibi kayıtlar kararın ne zaman supersede edileceğini önceden söyler. Sonuç: karar insana ait, uygulama ajana açık, sınır makineye emanet.
+Bu proje tam olarak şu üç katmanla yürür. **Yazılı süreç:** yeni bağımlılık eklenmeden önce `docs/adr/` altına ADR açılır; ekleyen ajan da olsa kural aynıdır. **Çalışan kural:** `MimariTestleri` içindeki `claude_yalniz_ai_paketinden` ve `mcp_llmsiz` kuralları, "LLM çağrısı yalnız `ai/` paketinden" ve "MCP katmanı LLM'siz kalır" kararlarını testle denetlenen kurallara çevirir; ADR-0009'un başlığı da bunu söyler: "MCP LLM-siz mührünün mekanikleştirilmesi". **Hafıza:** ADR-0005 gibi kayıtlar kararın ne zaman supersede edileceğini önceden söyler. Sonuç: karar insana ait, uygulama ajana açık, sınır makineye emanet.
 
 ### Sık yapılan hata
 En yaygın hata, ajanın çıktısını "karar verilmiş" saymaktır: kod çalışıyorsa tartışma kapanmış gibi gelir, oysa hiç kimseye danışılmamıştır. İkincisi, ajana yasak listesi vermek yerine her seferinde hatırlatmak. Hatırlatma unutulur, test unutulmaz. Üçüncüsü, hizalamayı abartmak: her küçük seçim için forum ve ADR isteyen ekip, iki hafta sonra ikisini de bırakır. Asgari yeterli hizalama, "geri dönmesi pahalı olan" kararlara odaklanmak demektir.
@@ -30,7 +30,7 @@ Beş maddeni yazarken şu iskeleti kullan: (1) ajanın önerisini karar olarak a
 **Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Ajan Mimarisi Desenleri** metninin §5 "Tekli ajandan çoklu ajana: ne zaman ve hangi parçalarla" ve §7 "Çoklu ajan hata taksonomisi ve doğrulama" bölümleri, bugünkü hizalama sorusunu ajanların kendi arasına taşır. §7'deki MAST taksonomisine göre çoklu ajan hatalarının en büyük payı tanım (spec) sorunlarıdır: rol belirsizliği, eksik görev tanımı, örtük başarı ölçütü. Yani bugünkü "kararı adlandır, kaydet, teste dönüştür" disiplini olmadan ajan sayısını artırmak yalnız yanlışı hızlandırır. Quiz için şart değil; merak edersen oku.
 
 ## Görevler
-- [ ] 'Ajanın verdiği mimari kararı advice process'ten nasıl geçiririm' 5 madde
+- [ ] 'Ajanın önerdiği mimari kararı advice process'ten nasıl geçiririm' sorusunu 5 maddede yaz
   > 1) Ajan "siparişleri Redis'te önbelleğe alalım" dedi: bunu mimari karar olarak adlandırırım
   > 2) Etkilenen (nöbet ekibi) ve uzman (Redis işletmiş arkadaş) listesini çıkarır, onlara danışırım
   > 3) Radara bakarım: Redis Assess halkasında, üretime girmeden önce Trial'a alınması gerekir

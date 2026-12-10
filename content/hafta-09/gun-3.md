@@ -11,7 +11,7 @@ Dün port ve adapter'ı kurduk. Bugün sıra o sınırdan **verinin nasıl geçt
 
 ### Temel kavramlar
 - **Eşleme (mapping):** bir verinin bir şekilden başka bir şekle çevrilmesi. Örneğin dışarıdan gelen JSON'daki `{"tutar": "150.75"}` metnini, domain'in beklediği `Para` nesnesine (kuruş cinsinden `15075`) dönüştürmek.
-- **Sınır (boundary):** dış dünya ile domain'in temas ettiği yer, yani adapter. Hafta 7'de gördüğün "Sınırda ayrıştır (parse et)" ilkesi (dışarıdan gelen ham veriyi sınırda bir kez güvenli bir tipe çevir) tam olarak burada uygulanır: ham veri buraya kadar gelir, içeri **çevrilmiş** ve doğrulanmış hâlde girer.
+- **Sınır (boundary):** dış dünya ile domain'in temas ettiği yer, yani adapter. Hafta 7'de gördüğün "Parse, don't validate" (doğrulamakla yetinme, ayrıştır) ilkesi (dışarıdan gelen ham veriyi sınırda bir kez güvenli bir tipe çevir) tam olarak burada uygulanır: ham veri buraya kadar gelir, içeri **çevrilmiş** ve doğrulanmış hâlde girer.
 - **Model:** veriyi tutan sınıf. Aynı kavramın üç ayrı modeli olabilir: web modeli (JSON'a uygun), domain modeli (iş kurallarına uygun), persistence modeli (tabloya uygun).
 
 Dört strateji, en ucuzdan en pahalıya:

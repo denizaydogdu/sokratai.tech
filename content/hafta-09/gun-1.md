@@ -13,7 +13,7 @@ Bugün tek bir soruyu cevaplayacaksın: bir programın parçaları hangi sırayl
 - **Mimari:** kodun nereye yazılacağını önceden belirleyen kurallar toplamı. Bina planı gibidir: her tuğlayı tek tek düşünmezsin, plan söyler.
 - **Katman (layer):** benzer işi yapan sınıfların oluşturduğu şerit. Klasik dizilim: web (dış dünyayla konuşan) → iş mantığı (service) → veri erişimi (repository) → veritabanı.
 - **Bağımlılık (dependency):** A sınıfı B'yi kullanıyorsa (`import` ediyor, çağırıyorsa) A, B'ye bağımlıdır; ok A'dan B'ye gider. B değişirse A kırılabilir, tersi geçerli değildir. Mimarideki en önemli soru budur: **oklar hangi yöne bakıyor?**
-- **Alan (domain):** yazılımın gerçekten değerli kısmı, yani iş kuralları. "Bakiyeden fazlasını transfer edemezsin", "quiz sonucu eşiği geçerse hafta tamamlanır". Domain, hiçbir teknoloji seçilmeden de düşünülebilen kısımdır.
+- **Alan (domain):** yazılımın gerçekten değerli kısmı, yani iş kuralları. Örnek: "Bakiyeden fazlasını transfer edemezsin", "quiz sonucu eşiği geçerse hafta tamamlanır". Domain, hiçbir teknoloji seçilmeden de düşünülebilen kısımdır.
 - **Hexagonal (altıgen) mimari:** domain'i merkeze koyan, veritabanını/HTTP'yi/e-postayı merkeze *takılan parçalar* olarak gören yaklaşım. Asıl adı "ports & adapters"tır; altıgen çizimi rastlantısaldır, kenar sayısının bir anlamı yoktur.
 
 ### Somut örnek (bu proje)
@@ -31,7 +31,7 @@ Elinde iki soru olsun: (1) bu kod parçası veritabanı olmadan çalıştırıl�
 
 ## Görevler
 - [ ] İlk bölümleri oku
-- [ ] Kendi kod tabanında 'domain'e sızmış altyapı' 2 örneği bul
+- [ ] Kendi kod tabanında 'domain'e sızmış altyapı'ya 2 örnek bul
   > 1) SiparisService iş kuralını JPA'nın SiparisEntity nesnesi üzerinde çalıştırıyor; kural tablonun şekline bağlı
   > 2) "Stok yeterli mi?" kuralı StokRepository'deki bir SQL sorgusunun WHERE koşulunda yaşıyor
   > İkisi de veritabanı olmadan test edilemiyor; ikincisini okumak için SQL okumak gerekiyor

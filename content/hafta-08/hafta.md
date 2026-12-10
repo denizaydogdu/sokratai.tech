@@ -23,7 +23,7 @@ kaynak: "Kitap: AI Engineering (Huyen), ikinci yarı"
 ### S3: AI-as-judge (modelin hakem olarak puanlaması) yaklaşımının bilinen tuzağı hangisidir?
 - [ ] Her çalıştırmada birebir aynı puanı verip hiç sapmaması
 - [ ] Yalnızca tek doğrulu, kapalı uçlu soruları puanlayabilmesi
-- [ ] Değerlendirme maliyetini insanlı incelemenin üstüne çıkarması
+- [ ] Değerlendirme maliyetini insan incelemesinin üstüne çıkarması
 - [x] Önce gelen cevabı ve kendi üslubuna benzeyeni kayırması
 > Açıklama: Yargılayan da bir modeldir; yanlılıkları vardır. En bilinen ikisi pozisyon yanlılığı (önce sunulan cevaba yüksek puan vermek) ve kendi üslubuna benzeyen cevabı kayırmak. Azaltma yolu: net rubrik, her puana gerekçe zorunluluğu, üreten ile yargılayanın ayrı çağrılar olması ve aynı çifti sıra değiştirilerek ikinci kez sormak.
 

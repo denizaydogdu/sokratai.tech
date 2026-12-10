@@ -36,7 +36,7 @@ Karşılaştırma tablonu dört sütunla kur: **kalite (kendi örneklerinde), ge
 ## Görevler
 - [ ] İlgili bölümü oku
 - [ ] Bir iş senaryon için 2 model adayını maliyet/gecikme/kalite tablosuyla karşılaştır
-  > Senaryo: iade mesajını 5 kategoriye ayırmak. Ödün veremeyeceğim şey kalite; gecikme ikinci planda.
+  > Senaryo: iade mesajını 5 kategoriye ayırmak. Ödün veremeyeceğim şey müşteri metninin dışarı çıkmaması; kalite yüksek kalmalı, gecikme ikinci planda.
   > Model A (büyük, kapalı): kendi 30 örneğimde 28 doğru, ~2 sn; 1000 istekte B'den pahalı; risk: müşteri metni dışarı çıkar.
   > Model B (küçük, açık, kendi sunucumuzda): 27 doğru, ~1 sn; istek başı ucuz; risk: sunucu ve sürüm bakımı bizde.
   > B'yi seçiyorum, çünkü kendi 30 örneğimde A ile neredeyse aynı kalitede ve veri içeride kalıyor; A'ya geçiş bir ayar değişikliği.

@@ -25,7 +25,7 @@ Ortak iplik tek cümlede: **hazır modeli al, disiplinli adapte et, sıkı değe
 Bu haftayı bu projenin kendisi üzerinden okuyabilirsin: model seçimi ayar dosyasında ve iki kademeli, prompt'lar `prompts/` altında ayrı dosyalarda sürümleniyor, ders içeriği `content/` altından prompt'a ekleniyor, quiz üretimi gibi yapılandırılmış çıktılar ise (yerel modda) serbest metin olarak kabul edilmeden ayrıştırılıyor. Yani dört günün dördü de tek bir uygulamada aynı anda çalışıyor. Özetini yazarken örneklerini buradan seçmen, kavramları havada kalmaktan kurtarır.
 
 ### Sık yapılan hata
-- **Özeti kopyalayarak yazmak.** Metne bakarak yazılan özet öğrenmez; kapat, yaz, sonra karşılaştır.
+- **Özeti kopyalayarak yazmak.** Metne bakarak yazılan özet sana bir şey öğretmez; kapat, yaz, sonra karşılaştır.
 - **Özeti tanımlar listesine çevirmek.** Değerli olan tanım değil, **bağlantı**: "model seçimi neden prompt disiplinini etkiler?" gibi cümleler kur.
 - **Quiz'i "kaç doğru yaptım" diye çözmek.** Amaç puan değil; yanlış yaptığın soru, haftanın hangi gününe geri dönmen gerektiğini söyleyen tek işarettir.
 - **Şıkkı eleyerek bulup geçmek.** Doğru cevabı işaretledikten sonra, diğer üç şıkkın **neden yanlış** olduğunu da bir cümleyle söyle.
@@ -36,7 +36,7 @@ Bu haftayı bu projenin kendisi üzerinden okuyabilirsin: model seçimi ayar dos
 ## Görevler
 - [ ] Yarım sayfalık özet yaz
   > Gün 1: Model kiraladığım bir bileşen; kötü talimatı prompt, eksik bilgiyi RAG, yanlış davranışı fine-tune çözer.
-  > Gün 2: Model seçimi kalite, gecikme ve maliyet arasında bir takas; kararı lider tablosu değil kendi örnek kümem verir.
+  > Gün 2: Model seçimi kalite, gecikme ve maliyet arasında bir ödünleşim; kararı lider tablosu değil kendi örnek kümem verir.
   > Gün 3: Prompt koddur: dosyada durur, sürümlenir, değişince aynı örneklerle yeniden sınanır.
   > Gün 4: Uydurma, tasarımın yan ürünü; savunma katmanlarının sayısını yanlış cevabın maliyeti belirler.
   > Ana fikir: hazır modeli al, disiplinle adapte et, ölç. Bu hafta: koda gömülü iade prompt'unu prompts/ altına taşıyacağım.

@@ -7,7 +7,7 @@ baslik: "Halüsinasyon ve savunma hatları"
 ## Ders
 
 ### Bugün ne öğreneceksin?
-Bugün haftanın en tehlikeli konusu: model **emin bir üslupla yanlış** söylediğinde ne olur. Günün sonunda halüsinasyonun neden bir "arıza" değil, modelin çalışma biçiminin doğal sonucu olduğunu anlayacak; riske göre kaç savunma katmanı koyacağına karar verebileceksin.
+Bugün haftanın en tehlikeli konusundayız: model **emin bir üslupla yanlış** söylediğinde ne olur? Günün sonunda halüsinasyonun neden bir "arıza" değil, modelin çalışma biçiminin doğal sonucu olduğunu anlayacak ve riske göre kaç savunma katmanı koyacağına karar verebileceksin.
 
 ### Temel kavramlar
 - **Halüsinasyon (uydurma):** Modelin, gerçekte var olmayan bir bilgiyi akıcı ve kendinden emin biçimde üretmesi. Olmayan bir kanun maddesi, var olmayan bir kütüphane fonksiyonu, uydurulmuş bir kaynak.
@@ -129,7 +129,7 @@ onek: savunma
 Buradaki disiplin yeni değil: Hafta 4'te öğrendiğin "sunucu tarafı girdi doğrulama" kuralının (dışarıdan gelen veriyi sunucuda kontrol et) AI çıktısına uygulanmış hâli. Hafta 1'deki OpenAI kaynağı aynı fikri "veriyi sınırda parse et" diye söyler. Model çıktısı, dışarıdan gelen bir kullanıcı girdisiyle aynı güven seviyesinde, yani **güvenilmez** kabul edilir. "Parse, don't validate" (doğrulamakla yetinme, ayrıştır) ilkesi de burada işler: gelen metni sınırda güvenli bir tipe dönüştür, sisteme serbest metin olarak sızmasın.
 
 ### Somut örnek
-Bu projede AI Öğretmen sana ders anlatırken modelin eğitimde öğrendiklerinden değil, `content/` altındaki hafta metinlerinden ve `content/kaynaklar/` altındaki Türkçe çalışma notlarından besleniyor: bu metinler prompt'a eklenir ve sistem kimliğinde "bu kaynaklara dayan" talimatı vardır. Bir de sistemin doğrulama katmanı var (yerel modda; sitede AI ile quiz üretimi kapalı): quiz üretimi serbest metin olarak kabul edilmez, beklenen biçimde ayrıştırılır. Biçim tutmazsa çıktı reddedilir ve öğrenciye bozuk soru gitmez.
+Bu projede AI Öğretmen sana ders anlatırken modelin eğitimde öğrendiklerinden değil, `content/` altındaki hafta metinlerinden ve `content/kaynaklar/` altındaki Türkçe çalışma notlarından besleniyor: bu metinler prompt'a eklenir ve sistem kimliğinde "bu kaynaklara dayan" talimatı vardır. Bir de sistemin doğrulama katmanı var (yerel modda; sitede AI ile quiz üretimi kapalı): üretilen quiz serbest metin olarak kabul edilmez, beklenen biçimde ayrıştırılır. Biçim tutmazsa çıktı reddedilir ve öğrenciye bozuk soru gitmez.
 
 ### Sık yapılan hata
 - **"RAG halüsinasyonu bitirir" sanmak.** Bitirmez, **azaltır.** Yanlış belge getirilirse model yanlış belgeye sadık kalarak yine yanlış cevap verir; ayrıca doğru belgeyi yanlış yorumlayabilir. RAG'ın asıl kazancı, cevabın **kaynağının gösterilebilmesi** ve hatanın izlenebilir hâle gelmesidir.
@@ -142,7 +142,7 @@ Görevde sınıflandırma yaparken şu cümleyi tamamla: *"Bu özellik yanlış 
 
 ## Görevler
 - [ ] İlgili bölümü oku
-- [ ] Kendi AI özelliğinde 'yanlış cevabın maliyeti'ni sınıflandır (düşük/orta/felaket) ve savunma kat sayısını buna göre belirle
+- [ ] Kendi AI özelliğinde 'yanlış cevabın maliyeti'ni sınıflandır (düşük/orta/felaket) ve savunma katmanı sayısını buna göre belirle
   > Özellik: iade mesajına yanıt taslağı. Yanlışsa müşteriye yanlış iade koşulu gider; bunu ancak müşteri şikâyet edince fark ederiz.
   > Sınıf: orta (itibar kaybı ve ek destek yükü). Savunma 3 katman:
   > 1) Prompt kuralı: politikada yoksa "bilgi yok" de. 2) İade politikası metnine dayandırma ve kaynak gösterme.

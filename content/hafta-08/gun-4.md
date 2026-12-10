@@ -103,7 +103,7 @@ onek: maliyet
 7. **Eşik aşıldı:** Yalnız sonucu yetersiz ya da riskli işler güçlü (pahalı) modele yükselir. Bu projede eşik yok: model işin türüne göre baştan seçilir (ADR-0003).
 ```
 
-Maliyeti düşürmenin sırası da bir merdivendir: (1) **daha az token gönder**: prompt'u kısalt, gereksiz belgeyi ekleme, geçmişi sınırla; (2) **tekrar edeni önbelleğe al**; (3) **kolay işleri ucuz modele indir**; (4) **acelesi olmayanı topluya al**. Kaliteyi bozmadan en çok kazandıran neredeyse hep birincisidir, çünkü şişmiş bağlam hem maliyeti artırır hem doğruluğu düşürür.
+Maliyeti düşürmenin sırası da bir merdivendir: (1) **daha az token gönder**: prompt'u kısalt, gereksiz belgeyi ekleme, geçmişi sınırla; (2) **tekrar edeni önbelleğe al**; (3) **kolay işleri ucuz modele indir**; (4) **acelesi olmayanı toplu işlemeye ver**. Kaliteyi bozmadan en çok kazandıran neredeyse hep birincisidir, çünkü şişmiş bağlam hem maliyeti artırır hem doğruluğu düşürür.
 
 "Her isteğe en pahalı model" bir anti-pattern'dir (yaygın ama kötü bir uygulama): gereksiz maliyet, gereksiz gecikme ve (kimsenin beklemediği biçimde) bazen daha kötü kullanıcı deneyimi getirir, çünkü kullanıcı yavaş mükemmel cevap yerine hızlı yeterli cevabı tercih eder.
 
@@ -119,7 +119,7 @@ Bu projede kademelemenin en basit hâli kurulu: model işin türüne göre başt
 - **Maliyeti, kaliteyi ölçmeden düşürmek.** Ucuz modele inerken altın kümeni (dünkü ders) koşturmazsan, tasarrufun kaliteye ne kadar mal olduğunu bilemezsin.
 
 ### Görevlere geçmeden önce
-Görevde bir iş akışı seç ve adımlarını tek tek yaz. Her adım için üç soru: bu adım **kullanıcıyı bekletiyor mu**, çıktısı **başka bir adım tarafından mı** tüketiliyor ve yanlış olursa **fark edilir mi**? Kullanıcıyı bekletmeyen, çıktısı makineye giden ve hatası sonraki adımda yakalanan adımlar, ucuz modele inmek için en güvenli adaylardır.
+Görevde bir iş akışı seç ve adımlarını tek tek yaz. Her adım için üç soru sor: bu adım **kullanıcıyı bekletiyor mu**, çıktısı **başka bir adım tarafından mı** tüketiliyor ve yanlış olursa **fark edilir mi**? Kullanıcıyı bekletmeyen, çıktısı makineye giden ve hatası sonraki adımda yakalanan adımlar, ucuz modele inmek için en güvenli adaylardır.
 
 **Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Canlıda LLM** metninin §1 "Gecikmenin anatomisi: TTFT, TPOT, uçtan uca", §2 "Goodput: SLO'yu birden çok kısıtla yazmak" ve §3 "Yük testi: tek prompt'u tekrarlama tuzağı" bölümleri, bugünkü "gecikmenin iki yüzü"nü ölçülebilir hâle getirir: ilk kelimenin gelme süresi TTFT (time to first token), sonraki her kelimenin süresi TPOT (time per output token) olur. Hangisi baskınsa, neye müdahale edeceğini (prompt'u kırpmak mı, çıktıyı sınırlamak mı) o belirler. §3 ise bugünkü önbelleğin yük testinde nasıl yanılttığını anlatır: aynı prompt'u tekrarlayan bir test, önbellek isabeti yüzünden kapasiteyi olduğundan yüksek gösterir. Görev için şart değil; bugünkü kavramların canlıdaki karşılığını merak edersen oku.
 

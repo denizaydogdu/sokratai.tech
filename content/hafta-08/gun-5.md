@@ -30,7 +30,7 @@ Ağacı bu projenin kendi kararları üzerinden okuyabilirsin: öğretmenin üsl
 ### Sık yapılan hata
 - **Ağacı en alttan başlatmak.** Toplantılar çoğu zaman "fine-tune mu yapsak?" diye açılır; doğru açılış "prompt'u düzgün yazdık mı?"dır.
 - **Ölçüm dalını çizmemek.** Ağaç "RAG kuralım" diye biterse, kurduğun şeyin işe yarayıp yaramadığını asla bilemezsin.
-- **RAG ile fine-tune'u alternatif sanmak.** Sık sık birlikte kullanılırlar: bilgi RAG'dan gelir, biçim fine-tune'dan.
+- **RAG ile fine-tune'u birbirinin alternatifi sanmak.** Sık sık birlikte kullanılırlar: bilgi RAG'dan gelir, biçim fine-tune'dan.
 - **Quiz'i puan için çözmek.** Yanlış yaptığın soru, hangi güne döneceğini söyleyen tek işarettir; doğru şıkkı bulduktan sonra diğer üçünün neden yanlış olduğunu da bir cümleyle yaz.
 
 ### Görevlere geçmeden önce

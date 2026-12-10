@@ -20,7 +20,7 @@ kaynak: "Kitap: Designing Data-Intensive Applications 2e (Kleppmann & Riccomini,
 - [ ] Arka planda birleştirme (compaction) yapmadığı için fazladan disk trafiği üretmez
 > Açıklama: LSM ardışık yazar, yani yazmaya göre optimize edilmiştir (write-optimized). Bedeli arka plandaki compaction ve okumada birkaç katmana birden bakmaktır (bloom filter bunu hafifletir). "Yerinde güncelleme" B-tree'nin davranışıdır: okuması öngörülebilir, yazması pahalıdır. Mutlak kazanan yok; seçim iş yüküne bağlıdır.
 
-### S3: 'Read-your-writes' (kendi yazdığını okuma) garantisi hangi sorunu çözer?
+### S3: 'Read-your-writes' (kendi yazdığını görebilme) garantisi hangi sorunu çözer?
 - [x] Kişinin az önce yazdığı verinin, geride kalmış bir replikadan okunup yok görünmesini
 - [ ] İki kullanıcının aynı satırı aynı anda değiştirmesinden doğan yazma çakışmasını
 - [ ] Her kullanıcının her okumada en güncel veriyi görmesini, yani tam tutarlılığı

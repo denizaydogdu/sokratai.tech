@@ -7,7 +7,7 @@ baslik: "Advice Process: merkeziyetsiz mimari karar"
 ## Ders
 
 ### Bugün ne öğreneceksin?
-Hafta 1-9'da sistemleri kurmayı öğrendin; Hafta 10-12 **liderlik** bloğudur: kararları nasıl kolaylaştıracağın, insanı ve ajanı nasıl aynı hizada tutacağın. Bugün Harmel-Law'ın Advice Process'ini (Danışma Süreci) öğreneceksin. Günün sonunda "kim karar verir?" sorusuna ekibinde uygulanabilir bir cevabın olacak.
+Hafta 1-9'da sistemleri kurmayı öğrendin; Hafta 10 ve 12 **liderlik** haftalarıdır: kararları nasıl kolaylaştıracağın, insanı ve ajanı nasıl aynı hizada tutacağın. Bugün Harmel-Law'ın Advice Process'ini (Danışma Süreci) öğreneceksin. Günün sonunda "kim karar verir?" sorusuna ekibinde uygulanabilir bir cevabın olacak.
 
 ### Temel kavramlar
 - **Mimari karar:** geri dönmesi pahalı olan teknik seçim. "Redis ekleyelim mi", "bu iki servisi ayıralım mı" mimari karardır; değişken adı seçmek değildir.

@@ -12,7 +12,7 @@ Hafta 7'de RAG'ı bir benzetmeyle tanıdın: model, şirketini tanımayan zeki b
 ### Temel kavramlar
 - **RAG (Retrieval-Augmented Generation: "getirmeyle güçlendirilmiş üretim"):** Dil modeli yalnız eğitildiği metinleri bilir; senin belgelerini bilmez. RAG bu boşluğu kapatır: sistem önce belgelerin arasında soruyla ilgili parçaları arar, bulduklarını soruyla birlikte modele verir; model cevabı **onlara bakarak** üretir.
 - **Vektör:** Bir metnin anlamını temsil eden sayı dizisi (ör. 768 ya da 1536 sayı). İnsana anlamsız görünür; makine için "anlam haritasındaki koordinat"tır.
-- **Embedding (anlam vektörü):** Metni vektöre çeviren işlem/model. Anlamca yakın metinler **birbirine yakın** koordinatlar alır: "Araba bozuldu" ile "Otomobil arıza yaptı" farklı kelimelerle kurulmuştur ama yakın vektörlerdir; "Faiz oranı arttı" uzakta kalır.
+- **Embedding (anlam vektörü):** Metni vektöre çeviren işlem/model. Anlamca yakın metinler **birbirine yakın** koordinatlar alır: "Araba bozuldu" ile "Otomobil arıza yaptı" farklı kelimelerle kurulmuştur ama vektörleri yakındır; "Faiz oranı arttı" uzakta kalır.
 - **Cosine benzerliği:** İki vektörün ne kadar aynı yöne baktığını ölçen sayı. Yakınlık kararı buradan çıkar.
 
 Boru hattının adımları aşağıda. Her birini "açık kitap" benzetmesiyle eşleştir:
@@ -112,18 +112,18 @@ onek: rag
 1. **Parçala (chunking):** Uzun belge, her biri tek bir konuyu anlatan küçük parçalara bölünür. Kitabı sayfalara ayırmak gibi düşün.
 2. **Vektöre çevir (embedding):** Her parça aynı embedding modelinden geçer ve anlamını temsil eden bir sayı dizisi alır. Bu iş soru gelmeden önce, bir kez yapılır.
 3. **Soruyu da çevir:** Kullanıcının sorusu **aynı modelle** vektöre çevrilir. Başka bir modelin ürettiği sayılar karşılaştırılamaz.
-4. **Ara (retrieve):** Soru vektörüne en yakın k parça seçilir; burada k = 2. Yakınlığı cosine benzerliği ölçer: Parça 1 ile Parça 3 iade kuralını anlatıyor, Parça 2 başka bir konu.
+4. **Ara (retrieve):** Soru vektörüne en yakın k parça seçilir; burada k = 2. Yakınlığı cosine benzerliği ölçer: Parça 1 ile Parça 3 iade kuralını anlatıyor, Parça 2 başka bir konuyu anlatıyor.
 5. **Yeniden sırala (re-ranking):** Daha titiz bir model adayları yeniden puanlar ve en alakalıyı öne alır. Bu adım isteğe bağlıdır; küçük bir koleksiyonda atlanabilir.
 6. **Yerleştir ve cevapla (augment, generate):** Seçilen parçalar soruyla birlikte prompt'a konur: "Cevabını yalnız bu metinlere dayandır." Model cevabı bu parçalara bakarak üretir, kaynağını da gösterebilir.
 ```
 
-Üstüne iki kritik kural:
+Bunlara iki kritik kural eklenir:
 
 - **Embedding modeli tutarlılığı.** Belgeler hangi modelle vektöre çevrildiyse **sorgu da aynı modelle** çevrilmelidir. Farklı modellerin ürettiği sayılar karşılaştırılamaz; karıştırırsan sistem hata vermez, sessizce alakasız sonuç döndürür. Bu yüzden embedding modelini değiştirmek, **tüm koleksiyonu yeniden indekslemek** demektir.
 - **Hibrit arama.** Vektör araması anlamı yakalar, kelimeyi kaçırabilir: ürün kodu "XR-4471" ya da nadir bir özel isim aranınca anlam benzerliği işe yaramaz. Çözüm, klasik kelime aramasıyla vektör aramasını birleştirip sonuçları harmanlamaktır.
 
 ### Somut örnek
-Bu projenin kendi RAG'i (ADR-0005) tam olarak bu boru hattıdır. Yalnız yerel modda çalışır (sitede kitap notları kapalıdır); kodunu ve ADR'yi depoda okuyabilirsin:
+Bu projenin kendi RAG'ı (ADR-0005) tam olarak bu boru hattıdır. Yalnız yerel modda çalışır (sitede kitap notları kapalıdır); kodunu ve ADR'yi depoda okuyabilirsin:
 - **Chunking:** Kitap notların `data/hafiza/kitaplar/*.md` altında not blokları hâlinde durur (~133 blok). Her blok bir "sayfa"dır. Parça sınırı olarak blok sınırı seçildi, çünkü bir bloğun özeti ve anahtar kavramları tek bir anlam bütünü taşır.
 - **Embedding:** Her blok OpenRouter üzerinden `google/gemini-embedding-001` modeline gönderilip vektöre çevrilir. Yeni not eklendiği **an** vektöre çevrilir; açılışta depo boşsa hepsi toplu indekslenir.
 - **Arama:** Vektörler `data/hafiza/vektor.json` içinde tutulur (Spring AI `SimpleVectorStore`, düz cosine). Soru sorulunca en yakın 6 blok döner.

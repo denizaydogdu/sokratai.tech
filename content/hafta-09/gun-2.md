@@ -85,7 +85,7 @@ onek: port
     <marker id="port-ok-y" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#25804C"/></marker>
     <marker id="port-ok-m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#4F46E5"/></marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1C3247" font-family="system-ui">Bir transfer isteği port ve adapter'larda</text>
+  <text x="320" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1C3247" font-family="system-ui">Port ve adapter'lardan geçen bir transfer isteği</text>
 
   <rect x="224" y="56" width="192" height="176" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="320" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Domain</text>
@@ -177,9 +177,9 @@ onek: port
 Outgoing port'u adapter paketine koymak: o an ok tersine döner ve tersine çevirme (inversion) kaybolur. Port **domain'in içinde** durmalıdır. İkinci hata: her sınıfa arayüz üretip "port yaptım" sanmak; port bir sınırdır, süs değil. Üçüncüsü: domain sınıfına `@Entity` ya da `@RestController` iliştirmek; o zaman cihaz prizin şeklini öğrenmiş olur.
 
 ### Görevlere geçmeden önce
-Şunu aklında tut: port varsa test bedavadır. Gerçek veritabanı yerine `class SahteHesapAdapter implements HesapKaydetPort` yazıp içine bir `Map` koyarsın; testler milisaniyede koşar ve iş kuralını ölçer, altyapıyı değil. Kağıt üstünde bölerken her kutunun altına "bunu kim çağırıyor, kim uyguluyor?" diye yaz.
+Şunu aklında tut: port varsa test bedavadır. Gerçek veritabanı yerine `class SahteHesapAdapter implements HesapKaydetPort` yazıp içine bir `Map` koyarsın; testler milisaniyede koşar ve iş kuralını ölçer, altyapıyı değil. Kâğıt üstünde bölerken her kutunun altına "bunu kim çağırıyor, kim uyguluyor?" diye yaz.
 
-**Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Canlıda LLM** metninin §4 "AI gateway: giden port'un adaptörü" bölümü, bugünkü outgoing port'un bu projedeki bir başka örneğini gösterir: servisler yalnız `ai/OgretmenAiClient` arayüzünü görür, Spring AI ve sağlayıcı ayrıntısı ise adaptörde (`ai/SpringAiOgretmenClient`) kalır. Aynı kutudaki **Araç Çağrısı Güvenilirliği** metninin §3 "Yeniden deneme sınıfları: önce sınıflandır, sonra dene" bölümü de adaptör sınırında hata alınınca ne olacağını anlatır: dışarı giden bir çağrıyı yeniden denemeden (retry) önce onun güvenli bir okuma mı, idempotency anahtarlı (idempotency key: "aynı iş iki kez yapılmaz" güvencesi) bir yazma mı, yoksa güvensiz bir yazma mı olduğunu bilmen gerekir. İkisi de isteğe bağlıdır; kağıt üstünde bölerken "bu adaptör hata alırsa ne olur?" diye de sormak istersen işine yarar.
+**Derinleşmek istersen:** "Bu haftanın kaynakları" kutusundaki **Canlıda LLM** metninin §4 "AI gateway: giden port'un adaptörü" bölümü, bugünkü outgoing port'un bu projedeki bir başka örneğini gösterir: servisler yalnız `ai/OgretmenAiClient` arayüzünü görür, Spring AI ve sağlayıcı ayrıntısı ise adaptörde (`ai/SpringAiOgretmenClient`) kalır. Aynı kutudaki **Araç Çağrısı Güvenilirliği** metninin §3 "Yeniden deneme sınıfları: önce sınıflandır, sonra dene" bölümü de adaptör sınırında hata alınınca ne olacağını anlatır: dışarı giden bir çağrıyı yeniden denemeden (retry) önce onun güvenli bir okuma mı, idempotency anahtarlı (idempotency key: "aynı iş iki kez yapılmaz" güvencesi) bir yazma mı, yoksa güvensiz bir yazma mı olduğunu bilmen gerekir. İkisi de isteğe bağlıdır; kâğıt üstünde bölerken "bu adaptör hata alırsa ne olur?" diye de sormak istersen işine yarar.
 
 ## Görevler
 - [ ] Kitabın örnek yapısını (buckpal) incele
@@ -187,7 +187,7 @@ Outgoing port'u adapter paketine koymak: o an ok tersine döner ve tersine çevi
   > port/out: LoadAccountPort ve UpdateAccountStatePort, domain'in dışarıdan ihtiyacını tanımlıyor
   > adapter/out/persistence: AccountPersistenceAdapter iki outgoing port'u da uyguluyor, JPA yalnız burada
   > Sipariş servisime çıkarım: SiparisOlusturUseCase, StokSorgulaPort ve OdemeAlPort aynı kalıba oturur
-- [ ] Küçük bir modülü port/adapter yapısına taslak olarak böl (kağıt üstünde)
+- [ ] Küçük bir modülü port/adapter yapısına taslak olarak böl (kâğıt üstünde)
   > Modül: sipariş oluşturma
   > Incoming port: SiparisOlusturUseCase; SiparisController çağırır, domain uygular
   > Outgoing port'lar (domain'de): SiparisKaydetPort, StokSorgulaPort, OdemeAlPort

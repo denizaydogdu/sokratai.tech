@@ -10,7 +10,7 @@ baslik: "Technology Radar: teknoloji kararlarını sosyalleştirme"
 Bugüne kadar tek tek kararları konuştuk. Peki "biz bu ekipte hangi teknolojileri kullanıyoruz?" sorusuna kim cevap verecek? Bugün Technology Radar'ı (Teknoloji Radarı) öğreneceksin: merkezî bir onaycı olmadan ekibi aynı hizada tutan basit bir araç. Günün sonunda kendi ekibinin radarını çizebilecek durumda olacaksın.
 
 ### Temel kavramlar
-- **Technology Radar:** ThoughtWorks kökenli, kullanılan ve düşünülen teknolojileri dört halkaya (ring) yerleştiren tek sayfalık bir görsel. Harmel-Law bunu merkeziyetsiz yönetişimde (governance) kullanır.
+- **Technology Radar:** Thoughtworks kökenli, kullanılan ve düşünülen teknolojileri dört halkaya (ring) yerleştiren tek sayfalık bir görsel. Harmel-Law bunu merkeziyetsiz yönetişimde (governance) kullanır.
 - **Halka (ring):** bir teknolojinin ekipteki **duruşu**. Dört tanedir:
   - **Adopt (benimse):** güvenli, varsayılan seçim. Yeni işte bunu kullan.
   - **Trial (dene):** umut verici. Riski göze alınabilecek gerçek bir işte, sınırlı biçimde dene.
