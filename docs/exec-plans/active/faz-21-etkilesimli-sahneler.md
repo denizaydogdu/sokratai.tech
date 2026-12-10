@@ -17,7 +17,12 @@
   (sıcaklık oyun alanı, 7 aday)
 - [x] 21.4 Testler: `SahneBicimiTest`, `SahneCiziciTest`, `SahneIcerikTest` (içerik bekçisi), `OnYuzDavranisTest`
   (İleri/Geri, ok tuşları, iki sahnenin bağımsızlığı, kaydırıcı, JS'siz sayfa)
-- [ ] 21.5 Pilot değerlendirmesi: birkaç hafta sonra GA'da `sahne_tamamlandi` / gün görüntülenmesi oranı ve hata
+- [x] 21.6 Genişletme (2026-12-10, kullanıcı kararı: ölçüm beklenmeden): süreç/mekanizma anlatan 16 güne daha sahne.
+  H1G2 `kilavuz`, H2G4 `acma`, H3G2 `plan`, H3G3 `baglam`, H4G2 `katman`, H5G4 `uygunluk`, H6G3 `cdort`, H7G4 `savunma`,
+  H8G3 `hakem`, H8G4 `maliyet`, H9G2 `port`, H9G3 `esleme`, H10G1 `danisma`, H11G2 `lsm`, H11G3 `replika`, H11G4 `bolum`
+  (dersin kendi örneği: yazma çarpıklığı; bölümleme o derste yalnız durağan karşılaştırma). Sentez/quiz ve kavramsal
+  günlere sahne konmadı. Hepsi `rsvg-convert` ile çizdirilip gözle denetlendi.
+- [ ] 21.5 Ölçüm (genişletmeden sonra da geçerli): birkaç hafta sonra GA'da `sahne_tamamlandi` / gün görüntülenmesi oranı ve hata
   bildirimleri; ADR-0024 "Genişletme ölçütleri"ne göre yay ya da geri çek
 
 ## Doğrulama
