@@ -3,7 +3,7 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (714 test, 5 atlanan PostgreSQL opt-in; 55 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (745 test, 5 atlanan PostgreSQL opt-in; 60 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
@@ -47,6 +47,9 @@
   diyagram** (```svg çit; CSP-temiz — `<style>`/`class` YOK, yalnız presentation attribute;
   dosyaya özgü marker id öneki) + öz-sınav + satıcı iddiasına şerh. Render doğrula:
   `/api/kaynak/{slug}` → 3 svg. İstisna: rapor/soru bankası türü metinler diyagramsız kalabilir.
+- ALWAYS: adım adım diyagram = ```sahne çiti (`baslik:`/`onek:` + `---` + tek SVG + `---` + `1. …` adımları; adım öğesi
+  `id="<onek>-adim-N[-ek]"`, adım sayısı = en büyük N), sıcaklık oyun alanı = ```sicaklik (`baslik:`/`istem:` + `---` +
+  `aday: logit`); JS'siz sayfada tam liste/tablo, uygulamada etkileşimli (ADR-0024). Doğrula: `./mvnw -Dtest='Sahne*Test' test`.
 - ALWAYS: Mimarın Kütüphanesi'ne (Faz 16) metin eklemek = metnin frontmatter'ına tek satır `kutuphane: <grup-kodu>`;
   yeni grup = `content/kutuphane.md`'de `## <kod> | <Ad>` + bir paragraf (dosya sırası = grup sırası). Kod katalogda
   yoksa açılış DURUR (fail-fast); `etiketler` değişmez, metin haftasında da görünür. AI'a özgü ve `haftaNN-*` metinleri
@@ -62,7 +65,7 @@
   yeniden üretmek.
 
 ## Nerede ne var
-- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0023) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–19)
+- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0024) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–19)
 - Müfredat: content/ (frontmatter'lı md) · Prompt şablonları: prompts/
 - Öğrenci hafızası (Faz 2, AI yazar): data/hafiza/ (git dışı)
 - Güvenlik ve tehdit modeli, bilinçli kabul edilen riskler: docs/SECURITY.md

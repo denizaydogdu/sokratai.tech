@@ -705,6 +705,214 @@ function disBaglantilariAyarla(kok) {
   });
 }
 
+// ---------- etkileşimli ders sahneleri ve sıcaklık oyun alanı (ADR-0024) ----------
+// Sunucu (SahneCizici) JS'siz de eksiksiz HTML üretir: bütün diyagram + numaralı adımlar, olasılık tablosu. Burada
+// yalnız ZENGİNLEŞTİRİLİR. CSP: satır içi stil/betik yok; adım durumu data-durum özniteliğiyle (CSS seçer), çubuk
+// genişliği CSSOM ile (element.style.width) verilir. İçerik SVG'sine class/data-* YAZILMAZ (SvgSuzgeci izin vermez);
+// data-durum yalnız çalışma anında eklenir. Bir hata sayfayı düşürmez: o sahne JS'siz hâliyle kalır.
+const SAHNE_ONEKI = /^[a-z][a-z0-9]{1,19}$/; // SahneBicimi.ONEK ile aynı
+let sicaklikSayaci = 0;
+
+/** {@code kok} içindeki sahne ve oyun alanlarını kurar. baglam: analitik için yalnız tam sayılar ({hafta, gun}). */
+function etkilesimliIcerikKur(kok, baglam) {
+  if (!kok || !kok.querySelectorAll) return;
+  kok.querySelectorAll("figure.sahne").forEach((f) => {
+    try { sahneKur(f, baglam); } catch (e) { /* JS'siz hâl kalır */ }
+  });
+  kok.querySelectorAll("figure.sicaklik").forEach((f) => {
+    try { sicaklikKur(f); } catch (e) { /* JS'siz hâl kalır */ }
+  });
+}
+
+function sahneKur(f, baglam) {
+  if (f.dataset.hazir === "1") return;
+  const onek = f.dataset.sahne || "";
+  const tuval = f.querySelector(".sahne-tuval");
+  const svg = tuval ? tuval.querySelector("svg") : null;
+  const liste = f.querySelector("ol.sahne-adimlar");
+  if (!SAHNE_ONEKI.test(onek) || !svg || !liste) return;
+  const maddeler = Array.from(liste.children).filter((c) => c.tagName === "LI");
+  const n = maddeler.length;
+  // Kimlik deseni sahnenin KENDİ SVG'sinde aranır: aynı sayfadaki başka sahneler etkilenmez.
+  const desen = new RegExp("^" + onek + "-adim-([1-9][0-9]?)(?:-[a-z0-9]+)*$");
+  const ogeler = [];
+  svg.querySelectorAll("[id]").forEach((o) => {
+    const m = desen.exec(o.id);
+    if (m) ogeler.push({ o, adim: Number(m[1]) });
+  });
+  if (n < 2 || !ogeler.length) return;
+  f.dataset.hazir = "1";
+  f.classList.add("sahne-etkin");
+
+  const baslik = f.querySelector(".sahne-baslik");
+  const ad = baslik ? baslik.textContent.replace(/\s*\(\d+ adım\)\s*$/, "") : "Sahne";
+  f.tabIndex = 0;
+  f.setAttribute("role", "group");
+  f.setAttribute("aria-roledescription", "adım adım diyagram");
+  f.setAttribute("aria-label", ad + ". Adımlar arasında sol ve sağ ok tuşlarıyla gezebilirsin.");
+
+  const govde = el("div", "sahne-govde");
+  const yan = el("div", "sahne-yan");
+  const anlatim = el("div", "sahne-anlatim");
+  anlatim.setAttribute("aria-live", "polite");
+  const sayac = el("p", "sahne-sayac mono");
+  const metin = el("div", "sahne-metin");
+  anlatim.append(sayac, metin);
+  const kontrol = el("div", "sahne-kontrol");
+  const geri = dugme("btn sahne-geri", "← Geri");
+  const ileri = dugme("btn sahne-ileri", "İleri →");
+  kontrol.append(geri, ileri);
+  yan.append(anlatim, kontrol);
+  tuval.replaceWith(govde);
+  govde.append(tuval, yan);
+  const tum = el("details", "sahne-tum");
+  tum.appendChild(el("summary", null, "Bütün adımları birlikte gör"));
+  liste.replaceWith(tum);
+  tum.appendChild(liste);
+
+  let simdi = 1;
+  let tamamlandi = false;
+  function goster(k) {
+    simdi = Math.max(1, Math.min(n, k));
+    ogeler.forEach(({ o, adim }) => {
+      o.setAttribute("data-durum", adim < simdi ? "gecmis" : (adim === simdi ? "simdi" : "gelecek"));
+    });
+    sayac.textContent = "Adım " + simdi + " / " + n;
+    metin.replaceChildren(...Array.from(maddeler[simdi - 1].childNodes, (c) => c.cloneNode(true)));
+    maddeler.forEach((li, i) => {
+      if (i === simdi - 1) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+    // Odaktaki düğme devre dışı kalırsa odak kaybolmasın (klavyeyle gezinme sürsün): diğer düğmeye geçer.
+    const odak = document.activeElement;
+    geri.disabled = simdi === 1;
+    ileri.disabled = simdi === n;
+    if (odak === geri && geri.disabled) ileri.focus();
+    if (odak === ileri && ileri.disabled) geri.focus();
+    if (simdi === n && !tamamlandi) {
+      tamamlandi = true;
+      analitikOlay("sahne_tamamlandi", Object.assign({}, baglam || {}, { adim_sayisi: n }));
+    }
+  }
+  geri.addEventListener("click", () => goster(simdi - 1));
+  ileri.addEventListener("click", () => goster(simdi + 1));
+  f.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); goster(simdi + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); goster(simdi - 1); }
+  });
+  goster(1);
+}
+
+/** Ondalık sayıyı Türkçe yazar: 0.7 → "0,7". */
+function turkceOndalik(x, basamak) {
+  return Number(x).toFixed(basamak).replace(".", ",");
+}
+
+/** Sayısal olarak kararlı softmax(logit / T) (SahneBicimi.softmax ile aynı). */
+function softmaxT(logitler, t) {
+  const enBuyuk = Math.max(...logitler);
+  const us = logitler.map((l) => Math.exp((l - enBuyuk) / t)); // önce çıkar, sonra böl: küçük t'de taşma yok
+  const toplam = us.reduce((a, b) => a + b, 0);
+  return us.map((v) => v / toplam);
+}
+
+function sicaklikKur(f) {
+  if (f.dataset.hazir === "1") return;
+  const tablo = f.querySelector("table.sicaklik-tablo");
+  if (!tablo) return;
+  const adaylar = [];
+  tablo.querySelectorAll("tbody tr").forEach((tr) => {
+    const logit = Number(tr.dataset.logit);
+    const hucre = tr.querySelector("td");
+    if (hucre && tr.dataset.logit !== undefined && Number.isFinite(logit)) {
+      adaylar.push({ metin: hucre.textContent, logit });
+    }
+  });
+  if (adaylar.length < 2) return;
+  f.dataset.hazir = "1";
+  f.classList.add("sicaklik-etkin");
+  const kimlik = "sicaklik-t-" + (++sicaklikSayaci);
+
+  const ayar = el("div", "sicaklik-ayar");
+  const etiket = el("label", null, "Sıcaklık (temperature)");
+  etiket.htmlFor = kimlik;
+  const kaydirici = document.createElement("input");
+  kaydirici.type = "range";
+  kaydirici.id = kimlik;
+  kaydirici.min = "0.1";
+  kaydirici.max = "2";
+  kaydirici.step = "0.1";
+  kaydirici.value = "1";
+  kaydirici.className = "sicaklik-kaydirici";
+  const deger = el("output", "sicaklik-deger mono");
+  deger.setAttribute("for", kimlik);
+  ayar.append(etiket, kaydirici, deger);
+
+  const cubuklar = el("ul", "sicaklik-cubuklar");
+  const satirlar = adaylar.map((a) => {
+    const li = el("li", "sicaklik-satir");
+    const iz = el("span", "sicaklik-iz");
+    iz.setAttribute("aria-hidden", "true");
+    const dolgu = el("span", "sicaklik-dolgu");
+    iz.appendChild(dolgu);
+    const yuzde = el("span", "sicaklik-yuzde mono");
+    li.append(el("span", "sicaklik-ad", a.metin), iz, yuzde);
+    cubuklar.appendChild(li);
+    return { li, dolgu, yuzde };
+  });
+  const ornekle = dugme("btn sicaklik-ornekle", "Örnekle");
+  const sonuc = el("p", "sicaklik-sonuc");
+  sonuc.setAttribute("aria-live", "polite");
+  const gecmis = el("p", "sicaklik-gecmis mono");
+
+  let olasiliklar = [];
+  let ornekler = [];
+  function guncelle() {
+    const t = Math.min(2, Math.max(0.1, Number(kaydirici.value) || 1));
+    olasiliklar = softmaxT(adaylar.map((a) => a.logit), t);
+    deger.textContent = turkceOndalik(t, 1);
+    kaydirici.setAttribute("aria-valuetext", "Sıcaklık " + turkceOndalik(t, 1));
+    satirlar.forEach((s, i) => {
+      const y = olasiliklar[i] * 100;
+      s.dolgu.style.width = y.toFixed(1) + "%"; // CSSOM: CSP style-src'ye takılmaz
+      s.yuzde.textContent = "%" + turkceOndalik(y, 1);
+      s.li.classList.remove("secildi");
+    });
+    ornekler = []; // geçmiş tek bir sıcaklığa ait kalsın
+    sonuc.textContent = "";
+    gecmis.textContent = "";
+  }
+  ornekle.addEventListener("click", () => {
+    const r = Math.random();
+    let birikim = 0;
+    let secilen = olasiliklar.length - 1;
+    for (let i = 0; i < olasiliklar.length; i++) {
+      birikim += olasiliklar[i];
+      if (r < birikim) { secilen = i; break; }
+    }
+    satirlar.forEach((s, i) => s.li.classList.toggle("secildi", i === secilen));
+    const a = adaylar[secilen];
+    sonuc.textContent = "Model bu kez “" + a.metin + "” seçti (olasılığı %"
+        + turkceOndalik(olasiliklar[secilen] * 100, 1) + ").";
+    ornekler.push(a.metin);
+    if (ornekler.length > 12) ornekler.shift();
+    gecmis.textContent = "Son örnekler (sıcaklık " + turkceOndalik(Number(kaydirici.value), 1) + "): "
+        + ornekler.join(", ");
+  });
+  kaydirici.addEventListener("input", guncelle);
+
+  tablo.hidden = true; // aynı bilgi çubuklarda; JS'siz sayfada tablo görünür kalır
+  const istem = f.querySelector(".sicaklik-istem");
+  const yer = istem || f.querySelector(".sicaklik-baslik");
+  const parcalar = [ayar, cubuklar, ornekle, sonuc, gecmis];
+  if (yer) yer.after(...parcalar);
+  else f.append(...parcalar);
+  guncelle();
+}
+// ---------- etkileşimli ders sahneleri sonu ----------
+
 // Okuma paneli geçmişi (yalnız metin içi bağlantı gezinmesi): { kaynak, okunanGorev } yığını.
 const OKUMA_GECMISI_EN_COK = 20;
 let okumaGecmisi = [];
@@ -761,6 +969,7 @@ async function kaynakDrawerYukle(kaynak, { icGezinme = false, parca = null } = {
     const icerik = el("div", "oku-metin");
     icerik.innerHTML = k.html; // güvenilir backend HTML'i
     disBaglantilariAyarla(icerik);
+    etkilesimliIcerikKur(icerik); // ADR-0024
     govde.append(okumaYardimiCiz(k), icerik);
     govde.scrollTop = 0;
     if (parca) paneldeParcayaGit(govde, parca);
@@ -938,6 +1147,7 @@ function gunCiz(g, kilitli = false, haftaKilitli = false) {
   const ders = el("div", "ders");
   ders.innerHTML = g.dersHtml; // backend commonmark ile üretir (escapeHtml açık)
   disBaglantilariAyarla(ders);
+  etkilesimliIcerikKur(ders, { hafta: durum.detay ? durum.detay.no : durum.aktifHafta, gun: g.gun }); // ADR-0024
   ders.addEventListener("click", kaynakBaglantisiTikla); // dersteki kaynak bağlantısı okuma panelinde açılır
   govde.appendChild(ders);
 
@@ -1383,6 +1593,7 @@ function calismaGorunumuAc(taslak) {
     const ic = el("div", "calisma-baglam-ic");
     ic.innerHTML = gv.g.dersHtml; // güvenilir backend HTML'i
     disBaglantilariAyarla(ic);
+    etkilesimliIcerikKur(ic); // ADR-0024
     ic.addEventListener("click", kaynakBaglantisiTikla);
     bag.appendChild(ic);
     kart.appendChild(bag);
@@ -1975,6 +2186,7 @@ function atolyeHtml(html, sinif) {
   const kutu = el("div", sinif || "atolye-md");
   kutu.innerHTML = html || ""; // güvenilir backend HTML'i (escapeHtml + sanitizeUrls)
   disBaglantilariAyarla(kutu);
+  etkilesimliIcerikKur(kutu); // ADR-0024
   return kutu;
 }
 

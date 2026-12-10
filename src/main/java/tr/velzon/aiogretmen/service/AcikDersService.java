@@ -9,6 +9,7 @@ import org.commonmark.renderer.text.TextContentRenderer;
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
+import tr.velzon.aiogretmen.repo.SahneBicimi;
 import tr.velzon.aiogretmen.repo.SayfaRepo;
 import tr.velzon.aiogretmen.types.BilgiSayfasi;
 import tr.velzon.aiogretmen.types.Gun;
@@ -146,9 +147,12 @@ public class AcikDersService {
         return cizici.baglantiCoz(href, tabanDizin);
     }
 
-    /** @return ```svg blokları tamamen çıkarılmış markdown (llms-full.txt için; diyagram markup'ı metin değil). */
+    /**
+     * @return ```svg blokları tamamen çıkarılmış, ```sahne/```sicaklik çitleri düz metne çevrilmiş markdown
+     * (llms-full.txt için; diyagram markup'ı metin değil, adım metni ise öyle: ADR-0024)
+     */
     public static String semasiz(String md) {
-        return KaynakService.SVG_MD_FENCE.matcher(md == null ? "" : md).replaceAll("").replaceAll("\n{3,}", "\n\n")
+        return KaynakService.SVG_MD_FENCE.matcher(SahneBicimi.metinHali(md == null ? "" : md)).replaceAll("").replaceAll("\n{3,}", "\n\n")
                 .strip();
     }
 

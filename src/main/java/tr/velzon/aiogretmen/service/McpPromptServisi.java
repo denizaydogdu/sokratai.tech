@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.ai.PromptFactory;
 import tr.velzon.aiogretmen.repo.AtolyeRepo;
 import tr.velzon.aiogretmen.repo.ContentRepo;
+import tr.velzon.aiogretmen.repo.SahneBicimi;
 import tr.velzon.aiogretmen.types.AtolyeAlistirma;
 import tr.velzon.aiogretmen.types.BulunamadiException;
 import tr.velzon.aiogretmen.types.Hafta;
@@ -97,7 +98,7 @@ public class McpPromptServisi {
         Hafta h = contentRepo.hafta(hafta)
                 .orElseThrow(() -> new BulunamadiException("Hafta bulunamadı: " + hafta));
         String haftaIcerik = h.gunler().stream()
-                .map(g -> "## " + g.baslik() + "\n" + g.ders())
+                .map(g -> "## " + g.baslik() + "\n" + SahneBicimi.metinHali(g.ders())) // ADR-0024: SVG'siz
                 .collect(Collectors.joining("\n\n"));
         String mevcutSorular = h.quiz().isEmpty()
                 ? "(statik quiz yok)"

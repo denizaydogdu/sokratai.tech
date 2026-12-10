@@ -1445,4 +1445,197 @@ class OnYuzDavranisTest {
     private static String jsonDizesi(String s) {
         return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
+
+    // ---------- etkileşimli ders sahneleri ve sıcaklık oyun alanı (ADR-0024) ----------
+
+    private static final String RAG_SAHNESI = ".day[data-gun=\"1\"] .ders figure.sahne[data-sahne=\"rag\"]";
+
+    private String durumu(String kimlik) {
+        return (String) sayfa.evaluate("(k) => document.getElementById(k).getAttribute('data-durum')", kimlik);
+    }
+
+    /** Hafta 8 Gün 1 (RAG) derin bağıyla açılır; sahne app.js ile zenginleşir. */
+    private void ragSahnesiniAc() {
+        anaSayfa("/?hafta=8&gun=1");
+        sayfa.waitForSelector(RAG_SAHNESI + ".sahne-etkin");
+    }
+
+    @Test
+    void sahneIleriGeriAdimMetniniVeGorunurluguDegistirir() {
+        ragSahnesiniAc();
+        var sahne = sayfa.locator(RAG_SAHNESI);
+        var sayac = sahne.locator(".sahne-sayac");
+        var metin = sahne.locator(".sahne-metin");
+        var geri = sahne.locator(".sahne-geri");
+        var ileri = sahne.locator(".sahne-ileri");
+        assertThat(sayac.textContent()).isEqualTo("Adım 1 / 6");
+        assertThat(metin.textContent()).contains("Parçala");
+        assertThat(geri.isDisabled()).as("ilk adımda Geri kapalı").isTrue();
+        assertThat(durumu("rag-adim-1")).isEqualTo("simdi");
+        assertThat(durumu("rag-adim-2")).isEqualTo("gelecek");
+        sayfa.waitForFunction("() => getComputedStyle(document.getElementById('rag-adim-6')).opacity === '0'");
+        assertThat(sahne.locator(".sahne-anlatim").getAttribute("aria-live")).isEqualTo("polite");
+        assertThat(sahne.locator(".sahne-tum").isVisible()).as("tam liste katlı ayrıntıda").isTrue();
+        assertThat(sahne.locator(".sahne-tum ol.sahne-adimlar").isVisible()).as("katlı liste kapalı").isFalse();
+
+        ileri.click();
+        assertThat(sayac.textContent()).isEqualTo("Adım 2 / 6");
+        assertThat(metin.textContent()).contains("Vektöre çevir");
+        assertThat(durumu("rag-adim-1")).isEqualTo("gecmis");
+        assertThat(durumu("rag-adim-2")).isEqualTo("simdi");
+        assertThat(durumu("rag-adim-3")).isEqualTo("gelecek");
+        assertThat(geri.isDisabled()).isFalse();
+
+        geri.click();
+        assertThat(sayac.textContent()).isEqualTo("Adım 1 / 6");
+        assertThat(durumu("rag-adim-2")).isEqualTo("gelecek");
+
+        for (int i = 0; i < 5; i++) {
+            ileri.click();
+        }
+        assertThat(sayac.textContent()).isEqualTo("Adım 6 / 6");
+        assertThat(ileri.isDisabled()).as("son adımda İleri kapalı").isTrue();
+        assertThat(odakta(RAG_SAHNESI + " .sahne-geri")).as("odak kaybolmaz, Geri'ye geçer").isTrue();
+        assertThat(durumu("rag-adim-6")).isEqualTo("simdi");
+        sayfa.waitForFunction("() => getComputedStyle(document.getElementById('rag-adim-6')).opacity === '1'");
+        assertThat(konsolHatalari).as("konsol hataları (CSP ihlali dahil)").isEmpty();
+    }
+
+    @Test
+    void sahneOkTuslariylaGezilirVeGenisEkrandaAnlatimYanda() {
+        ragSahnesiniAc();
+        var sahne = sayfa.locator(RAG_SAHNESI);
+        sahne.focus();
+        assertThat(odakta(RAG_SAHNESI)).as("sahne klavyeyle odaklanır").isTrue();
+        odakHalkasiGorunur("sahne");
+        sayfa.keyboard().press("ArrowRight");
+        sayfa.keyboard().press("ArrowRight");
+        assertThat(sahne.locator(".sahne-sayac").textContent()).isEqualTo("Adım 3 / 6");
+        sayfa.keyboard().press("ArrowLeft");
+        assertThat(sahne.locator(".sahne-sayac").textContent()).isEqualTo("Adım 2 / 6");
+        sayfa.keyboard().press("ArrowLeft");
+        sayfa.keyboard().press("ArrowLeft");
+        assertThat(sahne.locator(".sahne-sayac").textContent()).as("ilk adımın gerisine gidilmez").isEqualTo("Adım 1 / 6");
+        // düğmeden de ok tuşu çalışır
+        sahne.locator(".sahne-ileri").focus();
+        sayfa.keyboard().press("ArrowRight");
+        assertThat(sahne.locator(".sahne-sayac").textContent()).isEqualTo("Adım 2 / 6");
+        // Yerleşim sahnenin KENDİ genişliğine göre (container query, ≥ 720 px): sahne genişse anlatım diyagramın
+        // yanında, darsa altında. Üç sütunlu uygulamada orta sütun bu genişliğe ulaşmaz (diyagram küçülüp
+        // okunmaz olmasın diye bilinçli): orada anlatım altta.
+        assertThat(anlatimYanda(sahne)).as("uygulama orta sütunu (1280 px): anlatım altta").isFalse();
+        sahne.evaluate("(f) => { f.style.width = '960px'; f.style.maxWidth = 'none'; }");
+        assertThat(anlatimYanda(sahne)).as("geniş sahne: anlatım yanda").isTrue();
+        sahne.evaluate("(f) => { f.style.width = ''; f.style.maxWidth = ''; }");
+        sayfa.setViewportSize(MOBIL_GENISLIK, 900);
+        assertThat(anlatimYanda(sahne)).as("mobil: anlatım altta").isFalse();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Aynı sayfadaki iki sahne birbirinden bağımsızdır (kimlik deseni yalnız kendi SVG'sinde aranır). */
+    @Test
+    void ikiSahneBirbirindenBagimsiz() {
+        baglam.route(taban() + "/api/hafta/8", r -> {
+            var yanit = r.fetch();
+            try {
+                var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(yanit.text());
+                json.get("gunler").forEach(g -> {
+                    if (g.get("gun").asInt() == 1) {
+                        String html = g.get("dersHtml").asText();
+                        int bas = html.indexOf("<figure class=\"sahne\"");
+                        String kopya = html.substring(bas, html.indexOf("</figure>", bas) + "</figure>".length())
+                                .replace("data-sahne=\"rag\"", "data-sahne=\"ragb\"").replace("id=\"rag-", "id=\"ragb-")
+                                .replace("url(#rag-", "url(#ragb-");
+                        ((com.fasterxml.jackson.databind.node.ObjectNode) g).put("dersHtml", html + kopya);
+                    }
+                });
+                r.fulfill(new Route.FulfillOptions().setResponse(yanit).setBody(json.toString()));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        anaSayfa("/?hafta=8&gun=1");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] figure.sahne[data-sahne=\"ragb\"].sahne-etkin");
+        var birinci = sayfa.locator(RAG_SAHNESI);
+        var ikinci = sayfa.locator(".day[data-gun=\"1\"] figure.sahne[data-sahne=\"ragb\"]");
+        birinci.locator(".sahne-ileri").click();
+        birinci.locator(".sahne-ileri").click();
+        assertThat(birinci.locator(".sahne-sayac").textContent()).isEqualTo("Adım 3 / 6");
+        assertThat(ikinci.locator(".sahne-sayac").textContent()).isEqualTo("Adım 1 / 6");
+        assertThat(durumu("rag-adim-3")).isEqualTo("simdi");
+        assertThat(durumu("ragb-adim-3")).isEqualTo("gelecek");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Anlatım sütunu diyagramın sağında mı (aynı satır) yoksa altında mı? */
+    private boolean anlatimYanda(com.microsoft.playwright.Locator sahne) {
+        var tuval = sahne.locator(".sahne-tuval").boundingBox();
+        var yan = sahne.locator(".sahne-yan").boundingBox();
+        if (yan.x >= tuval.x + tuval.width - 1) {
+            return true;
+        }
+        assertThat(yan.y).as("yanda değilse altta").isGreaterThanOrEqualTo(tuval.y + tuval.height - 1);
+        return false;
+    }
+
+    private double yuzdeDegeri(String metin) {
+        return Double.parseDouble(metin.replace("%", "").replace(',', '.').strip());
+    }
+
+    @Test
+    void sicaklikKaydiricisiOlasiliklariDegistirirOrnekleSecimGosterir() {
+        anaSayfa("/?hafta=7&gun=3");
+        String oyun = ".day[data-gun=\"3\"] .ders figure.sicaklik";
+        sayfa.waitForSelector(oyun + ".sicaklik-etkin");
+        var alan = sayfa.locator(oyun);
+        var ilkYuzde = alan.locator(".sicaklik-yuzde").first();
+        assertThat(alan.locator(".sicaklik-satir").count()).isEqualTo(7);
+        assertThat(alan.locator(".sicaklik-tablo").isVisible()).as("JS'li hâlde tablo yerine çubuklar").isFalse();
+        // T = 1: sunucunun JS'siz tablosuyla aynı sayı
+        String sunucu = alan.locator(".sicaklik-tablo tbody tr").first().locator("td").nth(2).textContent();
+        assertThat(ilkYuzde.textContent()).isEqualTo(sunucu);
+        assertThat(alan.locator(".sicaklik-deger").textContent()).isEqualTo("1,0");
+        double t1 = yuzdeDegeri(ilkYuzde.textContent());
+
+        alan.locator("input[type=range]").fill("0.1");
+        assertThat(alan.locator(".sicaklik-deger").textContent()).isEqualTo("0,1");
+        assertThat(yuzdeDegeri(ilkYuzde.textContent())).as("düşük sıcaklık: en olası aday baskın").isGreaterThan(99.0);
+        assertThat(yuzdeDegeri(alan.locator(".sicaklik-yuzde").last().textContent())).isLessThan(0.1);
+
+        alan.locator("input[type=range]").fill("2");
+        assertThat(yuzdeDegeri(ilkYuzde.textContent())).as("yüksek sıcaklık: dağılım düzleşir").isLessThan(t1);
+        // çubuk genişliği CSSOM ile (satır içi style özniteliği CSP'ye takılmaz, yine de yüzdeyle aynı)
+        Object genislik = alan.locator(".sicaklik-dolgu").first().evaluate("(e) => e.style.width");
+        assertThat(String.valueOf(genislik)).endsWith("%");
+
+        alan.locator(".sicaklik-ornekle").click();
+        assertThat(alan.locator(".sicaklik-sonuc").textContent()).contains("seçti");
+        assertThat(alan.locator(".sicaklik-satir.secildi").count()).isEqualTo(1);
+        assertThat(alan.locator(".sicaklik-gecmis").textContent()).startsWith("Son örnekler (sıcaklık 2,0)");
+        assertThat(konsolHatalari).as("konsol hataları (CSP ihlali dahil)").isEmpty();
+        assertThat(disIstekler).as("oyun alanı ağ isteği yapmaz").isEmpty();
+    }
+
+    /** Herkese açık, JS'siz ders sayfası (script-src 'none'): bütün diyagram ve numaralı adımlar görünür. */
+    @Test
+    void jssizHerkeseAcikSayfadaSahneTamListeVeTabloGorunur() {
+        sayfa.navigate(taban() + "/hafta/8/gun/1");
+        var sahne = sayfa.locator("figure.sahne[data-sahne=\"rag\"]");
+        assertThat(sahne.getAttribute("class")).doesNotContain("sahne-etkin");
+        var maddeler = sahne.locator("ol.sahne-adimlar > li");
+        assertThat(maddeler.count()).isEqualTo(6);
+        for (int i = 0; i < 6; i++) {
+            assertThat(maddeler.nth(i).isVisible()).isTrue();
+        }
+        assertThat(sahne.locator("#rag-adim-6").isVisible()).as("son adımın öğeleri de çizili").isTrue();
+        assertThat(sahne.locator(".sahne-ileri").count()).isZero();
+
+        sayfa.navigate(taban() + "/hafta/7/gun/3");
+        var tablo = sayfa.locator("figure.sicaklik table.sicaklik-tablo");
+        assertThat(tablo.isVisible()).isTrue();
+        assertThat(tablo.locator("tbody tr").count()).isEqualTo(7);
+        assertThat(tablo.locator("tbody tr").first().textContent()).contains("kahve").contains("%");
+        assertThat(sayfa.locator("input[type=range]").count()).isZero();
+    }
+
 }

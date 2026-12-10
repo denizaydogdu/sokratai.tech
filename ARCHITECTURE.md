@@ -66,6 +66,9 @@ types → config → repo → service → ai → web
 - **Markdown çizimi (Faz 17):** ders, kaynak (uygulama içi okuma paneli) ve herkese açık sayfalar tek
   `service/MarkdownCizici` üzerinden HTML'e çevrilir: `escapeHtml` + `sanitizeUrls`, kardeş `x.md` bağlantısı
   `/kaynak/x`'e, diğer depo yolları GitHub'a, ```svg blokları `SvgSuzgeci` izin listesinden geçer.
+  Etkileşimli ```sahne (adım adım diyagram) ve ```sicaklik (sıcaklık oyun alanı) çitleri (ADR-0024): biçim
+  `repo/SahneBicimi`, HTML `service/SahneCizici` (JS'siz tam liste/tablo), etkileşim `app.js` `etkilesimliIcerikKur`;
+  AI bağlamı, MCP ve llms-full.txt çitin düz metin hâlini (`SahneBicimi.metinHali`) alır.
 - **İçerik ve dil (Faz 14):** `content/` tek doğruluk kaynağı (HTML dönüştürücü çalıştırılmaz). Türkçe metin
   `docs/yazim-kilavuzu.md`'ye uyar; `IcerikYazimKurallariTest` içerik, prompt ve HTML'de uzun çizgiyi (—) yakalar.
 - **`mcp` / `mcp-http`** (ADR-0007/0008): MCP sunucusu; `mcp-http` JWT kimlikli.

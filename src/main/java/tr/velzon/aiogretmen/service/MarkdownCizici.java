@@ -31,7 +31,8 @@ import java.util.regex.Pattern;
  *
  * <p>Güvenlik: {@code escapeHtml(true)} (içerikteki ham HTML kaçışlı metin olur) + {@code sanitizeUrls(true)}
  * ({@code javascript:} gibi bağlantı şemaları atılır); yalnız {@link SvgSuzgeci} izin listesine uyan ```svg
- * diyagramları canlı açılır ({@link KaynakService#semalariAc}).
+ * diyagramları canlı açılır ({@link KaynakService#semalariAc}). Etkileşimli ```sahne ve ```sicaklik çitleri
+ * {@link SahneCizici} ile açılır (ADR-0024).
  *
  * <p>Bağlantılar: repo-göreli bağlantı {@code tabanDizin}'e (ör. {@code content/kaynaklar}) göre çözülür. Başka bir
  * kaynak metnine giden ({@code x.md}) → {@code /kaynak/x}; repodaki diğer dosyalar → {@link #DEPO_URL}.
@@ -101,7 +102,22 @@ public final class MarkdownCizici {
                     }
                 })
                 .build();
-        return new Cizim(KaynakService.semalariAc(renderer.render(belge)), List.copyOf(basliklar));
+        String govde = KaynakService.semalariAc(renderer.render(belge));
+        // ADR-0024: ```sahne / ```sicaklik çitleri; adım metni aynı kurallı çizicinin satır içi çıktısıdır
+        govde = SahneCizici.ac(govde, adim -> satirIci(renderer.render(mdParser.parse(adim))));
+        return new Cizim(govde, List.copyOf(basliklar));
+    }
+
+    /**
+     * Tek paragraflık çizimin dış {@code <p>…</p>} sarmalını atar (adım metni {@code <li>} içine girer). Çizim tek
+     * paragraf değilse (başlık, alıntı, liste) {@code null}: adım satır içi metin olmalı, sahne açılmaz.
+     */
+    static String satirIci(String html) {
+        String s = html.strip();
+        if (s.startsWith("<p>") && s.endsWith("</p>") && s.indexOf("<p>", 3) < 0) {
+            return s.substring(3, s.length() - 4);
+        }
+        return null;
     }
 
     /** Başlık düzeylerini ağaca göre düzeltir (bkz. {@link #okumaCizimi}), benzersiz kimlik verir. */

@@ -432,6 +432,64 @@ details.calisma-ornek[open] summary::before { content: "▾ "; }
 .oku-sema svg { max-width: 100%; height: auto; }
 .oku-sema figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
 
+/* ---------- etkileşimli ders sahneleri ve sıcaklık oyun alanı (ADR-0024) ----------
+   JS'siz hâl (herkese açık sayfalar, script-src 'none'): bütün diyagram + numaralı adım listesi / olasılık tablosu.
+   .sahne-etkin / .sicaklik-etkin sınıflarını yalnız app.js ekler. Satır içi stil YOK: adım durumu data-durum
+   özniteliğiyle, çubuk genişliği CSSOM (element.style.width) ile verilir. */
+.sahne, .sicaklik {
+  margin: 20px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--ink-2); box-shadow: var(--shadow-sm);
+}
+.sahne-baslik, .sicaklik-baslik { font-weight: 700; font-size: 15px; color: var(--paper); margin-bottom: 10px; }
+.sahne-not { font-weight: 500; font-size: 12px; color: var(--muted); }
+.sahne-tuval { text-align: center; }
+.sahne-tuval svg { max-width: 100%; height: auto; }
+.sahne-adimlar { margin: 12px 0 0 22px; }
+.sahne-adimlar li { margin: 6px 0; }
+.sahne:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
+
+.sahne-etkin { container-type: inline-size; }
+.sahne-govde { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@container (min-width: 720px) {
+  .sahne-govde { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.sahne-yan { display: flex; flex-direction: column; gap: 10px; }
+.sahne-anlatim { min-height: 7.5em; padding: 10px 12px; border-left: 3px solid var(--primary);
+  background: var(--primary-soft); border-radius: var(--radius-sm); }
+.sahne-sayac { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--primary); margin-bottom: 4px; }
+.sahne-metin { line-height: 1.55; }
+.sahne-kontrol { display: flex; gap: 8px; flex-wrap: wrap; }
+.sahne-kontrol .sahne-geri { background: var(--ink-2); color: var(--cyan); border: 1px solid var(--cyan); }
+.sahne-kontrol .sahne-geri:hover { background: rgba(24,99,153,.08); }
+.sahne-kontrol .btn:disabled { background: var(--line-soft); color: var(--muted); border-color: var(--line); }
+.sahne-tum { margin-top: 12px; font-size: .95em; }
+.sahne-tum summary { cursor: pointer; color: var(--cyan); }
+.sahne-tum summary:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
+.sahne-tum .sahne-adimlar li[aria-current] { font-weight: 600; }
+.sahne-etkin [data-durum] { transition: opacity .25s ease; }
+.sahne-etkin [data-durum="gelecek"] { opacity: 0; }
+.sahne-etkin [data-durum="gecmis"] { opacity: .55; }
+.sahne-etkin [data-durum="simdi"] { opacity: 1; filter: drop-shadow(0 0 3px rgba(79,70,229,.55)); }
+
+.sicaklik-istem { margin: 0 0 8px; }
+.sicaklik-tablo caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 4px; }
+.sicaklik-ayar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 12px; }
+.sicaklik-ayar input[type="range"] { flex: 1 1 180px; accent-color: var(--primary); }
+.sicaklik-ayar input[type="range"]:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
+.sicaklik-deger { font-weight: 700; min-width: 3ch; color: var(--primary); }
+.sicaklik-cubuklar { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.sicaklik-satir { display: grid; grid-template-columns: minmax(4.5em, max-content) minmax(0, 1fr) 4.5em; gap: 10px; align-items: center; }
+.sicaklik-ad { font-weight: 600; }
+.sicaklik-iz { height: 14px; background: var(--line-soft); border-radius: 7px; overflow: hidden; }
+.sicaklik-dolgu { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 7px; transition: width .2s ease; }
+.sicaklik-satir.secildi .sicaklik-dolgu { background: var(--green); }
+.sicaklik-yuzde { text-align: right; font-size: 13px; }
+.sicaklik-sonuc { margin: 10px 0 2px; font-weight: 600; min-height: 1.6em; }
+.sicaklik-gecmis { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .sahne-etkin [data-durum], .sicaklik-dolgu { transition: none; }
+}
+
 /* ---------- markdown tablolar (GFM eklentisi — ADR-0006) ---------- */
 /* display:block + overflow-x:auto → dar ekranda tablo KENDİ İÇİNDE kayar, gövde yatay taşmaz */
 .ders table, .oku-metin table, .rapor-kutu table {

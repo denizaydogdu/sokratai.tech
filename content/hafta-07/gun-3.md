@@ -17,6 +17,21 @@ baslik: "Prompt engineering'in mühendislik hali"
 - **Sıcaklık (temperature):** Modelin tahmin ederken ne kadar risk alacağını ayarlayan sayı. Düşük değer (0'a yakın) en olası kelimeyi seçtirir: tekrarlanabilir, tutarlı, sıkıcı. Yüksek değer çeşitlilik getirir: yaratıcı, ama savrulma riski yüksek. Veri çıkarma ve sınıflandırmada düşük, fikir üretmede yüksek tutulur.
 - **Modelin hafızası yoktur.** Her çağrı sıfırdan okunur. "Hatırlıyor" gibi görünmesi, geçmiş konuşmanın her seferinde yeniden gönderilmesindendir. Bu da aynı token'lar için her seferinde yeniden ödeme yapman demektir.
 
+Sıcaklığın etkisini kendin dene. Model sonraki token için her adaya bir ham puan (logit) verir. Bu puanlar sıcaklığa bölünür ve olasılığa çevrilir (bu çevirinin adı softmax). Aşağıdaki puanlar örnektir, gerçek bir modelden alınmadı.
+
+```sicaklik
+baslik: Sıcaklık oyun alanı: sonraki token nasıl seçilir?
+istem: Toplantıdan önce hızlıca bir
+---
+kahve: 3.2
+çay: 2.6
+su: 1.5
+simit: 1.0
+mola: 0.4
+şarkı: -0.8
+roman: -1.6
+```
+
 İyi bir prompt genelde şu sırayla kurulur: **rol → görev → kısıtlar → biçim → örnekler → asıl girdi.** Uzun belgeleri en sona ya da en başa koy; ortaya gömülen talimatların gözden kaçma ihtimali daha yüksektir. Kural sayısı arttıkça netlik düşer: on emir yerine üç net emir daha iyi çalışır.
 
 Asıl mühendislik kısmı şu: prompt **koddur.** Dosyada durur, sürüm kontrolüne girer, incelenir (review) ve değiştiğinde aynı örneklerle yeniden sınanır. "Şurayı biraz düzelttim" diyerek canlıdaki prompt'a dokunmak, teste sokulmadan üretime kod atmakla aynı şeydir.

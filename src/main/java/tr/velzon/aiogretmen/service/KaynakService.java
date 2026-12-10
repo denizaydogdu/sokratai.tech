@@ -2,6 +2,7 @@ package tr.velzon.aiogretmen.service;
 
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
+import tr.velzon.aiogretmen.repo.SahneBicimi;
 import tr.velzon.aiogretmen.types.BulunamadiException;
 import tr.velzon.aiogretmen.types.Kaynak;
 
@@ -122,8 +123,11 @@ public class KaynakService {
                 "(Bu haftayla eşleşen kaynak metni yok.)");
     }
 
-    /** ```svg diyagram bloklarını AI bağlamından çıkarır (yerine kısa etiket); okuma render'ı etkilenmez. */
+    /**
+     * ```svg diyagram bloklarını AI bağlamından çıkarır (yerine kısa etiket), ```sahne/```sicaklik çitlerini düz metne
+     * çevirir (ADR-0024); okuma render'ı etkilenmez.
+     */
     static String semaSiz(String md) {
-        return SVG_MD_FENCE.matcher(md).replaceAll("(diyagram: görsel özet)");
+        return SVG_MD_FENCE.matcher(SahneBicimi.metinHali(md)).replaceAll("(diyagram: görsel özet)");
     }
 }

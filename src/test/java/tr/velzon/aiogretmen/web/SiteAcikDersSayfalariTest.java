@@ -349,6 +349,24 @@ class SiteAcikDersSayfalariTest {
         for (Kaynak k : icerik.kaynaklar()) {
             assertThat(t).contains("URL: " + KOK + "/kaynak/" + k.slug());
         }
+        // ADR-0024: etkileşimli çitler ham çit/SVG olarak değil, adım metni ve olasılık tablosu olarak girer
+        assertThat(t).doesNotContain("```sahne").doesNotContain("```sicaklik")
+                .contains("Adım adım: Bir belge ve bir soru RAG hattında nasıl ilerler?")
+                .contains("1. **Parçala (chunking):**")
+                .contains("Sıcaklık oyun alanı: ").contains("kahve %");
+    }
+
+    /** ADR-0024: JS'siz gün sayfasında sahne tam (diyagram + numaralı adımlar), oyun alanı tablo olarak görünür. */
+    @Test
+    void jssizGunSayfasindaSahneVeOyunAlaniTamCizilir() throws Exception {
+        String rag = mvc.perform(get("/hafta/8/gun/1")).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString();
+        assertThat(rag).contains("<figure class=\"sahne\" data-sahne=\"rag\" data-adim-sayisi=\"6\">")
+                .contains("<g id=\"rag-adim-6\">").doesNotContain("language-sahne");
+        String sicaklik = mvc.perform(get("/hafta/7/gun/3")).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString();
+        assertThat(sicaklik).contains("<table class=\"sicaklik-tablo\">").contains("<td>kahve</td>")
+                .doesNotContain("language-sicaklik");
     }
 
     @Test

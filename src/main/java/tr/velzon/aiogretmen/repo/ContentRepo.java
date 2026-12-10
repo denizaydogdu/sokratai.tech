@@ -71,14 +71,16 @@ public class ContentRepo {
     /**
      * Ham gun-N.md içeriği; gün yoksa boş string. Hafta yoksa {@link BulunamadiException}.
      * Görevlerin örnek cevap satırları ("## Görevler" altındaki girintili "> ...") ÇIKARILIR: bu metin AI
-     * bağlamına ve MCP'ye gider, örnek cevap yalnız uygulamanın yazma ekranında gösterilir.
+     * bağlamına ve MCP'ye gider, örnek cevap yalnız uygulamanın yazma ekranında gösterilir. Etkileşimli çitler
+     * ({@link SahneBicimi#metinHali}) düz metne çevrilir.
      */
     public String hamGun(int hafta, int gun) {
         if (hafta(hafta).isEmpty()) {
             throw new BulunamadiException("Hafta bulunamadı: " + hafta);
         }
         Path dosya = haftaDizini(hafta).resolve("gun-" + gun + ".md");
-        return Files.isRegularFile(dosya) ? gorevOrnekleriniCikar(hamOku(dosya)) : "";
+        // ADR-0024: sahne/sıcaklık çitleri düz metne iner (SVG işaretlemesi AI bağlamına gürültü olarak girmez)
+        return Files.isRegularFile(dosya) ? SahneBicimi.metinHali(gorevOrnekleriniCikar(hamOku(dosya))) : "";
     }
 
     /** "## Görevler" bölümündeki örnek cevap satırlarını siler; diğer bölümlere (ör. Ders'teki alıntılar) dokunmaz. */
