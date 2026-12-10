@@ -15,8 +15,8 @@ Her kural için önce kısa tanım, sonra günlük hayattan bir örnek, sonra "b
 abartıya kaçar" uyarısı bulacaksın.
 
 ## Neden bu özet
-SOLID, sınıf ve modül tasarımının değişime dayanıklı olmasını sağlayan beş prensiptir;
-kötü bağımlılık yönü ve şişkin sorumluluklar sistem büyüdükçe onu kırılganlaştırır. Bu özet
+SOLID, sınıf ve modül tasarımının değişime dayanıklı olmasını sağlayan beş prensiptir.
+Kötü bağımlılık yönü ve şişkin sorumluluklar, sistem büyüdükçe sistemi kırılganlaştırır. Bu özet
 AI'ya vereceğin talimatlarda (prompt) da işine yarar: yapay zekânın ürettiği kod bu
 prensiplere uygun mu diye ölçmek için ortak bir dile ihtiyacımız var. Amaç ezber değil;
 terimleri net tanımlamak ve her prensibin "ne zaman dogmaya dönüştüğü" sınırını göstermek.
@@ -45,7 +45,7 @@ Aşağıdaki kelimeler beş prensibin tamamında geçiyor; önce bunları oturta
 Bir sınıfın değişmesi için **tek bir nedeni** olmalı; yani tek bir **aktöre** hizmet etmeli.
 Buradaki aktör (actor), o koddan değişiklik talep edebilecek insan grubudur: muhasebe birimi,
 operasyon ekibi, pazarlama… Farklı aktörler farklı zamanlarda farklı şeyler ister; bu yüzden
-ikisine birden hizmet eden sınıf iki ayrı sebeple değişir. Günlük dille: bir kişi hem yemek pişirip hem muhasebe tutarsa, mutfak kuralı değişince de vergi kuralı
+iki aktöre birden hizmet eden sınıf iki ayrı sebeple değişir. Günlük dille: bir kişi hem yemek pişirip hem muhasebe tutarsa, mutfak kuralı değişince de vergi kuralı
 değişince de onun işi değişir. İkisini ayır. **Abartıldığında:** her metodu ayrı sınıfa bölmek içi boş (anemik),
 gezinmesi zor bir tasarım üretir; sorumluluk = "değişme nedeni"dir, "satır sayısı" değil.
 
@@ -58,12 +58,12 @@ için soyut eklenti noktaları açarsın (spekülatif genellik). Soyutlamayı ge
 ### LSP: Liskov Yerine Geçme (Liskov Substitution)
 Alt tür, üst türün yerine sürprizsiz geçebilmeli: sözleşmeyi (contract) daraltmamalı, beklenmedik
 hata (exception) fırlatmamalı. Klasik örnek: `Kare`'yi `Dikdörtgen`'den türetirsen `genişlik` değerini
-değiştirmek `yükseklik`i de değiştirir ve çağıran şaşırır. **Abartıldığında:** her kalıtımı LSP korkusuyla
+değiştirmek `yükseklik` değerini de değiştirir ve çağıran şaşırır. **Abartıldığında:** her kalıtımı LSP korkusuyla
 kompozisyona çevirmek; asıl soru davranışın gerçekten yerine geçip geçmediğidir.
 
 ### ISP: Arayüz Ayrımı (Interface Segregation)
 İstemciyi kullanmadığı metotlara bağımlı bırakma; **küçük ve odaklı arayüzler** birden çok işi olan
-dev arayüzlere yeğdir. Günlük dille: sadece yazıcıya ihtiyacı olan koda tarama+faks+yazma içeren bir
+dev arayüzlere yeğdir. Günlük dille: sadece yazıcıya ihtiyacı olan koda yazdırma+tarama+faks içeren bir
 "çok fonksiyonlu" arayüz dayatma. **Abartıldığında:** her metot için tek metotlu arayüz üretmek
 gereksiz parçalanma yaratır; ölçü, istemcilerin gerçekte hangi metotları birlikte kullandığıdır.
 

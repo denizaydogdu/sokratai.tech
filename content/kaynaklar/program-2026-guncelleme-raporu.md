@@ -28,7 +28,7 @@ Bu yüzden burada diyagram yok: anlatılan bir konu değil, tutulan bir defter v
    kanıt bulunamadığı için içerik üretilmemesidir. Bir konunun müfredata girmemesi de
    gerekçelendirilmesi gereken bir mimari karardır.
 
-### Raporda geçen kısaltmalar
+### Raporda geçen kısaltmalar ve terimler
 - **Ajan** (agent): Kendi başına adım adım iş yapan yapay zekâ programı.
 - **Harness** (koşum takımı): Bir yapay zekâ modelinin etrafına kurulan araç, kural ve
   geri besleme düzeni. Model aynıyken bile harness sonucu değiştirir.
@@ -77,8 +77,8 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   (taksonomi) işlenmeli.
 - Terimin kökeni: **Mitchell Hashimoto** (Şub 2026): "Ajan bir hata yaptığında, çözümü öyle
   tasarla ki ajan o hatayı bir daha asla yapmasın."
-- YENİ ALT MODÜL: **Context Engineering** (bağlam mühendisliği). Karpathy'nin terimi (2025),
-  Anthropic'in resmî rehberiyle (Eyl 2025) tanımı netleşti; prompt mühendisliğinin (prompt
+- YENİ ALT MODÜL: **Context Engineering** (bağlam mühendisliği). Terim Karpathy'nin (2025); tanımı
+  Anthropic'in resmî rehberiyle (Eyl 2025) netleşti. Prompt mühendisliğinin (prompt
   engineering) yerini büyük ölçüde aldı. Formül genişledi: Harness = Model + Context.
   Pratik teknikler: sıkıştırma (compaction), araç sonucu (tool result) temizliği, bellek
   (memory) tasarımı, RAG'e karşı tam zamanında (just-in-time) bağlam.
@@ -158,7 +158,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
 - EKLEME: **FinOps/tokenomics**. State of FinOps 2026 raporuna göre kuruluşların %98'i
   AI harcamasını yönetiyor (2024'te %31'di); "AI token ekonomisi" artık adı konmuş bir
   disiplin. Model seçimi + caching + prompt optimizasyonu = %30-40 tasarruf.
-  Maliyet, FoSA anlamında birinci sınıf mimari karakteristik.
+  Maliyet, FoSA (*Fundamentals of Software Architecture* kitabı) anlamında birinci sınıf mimari karakteristik.
   ⚠️ **Şerh:** "%98" bir **anket** sonucudur: ankete katılanlar zaten maliyet yönetimiyle
   ilgilenen kişilerdir (öz-seçilim). "%30-40 tasarruf" ise bir **aralık vaadi**dir; hangi
   yükte, hangi modelde, hangi başlangıç noktasından ölçüldüğü belirtilmezse kanıt değil
@@ -166,7 +166,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   kısaltma) **mekanizma** olarak öğret, tasarruf oranını **kendi uygulamanda ölç**.
 - EKLEME: **AI gözlemlenebilirliği (AI Observability)**. OpenTelemetry GenAI anlamsal
   kuralları (semantic conventions) fiili standart (LLM çağrı span'leri, ajan span'leri, MCP
-  araç izleme, token metrikleri). Mart 2026'da hâlâ "deneysel" (experimental) statüdedir, yani
+  araç izleme, token metrikleri). Mart 2026 itibarıyla hâlâ "deneysel" (experimental) statüdedir, yani
   alan adları değişebilir. Buna karşın satıcıdan bağımsızdır: aynı izleme verisi farklı
   gözlemlenebilirlik araçlarına taşınabilir. Eval'ler çevrimdışı kaliteyi ölçer; üretimde izleme (tracing, maliyet atfı,
   sapma) bunu tamamlar.
@@ -182,7 +182,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
 > (Harmel-Law) kitabına dayanır. Hard Parts'ın konuları (saga, dağıtık transaction (işlem bütünlüğü),
 > veri sahipliği (data ownership), servis büyüklüğü (granularity)) Hafta 10'dan çıkarıldı. Bu
 > konular şu an Hafta 6'ya bağlı `mikroservis-monolit-hatalar.md` metninde kısa olarak işleniyor;
-> ayrı bir "veri tutarlılığı" metni planlandı ama henüz yazılmadı. Aşağıdaki maddeler kitap
+> ayrıntılı işlenişleri sonradan yazılan `veri-tutarliligi-idempotency.md` metnindedir (2026-12-03). Aşağıdaki maddeler kitap
 > hakkındaki tazelik bulgusu olarak geçerli, ama artık bir haftanın dersini anlatmıyor.
 
 - 2. baskı YOK; saga/dağıtık transaction/veri sahipliği içeriği hâlâ temel
@@ -193,7 +193,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   [DÜZELTME Tem 2026: önceki sürümde geçen "maliyet 3,75-6x" rakamı üçüncü
   tarama turunda KAYNAKSIZ/UYDURMA çıktı (Medium'daki hayali örnekten türemiş;
   Villamizar/IEEE 2016 tersini bulmuştu). Eğilim gerçek, o sayı değil.
-  Sidecar-mesh düşüşü %50(2023)→%42(2024, CNCF); %18→%8 rakamı da teyitsiz.]
+  Sidecar-mesh kullanımındaki düşüş %50 (2023) → %42 (2024, CNCF; ikincil kaynaktan, teyitsiz); %18→%8 rakamı da teyitsiz.]
 - Yazarların **"Architecture as Code"** (kod olarak mimari) kitabı (Eki 2026) Hard Parts'ın
   yerini almıyor, onun devamı: Hard Parts "hangi kararı vereceğim", AaC "kararı nasıl kod
   olarak zorlarım" sorusunu yanıtlar.
@@ -227,7 +227,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   birinci taraf. "AI kullanmak öğrenmeyi %17 düşürür" diye genelleme **çıkarılamaz**;
   çıkarılabilen şey daha dar ve zaten programın tezidir: *kavramsal soru soranlar ile işi
   tümüyle delege edenler farklı sonuç alıyor.* Sayıyı değil, ayrımı öğret.
-- **Bu bulgu programın yöntemiyle örtüşüyor**: "Değerlendir'e teslim et (yerel modda; sitede kapalı),
+- **Bu bulgu programın yöntemini destekliyor**: "Değerlendir'e teslim et (yerel modda; sitede kapalı),
   AI'dan çözüm isteme" akışı, ölçümde başarılı çıkan kullanım biçimiyle örtüşüyor. Kata
   pratiğinin 2026 hâli: önce kendin çöz, sonra LLM'i **karşı-mimar/jüri** olarak kullan.
 - nealford.com/katas hâlâ yayında; O'Reilly "AI Kata" formatı ekledi. Yeni liderlik
@@ -241,8 +241,8 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
   yürürlüğe girdi) Madde 50'yi genel olarak ertelemedi; yalnız 2 Ağustos 2026'dan önce piyasaya
   çıkmış sistemlere makine-okunur işaretleme (Md. 50(2)) için 2 Aralık 2026'ya kadar geçiş süresi
   tanıdı. Aynı paket yüksek riskli sistem yükümlülüklerini erteledi: Ek III sistemleri için
-  2 Aralık 2027, Ek I'deki ürünlere gömülü sistemler için 2 Ağustos 2028. KVKK Üretken YZ Rehberi (24 Kas 2025, 64 sayfa,
-  15 soru); bunu kendi uygulamanın data/hafiza/ altındaki öğrenci verisine uygula.
+  2 Aralık 2027, Ek I'deki ürünlere gömülü sistemler için 2 Ağustos 2028. KVKK de Üretken YZ Rehberi'ni yayımladı (24 Kas 2025, 64 sayfa,
+  15 soru); bu rehberi kendi uygulamanın data/hafiza/ altındaki öğrenci verisine uygula.
 
 ## Öncelikli "Programa Ekle" Listesi
 
@@ -255,7 +255,7 @@ kaynak sürümleri tazelenmeli ve beş boşluk kapatılmalı. *(Sonraki not: bu 
 4. **Mevzuat → H12/H4** (kapatıldı): AI Act Md. 50 (2 Ağustos 2026'da uygulanmaya başladı) + KVKK rehberi.
 5. **FinOps/tokenomics → H7-8** (kapatıldı): kendi OpenRouter uygulamasında maliyet ölçümü.
 
-Ayrıca ayrı hafta olarak değil, lab olarak: MCP sunucu yazma (Spring AI @McpTool ile
+Ayrıca iki konu ayrı hafta olarak değil, lab olarak önerildi: MCP sunucu yazma (Spring AI @McpTool ile
 kendi uygulamanın bir portunu MCP adapter olarak dışa açmak; H9) ve Spring
 Modulith sınır lab'ı (H9).
 
@@ -266,12 +266,12 @@ Yukarıdaki boşlukların büyük kısmı yeni kaynak/atölye kategorisiyle kapa
 
 1. **Ajan/LLM güvenliği → H4** ✓ `kaynaklar/llm-uygulama-guvenligi.md`
    (etiket 4,7,8): prompt enjeksiyonu (doğrudan/dolaylı), OWASP LLM01 + Agentic
-   Top 10, savunma derinliği, red-teaming. 3 diyagram + 10 öz-sınav.
+   Top 10, savunma derinliği, red-teaming (sisteme saldırgan gözüyle saldırarak açık arama). 3 diyagram + 10 öz-sınav.
 2. **Evals + LLM observability → H8** ✓ `kaynaklar/evals-llm-observability.md`
    (etiket 8): Değerlendirme-Güdümlü Geliştirme (EDD), CI kapısı, OTel GenAI,
    sapma (drift) izleme, cost-per-successful-output (başarılı çıktı başına maliyet).
    3 diyagram + 10 öz-sınav.
-3. **Context engineering** ✓ Prompt Atölyesi'ne 8. kategori olarak
+3. **Context engineering** ✓ Prompt Atölyesi'ne sekizinci (eklenen son) kategori olarak
    `07-context-muhendisligi.md` eklendi: bağlam bütçesi, bellek/durum, retrieval
    orkestrasyonu, araç tanımı, gürültü atma, bağlam hijyeni (7 alıştırma).
 4. **Mevzuat/yönetişim → H8/H11** ✓ `kaynaklar/ai-yonetisim-uyum.md`
@@ -305,8 +305,8 @@ buldu. Kapatıldı:
    **üst katmanı** (A2A kurumlar arası ajan koordinasyonu, MCP iç araç erişimi; ikisi de Linux
    Foundation'da). Ayrı hafta AÇILMADI. Gerekçe: v1.0 kararlı ama kullanımın çoğu hâlâ PoC.
 
-**EKLENMEDİ (bilinçli):** *"Vibe coding"* (kodu incelemeden AI'a sezgiyle yazdırmak), bir teknik
-olarak. Stack Overflow 2025 anketinde bu soruyu yanıtlayan 26.564 kişinin
+**EKLENMEDİ (bilinçli):** *"Vibe coding"* (kodu incelemeden AI'a sezgiyle yazdırmak) ayrı bir
+teknik olarak programa alınmadı. Stack Overflow 2025 anketinde bu soruyu yanıtlayan 26.564 kişinin
 **%77,5'i profesyonel işinde kullanmıyor** (%17,2 kullanıyor); terimin mucidi bile Şubat 2026'da onu "agentic
 engineering" (ajan mühendisliği) diye yeniden adlandırdı. Hafta 1 (harness) +
 Hafta 3 (spec-driven) bu alanı zaten **doğru kavramlarla** kaplıyor; başlık eklemek terminolojik
@@ -314,7 +314,7 @@ gerileme olurdu. Programdaki tek yeri, kaçınılması gereken bir kalıp (anti-
 
 ## ÜÇÜNCÜ TUR: kalan 5 konu karara bağlandı (2026-07-17)
 
-İkinci turda kanıtsız kalan beş konu ayrı bir araştırma turuyla hedeflendi (25 iddia doğrulandı:
+İkinci turda kanıtsız kalan beş konu ayrı bir araştırma turuyla hedeflendi (25 iddia doğrulamadan geçirildi:
 14 onay / 10 çürütme / 1 belirsiz). Sonuç olarak **üçü girdi, ikisi kalıcı olarak kapandı:**
 
 8. **Ajan sandbox izolasyonu** ✓ `kaynaklar/ajan-sandbox-izolasyonu.md` (etiket 4,9).

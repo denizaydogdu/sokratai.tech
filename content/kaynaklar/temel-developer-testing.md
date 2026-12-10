@@ -36,10 +36,10 @@ gerçekçilik artar ama hız düşer, maliyet yükselir:
   çalıştığını sınar. Örnek: servis + repository + gerçek veritabanı (DB). Daha
   gerçekçi ama daha yavaş; kurulum (test veritabanı, container) gerektirir.
 - **Uçtan-uca test (end-to-end / E2E):** Sistemi kullanıcı gibi baştan sona sınar
-  (HTTP isteği → tüm katmanlar → yanıt). En gerçekçi ama en yavaş, en kırılgan
-  (flaky) ve en pahalı olanı.
+  (HTTP isteği → tüm katmanlar → yanıt). En gerçekçisi budur, ama en yavaşı, en
+  kırılganı (flaky) ve en pahalısı da odur.
 
-Aşağıdaki diyagram iki testin kapsamını karşılaştırıyor: birim testi yalnız tek bir sınıfı,
+Aşağıdaki diyagram iki test türünün kapsamını karşılaştırıyor: birim testi yalnız tek bir sınıfı,
 entegrasyon testi ise birden çok bileşeni ve veritabanını kapsar:
 
 ```svg
@@ -101,7 +101,7 @@ test takımı üretir. Bu kötü desenin adı "dondurma külahı"dır (ice-cream
 </svg>
 ```
 
-**Şerh:** Piramit bir başparmak kuralıdır, kutsal bir oran değil. Katmanların kesin yüzdesi
+**Şerh:** Piramit kaba bir yol göstericidir, kutsal bir oran değil. Katmanların kesin yüzdesi
 projeye göre değişir; iş mantığının çoğu veritabanı sorgularında olan bir sistemde entegrasyon
 katmanının daha kalın olması doğaldır. Değişmeyen fikir şudur: **hızlı ve ucuz testler çoğunlukta,
 yavaş ve kırılgan testler azınlıkta olsun.** Ayrıca hiçbir test takımı hatasızlığı garanti
@@ -165,7 +165,7 @@ sorulur:
 - **Mock (beklenti kuran):** Kendisinden **önceden ne beklendiği tarif edilen** nesnedir:
   "`gonder()` tam bir kez ve şu adresle çağrılmalı." Beklenti karşılanmazsa testi kendisi
   düşürür. Spy'dan farkı, beklentinin çağrıdan **önce** tanımlanmasıdır.
-- **Fake (basit çalışan gerçeklik):** Gerçekten çalışan, ama üretime uygun olmayan basit bir
+- **Fake (basit ama çalışan gerçekleme):** Gerçekten çalışan, ama üretime uygun olmayan basit bir
   gerçekleme; klasik örnek, veritabanı yerine `Map` ile tutulan bellek-içi repository.
   Diğerlerinden farkı, içinde gerçek bir mantık bulunmasıdır.
 
@@ -194,7 +194,7 @@ Bir testin değeri, hızlı ve güvenilir bir sinyal olmasındadır. İyi testin
   otomatik değildir.
 - **T = Zamanında (Timely):** Test, ilgili kodla aynı dönemde yazılır; TDD'de hemen öncesinde.
   Aylar sonra yazılan test hem eksik kalır hem de var olan hatayı "doğru davranış" sanıp
-  betonlaştırabilir.
+  kalıcı hâle getirebilir.
 
 Bu beşe pratikte bir de **okunurluk** eklenir: iyi bir test adı belge gibidir. Örnek:
 `bosSepetToplamiSifirDoner` ("ne + koşul + beklenen" kalıbı). Testin gövdesi de standart

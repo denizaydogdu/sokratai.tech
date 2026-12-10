@@ -57,7 +57,7 @@ Sözlük iki kaynaktan derlendi: yazım kılavuzunun terim tablosu (`docs/yazim-
 | Bağımlılık | dependency | Bir kod parçasının ya da projenin çalışmak için başka bir parçaya veya kütüphaneye ihtiyaç duyması. | 2 |
 | Bağımlılık kuralı | dependency rule | Kaynak kod bağımlılıklarının yalnız içe, yani iş mantığına doğru akması gerektiğini söyleyen kural. | 9 |
 | Bağlam | context | Modele bir istekte verilen metnin tamamı: talimatlar, belgeler, konuşma geçmişi ve araç sonuçları. | 1 |
-| Bağlam çürümesi | context rot | Bağlam uzadıkça modelin içindeki bilgiyi ve kuralları fiilen göremez hâle gelmesi. | 2 |
+| Bağlam çürümesi | context rot | Bağlam uzadıkça modelin bağlamdaki bilgiyi ve kuralları fiilen göremez hâle gelmesi. | 2 |
 | Bağlam haritası | context map | Sınırlı bağlamları ve aralarındaki ilişkileri (kim kime uyar, çeviriyi kim yapar) gösteren harita. | 6 |
 | Bağlam penceresi | context window | Modelin tek bir istekte okuyabildiği en fazla token miktarı. | 1 |
 | Bağlaşım | coupling | İki parçanın birbirine ne kadar bağlı olduğu, yani biri değişince ötekinin de değişmek zorunda kalma derecesi. | 5 |

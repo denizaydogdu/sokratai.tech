@@ -30,12 +30,12 @@ gereğinden fazla parça yok, her satırın bir sebebi var. **Doğruluk (correct
 kod gerçekten istenen işi yapar, kenar durumları (edge cases) dahil. **Tamlık
 (completeness)**: iş yarım kalmaz. Hata yolları (error paths), sınır değerler ve
 verinin hiç gelmediği durum da düşünülmüştür. Üçü aynı anda gözetilir; birini feda etmek
-ötekini de zayıflatır. Aşağıdaki diyagram üç direği yan yana koyar.
+ötekileri de zayıflatır. Aşağıdaki diyagram üç direği yan yana koyar.
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clean Code üç direği: sadelik, doğruluk, tamlık kutuları ve altında tek cümle">
   <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Temiz kodun üç direği</text>
-  <text x="320" y="45" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">üçü aynı anda gözetilir · biri feda edilince öteki de zayıflar</text>
+  <text x="320" y="45" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">üçü aynı anda gözetilir · biri feda edilince ötekiler de zayıflar</text>
   <rect x="30" y="66" width="180" height="92" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="120" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#186399" font-family="system-ui">SADELİK</text>
   <text x="120" y="115" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">simplicity</text>
@@ -59,9 +59,9 @@ verinin hiç gelmediği durum da düşünülmüştür. Üçü aynı anda gözeti
 Fonksiyon (function), bir işi yapan ve adı olan kod parçasıdır; başka yerlerden adıyla
 çağrılır. İyi bir fonksiyon **tek bir şey yapar ve onu iyi yapar**. Buna tek sorumluluk
 (single responsibility) denir.
-Küçük olması tesadüf değil, tek işli olmasının sonucudur. Uzun ve çok işli bir
-fonksiyon okumayı zorlaştırır, test etmeyi güçleştirir; bir yerini değiştirince
-alakasız bir yeri bozar. Çözüm: her mantıksal adımı kendi adıyla anılan küçük bir
+Fonksiyonun küçük olması tesadüf değildir, tek işli olmasının sonucudur. Uzun ve çok işli bir
+fonksiyon okumayı zorlaştırır, test etmeyi güçleştirir; bir yerini değiştirdiğinde
+alakasız başka bir yer bozulur. Çözüm: her mantıksal adımı kendi adıyla anılan küçük bir
 fonksiyona ayır. Böylece fonksiyonun adı ne yaptığını, gövdesi de nasıl yaptığını anlatır.
 Aşağıda aynı iş "önce" (tek dev fonksiyon) ve "sonra" (üç küçük fonksiyon) olarak
 görülüyor. Çizimdeki boy farkı da bilinçli.
@@ -121,7 +121,7 @@ anlatır. Yorumu, kodun söyleyemediği şey için
 sakla: **neden** böyle yapıldığı. Bu bir iş kuralı, bir dış kısıt ya da bilinçli bir ödünleşim
 (trade-off) olabilir.
 "Ne yaptığını" anlatan yorum, genellikle kötü isimlendirmenin üstünü örten bir
-yamadır. Aşağıdaki karşılaştırma bunu gösteriyor: solda kötü isim + açıklayıcı
+yamadır. Aşağıdaki karşılaştırma bunu gösteriyor: solda kötü isim ve onu açıklayan
 yorum, sağda niyeti kendi söyleyen kod.
 
 ```svg

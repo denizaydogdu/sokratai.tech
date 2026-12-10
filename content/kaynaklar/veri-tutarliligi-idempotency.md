@@ -103,7 +103,7 @@ Aktarıcıyı kurmanın iki yolu var:
 |---|---|---|
 | Nasıl? | Zamanlanmış bir iş `SELECT ... WHERE gonderildi = false` ile satırları okur, gönderir, işaretler. | Bir araç (örneğin Debezium) veritabanının yazma günlüğünü (PostgreSQL'de WAL: her değişikliğin önce yazıldığı işlem günlüğü) okur; outbox'a eklenen her satırı olay olarak aracıya aktarır. |
 | Artısı | Ek altyapı yok; Spring `@Scheduled` ile yazılır, kolay test edilir. | Tabloya sorgu yükü bindirmez, gecikme düşüktür, sıra günlükten gelir. |
-| Eksisi | Sorgu aralığı kadar gecikme; tablo büyürse indeks ve temizlik gerekir; birden çok örnek çalışıyorsa satırları paylaştırmak gerekir (`SELECT ... FOR UPDATE SKIP LOCKED` ya da bir kilit). | Ayrı bir çalışan sistem (Kafka Connect: Kafka'ya veri taşıyan bağlayıcıları çalıştıran sistem, + Debezium), replikasyon yetkisi, günlük saklama ayarı ve izleme ister. |
+| Eksisi | Sorgu aralığı kadar gecikme; tablo büyürse indeks ve temizlik gerekir; birden çok örnek çalışıyorsa satırları paylaştırmak gerekir (`SELECT ... FOR UPDATE SKIP LOCKED` ya da bir kilit). | Ayrı bir çalışan sistem (Kafka Connect + Debezium; Kafka Connect, Kafka'ya veri taşıyan bağlayıcıları çalıştıran sistemdir), replikasyon yetkisi, günlük saklama ayarı ve izleme ister. |
 | Ne zaman? | Mesaj hacmi düşük ya da orta, ekip küçük. | Hacim yüksek, zaten Kafka işletiliyor. |
 
 Debezium bu iş için hazır bir dönüştürücü sunar: **Outbox Event Router**. Varsayılan tablo sütunları
@@ -126,8 +126,8 @@ Bu yöntem yalnız olayın kaybolmasının kabul edilebildiği yerlerde (önbell
 bildirim) yeterlidir. Spring Modulith'in olay yayın kaydı (event publication registry) ise olayı
 aynı transaction içinde bir tabloya yazar; tamamlanmamış yayınlar kayıtta kalır ve yeniden gönderilebilir.
 Yeniden başlatmada otomatik gönderim `spring.modulith.events.republish-outstanding-events-on-restart` ile
-açılır, açmazsan yeniden gönderimi sen tetiklersin. Yani outbox mantığını uygulama içinde kurar, ama yeniden
-deneme senin kararındır.
+açılır, açmazsan yeniden gönderimi sen tetiklersin. Yani Spring Modulith outbox mantığını uygulama içinde kurar,
+ama yeniden denemenin ne zaman yapılacağı senin kararındır.
 
 ## Diyagram 1: Çift yazma ve outbox
 Solda iki ayrı yazma vardır ve aralarında boşluk kalır. Sağda tek yazma vardır; mesajı ayrı bir
@@ -494,10 +494,10 @@ verilir; başarılıysa kapanır). Açıkken ne döneceğin bir **yedek davranı
 önbellekteki son değer, varsayılan cevap ya da açık bir "şu an hizmet yok" hatası. "Yedek davranış
 yok" da bir karardır ve yazılmalıdır.
 
-**Birlikte nasıl dizilir?** Resilience4j'nin Spring Boot belgesi, açıklama (annotation) ile
-kullanıldığında varsayılan sırayı dıştan içe şöyle verir: Retry, CircuitBreaker, RateLimiter,
+**Birlikte nasıl dizilir?** Resilience4j'nin Spring Boot belgesi, annotation'larla (`@Retry` gibi
+işaretler) kullanıldığında varsayılan sırayı dıştan içe şöyle verir: Retry, CircuitBreaker, RateLimiter,
 TimeLimiter, Bulkhead, sonra asıl çağrı. Yani her deneme devre kesiciden geçer, devre açıksa deneme
-anında düşer ve zaman sınırı her denemeye ayrı uygulanır (`@TimeLimiter` açıklaması
+anında düşer ve zaman sınırı her denemeye ayrı uygulanır (`@TimeLimiter` annotation'ı
 yalnız `CompletableFuture` gibi asenkron dönüş türü olan metotlarda çalışır). Sırayı değiştirmek davranışı değiştirir;
 varsayılanı bilerek kabul et.
 
@@ -599,10 +599,10 @@ ve yukarıdaki desenlerin çoğuna ihtiyaç duymaz. Aşağıdakiler aynı fikirl
   aşımı hatası (`ResourceAccessException`). 4xx hataları, 429 dahil, bilinçli olarak hiç
   denenmez (`ai/AiYapilandirma`); bu, §9'daki genel tablodan bir sapmadır. Bekleme 1 saniyeden
   başlar, iki katına çıkar, en çok 4 saniyedir; yeni deneme yalnız ilk denemenin başından itibaren 30
-  saniye içinde başlar. Bağlantı zaman aşımı 5, okuma zaman aşımı 120 saniyedir ve en kötü durum (30 +
-  2 + 5 + 120 = 157 sn) ön yüzün 180 saniyelik sınırının altında kalacak biçimde hesaplanmıştır (§8'deki
+  saniye içinde başlar. Bağlantı zaman aşımı 5, okuma zaman aşımı 120 saniyedir ve en kötü durum (30 sn pencere +
+  2 sn bekleme + 5 sn bağlantı + 120 sn okuma = 157 sn) ön yüzün 180 saniyelik sınırının altında kalacak biçimde hesaplanmıştır (§8'deki
   toplam süre bütçesi). Okuma zaman aşımı 30 saniyelik pencereyi zaten aştığı için pratikte yeniden
-  denenmez; bu da §8'deki "okuma zaman aşımı = sonucu bilinmiyor" kuralına uyar. Hatalar tek bir noktada (`ai/AiHataCevirici`) uygulamanın kendi türüne
+  denenmez; bu da §8'deki "okuma zaman aşımı = sonucu bilinmiyor" kuralına uyar. Hatalar tek bir noktada (`ai/AiHataCevirici`) uygulamanın kendi hata türlerine
   çevrilir. Bu depoda devre kesici **yoktur**; çağrı ziyaretçinin kendi anahtarıyla yapılan bir sohbettir
   ve yedek davranış, kullanıcıya açık bir hata mesajıdır.
 - **Kendi hız sınırı `Retry-After` ile.** Sitedeki hız sınırı aşıldığında `web/HizSiniriInterceptor`
@@ -659,7 +659,7 @@ güvenli kılan, aracın arkasındaki servisin idempotentliğidir; zekâsı değ
 3. Polling ile CDC aktarıcısını iki artı ve bir eksiyle karşılaştır. Hangisini ne zaman seçersin?
 4. `@TransactionalEventListener(phase = AFTER_COMMIT)` neden outbox değildir? Hangi durumda yeterlidir?
 5. En çok bir kez ile en az bir kez teslimin farkını "onay işten önce mi sonra mı" sorusuyla açıkla.
-   Tekrarın dört kaynağını say.
+   Tekrarın beş kaynağını say.
 6. Idempotent tüketicide mesaj kimliği kaydı ile iş değişikliği neden aynı transaction'da olmalı?
    "Önce SELECT ile bak, yoksa işle" neden yetmez?
 7. Doğal anahtar ve mutlak komut ile idempotentliğe birer örnek ver.
@@ -703,9 +703,9 @@ güvenli kılan, aracın arkasındaki servisin idempotentliğidir; zekâsı değ
    offset'in birlikte commit edilmesi. Kapsamaz: veritabanı, e-posta, HTTP gibi dış yan etkiler.
    Uçtan uca argüman: garanti, iletişimin uçlarındaki uygulamada (işlem kimliğiyle tekrar ayıklama)
    sağlanmadıkça alt katmanlar tek başına yetmez.
-9. Rollback olmamış gibi yapar; telafi olmuş bir şeyi iş diliyle geri alan yeni bir kayıttır (iade,
-   iptal) ve kendisi de idempotent olmalıdır. Dönüm adımı başarılı olunca saga'nın sonuna kadar gittiği
-   adımdır; geri alınması zor adımlar (e-posta, kargo) ondan sonraya konur.
+9. Rollback işlemi hiç olmamış gibi yapar; telafi olmuş bir şeyi iş diliyle geri alan yeni bir kayıttır (iade,
+   iptal) ve kendisi de idempotent olmalıdır. Dönüm adımı, başarılı olursa saga'nın sonuna kadar
+   gitmesini sağlayan adımdır; geri alınması zor adımlar (e-posta, kargo) ondan sonraya konur.
 10. Orkestrasyon: akış tek sınıfta, izlemesi kolay, ama orkestratör fazla mantık toplayabilir.
     Koreografi: merkez yok, az adımda basit, adım arttıkça izlemesi zor. Her yerel adım hemen commit
     olduğu için ara sonuçlar görünür; anlamsal kilit (ör. `ONAY_BEKLIYOR` durumu) başkalarına "bu kayıt
@@ -760,7 +760,7 @@ dayanır. Örnek kod parçaları bu metin için yazıldı.
   https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html ; `persist` ve `merge`,
   `Persistable`.
 - **Hibernate ORM kullanıcı kılavuzu, toplu yazma (batching):** https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html#batch .
-- **Resilience4j belgeleri, Spring Boot ile kullanım ve açıklama sırası:**
+- **Resilience4j belgeleri, Spring Boot ile kullanım ve annotation sırası:**
   https://resilience4j.readme.io/docs/getting-started-3 .
 - **AWS Builders' Library:** "Timeouts, retries, and backoff with jitter":
   https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/ ve "Making retries

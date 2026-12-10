@@ -115,10 +115,10 @@ işaretlemek bir mimari karardır (bkz. §12).
 ekibin değişiklikten haberdar olması ve alternatif çözümlerdir. En zor kısım değişikliği anlamaktır.
 
 **AI incelemesi.** Cihan ve arkadaşlarının bir şirketteki LLM tabanlı inceleme aracını incelediği çalışmada
-(arXiv, Aralık 2024) otomatik yorumların %73,8'i çözüldü, yani geliştirici yorumu ele aldı. Ama PR'ların
+(arXiv, Aralık 2024) otomatik yorumların %73,8'i çözüldü, yani geliştiriciler bu yorumları ele aldı. Ama PR'ların
 ortalama kapanma süresi 5 saat 52 dakikadan 8 saat 20 dakikaya çıktı; bildirilen sakıncalar hatalı inceleme,
 gereksiz düzeltme isteği ve alakasız yorumdu. ByteDance kendi sistemi BitsAI-CR için %75,0 kesinlik (precision:
-işaretlenen bulguların gerçekten sorun çıkma oranı) bildirir; bu, şirketin kendi raporudur. İki sayı da
+işaretlenen bulguların gerçekten sorun olma oranı) bildirir; bu, şirketin kendi raporudur. İki sayı da
 yakalama oranı değildir, çünkü kaçırılan hataları saymaz (§12).
 
 **Farklı modelle çapraz kontrol.** Kim ve arkadaşları (ICML 2025) model hatalarının bağımsız olmadığını
@@ -137,7 +137,7 @@ sağlayıcının ajanı Codex birlikte inceler, ama kapı yine `./mvnw verify`'d
 ### 3. Bir hattın iskeleti: GitHub Actions örneği
 Bu bir araç eğitimi değil, yalnız bir hattın neye benzediğini gösteren kısa bir örnek. GitHub Actions'ta
 hat bir iş akışıdır (workflow) ve `.github/workflows/` dizinindeki bir YAML dosyasıyla tanımlanır. Aşağıdaki
-taslak, bu depo için yazılsaydı nasıl görüneceğini gösterir. **Bu depoda böyle bir dosya yok ve taslak denenmedi** (§4).
+taslak, bu depo için bir hat yazılsaydı neye benzeyeceğini gösterir. **Bu depoda böyle bir dosya yok ve taslak denenmedi** (§4).
 
 ```yaml
 # .github/workflows/dogrula.yml (taslak; bu depoda yok, denenmedi)
@@ -173,16 +173,16 @@ Okuma kılavuzu: `on` hattı başlatan olaylardır (her PR ve `main` dalına her
 belgesindeki biçimdir ve tarayıcının sistem kütüphanelerini de kurar.
 
 Taslağı ilginç kılan bir ayrıntı var: GitHub Actions her çalıştırmada `CI=true` değişkenini koyar. ADR-0021'e
-göre Playwright testleri, Chromium kurulu değilse yerelde **atlanır**; ortamda `CI` değişkeni varsa ise
-**hata verir**, gerekçe "CI'da davranış testleri sessizce kaybolmasın". Bu deponun testleri bir sunucu hattını
+göre Playwright testleri, Chromium kurulu değilse yerelde **atlanır**; ortamda `CI` değişkeni varsa
+**hata verir**. Gerekçe: "CI'da davranış testleri sessizce kaybolmasın". Bu deponun testleri bir sunucu hattını
 önceden düşünerek yazılmış; hattın kendisi henüz yok.
 
 ### 4. SokratAI'da durum: kapılar geliştiricinin makinesinde
 Depoda `.github/` dizini yok; GitHub Actions ya da başka bir sunucu tarafı CI çalışmıyor. Bugünkü kapılar:
 
-1. **`./mvnw verify`.** AGENTS.md'ye göre birleştirmeden önce yeşil olmalı. İçinde derleme, 542 test (5'i
-   isteğe bağlı PostgreSQL testi olduğu için atlanır), ArchUnit `MimariTestleri`, yazım kuralını zorlayan
-   `IcerikYazimKurallariTest` ve 16 Playwright tarayıcı testi var.
+1. **`./mvnw verify`.** AGENTS.md'ye göre birleştirmeden önce yeşil olmalı. İçinde derleme, bütün testler (Aralık 2026'da 746; 5'i
+   isteğe bağlı PostgreSQL testi olduğu için atlanır, güncel sayı AGENTS.md'de), ArchUnit `MimariTestleri`, yazım kuralını zorlayan
+   `IcerikYazimKurallariTest` ve Playwright tarayıcı testleri (Aralık 2026'da 60) var.
 2. **Push öncesi sızıntı taraması.** `tools/git-kancalari/pre-push` kancası (hook), push edilen her yeni
    commit'in ağacını, dosya yollarını ve üstverisini `tools/sizinti-tara.sh` ile tarar: genel IP adresi,
    `root@` biçimli SSH hedefi, kişisel e-posta, özel anahtar, API anahtarı, şifre ataması. Yalnız yerelde kalması gereken
@@ -348,8 +348,8 @@ yarar:
 - **Canlılık yoklaması (liveness probe):** Konteynerin ne zaman yeniden başlatılacağını belirler. Yoklama
   izin verilen sayıdan fazla başarısız olursa düğümdeki Kubernetes bileşeni (kubelet) konteyneri **yeniden
   başlatır**.
-- **Hazırlık yoklaması (readiness probe):** Trafik almaya hazır olup olmadığını belirler. Başarısız olursa
-  kopya, onu hedefleyen Service'lerin uç noktalarından **çıkarılır**, yeniden başlatılmaz. Konteynerin bütün
+- **Hazırlık yoklaması (readiness probe):** Konteynerin trafik almaya hazır olup olmadığını belirler. Başarısız olursa
+  kopya, onu hedefleyen Service'lerin uç noktalarından **çıkarılır**, yeniden başlatılmaz. Bu yoklama konteynerin bütün
   ömrü boyunca çalışır.
 - **Başlangıç yoklaması (startup probe):** Tanımlıysa Kubernetes, bu yoklama başarılı olana kadar diğer
   ikisini **çalıştırmaz**; yavaş açılan uygulama daha açılmadan öldürülmez. Başarısız olursa konteyner
@@ -384,7 +384,7 @@ sayısına eklenmez; yani bu pay başlangıç yoklamasının işini görür. Ayn
 karar verir. Spring Boot Actuator'ın hazır sağlık ucu ise kullanılmadı: ADR-0018 onu yeni bir bağımlılık ve
 tek bir `SELECT 1` için gereksiz bir yüzey diye reddeder.
 
-Dürüst bir sınır notu: belge `/api/saglik`'i trafiği yöneten bir mekanizmaya değil, dış izleme aracına bağlar.
+Dürüst bir sınır notu: `docs/kurulum-site.md`, `/api/saglik`'i trafiği yöneten bir mekanizmaya değil, dış izleme aracına bağlar.
 Bugün "hazırlık" ucu bir **alarm** kaynağıdır, trafik kapısı değildir; tek kopya olduğu için trafiği
 devredecek başka kopya da yoktur.
 
@@ -393,7 +393,7 @@ Yeni imajı canlıya çıkarmanın birkaç yolu var. Ortak soru: **eski ve yeni 
 çalışacaksa ne kadar?**
 
 - **Yeniden oluşturma (recreate):** Kubernetes belgesinin tanımıyla, yeni Pod'lar oluşturulmadan önce mevcut
-  bütün Pod'lar öldürülür. İki sürüm hiç bir arada çalışmaz; bedeli aradaki kesintidir.
+  bütün Pod'lar öldürülür. İki sürüm hiçbir an bir arada çalışmaz; bedeli aradaki kesintidir.
 - **Kademeli güncelleme (rolling update):** Kopyalar küçük gruplar hâlinde yenilenir; Kubernetes
   Deployment'ın varsayılanıdır. En çok kaç kopyanın erişilemez olabileceğini (`maxUnavailable`) ve istenen
   sayının en çok ne kadar aşılabileceğini (`maxSurge`) ayarlarsın; ikisinin varsayılanı yüzde 25'tir. Yeni
@@ -429,7 +429,7 @@ almaz.** Geri alınabilir bir yayın, eski kodun yeni veriyle de çalışabilmes
   tutar; IP başına dakikada 60 yazma sınırı fiilen kopya sayısıyla çarpılır. Gece işi her kopyada ayrı koşar;
   zarar vermez ama işi iki kez yapar. Önce sayaçlar paylaşılan bir depoya taşınmalı, gece işine kilit
   eklenmelidir.
-- **Yayın elle yapılır.** `docs/kurulum-site.md` §10.6'ya göre akış şöyledir: yerelde `./mvnw verify` yeşil, push, sonra Dokploy panelinde Redeploy.
+- **Yayın elle yapılır.** `docs/kurulum-site.md` §10.6'ya göre akış şöyledir: yerelde `./mvnw verify` yeşil biter, değişiklik push edilir, sonra Dokploy panelinde Redeploy yapılır.
   Otomatik dağıtım (autoDeploy) kapalıdır. Yeniden başlatmanın etkisi belgede dürüstçe yazılı (aynı belgenin §5'i,
   systemd yolu için): ziyaretçiler düşmez çünkü kimlik çerezdedir, bellekteki hız sınırı sayaçları sıfırlanır ve o
   anda süren bir sohbet isteği yarıda kalabilir.
@@ -550,11 +550,11 @@ Ayrıntı ayrı bir metinde gelecek; burada yalnız kavramları eşleştiriyoruz
 - **Ingress:** Kümeye dışarıdan, tipik olarak HTTP ile gelen erişimi yönetir. Kubernetes belgesi artık
   Gateway API'yi önerir ve Ingress API'sinin dondurulduğunu yazar: kaldırılmayacak ama geliştirilmeyecek.
 - **kind:** Docker konteynerlerini "düğüm" olarak kullanıp yerelde Kubernetes kümesi çalıştıran araç.
-  Esas olarak Kubernetes'in kendisini test etmek için tasarlanmıştır, yerel geliştirme ve CI için de
+  Esas olarak Kubernetes'in kendisini test etmek için tasarlanmıştır; yerel geliştirme ve CI için de
   kullanılabilir.
 
 SokratAI'da Traefik, Ingress denetleyicisinin rolünü oynar (alan adı, TLS, yönlendirme); Docker HEALTHCHECK
-canlılık, `/api/saglik` kabaca hazırlık yoklamasının karşılığıdır (bugün trafiği kesen değil, yalnız izlenen bir uç). Bu depo Kubernetes'te çalışsaydı yoklamalar
+canlılık yoklamasının, `/api/saglik` ise kabaca hazırlık yoklamasının karşılığıdır (bugün trafiği kesen değil, yalnız izlenen bir uç). Bu depo Kubernetes'te çalışsaydı yoklamalar
 kabaca şöyle yazılırdı:
 
 ```yaml
@@ -573,7 +573,7 @@ startupProbe:
   failureThreshold: 18                               # 18 x 5 sn = 90 sn başlangıç payı
 ```
 
-Başlangıç yoklamasının canlılıkla aynı ucu yoklaması Kubernetes belgesinin önerisidir. Ama bu tanımı tartmadan
+Başlangıç yoklamasında canlılıkla aynı ucu kullanmak Kubernetes belgesinin önerisidir. Ama bu tanımı tartmadan
 kopyalama: paylaşılan veritabanını hazırlığa koymak, veritabanı düşünce bütün kopyaların aynı anda trafikten
 çekilmesi demektir. Uygulama veritabanısız da bir şey sunabiliyorsa bu bir kayıptır; sunamıyorsa doğru
 davranıştır.
@@ -604,7 +604,7 @@ donatırsın; arka ucu değiştirdiğinde kodu değil Collector yapılandırmas�
 **Prometheus** bir ölçüm sistemidir. Veriyi **zaman serisi** (time series) olarak saklar; her seri bir ölçüm
 adı ve **etiket** (label) denen anahtar-değer çiftleriyle tanımlanır. Veriyi **çekme** (pull) modeliyle,
 HTTP üzerinden kendisi toplar: uygulama ölçümlerini bir uçta sunar, Prometheus belli aralıklarla okur. Kısa
-ömürlü işler için bir itme geçidi (push gateway) vardır, sorgu dili PromQL'dir. İki uyarısı burada önemli:
+ömürlü işler için bir itme geçidi (push gateway) vardır, sorgu dili PromQL'dir. Belgesindeki iki uyarı burada önemli:
 
 1. **Kesin hesap için değildir.** Prometheus belgesi, istek başına faturalama gibi yüzde yüz doğruluk isteyen
    işler için iyi bir seçim olmadığını yazar. SokratAI'daki `ai_kullanim` tablosu, yani her AI çağrısı için
@@ -632,7 +632,7 @@ Neyi ölçeceğini seçmek için üç yerleşik yöntem var:
 Grafana'nın pano belgesine göre USE sorunların **sebeplerini**, RED kullanıcının gördüğü **belirtileri**
 raporlar; belge alarmı RED panolarına kurmayı önerir. SRE kitabı da aynı yöne gider: nöbetçiyi çağıran her alarm
 üzerine bir şey yapılabilir olmalıdır. SokratAI'da RED, her API ucu için istek sayısı, 4xx ve 5xx oranı ve
-süre dağılımıdır. USE ise JVM belleği (imaj, konteyner belleğinin yüzde 75'ini yığına verir ve bellek biterse
+süre dağılımıdır. USE ise JVM belleği (imaj, konteyner belleğinin yüzde 75'ini yığına (heap) verir ve bellek biterse
 süreci düşürür), işlemci ve veritabanı bağlantı havuzudur; havuzdan bağlantı bekleyen istek sayısı tam bir
 doygunluk ölçümüdür.
 
@@ -641,7 +641,7 @@ hizmetin bir yönünün dikkatle tanımlanmış sayısal ölçüsüdür; **SLO**
 seviyesi hedefi) bir SLI için hedef değerdir; **SLA** (service level agreement: hizmet seviyesi sözleşmesi)
 bu hedefleri içeren ve kaçırılınca sonucu olan sözleşmedir. Kitabın uyarıları: yüzde yüz hedeflemek
 ne gerçekçidir ne de istenir; ölçümleri ortalama değil dağılım (yüzdelik dilim) olarak düşün; kullanıcıya
-söylediğinden sıkı bir iç hedef tut. Hedefin izin verdiği kaçırma payına **hata bütçesi** (error budget)
+söylediğinden daha sıkı bir iç hedef tut. Hedefin izin verdiği kaçırma payına **hata bütçesi** (error budget)
 denir; bütçe tükenince yeni özellik yerine güvenilirlik işine dönülür. SokratAI'da yazılı bir SLO yok
 ([`llm-uretim-yolu.md`](llm-uretim-yolu.md) §9 da not eder). Örnek bir hedef (ölçülmüş değer değil, şablon):
 "Aylık olarak `/api/saglik` yoklamalarının yüzde 99,5'i 200 dönsün." Yüzdelik dilimli gecikme hedefi için
@@ -676,7 +676,7 @@ sorulara cevap verir.
 
 İki kör nokta var. README'ye göre **başarısız çağrı satır yazmaz**: AI çağrılarının hata oranı (RED'deki E)
 bugün yalnız günlüklerde görünür. Tabloda maliyet sütunu da yok; maliyet token sayısı ile sağlayıcıdaki birim
-fiyatın çarpımıdır. Sitede bu bilinçli: sohbeti ziyaretçi kendi OpenRouter anahtarıyla yapar, maliyet onun
+fiyatın çarpımıdır. Sitede bu bilinçli bir tercih: sohbeti ziyaretçi kendi OpenRouter anahtarıyla yapar, maliyet onun
 hesabına yazılır (ADR-0017).
 
 Ek bağımlılıksız en ucuz ölçüm SQL'dir. `docs/kurulum-site.md` §7.5'te token toplayan hazır bir sorgu var;
@@ -698,7 +698,7 @@ OpenTelemetry bağımlılığı yok. Paketlenmiş jar'da Spring'in ölçüm küt
 bağımlılık olarak bulunur (Spring AI'nın `spring-ai-commons` modülü getirir), ama ölçümleri dışarı açan bir
 uç ya da dışa aktarıcı yok. Spring AI belgesine göre framework model çağrıları için hazır ölçümler tanımlar
 (süre için `gen_ai.client.operation`, token için `gen_ai.client.token.usage`) ve prompt (modele yazılan
-metin) ile cevap metnini varsayılan olarak dışa aktarmaz; görünür kılmak için Spring Boot'un ölçüm ve iz
+metin) ile cevap metnini varsayılan olarak dışa aktarmaz; bu ölçümleri görünür kılmak için Spring Boot'un ölçüm ve iz
 desteğini açman gerekir. Bu yeni bir bağımlılık demektir; AGENTS.md yeni bağımlılığı önce sorulacak işler arasında
 sayar ve önce bir ADR ister. Bu adımı haklı çıkaracak durumlar: **birden çok kopya** (günlükler dağılır, toplam hata oranı tek
 yerde görünmez), **yazılı bir SLO** (uç başına yüzdelik dilimli gecikme gerekir), **belirtiye dayalı alarm**
@@ -822,7 +822,7 @@ yok.
 ```
 
 ### 12. ⚠️ ZORUNLU ŞERH: "her hatayı yakalar", "sıfır kesinti", "tek ajanla tam görünürlük"
-Bu alan satıcı iddiasıyla dolu. Dört tip iddiayı şöyle oku:
+Bu alan satıcı iddiasıyla dolu. Dört tür iddiayı şöyle oku:
 
 1. **"AI incelemesi hataları yakalar, onu kapı yapın."** Hiçbir satıcı bunu garanti etmiyor; GitHub'ın kendi
    belgesi bütün sorunları bulmanın garanti olmadığını yazıyor. "AI onayı zorunlu onay kuralını karşılasın"

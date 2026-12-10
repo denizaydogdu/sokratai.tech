@@ -16,7 +16,7 @@ kat artarsa ne kırılır" diye sor. Aynı sıra, kendi bitirme projeni tasarlar
 yarar.
 
 ### Bu metinde geçen temel terimler
-- **Gecikme** (latency): Bir isteğin cevabının gelmesi ne kadar sürüyor. Milisaniye ile
+- **Gecikme** (latency): Bir isteğin cevabının gelmesinin ne kadar sürdüğü. Milisaniye ile
   ölçülür.
 - **Verim / hacim** (throughput): Sistemin birim zamanda kaç işi bitirebildiği.
 - **QPS** (queries per second, saniyedeki istek): En sık kullanılan hacim ölçüsü.
@@ -103,14 +103,14 @@ da özetlenir. Adı geçen altı şeyden birini hiç konuşmadıysan, tasarım e
 - **Varsayım (yüksek sesle söyle):** günde 10 milyon yeni link üretiliyor; her linke
   ortalama 10 tıklama geliyor.
 - **Yazma hızı:** 10.000.000 ÷ 86.400 saniye ≈ **115 yazma/saniye**.
-- **Okuma hızı:** tıklamalar 10 katı → ≈ **1.150 okuma/saniye**. Buradan çıkan tasarım
+- **Okuma hızı:** tıklamalar yazmaların 10 katı → ≈ **1.150 okuma/saniye**. Buradan çıkan tasarım
   sonucu: **sistem okuma ağırlıklı** (yaklaşık 1'e 10). Bu tek cümle, cache'i neden öne
-  koyduğunu tek başına gerekçelendirir.
+  koyduğunu gerekçelendirir.
 - **Tepe yükü:** trafik gün boyu eşit dağılmaz; günün yoğun saatinde ortalamanın 2-3 katını
   bekle → ~3.500 okuma/saniye tasarım hedefi.
 - **Depolama:** kayıt başına ~500 bayt (kısa kod, uzun adres, sahip, tarih) × günde 10 M =
-  ~5 GB/gün → yılda ~1,8 TB, 5 yılda ~9 TB. Sonuç: tek bir veritabanı sunucusunu yedekleme, indeks boyutu ve büyüme payıyla
-  zorlamaya başlar, **parçalama
+  ~5 GB/gün → yılda ~1,8 TB, 5 yılda ~9 TB. Sonuç: bu hacim, yedekleme, indeks boyutu ve büyüme payıyla birlikte tek bir veritabanı
+  sunucusunu zorlamaya başlar; **parçalama
   (sharding) gündeme gelir**. Bunu tahmin yaptığın için biliyorsun; tahmin yapmasan bilemezdin.
 
 Dikkat: burada amaç doğru sayıyı bulmak değil, **doğru büyüklük mertebesini** bulmaktır.
@@ -220,7 +220,7 @@ bu yüzden okumada cache öne çıkar.
 - **Tek sunucu:** basit, ucuz. Darboğaz: trafik artınca CPU/bellek doluyor, tek arıza
   her şeyi düşürüyor.
 - **+ Cache:** tekrar eden okumaları bellekten ver → veritabanı rahatlar. Darboğaz:
-  yazma ve soğuk okuma hâlâ tek DB'ye gidiyor.
+  yazma ve soğuk okuma (önbellekte henüz olmayan verinin okunması) hâlâ tek DB'ye gidiyor.
 - **+ Okuma replikası:** okumayı kopyalara dağıt → okuma ölçeklenir. Darboğaz: tüm
   yazma hâlâ tek primary'de birikiyor.
 - **+ Sharding:** veriyi anahtara göre böl → yazma da ölçeklenir, veri tek makineye
@@ -265,7 +265,8 @@ Mülakatı kaybettiren şey genelde bilgi eksikliği değil, süreç hatasıdır
 - **Sayı vermeme:** "çok trafik olur" demek yetmez. Kaba tahmin yap (QPS, depolama).
   Sayılar kararlarını gerekçelendirir ve mühendislik olgunluğunu gösterir.
 - **Tek çözüme saplanma:** ilk aklına geleni savunmak. En az iki seçenek sun, trade-off'ları
-  söyle (ör. SQL vs NoSQL, güçlü vs nihai tutarlılık) ve **neden** birini seçtiğini belirt.
+  söyle (ör. SQL mi NoSQL mi; güçlü tutarlılık mı, nihai tutarlılık mı) ve **neden** birini seçtiğini
+  belirt. Nihai tutarlılık (eventual consistency), kopyaların aynı veriye bir süre sonra ulaşmasıdır.
 - **Sessiz düşünme:** mülakatçı kafandaki akıl yürütmeyi göremez; yüksek sesle düşün.
 - **Erken aşırı mühendislik:** daha ilk dakikada global sharding + Kafka çizmek. Basit
   başla, darboğaz çıktıkça büyüt (bkz. ölçek merdiveni).

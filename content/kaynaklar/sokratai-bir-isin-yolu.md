@@ -49,7 +49,7 @@ gönderdi. Bu yüzden aşamaları bir takvim gibi değil, bir **soru listesi** g
 - **Yayın:** değişiklik canlıya hangi kapılardan geçerek çıkıyor?
 - **İşletme ve geri besleme:** canlıda gerçekten çalışıyor mu, ne öğrendik, sıradaki iş ne?
 
-Her soru bir yapıt üretmeli. Yapıtı olmayan aşama, yapılmamış sayılır, çünkü üç ay sonra ne yapıldığını
+Her soru bir yapıt üretmeli. Yapıtı olmayan aşama yapılmamış sayılır, çünkü üç ay sonra ne yapıldığını
 kimse kanıtlayamaz. AI ajanıyla çalışırken bu kural daha da sertleşir: ajanın konuşma geçmişi silinir, oturum
 kapanır, bağlam (context) sıkıştırılır. Kalıcı olan yalnız depodaki dosyalardır. Hafta 3 Gün 2'deki altın
 kural bunu söyler: yalnız ExecPlan'e bakarak işi kaldığı yerden sürdürmek mümkün olmalı.
@@ -211,7 +211,7 @@ tam derleme ana oturumda tek sefer koştu. Ardından ayrı bir ajan olguları de
 ve derleme yasağı depoda yazılı. Commit geçmişinde ise yalnız sonuç vardır: `2978fe2` beş içerik dosyasını
 değiştirdi (dört yeni metin ve `llm-uygulama-guvenligi.md`'de 10 satırlık bir düzeltme). Taslaklar,
 reddedilen denemeler ve hangi adımın ne kadar sürdüğü oturum defterinde ve ikinci beyin notlarında (depo
-dışında) kalır. Bu, depoyu bir kanıt kaynağı olarak okurken bilmen gereken ilk sınırdır; §14'te ayrıca dönüyoruz.
+dışında) kalır. Bu, depoyu bir kanıt kaynağı olarak okurken bilmen gereken ilk sınırdır; §14'te bu sınıra yeniden dönüyoruz.
 
 Ajanlara verilen görev tarifi üç parçadan oluşur: hedef (hangi dosya, hangi konu, hangi etiket), bağlayıcı
 kurallar (yazım kılavuzu, SVG kuralları, depo iddialarının doğrulanması) ve bitiş kriteri (doğrulama betiği
@@ -233,7 +233,7 @@ uzun çizgi yokluğu, tam üç SVG bloğu, CSP-temizlik, geçerli XML ve işaret
 özgü önekle başlaması. CSP-temizliğin iki kaynağı var: SVG'de `<style>` ve `class` kullanmama yasağı
 AGENTS.md'deki kaynak metni kuralıdır; satır içi stili tarayıcıda engelleyen ise sayfanın içerik güvenlik
 politikasıdır (Content Security Policy, CSP). Oturum kaydına göre betik ayrıca frontmatter anahtarlarına ve
-boşluklu kısa çizgiye de bakar; betik depoda olmadığı için bu kısmı dosyadan doğrulayamazsın. Depoda kalıcı
+boşluklu kısa çizgiye bakar; betik depoda olmadığı için bu kısmı dosyadan doğrulayamazsın. Depoda kalıcı
 olarak duran bekçi ise `IcerikYazimKurallariTest`'tir (`src/test/java/tr/velzon/aiogretmen/IcerikYazimKurallariTest.java`,
 Faz 14'te `f59b992` ile eklendi): içerikte, prompt'larda ve HTML sayfalarında uzun çizgiyi yakalar ve
 `./mvnw verify` içinde koşar. Üçüncü mekanik kontrol çalışan uygulamadadır: `/api/kaynak/{slug}` her metin
@@ -246,8 +246,8 @@ ama SVG ve marker denetimini almaz. Bu bir boşluktur ve listede yerini alır.
 **Anlam katmanı: söylenen doğru mu?** Mekanik denetim bir cümlenin doğru olup olmadığını bilemez. Metinler
 depoyu çalışan örnek olarak kullandığı için her metinde onlarca depo iddiası vardı: "şu dosyada şu satır
 var", "şu uç şu kodu döndürür". Plan 15.5 bunun için **bağımsız bir ajanla olgu kontrolü** yapıldığını
-kaydeder. "Bağımsız" burada iki şey demek: metni yazmayan bir ajan ve ona metnin sonucu değil, iddialar ile
-depo verilir. Sonuç planda: yüksek önemde hata yok, ama düzeltilen ayrıntılar var. Örneğin ana sayfanın
+kaydeder. "Bağımsız" burada iki şey demek: denetleyen ajan metni yazmamıştır ve ona metnin vardığı sonuç değil,
+iddialar ile depo verilir. Sonuç planda: yüksek önemde hata yok, ama düzeltilen ayrıntılar var. Örneğin ana sayfanın
 CSP'si ölçüm kimliği verilmese de GA alanlarını içeriyordu; tehdit metni, ADR-0019, `docs/SECURITY.md` ve
 `llm-uygulama-guvenligi.md` buna göre düzeltildi. API metnindeki tablo, Spring sürümü ve OpenAPI sürüm
 numarası da bu turda düzeldi.
@@ -291,7 +291,7 @@ Eklenen test `kucukHarfliH2SozdizimiDeYakalanir` bekçinin bekçisidir: bilerek 
 verir ve bekçinin onu yakaladığını doğrular. Plan bu düzeltmenin "önce kırmızı, sonra yeşil" yapıldığını ve
 uygulama kodunun değişmediğini kaydeder.
 
-**(c) Quiz sınırı: mutantı elle öldürmek.** Test kalitesi metni mutasyon testini anlatırken AI'ın ürettiği
+**(c) Quiz sınırı: mutantı elle öldürmek.** Test kalitesi metninde mutasyon testi anlatılırken AI'ın ürettiği
 quiz sorularında doğru şık indeksinin 0 ile 3 arasında olup olmadığını denetleyen koşula bakıldı. Var olan
 testler `< 4` koşulunu `<= 4` yapan bir değişikliği (mutant) yakalamıyordu. PIT bu depoda kurulu değil,
 bu yüzden mutant elle denendi. Eklenen `QuizUretimServiceTest.dogruIndexSinirlari_0ve3Gecer_eksi1ve4Ayiklanir`
@@ -393,7 +393,7 @@ yanılır. Farklı bir model, en azından farklı bir kör noktaya sahiptir.
 qa-code-reviewer'ın bulgusu §7(a)'da geçti: `KullaniciIzolasyonTest` test müfredatını içe aktarmıyordu.
 Codex'in bulgusu ise daha ilginçtir, çünkü **çıkmadı**. Codex şunu sordu: gövde JSON'da düz `null` olursa
 istek nesnesi null olur ve `istek.hafta()` çağrısı NullPointerException ile 500 döndürür mü? Makul bir soru.
-Ama cevap koddan değil, çalıştırarak alınır. Spring'de `@RequestBody` varsayılan olarak zorunludur ve boş
+Ama cevap kodu okuyarak değil, çalıştırarak alınır. Spring'de `@RequestBody` varsayılan olarak zorunludur ve boş
 ya da null gövdeyi zaten okunamayan istek sayar; `HataYonetimi` bunu 400'e eşler. Yani hata yoktu.
 
 Burada iki kötü refleks var. Birincisi, inceleyiciye güvenip bulguyu "düzeltmek": controller'a bir
@@ -453,7 +453,7 @@ AGENTS.md'nin "content/ altını kod değişikliğiyle aynı PR'da yeniden üret
 `tools/git-kancalari/pre-push` kancası (hook) devreye girer ve push edilen **her yeni commit'i** (yalnız
 ucu değil) `tools/sizinti-tara.sh` ile tarar: ağaç, yol adları, sembolik bağ hedefleri, commit mesajı ve
 yazar bilgisi, ref adları, etiket metni. Bir bulgu çıkarsa push durur; tarama hiç yapılamazsa da durur,
-çünkü kanca şüphede geçirmek yerine engellemeyi seçer. Eski, yayınlanmayacak geçmişten türeyen commit'leri sabit bir kök hash'i
+çünkü kanca şüphede geçirmek yerine engellemeyi seçer. Kanca, eski ve yayınlanmayacak geçmişten türeyen commit'leri sabit bir kök hash'i
 (özet değeri) ile tanır. Kancanın kendi senaryo testi `tools/sizinti-tara-test.sh`'tir ve
 `ToolsSizintiTaramaTest` üzerinden `./mvnw verify` içinde koşar. Plan 15.6: "push, sızıntı taraması temiz".
 

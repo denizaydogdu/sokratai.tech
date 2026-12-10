@@ -29,7 +29,7 @@ kodu yazarken yaptığı yanlış anlamayı teste de yazar. İki yanlış birbir
 
 Programın üç haftası doğrudan testlere yaslanır. Hafta 3'ün inceleme döngüsü "`./mvnw verify` koş,
 kırmızıysa düzelt, tekrar koş" der. Hafta 4'ün guardrail'ları (koruma kuralları) birer testtir. Hafta 9'un
-hexagonal mimarisi test edilebilirlik vaat eder. Testler boşsa döngü de çit de vaat de boştur.
+hexagonal mimarisi test edilebilirlik vaat eder. Testler boşsa döngü de koruma kuralları da vaat de boştur.
 
 Metin birincil kaynaklara dayanır: PIT ve Testcontainers belgeleri, Martin Fowler ve Kent Beck'in yazıları,
 Google'ın mutasyon testi makalesi, kapsam ve mutasyon üzerine iki akademik çalışma. Okunmamış bir kaynaktan
@@ -132,7 +132,7 @@ tuttuklarında kapsam ile etkililik arasında **düşükten orta düzeye** bir i
 türleri de takımın etkililiği hakkında ek bilgi vermedi. Vardıkları sonuç: kapsam, az test edilmiş yerleri
 bulmak için faydalıdır ama **kalite hedefi olarak kullanılmamalıdır**.
 
-**Doğrulama yoğunluğu (assert density).** Ucuz bir ek sinyal, test başına doğrulama sayısıdır. Hiç
+**Doğrulama yoğunluğu (assertion density).** Ucuz bir ek sinyal, test başına doğrulama sayısıdır. Hiç
 doğrulama içermeyen test kesin bir uyarı işaretidir ve basit bir betikle bulunur. Ama bu sinyalin sınırı
 da bellidir. `assertThat(sonuc).isNotNull()` bir doğrulamadır ve neredeyse hiçbir şeyi kontrol etmez.
 Tersine, alakasız on alanı kontrol eden bir test yoğun görünür ama kırılgandır. Sayı kontrolün
@@ -158,7 +158,7 @@ verilecek hedef "kapsam" değil, "şu davranışlar şu testlerle korunuyor" olm
 > ediyor muyuz?" diye sormak.
 
 ### 2.1 Kutu: Doğrulama yoğunluğu: ucuz sinyal, kolay kandırılır
-Yukarıdaki doğrulama yoğunluğu (assertion density) sinyalinin arkasında ölçüm var mı? Kısmen:
+Yukarıdaki doğrulama yoğunluğu sinyalinin arkasında ölçüm var mı? Kısmen:
 
 - **Üretim kodunda:** Kudrjavets, Nagappan ve Ball (Microsoft Research, 2006) iki ticari Microsoft bileşenine
   baktı. Bir dosyada doğrulama yoğunluğu arttıkça hata yoğunluğu istatistiksel olarak anlamlı biçimde düşüyordu.
@@ -167,7 +167,7 @@ Yukarıdaki doğrulama yoğunluğu (assertion density) sinyalinin arkasında öl
 - **Testlerde:** Zhang ve Mesbah (ESEC/FSE 2015) beş Java projesinde doğrulama sayısının ve doğrulama
   kapsamının (assertion coverage: doğrulamaların gerçekten kontrol ettiği kod) mutasyon testiyle ölçülen test
   etkililiğiyle güçlü biçimde ilişkili olduğunu buldu.
-- **LLM'in yazdığı testlerde:** Konstantinou, Degiovanni ve Papadakis, LLM'in ürettiği test kâhinlerinin
+- **LLM'in yazdığı testlerde:** Konstantinou, Degiovanni ve Papadakis, LLM'in (büyük dil modeli) ürettiği test kâhinlerinin
   (test oracle: beklenen sonucu söyleyen doğrulama) çoğunlukla beklenen davranışı değil programın **gerçek**
   davranışını yakaladığını gösterdi; bu yüzden hata bulmak zorlaşır, kod hatalıysa doğrulama hatayı dondurur.
   Başka bir çalışma, LLM'in ürettiği JUnit testlerinde "doğrulama ruleti" (Assertion Roulette: açıklamasız çok
@@ -247,7 +247,7 @@ istatistiksel olarak anlamlı bir ilişki buldular ve bu ilişki **kod kapsamın
 göremediğini mutasyonun gördüğünü söyleyen kanıt budur.
 
 **PIT nasıl çalışır?** PIT kaynak kodu değil, derlenmiş bayt kodu değiştirir. Varsayılan operatör grubunda
-(DEFAULTS) on bir operatör vardır. En sık karşılaşacakların şunlar:
+(DEFAULTS) on bir operatör vardır. En sık karşılaşacakların şunlardır:
 
 - `CONDITIONALS_BOUNDARY`: `a < b` ifadesini `a <= b` yapar (sınır hatası).
 - `NEGATE_CONDITIONALS`: `a == b` ifadesini `a != b` yapar (koşulu ters çevirme).
@@ -268,7 +268,7 @@ kattığını kendisi yazar.
 Ölçekte nasıl yapıldığını Google'ın makalesi gösterir (Petrović, Ivanković, Fraser, Just, "Practical
 Mutation Testing at Scale: A view from Google"). Google bütün kod tabanını mutasyona sokmaz. Yalnız **kod
 incelemesindeki değişikliği** mutasyona sokar, bir satırda en fazla bir mutant üretir ve yaşayan mutantları
-inceleme ekranında yazara ve inceleyicilere gösterir. Log satırı gibi "kurak" (arid) düğümlerde mutant
+inceleme ekranında yazara ve inceleyicilere gösterir. Log satırı gibi "kurak" (arid: değiştirilse de davranışı anlamlı biçimde etkilemeyen kod) düğümlerde mutant
 üretmez. Makaleye göre geliştiriciler başta raporlanan mutantların %85'ini verimsiz bulmuş. Süzme
 kurallarıyla verimli mutant oranı %15'ten %89'a çıkmış. Ders açık: mutasyon testi **ham hâliyle**
 gürültülüdür, değeri süzmekten ve hedeflemekten gelir.
@@ -287,8 +287,8 @@ değerini dener. 7 iki koşulda da reddedilir; 4 değerini deneyen bir test yokt
 yaşardı. Tahmin elle sınandı: koşul geçici olarak `<= 4` yapıldı ve test takımı hâlâ geçti. Bunun üzerine
 `dogruIndexSinirlari_0ve3Gecer_eksi1ve4Ayiklanir` testi eklendi (0 ve 3 kabul, -1 ve 4 ret). Aynı mutant
 artık testi kırıyor. Karşı örnek de öğreticidir: `>= 0` koşulunu `> 0` yapan mutant büyük olasılıkla ölür, çünkü
-`kesilenJsondaDuzeltmeCagrisiYapar` testi 0 indeksli geçerli bir sorunun kabul edilmesini bekler. Yaşayan
-mutant birinci türden bir cevaptı: üst sınır (4) için test eksikti. Mutasyon testi bu tür eksiği, kimse
+`kesilenJsondaDuzeltmeCagrisiYapar` testi 0 indeksli geçerli bir sorunun kabul edilmesini bekler. Bu yaşayan
+mutantın cevabı birinci türdendi: üst sınır (4) için test eksikti. Mutasyon testi bu tür eksiği, kimse
 aramadan önüne koyar.
 
 **AI'ın yazdığı testler için neden güçlü bir kontrol?** Çünkü §1'deki tuzakların hepsi aynı sonucu verir:
@@ -306,8 +306,8 @@ otomatik ve sistemli hâlidir.
 
 **Bu depoda:** `pom.xml`'de PIT **yok**; depoda mutasyon testi yapılmıyor. Denemek istersen önce
 `AGENTS.md` kuralı geçerlidir: yeni bağımlılık için önce `docs/adr/` altına bir ADR yazılır. Komut satırından
-tek seferlik bir koşu da derlemeye yeni bir eklenti indirir; o da aynı karardır. JUnit 5 testleri için
-PIT'in yanına `pitest-junit5-plugin` eklentisi gerekir. Bu eklenti projenin değil, PIT'in sınıf yoluna
+tek seferlik bir koşu da derlemeye yeni bir eklenti indirir; bu yüzden o da aynı karara tabidir. JUnit 5 testleri için
+PIT'in yanına `pitest-junit5-plugin` eklentisi gerekir. Bu eklenti projenin değil, PIT'in sınıf yoluna (classpath)
 konur. Dar bir ilk deneme şöyle görünürdü:
 
 ```xml
@@ -447,7 +447,7 @@ temel noktalar şunlar:
 
 **Ne zaman değer?** Test edilen davranış motora özgüyse değer: kısıtlar, kilitler, transaction davranışı,
 SQL lehçesi, şema betikleri, eşzamanlılık. Saf iş kuralı için değmez. Hafta 9'daki hexagonal
-çekirdek testleri veritabanı olmadan, milisaniyelerle koşar. Bedel de açıktır: her geliştirici makinesinde
+çekirdek testleri veritabanı olmadan, milisaniyeler içinde koşar. Bedel de açıktır: her geliştirici makinesinde
 ve CI'da (sürekli tümleştirme) Docker gerekir, konteyner başlatmak zaman alır, ilk koşuda imaj indirilir.
 
 **Bu depoda:** Testcontainers bilinçli olarak **yok**. ADR-0014 gerekçeyi tek cümleyle yazar: Docker'ın
@@ -474,7 +474,7 @@ sunucuda ve geliştirici makinesinde var olacağı garanti değil. Onun yerine i
 
 İsteğe bağlı testin zayıf noktası bellidir: atlanan test raporda "skipped" olarak görünür, yeşil derleme
 onu sınanmış göstermez. Testcontainers'ı yeniden düşünmenin işaretleri de bellidir: depoya Docker'lı bir
-CI hattı gelirse, şema yıkıcı bir değişiklik isteyip bir göç aracı gelirse ya da PostgreSQL'e özgü
+CI hattı gelirse, şema yıkıcı bir değişiklik gerektirir ve depoya bir migration (veritabanı şema değişikliği) aracı gelirse ya da PostgreSQL'e özgü
 eşzamanlılık davranışı ürünün parçası olursa.
 
 Aynı ilke ön yüzde de uygulandı. `src/test/java/tr/velzon/aiogretmen/web/OnYuzDavranisTest.java` gerçek
@@ -759,7 +759,7 @@ amacı bilen biri yargılayabilir.
    Ders: mock altyapı hakkında bir iddiadır; iddiayı bir kez gerçek altyapıya karşı doğrula, sonra hızlı
    teste çevir.
 10. Herhangi ikisi: `IDENTITY`/`CLOB`/`ADD CONSTRAINT IF NOT EXISTS` PostgreSQL'de yok; tırnaklı ve
-    tırnaksız adlarda harf büyüklüğü farkı; salt okunur işlemde `DELETE`'i PostgreSQL reddeder, H2
+    tırnaksız adlarda harf büyüklüğü farkı; salt okunur transaction'da `DELETE`'i PostgreSQL reddeder, H2
     göstermez. Yerine her koşuda çalışan `SemaTasinabilirlikTest` ve isteğe bağlı
     `SitePostgresEntegrasyonTest` kullanılır. Bedel: gerçek PostgreSQL testi CI'da koşmaz, biri
     `PG_TEST_URL` ile koşturmazsa hiç koşmaz.

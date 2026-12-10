@@ -53,13 +53,13 @@ Yöntemin iskeleti Adam Shostack'ın dört sorusudur (Four Question Framework):
 Manifesto dördüncü soruyu "**yeterince** iyi bir iş çıkardık mı?" diye yazar. Küçük ama önemli bir fark:
 hedef kusursuzluk değil, karar vermeye yetecek doğruluktur.
 
-**Ne zaman?** OWASP'ın Tehdit Modelleme Kopya Kâğıdı (Threat Modeling Cheat Sheet) iki şey söyler: ideal
+**Ne zaman?** OWASP'ın Tehdit Modelleme Kopya Kâğıdı (Threat Modeling Cheat Sheet) iki şey söyler: tehdit modeli ideal
 olarak yazılım yaşam döngüsünün başında, tasarım aşamasında yapılır; sonra sistemle birlikte bakımı
 yapılır ve güncellenir. Manifesto da "erken ve sık analizi" ilke olarak koyar. Pratikte bu iki kurala
 iner:
 - **Spec ile birlikte, koddan önce.** Yeni bir özelliğin tarifini yazarken dört soruyu sorarsın; çıkan
   kararlar spec'e girer (§6).
-- **Modeli değiştiren her değişiklikte yeniden.** Her commit değil, modeli değiştiren değişiklik: yeni bir
+- **Modeli değiştiren her değişiklikte yeniden.** Her commit'te değil, modeli değiştiren değişiklikte: yeni bir
   uç, yeni bir veri türü, yeni bir dış servis, yeni bir güven sınırı, yeni bir AI aracı ya da hafıza türü.
   SokratAI'da girişli siteden girişsiz siteye geçiş (ADR-0017) ve systemd'den Docker'a geçiş (ADR-0018)
   tam böyle anlardı. İki ADR'nin "Bağlam" bölümünde "Başarısızlık ölçütleri" paragrafı var; ADR-0018'in
@@ -73,7 +73,7 @@ dört karşı desen (anti-pattern) adlandırır; dördü de AI'lı ekiplerde tan
   bazen bir araçtır.
 - **Problemi seyretmek (Admiration for the Problem):** tehditleri listeleyip karara bağlamamak.
 - **Aşırı odaklanma (Tendency to Overfocus):** tek bir tehdit türüne gömülüp gerisini kaçırmak. Bugün
-  çoğu ekipte bu tür prompt enjeksiyonudur.
+  çoğu ekip için o tek tür prompt enjeksiyonudur.
 - **Kusursuz temsil (Perfect Representation):** "önce mükemmel diyagram" diye beklemek. Birkaç kaba
   temsil, tek bir kusursuz temsilden daha çok şey gösterir.
 
@@ -118,7 +118,7 @@ yeniden çalıştığını söyler.
 ### 2. Veri akış diyagramı (DFD) ve güven sınırları
 Birinci soruyu cevaplamanın en yaygın yolu **veri akış diyagramıdır** (data flow diagram, DFD).
 Microsoft'un Tehdit Modelleme Aracı (Threat Modeling Tool) ve OWASP Threat Dragon gibi araçlar da bu
-dili kullanır. Beş öğe vardır:
+dili kullanır. DFD'de beş öğe vardır:
 - **Dış varlık (external entity):** senin kontrol etmediğin şey: kullanıcı, tarayıcı, üçüncü taraf
   servis. Düz dikdörtgenle çizilir.
 - **Süreç (process):** veriyi işleyen kod: uygulaman, bir vekil (proxy), bir arka plan işi. Daire ya da
@@ -145,7 +145,7 @@ güvenmediğin bölge ile güvendiğin çekirdek arasındaki çizgi olarak tanı
 ### 3. STRIDE: altı tehdit, altı özellik
 "Ne ters gidebilir?" açık uçlu bir sorudur ve insan açık uçlu soruda aklına ilk geleni söyler. STRIDE bu
 yüzden vardır: altı kategoriyi tek tek sorarak aramayı sistemli hâle getirir. Loren Kohnfelder ve Praerit
-Garg, 1 Nisan 1999'da Microsoft'un iç dergisinde yayımlanan "The Threats to Our Products" (ürünlerimize
+Garg STRIDE'ı, 1 Nisan 1999'da Microsoft'un iç dergisinde yayımlanan "The Threats to Our Products" (ürünlerimize
 yönelik tehditler) yazısında tanıttı. Asıl metinde R harfi "repudiability" (inkâr edilebilirlik) diye
 geçer; bugün "repudiation" denir.
 
@@ -203,7 +203,7 @@ Sistemin özeti (kodla doğrulandı):
   `@Profile("!site")` var.
 - **"OpenRouter ile bağlan"** (Faz 13): tarayıcı OpenRouter'dan PKCE ile anahtar alır. PKCE (Proof Key
   for Code Exchange), OAuth (şifreni vermeden bir uygulamaya yetki verme protokolü) akışına eklenen ve
-  çalınan bir yetki kodunu tek başına işe yaramaz kılan bir adımdır. Doğrulayıcı ve `state` değeri tarayıcının `sessionStorage`'ında durur, anahtar değişimi tarayıcıdan
+  çalınan bir yetki kodunu tek başına işe yaramaz kılan bir adımdır. PKCE doğrulayıcısı (code verifier) ve `state` değeri tarayıcının `sessionStorage`'ında durur, yetki kodunun anahtarla takası tarayıcıdan
   doğrudan `openrouter.ai`'a yapılır, `state` eşleşmezse anahtar alınmaz (`static/app.js`). Sunucumuz
   bu akışı hiç görmez.
 - **Dağıtım (deployment):** Dokploy üzerinde Docker konteyneri. Önde Traefik TLS'i (HTTPS şifrelemesini)
@@ -292,7 +292,7 @@ kattığı tehdit kaynağıdır: aynı Docker ağındaki başka bir projenin kon
 Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve kalan risk.
 
 **S · Kimlik taklidi**
-- *Tehdit:* Başkasının `aio_ziyaretci` kimliğini ele geçirip ilerlemesini ve sohbet geçmişini okumak;
+- *Tehdit:* Başkasının ziyaretçi kimliğini ele geçirip ilerlemesini ve sohbet geçmişini okumak;
   kurbana saldırganın bildiği bir kimliği yerleştirmek (kimlik sabitleme, session fixation); ilerleme
   kodunu tahmin etmek.
 - *Önlem:* Kimlik 128 bit rastgeledir, tahmin edilemez. Biçimi geçersiz çerez yok sayılıp yenisi
@@ -305,9 +305,9 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
   eden biri, ziyaretçinin ilk gelişinde tek bir çerez yerleştirip kimliği sabitleyebilirdi. Karar yazılıydı:
   tech-debt #19, işletme kuralı "güvenilmeyen alt alan adı açma", tetik koşulu "alan adına başka proje
   bağlanırsa `__Host-` önekine geç". 2026-12-03'te önek eklendi (ADR-0018 eki): eski adlı çerezle gelen
-  ziyaretçi 2027-06-15'e kadar yeni ada taşınır, bu geçiş süresince risk sürer, süre dolunca kalkar.
-  Geçiş kodunun silinmesini, tarih geçince kırmızıya dönen bir test hatırlatır (yine bir sensor). (2) İlerleme kodu bir taşıyıcı sırdır (bearer secret): kodu bilen herkes o
-  ziyaretçidir. Kimlik `HttpOnly` çerezde durur, ama `GET /api/ziyaretci/kod` onu aynı kökten çalışan
+  ziyaretçi 2027-06-15'e kadar yeni ada taşınır. Bu geçiş süresince risk sürer, süre dolunca kalkar.
+  Geçiş kodunun silinmesini, tarih geçince kırmızıya dönen bir test hatırlatır (bu da bir sensör, yani sorunu kendiliğinden haber veren bir kontrol). (2) İlerleme kodu bir taşıyıcı sırdır (bearer secret): kodu bilen herkes o
+  ziyaretçidir. Kimlik `HttpOnly` (sayfadaki JavaScript'in okuyamadığı) çerezde durur, ama `GET /api/ziyaretci/kod` onu aynı kökten çalışan
   JavaScript'e bilerek verir. Yani sayfaya sızan bir XSS (cross-site scripting: saldırganın betiğinin
   kurbanın tarayıcısında çalışması), `HttpOnly`'ye rağmen kimliği okuyabilir. Bu durumda asıl duvar
   CSP (Content Security Policy: tarayıcının hangi kaynaktan betik ve içerik yükleyeceğini belirleyen
@@ -345,7 +345,7 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
 - *Kalan risk:* Girişsiz bir sitede inkâr edilemezlik baştan zayıftır: kimlik bir kişiye değil bir
   çereze bağlıdır ve kimliği bilen herkes o ziyaretçi gibi istek atabilir. `ai_kullanim` satırları 180
   günlük temizlikle silinir (ADR-0017 §8). "AI çağrısı" log satırı ziyaretçi kimliğini taşımaz. Ücretin
-  gerçek kaydı ziyaretçinin kendi OpenRouter hesabındadır. Bu düzey bir eğitim sitesi için kabul
+  gerçek kaydı ziyaretçinin kendi OpenRouter hesabındadır. Bu düzey, bir eğitim sitesi için kabul
   edilebilir, bir ödeme sistemi için kabul edilemezdi. Bu kabul bugün hiçbir belgede açıkça yazılı değil;
   örtük bir karardır. Tehdit modelinin değeri tam da bunu yazdırmasıdır.
 
@@ -355,7 +355,7 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
   sızması; sunucu adresinin ya da bir sırrın herkese açık depoya girmesi.
 - *Önlem:* Anahtar yalnız isteğin ömrü boyunca bellekte yaşar. Veritabanına, `ai_kullanim`'a, loga,
   hafıza dosyasına ve hata gövdesine yazılmaz; anahtar başına önbellek yoktur (ADR-0017 §3–4,
-  `ai/ZiyaretciChatModelKaynagi`). Sağlayıcı hata verdiğinde `ai/AiHataCevirici` ham gövdeyi atar,
+  `ai/ZiyaretciChatModelKaynagi`). Sağlayıcı hata verdiğinde `ai/AiHataCevirici` ham gövdeyi yok sayar,
   ziyaretçiye Türkçe bir mesaj üretir ve loga yalnız HTTP kodu ile kategoriyi yazar. Ziyaretçi
   anahtarıyla oluşan hatada asıl istisna `cause` olarak bile taşınmaz, çünkü onun mesajı sağlayıcının ham
   gövdesini içerir. Bunları `SiteSohbetAnahtarTest` ve `AiHataCeviriciTest` kilitler. Hafıza dizini
@@ -366,12 +366,12 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
   engeller. Sunucu adresi depoda yoktur.
 - *Kalan risk:* Anahtar tarayıcıda durur; "Bu cihazda hatırla" seçilirse `localStorage`'da. GA ölçüm
   kimliği ayarlıysa Google'ın betiği sayfaya yüklenir. Ayrıca ana sayfanın CSP'si
-  `www.googletagmanager.com`'dan betiğe kimlik olmasa da izin verir; bir HTML enjeksiyonu açılırsa bu izin,
+  `www.googletagmanager.com`'dan betiğe ölçüm kimliği verilmemiş olsa da izin verir; bir HTML enjeksiyonu açılırsa bu izin,
   CSP'yi aşmak için kullanılabilecek bir kapıdır (bugün güvenilmeyen metin `textContent` ile basıldığından
   açık bir delik değil). Sayfaya yüklenen her üçüncü
   taraf betik, sayfanın kendi betiği gibi `localStorage`'ı da `sessionStorage`'ı da okuyabilir. ADR-0019,
   Google'a hangi verinin **gönderilmediğini** yazıyordu (kimlik, ilerleme kodu, sohbet metni, anahtar), ama
-  yüklenen betiğe duyulan bu güveni bir risk olarak kaydetmiyordu. Bu tehdit modeli yazılırken ortaya çıktı
+  yüklenen betiğe duyulan bu güveni bir risk olarak kaydetmiyordu. Bu risk, bu tehdit modeli yazılırken ortaya çıktı
   ve aynı gün kabul edilen risk olarak ADR-0019'a ve `docs/SECURITY.md`'ye yazıldı (§4c).
 
 **D · Hizmet engelleme**
@@ -383,7 +383,7 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
   `/api/%73ohbet` gibi yüzde kodlamalı bir yol işleyiciye ulaşmadan 400 ile elenir (`SiteHizSiniriTest`).
   Serbest metin girdileri 20.000 karakterle sınırlıdır (`web/GirdiSiniri`). Ziyaretçi satırı yalnız ilk
   yazmada açılır. AI maliyeti ziyaretçinin anahtarına yazıldığı için sunucunun AI faturası yoktur.
-- *Kalan risk:* `HizSiniri`'nin kendi yorumu dürüsttür: sayaçlar bellektedir, yeniden başlatma onları
+- *Kalan risk:* `HizSiniri`'nin kod yorumu dürüsttür: sayaçlar bellektedir, yeniden başlatma onları
   sıfırlar; bu bir "nezaket/maliyet sınırıdır, güvenlik sınırı değil". IP başına sınır, aynı genel IP'yi
   paylaşan bir sınıfı (tek NAT arkası) tek kullanıcı sayar (`docs/kurulum-site.md` §7.6). En sinsi risk
   bir işletme hatasıdır. Uygulama `X-Forwarded-For` başlığına yalnız güvenilir saydığı vekilden gelince
@@ -417,7 +417,7 @@ Dördüncü soruyu ciddiye alınca, o güne kadar belgelerde yazmayan dört şey
 1. **GA betiği ve tarayıcıdaki anahtar (I).** Yukarıdaki kalan risk. Seçenekler: kabul et (Google'ın
    betiğine güven ve bunu yaz), azalt (sohbet paneli açıkken analitiği yüklememek) ya da ortadan kaldır
    (analitiği kapatmak). Anahtarı `localStorage` yerine `sessionStorage`'da tutmak bir azaltma **değildir**:
-   ikisini de aynı origin'deki her betik okur. Karar: kabul edildi ve yazıldı (ADR-0019 "Sonuçlar", yeniden
+   ikisini de aynı kökteki (origin) her betik okur. Karar: kabul edildi ve yazıldı (ADR-0019 "Sonuçlar", yeniden
    açma koşulu: sayfaya başka bir üçüncü taraf betik eklenmesi). Örtük bir güven, yazılı bir karara dönüştü.
 2. **`HttpOnly` varsayımı (S).** "Kimlik `HttpOnly` çerezde, JavaScript okuyamaz" cümlesi tek başına doğru,
    ama ilerleme kodu ucu aynı kimliği JSON olarak verdiği için bir XSS'e karşı koruma sağlamaz. Bu
@@ -551,7 +551,7 @@ kriteri" kuralının güvenlikteki karşılığıdır. Tersten de okunur: testi 
   <text x="86" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#BE4433" font-family="system-ui">STRIDE bulgusu</text>
   <text x="86" y="106" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">S: kimlik taklidi</text>
   <text x="86" y="122" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">iki farklı çerez</text>
-  <text x="86" y="138" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">gelirse ilkine güven</text>
+  <text x="86" y="138" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">gelince ilki geçerli</text>
   <rect x="174" y="62" width="136" height="96" rx="10" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
   <text x="242" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#C77A17" font-family="system-ui">Kötüye kullanım</text>
   <text x="242" y="106" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">saldırgan alt alan</text>
@@ -655,7 +655,7 @@ soruya bir başlangıç verir. Ama ne birinci soruyu (sistemin doğru bir modeli
 **"Dakikalar içinde eksiksiz tehdit modeli."** Tehdit modelinin zor kısmı yazmak değil, **bilmektir**.
 Traefik'in IP'si yeniden oluşturmada değişir mi? Alan adı altına başka bir proje bağlanacak mı? Bir
 ziyaretçinin kendi hafızasını zehirlemesi bizim için sorun mu? Bu soruların hiçbirinin cevabı kodda
-yoktur. Manifesto'nun "kahraman tehdit modelcisi" karşı deseni burada yeni bir kılık giyer: kahraman artık
+yoktur. Manifesto'nun "kahraman tehdit modelcisi" karşı deseni burada yeni bir kılığa girer: kahraman artık
 bir uzman değil, bir araçtır. "Eksiksiz" kelimesi de şüphelidir, çünkü STRIDE bile eksiksiz bir
 sınıflandırma değildir. Gizlilik tehditleri (LINDDUN gibi ayrı yöntemler bu yüzden var), iş mantığının
 kötüye kullanımı, maliyet tüketimi ve modelin yanlış bilgi üretmesi altı harfe tam oturmaz. STRIDE bir

@@ -17,33 +17,33 @@ nasıl saklanacağı ve şifrelemenin iki temel türüyle TLS.
 
 ## Neden bu özet
 Güvenlik (security) sonradan eklenen bir özellik değildir; kodun **tasarımında** başlar.
-Bir uygulamayı çalışır hale getirdikten sonra "üstüne" güvenlik eklemek genellikle daha
+Bir uygulamayı çalışır hâle getirdikten sonra "üstüne" güvenlik eklemek genellikle daha
 pahalıdır ve daha çok delik bırakır. Bu özet, her satır kod yazarken içselleştirilmesi gereken
 temel refleksleri tazeler: girdiyi doğrula, güven sınırını bil, veriyi komuttan ayır, hatayı
 sızdırmadan yönet, varsayılanları güvenli kur, sırları doğru sakla.
 
 ## Girdi doğrulama (input validation)
 Dışarıdan gelen her veri (form alanı, URL parametresi, dosya adı, API gövdesi) aksi
-kanıtlanana kadar **kötü niyetli** sayılır. Doğrulamanın altın kuralı: **izin-listesi
-(allowlist) her zaman kara-listeden (denylist/blacklist) iyidir.**
+kanıtlanana kadar **kötü niyetli** sayılır. Doğrulamanın altın kuralı: **izin listesi
+(allowlist) her zaman kara listeden (denylist/blacklist) iyidir.**
 
-- **Kara-liste** "şu kötü şeyleri engelle" der. Ama saldırganın bulacağı yeni bir kötü
+- **Kara liste** "şu kötü şeyleri engelle" der. Ama saldırganın bulacağı yeni bir kötü
   girdi biçimini asla önceden bilemezsin; liste hep eksik kalır.
-- **İzin-listesi** "yalnızca şu geçerli biçime izin ver, gerisini reddet" der. Kapsam
+- **İzin listesi** "yalnızca şu geçerli biçime izin ver, gerisini reddet" der. Kapsam
   dar ve kapalıdır; bilinmeyen saldırı biçimlerinin çoğu da dışarıda kalır, ama izin verilen biçime sığan bir saldırı yine geçebilir.
 
-Örnek: bir kullanıcı adı için "şu özel karakterleri yasakla" (kara-liste) yerine
-"yalnızca `[a-z0-9_]` ve 3-20 karakter" (izin-listesi) kuralını uygula.
+Örnek: bir kullanıcı adı için "şu özel karakterleri yasakla" (kara liste) yerine
+"yalnızca `[a-z0-9_]` ve 3-20 karakter" (izin listesi) kuralını uygula.
 
-**Şerh:** "İzin-listesi her zaman iyidir" kuralının sınırı vardır. Serbest metin alanlarında
+**Şerh:** "İzin listesi her zaman iyidir" kuralının sınırı vardır. Serbest metin alanlarında
 (yorum, mesaj, ürün açıklaması) kullanıcı zaten her karakteri yazabilmelidir; orada dar bir
-izin-listesi kurulamaz. Bu alanlarda güvenlik girdiyi kısıtlayarak değil, veriyi
+izin listesi kurulamaz. Bu alanlarda güvenlik girdiyi kısıtlayarak değil, veriyi
 **kullanıldığı yere göre doğru biçimde kaçırarak** (escaping / output encoding) ve komuttan
 ayırarak sağlanır. Bu, Enjeksiyon bölümünün konusu. Ayrıca doğrulama tek başına yeterli bir
 savunma değildir; katmanlardan yalnızca biridir.
 
 ## Güven sınırı (trust boundary)
-**Güven sınırı**, güvenmediğin bir bölge ile güvendiğin çekirdeğin arasındaki çizgidir.
+**Güven sınırı**, güvenmediğin bir bölge ile güvendiğin çekirdek arasındaki çizgidir.
 İstemci (client), ağ (network), üçüncü taraf servisler: hepsi sınırın **dışındadır** ve
 oradan gelen hiçbir şeye güvenilmez. Doğrulama, tam da bu sınırın üstünde yapılır: veri
 çekirdeğe girmeden önce temizlenir.
@@ -70,7 +70,7 @@ doğrulanmasını gösterir.
   <text x="238" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5D7789" font-family="system-ui">güven sınırı</text>
   <rect x="262" y="78" width="120" height="64" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="322" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">DOĞRULA</text>
-  <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">izin-listesi</text>
+  <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">izin listesi</text>
   <rect x="466" y="70" width="150" height="80" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="541" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">ÇEKİRDEK</text>
   <text x="541" y="122" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">uygulama</text>
@@ -98,7 +98,7 @@ Geçerli girdi işlenir; **geçersiz girdi hem reddedilir hem kayda (log) alın�
   <text x="80" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">GİRDİ</text>
   <text x="80" y="140" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">dışarıdan</text>
   <rect x="180" y="90" width="140" height="68" rx="10" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.5"/>
-  <text x="250" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5" font-family="system-ui">İZİN-LİSTESİ</text>
+  <text x="250" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5" font-family="system-ui">İZİN LİSTESİ</text>
   <text x="250" y="136" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">geçerli biçim mi?</text>
   <line x1="140" y1="124" x2="176" y2="124" stroke="#5D7789" stroke-width="1.8" marker-end="url(#sc-ok3)"/>
   <rect x="470" y="42" width="150" height="60" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -122,7 +122,7 @@ aynı mantık işletim sistemi komutlarında (command injection), LDAP ve XPath 
 geçerlidir.
 
 Kök neden neredeyse her zaman aynıdır: sorgunun metni ile kullanıcı verisi **tek bir metin
-içinde birleştirilir** (string birleştirme). O anda veritabanı, hangi kısmın kod hangi kısmın
+içinde birleştirilir** (string birleştirme). O anda veritabanı, hangi kısmın kod, hangi kısmın
 veri olduğunu ayırt edemez:
 
 ```java
@@ -146,7 +146,7 @@ sorgunun yapısını değiştiremez, yalnızca bir değer olarak kalır.
 **Şerh:** Parametreli sorgu, SQL enjeksiyonunu "tamamen ortadan kaldıran sihirli düğme"
 değildir; yalnızca **değer konulabilen yerleri** korur. Tablo adı, sütun adı ya da
 `ORDER BY` yönü gibi sorgunun yapısına ait parçalar parametre olamaz; oraya kullanıcı girdisi
-gidecekse tek güvenli yol sabit bir **izin-listesinden** seçim yapmaktır. Aynı şekilde bir ORM
+gidecekse tek güvenli yol sabit bir **izin listesinden** seçim yapmaktır. Aynı şekilde bir ORM
 (nesne-ilişki eşleyici) kullanmak da otomatik koruma anlamına gelmez: içinde elle metin
 birleştirdiğin her yer yine açıktır.
 
@@ -212,7 +212,7 @@ mesaj gösterip ayrıntıyı içeride loglayan) yaklaşımı karşılaştırır.
 - **Koda sır gömme (hardcoded secrets):** API anahtarı, parola, token asla kaynak koda
   veya git'e yazılmaz. Sırlar ortam değişkeni (environment variable), sır yönetim aracı
   (secrets manager) veya güvenli yapılandırmadan gelir. Git geçmişine giren bir sır,
-  silinse bile geçmişte kalır ve rotasyon gerektirir.
+  silinse bile geçmişte kalır; bu yüzden sırrın yenisiyle değiştirilmesi (rotasyon) gerekir.
 
 ## Parola saklama: yavaş hash, tuz (salt)
 Parolalar veritabanında **asla düz metin** (plaintext) tutulmaz. Geri çözülebilir bir
@@ -224,7 +224,7 @@ girilen parolanın özeti yeniden hesaplanır ve kayıtlı özetle karşılaşt�
 Ama her hash parola için uygun değildir:
 
 - **Hızlı hash (MD5, SHA-1, SHA-256):** Dosya bütünlüğünü doğrulamak için tasarlanmıştır ve
-  bilerek çok hızlıdır. Tam da bu yüzden parola için **yanlıştır**: bir saldırgan sızdırdığı
+  bilerek çok hızlıdır. Tam da bu yüzden parola için **yanlıştır**: bir saldırgan ele geçirdiği
   özet listesine karşı sıradan bir donanımla saniyede milyarlarca deneme yapabilir.
 - **Yavaş hash (bcrypt, scrypt, Argon2, PBKDF2):** Parola için tasarlanmıştır; hesaplanması
   bilerek pahalıdır ve bu pahalılık ayarlanabilir bir **maliyet parametresiyle** (iş faktörü,
@@ -274,7 +274,7 @@ yaptığını ya da parolaların doğru saklandığını garanti etmez. Bu metin
 HTTPS'in arkasında da aynen geçerlidir.
 
 ## Öz-sınav (kendini test et)
-1. Bir kullanıcı adı alanını doğrularken izin-listesi (allowlist) mi kara-listesi
+1. Bir kullanıcı adı alanını doğrularken izin listesi (allowlist) mi kara liste
    (denylist) mi kullanırsın ve neden?
 2. İstemci tarafında (tarayıcıda) yapılan doğrulama neden tek başına yeterli değildir;
    gerçek güven sınırı nerededir?

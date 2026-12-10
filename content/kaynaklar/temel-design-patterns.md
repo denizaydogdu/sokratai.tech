@@ -21,7 +21,7 @@ problemlere buldukları ortak çözümlerin bir isim altında toplanmış hâlid
 olması iletişimi kısaltır: "burada bir Factory kullandım" demek, on satır açıklamanın
 yerine geçer. Bu özet, üç temel kalıp hakkındaki bilgini tazeler: Factory, Strategy ve
 Proxy'nin hangi problemi çözdüğünü, iskeletini ve **ne zaman KULLANMAMAK gerektiğini** hatırlatır.
-Amaç kalıp ezberlemek değil; problemi görüp doğru kalıbı (veya hiç kalıp olmamasını)
+Amaç kalıp ezberlemek değil; problemi görüp doğru kalıbı (ya da hiç kalıp kullanmamayı)
 seçebilmektir. Kalıpların bugün kullanılan ortak adları büyük ölçüde 1994'te yayımlanan
 *Design Patterns* kitabından gelir; kitabın dört yazarı olduğu için bu kalıplar literatürde
 **GoF (Gang of Four, Dörtlü Çete)** kalıpları diye anılır.
@@ -34,8 +34,8 @@ seçebilmektir. Kalıpların bugün kullanılan ortak adları büyük ölçüde 
 - **Somut sınıf (concrete class):** Arayüzdeki sözü fiilen yerine getiren, `new` ile nesnesi
   üretilebilen sınıf.
 - **İstemci (client):** Bu yapıyı kullanan taraftaki kod.
-- **Çalışma anı (runtime):** Programın çalıştığı an. **Derleme anı (compile time):** kodun
-  makine diline çevrildiği, henüz çalışmadığı an. "Çalışma anında seçilir" demek, kararın
+- **Çalışma zamanı (runtime):** Programın çalıştığı an. **Derleme zamanı (compile time):** kodun
+  makine diline çevrildiği, henüz çalışmadığı an. "Çalışma zamanında seçilir" demek, kararın
   ancak program çalışırken belli olan bilgiye (kullanıcı seçimi, ayar dosyası) dayandığı
   anlamına gelir.
 - **Sarmalama (wrapping):** Bir nesneyi başka bir nesnenin içine koyup çağrıları onun
@@ -69,7 +69,7 @@ yoksa, düz `new` daha okunaklıdır. "İleride belki gerekir" diye fabrika koym
 mühendisliktir (over-engineering): koda fazladan bir soyutlama katmanı, yani bir borç eklersin;
 karşılığında hiçbir esneklik alamazsın. Kalıbı, ikinci somut tip gerçekten belirdiğinde ekle.
 
-Aşağıdaki diyagram istemcinin somut sınıfları hiç tanımadan yalnızca arayüz + fabrika
+Aşağıdaki diyagram istemcinin somut sınıfları hiç tanımadan yalnızca arayüz ve fabrika
 üzerinden çalıştığını gösterir.
 
 ```svg
@@ -100,16 +100,16 @@ Aşağıdaki diyagram istemcinin somut sınıfları hiç tanımadan yalnızca ar
 </svg>
 ```
 
-## 2. Strategy (Strateji): davranışı çalışma anında değiştir
+## 2. Strategy (Strateji): davranışı çalışma zamanında değiştir
 
 **Hangi problemi çözer?** Aynı işi yapmanın birden fazla yolu (algoritma) vardır ve
-hangisinin kullanılacağı çalışma anında (runtime) belirlenir. Bunu dev bir `if/else`
+hangisinin kullanılacağı çalışma zamanında belirlenir. Bunu dev bir `if/else`
 ya da `switch` zincirine gömersen, her yeni yol o zinciri şişirir ve sınıf sürekli
 değişir. Strategy her algoritmayı ortak bir arayüzün arkasında ayrı bir nesneye alır;
 kullanan sınıf (Context) hangi nesneyi tuttuğuna göre farklı davranır.
 
 **Yapı:** Context, bir Strategy arayüzüne bağlıdır; {StratejiA, StratejiB, StratejiC}
-bu arayüzü gerçekleştirir. Context çalışma anında hangi stratejiyi tutacağını değiştirir.
+bu arayüzü gerçekleştirir. Context çalışma zamanında hangi stratejiyi tutacağını değiştirir.
 
 ```java
 interface Indirim { double uygula(double fiyat); }
@@ -122,8 +122,8 @@ class Sepet {
 
 **Ne zaman KULLANMA:** Yalnızca iki basit dal varsa ve değişme ihtimali düşükse, düz
 bir `if/else` daha az dosya, daha az dolaylılıkla (indirection) aynı işi görür. Ayrıca
-seçim aslında derleme anında (compile time) sabitse strateji nesnesi gereksizdir.
-Kalıbı, dallar çoğalıp bağımsız test edilmesi/değiştirilmesi gereken gerçek
+seçim aslında derleme zamanında sabitse strateji nesnesi gereksizdir.
+Kalıbı, dallar çoğalıp bağımsız test edilmesi ya da değiştirilmesi gereken gerçek
 algoritmalara dönüştüğünde uygula.
 
 Diyagram: tek bir Context, arayüz üzerinden birbirinin yerine geçebilen üç stratejiden birini
@@ -134,7 +134,7 @@ kullanır.
   <defs>
     <marker id="dp-sok" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#186399"/></marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Strategy (Strateji): davranışı çalışma anında değiştir</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Strategy (Strateji): davranışı çalışma zamanında değiştir</text>
   <text x="320" y="43" text-anchor="middle" font-size="11.5" fill="#5D7789" font-family="system-ui">Aynı Context, farklı strateji nesnesiyle farklı davranır</text>
   <rect x="16" y="104" width="122" height="54" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="77" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Context</text>
@@ -236,7 +236,7 @@ Kalıbı problem seçer, moda değil. Üç temel soru üç farklı kalıba göt�
   <text x="110" y="219" text-anchor="middle" font-size="14" font-weight="700" fill="#C77A17" font-family="system-ui">Factory</text>
   <rect x="226" y="154" width="188" height="76" rx="11" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.5"/>
   <text x="320" y="180" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">ALGORİTMA seçmeli</text>
-  <text x="320" y="195" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">çalışma anında değişir</text>
+  <text x="320" y="195" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">çalışma zamanında değişir</text>
   <text x="320" y="219" text-anchor="middle" font-size="14" font-weight="700" fill="#4F46E5" font-family="system-ui">Strategy</text>
   <rect x="436" y="154" width="188" height="76" rx="11" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="530" y="180" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">ERİŞİMİ kontrol</text>
@@ -269,8 +269,9 @@ neredeyse hiçbir zaman sınıf şemasında değil, **niyette**dir.
 İkisi de gerçek nesneyle aynı arayüzü uygular ve çağrıyı sarmalar; şemaları neredeyse
 aynıdır. Fark niyettedir:
 - **Proxy (Vekil):** Aynı işi sunar ama erişimi **yönetir**: izin verir ya da vermez, yüklemeyi
-  geciktirir (tembel yükleme), önbellekten döner, çağrıyı uzaktaki nesneye iletir. Sarmaladığı nesneyi çoğunlukla kendisi
-  yaratır ve tek katman kalır.
+  geciktirir (tembel yükleme), önbellekten döner, çağrıyı uzaktaki nesneye iletir. Sarmaladığı nesneyi
+  çoğu zaman kendisi yaratır (tembel yüklemede ancak gerektiğinde) ve tek katman kalır; §3'teki önbellek
+  örneği gibi dışarıdan aldığında da onu Proxy yapan şey yine erişimi yönetme niyetidir.
 - **Decorator (Dekoratör / Süsleyici):** Erişimi kısıtlamaz, davranışı **zenginleştirir**.
   Örneğin bir veri akışına önce sıkıştırma, sonra şifreleme ekler. Sarmalanacak nesne dışarıdan verilir
   ve dekoratörler **üst üste** takılabilir.
@@ -295,7 +296,7 @@ gerekçesini bir cümleyle yaz.
 
 1. Bir rapor dışa aktarma özelliğinde PDF, Excel ve CSV için dışa aktarma işleminin kendisi
    baştan sona farklı çalışıyor. Çağıran kod her durumda yalnızca `disaAktar()` diyecek;
-   hangi biçimin kullanılacağını kullanıcı çalışma anında seçiyor. Hangi kalıp?
+   hangi biçimin kullanılacağını kullanıcı çalışma zamanında seçiyor. Hangi kalıp?
 2. Uzak bir API'den dönen veriyi ilk çağrıda çekip sonraki çağrılarda bellekten vermek
    istiyorsun; çağıran kodun bu önbellekten haberi olmasın. Hangi kalıp?
 3. Girdideki dosya uzantısına göre uygun `Ayrıştırıcı` (parser) nesnesini üretmek için
