@@ -588,7 +588,7 @@ ok, ajanın en ucuz ama yasak yoludur: testi yeşile çevirir, hatayı yerinde b
 Hafta 4'ün ana fikri şuydu: yazılı kural bir tabeladır, testle zorlanan kural ise bir çit. Bu depoda kodun
 davranışını değil **kuralları** sınayan birkaç test var:
 
-- `MimariTestleri` (ArchUnit): types → config → repo → service → ai → web katman yönü, paketler arası döngü
+- `MimariTestleri` (ArchUnit): types → config → repo → ai → service → web katman yönü, paketler arası döngü
   yasağı, Spring AI'a yalnız `ai/` paketinden erişim.
 - `IcerikYazimKurallariTest`: içerikte, prompt'larda ve HTML sayfalarında uzun çizgi yasağı.
 - `SemaTasinabilirlikTest`: şemada H2'ye özgü sözdizimi yasağı.

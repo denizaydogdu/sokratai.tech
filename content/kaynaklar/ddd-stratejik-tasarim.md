@@ -292,7 +292,7 @@ paylaşılan çekirdek, OHS/PL açık sunucu servisi ve yayımlanmış dil.
   <text x="252" y="304" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">SK</text>
   <rect x="236" y="320" width="380" height="62" rx="10" fill="#FFFFFF" stroke="#5D7789" stroke-width="1.2" stroke-dasharray="5 4"/>
   <text x="426" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5D7789" font-family="system-ui">Kod gerçeği (doğrulandı)</text>
-  <text x="426" y="358" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">paketler katmana göre: types, config, repo, service, ai, web</text>
+  <text x="426" y="358" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">paketler katmana göre: types, config, repo, ai, service, web</text>
   <text x="426" y="374" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">tek dağıtım birimi · bağlam adayları sınıf öneklerinde</text>
   <text x="320" y="410" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">CF uyumlu · ACL yozlaşma önleyici · SK paylaşılan çekirdek · OHS/PL açık servis ve yayımlanmış dil</text>
 </svg>
@@ -414,7 +414,7 @@ Hafta 9, Gün 3'teki **sınırda eşleme** (mapping) stratejileri de burada yeri
 desenidir. Tam eşleme ise ACL'dir. Hangi stratejiyi seçeceğine bağlam haritasındaki güç ilişkisi ve
 modellerin ne kadar ayrıştığı karar verir.
 
-Son bir ayrım: **katman bağlam değildir.** `types → config → repo → service → ai → web` gibi tek yönlü
+Son bir ayrım: **katman bağlam değildir.** `types → config → repo → ai → service → web` gibi tek yönlü
 katman kuralı bir uygulamanın **içinin** düzenidir; sınırlı bağlam o düzenin **kaç kez** kurulduğunu
 söyler. Yalnız katmana göre paketlemek (package by layer) küçük sistemde iyi çalışır; büyüdükçe bağlam
 sınırları kodda görünmez olur. Büyüyen sistemde yaygın düzen önce bağlama, sonra katmana göre

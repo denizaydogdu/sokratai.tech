@@ -10,8 +10,8 @@ etiketler: 10
 Bir yazılım ekibi büyüdükçe şu soru ortaya çıkar: önemli teknik kararları kim verecek? Klasik
 cevap "bir baş mimar ya da bir onay komitesi" olur; ama bu, herkesin onay için beklediği bir
 kuyruk yaratır. Bu metin başka bir yolu anlatıyor: kararı **işi yapan kişi verir, ama karar
-vermeden önce belirli insanlara danışmak zorundadır.** Danışma zorunlu, tavsiyeye uymak
-değil. Metin ayrıca bu kararların nasıl görünür kılındığını (forum ve yazılı karar kaydı) ve
+vermeden önce belirli insanlara danışmak zorundadır.** Danışmak zorunludur, tavsiyeye uymak
+zorunlu değildir. Metin ayrıca bu kararların nasıl görünür kılındığını (forum ve yazılı karar kaydı) ve
 teknoloji seçiminin ortak bir dille nasıl hizalandığını (radar) gösteriyor.
 
 ### Bu metinde geçen temel terimler
@@ -28,7 +28,7 @@ Mimari kararları tek bir mimara ya da bir onay komitesine bağlamak, sistem bü
 darboğaz (bottleneck) yaratır: kararı verecek kişi işi en iyi bilenden uzaktır ve herkes
 onay için bekler. Haftanın kitabının (*Facilitating Software Architecture*) yazarı Andrew Harmel-Law tam tersini önerir: *advice process* (danışma süreci) karar
 verme yetkisini dağıtır ama danışmayı zorunlu kılar. Aşağıdaki üç görsel, kitabın
-merkeziyetsiz (decentralized) karar modeline tek bakışta göz atabileceğin bir başvuru kaynağıdır.
+merkeziyetsiz (decentralized) karar modelini tek bakışta gösteren bir başvuru kaynağıdır.
 
 ## 1. Advice Process (Danışma süreci)
 Temel kural: **herkes** her mimari kararı verebilir, ama kararı vermeden önce **iki gruba
@@ -41,7 +41,7 @@ Bu ayrımı kaçırmamak için üç karar yöntemini yan yana koy:
 |---|---|---|---|
 | **Oylama** | Çoğunluk | yok | Azınlığın haklı olduğu durumu ezer |
 | **Konsensüs** | Herkes birlikte | Sonsuz | Bir kişi itiraz ederse iş durur |
-| **Advice process** | **Tek kişi** (işi yapan) | **Zorunlu** | Düşük: karar onay sırasında beklemez, yalnız danışma süresi kadar sürer |
+| **Advice process** | **Tek kişi** (işi yapan) | **Zorunlu** | Düşük: karar onay kuyruğunda beklemez, yalnız danışma süresi kadar sürer |
 
 Advice process bir konsensüs ya da komite oylaması **değildir**: karar tek bir kişinindir,
 danışma ise pazarlık konusu değildir. Kimsenin veto hakkı yoktur, ama kimse danışmayı da atlayamaz.
@@ -134,7 +134,7 @@ kendi kararını verir ve danışır; karar akışı paralel ilerler, kimse kuyr
 Peki alınan kararlar ortada nasıl görünür kalır? İki mekanizmayla: kararların açıkça
 konuşulduğu **Architecture Advice Forum (AAF)** ve her kararın yazıya döküldüğü **ADR**.
 
-**Architecture Advice Forum (AAF):** düzenli aralıkla toplanan, şeffaf bir forumdur.
+**Architecture Advice Forum (AAF):** düzenli aralıklarla toplanan, şeffaf bir forumdur.
 Kararlar ve alınan danışmalar burada herkese açık paylaşılır. Amacı **onay vermek değildir**;
 amacı görünürlük (visibility) ve ortak öğrenmedir. Kimse kararı forumdan geçirmek zorunda değildir,
 ama forum sayesinde herkes neyin neden kararlaştırıldığını görür. Kararlar ADR'ye kaydedilir.
@@ -164,7 +164,7 @@ yapar ama ortak bir dil paylaşır. "Bu kütüphane bizde Assess'te" cümlesi uz
 tek kelimeye indirir.
 
 Radar bir yasak listesi değildir: **Hold** (kitabın kullandığı ad; Thoughtworks Nisan 2026'dan beri bu
-halkaya **Caution**, dikkat, diyor), "kullanmak yasak" demek değil, "yeni işlerde bunu
+halkaya **Caution**, yani "dikkat" diyor) "kullanmak yasak" demek değil, "yeni işlerde bunu
 varsayılan seçme, seçeceksen gerekçeni yaz" demektir. Radarın değeri, hangi teknolojinin nerede
 durduğunun **düzenli aralıklarla yeniden konuşulmasıdır**; bir kez doldurulup unutulan radar,
 kısa sürede gerçeği yansıtmayan bir duvar süsüne döner.
@@ -194,13 +194,13 @@ kısa sürede gerçeği yansıtmayan bir duvar süsüne döner.
 ```
 
 ## Öz-sınav (kendini test et)
-1. Advice process'te kararı kim verir, ve karar vermeden önce hangi iki gruba danışmak zorunludur?
+1. Advice process'te kararı kim verir ve karar vermeden önce hangi iki gruba danışmak zorunludur?
 2. "Danışma zorunlu ama tavsiyeyi uygulamak zorunlu değil" cümlesi ne anlama gelir? Bu neden konsensüs/komite değildir?
 3. Architecture Advice Forum'un amacı onay vermek midir? Değilse, ne sağlar?
 4. Bir ADR hangi dört şeyi kaydeder ve neden "dayatma değil kolaylaştırma" aracı sayılır?
 5. Technology Radar'ın dört halkasını olgunluk sırasına diz ve "Assess" ile "Hold" arasındaki farkı bir cümleyle açıkla.
 6. Oylama, konsensüs ve advice process'i "kararı kim verir" ve "iş nerede tıkanır" sorularıyla
-   karşılaştır. Advice process neden bu üçü içinde tıkanmayanıdır?
+   karşılaştır. Advice process neden bu üçü içinde en az tıkananıdır?
 7. Aldığın tavsiyeye uymamaya karar verdin. Süreç senden ne yapmanı bekler? Bu neden
    sadece bir kayıt işi değil de sürecin çalışmasının şartıdır?
 8. Advice process'in çalışması için hangi önkoşullar gerekir? Bu koşullar yoksa süreç ne hâle

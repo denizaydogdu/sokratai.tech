@@ -382,7 +382,7 @@ Bu programın kendi uygulaması iyi bir örnek, çünkü stil seçimi kodda ve t
   olarak çalışır. Canlıda Hostinger üzerindeki Dokploy bu tek konteyneri Traefik (TLS sonlandıran ters
   vekil sunucu) arkasında çalıştırır; yanında tek bir PostgreSQL veritabanı vardır (ADR-0018). Yani
   dağıtım açısından açıkça bir **monolittir**.
-- **Testle korunan sınırlar.** Kod `types → config → repo → service → ai → web` yönünde katmanlara
+- **Testle korunan sınırlar.** Kod `types → config → repo → ai → service → web` yönünde katmanlara
   ayrılır. `MimariTestleri` sınıfındaki ArchUnit kuralları bu yönü her `./mvnw verify` çalışmasında
   denetler: `katman_kurali` katman yönünü, `dongusuz` paketler arası döngü olmamasını,
   `claude_yalniz_ai_paketinden` yapay zekâ kütüphanesinin yalnız `ai` paketinde kullanılmasını zorlar.

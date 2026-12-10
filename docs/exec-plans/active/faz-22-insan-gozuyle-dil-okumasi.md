@@ -16,7 +16,7 @@ Her alt faz ayrı commit'tir (`[faz-22] ...`). Her birinin sonunda yazım ve sah
 - [x] 22.3 Prompt Atölyesi, `sayfalar/` (Hakkında, Gizlilik), arayüz metinleri (`index.html`, `app.js`'teki kullanıcıya
   görünen dizeler, JS'siz sayfa şablonları)
 - [x] 22.4 Kaynak metinleri, 1. çeyrek (dosya adına göre sıralı ilk ~14 dosya)
-- [ ] 22.5 Kaynak metinleri, 2. çeyrek
+- [x] 22.5 Kaynak metinleri, 2. çeyrek
 - [ ] 22.6 Kaynak metinleri, 3. çeyrek
 - [ ] 22.7 Kaynak metinleri, 4. çeyrek
 - [ ] 22.8 Kapanış: tam `./mvnw verify`, push, Dokploy `application.deploy` (redeploy DEĞİL), vault

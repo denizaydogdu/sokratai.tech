@@ -125,9 +125,11 @@ katmanı atlayamaz. Bu yalıtım, katmanları birbirinden bağımsız değiştir
 ```
 
 ## Diyagram 2: Üç stil karşılaştırması
-Aynı problemi üç farklı topolojiyle çözebilirsin. Fark, parçaların ne kadar sıkı bağlı
-(coupling) olduğunda, nasıl dağıtıldığında (deployment) ve hangi bağlamda tercih
-edildiğinde ortaya çıkar.
+Aynı problemi üç farklı topolojiyle çözebilirsin. Bu üç stil, parçaların ne kadar sıkı bağlı
+(coupling) olduğu, nasıl dağıtıldığı (deployment) ve hangi durumda tercih edildiği
+bakımından ayrılır. Ortadaki **altıgen (hexagonal)** mimari yukarıdaki altı stilin arasında
+yoktur; ayrıntısı Hafta 9'da işlenir. Kısaca: iş mantığı ortada durur, veritabanı ve arayüz
+gibi dış parçalar ona port (bağlantı noktası) ve adaptör (uyarlayıcı) üzerinden bağlanır.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üç mimari stilin karşılaştırması: Katmanlı, Altıgen ve Mikroservis">
@@ -208,14 +210,14 @@ Adı da buradan gelir: dört seviyenin İngilizce baş harfleri **C**ontext, **C
 kullanan **insanlar** ve konuştuğu **dış sistemler** durur; içini hiç açmazsın. Teknik
 olmayan bir yöneticiye göstermek için en uygun diyagram budur.
 
-**Seviye 2 · Konteyner (Container).** Birinci seviyedeki kutunun içini açarsın: **ayrı
+**Seviye 2 · Konteyner (Container).** Birinci seviyedeki kutunun içini açarsın. **Ayrı
 çalışan ve ayrı dağıtılan** şeyler görünür: web uygulaması, mobil uygulama, API servisi,
 veritabanı, mesaj kuyruğu. **Dikkat:** buradaki "konteyner" Docker konteyneri anlamına
 *gelmez*; C4 Docker'dan eskidir ve kelime "kendi başına çalışan bir şey" demektir.
 İzleyicisi geliştiriciler ve işletme ekibidir.
 
 **Seviye 3 · Bileşen (Component).** Tek bir konteynerin içindeki mantıksal bloklar ve
-aralarındaki bağımlılıklar. Bu projedeki `types → config → repo → service → ai → web`
+aralarındaki bağımlılıklar. Bu projedeki `types → config → repo → ai → service → web`
 zinciri bir bileşen görüntüsüdür. İzleyicisi o konteyner üzerinde çalışan ekiptir.
 
 **Seviye 4 · Kod (Code).** Sınıf ve arayüz düzeyi. Pratikte **çoğu zaman hiç çizilmez**: en
@@ -235,7 +237,7 @@ Diyagramı belgeye çeviren üç kural:
 
 1. **Her kutunun üç şeyi olsun:** adı, tipi (web uygulaması / veritabanı / servis) ve tek
    cümlelik sorumluluğu.
-2. **Her okun üstünde yazsın:** ne için ve hangi yolla (örneğin "sipariş oluşturur
+2. **Her okun üstünde iki şey yazsın:** ne için ve hangi yolla (örneğin "sipariş oluşturur
    (HTTPS/JSON)" ya da "olay yayınlar (mesaj kuyruğu)").
 3. **Her diyagramda bir lejant (legend) olsun:** renk ve çizgi tipleri ne demek.
 

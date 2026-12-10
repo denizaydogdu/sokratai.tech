@@ -17,8 +17,8 @@ veriliyor; önceden bilgi gerekmiyor.
 ### Bu metinde geçen temel terimler
 - **Mimari (architecture):** Bir yazılımın büyük parçalarının ne olduğu ve birbirine nasıl
   bağlandığı. Binanın kat planı gibi; tek tek tuğlalar (kod satırları) değil, genel düzen.
-- **Trade-off (ödünleşim):** Birini kazanmak için öbüründen vazgeçme. Ucuz–hızlı–kaliteli
-  üçlüsünden aynı anda üçünü birden alamamak gibi.
+- **Trade-off (ödünleşim):** Birini kazanmak için öbüründen vazgeçme. "Ucuz, hızlı, kaliteli"
+  üçlüsünden üçünü birden aynı anda alamamak gibi.
 - **Modül (module):** Bir işi birlikte yapan, tek bir isimle anılan kod topluluğu (bir sınıf,
   bir paket, bir servis).
 
@@ -38,11 +38,11 @@ gerekçesini anlatan bir–iki sayfalık kısa belge) ile yazıya dökülür. Ge
 "nasıl"ı koda bakıp görür, "neden"i ise ancak kayıttan öğrenir.
 
 ## 2. Mimari karakteristikler (nitelikler / -ility'ler)
-Mimari karakteristikler, bir sistemin **işlevsel gereksinimleri** (functional requirement:
+Mimari karakteristikler (architecture characteristics), bir sistemin **işlevsel gereksinimleri** (functional requirement:
 sistemin *ne yapacağı*, ör. "kullanıcı sipariş verebilsin") dışında kalan, işi "*ne kadar iyi*
 yapacağı" ile ilgili boyutlarıdır. Türkçede
 kısaca **nitelik** deniyor; İngilizcede çoğu *-ility* ekiyle bittiği için "-ility'ler" diye
-anılırlar. Üç öbekte toplanır:
+anılırlar. Bu nitelikler üç öbekte toplanır:
 
 - **Operasyonel (çalışma zamanı):** ölçeklenebilirlik (scalability: artan yükü kaldırma),
   elastikiyet (elasticity), kullanılabilirlik (availability: ayakta kalma süresi).
@@ -59,11 +59,11 @@ sağlayabilmektir. Biri yavaş yavaş yükselen bir rampaya, öbürü ani bir s�
 **Altın kural:** Hepsini birden optimize edemezsin. Nitelikler birbiriyle yarışır: biri
 artınca çoğu zaman diğeri düşer (ör. yüksek güvenlik, başarımı ve kullanım kolaylığını geriletir).
 Bu yüzden mimar, sistemin başarısı için gerçekten kritik olan **en fazla birkaç** karakteristik
-seçer (mimari karakteristik seçimi, İngilizcesiyle "architecture characteristics") ve gerisini
+seçer ve gerisini
 bilinçli olarak feda eder.
 
 Aşağıdaki görsel, tek bir sistem hedefinin etrafındaki nitelikleri ve aralarındaki gerilimi
-özetliyor: dıştaki oklar "birini çekersen öbürü sarkar" trade-off'unu anlatır.
+özetliyor. Alttaki not da "birini yukarı çekersen öbürü sarkar" diyerek trade-off'u anlatır.
 
 ```svg
 <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mimari karakteristik seçimi: ortadaki sistem hedefi etrafında ölçeklenebilirlik, elastikiyet, sürdürülebilirlik ve güvenlik nitelikleri; hepsini değil birkaçını seç">
@@ -94,11 +94,11 @@ Aşağıdaki görsel, tek bir sistem hedefinin etrafındaki nitelikleri ve arala
 
 ## 3. Modülerlik: cohesion, coupling ve connascence
 İyi bir yapının iki ölçütü vardır. **Yüksek uyum (cohesion):** bir modülün içindeki
-parçalar aynı işe hizmet eder, dağınık değildir. **Düşük coupling (bağlaşım):** modüller
+parçalar aynı işe hizmet eder, dağınık değildir. **Düşük bağlaşım (coupling):** modüller
 birbirine az bağlıdır, biri değişince öbürü kolayca kırılmaz. Hedef, ikisini birlikte sağlamaktır.
 
-"Coupling" soyut kalabilir; **connascence (birlikte-değişim)** onu ölçülebilir kılar. İki
-kod parçası, birinin değişmesi ötekinin de değişmesini gerektiriyorsa "connascent"tir. Connascence
+"Coupling" soyut kalabilir; **connascence (birlikte-değişim)** onu ölçülebilir kılar. Birinin
+değişmesi ötekinin de değişmesini gerektiren iki kod parçası "connascent" (birlikte değişen) sayılır. Connascence
 türleri gücüne (strength) göre iki gruba ayrılır:
 
 - **Statik türler (koda bakıp görülür, daha zayıf):** Ad (Name), Tür/Tip (Type), Anlam/Uzlaşı
@@ -109,7 +109,7 @@ türleri gücüne (strength) göre iki gruba ayrılır:
 Somut örnek: bir fonksiyonu `hesapla(3, "TL", true)` diye çağırıyorsan, argümanların **sırasını**
 bilmek zorundasın: sıra değişirse çağıran her yer bozulur (konum connascence'ı). Aynı çağrıyı
 `hesapla(tutar: 3, para: "TL", vergiDahil: true)` biçimine çevirirsen sıra artık önemli değildir;
-bağımlılık isme taşınmıştır ve isim değişikliği derleyicinin/derleme aşamasının gözünden kaçmaz.
+bağımlılık isme taşınmıştır ve isim değişikliği derleyicinin gözünden kaçmaz.
 
 **Kural (iki adım):** connascence'ı önce **zayıflat** (güçlü/dinamik türden zayıf/statik türe
 taşı, ör. yukarıdaki gibi konum bağımlılığını isimli parametreye çevir), sonra **yerelleştir**
@@ -128,7 +128,7 @@ boyut daha vardır: **derece (degree)**, yani aynı bağımlılığın *kaç* ye
   <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Modülerlik: iyi yapı + connascence spektrumu</text>
   <rect x="26" y="48" width="220" height="118" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="136" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">İyi yapının hedefi</text>
-  <text x="136" y="98" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Yüksek cohesion (bağlılık)</text>
+  <text x="136" y="98" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Yüksek cohesion (uyum)</text>
   <text x="136" y="114" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">içindeki parçalar aynı işe hizmet</text>
   <text x="136" y="136" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Düşük coupling (bağlaşım)</text>
   <text x="136" y="152" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">modüller birbirine az bağlı</text>
@@ -163,12 +163,12 @@ fonksiyonlarının çoğu otomatiktir (bir test gibi), ama bazıları manuel ola
 geçirme adımı).
 
 Bu projedeki **ArchUnit** bir örnektir. ArchUnit, kodun yapısı hakkında kural yazmayı sağlayan
-bir Java test kütüphanesidir: "katman yönü (types → config → repo → service → ai → web)
+bir Java test kütüphanesidir: "katman yönü (types → config → repo → ai → service → web)
 bozulmasın" cümlesini çalışan bir teste çevirir. Bu test `./mvnw verify` içinde koşar; bir CI hattına (her gönderimde testleri otomatik koşan sunucu düzeni) bağlandığında **CI kapısı** olur.
 CI, continuous integration (sürekli entegrasyon) demektir; "kapı" ise testler geçmeden değişikliğin ana koda katılamaması
 demektir. Kural bozulursa CI derlemesi kırmızı yanar (başarısız olur) ve sapma, değişiklik ana
 koda birleşmeden yakalanır. (Bu depoda CI hattı yok; aynı işi "birleştirmeden önce `./mvnw verify`
-yeşil olmalı" proje kuralı görür, kapıyı makine değil geliştirici kapatır.)
+yeşil olmalı" proje kuralı görür, kapıyı makine değil geliştirici tutar.)
 
 **Şerh (abartıya karşı):** Uygunluk fonksiyonu sihirli bir kalite ölçeri değildir. Yalnızca
 *senin yazdığın* kuralı ölçer; yazmadığın hiçbir şeyi korumaz. Tüm testlerin yeşil olması

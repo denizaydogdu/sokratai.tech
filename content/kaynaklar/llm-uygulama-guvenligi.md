@@ -44,7 +44,7 @@ iddiası kanıt sayılmaz (§5, Yanılgı 4).
 Bir cümlede fark şu: **klasik güvenlik "kodun ne yaptığını" korur; LLM güvenliği "prompt'a ne
 girdiğini" korur.**
 
-ArchUnit senin katman kuralını (types → config → repo → service → ai → web) testle kilitler; bir SAST aracı
+ArchUnit senin katman kuralını (types → config → repo → ai → service → web) testle kilitler; bir SAST aracı
 kodda SQL enjeksiyonu ya da sabit kodlanmış parola arar; SCA, `pom.xml`'deki kütüphanelerin bilinen
 açıklarını tarar. Bunların **üçü de kaynak koda** bakar. Kaynak kod statiktir: girdisi bellidir,
 kuralları önceden yazılır, saldırı yüzeyi öngörülebilir.

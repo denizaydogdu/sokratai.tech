@@ -19,7 +19,7 @@ sadece bir "kalite" tercihi değil, faturanın nasıl büyüyeceğini belirleyen
 > "maliyet" dendiğinde neredeyse her zaman kastedilen budur: **kaç token girdi, kaç token çıktı.**
 
 ## Neden bu özet
-Hafta 7-8 (AI Engineering I-II) model seçimini (model selection) **yetenek** ekseninde veriyor: hangi
+Hafta 7-8 (AI Engineering I-II) model seçimini (model selection) **yetenek** ekseninde ele alıyor: hangi
 model daha iyi muhakeme ediyor, hangisi JSON şemasına uyuyor, hangisi Türkçede daha akıcı. Maliyet
 ise yalnızca "başarılı çıktı başına maliyet" diye kısaca anılıp geçiliyor; bir dipnot gibi.
 
@@ -52,7 +52,7 @@ gereklidir ama yeterli değildir. Çünkü:
 
 Boşluğun kaynağı şudur: maliyet, geleneksel yazılımda gerçekten de sonradan gelen bir kalemdi. Bir CRUD
 uç noktasının (endpoint) çağrı başına maliyeti öylesine küçüktür ki mimar onu düşünmez; sunucu kapasitesi
-bir işletme kalemidir, tasarım kısıtı değil. **LLM bunu bozar:** çağrı başına maliyet artık ölçülebilir,
+bir işletme kalemidir, tasarım kısıtı değil. **LLM (büyük dil modeli) bunu bozar:** çağrı başına maliyet artık ölçülebilir,
 anlamlı ve kullanıcı sayısıyla doğrusal büyüyen bir sayıdır. Maliyet, tasarım masasına geri döner.
 
 > Bunu Hafta 5-6'nın diliyle söyleyelim: maliyet, **gecikme (latency)** ve **ölçeklenebilirlik (scalability)**
@@ -64,8 +64,8 @@ Bu, bir blog yazarının uydurduğu bir terim değil. Kurumsal olarak tanımlanm
 
 - Bir **Linux Foundation** projesi olan **FinOps Foundation**, kendi **FinOps Framework**'ünde
   **"FinOps for AI"**'ı resmî bir **teknoloji kategorisi (technology category)** olarak tanımlıyor.
-- Kritik ayrıntı: bu kategori, **Public Cloud · SaaS · Data Center · Data Cloud Platforms** ile
-  **AYNI SEVİYEDE** duruyor. Yani "bulut maliyetinin bir alt başlığı" değil; kendi başına bir maliyet
+- Kritik ayrıntı: bu kategori, **Public Cloud · SaaS · Data Center · Data Cloud Platforms** (genel bulut, SaaS, veri merkezi, veri
+  bulutu platformları) ile **AYNI SEVİYEDE** duruyor. Yani "bulut maliyetinin bir alt başlığı" değil; kendi başına bir maliyet
   yüzeyi olarak kabul edilmiş.
 - Framework'ün dört **alanı** (domain) AI'a da uygulanıyor:
   1. **Understand Usage & Cost** (kullanımı ve maliyeti anla),
@@ -92,7 +92,7 @@ Asıl argüman burada. FinOps Foundation'ın kendi cümlesi (birebir):
 > multiple hyperscale cloud providers."*
 
 Türkçesi: AI maliyeti pek çok kurum için yalnızca **yeni** ve **çok ince taneli (granular)** değil, aynı
-zamanda **teknoloji kategorisi sınırlarını aşma eğiliminde**. Maliyet; veri merkezindeki yatırımlara, AI
+zamanda **teknoloji kategorisi sınırlarını aşma eğiliminde**. Maliyet, veri merkezindeki yatırımlara, AI
 şirketleriyle yapılan kurumsal anlaşmalara, SaaS ürünlerine, yeni kurulmuş (startup) model satıcılarına, AI tabanlı
 **neo-cloud**'lara (yalnızca yapay zekâ hesaplaması, özellikle GPU kiralama üzerine kurulmuş yeni
 nesil bulut şirketleri) ve birden çok **hiperskalır** (hyperscaler: dünya çapında dev veri
@@ -210,8 +210,8 @@ Kanıtlar, disiplinin kendi içinden geliyor:
 > (maliyet gerçekten yayılıyor, gerçekten büyüyor, gerçekten kimse sahiplenmiyor); olgunlaşmamış olan
 > şey **çözümdür**, problemin kendisi değil.
 
-Mühendislik açısından doğru duruş şudur: bu alana gir, **ölçmeye bugün başla**, ama kimsenin sana
-"doğru sayı budur" diye vereceği hazır bir eşik beklemeden başla. Eşiği kendi bağlamında sen kuracaksın.
+Mühendislik açısından doğru duruş şudur: bu alana gir ve **ölçmeye bugün başla**; kimsenin sana
+"doğru sayı budur" diye hazır bir eşik vermesini bekleme. Eşiği kendi bağlamında sen kuracaksın.
 Bir disiplinin genç olması, ona katılmamak için değil, **katkı verebilmek** için bir sebeptir.
 
 ### 5. Model seçimi = maliyet mimarisi kararı
@@ -219,7 +219,7 @@ Bir disiplinin genç olması, ona katılmamak için değil, **katkı verebilmek*
 refleks: "ucuzu seç." Tuzak şudur:
 
 > **Ucuz model daha çok deneme/başarısızlık üretirse, gerçek maliyet ARTAR.** Çağrı başına ucuz olan,
-> iş başına pahalı olabilir, çünkü aynı işi bitirmek için üç çağrı gerekir, üstelik üçünün de
+> iş başına pahalı olabilir, çünkü aynı işi bitirmek için üç çağrı gerekebilir, üstelik üçünün de
 > tutmadığı durumlarda insan müdahalesi devreye girer (bkz. **Diyagram 3**).
 
 Bu yüzden tek doğru metrik **çağrı başına maliyet (cost per call)** değil:
@@ -257,7 +257,7 @@ sayılarıdır, ne kadar çoksa model o kadar büyük, güçlü ve pahalıdır) 
 sunucunda çalışan modeller.
 
 **Üretim kanıtı var (kaynağı satıcının kendisi ama doğrulanabilir):** Apple, **~3B parametrelik cihaz-üstü**
-(on-device) bir modeli üretimde çalıştırıyor ve **iki nesildir** sürdürüyor. Haziran 2026'da üçüncü
+(on-device) bir modeli üretimde çalıştırıyor ve onu **iki nesil** boyunca sürdürdü. Haziran 2026'da üçüncü
 nesil "AFM 3 Core" olarak devam etti (yanına 20B seyrek/sparse bir varyant eklendi; aynı anda yalnızca
 1-4B parametre aktif). Bu, uydurulabilir bir pazarlama iddiası değil: model iOS'ta kamuya açık bir
 API olarak sunuluyor, üçüncü taraf geliştiriciler kullanıyor. Mimari fikir: **hafif iş cihazda, ağır
@@ -267,7 +267,7 @@ iş bulutta.**
 > (agentic) AI'ın geleceğidir"* tezi bir **satıcı görüş bildirisidir (position paper)**, ampirik çalışma değil.
 > Makale bunu **kendisi söylüyor**: *"Our position, formulated as a value statement..."* ("Bir değer
 > beyanı olarak ifade edilen görüşümüz..."). Dolaşan
-> "%60 / %40 / %70 şu ajanın çağrıları SLM'e devredilebilir" rakamları **ölçülmemiştir**: kod
+> "%60 / %40 / %70 şu ajanın çağrıları SLM'ye devredilebilir" rakamları **ölçülmemiştir**: kod
 > çalıştırılmamış, benchmark (karşılaştırmalı ölçüm) yapılmamış; hepsi *"we estimate that about X%"*
 > ("tahminimize göre yaklaşık %X") kalıbında masa başı
 > tahmini. Metodoloji bölümü yok. Yazarların 8'i de NVIDIA Research'ten ve makale kendi ürünlerini
@@ -280,7 +280,7 @@ iş bulutta.**
 > bu kaynağın sana öğrettiği asıl beceridir. Aynı refleksin ölçüm tarafı:
 > [`ai-verimlilik-olcumu.md`](ai-verimlilik-olcumu.md).
 
-Pratik sonuç: SLM'i **bir karar çerçevesi** olarak kullan (hangi işler küçüğe devredilebilir? veri
+Pratik sonuç: SLM'yi **bir karar çerçevesi** olarak kullan (hangi işler küçüğe devredilebilir? veri
 dışarı çıkmamalı mı? gecikme kritik mi?), **yerleşik bir pratik** olarak değil. Bu proje için bugün
 geçerli değil (proje kendi modelini çalıştırmıyor: muhakemeyi OpenRouter'daki modeller ya da MCP'de kullanıcının
 kendi Claude'u yapıyor, §6), ama veri ikametgâhı sorunu olan bir kurumda ilk
@@ -342,13 +342,13 @@ Beş kaldıracın eşleme tablosu (senaryo sorusu geldiğinde neyin pahalı oldu
 | Ertelenebilir hacim | **Batch** |
 | Gereğinden güçlü model (iş rutin) | **Küçük model** |
 | İşlerin zorluğu çok değişken (bazısı basit, bazısı zor) | **Yönlendirme** |
-| Şişkin, benzersiz içerik | **Kırp** (önbellek KURTARMAZ, pencereyi de büyütmez) |
+| Şişkin, benzersiz içerik | **Kırp** (önbellek KURTARMAZ, daha büyük bağlam penceresi de kurtarmaz) |
 
 > ⚠️ **Eskime şerhi:** buradaki oranlar ve limitler (≈10x okuma indirimi, birkaç dakikalık varsayılan
 > TTL, işaret sayısı sınırı) **bugünün ürün değerleridir**. Mekanizma kalıcı, sayılar eskir; güncel
 > değeri sağlayıcının dokümanından doğrula. Bu bölümün çekirdeği Claude Certified Architect sınavının
 > topluluk rehberinden (Daron Yöndem) süzülmüştür. Rehber resmî Anthropic dokümanı değildir; ilkeler sağlayıcıların kendi dokümanından ayrıca
-> teyitlidir.
+> teyit edilmiştir.
 
 Bu projedeki bağ: MCP sunucumuz LLM çağırmadığı için önbellek MCP tarafında konu dışı; ama **web
 arayüzü** (OpenRouter, `OgretmenAiClient`) her sohbette aynı sistem kimliğini ve hafta bağlamını
@@ -365,7 +365,7 @@ cevap yine taze üretilir. Bunun önünde, **senin** uygulamanda duran ikinci bi
 
 - **Birebir (exact) önbellek:** prompt'un tamamının özeti (hash) anahtar olur; aynı girdi → aynı
   kayıtlı cevap. Yalnız **deterministik** sayılabilecek çağrılarda güvenlidir (aynı model, aynı
-  prompt, sıcaklık 0, cevabın zamana bağlı olmadığı iş).
+  prompt, sıcaklık (temperature) 0, cevabın zamana bağlı olmadığı iş).
 - **Anlamsal önbellek (semantic cache):** sorunun embedding'i (anlam vektörü) çıkarılır, önbellekte **benzer** bir soru
   aranır; benzerlik eşiği aşılırsa (tipik olarak kosinüs benzerliği 0,92–0,95) onun cevabı döner. "İade
   politikası nedir?" ile "Ürünü nasıl iade ederim?" aynı cevabı alır.
@@ -401,7 +401,7 @@ istek aynı milisaniye penceresinde gelir ve hepsi ıskalar. Sonuç: **N paralel
 okuma**: §5.2'deki yazma primini 10 kez ödersin, okuma indirimini hiç almazsın. Çözüm basittir:
 **önce bir çağrı, sonra yelpaze**: ilkini tek başına gönder, önbellek dolunca kalan 9'u paralel
 başlat. İlk çağrıya birkaç yüz milisaniye eklersin, faturanın katlanmasını önlersin. (Bu depoda web
-yüzü AI çağrılarını paralel başlatmaz; tuzak ajan iş akışlarında ve toplu değerlendirmede doğar.)
+arayüzü AI çağrılarını paralel başlatmaz; tuzak ajan iş akışlarında ve toplu değerlendirmede doğar.)
 
 **Batch kararını "canlı mı?" sorusuyla değil, SLA ile ver.** Sık yapılan hata: "bu üretimde çalışıyor,
 o hâlde senkron olmalı." Üretim bir gecikme şartı değildir; **SLA** (service level agreement: hizmet
@@ -414,7 +414,7 @@ düzeyi taahhüdü) gecikme şartıdır. Üç sınıf:
 | Toplu (batch) | "sabaha kadar", "gün sonuna kadar" | toplu işleme API'si + önbellek |
 
 **Kısmi etkileşim tuzağı (partial-interactivity trap):** bazı özellikler etkileşimli *görünür* ama
-10 dakikalık beklemeye razıdır; "Yenile" düğmeli bir gece raporu gibi. Ekip onu senkron yazar; 50
+kullanıcıları 10 dakika beklemeye razıdır; "Yenile" düğmeli bir gece raporu gibi. Ekip onu senkron yazar; 50
 kişi aynı anda yeniler; her biri tam fiyat öder. Sorulacak soru: **"24 saat bu kullanıcı için ne
 demek?"** Cevap "fark etmez" ise batch'tir. Bu depodaki haftalık rapor bu soruya adaydır: haftanın
 sonunda bir kez üretilip hazır beklese öğrenci büyük ihtimalle fark etmezdi. (OpenRouter'ın da bir
@@ -443,7 +443,7 @@ oranı**. Ucuz modelden pahalıya yükselenlerin payı ~%30'u aşıyorsa ucuz ro
 ve "iki kez ödeme" tuzağı (§5.2) büyümüştür. Bu depodaki yönlendirme statik bir ön yönlendirmedir
 (ADR-0003: işlem türüne göre GUCLU/HIZLI); ADR-0003'ün kendi "(−)" maddesi ve
 `docs/tech-debt-tracker.md`'deki 3. kalem ("Haiku'nun quiz üretim kalitesi izlenmedi") tam olarak
-eksik bir rota başına kapıdır.
+bu eksik rota başına kapıyı anlatır.
 
 > *Şerh:* Dersin "yönlendirmeyle aynı kalitede %20–60 tasarruf" rakamı vaka çalışmalarına dayanır ve
 > kaynakları verilmez; eşik değerleri (%30 yükseltme, %5 örneklem) pratik kurallardır, standart değil.
@@ -489,7 +489,7 @@ yine sunucudan başlatılır (`OgretmenAiClient` OpenRouter'ı çağırır), ama
 sunucuda OpenRouter anahtarı yoktur ve sohbet dışındaki AI uçları sitede kapalıdır. Fatura ziyaretçinin kendi
 OpenRouter hesabına yazılır, N ziyaretçide sitenin AI maliyeti sabit kalır (yaklaşık sıfır). Ayrıntısı §7.2'de.
 Bu üçüncü yol dersi güçlendirir: faturanın sahibini değiştirmenin iki yolu vardır. Ya muhakemeyi istemciye
-taşırsın (MCP) ya da muhakeme sunucudan geçse bile anahtarı kullanandan alırsın (BYOK). İkisi de model
+taşırsın (MCP) ya da muhakeme sunucudan geçse bile anahtarı kullanandan alırsın (BYOK: bring your own key, "kendi anahtarını getir"). İkisi de model
 seçimi değil, **topoloji** kararıdır.
 
 Mimari mührü de not et: MCP katmanının LLM çağırmaması bir niyet beyanı değil, **`MimariTestleri` ile
@@ -573,7 +573,7 @@ yalnız içerik verir, muhakeme kullanıcının Claude'unda, fatura kullanıcıd
 "Ölçmediğini yönetemezsin" doğru bir klişedir. Ölçülecekler:
 
 - **Token:** girdi (input) ve çıktı (output) **ayrı ayrı**. Ayrı tutmak iki sebeple şarttır.
-  **Birincisi: fiyatları aynı değildir ve çıktı pahalıdır.** Sağlayıcılar tipik olarak ürettiği her
+  **Birincisi: fiyatları aynı değildir ve çıktı pahalıdır.** Sağlayıcılar tipik olarak modelin ürettiği her
   token için girdiye göre **birkaç kat** (çoğu modelde kabaca 3-5 katı; oran modelden modele değişir
   ve zamanla eskir, güncelini fiyat sayfasından doğrula) ücret alır. Sebebi teknik: girdinin tamamı
   tek seferde toplu işlenebilir, çıktı ise **token token, sırayla** üretilir; her yeni token için
@@ -675,7 +675,7 @@ bu merdiven **bu depoya** nasıl oturur?
 Tarihçe tek cümlede: ADR-0012 siteyi "şirketin tek OpenRouter anahtarı, kota yok" diye kurmuştu ve
 kötüye kullanımı kimlik katmanında (`@pera.software` + ekip kodu) kapatıyordu; ADR-0017 (2026-11-25)
 bu modeli **değiştirdi**. Site artık girişsizdir ve sohbet botunu kullanan her ziyaretçi **kendi
-OpenRouter anahtarını** getirir (BYOK: bring your own key, "kendi anahtarını getir"). Sunucuda
+OpenRouter anahtarını** getirir (BYOK). Sunucuda
 OpenRouter anahtarı yoktur; anahtar yalnız o isteğin ömrü boyunca bellekte yaşar, veritabanına, loga
 ya da `ai_kullanim`'a yazılmaz. Karar harcama tavanını merdivenden silmedi, **ziyaretçinin hesabına
 taşıdı**: maliyet ve toplam harcama tavanı ziyaretçinin kendi OpenRouter hesabındadır (sohbet
@@ -711,7 +711,7 @@ seçtirir; başarılı çıktı başına metrik gerçeği gösterir.
     <marker id="fo-3a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#B3402F"/></marker>
     <marker id="fo-3b" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#25804C"/></marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Yanıltıcı Metrik: Çağrı Başına vs Başarılı Çıktı Başına</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Yanıltıcı Metrik: Çağrı Başına ile Başarılı Çıktı Başına</text>
   <text x="320" y="43" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">Aynı iş: bir atölye değerlendirmesi üret · ikisi de sonunda başarır</text>
 
   <line x1="320" y1="60" x2="320" y2="252" stroke="#5D7789" stroke-width="1" stroke-dasharray="4 4"/>
@@ -837,7 +837,7 @@ seçtirir; başarılı çıktı başına metrik gerçeği gösterir.
   sentezlendi (çeviri değil; rakamlar metin içinde şerhli): Faz 11 · 11 *Caching, Rate Limiting &
   Cost Optimization*; Faz 17 · 14 *Prompt & Semantic Caching*; Faz 17 · 15 *Batch APIs*; Faz 17 · 16
   *Model Routing*; Faz 17 · 27 *FinOps for LLMs*. Bu deponun vakası (`RaporService`, `ai_kullanim`,
-  ADR-0003/0012/0015, `docs/kurulum-site.md` §8.3) eklendi.
+  ADR-0003/0012/0015, `docs/kurulum-site.md` §7.6) eklendi.
 
 ### Bu programdaki ilgili kaynaklar
 - [`evals-llm-observability.md`](evals-llm-observability.md): başarılı çıktı başına maliyet metriği,

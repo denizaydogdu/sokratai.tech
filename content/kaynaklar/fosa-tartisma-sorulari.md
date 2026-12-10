@@ -10,7 +10,7 @@ etiketler: 2,4,5,6,9,10,11,12
 ### Bu metin ne anlatıyor?
 Bu bir anlatım metni değil, bir **soru bankasıdır**. Sorular, Mark Richards ile Neal Ford'un
 *Fundamentals of Software Architecture* (Yazılım Mimarisinin Temelleri, O'Reilly, 2. baskı, 2025)
-kitabının bölüm sırasını izler. Ama soruların hiçbiri kitaptan çevrilmedi: her bölümün **konusundan**
+kitabının bölüm sırasını izler. Ama sorular kitaptan çevrilmedi: hepsi, her bölümün **konusundan**
 yola çıkarak bizim yazdığımız özgün çalışma sorularıdır. Kitabın kendi bölüm sonu soruları için
 kitaba bak (kitabın sitesi: fundamentalsofsoftwarearchitecture.com).
 
@@ -82,7 +82,7 @@ haftayı gösterir.
   ne kadar farklı anlamlara gelir? Bu farkı somut bir gereksinimle göster.
 
 ## Bölüm 5: Karakteristikleri Belirlemek (Hafta 5)
-- Bir paydaş size on iki karakteristiğin hepsinin "kritik" olduğunu söylüyor. Listeyi üçe
+- Bir paydaş sana on iki karakteristiğin hepsinin "kritik" olduğunu söylüyor. Listeyi üçe
   indirmek için ona hangi soruları sorarsın?
 - Bir kampanya sitesinin trafiği yılda iki gün yirmi katına çıkıyor, diğer günler sakin.
   Burada asıl ihtiyaç ölçeklenebilirlik mi, yük artışına hızla uyum sağlayabilme mi? Seçimin
@@ -98,7 +98,7 @@ haftayı gösterir.
   otomatik kontrol tasarla.
 - Karmaşıklığı yüksek bir metodun bir ajan tarafından yazıldığını fark ettin. Bunu her
   derlemede yakalayacak bir eşik koymanın artısı ve eksisi ne olur?
-- "Sistem güvenilir olmalı" gibi ölçülemeyen bir hedefi, CI hattında (sürekli entegrasyon)
+- "Sistem güvenilir olmalı" gibi ölçülemeyen bir hedefi, CI (sürekli entegrasyon) hattında
   koşturulabilir bir teste nasıl dönüştürürsün?
 - Bir uygunluk fonksiyonu sürekli yanlış alarm veriyor ve ekip onu kapatmak istiyor. Ne
   yaparsın?
@@ -141,7 +141,7 @@ haftayı gösterir.
 - Küçük bir ekip, kısa sürede bir iç yönetim paneli yazacak. Katmanlı mimariyi seçmeleri için
   hangi gerekçeler yeterlidir?
 - Katmanlı bir yapıda tek bir iş kuralını değiştirmek neden birden fazla katmana dokunmayı
-  gerektirebilir? Bu, Hafta 9'daki hexagonal yaklaşımla nasıl karşılaştırılır?
+  gerektirebilir? Hafta 9'daki hexagonal yaklaşımla karşılaştır.
 
 ## Bölüm 11: Modüler Monolit (Hafta 6, 9)
 - SokratAI tek bir dağıtım birimi olarak çalışıyor. Onu bir modüler monolite dönüştürmek
@@ -186,7 +186,7 @@ haftayı gösterir.
 - Bir sipariş verildiğinde stok düşülmeli, fatura kesilmeli ve kargo hazırlanmalı. Bunu olay
   güdümlü (event-driven) kurduğunda, adımlardan biri başarısız olursa ne olur?
 - Kuyruktaki bir mesaj her işlenişte hata verip arkadakileri bekletiyor. Bu durumu fark etmek
-  ve sistemi açık tutmak için ne kurarsın?
+  ve kuyruğun tıkanmasını önlemek için ne kurarsın?
 - Bir olay yayınlanıyor ama şu an onu dinleyen hiçbir servis yok. Bu olayı yayınlamayı
   sürdürmenin artısı ve eksisi nedir?
 - Bir sistemde olay türleri o kadar çoğaldı ki hangi olayın neyi tetiklediğini kimse
@@ -310,7 +310,7 @@ haftayı gösterir.
 - İşin doğal yapısı ile sistemin yapısı birbirine benzemediğinde neler yaşanır? Kendi
   deneyiminden ya da SokratAI'dan bir örnek ver.
 
-## Bölüm 27: Yasalar, Yeniden (Hafta 5, 10)
+## Bölüm 27: Yasalara Yeniden Bakış (Hafta 5, 10)
 - Birden fazla servisin kullandığı bir doğrulama mantığını ortak kütüphane olarak mı, ayrı bir
   servis olarak mı paylaşırsın? Sürüm yönetimi, gecikme ve hata yayılımı açısından
   karşılaştır.

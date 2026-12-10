@@ -238,7 +238,7 @@ yakalar (bkz. **Diyagram 3**).
 
   <rect x="328" y="284" width="288" height="62" rx="9" fill="#FFFFFF" stroke="#C77A17" stroke-width="1.3"/>
   <text x="472" y="304" text-anchor="middle" font-size="10" font-weight="700" fill="#C77A17" font-family="system-ui">Hafta 5–6 → Katman mimarisi</text>
-  <text x="472" y="322" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">types → config → repo → service → ai → web;</text>
+  <text x="472" y="322" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">types → config → repo → ai → service → web;</text>
   <text x="472" y="336" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">tek yön, tıpkı öğreneceğin gibi.</text>
 </svg>
 ```
@@ -312,7 +312,7 @@ bunu hesaba kat).
    ölçer; okumak tanımayı, anlatmak anlamayı gösterir.
 5. Çünkü uygulamanın kendisi öğretilen pratiklerle kurulmuştur. Örnekler: AGENTS.md/CLAUDE.md
    dosyası (repo bilgi sistemi), `docs/adr/` altındaki karar kayıtları, ArchUnit'le mühürlenen
-   `types → config → repo → service → ai → web` katman yönü.
+   `types → config → repo → ai → service → web` katman yönü.
 6. Çünkü sertifikayı veren taraf aynı zamanda ürünü satan taraftır ve kapsamı zamanla değişir;
    ölçtüğü şey bir ekosistem bilgisidir, mimari yargı değildir. Sakıncası, belgeyi yetkinlik
    sanıp asıl ölçütü, yani gerçek bir sistemde karar verip bu kararı gerekçelendirebilmeyi atlamaktır.

@@ -46,7 +46,7 @@ projenin gerçekliğine uyarla.
 
 ## 1. Spesifikasyon (Spec) Şablonu
 Gerçek bir iş problemini, ajana (veya insana) verilebilecek net bir yazıya çevirmek için.
-Spec, "ne istediğini bilmeden koda başlama" disiplininin somut halidir. Aşağıdaki
+Spec, "ne istediğini bilmeden koda başlama" disiplininin somut hâlidir. Aşağıdaki
 bölümleri madde madde doldur.
 
 **Başlık:** (Tek cümlede ne yapılacak?)
@@ -224,7 +224,7 @@ ritmi kendi ekibinin takvimine uyarla.
 | Perşembe | **Review'da soru sorma:** mentor junior'ın PR'ında "burayı bana anlat" der; cevap üretimi değil kavrayışı yoklar | Review = mentorluğun ana sahnesi |
 | Cuma | **Retrospektif:** "bu hafta AI olmadan yapamayacağın ne öğrendin?" | Öğrenmeyi görünür kılar, bağımlılığı fark ettirir |
 
-\* **Şerh (sayılara karşı):** %65 ve %40 rakamları `hafta12-gorsel-ozet`te anlatılan **tek bir
+\* **Şerh (sayılara karşı):** %65 rakamı (ve görsel özette onunla karşılaştırılan %40) `hafta12-gorsel-ozet`te anlatılan **tek bir
 çalışmadan** gelir; belirli bir katılımcı grubunda, belirli görevlerle ölçülmüştür. Doğa yasası
 değil, bir işarettir. Ritmi bu sayıları hedeflemek için değil, arkasındaki bulgu için kur:
 işi tümüyle devretmek işi bitirir ama kavrayış kazandırmaz. Ekibinde takip edeceğin gösterge
@@ -294,19 +294,19 @@ savunması.
 2. Bir spec'i "hazır" saymadan önce kendine sorman gereken tek soru neydi? Bu soru neyi test eder:
    yazının uzunluğunu mu, açıklığını mı?
 3. AI-çağı code-review'da merkez soru "neden böyle yazdın?" değil de ne oldu? Bu yeni soru neyi
-   denetler, ve incelemenin sonucunu nasıl değiştirir?
+   denetler ve incelemenin sonucunu nasıl değiştirir?
 4. Şema değişikliği (migration), dış sözleşme değişikliği ve veri silme neden `AGENTS.md` ile değil de politika/sandbox
    ile korunmalı? Bu üç işlemin ortak özelliği nedir?
 5. Ekip AI kullanım anlaşmasındaki "commit eden sahiptir" kuralı kaldırılsa ne olurdu? Bu kural
    kaliteden başka neyi daha korur?
-6. Haftalık mentorluk akışındaki "AI'sız gün" hangi riski hedefler, ve bu riskin varlığını ekipte
+6. Haftalık mentorluk akışındaki "AI'sız gün" hangi riski hedefler ve bu riskin varlığını ekipte
    neye bakarak anlarsın?
 7. Mimari kata'da "moderatöre soru sormak" neden kata'nın kalbi sayılıyor? Hiç soru sormadan
    doğrudan çizime başlayan bir ekip neyi kaçırır?
 8. Spec'indeki bir bilinmeyen şu: "giriş e-postası büyük/küçük harf duyarlı mı?" Bu bilinmeyen dört türden
    hangisi olabilir, ajan hangisinde durur? Aynı spec'te "uygulama 127.0.0.1'e bağlanır" kararı hangi moddadır
    (kilitli / sınırlı / ajana bırakılmış) ve neden?
-9. Hedefin "tanı süresini kısalt". Ölçümden önce hangi üç yolu (geçti/kaldı/belirsiz) yazarsın, ve
+9. Hedefin "tanı süresini kısalt". Ölçümden önce hangi üç yolu (geçti/kaldı/belirsiz) yazarsın ve
    hangi koruyucu + karşı metrik "hızlı ama güvensiz" bir sonucu yakalar? Bir servis birim testi,
    "kullanıcı ekranda doğru hata mesajını görüyor" iddiasının kanıtı olur mu?
 10. Bitirme projesi olarak kod göçü ajanında neden önce OpenRewrite, sonra ajan? Asıl teslimin neden
@@ -332,5 +332,5 @@ savunması.
   choose-the-smallest-testable-slice, 51 write-specifications-that-preserve-judgment, 52
   design-success-metrics; Faz 19 bitirme projeleri 06 (DevOps teşhis ajanı), 09 (kod göçü ajanı),
   16 (issue'dan PR'a ajan), 17 (kişisel AI öğretmen). *Uyarlama notu: çeviri değil sentezdir; ders
-  kodları alınmadı, örnekler bu projenin dosyalarıyla değiştirildi. §1 şablonunun 10. alanındaki (ölçüm planı) örnek dersin
+  kodları alınmadı, örnekler bu projenin dosyalarıyla değiştirildi. §1 şablonunun 10. alanındaki (ölçüm planı) örnek, dersin
   kendi örnek eşikleridir; bir hedef değil, biçim örneğidir.*

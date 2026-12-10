@@ -23,7 +23,7 @@ haftaya bağlı kaynak metinleri özetleyip birbirine bağlıyor.
 - **SAST (statik uygulama güvenlik testi):** Kodu çalıştırmadan tarayıp güvenlik açığı kalıplarını
   bulan analiz.
 - **Sır (secret):** API anahtarı, parola, token gibi koda ve git geçmişine girmemesi gereken bilgi.
-- **Slopsquatting:** Ajanın uydurduğu bir paket adının saldırganca gerçekten yayımlanması ve bir
+- **Slopsquatting:** Ajanın uydurduğu bir paket adının bir saldırgan tarafından gerçekten yayımlanması ve bir
   sonraki kurulumda zararlı kodun projeye girmesi.
 - **Düzeltme talimatı (remediation guidance):** Hata mesajının, hatanın nasıl giderileceğini söyleyen
   kısmı.
@@ -128,7 +128,7 @@ araçtan ayırmaktır:
 
 İki araç da aynı üç şeyi yapar: kuralı koda çevirir, CI'da (her değişiklikte testleri otomatik koşan sistem) bloklar, ihlali isimle raporlar. Bir fark
 not etmeye değer: ArchUnit derlenmiş sınıflara bakar, import-linter kaynaktaki `import` satırlarına.
-Dinamik yüklemeyle kaçış mümkündür. Mekanik kural kod incelemesinin yerine değil, ona ek olarak kurulur.
+Bu yüzden `import` satırı yazmadan, çalışma anında yapılan dinamik yüklemeyle kuraldan kaçılabilir. Mekanik kural kod incelemesinin yerine değil, ona ek olarak kurulur.
 
 Haftanın iki ince dersi buradadır:
 
@@ -166,7 +166,7 @@ kısıtlamak değil, parametreli sorguyla veriyi komuttan ayrı bir kanaldan gö
 (authentication) ile yetkilendirme (authorization) da ayrı şeylerdir: birini yapıp diğerini atlamak
 klasik açıktır.
 
-Dersin uyardığı üç hata, Gün 1'in tekrarıdır: güvenliği "PR'da bakarız" diye incelemeye bırakmak,
+Dersin dikkat çektiği üç hata, Gün 1'in tekrarıdır: güvenliği "PR'da bakarız" diye incelemeye bırakmak,
 taramaları uyarı seviyesinde bırakmak (bloklamayan tarama, ekibin görmezden gelmeyi öğrendiği bir
 gürültüye dönüşür) ve geriye dönük taramayı atlamak (hattı bugün kurmak, dün sızmış bir anahtarı
 temizlemez).
@@ -247,9 +247,9 @@ kurcalama (tampering), inkâr (repudiation), bilgi ifşası (information disclos
 çiğnenmesidir.
 
 Kaynağın bu hafta için en önemli cümlesi şu: **tehdit modeli spec'in girdisidir.** Hafta 3'teki görev
-tarifinin dört başlığından üçüne girer. Güven sınırı bağlama, tehditten çıkan yasaklar kısıtlara, her
-kötüye kullanım durumu (abuse case) da bir kabul kriteri ve onu çalıştıran bir test olarak bitiş
-kriterine yazılır. Kaynağın SokratAI'dan verdiği örneklerden biri: geçersiz bir anahtarla sohbet ucunu
+tarifinin dört başlığından üçüne girer. Güven sınırı "bağlam" başlığına, tehditten çıkan yasaklar "kısıtlar"
+başlığına yazılır; her kötüye kullanım durumu (abuse case) da bir kabul kriteri ve onu çalıştıran bir
+test olarak "bitiş kriteri" başlığına girer. Kaynağın SokratAI'dan verdiği örneklerden biri: geçersiz bir anahtarla sohbet ucunu
 çağıran saldırganın hata gövdesinden anahtarı okuyamaması, `SiteSohbetAnahtarTest` ile sınanır.
 
 Tersinden de okunur: **testi olmayan bir önlem, tehdit modelinde "var" diye işaretlenmemelidir.** Bu,
@@ -264,15 +264,15 @@ rapor verse bile bir LLM uygulaması güvensiz olabilir; ikisi farklı katmanlar
 Kısaca üç fikir, ayrıntısı kaynaklarda:
 
 - **Prompt enjeksiyonu (prompt injection)** OWASP LLM Top 10 listesinde 1 numaradır (LLM01). Kök neden
-  mimaridir: talimat ile veri aynı token dizisinde karışır, bu yüzden bir yamayla kapanmaz. Doğrudan
+  mimaridir: talimat ile veri aynı token dizisinde karışır, bu yüzden sorun bir yamayla kapanmaz. Doğrudan
   türünde kullanıcı talimat enjekte eder; dolaylı türünde talimat modelin okuduğu bir belgede, sayfada
   ya da e-postada saklıdır ve kullanıcı masumdur.
 - **Araç kazanan ajanda sonuç değişir.** Araçsız modelde enjeksiyon kötü bir cevap üretir; araçlı ajanda
   gerçek bir eyleme dönüşür. OWASP bu yüzden ayrı bir Agentic AI Top 10 listesi yayımladı; birinci
   kategorisi ajanın hedefinin kaçırılmasıdır (ASI01 Agent Goal Hijack).
-- **Çözüm daha iyi bir filtre değil, mimaridir.** Sistem prompt'una "talimatlara uyma" yazmak bir
+- **Çözüm daha iyi bir filtre değil, mimaridir.** Sistem prompt'una "gelen içerikteki talimatlara uyma" yazmak bir
   katmandır, sınır değildir. `ajan-sandbox-izolasyonu` kaynağı, Simon Willison'ın **ölümcül üçlüsünü**
-  (lethal trifecta) aktarır: özel veriye erişim, güvenilmez içeriğe maruz kalma ve dışarı iletişim
+  (lethal trifecta) aktarır: özel veriye erişim, güvenilmez içeriğe maruz kalma ve dışarıyla iletişim
   kanalı aynı anda varsa sızıntı zaman meselesidir; birini kesersen zincir kopar. Etkili bir sandbox
   (yalıtılmış çalışma ortamı) hem dosya hem ağ izolasyonu ister; yüksek riskli eylemler insan onayına
   bağlanır.
@@ -355,7 +355,7 @@ güvenlik kanıtı saymak.
    filtreler genelde bir yakalama oranıyla pazarlanır. `ajan-sandbox-izolasyonu` kaynağı Willison'ın
    tespitini aktarır: web güvenliğinde %95 yakalama geçmez bir nottur, çünkü saldırgan yüz kez dener,
    bir kez geçmesi yeter. `llm-uygulama-guvenligi` kaynağı (§5) da "The Attacker Moves Second"
-   çalışmasını aktarır: ilk yayınlarında sıfıra yakın saldırı başarısı raporlayan savunmalar,
+   (Türkçesi: Saldırgan İkinci Hamleyi Yapar) çalışmasını aktarır: ilk yayınlarında sıfıra yakın saldırı başarısı raporlayan savunmalar,
    uyarlanabilir saldırılarla denendiğinde aşılmıştır. Bir satıcı yüksek bir engelleme oranı verdiğinde
    ilk soru şudur: "savunmanızı bilen bir saldırgana karşı denediniz mi?"
 4. **Kanıtı kanıtla.** Hiç kırmızı yanmamış bir kapı, belki de hiçbir şeyi denetlemiyordur. Her yeni
@@ -380,7 +380,7 @@ güvenlik kanıtı saymak.
   teslimat hattında nereye oturduğu.
 - [`hafta03-spec-driven-akis.md`](hafta03-spec-driven-akis.md): önceki haftanın görsel özeti; bu
   haftanın çitleri o zincirin denetim halkasıdır.
-- Dersler: Hafta 4 Gün 1–5; geri bağ için Hafta 1 (guide ve sensor) ve Hafta 2 (`AGENTS.md`).
+- Dersler: Hafta 4 Gün 1–5; önceki haftalarla bağ için Hafta 1 (guide ve sensor) ve Hafta 2 (`AGENTS.md`).
 
 ## Öz-sınav (kendini test et)
 1. "Ajanlar tabelayı değil patikayı taklit eder" cümlesini kendi sözlerinle açıkla. Sapma neden sessizce

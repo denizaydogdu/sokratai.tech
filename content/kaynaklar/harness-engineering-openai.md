@@ -36,11 +36,11 @@ tek bir denklemin ikinci terimini anlatır: **Ajan = Model + Harness.**
 atıldı. İskeleti bile Codex üretti: depo yapısı, **CI** (sürekli entegrasyon: her değişiklikte testleri ve
 denetimleri otomatik koşan sistem), biçimlendirme kuralları, uygulama çatısı ve
 ajanlara yol gösteren ilk **AGENTS.md** dosyası (deponun ajanlar için yazılmış talimat/harita
-dosyası; bu projede de `AGENTS.md`, `CLAUDE.md` ona sembolik bağ). Beş ay sonra: ~1 milyon satır kod, ~1.500
+dosyası; bu projede de `AGENTS.md` var, `CLAUDE.md` ona sembolik bağdır). Beş ay sonra: ~1 milyon satır kod, ~1.500
 birleştirilmiş **PR** (pull request: "şu değişikliği ana koda al" isteği), mühendis başına günde
 ortalama 3,5 PR. Ekip 3 kişiden 7 kişiye çıktıkça mühendis başına verim **düşmedi, arttı**. Ürün
 gerçek: şirket içi günlük kullanıcıları ve dış **alfa testçileri** (ürünü henüz olgunlaşmadan
-kullanan dış deneyciler) var; yazarların tahminine göre elle yazmaktan ~10 kat hızlı.
+kullanan dış deneyciler) var; yazarların tahminine göre iş, kodu elle yazmaya göre ~10 kat hızlı bitti.
 Temel ilke: **hiç elle yazılmış kod yok**. Bu kısıt bilinçli seçildi, çünkü ekip
 ancak böylece ajanların güvenilir çalışması için gereken her şeyi kurmak
 zorunda kaldı.
@@ -54,11 +54,11 @@ zorunda kaldı.
 İlk ilerleme beklenenden yavaştı. Sebep Codex'in yetersizliği değil, **ortamın yeterince
 tanımlanmamış** olmasıydı. Ekip şunu öğrendi: bir şey başarısız olduğunda çözüm asla
 "daha çok dene" demek değil; şu soruyu sormak: **"Hangi yetenek eksik? Bu eksiği ajan
-için hem okunur (legible) hem de zorlanabilir (enforceable) nasıl yaparız?"**
+için nasıl hem okunur (legible) hem de zorlanabilir (enforceable) yaparız?"**
 Buradaki iki kelime metnin çekirdeğidir: **okunur (legible)** = bilgi ajanın çalışırken
 görebildiği bir yerde duruyor mu; **zorlanabilir (enforceable)** = kural, ajan unutsa bile
 makine tarafından uygulatılabiliyor mu.
-İnsanlar sistemle neredeyse yalnızca **istem** (prompt: modele verilen görev metni) üzerinden
+İnsanlar sistemle neredeyse yalnızca **prompt** (modele verilen görev metni) üzerinden
 konuşur: görevi tarif et, ajanı çalıştır, PR açtır. PR'ı bitirmek için Codex kendi değişikliğini
 yerelde inceler, ek ajan incelemeleri ister, gelen geri bildirime yanıt verir ve bu inceleme-düzeltme
 döngüsünü bütün inceleyiciler tatmin olana kadar sabırla tekrarlar. Yazı buna esprili bir ad
@@ -108,8 +108,8 @@ Codex'in DOĞRUDAN okuyabileceği hâle getirmek.
 - Uygulama her git çalışma kopyasında (worktree) ayrı ayağa kalkabiliyor; ajan kendi
   değişikliğini denemek için uygulamanın ayrı bir kopyasını çalıştırabiliyor.
 - Chrome DevTools Protokolü (tarayıcının geliştirici araçlarını dışarıya açan arayüz)
-  ajanın çalışma ortamına bağlandı: **DOM** (Document Object Model: tarayıcının sayfayı
-  tuttuğu ağaç yapısı) anlık görüntüleri, ekran görüntüleri ve sayfada gezinme. Böylece ajan
+  ajanın çalışma ortamına bağlandı. Ajan artık **DOM** (Document Object Model: tarayıcının sayfayı
+  tuttuğu ağaç yapısı) anlık görüntüleri ve ekran görüntüleri alabiliyor, sayfada gezinebiliyor. Böylece ajan
   hatayı kendisi yeniden üretiyor, düzeltmeyi kendisi doğruluyor.
 - Loglar, metrikler ve izler (traces: bir isteğin sistemde izlediği yol) de ajana açıldı.
   Bunun için her worktree'ye özel, geçici bir gözlemlenebilirlik (observability) yığını
@@ -158,7 +158,7 @@ birbirine doğru bağlantı verdiğini doğrular; düzenli aralıklarla çalış
 "Harita, ansiklopedi değil" güzel bir ilke ama **ihlal edilmesi kolay**, çünkü her ihlal o an
 *iyi bir fikir* gibi görünür. Her yeni kural tek başına makuldür; hepsinin toplamı zehirdir. **Thoughtworks
 Technology Radar** (bir danışmanlık şirketinin altı ayda bir yayımladığı, teknikleri "benimse /
-dene / yakından bak / dikkat" halkalarına yerleştiren sektör raporu) bu desene bir ad verdi ve
+dene / araştır / dikkat" halkalarına yerleştiren sektör raporu) bu desene bir ad verdi ve
 **Caution (dikkat)** halkasına koydu:
 
 > **Talimat şişmesi (instruction bloat):** proje bağlamını sürekli eklemek, ajanın talimat setini
@@ -167,7 +167,7 @@ dene / yakından bak / dikkat" halkalarına yerleştiren sektör raporu) bu dese
 Zincir şu: dosya büyür → ajanın bağlam penceresinde daha çok yer kaplar → asıl işe ayrılan bağlam azalır →
 ve daha kötüsü, **uzun metinde ortadaki talimatlar görünmez olur.** Yani kuralı yazdın, dosyada
 duruyor, ama ajan onu fiilen dikkate almıyor. Kural *var gibi görünüyor*; bu arızanın en tehlikeli hâli budur.
-(Aynı desenin sohbet bağlamındaki karşılığı Prompt Atölyesi'nin **bağlam mühendisliği** kategorisinde.)
+(Aynı desenin sohbet bağlamındaki karşılığı Prompt Atölyesi'nin **bağlam mühendisliği** kategorisinde işleniyor.)
 
 **Panzehir: kademeli bağlam açma (progressive context disclosure).** Her şeyi baştan yükleme;
 haritayı küçük tut, ayrıntıyı ajanın **ihtiyaç duyduğunda** gideceği yerlere koy. Bu, §4'ün "AGENTS.md
@@ -184,24 +184,24 @@ bir içindekiler tablosudur" ilkesinin uygulamadaki hâlidir: kural dosyası **y
 
 **Araç sorusu ve bu programın neden araç öğretmediği:** **spec-driven** (şartname-güdümlü: önce
 ne yapılacağını yazılı bir şartnameye dökme, sonra ajanı ona göre koşturma) akışı otomatikleştiren
-araçlar var (GitHub Spec Kit vb.). Thoughtworks Radar onları **Assess** halkasında tutuyor;
+araçlar var (GitHub Spec Kit vb.). Thoughtworks Radar onları **Assess** (yakından bak) halkasında tutuyor;
 yani "keşfetmeye değer; ne işe yaradığını anlamak için incele, ama henüz üretimde kullanma". Ekipler *deniyor*, üretimde kullanmıyor. Araçlar da çabuk eskiyor: Spec Kit
 `v0.10.0` sürümünde bir grup komut seçeneğini (flag) kaldırdı, eski öğreticiler çalışmaz oldu. Sahadan gelen şikâyetler de tanıdık:
 *"yapılmış iş yanılsaması üretiyor, bir yığın metin çıkarıyor"*, *"yapı, isteğe sadık çıktı yerine hacim üretiyor"*.
 
 Bu yüzden bu program sana **aracı değil arıza modelini** öğretiyor: araç 6 ayda değişir, "talimat
 şişmesi → bağlam çürümesi" değişmez. Radar'ın kendi uyarısı da bunu destekliyor: *"spec-driven
-development"* ve *"harness engineering"* gibi terimler anlamları oturmadan tutarsız kullanılıyor
+development"* (spec güdümlü geliştirme) ve *"harness engineering"* (harness mühendisliği) gibi terimler anlamları oturmadan tutarsız kullanılıyor
 (**anlam yayılması / semantic diffusion**). Kavramı bil, aracı seçerken de bu bilgiyle seç.
 
 **Canlı vaka 2: "Karpathy skills" reposu (2026'nın viral örneği).** İnternette karşılaşacaksın:
-Karpathy'nin bir tweet'inden türetilmiş, dört ilkelik **2,3 KB'lık** bir `CLAUDE.md` altı ayda
+Andrej Karpathy'nin (tanınmış yapay zekâ araştırmacısı) bir tweet'inden türetilmiş, dört ilkelik **2,3 KB'lık** bir `CLAUDE.md` altı ayda
 **çok sayıda GitHub yıldızı** aldı (üçüncü bir kişinin derlemesi; Karpathy'nin onayı yok ama kaynak dürüstçe
 belirtilmiş). İki ders: (1) **Kısalık işe yarıyor:** viral olan şişmiş bir ansiklopedi değil, iki sayfalık
 bir harita; "talimat şişmesi"nin tam tersi. (2) **Ama içeriğine dikkat:** dört ilkenin üçü (önce düşün,
 önce sadelik, hedef-güdümlü yürütme) modelin *zaten eğitildiği* genel iyi pratiklerdir. Bunlar bu
-programda Hafta 3 (spec-driven), atölye ("emin değilsen sor", "her işe ajan gerekmez") ve EDD olarak
-derinlemesine işleniyor. Bu dosyayı kendi reponla birleştirmeden önce §4'ün testini uygula:
+programda Hafta 3 (spec-driven), atölye ("emin değilsen sor", "her işe ajan gerekmez") ve Hafta 8'deki EDD (değerlendirme güdümlü
+geliştirme) konusunda derinlemesine işleniyor. Bu dosyayı kendi reponla birleştirmeden önce §4'ün testini uygula:
 *hangi satır, senin projenin varsayılan davranıştan nerede ayrıldığını anlatıyor?* Genel bir ilke,
 popüler diye talimat dosyana girmemeli. Girerse, binlerce kişinin beğendiği dosya senin bağlam bütçeni yer.
 
@@ -219,8 +219,8 @@ Google Docs'ta, Slack'te veya insanların kafasındaki bilgi sistem için görü
 tartışması mı? Depoya markdown dosyası olarak girmediyse ajan için hiç yaşanmamıştır.
 Bu bakış birçok tercihi netleştirdi: ajanın depo içinden tamamen kavrayabildiği "sıkıcı"
 (yerleşik, sürprizsiz) teknolojiler seçildi; bazı durumlarda opak (içi görülmeyen) bir kütüphaneyle
-boğuşmak yerine işlevin küçük bir alt kümesini ajana yeniden yazdırmak daha ucuz oldu (ör. genel bir
-eşzamanlılık paketi yerine, telemetriye bağlı ve %100 test kapsamına sahip kendi yardımcı fonksiyonları).
+boğuşmak yerine işlevin küçük bir alt kümesini ajana yeniden yazdırmak daha ucuz oldu (ör. ekip genel bir
+eşzamanlılık paketi yerine, telemetriye bağlı ve %100 test kapsamına sahip kendi yardımcı fonksiyonunu yazdırdı).
 
 ### 6. Mimariyi ve zevki otomatik kontrollerle zorlamak
 Dokümantasyon tek başına tutarlılığı korumaz. Kural: **değişmezleri (invariants)
@@ -247,7 +247,7 @@ oturum/yetki, telemetri, özellik bayrağı/feature flag) tek açık arayüzden 
     <line x1="434" y1="76" x2="460" y2="76" stroke="#5D7789" stroke-width="1.5" marker-end="url(#okL)"/>
     <line x1="546" y1="76" x2="556" y2="76" stroke="#5D7789" stroke-width="1.5" marker-end="url(#okL)"/>
   </g>
-  <text x="320" y="132" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Bu projede: types → config → repo → service → ai → web  (ArchUnit zorlar)</text>
+  <text x="320" y="132" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Bu projede: types → config → repo → ai → service → web  (ArchUnit zorlar)</text>
 </svg>
 ```
 
@@ -256,7 +256,7 @@ linter'ları da Codex yazdı. Linter'lar özel yazıldığı için hata mesajlar
 konur; böylece hata mesajı, ne yapılması gerektiğini doğrudan ajanın bağlamına taşır.
 Çarpıcı gözlem: normalde şirket yüzlerce mühendise ulaşınca kurulan bu tür bir mimari,
 ajanlarla çalışırken ERKEN bir önkoşul hâline geliyor. Kısıtlar, kod tabanı çürümeden hızlı gitmeyi sağlar.
-"İnsanların öncelikli olduğu bir akışta bu kurallar ukalaca gelebilir; ajanlarla ise çarpan etkisi yapar:
+"İşi insanların yaptığı bir akışta bu kurallar ukalaca gelebilir; ajanlarla ise çarpan etkisi yapar:
 bir kez kodlandı mı her yerde birden uygulanır." Çıktı insanın üslup zevkine uymayabilir. Bu
 sorun değil; kodun doğru, bakımı yapılabilir ve sonraki ajan çalıştırmaları için okunur olması yeter.
 
@@ -281,7 +281,7 @@ sorun değil; kodun doğru, bakımı yapılabilir ve sonraki ajan çalıştırma
 > **İki ekseni karıştırma.** Bu yazının guide/sensor ayrımı **zaman** eksenlidir: guide işten
 > *önce*, sensor işten *sonra*. Kardeş metin [`harness-mekanigi.md`](harness-mekanigi.md) §5 aynı
 > kelimeleri **bağlayıcılık** ekseninde kullanır: guide *önerir* (model atlayabilir), sensor
-> *zorlar* (atlanamaz). İkisi çoğu zaman örtüşür ama her zaman değil. Örneğin istem gönderilmeden önce
+> *zorlar* (atlanamaz). İkisi çoğu zaman örtüşür ama her zaman değil. Örneğin prompt gönderilmeden önce
 > çalışan deterministik bir hook, **zaman** ekseninde guide tarafında, **bağlayıcılık** ekseninde
 > sensor tarafındadır. Bir harness parçasını sınıflarken iki soruyu ayrı sor: *ne zaman koşuyor?*
 > ve *atlanabilir mi?*
@@ -304,17 +304,17 @@ Codex'e yazdırılıp depoya eklenir.
 Depo yakın zamanda önemli bir eşiği geçti: ajan tek bir prompt'la bir özelliği uçtan uca
 götürebiliyor. Adımlar: mevcut durumu doğrula, hatayı yeniden üret, hatayı gösteren video kaydet,
 düzelt, uygulamayı kullanarak doğrula, çözümü gösteren ikinci videoyu kaydet, PR aç,
-geri bildirime yanıt ver, build hatalarını gider, yalnızca karar gerektiğinde insana
+geri bildirime yanıt ver, derleme (build) hatalarını gider, yalnızca karar gerektiğinde insana
 danış (eskale et), birleştir. Yazarın dürüst notu: bu davranış BU deponun yapısına ve
 araçlarına sıkı sıkıya bağlı; benzer yatırım olmadan genelleşeceğini varsayma.
 
 ### 9. Entropi ve çöp toplama
 Ajanlar depodaki mevcut kalıpları, kötü olanlar dahil, çoğaltır; zamanla **sapma** (drift:
 kodun kendi kurallarından yavaşça uzaklaşması) kaçınılmaz olur. (**Entropi**: fizikten alınma bir
-benzetme; kendi hâline bırakılan bir sistemin düzensizliğinin artması.) Başta ekip her Cuma'yı (haftanın %20'si) "AI slop" (savruk, düşük kaliteli AI çıktısı)
+benzetme; kendi hâline bırakılan bir sistemin düzensizliğinin artması.) Başta ekip her cumayı (haftanın %20'si) "AI slop" (savruk, düşük kaliteli AI çıktısı)
 temizliğine ayırıyordu; bu yöntem ölçeklenmedi. Çözüm: "altın ilkeler" (golden principles), yani
-depoya yazılmış, otomatik denetlenen, net tavır alan (opinionated) kurallar (ör. elde yazılmış yardımcılar
-yerine paylaşılan util paketleri; verinin biçimini tahmine dayanarak yoklamak yasak, ya
+depoya yazılmış, otomatik denetlenen, net tavır alan (opinionated) kurallar (ör. elle yazılmış yardımcı fonksiyonlar
+yerine paylaşılan yardımcı (utility) paketleri; verinin biçimini tahmine dayanarak yoklamak yasak, ya
 sınırda doğrula ya da tipli SDK kullan).
 Düzenli aralıklarla arka plan Codex görevleri sapmaları tarar, kalite notlarını
 günceller, küçük hedefli **refactor** (davranışı değiştirmeden kodun iç düzenini
@@ -372,9 +372,9 @@ genelleşeceğini varsayma."* Aynı refleks [`claude-code-koken-miti.md`](claude
 - **Hafta 2**: AGENTS.md = içindekiler + docs/ yapısı + ADR/ExecPlan kültürü §4'ün birebir uygulaması.
 - **Hafta 3**: Spec/plan akışı, Ralph Wiggum inceleme döngüsü, bağlam hijyeni §2 ve §4.
 - **Hafta 4**: Katman zorlama (ArchUnit karşılığı §6), minimal merge kapısı uyarısı §7,
-  çöp toplama/doc-gardening §9.
+  çöp toplama §9 (doc-gardening §4).
 - **Bu projenin kendisi** (AI Öğretmen) bu deseni uygular: AGENTS.md haritası,
-  docs/adr + exec-plans, ArchUnit bloklayan sensör, prompts/ versiyonlu.
+  docs/adr + exec-plans, ArchUnit bloklayan sensör, prompts/ altında sürümlenen prompt'lar.
 
 ## Öz-sınav (kendini test et)
 1. "Humans steer, agents execute" cümlesinde insan mühendisin işi hangi üç şeye dönüşür? Bir şey

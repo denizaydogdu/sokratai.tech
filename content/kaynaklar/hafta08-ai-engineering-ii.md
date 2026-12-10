@@ -151,19 +151,19 @@ belgeye göre değişir; tahminle değil, ölçerek bulunur.
 >   cosine benzerliği −1 ile 1 arasındadır. `alfa × bm25 + (1 − alfa) × cosine` gibi ağırlıklı
 >   toplam, farklı ölçeklerdeki iki puanı toplamaktır: alfa her arşive ayrı ayarlanır ve yeniden indekslemede
 >   bozulur. Bunun yerine **karşılıklı sıra birleştirme (Reciprocal Rank Fusion, RRF)** kullan:
->   her aday, her listedeki sırası için `1 / (k + sıra)` puan alır, puanlar toplanır, yeniden
->   sıralanır. Yaygın varsayılan **k = 60**'tır (Cormack ve ark., 2009). Sıralar iki yöntem
+>   her aday, her listedeki sırası için `1 / (k + sıra)` puan alır; puanlar toplanır ve adaylar bu
+>   toplama göre yeniden sıralanır. Yaygın varsayılan **k = 60**'tır (Cormack ve ark., 2009). Sıralar iki yöntem
 >   arasında karşılaştırılabilir, puanlar değildir.
 > - **Reranker, ilk aşamanın kaçırdığını geri getiremez.** Çapraz kodlayıcı (cross-encoder)
 >   reranker yalnız kendisine verilen N adayı yeniden dizer. Doğru parça ilk aşamanın ilk N'inde
 >   yoksa, reranker ne kadar iyi olursa olsun onu bulamaz: nihai kalite, ilk aşamanın **N'deki
 >   recall'u** (ilk N aday içinde doğru parçaların ne kadarının yakalandığı) ile sınırlıdır. Kural: **N ≥ 3 × K** (K = modele vereceğin parça sayısı). N = K
 >   seçersen reranker yalnız sırayı değiştirir, yeni aday getiremez. Dersin gözlemine göre kazanç
->   birkaç on adaydan sonra artmayı bırakıyor. Bu bir ölçüm sonucu değil, kendi ölçüm eğrinde
->   bulacağın bir eşiktir: N'yi kendi ölçümün ve gecikme bütçen belirler.
+>   birkaç on adaydan sonra artmayı bırakıyor. Bu gözlem bir ölçüm sonucu değil; asıl eşiği kendi
+>   ölçüm eğrinde bulursun: N'yi kendi ölçümün ve gecikme bütçen belirler.
 >
 > Hatalı bir cevabın hangi aşamadan (arama mı, sıralama mı, üretim mi) geldiğini nasıl ölçeceğin
-> [evals-llm-observability.md](evals-llm-observability.md) §10'da.
+> [evals-llm-observability.md](evals-llm-observability.md) §10'da anlatılıyor.
 
 ## 2. Karar merdiveni: ne zaman hangisi
 Aynı sorunu üç farklı yolla çözebilirsin ve maliyetleri çok farklıdır. Kural: **ucuzdan
@@ -176,7 +176,7 @@ modele **bilgi eklemek için DEĞİL**. Ayrımı şöyle aklında tutabilirsin: 
 değiştirir, RAG *neyi bildiğini* değiştirir.
 
 En yaygın hata, fine-tune'u ilk çare sanmaktır. Bunun bedeli sadece para değildir: eğitim verisi
-hazırlaman, sonucu değerlendirmen, modeli barındırman ve her yeni bilgi geldiğinde bunu yeniden
+hazırlaman, sonucu değerlendirmen, modeli barındırman ve her yeni bilgi geldiğinde bu adımları yeniden
 yapman gerekir. RAG'de ise yeni bilgi eklemek bir belgeyi arşive koymaktan ibarettir.
 
 ```svg
@@ -232,8 +232,8 @@ olabilir. Yaygın yol **AI-as-judge**'dır (yargıç olarak AI; LLM-as-judge diy
 başka bir modelin çıktısını bir **rubrikle** (rubric: neyin kaç puan alacağını tarif eden yazılı
 ölçüt listesi) puanlar.
 
-Ama yargıç modelin de yanlılıkları (bias: sistematik sapmalar) vardır: pozisyon yanlılığı,
-kendini-sevme (yargıcın kendi model ailesinin cevabını kayırması) ve uzunluk yanlılığı (uzun cevaba fazladan puan vermesi); pozisyon yanlılığı ise önce gösterilen cevabı kayırmasıdır. Azaltmak için net rubrik + örnekli **kalibrasyon**
+Ama yargıç modelin de yanlılıkları (bias: sistematik sapmalar) vardır: pozisyon yanlılığı
+(önce gösterilen cevabı kayırması), kendini-sevme (yargıcın kendi model ailesinin cevabını kayırması) ve uzunluk yanlılığı (uzun cevaba fazladan puan vermesi). Bu yanlılıkları azaltmak için net rubrik + örnekli **kalibrasyon**
 (yargıca "bu cevap 3 puandır, bu 5" diye önceden puanlanmış örnek göstermek) + **swap**
 (yer değiştirme) testi + insan referansı kullanılır; ayrıca benchmark kontaminasyonuna (test
 sorularının modelin eğitim verisine sızmış olmasına) dikkat edilir. Swap testi şudur: aynı iki
@@ -295,7 +295,7 @@ bakıyor demektir.
 
 ### Altın küme (golden set): değerlendirmenin dayanağı
 Yargıç modelden önce gelen, daha basit ve daha sağlam bir araç var: **altın küme** (golden set /
-golden dataset), yani referans test kümesi. Kendi işinden toplanmış, **insan tarafından** doğru cevabı yazılmış sabit bir
+golden dataset), yani referans test kümesi. Altın küme, kendi işinden toplanmış, **insan tarafından** doğru cevabı yazılmış sabit bir
 soru listesidir. 30–50 örnek başlangıç için yeterlidir; önemli olan sayı değil kapsamdır.
 
 Neden vazgeçilmez:
@@ -341,7 +341,7 @@ yapmaktır.
 ## Maliyet ve gecikme (cost/latency)
 Değerlendirme kadar, sistemin canlı ortamda (production) kaça mal olduğu da önemlidir. "En iyi
 modeli her istekte çağır" bir anti-pattern'dir (yaygın ama zararlı bir alışkanlık). Pratik teknikler:
-- **Prompt caching (istem önbelleği):** tekrar eden bağlam için her seferinde yeniden ödeme yapmayı önler.
+- **Prompt caching (prompt önbelleği):** tekrar eden bağlam için her seferinde yeniden ödeme yapmayı önler.
 - **Model kademeleme (cascading):** önce ucuz/küçük model denenir; yetersiz kalırsa istek pahalı
   modele yükseltilir.
 - **Batch (toplu işleme):** çok sayıda isteği bir arada ve daha ucuza çalıştırma.

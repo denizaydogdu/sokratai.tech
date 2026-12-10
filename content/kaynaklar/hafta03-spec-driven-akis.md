@@ -30,17 +30,17 @@ birbirine bağlıyor. Ayrıntı her zaman asıl derste ve asıl kaynaktadır.
   karşılanana kadar sürmesi.
 
 ## Neden bu özet
-Programın her haftası için bir görsel özet var; bu metin Hafta 3'ün özetidir. Hafta 3 programın en çok
-tekrar kullanılan alışkanlığını kuruyor: sonraki her haftada bir ajana iş
+Programın her haftası için bir görsel özet var; bu metin Hafta 3'ün özetidir. Hafta 3 programın en sık
+tekrarlanan alışkanlığını kuruyor: sonraki her haftada bir ajana iş
 verdiğinde bu zinciri yeniden kuracaksın. Hafta 4'ün çitleri (guardrail) bu zincirin "denetim"
 halkasını güçlendirir, Hafta 9'un test edilebilir mimarisi "bitiş kriteri" halkasını ucuzlatır.
-Bu yüzden haftayı tek bakışta hatırlanacak bir başvuru sayfasına indirmek değerli.
+Bu yüzden haftayı tek bakışta hatırlanacak bir başvuru sayfasında toplamak değerlidir.
 
 ## Türkçe çalışma metni
 
 ### 1. Haftanın tek resmi: beş halkalı zincir
-Haftanın kaynağı (OpenAI Codex en iyi uygulamaları ve Anthropic plan modu) akışı beş adımla
-adlandırır: araştır, planla, uygula, incele, yayınla (Research → Plan → Execute → Review → Ship).
+Haftanın kaynağı (OpenAI Codex en iyi uygulamaları ve Anthropic plan modu) akışı beş adıma
+ayırır: araştır, planla, uygula, incele, yayınla (Research → Plan → Execute → Review → Ship).
 Dersler bu akışı beş güne dağıtır. Her gün bir öncekinin üstüne kurulur ve her biri farklı bir
 kazayı önler:
 
@@ -110,7 +110,7 @@ Zincirin gücü, iki tarafın aynı metne bağlanmasından gelir: spec'teki biti
 ### 1.1 Kutu: 40/20/40 kuralı ve darboğazın yer değiştirmesi
 Yazılım çevrelerinde dolaşan bir pratik kural (rule of thumb) var: işin %40'ı planlama, %20'si kodlama,
 %40'ı test ve doğrulama. Bu kuralı kimin ortaya attığı belli değil ve arkasında bir ölçüm yok. Bulabildiğimiz
-en eski biçimleri DEV.to'daki blog yazıları; örneğin bir yazılım ajansının Kasım 2025 tarihli yazısı kuralı
+en eski biçimleri DEV.to'daki blog yazılarıdır; örneğin bir yazılım ajansının Kasım 2025 tarihli yazısı kuralı
 deneyime dayanarak anlatır. Üstelik kural ajanla kodlama için değil, bütün bir projenin emeği için söylenmişti.
 
 Aynı yöne bakan, kaynağı belli iki yazı Addy Osmani'den. "The 70% Problem" (yüzde 70 sorunu) yazısına göre
@@ -202,14 +202,14 @@ düzeltmenin bedeli bir PR değil, bir cümledir.
 
 ExecPlan'in altın kuralı tek cümle: **yalnızca plana bakarak işi kaldığı yerden sürdürmek mümkün
 olmalı.** Bunu sınamanın yolu **amnezi testi**dir: planı hiçbir şey hatırlamayan yeni bir ajana
-verirsin; kaldığın yerden devam edebiliyorsa plan iyidir. Bu projede planların yeri
+verirsin; o ajan kaldığın yerden devam edebiliyorsa plan iyidir. Bu projede planların yeri
 `docs/exec-plans/active/`'dir.
 
 İyi bir plan üç şey taşır: adımlar, her adımın güncel durumu ve **karar notları**. Karar notu
 planın en kolay atlanan ama en değerli parçasıdır. Derste gösterilen kaza şu: adımlar planda, gerekçe
 sohbette kalırsa yeni oturum adımları uygular ama "neden"i bilmediği için ilk fırsatta bozar. Örneğin
 yüzde hesabını "daha kolay" diye web katmanına taşır, mimari test kırmızı yanar, iş başa döner. İkinci
-sık hata planı yazıp güncellememektir: durumu eskimiş plan güvenilmez olur ve kimse okumaz.
+sık hata, planı yazıp güncellememektir: durumu eskimiş plan güvenilmez olur ve kimse okumaz.
 
 Bu projede bilgiyi oturumlar arasında taşıyan iki yer vardır: plan "ne yapılacak"ı, `thoughts/ledgers/`
 altındaki oturum defteri "şu an neredeyiz"i tutar. İkisi birbirinin yerine geçmez.
@@ -229,8 +229,8 @@ Dolan bağlama iki cevap vardır ve ikisinin bedeli farklıdır:
 | Bedeli | Özet kayıplıdır, karar kaybolabilir | Notu yazmak sana iş çıkarır |
 | Ne zaman? | Aynı işin ortasında, kararlar dosyadaysa | İş değişirken ya da bağlam kirlendiğinde |
 
-Dersin iki pratik kuralı şunlardır: **her göreve tek oturum** ve bağlam kabaca **%40'ı geçtiğinde**
-özetle ya da devir notuyla yeni oturuma geç. Projenin kuralı da defterin `/clear` öncesi
+Dersin iki pratik kuralı var: **her göreve tek oturum** ayır; bağlam kabaca **%40'ı geçtiğinde**
+de özetle ya da devir notuyla yeni oturuma geç. Projenin kuralı da defterin `/clear` öncesi
 güncellenmesidir. Not bırakmadan `/clear` demek hijyen değil, hafıza kaybıdır. Yeni oturum sana soru
 soruyorsa notun eksiktir; eksik bilgiyi nota eklersin. Bu, Gün 2'deki amnezi testinin canlı provasıdır.
 
@@ -241,8 +241,8 @@ temiz tutmanın bir yoludur. Bedeli de vardır: dönen özet kayıplıdır ve ek
 sayılır.
 
 ### 5. İnceleme döngüsü: makine ölçer, inceleyici sınırla bakar
-Gün 4, Hafta 1'deki "yapan ile yargılayan aynı olmamalı" ilkesinin pratik hâlidir. Görünürdeki
-çelişki şöyle çözülür: yasak olan, ajanın kendi işini öznel olarak övmesiydi ("bence iyi oldu"). Bu
+Gün 4, Hafta 1'deki "yapan ile yargılayan aynı olmamalı" ilkesinin pratik hâlidir. Ajanın kendi işini
+denetlemesi bu ilkeyle çelişiyor gibi görünür; çelişki şöyle çözülür: yasak olan, ajanın kendi işini öznel olarak övmesiydi ("bence iyi oldu"). Bu
 haftaki denetim ise **dışarıdan verilmiş nesnel kriterlere** ya da ayrı bir inceleyici ajana karşı
 yapılır. Ölçüt ajanın kanısı değil, listenin kendisidir.
 
@@ -263,7 +263,7 @@ olabilirdi", "önbellek eklenebilir" gibi önerilerle şişer ve sağlam iş, **
 
 `harness-mekanigi` kaynağı (§5.1) bu halkanın en sert biçimini anlatır: **"bitti" bir cümle değil,
 kayıtlı bir çıkış kodudur.** Ajanın "verify geçti" demesi kanıt değildir; komutun çıktısı kanıttır.
-Kapının içinde LLM yargıç yoktur; okunabilirlik gibi nitel sorular incelemeye kalır.
+Bu doğrulama kapısında LLM yargıç (hükmü başka bir dil modelinin verdiği denetim) yoktur; okunabilirlik gibi nitel sorular incelemeye kalır.
 
 ```svg
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İnceleme döngüsünün iki katı: iç döngüde ajan üretir ve ./mvnw verify komutunu çalıştırır, kırmızı sonuçta düzeltip tekrar koşar; yeşil sonuç ayrı bağlamdaki inceleyici ajana gider; inceleyici doğruluk, güvenlik, dış sözleşme ve test maddelerine bakar ve kapsam sınırı yalnız doğruluk, güvenlik ve gereksinimi etkileyen bulguları ister; ölçülebileni verify, ölçülemeyeni kontrol listesi yakalar; bitti bir cümle değil kayıtlı çıkış kodudur">
@@ -335,14 +335,14 @@ Sadeleştirme skill'i (`code-simplification`) tek kurala dayanır: kodun **ne ya
 anlattığını** değiştir. Davranışın korunduğundan emin değilsen sadeleştirme. Neden orada olduğunu anlamadığın
 bir parçayı silme (Chesterton'ın çiti: yoldaki çitin neden konduğunu bilmeden onu sökme). Sadelik satır sayısı
 değil, kodun ne kadar hızlı anlaşıldığıdır; varsayılan hedef yakın zamanda değişen koddur. Anthropic'in resmî
-`code-simplifier` eklenti ajanı da aynı çekirdeği verir: işlevi koru, proje standartlarına (`CLAUDE.md`) uy,
+`code-simplifier` eklenti ajanı da aynı özü taşır: işlevi koru, proje standartlarına (`CLAUDE.md`) uy,
 kısalık yerine açıklığı seç, iç içe üçlü koşuldan (nested ternary) ve sıkıştırılmış tek satırlardan kaçın,
-yalnız son dokunulan koda bak. Bu, Martin Fowler'ın yeniden düzenleme tanımıdır: dışarıdan görünen davranışı
+yalnız son dokunulan koda bak. Davranışı koruyarak sadeleştirmek, Martin Fowler'ın yeniden düzenleme tanımıdır: dışarıdan görünen davranışı
 değiştirmeden iç yapıyı, anlaşılması kolay ve değiştirmesi ucuz olacak biçimde değiştirmek.
 
 "Davranış korundu" bir iddiadır; kanıtı, değişiklikten önce o davranışı koruyan testtir. Testin bu işi
-gerçekten yapıp yapmadığını [`test-kalitesi-ai-cagi.md`](test-kalitesi-ai-cagi.md) anlatır. Bu depoda inceleme
-`qa-code-reviewer` ajanı ve Codex incelemesidir (`AGENTS.md`); beş eksen bu incelemenin kontrol listesi olabilir.
+gerçekten yapıp yapmadığını [`test-kalitesi-ai-cagi.md`](test-kalitesi-ai-cagi.md) anlatır. Bu depoda incelemeyi
+`qa-code-reviewer` ajanı ve Codex yapar (`AGENTS.md`); beş eksen bu incelemenin kontrol listesi olabilir.
 
 **Şerh:** Skill dosyaları bir uygulayıcının ve bir satıcının önerileridir, ölçülmüş sonuç değildir; "100
 satır" gibi sayılar da eşik değil, pratik kuraldır.
@@ -386,8 +386,8 @@ gibi tek oturumda biten bir işe değerlendirici koymak, iki dakikalık işe yar
 İş yürümüyorsa sorun çoğu zaman ajan eksikliği değil, tarifin ya da planın zayıflığıdır. Zayıf tarifle
 üç ajan, tek ajandan daha hızlı yanlış yapar.
 
-Çok ajanlı desenler zinciri değiştirmez, yalnız halkaları farklı ajanlara dağıtır. Tarif yine Gün 1'de,
-plan yine Gün 2'de, temiz bağlam yine Gün 3'te, denetim yine Gün 4'te yazılır.
+Çok ajanlı desenler zinciri değiştirmez, yalnız halkaları farklı ajanlara dağıtır. Tarif yine Gün 1'deki,
+plan Gün 2'deki gibi yazılır; bağlam Gün 3'teki gibi temiz tutulur, denetim Gün 4'teki gibi yapılır.
 
 ### 8. ⚠️ ZORUNLU ŞERH: "Spec'i yaz, gerisini ajan yapsın" vaadi ve haftanın kaynakları
 Bu haftanın çerçevesi iki model sağlayıcısının kendi belgelerinden geliyor: OpenAI Codex en iyi
@@ -452,8 +452,8 @@ halkayı sessizce çıkarıyor demektir. Hangi halkanın çıktığını ve o ha
 2. "Katman yönüne uy" her görevde geçerli kalıcı bir kuraldır, `AGENTS.md`'ye yazılır. "`content/`
    altına dokunma" yalnız o göreve aittir, spec'e yazılır. Kalıcı kuralı her prompt'a kopyalamak
    bağlamı israf eder.
-3. Örnek: "Verilen günün 5 görevinden 3'ü tamam, olduğunda hafta sayfası açılır, o zaman kartta
-   `3/5 görev (%60)` yazar." ve "Verilen günün hiç görevi yok, olduğunda yüzde hesaplanır, o zaman
+3. Örnek: "Verilen: günün 5 görevinden 3'ü tamam. Olduğunda: hafta sayfası açılır. O zaman: kartta
+   `3/5 görev (%60)` yazar." ve "Verilen: günün hiç görevi yok. Olduğunda: yüzde hesaplanır. O zaman:
    sıfıra bölme hatası olmaz." Her biri bir teste dönüşmelidir.
 4. Planı hiçbir şey hatırlamayan yeni bir ajana vermek ve kaldığı yerden devam edip edemediğine bakmak.
    Karar notu yoksa yeni oturum "neden"i bilmez ve ilk fırsatta kararı bozar (örneğin hesabı web
@@ -474,8 +474,8 @@ halkayı sessizce çıkarıyor demektir. Hangi halkanın çıktığını ve o ha
     söylenmiştir. Asıl mesaj maliyetin yazmaktan tarif etmeye ve doğrulamaya kaymasıdır. Zincirde spec ve
     plan uygulamadan önce, inceleme sonra gelir; Osmani'nin yazısına göre de yeni darboğaz incelemedir.
 11. Kontrolün neden konduğunu anlamadan silme (Chesterton'ın çiti); davranışın korunduğunu ancak önceden
-    var olan bir test kanıtlar, emin değilsen sadeleştirme yapılmaz. Tek satıra sıkıştırmak sadelik değildir,
-    çünkü sadelik anlaşılma hızıdır. Yeniden düzenleme özellikle aynı değişikliğe girmez; öneri kritik
+    var olan bir test kanıtlar, emin değilsen sadeleştirme. Tek satıra sıkıştırmak sadelik değildir,
+    çünkü sadelik anlaşılma hızıdır. Yeniden düzenleme, yeni özellikle aynı değişikliğe girmez; öneri kritik
     değilse "Nit" ya da "isteğe bağlı" olarak not kalır.
 
 ## Kaynak ve lisans

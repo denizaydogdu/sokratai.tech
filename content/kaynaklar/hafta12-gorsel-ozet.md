@@ -32,7 +32,7 @@ ve bir ajana asla devredilmemesi gereken işlerin nerede başladığı.
 ## Neden bu özet
 Programın her haftası için bir görsel özet var; bu metin 12. haftanın özetidir.
 Burada öğrendiğin şey en soyut olanı: *başkalarının* (ve ajanların) nasıl çalışacağına karar
-vermek. Bu haftanın üç fikri bir yaprakta:
+vermek. Bu haftanın üç fikri tek sayfada:
 
 1. **Beceri körelmesi**: AI'ı yanlış kullanan junior hızlanır ama öğrenmez; panzehiri var ve ölçülmüş.
 2. **Mentorluk bir ritimdir**: iyi niyet değil, haftalık bir takvim.
@@ -44,7 +44,7 @@ vermek. Bu haftanın üç fikri bir yaprakta:
 ---
 
 ## 1. Beceri körelmesi ve panzehiri: aynı görev, iki junior
-Randomize kontrollü deney (RCT), katılımcıları kurayla gruplara ayırıp sonuçlarını karşılaştıran çalışmadır. Anthropic böyle bir deney yayımladı (29 Ocak 2026, "How AI assistance impacts the formation of coding skills"). Aşağıdaki yüzdeler bu deneyin gruplar arası karşılaştırmasından değil, AI kullanan grubun kendi içindeki kullanım desenlerinden çıkar ve iki deseni ayırır: işi **tam delege eden** junior (kodu AI yazar, junior
+Randomize kontrollü deney (RCT), katılımcıları kurayla gruplara ayırıp sonuçlarını karşılaştıran çalışmadır. Anthropic böyle bir deney yayımladı (29 Ocak 2026, "How AI assistance impacts the formation of coding skills"). Aşağıdaki yüzdeler bu deneyin gruplar arası karşılaştırmasından değil, AI kullanan grubun kendi içindeki kullanım desenlerinden çıkar. İki desen birbirinden ayrışır: işi **tam delege eden** junior (kodu AI yazar, junior
 yalnızca birleştirir) kavramada **%40'ın altında** kalıyor; AI'ı *"bu neden böyle, alternatifi ne"* diye
 **kavramsal soru** için kullanan junior **%65+**'a çıkıyor. İkisi de işi bitiriyor; fark
 teslim edilen kodda değil, **kafada kalan modelde**.
@@ -136,7 +136,7 @@ kavrayışını köreltmesini engellemek. Ritmi kendi ekibinin takvimine uyarla;
 
   <path d="M562,118 L562,175 L472,175" fill="none" stroke="#186399" stroke-width="1.6" marker-end="url(#h12ok3)"/>
   <path d="M264,175 L78,175 L78,126" fill="none" stroke="#186399" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h12ok3)"/>
-  <text x="170" y="192" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">döngü haftaya yeniden başlar</text>
+  <text x="170" y="192" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">döngü her hafta yeniden başlar</text>
 
   <text x="330" y="222" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Junior takılınca cevabı verme: "sence neden olmuyor, ilk nereye bakarsın?" Zorlanma anı, öğrenmenin gerçekleştiği andır.</text>
 </svg>
@@ -145,13 +145,13 @@ kavrayışını köreltmesini engellemek. Ritmi kendi ekibinin takvimine uyarla;
 ---
 
 ## 3. Otonomi sınırı: insan onayına sabitlenen kararlar
-Ajana ne kadar güvenirsen güven, bazı işlemler **geri dönüşü zordur**: şema değişikliği (migration), dış sözleşme (API) değişikliği ve veri silme. Bunları otonominin dışında
+Ajana ne kadar güvenirsen güven, bazı işlemlerin **geri dönüşü zordur**: şema değişikliği (migration), dış sözleşme (API) değişikliği ve veri silme. Bunları otonominin dışında
 tutarsın. Kritik ayrım şu: **`AGENTS.md` ihtimali azaltır, asıl korumayı politika + sandbox verir.**
 
 `AGENTS.md` (bu projede `CLAUDE.md` ona sembolik bağdır), ajanın işe başlarken okuduğu talimat dosyasıdır: projenin
 kuralları, sınırları ve alışkanlıkları burada yazılıdır. Ajan bunu okur ve **genellikle** uyar,
 ama uyacağının garantisi yoktur, çünkü metin bir yönlendirmedir, bir kısıt değil. Talimat dosyası
-bir *rica*dır; sandbox bir *duvar*: izin verilmemiş bir işlem denendiğinde ajan onu yapamaz (yani
+bir *rica*dır; sandbox ise bir *duvar*dır: izin verilmemiş bir işlem denendiğinde ajan onu yapamaz (yani
 "yapmamayı seçmesi" söz konusu değildir). İkisini karıştırma: birincisine güvenip ikincisini kurmamak, Hafta 4'ün
 (guardrail) tüm dersini çöpe atmaktır.
 
@@ -195,9 +195,9 @@ bir *rica*dır; sandbox bir *duvar*: izin verilmemiş bir işlem denendiğinde a
 ```
 
 > **Kutu: sınırın içi de daraltılır.** Otomatik düzeltme yalnız **dar, önceden listelenmiş güvenli
-> bir küme** için yapılır (biçim, bağımlılık yaması gibi geri alınabilir işler); kümenin dışı öneridir.
+> bir küme** için yapılır (biçim, bağımlılık yaması gibi geri alınabilir işler); kümenin dışında kalan her şey yalnız öneri olarak sunulur.
 > İki model (ya da model ile kontrol) **anlaşmazsa** karar çoğunluk oyuyla verilmez, insana gider.
-> İnsan onayını beklemek **kalıcı bir durumdur**: süreç yeniden başlasa da onay yeniden sorulmaz,
+> İnsan onayı beklemesi bellekte değil, **kalıcı depoda tutulur**: süreç yeniden başlasa da verilmiş onay yeniden sorulmaz,
 > yarım kalan yan etkili işlem tekrar çalışmaz. Ayrıntı: [`ajan-calisma-zamani-kontrolleri.md`](ajan-calisma-zamani-kontrolleri.md).
 
 > **Liderlik bağı:** Bu üç resim aynı şeyi söylüyor: **hız serbest bırakılan yerde, güvenlik
@@ -223,20 +223,20 @@ bir *rica*dır; sandbox bir *duvar*: izin verilmemiş bir işlem denendiğinde a
    Hafta 4'teki ArchUnit kuralıyla eşle: `claude_yalniz_ai_paketinden` hangi kategoriye girer: rica mı, duvar mı?
 7. Otonomi sınırındaki üç işlem (şema göçü, yani migration; dış sözleşme; veri silme) neden
    özellikle bunlar? Ortak özellikleri ne? Bu projeye dördüncü bir madde eklesen ne olurdu, neden?
-8. Ekibin "ajan zaten AGENTS.md'yi okuyor, sandbox'a gerek yok" diyor. Bu cümledeki mantık hatası ne?
+8. Ekipten biri "ajan zaten AGENTS.md'yi okuyor, sandbox'a gerek yok" diyor. Bu cümledeki mantık hatası ne?
    Karşı argümanını tek cümleyle nasıl kurarsın?
 9. Bir junior "AI ile 3 kat hızlıyım" diyor. Bu iddiayı **kanıt** olarak kabul eder misin?
-   Etmiyorsan, yerine ne ölçerdin? (Cevabı yokladıktan sonra `ai-verimlilik-olcumu` kaynağına bak.)
+   Etmiyorsan, yerine ne ölçerdin? (Kendi cevabını verdikten sonra `ai-verimlilik-olcumu` kaynağına bak.)
 10. Bu haftanın üç resmi (körelme · ritim · sınır) tek bir liderlik ilkesinde birleşiyor. O ilkeyi
     kendi cümlenle yaz. Sonra mimari kata'nda (tasarım alıştırması; senaryosu `hafta12-liderlik-sablonlari` §5'te) nerede işine yarayacağını göster.
 11. Ajan bir PR'da hem biçim düzeltmesi hem de bir sorgu değişikliği öneriyor; iki inceleyici model
     sorgu değişikliğinde anlaşmıyor. Hangisi otomatik uygulanabilir, hangisi kime gider? Onay
     beklerken süreç yeniden başlarsa ne olmamalı? *(İpucu: biçim, dar güvenli kümede → otomatik;
-    sorgu, anlaşmazlık → insan; onay beklemesi kalıcı durumdur, yeniden sorulmaz, yan etki tekrar çalışmaz.)*
+    sorgu, anlaşmazlık → insan; onay beklemesi kalıcı depoda tutulur, verilmiş onay yeniden sorulmaz, yan etki tekrar çalışmaz.)*
 
 ## Kaynak ve lisans (ek)
 - §3 sonundaki kutu: **AI Engineering from Scratch, Rohit Ghumare** (github.com/rohitg00/ai-engineering-from-scratch,
   MIT lisansı, "Copyright (c) 2026 Rohit Ghumare") Faz 15 (autonomous systems: otonom sistemler) izin modları (10) ve dayanıklı
-  yürütme (12) dersleri ile Faz 17 · 23 (SRE for AI: dar otomatik düzeltme, iki model anlaşmazsa
-  insana yükseltme) dersinden uyarlanmış sentez; ayrıntı ve tam atıf
+  yürütme (12) dersleriyle Faz 17'nin 23. dersinden (SRE for AI: dar otomatik düzeltme, iki model anlaşmazsa
+  insana yükseltme) uyarlanmış sentez; ayrıntı ve tam atıf
   [`ajan-calisma-zamani-kontrolleri.md`](ajan-calisma-zamani-kontrolleri.md)'nde.

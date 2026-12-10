@@ -11,7 +11,7 @@ Bir uygulamanın "asıl işi" (kurallar, hesaplar, kararlar) ile onu dış düny
 ayrıntıları (web arayüzü, veritabanı, dosya, e-posta) birbirinden ayırmanın yolunu anlatır.
 Bu ayrımın iki yaygın adı vardır: **altıgen (hexagonal)** ve **temiz (clean)** mimari.
 Metin, ayrımın nasıl kurulduğunu, ayrımı bozmadan veri taşımanın yollarını ve ayrımın
-gerçekten durduğunu nasıl testle kanıtlayacağını gösterir.
+gerçekten korunduğunu testle nasıl kanıtlayacağını gösterir.
 
 ## Neden bu özet
 Bu haftanın hedefi port-adaptör (ports & adapters) mimarisini Java'da uygulamak: iş
@@ -41,7 +41,7 @@ Benzetme: priz bir porttur, fiş bir adaptördür. Priz hangi cihazın takılaca
 prizin şekline uyar. Yön böylece tersine döner: **uyum sağlayan taraf her zaman dıştakidir.**
 
 ## Diyagram 1: Altıgen (Hexagonal / Ports & Adapters)
-Çekirdek ortadadır; portlar (port) çekirdeğin sınırındaki arayüzlerdir; adaptörler (adapter)
+Çekirdek ortadadır; portlar çekirdeğin sınırındaki arayüzlerdir; adaptörler
 dıştadır. Giriş adaptörü giriş portunu çağırır, çekirdek de çıkış portu üzerinden çıkış
 adaptörüne ulaşır.
 
@@ -91,12 +91,12 @@ yükle", "bu e-postayı gönder". Arayüzü **yine çekirdek tanımlar**, ama uy
 adaptör yazar.
 
 Kritik nokta ikincisidir. Sezgi "veritabanı katmanı kendi arayüzünü yazar, çekirdek onu
-kullanır" der; hexagonal bunun tam tersini söyler. **Sözleşmenin sahibi ihtiyacı olandır,
+kullanır" der; altıgen mimari bunun tam tersini söyler. **Sözleşmenin sahibi ihtiyacı olandır,
 karşılayan değil.** Bunun adı **bağımlılığın tersine çevrilmesi (Dependency Inversion)**:
 `HesapYukle` arayüzü çekirdekte durur, `JpaHesapAdaptoru` onu dışarıda **uygular**. Böylece
 derleme zamanındaki bağımlılık oku dışarıdan içeri bakar, çalışma zamanında ise çağrı içeriden
 dışarı gider.
-Ok yönü ile çağrı yönü aynı olmak zorunda değildir; işin bütün numarası budur.
+Ok yönü ile çağrı yönü aynı olmak zorunda değildir; bu mimarinin püf noktası budur.
 
 Pratik ölçüt: **çekirdek paketinde `import` satırlarına bak.** Orada bir çerçeve, bir sürücü
 ya da bir HTTP sınıfı adı görüyorsan kural çoktan kırılmıştır.
@@ -167,28 +167,28 @@ bir karar kaydına (ADR) yaz.
 
 ## Test edilebilirlik: mimarinin en somut getirisi
 Bu ayrımın en ölçülebilir faydası testtir, çünkü **sınır aynı zamanda bir dikiştir (seam)**:
-gerçek uygulamayı çıkarıp sahtesini takabildiğin yer.
+gerçek sınıfı çıkarıp yerine sahtesini takabildiğin yer.
 
 - **Çekirdek testi:** hiçbir çerçeve, hiçbir veritabanı; saf birim testi (unit test),
   milisaniyeler sürer. Giden portların yerine sahte (mock/stub) nesne koyarsın; "kayıt
-  bulunamadı", "ödeme reddedildi" gibi durumları kurmak bir satırdır.
+  bulunamadı", "ödeme reddedildi" gibi durumlar tek satırla kurulur.
 - **Adaptör testi:** dar kapsamlı test (slice test; Spring'de `@WebMvcTest` ya da `@DataJpaTest` gibi). Web adaptörü için yalnız web katmanı, kalıcılık adaptörü için
   yalnız veritabanı katmanı ayağa kalkar.
 - **Uçtan uca test (end-to-end):** her şeyi birden çalıştırır; en yavaş ve en kırılgan
   olanıdır, bu yüzden **en az sayıda** yazılır.
 
 ## Diyagram 3: ArchUnit Mührü (katman yönü tek yön)
-Bu proje altıgen değil katmanlı bir düzen kullanır (types → config → repo → service → ai → web); ArchUnit'in mühürleme tekniği iki stilde de aynıdır: bağımlılık yönünü testle kilitler.
-ArchUnit bu yönü zorlar; ters bağımlılık (örn. service → web) derlemede/testte kırmızı olur.
+Bu proje altıgen değil, katmanlı bir düzen kullanır (types → config → repo → ai → service → web). ArchUnit'in mühürleme tekniği iki düzende de aynıdır: bağımlılık yönünü testle kilitler.
+Bu projede ArchUnit yukarıdaki katman yönünü zorlar; ters bağımlılık (örn. service katmanının web katmanını kullanması) derlemede/testte kırmızı olur.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArchUnit mührü: katmanlar tek yönde types config repo service ai web, ters yön yasak">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArchUnit mührü: katmanlar tek yönde types config repo ai service web, ters yön yasak">
   <defs>
     <marker id="h9ok4" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#186399"/></marker>
     <marker id="h9ok5" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C77A17"/></marker>
   </defs>
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">ArchUnit Mührü: katman yönü tek yön</text>
-  <text x="320" y="43" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">types → config → repo → service → ai → web</text>
+  <text x="320" y="43" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">types → config → repo → ai → service → web</text>
   <rect x="12" y="90" width="80" height="54" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="52" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">types</text>
   <text x="52" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">tipler</text>
@@ -199,11 +199,11 @@ ArchUnit bu yönü zorlar; ters bağımlılık (örn. service → web) derlemede
   <text x="260" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">repo</text>
   <text x="260" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">depo</text>
   <rect x="324" y="90" width="80" height="54" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="364" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">service</text>
-  <text x="364" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">servis</text>
+  <text x="364" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">ai</text>
+  <text x="364" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">yapay zeka</text>
   <rect x="428" y="90" width="80" height="54" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="468" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">ai</text>
-  <text x="468" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">yapay zeka</text>
+  <text x="468" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">service</text>
+  <text x="468" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">servis</text>
   <rect x="532" y="90" width="80" height="54" rx="9" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.5"/>
   <text x="572" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5" font-family="system-ui">web</text>
   <text x="572" y="130" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">web/REST</text>
@@ -244,7 +244,7 @@ dayandır.
 5. Dört eşleme stratejisinden hangisi çekirdeği en iyi korur, hangisi en ucuzdur? Bir projede
    ikisini birden kullanmak neden savunulabilir bir karardır?
 6. Bu mimarinin faturasını bir cümleyle yaz. Hangi iki koşul birlikte sağlanmadığında
-   hexagonal uygulamak zarar yazar?
+   altıgen mimariyi uygulamak zarar yazar?
 
 ### Cevap anahtarı (önce kendin cevapla, sonra bak)
 1. Port bir arayüzdür: ne yapılacağını söyler, nasılını söylemez; yani bir sözleşmedir. Adaptör o

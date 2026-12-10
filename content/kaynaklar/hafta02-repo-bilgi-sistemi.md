@@ -193,7 +193,7 @@ base-url'ü değiştir."*
 </svg>
 ```
 
-Diyagramın taşıdığı dört kural Gün 3'ün "sık yapılan hata" listesidir:
+Diyagramla birlikte aklında tutman gereken dört kural, Gün 3'ün "sık yapılan hata" listesinden gelir:
 
 - **Kabul edilmiş ADR düzenlenmez.** Fikir değişti diye Karar bölümünü yeniden yazarsan dosya "biz
   hep böyle düşünmüştük" der ve düşüncenin neden değiştiği kaybolur. Yeni ADR yazılır, eskisinin
@@ -348,7 +348,7 @@ Gün 5'in kuralları bu diyagramın sağ alt kutusundadır:
   özet de bu kurala uymaya çalışır: ADR sayısını yazmak yerine `ls docs/adr` demek daha güvenlidir.)
 - **Belgeyi bozan değişiklikle aynı commit'te düzelt.** Ayrı bir iş olarak planlanan doküman
   güncellemesi hiç yapılmaz.
-- **Doğrulayamadığın bayat belgeyi "biraz düzeltme", sil.** Boşluk dürüsttür; yanlış bilgi değildir.
+- **Doğrulayamadığın bayat belgeyi "biraz düzeltme", sil.** Boşluk dürüsttür; yanlış bilgi ise dürüst değildir.
 - **Bakımı takvime koy ve otomatikleştir.** Sabit 30 dakikalık haftalık tur, hiç başlamayan "büyük
   temizlik"ten çok daha fazla iş görür. OpenAI deneyinde ekip başta her cumayı elle temizliğe
   ayırmıştı; bu ölçeklenmedi. Sonunda işe yarayan, belgeleri periyodik tarayıp küçük düzeltme PR'ları
@@ -362,7 +362,7 @@ zemin olarak okumayı sağlar:
 | Hafta 1 ilkesi | Hafta 2'deki karşılığı |
 |---|---|
 | Ajan okunabilirliği: yazılı değilse yok (Gün 3) | kararlar ADR'ye, planlar `exec-plans/`'a, borçlar takip dosyasına |
-| Guide ile sensor ayrımı (Gün 2) | `AGENTS.md` bir guide'dır; şişmesi, guide'a cümle ekleyerek zorlama eksiğini kapatmaya çalışmanın sonucudur |
+| Guide ile sensor ayrımı (Gün 2) | `AGENTS.md` bir guide'dır; şişmesi, eksik denetimi (sensor) guide'a cümle ekleyerek kapatmaya çalışmanın sonucudur |
 | Tekrar eden hata → sensor (Gün 2) | bilgi tabanının tutarlılığını linter ve CI işleri denetler |
 | Sökülebilirlik (Gün 5) | bahçıvanlık: yük taşımayan satır ve bayat belge budanır |
 

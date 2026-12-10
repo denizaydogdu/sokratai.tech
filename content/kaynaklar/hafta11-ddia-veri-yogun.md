@@ -14,7 +14,7 @@ karşılığında hangi yeni sorunların doğduğunu ve bir tasarımın iyi olup
 
 ## Neden bu özet
 Veri-yoğun sistemlerde asıl iş tek bir doğru cevabı bulmak değil, **ödünleşimleri (trade-off)**
-tartmaktır: bir şeyi kazanırken neyden vazgeçtiğini bilmek. Bu özet, haftanın kitabı *Designing Data-Intensive Applications*'ın (DDIA, Martin Kleppmann) üç temel kavramını
+tartmaktır: bir şeyi kazanırken neyden vazgeçtiğini bilmek. Bu özet, haftanın kitabı *Designing Data-Intensive Applications*'ın (DDIA, Martin Kleppmann ve Chris Riccomini) üç temel kavramını
 üç diyagramla, tek bakışta hatırlanacak biçimde toplar: replikasyon (replication), bölümleme
 (partitioning) ve fonksiyonel-olmayan gereksinimler (nonfunctional requirements).
 
@@ -76,7 +76,7 @@ gerekir, geçiş sırasında henüz aktarılmamış yazmalar kaybolabilir ve iki
 sanması (**split brain**) riski doğar.
 
 **2. Çok-lider (multi-leader).** Birden çok düğüm yazma kabul eder; tipik kullanımı her veri
-merkezinde bir lider bulundurmaktır. Yazma gecikmesi düşer, bir bölge tamamen düşse bile
+merkezinde bir lider bulundurmaktır. Yazma gecikmesi azalır, bir bölge tamamen düşse bile
 yazma sürer. Bedeli ağırdır: aynı kayıt iki yerde aynı anda değişirse **çakışma** olur ve
 bunu **sen** çözmek zorundasın. "Son yazan kazanır" (last write wins) en kolay çözümdür ama
 sessizce veri kaybettirir.
@@ -103,7 +103,7 @@ Bu tür şikâyetlere karşı üç garanti vardır:
 - **Monotonik okuma (monotonic reads).** Kullanıcı zamanda geriye gitmemelidir: gördüğü yorum
   sayfayı yenileyince kaybolmamalıdır. Çözüm: her kullanıcı hep **aynı** takipçiden okusun.
 - **Tutarlı önek okuma (consistent prefix reads).** Neden-sonuç sırası bozulmamalıdır; cevap
-  sorudan önce görünmemelidir. Özellikle bölümlenmiş sistemlerde ortaya çıkar.
+  sorudan önce görünmemelidir. Bu sorun özellikle bölümlenmiş sistemlerde ortaya çıkar.
 
 Asıl ders: **"nihai tutarlılık" (eventual consistency) bir vaat değil, bir belirsizliktir.**
 "Sonunda tutarlı olur" cümlesi *ne zaman* sorusuna cevap vermez; kullanıcıya hangi anomaliyi
@@ -191,7 +191,7 @@ vermez. Zayıf yalıtımda çıkan anomaliler:
 - **Kayıp güncelleme (lost update):** iki transaction "oku → değiştir → yaz" yaparsa biri ötekini
   ezer. Çözüm: atomik güncelleme ya da açık kilit.
 - **Yazma çarpıklığı (write skew):** iki transaction farklı satırları okuyup yazar; her biri tek
-  başına doğrudur ama **birlikte** bir kuralı bozarlar (iki nöbetçi doktorun aynı anda nöbetten çıkması).
+  başına doğrudur ama **birlikte** bir kuralı bozarlar (iki nöbetçi doktorun aynı anda nöbetten çıkıp kimsenin nöbette kalmaması).
   Yalnızca **serileştirilebilir (serializable)** yalıtım tam çözer.
 
 Akılda kalacak tek cümle: **çoğu veritabanının varsayılan yalıtım seviyesi serileştirilebilir
@@ -232,7 +232,7 @@ sonra sistemi devralan kişinin onu anlayıp güvenle değiştirebilmesidir.
 
 ## Ölçmenin doğru birimi: ortalama değil, yüzdelik dilim
 Ölçeklenebilirliği ölçerken **ortalama yanıt süresi yanıltır**: tek bir çok yavaş istek
-ortalamayı şişirir, binlerce hızlı istek onu gizler. Doğru birim **yüzdelik dilimdir
+ortalamayı şişirir, binlerce hızlı istek ise o yavaş isteği gizler. Doğru birim **yüzdelik dilimdir
 (percentile)**: yanıt sürelerini küçükten büyüğe dizip belirli noktalara bakarsın. **p50
 (medyan)** isteklerin yarısının altında kaldığı süredir, yani "tipik" deneyim; **p95 / p99** ise
 isteklerin %95'inin / %99'unun altında kaldığı süredir ve buna **kuyruk gecikmesi (tail
@@ -241,7 +241,7 @@ latency)** denir.
 Kuyruk neden önemli? En yavaş istekler genellikle **en çok verisi olan** kullanıcıların
 istekleridir. Üstelik tek bir sayfa arka planda onlarca çağrı yapıyorsa, kullanıcının en az bir
 yavaş çağrıya denk gelme olasılığı yüksektir; buna **kuyruk gecikmesi büyütmesi (tail latency
-amplification)** denir. Bu yüzden hizmet hedefini (SLO) yüzdelik dilimle yaz: "p99 < 300 ms"
+amplification)** denir. Bu yüzden hizmet düzeyi hedefini (SLO, service level objective) yüzdelik dilimle yaz: "p99 < 300 ms"
 ölçülebilir bir cümledir, "ortalama hızlı olsun" değildir.
 
 ## Kayıt sistemi, türetilmiş veri ve CDC
@@ -288,7 +288,7 @@ yazma noktası kalır ve türetilmiş her şey aynı sıralı akışı izler. Ya
    garantisiyle giderilir. Yöntem: kullanıcının kendi değiştirdiği veriyi liderden okumak.
 3. Zaman damgası sıralıdır; bir andaki bütün yeni yazmalar aynı aralığa, dolayısıyla aynı bölüme
    düşer. Sıcak anahtarda sorun dağılım değil **tek** anahtarın yüküdür; hash onu yine tek bölüme
-   gönderir. Çare anahtarı rastgele bir ekle bölmektir; bedeli okurken parçaları toplamaktır.
+   gönderir. Çare anahtara rastgele bir ek koyup yükü birkaç bölüme yaymaktır; bedeli okurken parçaları toplamaktır.
 4. B-ağacı sayfayı diskte **yerinde** günceller; LSM önce belleğe alır, diske **ardışık** yazar,
    dosyaları arka planda birleştirir. Yazma ağırlıklı yükte LSM; karşılığında okumanın birden çok
    dosyaya bakması ve birleştirmenin gecikmede ara ara sıçramalara yol açması kabul edilir.

@@ -9,7 +9,7 @@ etiketler: 1
 ### Bu metin ne anlatıyor?
 Hafta 1 beş gün boyunca tek bir fikri beş açıdan anlatıyor: yapay zekâ ajanıyla çalışırken senin
 asıl işin kod yazmak değil, ajanın güvenilir çalışacağı **ortamı** kurmak. Bu metin o beş günü tek
-yaprakta topluyor ve birbirine bağlıyor: rol (kim ne yapar), mekanizma (ortam hangi parçalardan
+sayfada topluyor ve birbirine bağlıyor: rol (kim ne yapar), mekanizma (ortam hangi parçalardan
 oluşur), koşul (bir parça ne zaman gerçekten "var" sayılır), kalite (sonucu kim yargılar) ve evrim
 (ortam zamanla nasıl budanır). Yeni bilgi eklemiyor; haftanın derslerini ve ana kaynak metinlerini
 özetliyor, üç diyagramla gösteriyor. Haftayı bitirdikten sonra tekrar için ya da başlamadan önce
@@ -119,7 +119,7 @@ başta ilerleme yavaştı. Sebep ajanın yetersizliği değil, ortamın henüz k
 
 Rolün bir parçası da OpenAI yazısının "Ralph Wiggum döngüsü" adını verdiği düzendir (adını
 Simpsonlar dizisinin saf ama yılmayan karakterinden alır): kodu yazan ajan, ayrı inceleyici
-ajanlardan geri bildirim ister, düzeltir, yeniden ister; bütün inceleyiciler tatmin olana kadar.
+ajanlardan geri bildirim ister, düzeltir ve bütün inceleyiciler tatmin olana kadar yeniden ister.
 İnsan bu döngüye yalnız karar gerektiğinde girer. Bu döngünün neden ayrı inceleyicilerle kurulduğunu
 §4'te göreceksin.
 
@@ -130,7 +130,7 @@ atlayamaz. Bu ayrım "ajan yine yanlış yaptı" cümlesini daha işe yarar bir 
 taraf eksikti?*
 
 Bu deponun kendisi iki tarafın birlikte nasıl çalıştığını gösterir. Katman kuralı ("types → config
-→ repo → service → ai → web") iki kez yazılmıştır: bir kez `AGENTS.md`'de cümle olarak (guide), bir
+→ repo → ai → service → web") iki kez yazılmıştır: bir kez `AGENTS.md`'de cümle olarak (guide), bir
 kez `MimariTestleri` içinde `katman_kurali` adlı ArchUnit testi olarak (sensor). Bu tekrar israf
 değil, tasarımdır:
 
@@ -192,15 +192,15 @@ değil, tasarımdır:
   yaygın hataları denetleyen araç) kural dosyası guide'dır: "böyle yaz" der. Aynı linter CI'da
   bloklayıcı koşunca sensor olur. [`harness-mekanigi.md`](harness-mekanigi.md) §5 bunu iki eksene
   ayırır: **zaman** ekseni (önce mi, sonra mı koşuyor?) ve **bağlayıcılık** ekseni (atlanabilir mi?).
-  İkisi çoğu zaman örtüşür ama her zaman değil: istem gönderilmeden önce koşan deterministik bir
-  hook, zamanda guide tarafında, bağlayıcılıkta sensor tarafındadır.
+  İkisi çoğu zaman örtüşür ama her zaman değil: prompt gönderilmeden önce koşan deterministik bir
+  hook (belirli bir anda kendiliğinden çalışan betik), zamanda guide tarafında, bağlayıcılıkta sensor tarafındadır.
 - **Tekrar eden hatanın çaresi bir guide cümlesi daha değildir.** Ajan hata yaptıkça `AGENTS.md`'ye
   satır eklersen, bir süre sonra dosya şişer ve ajan hâlâ aynı hatayı yapar, çünkü eksik olan bilgi
-  değil, zorlamadır. Bu şişmenin adı ve panzehiri Hafta 2'nin konusu (bkz.
+  değil, zorlamadır. Bu şişmenin adı ve panzehiri Hafta 2'nin konusudur (bkz.
   [`hafta02-repo-bilgi-sistemi.md`](hafta02-repo-bilgi-sistemi.md)).
 
-Guide'a ne yazılacağının da bir süzgeci var: ajanın kendi başına **tahmin edemeyeceği** şey. Bu
-projeye özgü kararlar, sınırlar, komutlar. "Okunaklı kod yaz" gibi genel iyi pratikler ajanın zaten
+Guide'a ne yazılacağının da bir süzgeci var: ajanın kendi başına **tahmin edemeyeceği** şeyler, yani
+bu projeye özgü kararlar, sınırlar ve komutlar. "Okunaklı kod yaz" gibi genel iyi pratikler ajanın zaten
 bildiği şeylerdir; guide'a yazılınca yalnız yer kaplar.
 
 ### 3. Koşul: repoda yazılı olmayan bilgi ajan için yoktur
@@ -212,7 +212,7 @@ pahalı kayıp kalemi budur.
 
 Depodaki gerçek örnek: model erişimi doğrudan Anthropic API yerine OpenRouter üzerinden yapılıyor.
 Karar bir konuşmada alındı. Yazılmasaydı, yapılandırmadaki OpenRouter adresini gören bir ajan iyi
-niyetle "bunu resmi pakete geçireyim" diyebilir ve kararı bozardı. Karar
+niyetle "bunu resmi pakete geçireyim" deyip kararı bozabilirdi. Karar
 `docs/adr/0004-openrouter-saglayici.md` dosyasında bağlamı, elenen alternatifi ve sonuçlarıyla
 yazılı olduğu için ajan gerekçeyi görür ve bozmaz; gerçekten değişmesi gerekiyorsa yeni bir karar
 kaydı önerir.
@@ -267,7 +267,7 @@ okuyabiliyor. Parçalama adımı artık yük taşımıyor ama hâlâ orada: her 
 harcıyor, bazen dosyayı yanlış yerden bölüp yeni hata üretiyor. Yeni bir model geldiğinde yapılacak
 iş, her parça için tek soruyu sormaktır: *"bu parça hangi eksiği varsayıyordu, o eksik hâlâ var mı?"*
 
-Neyin sökülüp neyin kalacağı rastgele değildir. Sökülen tipik olarak guide tarafındaki koltuk
+Neyin sökülüp neyin kalacağı rastgele değildir. Sökülenler genellikle guide tarafındaki koltuk
 değnekleridir: fazladan hatırlatmalar, gereksizleşmiş ara adımlar, modelin çoktan öğrendiği el
 kitapları. Sensor'lar genelde kalır, çünkü modelin eksiğini değil **senin mimari kararını** korurlar.
 "Web katmanı repo'ya doğrudan erişmesin" kuralı, model ne kadar güçlenirse güçlensin senin
@@ -345,10 +345,10 @@ Mükemmel modüler ama gereksiz bir parça da silinir.
 
 ### 6. ⚠️ ZORUNLU ŞERH: satıcı vakası, satıcı ölçümü ve bulanıklaşan terim
 Haftanın ana kaynağı bir satıcının kendi ürünüyle elde ettiği sonucu anlatıyor. Bu, yazıyı değersiz
-yapmaz; ama okurken üç ayrım yapman gerekir.
+yapmaz; ama okurken şu ayrımları yapman gerekir.
 
 - **Mekanizma ile sayıyı ayır.** OpenAI yazısındaki mekanizma (AGENTS.md'nin harita olması,
-  guide/sensor, ajan okunurluğu, ayrı inceleyicilerle döngü) kendi deponda denenebilir ve sonucunu
+  guide/sensor, ajan okunabilirliği, ayrı inceleyicilerle döngü) kendi deponda denenebilir ve sonucunu
   sen ölçersin. "~10 kat hız" ise yazarların tahminidir; "1 milyon satır" ve "günde 3,5 PR" de
   **vekil metriktir** (proxy metric: asıl ilgilendiğin şeyi dolaylı ölçen sayı). İkisi de değeri
   değil hacmi ölçer ve ajanlar tam olarak hacmi ucuzlatır. Karşılaştırma grubu da yoktur: aynı ekip
@@ -420,7 +420,7 @@ Haftanın beş halkasının her biri bu depoda somut bir dosyaya karşılık gel
    kuralı makine uygulatır. Yalnız okunan kural uzun bağlamda atlanır; yalnız zorlanan kuralın sebebi
    bilinmez, ajan testi geçecek en ucuz yolu arar.
 3. `AGENTS.md`'de bir cümle (guide) ve `MimariTestleri` içindeki `katman_kurali` testi (sensor).
-   Guide niyeti anlatır, sensor kritik olanı garanti eder; birinin eksikliği öbürünün arızasını açar.
+   Guide niyeti anlatır, sensor kritik olanı garanti eder; biri eksik kalırsa öbürünün zayıf yanı açığa çıkar.
 4. Kural dosyası olarak ajana "böyle yaz" diyorsa guide, CI'da bloklayıcı koşuyorsa sensor. Ayrımı
    ad değil, ne zaman çalıştığı ve atlanıp atlanamadığı belirler.
 5. Tekrar eden hata bilgi eksikliği değil zorlama eksikliğidir; çare yeni bir sensor'dur (test,
@@ -432,13 +432,13 @@ Haftanın beş halkasının her biri bu depoda somut bir dosyaya karşılık gel
 8. Sayı ve biçim dayatan soru: "3 somut kusur bul", "kırılacağı 2 girdi ver". Ona kodu verirsin;
    özeti üretici yazdığı için özet bir savunmadır.
 9. Her parça için "hangi model eksiğini varsayıyordu, o eksik hâlâ var mı?" diye sorarsın; eksik
-   kapandıysa parça yük taşımıyordur. Sensor'lar modelin eksiğini değil mimari kararını korur, o
-   karar modelden bağımsızdır.
+   kapandıysa parça yük taşımıyordur. Sensor'lar modelin eksiğini değil senin mimari kararını korur;
+   o karar modelden bağımsızdır.
 10. Modülerlik parçaların nasıl bağlandığıyla, sökülebilirlik parçanın hâlâ gerekli olup
     olmadığıyla ilgilidir. Gereksiz parça, ne kadar iyi tasarlanmış olursa olsun zaman, bağlam ve
     bakım maliyeti üretir.
 11. Öz-bildirim ve vekil metrik; karşılaştırma grubu yok. Mekanizmayı (harita AGENTS.md,
-    guide/sensor, okunurluk, ayrı inceleyici) alır, kendi deponda denersin; çarpan iddiasını kendi
+    guide/sensor, okunabilirlik, ayrı inceleyici) alır, kendi deponda denersin; çarpan iddiasını kendi
     ölçümün doğrulayana kadar askıya alırsın.
 
 ## Kaynak ve lisans
@@ -472,5 +472,5 @@ Bu metin bir çeviri değil, programın kendi ders ve kaynak metinlerinden yazı
 - [`model-ve-caba.md`](model-ve-caba.md): denklemin ilk terimi; modelin neden donmuş olduğu.
 - [`claude-code-koken-miti.md`](claude-code-koken-miti.md): "bir sonraki model için inşa et" ve
   satıcı anlatısını okuma refleksi.
-- [`hafta02-repo-bilgi-sistemi.md`](hafta02-repo-bilgi-sistemi.md): Hafta 2 görsel özeti; okunurluk
+- [`hafta02-repo-bilgi-sistemi.md`](hafta02-repo-bilgi-sistemi.md): Hafta 2 görsel özeti; okunabilirlik
   ilkesinin depo düzeninde uygulanışı.

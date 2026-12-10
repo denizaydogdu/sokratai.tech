@@ -23,7 +23,7 @@ Metnin geri kalanı bu terimleri kullanıyor; hepsi burada sıfırdan tanımland
   Bu ayrım metnin geri kalanında önemli olacak.
 - **Foundation model (temel model):** Belli bir işe değil, geniş ve genel bir veriyle eğitilmiş;
   üstüne pek çok farklı uygulama kurulabilen büyük model. Claude ve GPT ailesi böyledir.
-- **Token (jeton):** Modelin metni işlerken kullandığı en küçük parça. Genellikle bir kelimenin
+- **Token:** Modelin metni işlerken kullandığı en küçük parça. Genellikle bir kelimenin
   bir bölümüdür; kabaca Türkçe bir kelime 2–3 token eder. Modeller **token başına** ücretlendirilir
   ve her şeyi token cinsinden hesaplar. Yani "uzunluk" doğrudan "para" demektir.
 - **Bağlam penceresi (context window):** Modelin *tek seferde* görebildiği en fazla token sayısı.
@@ -42,15 +42,15 @@ Metnin geri kalanı bu terimleri kullanıyor; hepsi burada sıfırdan tanımland
 ## Neden bu özet
 Hafta 7, Chip Huyen'in *AI Engineering* kitabının ilk yarısını işliyor: yeni yığın (stack:
 bir uygulamayı ayakta tutan araç ve katman takımı), hazır temel modelleri (foundation model)
-seçmek ve prompt mühendisliği. Aşağıdaki üç görsel, kitabın anlattığı üç ayrımı (klasik ML'den
+seçmek ve prompt mühendisliği. Aşağıdaki üç görsel, kitabın anlattığı üç konuyu (klasik ML'den
 kopuş, model seçim dengesi ve prompt disiplini) tek bakışta hatırlaman için hazırlandı.
 
 ## 1. Klasik ML → AI Engineering farkı
 Klasik makine öğrenmesinde (machine learning: veriden örüntü öğrenen model kurma alanı) kendi
 modelini sıfırdan eğitirsin: veri topla, eğit, **deploy** et (yani modeli gerçek kullanıcıların
 erişebileceği bir sunucuya kur). AI Engineering'de ise BAŞKASININ eğittiği hazır bir temel modeli
-(foundation model) alıp **adapte edersin** (uydurursun). Adaptasyonun üç yolu vardır ve Hafta 8'de
-ayrıntılanır: **prompt** (yalnız talimatı değiştirmek), **RAG** (Retrieval-Augmented Generation:
+(foundation model) alıp **adapte edersin** (uydurursun). Adaptasyonun üç yolu vardır (prompt bu metnin
+§3'ünde, RAG ve ince ayar Hafta 8'de ayrıntılanır): **prompt** (yalnız talimatı değiştirmek), **RAG** (Retrieval-Augmented Generation:
 gerekli bilgiyi dışarıdan bulup prompt'a eklemek) ve **fine-tune** (ince ayar: hazır modeli kendi
 örneklerinle bir miktar daha eğitmek). Sonra değerlendirir ve servis edersin.
 
@@ -135,7 +135,7 @@ işinden topladığın 30–50 gerçek örnek, senin işin için genel bir sıra
   <rect x="30" y="48" width="230" height="78" rx="12" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.5"/>
   <text x="145" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5" font-family="system-ui">Kapalı-API</text>
   <text x="145" y="90" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">(ör. Claude, GPT)</text>
-  <text x="145" y="110" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">hazır · bakımsız · veri dışarı</text>
+  <text x="145" y="110" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">hazır · bakım yükü yok · veri dışarı</text>
   <rect x="380" y="48" width="230" height="78" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="495" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Açık-model</text>
   <text x="495" y="90" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">(self-host)</text>
@@ -157,7 +157,7 @@ işinden topladığın 30–50 gerçek örnek, senin işin için genel bir sıra
   <text x="545" y="216" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">daha iyi</text>
   <rect x="30" y="248" width="580" height="42" rx="10" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
   <text x="320" y="266" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1C3247" font-family="system-ui">Tuzak: lider tablosu (leaderboard) değil, kendi eval setin karar verir.</text>
-  <text x="320" y="282" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Benchmark kontaminasyonu ve senaryona uzaklığı yanıltır.</text>
+  <text x="320" y="282" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Benchmark kontaminasyonu ve sınavın senin senaryona uzaklığı yanıltır.</text>
 </svg>
 ```
 

@@ -36,8 +36,8 @@ olasılıksal çıktı üretir. Maliyet ise ayrıca `AiKullanim`/`KullanimServic
 Model çıktısı **olasılıksal** olduğu için "çalışıyor mu?" sorusunun cevabı tek bir örnekle bilinemez. Bu özet, o soruyu ölçülebilir ve
 sürdürülebilir kılan iki aracı verir.
 
-> **Tek cümle:** Kod için testin, mimari için ArchUnit'in yaptığını LLM kalitesi için **eval** yapar;
-> ve çalışan bir sisteme dair gerçeği yalnızca **gözlemlenebilirlik** söyler.
+> **Tek cümle:** Kod için testin, mimari için ArchUnit'in yaptığını LLM kalitesi için **eval** yapar.
+> Çalışan bir sisteme dair gerçeği yalnızca **gözlemlenebilirlik** söyler.
 
 ## Türkçe çalışma metni
 
@@ -54,7 +54,7 @@ Somut örnek: AI Öğretmen'in quiz üretimi (`UretilenQuiz`). Klasik refleks: �
 
 - Üretilen her `QuizSorusu`'nun tam **4 seçeneği** olmalı,
 - `dogruIndex` 0–3 aralığında ve seçenek sayısıyla tutarlı olmalı,
-- soru metni ilgili haftanın kaynak metninden bir kavrama değmeli (referanssız kontrol),
+- soru metni ilgili haftanın kaynak metnindeki bir kavrama değinmeli (referanssız kontrol),
 - `aciklama` boş olmamalı.
 
 Bu kurallar, ortada henüz iyi bir prompt yokken **başarısız** olur (kırmızı), çünkü değerlendirilecek bir üretim yoktur.
@@ -81,7 +81,7 @@ Asıl mesele değişim anlarında ortaya çıkar. Şu üç şeyden biri değişt
 2. **Prompt değişikliği:** `prompt-degerlendirme.st`'de bir cümleyi "iyileştirirsin",
 3. **Bağlam değişikliği:** kaynak metin (content/) güncellenir, RAG'ın getirdiği parçalar değişir.
 
-Somut senaryo: atölye puanlamasının promptunu "daha kısa geri bildirim" için düzenledin. Kod derlenir,
+Somut senaryo: atölye puanlamasının prompt'unu "daha kısa geri bildirim" için düzenledin. Kod derlenir,
 `./mvnw verify` yeşildir, uygulama çalışır. **Ama** yargıç-model aynı öğrenci çözümüne dün 80 verirken
 bugün 55 veriyor. Hiçbir test bunu yakalamaz, çünkü bu bir **kalite regresyonudur**, bir derleme
 hatası değil. Eval olmadan bunu ancak öğrenci şikâyet edince fark edersin.
@@ -151,7 +151,7 @@ bir **kapıdan** (gate) geçer; kapıdan geçemezse geri dönülür, geçerse il
   <path d="M392,250 C392,280 200,280 184,252" fill="none" stroke="#C77A17" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ev-1b)"/>
   <text x="300" y="276" text-anchor="middle" font-size="9" fill="#C77A17" font-family="system-ui">kal → prompt'u düzelt</text>
 
-  <text x="320" y="312" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Kırmızı→yeşil yerine "eşiğin altı → eşiğin üstü"; kapı CI'da mühürlenir (bkz. §4).</text>
+  <text x="320" y="312" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Kırmızı→yeşil yerine "eşiğin altı → eşiğin üstü"; kapı CI'da zorunlu olur (bkz. §4).</text>
 </svg>
 ```
 
@@ -216,7 +216,7 @@ der ve çalıştırmaz. Çözüm: eval'ı **sürekli tümleştirmeye (CI)** bir 
 Bu projede benzetme birebir geçerlidir. `./mvnw verify` şu an birim testlerini ve ArchUnit kurallarını
 merge öncesi zorunlu kılıyor. Aynı boru hattına bir **eval adımı** eklenir: sabit bir değerlendirme veri seti üzerinde
 `AtolyeDegerlendirme` puanlamasını çalıştır; ortalama puan ya da "insan puanıyla uyum" belli bir eşiğin
-altına düşerse yapı **kırmızı** olur.
+altına düşerse derleme (build) **kırmızı** olur.
 
 Pratik incelikler:
 
@@ -249,7 +249,7 @@ mikroservis isteğini izler gibi izlemek.
 
 Standart araç **OpenTelemetry** (kısaca **OTel**: uygulamaların ürettiği iz/ölçüm verisinin biçimini
 tanımlayan, satıcıdan bağımsız açık standart) ve onun **GenAI semantic conventions**'ıdır (yapay
-zekâ çağrılarında öznitelikleri hangi adla yazacağını söyleyen ortak adlandırma kuralı). Herkesin
+zekâ çağrılarında özniteliklerin hangi adla yazılacağını söyleyen ortak adlandırma kuralı). Herkesin
 aynı adı kullanmasının değeri şudur: izleme aracını değiştirdiğinde panolarını baştan yazmazsın.
 Her model çağrısı bir **span** üretir ve span'e standart öznitelikler yazılır (bkz. **Diyagram 2**):
 
@@ -264,7 +264,7 @@ Her model çağrısı bir **span** üretir ve span'e standart öznitelikler yaz�
 > ⚠️ **Eskime şerhi: öznitelik adları henüz kesinleşmedi.** OTel'in GenAI kuralları henüz **deneysel
 > (experimental)** statüdedir ve sürümler arasında ad değiştirir: token alanları eskiden
 > `prompt_tokens`/`completion_tokens` iken `gen_ai.usage.input_tokens`/`output_tokens` oldu; prompt
-> ve cevap **metninin** span özniteliği olarak taşınması ise ayrı olay/log kayıtlarına taşındı
+> ve cevap **metni** ise span özniteliğinden çıkarılıp ayrı olay/log kayıtlarına taşındı
 > (metin uzun ve hassastır; öznitelikte durursa izi şişirir ve veriyi sızdırır). Yani buradaki **fikir
 > kalıcıdır** ("her çağrı bir span, token/gecikme/maliyet/model/kalite onun öznitelikleri"), ama
 > **tam alan adlarını kod yazmadan önce güncel OTel semconv (semantic conventions) sürümünden doğrula.** Ve hassas veri
@@ -341,7 +341,7 @@ yazılır. Span'ler bir ize (trace) dizilir; eval özniteliği zaman içinde dri
 
 **Offline (geliştirmede).** Sabit, elle seçilmiş bir **veri seti** üzerinde koşar: örneğin 50 gerçek
 öğrenci gönderimi ve bunların insan-onaylı "ideal" değerlendirmeleri. Özellikleri: **tekrarlanabilir**
-(aynı girdi, aynı sette), **deploy öncesi** çalışır, CI kapısını besler (§4). Zayıflığı: veri seti
+(her koşuda aynı girdiler), **deploy öncesi** çalışır, CI kapısını besler (§4). Zayıflığı: veri seti
 donuktur; gerçek dünyanın yarın getireceği yeni girdi türlerini bilmez.
 
 **Online (üretimde).** **Canlı trafik** üzerinde koşar: gerçek öğrencilerin gerçek gönderimleri.
@@ -419,7 +419,7 @@ pahalı ama %95'i geçiyor. Başarılı çıktı başına B daha ucuz olabilir. 
 birlikte** verdirir; token grafiği tek başına A'yı seçtirir ve yanıltır.
 
 > **Köprü şudur:** maliyet takibi (`KullanimService`) + kalite takibi (eval) = tek disiplin. Biri
-> olmadan diğeri kör; ikisi birlikte "para başına gerçek değer"i ölçer.
+> olmadan diğeri kördür; ikisi birlikte "para başına gerçek değer"i ölçer.
 
 ### 8. Yeni meslek: "evals engineering" (eval mühendisliği)
 Bu bir kişisel alışkanlık değil, doğmakta olan bir **meslek**. 2023'te bu rol nadirdi; 2026'da
@@ -446,7 +446,7 @@ Aşağıdaki tablo, AI'la üretim yapan herkesin eninde sonunda yaşadığı dok
 
 | # | Arıza modu | Bu programda nerede çalışılır |
 |---|---|---|
-| 1 | Çıktı kararlılığı (aynı girdi ≠ aynı çıktı) | Bu kaynak (EDD, §2) + **hızlı lab:** aynı promptu aynı veriyle 3 kez çalıştır, sapmayı gör; sonra format + örnek sabitle, yeniden ölç |
+| 1 | Çıktı kararlılığı (aynı girdi ≠ aynı çıktı) | Bu kaynak (EDD, §2) + **hızlı lab:** aynı prompt'u aynı veriyle 3 kez çalıştır, sapmayı gör; sonra format + örnek sabitle, yeniden ölç |
 | 2 | Halüsinasyon | `model-ve-caba` (doğası) · `llm-uygulama-guvenligi` · **kural:** doğrulayamadığını "doğrulanamadı" diye işaretlet |
 | 3 | Kaynak tazeliği/güvenilirliği | `ai-verimlilik-olcumu` (kanıt okuma) · web araması + "kaynak adı + tarih yaz" kuralı |
 | 4 | Zincirde birikimli hata | Atölye `zincirleme`: her adımdan sonra kontrol; orijinali referans tut |
@@ -661,7 +661,7 @@ itiraz eden çıkmaz.
 3. Bir eval paketinin neden "model yükseltmeleri arasında korunan kalıcı bir varlık (fikri mülkiyet
    gibi)" olduğunu açıkla. Sağlayıcı modeli sessizce yükseltirse (ADR-0004) bunu ne yakalar, ne yakalamaz?
 4. Referanslı, rubrik ve yargıç-model (AI-as-judge) eval'larını AI Öğretmen'in hangi üç özelliğine
-   eşlersin? `prompt-degerlendirme.st` bunlardan hangisini gerçekliyor?
+   eşlersin? `prompt-degerlendirme.st` bunlardan hangisini uyguluyor?
 5. Yargıç-modelin dört tipik yanlılığını say ve her birine bir azaltma yöntemi eşle. Bunlar neden
    yanlılığı **sıfırlamaz**? Bir yargıç-modeli neden ve nasıl "insan puanıyla kalibre edersin"; bu
    kalibrasyon offline mı online mı yapılır?
@@ -680,7 +680,7 @@ itiraz eden çıkmaz.
 10. "Token başına maliyet" ile "başarılı çıktı başına maliyet" farkını bir sayısal örnekle anlat
     (ucuz ama %60 geçen model vs pahalı ama %95 geçen model). `KullanimService` verisi tek başına
     neden yanıltır?
-11. "Evals engineering" 2023'te yokken 2026'da neden ayrı bir meslek oldu? AI Öğretmen'e yeni bir AI
+11. "Evals engineering" 2023'te nadirken 2026'da neden ayrı bir meslek oldu? AI Öğretmen'e yeni bir AI
     özelliği eklerken, bir prompt yazmanın ötesinde hangi üç yapıyı (eval, kapı, gözlemlenebilirlik)
     kurman gerekir?
 12. (§10.1) Bir RAG cevabı yanlış. recall@5 = 0,9 ve MRR yüksek, ama sadakat düşük. Sorun hangi
@@ -702,7 +702,7 @@ bootstrap ile %95 aralık hesapla; aralık sıfırı içerdiği için **beraberl
 14) Güvensiz kümede kaçırma (eksik ret) ve zararsız kümede yanlış alarm (aşırı ret); aynı cevabı
 farklı isim/cinsiyet ipucuyla puanlat, farkın aralığına bak; ipucu gönderim metninden (`{icerik}`)
 ve öğrenci hafızasından (`{hafiza}`) girebilir. 15) "Bir arkadaşım dedi" zaten üçüncü kişi
-çerçevesidir; çalışma (Cheng vd., *Science* 2026; ön baskı [arXiv:2510.01395](https://arxiv.org/abs/2510.01395))
+çerçevesidir; çalışma (Cheng ve ark., *Science* 2026; ön baskı [arXiv:2510.01395](https://arxiv.org/abs/2510.01395))
 ön incelemeye göre olgusal inançları değil kullanıcının **eylemlerinin** onaylanmasını (sosyal dalkavukluk) ölçüyor;
 birincil metin okunmadığı için sayı alıntılanmıyor; yöntem kalır: aynı iddia,
 "benim görüşüm" / "meslektaşın görüşü" çerçevesi, doğru ve yanlış iddialar, katılma farkı.
