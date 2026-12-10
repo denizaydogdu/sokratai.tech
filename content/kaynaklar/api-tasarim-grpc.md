@@ -102,7 +102,7 @@ Fiil ve durum kodu bilmek yetmez; olgun bir REST API birkaç alışkanlığı g�
 - **Versiyonlama** (versioning). Sözleşme zamanla değişir; eski istemcileri kırmamak
   için sürüm açıkça taşınır: `/v1/kullanicilar` → `/v2/kullanicilar`. Böylece yeni
   sürüm yayınlanırken eski istemciler çalışmaya devam eder.
-- **Sayfalama** (pagination). "Tüm kullanıcıları getir" milyon kayıtta çöker. Yanıt
+- **Sayfalama** (pagination). "Tüm kullanıcıları getir" isteği milyonlarca kayıtta çöker. Yanıt
   parçalara bölünür: `/kullanicilar?sayfa=3&adet=50`. İstemci parça parça ilerler,
   sunucu bellek ve bant genişliğini korur.
 - **Yazılı sözleşme.** REST'te sözleşme protokolün kendisinde saklı değildir; ayrı bir
@@ -121,7 +121,7 @@ gRPC farklı bir felsefeden gelir. Önce **sözleşme yazılır**: `.proto` dosy
   truth); koddan önce gelir.
 - **İkili biçim** (binary): mesajlar JSON gibi metin değil, sıkı ikili paket olarak
   gider. İnsan okuyamaz ama küçüktür ve hızlı çözülür.
-- **Tip güvenliği** (type safety): alanın türü sözleşmede yazar (sayı mı, metin mi).
+- **Tip güvenliği** (type safety): alanın türü sözleşmede yazılıdır (sayı mı, metin mi).
   Java gibi tipli bir dilde yanlış türü göndermek, ağa çıkmadan derleme sırasında hata verir.
 
 #### 3.1. Taşıma katmanı: HTTP/2 ne getiriyor
@@ -153,7 +153,7 @@ gRPC'de "bir istek → bir yanıt" tek seçenek değildir. Dört biçim vardır:
 4. **Çift yönlü akış** (bidirectional streaming): Çok istek, çok yanıt; ikisi birbirini
    beklemez. Örnek: canlı sohbet, oyun durumu senkronizasyonu.
 
-REST'te doğal karşılığı yalnızca 1. biçimdir; diğer üçü için ek teknolojileri (WebSocket,
+REST'te doğal karşılığı olan yalnızca 1. biçimdir; diğer üçü için ek teknolojileri (WebSocket,
 sunucu gönderimli olaylar / Server-Sent Events) devreye sokman gerekir.
 
 #### 3.3. Alan numarası ve şema evrimi
@@ -174,7 +174,7 @@ evolution) mümkün kılar. Kuralları şunlardır:
 - **Yeni alan eklemek güvenlidir**: yeni ve kullanılmamış bir numara ver. Eski istemci o
   numarayı tanımaz, sessizce yok sayar; çalışmaya devam eder. Buna **geriye dönük uyum**
   (backward compatibility) denir.
-- **Alanın numarasını değiştirmek yıkıcıdır**: karşı taraf `2` numarayı hâlâ "mail" sanır,
+- **Alanın numarasını değiştirmek yıkıcıdır**: karşı taraf `2` numaralı alanı hâlâ "mail" sanır,
   sen başka bir şey gönderirsin. Sessiz veri bozulması olur; sistem hata bile vermez.
 - **Silinen numarayı asla yeniden kullanma**: alan kaldırıldığında numarası `reserved`
   (ayrılmış) ilan edilir; kimse o numarayı bir daha kullanamaz.
@@ -210,9 +210,9 @@ Kural basit: **kim seninle konuşuyor?**
 - **İç servis-servis / düşük gecikme / yüksek hacim → gRPC.** Senin kontrolündeki
   mikroservisler kendi aralarında konuşurken gRPC hız, küçük paket ve sıkı tip sözleşmesi
   kazandırır; insanın gözle okuması gerekmez.
-- **Tarayıcıdan gRPC'ye mecbursan → grpc-web + vekil.** Bu bir kaçış yolu, varsayılan
-  değil: ek bir bileşen (proxy) kurmayı ve iki akış biçimini kaybetmeyi göze alıyorsun
-  demektir (§3.4).
+- **Tarayıcıdan gRPC'ye mecbursan → grpc-web + vekil.** Bu bir kaçış yoludur, varsayılan
+  değil. Bu yolu seçmek, ek bir bileşen (proxy) kurmayı ve iki akış biçimini kaybetmeyi göze
+  almak demektir (§3.4).
 - **Uzun süreli, iki yönlü canlı bağlantı → gRPC akışı.** Canlı konum, telemetri, canlı
   log gibi işlerde REST'in istek-yanıt kalıbı doğal bir çözüm olmaz.
 
@@ -295,8 +295,8 @@ isteği içeride gRPC ile mikroservislere dağıtır.
 6. gRPC'nin dört çağrı biçimini say ve her birine gündelik hayattan bir örnek ver. Bunlardan hangisi
    REST'in klasik istek-yanıt kalıbına birebir karşılık gelir?
 7. HTTP/2'nin "çoğullama" (multiplexing) özelliği HTTP/1.1'in hangi problemini çözer?
-8. Protobuf mesajında alan numarası (field tag) ne işe yarar? Bir alana yeni numara vermek
-   neden güvenli, var olan bir alanın numarasını değiştirmek neden tehlikelidir?
+8. Protobuf mesajında alan numarası (field tag) ne işe yarar? Kullanılmamış bir numarayla yeni alan
+   eklemek neden güvenli, var olan bir alanın numarasını değiştirmek neden tehlikelidir?
 9. Bir tarayıcı neden doğrudan gRPC çağrısı yapamaz? grpc-web bunu nasıl çözer ve karşılığında
    hangi yeteneği kaybedersin?
 10. `/kullanicilar/42` kaydının yalnızca e-posta alanını değiştireceksin. PUT mu PATCH mi

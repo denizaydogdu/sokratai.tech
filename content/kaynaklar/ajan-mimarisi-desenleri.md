@@ -9,14 +9,14 @@ etiketler: 7,8,10
 
 ### Bu metin ne anlatıyor?
 Bir LLM özelliği tasarlarken ilk mimari soru "hangi framework?" değildir. İlk soru şudur:
-**akışın grafiğini kim sahipleniyor?** Grafiği kod sahipleniyorsa yaptığın şey bir **iş akışıdır
+**akışın grafını (graph: hangi adımın hangisinden sonra geleceğini gösteren yapı) kim sahipleniyor?** Grafı kod sahipleniyorsa yaptığın şey bir **iş akışıdır
 (workflow)**. Model sahipleniyorsa bir **ajandır (agent)**. Metnin karar kuralları şunlar:
 
 1. **En basitle başla.** Önce tek çağrı, sonra iş akışı desenleri, en son ajan. Beş iş akışı deseni
    var: zincirleme (prompt chaining), yönlendirme (routing), paralelleştirme (parallelization),
    orkestratör–işçi (orchestrator-workers), değerlendirici–iyileştirici (evaluator-optimizer). Üç
    durumda iş akışı kazanır: adımları önceden sayabiliyorsan, maliyetin sınırlı kalması gerekiyorsa
-   ya da denetçi grafiği okumak istiyorsa. Ajan ancak bir sonraki adım bir öncekinin sonucuna
+   ya da denetçi grafı okumak istiyorsa. Ajan ancak bir sonraki adım bir öncekinin sonucuna
    bağlıysa hak edilir.
 2. **Ajan döngüsünün tek bir durma koşulu yoktur.** Model "bitti" der ya da araç çağırmayı bırakır;
    adım bütçesi, token/süre bütçesi biter; bir guardrail (koruma kuralı) devreye girer. Bunların her biri
@@ -55,7 +55,7 @@ switch, dayanıklı yürütme), [`llm-uretim-yolu.md`](llm-uretim-yolu.md) (canl
 ## 1. İş akışı mı ajan mı: grafı kim sahipleniyor?
 Anthropic'ten Erik Schluntz ve Barry Zhang'ın "Building Effective Agents" yazısı (19 Aralık 2024) iki kavramı
 ayırır. **İş akışında** LLM çağrıları ve araçlar, önceden yazılmış kod yolları üzerinden bağlanır;
-grafiği mühendis çizer. **Ajanda** LLM araçlarını ve sonraki adımını kendisi seçer; grafiği model
+grafı mühendis çizer. **Ajanda** LLM araçlarını ve sonraki adımını kendisi seçer; grafı model
 çalışma anında çizer. İkisinin de temel birimi **güçlendirilmiş LLM'dir (augmented LLM)**: arama
 (retrieval), araç (tools) ve hafıza (memory) bağlanmış tek bir çağrı. Fark, bu birimleri kimin
 sıraladığıdır.
@@ -69,9 +69,9 @@ sıraladığıdır.
 | **Değerlendirici–iyileştirici** | Biri önerir, öteki değerlendirir; geçene kadar tekrar | Ölçütü net, yinelemeyle iyileşen iş | Aynı model değerlendirirse körü körüne onaylayıcıya döner (§2.2) |
 
 İş akışı üç yerde kazanır. Adımları sayabiliyorsan saymalısın. Bütçe sınırlıysa iş akışının adım
-sayısı sabittir; ajanınki kontrolden çıkabilir. Uyum (compliance) gerekiyorsa denetçi grafiği okumak
+sayısı sabittir; ajanınki kontrolden çıkabilir. Uyum (compliance) gerekiyorsa denetçi grafı okumak
 ister; onu yürütme kayıtlarından tahmin etmek zorunda kalmamalı. Ajan da üç yerde kazanır: sonraki
-adımın son sonuca bağlı olduğu açık uçlu araştırmada, adım sayısı bilinmeyen uzun işlerde ve doğru
+adımın bir önceki adımın sonucuna bağlı olduğu açık uçlu araştırmada, adım sayısı bilinmeyen uzun işlerde ve doğru
 iş akışını henüz bilmediğin yeni bir alanda. Framework kararı en sona kalır. Her desen ~10–15
 satırlık doğrudan API koduyla yazılabilir; framework yalnız gerçek bir ihtiyaç (ör. dayanıklı durum, §4)
 varsa hak edilir.
@@ -281,10 +281,9 @@ yapar).
 
 Aynı ilkenin genel hâli 16-16 dersinden gelir: **mekanizma kodda, LLM yalnız anlatır.** Kod dışından
 tanıdık bir örnek: finans ekipleri tablo programlarında modeli formül yazdırmak için kullanır, sayıyı
-ise tablonun kendisi hesaplar. Model formülü yanlış kurabilir, ama sayıyı model değil tablo hesaplar;
-yeter ki hücrede elle yazılmış sabit bir sayı değil, formül dursun. Formül de herkesin açıp kontrol
-edebileceği bir yerdedir. Sayısal
-teklifi (fiyat, süre, miktar) deterministik bir üretici hesaplar, LLM yalnız metnini yazar. Teklif bir
+ise tablonun kendisi hesaplar. Model formülü yanlış kurabilir, ama formül herkesin açıp kontrol
+edebileceği bir yerde durur; yeter ki hücrede elle yazılmış sabit bir sayı değil, formül olsun. Ajanların
+pazarlık ettiği bir sistemde de sayısal teklifi (fiyat, süre, miktar) deterministik bir üretici hesaplar, LLM yalnız metnini yazar. Teklif bir
 yapıysa (görev ayrıştırması, rol ataması) LLM taslağı yazar, taslak şema ve kısıt denetiminden geçer.
 Ajanın özel karalama alanı (private scratchpad) karşı tarafa giden kanaldan ayrı tutulur.
 *Şerh:* Ders bu ayrımın anlaşma oranını ~%27'den ~%89'a çıkardığını bir makaleye (arXiv:2402.15813)
@@ -317,7 +316,7 @@ döner; doğrusal zincir tercih edilir. Ayrıntı [`ajan-calisma-zamani-kontroll
 
 > *Şerh: "Claude kullanıyorsan şu SDK, GPT kullanıyorsan bu SDK."* Ajan rehberlerinde sık görülen bu
 > karar ağacı framework'ü **modele göre** seçtirir. Başlamak için hızlı bir yoldur, ama gizli bir mimari
-> karar içerir: model sağlayıcısının kendi SDK'sı genelde o sağlayıcıya bağlar (vendor lock-in). Model
+> karar içerir: model sağlayıcısının kendi SDK'sı genelde seni o sağlayıcıya bağlar (vendor lock-in). Model
 > değiştirmek o noktada bir kütüphane ayarı olmaktan çıkar, kodu yeniden yazmak olur. Bu ödünleşim
 > bilinerek verilebilir. Bu depo tersini seçti: AI çağrıları tek bir `ai/` paketinde, sağlayıcıdan
 > bağımsız bir ağ geçidi (OpenRouter) üzerinden yapılır (ADR-0004). Bunun da bedeli ADR'de yazılı:
@@ -344,7 +343,7 @@ ve maliyet ajan sayısıyla çarpılır.
 2. **Devir (handoff):** denetimin başka ajana geçmesi. Aracın sonraki ajanı döndürmesi, bir graf
    kenarı ya da konuşmacı seçimi biçiminde olur.
 3. **Paylaşılan durum (shared state):** mesaj havuzu, kara tahta (blackboard), anahtar-değer deposu.
-4. **Orkestratör:** sırada kimin konuşacağına karar veren. **Statik** graf (denetlenebilir, yeniden
+4. **Orkestratör:** sırada kimin konuşacağına karar veren bileşen. **Statik** graf (denetlenebilir, yeniden
    oynatılabilir), **LLM seçimli** (uyarlanabilir), **devir güdümlü** ya da **kuyruk güdümlü** olabilir.
 
 Kilit gözlem şu: **dört yapı taşından durum bilgisi taşıyan tek parça paylaşılan durumdur.** Hafıza
@@ -625,8 +624,8 @@ bir değerlendirmeye girerse. Ayrıntı: [Araç çağrısı güvenilirliği](ara
    engelleyici mi çalıştırırsın, neden?
 5. Bir iş 4–6 dakika sürüyor ve adım sayısı belli değil. Hangi çalışma zamanı şeklini seçersin? DLQ
    olmazsa ne olur? Kontrol noktasında yalnız konuşma turlarını saklamak neden yetmez?
-6. Dört yapı taşını say. "Durum bilgisini yalnız paylaşılan durum taşır" gözlemi hataları nerede
-   araman gerektiğini söyler?
+6. Dört yapı taşını say. "Durum bilgisini yalnız paylaşılan durum taşır" gözlemi, hataları nerede
+   araman gerektiği konusunda sana ne söyler?
 7. Hiyerarşik bir sistemde alt yönetici "doğrulanamadı" yazdı, en üstteki rapor "yanlış" diyor. Bu
    hatanın adı nedir? Hangi önlemler alınır, hangi karar sorusu hiyerarşiyi gereksiz kılabilir?
 8. Kara tahtadaki "%4.2 → %42" vakasında hiçbir test kırılmadı. Üç yapısal önlemi say. Doğrulayıcının
@@ -680,7 +679,7 @@ bir değerlendirmeye girerse. Ayrıntı: [Araç çağrısı güvenilirliği](ara
     model seçimini ADR-0003 belirliyor. Desen, kod kapılı zincirleme. Ajan döngüsü MCP istemcisinde
     (ADR-0007/0009). Yazma araçlarından `gorev_isaretle` eskiden toggle'dı (yeniden deneme durumu geri
     çevirirdi); 2026-10-26'da ADR-0016 ile idempotent "ayarla"ya çevrildi. `statik_quiz_kaydet`
-    (idempotency anahtarı yok; çift kayıt) yeniden açma koşulu yazılı, kabul edilen risk olarak kaldı.
+    (idempotency anahtarı yok; çift kayıt) ise yeniden açma koşulu yazılmış, kabul edilen bir risk olarak kaldı.
 
 ## Kaynak ve lisans
 Bu metin bir çeviri değil, bir **sentezdir**: dersler okunup bu programın kitlesine (modeli eğiten
@@ -700,14 +699,14 @@ değil, kullanan mimar) ve bu depoya bağlanarak Türkçe yeniden yazıldı; der
   (Anthropic, 19 Ara 2024); Anthropic, "How we built our multi-agent
   research system"; Yao vd., ReAct (arXiv:2210.03629); Madaan vd., Self-Refine; Gou vd., CRITIC
   (arXiv:2305.11738); Cemri vd., MAST (arXiv:2503.13657).
-- **Toplu şerh:** Metin içinde şerhlenenlere (§1, §3, §5, §6.1, §6.2, §6.5, §7.1, §7.2, §7.3) ek
+- **Toplu şerh:** Metin içinde şerhlenenlere (§1, §3, §4, §5, §6.1, §6.2, §6.5, §7.1, §7.2, §7.3) ek
   olarak, derslerdeki "%88 kurumsal ajan projesi başarısız" (ön-baskı/dolaşım rakamı), Agno "2μs
   örnekleme", Mem0 LoCoMo puanları ve framework hız karşılaştırmaları (satıcı ya da kendi beyanı olan
   benchmark'lar) bu metne bilerek alınmadı.
 - Bu deponun vakası (§8) kaynak koddan okundu: `ai/OgretmenAiClient`, `ai/JsonCevapParser`,
   `service/QuizUretimService`, `service/DegerlendirmeService`, `service/HafizaService`,
   `service/BaglamServisi`, `mcp/OgretmenMcpAraclari`, `mcp/McpAdaptorDestek`, `MimariTestleri`;
-  ADR-0003, ADR-0005, ADR-0007, ADR-0009.
+  ADR-0003, ADR-0004, ADR-0005, ADR-0007, ADR-0009, ADR-0016.
 
 ### Bu programdaki ilgili kaynaklar
 - [`arac-cagrisi-guvenilirligi.md`](arac-cagrisi-guvenilirligi.md) ve

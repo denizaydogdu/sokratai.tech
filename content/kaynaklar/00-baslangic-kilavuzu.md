@@ -47,7 +47,7 @@ niyeti hem insana hem ajana net anlatan **mimar** olmayı. Bir cümlede özeti �
    kurduğun ortam da AI'nin gücünü senin niyetin doğrultusunda yönlendirir.)
 2. Bir repoyu, hem insanın hem ajanın güvenebileceği bir **"kayıt sistemine"** (bilginin doğru ve
    güncel hâlinin tutulduğu tek yer) çevireceksin: AGENTS.md, karar kayıtları (ADR) ve düzenli bakımı yapılan belgelerle.
-3. Belirsiz bir isteği **net bir spec'e (şartnameye)** dökecek ve mimari kuralı **otomatik zorlayan**
+3. Belirsiz bir isteği **net bir spec'e (spesifikasyona)** dökecek ve mimari kuralı **otomatik zorlayan**
    testler (ArchUnit gibi: paketler arası bağımlılık kurallarını birim testi olarak yazdıran Java kütüphanesi) yazacaksın. Kural yalnız belgede kalmayacak; test onu her seferinde denetleyecek (**çalışan sınır**).
 4. Bir mimari kararı, moda ya da alışkanlıkla değil, **mimari nitelikler ve ödünleşimlerle**
    gerekçelendirebileceksin; kararı bir **C4 diyagramıyla** (sistemi genel bağlamdan koda kadar dört yakınlık düzeyinde çizen yöntem) anlatabileceksin.
@@ -129,7 +129,7 @@ seni bir öncekinden bir kat yukarı taşır (bkz. **Diyagram 1**).
   mimarisini kendi elinle Java'da uygular, ArchUnit'le mühürlersin. Ayrıca kararı tek kişiden alıp
   **ekibe** taşırsın (Advice Process, mimari karar forumu).
 - **Faz 6 · Zirve (Hafta 11–12).** En zorlu teknik alan olan **veri-yoğun sistemler** (replikasyon,
-  bölümleme, tutarlılık) ve **insan boyutu**: junior mentorluğu, ekip AI anlaşması ve her şeyi
+  bölümleme, tutarlılık) ve **insan boyutu** ele alınır: junior mentorluğu, ekip AI anlaşması ve her şeyi
   birleştiren bir **capstone** (bitirme projesi).
 
 ## Neden tam bu sıra: sırayı atlarsan üst kat çöker

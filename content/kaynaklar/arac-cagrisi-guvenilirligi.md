@@ -381,10 +381,10 @@ yoktur. Replika belleği önbellek olabilir, doğruluk için gereken **tek** kop
 **Tutamacı döndürmeden önce kaydet.** Sunucu, `tasks/get` o kimliği gerçekten bulabilene kadar
 tutamacı döndürmemelidir. Aksi hâlde istemci geçerli görünen bir kimlik alır ve hemen "bulunamadı"
 yanıtıyla karşılaşır. Bu, [DDIA özeti](hafta11-ddia-veri-yogun.md)'ndeki **kendi yazdığını okuma**
-(read-your-writes) garantisinin araç düzeyindeki hâlidir: eşzamansız replikasyonlu bir depoda okuma
-görünür olana kadar bekle ya da tutamacın okumasını liderden yap.
+(read-your-writes) garantisinin araç düzeyindeki hâlidir: eşzamansız replikasyonlu bir depoda yazdığın kayıt
+okunabilir olana kadar bekle ya da tutamacın okumasını liderden yap.
 
-**Görev (task) yapısı ne zaman değer?** İş sıradan bir zaman aşımını aşabiliyorsa, yürütmeyi zaten bir kuyruk
+**Görev (task) yapısı kurmaya ne zaman değer?** İş sıradan bir zaman aşımını aşabiliyorsa, yürütmeyi zaten bir kuyruk
 yönetiyorsa, istemcinin kendi yeniden başlatmasından sonra sonucu alması gerekiyorsa ya da iş
 ortasında kullanıcıdan girdi bekleniyorsa. Ucuz, deterministik bir okuma için tutamaç, kalıcılık,
 yoklama (polling) ve süre sonu eklemek **gerçek bir karmaşıklık** getirir; ekleme. Not: spesifikasyonun
@@ -546,7 +546,7 @@ anlatır: her adımdan sonra durumu kaydeden bir motor. İşçi çökerse kira (
 başka bir işçi son kontrol noktasından devam eder. Bunun üç ön şartı vardır: durum
 **serileştirilebilir** olur (canlı veritabanı bağlantısı tutan bir closure, yani kapanış fonksiyonu,
 kaydedilemez), devam etme **deterministik** olur ve yan etkiler **idempotent** olur ya da bir tekrar
-ayıklama anahtarı taşır. Bu son şart, bu metnin §2'sinde anlatılan konudur. Hangi motoru seçersen seç, idempotency işini o
+ayıklama anahtarı taşır. Bu son şart, bu metnin §2'sinde anlatılan konudur. Hangi motoru seçersen seç, idempotency işini motor
 senin yerine yapmaz.
 
 Dersin en değerli kısmı karşı görüştür. Ashpreet Bedi'nin "Scaling Agentic Software" yazısına göre
@@ -564,10 +564,10 @@ uygulama kodundadır. Bizim teknoloji yığınımızda (stack) bunun karşılı�
 
 Bu depo PostgreSQL'i zaten seçti (ADR-0014, çok kullanıcılı site). Bir iş akışı motoruna (Temporal,
 LangGraph runtime, Restate) geçmek **yeni bir bağımlılıktır**. Bu projenin kuralı gereği önce bir
-ADR ister. Hafta 10'un advice process'i de tam bu karar içindir: etkilenenlere danış, gerekçeyi
+ADR ister. Hafta 10'un danışma süreci (advice process) de tam bu karar içindir: etkilenenlere danış, gerekçeyi
 ve "hangi ölçüm bu kararı geri aldırır" sorusunu kayda geçir. Motoru haklı çıkaran somut sorunlar
 derste sayılır: saatlerce ya da günlerce süren insan onayı beklemeleri, bölgeler arası koordinasyon,
-karmaşık telafi ve yeniden deneme politikaları. Uzun yaşayan çalıştırmalar için bir not daha: her
+karmaşık telafi ve yeniden deneme politikaları. Uzun süren çalıştırmalar için bir not daha: her
 dağıtımda uçuştaki çalıştırmaları öldürmemek için eski ve yeni sürümü birlikte çalıştırmak gerekir
 (ders bunu Anthropic'in çok-ajanlı araştırma sisteminden "rainbow deployment" diye aktarır).
 
@@ -575,7 +575,7 @@ dağıtımda uçuştaki çalıştırmaları öldürmemek için eski ve yeni sür
 > söyler. Bu bir ölçüm değil, sezgisel bir eşiktir; kendi yük ölçümünün yerini tutmaz. Dersin
 > "LangGraph runtime, Nisan 2026'nın referans üretim tasarımıdır" cümlesi bir çerçevelemedir;
 > dayandığı kaynak LangChain'in kendi yazısıdır (satıcı-birincil). "Bir iş parçacığı ~1 MB, 10.000
-> çağrıda 10 GB" hesabı kaba bir yaklaşıktır; JVM'de sanal iş parçacıkları (virtual threads) bu
+> çağrıda 10 GB" hesabı kaba bir tahmindir; JVM'de sanal iş parçacıkları (virtual threads) bu
 > hesabı zaten değiştirir. Doğru soru "hangi motor popüler" değil, "**hangi ölçtüğüm sorun** bu
 > motoru gerektiriyor" sorusudur.
 
@@ -667,7 +667,7 @@ Düzeltme sırasında eski `catch`'in kendisinin de bozuk olduğu ortaya çıkt�
 `DataIntegrityViolationException`'ın alt sınıfı değildir. Yani "yarışta yeniden oku" yolu **gerçek
 veritabanında hiç çalışmıyordu**: eşzamanlı ilk çağrının kaybedeni 500 alıyordu.
 
-Bunu neden önceki testler görmedi? `IlerlemeServiceYarisTest` deposu (repository) mock'luydu ve
+Bunu neden önceki testler görmedi? `IlerlemeServiceYarisTest`'te depo (repository) mock'luydu ve
 mock'a `save()` çağrısında doğrudan `DuplicateKeyException` fırlatması söylenmişti. Test, gerçek
 framework'ün **asla fırlatmadığı** bir istisnayı fırlatan bir dünyada yeşildi. Hatayı yeni
 `IlerlemeServiceEszamanliTest` yakaladı: gerçek H2 + gerçek tekil indeks üzerinde 8 iş parçacığı
@@ -731,7 +731,7 @@ kabulün kendisi ve onu geri açacak koşul belgededir.
    gerekir? "200 OK" neden doğrulama değildir?
 10. Eski (2026-10-26 öncesi, toggle) `gorev_isaretle` için: yanıtı kaybolan bir çağrı sırayla
     yeniden denenirse ne olurdu? Kayıt varken iki çağrı eşzamanlı gelirse ne olurdu? ADR-0016'daki
-    hangi değişiklik aracı "güvenli" sınıfa taşıdı, ve neden bunun için idempotency anahtarı gerekmedi?
+    hangi değişiklik aracı "güvenli" sınıfa taşıdı ve neden bunun için idempotency anahtarı gerekmedi?
 11. **Şerh sorusu:** Ders "Claude Code varsayılanı 20 tur, Cursor 25" der, "AB Yapay Zekâ Yasası
     Madde 14 sorgusuz onayı dışlar" der ve "~100 eşzamanlı çalıştırmaya kadar sadelik yeter" der.
     Bu üç cümleyi birincil kaynak, yorum ve kaynaksız iddia diye ayır. Bir mimar bunlardan hangisini
@@ -739,7 +739,7 @@ kabulün kendisi ve onu geri açacak koşul belgededir.
 12. Eski `gorevToggle`'ın "yarışta yeniden oku" `catch`'i neden gerçek veritabanında hiç
     çalışmıyordu? Mock'lu `IlerlemeServiceYarisTest` bunu neden yakalayamadı, hangi test yakaladı?
 13. `gorev_isaretle` düzeltildi ama `statik_quiz_kaydet` bilinçli olarak düzeltilmedi. ADR-0016 bu
-    iki aracı neden farklı ele aldı, ve hangi koşulda quiz kararı yeniden açılır?
+    iki aracı neden farklı ele aldı ve hangi koşulda quiz kararı yeniden açılır?
 
 ### Cevaplar
 1. `id` yalnız mesajı yanıtıyla eşler; her yeni istekte değişir. Sunucu 41 ile 42'nin **aynı iş
@@ -780,7 +780,7 @@ kabulün kendisi ve onu geri açacak koşul belgededir.
     sezgisel eşiğidir. ADR'ye gerekçe olarak ancak kendi ölçümün ve maddenin kendi metni girer;
     yorum "danışılan görüş", rakamlar ise "doğrulanacak hipotez" diye yazılır.
 12. Spring Data JDBC tekil indeks çakışmasını `DbActionExecutionException`'a sarar; bu
-    `DataIntegrityViolationException` değildir, `catch` onu hiç yakalamaz ve istek 500 ile düşerdi.
+    `DataIntegrityViolationException` değildir, `catch` onu hiç yakalamazdı ve istek 500 ile düşerdi.
     Mock'lu test `save()`'e doğrudan `DuplicateKeyException` fırlattırıyordu; bu, gerçek framework'ün
     asla fırlatmadığı bir istisnadır. Hatayı gerçek H2 + tekil indeks üzerinde 8 eşzamanlı çağrı yapan
     `IlerlemeServiceEszamanliTest` yakaladı. Çare: neden zincirini taramak. Ders: mock varsayımını

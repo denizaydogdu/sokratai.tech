@@ -15,7 +15,7 @@ altta yatan ortak fikirleri anlatıyor. Amaç ürün adı ezberlemek değil; "ba
 yetenek lazım?" diye düşünebilmek ve satıcının reklamıyla gerçeği ayırabilmek.
 
 ### Bu metinde geçen temel terimler
-- **Bulut sağlayıcı** (cloud provider): Sunucu, depolama ve ağ kapasitesini kiralayan şirket.
+- **Bulut sağlayıcı** (cloud provider): Sunucu, depolama ve ağ kapasitesini kiraya veren şirket.
 - **Sanal makine** (virtual machine, VM): Fiziksel bir bilgisayarın içinde çalışan, sana
   kendi bilgisayarınmış gibi görünen, yazılımla kurulmuş makine.
 - **Yönetilen hizmet** (managed service): Kurulumunu, yedeğini, güncellemesini sağlayıcının
@@ -30,7 +30,7 @@ yetenek lazım?" diye düşünebilmek ve satıcının reklamıyla gerçeği ayı
   indirmek** ücretlidir. Bu asimetri, ilerideki "taşınma" maliyetinin gizli bir parçasıdır.
 
 ## Neden bu özet
-İyi bir mimar belirli bir bulut sağlayıcısına (cloud provider) körü körüne bağlanmadan,
+İyi bir mimar belirli bir bulut sağlayıcısına körü körüne bağlanmadan,
 sağlayıcıdan bağımsız düşünür: "nesne depolama (object storage) lazım" der, "S3 lazım"
 demez. Ama bu bağımsızlığı koruyabilmek için üç büyük sağlayıcının aynı kavramı hangi
 isimle sattığını **eşleyebilmek** gerekir. Bu özet o eşlemeyi ve altındaki ortak
@@ -187,7 +187,7 @@ alanları** (availability zone) bulunur.
 
 Bunun mimari sonucu şudur: dayanıklılık otomatik gelmez, **sen tasarlarsan** gelir.
 Uygulamanı tek bir alanda çalıştırırsan, o alan çökünce sen de çökersin. Sağlayıcı yine de
-SLA'sını tutmuş sayılır, çünkü bölgenin geri kalanı ayaktaydı. İki alana yayılmak (multi-AZ)
+SLA'sını tutmuş sayılır, çünkü bölgenin geri kalanı ayaktadır. İki alana yayılmak (multi-AZ)
 bir yapılandırma tercihi ve ek maliyettir.
 
 Aynı şey bölge düzeyinde de geçerlidir: büyük sağlayıcıların **bölge çapında kesintileri
@@ -199,7 +199,7 @@ Bulut belgelerinin çoğunu satan taraf yazar. Aşağıdakiler sık duyacağın 
 her birinin gerçek karşılığıdır:
 
 - **"Sınırsız ölçeklenir."** Hiçbir hizmet sınırsız değildir. Her hesabın **kota** (quota)
-  ve **oran sınırı** (rate limit) vardır; sunucusuz işlevlerin eşzamanlılık tavanı, depolama
+  ve **hız sınırı** (rate limit) vardır; sunucusuz işlevlerin eşzamanlılık tavanı, depolama
   hizmetlerinin saniyedeki istek tavanı vardır. Doğru okuma: "senin ölçeğinde muhtemelen
   sınıra çarpmazsın", "sınır yok" değil.
 - **"%99,99 kullanılabilirlik."** Bu bir **taahhüt değil, geri ödeme koşuludur**. Tutulmazsa
@@ -224,7 +224,7 @@ her birinin gerçek karşılığıdır:
 söylüyor, hangi koşulda geçerli?* Sağlayıcının kendi karşılaştırma sayfası bir kanıt değil,
 bir pazarlama argümanıdır; bağımsız ölçüm veya kendi yükünle yaptığın deneme kanıttır.
 
-## Vendor lock-in uyarısı
+## Satıcıya kilitlenme (vendor lock-in) uyarısı
 Bir sağlayıcının **kendine özgü** (proprietary) yönetilen hizmetlerine ne kadar
 derinden bağlanırsan, başka sağlayıcıya taşınman o kadar zorlaşır. Buna **satıcıya
 kilitlenme** (vendor lock-in) denir. Örneğin uygulamanı doğrudan AWS Lambda + DynamoDB +

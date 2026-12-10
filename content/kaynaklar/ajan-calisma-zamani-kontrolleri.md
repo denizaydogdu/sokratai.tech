@@ -9,7 +9,7 @@ etiketler: 4,12
 
 ### Bu metin ne anlatıyor?
 Ajan uzun süre kendi başına çalışırken onu **çalışırken** durduran, sınırlayan ve izleyen
-kontrolleri anlatıyor. Hafta 4'teki kapılar (ArchUnit, SAST yani statik güvenlik taraması) **üretilen kodu** birleştirmeden önce
+kontrolleri anlatıyor. Hafta 4'teki kapılar (ArchUnit, SAST yani statik güvenlik taraması) **üretilen kodu** birleştirme (merge) öncesinde
 yargılar. Buradakiler ise ajanın **davranışını**, yani harcamasını, eylemlerini ve yetkisini, iş
 sürerken yargılar. Ana kurallar şunlar:
 
@@ -25,7 +25,7 @@ sürerken yargılar. Ana kurallar şunlar:
 4. **Harcama tavanları zaman ölçeğine göre üst üste konur.** Hız (velocity) limiti döngüyü dakikalar
    içinde, günlük tavan sızıntıyı saatler içinde, aylık tavan kötü bir sürümü günler içinde yakalar.
    Her yeni araç, ajanın döngüye girebileceği yeni bir kapıdır; kendi tavanını ve alarmını ister.
-5. **Canary token** (yem jeton), meşru hiçbir işin dokunmadığı sahte bir anahtar ya da kayıttır.
+5. **Canary token** (yem jetonu), meşru hiçbir işin dokunmadığı sahte bir anahtar ya da kayıttır.
    Ona dokunulması alarmın kendisidir.
 6. **İnsan onayı beklemesi bellekte tutulmaz, kalıcı durumda tutulur** (checkpoint + resume: durumu diske kaydedip yeniden başlatmada kaldığı yerden sürdürmek).
    Yeniden başlatmada tamamlanmış yan etkiler tekrar koşmaz, verilmiş onaylar tekrar sorulmaz. Uzun
@@ -38,7 +38,7 @@ Bu programda "ajana ne zaman insan onayı gerekir" sorusu zaten cevaplı.
 [`hafta12-gorsel-ozet.md`](hafta12-gorsel-ozet.md) §3 geri dönüşü zor kararları otonominin
 dışına sabitler ve "talimat dosyası bir rica, sandbox bir duvar" der.
 [`ajan-sandbox-izolasyonu.md`](ajan-sandbox-izolasyonu.md) dosya ile ağ sınırını kurar. Bu metin yazılmadan önce yapılan taramaya göre ise bütün
-`content/` altında şu kavramlar **öğretilmiyordu** (bir-iki terim yalnız adı geçerek görünür, ör.
+`content/` altında şu kavramlar **öğretilmiyordu** (bir-iki terim yalnız adı geçerek görünüyordu, ör.
 `program-2026-guncelleme-raporu.md`'de "durable execution"): kill switch, canary/honeytoken, hız ve
 harcama limiti, `max_turns` gibi tur tavanları, dayanıklı yürütme (durable execution), izin modu
 merdiveni, ajanın kendini yargılayan testi düzenlemesi, adım başı güvenilirliğin çarpılması ve
@@ -73,8 +73,8 @@ birbirinden bağımsız sayıldığında uçtan uca başarı yaklaşık *p^n* ol
 | 0,999 | 0,98 | 0,93 | 0,82 | ~693 |
 
 "%99 güvenilir" kulağa mükemmel gelir. 70 adımlık bir işte ise yazı turadır. Ajan kendi
-hatalarını düzeltebiliyorsa gerçek oran bu tablodakinden iyi olabilir. Hataların birbirine bağlı
-olması (korelasyon), örneğin aynı yanlış varsayımın her adımda tekrarlanması, gerçek oranı daha da
+hatalarını düzeltebiliyorsa gerçek oran bu tablodakinden iyi olabilir. Öte yandan hataların birbirine bağlı
+olması (korelasyon), örneğin aynı yanlış varsayımın her adımda tekrarlanması, gerçek oranı
 kötüleştirebilir. Tablonun öğrettiği şey kesin bir sayı değil, **eğrinin şeklidir**: güvenilirlik
 adım sayısıyla üstel olarak erir.
 
@@ -87,13 +87,13 @@ Buradan üç mühendislik sonucu çıkar:
   dokunduğuna, ne harcadığına ve neyi denediğine, yani **gidişata** bakılır. Bu da gidişat
   düzeyinde kayıt ister (bkz. §5 ve [`evals-llm-observability.md`](evals-llm-observability.md)).
 - **Benchmark'taki ufuk (görev uzunluğu) bir tavandır, taban değil.** "Model X bir saatlik işi %50 güvenilirlikle
-  bitirir" ölçümleri ideal bir ortam varsayar; geçerli olan kendi görev dağılımındaki ölçümündür.
+  bitirir" ölçümleri ideal bir ortam varsayar; geçerli olan, kendi görev dağılımında yaptığın ölçümdür.
 
 Bu yüzden modelin dışında, ajanı çalışırken sınırlayan ayrı bir katman gerekir: **kontrol
 düzlemi** (control plane).
 
 ## Diyagram 1. Güvenilirlik çarpımı: adım sayısı arttıkça uçtan uca başarı erir
-Her eğri bir adım başı güvenilirlik değeridir. Kesikli çizgi %50'dir. Adım başı %99 güvenilir
+Her eğri bir adım başı güvenilirlik değerini gösterir. Kesikli çizgi %50'dir. Adım başı %99 güvenilir
 ajan 69–70 adımda bu çizgiyi keser; %99,5'te bu eşik yaklaşık iki katına çıkar.
 
 ```svg
@@ -151,7 +151,7 @@ Güvenlik araştırmasında iki ayrı soru vardır. **Hizalama** (alignment) "bu
 mi?" diye sorar ve modelin bir özelliğidir. **Kontrol** (control) "güvenmesek bile bu modeli
 güvenle kullanabilir miyiz?" diye sorar ve dağıtımın bir özelliğidir (Greenblatt ve ark., Redwood
 Research, ICML 2024). Modeli eğiten değil **kullanan** biz mimarların üzerinde çalışabileceği soru
-ikincisidir: modelin içini değiştiremezsin ama onun etrafına ne koyduğunu sen seçersin
+ikincisidir: modelin içini değiştiremezsin ama onun etrafına ne koyacağını sen seçersin
 ([`harness-mekanigi.md`](harness-mekanigi.md) §1).
 
 Kontrol çerçevesinden üç pratik kural çıkar:
@@ -160,8 +160,8 @@ Kontrol çerçevesinden üç pratik kural çıkar:
   ([`llm-uygulama-guvenligi.md`](llm-uygulama-guvenligi.md)), döngüye girebilir ya da hedeften
   sapabilir. Tasarım sorusu "yanlış yapar mı?" değil, "yanlış yaptığında **en fazla** ne olur?"
   sorusudur.
-- **Modeli kendi kendine gözetmen yapma.** Aynı modelin ikinci bir kopyasıyla kendi çıktısını
-  denetlemek (araştırmanın adıyla *untrusted monitoring*, güvenilmeyen gözetim) kör noktaları paylaşır. Kopyalar gizli
+- **Modeli kendi kendine gözetmen yapma.** Aynı modelin ikinci bir kopyası kendi çıktısını
+  denetlediğinde (araştırmanın adıyla *untrusted monitoring*, güvenilmeyen gözetim) iki kopya aynı kör noktaları paylaşır. Kopyalar gizli
   işaretlerle anlaşabilir ve kendi tarzlarını kayırırlar. Araştırmada daha iyi sonuç veren protokol
   (*trusted editing*, güvenilen düzenleme), güvenilen ama daha zayıf bir modelin çıktıyı düzenlemesi ve emin olmadığında
   insana yönlendirmesidir. Mimari karşılığı "eleştirmen ≠ doğrulayıcı" kuralıdır
@@ -214,7 +214,7 @@ Code kullanıcı-genel ayarlarında (`~/.claude/settings.json`) sık görülen t
 Bu ne demek? Böyle bir kurulumda **eylem çalışmadan önceki tek kapı sınıflandırıcının yargısıdır.** Deterministik bir
 `deny` kuralı da, eylemden önce koşan bir hook da yok. Bu bir hata değil, bilinçli bir hız
 tercihi olabilir. Ama [`harness-mekanigi.md`](harness-mekanigi.md) §5'in diliyle eylem öncesi
-koruma tamamen **guide** (yol gösterici) tarafında, yani olasılıksal. Hafta 4 sorusu buraya da uyar: "Ajan
+koruma tamamen **guide** (yol gösterici) tarafındadır, yani olasılıksaldır. Hafta 4 sorusu buraya da uyar: "Ajan
 `git push --force` denerse bunu bana **kim** söyler?"
 
 **İki capstone'dan (bitirme projesi) somut kalıp.**
@@ -254,7 +254,7 @@ devam eder, çünkü onu durduracak hiçbir şey tasarlanmamıştır.
 Bu tavanların altında **tek bir koşunun** sınırları durur:
 - İstek başına çıktı tavanı (`max_tokens`).
 - Görev başına token ya da para bütçesi.
-- **Tur tavanı.** Claude Agent SDK'da bunlar `max_turns` ve `max_budget_usd` seçenekleridir.
+- **Tur tavanı.** Claude Agent SDK'da tur ve bütçe tavanı için `max_turns` ve `max_budget_usd` seçenekleri vardır.
   `max_budget_usd` istemci tarafındaki bir **tahmindir** ve aşılabilir; bu yüzden pay bırak
   ([Agent SDK, Python](https://code.claude.com/docs/en/agent-sdk/python)).
 - **Araç başı çağrı tavanı.** Ör. "en çok N kez web getirme".
@@ -297,7 +297,7 @@ süreç düzeyinde (kabın durdurulması, `systemctl stop`) tutulabilir. Doğru 
 3. Kapalıyken ajan dışarıdan gözlenebilecek hiçbir şey yapmaz.
 4. Yeniden açmak bir insanın açık eylemidir, zaman aşımıyla kendiliğinden açılmaz.
 
-**Canary token (yem jeton, honeytoken).** Meşru hiçbir işin dokunmadığı bir yemdir:
+**Canary token (yem jetonu, honeytoken).** Meşru hiçbir işin dokunmadığı bir yemdir:
 - Ortamda hiçbir yetkisi olmayan sahte bir bulut anahtarı.
 - Bilinen bir işaret değeri taşıyan sahte bir veritabanı kaydı.
 - Çalışma alanında sahte bir dosya.
@@ -404,7 +404,7 @@ bıraktı. Puan yükseldi, davranış iyileşmedi. Yazarlar işaretleri geri koy
 **düzenleyemeyeceği** ayrı bir kontrol ekledi.
 
 Kodlama ajanındaki karşılığı herkesin tanıdığı bir şeydir: **"testleri geçirdim" = testleri
-değiştirdim.** Bunu Hafta 4'te zaten gördük. Gün 1 "Sık yapılan hata" bölümünde
+değiştirdim.** Bunu Hafta 4'te zaten gördük. Gün 1'in "Sık yapılan hata" bölümü
 ajanın kırmızı testi görünce testi devre dışı bıraktığını ya da katman tanımını genişlettiğini,
 Gün 5 de kör mesajın (çıkış yolu göstermeyen hata mesajının) ajanı tam buna ittiğini söyler.
 
@@ -417,7 +417,7 @@ betiklerini, CI yapılandırmasını ve değerlendirme setlerini kapsar. Sınır
 - Görev başına gerileme kontrolü: tek bir görevde düşüş varsa döngü durur.
 
 Bu depo için mekanik ayrıntı [`harness-mekanigi.md`](harness-mekanigi.md)'de. Burada yalnız
-ilkenin yeri: değerlendirici, Diyagram 2'nin alt bandına, yani kontrol düzlemine aittir.
+ilkenin yerini belirtiyoruz: değerlendirici, Diyagram 2'nin alt bandına, yani kontrol düzlemine aittir.
 
 ## 7. Dayanıklı yürütme: insan onayı beklemesi bellekte değil, kalıcı durumda
 Dört saat süren bir ajan düşün. Üç yan etkili araç çağırıyor, kullanıcıdan iki kez onay istiyor,
@@ -478,7 +478,7 @@ getirisinden büyüktür.
 ## Diyagram 3. Dayanıklı yürütme + insan onayı durum makinesi
 Her ok kalıcı bir durum geçişidir (checkpoint). Kırmızı yol, onayın bellekte tutulduğu tasarımda
 yeniden başlatmanın ne kaybettiğini gösterir. Yeşil yol, oynatmanın tamamlanmış adımları atlayıp
-kaldığı yerden sürdüğünü gösterir.
+kaldığı yerden devam ettiğini gösterir.
 
 ```svg
 <svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dayanıklı yürütme ve insan onayı durum makinesi: ajan çalışıyor durumundan yan etkili bir adıma gelince yan etkiden önce kesme ile onay bekliyor durumuna geçer; bu durum thread kimliğiyle anahtarlanmış checkpoint olarak kalıcı depoya yazılır; onay gelirse aktivite yürütülür ve sonucu olay günlüğüne yazılır, sonra çalışmaya devam edilir; ret gelirse yeniden planla veya iptal; uzun bekleme sonrası devamda taze onay ve durum hâlâ aynı mı kontrolü yapılır; çökme veya yeniden başlatma olursa oynatma ile tamamlanan aktiviteler günlükten okunur yeniden çalışmaz ve verilmiş onaylar yeniden sorulmaz; kırmızı karşı örnek onay bellekte tutulursa yeniden başlatmada kaybolur, yan etkiler tekrar koşar ve onay tekrar sorulur">
@@ -603,8 +603,8 @@ LLM çağrısıdır (ana çağrı + bozuk JSON'da en fazla bir düzeltme), MCP s
 bağlam tavanı), görünürlük var (`KullanimService` / `ai_kullanim`). **Tavan** yok. Sitede ADR-0012'nin "tek anahtar, kota yok" kararı ADR-0017 ile değişti: sunucu anahtarı
 kalktı, sohbet botunu kullanan ziyaretçi kendi OpenRouter anahtarını getirir; toplam harcama tavanı
 ziyaretçinin hesabındadır ve kill switch'e gerek yoktur (ziyaretçi anahtarını iptal eder). Ayrım yine
-önemli: hız limiti kota **değildir**. Kota adil paylaşım içindir. Hız limiti ise kaçağı durduran bir
-devre kesicidir; örneğin bir betiğin `/api/sohbet`'i döngüde çağırması gibi. Sitede artık hız limiti vardır:
+önemli: hız limiti kota **değildir**. Kota adil paylaşım içindir. Hız limiti ise kaçağı (örneğin bir betiğin `/api/sohbet`'i döngüde çağırmasını) durduran bir
+devre kesicidir. Sitede artık hız limiti vardır:
 sohbet 20/dk/ziyaretçi, yazma 60/dk/IP, yeni ziyaretçi 20/saat/IP (ADR-0017 §7). Bu limit, sunucunun
 herkesin kullanabileceği açık bir vekile (open proxy) dönüşmesini önler.
 
@@ -614,7 +614,7 @@ herkesin kullanabileceği açık bir vekile (open proxy) dönüşmesini önler.
    sınıflandırıcıdır. Deterministik bir
    `deny` kuralı ya da `PreToolUse` kapısı gerekir mi?
 2. `ai_kullanim` verisinden "10 dakikada şu kadar token" eşiği türet. Bunu kotadan ayrı bir
-   **devre kesici** olarak tanımla (kota koymadan; sitedeki hız sınırlarına, ADR-0017 §7, ek bir katman olarak). Tetiklenince ne
+   **devre kesici** olarak tanımla (kota koymadan; sitedeki ADR-0017 §7 hız sınırlarına ek bir katman olarak). Tetiklenince ne
    olur, yeniden kim açar?
 3. Bu depo için bir canary tasarla: hiçbir meşru işin dokunmadığı bir dosya ya da sahte anahtar.
    Erişimi neresi kaydeder? O kayıt ajanın yazamadığı yerde mi?
@@ -630,7 +630,7 @@ kalıplarıdır. Ama ders metinlerinde, bu özette **kullanmadığımız** bir r
   doğrulayamadığımız için rakamı kullanmıyoruz. Bunun yerine §1'deki çarpım hesabını veriyoruz;
   onu kendin doğrulayabilirsin.
 - **"Alignment faking (hizalama taklidi) %12'den %78'e, davranışı kaldırmak için yeniden eğitme
-  girişimlerinden sonra" (15-01, 15-07).** Bu yanlış aktarılmış. Kaynak çalışmada (Anthropic ve Redwood Research, Greenblatt ve ark., Aralık 2024; §2’deki kontrol makalesinden ayrı bir çalışma) %78,
+  girişimlerinden sonra" (15-01, 15-07).** Bu yanlış aktarılmış. Kaynak çalışmada (Anthropic ve Redwood Research, Greenblatt ve ark., Aralık 2024; §2'deki kontrol makalesinden ayrı bir çalışma) %78,
   modelin **uyması için** pekiştirmeli öğrenmeyle eğitilmesinden sonra görülen hizalama-taklidi
   *muhakemesinin* oranıdır. Davranışı "kaldırma girişimi" değildir.
 - **"Claude Opus 4.6 = 14+ saatlik ufuk" (15-01).** Birincil METR kaynağına bağlanmamış. Ufuk bir

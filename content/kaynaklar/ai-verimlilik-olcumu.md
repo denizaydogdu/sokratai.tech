@@ -47,7 +47,7 @@ kandırıyor" itirazını baştan kesecek biçimde kurulmuştu:
 katılımcılar **deneyimli açık kaynak geliştiricileriydi**, çalıştıkları depolar **kendi tanıdıkları
 büyük repolardı** (oyuncak proje değil), görevler rastgele "AI'lı"/"AI'sız" atandı ve süreler ölçüldü.
 
-Sonuç üç katmanlı ve asıl çarpıcı olan üçüncü katman:
+Sonuç üç katmanlıdır; asıl çarpıcı olan üçüncü katmandır:
 
 | An | Ne oldu |
 |---|---|
@@ -177,8 +177,8 @@ bir anketin korelasyonunu ("AI kararlılığı düşürüyor") nedensel yasa san
 Bkz. **Diyagram 3**.
 
 ### 4. DORA "The Great Amplifier" (Büyük Büyüteç): bu müfredatın varlık gerekçesi
-**DORA** (DevOps Research and Assessment: yazılım ekiplerinin nasıl çalıştığını her yıl geniş
-anketlerle ölçen, bugün Google bünyesindeki araştırma programı). 2025 raporu (yaklaşık
+**DORA** (DevOps Research and Assessment), yazılım ekiplerinin nasıl çalıştığını her yıl geniş
+anketlerle ölçen, bugün Google bünyesindeki bir araştırma programıdır. 2025 raporu (yaklaşık
 **5.000 profesyonel**, 100+ saat nitel araştırma, **78 mülakat**) tek bir tezi merkeze koyuyor ve
 o tez bu programın neden böyle kurulduğunu açıklıyor. Bulgu, geçen yılınkini **kısmen tersine
 çeviriyor**:
@@ -186,6 +186,10 @@ o tez bu programın neden böyle kurulduğunu açıklıyor. Bulgu, geçen yılı
 > *"Unlike last year, we observe a positive relationship between AI adoption on both software delivery
 > throughput and product performance... AI adoption does continue to have a negative relationship with
 > software delivery stability."*
+>
+> (Türkçesi: geçen yılın aksine, AI benimsemesi ile hem yazılım teslimat hızı hem de ürün performansı
+> arasında pozitif bir ilişki görüyoruz... AI benimsemesinin yazılım teslimat kararlılığıyla negatif
+> ilişkisi ise sürüyor.)
 
 Yani: AI benimsemesi **teslimat hızıyla (throughput: birim zamanda canlıya çıkarılan değişiklik
 miktarı) ve ürün performansıyla POZİTİF**, ama **teslimat kararlılığıyla (delivery stability:
@@ -197,8 +201,12 @@ Mekanizmayı raporun kendisi açıklıyor ve bu cümle bu özetin kalbidir:
 > *"AI accelerates software development, but that acceleration can expose weaknesses downstream. Without
 > robust control systems, like strong automated testing, mature version control practices, and fast
 > feedback loops, an increase in change volume leads to instability."*
+>
+> (Türkçesi: AI yazılım geliştirmeyi hızlandırır, ama bu hızlanma akışın aşağısındaki zayıflıkları
+> açığa çıkarabilir. Güçlü otomatik testler, olgun sürüm yönetimi pratikleri ve hızlı geri besleme
+> döngüleri gibi sağlam kontrol sistemleri yoksa, değişim hacmindeki artış kararsızlığa yol açar.)
 
-Türkçesi: **AI kod yazmayı hızlandırır, ama hızlanan şey akıştaki tek bir adımdır.** Değişim hacmi
+Açalım: **AI kod yazmayı hızlandırır, ama hızlanan şey akıştaki tek bir adımdır.** Değişim hacmi
 (change volume) artar; o hacim akışın aşağısındaki (downstream) her zayıflığa daha büyük bir yükle
 çarpar. Test yoksa, sürüm yönetimi olgun değilse, geri besleme yavaşsa, daha fazla değişiklik daha
 fazla kararsızlık demektir. AI yeni bir zayıflık **yaratmaz**; var olanı **görünür ve pahalı** kılar.
@@ -218,8 +226,8 @@ Ve çıkarımı:
 
 **Bu müfredatın tezi budur.** Ve doğrudan **Hafta 4**'e bağlanır: ArchUnit mimari kuralları, SAST
 taraması, otomatik test kapıları: bunlar "iyi mühendislik hijyeni" diye öğretilen isteğe bağlı süsler
-değil; DORA'nın diliyle tam olarak **"robust control systems"**, yani sağlam kontrol sistemleridir. Yani Hafta 4, AI çağının ampirik
-olarak en yüksek getirili yatırımıdır: hızın kararsızlığa dönüşmesini engelleyen katman. Bu projedeki
+değil; DORA'nın diliyle tam olarak **"robust control systems"**, yani sağlam kontrol sistemleridir. Yani Hafta 4, AI çağında verinin desteklediği
+en güçlü yatırımlardan biridir (veri ilişki gösterir, nedensellik değil): hızın kararsızlığa dönüşmesini engelleyen katman. Bu projedeki
 `MimariTestleri` ve `./mvnw verify` kapısı, "büyüteç" tezinin somut karşılığıdır: büyüteç neyi
 büyütecekse, önce o şeyi sağlam yaparsın. Bkz. **Diyagram 2**.
 
@@ -298,7 +306,7 @@ değil, **yön hatası**. Şerh: bu rakamlar 2025 araçlarına bağlıdır; kal�
 Stack Overflow 2025 geliştirici anketi (**n = 49.009**) tek başına bakıldığında çelişkili görünen bir
 tablo veriyor. Ama bu bir çelişki değil, **makas**:
 
-- **Benimseme YÜKSELDİ:** AI araçlarını kullanan/kullanmayı planlayan oranı **%76 → %84**.
+- **Benimseme YÜKSELDİ:** AI araçlarını kullananların ya da kullanmayı planlayanların oranı **%76 → %84**.
 - **Olumlu duygu (sentiment) DÜŞTÜ:** **%70+ → %60**.
 - **Güven düşük:** **%45,7** çıktının doğruluğuna **aktif olarak güvenmiyor**; yalnızca **%3,1** yüksek
   güven bildiriyor.

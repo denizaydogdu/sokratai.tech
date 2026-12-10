@@ -44,7 +44,7 @@ verdiğin kapsamın da tasarımıdır.
 Eric Evans 2003'te yayımlanan *Domain-Driven Design: Tackling Complexity in the Heart of Software*
 kitabının dördüncü kısmına "Stratejik Tasarım" (Strategic Design) adını verir. İlk üç kısım tek bir
 modeli iyi kurmayı anlatır; dördüncü kısım büyük sistemin gerçeğiyle yüzleşir. Evans'ın
-cümlesi Martin Fowler'ın BoundedContext yazısında da alıntılanır: büyük bir sistemin domain modelini
+şu tespiti Martin Fowler'ın BoundedContext yazısında da alıntılanır: büyük bir sistemin domain modelini
 tamamen birleştirmek ne uygulanabilir ne de maliyet açısından mantıklıdır.
 
 Tek bir "şirket modeli" kurmaya çalışırsan ya model kimsenin işine tam yaramayan bir uzlaşmaya döner ya
@@ -158,7 +158,7 @@ kullanımı" satırı da kaynak kitaplarda yoktur; bu metnin önerisidir (§8).
 Sınırlı bağlam, **bir modelin ve onun dilinin tutarlı ve tek anlamlı olduğu açık sınırdır**. Alt-domain
 problem uzayındaydı; sınırlı bağlam **çözüm uzayındadır**: senin tasarladığın, kodla ve ekiple somutlaşan
 bir sınırdır. Bir sınırlı bağlamın içinde "sözleşme" tek bir şey demektir. Sınırın dışında aynı kelime
-başka bir şey diyebilir ve bu bir hata değil, gerçeğin kendisidir.
+başka bir anlama gelebilir ve bu bir hata değil, gerçeğin kendisidir.
 
 Fowler'ın yazısındaki kilit fikir şu: DDD büyük bir sistemi, her birinin kendi birleşik modeli olan
 sınırlı bağlamlara böler. Yani "tek kanonik model" yerine **birden çok kanonik model** vardır ve her biri
@@ -176,7 +176,7 @@ deneyimi) ise kararı verir. Domain'e uymak bu kriterlerden **yalnızca biridir*
 
 **Sınırlı bağlam neleri kapsar?** Pratikte bir sınırlı bağlamın şu sahiplikleri vardır:
 - **Bir model ve bir dil:** sınıf adları, metot adları, tablo adları, API alanları aynı kelimelerle yazılır.
-- **Bir sahip ekip:** Domain Storytelling metninin aktardığı kural geçerlidir: bir sınırlı bağlam tek bir
+- **Bir sahip ekip:** Domain Storytelling metninin aktardığı kurala göre bir sınırlı bağlam tek bir
   ekibe aittir; bir ekibin birden çok bağlamı olabilir.
 - **Kendi verisi:** başka bir bağlam bu verinin şemasına doğrudan dokunmaz, bağlamın sunduğu arayüzden
   geçer. Aynı fiziksel veritabanında olabilir, ama şema sahipliği bellidir.
@@ -196,7 +196,7 @@ genellikle zahmete değdiğini söyler.
 
 Haritanın temel kavramı **yukarı akış (upstream) ve aşağı akış (downstream)** ilişkisidir. Yukarı akıştaki
 bağlamın değişiklikleri aşağı akıştakini etkiler; tersi geçerli değildir. Nehir benzetmesi buradan gelir:
-nehri yukarıda kirletirsen aşağıdaki köy içer. ddd-crew topluluğunun bağlam haritalama kopya kâğıdı
+nehri yukarıda kirletirsen aşağıdaki köy o suyu içer. ddd-crew topluluğunun bağlam haritalama kopya kâğıdı
 (Context Mapping cheat sheet, Kacper Gunia ve Nick Tune katkısıyla) bunu üç ekip ilişkisine ayırır:
 **karşılıklı bağımlı** (mutually dependent: iki sistem ancak birlikte teslim edilirse çalışır), **yukarı
 akış / aşağı akış** ve **serbest** (free: bir bağlamdaki değişiklik ötekinin başarısını etkilemez).
@@ -225,7 +225,7 @@ karmaşası başka bağlamlara yayılmasın.
    ACL. Bulut sağlayıcısının API'si seni dinlemez; o ilişkide müşteri-tedarikçi bir hayaldir.
 2. **Yukarının modeli seninkini bozar mı?** Yukarının modeli iyi ve senin dilinle uyumluysa uyumlu olmak
    ucuzdur. Modeli eski, karışık ya da senin çekirdek kavramlarınla çelişiyorsa ACL şarttır. Kural:
-   **çekirdek alt-domain'in yukarı akışa uyumlu olmamalı**, çünkü rekabet avantajın başkasının dilinde
+   **çekirdek alt-domain, yukarı akışla uyumlu ilişki kurmamalı**, çünkü rekabet avantajın başkasının dilinde
    yazılamaz.
 3. **Kaç tüketici var?** Tek bir aşağı akış için özel çeviri yeter. Çok sayıda aşağı akış varsa yukarı
    akış her biriyle ayrı pazarlık yapmak yerine OHS ve yayımlanmış dil sunar.
@@ -233,7 +233,7 @@ karmaşası başka bağlamlara yayılmasın.
 **Paylaşılan çekirdeğin tuzağı.** Kâğıt üzerinde en "verimli" desen paylaşılan çekirdektir: tekrar yok,
 çeviri yok. Pratikte en çok kötüye kullanılan desen de odur: ortak `common` modülü büyür ve sonunda iki
 bağlam tek bir modele bağlanır. Paylaşılan çekirdek
-**küçük** kalmalı ve değiştirmek iki tarafın açık onayını gerektirmelidir. Tek bir ekip iki bağlamı da
+**küçük** kalmalı ve onu değiştirmek iki tarafın açık onayını gerektirmelidir. Tek bir ekip iki bağlamı da
 sahipleniyorsa bu desen daha güvenlidir.
 
 ## Diyagram 2: SokratAI için bir bağlam haritası taslağı
@@ -298,7 +298,7 @@ paylaşılan çekirdek, OHS/PL açık sunucu servisi ve yayımlanmış dil.
 </svg>
 ```
 
-Her ilişkinin gerekçesi §9'da kodla birlikte verildi. Tek bir ok bile çok şey söyler: "ilerleme,
+Her ilişkinin gerekçesi §9'da kodla birlikte verilir. Tek bir ok bile çok şey söyler: "ilerleme,
 müfredata uyumludur" cümlesi, müfredatta görev sırasını değiştirenin ilerleme verisini de etkilediğini
 anlatır.
 
@@ -329,7 +329,7 @@ Buradan dört olası eşleme çıkar ve dördünü de Diyagram 3 gösterir:
 4. **Bir servis, birden çok bağlam: kaçın.** İki modeli tek servise koymak, terimlerin karışmasının ve
    bir bağlamın değişikliğinin ötekini kırmasının en kısa yoludur.
 
-**Granülarite ile bağı.** Hafta 6'nın servis granülaritesi sorusu iki kuvvet arasında karar verir:
+**Granülarite ile bağı.** Hafta 6'da servis granülaritesi kararı iki grup kuvvet arasında verilir:
 ayırmaya iten kuvvetler (bağımsız ölçek, hata yalıtımı, güvenlik, değişim hızı) ve birleştirmeye iten
 kuvvetler (transaction ihtiyacı, sıkı iş akışı, paylaşılan veri). Sınırlı bağlam bu tartışmaya bir
 **tavan** ekler: ayırma ne kadar ileri giderse gitsin, tek bir servis birden çok bağlamı kapsamamalıdır.
@@ -437,7 +437,7 @@ dosyası tutmasıdır: bu bağlamın dili (sözlük), sahip olduğu tablolar, d�
 **kademeli açma** (progressive disclosure: bilgiyi gerektiği anda vermek) ilkesi burada bağlam sınırıyla
 örtüşür: ajan yalnız çalıştığı bağlamın dosyasını okur. Bu depoda bugün tek bir kök AGENTS.md var
 (CLAUDE.md ona bağlanan bir bağlantıdır); modül başına dosya yok. Bu kadar küçük bir depo için bu
-makul bir seçimdir, ama büyüdükçe ilk bölünecek yer burasıdır.
+makul bir seçimdir, ama depo büyüdükçe ilk bölünecek dosya budur.
 
 **Sözlük, ajan için bir kısıttır.** Her yerde geçerli dilin AI çağındaki düşmanı anlamsal kaymadır
 (semantic drift): ajan domain terimi yerine jenerik bir ad yazar (`Manager`, `Handler`, `Processor`).
@@ -467,7 +467,7 @@ doğrulanmış gerçekler (2026-12-02 depo durumu):
   `MimariTestleri` bunu zorlar. Bağlama göre bir paket yoktur. Aday bağlamlar yalnız sınıf adlarının
   öneklerinden okunur: `Mulakat*`, `Ziyaretci*`, `Ilerleme*`, `Sohbet*`, `Hafiza*`, `Atolye*`.
 - **Tek dağıtım birimi.** Uygulama tek bir Spring Boot süreci ve tek bir Docker imajıdır (ADR-0018).
-- **Mülakat ayrı bir modül gibi davranır.** `config/MulakatEtkin` notasyonu, mülakat bean'lerinin yalnız
+- **Mülakat ayrı bir modül gibi davranır.** `config/MulakatEtkin` anotasyonu (annotation), mülakat bean'lerinin yalnız
   `app.mulakat.etkin=true` iken kurulduğunu ve `site` profilinde her durumda kapalı olduğunu söyler
   (ADR-0011, ADR-0012). İçeriği ayrı dizindedir (`content/mulakat/`), cevapları ayrı tablodadır
   (`mulakat_cevap`).
@@ -505,13 +505,13 @@ Bu gerçeklerden çıkan aday bağlamlar ve ilişkiler (Diyagram 2):
 ilerleme tarafında **görev ilerlemesi** (hangi görev tamamlandı); ziyaretçi tarafında ise **ilerleme
 kodu**, yani başka bir tarayıcıya taşınabilen ziyaretçi kimliğinin kendisi (`ZiyaretciController` ve
 `IlerlemeKoduBulunamadiException` bunu "öneksiz çerez kimliği" olarak tanımlar). Kullanıcı açısından ad
-anlamlıdır ("ilerlemeni taşı"), ama modelde bu bir kimlik kavramıdır. Bu, Fowler'ın polyseme örneğinin
-küçük bir yerli örneğidir. Bağlamlar paketlerde ayrılsaydı terim kendi bağlamının sözlüğünde açıklanırdı.
+anlamlıdır ("ilerlemeni taşı"), ama modelde bu bir kimlik kavramıdır. Bu, Fowler'ın polyseme örneklerine
+benzeyen küçük, yerli bir örnektir. Bağlamlar paketlerde ayrılsaydı terim kendi bağlamının sözlüğünde açıklanırdı.
 
 **Analizden çıkan karar soruları** (cevaplar ürün sahibinindir, bu metin karar vermez):
 1. Bu kadar küçük, tek geliştiricili bir sistemde paketleri bağlama göre yeniden düzenlemek değer mi?
    Muhtemel cevap: henüz hayır. Katman kuralı ArchUnit ile korunuyor ve bağlamlar sınıf önekleriyle
-   okunabiliyor. Tetik koşulu: ikinci bir geliştirici ya da ikinci bir ekip, ya da bir bağlamın ayrı
+   okunabiliyor. Tetikleyici koşul: ikinci bir geliştirici ya da ikinci bir ekip, ya da bir bağlamın ayrı
    dağıtılması ihtiyacı.
 2. `SifirlamaService` bir bağlamlar arası işlemdir. Bugün tek transaction içinde ucuzdur. Bağlamlar
    ayrı servislere bölünseydi bu iş bir saga ya da olay tabanlı silme olurdu. Bu, "önce modüler monolit"
@@ -525,7 +525,7 @@ Bu konuda karşına çıkabilecek dört iddia var ve hiçbiri tam doğru değil.
 **"Aracımız kod tabanınızdan sınırlı bağlamları otomatik çıkarır."** Kod analizi ve dil modelleri gerçekten
 yardımcı olur: hangi sınıfların birlikte değiştiğini (git geçmişi), hangi tabloların birlikte okunduğunu,
 hangi terimlerin nerede kullanıldığını gösterebilir. Ama bu **mevcut bağlaşımın** haritasıdır, olması
-gereken sınırın değil. Büyük çamur topu bir sistemden çıkarılan "sınırlar", çamurun şeklini verir.
+gereken sınırın değil. Büyük çamur topuna dönmüş bir sistemden çıkarılan "sınırlar", çamurun şeklini verir.
 Fowler'ın hatırlattığı gibi sınırın baskın etkeni insan kültürüdür; Tune'un beş kriterinden
 sosyopolitik ve iş değeri kriterleri kodda hiç yazmaz. Domain uzmanıyla konuşmadan (Domain Storytelling,
 EventStorming) çizilen sınır bir tahmindir.
@@ -537,7 +537,7 @@ sayısının gerekçesi bağımsız ölçek ya da dağıtım ihtiyacı mı, yoks
 **"Bir ajan = bir sınırlı bağlam, böylece ajanlar kendiliğinden düzenli olur."** Fikir yararlıdır ve
 Domain Storytelling metninin 2026 notunda kaynağıyla anlatılıyor. Ama "kendiliğinden" kelimesi yanlış.
 Aynı notun uyarısı geçerli: ajanlar kendilerine çizilen sınırı aşar; sınır bir kez çizilip bırakılmaz,
-test ve inceleme ile korunur. Ayrıca bağlamı olmayan bir ajan bölmesi sorunu yalnız taşır: prompt
+test ve inceleme ile korunur. Ayrıca sınırlı bağlama dayanmayan bir ajan bölmesi sorunu yalnızca başka yere taşır: prompt
 spagettisi ajanlar arası mesaj spagettisine döner.
 
 **"Büyük bağlam penceresi sınır ihtiyacını ortadan kaldırır."** Pencere büyüdükçe ajanın tüm kod tabanını
@@ -611,7 +611,7 @@ insanların verdiği bir karar.
 6. Yukarı akışın değişikliği aşağı akışı etkiler, tersi değil. Karşılıklı bağımlı, yukarı/aşağı akış,
    serbest.
 7. Güç dengesine ve yukarının modelinin seninkini ne kadar bozduğuna bakarsın. Model iyi ve uyumluysa
-   uyumlu ucuzdur; eski ya da çelişkiliyse ACL. Çekirdek başkasının dilinde yazılırsa rekabet avantajı
+   uyumlu olmak ucuzdur; eski ya da çelişkiliyse ACL. Çekirdek başkasının dilinde yazılırsa rekabet avantajı
    yukarı akışın kararlarına bağlanır.
 8. Kâğıt üzerinde tekrarsız ve çevirisiz görünür, pratikte ortak modül büyür ve iki bağlamı tek modele
    bağlar. Koşullar: küçük kalması ve değişikliğin iki tarafın açık onayını gerektirmesi (tek ekip sahibi

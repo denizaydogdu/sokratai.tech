@@ -15,7 +15,7 @@ Her alt faz ayrı commit'tir (`[faz-22] ...`). Her birinin sonunda yazım ve sah
 - [x] 22.2 Dersler, Hafta 7–12, `kutuphane.md`
 - [x] 22.3 Prompt Atölyesi, `sayfalar/` (Hakkında, Gizlilik), arayüz metinleri (`index.html`, `app.js`'teki kullanıcıya
   görünen dizeler, JS'siz sayfa şablonları)
-- [ ] 22.4 Kaynak metinleri, 1. çeyrek (dosya adına göre sıralı ilk ~14 dosya)
+- [x] 22.4 Kaynak metinleri, 1. çeyrek (dosya adına göre sıralı ilk ~14 dosya)
 - [ ] 22.5 Kaynak metinleri, 2. çeyrek
 - [ ] 22.6 Kaynak metinleri, 3. çeyrek
 - [ ] 22.7 Kaynak metinleri, 4. çeyrek

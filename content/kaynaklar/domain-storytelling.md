@@ -43,7 +43,7 @@ Kitap üç haftaya birden bağlanıyor:
   neden bir **katman değil bir halka** olduğunu söyler. Bu, tam da Hafta 9'un konusu.
 
 Kitabın lakabı **"Ayçiçeği Kitabı"dır**: ayçiçeği güneşsiz yaşayamaz, güneşe benzer, gün boyu başını
-ona çevirir ve tarlada asla tek başına bitmez. Domain story ile domain'in ilişkisi de böyledir.
+ona çevirir ve tarlada asla tek başına yetişmez. Domain story ile domain'in ilişkisi de böyledir.
 
 Kitap 2021'in sonunda yayımlandı (kapaktaki telif yılı 2022) ve ikinci baskısı gelmedi; ama
 2025–2026'da **kitapta olmayan** bir şey oldu:
@@ -149,13 +149,13 @@ daha önemli olan **ifade gücüdür**.
    gruplar üst üste biner.
 2. **İş nesnelerini açık yap**, fiilin içine gizleme. "…içinde **boş koltuk** arar" yanlış; koltuk
    sinema domain'inin ana kavramıdır, ayrı bir iş nesnesi olmalıdır. (Kitabın II. kısmındaki her şey,
-   yani sınır bulmak ve koda dökmek, **kavramların dile doğru eşlenmesine** dayanır.)
+   yani sınır bulmak ve koda dökmek, **kavramların dile doğru biçimde eşlenmesine** dayanır.)
 3. **Her yapı taşını etiketle.** Sana bariz olan başkasına bariz değildir; bugün bariz olan bir ay
    sonra kafa karıştırır. Kısalık yerine **okunabilirlik**.
 4. **Aktörler ve iş nesneleri için farklı ikonlar kullan.**
-5. **Kendine dönen oktan ("loopback") kaçın:** oklar **fonksiyon/metot çağrısı değildir**. Fiyat hesaplayan sistem
-   basitçe bir faaliyettir; kendine dönen ok çizme.
-6. **"İstek–yanıt" (request & response) deseninden kaçın.** İkna edici hikâye anlatmaz, teknik
+5. **Kendine dönen oktan ("loopback") kaçın:** oklar **fonksiyon/metot çağrısı değildir**. Sistemin fiyat hesaplaması
+   basitçe bir faaliyettir; bunun için kendine dönen ok çizme.
+6. **"İstek–yanıt" (request & response) deseninden kaçın.** Bu desen ikna edici bir hikâye anlatmaz, teknik
    gerçeklemeye özgüdür ve gerçekleme değişince **bayatlar**. Bunun yerine **niyeti** modelle:
    kullanıcının hedefi ne, yazılım ona nasıl yardım ediyor? **Her faaliyet hikâyeyi ileri itmeli.**
 
@@ -177,8 +177,8 @@ kapsamlı yolculuk**, yani **birkaç senaryo** gerekir.
 **Nereden başlanır?** Önce **varsayılan vaka**, yani "%80 vakası" ve **mutlu yol** (happy path):
 istisna yok, hata yok, güneş parlıyor. Metropolis'te Anna bunu Matthew'a şöyle daralttı: tek seans
 bileti satışı gelirin %75'i → hikâye o vaka üzerine kuruldu. **Sonra** "ne ters gidebilir?" diye
-sorulur ve önemli varyasyonlar **ayrı hikâyeler** olarak modellenir (Metropolis 3: "seans dolu".
-Bu hikâye mutlu yolun kopyası olarak başlar, 3. cümleden sonra ondan ayrılır). Küçük varyasyonlar ise
+sorulur ve önemli varyasyonlar **ayrı hikâyeler** olarak modellenir (Metropolis 3: "seans dolu";
+bu hikâye mutlu yolun kopyası olarak başlar, 3. cümleden sonra ondan ayrılır). Küçük varyasyonlar ise
 ayrı hikâyeyi hak etmez; onlar için **not** kullanılır.
 
 **Erken soyutlama uyarısı:**
@@ -236,7 +236,7 @@ oturumlarıdır** → %50 daha fazla zaman ayır, çok daha fazla tartışmaya h
 fark yaratır).
 
 **Tipik yolculuk: Alphorn Auto Leasing vakası (Bölüm 8).** Alphorn araba kiralayan bir şirkettir;
-patron Becky yeni bir leasing sistemi istiyor. Beş hikâyenin kapsamı, üç eksende gezinir
+patron Becky yeni bir leasing sistemi istiyor. Beş hikâyenin kapsamı üç eksende gezinir
 (bkz. **Diyagram 2**):
 
 | Hedef | Hikâye | Granülarite | Zaman | Saflık |
@@ -249,7 +249,7 @@ patron Becky yeni bir leasing sistemi istiyor. Beş hikâyenin kapsamı, üç ek
 
 Yani: **keşif → derinleşme → temizleme (jargondan arınma) → tasarım → dijitalleştirme.** Alphorn
 2'den 3'e geçiş, risk yöneticilerinin hikâyeyi "yazılımdan devraldıkları bütün terminolojiden kaçınarak"
-yeniden anlatmasıyla yapıldı. 3'ten 4'e geçişte, saf süreç duvara çıkar çıkmaz Raymond'un patronu
+yeniden anlatmasıyla yapıldı. 3'ten 4'e geçişte, saf süreç duvara çıkar çıkmaz risk yöneticisi Raymond'un patronu
 itiraz etti: *"Sözleşmeyi satış temsilcisine imzalatmak gereksiz iş yaratıyor."* Süreç bu itirazla iyileşti.
 
 ### 5b. Araçlar: beyaz tahta, yapışkan not ve Egon.io
@@ -354,8 +354,8 @@ ya da hikâyeyi **böl**. İyi bölme noktaları: bir ara sonuca ulaşılması, 
 - **User Story Mapping (Patton):** Yatay eksende kullanıcı yolculuğu, dikey eksende detay ve
   önceliklendirme. **Büyük fark: bir story map aktörlerin nasıl etkileştiğini göstermez**, ama
   gereksinimleri planlamakta güçlüdür. **"Düz backlog tuzağı"** (flat backlog trap) kavramı da buradan,
-  Patton'dan gelir: yüzlerce gereksinim düz bir liste olarak durunca, birlikte işe yarar bir ürün
-  oluşturdukları bütün tablo gözden kaybolur.
+  Patton'dan gelir: yüzlerce gereksinim düz bir liste olarak durunca, bunların birlikte nasıl
+  işe yarar bir ürün oluşturduğu gözden kaybolur.
 - **Use case'ler (Cockburn/Jacobson):** Metinsel senaryo tarifi. Domain story'yi belgelemek için hâlâ
   önerilir; özellikle **ihale** gibi, konuşma yerine metin ve resim paylaşılacak durumlarda.
   > Belgelemeyi düşünmesen bile birkaç use case şablonuna bak: bir Domain Storytelling **konuşması
@@ -546,7 +546,7 @@ ve takım organizasyonunun temeli** oldu. (Bkz. **Diyagram 3**.)
 
 Alphorn'da omurga şöyle çıktı: "Müşteri **katalogdan** araba seçer" cümlesi → uçurtma seviyesinde
 **"araba seç"** gereksinimi. *"Katalogdan"* kısmı bilinçli olarak dışarıda bırakıldı, çünkü o kısım
-hedefe ulaşmanın **birkaç yolundan birini** tarif ediyor ve zaten **deniz seviyesinde** bir gereksinim
+hedefe ulaşmanın **birkaç yolundan birini** tarif ediyor ve zaten **deniz seviyesinde** bir gereksinimdir
 (4. adıma saklandı). 2. ve 3. cümleler tek bir uçurtma gereksiniminde yoğunlaştırıldı:
 **"sözleşme teklif et"**.
 
@@ -578,7 +578,7 @@ gerekir.
 *(Stefan'ın ihale hikâyesi bunu doğrular: **300 sayfalık**, **80 use case**'lik mükemmel yazılmış bir
 gereksinim belgesiyle işe başladılar. Yazılıma dokunur dokunmaz **use case'lerin domain'i gerçekten
 anlamak için yeterli olmadığını** fark ettiler. Bir yan kazanç: takıma her ay bir geliştirici
-katılıyordu ve **domain story'leri yeniden anlatmak, işe alıştırma sürecinin parçası oldu.*)
+katılıyordu ve **domain story'leri yeniden anlatmak, işe alıştırma sürecinin parçası oldu.**)*
 
 ### 11. Kodda modelleme: Hafta 9 bağı
 > Nihai hedefin yazılımsa, bir noktada **yapışkan notla modellemekten programlama diliyle
@@ -625,8 +625,8 @@ Bu iş kuralının arkasında bir yapı var. Sözleşmenin yaşam döngüsü asl
 > `doldurulmuş → hesaplanmış → teklif edilmiş → imzalanmış`
 > (filled out → calculated → offered → signed)
 
-İş kuralı, bu makinenin bir **geçiş kısıtıdır**: `sign()` yalnızca *hesaplanmış* durumundan
-çağrılabilir.
+İş kuralı, bu makinenin bir **geçiş kısıtıdır**: `sign()` yalnızca fiyatı
+*hesaplanmış* (en az hesaplanmış, henüz imzalanmamış) bir sözleşmede çağrılabilir.
 
 **Sözleşmeye göre tasarım (Design by Contract).** Metotlar **ön koşul** (precondition) ve **son
 koşulla** (postcondition) genişletilir: `sign()` çağrılmadan önce `isCalculated()` doğru ve
@@ -740,7 +740,7 @@ hikâye, her aday sistemle DIGITALIZED olarak yeniden** modellendi:
   → İlk bakışta **GreatPay kazanan** görünüyor.
 - **Eksik ödeme vakası:** Paynator, muhasebecinin önceden elle yaptığı **her şeyi** yapıyor; GreatPay
   ile **ihtar/takip (dunning) işini muhasebeci yapmak zorunda.**
-- **Karar:** Geçmişte elle yapılan ihtar çok hataya sebep olduğu için yönetim **Paynator'ü** seçiyor.
+- **Karar:** Geçmişte elle yapılan ihtar çok hataya sebep olduğu için yönetim **Paynator'u** seçiyor.
 
 > **Kitabın dürüst uyarısı:** *"İtiraf edelim, Alphorn örneği oldukça basitleştirilmiş."* Gerçek
 > dünyada karar sadece hangi sistemin iş süreçlerini en iyi desteklediğine bakmaz; **maliyet, teknik
@@ -833,7 +833,7 @@ kendilerine çizilen sınırı **kendiliğinden aşar** (yardım masası botu bi
 
 **(e) Madalyonun karanlık yüzü: yapay zekâ, her yerde geçerli dili AŞINDIRIR.** Kodlama
 asistanları **anlamsal kaymayı** (semantic drift) hızlandırır: domain terimini alıp yerine daha
-"yaygın" jenerik bir ad koyar: `Manager`, `Handler`, `Processor`. Duncan Brown'ın formülü:
+"yaygın" jenerik bir ad koyar (`Manager`, `Handler`, `Processor`). Duncan Brown'ın formülü:
 
 > **"Yapay zekâ, BİÇİMSEL OLARAK TANIMLANMAMIŞ bir domain sözlüğüne saygı gösteremez."**
 

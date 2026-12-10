@@ -125,13 +125,13 @@ Yani "doğru ürün fikri"ni bulmak sandığın kadar kahramanca olmayabilir; ye
 zaten belli olur. Boris bunu iş tarafından tamamlar. Ona göre **takeoff**'u (havalanma: ürünün
 kullanımının birden hızla artmaya başladığı an) **iki** şey sağladı: "bir **iş
 modeli inovasyonu** (abonelik) ile bir **model inovasyonu** (Claude 4) **birlikte**." Meaghan Choi da
-kullanıcı deneyimi (UX) açısından aynısını söyler: "Claude 4 gelene kadar yapabileceğimiz pek UX tasarımı yoktu; model
+kullanıcı deneyimi (UX) açısından aynısını söyler: "Claude 4 gelene kadar UX tasarımı açısından yapabileceğimiz pek bir şey yoktu; model
 istediğimiz ürün için hazır değildi." Ders: bir AI ürününün başarısı çoğu zaman **tek bir dahiyane fikirden**
 değil, **model eşiği ile dağıtım/iş modelinin** buluşmasından gelir. Bu buluşmanın zamanlaması da senin
 kontrolünde değildir.
 
 ### 4. ⚠️ ZORUNLU ŞERH: bu bir köken mitidir
-Bu metin, [`ai-verimlilik-olcumu.md`](ai-verimlilik-olcumu.md)'nun kazandırdığı şüpheci okuma refleksini ister, ama **yeni bir
+Bu metin, [`ai-verimlilik-olcumu.md`](ai-verimlilik-olcumu.md)'nin kazandırdığı şüpheci okuma refleksini ister, ama **yeni bir
 biçimde**. Önceki satıcı şerhleri ("in our testing", yani "bizim testlerimizde"; `model-ve-caba` §5) ölçülebilir
 bir **iddiayı** işaretliyordu. Buradaki yanlılık daha **sinsidir**, çünkü ölçülecek bir sayı yok; anlatının
 kendisi taraflı:
@@ -142,7 +142,7 @@ kendisi taraflı:
   geçilir ya hiç anılmaz. Ders "işe yaradı" anlatısından çıkarılır; **işe yaramayanlar sayılmaz**.
   Buna **hayatta kalanların yanlılığı** (survivorship bias) denir: başarısız denemeler
   anlatılmadığı için başarı oranı olduğundan yüksek görünür.
-- **Kahramanca anlar seçilir.** Mutfakta dans, ASCII logo, "iki-üç like", "88 commit": bunlar
+- **Kahramanca anlar seçilir.** Mutfakta dans, ASCII logo, "iki-üç beğeni (like)", "88 commit": bunlar
   ilham verir ama **kanıt değildir**; markanın istediği duyguyu üretmek için seçilmiş sahnelerdir.
 - **En güvenilir kısım, satıcının en çok aleyhine olan kısımdır.** Şirket içinden gelen **karşı görüş**
   en değerli veridir: Dawn Drain "Claude Code clide'a o kadar borçlu değil" der (kendi ürünlerinin efsanesini

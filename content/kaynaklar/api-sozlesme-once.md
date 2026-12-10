@@ -366,7 +366,7 @@ Spring Boot'ta `spring.mvc.problemdetails.enabled=true` ile açılır. Depo Spri
 yeni bağımlılık istemez. Bugün bu ayar kapalıdır ve `HataYonetimi`'nin son çare işleyicisi Spring'in kendi
 istisnalarından yalnız durum kodunu alıp gövdeyi `{hata, detay}` biçiminde kurar; sözleşme tek biçimde kalır.
 
-**Var olan bir hata sözleşmesi neden hafife değiştirilmez?** Çünkü ona dayanan her istemci de sözleşmenin bir
+**Var olan bir hata sözleşmesi neden kolayca değiştirilmez?** Çünkü ona dayanan her istemci de sözleşmenin bir
 parçasıdır. `{hata, detay}`'ı tek adımda `{title, detail}` yaptığın gün
 `app.js`'teki `govde.detay || govde.hata` boş döner ve kullanıcı her hatada yalnız "HTTP 400" gibi bir kod
 görür. Üstelik
@@ -377,7 +377,7 @@ yüzden tam doğru değildir. Doğru sıra **genişlet, geçir, daralt** (expand
 1. **Genişlet:** Sunucu eski alanları koruyarak yeni alanları **ekler**: `type`, `title`, `status`, `detail`.
    Geçiş süresince `hata`, `detay` ve `neden` uzantı üyesi olarak kalır. Eski istemci bozulmaz, çünkü
    tanımadığı alanları yok sayar.
-2. **Geçir:** İstemci yeni alanları okumaya başlar, yoksa eskilerine geri düşer (`detail ?? detay ?? hata`).
+2. **Geçir:** İstemci yeni alanları okumaya başlar, yeni alan yoksa eskisini kullanır (`detail ?? detay ?? hata`).
    Dallanma `neden` yerine `type` üzerinden yapılır. Testler yeni alanları iddia eder.
 3. **Daralt:** Hiçbir istemci eski alanları okumadığında (açık sekmelerin de yenilendiğinden emin olacak kadar
    zaman geçtiğinde) eski alanlar kaldırılır.
@@ -424,8 +424,8 @@ bu durumda çoğu zaman 422 seçilir; bu depo da öyle yapıyor.
   `bozukKod400` ve `olmayanKod422` testleri onu kilitler. Ön yüz de iki kodu farklı ele alır: 400'de "Bu bir
   ilerleme kodu değil." uyarısını, 422'de sunucunun mesajını gösterir.
 - **Çekirdek HTTP bilmez:** `ZiyaretciService` yalnız istisna fırlatır; durum kodunu web katmanındaki
-  `HataYonetimi` seçer. Hafta 9'daki, çekirdeğin dış dünyanın teknolojisini bilmemesi ilkesinin küçük ama
-  gerçek bir örneği.
+  `HataYonetimi` seçer. Bu, Hafta 9'daki "çekirdek dış dünyanın teknolojisini bilmez" ilkesinin küçük ama
+  gerçek bir örneğidir.
 - **Girdi uzunluğu:** `web/GirdiSiniri` serbest metin girdilerine ortak bir üst sınır koyar
   (`MAX_GIRDI = 20_000` karakter). Boş ya da çok uzun girdi `IllegalArgumentException` olur ve 400 döner.
   Sınıf yorumu gerekçeyi yazar: dev bir yapıştırma bağlam sınırını aşıp anlamsız bir 500'e dönüşmesin. Bu, LLM
@@ -575,7 +575,7 @@ birlikte gelir, MCP araçları da HTTP API'yi değil servisleri doğrudan çağ�
 eski adresin artık 4xx döndüğünü kilitledi. Ne `Deprecation` başlığı ne de bekleme süresi gerekti.
 
 MCP tarafında karar farklı verildi: `gorev_isaretle` aracının adı korundu, anlamı "çevir"den "ayarla"ya
-geçti. Bunun bir kuralı neden bilerek esnettiği [MCP adapter](mcp-adapter.md) §7.1'de tartışılıyor. Kısa
+geçti. Bu kararın bir kuralı neden bilerek esnettiği [MCP adapter](mcp-adapter.md) §7.1'de tartışılıyor. Kısa
 hâli: o gün uzakta çalışan bir MCP sunucusu ve onun dış istemcisi yoktu.
 
 Sürüm ne zaman gerekir? İkinci bir istemci türü (mobil uygulama, iş ortağı, sözleşmeyi okuyup HTTP'yi
@@ -597,8 +597,8 @@ Ayrımın pratik nedeni RFC'de yazılı: idempotent bir istekte, yanıt okunmada
 **otomatik olarak** tekrarlanabilir, çünkü ilk istek başarılı olmuş olsa bile tekrar aynı amaçlanan etkiyi
 bırakır. Tersi de bir kuraldır: istemci, isteğin anlamının gerçekten idempotent olduğunu bilmiyorsa ya da ilk
 isteğin hiç uygulanmadığını anlayacak bir yolu yoksa, idempotent olmayan bir isteği otomatik olarak tekrar
-**etmemelidir**. RFC, istemcinin bir POST'u "tasarımdan ya da yapılandırmadan" güvenli olduğunu biliyorsa
-tekrarlayabileceğini de söyler. O bilgiyi istemciye taşımak sözleşmenin işidir.
+**etmemelidir**. RFC ayrıca, bir POST isteğini tekrarlamanın güvenli olduğunu "tasarımdan ya da yapılandırmadan" bilen
+istemcinin onu tekrarlayabileceğini söyler. O bilgiyi istemciye taşımak sözleşmenin işidir.
 
 **Neden bu kadar önemli?** Çünkü zaman aşımı (timeout) isteğin başarısız olduğunu değil, yalnız yanıtın
 gelmediğini söyler; sunucu işi yapmış olabilir. SokratAI'de `app.js`'teki `api()` işlevi isteği varsayılan
@@ -646,7 +646,7 @@ bakalım:
    seçilmez, çünkü "hangi duruma?" sorusunun sessiz cevabı tam da toggle'ın yaptığı türden bir sürprizdir.
    Testteki yorum bunu söyler: "hedef durum belirtilmezse sessizce varsayılan seçilmez".
 2. **İki kapı, iki varsayılan.** Aynı işlem MCP aracında farklı bir sözleşmeyle açılır: `hedef_durum`
-   isteğe bağlıdır, verilmezse `true` olur; eski üç argümanlı çağrılar geçerli kalsın diye. İki kapının farklı
+   isteğe bağlıdır; eski üç argümanlı çağrılar geçerli kalsın diye verilmezse `true` olur. İki kapının farklı
    olması sorun değildir; sorun, farkın yazılmamış olması olurdu. Burada araç açıklaması ve README ikisini ayrı
    ayrı yazıyor.
 3. **Yöntem POST, anlam idempotent.** `POST /api/gorev/durum`, RFC 9110'a göre idempotent olmayan bir
@@ -860,7 +860,7 @@ uyduracağı alanı daraltır. Anlamı, sahipliği ve tekrar davranışını ise
    değiştiği gün bozulur.
 6. Çünkü `app.js`'teki `govde.detay || govde.hata` boş döner ve kullanıcı yalnız "HTTP 400" görür; açık
    sekmeler de eski `app.js` ile konuşur. Genişlet: sunucu `type`, `title`, `status`, `detail` ekler, eski
-   alanlar uzantı üyesi olarak kalır. Geçir: `app.js` yeni alanları okur, yoksa eskilere düşer; dallanma `type`
+   alanlar uzantı üyesi olarak kalır. Geçir: `app.js` yeni alanları okur, yeni alan yoksa eskisini kullanır; dallanma `type`
    ile yapılır. Daralt: eski alanları okuyan istemci kalmayınca onlar kaldırılır.
 7. Biçimsiz kod 400 alır: hata yalnız isteğe bakarak bulunur (`ZiyaretciCerezi.gecerliMi`). Biçimce doğru ama
    kayıtsız kod 422 alır: karar için veritabanına bakmak gerekir (`IlerlemeKoduBulunamadiException`). 404
@@ -873,7 +873,7 @@ uyduracağı alanı daraltır. Anlamı, sahipliği ve tekrar davranışını ise
     RFC 8594 (Mayıs 2019, bilgilendirme amaçlı), değeri HTTP tarihi. `Sunset`, `Deprecation`'dan önce olamaz.
     Bu depoda kullanılmadılar, çünkü HTTP API'nin tek istemcisi aynı uygulamayla gelen `app.js`'ti ve o da yeni
     uca geçirildi; uyarılacak bir dış istemci yoktu.
-11. Güvenli: GET, HEAD, OPTIONS, TRACE. İdempotent: bunlar ile PUT ve DELETE. POST yalnız, istemci anlamın
+11. Güvenli: GET, HEAD, OPTIONS, TRACE. İdempotent: bunlar ile PUT ve DELETE. POST ancak istemci anlamın
     idempotent olduğunu tasarımdan biliyorsa ya da ilk isteğin uygulanmadığını anlayabiliyorsa tekrarlanır.
     `POST /api/gorev/durum` sunucuda idempotenttir, ama bu bilgi protokolde değil sözleşme metnindedir; PUT
     bunu protokolde söylerdi.
@@ -884,8 +884,8 @@ uyduracağı alanı daraltır. Anlamı, sahipliği ve tekrar davranışını ise
     anahtar kolonu ve sözleşme değişikliği kazançtan pahalı olduğu için ertelemiş ve yeniden açma koşulunu
     yazmış (uzak MCP sunucusu ya da quiz'in değerlendirmeye girmesi).
 13. HTTP API'nin dış istemcisi yok: ön yüz aynı uygulamayla gelir, MCP araçları servisleri doğrudan çağırır.
-    Sürüm; ikinci bir istemci türü, MCP sunucusunun yeniden uzakta çalışması ya da API'nin herkese açık bir
-    ürün olmasıyla gerekir.
+    Sürüm şu durumlarda gerekir: ikinci bir istemci türü ortaya çıkarsa, MCP sunucusu yeniden uzakta çalışırsa
+    ya da API herkese açık bir ürün olursa.
 14. Birinci iddia: toggle ile hedef durum neredeyse aynı şemaya sahiptir; belgeden üretilen kod şemayı
     karşılayıp toggle'ı yazabilir ve tekrar denenen istek görevi geri açar. Şema davranışı anlatmaz. İkinci
     iddia: "çevir"den "ayarla"ya geçmek (MCP'de aynı adla yapıldığı gibi) şemayı değiştirmeden anlamı

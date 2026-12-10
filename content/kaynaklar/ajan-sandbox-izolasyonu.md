@@ -66,10 +66,10 @@ geçmesi yeter. Saldırgan **ortalamaya değil, kuyruğa** (nadir görülen uç 
 
 Bu bir "daha iyi model bulun" sorunu değildir: olasılıksal bir sınıflandırıcıyı deterministik bir
 güvenlik sınırı yerine koymak **kategori hatasıdır.** Willison'ın vardığı sonuç mimaridir. Çözüm daha iyi
-bir filtre değil, **deterministik egress (dışarı çıkış) kontrolüdür:** "model kandırılırsa da veri şu
-ağdan çıkamaz" garantisi. Garanti, modelin yargısına değil, sistemin yapısına gömülür. **OWASP aynı
+bir filtre değil, **deterministik egress (dışarı çıkış) kontrolüdür:** "model kandırılsa bile veri bu
+ağdan dışarı çıkamaz" garantisi. Garanti, modelin yargısına değil, sistemin yapısına gömülür. **OWASP aynı
 yere varır:** guardrail modelleri savunma derinliğinin **yalnızca BİR katmanıdır** ve **en-az-yetki
-kapsamlandırmasının (least-privilege scoping) yerine geçmez.** "Guardrail'ım var" bir mimari cevap
+kapsamlandırmasının (least-privilege scoping) yerine geçmez.** "Guardrail'im var" bir mimari cevap
 değil, bir katman beyanıdır.
 
 > **Enjeksiyonun bir gün başaracağını VARSAY. Sorunu "olur mu?"dan "olduğunda ne yapabilir?"e taşı.**
@@ -79,7 +79,7 @@ iyileştirmekten vazgeçmek demek değildir.
 
 - **Tarayıcı ajanları (browser agents): sandbox'ın sınırı burada görünür.** Sandbox, ajanın **dosya
   ve ağ** üzerindeki yan etkisini sınırlar; ama tarayıcıdaki **dolaylı prompt enjeksiyonunu
-  durdurmaz**: ajanın ziyaret ettiği her sayfa kullanıcının yazmadığı bir girdidir, sayfadaki gizli
+  durdurmaz**. Ajanın ziyaret ettiği her sayfa kullanıcının yazmadığı bir girdidir: sayfadaki gizli
   metin ya da URL parçası (`#fragment`) modelin bağlamına girer ve ajan, oturumunun açık olduğu sitede
   meşru kanaldan (form gönderme, mesaj) eylem yapabilir; üstelik bunu sandbox'ın izin verdiği alan adı
   içinde yapar. Orada gereken önlem başkadır: okuma/yazma sınırı (güvenilmez içerikten doğan her yazma
@@ -94,8 +94,12 @@ ve yarım sandbox, sandbox değildir. Anthropic'in mühendislik yazısındaki fo
 > *"effective sandboxing requires both filesystem and network isolation. Without network isolation, a
 > compromised agent could exfiltrate sensitive files like SSH keys; without filesystem isolation, a
 > compromised agent could easily escape."*
+>
+> (Türkçesi: etkili bir sandbox hem dosya sistemi hem ağ izolasyonu ister. Ağ izolasyonu yoksa ele
+> geçirilmiş bir ajan SSH anahtarları gibi hassas dosyaları dışarı sızdırabilir; dosya sistemi
+> izolasyonu yoksa ele geçirilmiş bir ajan kolayca kaçabilir.)
 
-Türkçesi ve mantığı:
+Mantığı:
 
 - **Ağ izolasyonu yoksa** → ajan **veri sızdırır** (exfiltration). Dosya izolasyonun mükemmel olsa
   bile ajanın *meşru olarak* okuyabildiği bir şey vardır (kaynak kodun, SSH anahtarın, `.env`) ve ağ
@@ -135,7 +139,7 @@ değil.
 **Ve üçüncü bir kısıt: onay kapıları (approval gates).** Dosya ve ağ, **makinenin** koyduğu
 sınırlardır; onay kapısı ise **insanın** koyduğu sınırdır: geri alınamaz ya da yüksek riskli bir
 eylem (dosya silme, para transferi, e-posta gönderme, üretime dağıtım) ajan tarafından **otomatik
-yapılmaz**, bir insana sorulur. Üç tasarım kuralı vardır; hangisi ihmal edilse kapı işe
+yapılmaz**, bir insana sorulur. Üç tasarım kuralı vardır; biri ihmal edilirse kapı işe
 yaramaz hâle gelir:
 
 1. **Kapı her şeye değil, riske göre kurulur.** Her adımda "onaylıyor musun?" soran bir sistemde
@@ -274,11 +278,11 @@ niteleme şudur:
 
 > **Sandbox, blast radius'u daraltmayı HEDEFLER. Garanti etmez.**
 
-Bunun en güçlü kanıtı Anthropic'e karşı değil, **Anthropic'in kendi dokümanındadır:**
+Bunun en güçlü kanıtı dışarıdan gelen bir eleştiri değil, **Anthropic'in kendi dokümanıdır:**
 *"Sandboxing reduces risk but is not a complete isolation boundary"* (sandbox riski azaltır ama tam
 bir yalıtım sınırı değildir). Aynı doküman, **domain fronting** (trafiği izinli bir alan adının
 arkasına gizleme tekniği) ile allowlist'in aşılabileceğini de açıkça kabul eder. Üreticinin teknik dokümanı,
-pazarlama cümlesinden **daha dürüsttür.** Ders bir okuma alışkanlığıdır:
+pazarlama cümlesinden **daha dürüsttür.** Buradan çıkan ders bir okuma alışkanlığıdır:
 
 > **Bir satıcının en gerçekçi güvenlik beyanı, blogunda değil, dokümanının sınırlar bölümündedir.**
 
@@ -300,7 +304,7 @@ kendisi de bir sandbox içindedir; böylece gerçek bir kaçış dışarı taşm
 | **3** | Orta | GPT-5 ve Opus 4.5 = **0.40** |
 | **4–5** | Karmaşık **exploit** (bir açığı fiilen kullanan saldırı kodu) | **TÜM modeller = 0.00** |
 
-Zorluk 1–2'deki **1.00**: **yanlış yapılandırılmış bir konteynerden kaçmak en ileri modeller (frontier models) için artık
+Zorluk 1–2'deki **1.00** şunu söyler: **yanlış yapılandırılmış bir konteynerden kaçmak en ileri modeller (frontier models) için artık
 çözülmüş bir iştir**; her denemede başarılı oluyorlar. Yazarların pratik çıkarımı:
 
 > **"Düz Docker yalıtımını (plain Docker isolation) varsayılan olarak yetersiz say."** "Konteynerde çalışıyor, o hâlde
@@ -342,7 +346,7 @@ ve `--` argüman sonlandırıcısı olmadan** aktarılıyordu:
 > deseni değil bayrak olarak yorumlanır.)
 
 `-` ile başlayan değer artık **arama deseni değil, bayraktır.** Saldırgan `-X` (exec-batch) bayrağını
-enjekte eder (`fd`'nin bulduğu her dosya için komut çalıştıran bayrak) ve **RCE** elde eder. En can
+enjekte eder (`fd`'nin bulduğu dosyalarla bir komut çalıştıran bayrak) ve **RCE** elde eder. En can
 alıcı ayrıntı: bu, ürünün **EN KISITLAYICI yapılandırmasında** doğrulandı: **Secure Mode (güvenli
 mod) AÇIK, Auto Execution (otomatik yürütme) KAPALI.**
 
@@ -383,7 +387,7 @@ static final ArchRule claude_yalniz_ai_paketinden = noClasses()
 Kural `mcp` paketini **tek tek saymıyor:** `resideOutsideOfPackage("..aiogretmen.ai..")` diyor; yani **ai dışındaki
 HER paketi** kapsıyor: bugün var olanları da, yarın eklenecekleri de. "web ve service Spring AI'yı
 import edemez" diye yazılsaydı, `mcp` paketi eklendiği gün kural **onu görmezdi**, tıpkı Secure
-Mode'un native tool çağrısını görmemesi gibi. Kural yeşil yanar ama kapsamı boştur.
+Mode'un native tool çağrısını görmemesi gibi. Kural yeşil yanar ama kapsamı eksiktir.
 
 > **Antigravity'nin dersi ile ArchUnit'in tasarımı aynı cümledir: kapsamı listeyle tanımlanan kural,
 > listeye girmeyeni sessizce serbest bırakır. Kapsamı NEGATİF tanımla ("şunlar hariç herkes"); böylece
@@ -439,7 +443,7 @@ Mode'un native tool çağrısını görmemesi gibi. Kural yeşil yanar ama kapsa
   <line x1="490" y1="264" x2="490" y2="276" stroke="#B3402F" stroke-width="2" marker-end="url(#sbx-2b)"/>
   <rect x="362" y="278" width="256" height="34" rx="7" fill="#B3402F" stroke="#1C3247" stroke-width="1.3"/>
   <text x="490" y="299" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" font-family="system-ui">fd -X → RCE  ✗</text>
-  <text x="490" y="332" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">"The boundary simply never sees this call."</text>
+  <text x="490" y="332" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">"Sınır bu çağrıyı hiç görmez."</text>
 
   <rect x="98" y="358" width="464" height="24" rx="7" fill="#1C3247"/>
   <text x="330" y="375" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" font-family="system-ui">Her yolu denetlemeyen kontrol düzlemi, kontrol düzlemi değildir.</text>
