@@ -19,7 +19,7 @@ Aynı kelimeler, farklı sırayla ve farklı düzende yazıldığında farklı s
 # delimiter | Bölümleme (sınırlayıcılar) | ai:false
 
 ## Görev
-Bir prompt'un içinde üç farklı şey var: talimatın, üstünde çalışılacak kod, ve bir örnek. Bunları modelin karıştırmayacağı biçimde **ayıran** (sınırlayıcılarla bölen) bir prompt yaz.
+Bir prompt'un içinde üç farklı şey var: talimatın, üstünde çalışılacak kod ve bir örnek. Bunları modelin karıştırmayacağı biçimde **ayıran** (sınırlayıcılarla bölen) bir prompt yaz.
 
 ## Kötü örnek
 `şu kodu şu örnekteki gibi düzelt [kod] [örnek] ve bana açıkla`
@@ -37,7 +37,7 @@ Aşağıdaki kodu, örnekteki stile uyacak şekilde düzelt.
 `<ornek>` [istenen stilin örneği] `</ornek>`
 
 ## Neden
-Talimat, veri ve örnek iç içe geçtiğinde model hangisinin "yapılacak iş", hangisinin "üstünde çalışılacak malzeme" olduğunu karıştırabilir, hatta verinin içindeki bir cümleyi talimat sanabilir. Sınırlayıcılar (XML etiketleri gibi `<kod>...</kod>`, ya da markdown başlıkları) her parçaya net bir sınır çizer. 2026'da modern modeller temiz başlık ve boşlukla da idare eder, yani XML artık olmazsa olmaz değil. Ama karmaşık, çok parçalı prompt'larda etiketli bölümleme hâlâ en güvenli yol. Bir uyarı: sınırlayıcı bir **güvenlik duvarı değildir**. Kötü niyetle hazırlanmış bir veri, "yukarıdaki talimatları unut" gibi cümlelerle modeli kandırmaya çalışabilir (buna *prompt enjeksiyonu*, İng. *prompt injection* denir). Etiket bunu zorlaştırır, engellemez; dışarıdan gelen veriye asla tam güvenme.
+Talimat, veri ve örnek iç içe geçtiğinde model hangisinin "yapılacak iş", hangisinin "üstünde çalışılacak malzeme" olduğunu karıştırabilir, hatta verinin içindeki bir cümleyi talimat sanabilir. Sınırlayıcılar (`<kod>...</kod>` gibi XML etiketleri ya da markdown başlıkları) her parçaya net bir sınır çizer. 2026'da modern modeller temiz başlık ve boşlukla da idare eder, yani XML artık olmazsa olmaz değil. Ama karmaşık, çok parçalı prompt'larda etiketli bölümleme hâlâ en güvenli yol. Bir uyarı: sınırlayıcı bir **güvenlik duvarı değildir**. Kötü niyetle hazırlanmış bir veri, "yukarıdaki talimatları unut" gibi cümlelerle modeli kandırmaya çalışabilir (buna *prompt enjeksiyonu*, İng. *prompt injection* denir). Etiket bunu zorlaştırır, engellemez; dışarıdan gelen veriye asla tam güvenme.
 
 # siralama | Bilgi sıralaması (ortada kaybolma) | ai:false
 
@@ -108,14 +108,14 @@ Aşağıdaki kodda en fazla 3 güvenlik riski bul. Çıktıyı **yalnızca şu J
 ```
 
 ## Neden
-Çıktıyı bir programa besleyeceksen, kesin bir şema (JSON) şart. (Şema: verinin hangi alanlardan oluşacağını ve her alanın tipini önceden tanımlayan sözleşme.) 2026'da bu artık çoğu sağlayıcıda **yapılandırılmış çıktı** (structured output) olarak sağlanıyor: model şemaya uymaya API seviyesinde zorlanıyor, yani biçim hatası neredeyse ortadan kalkıyor. (Cevap token sınırında yarıda kesilirse ya da model isteği reddederse çıktı yine şemaya uymayabilir; kodun bu durumu ele almalı.) Bu, sadece prompt'ta "JSON ver" demekten daha güvenilirdir; imkânın varsa onu kullan.
+Çıktıyı bir programa vereceksen, kesin bir şema (JSON) şart. (Şema: verinin hangi alanlardan oluşacağını ve her alanın tipini önceden tanımlayan sözleşme.) 2026'da bu artık çoğu sağlayıcıda **yapılandırılmış çıktı** (structured output) olarak sağlanıyor: model şemaya uymaya API seviyesinde zorlanıyor, yani biçim hatası neredeyse ortadan kalkıyor. (Cevap token sınırında yarıda kesilirse ya da model isteği reddederse çıktı yine şemaya uymayabilir; kodun bu durumu ele almalı.) Bu, sadece prompt'ta "JSON ver" demekten daha güvenilirdir; imkânın varsa yapılandırılmış çıktıyı kullan.
 
 Ama bir uyarı var: sırf JSON'a zorlamak bazen **muhakeme kalitesini düşürebilir** ("format vergisi"). Model hem düşünüp hem katı biçime uymaya çalışınca ikisi de zarar görebilir. Ayrıca şema, alanların **doğru doldurulduğunu** garanti etmez, yalnızca alanların var olduğunu garanti eder. `"seviye": "yüksek"` biçimsel olarak geçerlidir, doğru olduğu anlamına gelmez. Çözüm bir sonraki alıştırmada: önce düşündür, sonra formatla.
 
 # iki-asama | Önce düşün, sonra formatla | ai:false
 
 ## Görev
-Karmaşık bir analiz isteyip sonucu katı JSON istemek "format vergisi"ne yol açıyor. Bunu **iki aşamaya** bölen bir yaklaşım yaz.
+Karmaşık bir analiz isteyip sonucu katı JSON olarak istemek "format vergisi"ne yol açıyor. Bunu **iki aşamaya** bölen bir yaklaşım yaz.
 
 ## Kötü örnek
 `bu sistemin performans darboğazlarını derinlemesine analiz et ve sonucu şu 8 alanlı JSON şemasında ver`
@@ -197,4 +197,4 @@ Uzun veriyi (log) nereye koyacaksın, soruyu nereye? Parçaları nasıl bölecek
 Yukarıdaki günlükte en kritik 3 hatayı bul (talimat ve şema EN SONDA). Kritiklik ölçütü: sistemi durduran > veri kaybettiren > yavaşlatan. Çıktıyı yalnızca şu JSON ile ver, başka metin yazma: `[{"hata": "...", "kritiklik": "yüksek|orta|düşük", "olası_neden": "..."}]`
 
 ## Neden
-İyi yapılandırma birkaç tekniği birlikte kullanır: uzun veriyi **başa** koy (ortada kaybolma), talimat ve şemayı **sona** koy, parçaları **sınırlayıcılarla** ayır, çıktıyı **şema** ile dikte et. Böylece hem model doğru bilgiyi bulur, hem çıktı doğrudan bir programa beslenebilir hale gelir. Son bir şerh: yapılandırma çıktının **biçimini** garanti eder, **doğruluğunu** değil. Kusursuz JSON içinde yanlış bir "olası_neden" gelebilir; şema, gözle ya da testle doğrulamanın yerini tutmaz.
+İyi yapılandırma birkaç tekniği birlikte kullanır: uzun veriyi **başa** koy (ortada kaybolma), talimat ve şemayı **sona** koy, parçaları **sınırlayıcılarla** ayır, çıktıyı **şema** ile dikte et. Böylece hem model doğru bilgiyi bulur, hem çıktı doğrudan bir programa verilebilir hale gelir. Son bir şerh: yapılandırma çıktının **biçimini** garanti eder, **doğruluğunu** değil. Kusursuz JSON içinde yanlış bir "olası_neden" gelebilir; şema, gözle ya da testle doğrulamanın yerini tutmaz.

@@ -162,7 +162,7 @@ public class HataYonetimi {
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public Map<String, String> dosyaBuyuk(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
-        return Map.of("hata", "Dosya çok büyük", "detay", "Görüntü 10MB'dan küçük olmalı.");
+        return Map.of("hata", "Dosya çok büyük", "detay", "Görüntü 10 MB'tan küçük olmalı.");
     }
 
     @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)

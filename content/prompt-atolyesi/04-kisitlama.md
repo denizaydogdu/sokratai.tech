@@ -12,7 +12,7 @@ Model neyi yapacağını bilmek kadar, **nerede duracağını** da bilmelidir. B
 
 - **Kapsam** (İng. *scope*): bir isteğin sınırları, yani nereye dokunulacağı ve nereye dokunulmayacağı.
 - **Kabul kriteri** (İng. *acceptance criteria*): çıktının "kabul edilebilir" sayılması için karşılaması gereken, önceden yazılmış maddeler.
-- **Aşırı-tetikleme** (İng. *overtrigger*): modelin gereğinden fazla iş yapması: gereksiz dosya okuması, gereksiz araç çağırması, küçük bir işi büyütmesi.
+- **Aşırı-tetikleme** (İng. *overtrigger*): modelin gereğinden fazla iş yapması (gereksiz dosya okuması, gereksiz araç çağırması, küçük bir işi büyütmesi).
 - **Üretim** (İng. *production*): yazılımın gerçek kullanıcılara hizmet verdiği canlı ortam. Buradaki hata gerçek zarar üretir.
 
 # kapsam-sinir | Kapsam sınırı | ai:false
@@ -117,7 +117,7 @@ Uzunluk ve ton söylenmezse model kendi varsayımına göre yazar: sen kısa ve 
 # oncelik-ver | Çakışan kısıtlara öncelik ver | ai:false
 
 ## Görev
-Bir işte gerçekten gerekli iki kısıt çakışabilir (ör. güvenlik ile hız). Bunları yasaklamak yerine, çakıştığında **hangisinin kazanacağını** söyleyen bir prompt yaz.
+Bir işte gerçekten gerekli iki kısıt çakışabilir (ör. güvenlik ile hız). Birinden vazgeçmek yerine, çakıştıklarında **hangisinin kazanacağını** söyleyen bir prompt yaz.
 
 ## Kötü örnek
 `hem çok güvenli hem çok hızlı olsun`
@@ -129,18 +129,18 @@ Bir işte gerçekten gerekli iki kısıt çakışabilir (ör. güvenlik ile hız
 Bu doğrulama fonksiyonunu yaz. **Öncelik sırası (çakışırsa üstteki kazanır):** 1. güvenlik (hiçbir geçersiz girdi geçmesin), 2. okunabilirlik, 3. performans. Yani okunabilirlik ile güvenlik çakışırsa güvenliği seç; performans için okunabilirliği feda etme.
 
 ## Neden
-Bazen iki kısıt aynı anda gerçekten gereklidir ve zaman zaman çakışırlar. Bu bir çelişki değil, gerçek bir ödünleşimdir. Model bunu tek başına çözerken hangisini feda edeceğini tahmin eder ve yanlış tahmin edebilir. Çözüm, kısıtları yasaklamak değil, onlara bir **öncelik sırası** vermektir: "çakışırsa üstteki kazanır." Böylece model kararı senin değer sıralamana göre verir, kendi varsayımına göre değil. Bu, çelişkiyi çözmenin olgun halidir. Sınırı: sıralama, gerçekten çakışan kısıtlar içindir. Aslında **çelişkili** olan ("kısa ol ama her detayı yaz") bir istekte öncelik vermek sorunu gizler; orada yapılacak şey isteği düzeltmektir (bkz. "Anti-Pattern'ler" bölümü, `celiski`).
+Bazen iki kısıt aynı anda gerçekten gereklidir ve zaman zaman çakışırlar. Bu bir çelişki değil, gerçek bir ödünleşimdir. Model bunu tek başına çözerken hangisini feda edeceğini tahmin eder ve yanlış tahmin edebilir. Çözüm, kısıtlardan birini atmak değil, onlara bir **öncelik sırası** vermektir: "çakışırsa üstteki kazanır." Böylece model kararı senin değer sıralamana göre verir, kendi varsayımına göre değil. Bu, çelişkiyi çözmenin olgun halidir. Sınırı: sıralama, gerçekten çakışan kısıtlar içindir. Aslında **çelişkili** olan ("kısa ol ama her detayı yaz") bir istekte öncelik vermek sorunu gizler; orada yapılacak şey isteği düzeltmektir (bkz. "Anti-Pattern'ler" bölümü, `celiski`).
 
 # given-when-then | Verilen / olduğunda / o zaman (Given/When/Then) | ai:false
 
 ## Görev
-Bir kod ajanına "şifre sıfırlama bağlantısı" özelliğini veriyorsun. Görev tarifine, hem ajanın hem senin aynı biçimde denetleyebileceğiniz kabul kriterlerini **Verilen / Olduğunda / O zaman** (İng. *Given/When/Then*) kalıbıyla yaz.
+Bir kod ajanına "şifre sıfırlama bağlantısı" özelliğini görev olarak veriyorsun. Görev tarifine, hem ajanın hem senin aynı biçimde denetleyebileceğiniz kabul kriterlerini **Verilen / Olduğunda / O zaman** (İng. *Given/When/Then*) kalıbıyla yaz.
 
 ## Kötü örnek
 `şifre sıfırlama özelliğini ekle. güvenli olsun, süresi dolan linkler çalışmasın, kullanıcı dostu olsun.`
 
 ## İpucu
-"Güvenli olsun", "kullanıcı dostu olsun" ölçülemez. Her kriteri üç parçaya böl: başlangıç durumu (Verilen), eylem (Olduğunda), gözlenebilir sonuç (O zaman). Yalnız mutlu yolu değil, sınırları ve kötüye kullanımı da yaz.
+"Güvenli olsun", "kullanıcı dostu olsun" ölçülemez. Her kriteri üç parçaya böl: başlangıç durumu (Verilen), eylem (Olduğunda), gözlenebilir sonuç (O zaman). Yalnız sorunsuz akışı değil, sınırları ve kötüye kullanımı da yaz.
 
 ## İdeal çözüm
 Şifre sıfırlama akışını ekle. Kabul kriterleri:
@@ -162,10 +162,10 @@ Kabul kriteri alıştırmasında "bitti"yi önceden tanımladın. Verilen/Olduğ
 Öğrendiğin kısıtlama tekniklerini birleştir. Senaryo: bir yapay zekâ ajanına, üretimdeki (production: gerçek kullanıcılara hizmet veren canlı ortam) bir hatayı düzeltecek küçük ve güvenli bir yama (İng. *patch*: küçük düzeltme) yazdırmak istiyorsun; risk düşük olmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
-Kapsamı daralt (yalnızca bu hata), kabul kriteri koy (ne "bitti" sayılır), uydurmayı engelle (emin değilsen sor), ve bunu sakin, net bir dille yaz; bağırma.
+Kapsamı daralt (yalnızca bu hata), kabul kriteri koy (ne "bitti" sayılır), uydurmayı engelle (emin değilsen sor) ve bunu sakin, net bir dille yaz; bağırma.
 
 ## İdeal çözüm
 Üretimde şu hata var: `[hata özeti]`. **Yalnızca bu hatayı** gideren en küçük yamayı yaz. Kabul kriterleri: (1) mevcut davranışın geri kalanını değiştirme, (2) yeni bağımlılık ekleme, (3) düzeltme tek dosyada kalsın. Hatanın kök nedeninden emin değilsen, yama önermeden önce hangi bilginin (log, girdi, şema) gerektiğini söyle. Değişikliğin neden güvenli olduğunu tek cümleyle gerekçelendir.
 
 ## Neden
-İyi kısıtlama birkaç sınırı birlikte kurar: kapsamı daraltır (yalnızca bu hata, tek dosya), "bitti"yi tanımlar (kabul kriterleri), uydurmayı engeller (emin değilsen sor), ve bunu aşırı-emir diline düşmeden sakin ve net yazar. Özellikle riskli işlerde (üretim yaması), modeli neyi yapmayacağı konusunda sınırlamak, ne yapacağını söylemek kadar hayatidir. Son söz: hiçbir prompt kısıtı bir **güvence** değildir. Model kısıtı çiğneyebilir; üretime giden bir değişikliği daima testle ve insan gözüyle doğrula. Prompt kısıtları hata olasılığını düşürür, sıfırlamaz.
+İyi kısıtlama birkaç sınırı birlikte kurar: kapsamı daraltır (yalnızca bu hata, tek dosya), "bitti"yi tanımlar (kabul kriterleri), uydurmayı engeller (emin değilsen sor) ve bunu aşırı-emir diline düşmeden sakin ve net yazar. Özellikle riskli işlerde (üretim yaması), modeli neyi yapmayacağı konusunda sınırlamak, ne yapacağını söylemek kadar hayatidir. Son söz: hiçbir prompt kısıtı bir **güvence** değildir. Model kısıtı çiğneyebilir; üretime giden bir değişikliği daima testle ve insan gözüyle doğrula. Prompt kısıtları hata olasılığını düşürür, sıfırlamaz.

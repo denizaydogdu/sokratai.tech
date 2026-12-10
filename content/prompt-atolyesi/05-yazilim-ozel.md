@@ -6,7 +6,7 @@ aciklama: Kod yazdırma, ajan yönetimi ve mimari bağlamında prompt yazma. Bu 
 
 ### Bu bölümde ne öğreneceksin?
 
-Buraya kadarki teknikler her işte geçerliydi. Bu bölüm yalnızca yazılım işine özgü: kod yazan bir yapay zekâ ajanını nasıl yöneteceğin. Ajanın projenin kurallarına uymasını sağlamayı, ona reçete yerine sözleşme vermeyi, değişikliği gerçekten uygulattırmayı ve kapsamı dar tutmayı öğreneceksin.
+Buraya kadarki teknikler her işte geçerliydi. Bu bölüm yalnızca yazılım işine özgü: kod yazan bir yapay zekâ ajanını nasıl yöneteceğin. Ajanın projenin kurallarına uymasını sağlamayı, ona reçete yerine sözleşme vermeyi, değişikliği gerçekten uygulatmayı ve kapsamı dar tutmayı öğreneceksin.
 
 **Bu bölümün yeni terimleri:**
 
@@ -36,7 +36,7 @@ Muğlak "iyi/temiz" kuralları ajanı yönlendirmez. Kural spesifik olsun ve mü
 ```
 
 ## Neden
-2026'da AGENTS.md (ve Claude Code için CLAUDE.md) kod ajanları için **yaygın bir standart** oldu: ajan her oturumda bu dosyayı okur ve kurallara uymaya çalışır. İyi bir talimat dosyasının üç kuralı var: **kısa tut** (uzun dosya dikkati dağıtır), **kural başına bir örnek koy** ("göster, anlatma"), ve **yalnızca varsayılandan sapan kuralları yaz** (ajanın zaten bildiği genel şeyleri değil). "İyi kod yaz" bir kural değil; "servis değişikliğine aynı PR'da (pull request: değişikliği ekibin onayına sunma isteği) test ekle" bir kuraldır.
+2026'da AGENTS.md (ve Claude Code için CLAUDE.md) kod ajanları için **yaygın bir standart** oldu: ajan her oturumda bu dosyayı okur ve kurallara uymaya çalışır. İyi bir talimat dosyasının üç kuralı var: **kısa tut** (uzun dosya dikkati dağıtır), **kural başına bir örnek koy** ("göster, anlatma") ve **yalnızca varsayılandan sapan kuralları yaz** (ajanın zaten bildiği genel şeyleri değil). "İyi kod yaz" bir kural değil; "servis değişikliğine aynı PR'da (pull request: değişikliği ekibin onayına sunma isteği) test ekle" bir kuraldır.
 
 Şerh: bu dosya bir garanti değil, bir yönlendirmedir. Ajan kuralı kaçırabilir, özellikle dosya uzadıkça. Gerçekten uyulması şart olan kuralları **makineye zorlatmalısın**: derleme, test, mimari kuralı denetleyen otomatik kontroller. Talimat dosyası niyeti taşır; kapıyı kod tutar.
 
@@ -49,13 +49,13 @@ Modele adım adım reçete vermek yerine, **hedefi, kısıtları ve beklenen ç�
 `önce ContractRepo class'ı aç, sonra findById metodu ekle, sonra Optional dön, sonra test yaz, sonra...`
 
 ## İpucu
-Her ara adımı yazmak modeli boğar ve senin işini artırır. Ne istediğini (hedef), sınırları (kısıt) ve nasıl teslim edileceğini (çıktı) söyle; nasılını modele bırak.
+Her ara adımı yazmak modeli boğar ve senin işini artırır. Ne istediğini (hedef), sınırları (kısıt) ve nasıl teslim edileceğini (çıktı) söyle; nasıl yapılacağını modele bırak.
 
 ## İdeal çözüm
 **Hedef:** Sözleşmeleri kimliğine (id) göre getiren bir depo (İng. *repository*: veriye erişimden sorumlu katman) ekle. **Kısıtlar:** mevcut katman yönüne uy (repo yalnızca types'a bağlı), bulunamayan kimlikte boş Optional dön, yeni bağımlılık ekleme. **Çıktı:** repo arayüzü + implementasyon + bir birim testi. Ara adımları bana sormana gerek yok; bu sözleşmeye uyduğun sürece uygulama detayı sana ait.
 
 ## Neden
-Modern, düşünen modeller detayı doldurmakta iyidir. Onlara her ara adımı dikte etmek (mikro-yönetim) hem zaman kaybıdır hem de modelin kendi iyi çözümünü bulmasını engeller. 2026 önerisi **spesifikasyona dayalı** (spec-driven) çalışmak: net bir hedef, güçlü kısıtlar, açık bir çıktı sözleşmesi ver; "nasıl"ı modele bırak. Sen sonucu **sözleşmeye göre** denetlersin. Bu, "önce planla" ile birleşir: büyük işte önce planı onaylat, sonra sözleşmeyle serbest bırak.
+Düşünen modern modeller ayrıntıyı doldurmakta başarılıdır. Onlara her ara adımı dikte etmek (mikro-yönetim) hem zaman kaybıdır hem de modelin kendi iyi çözümünü bulmasını engeller. 2026'da önerilen yol **spesifikasyona dayalı** (spec-driven) çalışmaktır: net bir hedef, güçlü kısıtlar, açık bir çıktı sözleşmesi ver; "nasıl"ı modele bırak. Sen sonucu **sözleşmeye göre** denetlersin. Bu, "önce planla" ile birleşir: büyük işte önce planı onaylat, sonra sözleşmeyle serbest bırak.
 
 Ne zaman ters teper: hedef gerçekten belirsizse ya da doğru çözüm senin bildiğin ama modelin göremeyeceği bir yerel kısıta bağlıysa, serbest bırakmak yanlış yöne hızlı gitmek olur. Böyle durumlarda önce planı gör, sonra serbest bırak.
 
@@ -125,14 +125,14 @@ Aşağıdaki değişikliği incele ve **yalnızca gerçek sorunları** raporla, 
 ```
 
 ## Neden
-"Bu iyi mi?" muğlak sorusu, modeli rastgele ve genelde yüzeysel yorumlar dökmeye iter; model olmayan sorunları bile "bulur". İnceleme eksenlerini (doğruluk, güvenlik, desen uyumu) ve çıktı biçimini (dosya:satır, tek cümle, düzeltme) sen belirlersen, model odaklanır. "Sorun yoksa temiz de, uydurma" izni, gereksiz gürültüyü keser. İyi bir review prompt'u, aslında bir rubrik + uydurma-önleyici kısıtın birleşimidir.
+"Bu iyi mi?" muğlak sorusu, modeli rastgele ve genelde yüzeysel yorumlar dökmeye iter; model olmayan sorunları bile "bulur". İnceleme eksenlerini (doğruluk, güvenlik, desen uyumu) ve çıktı biçimini (dosya:satır, tek cümle, düzeltme) sen belirlersen, model odaklanır. "Sorun yoksa temiz de, uydurma" izni, gereksiz gürültüyü keser. İyi bir review prompt'u, aslında bir rubrik + uydurmayı önleyen kısıtın birleşimidir.
 
 Dikkat edilecek bir ödünleşim (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) de var: "yalnızca gerçek sorunları raporla" gibi bir süzgeç, yeni modellerde **fazla iyi** çalışıyor. Model, emin olmadığı gerçek bir hatayı da eleyip susabilir. Kapsamlı tarama istiyorsan tersini söyle: "emin olmadıklarını da bildir, her bulguya güven düzeyi (yüksek/orta/düşük) ekle". Eleme işini sonra sen yap.
 
 # llm-dostu-hata | LLM-dostu hata mesajı | ai:false
 
 ## Görev
-Bir kod ajanının okuyup **kendi başına düzeltebileceği** bir hata mesajı yazmasını iste. Yani mesaj, bir yapay zekânın kök nedene ulaşmasına yetecek bağlamı taşısın. (LLM = büyük dil modeli, bu atölyede kısaca "model" dediğimiz şey.)
+Modelden, bir kod ajanının okuyup **kendi başına düzeltebileceği** bir hata mesajı yazmasını iste. Yani mesaj, bir yapay zekânın kök nedene ulaşmasına yetecek bağlamı taşısın. (LLM = büyük dil modeli, bu atölyede kısaca "model" dediğimiz şey.)
 
 ## Kötü örnek
 `throw new Exception("Hata");`  ← ajan bununla ne yapsın?
@@ -196,7 +196,7 @@ garanti eden bir prompt yaz. Senaryo: doğrulama fonksiyonunda boş e-posta çö
 `validator'daki boş email bug'ını düzelt, bu arada kodu da genel olarak toparlayabilirsin`
 
 ## İpucu
-"Bu arada toparla" daveti, ajanı istenmeyen elden-geçirmeye (İng. *drive-by refactoring*) iter: yorumlar
+"Bu arada toparla" daveti, ajanı istenmeyen elden geçirmeye (İng. *drive-by refactoring*) iter: yorumlar
 değişir, istenmeyen doğrulamalar eklenir, değişiklik yığını şişer. Kapsamı SEN çiz; ilgisiz bulgular için ayrı
 bir kanal tanımla.
 
@@ -314,7 +314,7 @@ Sözleşme önce (İng. *contract-first*) yaklaşımında doğruluk kaynağı, k
 # once-kirmizi-test | Hatayı önce kırmızı testle kanıtlat | ai:false
 
 ## Görev
-Kullanıcılar, ayın son gecesi verilen siparişlerin aylık raporda bir sonraki aya düştüğünü bildiriyor. Bir ajana bu hatayı düzelttir; ama önce hatanın gerçekten var olduğunu bir testle kanıtlatarak.
+Kullanıcılar, ayın son gecesi verilen siparişlerin aylık raporda bir sonraki aya düştüğünü bildiriyor. Bir ajana bu hatayı düzelttir, ama önce hatanın gerçekten var olduğunu bir testle kanıtlat.
 
 ## Kötü örnek
 `rapordaki ay sonu bug'ını düzelt, testler geçsin`
@@ -341,12 +341,12 @@ Hata raporuna ilk refleks kodu açıp düzeltmektir. Ajanda bu refleks daha gü�
 Öğrendiklerini birleştir. Senaryo: bir kod ajanına, mevcut bir servise yeni bir metot ekletmek istiyorsun. Değişiklik projenin kurallarına uygun, test edilmiş ve doğrudan uygulanmış olmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
-Hedef+kısıt+çıktı sözleşmesi ver (spec-driven), emir kipi kullan (uygula, öner değil), davranışı testle tanımla, ve projenin talimat dosyasındaki kurala (test ekle) uymasını iste.
+Hedef+kısıt+çıktı sözleşmesi ver (spec-driven), emir kipi kullan (uygula, öner değil), davranışı testle tanımla ve projenin talimat dosyasındaki kurala (test ekle) uymasını iste.
 
 ## İdeal çözüm
 **Hedef:** `RaporService`'e, bir haftanın tamamlanma yüzdesini dönen bir metot ekle. **Kısıtlar:** mevcut katman yönüne uy, yeni bağımlılık ekleme, imzayı `int haftaYuzdesi(int haftaNo)` yap. **Çıktı sözleşmesi:** metot + aynı PR'da davranışını doğrulayan bir birim testi (boş hafta → 0, tam hafta → 100). Değişikliği **doğrudan uygula**, sonra testi çalıştır. Ara adımları sormana gerek yok.
 
 ## Neden
-Gerçek kod işinde teknikler birlikte çalışır: spec-driven ile hedefi/kısıtı/çıktıyı verirsin (mikro-yönetmeden), emir kipiyle uygulatırsın (öneri değil), testle davranışı kesinleştirirsin, ve projenin talimat dosyasındaki kurallara (test ekle, katmana uy) uymasını istersin. Bu birleşim, kod ajanını güvenle yönetmenin özüdür; programda öğrendiğin ajan yönetimi ilkelerinin prompt seviyesindeki karşılığıdır.
+Gerçek kod işinde teknikler birlikte çalışır: spec-driven ile hedefi/kısıtı/çıktıyı verirsin (mikro-yönetmeden), emir kipiyle uygulatırsın (öneri değil), testle davranışı kesinleştirirsin ve projenin talimat dosyasındaki kurallara (test ekle, katmana uy) uymasını istersin. Bu birleşim, kod ajanını güvenle yönetmenin özüdür; programda öğrendiğin ajan yönetimi ilkelerinin prompt seviyesindeki karşılığıdır.
 
 Son hatırlatma: bu kalıp iyi bir varsayılan, evrensel bir reçete değil. Keşif işinde (henüz ne istediğini bilmiyorsun) sözleşme yazamazsın; orada önce konuşup öğrenirsin. Kalıbı, **hedefin net olduğu** işlerde kullan.

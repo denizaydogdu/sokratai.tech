@@ -71,7 +71,7 @@ public class KitapController {
             throw new IllegalArgumentException("görüntü zorunlu");
         }
         if (goruntu.getSize() > MAX_GORUNTU_BOYUT) {
-            throw new IllegalArgumentException("Görüntü 10MB'dan büyük olamaz");
+            throw new IllegalArgumentException("Görüntü 10 MB'tan büyük olamaz.");
         }
         String mime = goruntu.getContentType();
         if (mime == null || !IZINLI_MIME.contains(mime)) {

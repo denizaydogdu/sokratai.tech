@@ -81,7 +81,7 @@ Rol (persona), modele bir **bakış açısı ve derinlik seviyesi** verir. "Kıd
 # format | Çıktı formatını belirtme | ai:false
 
 ## Görev
-Bir kod tabanındaki üç ayrı güvenlik riskini modele buldurup, sonucu **doğrudan işine yarayacak bir biçimde** almak istiyorsun. Çıktı formatını dikte eden bir prompt yaz.
+Bir kod tabanındaki en fazla üç güvenlik riskini modele buldurup, sonucu **doğrudan işine yarayacak bir biçimde** almak istiyorsun. Çıktı formatını dikte eden bir prompt yaz.
 
 ## Kötü örnek
 `bu koddaki güvenlik açıklarını bul`
@@ -97,7 +97,7 @@ Aşağıdaki kodda en fazla 3 güvenlik riski bul. Her biri için **şu üç sü
 ```
 
 ## Neden
-Model ne isterse o biçimde cevap verir; biçimi sen söylemezsen model seçer ve genelde uzun, dağınık bir düzyazı yazar. Çıktı formatını dikte etmek iki işe yarar: cevabı **doğrudan kullanılabilir** kılar (kopyala-yapıştır, tabloya dök) ve modeli **disipline eder** (üç satırlık tablo istedin, roman yazamaz). "Tablo dışında açıklama yazma" gibi bir sınır, gevezeliği keser. Bedeli de var: zor bir muhakemeyi (akıl yürütmeyi) çok katı bir biçime sıkıştırmak, düşünme kalitesini düşürebilir. "Format vergisi" denen bu tuzağı ve çözümünü "Yapılandırma" bölümünde göreceksin (`iki-asama`).
+Model, ne istersen o biçimde cevap verir; biçimi sen söylemezsen model seçer ve genelde uzun, dağınık bir düzyazı yazar. Çıktı formatını dikte etmek iki işe yarar: cevabı **doğrudan kullanılabilir** kılar (kopyala-yapıştır, tabloya dök) ve modeli **disipline eder** (üç satırlık tablo istedin, roman yazamaz). "Tablo dışında açıklama yazma" gibi bir sınır, gevezeliği keser. Bedeli de var: zor bir muhakemeyi (akıl yürütmeyi) çok katı bir biçime sıkıştırmak, düşünme kalitesini düşürebilir. "Format vergisi" denen bu tuzağı ve çözümünü "Yapılandırma" bölümünde göreceksin (`iki-asama`).
 
 # negatif | "Ne yapma": negatif kısıt | ai:false
 
@@ -129,7 +129,7 @@ Ajanın, commit mesajlarını senin ekibinin tam istediği tarzda yazmasını is
 `commit mesajı yaz`
 
 ## İpucu
-Tarzı kelimelerle tarif etmek zordur; bir-iki örnek göstermek çoğu zaman tarif etmekten daha nettir. Modele istediğin biçimin örneklerini ver.
+Tarzı kelimelerle tarif etmek zordur; bir iki örnek göstermek çoğu zaman tarif etmekten daha nettir. Modele istediğin biçimin örneklerini ver.
 
 ## İdeal çözüm
 Aşağıdaki değişiklik için bir commit mesajı yaz. Tarz **şu örneklerdeki gibi** olsun (tek satır, emir kipi, başta köşeli parantezli etiket):

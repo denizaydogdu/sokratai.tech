@@ -29,12 +29,12 @@ Aşağıdaki metodun **okunabilirliğini** artır: değişken adlarını anlaml�
 ```
 
 ## Neden
-"Daha iyi yap" prompt'unun sorunu, "iyi"nin **kime göre** belirsiz olması. Model bir eksen seçmek zorunda kalır: sen okunabilirlik isterken belki performansı optimize eder. Belirsizliğin panzehiri **ölçülebilir eksen**dir: "okunabilirlik", "15 satırın altı", "erken dönüş". Model artık tahmin etmez; senin tanımladığın hedefe koşar. Karşı uç da var: her şeyi milimetrik tarif etmek modeli bir yazıcıya indirger; net olmak, mikro-yönetmek demek değil. Ölçülebilir **hedefi** ver, uygulama detayını modele bırak.
+"Daha iyi yap" prompt'unun sorunu, "iyi"nin **kime göre** iyi olduğunun belirsiz olmasıdır. Model bir eksen seçmek zorunda kalır: sen okunabilirlik isterken belki performansı optimize eder. Belirsizliğin panzehiri **ölçülebilir eksen**dir: "okunabilirlik", "15 satırın altı", "erken dönüş". Model artık tahmin etmez; senin tanımladığın hedefe koşar. Karşı uç da var: her şeyi milimetrik tarif etmek modeli bir yazıcıya indirger; net olmak, mikro-yönetmek demek değil. Ölçülebilir **hedefi** ver, uygulama detayını modele bırak.
 
 # asiri-yukleme | Aşırı yükleme | ai:false
 
 ## Görev
-Aşağıdaki prompt tek seferde çok fazla iş istiyor. Onu, modelin gerçekten iyi yapabileceği hale getir.
+Aşağıdaki prompt tek seferde çok fazla iş istiyor. Onu, modelin gerçekten iyi yapabileceği bir isteğe dönüştür.
 
 ## Kötü örnek
 `bu projeyi analiz et, tüm hataları bul, mimariyi baştan tasarla, testleri yaz, dokümantasyonu oluştur ve deployment planı çıkar`
@@ -130,7 +130,7 @@ Bir ajanla çalışıyorsun ve aynı yerde takıldın: ajan bir değişiklik yap
 `yine hata verdi: [hata mesajı] düzelt`
 
 ## İpucu
-Aynı yaklaşım iki üç denemede tutmadıysa bir deneme daha aynı yerde dönmek demektir. Ajanı düzeltmeye değil, durup teşhis koymaya yönlendir: ne denendi, neden tutmadı, kök neden ne olabilir? Gerekirse yeni bir oturumda, kısa bir özetle baştan başla.
+Aynı yaklaşım iki üç denemede tutmadıysa bir deneme daha yapmak aynı yerde dönmek demektir. Ajanı düzeltmeye değil, durup teşhis koymaya yönlendir: ne denendi, neden tutmadı, kök neden ne olabilir? Gerekirse yeni bir oturumda, kısa bir özetle baştan başla.
 
 ## İdeal çözüm
 Dur, kodu şimdilik değiştirme. Son üç denemede aynı testi düzeltmeye çalıştık ve her seferinde başka bir hata çıktı. Bu, yanlış yerde aradığımızı gösteriyor.

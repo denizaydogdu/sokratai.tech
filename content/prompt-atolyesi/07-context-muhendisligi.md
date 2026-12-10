@@ -10,12 +10,12 @@ aciklama: Prompt'un ötesi. 2026'da odak kaydı: mesele iyi tek bir cümle yazma
 
 **Bu bölümün yeni terimleri:**
 
-- **Bağlam penceresi** (İng. *context window*; hatırlatma): modelin tek seferde görebildiği toplam token miktarı. 2026'da bazı modellerde bir milyon token ve üstüne çıkabiliyor; ama "sığıyor" ile "iyi kullanılıyor" aynı şey değil.
+- **Bağlam penceresi** (İng. *context window*; hatırlatma): modelin tek seferde görebildiği toplam token miktarı. 2026'da bazı modellerde bir milyon token'a ve üstüne çıkabiliyor; ama "sığıyor" ile "iyi kullanılıyor" aynı şey değil.
 - **Token bütçesi**: bir çağrıda bağlam penceresine neyi koyup neyi koymayacağının bilinçli kararı. Her token para, gecikme ve dikkat demek.
 - **Sistem talimatı** (İng. *system prompt*): her çağrıda en başta duran, modelin rolünü ve sınırlarını belirleyen sabit metin.
 - **RAG** (İng. *retrieval-augmented generation*, getirmeli üretim): soruya cevap vermeden önce bir arama yapıp bulunan belge parçalarını prompt'a koyma yöntemi. Model böylece kendi bilmediği, sana ait bilgiyle konuşabilir.
 - **Sıkıştırma** (İng. *compaction*): uzun konuşma geçmişini bir özete indirip ayrıntıyı atmak. Geçmişin **özü kalır**.
-- **Sıfırlama** (İng. *reset*): oturumu tümüyle kapatıp temiz bir bağlamla yeniden başlamak. Geçmişten **hiçbir şey kalmaz**, taşımak istediğini elinle taşırsın.
+- **Sıfırlama** (İng. *reset*): oturumu tümüyle kapatıp temiz bir bağlamla yeniden başlamak. Geçmişten **hiçbir şey kalmaz**, taşımak istediğini elle taşırsın.
 - **Bağlam zehirlenmesi**: yanlış ya da alakasız bilginin bağlama girip modelin sonraki tüm cevaplarını bozması.
 
 # baglam-butcesi | Bağlam bütçesi | ai:false
@@ -27,7 +27,7 @@ Bir ajana uzun bir görev verirken, bağlam penceresine (modelin tek seferde gö
 `işte tüm proje [40 dosyanın tamamını yapıştır], şu hatayı düzelt`
 
 ## İpucu
-Bağlam penceresi sonsuz değil ve doldurmak bedava değil: doldurdukça hem maliyet hem "ortada kaybolma" riski artar. Modele HER ŞEYİ değil, işe YARAYANI ver.
+Bağlam penceresi sonsuz değil ve onu doldurmak bedava değil: doldurdukça hem maliyet hem "ortada kaybolma" riski artar. Modele HER ŞEYİ değil, işe YARAYANI ver.
 
 ## İdeal çözüm
 Şu hatayı düzelteceğiz: `[hata]`. Önce **hangi dosyalara ihtiyacın olduğunu söyle**; ben sadece onları vereceğim. Tahmininle başla: hata mesajındaki sınıf + onun doğrudan bağımlılıkları. Gereksiz dosyayı isteme; bağlamı dar ve ilgili tut.
@@ -132,7 +132,7 @@ Ama eleme **senin** yargına dayanır ve yanılabilirsin: hatanın gerçek neden
 # baglam-hijyeni | Bağlam hijyeni | ai:false
 
 ## Görev
-Uzun bir ajan oturumunda, konu değiştiğinde ya da bir alt-görev bittiğinde bağlamı **temiz tutan** bir yaklaşım yaz.
+Uzun bir ajan oturumunda, konu değiştiğinde ya da bir alt görev bittiğinde bağlamı **temiz tutan** bir yaklaşım yaz.
 
 ## Kötü örnek
 (Bir görevi bitirip, aynı şişmiş oturumda hiç temizlemeden yeni ve alakasız bir göreve geçmek)
@@ -141,17 +141,17 @@ Uzun bir ajan oturumunda, konu değiştiğinde ya da bir alt-görev bittiğinde 
 Biten bir işin ayrıntıları, yeni işe taşındığında gürültüdür ve modeli önceki bağlamla karıştırır. Yeni göreve temiz başla.
 
 ## İdeal çözüm
-İlk görevi bitirdik. **Yeni ve ayrı bir göreve geçiyoruz; önceki görevin ayrıntılarını unut.** Sadece taşınması gereken tek şey şu sonuç: `[önceki görevin tek satırlık çıktısı]`. Yeni görev: `[yeni görev]`. Temiz başla.
+İlk görevi bitirdik. **Yeni ve ayrı bir göreve geçiyoruz; önceki görevin ayrıntılarını unut.** Taşınması gereken tek şey şu sonuç: `[önceki görevin tek satırlık çıktısı]`. Yeni görev: `[yeni görev]`. Temiz başla.
 
 ## Neden
-"Bağlam hijyeni", bir oturum boyunca bağlamı **bilinçli olarak temiz tutmaktır**. Biten bir alt-görevin tüm ayrıntısını yeni bir göreve taşımak, modeli iki iş arasında karıştırır (önceki görevin varsayımlarını yenisine sızdırır) ve pencereyi gereksiz doldurur. Disiplin: bir iş bitince yalnızca **taşınması gereken sonucu** al, gerisini bırak. Bu, uzun ajan oturumlarında modelin yavaş yavaş konudan sapmasını (İng. *drift*) ve kalitenin zamanla düşmesini önler.
+"Bağlam hijyeni", bir oturum boyunca bağlamı **bilinçli olarak temiz tutmaktır**. Biten bir alt görevin tüm ayrıntısını yeni bir göreve taşımak, modeli iki iş arasında karıştırır (önceki görevin varsayımlarını yenisine sızdırır) ve pencereyi gereksiz doldurur. Disiplin: bir iş bitince yalnızca **taşınması gereken sonucu** al, gerisini bırak. Bu, uzun ajan oturumlarında modelin yavaş yavaş konudan sapmasını (İng. *drift*) ve kalitenin zamanla düşmesini önler.
 
 Önemli ayrıntı: prompt içinde "önceki görevi unut" demek, geçmişi **gerçekten silmez**. Metin hâlâ bağlamdadır; model yalnızca onu görmezden gelmeye yönlendirilir. Gerçek temizlik için oturumu sıfırlaman (yeni oturum açman) gerekir. Konu tamamen değişiyorsa sıfırlama, unutma talimatından her zaman daha güvenilirdir.
 
 # context-birlestir | Bağlam mühendisliğini birleştir | ai:true
 
 ## Görev
-Öğrendiğin bağlam mühendisliği tekniklerini birleştir. Senaryo: bir RAG-tabanlı destek ajanı kuruyorsun; kullanıcı sorusu geliyor, sen belge getiriyorsun, ajanın bir de araç erişimi var. Modele verilecek bağlamı baştan sona tasarlayan bir yaklaşım yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
+Öğrendiğin bağlam mühendisliği tekniklerini birleştir. Senaryo: bir RAG tabanlı destek ajanı kuruyorsun; kullanıcı sorusu geliyor, sen belge getiriyorsun, ajanın bir de araç erişimi var. Modele verilecek bağlamı baştan sona tasarlayan bir yaklaşım yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
 Bağlam bütçesini düşün (ne kadar), getirme adımını yönet (filtrele/rerank), araç tanımını net yaz, gürültüyü at ve belleği/durumu yönet. Hepsini senaryoya göre dengele, tıkıştırma.

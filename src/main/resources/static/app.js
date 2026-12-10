@@ -1053,7 +1053,7 @@ async function okuSonrasiSohbet(baslik, gun) {
 async function raporGoster(hafta, btn, yenile = false) {
   const alan = document.getElementById("rapor-alani");
   alan.innerHTML = "";
-  alan.appendChild(el("p", "qmeta mono", yenile ? "rapor yeniden üretiliyor… (~30sn)" : "rapor hazırlanıyor…"));
+  alan.appendChild(el("p", "qmeta mono", yenile ? "rapor yeniden üretiliyor… (~30 sn)" : "rapor hazırlanıyor…"));
   btn.disabled = true;
   try {
     const r = yenile
@@ -1160,7 +1160,7 @@ function gunCiz(g, kilitli = false, haftaKilitli = false) {
     liste.appendChild(el("div", "ipucu", haftaKilitli
         ? "👁 Bu hafta henüz açık değil. Görevleri okuyup inceleyebilirsin ama henüz YAPAMAZSIN. Kaynakları aşağıdan okuyabilirsin."
         : durum.sunucuAi
-          ? "💡 Görevleri SIRAYLA yap: birini bitirince sıradaki açılır. Sağdaki butona bas; kutucuğu sistem işaretler."
+          ? "💡 Görevleri SIRAYLA yap: birini bitirince sıradaki açılır. Sağdaki düğmeye bas; kutucuğu sistem işaretler."
           : "💡 Görevleri SIRAYLA yap: birini bitirince sıradaki açılır. Bitirdiğin görevi ✓ düğmesiyle kendin işaretle."
             + (durum.site ? " Yaz görevlerinde cevabını yazıp kaydedersin." : "")
             + (durum.sohbetAcik ? " Oku ve tartış görevlerini istersen AI öğretmenle de tamamlayabilirsin." : "")));
@@ -1575,7 +1575,7 @@ function calismaGorunumuAc(taslak) {
     }
     kart.appendChild(dugmeler);
     if (!anahtarOku()) {
-      kart.appendChild(el("p", "ipucu calisma-anahtar-ipucu", "Cevabın bu tarayıcının ilerleme kodu ile sunucuda saklanır. "
+      kart.appendChild(el("p", "ipucu calisma-anahtar-ipucu", "Cevabın sunucuda, bu tarayıcının ilerleme koduna bağlı olarak saklanır. "
           + "AI öğretmenin değerlendirmesini istersen sohbet panelinden kendi OpenRouter anahtarını ekle."));
     }
     kart.appendChild(sonuc);
@@ -1618,9 +1618,9 @@ function calismaAraclariEkle(kart) {
   ipucu.append(
     el("span", null, "Görevi ya da bir terimi (ör. spec, harness, doğrulama) anlamadın mı? "),
     el("strong", null, "🔍 Soruyu aç"),
-    el("span", null, "'a bas; görevi sade Türkçeyle açıklar. Bu göreve nasıl bir cevap yazılacağını görmek istersen "),
+    el("span", null, "'a bas: AI görevi sade Türkçeyle açıklar. Bu göreve nasıl bir cevap yazılacağını görmek istersen "),
     el("strong", null, "💡 Örnek cevap göster"),
-    el("span", null, "'e bas (hazır bir taslak yazar; sen kendi cümlelerinle yeniden yaz)."),
+    el("span", null, "'e bas (AI hazır bir taslak yazar; sen kendi cümlelerinle yeniden yaz)."),
   );
 
   const arac = el("div", "calisma-arac");
@@ -1935,7 +1935,7 @@ async function ornekIste() {
 // ---------- quiz (statik + AI üretimi aynı arayüz; her kutu kendi durumunu taşır) ----------
 function quizCiz(d, tur = "STATIK", kilitli = false, haftaKilitli = false) {
   const quiz = el("div", "quiz");
-  quiz.append(el("h3", null, tur === "STATIK" ? "Haftalık Quiz" : "AI'nın Ürettiği Quiz"));
+  quiz.append(el("h3", null, tur === "STATIK" ? "Haftalık Quiz" : "AI'ın Ürettiği Quiz"));
   if (kilitli) {
     quiz.appendChild(el("p", "quiz-kilit", haftaKilitli
         ? "🔒 Bu hafta henüz açık değil. Quiz'i önceki haftayı bitirince çözebilirsin; içeriği şimdiden inceleyebilirsin."
@@ -2922,9 +2922,9 @@ function karsilamaCiz(ilkAcik) {
 
   const mlKart = el("div", "karsilama-kart");
   mlKart.append(el("div", "kk-ikon", "💼"), el("h3", null, "Mülakat Hazırlığı"),
-      el("p", null, "7 kademe, 1000+ çoktan seçmeli soru. Konu anlatımını oku, soruları çöz; "
-          + "yanlışta 🤖 butonuyla \"neden yanlış\" açıklaması al. Doğruların birikip takip edilir."));
-  const mlBtn = el("button", "btn", "Mülakat'a git");
+      el("p", null, "14 kademe, 1000+ çoktan seçmeli soru. Konu anlatımını oku, soruları çöz; "
+          + "yanlışta 🤖 düğmesiyle \"neden yanlış\" açıklaması al. Doğru cevapların birikir ve takip edilir."));
+  const mlBtn = el("button", "btn", "Mülakata git");
   mlBtn.addEventListener("click", () => {
     const ilk = Array.isArray(durum.mulakatAlanlar) ? durum.mulakatAlanlar[0] : null;
     if (ilk && window.mulakatAlanSec) mulakatAlanSec(ilk.slug); // mulakat.js yüklendiyse (tık anında hazır)

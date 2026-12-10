@@ -35,7 +35,7 @@ Sözleşme: `[fiyat, vade, faiz, peşinat]`
 ## Neden
 Düşünme özelliği kapalı bir modelde, ara adımları görünür kılmak (zincirleme düşünce, chain-of-thought) doğruluğu artırır: model "sonraki adım" için önceki adımı okur, tek atışta uydurmaz.
 
-Aynı ailenin ikinci tekniği **öz-tutarlılık** (self-consistency): aynı soruyu birkaç kez sorup en çok tekrar eden cevabı almak. Bu teknik, modelin olasılıksal olması sayesinde çalışır: yanıtlar biraz farklılaşır, doğru cevap genelde en sık tekrar edendir. Bedeli ağırdır: kaç kez sorarsan maliyet ve süre o kadar katına çıkar. Ve **yalnızca tek doğru cevabı olan işlerde** anlamlıdır (bir sayı, bir sınıflandırma); serbest metinde "en sık cevap" diye bir şey yoktur. 2026'da düşünen modeller bu tekniği birçok durumda gereksiz kılıyor.
+Aynı ailenin ikinci tekniği **öz-tutarlılık** (self-consistency): aynı soruyu birkaç kez sorup en çok tekrar eden cevabı almak. Bu teknik, modelin olasılıksal olması sayesinde çalışır: yanıtlar biraz farklılaşır, doğru cevap genelde en sık tekrar edendir. Bedeli ağırdır: kaç kez sorarsan maliyet ve süre o kadar katına çıkar. Ayrıca **yalnızca tek doğru cevabı olan işlerde** anlamlıdır (bir sayı, bir sınıflandırma); serbest metinde "en sık cevap" diye bir şey yoktur. 2026'da düşünen modeller bu tekniği birçok durumda gereksiz kılıyor.
 
 **AMA 2026'nın kritik uyarısı bir sonraki alıştırmada:** zincirleme düşünce, kendi içinde düşünen modellerde gereksiz, hatta zararlı hale gelir.
 
@@ -51,7 +51,7 @@ Bu sefer **düşünme özelliği AÇIK** bir modelle (üst seviye Claude, GPT ve
 Düşünen model zaten kendi içinde muhakeme yapıyor. Ona "nasıl düşüneceğini" dikte etme; **ne istediğini ve hangi kısıtlarla** söyle.
 
 ## İdeal çözüm
-İki yüksek-hacimli iç mikroservis arasındaki iletişim için REST mi gRPC mi seçmeliyim? Kararı **performans, sözleşme netliği ve ekip aşinalığı** ödünleşimleriyle değerlendir ve net bir öneriyle bitir. İyice düşün.
+İki yüksek hacimli iç mikroservis arasındaki iletişim için REST mi gRPC mi seçmeliyim? Kararı **performans, sözleşme netliği ve ekip aşinalığı** ödünleşimleriyle değerlendir ve net bir öneriyle bitir. İyice düşün.
 
 ## Neden
 2026'nın en önemli değişimi bu: düşünen modeller muhakemeyi **kendi içinde** yapar; en yeni üst seviye modellerin bir kısmında bu özellik varsayılan olarak açık gelir, bir kısmında API ayarıyla açılır. Onlara "adım adım düşün" ya da "muhakemeni açıkla" demek **gereksizdir ve bazen performansı düşürür**, çünkü modelin kendi ürettiği plan çoğu zaman senin önceden yazacağından iyidir. Zincirleme düşünceyi elle istemek artık yalnız **düşünme kapalıyken** başvurulan bir yedek yol. Düşünen modelde senin işin düşünme adımlarını yazmak değil, **hedefi, kısıtları ve çıktı biçimini** net vermek.
@@ -70,7 +70,7 @@ Modelden bir modülün testlerini yazmasını isteyeceksin ama doğrudan koda at
 Model doğrudan yazmaya başlarsa kapsamı dağılır. Önce neyi test edeceğini listeletip onaylatmak, sonra yazdırmak daha iyi sonuç verir.
 
 ## İdeal çözüm
-Aşağıdaki servis için birim testleri yazacağız. **Önce test etmeyi planla:** hangi senaryoları (sorunsuz akış, sınır durumu, hata) test edeceğini madde madde listele; kod yazma. Planı görünce "devam" dersem testleri yazarsın.
+Aşağıdaki servis için birim testleri yazacağız. **Önce testleri planla:** hangi senaryoları (sorunsuz akış, sınır durumu, hata) test edeceğini madde madde listele; kod yazma. Planı görünce "devam" dersem testleri yazarsın.
 
 ```
 [servis]
@@ -94,7 +94,7 @@ Kocaman bir istek, kocaman ve denetlenemez bir cevap üretir. İşi anlamlı bir
 Bu monolitik uygulamayı (tek parça halinde çalışan uygulama) ileride mikroservislere böleceğiz. **İlk adım olarak** yalnızca şunu yap: kod tabanındaki bağımsız iş alanlarını (alt-domain) belirle ve her birini tek cümleyle tanımla. Bölme önerisi yapma; önce sınırları netleştirelim.
 
 ## Neden
-Büyük bir problemi tek prompt'a sığdırmak, modeli yüzeysel ve denetlenemez bir cevaba iter. Bölmek iki şey kazandırır: her dilimin çıktısını **görüp doğrulayabilirsin** ve bir sonraki dilim, onaylanmış önceki sonucun üstüne oturur. Bu, "önce planla"nın kardeşidir: muhakemeyi tek dev adım yerine, denetlenebilir küçük adımlara yayarsın. Aşırıya kaçma: her şeyi ufacık parçalara bölmek de bağlamı dağıtır: model bütünü göremez ve parçalar birbirine uymaz. Dilim, **tek başına anlamlı ve doğrulanabilir** olacak kadar büyük olmalı.
+Büyük bir problemi tek prompt'a sığdırmak, modeli yüzeysel ve denetlenemez bir cevaba iter. Bölmek iki şey kazandırır: her dilimin çıktısını **görüp doğrulayabilirsin** ve bir sonraki dilim, onaylanmış önceki sonucun üstüne oturur. Bu, "önce planla"nın kardeşidir: muhakemeyi tek dev adım yerine, denetlenebilir küçük adımlara yayarsın. Aşırıya kaçma: her şeyi ufacık parçalara bölmek de bağlamı dağıtır; model bütünü göremez ve parçalar birbirine uymaz. Dilim, **tek başına anlamlı ve doğrulanabilir** olacak kadar büyük olmalı.
 
 # kendini-denetle | Kendini denetlet (self-critique) | ai:false
 
@@ -108,7 +108,7 @@ Modelden bir cevap alıp, o cevabı **kendisine gözden geçirtmek** istiyorsun.
 Model ilk denemesinde hata yapabilir. Ona "bitirmeden önce şunu kontrol et" demek, çıktının kalitesini artırır.
 
 ## İdeal çözüm
-Aşağıdaki gereksinim için bir fonksiyon yaz. **Bitirmeden önce kendi çıktını şu kritere göre denetle:** (1) boş/null girdiyi ele alıyor mu, (2) fonksiyon adı ne yaptığını söylüyor mu, (3) bir kenar durumu (İng. *edge case*: nadir ama mümkün girdi) kaçırdın mı? Denetimde sorun bulursan düzelt, sonra son hali ver.
+Aşağıdaki gereksinim için bir fonksiyon yaz. **Bitirmeden önce kendi çıktını şu kriterlere göre denetle:** (1) boş/null girdiyi ele alıyor mu, (2) fonksiyon adı ne yaptığını söylüyor mu, (3) bir kenar durumu (İng. *edge case*: nadir ama mümkün girdi) kaçırdın mı? Denetimde sorun bulursan düzelt, sonra son hali ver.
 
 Gereksinim: `[gereksinim]`
 
@@ -136,7 +136,7 @@ Aşağıdaki REST endpoint'i (bir API'nin tek bir adresi/işlevi) için doküman
 ```
 
 ## Neden
-Rubrik (başarı kriteri), "iyi"yi modelin tahminine bırakmak yerine **ölçülebilir bir kontrol listesine** çevirir. Model artık senin kafandaki "iyi"yi kestirmeye çalışmaz; kutucukları işaretler. Bu hem çıktıyı öngörülebilir kılar hem de sen çıktıyı **aynı rubrikle denetleyebilirsin**. Rubrik vermek, kendini denetletmenin de yakıtıdır: modele "şu rubriğe göre kendini kontrol et" diyebilirsin. Zayıf yanı: rubrik, yalnızca **listelediğin** şeyi garanti eder. Listede olmayan kalite (akıcılık, uygun ton, doğru öncelik) kendiliğinden gelmez. Rubrik bir taban çizer, tavan değil.
+Rubrik (başarı kriteri), "iyi"yi modelin tahminine bırakmak yerine **ölçülebilir bir kontrol listesine** çevirir. Model artık senin kafandaki "iyi"yi kestirmeye çalışmaz; kutucukları işaretler. Böylece hem çıktı öngörülebilir olur hem de sen onu **aynı rubrikle denetleyebilirsin**. Rubrik vermek, kendini denetletmenin de yakıtıdır: modele "şu rubriğe göre kendini kontrol et" diyebilirsin. Zayıf yanı: rubrik, yalnızca **listelediğin** şeyi garanti eder. Listede olmayan kalite (akıcılık, uygun ton, doğru öncelik) kendiliğinden gelmez. Rubrik bir taban çizer, tavan değil.
 
 # muhakeme-birlestir | Muhakemeyi birleştir | ai:true
 
@@ -144,10 +144,10 @@ Rubrik (başarı kriteri), "iyi"yi modelin tahminine bırakmak yerine **ölçül
 Öğrendiğin muhakeme tekniklerini birleştir. Senaryo: **düşünme özelliği açık** bir modele dağınık, eski bir fonksiyonu güvenli biçimde yeniden düzenletmek (refactor) istiyorsun; ama denetim sende kalmalı. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
-Düşünen modelde "adım adım düşün" deme. Onun yerine: önce plan iste (onaylayacaksın), net kısıt koy (davranış değişmesin), ve bitişte kendi kendini somut kriterle denetletmesini iste.
+Düşünen modelde "adım adım düşün" deme. Onun yerine: önce plan iste (onaylayacaksın), net kısıt koy (davranış değişmesin) ve bitişte modelin kendini somut kriterlerle denetlemesini iste.
 
 ## İdeal çözüm
-Aşağıdaki fonksiyonu okunabilirlik için yeniden düzenleyeceğiz. **Önce bir plan ver** (hangi değişiklikleri yapacaksın, madde madde). Kodu henüz yazma; planı onaylayınca uygularsın. Kısıt: davranışı ve imzayı değiştirme. Uygulamayı yazınca, **bitirmeden önce** şunu doğrula: davranış aynı mı, imza aynı mı, her isim ne yaptığını söylüyor mu. İyice düşün.
+Aşağıdaki fonksiyonu okunabilirlik için yeniden düzenleyeceğiz. **Önce bir plan ver** (hangi değişiklikleri yapacaksın, madde madde). Kodu henüz yazma; planı onayladığımda uygularsın. Kısıt: davranışı ve imzayı değiştirme. Değişikliği uygulayınca, **bitirmeden önce** şunu doğrula: davranış aynı mı, imza aynı mı, her isim ne yaptığını söylüyor mu. İyice düşün.
 
 ```
 [fonksiyon]

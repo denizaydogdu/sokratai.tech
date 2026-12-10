@@ -41,7 +41,7 @@ tutulur:
   bildirim) de aynı cevabın yanında saklanır.
 - AI öğretmenle yaptığın sohbetler: senin mesajların ve AI'ın cevapları, hafta hafta. Bunlar sayfayı yeniden
   açtığında sohbete kaldığın yerden devam edebilmen için saklanır.
-- AI öğretmenin senin hakkında tuttuğu kısa notlar. AI, sohbette her dört mesajında bir, neyi anladığını ve
+- AI öğretmenin senin hakkında tuttuğu kısa notlar. AI, sohbette senin her dört mesajında bir, neyi anladığını ve
   nerede zorlandığını özetleyen notlarını günceller. Bu notlar sunucuda bir dosyada durur ve sonraki
   cevaplarını sana göre ayarlamak için kullanılır.
 - AI kullanım kaydı: her AI çağrısında hangi işin yapıldığı (ör. sohbet), hangi modelin kullanıldığı, kaç
@@ -61,8 +61,8 @@ gibi sakla, kimseyle paylaşma, herkese açık bir yere (ör. GitHub) yazma.
 
 Üst bardaki "Hata bildir" düğmesiyle bize bir hata bildirirsen, yazdığın metin, seçtiğin bölüm, bulunduğun
 sayfanın adresi ve gönderim zamanı e-postayla site sorumlusuna (info@velzon.tr) iletilir. E-postayı Google
-Workspace (Gmail) hesabımız üzerinden göndeririz; bu yüzden bildirim Google'ın sunucularından geçer, bu sunucular
-Türkiye dışında da olabilir, ve posta kutumuzda saklanır. Ziyaretçi kimliğin, IP adresin, çerezlerin ya da tarayıcı
+Workspace (Gmail) hesabımız üzerinden göndeririz; bu yüzden bildirim Google'ın sunucularından geçer (bu sunucular
+Türkiye dışında da olabilir) ve posta kutumuzda saklanır. Ziyaretçi kimliğin, IP adresin, çerezlerin ya da tarayıcı
 bilgin bildirime eklenmez ve bildirimler sitenin veritabanına yazılmaz; IP adresin yalnız kötüye kullanımı
 sınırlamak için kısa süre bellekte sayılır. Lütfen metne adını, e-posta adresini ya da başka kişisel bilgi yazma;
 yazarsan o da bize ulaşır. Gönderdiğin bir bildirimin silinmesini istersen info@velzon.tr adresine yazabilirsin.
@@ -173,7 +173,7 @@ sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla ve değerlend
 |---|---|---|
 | `aio.openrouter` | `localStorage` (Bu cihazda hatırla) ya da `sessionStorage` | OpenRouter anahtarın |
 | `aio.oauth.dogrulayici`, `aio.oauth.durum`, `aio.oauth.hatirla` | `sessionStorage` | "OpenRouter ile bağlan" sırasında geçici güvenlik bilgisi; dönüşte silinir |
-| `aio.menuAcik` | `localStorage` | Sol menüyü açık mı kapalı mı tercih ettiğin |
+| `aio.menuAcik` | `localStorage` | Sol menünün açık mı kapalı mı olmasını tercih ettiğin |
 | `kilavuzGoruldu` | `localStorage` | Kullanım kılavuzunu gördüğün; bir daha kendiliğinden açılmasın diye |
 
 ## 6. Verilerini nasıl silersin?
@@ -198,6 +198,6 @@ anahtarını yazma.**
 
 ## 7. Değişiklikler
 
-Site değiştikçe bu metin de güncellenir. Önemli bir değişiklik olursa tarihi aşağıda yenilenir.
+Site değiştikçe bu metin de güncellenir. Önemli bir değişiklik olursa aşağıdaki güncelleme tarihi yenilenir.
 
 Son güncelleme: 2026-12-03

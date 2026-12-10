@@ -13,8 +13,8 @@ durum.mulakatBitenKonu = {};    // "alan/konu" → true (DB'den türetilir: dogr
 
 let mulakatNesli = 0; // yarış-koruması: hızlı alan/tekrar değişiminde bayat yanıt ekranı ezmesin
 
-const MULAKAT_TEKRAR_BOS = "🎉 Tekrar edilecek soru yok — hepsini doğru cevapladın.";
-const MULAKAT_TEKRAR_DUSTU = "✓ Doğru — bu soru tekrar listesinden çıktı.";
+const MULAKAT_TEKRAR_BOS = "🎉 Tekrar edilecek soru yok: hepsini doğru cevapladın.";
+const MULAKAT_TEKRAR_DUSTU = "✓ Doğru. Bu soru tekrar listesinden çıktı.";
 
 // ---------- sol: mülakat haritası ----------
 function mulakatHaritaCiz() {
@@ -37,7 +37,7 @@ function mulakatHaritaCiz() {
   dogrular.append(el("span", "no mono", "✅"),
       el("span", "nm", `Doğru Cevaplar (${durum.mulakatDogruSayi})`),
       el("span", "pct mono", "göster →"));
-  dogrular.title = "Doğru cevapladığın sorular — gün geçtikçe artar, ilerlemeni takip et";
+  dogrular.title = "Doğru cevapladığın sorular. Liste gün geçtikçe büyür, ilerlemeni buradan takip et";
   dogrular.addEventListener("click", mulakatDogrularAc);
   kok.appendChild(dogrular);
 
@@ -162,7 +162,7 @@ async function mulakatAlanSec(alanSlug) {
   bas.append(el("span", "tag", "💼 Mülakat"), el("h2", null, alan.baslik));
   panel.append(bas, el("p", "week-goal", alan.aciklama));
   panel.appendChild(el("p", "ipucu",
-      "Bir konuya tıkla — ders metnini oku, sonra soruları çöz. Şıkka tıklayınca sonuç ve açıklama açılır."));
+      "Bir konuya tıkla, ders metnini oku, sonra soruları çöz. Şıkka tıklayınca sonuç ve açıklama açılır."));
 
   alan.konular.forEach((k) => panel.appendChild(mulakatKonuCiz(alanSlug, k, nesil)));
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -395,7 +395,7 @@ function mulakatAiNedenBtn(soruId, secilenIndex) {
     if (!durum.sunucuAi) { // sunucu AI kapalıyken (anahtarsız boot) doğrudan bilgilendir — 503 beklemeden
       kutu.hidden = false;
       kutu.innerHTML = "";
-      kutu.appendChild(el("p", "ipucu", "AI öğretmen devre dışı — yukarıdaki açıklama yeterli."));
+      kutu.appendChild(el("p", "ipucu", "AI öğretmen devre dışı; yukarıdaki açıklama yeterli."));
       return;
     }
     btn.disabled = true;
@@ -481,7 +481,7 @@ async function mulakatDogrularAc() {
   const bas = el("div", "week-head");
   bas.append(el("span", "tag", "✅ Doğru"), el("h2", null, "Doğru Cevaplar"));
   panel.append(bas, el("p", "week-goal",
-      "Son denemende DOĞRU cevapladığın sorular. Doğru cevapladıkça bu liste büyür — ilerlemeni takip et."));
+      "Son denemende DOĞRU cevapladığın sorular. Doğru cevapladıkça bu liste büyür. İlerlemeni buradan takip et."));
   const yukleniyor = el("p", "qmeta mono", "yükleniyor…");
   panel.appendChild(yukleniyor);
 
@@ -491,7 +491,7 @@ async function mulakatDogrularAc() {
     yukleniyor.remove();
     if (!sorular || sorular.length === 0) {
       panel.appendChild(el("p", "ipucu",
-          "Henüz doğru cevapladığın soru yok. Bir konuya girip soru çözmeye başla — doğrular burada birikecek."));
+          "Henüz doğru cevapladığın soru yok. Bir konuya girip soru çözmeye başla; doğru cevapların burada birikecek."));
       return;
     }
     panel.appendChild(el("p", "qmeta mono", sorular.length + " soru doğru cevaplandı"));

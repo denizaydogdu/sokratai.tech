@@ -34,7 +34,7 @@ Tek atışta "mükemmel" istemek zayıf sonuç verir. İşi taslak → eleştir 
 **3.** (Eleştiri gelince) Eleştirdiğin noktaları gidererek son hali yaz.
 
 ## Neden
-Prompt zincirleme, bir işi **birbirini besleyen adımlara** bölerek her adımı tek bir işe odaklar ve ara çıktıyı senin denetimine açar. "Taslak → eleştir → düzelt" deseni özellikle güçlüdür çünkü modelin kendi işini eleştirmesini bir sonraki adımın girdisi yapar. 2026'da düşünen modeller çok-adımlı muhakemeyi kendi içinde yapabilir; ama zincirleme hâlâ değerli, çünkü **ara adımı görmek ve müdahale etmek** istediğinde tek yol budur.
+Prompt zincirleme, bir işi **birbirini besleyen adımlara** bölerek her adımı tek bir işe odaklar ve ara çıktıyı senin denetimine açar. "Taslak → eleştir → düzelt" deseni özellikle güçlüdür çünkü modelin kendi işini eleştirmesini bir sonraki adımın girdisi yapar. 2026'da düşünen modeller çok adımlı muhakemeyi kendi içinde yapabilir; ama zincirleme hâlâ değerli, çünkü **ara adımı görmek ve müdahale etmek** istediğinde tek yol budur.
 
 Bedeli: her halka ayrı bir çağrı, yani ayrı maliyet ve gecikme. Ayrıca zincirin bir halkasındaki hata sonraki halkalara taşınır ve büyür. Kısa işlerde zincir kurmak, kazandırdığından fazlasını götürür.
 
@@ -55,24 +55,24 @@ Veritabanının neden yavaş olduğunu bul. Şu döngüyle ilerle: **Düşün** 
 ## Neden
 ReAct (Reasoning + Acting, yani muhakeme + eylem), modeli "düşün → bir eylem yap (araç çağır) → sonucu gözle → tekrar düşün" döngüsüne sokar. Böylece model havadan tahmin etmek yerine **gerçek bilgi toplayarak** ilerler. 2026'da kod ajanları bu döngüyü **kendi içinde otomatik** çalıştırıyor; sen her adımı yazmıyorsun. Ama deseni bilmek şart: hem ajana doğru çerçeveyi vermek, hem de bir ajan yanlış gittiğinde onun izini (trace: ajanın attığı bütün adımların kaydı) okuyup hatayı bulmak için.
 
-Döngünün kendi riski de var: model yanlış bir hipoteze kilitlenip aynı türden araç çağrılarını tekrarlayabilir ve dönüp durur. Panzehir: bir adım sınırı ("en fazla 5 deneme") ve "aynı sebebi ikinci kez doğrulamaya çalışma" kısıtı.
+Döngünün kendi riski de var: model yanlış bir hipoteze kilitlenip aynı türden araç çağrılarını tekrarlayarak dönüp durabilir. Panzehir: bir adım sınırı ("en fazla 5 deneme") ve "aynı sebebi ikinci kez doğrulamaya çalışma" kısıtı.
 
-# gorev-bol | Çok-adımlı görevi böl | ai:false
+# gorev-bol | Çok adımlı görevi böl | ai:false
 
 ## Görev
-Bir ajana verilen büyük, bulanık bir görevi, ajanın **kaybolmadan** yürüteceği net alt-görevlere bölen bir prompt yaz.
+Bir ajana verilen büyük, bulanık bir görevi, ajanın **kaybolmadan** yürüteceği net alt görevlere bölen bir prompt yaz.
 
 ## Kötü örnek
 `kullanıcı kayıt sistemini baştan sona kur`
 
 ## İpucu
-Büyük bulanık görev, ajanın kapsamı kaçırmasına ya da yanlış yerden başlamasına yol açar. Alt-görevleri ve sırayı sen çiz.
+Büyük bulanık görev, ajanın kapsamı kaçırmasına ya da yanlış yerden başlamasına yol açar. Alt görevleri ve sırayı sen çiz.
 
 ## İdeal çözüm
 Kullanıcı kayıt akışını kuracağız. Şu sırayla, **her adımı bitirince durup bana göster:** (1) veri modeli (types), (2) depo katmanı + testi, (3) servis + doğrulama kuralları, (4) web endpoint'i. Bir adımı onaylamadan sonrakine geçme. İlk adımla başla.
 
 ## Neden
-Büyük, bulanık bir görevi tek seferde bir ajana vermek, onu kapsamı kaçırmaya, yanlış yerden başlamaya ya da yarıda dağılmaya iter. Görevi net alt-adımlara bölüp **her adımda durup göstermesini** istemek, hem ajanı yolda tutar hem sana her aşamada müdahale şansı verir. Bu, "büyük problemi böl"ün ajansal hali: fark, adımlar arasına **onay kapıları** koymandır.
+Büyük, bulanık bir görevi tek seferde bir ajana vermek, onu kapsamı kaçırmaya, yanlış yerden başlamaya ya da yarıda dağılmaya iter. Görevi net alt adımlara bölüp **her adımda durup göstermesini** istemek, hem ajanı yolda tutar hem sana her aşamada müdahale şansı verir. Bu, "büyük problemi böl"ün ajansal hali: fark, adımlar arasına **onay kapıları** koymandır.
 
 Ödünleşimi (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) bil: her onay kapısı senin zamanını harcar. Yeni modeller giderek daha uzun süre kendi başına (otonom) çalışıp iyi sonuç verebiliyor; düşük riskli işlerde kapı sayısını azaltıp sonucu topluca denetlemek daha verimli olabilir. Kapıları **hatanın pahalı olduğu** yerlere koy.
 
@@ -98,19 +98,19 @@ Meta-prompting'de modeli **prompt'unu iyileştirmek** için kullanırsın: model
 # ajan-gerekmez | Her işe ajan gerekmez | ai:false
 
 ## Görev
-Basit bir iş için ajansal (çok-adımlı, araç-kullanan) bir kurulum yerine **düz, tek adımlı** bir prompt'un yeterli olduğunu gösteren bir örnek yaz.
+Basit bir iş için ajansal (çok adımlı, araç kullanan) bir kurulum yerine **düz, tek adımlı** bir prompt'un yeterli olduğunu gösteren bir örnek yaz.
 
 ## Kötü örnek
 `bir ajan kur: önce dosyayı oku, sonra analiz et, sonra bir araçla kontrol et, sonra rapor üret. Bu değişkenin adını camelCase yap`
 
 ## İpucu
-Ufak, tek adımlı bir iş için çok-adımlı ajan kurmak zaman, token ve para israfıdır. İşi olduğu gibi, tek prompt'ta iste.
+Ufak, tek adımlı bir iş için çok adımlı ajan kurmak zaman, token ve para israfıdır. İşi olduğu gibi, tek prompt'ta iste.
 
 ## İdeal çözüm
 Şu değişken adını camelCase yap: `user_first_name`. (Tek prompt, tek adım; ajan, araç, döngü yok.)
 
 ## Neden
-2026'da güçlü bir eğilim var: her işi ajansal (çok-adımlı, araç-kullanan, kendi kendine planlayan) bir kuruluma sokmak moda oldu. Ama basit bir iş için bu, **token, zaman ve para israfı**; üstelik daha kırılgan: ne kadar çok adım, o kadar çok kırılma noktası. Ajan mimarisi, işin çok adımlı, önceden tam tarif edilemeyen ve keşif gerektiren bir iş olduğu durumlar içindir. Tek atışta net cevabı olan bir iş (isim dönüştürme, kısa bir çeviri, tek bir sınıflandırma) için düz bir prompt hem daha ucuz hem daha güvenilirdir.
+2026'da güçlü bir eğilim var: her işi ajansal (çok adımlı, araç kullanan, kendi kendine planlayan) bir kuruluma sokmak moda oldu. Ama basit bir iş için bu, **token, zaman ve para israfı**; üstelik daha kırılgan: ne kadar çok adım, o kadar çok kırılma noktası. Ajan mimarisi, işin çok adımlı, önceden tam tarif edilemeyen ve keşif gerektiren bir iş olduğu durumlar içindir. Tek atışta net cevabı olan bir iş (isim dönüştürme, kısa bir çeviri, tek bir sınıflandırma) için düz bir prompt hem daha ucuz hem daha güvenilirdir.
 
 Karar için dört soru: iş çok adımlı mı? adımlar önceden yazılamayacak kadar belirsiz mi? sonuç, ek maliyeti hak edecek kadar değerli mi? hata olursa yakalanıp geri alınabilir mi? Dördüne birden "evet" diyemiyorsan ajan kurma. Ustalık, ne zaman ajana gerek **olmadığını** bilmektir.
 
@@ -163,7 +163,7 @@ Paralel ajanlar zamanı böler; ama işi güvenle bölmeleri için işlerin ger�
 Öğrendiklerini birleştir. Senaryo: bir kod ajanından mevcut bir hatayı bulup düzeltmesini istiyorsun. Ama önce araştırıp anlamasını, sonra plan yapmasını, sonra uygulamasını ve her aşamada durmasını istiyorsun. En iyi prompt'u yaz. Bu alıştırmayı AI Öğretmen değerlendirir, ama yalnız yerel modda (uygulamayı kendi bilgisayarında kendi API anahtarınla çalıştırdığında). Herkese açık sitede AI değerlendirmesi kapalı; orada prompt'unu ideal çözümle karşılaştır.
 
 ## İpucu
-Görevi denetlenebilir adımlara böl (araştır → planla → uygula), araçla bilgi toplamasını iste (düşün-eylem-gözlem), her adımda durup göstermesini iste, ve emir kipi kullan.
+Görevi denetlenebilir adımlara böl (araştır → planla → uygula), araçla bilgi toplamasını iste (düşün-eylem-gözlem), her adımda durup göstermesini iste ve emir kipi kullan.
 
 ## İdeal çözüm
 Şu hatayı bulup düzelteceğiz: `[hata]`. Şu sırayla ilerle ve **her adımı bitirince durup göster:** (1) **Araştır**: ilgili kodu ve log'u oku, kök nedeni düşün-eylem-gözlem döngüsüyle daralt; henüz düzeltme. (2) **Planla**: düzeltme planını madde madde ver; henüz kod yazma. (3) **Uygula**: planı onaylayınca en küçük düzeltmeyi doğrudan uygula, testi çalıştır. Kök nedenden emin olmadan düzeltmeye geçme; emin değilsen hangi bilginin gerektiğini söyle.

@@ -79,7 +79,7 @@ Bilmen gerekenler:
 
 Ders ve kaynak metinleri Türkçe olarak, bu program için yazılmış çalışma metinleridir. Bir kısmı İngilizce
 kitaplara, makalelere ve kurslara dayanır. Bu metinler özgün eserin çevirisi değildir: konunun özünü Türkçe
-anlatan, diyagramlı çalışma notlarıdır. Kaynak metinleri dayandıkları özgün eseri ve yazarını belirtir (çoğunda başta ve sondaki "Kaynak ve lisans" ya da "Kaynaklar" bölümünde).
+anlatan, diyagramlı çalışma notlarıdır. Kaynak metinleri dayandıkları özgün eseri ve yazarını belirtir (çoğunda hem başta hem de sondaki "Kaynak ve lisans" ya da "Kaynaklar" bölümünde).
 Bu notlar özgün eserin yerine geçmez. Bir konuyu derinlemesine öğrenmek istersen asıl kaynağı oku.
 
 ## Kaynak kodu
