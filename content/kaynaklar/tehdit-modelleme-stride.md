@@ -195,10 +195,10 @@ Sistemin özeti (kodla doğrulandı):
 - **İlerleme kodu** aynı kimliğin kendisidir. `GET /api/ziyaretci/kod` kodu gösterir,
   `POST /api/ziyaretci/geri-yukle` ilerlemeyi başka bir tarayıcıya taşır (`web/ZiyaretciController`).
   Sınıfın yorumu açıkça yazar: "Kod bir parola gibidir."
-- **AI yalnız sohbette ve ziyaretçinin kendi anahtarıyla.** Anahtar tarayıcıda durur ve yalnız
-  `POST /api/sohbet` isteğine `X-OpenRouter-Anahtar` başlığıyla eklenir (`static/app.js`). Sunucu biçimi
+- **AI yalnız ziyaretçinin kendi anahtarıyla: sohbette ve "Yaz" görevi değerlendirmesinde.** Anahtar tarayıcıda durur ve yalnız
+  `POST /api/sohbet` ile `POST /api/gorev/cevap/degerlendir` (ADR-0022, `web/GorevCevapController`) isteklerine `X-OpenRouter-Anahtar` başlığıyla eklenir (`static/app.js`). Sunucu biçimi
   denetler: anahtar `sk-or-` ile başlamalı, ardından 10–200 URL-güvenli karakter gelmelidir
-  (`config/BaslikAiAnahtarBaglami`). Sohbet dışındaki AI uçları sitede hiç kayıtlı değildir:
+  (`config/BaslikAiAnahtarBaglami`). Bu ikisi dışındaki AI uçları sitede hiç kayıtlı değildir:
   `web/OgretmenAiOzellikController`, `web/AtolyeAiController` ve `web/KitapController` sınıflarında
   `@Profile("!site")` var.
 - **"OpenRouter ile bağlan"** (Faz 13): tarayıcı OpenRouter'dan PKCE ile anahtar alır. PKCE (Proof Key
@@ -279,7 +279,7 @@ kattığı tehdit kaynağıdır: aynı Docker ağındaki başka bir projenin kon
   <text x="476" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#1C3247" font-family="system-ui">5</text>
   <circle cx="230" cy="95" r="8" fill="#FFFFFF" stroke="#1C3247" stroke-width="1.2"/>
   <text x="230" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#1C3247" font-family="system-ui">6</text>
-  <text x="16" y="440" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">1  Tarayıcı → Traefik: HTTPS; ziyaretçi ve XSRF çerezleri; anahtar başlığı yalnız sohbet isteğinde</text>
+  <text x="16" y="440" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">1  Tarayıcı → Traefik: HTTPS; ziyaretçi ve XSRF çerezleri; anahtar başlığı yalnız sohbet ve Yaz değerlendirmesinde</text>
   <text x="16" y="455" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">2  Traefik → uygulama: düz HTTP + X-Forwarded-For; uygulama yalnız güvenilir vekile inanır</text>
   <text x="16" y="470" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">3  Uygulama → PostgreSQL: ziyaretçi, ilerleme, sohbet geçmişi, ai_kullanim satırları</text>
   <text x="16" y="485" text-anchor="start" font-size="10" fill="#1C3247" font-family="system-ui">4  Uygulama → /app/data: ziyaretçi başına hafıza dosyası (her 4 mesajda bir yeniden yazılır)</text>
@@ -397,7 +397,7 @@ Her kategori için üç satır var: somut tehdit, bugün kodda olan önlem ve ka
 - *Tehdit:* Bir ziyaretçinin sitede kapalı olması gereken bir işlevi çalıştırması (sunucu anahtarıyla AI,
   mülakat, kitap notu, MCP araçları); yerel modun (girişsiz, sunucu anahtarlı) yanlışlıkla internete
   açılması.
-- *Önlem:* Kapalı varsayılanlar profil düzeyinde kurulu. Sohbet dışı AI uçları `@Profile("!site")` ile
+- *Önlem:* Kapalı varsayılanlar profil düzeyinde kurulu. Sohbet ve "Yaz" değerlendirmesi dışındaki AI uçları `@Profile("!site")` ile
   hiç kayıtlı değildir (404). Site profili sunucu anahtarını zorla boşaltır (`application-site.yml`,
   `spring.ai.openai.api-key: ""`) ve site AI yolu o özelliği hiç okumaz
   (`SiteSohbetAnahtarTest.sunucuAnahtariSitedeKullanilmaz`). Mülakat sitede zorla kapalıdır
@@ -469,7 +469,7 @@ burada tekrar edilmiyor: araç tanımı için §3b, hafıza için §3c, render e
 akış denetimi için §5b ([`llm-uygulama-guvenligi.md`](llm-uygulama-guvenligi.md)).
 
 **SokratAI sohbetinde prompt enjeksiyonu: etkisi ne kadar?** Dört soruyla bakalım.
-- **Kim enjekte edebilir?** Doğrudan: ziyaretçinin kendisi. Dolaylı: modele giren dış içerik. Sitede
+- **Kim enjekte edebilir?** Doğrudan: ziyaretçinin kendisi (sohbet mesajı ya da değerlendirilmek üzere gönderdiği "Yaz" görevi cevabı). Dolaylı: modele giren dış içerik. Sitede
   bağlama giren içerik yalnız `content/` altındaki ders metinleridir; bunlar imajda root'a ait ve salt
   okunurdur, değişiklik git ve inceleme yoluyla gelir. Ortak kitap notu ve vektör bağlamı sitede prompt'a
   girmez (`service/BaglamServisi`: `kitapBaglamiAcik = !calismaModu.siteMi()`).
@@ -733,7 +733,7 @@ taslak yazar, farklı bir model bağımsız inceler, insan kararları verir ve y
 4. S kimlik doğrulama, T bütünlük, R inkâr edilemezlik, I gizlilik, D kullanılabilirlik, E yetkilendirme.
 5. T, I ve D. Log "kim ne yaptı" sorusunun kanıtıdır; silinir ya da değiştirilirse inkâr mümkün olur.
 6. Azalt, ortadan kaldır, devret, kabul et. Yazılı ve tetik koşullu ise karar, yazılmamışsa unutulmuş
-   risk. Kabul: `__Host-` öneki (tech-debt #19; sonradan, 2026-12-03'te kapatıldı). Ortadan kaldırma: sohbet dışı AI uçlarının sitede hiç
+   risk. Kabul: `__Host-` öneki (tech-debt #19; sonradan, 2026-12-03'te kapatıldı). Ortadan kaldırma: sohbet ve "Yaz" değerlendirmesi dışındaki AI uçlarının sitede hiç
    kayıtlı olmaması. Devretme: AI maliyetinin ziyaretçinin kendi anahtarına yazılması (ADR-0017).
 7. `GET /api/ziyaretci/kod` kimliği aynı kökten çalışan JavaScript'e verir; XSS bu ucu çağırıp okur. Asıl
    duvar: `index.html`'deki CSP ve güvenilmeyen metnin `textContent` ile basılması.

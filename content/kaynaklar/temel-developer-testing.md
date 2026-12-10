@@ -115,7 +115,7 @@ geçirecek **en basit** kodu yaz (Yeşil), sonra davranışı bozmadan kodu temi
 yönlendirir hem de her adımın sonunda geride çalışan bir test ağı bırakır.
 
 ```svg
-<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TDD döngüsü: kırmızı yazamayan test, yeşil geçir, refactor temizle, sonra tekrar">
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TDD döngüsü: kırmızı, geçmeyen test yaz; yeşil geçir, refactor temizle, sonra tekrar">
   <defs>
     <marker id="dt2-okg" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#25804C"/></marker>
     <marker id="dt2-okb" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#186399"/></marker>
