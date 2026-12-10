@@ -276,6 +276,39 @@ Mülakatı kaybettiren şey genelde bilgi eksikliği değil, süreç hatasıdır
 - **Takası söylememek:** doğru bileşeni seçip neden seçtiğini söylememek. Mülakatçı seçimi
   değil, **gerekçeyi** puanlar.
 
+### 5. ⚠️ ZORUNLU ŞERH: hazır şablon ve "web ölçeği" vaatleri
+Bu alanda iki tür satıcı cümlesi dolaşır: mülakat hazırlık platformlarınınki ve veri/altyapı ürünlerininki. İkisi de
+doğru bir çekirdek taşır, ama kapsamı söylenmez.
+
+**"Bu şablonları ezberle, mülakatı geçersin."** Şablon bir başlangıç noktasıdır, cevap değildir. Mülakatçı ezberi
+ikinci soruda deler: "Tıklama sayısı da lazım olsaydı?", "Okuma yazmadan az olsaydı?" Puanı kutuların kendisi değil,
+**gerekçe** alır (§1.4, §4). Ezberlenmiş bir mimariyi, sorulmayan bir gereksinim için savunmak en sık kaybettiren
+hatadır.
+
+**"Veritabanımız web ölçeğinde; ilişkisel veritabanı sizi yarı yolda bırakır."** Bu metnin URL kısaltıcı örneğinde
+tasarım hedefi saniyede ~3.500 basit anahtar okumasıdır ve önünde bir önbellek vardır. İyi indekslenmiş tek bir
+ilişkisel veritabanı, birincil anahtarla yapılan bu tür okumaları çoğu zaman rahatça kaldırır. Seçimi satıcının ölçek
+iddiası değil, **erişim deseni** (§1.3) ve **ölçüm** belirler. Sor: "Bu iddia hangi okuma/yazma oranında, hangi veri
+boyutunda, kimin testinde ölçüldü?"
+
+**"Yönetilen hizmete taşı, ölçek derdin biter."** Yönetilen hizmet işletme yükünü alır, darboğazı ortadan kaldırmaz;
+çoğu zaman başka bir yere taşır. Örneğin sunucusuz fonksiyonlar çoğaldıkça veritabanının bağlantı sınırı ya da
+hizmetin kotası tıkanır, fatura da trafikle birlikte büyür. "Sınırsız" kelimesini gördüğünde sınırın nerede olduğunu
+belgelerde ara.
+
+**Bu metnin kendi sayıları da iddiadır.** Günde 10 milyon link, kayıt başına ~500 bayt ve "tepe yük ortalamanın 2-3
+katı" ölçüm değil, **varsayımdır**. Mülakatta bunu yüksek sesle söylemen gerekir (§1.1); gerçek bir sistemde ise
+varsayımı ölçümle değiştirirsin.
+
+### Bu programdaki ilgili kaynaklar
+- [`hafta11-ddia-veri-yogun.md`](hafta11-ddia-veri-yogun.md): replikasyon, replikasyon gecikmesi, bölümleme ve sıcak
+  nokta; §2'deki replika ve shard maddelerinin derin hâli.
+- [`api-sozlesme-once.md`](api-sozlesme-once.md): §1.2'deki API sözleşmesini kod yazmadan önce yazmak.
+- [`veri-tutarliligi-idempotency.md`](veri-tutarliligi-idempotency.md): nihai tutarlılık, yeniden deneme ve tekrarın
+  bedeli.
+- [`olay-akisi-kafka.md`](olay-akisi-kafka.md): §2'deki kuyruğun gerçek bir aracıyla (broker) işletilmesi.
+- [`mimari-degerlendirme-kata.md`](mimari-degerlendirme-kata.md): bir tasarımı başkalarının önünde savunma pratiği.
+
 ## Öz-sınav (kendini test et)
 1. Fonksiyonel ve fonksiyonel olmayan gereksinim arasındaki farkı bir URL kısaltıcı
    örneğiyle açıkla.
@@ -293,3 +326,53 @@ Mülakatı kaybettiren şey genelde bilgi eksikliği değil, süreç hatasıdır
    nasıl doğar? Alternatif anahtar seçimi bunu nasıl değiştirir?
 10. "X'i seçtim; Y'yi kazandım, Z'den vazgeçtim, çünkü…" kalıbını kendi projendeki bir
     karara uygula ve tek cümlede yaz.
+11. **Şerh sorusu:** Bir satıcı "veritabanımız web ölçeğinde, ilişkisel veritabanı sizi yarı yolda bırakır" diyor.
+    URL kısaltıcı örneğinin sayılarıyla bu iddiayı nasıl sınarsın?
+
+### Cevap anahtarı (önce kendin cevapla, sonra bak)
+1. Fonksiyonel: uzun adresten kısa link üretmek, kısa linke tıklayınca uzun adrese yönlendirmek (isteğe bağlı: süre
+   sonu, tıklama sayısı). Fonksiyonel olmayan: günde 10 milyon yeni link, okuma ağırlıklı trafik, hızlı yönlendirme
+   (düşük p95 gecikmesi), yüksek kullanılabilirlik, her kısa kodun benzersiz olması.
+2. Kararları büyüklük mertebesi yönlendirir. ~115 yazmaya karşı ~1.150 okuma "okuma ağırlıklı, cache öne" dedirtir;
+   5 yılda ~9 TB "parçalama gündeme gelir" dedirtir; tepe QPS sunucu ve replika sayısını belirler. Tahmini atlarsan
+   mimarin sayıya değil sezgiye dayanır.
+3. Cache: tekrar eden okumaların veritabanı yükünü ve gecikmesini düşürür. Okuma replikası: önbellekte olmayan
+   okumalar dahil okuma hacmini dağıtır ve yedeklilik sağlar. Sharding: tek makineyi aşan yazma yükünü ve veri
+   boyutunu böler.
+4. Hangi darboğazın önce tıkandığına bakarak. Okuma ağırlıklı ve tekrar eden okumada önce cache (ucuz, geri
+   alınabilir). Yazma yükü ya da veri boyutu tek makineyi aşıyorsa shard. Sharding en pahalı ve geri dönüşü en zor
+   basamak olduğu için en sona bırakılır (§3).
+5. Mülakatçı sonucu değil akıl yürütmeyi ölçer. Tek çözüm takası göstermez ve varsayım yanlışsa bütün cevap çöker.
+   En az iki seçenek sun, takaslarını söyle, birini §1.4'teki kalıpla gerekçelendirerek seç.
+6. gereksinim: 1. adım; kapasite: 2. adım; API ve veri: 3. ve 4. adımın somut çıktıları; ölçek: 5. adım; takas: ayrı
+   bir adım değil, her adımda söylenen ve sonda özetlenen cümle.
+7. Yazma: 10.000.000 ÷ 86.400 ≈ 115/sn. Okuma: 10 katı, ≈ 1.150/sn (tepe saatte 2-3 katı, ~3.500/sn). Sonuç:
+   sistem okuma ağırlıklıdır (yaklaşık 1'e 10), okuma yolu cache ile öne alınır.
+8. `302` her tıklamayı sunucuya getirir: tıklama sayısı doğru tutulur, ama yük ve gecikme artar. `301`'de tarayıcı
+   yönlendirmeyi ezberler: yük düşer, sayaç tutmaz. Kararı "tıklama istatistiği gerekiyor mu?" sorusu, yani 1. adımda
+   netleşen fonksiyonel gereksinim belirler.
+9. Popüler bir hesabın bütün linkleri ve tıklamaları aynı parçaya düşer; o parça tıkanırken öbürleri boşta kalır.
+   `kisa_kod`'a göre bölmek yükü düzgün dağıtır, ama bir kullanıcının bütün linklerini listelemek bütün parçalara
+   sorgu atmayı gerektirir. Bunun için `sahip_id`'ye göre ayrı bir indeks ya da tablo tutulur.
+10. Cevap kişiseldir. Örnek: "Bitirme projemde PostgreSQL seçtim; transaction'ı ve tanıdık araçları kazandım, yatay
+    yazma ölçeğinden vazgeçtim, çünkü günde yalnız birkaç bin yazma bekliyorum." Ölçüt: "çünkü" kısmı bu sisteme özgü
+    bir gerekçe taşımalı.
+11. İddiayı kendi sayılarına çevir: tepe ~3.500 okuma/sn, birincil anahtarla tekil sorgu, önünde cache, 5 yılda ~9 TB.
+    Satıcıya "hangi okuma/yazma oranında, hangi veri boyutunda, kimin testinde?" diye sor; mümkünse kendi verinle
+    küçük bir yük testi yap. Bu profilde iyi indekslenmiş bir ilişkisel veritabanı çoğu zaman yeter; karar ölçümle
+    verilir (§5).
+
+## Kaynak ve lisans
+Bu metin **özgün Türkçe çalışma metnidir, çeviri değildir**; kaynaklardan metin kopyalanmadı. Beş adımlık iskelet,
+kaba tahmin, ölçek merdiveni ve URL kısaltıcı örneği bu alanda yaygın yaklaşımlardır ve aşağıdaki kaynaklarda
+ayrıntılı işlenir. Sayılar (günde 10 milyon link, kayıt başına ~500 bayt, tepe yük için 2-3 kat) bu metnin
+varsayımlarıdır.
+- **Alex Xu, *System Design Interview: An Insider's Guide*** (1. cilt, 2020): Bölüm 1 (sıfırdan milyonlarca
+  kullanıcıya ölçekleme; buradaki ölçek merdiveninin daha uzun hâli), Bölüm 2 (kaba tahmin), Bölüm 3 (dört adımlı
+  mülakat çerçevesi; bu metin kaba tahmini ayrı bir adım yapar), Bölüm 8 (URL kısaltıcı; `301` ve `302` takası).
+- **Donne Martin, *The System Design Primer*:** https://github.com/donnemartin/system-design-primer (Creative
+  Commons Attribution 4.0); yapı taşları (yük dengeleyici, önbellek, CDN, kuyruk, replikasyon, parçalama) ve
+  okuma listesi.
+- **Martin Kleppmann, *Designing Data-Intensive Applications*** (O'Reilly, 1. baskı 2017): Bölüm 5 (replikasyon)
+  ve Bölüm 6 (bölümleme, sıcak nokta). Bu programdaki özeti
+  [`hafta11-ddia-veri-yogun.md`](hafta11-ddia-veri-yogun.md).
