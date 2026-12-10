@@ -19,7 +19,7 @@ Her alt faz ayrı commit'tir (`[faz-22] ...`). Her birinin sonunda yazım ve sah
 - [x] 22.5 Kaynak metinleri, 2. çeyrek
 - [x] 22.6 Kaynak metinleri, 3. çeyrek
 - [x] 22.7 Kaynak metinleri, 4. çeyrek
-- [ ] 22.8 Kapanış: tam `./mvnw verify`, push, Dokploy `application.deploy` (redeploy DEĞİL), vault
+- [x] 22.8 Kapanış: tam `./mvnw verify`, push, Dokploy `application.deploy` (redeploy DEĞİL), vault
 
 ## Okuma kuralları (okuyan her ajan için bağlayıcı)
 
