@@ -174,7 +174,6 @@ sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla ve değerlend
 | `aio.openrouter` | `localStorage` (Bu cihazda hatırla) ya da `sessionStorage` | OpenRouter anahtarın |
 | `aio.oauth.dogrulayici`, `aio.oauth.durum`, `aio.oauth.hatirla` | `sessionStorage` | "OpenRouter ile bağlan" sırasında geçici güvenlik bilgisi; dönüşte silinir |
 | `aio.menuAcik` | `localStorage` | Sol menünün açık mı kapalı mı olmasını tercih ettiğin |
-| `kilavuzGoruldu` | `localStorage` | Kullanım kılavuzunu gördüğün; bir daha kendiliğinden açılmasın diye |
 
 ## 6. Verilerini nasıl silersin?
 
