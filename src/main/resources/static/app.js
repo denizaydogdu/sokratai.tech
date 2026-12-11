@@ -194,8 +194,8 @@ async function openRouterIleBaglan(hatirla) {
 }
 
 /** Açılış adresi derin bağ mı (Faz 17.2): ?hafta/?gun (herkese açık ders sayfasından), ?alan (Faz 17.4,
- *  /dersler'den Prompt Atölyesi) ya da OpenRouter dönüşü (?code/?state). Bu durumda ilk ziyaret kılavuzu
- *  kendiliğinden açılmaz. code/state aşağıda URL'den silindiği için adres betik yüklenirken, silinmeden ÖNCE okunur. */
+ *  /dersler'den Prompt Atölyesi) ya da OpenRouter dönüşü (?code/?state). Bu durumda karşılama görünümü
+ *  (Faz 24) gösterilmez. code/state aşağıda URL'den silindiği için adres betik yüklenirken, silinmeden ÖNCE okunur. */
 const DERIN_BAGLA_ACILDI = (() => {
   try {
     const p = new URLSearchParams(window.location.search);
@@ -387,14 +387,21 @@ function haritaCiz() {
   const odak = document.activeElement;
   const odakAnahtari = odak && odak !== kok && kok.contains(odak) && odak.dataset ? odak.dataset.anahtar : null;
   kok.innerHTML = "";
+  // En üstte "Ana sayfa" (Faz 24): orta paneli karşılama görünümüne çevirir
+  const anaRow = dugme("layer anasayfa" + (durum.gorunum === "karsilama" ? " active" : ""));
+  anaRow.dataset.anahtar = "anasayfa";
+  if (durum.gorunum === "karsilama") anaRow.setAttribute("aria-current", "true");
+  anaRow.append(el("span", "no mono", "⌂"), el("span", "nm", "Ana sayfa"));
+  anaRow.title = "Karşılama ekranı: nereden başlayacağın ve sırasız açılan bölümler";
+  anaRow.addEventListener("click", karsilamaCiz);
+  kok.appendChild(anaRow);
   // Hafta 1'den ÖNCE: kilitsiz "Başlangıç Kılavuzu" — diyagramlı program haritası (kaynak drawer'ında açılır)
   const bas0 = dugme("layer baslangic");
   bas0.dataset.anahtar = "baslangic";
   bas0.append(el("span", "no mono", "📘"), el("span", "nm", "Başlangıç Kılavuzu"),
       el("span", "pct mono", "oku →"));
   bas0.title = "Önce bunu oku: bu eğitim neden var, 12 haftada ne öğreneceksin?";
-  bas0.addEventListener("click", () => kaynakDrawerYukle(
-      { slug: "00-baslangic-kilavuzu", baslik: "Başlangıç Kılavuzu: 12 Haftada AI Çağı Yazılım Mimarı" }));
+  bas0.addEventListener("click", baslangicKilavuzunuAc);
   kok.appendChild(bas0);
   // Prompt Atölyesi — kilitsiz ayrı görünüm (Başlangıç Kılavuzu'nun altında; hafta/kilit mantığına dokunmaz)
   const atolyeRow = dugme("layer atolye" + (durum.gorunum === "atolye" ? " active" : ""));
@@ -2037,6 +2044,8 @@ async function haftaSec(no) {
   }
   const detay = await api("/api/hafta/" + no);
   if (nesil !== haftaSecNesli) return; // bu arada başka haftaya geçildi — bayat yanıtı at
+  // Faz 24 inceleme bulgusu: yanıt beklenirken Ana sayfa/Atölye/Kütüphane açıldıysa hafta o görünümün üstüne basılmaz
+  if (durum.gorunum !== "program") return;
   durum.detay = detay;
   haritaCiz();
   haftaCiz(); // haftaCiz açık haftada sohbet* bağlamını senkronlar
@@ -2889,58 +2898,142 @@ function moduMetinleriUygula(site) {
   document.querySelectorAll("[data-yalniz-site]").forEach((e) => { e.hidden = !site; });
 }
 
-/** Açılış karşılama/bilgilendirme sayfası — Hafta 1 otomatik yüklenmez; kullanıcı buradan seçer.
- *  Butonlar mevcut akışı çağırır (haftaSec / mulakatAlanSec) — görev/sohbet mekanizmasına dokunmaz. */
-function karsilamaCiz(ilkAcik) {
-  durum.gorunum = "karsilama";     // hiçbir hafta/kademe aktif değil (haritaCiz nötr çizer)
+// ---------- karşılama görünümü (Faz 24) ----------
+/** Başlangıç Kılavuzu'nu okuma panelinde açar (sol menü satırı ve karşılama kartı aynı yoldan). */
+function baslangicKilavuzunuAc() {
+  durum.okunanGorev = null; // göreve bağlı okuma değil ("Okudum" çıkmaz)
+  kaynakDrawerYukle({ slug: "00-baslangic-kilavuzu", baslik: "Başlangıç Kılavuzu: 12 Haftada AI Çağı Yazılım Mimarı" });
+}
+
+/** "Bu sayfa nasıl kullanılır?" penceresini açar (üst bardaki düğme ve karşılamadaki bağlantı). */
+function kilavuzPenceresiniAc() {
+  const dlg = document.getElementById("kilavuz");
+  if (dlg && !dlg.open) dlg.showModal();
+}
+
+/** Ziyaretçinin hiç ilerlemesi var mı: en az bir bitmiş görev ya da çözülmüş (geçilmemiş olsa da) bir quiz. */
+function ilerlemeVar() {
+  return (durum.ozetler || []).some((h) => h.tamamlananGorev > 0 || h.sonQuizPuan != null);
+}
+
+/** Kaldığın yer: bitmemiş ilk hafta ("bitti" kilidin kuralıyla aynı: haftaTamamMi). Hepsi bittiyse son hafta. */
+function devamHaftasi() {
+  const sirali = [...(durum.ozetler || [])].sort((a, b) => a.no - b.no);
+  const ilk = sirali.find((h) => !haftaTamamMi(h));
+  return ilk ? ilk.no : (sirali.length ? sirali[sirali.length - 1].no : 1);
+}
+
+/** Karşılama düğmesi başka görünüm çizince düğme silinir ve odak body'ye düşer (klavye kullanıcısı yerini kaybeder):
+ *  odak kaybolduysa yeni görünümün başlığına taşınır. Odak bir yerdeyse (ör. açılan çekmece) dokunulmaz. */
+function gecisteOdakKoru(fn) {
+  return async () => {
+    await fn();
+    const aktif = document.activeElement;
+    if (aktif && aktif !== document.body) return;
+    const h = document.querySelector("#hafta-paneli h2");
+    if (h) { h.tabIndex = -1; h.focus(); }
+  };
+}
+
+/** Karşılama kartı: başlık + metin + tek düğme. Kartın tamamı değil yalnız düğme tıklanır (gerçek düğme). */
+function karsilamaKarti(baslik, metin, dugmeMetni, tikla) {
+  const kart = el("article", "karsilama-kart");
+  kart.append(el("h4", "karsilama-kart-baslik", baslik), el("p", "karsilama-kart-metin", metin));
+  const b = dugme("karsilama-kart-btn", dugmeMetni);
+  b.addEventListener("click", gecisteOdakKoru(tikla));
+  kart.appendChild(b);
+  return kart;
+}
+
+/** Karşılama görünümü (orta panel): ilerlemesi olmayan ziyaretçinin açılışı ve sol menüdeki "Ana sayfa".
+ *  Moda özgü satırlar durum.site'a göre hiç çizilmez (moduMetinleriUygula açılışta bir kez koşar, bu görünüm sonra
+ *  çizilir). Yalnız el()/textContent; satır içi stil yok (CSP). */
+function karsilamaCiz() {
+  durum.gorunum = "karsilama";     // hiçbir hafta aktif değil; sol menüde "Ana sayfa" aktif
   analitikSayfa("Ana sayfa", "/");
-  haritaCiz();                     // sol menüleri çiz (Eğitim + Mülakat senkron)
+  haritaCiz();
   const gb = document.getElementById("gorev-bar");
   if (gb) gb.hidden = true;
 
   const panel = document.getElementById("hafta-paneli");
   panel.innerHTML = "";
-  const wrap = el("div", "karsilama");
-  wrap.appendChild(el("h2", "karsilama-baslik", "SokratAI · AI Öğretmen"));
-  wrap.appendChild(el("p", "karsilama-ozet", durum.mulakatEtkin
-      ? "İki bölüm var: 12 haftalık Eğitim programı ve Java Mülakat hazırlığı. "
-        + "Soldaki menülerden gezinebilir ya da aşağıdan başlayabilirsin."
-      : "12 haftalık Eğitim programı. Soldaki menüden gezinebilir ya da aşağıdan başlayabilirsin."));
+  const wrap = el("section", "karsilama");
+  wrap.setAttribute("aria-labelledby", "karsilama-baslik");
+  const baslik = el("h2", "karsilama-baslik", "SokratAI'ye hoş geldin");
+  baslik.id = "karsilama-baslik";
+  wrap.append(baslik,
+      el("p", "karsilama-giris", "Yapay zekâ kod yazmayı ucuzlattı. Değerli olan artık neyin, neden ve hangi bedelle "
+          + "yazılacağına karar vermek, sonra da doğru yazıldığından emin olmak. Bu site o tarafı Türkçe ve adım adım "
+          + "öğrenmen için var: 12 haftalık bir program, günde yirmi dakika kadar."),
+      el("p", "karsilama-giris", durum.site
+          ? "Hesap açman gerekmez. İlerlemen bu tarayıcıya bağlı olarak saklanır; istediğin zaman bırakır, kaldığın "
+            + "yerden devam edersin."
+          : "İlerlemen kaydedilir; istediğin zaman bırakır, kaldığın yerden devam edersin."));
 
+  // Ana kart: Başlangıç Kılavuzu (görsel olarak baskın)
+  const ana = el("div", "karsilama-ana");
+  ana.append(el("p", "karsilama-etiket", "Önce bunu oku"), el("h3", "karsilama-ana-baslik", "Başlangıç Kılavuzu"),
+      el("p", "karsilama-ana-metin", "Bu 12 haftada nereye gideceğini, neden tam bu sırayla gittiğini ve bir günün "
+          + "nasıl geçtiğini anlatır. Yaklaşık 15 dakika."));
+  const eylem = el("div", "karsilama-eylem");
+  const kilavuzBtn = dugme("btn karsilama-kilavuz-btn", "Kılavuzu aç");
+  kilavuzBtn.addEventListener("click", baslangicKilavuzunuAc);
+  // İlerleme varsa (sol menüdeki "Ana sayfa"dan dönen ziyaretçi) ikincil bağlantı kaldığı haftaya götürür
+  const hafta = ilerlemeVar() ? devamHaftasi() : 1;
+  const haftaBtn = dugme("karsilama-bag karsilama-hafta-btn",
+      ilerlemeVar() ? `Hafta ${hafta} ile devam et` : "Hafta 1'e geç");
+  haftaBtn.addEventListener("click", gecisteOdakKoru(() => haftaSec(hafta)));
+  eylem.append(kilavuzBtn, haftaBtn);
+  ana.appendChild(eylem);
+  wrap.appendChild(ana);
+
+  // Sırasız bölümler: kilitsiz, istendiği an açılır
+  const bolumBaslik = el("h3", "karsilama-bolum-baslik", "İstediğin zaman, sırasız");
+  bolumBaslik.id = "karsilama-sirasiz";
   const kartlar = el("div", "karsilama-kartlar");
+  kartlar.setAttribute("role", "group");
+  kartlar.setAttribute("aria-labelledby", "karsilama-sirasiz");
+  kartlar.appendChild(karsilamaKarti("Prompt Atölyesi", "Yapay zekâya iş yaptırma tekniklerini deneyerek öğren. "
+      + "Kilit yok, istediğin alıştırmadan başla.", "Atölyeyi aç", atolyeAc));
+  if (kutuphaneVar()) {
+    kartlar.appendChild(karsilamaKarti(kutuphaneBasligi(), "Mimari, veri, teslimat ve güvenlik üzerine Türkçe "
+        + "metinler, konu konu ayrılmış. Merak ettiğin konuyu aç, oku.", "Kütüphaneyi aç", kutuphaneAc));
+  }
+  if (durum.mulakatEtkin) { // modül kapalıysa kart hiç çizilmez (ADR-0011)
+    kartlar.appendChild(karsilamaKarti("Mülakat Hazırlığı", "Kademe kademe çoktan seçmeli sorular. Konu anlatımını "
+        + "oku, soruları çöz; doğru cevapların birikir ve takip edilir.", "Mülakata git", () => {
+      const ilk = Array.isArray(durum.mulakatAlanlar) ? durum.mulakatAlanlar[0] : null;
+      if (ilk && window.mulakatAlanSec) mulakatAlanSec(ilk.slug); // mulakat.js yüklendiyse (tık anında hazır)
+    }));
+  }
+  wrap.append(bolumBaslik, kartlar);
 
-  const egKart = el("div", "karsilama-kart");
-  egKart.append(el("div", "kk-ikon", "📚"), el("h3", null, "Eğitim Programı"),
-      el("p", null, "12 haftada AI çağı yazılım mimarlığı: haftalık dersler, günlük görevler, "
-          + (durum.site
-            ? "haftalık quizler; istersen kendi anahtarınla AI öğretmenle sohbet."
-            : "AI öğretmenle üstünden geçme ve haftalık quizler.")));
-  const egBtn = el("button", "btn",
-      ilkAcik ? `Hafta ${ilkAcik.no} ile devam et` : "Programa başla");
-  egBtn.addEventListener("click", () => haftaSec(ilkAcik ? ilkAcik.no : 1));
-  egKart.appendChild(egBtn);
-
-  const mlKart = el("div", "karsilama-kart");
-  mlKart.append(el("div", "kk-ikon", "💼"), el("h3", null, "Mülakat Hazırlığı"),
-      el("p", null, "14 kademe, 1000+ çoktan seçmeli soru. Konu anlatımını oku, soruları çöz; "
-          + "yanlışta 🤖 düğmesiyle \"neden yanlış\" açıklaması al. Doğru cevapların birikir ve takip edilir."));
-  const mlBtn = el("button", "btn", "Mülakata git");
-  mlBtn.addEventListener("click", () => {
-    const ilk = Array.isArray(durum.mulakatAlanlar) ? durum.mulakatAlanlar[0] : null;
-    if (ilk && window.mulakatAlanSec) mulakatAlanSec(ilk.slug); // mulakat.js yüklendiyse (tık anında hazır)
-  });
-  mlKart.appendChild(mlBtn);
-
-  kartlar.append(egKart);
-  if (durum.mulakatEtkin) kartlar.append(mlKart); // modül kapalıysa kart hiç gösterilmez (ADR-0011)
-  wrap.appendChild(kartlar);
+  // Alt satır: AI öğretmen notu + kullanım penceresi (+ sitede Hakkında)
+  const alt = el("div", "karsilama-alt");
+  alt.appendChild(el("p", "karsilama-alt-metin", durum.site
+      ? "Sağdaki AI öğretmen isteğe bağlı. Cevabı hemen vermez, soru sorarak düşündürür. Kendi OpenRouter "
+        + "anahtarınla bağlanırsın; anahtar eklemesen de program eksiksiz çalışır."
+      : "Sağdaki AI öğretmen cevabı hemen vermez, soru sorarak düşündürür."));
+  const baglar = el("p", "karsilama-alt-baglar");
+  const nasil = dugme("karsilama-bag karsilama-nasil-btn", "Ekran nasıl kullanılır?");
+  nasil.addEventListener("click", kilavuzPenceresiniAc);
+  baglar.appendChild(nasil);
+  if (durum.site) { // /hakkinda yalnız site profilinde var
+    const ayrac = el("span", "karsilama-ayrac", "·");
+    ayrac.setAttribute("aria-hidden", "true");
+    const hakkinda = el("a", "karsilama-bag", "Hakkında");
+    hakkinda.href = "/hakkinda";
+    baglar.append(ayrac, hakkinda);
+  }
+  alt.appendChild(baglar);
+  wrap.appendChild(alt);
   panel.appendChild(wrap);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 /** Herkese açık JS'siz ders sayfalarından derin bağlantı (ADR-0020): {@code ?hafta=N[&gun=G]}. Yalnız 1-2 haneli
  *  tam sayı ve programda VAR olan hafta kabul edilir; değer DOM'a/metne yazılmaz, yalnız sayı olarak kullanılır.
- *  Geçersiz/eksik → null (karşılama sayfası). */
+ *  Geçersiz/eksik → null (kaldığın hafta açılır; derin bağla gelene karşılama gösterilmez). */
 function derinBag() {
   try {
     const p = new URLSearchParams(window.location.search);
@@ -3000,11 +3093,7 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
     durum.kaynaklar = await api("/api/kaynaklar").catch(() => []);
     durum.kutuphane = await api("/api/kutuphane").catch(() => null); // Faz 16: menü satırı + arama türü
     await ozetYenile();
-    // kaldığın yerden devam: bitmemiş ilk hafta (karşılamadaki butona yansır). "Bitti" kilidin kuralıyla aynı
-    // (haftaTamamMi: görevler %100 VE quiz ≥ 60); yalnız görev yüzdesine bakmak kilitli haftaya götürüyordu.
-    const ilkAcik = durum.ozetler.find((h) => !haftaTamamMi(h));
     aiPaneliKur(durum.site ? oauthHata : null);
-    if (oauthHata && !durum.site) mesajEkle("sistem", oauthHata); // anahtar kartı yok → panelde tek satır
     sifirlaButonuEkle();
     if (durum.site) ilerlemeKoduKur();
     durum.hataBildir = durum.site && oz.hataBildir === true;
@@ -3021,9 +3110,15 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
       await atolyeAc(); // /dersler'deki "Prompt Atölyesi'ni aç" bağlantısı
     } else if (derinAlan() === "kutuphane") {
       await kutuphaneAc(); // /kutuphane'deki "Kütüphaneyi etkileşimli aç" bağlantısı
+    } else if (!DERIN_BAGLA_ACILDI && !ilerlemeVar()) {
+      karsilamaCiz(); // Faz 24: hiç ilerlemesi olmayan, derin bağsız ziyaretçi karşılama görünümüyle açılır
     } else {
-      karsilamaCiz(ilkAcik); // Hafta 1 otomatik açılmaz — genel karşılama sayfası
+      // İlerlemesi olan ziyaretçi (ya da çözülemeyen derin bağ, OpenRouter dönüşü) kaldığı haftada açılır:
+      // bitmemiş ilk hafta (devamHaftasi, haftaTamamMi kuralıyla; kilitli haftaya götürmez)
+      await haftaSec(devamHaftasi());
     }
+    // Açılış görünümü çizildikten SONRA: haftaSec sohbet geçmişini yüklerken paneli boşaltır, mesaj silinmesin
+    if (oauthHata && !durum.site) mesajEkle("sistem", oauthHata); // anahtar kartı yok → panelde tek satır
   } catch (h) {
     document.getElementById("hafta-paneli").textContent = "Yüklenemedi: " + h.message;
   }
@@ -3117,26 +3212,16 @@ function aramaCiz() {
   });
 })();
 
-// Kullanım kılavuzu: ilk ziyarette kendiliğinden açılır; derin bağla gelende açılmaz (dersin önüne geçmesin).
-// "Görüldü" bayrağı açılınca değil KAPANINCA yazılır (Faz 17.2): üstteki ✕, alttaki düğme ve Escape aynı yoldan.
+// Kullanım kılavuzu penceresi: yalnız istenince açılır (üst bardaki düğme, karşılamadaki "Ekran nasıl kullanılır?").
+// Faz 24'ten beri ilk ziyarette kendiliğinden AÇILMAZ; ilk ziyaretçiyi karşılama görünümü karşılar.
 (() => {
   const dlg = document.getElementById('kilavuz');
   const ac = document.getElementById('kilavuz-ac');
   if (!dlg || !ac) return;
-  ac.addEventListener('click', () => dlg.showModal());
-  const gorulduYaz = () => {
-    try { localStorage.setItem('kilavuzGoruldu', '1'); } catch (e) { /* localStorage kapalıysa sessizce geç */ }
-  };
-  // düğmede eşzamanlı yazılır; 'close' olayı (Escape dahil) sonradan gelir ve aynı değeri yazar (eşgüçlü)
-  dlg.querySelectorAll('[data-kilavuz-kapat]').forEach((b) => b.addEventListener('click', () => { gorulduYaz(); dlg.close(); }));
-  dlg.addEventListener('close', gorulduYaz);
-  // Metin moda göre seçilsin diye ilk açılış özellik bayraklarını bekler (sitede rapor paragrafı görünmesin)
-  ozellikler.then((oz) => {
-    moduMetinleriUygula(!!oz.site);
-    try {
-      if (!DERIN_BAGLA_ACILDI && !localStorage.getItem('kilavuzGoruldu') && !dlg.open) dlg.showModal();
-    } catch (e) { /* localStorage kapalıysa sessizce geç */ }
-  });
+  ac.addEventListener('click', kilavuzPenceresiniAc);
+  dlg.querySelectorAll('[data-kilavuz-kapat]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+  // Moda özgü paragraflar özellik bayrakları gelince seçilir (sitede rapor paragrafı görünmesin)
+  ozellikler.then((oz) => moduMetinleriUygula(!!oz.site));
 })();
 
 // ≤ 1200 px'te sohbet paneli dersin altına düşer (Faz 17.2): sabit "AI Öğretmen" düğmesi panele götürür, paneldeki

@@ -651,18 +651,68 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .layer.atolye.dogrular .pct { color: var(--green); }
 .layer.atolye.dogrular.active { border-style: solid; border-color: var(--green); }
 
-/* Açılış karşılama/bilgilendirme sayfası (Hafta 1 otomatik yüklenmez). */
-.karsilama { max-width: 760px; margin: 0 auto; padding: 8px 0; }
-.karsilama-baslik { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
-.karsilama-ozet { font-size: 14.5px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
-.karsilama-kartlar { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.karsilama-kart { border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
-  background: rgba(24,99,153,.03); display: flex; flex-direction: column; gap: 8px; }
-.karsilama-kart .kk-ikon { font-size: 28px; }
-.karsilama-kart h3 { font-size: 17px; color: var(--cyan); }
-.karsilama-kart p { font-size: 13px; color: var(--muted); line-height: 1.55; flex: 1; }
-.karsilama-kart .btn { margin-top: 10px; align-self: flex-start; }
-@media (max-width: 640px) { .karsilama-kartlar { grid-template-columns: 1fr; } }
+/* Karşılama görünümü (Faz 24): ilerlemesi olmayan ziyaretçinin açılışı + sol menüde "Ana sayfa".
+   8 px ızgarası (8/16/24/32/48/64), kart ve düğmelerde tek köşe yarıçapı (--radius), üç yazı kalınlığı (400/600/700). */
+.karsilama { max-width: 760px; margin: 0 auto; padding: 32px 16px 16px; }
+.karsilama-baslik { font-size: 38px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: var(--paper); margin-bottom: 24px; }
+.karsilama-giris { font-size: 18px; font-weight: 400; line-height: 1.6; max-width: 64ch; color: var(--paper); margin-bottom: 16px; }
+.karsilama-giris + .karsilama-giris { color: var(--muted); margin-bottom: 32px; }
+.karsilama-ana {
+  background: var(--primary-soft); border: 1px solid rgba(79,70,229,.18); border-left: 4px solid var(--primary);
+  border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 32px; margin-bottom: 48px;
+}
+.karsilama-etiket { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+.karsilama-ana-baslik { font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--paper); margin-bottom: 8px; }
+.karsilama-ana-metin { font-size: 16px; line-height: 1.6; max-width: 64ch; color: var(--paper); margin-bottom: 24px; }
+.karsilama-eylem { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.karsilama .karsilama-kilavuz-btn { font-size: 15px; padding: 12px 24px; min-height: 48px; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.karsilama-bag {
+  font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--cyan); background: none; border: 0;
+  padding: 8px 0; min-height: 40px; cursor: pointer; text-decoration: underline; text-decoration-color: transparent;
+  text-underline-offset: 4px; transition: text-decoration-color .15s;
+}
+.karsilama-bag:hover { text-decoration-color: currentColor; }
+.karsilama-bolum-baslik { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+.karsilama-kartlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.karsilama-kart {
+  display: flex; flex-direction: column; gap: 8px; background: var(--ink-2); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 24px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.karsilama-kart:hover, .karsilama-kart:focus-within { border-color: var(--cyan); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.karsilama-kart-baslik { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--paper); }
+.karsilama-kart-metin { font-size: 14px; line-height: 1.6; color: var(--muted); flex: 1; margin-bottom: 8px; }
+.karsilama-kart-btn {
+  align-self: flex-start; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--cyan);
+  background: transparent; border: 1px solid var(--cyan); border-radius: var(--radius); padding: 8px 16px;
+  min-height: 40px; cursor: pointer; transition: background .15s;
+}
+.karsilama-kart-btn:hover { background: rgba(24,99,153,.08); }
+.karsilama-alt { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line-soft); }
+.karsilama-alt-metin { font-size: 14px; line-height: 1.6; max-width: 64ch; color: var(--muted); margin-bottom: 8px; }
+.karsilama-alt-baglar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.karsilama-alt-baglar .karsilama-bag { font-size: 14px; }
+.karsilama-ayrac { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .karsilama-kart, .karsilama-bag { transition: none; }
+  .karsilama-kart:hover, .karsilama-kart:focus-within { transform: none; }
+}
+@media (max-width: 640px) {
+  /* Dar ekranda üst bar ve arama yüksek: birincil kart başlığın hemen altına alınır ki "Kılavuzu aç" kaydırmadan
+     görünsün; giriş paragrafları kartın altında okunur (DOM sırası değişmez, yalnız görsel sıra). */
+  .karsilama { padding: 8px 0 0; display: flex; flex-direction: column; }
+  .karsilama-ana { order: 1; }
+  .karsilama-giris { order: 2; }
+  .karsilama-bolum-baslik, .karsilama-kartlar, .karsilama-alt { order: 3; }
+  .karsilama-baslik { font-size: 28px; margin-bottom: 16px; }
+  .karsilama-giris { font-size: 16px; }
+  .karsilama-giris + .karsilama-giris { margin-bottom: 32px; }
+  .karsilama-ana { padding: 24px 16px; margin-bottom: 32px; }
+  .karsilama-ana-metin { margin-bottom: 16px; }
+  .karsilama .karsilama-kilavuz-btn { width: 100%; }
+  .karsilama-kartlar { grid-template-columns: minmax(0, 1fr); }
+  .karsilama-alt { margin-top: 32px; }
+}
 
 /* ---------- Hata sayfaları (static/error/*.html) — ortalanmış tek kart ---------- */
 .kimlik-sayfa { display: flex; align-items: center; justify-content: center; padding: 48px 16px; min-height: 100vh; }
@@ -777,6 +827,13 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .acik-soluk { color: var(--muted); font-size: 15px; }
 .acik-cta { margin: 16px 0 20px; }
 .acik-cta .btn { text-decoration: none; display: inline-block; }
+/* /dersler başındaki "Nereden başlamalı?" (Faz 24): Başlangıç Kılavuzu öne çıkar */
+.acik-kapilar { border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: var(--radius);
+  background: var(--primary-soft); padding: 16px 24px; margin: 24px 0; }
+.acik-icerik .acik-kapilar h2 { margin: 0 0 8px; }
+.acik-icerik .acik-kapi-liste { list-style: none; margin: 8px 0 0; }
+.acik-kapi-ana a { font-weight: 700; font-size: 18px; }
+.acik-kapi-ana .eyebrow { display: block; color: var(--primary); }
 .acik-gezinme { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
 .acik-alt { max-width: 860px; margin: 0 auto; padding: 18px 16px 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .acik-alt p { margin: 4px 0; }

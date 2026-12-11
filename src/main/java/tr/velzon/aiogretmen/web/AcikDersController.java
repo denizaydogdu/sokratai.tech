@@ -62,6 +62,8 @@ public class AcikDersController {
 
     /** Uygulamada Prompt Atölyesi görünümünü açan derin bağ (Faz 17.4; {@code app.js} {@code derinAlan}). */
     static final String ATOLYE_BAGI = "/?alan=atolye";
+    /** Başlangıç Kılavuzu'nun slug'ı (/dersler'deki "Önce bunu oku" kapısı, Faz 24). */
+    static final String BASLANGIC_KILAVUZU = "00-baslangic-kilavuzu";
     /** Uygulamada Mimarın Kütüphanesi görünümünü açan derin bağ (Faz 16; {@code app.js} {@code derinAlan}). */
     static final String KUTUPHANE_BAGI = "/?alan=kutuphane";
     static final String PROGRAM_ADI = "AI Çağı Yazılım Mimarlığı: 12 Haftalık Yapay Zekâ Mühendisliği Programı";
@@ -167,6 +169,7 @@ public class AcikDersController {
         g.append("<article class=\"acik-icerik\">\n<h1>").append(AcikSayfa.kac(PROGRAM_ADI)).append("</h1>\n")
                 .append("<p class=\"acik-ozet\">").append(AcikSayfa.kac(PROGRAM_OZETI)).append("</p>\n");
         etkilesimliBag(g, "/", "Programı etkileşimli çalış →");
+        kapilariCiz(g);
         g.append("<h2>Haftalar</h2>\n<ol class=\"acik-liste\">\n");
         List<Map<String, Object>> parcalar = new ArrayList<>();
         for (Hafta h : icerik.haftalar()) {
@@ -208,6 +211,27 @@ public class AcikDersController {
                 "Ders İçeriği: 12 Haftalık Yapay Zekâ Mühendisliği Programı", PROGRAM_OZETI, TaramaYolu.DERSLER,
                 "website", ld, List.of(adim("SokratAI", "/"), adim("Ders içeriği", TaramaYolu.DERSLER)),
                 g.toString()));
+    }
+
+    /**
+     * /dersler başındaki "Nereden başlamalı?" bloğu (Faz 24): uygulamadaki karşılama görünümünün üç kapısı, düz bağlantı.
+     * Başlangıç Kılavuzu öne çıkar ("Önce bunu oku"); metin yoksa satır çizilmez, kütüphane yalnız üyesi varsa.
+     */
+    private void kapilariCiz(StringBuilder g) {
+        g.append("<section class=\"acik-kapilar\" aria-labelledby=\"nereden-basla\">\n")
+                .append("<h2 id=\"nereden-basla\">Nereden başlamalı?</h2>\n")
+                .append("<p>Programa yeni başlıyorsan önce Başlangıç Kılavuzu'nu oku. Diğer bölümlere istediğin zaman, ")
+                .append("sırasız girebilirsin.</p>\n<ul class=\"acik-kapi-liste\">\n");
+        if (icerik.kaynaklar().stream().anyMatch(k -> BASLANGIC_KILAVUZU.equals(k.slug()))) {
+            g.append("<li class=\"acik-kapi-ana\"><span class=\"eyebrow\">Önce bunu oku</span> <a href=\"")
+                    .append(AcikDersService.kaynakYolu(BASLANGIC_KILAVUZU)).append("\">Başlangıç Kılavuzu</a></li>\n");
+        }
+        g.append("<li><a href=\"").append(ATOLYE_BAGI).append("\">Prompt Atölyesi</a></li>\n");
+        if (kutuphaneVar()) {
+            g.append("<li><a href=\"").append(TaramaYolu.KUTUPHANE).append("\">")
+                    .append(AcikSayfa.kac(icerik.kutuphane().baslik())).append("</a></li>\n");
+        }
+        g.append("</ul>\n</section>\n");
     }
 
     private String haftaCiz(Hafta h) {

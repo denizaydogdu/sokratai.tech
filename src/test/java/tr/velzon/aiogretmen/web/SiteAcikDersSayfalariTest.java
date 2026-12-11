@@ -147,6 +147,15 @@ class SiteAcikDersSayfalariTest {
         for (Kaynak k : icerik.kaynaklar()) {
             assertThat(dersler).contains("href=\"/kaynak/" + k.slug() + "\"");
         }
+        // Faz 24: başta "Nereden başlamalı?" kapıları; Başlangıç Kılavuzu öne çıkar ve atölye/kütüphane bağlantılarından önce
+        String kapilar = dersler.substring(dersler.indexOf("<section class=\"acik-kapilar\""),
+                dersler.indexOf("</section>", dersler.indexOf("<section class=\"acik-kapilar\"")));
+        assertThat(kapilar).contains("<h2 id=\"nereden-basla\">Nereden başlamalı?</h2>")
+                .contains("<li class=\"acik-kapi-ana\"><span class=\"eyebrow\">Önce bunu oku</span> "
+                        + "<a href=\"/kaynak/00-baslangic-kilavuzu\">Başlangıç Kılavuzu</a></li>")
+                .contains("href=\"/?alan=atolye\"").contains("href=\"/kutuphane\"");
+        assertThat(dersler.indexOf("acik-kapilar")).as("kapılar haftalardan önce")
+                .isLessThan(dersler.indexOf("<h2>Haftalar</h2>"));
         JsonNode kurs = jsonLd(dersler);
         assertThat(kurs.path("@type").asText()).isEqualTo("Course");
         assertThat(kurs.path("hasPart").size()).isEqualTo(icerik.haftalar().size());

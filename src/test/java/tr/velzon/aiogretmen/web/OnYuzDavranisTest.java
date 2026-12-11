@@ -6,6 +6,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
 import com.microsoft.playwright.Route;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.LoadState;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -130,20 +131,12 @@ class OnYuzDavranisTest {
         }
     }
 
-    /** Yeni ziyaretçi (yeni çerezler/depo) + verilen genişlikte sayfa. Kılavuz ilk ziyarette açılmasın. */
+    /** Yeni ziyaretçi (yeni çerezler/depo, ilerlemesi yok) + verilen genişlikte sayfa. */
     private void sayfaAc(int genislik) {
-        sayfaAc(genislik, true);
-    }
-
-    /** {@code kilavuzGorulmus=false}: gerçekten ilk kez gelen ziyaretçi (kılavuz bayrağı yok). */
-    private void sayfaAc(int genislik, boolean kilavuzGorulmus) {
         if (baglam != null) {
             baglam.close();
         }
         baglam = tarayici.newContext(new Browser.NewContextOptions().setViewportSize(genislik, 900));
-        if (kilavuzGorulmus) {
-            baglam.addInitScript("try { localStorage.setItem('kilavuzGoruldu', '1'); } catch (e) {}");
-        }
         // Gerçek ağ YOK: kendi sunucumuz dışındaki her istek kaydedilir ve kesilir (özel route'lar sonra eklenir,
         // Playwright son ekleneni önce dener).
         baglam.route(u -> !u.startsWith(taban()), r -> {
@@ -287,6 +280,8 @@ class OnYuzDavranisTest {
         anaSayfa("/");
         sayfa.focus("#egitim-menu > summary");
         sayfa.keyboard().press("Tab");
+        assertThat(odakta("#katman-haritasi .layer.anasayfa")).as("Tab → Ana sayfa satırı (Faz 24)").isTrue();
+        sayfa.keyboard().press("Tab");
         assertThat(odakta("#katman-haritasi .layer.baslangic")).as("Tab → Başlangıç Kılavuzu satırı").isTrue();
         odakHalkasiGorunur("menü satırı");
         sayfa.keyboard().press("Tab");
@@ -294,7 +289,7 @@ class OnYuzDavranisTest {
         sayfa.keyboard().press("Tab");
         assertThat(odakta("#katman-haritasi .layer.kutuphane")).as("Tab → Mimarın Kütüphanesi satırı (Faz 16)").isTrue();
         sayfa.keyboard().press("Tab");
-        assertThat(odakta("#katman-haritasi .layer:not(.baslangic):not(.atolye):not(.kutuphane)")).as("Tab → Hafta 1")
+        assertThat(odakta("#katman-haritasi .layer:not(.anasayfa):not(.baslangic):not(.atolye):not(.kutuphane)")).as("Tab → Hafta 1")
                 .isTrue();
         sayfa.keyboard().press("Enter");
         sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
@@ -451,55 +446,193 @@ class OnYuzDavranisTest {
         assertThat(sayfa.locator("#derse-don").isVisible()).isFalse();
     }
 
-    // ---------- ilk açılış kılavuzu (Faz 17.2) ----------
+    // ---------- karşılama görünümü (Faz 24) ve kullanım penceresi ----------
 
     private boolean kilavuzAcik() {
         return (Boolean) sayfa.evaluate("() => document.getElementById('kilavuz').open");
     }
 
+    /** Karşılama çizildi: başlık görünür. */
+    private void karsilamaCizildi() {
+        sayfa.waitForSelector(".karsilama h2.karsilama-baslik");
+    }
+
+    /** İlk ziyaret (ilerleme yok, derin bağ yok): orta panelde karşılama, "Ana sayfa" aktif, kullanım penceresi KAPALI. */
     @Test
-    void kilavuzIlkZiyaretteAcilirKapaninceGorulduSayilir() {
-        sayfaAc(MASAUSTU_GENISLIK, false);
+    void ilkZiyaretteKarsilamaGorunurPencereAcilmaz() {
         anaSayfa("/");
-        sayfa.waitForFunction("() => document.getElementById('kilavuz').open");
-        assertThat(depo("localStorage", "kilavuzGoruldu")).as("açılmak görmek değildir").isNull();
-        // Görünür kısım kısa: 3 adım; ayrıntı katlı.
-        assertThat(sayfa.locator("#kilavuz .kilavuz-adimlar > li:visible").count()).isEqualTo(3);
-        assertThat(sayfa.locator("#kilavuz details.kilavuz-ayrinti").evaluate("(d) => d.open")).isEqualTo(false);
-        sayfa.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-                new Page.GetByRoleOptions().setName("Kılavuzu kapat")).click();
-        assertThat(kilavuzAcik()).isFalse();
-        assertThat(depo("localStorage", "kilavuzGoruldu")).isEqualTo("1");
-        sayfa.reload();
-        haritaCizildi();
-        sayfa.waitForLoadState(LoadState.NETWORKIDLE);
-        assertThat(kilavuzAcik()).as("kapatılan kılavuz yeniden açılmaz").isFalse();
+        karsilamaCizildi();
+        assertThat(sayfa.locator(".karsilama-baslik").textContent()).isEqualTo("SokratAI'ye hoş geldin");
+        assertThat(kilavuzAcik()).as("kullanım penceresi kendiliğinden açılmaz").isFalse();
+        var ana = sayfa.locator("#katman-haritasi .layer.anasayfa");
+        assertThat(ana.count()).isEqualTo(1);
+        assertThat(ana.getAttribute("aria-current")).isEqualTo("true");
+        assertThat(sayfa.locator("#katman-haritasi .layer.active").count()).as("yalnız Ana sayfa aktif").isEqualTo(1);
+        assertThat(sayfa.evaluate("() => document.querySelector('#katman-haritasi .layer') "
+                + "=== document.querySelector('#katman-haritasi .layer.anasayfa')")).as("en üstte").isEqualTo(true);
+        // Başlık sırası: h2 → h3 (ana kart, bölüm) → h4 (kartlar)
+        assertThat(sayfa.locator(".karsilama-ana h3").textContent()).isEqualTo("Başlangıç Kılavuzu");
+        assertThat(sayfa.locator(".karsilama-bolum-baslik").textContent()).isEqualTo("İstediğin zaman, sırasız");
+        assertThat(sayfa.locator(".karsilama-kart h4").allTextContents())
+                .containsExactly("Prompt Atölyesi", "Mimarın Kütüphanesi");
+        assertThat(sayfa.locator(".karsilama-hafta-btn").textContent()).isEqualTo("Hafta 1'e geç");
+        // Site modu satırları: hesap/tarayıcı cümlesi, OpenRouter notu, Hakkında bağlantısı
+        String metin = sayfa.locator(".karsilama").innerText();
+        assertThat(metin).contains("Hesap açman gerekmez.").contains("Kendi OpenRouter anahtarınla bağlanırsın")
+                .doesNotContain("—");
+        assertThat(sayfa.locator(".karsilama a[href=\"/hakkinda\"]").isVisible()).isTrue();
         assertThat(konsolHatalari).isEmpty();
     }
 
+    /** Görevi bitmiş ziyaretçi karşılamayı görmez: kaldığı hafta açılır; "Ana sayfa" ile karşılamaya döner. */
     @Test
-    void kilavuzEscapeIleKapaninceDeGorulduSayilir() {
-        sayfaAc(MASAUSTU_GENISLIK, false);
-        anaSayfa("/");
-        sayfa.waitForFunction("() => document.getElementById('kilavuz').open");
-        assertThat(depo("localStorage", "kilavuzGoruldu")).isNull();
-        sayfa.keyboard().press("Escape");
+    void ilerlemesiOlanKarsilamaGormezAnaSayfaIleDoner() {
+        anaSayfa("/?hafta=1&gun=1");
+        gorevuSunucudaTamamla(1, 1, 0);
+        sayfa.navigate(taban() + "/");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
+        sayfa.waitForLoadState(LoadState.NETWORKIDLE);
+        assertThat(sayfa.locator(".karsilama").count()).as("ilerlemesi olan karşılamayı görmez").isZero();
+        assertThat(sayfa.locator(".week-head .tag").textContent()).isEqualTo("Hafta 1");
         assertThat(kilavuzAcik()).isFalse();
-        // 'close' olayı kapanıştan sonra ayrı bir görevde gelir
-        sayfa.waitForFunction("() => localStorage.getItem('kilavuzGoruldu') === '1'");
+
+        // "Ana sayfa" satırı (klavyeyle): karşılama açılır, odak satırda kalır, ikincil bağlantı kaldığı haftaya götürür
+        sayfa.focus("#katman-haritasi .layer.anasayfa");
+        sayfa.keyboard().press("Enter");
+        karsilamaCizildi();
+        assertThat(odakta("#katman-haritasi .layer.anasayfa")).as("odak Ana sayfa satırında").isTrue();
+        assertThat(sayfa.locator("#katman-haritasi .layer.anasayfa").getAttribute("aria-current")).isEqualTo("true");
+        var devam = sayfa.locator(".karsilama-hafta-btn");
+        assertThat(devam.textContent()).isEqualTo("Hafta 1 ile devam et");
+        devam.click();
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
+        assertThat(sayfa.locator(".karsilama").count()).isZero();
+        assertThat(sayfa.locator("#katman-haritasi .layer.anasayfa.active").count()).isZero();
+        assertThat(konsolHatalari).isEmpty();
     }
 
+    /** Derin bağla gelen ziyaretçi (ilerlemesi olmasa da) karşılamayı da pencereyi de görmez: ders açılır. */
     @Test
-    void kilavuzDerinBaglaGelendeAcilmaz() {
-        sayfaAc(MASAUSTU_GENISLIK, false);
-        anaSayfa("/?hafta=1&gun=1");
-        sayfa.waitForSelector(".day[data-gun=\"1\"].open");
-        // İnceleme: kılavuz kararı özellikler gelince verilir; o karar verilmeden (mod metinleri uygulanmadan)
-        // önce bakmak testi yanlış nedenle geçirebilirdi. Sitede yerel-mod metni gizlenince karar verilmiştir.
+    void derinBaglaGelenKarsilamaVePencereGormez() {
+        anaSayfa("/?hafta=1");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
+        // mod metinleri uygulandı = özellik bayrakları geldi (pencere kararı artık yok ama açılış tamamlandı)
         sayfa.waitForFunction("() => document.querySelector('#kilavuz [data-yalniz-yerel]').hidden");
-        sayfa.waitForLoadState(LoadState.NETWORKIDLE);
+        assertThat(sayfa.locator(".karsilama").count()).isZero();
         assertThat(kilavuzAcik()).as("derin bağla gelen ziyaretçinin dersi kapanmaz").isFalse();
-        assertThat(depo("localStorage", "kilavuzGoruldu")).as("görmediği kılavuz görüldü sayılmaz").isNull();
+        assertThat(sayfa.locator("#katman-haritasi .layer.anasayfa.active").count()).isZero();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** "Kılavuzu aç" Başlangıç Kılavuzu'nu okuma panelinde açar; "Hafta 1'e geç" Hafta 1'i açar. */
+    @Test
+    void kilavuzuAcOkumaPanelindeBaslangicKilavuzunuAcar() {
+        anaSayfa("/");
+        karsilamaCizildi();
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Kılavuzu aç")).click();
+        sayfa.waitForFunction("() => document.querySelector('#oku-drawer .oku-drawer-baslik').textContent"
+                + ".startsWith('Başlangıç Kılavuzu') && !!document.querySelector('#oku-drawer .oku-metin')");
+        assertThat(sayfa.locator("#oku-drawer .oku-okudum-btn").count()).as("göreve bağlı değil").isZero();
+        sayfa.keyboard().press("Escape");
+        sayfa.locator("#oku-drawer").waitFor(new com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
+        sayfa.click(".karsilama-hafta-btn");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
+        assertThat(sayfa.locator(".week-head .tag").textContent()).isEqualTo("Hafta 1");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** "Ekran nasıl kullanılır?" kullanım penceresini açar; pencere kapatılınca kapanır (bir sonraki açılışı etkilemez). */
+    @Test
+    void ekranNasilKullanilirPencereyiAcar() {
+        anaSayfa("/");
+        karsilamaCizildi();
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Ekran nasıl kullanılır?")).click();
+        assertThat(kilavuzAcik()).isTrue();
+        // Görünür kısım kısa: 3 adım; ayrıntı katlı.
+        assertThat(sayfa.locator("#kilavuz .kilavuz-adimlar > li:visible").count()).isEqualTo(3);
+        assertThat(sayfa.locator("#kilavuz details.kilavuz-ayrinti").evaluate("(d) => d.open")).isEqualTo(false);
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Kılavuzu kapat")).click();
+        assertThat(kilavuzAcik()).isFalse();
+        sayfa.click("#kilavuz-ac"); // üst bardaki düğme de aynı pencereyi açar
+        assertThat(kilavuzAcik()).isTrue();
+        sayfa.keyboard().press("Escape");
+        assertThat(kilavuzAcik()).isFalse();
+        assertThat(depo("localStorage", "kilavuzGoruldu")).as("eski 'görüldü' bayrağı artık yazılmaz").isNull();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Sırasız kartlar ilgili görünümü açar (sol menü satırıyla aynı yol). */
+    @Test
+    void karsilamaKartlariAtolyeVeKutuphaneyiAcar() {
+        anaSayfa("/");
+        karsilamaCizildi();
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Atölyeyi aç")).click();
+        sayfa.locator(".atolye-kart").first().waitFor();
+        assertThat(sayfa.locator("#katman-haritasi .layer.atolye.active").count()).isEqualTo(1);
+        sayfa.click("#katman-haritasi .layer.anasayfa");
+        karsilamaCizildi();
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Kütüphaneyi aç")).click();
+        sayfa.waitForSelector(".kutuphane-bolum");
+        assertThat(sayfa.locator("#katman-haritasi .layer.kutuphane.active").count()).isEqualTo(1);
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Klavyeyle karşılama düğmesine basınca düğme silinir; odak body'ye düşmez, yeni görünümün başlığına geçer. */
+    @Test
+    void karsilamaDugmesiKlavyeyleOdagiYeniGorunumeTasir() {
+        anaSayfa("/");
+        karsilamaCizildi();
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Atölyeyi aç")).focus();
+        sayfa.keyboard().press("Enter");
+        sayfa.locator(".atolye-kart").first().waitFor();
+        sayfa.waitForFunction("() => document.activeElement && document.activeElement.matches('#hafta-paneli h2')");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Hafta yanıtı beklenirken "Ana sayfa"ya dönülürse geç gelen yanıt haftayı karşılamanın üstüne basmaz. */
+    @Test
+    void gecGelenHaftaYanitiKarsilamayiEzmez() {
+        anaSayfa("/");
+        karsilamaCizildi();
+        sayfa.evaluate("() => { const asil = window.fetch; window.fetch = async (u, o) => {"
+                + " if (String(u).includes('/api/hafta/')) await new Promise((r) => setTimeout(r, 700));"
+                + " return asil(u, o); }; }");
+        sayfa.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Hafta 1'e geç")).click();
+        sayfa.click("#katman-haritasi .layer.anasayfa");
+        sayfa.waitForTimeout(1200);
+        assertThat(sayfa.locator("#hafta-paneli .karsilama").count()).as("karşılama yerinde kalır").isEqualTo(1);
+        assertThat(sayfa.locator("#katman-haritasi .layer.anasayfa").getAttribute("aria-current")).isEqualTo("true");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Yerel mod ({@code /api/ozellikler} taklit): site satırları (hesap, OpenRouter, Hakkında) çizilmez. */
+    @Test
+    void yerelModdaKarsilamaSiteSatirlariniGostermez() {
+        sayfa.route(Pattern.compile(".*/api/ozellikler$"), r -> r.fulfill(new Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setBody("{\"site\":false,\"sunucuAi\":true,\"mulakat\":false}")));
+        anaSayfa("/");
+        karsilamaCizildi();
+        String metin = sayfa.locator(".karsilama").innerText();
+        assertThat(metin).contains("İlerlemen kaydedilir; istediğin zaman bırakır")
+                .contains("Sağdaki AI öğretmen cevabı hemen vermez, soru sorarak düşündürür.")
+                .doesNotContain("Hesap açman gerekmez").doesNotContain("OpenRouter");
+        assertThat(sayfa.locator(".karsilama a[href=\"/hakkinda\"]").count()).isZero();
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Mobilde kartlar alt alta, birincil düğme kaydırmadan görünür; satır içi stil yok (CSP). */
+    @Test
+    void mobildeKarsilamaKartlariAltAltaDugmeKaydirmadanGorunur() {
+        sayfaAc(MOBIL_GENISLIK);
+        anaSayfa("/");
+        karsilamaCizildi();
+        var dugmeKutusu = sayfa.locator(".karsilama-kilavuz-btn").boundingBox();
+        assertThat(dugmeKutusu.y + dugmeKutusu.height).as("Kılavuzu aç ilk ekranda").isLessThanOrEqualTo(844); // 844 px: yaygın telefon görünüm yüksekliği
+        var kartlar = sayfa.locator(".karsilama-kart");
+        assertThat(kartlar.nth(1).boundingBox().y).as("kartlar alt alta")
+                .isGreaterThan(kartlar.nth(0).boundingBox().y + kartlar.nth(0).boundingBox().height - 1);
+        assertThat(sayfa.locator(".karsilama [style]").count()).isZero();
         assertThat(konsolHatalari).isEmpty();
     }
 
@@ -614,11 +747,11 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
-    // ---------- karşılama: kaldığın yerden devam (Faz 17.1) ----------
+    // ---------- kaldığın yerden devam (Faz 17.1, Faz 24) ----------
 
-    /** Görevleri bitmiş ama quiz'i geçilmemiş hafta "bitmiş" sayılmaz: buton kilitli sonraki haftaya götürmez. */
+    /** Görevleri bitmiş ama quiz'i geçilmemiş hafta "bitmiş" sayılmaz: açılış kilitli sonraki haftaya götürmez. */
     @Test
-    void devamDugmesiQuiziGecilmemisHaftayaGotururKilitliyeDegil() {
+    void devamQuiziGecilmemisHaftayaGotururKilitliyeDegil() {
         baglam.route(taban() + "/api/program", r -> r.fulfill(new Route.FulfillOptions().setStatus(200)
                 .setContentType("application/json").setBody("["
                         + "{\"no\":1,\"baslik\":\"H1\",\"hedef\":\"h\",\"toplamGorev\":2,\"tamamlananGorev\":2,"
@@ -626,9 +759,13 @@ class OnYuzDavranisTest {
                         + "{\"no\":2,\"baslik\":\"H2\",\"hedef\":\"h\",\"toplamGorev\":2,\"tamamlananGorev\":0,"
                         + "\"ilerlemeYuzde\":0,\"sonQuizPuan\":null}]")));
         anaSayfa("/");
-        var dugme = sayfa.locator(".karsilama-kart button.btn").first();
-        dugme.waitFor();
-        assertThat(dugme.textContent()).isEqualTo("Hafta 1 ile devam et");
+        sayfa.waitForSelector(".week-head .tag");
+        assertThat(sayfa.locator(".karsilama").count()).as("ilerleme var: karşılama yok").isZero();
+        assertThat(sayfa.locator(".week-head .tag").textContent()).isEqualTo("Hafta 1");
+        sayfa.click("#katman-haritasi .layer.anasayfa");
+        var devam = sayfa.locator(".karsilama-hafta-btn");
+        devam.waitFor();
+        assertThat(devam.textContent()).isEqualTo("Hafta 1 ile devam et");
         assertThat(konsolHatalari).isEmpty();
     }
 
@@ -942,10 +1079,10 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
-    /** {@code ?alan=atolye}: Prompt Atölyesi açılır, derin bağ sayılır (ilk ziyaret kılavuzu açılmaz). */
+    /** {@code ?alan=atolye}: Prompt Atölyesi açılır, derin bağ sayılır (karşılama da kullanım penceresi de açılmaz). */
     @Test
     void alanAtolyeDerinBagiAtolyeyiAcarKilavuzAcilmaz() {
-        sayfaAc(MASAUSTU_GENISLIK, false);
+        sayfaAc(MASAUSTU_GENISLIK);
         anaSayfa("/?alan=atolye");
         sayfa.waitForSelector(".atolye-sekmeler");
         assertThat(sayfa.locator(".week-head h2").textContent()).isEqualTo("Prompt Atölyesi");
@@ -954,10 +1091,10 @@ class OnYuzDavranisTest {
         assertThat(kilavuzAcik()).as("derin bağla gelen ziyaretçiye kılavuz açılmaz").isFalse();
         assertThat(konsolHatalari).isEmpty();
 
-        // bilinmeyen alan değeri: karşılama (değer DOM'a yazılmaz)
+        // bilinmeyen alan değeri: derin bağ sayılır, kaldığın hafta açılır (değer DOM'a yazılmaz)
         sayfaAc(MASAUSTU_GENISLIK);
         anaSayfa("/?alan=%3Cimg%20src%3Dx%3E");
-        sayfa.waitForSelector(".karsilama");
+        sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
         assertThat(sayfa.locator(".atolye-sekmeler").count()).isZero();
         assertThat(sayfa.content()).doesNotContain("<img src=\"x\">");
         assertThat(konsolHatalari).isEmpty();
@@ -1094,16 +1231,19 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
-    /** İzin listesi dışındaki {@code ?alan} değeri (mülakat, HTML) hiçbir özel görünüm açmaz: karşılama çizilir. */
+    /** İzin listesi dışındaki {@code ?alan} değeri (mülakat, HTML) hiçbir özel görünüm açmaz: kaldığın hafta (Hafta 1)
+     *  açılır. Adres derin bağ biçiminde olduğu için karşılama da gösterilmez (Faz 24). */
     @Test
     void bilinmeyenAlanDerinBagiOzelGorunumAcmaz() {
         for (String alan : List.of("mulakat", "%3Cx%3E", "KUTUPHANE")) {
             sayfaAc(MASAUSTU_GENISLIK);
             anaSayfa("/?alan=" + alan);
-            sayfa.waitForSelector(".karsilama");
+            sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
             assertThat(sayfa.locator(".kutuphane-bolum").count()).as(alan).isZero();
             assertThat(sayfa.locator(".atolye-sekmeler").count()).as(alan).isZero();
-            assertThat(sayfa.locator("#katman-haritasi .layer.active").count()).as(alan).isZero();
+            assertThat(sayfa.locator(".karsilama").count()).as(alan).isZero();
+            assertThat(sayfa.locator("#katman-haritasi .layer.active.atolye, #katman-haritasi .layer.active.kutuphane")
+                    .count()).as(alan).isZero();
             assertThat(sayfa.content()).as(alan).doesNotContain("<x>");
             assertThat(konsolHatalari).as(alan).isEmpty();
         }
@@ -1120,10 +1260,10 @@ class OnYuzDavranisTest {
         assertThat(konsolHatalari).isEmpty();
     }
 
-    /** {@code ?alan=kutuphane}: kütüphane açılır, derin bağ sayılır (ilk ziyaret kılavuzu açılmaz). */
+    /** {@code ?alan=kutuphane}: kütüphane açılır, derin bağ sayılır (karşılama da kullanım penceresi de açılmaz). */
     @Test
     void alanKutuphaneDerinBagiKutuphaneyiAcarKilavuzAcilmaz() {
-        sayfaAc(MASAUSTU_GENISLIK, false);
+        sayfaAc(MASAUSTU_GENISLIK);
         anaSayfa("/?alan=kutuphane");
         sayfa.waitForSelector(".kutuphane-bolum");
         assertThat(sayfa.locator(".week-head h2").textContent()).isEqualTo("Mimarın Kütüphanesi");

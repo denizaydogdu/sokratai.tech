@@ -65,7 +65,7 @@
   yeniden üretmek.
 
 ## Nerede ne var
-- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0025) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–22)
+- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0025) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–24)
 - Müfredat: content/ (frontmatter'lı md) · Prompt şablonları: prompts/
 - Öğrenci hafızası (Faz 2, AI yazar): data/hafiza/ (git dışı)
 - Güvenlik ve tehdit modeli, bilinçli kabul edilen riskler: docs/SECURITY.md
