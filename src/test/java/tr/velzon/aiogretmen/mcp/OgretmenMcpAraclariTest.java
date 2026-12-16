@@ -5,7 +5,9 @@ import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
 import io.modelcontextprotocol.spec.McpSchema.TextContent;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.QueryTimeoutException;
 import tr.velzon.aiogretmen.service.AtolyeKatalogService;
 import tr.velzon.aiogretmen.service.IlerlemeService;
 import tr.velzon.aiogretmen.service.KaynakService;
@@ -21,7 +23,11 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -53,6 +59,12 @@ class OgretmenMcpAraclariTest {
 
     static String metin(CallToolResult r) {
         return ((TextContent) r.content().get(0)).text();
+    }
+
+    /** Hata sonucunun yapılandırılmış gövdesi (borç: MCP hata sözleşmesi, mcp-adapter.md §7). */
+    JsonNode hataGovdesi(CallToolResult r) throws Exception {
+        assertThat(r.isError()).isTrue();
+        return om.readTree(metin(r));
     }
 
     @Test
@@ -153,5 +165,99 @@ class OgretmenMcpAraclariTest {
         when(kullanim.istatistik("yerel")).thenReturn(Map.of("aiAktif", false, "toplamCagri", 0L));
 
         assertThat(metin(cagir("kullanim_istatistik", Map.of()))).contains("aiAktif");
+    }
+
+    // --- Kategorili hata sözleşmesi (mcp-adapter.md §7 tablosu) ---
+
+    @Test
+    void bulunamadiHatasiKategoriVeKurtarmaYoluTasir() throws Exception {
+        when(kaynak.hamKaynak("yok")).thenThrow(new BulunamadiException("Kaynak bulunamadı: yok"));
+
+        JsonNode h = hataGovdesi(cagir("kaynak", Map.of("slug", "yok")));
+
+        assertThat(h.path("error_category").asText()).isEqualTo("bulunamadi");
+        assertThat(h.path("retryable").asBoolean(true)).isFalse();
+        assertThat(h.path("mesaj").asText()).contains("Kaynak bulunamadı: yok");
+        assertThat(h.path("sonraki_adim").asText()).contains("kaynaklar");
+    }
+
+    @Test
+    void gecersizArgumanKaliciDogrulamaHatasidir() throws Exception {
+        JsonNode h = hataGovdesi(cagir("gorev_isaretle",
+                Map.of("hafta", 1, "gun", 2, "gorev_index", 0, "hedef_durum", "belki")));
+
+        assertThat(h.path("error_category").asText()).isEqualTo("gecersiz_arguman");
+        assertThat(h.path("retryable").asBoolean(true)).isFalse();
+        assertThat(h.path("mesaj").asText()).contains("hedef_durum");
+        assertThat(h.path("sonraki_adim").asText()).contains("hafta_detay");
+    }
+
+    @Test
+    void eksikSayisalArgumanDaGecersizArgumandir() throws Exception {
+        JsonNode h = hataGovdesi(cagir("hafta_detay", Map.of("no", "iki")));
+
+        assertThat(h.path("error_category").asText()).isEqualTo("gecersiz_arguman");
+        verifyNoInteractions(mufredat);
+    }
+
+    @Test
+    void okumaAracindaGeciciHataIcerideBirKezYenidenDenenir() {
+        when(mufredat.programOzeti("yerel"))
+                .thenThrow(new QueryTimeoutException("zaman aşımı"))
+                .thenReturn(List.of(new HaftaOzeti(1, "Mimari Temelleri", "hedef", 3, 1, 33, 80)));
+
+        CallToolResult r = cagir("program_ozeti", Map.of());
+
+        assertThat(r.isError()).isNotEqualTo(Boolean.TRUE); // model ilk başarısız denemeyi görmez
+        assertThat(metin(r)).contains("Mimari Temelleri");
+        verify(mufredat, times(2)).programOzeti("yerel");
+    }
+
+    @Test
+    void geciciHataIkinciDenemedeDeSurerseRetryableDoner() throws Exception {
+        when(mufredat.programOzeti("yerel")).thenThrow(new QueryTimeoutException("zaman aşımı"));
+
+        JsonNode h = hataGovdesi(cagir("program_ozeti", Map.of()));
+
+        assertThat(h.path("error_category").asText()).isEqualTo("gecici_altyapi");
+        assertThat(h.path("retryable").asBoolean(false)).isTrue();
+        verify(mufredat, times(2)).programOzeti("yerel");
+    }
+
+    @Test
+    void idempotentYazmaAraciGeciciHatadaYenidenDenenir() {
+        when(ilerleme.gorevDurumuAyarla("yerel", 1, 2, 0, true))
+                .thenThrow(new QueryTimeoutException("zaman aşımı"))
+                .thenReturn(true);
+
+        String json = metin(cagir("gorev_isaretle", Map.of("hafta", 1, "gun", 2, "gorev_index", 0)));
+
+        assertThat(json).contains("\"tamamlandi\":true");
+        verify(ilerleme, times(2)).gorevDurumuAyarla("yerel", 1, 2, 0, true);
+    }
+
+    @Test
+    void idempotentOlmayanYazmadaHataBelirsizYazmaDurumudurVeYenidenDenenmez() throws Exception {
+        when(ilerleme.statikQuizKaydet(anyString(), anyInt(), anyInt(), any()))
+                .thenThrow(new QueryTimeoutException("zaman aşımı"));
+
+        JsonNode h = hataGovdesi(cagir("statik_quiz_kaydet", Map.of("hafta", 1, "puan", 80)));
+
+        assertThat(h.path("error_category").asText()).isEqualTo("belirsiz_yazma");
+        assertThat(h.path("retryable").asBoolean(true)).isFalse();
+        assertThat(h.path("sonraki_adim").asText()).contains("program_ozeti");
+        verify(ilerleme, times(1)).statikQuizKaydet(anyString(), anyInt(), anyInt(), any());
+    }
+
+    @Test
+    void beklenmeyenHataIcAyrintiSizdirmadanSunucuHatasiDoner() throws Exception {
+        when(kullanim.istatistik("yerel")).thenThrow(new IllegalStateException("jdbc:postgresql://gizli-host/db"));
+
+        JsonNode h = hataGovdesi(cagir("kullanim_istatistik", Map.of()));
+
+        assertThat(h.path("error_category").asText()).isEqualTo("sunucu_hatasi");
+        assertThat(h.path("retryable").asBoolean(true)).isFalse();
+        assertThat(h.toString()).doesNotContain("gizli-host");
+        verify(kullanim, times(1)).istatistik("yerel");
     }
 }

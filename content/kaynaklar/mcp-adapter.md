@@ -256,9 +256,16 @@ MCP'de uygulama düzeyindeki hata, protokol hatası olarak değil, normal araç 
 `OgretmenMcpAraclari.arac()` sarmalayıcısı `BulunamadiException`/`IllegalArgumentException`'ı yakalayıp
 **`isError: true`** ile düzgün bir sonuç dönüyor ("Kaynak bulunamadı: X"); ham istisna (exception)
 istemciye sızmıyor.
-Yani sözleşmenin çekirdeği (uygulama hatası ≠ protokol hatası) yerinde. İyileştirme payı da dürüstçe
-kayıtlı (borç listesi): düz metin mesaj, kategorili yapıya (`error_category` + `retryable` + kurtarma
-yolu, ör. "geçerli slug'lar `kaynaklar` aracında") yükseltilebilir. `gorev_isaretle` için düşün:
+Yani sözleşmenin çekirdeği (uygulama hatası ≠ protokol hatası) baştan yerindeydi. Mesajlar ise
+2026-12-16'ya kadar düz metindi; o gün yukarıdaki tablo koda geçti (`mcp/McpHata`, ADR-0007 eki).
+Bugün hata metni bir JSON nesnesidir:
+`{"error_category":"bulunamadi","retryable":false,"mesaj":"Kaynak bulunamadı: x","sonraki_adim":"Geçerli slug'lar için 'kaynaklar' aracını çağır."}`.
+Her araç yan etki türünü bildirir. Okuma araçları ve idempotent `gorev_isaretle` geçici veritabanı
+hatasında **içeride bir kez** yeniden denenir; model ilk başarısız denemeyi görmez. İdempotent olmayan
+`statik_quiz_kaydet` hiç yeniden denenmez: doğrulama dışındaki her hatası `belirsiz_yazma` döner ve
+kontrol yolunu söyler ("önce `program_ozeti`'nde son puana bak"). Beklenmeyen hatanın iç ayrıntısı
+(bağlantı adresi gibi) istemciye sızmaz, yalnız sunucu günlüğüne yazılır.
+`gorev_isaretle` için düşün:
 2026-10-26'ya kadar araç bir toggle'dı (her çağrıda durumu tersine çeviriyordu). Çağrı yarı yolda
 zaman aşımına uğrarsa istemcinin körlemesine tekrar denemesi işareti GERİ alıyordu. Bu, "belirsiz
 yazma durumu" dersinin bizdeki somut örneğiydi. ADR-0016 aracı "tersine çevir" davranışından "ayarla"

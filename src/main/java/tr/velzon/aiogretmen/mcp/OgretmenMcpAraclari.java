@@ -14,13 +14,12 @@ import tr.velzon.aiogretmen.service.IlerlemeService;
 import tr.velzon.aiogretmen.service.KaynakService;
 import tr.velzon.aiogretmen.service.KullanimService;
 import tr.velzon.aiogretmen.service.MufredatService;
-import tr.velzon.aiogretmen.types.BulunamadiException;
+import tr.velzon.aiogretmen.mcp.McpHata.AracTuru;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 
-import static tr.velzon.aiogretmen.mcp.McpAdaptorDestek.hata;
 import static tr.velzon.aiogretmen.mcp.McpAdaptorDestek.json;
 import static tr.velzon.aiogretmen.mcp.McpAdaptorDestek.mantiksalAlan;
 import static tr.velzon.aiogretmen.mcp.McpAdaptorDestek.mantiksalVarsayilan;
@@ -66,40 +65,41 @@ public class OgretmenMcpAraclari {
     @Bean
     public List<SyncToolSpecification> mcpAracListesi() {
         return List.of(
-                arac("program_ozeti",
+                arac("program_ozeti", AracTuru.OKUMA, null,
                         "12 haftalık mimarlık programının özeti: her hafta için başlık, hedef, "
                                 + "görev tamamlanma yüzdesi ve son quiz puanı. Argüman almaz.",
                         semaBos(),
                         (ex, req) -> json(om, mufredatService.programOzeti(
                                 McpKullaniciKimligi.kullaniciKimligiVeyaYerel()))),
 
-                arac("hafta_detay",
+                arac("hafta_detay", AracTuru.OKUMA, "Hafta numarası 1 ile 12 arasıdır; liste için 'program_ozeti' aracını çağır.",
                         "Bir haftanın tüm detayı: günlük dersler (HTML), görevler ve durumları, "
                                 + "quiz soruları. 'no' = hafta numarası (1-12).",
                         sema(Map.of("no", tamsayiAlan("Hafta numarası (1-12)")), List.of("no")),
                         (ex, req) -> json(om, mufredatService.haftaDetayOrnekCevapsiz(
                                 McpKullaniciKimligi.kullaniciKimligiVeyaYerel(), tamsayi(req.arguments(), "no")))),
 
-                arac("kaynaklar",
+                arac("kaynaklar", AracTuru.OKUMA, null,
                         "Programın Türkçe çalışma kaynaklarının listesi (başlık, yazar, ilgili haftalar). "
                                 + "Tam metin için 'kaynak' aracını kullan. Argüman almaz.",
                         semaBos(),
                         (ex, req) -> json(om, kaynakService.liste())),
 
-                arac("kaynak",
+                arac("kaynak", AracTuru.OKUMA, "Geçerli slug'lar için 'kaynaklar' aracını çağır.",
                         "Bir çalışma kaynağının tam Türkçe metnini döndürür (diyagramlar ayıklanmış). "
                                 + "'slug' = kaynağın kısa adı ('kaynaklar' aracından alınır).",
                         sema(Map.of("slug", metinAlan("Kaynağın slug'ı")), List.of("slug")),
                         (ex, req) -> json(om, kaynakService.hamKaynak(McpAdaptorDestek.metin(req.arguments(), "slug")))),
 
-                arac("atolye_kategorileri",
+                arac("atolye_kategorileri", AracTuru.OKUMA, null,
                         "Prompt Atölyesi kategorileri ve alıştırmaları (teknik, görev, ideal çözüm, "
                                 + "gerekçe). İstemci bunları rubrik olarak kullanıp öğrencinin prompt'unu "
                                 + "kendi değerlendirir. Argüman almaz.",
                         semaBos(),
                         (ex, req) -> json(om, atolyeKatalogService.kategoriler())),
 
-                arac("gorev_isaretle",
+                arac("gorev_isaretle", AracTuru.IDEMPOTENT_YAZMA,
+                        "Haftanın gün numaraları ve görev sıraları için 'hafta_detay' aracını çağır.",
                         "Bir günlük görevi istenen duruma ayarlar ve yeni durumu döndürür. Araç idempotent: "
                                 + "aynı çağrıyı tekrarlamak (ör. zaman aşımı sonrası) sonucu değiştirmez, "
                                 + "işareti geri almaz. 'hafta', 'gun', 'gorev_index' (0'dan başlar); "
@@ -120,7 +120,8 @@ public class OgretmenMcpAraclari {
                             return json(om, Map.of("tamamlandi", tamam));
                         }),
 
-                arac("statik_quiz_kaydet",
+                arac("statik_quiz_kaydet", AracTuru.YAZMA,
+                        "'hafta' 1 ile 12, 'puan' 0 ile 100 arasıdır.",
                         "Öğrencinin statik quiz sonucunu kaydeder. 'hafta', 'puan' (0-100), "
                                 + "'detay' (opsiyonel JSON dizesi).",
                         sema(Map.of(
@@ -138,7 +139,7 @@ public class OgretmenMcpAraclari {
                             return json(om, Map.of("id", kayit.id(), "puan", kayit.puan(), "tur", kayit.tur()));
                         }),
 
-                arac("kullanim_istatistik",
+                arac("kullanim_istatistik", AracTuru.OKUMA, null,
                         "Sunucudaki AI token kullanım istatistiği (toplam çağrı, girdi/çıktı token, "
                                 + "işlem bazında dağılım). MCP muhakemesi bu sayacı ARTIRMAZ — muhakeme "
                                 + "istemcide olduğundan sunucu token'ı yanmaz. Argüman almaz.",
@@ -146,22 +147,25 @@ public class OgretmenMcpAraclari {
                         (ex, req) -> json(om, kullanimService.istatistik(McpKullaniciKimligi.kullaniciKimligiVeyaYerel()))));
     }
 
-    /** Ortak sarmalayıcı: BulunamadiException/IllegalArgumentException → zarif hata sonucu (isError). */
+    /** Belirsiz yazmada sonucun nasıl doğrulanacağı (yalnız {@link AracTuru#YAZMA} araçları). */
+    private static final String QUIZ_KONTROL =
+            "Önce 'program_ozeti' aracıyla haftanın son quiz puanına bak; kayıt yoksa bir kez daha gönder.";
+
+    /**
+     * Ortak sarmalayıcı: her hata kategorili sonuca çevrilir ({@link McpHata}); ham istisna istemciye sızmaz.
+     *
+     * @param tur      yan etki türü; geçici hatada içeride yeniden denemenin güvenli olup olmadığını belirler
+     * @param kurtarma bulunamadı/geçersiz argümanda modele verilecek kurtarma yolu (null = genel)
+     */
     private static SyncToolSpecification arac(
-            String ad, String aciklama, JsonSchema sema,
+            String ad, AracTuru tur, String kurtarma, String aciklama, JsonSchema sema,
             BiFunction<io.modelcontextprotocol.server.McpSyncServerExchange, CallToolRequest, CallToolResult> govde) {
         Tool tool = Tool.builder().name(ad).description(aciklama).inputSchema(sema).build();
+        String kurtarmaYolu = kurtarma != null ? kurtarma : "Argümanları aracın şemasına göre düzeltip yeniden çağır.";
         return SyncToolSpecification.builder()
                 .tool(tool)
-                .callHandler((exchange, req) -> {
-                    try {
-                        return govde.apply(exchange, req);
-                    } catch (BulunamadiException e) {
-                        return hata(e.getMessage());
-                    } catch (IllegalArgumentException e) {
-                        return hata("Geçersiz argüman: " + e.getMessage());
-                    }
-                })
+                .callHandler((exchange, req) -> McpHata.calistir(ad, tur, kurtarmaYolu, QUIZ_KONTROL,
+                        () -> govde.apply(exchange, req)))
                 .build();
     }
 }

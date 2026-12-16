@@ -186,3 +186,13 @@ Web tarafında `POST /api/gorev/toggle` yerine `POST /api/gorev/durum` (`tamamla
 ## Kapanış (2026-10-21)
 Canlı sunucu kapatıldı; bu ADR'deki dağıtım adımları artık uygulanmaz. Uygulama yalnız yerelde
 (127.0.0.1:8090) çalışır; `tools/deploy.sh` kaldırıldı (git geçmişinde duruyor).
+
+## Ek (2026-12-16): kategorili araç hata sözleşmesi
+Araç hataları düz metinden yapılandırılmış gövdeye geçti (`mcp/McpHata`). `isError: true` sonucun metni bir JSON
+nesnesidir: `error_category` (`gecersiz_arguman`, `bulunamadi`, `gecici_altyapi`, `belirsiz_yazma`,
+`sunucu_hatasi`), `retryable`, `mesaj`, `sonraki_adim` (kurtarma yolu, ör. "geçerli slug'lar için `kaynaklar`").
+Her araç yan etki türünü bildirir: okuma ve idempotent yazma (`gorev_isaretle`) geçici veritabanı hatasında
+içeride bir kez yeniden denenir; idempotent olmayan yazma (`statik_quiz_kaydet`) hiç yeniden denenmez ve
+doğrulama dışı her hatası `belirsiz_yazma` döner (kontrol yolu: `program_ozeti`). Beklenmeyen hatanın iç
+ayrıntısı istemciye sızmaz. Kırıcı değişiklik sayılmadı: tek istemci yerel stdio bağlantısı, `isError` aynen
+korunuyor, yalnız metnin biçimi zenginleşti. Testler: `OgretmenMcpAraclariTest` (8 yeni).

@@ -24,18 +24,16 @@ final class McpAdaptorDestek {
     private McpAdaptorDestek() {
     }
 
-    /** Herhangi bir nesneyi JSON metne çevirip tek metin-içerikli başarılı araç sonucu kurar. */
+    /**
+     * Herhangi bir nesneyi JSON metne çevirip tek metin-içerikli başarılı araç sonucu kurar. Serileştirme
+     * hatası istisna olarak yükselir: yazma aracında iş yapılmış olabilir, sınıflandırmayı {@link McpHata} yapar.
+     */
     static CallToolResult json(ObjectMapper om, Object payload) {
         try {
             return CallToolResult.builder().addTextContent(om.writeValueAsString(payload)).build();
         } catch (JsonProcessingException e) {
-            return hata("Sonuç serileştirilemedi: " + e.getOriginalMessage());
+            throw new IllegalStateException("Sonuç serileştirilemedi", e);
         }
-    }
-
-    /** Hata sonucu (isError=true) — istemci Claude'u kullanıcıya zarif bir mesaj gösterebilsin. */
-    static CallToolResult hata(String mesaj) {
-        return CallToolResult.builder().addTextContent(mesaj).isError(true).build();
     }
 
     /** {@code type:object} girdi şeması; verilen alanlar zorunlu kabul edilir. */
