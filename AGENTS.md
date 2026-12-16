@@ -32,6 +32,7 @@
 - Müfredat dönüştürücü (HTML → content/, `node tools/html-to-content.mjs`) yalnız İLK üretim içindi: ÇALIŞTIRMA.
   `content/` artık tek doğruluk kaynağı ve elle düzeltildi (Faz 14); dönüştürücü hafta dizinlerini silip yeniden yazar.
 - Yazım kuralı testi: `./mvnw -Dtest=IcerikYazimKurallariTest test` (içerik ve prompt'larda uzun çizgi yok)
+- Quiz kalite ölçümü (opt-in, gerçek API çağrısı, para harcar; ADR-0003 eki): `QUIZ_OLCUM=1 OPENROUTER_API_KEY=... [APP_AI_MODEL_HIZLI=<model>] ./mvnw -Dtest=QuizModelKarsilastirmaTest test` → `target/quiz-olcum/<model>.json`
 
 ## Sınırlar
 - ALWAYS: KULLANICI İNGİLİZCE BİLMİYOR — verdiği İngilizce kaynaklar Türkçe çalışma

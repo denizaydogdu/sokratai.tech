@@ -68,10 +68,10 @@ class QuizUretimServiceTest {
         // Sınır testi (Faz 15, test kalitesi metni): "< 4" yerine "<= 4" ya da ">= 0" yerine ">= -1" yazılsa yakalanır.
         when(aiClient.cagir(any())).thenReturn(new AiYanit("""
                 {"sorular": [
-                  {"soru": "üst sınır", "secenekler": ["a","b","c","d"], "dogru_index": 3, "aciklama": ""},
-                  {"soru": "üst sınırın bir fazlası", "secenekler": ["a","b","c","d"], "dogru_index": 4, "aciklama": ""},
-                  {"soru": "alt sınırın bir eksiği", "secenekler": ["a","b","c","d"], "dogru_index": -1, "aciklama": ""},
-                  {"soru": "alt sınır", "secenekler": ["a","b","c","d"], "dogru_index": 0, "aciklama": ""}
+                  {"soru": "üst sınır", "secenekler": ["a","b","c","d"], "dogru_index": 3, "aciklama": "x"},
+                  {"soru": "üst sınırın bir fazlası", "secenekler": ["a","b","c","d"], "dogru_index": 4, "aciklama": "x"},
+                  {"soru": "alt sınırın bir eksiği", "secenekler": ["a","b","c","d"], "dogru_index": -1, "aciklama": "x"},
+                  {"soru": "alt sınır", "secenekler": ["a","b","c","d"], "dogru_index": 0, "aciklama": "x"}
                 ]}""", 1, 1, "m"));
 
         UretilenQuiz quiz = servis.uret(1, 5);
@@ -113,5 +113,20 @@ class QuizUretimServiceTest {
     void olmayanHafta404() {
         assertThatThrownBy(() -> servis.uret(99, 5))
                 .isInstanceOf(BulunamadiException.class);
+    }
+
+    @Test
+    void kaliteDenetimindenGecmeyenSoruElenir_saglamlarKalir() {
+        when(aiClient.cagir(any())).thenReturn(new AiYanit("""
+                {"sorular": [
+                  {"soru": "Sağlam soru?", "secenekler": ["a","b","c","d"], "dogru_index": 1, "aciklama": "çünkü"},
+                  {"soru": "Tekrarlı seçenek?", "secenekler": ["a","a","c","d"], "dogru_index": 0, "aciklama": "x"},
+                  {"soru": "İki kere iki kaç eder?", "secenekler": ["1","2","3","4"], "dogru_index": 3, "aciklama": "x"},
+                  {"soru": "Açıklamasız?", "secenekler": ["a","b","c","d"], "dogru_index": 0, "aciklama": " "}
+                ]}""", 1, 1, "m"));
+
+        UretilenQuiz quiz = servis.uret(1, 5);
+
+        assertThat(quiz.sorular()).extracting(UretilenQuiz.Soru::soru).containsExactly("Sağlam soru?");
     }
 }

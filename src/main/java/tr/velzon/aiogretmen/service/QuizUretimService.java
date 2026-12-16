@@ -1,5 +1,7 @@
 package tr.velzon.aiogretmen.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import tr.velzon.aiogretmen.ai.JsonCevapParser;
 import tr.velzon.aiogretmen.ai.OgretmenAiClient;
@@ -15,6 +17,9 @@ import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.QuizSorusu;
 import tr.velzon.aiogretmen.types.UretilenQuiz;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -26,6 +31,8 @@ import java.util.stream.IntStream;
 @Service
 @LlmKullanan
 public class QuizUretimService {
+
+    private static final Logger log = LoggerFactory.getLogger(QuizUretimService.class);
 
     static final int MAX_TOKENS = 3000;
     static final int VARSAYILAN_ADET = 5;
@@ -69,7 +76,7 @@ public class QuizUretimService {
             // İnceleme 2. tur: kesilen JSON tüm partiyi çöpe atıyordu — brief 7.2 deseniyle
             // 1 düzeltme çağrısı (DegerlendirmeService ile tutarlı).
             var duzeltme = aiClient.cagir(new AiIstek(Islem.QUIZ, ModelTuru.HIZLI, sistem,
-                    java.util.List.of(new OgretmenAiClient.GecmisMesaj("USER", prompt),
+                    List.of(new OgretmenAiClient.GecmisMesaj("USER", prompt),
                             new OgretmenAiClient.GecmisMesaj("ASSISTANT", yanit.metin())),
                     "Cevabın geçerli/tam JSON değildi. Aynı soruları YALNIZCA geçerli JSON olarak, "
                     + "şemaya birebir uyarak yeniden döndür. Gerekirse soru sayısını azalt ama JSON'u tamamla.",
@@ -79,16 +86,26 @@ public class QuizUretimService {
         UretilenQuiz quiz = sonuc
                 .orElseThrow(() -> new AiCiktisiBozukException("Quiz üretilemedi. Tekrar dene."));
 
-        // asgari doğrulama: eksik alanlı/bozuk soruları at
         // "sorular" alanı hiç yoksa ya da null ise NPE değil, aynı "bozuk çıktı" hatası
         if (quiz.sorular() == null) {
             throw new AiCiktisiBozukException("Quiz üretilemedi (soru listesi yok). Tekrar dene.");
         }
-        var gecerli = quiz.sorular().stream()
-                .filter(s -> s.soru() != null && !s.soru().isBlank())
-                .filter(s -> s.secenekler() != null && s.secenekler().size() == 4)
-                .filter(s -> s.dogruIndex() != null && s.dogruIndex() >= 0 && s.dogruIndex() < 4)
-                .toList();
+        // kalite denetimi (borç #3): kusurlu soru öğrenciye gitmez, kusur sayıları günlüğe yazılır
+        List<String> statik = hafta.quiz().stream().map(QuizSorusu::soru).toList();
+        Map<QuizKaliteDenetimi.Kusur, Integer> sayac = new EnumMap<>(QuizKaliteDenetimi.Kusur.class);
+        List<UretilenQuiz.Soru> gecerli = new ArrayList<>();
+        for (UretilenQuiz.Soru s : quiz.sorular()) {
+            if (s == null) {
+                continue;
+            }
+            var kusurlar = QuizKaliteDenetimi.kusurlar(s, statik);
+            kusurlar.forEach(k -> sayac.merge(k, 1, Integer::sum));
+            if (kusurlar.isEmpty()) {
+                gecerli.add(s);
+            }
+        }
+        log.info("Quiz üretimi: hafta={} model={} gelen={} kalan={} kusurlar={}",
+                haftaNo, yanit.model(), quiz.sorular().size(), gecerli.size(), sayac);
         if (gecerli.isEmpty()) {
             throw new AiCiktisiBozukException("Quiz üretilemedi (geçerli soru yok). Tekrar dene.");
         }

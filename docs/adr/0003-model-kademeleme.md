@@ -30,3 +30,11 @@ Her AI çağrısının token kullanımı loglanır (Spring AI usage metadata);
 - (+) Maliyet görünür ve yönetilebilir; model değişimi konfigürasyonla.
 - (−) İki modelin çıktı kalitesi farkı quiz üretiminde izlenmeli — kalite düşerse
   quiz üretimi güçlü modele taşınır (tech-debt-tracker'a izleme notu).
+
+## Ek (2026-12-16): quiz kalitesinin ölçümü
+"Kalite izlenmeli" maddesi ölçüme bağlandı. `service/QuizKaliteDenetimi` her üretilen soruyu ölçülebilir
+kusurlara karşı denetler (boş soru ya da seçenek, 4 dışı seçenek sayısı, tekrarlanan seçenek, geçersiz doğru
+indeksi, açıklama yok, statik sorunun aynısı, uzun çizgi); kusurlu soru elenir, kusur sayıları model adıyla
+günlüğe yazılır. Model karşılaştırması isteğe bağlı `QuizModelKarsilastirmaTest` ile yapılır (gerçek çağrı,
+`QUIZ_OLCUM=1`; model `APP_AI_MODEL_HIZLI` ile değişir). Karar kuralı: hızlı modelin kusur oranı güçlü modelinkinin
+belirgin üstündeyse ya da insan okumasında çeldiriciler zayıfsa quiz üretimi `ModelTuru.GUCLU`'ya taşınır.
