@@ -1,6 +1,6 @@
 # Faz 25: Java ve Backend Temelleri dersi (mülakat içeriğinin genel kısmı sitede)
 
-- **Durum:** sürüyor (başlangıç 2026-12-16). Karar: ADR-0026.
+- **Durum:** pilot bitti (2026-12-16; `e94503e`, `99d30ed`, `3026fa1`), push ve dağıtım kullanıcıda; kalan bölümler 25.5. Karar: ADR-0026.
 - **İstek (kullanıcı):** 2026-12-05 "Mülakat modülünün genel kısmını Java/Spring/Backend temelleri dersine çevirip sitede
   aç, yapılacaklara ekle"; 2026-12-16 "başla, adım adım".
 
@@ -39,8 +39,13 @@
       bağlantısı 404'e gidebilirdi), (2) belgelerdeki eski test ve sitemap sayıları. Önerilen test boşlukları da kapandı:
       kötü niyetli işaretleme kaçışı ve alanlar arası gezinme (`TemellerSayfalariTest`). `./mvnw verify`: 790 test, 0 hata,
       6 atlanan, 67 Playwright
-- [ ] 25.4 Pilot ölçümü (süre, düzeltme sayısı) → kalan bölümlerin planı (01, 02, 04-07; her bölüm ayrı commit)
-- [ ] 25.5 Kalan bölümler, sonra uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması (ayrı karar)
+- [x] 25.4 Pilot ölçümü (2026-12-16): 38 dosya, 4 paralel ajanla yaklaşık 4 dakika, ajan başına 9-10 dosya. Her
+      düzeltme bağlama bakılarak tek tek yazıldı, tam eşleşme şartıyla uygulandı. Yapısal denetim (doğru şık, soru kimliği,
+      şık başlıkları değişmedi; uzun çizgi, "mülakat", `<style>`/`class` sıfır) makinece yapılır. Kalan iş insan gözü
+      okumasıdır. **Kalan bölümlerin planı:** her bölüm ayrı commit, aynı brif (`git mv` + 4 ajan + makine denetimi):
+      01 temel Java, 02 ileri Java/JVM, 04 mikroservis, 05 mimari, 07 QA; 06 önce dosya dosya ayıklanır (kişisel ve
+      mülakat odaklı dosyalar taşınmaz). 13 test mühendisi kullanıcı kararına bağlı.
+- [ ] 25.5 (kullanıcının pilotu okuması ve "devam" demesinden sonra) Kalan bölümler, sonra uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması (ayrı karar)
 
 ## Doğrulama
 
