@@ -691,6 +691,8 @@ Bu metindeki düzeneklerin çoğu bu depoda çalışırken somut bir karşılık
 ### Bu programdaki ilgili kaynaklar
 - [`harness-mekanigi.md`](harness-mekanigi.md): Claude Code'un rules, skills, subagent ve hook mekaniği;
   bu metin onun karşılaştırmalı devamıdır.
+- [`arac-kullanimi-opencode.md`](arac-kullanimi-opencode.md): OpenCode'u adım adım kullanma dersi (sürüm
+  2.5.1); bu metnin "nasıl" tarafı.
 - [`hafta01-harness-temelleri.md`](hafta01-harness-temelleri.md): "Ajan = Model + Harness" ve guide/sensor
   ayrımının haftalık özeti.
 - [`harness-engineering-openai.md`](harness-engineering-openai.md): harness'ın ilke ve kültür düzeyi
