@@ -12,7 +12,7 @@ etiketler: 10
 
 Bir sipariş servisi düşünün. Bu servis iki iş yapıyor: siparişi kendi veritabanına kaydediyor **ve** "sipariş oluşturuldu" haberini Kafka'ya duyuruyor. Haberi duyuruyor ki stok, fatura ve kargo servisleri harekete geçsin. Yani iki iş var ve bu işler iki ayrı yerde yapılıyor.
 
-Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya sipariş kaydedilir ama kimse haber almaz, ya da haber gider ama sipariş kaydedilmez. **Transactional outbox** — Türkçesiyle **işlem paketine dahil giden kutusu** — bu "yarım kalma" ihtimalini ortadan kaldıran desenin adıdır.
+Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya sipariş kaydedilir ama kimse haber almaz, ya da haber gider ama sipariş kaydedilmez. **Transactional outbox** (Türkçesiyle **işlem paketine dahil giden kutusu**), bu "yarım kalma" ihtimalini ortadan kaldıran desenin adıdır.
 
 ### Temel kavramlar
 
@@ -101,7 +101,7 @@ Kafka bu sınırın **tamamen dışında** kalır. Onu iki fazlı kalıcı yazma
 </svg>
 ```
 
-Tipik bir `outbox` tablosu şu alanları taşır: benzersiz **olay/mesaj kimliği**, **agrega kimliği** (olay hangi varlığa ait), **olay tipi** (hedef konu ve işleyici bunun üzerinden seçilir), **gövde (payload)** — genelde JSON — ve **zaman damgası**. İstenirse bir de gönderim durumu alanı eklenir.
+Tipik bir `outbox` tablosu şu alanları taşır: benzersiz **olay/mesaj kimliği**, **agrega kimliği** (olay hangi varlığa ait), **olay tipi** (hedef konu ve işleyici bunun üzerinden seçilir), genelde JSON olan **gövde (payload)** ve **zaman damgası**. İstenirse bir de gönderim durumu alanı eklenir.
 
 Yayınlanan satırlar tabloda birikir. Bu yüzden bir **temizlik/saklama (retention)** süreci şarttır: satırlar ya silinir ya da arşiv tablosuna taşınır. "Denetim için sonsuza dek tutalım" demek tabloyu şişirir ve sorguları yavaşlatır.
 
@@ -109,7 +109,7 @@ Yayınlanan satırlar tabloda birikir. Bu yüzden bir **temizlik/saklama (retent
 
 *Yoklamalı yayıncı (polling publisher)*, giden kutusu tablosunu belirli aralıklarla `SELECT` ile tarar. Basittir ve ek altyapı istemez. Karşılığında iki bedeli vardır: olay, yoklama aralığı kadar gecikerek çıkar ve veritabanına sürekli tekrarlanan sorgu yükü biner.
 
-*Değişiklik yakalama (CDC — Change Data Capture)* ise başka bir yol izler; bu alanda en yaygın araç **Debezium**'dur. CDC, veritabanının **işlem günlüğünü (transaction log)** izler; bu günlük PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Böylece gecikme düşer ve veritabanına ek sorgu yükü binmez. Bedeli operasyoneldir: bağlayıcı (connector), kopyalama yuvası (replication slot), okuma konumu (offset) ve şema evrimi yönetmeniz gerekir.
+*Değişiklik yakalama (CDC, Change Data Capture)* ise başka bir yol izler; bu alanda en yaygın araç **Debezium**'dur. CDC, veritabanının **işlem günlüğünü (transaction log)** izler; bu günlük PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Böylece gecikme düşer ve veritabanına ek sorgu yükü binmez. Bedeli operasyoneldir: bağlayıcı (connector), kopyalama yuvası (replication slot), okuma konumu (offset) ve şema evrimi yönetmeniz gerekir.
 
 Küçük bir yanlış inanışa da şerh düşelim: Debezium ilişkisel veritabanlarıyla gayet iyi çalışır, "yalnız NoSQL ile kullanılır" gibi bir kısıt yoktur.
 
@@ -180,9 +180,9 @@ Burada iki tuzağa dikkat edin. Birincisi, `enable.idempotence=true` ayarı **ü
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Çift yazma (dual-write) tam olarak nedir? Giden kutusu olay kaybını hangi mekanizmayla önler? Yoklama ile CDC/Debezium arasındaki denge nedir? En az bir kez teslimde tüketicide zorunlu olan nedir? Giden kutusu tablosu hangi alanları taşır ve nasıl temizlenir? Bir de klasik tuzak sorulur: "önce `save`, sonra `send`; sıra doğru olduğu için güvenli" iddiası neden yanlıştır?
+Bu konuda ayırt edici noktalar şunlardır: çift yazmanın (dual-write) tam olarak ne olduğu, giden kutusunun olay kaybını hangi mekanizmayla önlediği, yoklama ile CDC/Debezium arasındaki denge, en az bir kez teslimde tüketicinin idempotent olma zorunluluğu, giden kutusu tablosunun taşıdığı alanlar ve tablonun nasıl temizlendiği. En sık karıştırılan nokta ise şu iddiadır: "önce `save`, sonra `send`; sıra doğru olduğu için güvenli." Sıra ne olursa olsun iki ayrı sisteme yapılan iki yazma atomik değildir; bu yüzden iddia yanlıştır.
 
 ### Tek cümlede
 
@@ -226,7 +226,7 @@ Olayı önce Kafka'ya yazıp yayın başarılıysa ardından DB'ye commit eder
 ## Doğru
 B
 ## Açıklama
-**Outbox** kalıbı, olay temsilini bir **`outbox` tablosuna**, iş verisiyle **aynı yerel transaction** içinde yazar. Bu iki yazma birlikte commit/rollback olur — **atomiktir**, çünkü aynı veritabanının tek işlemidir. Kafka bu sınırın **tamamen dışındadır**; ayrı bir **aktarıcı** (relay) sonradan outbox'ı okuyup yayınlar. Böylece "iş verisi kaydedildi ama olay kayboldu" durumu imkansızlaşır. Retry (A) çökmeyi çözmez, 2PC (C) kaçınılan şeydir, önce-Kafka (D) yine çift yazmadır.
+**Outbox** kalıbı, olay temsilini bir **`outbox` tablosuna**, iş verisiyle **aynı yerel transaction** içinde yazar. Bu iki yazma birlikte commit/rollback olur; **atomiktir**, çünkü aynı veritabanının tek işlemidir. Kafka bu sınırın **tamamen dışındadır**; ayrı bir **aktarıcı** (relay) sonradan outbox'ı okuyup yayınlar. Böylece "iş verisi kaydedildi ama olay kayboldu" durumu imkansızlaşır. Retry (A) çökmeyi çözmez, 2PC (C) kaçınılan şeydir, önce-Kafka (D) yine çift yazmadır.
 
 # koutbox-3 | Uzman
 ## Soru
@@ -266,7 +266,7 @@ Olayları auto-commit ile hemen onaylayıp offset'i hızla ilerletmek, böylece 
 ## Doğru
 A
 ## Açıklama
-Aktarıcı **en-az-bir-kez** teslim ettiğinden — çökme/retry sonrası aynı olay yeniden yayınlanabilir — "exactly-once" bir **yanılsamadır**. Gerçek dayanıklılığı **idempotent tüketici** sağlar: her olaya **benzersiz mesaj kimliği** verilir, tüketici işlediği kimlikleri bir **`islenmis_id`** tablosunda tutar ve daha önce gördüğü kimliği **eler** (deduplication). Böylece olay iki kez gelse de yan etki bir kez uygulanır. `enable.idempotence` (B) üretici-broker tarafına aittir; tekli tüketici (C) ve auto-commit (D) sorunu çözmez.
+Aktarıcı **en-az-bir-kez** teslim ettiğinden (çökme/retry sonrası aynı olay yeniden yayınlanabilir), "exactly-once" bir **yanılsamadır**. Gerçek dayanıklılığı **idempotent tüketici** sağlar: her olaya **benzersiz mesaj kimliği** verilir, tüketici işlediği kimlikleri bir **`islenmis_id`** tablosunda tutar ve daha önce gördüğü kimliği **eler** (deduplication). Böylece olay iki kez gelse de yan etki bir kez uygulanır. `enable.idempotence` (B) üretici-broker tarafına aittir; tekli tüketici (C) ve auto-commit (D) sorunu çözmez.
 
 # koutbox-5 | İleri
 ## Soru
@@ -286,7 +286,7 @@ Tabloda yalnız Kafka ofseti tutulur; olay içeriği Kafka'da olduğu için DB'd
 ## Doğru
 B
 ## Açıklama
-Sağlam bir `outbox` şeması en az şunları taşır: benzersiz **olay/mesaj kimliği** (idempotentlik için), **aggregate kimliği** (agrega/varlık id — sıralama ve yönlendirme), **olay tipi** (event type — hedef topic/işleyici seçimi), **payload** (genelde JSON) ve **zaman damgası**. En-az-bir-kez tekrar tespiti için işlenme/gönderilme durumu da tutulabilir. Yayınlanan satırlar birikir; bu yüzden bir **retention/temizlik** (silme veya arşive taşıma) süreci olmazsa tablo şişer, sorgular yavaşlar. Denetim gerekiyorsa satırlar **arşive** taşınır, aktif tabloda sonsuza dek tutulmaz (D yanlış).
+Sağlam bir `outbox` şeması en az şunları taşır: benzersiz **olay/mesaj kimliği** (idempotentlik için), **aggregate kimliği** (agrega/varlık id; sıralama ve yönlendirme için), **olay tipi** (event type; hedef topic/işleyici seçimi için), **payload** (genelde JSON) ve **zaman damgası**. En-az-bir-kez tekrar tespiti için işlenme/gönderilme durumu da tutulabilir. Yayınlanan satırlar birikir; bu yüzden bir **retention/temizlik** (silme veya arşive taşıma) süreci olmazsa tablo şişer, sorgular yavaşlar. Denetim gerekiyorsa satırlar **arşive** taşınır, aktif tabloda sonsuza dek tutulmaz (D yanlış).
 
 # koutbox-6 | Uzman
 ## Soru
@@ -306,4 +306,4 @@ Publish çağrısı DB commit'ten ÖNCE yapılmalı; sıralama yanlış, düzelt
 ## Doğru
 D
 ## Açıklama
-Bu klasik **tuzaktır**: "önce DB commit, sonra Kafka publish" sıralaması güvenli görünür ama iki yazma **atomik değildir**. `save` **commit** olduktan sonra, `send` çalışmadan önce süreç **çökerse** (JVM ölümü, ağ, container kill), DB **güncel** ama olay **hiç yayınlanmaz** — tüketiciler siparişten asla haberdar olmaz, **kalıcı tutarsızlık** doğar. Sırayı ters çevirmek (C) sorunu çözmez, sadece "hayalet olay" riskine dönüştürür; hiçbir sıralama iki heterojen sistemi atomik yapmaz. Tek doğru çözüm, olayı iş verisiyle **aynı DB transaction'ında** `outbox` tablosuna yazmak ve Kafka'ya taşımayı **ayrı bir relay/CDC** sürecine bırakmaktır.
+Bu klasik **tuzaktır**: "önce DB commit, sonra Kafka publish" sıralaması güvenli görünür ama iki yazma **atomik değildir**. `save` **commit** olduktan sonra, `send` çalışmadan önce süreç **çökerse** (JVM ölümü, ağ, container kill), DB **güncel** ama olay **hiç yayınlanmaz**. Tüketiciler siparişten asla haberdar olmaz, **kalıcı tutarsızlık** doğar. Sırayı ters çevirmek (C) sorunu çözmez, sadece "hayalet olay" riskine dönüştürür; hiçbir sıralama iki heterojen sistemi atomik yapmaz. Tek doğru çözüm, olayı iş verisiyle **aynı DB transaction'ında** `outbox` tablosuna yazmak ve Kafka'ya taşımayı **ayrı bir relay/CDC** sürecine bırakmaktır.

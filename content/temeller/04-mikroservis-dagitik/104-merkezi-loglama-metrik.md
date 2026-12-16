@@ -63,13 +63,13 @@ Metrik yolu ters yönde işler. Uygulama Micrometer gibi bir kütüphaneyle saya
 
 Okunan değerler zaman serisi olarak saklanır, PromQL diliyle sorgulanır ve Grafana'da panele ile uyarıya dönüşür. Prometheus yalnız son anlık değeri değil, geçmişi de tutar. Buna karşılık log satırlarını tam metin olarak indekslemez; çünkü sakladığı şey olay değil, sayıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 **RED mi, USE mu?** RED (Rate, Errors, Duration) istek odaklıdır. Üç şeye bakar: saniyedeki istek sayısı, hata oranı ve gecikme dağılımı. Yani servisin müşteri gözünden görünümüdür. USE (Utilization, Saturation, Errors) ise kaynak odaklıdır. O da CPU ile bellek kullanımına, kuyruk doygunluğuna ve donanım hatalarına bakar.
 
 İkisi eş anlamlı değildir; biri diğerinin eski adı da değildir. Veritabanı ya da ön yüz gibi teknoloji katmanlarına göre bölünmezler. Biri dışarıdan, diğeri içeriden bakar ve birlikte kullanılırlar. Hiçbiri güvenlik veya maliyet çerçevesi değildir.
 
-**Kardinalite patlaması (cardinality explosion).** Bir metriğin her benzersiz etiket birleşimi ayrı bir zaman serisi demektir. Her seri de bellek ve disk tüketir. Etikete sınırsız değer alan bir alan koyarsanız seri sayısı patlar. Böyle alanlara örnek: `userId`, e-posta, sipariş numarası, istek kimliği, tam URL. Bu durumda seri sayısı kullanıcı ya da istek sayısı kadar büyür. Milyonlarca seri Prometheus'un belleğini şişirir ve süreci devirir.
+**Kardinalite patlaması (cardinality explosion).** Bir metriğin her benzersiz etiket birleşimi ayrı bir zaman serisi demektir. Her seri de bellek ve disk tüketir. Etikete sınırsız değer alan bir alan koyarsan seri sayısı patlar. Böyle alanlara örnek: `userId`, e-posta, sipariş numarası, istek kimliği, tam URL. Bu durumda seri sayısı kullanıcı ya da istek sayısı kadar büyür. Milyonlarca seri Prometheus'un belleğini şişirir ve süreci devirir.
 
 Sorunun kaynağı etiket değerinin veri tipi ya da metrik adının uzunluğu değildir. Prometheus etiketleri elbette destekler; sorun benzersiz birleşim sayısıdır. Kural şudur: etiket değerleri sınırlı ve düşük kardinaliteli olmalıdır (`method`, `endpoint`, `status`). Kullanıcıya özgü alanlar metrik etiketine yazılmaz; onların yeri log satırı ya da izleme kaydıdır.
 
@@ -77,13 +77,13 @@ Sorunun kaynağı etiket değerinin veri tipi ya da metrik adının uzunluğu de
 <svg viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RED ve USE metrik çerçeveleri karşılaştırması">
   <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İki metrik çerçevesi: RED ve USE</text>
   <rect x="28" y="44" width="290" height="140" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="173" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">RED — istek/servis odaklı</text>
+  <text x="173" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">RED: istek/servis odaklı</text>
   <text x="173" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Rate · Errors · Duration</text>
   <text x="173" y="118" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">"servisim müşteriye</text>
   <text x="173" y="134" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">nasıl görünüyor?"</text>
   <text x="173" y="164" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">dış görünüm (kara kutu)</text>
   <rect x="342" y="44" width="290" height="140" rx="12" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
-  <text x="487" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#B26B00" font-family="system-ui">USE — kaynak odaklı</text>
+  <text x="487" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#B26B00" font-family="system-ui">USE: kaynak odaklı</text>
   <text x="487" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Utilization · Saturation · Errors</text>
   <text x="487" y="118" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">"kaynağım ne durumda,</text>
   <text x="487" y="134" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">tıkanıyor mu?"</text>
@@ -139,7 +139,7 @@ Alanlara (zaman, seviye, servis, `traceId`) ayrıldığı için merkezî depoda 
 ## Doğru
 D
 ## Açıklama
-**Yapılandırılmış loglama** log satırını makine-okunur anahtar-değer alanlarına (`timestamp`, `level`, `service`, `traceId`, `message`) dönüştürür. Faydası **aranabilirlik ve toplulaştırmadır**: merkezî sistemde "şu servisin `level=ERROR` ve `traceId=X` olan satırları" gibi bir sorgu doğrudan alan üzerinde çalışır — düz metinden kırılgan regex'le alan çıkarmaya gerek kalmaz. Boyut genelde artar, azalmaz (A yanlış); renk ve hizalama insan içindir, merkezî sorgulamayı kolaylaştırmaz (B yanlış); düz metin de toplanıp saklanabilir, sadece verimli aranamaz (C yanlış). Doğru gerekçe alan tabanlı makine sorgulanabilirliğidir (D).
+**Yapılandırılmış loglama** log satırını makine-okunur anahtar-değer alanlarına (`timestamp`, `level`, `service`, `traceId`, `message`) dönüştürür. Faydası **aranabilirlik ve toplulaştırmadır**: merkezî sistemde "şu servisin `level=ERROR` ve `traceId=X` olan satırları" gibi bir sorgu doğrudan alan üzerinde çalışır; düz metinden kırılgan regex'le alan çıkarmaya gerek kalmaz. Boyut genelde artar, azalmaz (A yanlış); renk ve hizalama insan içindir, merkezî sorgulamayı kolaylaştırmaz (B yanlış); düz metin de toplanıp saklanabilir, sadece verimli aranamaz (C yanlış). Doğru gerekçe alan tabanlı makine sorgulanabilirliğidir (D).
 
 # log-2 | Orta
 ## Soru
@@ -179,13 +179,13 @@ Prometheus etiketleri hiç desteklemez; yalnız metrik adını sakladığı içi
 ## Doğru
 C
 ## Açıklama
-Prometheus'ta bir metriğin **her benzersiz etiket kombinasyonu ayrı bir zaman serisidir** ve her seri bellek/depolama tüketir. `userId` gibi **sınırsız kümeli** (unbounded / high-cardinality) bir değeri etikete koymak, kullanıcı sayısı kadar (milyonlarca) seri üretir — buna **kardinalite patlaması** (cardinality explosion) denir; Prometheus'un belleğini şişirir ve çökertir. Kural: etiket değerleri **sınırlı ve düşük kümeli** olmalı (`method`, `endpoint`, `status` gibi az sayıda olası değer); `userId`, `orderId`, `email`, tam URL, request-id gibi yüksek-kardinaliteli veriler **asla** etikete konmaz (onlar için log/trace kullanılır). Sorun veri tipi (A), ad uzunluğu (B) veya destek eksikliği (D) değildir.
+Prometheus'ta bir metriğin **her benzersiz etiket kombinasyonu ayrı bir zaman serisidir** ve her seri bellek/depolama tüketir. `userId` gibi **sınırsız kümeli** (unbounded / high-cardinality) bir değeri etikete koymak, kullanıcı sayısı kadar (milyonlarca) seri üretir. Buna **kardinalite patlaması** (cardinality explosion) denir; Prometheus'un belleğini şişirir ve çökertir. Kural: etiket değerleri **sınırlı ve düşük kümeli** olmalı (`method`, `endpoint`, `status` gibi az sayıda olası değer); `userId`, `orderId`, `email`, tam URL, request-id gibi yüksek-kardinaliteli veriler **asla** etikete konmaz (onlar için log/trace kullanılır). Sorun veri tipi (A), ad uzunluğu (B) veya destek eksikliği (D) değildir.
 
 # log-4 | Orta
 ## Soru
 RED ve USE metrik çerçeveleri neyi ölçer ve nasıl farklılaşır?
 ## A
-RED istek odaklıdır (Rate/Errors/Duration — servisin dışarıdan görünümü); USE kaynak odaklıdır (Utilization/Saturation/Errors — altyapının durumu)
+RED istek odaklıdır (Rate/Errors/Duration: servisin dışarıdan görünümü); USE kaynak odaklıdır (Utilization/Saturation/Errors: altyapının durumu)
 🤖 Doğru: biri servisin müşteriye görünümünü, diğeri kaynağın durumunu ölçer; ikisi tamamlayıcıdır.
 ## B
 İkisi de aynı üç ölçümü farklı adlarla anlatır; USE, RED çerçevesinin daha eski adıdır ve zamanla onun yerine geçmiştir
@@ -199,7 +199,7 @@ RED güvenlik olaylarını, USE ise bulut maliyetini ölçen çerçevelerdir; ik
 ## Doğru
 A
 ## Açıklama
-**RED** ve **USE** tamamlayıcı iki metrik çerçevesidir. **RED** (Rate, Errors, Duration) **istek/servis odaklıdır**: servisin dışarıdan, müşteri gözünden sağlığını ölçer — saniyedeki istek, hata oranı ve gecikme dağılımı. **USE** (Utilization, Saturation, Errors) **kaynak odaklıdır**: CPU, bellek, disk, kuyruk gibi altyapı kaynaklarının kullanımı, doygunluğu ve hataları. Kabaca: RED "servisim kullanıcıya nasıl görünüyor?", USE "kaynaklarım ne durumda, tıkanıyor mu?" sorusunu yanıtlar. İkisi eş anlamlı (B) değil, katmana göre bölünmüş (C) değil, güvenlik/maliyet (D) değildir — farklı ama birbirini tamamlayan bakış açılarıdır.
+**RED** ve **USE** tamamlayıcı iki metrik çerçevesidir. **RED** (Rate, Errors, Duration) **istek/servis odaklıdır**: servisin dışarıdan, müşteri gözünden sağlığını ölçer: saniyedeki istek, hata oranı ve gecikme dağılımı. **USE** (Utilization, Saturation, Errors) **kaynak odaklıdır**: CPU, bellek, disk, kuyruk gibi altyapı kaynaklarının kullanımı, doygunluğu ve hataları. Kabaca: RED "servisim kullanıcıya nasıl görünüyor?", USE "kaynaklarım ne durumda, tıkanıyor mu?" sorusunu yanıtlar. İkisi eş anlamlı (B) değil, katmana göre bölünmüş (C) değil, güvenlik/maliyet (D) değildir; farklı ama birbirini tamamlayan bakış açılarıdır.
 
 # log-5 | Orta
 ## Soru
@@ -209,7 +209,7 @@ Kubernetes'te `kubectl exec` tamamen yasaktır; küme bu komutu kapattığı iç
 🤖 `exec` yasak değildir; sadece ölçekli üretimde hata ayıklamanın doğru aracı değildir.
 ## B
 Merkezî loglama yalnız daha derli toplu bir arayüz sunar; hangi yöntemle bakarsan bak aynı veriye ulaşırsın, teknik bir fark yoktur
-🤖 fark tekniktir — pod ölünce log gider ve tek tek erişim ölçeklenmez; mesele arayüz değildir.
+🤖 fark tekniktir: pod ölünce log gider ve tek tek erişim ölçeklenmez; mesele arayüz değildir.
 ## C
 Pod'a girip `tail` çalıştırmak log dosyasını kilitler ve o ana kadar birikmiş satırları siler; bu yüzden canlıda yapılmaz
 🤖 `tail` dosyayı ne kilitler ne siler; asıl sorun pod'un geçiciliği ve replika sayısıdır.
@@ -219,7 +219,7 @@ Pod'lar geçicidir: öldüğünde diskteki logu kaybolur ve onlarca replikaya te
 ## Doğru
 D
 ## Açıklama
-Kubernetes pod'ları **geçicidir** (ephemeral): bir pod öldüğünde, yeniden planlandığında (rescheduled) veya ölçek düşürüldüğünde diskindeki loglar **kaybolur** — tam da hata sonrası incelemek istediğin an gitmiş olur. Ayrıca bir servis 20 replika ile çalışıyorsa hangi pod'a gireceğini bilemezsin; tek tek `exec` ölçeklenmez. Bu yüzden loglar bir ajanla (Fluent Bit/Promtail) **pod'dan dışarı akıtılıp** merkezî bir sisteme (ELK/Loki) kalıcılaştırılır ve tek yerden, correlation ID ile aranır. `exec` yasak değildir (A yanlış); merkezî loglamanın farkı estetik değil tekniktir (B yanlış); `tail` de log dosyasını kilitleyip silmez (C yanlış). Doğru gerekçe geçicilik ve ölçektir (D).
+Kubernetes pod'ları **geçicidir** (ephemeral): bir pod öldüğünde, yeniden planlandığında (rescheduled) veya ölçek düşürüldüğünde diskindeki loglar **kaybolur**. Yani loglar tam da hata sonrası incelemek istediğin anda gitmiş olur. Ayrıca bir servis 20 replika ile çalışıyorsa hangi pod'a gireceğini bilemezsin; tek tek `exec` ölçeklenmez. Bu yüzden loglar bir ajanla (Fluent Bit/Promtail) **pod'dan dışarı akıtılıp** merkezî bir sisteme (ELK/Loki) kalıcılaştırılır ve tek yerden, correlation ID ile aranır. `exec` yasak değildir (A yanlış); merkezî loglamanın farkı estetik değil tekniktir (B yanlış); `tail` de log dosyasını kilitleyip silmez (C yanlış). Doğru gerekçe geçicilik ve ölçektir (D).
 
 # log-6 | İleri
 ## Soru
@@ -239,4 +239,4 @@ Prometheus yalnız en son okuduğu anlık değeri saklar; geçmişi görmek içi
 ## Doğru
 B
 ## Açıklama
-Prometheus bir **çekme (pull) modeli** kullanır: yapılandırılmış hedeflerin metrik uç noktalarını (Spring'de `/actuator/prometheus`) düzenli aralıklarla **kazır** (scrape) — servisler Prometheus'a veri itmez (A yanlış; kısa ömürlü işler için Pushgateway istisnadır). Sakladığı şey **sayısal zaman serileridir** (bir metriğin zamana göre değeri), ve PromQL ile toplulaştırma/oran/tahmin yapılır (D yanlış). **Log** ise ayrık, bağlam-zengin **olay kayıtlarıdır** ve tam-metin/etiketli sorgulanır (ELK/Loki). İkisi gözlemlenebilirliğin **ayrı sütunlarıdır**: metrik "ne kadar/ne oranda" (toplu eğilim, alarm), log "tam olarak ne oldu" (tekil olay ayrıntısı). Prometheus tam-metin log indekslemez (C).
+Prometheus bir **çekme (pull) modeli** kullanır: yapılandırılmış hedeflerin metrik uç noktalarını (Spring'de `/actuator/prometheus`) düzenli aralıklarla **kazır** (scrape); servisler Prometheus'a veri itmez (A yanlış; kısa ömürlü işler için Pushgateway istisnadır). Sakladığı şey **sayısal zaman serileridir** (bir metriğin zamana göre değeri), ve PromQL ile toplulaştırma/oran/tahmin yapılır (D yanlış). **Log** ise ayrık, bağlam-zengin **olay kayıtlarıdır** ve tam-metin/etiketli sorgulanır (ELK/Loki). İkisi gözlemlenebilirliğin **ayrı sütunlarıdır**: metrik "ne kadar/ne oranda" (toplu eğilim, alarm), log "tam olarak ne oldu" (tekil olay ayrıntısı). Prometheus tam-metin log indekslemez (C).

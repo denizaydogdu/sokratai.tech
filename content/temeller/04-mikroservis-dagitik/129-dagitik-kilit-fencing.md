@@ -12,7 +12,7 @@ etiketler: 11
 
 **Kilit (lock)**, aynı anda yalnız bir kişinin/işin bir kaynağa dokunmasını sağlayan mekanizmadır. Günlük benzetme: tek kabinli bir soyunma odası. Kapıda tek anahtar vardır; anahtar sende olmadan giremezsin. Buna **karşılıklı dışlama (mutual exclusion)** denir.
 
-Tek bir programın içinde bu iş kolaydır: Java'da `synchronized` ya da `Lock` kullanırsın. Sebebi basit — tüm **iş parçacıkları (thread)** aynı bellek üzerindedir. Tek bir veritabanına dokunan işlemlerde de dağıtık kilide gerek yoktur. Veritabanının kendi satır kilitleri ve **işlemi (transaction)** zaten bu işi görür. Ama servis yatay ölçeklenip **beş kopya** halinde beş ayrı makinede çalışıyorsa, her kopyanın kendi belleği vardır ve birbirlerinin kilidini görmezler. O zaman kilidin makinelerin **dışında**, ortak bir yerde durması gerekir: **dağıtık kilit**. Kanonik örnek, zamanlanmış bir görevin (cron) beş kopyada değil yalnız birinde çalışmasıdır.
+Tek bir programın içinde bu iş kolaydır: Java'da `synchronized` ya da `Lock` kullanırsın. Sebebi basit: tüm **iş parçacıkları (thread)** aynı bellek üzerindedir. Tek bir veritabanına dokunan işlemlerde de dağıtık kilide gerek yoktur. Veritabanının kendi satır kilitleri ve **işlemi (transaction)** zaten bu işi görür. Ama servis yatay ölçeklenip **beş kopya** halinde beş ayrı makinede çalışıyorsa, her kopyanın kendi belleği vardır ve birbirlerinin kilidini görmezler. O zaman kilidin makinelerin **dışında**, ortak bir yerde durması gerekir: **dağıtık kilit**. Kanonik örnek, zamanlanmış bir görevin (cron) beş kopyada değil yalnız birinde çalışmasıdır.
 
 ### Temel kavramlar
 
@@ -49,7 +49,7 @@ Buradaki en derin tartışma **Kleppmann'ın Redis Redlock eleştirisidir**. Red
   <text x="545" y="170" text-anchor="middle" font-size="10.5" fill="#B0453B" font-family="system-ui">token=33 → RED</text>
   <line x1="180" y1="128" x2="468" y2="150" stroke="#B0453B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#dlock-ar)"/>
   <line x1="420" y1="98" x2="468" y2="128" stroke="#25804C" stroke-width="1.6" marker-end="url(#dlock-ar)"/>
-  <text x="300" y="220" text-anchor="middle" font-size="10.5" fill="#B0453B" font-family="system-ui">geç kalmış token=33 yazımı reddedilir — çakışma önlenir</text>
+  <text x="300" y="220" text-anchor="middle" font-size="10.5" fill="#B0453B" font-family="system-ui">geç kalmış token=33 yazımı reddedilir: çakışma önlenir</text>
 </svg>
 ```
 
@@ -80,7 +80,7 @@ Bu yüzden kilidin iki farklı amacını ayırmak gerekir:
 </svg>
 ```
 
-**ZooKeeper** (ZAB) ve **etcd** (Raft) gibi **uzlaşma (consensus)** tabanlı sistemler bu işi daha sağlam yapar. Kilidin durumuna düğümlerin **çoğunluğu (quorum)** karar verir. Bu sayede "kilit kimde" sorusunun tutarlı **tek** bir yanıtı olur; küme ikiye bölünüp iki ayrı sahip çıkması (**beyin bölünmesi / split-brain**) engellenir. Kritik ek şudur: her değişiklik **monoton artan bir sürüm numarası** üretir — ZooKeeper'da `zxid`/`czxid`, etcd'de `revision`/`mod_revision`. Bu numara doğrudan bir fencing token kaynağıdır. Ayrıca istemci ölürse kilidin sonsuza kalmaması için **geçici düğüm (ephemeral node, ZooKeeper)** ya da süreli **kiralama (lease, etcd)** kullanılır. Bunun bedeli genelde ekstra gecikmedir; kazanç hız değil, doğruluk garantisidir.
+**ZooKeeper** (ZAB) ve **etcd** (Raft) gibi **uzlaşma (consensus)** tabanlı sistemler bu işi daha sağlam yapar. Kilidin durumuna düğümlerin **çoğunluğu (quorum)** karar verir. Bu sayede "kilit kimde" sorusunun tutarlı **tek** bir yanıtı olur; küme ikiye bölünüp iki ayrı sahip çıkması (**beyin bölünmesi / split-brain**) engellenir. Kritik ek şudur: her değişiklik **monoton artan bir sürüm numarası** üretir: ZooKeeper'da `zxid`/`czxid`, etcd'de `revision`/`mod_revision`. Bu numara doğrudan bir fencing token kaynağıdır. Ayrıca istemci ölürse kilidin sonsuza kalmaması için **geçici düğüm (ephemeral node, ZooKeeper)** ya da süreli **kiralama (lease, etcd)** kullanılır. Bunun bedeli genelde ekstra gecikmedir; kazanç hız değil, doğruluk garantisidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ZooKeeper etcd konsensüs kilidi monoton sürüm sayacını fencing token olarak verir">
@@ -105,14 +105,14 @@ Bu yüzden kilidin iki farklı amacını ayırmak gerekir:
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- Dağıtık kilit ne zaman gerekir, ne zaman gereksiz karmaşıklıktır?
-- Kleppmann'ın Redlock eleştirisinin özü nedir? (Hız değil, zamanlama varsayımı.)
-- GC pause senaryosunda fencing yoksa ne olur?
-- Fencing token nedir, neden monoton olmalı?
-- ZooKeeper/etcd doğruluk (correctness) açısından ne fazladan verir?
-- Redis kilidini neye güvenle kullanırsın? (Verimlilik için; doğruluk için değil.)
+- **Gereksiz dağıtık kilit:** tek JVM içinde yerel kilit, tek veritabanında satır kilidi yeter; dağıtık kilit ancak ayrı makinelerdeki kopyalar aynı kaynağa dokunduğunda gerekir.
+- **Redlock eleştirisinin özü:** sorun hız değil, zamanlama varsayımıdır.
+- **GC pause senaryosu:** fencing yoksa iki istemci aynı anda yazar ve veri bozulur.
+- **Fencing token:** monoton artmak zorundadır, çünkü kaynak eski ile yeniyi ancak böyle ayırt eder.
+- **ZooKeeper/etcd farkı:** kuorumla tek tutarlı yanıt ve doğal bir fencing kaynağı (monoton sürüm numarası) sunar.
+- **Redis kilidinin yeri:** verimlilik için güvenlidir; doğruluk için tek başına yetmez.
 
 ### Tek cümlede
 
@@ -156,7 +156,7 @@ Redlock tek bir Redis düğümünde çalıştırıldığında çok düğümlü k
 ## Doğru
 C
 ## Açıklama
-Kleppmann'ın "How to do distributed locking" eleştirisi Redlock'un **zamanlama (timing) varsayımlarına** dayanmasını hedefler. Kilit bir süre için (TTL/lease) verilir; ama istemci kilidi aldıktan sonra uzun bir **GC pause**'a girer, sistem saati **kayarsa** (NTP sıçraması) veya ağ gecikirse, o istemci kilidi hâlâ tuttuğunu **sanarken** aslında süresi dolmuş ve kilit başkasına verilmiş olabilir. Bu durumda iki istemci aynı anda kritik bölüme girer — yani zamana dayalı kilit **doğruluk (correctness)** garanti edemez. Eleştiri hızla (B) veya düğüm sayısıyla (A, D) ilgili değildir; Kleppmann çözüm olarak **fencing token** önerir.
+Kleppmann'ın "How to do distributed locking" eleştirisi Redlock'un **zamanlama (timing) varsayımlarına** dayanmasını hedefler. Kilit bir süre için (TTL/lease) verilir; ama istemci kilidi aldıktan sonra uzun bir **GC pause**'a girer, sistem saati **kayarsa** (NTP sıçraması) veya ağ gecikirse, o istemci kilidi hâlâ tuttuğunu **sanarken** aslında süresi dolmuş ve kilit başkasına verilmiş olabilir. Bu durumda iki istemci aynı anda kritik bölüme girer. Yani zamana dayalı kilit **doğruluk (correctness)** garanti edemez. Eleştiri hızla (B) veya düğüm sayısıyla (A, D) ilgili değildir; Kleppmann çözüm olarak **fencing token** önerir.
 
 # dlock-3 | Uzman
 ## Soru
@@ -176,7 +176,7 @@ Kilit sunucusu araya girip ikinci yazımı otomatik olarak tespit edip engeller
 ## Doğru
 D
 ## Açıklama
-Bu, Redlock eleştirisinin kanonik felaket senaryosudur. İstemci-1 kilidi alır, GC pause'a girer; lease dolar, kilit istemci-2'ye verilir ve o yazar. İstemci-1 uyanır — pause'u fark etmez — ve **hâlâ kilit bende** varsayımıyla yazar. Sonuç: **iki eşzamanlı yazıcı**, yani veri bozulması. Kilidin kendisi bunu engelleyemez, çünkü korunan kaynağa yapılan yazımın arasına girmez. Tek çözüm, **korunan kaynağın** her yazımda bir **fencing token** görmesi ve geç kalmış (küçük token'lı) yazımı reddetmesidir. Süre kontrolü yapmak (C) da yetmez: kontrol ile yazım arasında yeni bir duraklama olabilir. A ve B, kilidin veya çalışma ortamının stale istemciyi kendiliğinden durduracağını sanan yaygın yanılgılardır.
+Bu, Redlock eleştirisinin kanonik felaket senaryosudur. İstemci-1 kilidi alır, GC pause'a girer; lease dolar, kilit istemci-2'ye verilir ve o yazar. İstemci-1 uyanır, pause'u fark etmez ve **hâlâ kilit bende** varsayımıyla yazar. Sonuç: **iki eşzamanlı yazıcı**, yani veri bozulması. Kilidin kendisi bunu engelleyemez, çünkü korunan kaynağa yapılan yazımın arasına girmez. Tek çözüm, **korunan kaynağın** her yazımda bir **fencing token** görmesi ve geç kalmış (küçük token'lı) yazımı reddetmesidir. Süre kontrolü yapmak (C) da yetmez: kontrol ile yazım arasında yeni bir duraklama olabilir. A ve B, kilidin veya çalışma ortamının stale istemciyi kendiliğinden durduracağını sanan yaygın yanılgılardır.
 
 # dlock-4 | Uzman
 ## Soru
@@ -196,7 +196,7 @@ Kilit alındığında üretilen rastgele bir UUID'dir; her istemciye farklı bir
 ## Doğru
 B
 ## Açıklama
-**Fencing token**, GC pause ve saat kayması senaryolarına karşı gerçek korumadır. Kilit servisi her kilit verilişinde **monoton artan** bir sayı üretir (33, 34, 35…). İstemci korunan kaynağa her yazımda bu token'ı ekler; **kaynak**, o ana dek gördüğü **en yüksek** token'ı hatırlar ve daha küçük token taşıyan yazımı **reddeder**. Böylece uyuyup geç uyanan istemci token=33 ile yazmaya kalkarsa, kaynak artık 34 gördüğü için bunu reddeder — çakışma imkânsızlaşır. Kritik nokta token'ın **monoton** olmasıdır; rastgele UUID (C) veya sabit istemci kimliği (D) sıralanamadığı için işe yaramaz; TTL uzatma (A) tümüyle farklı bir mekanizmadır.
+**Fencing token**, GC pause ve saat kayması senaryolarına karşı gerçek korumadır. Kilit servisi her kilit verilişinde **monoton artan** bir sayı üretir (33, 34, 35…). İstemci korunan kaynağa her yazımda bu token'ı ekler; **kaynak**, o ana dek gördüğü **en yüksek** token'ı hatırlar ve daha küçük token taşıyan yazımı **reddeder**. Böylece uyuyup geç uyanan istemci token=33 ile yazmaya kalkarsa, kaynak artık 34 gördüğü için bunu reddeder; çakışma imkânsızlaşır. Kritik nokta token'ın **monoton** olmasıdır; rastgele UUID (C) veya sabit istemci kimliği (D) sıralanamadığı için işe yaramaz; TTL uzatma (A) tümüyle farklı bir mekanizmadır.
 
 # dlock-5 | Uzman
 ## Soru
@@ -216,7 +216,7 @@ Saate hiç ihtiyaç duymadıkları için kilitleri süresiz tutabilirler, bu yü
 ## Doğru
 C
 ## Açıklama
-**ZooKeeper** (ZAB) ve **etcd** (Raft) bir **konsensüs protokolü** üzerine kuruludur; kilit durumu bir çoğunluk kuorumunca lineerize edilir, yani "kilit kimde" sorusuna tutarlı tek bir yanıt vardır (split-brain'e karşı dayanıklı). Kritik ek: her değişiklik **monoton artan bir sürüm numarası** üretir (ZooKeeper'da `zxid`/`czxid`, etcd'de `revision`/`mod_revision`) — bu doğrudan bir **fencing token** kaynağıdır. Ayrıca istemci ölürse kilidin sonsuza kalmaması için **efemeral düğüm** (ZooKeeper) veya süreli **lease** (etcd) kullanılır. Böylece hem "kim tutuyor" hem de "hangi yazım daha yeni" güvenle çözülür. Fark yok (A) veya sadece hız (B) yanlıştır; süresiz kilit (D) bir güvenlik özelliği değil, kaçınılması gereken bir tehlikedir.
+**ZooKeeper** (ZAB) ve **etcd** (Raft) bir **konsensüs protokolü** üzerine kuruludur; kilit durumu bir çoğunluk kuorumunca lineerize edilir, yani "kilit kimde" sorusuna tutarlı tek bir yanıt vardır (split-brain'e karşı dayanıklı). Kritik ek: her değişiklik **monoton artan bir sürüm numarası** üretir (ZooKeeper'da `zxid`/`czxid`, etcd'de `revision`/`mod_revision`). Bu doğrudan bir **fencing token** kaynağıdır. Ayrıca istemci ölürse kilidin sonsuza kalmaması için **efemeral düğüm** (ZooKeeper) veya süreli **lease** (etcd) kullanılır. Böylece hem "kim tutuyor" hem de "hangi yazım daha yeni" güvenle çözülür. Fark yok (A) veya sadece hız (B) yanlıştır; süresiz kilit (D) bir güvenlik özelliği değil, kaçınılması gereken bir tehlikedir.
 
 # dlock-6 | Uzman
 ## Soru
@@ -236,4 +236,4 @@ Hiçbir şey için; dağıtık kilit fikri tümüyle yanlıştır ve pratikte te
 ## Doğru
 A
 ## Açıklama
-Kleppmann'ın ayrımı tam da budur ve klasik bir mülakat tuzağıdır. Bir kilidin iki farklı amacı olabilir. **Efficiency**: aynı pahalı işi (bir raporu yeniden üretmek, bir e-postayı yeniden göndermek) gereksiz yere iki kez yapmayı **çoğunlukla** önlemek; burada **nadir** bir çift çalıştırma yalnızca biraz israftır, felaket değildir, dolayısıyla Redis kilidi (`SET NX PX`) **yeterlidir**. **Correctness**: iki eşzamanlı aktörün asla veri bozamaması gereken durum (para transferi, benzersizlik garantisi); burada zamana dayalı Redis kilidi GC pause ve saat kayması yüzünden **tek başına yetmez**, **fencing token** zorunludur. "İkisi için de tek başına yeterli" (B) tam tuzaktır; "correctness için ideal" (C) tehlikeli bir yanlıştır; dağıtık kilidi tümüyle reddetmek (D) ise aşırıdır.
+Kleppmann'ın ayrımı tam da budur ve sık düşülen bir tuzaktır. Bir kilidin iki farklı amacı olabilir. **Efficiency**: aynı pahalı işi (bir raporu yeniden üretmek, bir e-postayı yeniden göndermek) gereksiz yere iki kez yapmayı **çoğunlukla** önlemek; burada **nadir** bir çift çalıştırma yalnızca biraz israftır, felaket değildir, dolayısıyla Redis kilidi (`SET NX PX`) **yeterlidir**. **Correctness**: iki eşzamanlı aktörün asla veri bozamaması gereken durum (para transferi, benzersizlik garantisi); burada zamana dayalı Redis kilidi GC pause ve saat kayması yüzünden **tek başına yetmez**, **fencing token** zorunludur. "İkisi için de tek başına yeterli" (B) tam tuzaktır; "correctness için ideal" (C) tehlikeli bir yanlıştır; dağıtık kilidi tümüyle reddetmek (D) ise aşırıdır.

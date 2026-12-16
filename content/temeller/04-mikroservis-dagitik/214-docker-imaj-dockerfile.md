@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: hangi malzeme, hangi sırayla, kaç derecede. Tarifi bir kez uygularsın ve ortaya dondurulmuş, paketlenmiş bir ürün çıkar — bu **imajdır (image)**; değişmez, kopyalanabilir, rafta durur. Müşteri sipariş verdiğinde paketi açıp ısıtırsın; işte o sıcak tabak **konteynerdir (container)**. Aynı paketten yüz tabak çıkarabilirsin, hepsi birbirinin aynıdır ve tabağa dökülen sos paketi değiştirmez. Bankada bunun karşılığı şudur: test ortamında doğrulanan kredi başvuru servisi imajı, üretimde bit bit aynı imajdır; "bende çalışıyordu" tartışması ortadan kalkar.
+Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: hangi malzeme, hangi sırayla, kaç derecede. Tarifi bir kez uygularsın ve ortaya dondurulmuş, paketlenmiş bir ürün çıkar: bu **imajdır (image)**; değişmez, kopyalanabilir, rafta durur. Müşteri sipariş verdiğinde paketi açıp ısıtırsın; işte o sıcak tabak **konteynerdir (container)**. Aynı paketten yüz tabak çıkarabilirsin, hepsi birbirinin aynıdır ve tabağa dökülen sos paketi değiştirmez. Bankada bunun karşılığı şudur: test ortamında doğrulanan kredi başvuru servisi imajı, üretimde bit bit aynı imajdır; "bende çalışıyordu" tartışması ortadan kalkar.
 
 ### Temel kavramlar
 
@@ -24,7 +24,7 @@ Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: h
 <svg viewBox="0 0 660 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dockerfile talimat sırasının derleme önbelleğine etkisi">
   <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Talimat sırası önbelleği belirler</text>
   <rect x="22" y="42" width="302" height="196" rx="12" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
-  <text x="173" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Kötü sıra — önbellek boşa gider</text>
+  <text x="173" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Kötü sıra: önbellek boşa gider</text>
   <text x="40" y="92" font-size="11" fill="#1C3247" font-family="system-ui">COPY . .</text>
   <text x="40" y="109" font-size="11" fill="#1C3247" font-family="system-ui">RUN mvn package</text>
   <text x="40" y="141" font-size="10.5" fill="#5D7789" font-family="system-ui">tek satır kod değişti →</text>
@@ -33,7 +33,7 @@ Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: h
   <text x="40" y="196" font-size="10.5" fill="#5D7789" font-family="system-ui">önbellek zinciri baştan kırılır</text>
   <text x="40" y="225" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">derleme: dakikalar</text>
   <rect x="336" y="42" width="302" height="196" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="487" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">İyi sıra — önbellek tutar</text>
+  <text x="487" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">İyi sıra: önbellek tutar</text>
   <text x="354" y="90" font-size="11" fill="#1C3247" font-family="system-ui">COPY pom.xml .</text>
   <text x="354" y="107" font-size="11" fill="#1C3247" font-family="system-ui">RUN mvn dependency:go-offline</text>
   <text x="354" y="124" font-size="11" fill="#1C3247" font-family="system-ui">COPY src ./src</text>
@@ -66,7 +66,7 @@ Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: h
   </defs>
   <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Çok-aşamalı derleme: derleyici son imaja girmez</text>
   <rect x="22" y="52" width="246" height="136" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="145" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">1. aşama — builder</text>
+  <text x="145" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">1. aşama: builder</text>
   <text x="38" y="100" font-size="10.5" fill="#1C3247" font-family="system-ui">FROM maven:3.9-temurin-21</text>
   <text x="38" y="117" font-size="10.5" fill="#1C3247" font-family="system-ui">AS builder</text>
   <text x="38" y="140" font-size="10.5" fill="#5D7789" font-family="system-ui">JDK + Maven + kaynak kod</text>
@@ -76,7 +76,7 @@ Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: h
   <text x="328" y="104" text-anchor="middle" font-size="10.5" fill="#186399" font-family="system-ui">COPY --from=builder</text>
   <text x="328" y="138" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">yalnız jar / katmanlar</text>
   <rect x="390" y="52" width="248" height="136" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="514" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">2. aşama — çalışma zamanı</text>
+  <text x="514" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">2. aşama: çalışma zamanı</text>
   <text x="406" y="100" font-size="10.5" fill="#1C3247" font-family="system-ui">FROM eclipse-temurin:21-jre</text>
   <text x="406" y="117" font-size="10.5" fill="#1C3247" font-family="system-ui">USER 10001 (root değil)</text>
   <text x="406" y="140" font-size="10.5" fill="#5D7789" font-family="system-ui">yalnız uygulama + JRE</text>
@@ -125,15 +125,17 @@ Bir pastanenin tarif defterini düşün. **Dockerfile** o defterdeki tariftir: h
 6. **Etiketle ve bas.** İmaj anlamlı bir sürüm etiketiyle kayıt defterine gönderilir; dağıtım bildiriminde digest ile sabitlenir.
 7. **Aynı imajı her ortamda kullan.** Yapılandırma imaja gömülmez, dışarıdan verilir; test edilen imaj birebir üretime çıkar.
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **"Katman önbelleği neden çalışmıyor?"** En sık sebep `COPY . .` talimatının bağımlılık indirmeden **önce** gelmesidir. Önbellek zincirlidir: üstteki bir katman geçersizleşince altındaki her şey yeniden çalışır. `--no-cache` ile derlemek çözüm değil, sorunun kalıcılaştırılmasıdır.
 - **"Katmandan dosya silmek onu imajdan çıkarır mı?"** Hayır. Katmanlar eklemelidir; bir katmanda yazılan gizli dosya sonraki katmanda `rm` ile silinse bile önceki katmanda ve imaj geçmişinde durur. Gizli bilgi imaja hiç girmemelidir.
-- **`ENTRYPOINT` ile `CMD` karıştırılması.** Beklenen cevap nettir: `ENTRYPOINT` sabit komut, `CMD` varsayılan argüman; `docker run` sonundaki argümanlar `CMD`'yi ezer, `ENTRYPOINT`'i ezmez.
+- **`ENTRYPOINT` ile `CMD` karıştırılması.** Ayırt edici nokta nettir: `ENTRYPOINT` sabit komut, `CMD` varsayılan argüman; `docker run` sonundaki argümanlar `CMD`'yi ezer, `ENTRYPOINT`'i ezmez.
 - **`EXPOSE` port açar mı?** Açmaz, yalnız belgeler. "EXPOSE yazdım ama dışarıdan erişemiyorum" klasik yanılgıdır; yayın `-p` ile yapılır.
 - **`COPY` yerine `ADD`.** `ADD`'in arşiv açma ve uzak indirme davranışı öngörülemez sonuç ve güvenlik riski üretir; varsayılan `COPY`'dir.
-- **`latest` etiketi.** "En yeni sürümü çeker" cevabı elenme sebebidir. `latest` yalnız varsayılan etiket adıdır ve üzerine yazılabilir; belirleyicilik digest ile sağlanır.
-- **Alpine refleksi.** "En küçük imaj alpine, hep onu kullanırım" cevabı JVM tarafında risklidir: musl ile glibc farkı yerel kütüphanelerde kırılmaya yol açabilir. Kazanılan boyut, alınan riskle karşılaştırılmalıdır.
+- **`latest` etiketi.** "En yeni sürümü çeker" sanmak en sık yapılan hatadır. `latest` yalnız varsayılan etiket adıdır ve üzerine yazılabilir; belirleyicilik digest ile sağlanır.
+- **Alpine refleksi.** "En küçük imaj alpine, hep onu kullanırım" yaklaşımı JVM tarafında risklidir: musl ile glibc farkı yerel kütüphanelerde kırılmaya yol açabilir. Kazanılan boyut, alınan riskle karşılaştırılmalıdır.
 - **Root ile çalıştırma.** Üretim imajının root ile çalışması denetimde (audit) doğrudan bulgu üretir; `USER` talimatı zorunlu kabul edilmelidir.
 
 ### Tek cümlede
@@ -158,7 +160,7 @@ Her derlemeyi `--no-cache` ile yapmak; böylece bayat katman kalmaz ve derleme s
 ## Doğru
 C
 ## Açıklama
-Docker'ın **derleme önbelleği** talimat bazında ve **zincirlidir**: bir talimatın girdisi (talimat metni ve kopyalanan dosyaların içeriği) değişmediyse katman yeniden üretilmez, ama bir katman geçersizleşirse **altındaki bütün katmanlar** da geçersizleşir. Bu yüzden Dockerfile'da **nadiren değişen adımlar yukarıya, sık değişenler aşağıya** yazılır. Java projesinde bağımlılık listesi (`pom.xml`) nadiren, kaynak kod her gün değişir; doğru düzen önce `pom.xml`'i kopyalayıp bağımlılıkları indirmek, ardından kaynağı kopyalayıp derlemektir. `COPY . .` ile başlamak tam tersini yapar: tek karakterlik değişiklik bile önbelleği en tepeden kırar ve tüm bağımlılıklar yeniden indirilir. Sık değişen adımı bilinçli olarak en üste almak aynı hatanın abartılmış hâlidir. `--no-cache` ise önbelleği kapatır; "temizlik" sağlar ama her derlemeyi kalıcı olarak en yavaş senaryoya sabitler — bu bir çözüm değil, sorunu kabullenmektir.
+Docker'ın **derleme önbelleği** talimat bazında ve **zincirlidir**: bir talimatın girdisi (talimat metni ve kopyalanan dosyaların içeriği) değişmediyse katman yeniden üretilmez, ama bir katman geçersizleşirse **altındaki bütün katmanlar** da geçersizleşir. Bu yüzden Dockerfile'da **nadiren değişen adımlar yukarıya, sık değişenler aşağıya** yazılır. Java projesinde bağımlılık listesi (`pom.xml`) nadiren, kaynak kod her gün değişir; doğru düzen önce `pom.xml`'i kopyalayıp bağımlılıkları indirmek, ardından kaynağı kopyalayıp derlemektir. `COPY . .` ile başlamak tam tersini yapar: tek karakterlik değişiklik bile önbelleği en tepeden kırar ve tüm bağımlılıklar yeniden indirilir. Sık değişen adımı bilinçli olarak en üste almak aynı hatanın abartılmış hâlidir. `--no-cache` ise önbelleği kapatır; "temizlik" sağlar ama her derlemeyi kalıcı olarak en yavaş senaryoya sabitler. Bu bir çözüm değil, sorunu kabullenmektir.
 
 # docker-2 | Temel
 ## Soru
@@ -178,7 +180,7 @@ Konteynerde oluşan dosyalar arka planda imaja geri yazılır; bu yüzden kontey
 ## Doğru
 A
 ## Açıklama
-**İmaj**, uygulamanın ve çalışması için gereken her şeyin **salt-okunur katmanlardan** oluşan dondurulmuş şablonudur; kayıt defterinde saklanır ve çalışma sırasında **hiç değişmez**. **Konteyner**, o imajdan üretilmiş çalışan örnektir: imajın katmanlarının üstüne ince bir **yazılabilir katman** eklenir ve konteyner içinde oluşturulan/değiştirilen dosyalar oraya yazılır. Bu katman **konteynerin ömrüne bağlıdır** — konteyner silindiğinde veri de gider. Aynı imajdan aynı anda çok sayıda bağımsız konteyner çalıştırılabildiği için ikisini "aynı şeyin iki adı" saymak yanlıştır; rolleri ters çevirmek (konteyneri şablon sanmak) da yanlıştır. Konteynerdeki değişikliklerin imaja "geri yazıldığı" inancı ise en tehlikelisidir: böyle bir otomatik mekanizma yoktur, imaj değişmez kabul edilir. Bu yüzden veritabanı dosyası, yüklenen belge, mutabakat çıktısı gibi kalıcı olması gereken veriler konteyner dosya sisteminde değil, dışarıda (volume, veritabanı, nesne deposu) tutulur.
+**İmaj**, uygulamanın ve çalışması için gereken her şeyin **salt-okunur katmanlardan** oluşan dondurulmuş şablonudur; kayıt defterinde saklanır ve çalışma sırasında **hiç değişmez**. **Konteyner**, o imajdan üretilmiş çalışan örnektir: imajın katmanlarının üstüne ince bir **yazılabilir katman** eklenir ve konteyner içinde oluşturulan/değiştirilen dosyalar oraya yazılır. Bu katman **konteynerin ömrüne bağlıdır**: konteyner silindiğinde veri de gider. Aynı imajdan aynı anda çok sayıda bağımsız konteyner çalıştırılabildiği için ikisini "aynı şeyin iki adı" saymak yanlıştır; rolleri ters çevirmek (konteyneri şablon sanmak) da yanlıştır. Konteynerdeki değişikliklerin imaja "geri yazıldığı" inancı ise en tehlikelisidir: böyle bir otomatik mekanizma yoktur, imaj değişmez kabul edilir. Bu yüzden veritabanı dosyası, yüklenen belge, mutabakat çıktısı gibi kalıcı olması gereken veriler konteyner dosya sisteminde değil, dışarıda (volume, veritabanı, nesne deposu) tutulur.
 
 # docker-3 | Orta
 ## Soru
@@ -191,14 +193,14 @@ Dockerfile'da `ENTRYPOINT ["java","-jar","app.jar"]` ve `CMD ["--spring.profiles
 🤖 Doğru: `docker run` sonundaki argümanlar `CMD`'yi ezer, `ENTRYPOINT` yerinde kalır (onu değiştirmek `--entrypoint` gerektirir).
 ## C
 Komut satırına yazılan argüman `ENTRYPOINT`'in yerine geçer, `CMD` ise her durumda korunur; uygulama `test` profiliyle başlar
-🤖 tam tersi geçerlidir — ezilen `CMD`'dir, `ENTRYPOINT` ancak `--entrypoint` bayrağıyla değiştirilir.
+🤖 tam tersi geçerlidir: ezilen `CMD`'dir, `ENTRYPOINT` ancak `--entrypoint` bayrağıyla değiştirilir.
 ## D
 `CMD` yalnız belgeleme amaçlıdır ve çalışma zamanında hiçbir etkisi yoktur; argüman doğrudan yok sayılır
 🤖 belgeleme amaçlı olan `EXPOSE`'dur; `CMD` gerçekten varsayılan komutu veya argümanı belirler.
 ## Doğru
 B
 ## Açıklama
-İki talimatın rolleri farklıdır. **`ENTRYPOINT`** konteynerin **sabit çalıştırılabilir komutunu** belirler — burada JVM'i başlatan `java -jar app.jar`. **`CMD`** ise bu komuta verilecek **varsayılan argümanları** tutar. `docker run imaj <argümanlar>` biçiminde komut satırına argüman yazıldığında bu argümanlar **`CMD`'nin yerine geçer**, `ENTRYPOINT` ise **olduğu gibi kalır**; sonuç `java -jar app.jar --spring.profiles.active=prod` olur. `ENTRYPOINT`'i değiştirmek istersen ayrıca `--entrypoint` bayrağı gerekir. Bu yüzden "argüman ENTRYPOINT'i ezer, CMD korunur" ifadesi tersine çevrilmiş bir bilgidir. İkisinin aynı olduğunu ve iki süreç başlatıldığını söylemek de yanlıştır: tek süreç başlar, `CMD` yalnız argüman listesine eklenir. `CMD`'nin belgeleme amaçlı olduğu iddiası ise **`EXPOSE`** ile karıştırmadan doğar — `EXPOSE` gerçekten yalnız belgeler ve hiçbir port açmaz, `CMD` ise çalışma zamanı davranışını doğrudan belirler. Ek not: `ENTRYPOINT`'i **exec biçiminde** (köşeli parantezli dizi) yazmak önemlidir; kabuk biçiminde yazıldığında komut `/bin/sh -c` içine sarmalanır.
+İki talimatın rolleri farklıdır. **`ENTRYPOINT`** konteynerin **sabit çalıştırılabilir komutunu** belirler; burada JVM'i başlatan `java -jar app.jar`. **`CMD`** ise bu komuta verilecek **varsayılan argümanları** tutar. `docker run imaj <argümanlar>` biçiminde komut satırına argüman yazıldığında bu argümanlar **`CMD`'nin yerine geçer**, `ENTRYPOINT` ise **olduğu gibi kalır**; sonuç `java -jar app.jar --spring.profiles.active=prod` olur. `ENTRYPOINT`'i değiştirmek istersen ayrıca `--entrypoint` bayrağı gerekir. Bu yüzden "argüman ENTRYPOINT'i ezer, CMD korunur" ifadesi tersine çevrilmiş bir bilgidir. İkisinin aynı olduğunu ve iki süreç başlatıldığını söylemek de yanlıştır: tek süreç başlar, `CMD` yalnız argüman listesine eklenir. `CMD`'nin belgeleme amaçlı olduğu iddiası ise **`EXPOSE`** ile karıştırmaktan doğar. `EXPOSE` gerçekten yalnız belgeler ve hiçbir port açmaz, `CMD` ise çalışma zamanı davranışını doğrudan belirler. Ek not: `ENTRYPOINT`'i **exec biçiminde** (köşeli parantezli dizi) yazmak önemlidir; kabuk biçiminde yazıldığında komut `/bin/sh -c` içine sarmalanır.
 
 # docker-4 | İleri
 ## Soru
@@ -218,7 +220,7 @@ Belirtilen dizindeki her şey (`target/`, `.git/`, yerel yapılandırma ve anaht
 ## Doğru
 D
 ## Açıklama
-`docker build .` komutundaki nokta **derleme bağlamıdır (build context)**: o dizindeki **her şey** derleyiciye gönderilir. Java projesinde bu genellikle `target/` altındaki derleme çıktıları, `.git/` geçmişi, yerel ayar ve anahtar dosyaları demektir — hem yüzlerce megabayt gereksiz transfer hem üç ayrı risk. Birincisi yavaşlık. İkincisi **önbellek kaybı**: `COPY . .` yazıldığında bağlamdaki herhangi bir dosyanın (derleme çıktısı, log, düzenleyici geçici dosyası) değişmesi katmanı geçersizleştirir. Üçüncüsü **sızıntı**: `COPY . .` bu dosyaları imaja da taşır ve imaj katmanları eklemeli olduğu için sonradan silmek onları imajdan çıkarmaz. Çözüm **`.dockerignore`** dosyasıdır; Docker `.gitignore` dosyasını okumaz, bu ikisi ayrı dosyalardır. Taban imajı küçültmek son imajın boyutunu düşürür ama gönderilen bağlamla ilgisi yoktur; `RUN` talimatlarını `&&` ile birleştirmek de katman sayısını azaltır, bağlamı değil. Doğru refleks: her Dockerfile'ın yanında bir `.dockerignore` bulunmasıdır.
+`docker build .` komutundaki nokta **derleme bağlamıdır (build context)**: o dizindeki **her şey** derleyiciye gönderilir. Java projesinde bu genellikle `target/` altındaki derleme çıktıları, `.git/` geçmişi, yerel ayar ve anahtar dosyaları demektir. Bu hem yüzlerce megabayt gereksiz transfer hem üç ayrı risk. Birincisi yavaşlık. İkincisi **önbellek kaybı**: `COPY . .` yazıldığında bağlamdaki herhangi bir dosyanın (derleme çıktısı, log, düzenleyici geçici dosyası) değişmesi katmanı geçersizleştirir. Üçüncüsü **sızıntı**: `COPY . .` bu dosyaları imaja da taşır ve imaj katmanları eklemeli olduğu için sonradan silmek onları imajdan çıkarmaz. Çözüm **`.dockerignore`** dosyasıdır; Docker `.gitignore` dosyasını okumaz, bu ikisi ayrı dosyalardır. Taban imajı küçültmek son imajın boyutunu düşürür ama gönderilen bağlamla ilgisi yoktur; `RUN` talimatlarını `&&` ile birleştirmek de katman sayısını azaltır, bağlamı değil. Doğru refleks: her Dockerfile'ın yanında bir `.dockerignore` bulunmasıdır.
 
 # docker-5 | İleri
 ## Soru
@@ -238,7 +240,7 @@ Sorun imaj çekme politikasıdır; imajın hiç çekilmemesini sağlayıp düğ�
 ## Doğru
 C
 ## Açıklama
-Kayıt defterinde **etiket (tag)**, bir imajın içerik özetine işaret eden **taşınabilir bir isimdir**. Aynı isim üzerine yeni bir imaj basılabilir; dolayısıyla `kredi-servis:latest` bugün başka, yarın başka bir içeriği gösterebilir — bildirim metni değişmese bile dağıtılan yazılım değişir. **`latest` "en yeni" demek değildir**; etiket belirtilmediğinde kullanılan **varsayılan addır** ve otomatik olarak hiçbir şeye çözülmez, bu yüzden `--pull` eklemek belirleyicilik sağlamaz. Etiketlerin değişmez olduğunu varsaymak da yanlıştır: değişmez olan **digest**'tir (`sha256:...`), yani imaj içeriğinin kriptografik özeti. Doğru pratik, üretim bildirimlerinde imajı **digest ile sabitlemek** ya da kurumsal olarak "bir kez basılan sürüm etiketi asla üzerine yazılmaz" kuralını uygulamaktır; böylece aynı bildirim her zaman aynı ikili dosyayı dağıtır ve olay incelemesinde "o gün hangi imaj çalışıyordu" sorusu kesin cevaplanır. İmajı hiç çekmemek ise belirleyicilik değil, düğümden düğüme değişen bir belirsizlik üretir.
+Kayıt defterinde **etiket (tag)**, bir imajın içerik özetine işaret eden **taşınabilir bir isimdir**. Aynı isim üzerine yeni bir imaj basılabilir; dolayısıyla `kredi-servis:latest` bugün başka, yarın başka bir içeriği gösterebilir; bildirim metni değişmese bile dağıtılan yazılım değişir. **`latest` "en yeni" demek değildir**; etiket belirtilmediğinde kullanılan **varsayılan addır** ve otomatik olarak hiçbir şeye çözülmez, bu yüzden `--pull` eklemek belirleyicilik sağlamaz. Etiketlerin değişmez olduğunu varsaymak da yanlıştır: değişmez olan **digest**'tir (`sha256:...`), yani imaj içeriğinin kriptografik özeti. Doğru pratik, üretim bildirimlerinde imajı **digest ile sabitlemek** ya da kurumsal olarak "bir kez basılan sürüm etiketi asla üzerine yazılmaz" kuralını uygulamaktır; böylece aynı bildirim her zaman aynı ikili dosyayı dağıtır ve olay incelemesinde "o gün hangi imaj çalışıyordu" sorusu kesin cevaplanır. İmajı hiç çekmemek ise belirleyicilik değil, düğümden düğüme değişen bir belirsizlik üretir.
 
 # docker-6 | İleri
 ## Soru
@@ -258,4 +260,4 @@ Alpine tabanında katman önbelleği devre dışı kalır; her derleme sıfırda
 ## Doğru
 B
 ## Açıklama
-İmaj boyutunu küçültmek doğru bir hedeftir — küçük imaj daha hızlı çekilir ve içinde daha az paket olduğu için **saldırı yüzeyi** daralır. Ancak alpine'ın küçüklüğünün bedeli, standart Linux dağıtımlarının kullandığı **glibc** yerine **musl** C kütüphanesini kullanmasıdır. JVM'in kendisi musl için derlenmiş sürümlerle çalışabilir, fakat uygulamanın kullandığı **yerel (native) kütüphaneler** — JNI bileşenleri, bazı ağ/şifreleme kütüphaneleri, HSM veya kart sistemi sürücüleri gibi banka ortamında sık görülen bileşenler — glibc'ye göre derlenmiş olabilir ve musl ortamında yüklenemez ya da farklı davranır. Bu hatalar çoğu zaman derlemede değil **çalışma zamanında ve üretimde** ortaya çıkar. Diğer şıklar yaygın yanlış inanışlardır: root olmayan kullanıcı taban imajdan bağımsızdır ve `USER` ile her tabanda ayarlanır; alpine 64-bit mimarileri destekler; derleme önbelleği ise taban imajla değil talimat sırasıyla belirlenir. Pratik sonuç: JVM için makul varsayılan glibc tabanlı bir **slim JRE** imajıdır; daha da küçültmek gerekiyorsa **distroless** genellikle alpine'dan daha güvenli bir tercihtir, çünkü glibc uyumluluğunu korurken kabuk ve paket yöneticisini imajdan çıkarır.
+İmaj boyutunu küçültmek doğru bir hedeftir: küçük imaj daha hızlı çekilir ve içinde daha az paket olduğu için **saldırı yüzeyi** daralır. Ancak alpine'ın küçüklüğünün bedeli, standart Linux dağıtımlarının kullandığı **glibc** yerine **musl** C kütüphanesini kullanmasıdır. JVM'in kendisi musl için derlenmiş sürümlerle çalışabilir, fakat uygulamanın kullandığı **yerel (native) kütüphaneler** (JNI bileşenleri, bazı ağ/şifreleme kütüphaneleri, HSM veya kart sistemi sürücüleri gibi banka ortamında sık görülen bileşenler) glibc'ye göre derlenmiş olabilir ve musl ortamında yüklenemez ya da farklı davranır. Bu hatalar çoğu zaman derlemede değil **çalışma zamanında ve üretimde** ortaya çıkar. Diğer şıklar yaygın yanlış inanışlardır: root olmayan kullanıcı taban imajdan bağımsızdır ve `USER` ile her tabanda ayarlanır; alpine 64-bit mimarileri destekler; derleme önbelleği ise taban imajla değil talimat sırasıyla belirlenir. Pratik sonuç: JVM için makul varsayılan glibc tabanlı bir **slim JRE** imajıdır; daha da küçültmek gerekiyorsa **distroless** genellikle alpine'dan daha güvenli bir tercihtir, çünkü glibc uyumluluğunu korurken kabuk ve paket yöneticisini imajdan çıkarır.

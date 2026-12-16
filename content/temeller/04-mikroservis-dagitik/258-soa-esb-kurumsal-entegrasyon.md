@@ -14,7 +14,7 @@ Eski telefon santralini düşün: her abone her aboneye ayrı kablo çekmez, her
 
 Büyük kurumlarda onlarca sistem yan yana yaşar: ana bankacılık, muhasebe, kart, kampanya, raporlama. Her biri farklı yaşta olduğu için farklı dil konuşur; biri SOAP ister, biri kuyruk ister, biri gün sonu dosyası ister. Bunları ikişer ikişer bağlarsan bağlantı sayısı patlar: on sistem için 45, yüz sistem için binlerce olası bağlantı çıkar.
 
-Servis yönelimli mimari (Service Oriented Architecture, SOA) bu karmaşayı düzenleme girişimidir; ESB de onun taşıyıcı katmanıdır. Bugün herkes mikroservis konuşuyor, ama havacılık, bankacılık ve telekom ortamlarında ESB hâlâ çalışıyor. Mülakatta "ESB kötüdür" demek yüzeysel kalır; beklenen cevap, neyi çözdüğünü ve nerede tıkandığını bilmektir.
+Servis yönelimli mimari (Service Oriented Architecture, SOA) bu karmaşayı düzenleme girişimidir; ESB de onun taşıyıcı katmanıdır. Bugün herkes mikroservis konuşuyor, ama havacılık, bankacılık ve telekom ortamlarında ESB hâlâ çalışıyor. "ESB kötüdür" demek yüzeysel kalır; asıl önemli olan, neyi çözdüğünü ve nerede tıkandığını bilmektir.
 
 Bu konu üstteki katmanı anlatır; SOAP zarfı, JMS kuyruğu ve MQ ayrıntıları 221 numaralı konudadır ve burada tekrarlanmaz.
 
@@ -115,7 +115,7 @@ Tuzağı zamanla ortaya çıkar: her yeni sistem kendi alanını ortak modele ek
 
 ### Karıştırılan dört şey
 
-Bu ayrımı yapabilmek mülakatta kıdem gösterir. Dört bileşen de "araya giren katman" gibi görünür, ama durdukları eksen ve yaptıkları iş farklıdır.
+Bu dört bileşen en sık karıştırılan kavramlar arasındadır. Dördü de "araya giren katman" gibi görünür, ama durdukları eksen ve yaptıkları iş farklıdır.
 
 **ESB** sistemlerin arasında, merkezde durur; işi protokol ve biçim çevirisi, içerik tabanlı yönlendirme ve orkestrasyondur.
 
@@ -225,12 +225,12 @@ Taşırken bir tuzak vardır: eski kanonik model yeni servislerin sözleşmesine
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"SOA nedir, mikroservisten farkı ne?"** Beklenen cevap sahiplik ve ölçek ayrımıdır: SOA kurum ölçeğinde paylaşılan servis ve merkezî yönetişim kurar, mikroservis ise takım özerkliği kurar. Yalnızca "SOAP kullanır" demek yetmez.
-- **"ESB tam olarak ne yapar?"** Beş sorumluluğu say: protokol dönüştürme, mesaj dönüşümü, içerik tabanlı yönlendirme, orkestrasyon ve tek noktadan izleme/denetim.
+- **"SOA nedir, mikroservisten farkı ne?"** Ayırt edici nokta sahiplik ve ölçektir: SOA kurum ölçeğinde paylaşılan servis ve merkezî yönetişim kurar, mikroservis ise takım özerkliği kurar. Yalnızca "SOAP kullanır" demek yetmez.
+- **"ESB tam olarak ne yapar?"** Beş sorumluluğu vardır: protokol dönüştürme, mesaj dönüşümü, içerik tabanlı yönlendirme, orkestrasyon ve tek noktadan izleme/denetim.
 - **"ESB ile API ağ geçidi aynı şey mi?"** Hayır: ağ geçidi kuzey-güney kenar trafiğine, ESB ise sistemler arası çeviri ve orkestrasyona bakar. Mesaj aracısı ve servis ağı da bunlardan ayrı işler yapar.
-- **"Neden ESB'den vazgeçildi?"** Üç yapısal sorunu say: ortak dağıtım darboğazı, iş mantığının veri yoluna sızması ve merkezî entegrasyon ekibinin kuyruğu.
+- **"Neden ESB'den vazgeçildi?"** Üç yapısal sorun yüzünden: ortak dağıtım darboğazı, iş mantığının veri yoluna sızması ve merkezî entegrasyon ekibinin kuyruğu.
 - **"ESB kötü müdür?"** Hayır; çok sayıda eski sistem, protokol çeşitliliği ve düzenleyici denetim ihtiyacı bir aradaysa ESB hâlâ doğru araçtır.
 - **"Kanonik veri modeli iyi fikir midir?"** Toplam çeviri sayısını düşürür; ama zamanla şişerse tüm tüketicileri birbirine bağlar ve her değişimi kilitler.
 - **"ESB'den nasıl çıkarsın?"** Boğan incir deseniyle: yeni akışlar doğrudan kurulur, eskiler yerinde bırakılır ve yollar tek tek taşınır. Araya mutlaka bozulma-önleyici katman konur.
@@ -241,7 +241,7 @@ SOA, iş yeteneklerini kurum ölçeğinde paylaşılan sözleşmeli servisler ol
 
 # soaesb-1 | Temel
 ## Soru
-Havacılık sektöründe bir Java pozisyonunun ilanında "SOA ve ESB modelleri deneyimi" isteniyor. Mülakatta "servis yönelimli mimari nedir, mikroservisten farkı nedir?" diye soruluyor. En doğru cevap hangisidir?
+Havacılık sektöründe SOA ve ESB üzerine kurulu bir sistemde çalışan bir ekibe yeni katıldın. Bir tasarım toplantısında ekip arkadaşın soruyor: "Servis yönelimli mimari nedir, mikroservisten farkı nedir?" En doğru cevap hangisidir?
 ## A
 SOA, XML ve SOAP kullanan sistemlerin ortak adıdır; mikroservis ise JSON ve REST kullanır, yani fark veri biçimindedir
 🤖 SOA bir mimari yaklaşımdır, protokol seçimi değil; SOAP yaygındır ama tanımın parçası değildir.
@@ -257,7 +257,7 @@ SOA mikroservisin eski adıdır; aralarında mimari bir fark yoktur, yalnızca t
 ## Doğru
 C
 ## Açıklama
-**SOA (servis yönelimli mimari)**, iş yeteneklerini açık sözleşmeli servisler olarak dışarı açar. İlkeleri şunlardır: açık sözleşme (WSDL/XSD), gevşek bağlılık, yeniden kullanılabilirlik, birleştirilebilirlik ve keşfedilebilirlik. Mikroservisle ortak yanı "büyük sistemi servislere böl" fikridir. Ayrım vurgudadır. SOA **kurum ölçeğinde paylaşılan** servisler kurar: tek "Müşteri Servisi" olur, onu on uygulama kullanır, sahibi merkezî bir entegrasyon ekibidir ve sözleşme değişikliği kurul kararına bağlıdır. Mikroservis ise **tek takımın sahiplendiği** servisler kurar; her servis kendi verisini tutar ve takım kendi dağıtımını bağımsız yapar (95, 97). A şıkkı sık görülen bir yanılgıdır: SOAP ve XML SOA'nın tarihsel eşlikçisidir, tanımı değildir; SOA REST ile de kurulabilir. B şıkkı modüler monolit tarifidir (96) — orada çağrı süreç içidir, SOA'da ağ üzerindedir. D şıkkı "yalnız isim değişti" der; oysa veri sahipliği, dağıtım özerkliği ve yönetişim modeli somut biçimde farklıdır.
+**SOA (servis yönelimli mimari)**, iş yeteneklerini açık sözleşmeli servisler olarak dışarı açar. İlkeleri şunlardır: açık sözleşme (WSDL/XSD), gevşek bağlılık, yeniden kullanılabilirlik, birleştirilebilirlik ve keşfedilebilirlik. Mikroservisle ortak yanı "büyük sistemi servislere böl" fikridir. Ayrım vurgudadır. SOA **kurum ölçeğinde paylaşılan** servisler kurar: tek "Müşteri Servisi" olur, onu on uygulama kullanır, sahibi merkezî bir entegrasyon ekibidir ve sözleşme değişikliği kurul kararına bağlıdır. Mikroservis ise **tek takımın sahiplendiği** servisler kurar; her servis kendi verisini tutar ve takım kendi dağıtımını bağımsız yapar (95, 97). A şıkkı sık görülen bir yanılgıdır: SOAP ve XML SOA'nın tarihsel eşlikçisidir, tanımı değildir; SOA REST ile de kurulabilir. B şıkkı modüler monolit tarifidir (96); orada çağrı süreç içidir, SOA'da ağ üzerindedir. D şıkkı "yalnız isim değişti" der; oysa veri sahipliği, dağıtım özerkliği ve yönetişim modeli somut biçimde farklıdır.
 
 # soaesb-2 | Orta
 ## Soru
@@ -297,7 +297,7 @@ Bir kurumda üç ayrı ihtiyaç var. (1) Dış mobil istemciler için kimlik do�
 ## Doğru
 D
 ## Açıklama
-Dördü de "araya giren katman" gibi görünür; ayırt eden şey **ekseni ve işidir**. **API ağ geçidi** dış kenarda durur ve dışarıdan içeri gelen **kuzey-güney** trafiğe bakar: kimlik doğrulama, yetki, hız sınırı, kota, TLS sonlandırma (99). **Servis ağı (service mesh)** servislerin yanında durur ve servisten servise giden **doğu-batı** trafiğe bakar; her servisin yanına bir yardımcı vekil süreç (sidecar) konur ve karşılıklı TLS, yeniden deneme, devre kesici, trafik bölme orada uygulanır. **ESB** sistemlerin arasında, merkezde durur; işi protokol ve biçim çevirisi, içerik tabanlı yönlendirme ve orkestrasyondur — MQ ile REST arasındaki çeviri tam olarak budur. **Mesaj aracısı (broker)** ise üretici ile tüketici arasında durur: kuyruk ve konu tutar, teslim garantisi ve ölü mektup kuyruğu sağlar (107, 119); mesajın içeriğini dönüştürmez ve mTLS/yeniden deneme politikası yürütmez. A şıkkı ilk ikisini ters çevirir. B şıkkı mesh işini aracıya, çeviri işini mesh'e yükler. C şıkkı ESB'yi kenar kapısı sanar. Tek cümlelik ayrım: ESB veriyi çevirir, ağ geçidi kapıyı tutar, aracı mesajı saklar, servis ağı ağ davranışını yönetir.
+Dördü de "araya giren katman" gibi görünür; ayırt eden şey **ekseni ve işidir**. **API ağ geçidi** dış kenarda durur ve dışarıdan içeri gelen **kuzey-güney** trafiğe bakar: kimlik doğrulama, yetki, hız sınırı, kota, TLS sonlandırma (99). **Servis ağı (service mesh)** servislerin yanında durur ve servisten servise giden **doğu-batı** trafiğe bakar; her servisin yanına bir yardımcı vekil süreç (sidecar) konur ve karşılıklı TLS, yeniden deneme, devre kesici, trafik bölme orada uygulanır. **ESB** sistemlerin arasında, merkezde durur; işi protokol ve biçim çevirisi, içerik tabanlı yönlendirme ve orkestrasyondur; MQ ile REST arasındaki çeviri tam olarak budur. **Mesaj aracısı (broker)** ise üretici ile tüketici arasında durur: kuyruk ve konu tutar, teslim garantisi ve ölü mektup kuyruğu sağlar (107, 119); mesajın içeriğini dönüştürmez ve mTLS/yeniden deneme politikası yürütmez. A şıkkı ilk ikisini ters çevirir. B şıkkı mesh işini aracıya, çeviri işini mesh'e yükler. C şıkkı ESB'yi kenar kapısı sanar. Tek cümlelik ayrım: ESB veriyi çevirir, ağ geçidi kapıyı tutar, aracı mesajı saklar, servis ağı ağ davranışını yönetir.
 
 # soaesb-4 | İleri
 ## Soru
@@ -337,7 +337,7 @@ Sorunun kaynağı şemanın XML olmasıdır; aynı model JSON şemasına taşın
 ## Doğru
 A
 ## Açıklama
-Kanonik veri modelinin **faydası ekonomiktir**. Kırk sistem birbirine ikişer ikişer çevrilseydi çeviri sayısı çarpım hızında büyürdü; ortak dil sayesinde her sistem yalnız kendisi ile ortak model arasında çeviri yazar ve sayı toplama iner. **Tuzağı ise zamanla ortaya çıkar.** Her yeni sistem kendi alanını ortak modele ekletir, kimse alan silmeye cesaret edemez ve model şişer. Sonunda üç yüz alanlı, çoğu alanı çoğu tüketici için boş, tamamını kimsenin anlamadığı bir şema kalır. Daha kötüsü, tüm tüketiciler aynı modele bağlı olduğu için **bir alan değişikliği hepsini etkiler** — ayırmak istediğin sistemleri ortak model yeniden birbirine bağlamış olur. B şıkkı bedeli depolamaya indirger; asıl maliyet disk değil, değişim hızıdır. C şıkkı ters uca kaçar: sistem sayısı azken ikili çeviri gerçekten daha ucuzdur, ama sayı arttıkça bu yaklaşım yönetilemez hale gelir; sorun fikrin kendisinde değil, sınırsız büyümesindedir. D şıkkı sözdizimini suçlar; XML yerine JSON kullanmak alan sayısını da bağlaşımı da değiştirmez. Pratik çare, tek dev model yerine bağlam başına model tutmaktır (97).
+Kanonik veri modelinin **faydası ekonomiktir**. Kırk sistem birbirine ikişer ikişer çevrilseydi çeviri sayısı çarpım hızında büyürdü; ortak dil sayesinde her sistem yalnız kendisi ile ortak model arasında çeviri yazar ve sayı toplama iner. **Tuzağı ise zamanla ortaya çıkar.** Her yeni sistem kendi alanını ortak modele ekletir, kimse alan silmeye cesaret edemez ve model şişer. Sonunda üç yüz alanlı, çoğu alanı çoğu tüketici için boş, tamamını kimsenin anlamadığı bir şema kalır. Daha kötüsü, tüm tüketiciler aynı modele bağlı olduğu için **bir alan değişikliği hepsini etkiler**. Ayırmak istediğin sistemleri ortak model yeniden birbirine bağlamış olur. B şıkkı bedeli depolamaya indirger; asıl maliyet disk değil, değişim hızıdır. C şıkkı ters uca kaçar: sistem sayısı azken ikili çeviri gerçekten daha ucuzdur, ama sayı arttıkça bu yaklaşım yönetilemez hale gelir; sorun fikrin kendisinde değil, sınırsız büyümesindedir. D şıkkı sözdizimini suçlar; XML yerine JSON kullanmak alan sayısını da bağlaşımı da değiştirmez. Pratik çare, tek dev model yerine bağlam başına model tutmaktır (97).
 
 # soaesb-6 | Uzman
 ## Soru
@@ -357,4 +357,4 @@ Kanonik veri modelini tüm yeni mikroservislerin ortak sözleşmesi yapmak; ESB 
 ## Doğru
 C
 ## Açıklama
-Doğru yaklaşım **boğan incir (strangler fig)** desenidir: yeni akışlar doğrudan servisten servise kurulur, eski akışlar ESB'de bırakılır ve yollar teker teker taşınır. Böylece risk küçük parçalara bölünür ve her adımda geri dönüş yolu açık kalır. Kritik ek adım **bozulma-önleyici katmandır (anti-corruption layer)**: eski kanonik model yeni servislerin sözleşmesine sızarsa ESB'yi kaldırmış ama mirasını devralmış olursun; ACL eski modeli yeni servisin diline çevirerek bunu engeller (97, 221). A şıkkı tek seferlik büyük geçiştir; dokümante edilmemiş 200 akışın gizli kuralları aynı gece üretimde ortaya çıkar ve geri dönüş yolu kalmaz. B şıkkı hiçbir şey değiştirmez: yeni servisler protokol çevirisine ihtiyaç duymadığı hâlde ESB'ye bağlanır, dağıtım darboğazı kalıcılaşır. D şıkkı en aldatıcısıdır — taşıyıcıyı kaldırıp asıl bağlaşım kaynağını, yani şişmiş ortak modeli korumak, sorunu çözmez yalnız yerini değiştirir. Son olarak şunu da söylemek gerekir: düzenleyici tek denetim noktası, protokol çeşitliliği ve çok sayıda eski sistem varsa ESB'nin bir bölümü **kalıcı olarak** yerinde kalabilir; hedef "ESB'yi yok etmek" değil, iş mantığını ve gereksiz bağımlılığı ondan çıkarmaktır.
+Doğru yaklaşım **boğan incir (strangler fig)** desenidir: yeni akışlar doğrudan servisten servise kurulur, eski akışlar ESB'de bırakılır ve yollar teker teker taşınır. Böylece risk küçük parçalara bölünür ve her adımda geri dönüş yolu açık kalır. Kritik ek adım **bozulma-önleyici katmandır (anti-corruption layer)**: eski kanonik model yeni servislerin sözleşmesine sızarsa ESB'yi kaldırmış ama mirasını devralmış olursun; ACL eski modeli yeni servisin diline çevirerek bunu engeller (97, 221). A şıkkı tek seferlik büyük geçiştir; dokümante edilmemiş 200 akışın gizli kuralları aynı gece üretimde ortaya çıkar ve geri dönüş yolu kalmaz. B şıkkı hiçbir şey değiştirmez: yeni servisler protokol çevirisine ihtiyaç duymadığı hâlde ESB'ye bağlanır, dağıtım darboğazı kalıcılaşır. D şıkkı en aldatıcısıdır: taşıyıcıyı kaldırıp asıl bağlaşım kaynağını, yani şişmiş ortak modeli korumak, sorunu çözmez yalnız yerini değiştirir. Son olarak şunu da söylemek gerekir: düzenleyici tek denetim noktası, protokol çeşitliliği ve çok sayıda eski sistem varsa ESB'nin bir bölümü **kalıcı olarak** yerinde kalabilir; hedef "ESB'yi yok etmek" değil, iş mantığını ve gereksiz bağımlılığı ondan çıkarmaktır.

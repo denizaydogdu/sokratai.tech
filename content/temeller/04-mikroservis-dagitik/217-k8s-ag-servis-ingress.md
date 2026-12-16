@@ -10,11 +10,11 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Büyük bir banka genel müdürlük binasını düşün. İçeride her odanın kendi dahili numarası vardır ve odalar birbirini santral üzerinden doğrudan arayabilir — dışarıya çıkmaya gerek yoktur. Ama "Kredi Tahsis" diye bir birim ararsan, o birimin odası taşınmış olabilir; bu yüzden telefon rehberinde odanın numarası değil, **birimin adı** yazar ve santral seni o an o birimde oturan kişiye bağlar. Dışarıdan gelen müşteriler binaya rastgele girmez: tek bir **danışma bankosu** vardır, kimin hangi kata gideceğine orası karar verir ve kimlik kontrolü de orada yapılır. Son olarak, "herkes her odaya girebilir" varsayımı bir bankada kabul edilemez; kasa dairesine yalnız belirli birimler girebilsin diye **kat kartı kuralları** yazılır. Kubernetes ağında bunların karşılıkları sırasıyla **pod IP'leri**, **Service ve CoreDNS**, **Ingress** ve **NetworkPolicy**'dir.
+Büyük bir banka genel müdürlük binasını düşün. İçeride her odanın kendi dahili numarası vardır ve odalar birbirini santral üzerinden doğrudan arayabilir; dışarıya çıkmaya gerek yoktur. Ama "Kredi Tahsis" diye bir birim ararsan, o birimin odası taşınmış olabilir; bu yüzden telefon rehberinde odanın numarası değil, **birimin adı** yazar ve santral seni o an o birimde oturan kişiye bağlar. Dışarıdan gelen müşteriler binaya rastgele girmez: tek bir **danışma bankosu** vardır, kimin hangi kata gideceğine orası karar verir ve kimlik kontrolü de orada yapılır. Son olarak, "herkes her odaya girebilir" varsayımı bir bankada kabul edilemez; kasa dairesine yalnız belirli birimler girebilsin diye **kat kartı kuralları** yazılır. Kubernetes ağında bunların karşılıkları sırasıyla **pod IP'leri**, **Service ve CoreDNS**, **Ingress** ve **NetworkPolicy**'dir.
 
 ### Temel kavramlar
 
-- **Küme ağ modeli:** Kubernetes'in temel şartı basittir: **her pod'un kendi IP adresi vardır**. Herhangi bir pod, kümedeki herhangi bir pod'a **adres dönüştürme (NAT) olmadan** doğrudan ulaşabilir; yani arada adresi değiştiren bir katman yoktur. Bu şartı ağ eklentisi (CNI — Calico, Cilium gibi) uygular. Yani "küme içinde her şey birbirini görür" varsayılan durumdur; kapatmak ayrı bir iştir.
+- **Küme ağ modeli:** Kubernetes'in temel şartı basittir: **her pod'un kendi IP adresi vardır**. Herhangi bir pod, kümedeki herhangi bir pod'a **adres dönüştürme (NAT) olmadan** doğrudan ulaşabilir; yani arada adresi değiştiren bir katman yoktur. Bu şartı ağ eklentisi (CNI; örneğin Calico ya da Cilium) uygular. Yani "küme içinde her şey birbirini görür" varsayılan durumdur; kapatmak ayrı bir iştir.
 - **Service:** Ölümlü ve IP'si değişen pod'ların önünde duran **kararlı adres**. Pod'ları **etiket seçicisiyle (label selector)** bulur. Tipleri şunlardır:
   - **`ClusterIP` (varsayılan):** Yalnız küme içinden erişilebilen sanal bir IP ve DNS adı verir. Servisler arası çağrılar için doğru tercih budur.
   - **`NodePort`:** Her düğümün belirli bir portunu (varsayılan aralık 30000-32767) servise açar; `ClusterIP`'i de kapsar. Küme dışına açar, bu yüzden iç servis için gereksiz yüzeydir.
@@ -29,7 +29,7 @@ Büyük bir banka genel müdürlük binasını düşün. İçeride her odanın k
 - **Namespace ≠ ağ sınırı:** Namespace nesneleri mantıksal olarak gruplar ve RBAC/kota için doğal bir birimdir, ama **ağ izolasyonu sağlamaz**; farklı namespace'lerdeki pod'lar varsayılan olarak birbirine erişebilir. Segmentasyon NetworkPolicy'nin işidir.
 - **Oturum yapışkanlığı (session affinity):** Service üzerindeki `sessionAffinity: ClientIP` ayarı, aynı kaynak IP'den gelen bağlantıları hep aynı pod'a yönlendirir. Ingress düzeyinde çerez tabanlı yapışkanlık da mümkündür. Ama yapışkanlık ölçeklemeyi ve güncellemeyi bozar: pod ölünce oturum kaybolur, yük dengesizleşir. Tercih edilen yol, servisi **durumsuz (stateless)** tutup oturumu Redis gibi paylaşılan bir yerde saklamaktır.
 - **Çıkış (egress) ve sabit çıkış IP'si:** Pod kümeden dışarı çıkarken kaynak adresi genellikle **kaynak adres dönüştürmeyle (SNAT)** bulunduğu düğümün IP'sine çevrilir. Düğüm havuzu değiştikçe bu IP de değişir. Oysa banka güvenlik duvarları ve dış servis sağlayıcıları **beyaz listeye sabit bir IP** yazmak ister; kartlı sistemler ve kredi bürosu bunun tipik örneğidir. Üç çözüm vardır: bulutta NAT geçidi kurmak, servis ağının **çıkış geçidini (egress gateway)** kullanmak, ya da sabit IP'li ayrı bir düğüm havuzu üzerinden çıkışı zorlamak.
-- **Servis ağı (service mesh):** Servisler arası trafiği devralan ayrı bir katmandır. Ya **yan konteyner (sidecar)** vekili olarak ya da düğüm düzeyinde çalışır; yan konteyner, ana konteynerin yanında aynı pod içinde koşan yardımcı konteynerdir. Uygulama kodunu hiç değiştirmeden şunları sağlar: **karşılıklı TLS (mTLS)** ile şifreleme ve kimlik doğrulama, **yeniden deneme / zaman aşımı / devre kesici**, ağırlıklı **trafik bölme (kanarya yayını — canary)** ve ayrıntılı gözlemlenebilirlik. Bedeli ek karmaşıklık ve bir miktar gecikmedir.
+- **Servis ağı (service mesh):** Servisler arası trafiği devralan ayrı bir katmandır. Ya **yan konteyner (sidecar)** vekili olarak ya da düğüm düzeyinde çalışır; yan konteyner, ana konteynerin yanında aynı pod içinde koşan yardımcı konteynerdir. Uygulama kodunu hiç değiştirmeden şunları sağlar: **karşılıklı TLS (mTLS)** ile şifreleme ve kimlik doğrulama, **yeniden deneme / zaman aşımı / devre kesici**, ağırlıklı **trafik bölme (kanarya yayını, canary)** ve ayrıntılı gözlemlenebilirlik. Bedeli ek karmaşıklık ve bir miktar gecikmedir.
 
 ```svg
 <svg viewBox="0 0 660 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Service tipleri: ClusterIP, NodePort, LoadBalancer ve Ingress katmanları">
@@ -68,16 +68,16 @@ Büyük bir banka genel müdürlük binasını düşün. İçeride her odanın k
   <path d="M398 128 L438 140" fill="none" stroke="#5D7789" stroke-width="1.3" marker-end="url(#k8snet-svc-arw)"/>
   <path d="M398 196 L438 196" fill="none" stroke="#6B3FA0" stroke-width="1.3" marker-end="url(#k8snet-svc-arw)"/>
   <path d="M170 138 L214 118" fill="none" stroke="#B07D20" stroke-width="1.4" marker-end="url(#k8snet-svc-arw)"/>
-  <text x="330" y="264" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ExternalName: pod seçmez, yük dağıtmaz — küme dışı bir adrese DNS CNAME döndürür</text>
+  <text x="330" y="264" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ExternalName: pod seçmez, yük dağıtmaz: küme dışı bir adrese DNS CNAME döndürür</text>
 </svg>
 ```
 
 ### Nasıl çalışır?
 
 1. **Pod ayağa kalkar ve bir IP alır.** Bu IP kümeye özeldir ve pod her yeniden yaratıldığında değişir; hiçbir yapılandırmaya elle yazılmaz.
-2. **Service pod'ları etiketinden bulur.** Seçiciye uyan pod'ların adresleri EndpointSlice'a yazılır — ama yalnız **readiness yoklamasından geçmiş** olanlar.
+2. **Service pod'ları etiketinden bulur.** Seçiciye uyan pod'ların adresleri EndpointSlice'a yazılır, ama yalnız **readiness yoklamasından geçmiş** olanlar.
 3. **CoreDNS ada karşılık adres döndürür.** İstemci `limit-servisi.kredi.svc.cluster.local` sorar, cevap `ClusterIP` tipinde bir Service için tek bir sanal IP'dir; başsız Service için doğrudan pod IP'lerinin listesidir.
-4. **kube-proxy bağlantıyı bir pod'a yönlendirir.** Karar yeni bağlantı kurulurken verilir. Kalıcı bağlantı kullanan protokollerde (HTTP/2, gRPC, veritabanı havuzları) bu karar uzun süre değişmez — dengesizliğin kaynağı budur.
+4. **kube-proxy bağlantıyı bir pod'a yönlendirir.** Karar yeni bağlantı kurulurken verilir. Kalıcı bağlantı kullanan protokollerde (HTTP/2, gRPC, veritabanı havuzları) bu karar uzun süre değişmez. Dengesizliğin kaynağı budur.
 5. **Dışarıdan gelen HTTP trafiği Ingress'ten girer.** Ingress denetleyicisi genelde tek bir `LoadBalancer` Service ile dışarı açılır, sonra alan adı ve yola bakıp isteği doğru küme içi `ClusterIP` Service'ine yollar; TLS burada sonlandırılır.
 6. **NetworkPolicy trafiği daraltır.** Politika yazılmadan önce her şey serbesttir. Hedef pod'u seçen bir hepsini-reddet politikası konur, sonra "yalnız kredi motorundan 5432 portuna" gibi dar izinler eklenir.
 7. **Küme dışına çıkarken SNAT devreye girer.** Pod IP'si düğüm IP'sine dönüşür; sabit çıkış IP'si gerekiyorsa NAT geçidi veya çıkış geçidi kurulur.
@@ -92,7 +92,7 @@ Büyük bir banka genel müdürlük binasını düşün. İçeride her odanın k
       <path d="M0 0 L10 5 L0 10 z" fill="#B23B3B"/>
     </marker>
   </defs>
-  <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">kube-proxy bağlantı bazlı dağıtır — istek bazlı değil</text>
+  <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">kube-proxy bağlantı bazlı dağıtır (istek bazlı değil)</text>
   <rect x="20" y="42" width="308" height="196" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="174" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">HTTP/1.1 · kısa ömürlü bağlantılar</text>
   <rect x="38" y="96" width="86" height="46" rx="8" fill="#FFFFFF" stroke="#25804C" stroke-width="1.3"/>
@@ -159,15 +159,15 @@ Büyük bir banka genel müdürlük binasını düşün. İçeride her odanın k
 </svg>
 ```
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Hangi Service tipini seçersin?"** İç servis için doğrudan `ClusterIP` demelisin. "Dışarıdan erişilmeyecekse yine de NodePort verelim" ya da her servise ayrı `LoadBalancer` açmak, hem gereksiz saldırı yüzeyi hem maliyettir. Çok sayıda HTTP servisi tek Ingress arkasında toplanır.
-- **"Servis adını nasıl çözersin?"** `servis.namespace.svc.cluster.local`. Kısa adın yalnız **aynı namespace** içinde çalıştığını bilmek beklenir; farklı namespace'ten çağırırken en az `servis.namespace` yazılır. Pod IP'sini bir yere sabitlemek elenme sebebidir.
-- **"gRPC'de replika ekledim, yük dengelenmedi."** En sevilen ileri sorulardan biri. Cevap: kube-proxy **bağlantı** bazında dağıtır, gRPC/HTTP-2 tek kalıcı bağlantı kullandığı için seçim donar. Çözüm istemci tarafı yük dengeleme (başsız Service ile), servis ağı proxy'si veya bağlantı ömrünü sınırlamak. Daha çok replika açmak veya `sessionAffinity` eklemek sorunu **büyütür**.
-- **"NetworkPolicy'nin varsayılanı nedir?"** Varsayılan **serbesttir**; namespace ayrımı ağ sınırı değildir. Banka ortamında beklenen cevap hepsini-reddet tabanı + dar izinler ve "CNI destekliyor mu?" doğrulamasıdır.
-- **"Ingress'i kurdum ama çalışmıyor."** Ingress nesnesi tek başına trafik taşımaz; bir Ingress denetleyicisi kurulu olmalıdır. Yeni kurulumlarda Gateway API'nin Ingress'in halefi olduğunu söylemek artı puandır.
-- **"Dış servise çıkarken IP'miz neden değişiyor?"** Pod IP'si düğüm IP'sine SNAT'lanır; sabit çıkış IP'si için NAT geçidi, çıkış geçidi veya sabit IP'li ayrı düğüm havuzu gerekir. Bu, kredi bürosu/kart sistemleri gibi beyaz liste isteyen entegrasyonlarda mutlaka sorulur.
-- **"Servis ağı ne kazandırır?"** Uygulama kodunu değiştirmeden mTLS, yeniden deneme/zaman aşımı, trafik bölme ve gözlemlenebilirlik; bedeli karmaşıklık ve gecikmedir. "Her ortamda mutlaka kurulmalı" demek yanlış cevaptır.
+- **"Hangi Service tipini seçersin?"** İç servis için doğru seçim `ClusterIP`'dir. "Dışarıdan erişilmeyecekse yine de NodePort verelim" ya da her servise ayrı `LoadBalancer` açmak, hem gereksiz saldırı yüzeyi hem maliyettir. Çok sayıda HTTP servisi tek Ingress arkasında toplanır.
+- **"Servis adını nasıl çözersin?"** `servis.namespace.svc.cluster.local`. Kısa ad yalnız **aynı namespace** içinde çalışır; farklı namespace'ten çağırırken en az `servis.namespace` yazılır. Pod IP'sini bir yere sabitlemek ciddi bir hatadır, çünkü pod IP'leri geçicidir.
+- **"gRPC'de replika ekledim, yük dengelenmedi."** Sık karşılaşılan ileri düzey bir tuzak. Sebebi: kube-proxy **bağlantı** bazında dağıtır, gRPC/HTTP-2 tek kalıcı bağlantı kullandığı için seçim donar. Çözüm istemci tarafı yük dengeleme (başsız Service ile), servis ağı proxy'si veya bağlantı ömrünü sınırlamak. Daha çok replika açmak veya `sessionAffinity` eklemek sorunu **büyütür**.
+- **"NetworkPolicy'nin varsayılanı nedir?"** Varsayılan **serbesttir**; namespace ayrımı ağ sınırı değildir. Banka ortamında doğru yaklaşım hepsini-reddet tabanı + dar izinler ve "CNI destekliyor mu?" doğrulamasıdır.
+- **"Ingress'i kurdum ama çalışmıyor."** Ingress nesnesi tek başına trafik taşımaz; bir Ingress denetleyicisi kurulu olmalıdır. Yeni kurulumlarda Ingress'in halefi olan Gateway API de değerlendirilmelidir.
+- **"Dış servise çıkarken IP'miz neden değişiyor?"** Pod IP'si düğüm IP'sine SNAT'lanır; sabit çıkış IP'si için NAT geçidi, çıkış geçidi veya sabit IP'li ayrı düğüm havuzu gerekir. Bu, kredi bürosu/kart sistemleri gibi beyaz liste isteyen entegrasyonlarda mutlaka karşına çıkar.
+- **"Servis ağı ne kazandırır?"** Uygulama kodunu değiştirmeden mTLS, yeniden deneme/zaman aşımı, trafik bölme ve gözlemlenebilirlik; bedeli karmaşıklık ve gecikmedir. "Her ortamda mutlaka kurulmalı" düşüncesi yanlıştır.
 
 ### Tek cümlede
 
@@ -177,21 +177,21 @@ Kubernetes'te her pod'un kendi IP'si vardır ve varsayılan olarak herkes herkes
 ## Soru
 Kredi motoru servisine yalnız küme içindeki başvuru servisi çağrı yapacak; servis küme dışına hiçbir şekilde açılmayacak. Hangi Service tipi doğrudur ve neden?
 ## A
-`NodePort` — küme içi erişim ancak bir düğüm portu üzerinden mümkün olduğu için iç servislerde de bu tip kullanılır
+`NodePort`: küme içi erişim ancak bir düğüm portu üzerinden mümkün olduğu için iç servislerde de bu tip kullanılır
 🤖 küme içi erişim için `ClusterIP` zaten yeterlidir; `NodePort` servisi tüm düğümlerin portunda dışarıya da açtığı için gereksiz saldırı yüzeyi yaratır.
 ## B
-`ClusterIP` (varsayılan) — küme içinde kararlı bir sanal IP ve DNS adı verir, küme dışından erişilemez
+`ClusterIP` (varsayılan): küme içinde kararlı bir sanal IP ve DNS adı verir, küme dışından erişilemez
 🤖 Doğru: iç servisler arası çağrı için tasarlanmış tip budur; dışa hiçbir kapı açmaz.
 ## C
-`LoadBalancer` — bulut sağlayıcısının yük dengeleyicisi trafiği daha iyi dağıttığı için iç servislerde de tercih edilir
+`LoadBalancer`: bulut sağlayıcısının yük dengeleyicisi trafiği daha iyi dağıttığı için iç servislerde de tercih edilir
 🤖 bu tip servisi dış dünyaya açar ve servis başına ayrı (ücretli) yük dengeleyici ister; iç çağrılar için gereksizdir.
 ## D
-`ExternalName` — servisi küme içinde bir adla temsil ettiği için iç çağrılara uygundur
+`ExternalName`: servisi küme içinde bir adla temsil ettiği için iç çağrılara uygundur
 🤖 `ExternalName` pod seçmez ve yük dağıtmaz; yalnız küme dışındaki bir adrese DNS CNAME döndürür.
 ## Doğru
 B
 ## Açıklama
-**`ClusterIP`** Service'in varsayılan tipidir ve tam olarak bu senaryo içindir: pod'ların önünde kararlı bir **sanal IP ile DNS adı** oluşturur, trafiği o an hazır (ready) pod'lara dağıtır ve **küme dışından erişilemez**. **`NodePort`** ise `ClusterIP`'i kapsamakla birlikte servisi her düğümün belirli bir portunda (varsayılan aralık 30000-32767) dışarıya açar — iç bir servis için bu, hiç istenmeyen bir saldırı yüzeyidir ve "küme içi erişim ancak düğüm portundan olur" iddiası da yanlıştır. **`LoadBalancer`** bir adım daha ileri gider: bulut sağlayıcısından servise özel bir L4 yük dengeleyici ister; hem dışa açar hem de her servis için ayrı bir yük dengeleyici maliyeti doğurur, bu yüzden çok sayıda HTTP servisi genelde tek bir Ingress arkasında toplanır. **`ExternalName`** ise bambaşka bir amaca hizmet eder: hiç pod seçmez, uç nokta listesi tutmaz, yük dağıtmaz; küme içinde bir ad sorulduğunda küme dışındaki bir alan adına **CNAME** döndürür — küme dışı bir sistemi küme içi adla temsil etmek için kullanılır.
+**`ClusterIP`** Service'in varsayılan tipidir ve tam olarak bu senaryo içindir: pod'ların önünde kararlı bir **sanal IP ile DNS adı** oluşturur, trafiği o an hazır (ready) pod'lara dağıtır ve **küme dışından erişilemez**. **`NodePort`** ise `ClusterIP`'i kapsamakla birlikte servisi her düğümün belirli bir portunda (varsayılan aralık 30000-32767) dışarıya açar. İç bir servis için bu, hiç istenmeyen bir saldırı yüzeyidir ve "küme içi erişim ancak düğüm portundan olur" iddiası da yanlıştır. **`LoadBalancer`** bir adım daha ileri gider: bulut sağlayıcısından servise özel bir L4 yük dengeleyici ister; hem dışa açar hem de her servis için ayrı bir yük dengeleyici maliyeti doğurur, bu yüzden çok sayıda HTTP servisi genelde tek bir Ingress arkasında toplanır. **`ExternalName`** ise bambaşka bir amaca hizmet eder: hiç pod seçmez, uç nokta listesi tutmaz, yük dağıtmaz; küme içinde bir ad sorulduğunda küme dışındaki bir alan adına **CNAME** döndürür; küme dışı bir sistemi küme içi adla temsil etmek için kullanılır.
 
 # k8snet-2 | Orta
 ## Soru
@@ -211,13 +211,13 @@ Hedef servisin pod IP'leri bir kez öğrenilip çağıran servisin yapılandırm
 ## Doğru
 D
 ## Açıklama
-CoreDNS'in küme içi tam ad biçimi **`servis.namespace.svc.cluster.local`**'dir. Çağıran pod **aynı namespace**'te olsaydı yalnız `limit-servisi` yazmak yeterdi; ama burada çağıran `basvuru`, hedef `kredi` namespace'inde olduğu için en az **`limit-servisi.kredi`** yazılmalıdır (pod'un DNS arama listesi geri kalanını tamamlar). Kısa adın her yerde çalıştığını sanmak klasik hatadır: servis adları yalnız kendi namespace'i içinde benzersizdir, farklı namespace'lerde aynı adlı servisler olabilir ve kısa ad önce çağıranın kendi namespace'inde aranır — bu yüzden `basvuru` namespace'inde `limit-servisi` diye bir şey yoksa çözüm başarısız olur, varsa da yanlış servise gidilir. `limit-servisi.cluster.local` biçimi de geçersizdir; `namespace` ve `svc` bileşenleri atlanamaz. Pod IP'lerini elle yapılandırmaya yazmak ise Service soyutlamasının var oluş sebebini yok sayar: pod IP'leri **geçicidir**, yeniden yaratma, ölçekleme veya güncelleme sonrası değişir. Doğru refleks daima adı kullanmak, adresi Kubernetes'e bırakmaktır.
+CoreDNS'in küme içi tam ad biçimi **`servis.namespace.svc.cluster.local`**'dir. Çağıran pod **aynı namespace**'te olsaydı yalnız `limit-servisi` yazmak yeterdi; ama burada çağıran `basvuru`, hedef `kredi` namespace'inde olduğu için en az **`limit-servisi.kredi`** yazılmalıdır (pod'un DNS arama listesi geri kalanını tamamlar). Kısa adın her yerde çalıştığını sanmak klasik hatadır: servis adları yalnız kendi namespace'i içinde benzersizdir, farklı namespace'lerde aynı adlı servisler olabilir ve kısa ad önce çağıranın kendi namespace'inde aranır. Bu yüzden `basvuru` namespace'inde `limit-servisi` diye bir şey yoksa çözüm başarısız olur, varsa da yanlış servise gidilir. `limit-servisi.cluster.local` biçimi de geçersizdir; `namespace` ve `svc` bileşenleri atlanamaz. Pod IP'lerini elle yapılandırmaya yazmak ise Service soyutlamasının var oluş sebebini yok sayar: pod IP'leri **geçicidir**, yeniden yaratma, ölçekleme veya güncelleme sonrası değişir. Doğru refleks daima adı kullanmak, adresi Kubernetes'e bırakmaktır.
 
 # k8snet-3 | İleri
 ## Soru
 Başvuru servisi, kredi motoruna **gRPC** ile bağlanıyor. Kredi motorunun 6 replikası var, hepsi hazır (ready) görünüyor, ama izleme ekranında trafiğin neredeyse tamamının 1-2 pod'a gittiği görülüyor. Sebep ve doğru çözüm nedir?
 ## A
-kube-proxy L4'te bağlantı bazında dağıtır; gRPC/HTTP-2 tek kalıcı bağlantı üzerinden çoklama yaptığı için seçim donar ve trafik ilk seçilen pod'a yapışır — çözüm istemci tarafı yük dengelemeye geçmektir
+kube-proxy L4'te bağlantı bazında dağıtır; gRPC/HTTP-2 tek kalıcı bağlantı üzerinden çoklama yaptığı için seçim donar ve trafik ilk seçilen pod'a yapışır; çözüm istemci tarafı yük dengelemeye geçmektir
 🤖 Doğru: yük dağıtım kararı yeni bağlantı kurulurken bir kez verilir, tek tek istekler için verilmez.
 ## B
 Diğer 4 pod'un readiness yoklaması aralıklı olarak başarısızdır; uç nokta listesinden düşüp döndükleri için trafik yalnız istikrarlı kalan iki pod'a gidiyordur
@@ -251,14 +251,14 @@ Normal bir `ClusterIP` Service; tek sanal IP arkasındaki pod'lar birbirini o ad
 ## Doğru
 C
 ## Açıklama
-**Başsız (headless) Service**, `clusterIP: None` verilerek oluşturulur: Kubernetes ona sanal IP atamaz ve kube-proxy kuralları kurmaz. Sonuç olarak servis adı sorulduğunda DNS tek bir sanal adres yerine **uç noktalardaki pod IP'lerinin listesini** döndürür. **StatefulSet** ile birlikte kullanıldığında ek olarak her pod için ayrı bir DNS kaydı oluşur: `pod-0.servis.namespace.svc.cluster.local`. Dağıtık önbellek, veritabanı düğümleri, kuyruk üyeleri gibi birbirini **tek tek tanıması gereken** iş yüklerinde gereken tam olarak budur; aynı mekanizma gRPC istemci tarafı yük dengelemesinin de temelidir. Normal bir `ClusterIP` Service bu işi göremez: tek sanal IP arkasında istek rastgele bir pod'a düşer, çağıran hangi düğümle konuştuğunu seçemez. `LoadBalancer` küme dışına açmak içindir; pod başına kimlik ya da DNS kaydı üretmez ve iç küme haberleşmesi için gereksiz maliyet doğurur. `NodePort` da kimlik sağlamaz — tüm düğümlerde **aynı** portu açar, pod'ları ayırt etmez ve küme içi haberleşmeyi dışarıya açık hâle getirir. Not: başsız Service kullanmak yük dengelemeyi ortadan kaldırmaz, sorumluluğu **istemciye** taşır.
+**Başsız (headless) Service**, `clusterIP: None` verilerek oluşturulur: Kubernetes ona sanal IP atamaz ve kube-proxy kuralları kurmaz. Sonuç olarak servis adı sorulduğunda DNS tek bir sanal adres yerine **uç noktalardaki pod IP'lerinin listesini** döndürür. **StatefulSet** ile birlikte kullanıldığında ek olarak her pod için ayrı bir DNS kaydı oluşur: `pod-0.servis.namespace.svc.cluster.local`. Dağıtık önbellek, veritabanı düğümleri, kuyruk üyeleri gibi birbirini **tek tek tanıması gereken** iş yüklerinde gereken tam olarak budur; aynı mekanizma gRPC istemci tarafı yük dengelemesinin de temelidir. Normal bir `ClusterIP` Service bu işi göremez: tek sanal IP arkasında istek rastgele bir pod'a düşer, çağıran hangi düğümle konuştuğunu seçemez. `LoadBalancer` küme dışına açmak içindir; pod başına kimlik ya da DNS kaydı üretmez ve iç küme haberleşmesi için gereksiz maliyet doğurur. `NodePort` da kimlik sağlamaz: tüm düğümlerde **aynı** portu açar, pod'ları ayırt etmez ve küme içi haberleşmeyi dışarıya açık hâle getirir. Not: başsız Service kullanmak yük dengelemeyi ortadan kaldırmaz, sorumluluğu **istemciye** taşır.
 
 # k8snet-5 | İleri
 ## Soru
 Denetim ekibi "kredi namespace'indeki veritabanı pod'una yalnız kredi motoru erişebilsin, başka hiçbir servis erişemesin" şartını getirdi. Kubernetes'in varsayılan davranışı nedir ve doğru çözüm hangisidir?
 ## A
 Küme içinde pod'lar arası trafik varsayılan olarak kapalıdır; NetworkPolicy yalnız istisna açmak için yazılır, yani ek bir şey yapmaya gerek yoktur
-🤖 varsayılan tam tersidir — hiçbir politika yokken kümedeki her pod her pod'a erişebilir.
+🤖 varsayılan tam tersidir: hiçbir politika yokken kümedeki her pod her pod'a erişebilir.
 ## B
 Veritabanını ayrı bir namespace'e taşımak yeterlidir; farklı namespace'lerdeki pod'lar birbirine zaten erişemez
 🤖 namespace mantıksal bir gruplamadır, ağ sınırı değildir; namespace'ler arası trafik varsayılan olarak serbesttir.
@@ -271,7 +271,7 @@ Varsayılan olarak her şey serbesttir; veritabanı pod'unu seçen bir hepsini-r
 ## Doğru
 D
 ## Açıklama
-Kubernetes'in ağ modelinde **varsayılan her şey serbesttir**: her pod'un kendi IP'si vardır ve kümedeki herhangi bir pod herhangi bir pod'a NAT olmadan erişebilir. Bu yüzden "trafik zaten kapalı, NetworkPolicy istisna açar" ifadesi tam tersini söyler. **Namespace** de bir çözüm değildir; nesneleri mantıksal olarak gruplar, RBAC ve kota için doğal bir birimdir, ama **ağ izolasyonu sağlamaz** — farklı namespace'lerdeki pod'lar varsayılan olarak birbirine erişir. Service tipini `ClusterIP` yapmak da yetmez: bu yalnız küme **dışından** erişimi engeller, küme içindeki her pod hem servise hem de doğrudan veritabanı pod'unun IP'sine gidebilir. Doğru araç **NetworkPolicy**'dir ve davranışı şudur: bir pod'a **herhangi bir** politika uyduğu anda o pod için "yalnız açıkça izin verilenler" kuralı devreye girer. Yaygın desen önce hedef pod'u seçen bir **hepsini-reddet (deny-all)** taban politikası yazmak, sonra üstüne "yalnız kredi motoru etiketli pod'lardan, yalnız veritabanı portuna" gibi dar izinler eklemektir; gelen (`ingress`) ve giden (`egress`) yönler ayrı ayrı düşünülmelidir. Son ve en tehlikeli ayrıntı: NetworkPolicy'yi API sunucusu değil **CNI eklentisi** uygular; eklenti desteklemiyorsa nesne sorunsuzca kaydedilir ama **sessizce hiç uygulanmaz** — denetimde "kural var" görünüp gerçekte korumasız kalmamak için bu mutlaka doğrulanmalıdır.
+Kubernetes'in ağ modelinde **varsayılan her şey serbesttir**: her pod'un kendi IP'si vardır ve kümedeki herhangi bir pod herhangi bir pod'a NAT olmadan erişebilir. Bu yüzden "trafik zaten kapalı, NetworkPolicy istisna açar" ifadesi tam tersini söyler. **Namespace** de bir çözüm değildir; nesneleri mantıksal olarak gruplar, RBAC ve kota için doğal bir birimdir, ama **ağ izolasyonu sağlamaz**; farklı namespace'lerdeki pod'lar varsayılan olarak birbirine erişir. Service tipini `ClusterIP` yapmak da yetmez: bu yalnız küme **dışından** erişimi engeller, küme içindeki her pod hem servise hem de doğrudan veritabanı pod'unun IP'sine gidebilir. Doğru araç **NetworkPolicy**'dir ve davranışı şudur: bir pod'a **herhangi bir** politika uyduğu anda o pod için "yalnız açıkça izin verilenler" kuralı devreye girer. Yaygın desen önce hedef pod'u seçen bir **hepsini-reddet (deny-all)** taban politikası yazmak, sonra üstüne "yalnız kredi motoru etiketli pod'lardan, yalnız veritabanı portuna" gibi dar izinler eklemektir; gelen (`ingress`) ve giden (`egress`) yönler ayrı ayrı düşünülmelidir. Son ve en tehlikeli ayrıntı: NetworkPolicy'yi API sunucusu değil **CNI eklentisi** uygular; eklenti desteklemiyorsa nesne sorunsuzca kaydedilir ama **sessizce hiç uygulanmaz**. Denetimde "kural var" görünüp gerçekte korumasız kalmamak için bu mutlaka doğrulanmalıdır.
 
 # k8snet-6 | Uzman
 ## Soru
@@ -280,7 +280,7 @@ Banka, kümedeki servislerin dış kredi bürosu servisine çıkışını güven
 Her pod'un kendi IP'si olduğu için dış güvenlik duvarı doğrudan pod IP'lerini görür; kaynak adres yol boyunca değişmediğinden beyaz listeye pod ağı (CIDR) aralığı yazılır
 🤖 pod IP'leri kümeye özel ve geçicidir, dışarı çıkarken SNAT ile düğüm IP'sine dönüşür; dış taraf pod IP'sini hiç görmez.
 ## B
-Çıkış trafiği bulunduğu düğümün IP'siyle dışarı çıkar; sabit tek IP için NAT geçidi ya da çıkış geçidi (egress gateway) gerekir — servisler arası şifrelemeyi ise servis ağı (service mesh) karşılıklı TLS (mTLS) ile devralır
+Çıkış trafiği bulunduğu düğümün IP'siyle dışarı çıkar; sabit tek IP için NAT geçidi ya da çıkış geçidi (egress gateway) gerekir; servisler arası şifrelemeyi ise servis ağı (service mesh) karşılıklı TLS (mTLS) ile devralır
 🤖 Doğru: kaynak adres SNAT ile düğüme bağlıdır ve mTLS servis ağının devraldığı klasik sorumluluktur.
 ## C
 Ingress denetleyicisi kümenin tek çıkış noktası olduğundan, Ingress nesnesine bir çıkış (egress) kuralı yazılarak hem çıkış IP'si sabitlenir hem de trafik şifrelenir
@@ -291,4 +291,4 @@ NetworkPolicy'nin egress kuralında izin verilen hedefler sayılarak çıkış I
 ## Doğru
 B
 ## Açıklama
-Pod IP'leri **kümeye özeldir ve geçicidir**; bir pod kümeden dışarı çıktığında kaynak adresi genellikle **SNAT** ile bulunduğu düğümün IP'sine dönüşür — dolayısıyla dış güvenlik duvarı pod IP'sini hiç görmez ve pod IP aralığını beyaz listeye yazmak işlemez. Düğüm havuzu ölçeklendikçe veya düğümler değiştikçe çıkış IP'si de değişeceğinden, kredi bürosu/kart sistemleri gibi **beyaz liste** isteyen entegrasyonlar için çıkışın sabitlenmesi gerekir: bulutta bir **NAT geçidi**, servis ağının **çıkış geçidi (egress gateway)** ya da sabit IP'li ayrı bir düğüm havuzu üzerinden çıkış zorlamak yaygın çözümlerdir. Sorunun ikinci yarısı — servisler arası şifreleme — **servis ağının (service mesh)** devraldığı klasik sorumluluktur: yan-araç (sidecar) proxy'si veya düğüm düzeyinde çalışarak **karşılıklı TLS (mTLS)** ile hem şifreleme hem karşılıklı kimlik doğrulama sağlar, ayrıca yeniden deneme, zaman aşımı ve trafik bölme gibi yetenekleri **uygulama kodunu değiştirmeden** getirir; bedeli ek karmaşıklık ve bir miktar gecikmedir. **Ingress** bu tabloda yer almaz: yalnız kümeye **gelen** HTTP trafiğini yönlendirir ve TLS'i orada sonlandırır, çıkış trafiğiyle ilgili hiçbir yeteneği yoktur. **NetworkPolicy**'nin `egress` kuralları ise sadece "hangi hedefe gidilebilir" kararını verir — bir izin/ret filtresidir; kaynak IP'yi değiştirmez ve şifreleme yapmaz.
+Pod IP'leri **kümeye özeldir ve geçicidir**; bir pod kümeden dışarı çıktığında kaynak adresi genellikle **SNAT** ile bulunduğu düğümün IP'sine dönüşür; dolayısıyla dış güvenlik duvarı pod IP'sini hiç görmez ve pod IP aralığını beyaz listeye yazmak işlemez. Düğüm havuzu ölçeklendikçe veya düğümler değiştikçe çıkış IP'si de değişeceğinden, kredi bürosu/kart sistemleri gibi **beyaz liste** isteyen entegrasyonlar için çıkışın sabitlenmesi gerekir: bulutta bir **NAT geçidi**, servis ağının **çıkış geçidi (egress gateway)** ya da sabit IP'li ayrı bir düğüm havuzu üzerinden çıkış zorlamak yaygın çözümlerdir. Sorunun ikinci yarısı olan servisler arası şifreleme, **servis ağının (service mesh)** devraldığı klasik sorumluluktur: yan-araç (sidecar) proxy'si veya düğüm düzeyinde çalışarak **karşılıklı TLS (mTLS)** ile hem şifreleme hem karşılıklı kimlik doğrulama sağlar, ayrıca yeniden deneme, zaman aşımı ve trafik bölme gibi yetenekleri **uygulama kodunu değiştirmeden** getirir; bedeli ek karmaşıklık ve bir miktar gecikmedir. **Ingress** bu tabloda yer almaz: yalnız kümeye **gelen** HTTP trafiğini yönlendirir ve TLS'i orada sonlandırır, çıkış trafiğiyle ilgili hiçbir yeteneği yoktur. **NetworkPolicy**'nin `egress` kuralları ise sadece "hangi hedefe gidilebilir" kararını verir, yani bir izin/ret filtresidir; kaynak IP'yi değiştirmez ve şifreleme yapmaz.

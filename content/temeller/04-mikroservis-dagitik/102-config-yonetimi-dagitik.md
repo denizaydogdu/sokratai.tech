@@ -126,9 +126,9 @@ Burada sık düşülen bir tuzak var. `Secret` varsayılan olarak base64 kodlama
 
 Değerin pod'a nasıl bağlandığı da sonucu değiştirir. Ortam değişkeni olarak verilmişse değer pod'un ömrü boyunca dondurulur. Dosya olarak bağlanmışsa içerik bir süre sonra güncellenir, fakat uygulamanın o dosyayı yeniden okuması gerekir. Kubernetes bu değişiklikte pod'ları kendiliğinden yeniden başlatmaz; yeniden dağıtım ya elle ya da Reloader benzeri bir araçla tetiklenir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Öncelik sırasını sırala.** Komut satırı argümanı > ortam değişkeni > config server / profil dosyası > varsayılan. Birleştirme yoktur; tek değer kazanır.
+- **Öncelik sırası.** Komut satırı argümanı > ortam değişkeni > config server / profil dosyası > varsayılan. Birleştirme yoktur; tek değer kazanır.
 - **`@RefreshScope` neyi yeniler, neyi yenilemez?** Bu kapsamdaki (scope) bean'ler yeniden yaratılır ve yeni değerleri alır. Havuz boyutu, port gibi açılışta bağlanan kaynaklar yenilenmez.
 - **Sır config server'ın git deposunda düz metin durabilir mi?** Hayır. Ya şifrelenmiş değer saklanır ya da değer harici bir kasadan alınır; `Secret`'ın base64'ü koruma sayılmaz.
 - **Config sunucusu düşerse ne olur?** Ayakta olan servisler değerleri bellekte tuttuğu için etkilenmez; asıl risk yeni açılan veya yeniden başlayan örneğin ayar çekememesidir. Çare: yerel önbellek, yedekli config sunucusu ve son bilinen iyi değere düşme.
@@ -196,7 +196,7 @@ En güvenlisi şifreyi imajın (image) içine gömüp değeri git deposunda vers
 ## Doğru
 A
 ## Açıklama
-Kubernetes `Secret` nesnesi verimi **base64** ile saklar — bu bir **kodlamadır, şifreleme değildir** ve `echo ... | base64 -d` ile anında çözülür. Yani `Secret`, `ConfigMap`'e göre RBAC/erişim ayrımı ve mounting kolaylığı getirir ama içeriği tek başına şifrelemez; etcd düzeyinde şifreleme (encryption at rest) açıkça etkinleştirilmeli ya da **HashiCorp Vault** gibi bir kasa kullanılmalıdır. Vault ayrıca **dinamik/kısa ömürlü** kimlik bilgileri üretir ve rotasyonu otomatikleştirir. Sırrı `ConfigMap`'e (C) veya imaja/git'e (D) koymak temel güvenlik ihlalidir — bu proje kuralında da açıkça yasaktır.
+Kubernetes `Secret` nesnesi verimi **base64** ile saklar. Bu bir **kodlamadır, şifreleme değildir** ve `echo ... | base64 -d` ile anında çözülür. Yani `Secret`, `ConfigMap`'e göre RBAC/erişim ayrımı ve mounting kolaylığı getirir ama içeriği tek başına şifrelemez; etcd düzeyinde şifreleme (encryption at rest) açıkça etkinleştirilmeli ya da **HashiCorp Vault** gibi bir kasa kullanılmalıdır. Vault ayrıca **dinamik/kısa ömürlü** kimlik bilgileri üretir ve rotasyonu otomatikleştirir. Sırrı `ConfigMap`'e (C) veya imaja/git'e (D) koymak temel güvenlik ihlalidir; ekip kurallarında da genellikle açıkça yasaktır.
 
 # dcfg-4 | İleri
 ## Soru
@@ -236,11 +236,11 @@ Kubernetes değişikliği algılayıp o `ConfigMap`'i kullanan tüm pod'ları ke
 ## Doğru
 A
 ## Açıklama
-`ConfigMap`'in pod'a nasıl enjekte edildiği kritik ayrımdır. Ortam değişkeni olarak enjekte edildiyse, değerler pod başlangıcında dondurulur; `ConfigMap` sonradan değişse de pod yeniden başlatılana kadar eski değerler kalır. Bağlanmış dosya (mounted volume) olarak verildiyse, kubelet dosyanın içeriğini bir süre sonra günceller — ama uygulamanın bu dosyayı yeniden okuması (veya `@RefreshScope`/watch mekanizması) gerekir; dosyanın değişmesi tek başına çalışan süreci güncellemez. Bu yüzden "her iki biçimde de anında yansır" iddiası yanlıştır. Kubernetes `ConfigMap` değişince pod'ları kendiliğinden yeniden başlatmaz; ekipler ya rollout'u elle tetikler ya da Reloader gibi araçlar kullanır. `ConfigMap` değiştirilemez de değildir; `immutable: true` performans/güvenlik için seçilen isteğe bağlı bir işarettir.
+`ConfigMap`'in pod'a nasıl enjekte edildiği kritik ayrımdır. Ortam değişkeni olarak enjekte edildiyse, değerler pod başlangıcında dondurulur; `ConfigMap` sonradan değişse de pod yeniden başlatılana kadar eski değerler kalır. Bağlanmış dosya (mounted volume) olarak verildiyse, kubelet dosyanın içeriğini bir süre sonra günceller, ama uygulamanın bu dosyayı yeniden okuması (veya `@RefreshScope`/watch mekanizması) gerekir; dosyanın değişmesi tek başına çalışan süreci güncellemez. Bu yüzden "her iki biçimde de anında yansır" iddiası yanlıştır. Kubernetes `ConfigMap` değişince pod'ları kendiliğinden yeniden başlatmaz; ekipler ya rollout'u elle tetikler ya da Reloader gibi araçlar kullanır. `ConfigMap` değiştirilemez de değildir; `immutable: true` performans/güvenlik için seçilen isteğe bağlı bir işarettir.
 
 # dcfg-6 | Orta
 ## Soru
-Bir geliştirici kolaylık olsun diye `application.yml`'e prod veritabanı şifresini düz metin yazıp git'e commit'lemek istiyor. Doğru senior yanıt nedir?
+Bir geliştirici kolaylık olsun diye `application.yml`'e prod veritabanı şifresini düz metin yazıp git'e commit'lemek istiyor. Bu isteğe verilecek doğru yanıt nedir?
 ## A
 Sorun değil; depo private olduğu ve yalnızca ekip eriştiği sürece şifrenin git'te durması güvenlidir
 🤖 private depo bile sırrı geçmişe kalıcı yazar; erişimi olan herkes, klonlar ve ileride açılan fork'lar risktir.
@@ -256,4 +256,4 @@ Dosyada yalnız `${DB_SIFRE}` yer tutucusu bulunmalı; gerçek değer çalışma
 ## Doğru
 D
 ## Açıklama
-Temel ilke: **sır (şifre/token/anahtar) asla kaynak koda, `application.yml`'e veya git'e girmez** — bu proje kuralında da mutlaktır. Git geçmişi kalıcıdır; bir kez commit'lenen sır repo private olsa (A) veya base64'lense (B) ya da yorumda dursa (C) da "sızmış" kabul edilir ve rotasyon gerektirir. Doğru desen: `application.yml`'de yalnız `${DB_SIFRE}` gibi bir **yer tutucu** (placeholder) bulunur; gerçek değer çalışma anında **ortam değişkeni** ile enjekte edilir ve kaynağı Kubernetes `Secret` ya da Vault'tur. Bu, Twelve-Factor'ın "config in environment" ilkesiyle ve dışsallaştırılmış gizli yönetimiyle örtüşür.
+Temel ilke: **sır (şifre/token/anahtar) asla kaynak koda, `application.yml`'e veya git'e girmez**. Bu kuralın istisnası yoktur. Git geçmişi kalıcıdır; bir kez commit'lenen sır repo private olsa (A) veya base64'lense (B) ya da yorumda dursa (C) da "sızmış" kabul edilir ve rotasyon gerektirir. Doğru desen: `application.yml`'de yalnız `${DB_SIFRE}` gibi bir **yer tutucu** (placeholder) bulunur; gerçek değer çalışma anında **ortam değişkeni** ile enjekte edilir ve kaynağı Kubernetes `Secret` ya da Vault'tur. Bu, Twelve-Factor'ın "config in environment" ilkesiyle ve dışsallaştırılmış gizli yönetimiyle örtüşür.

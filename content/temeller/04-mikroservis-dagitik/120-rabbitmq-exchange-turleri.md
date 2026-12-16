@@ -14,7 +14,7 @@ Bir postaneyi düşün. Sabah binlerce mektup geliyor. Postanenin bir dağıtım
 
 RabbitMQ'da bu dağıtım masasının adı **mesaj dağıtıcısıdır (exchange)**. RabbitMQ'nun en güçlü yanı da şudur: dağıtım masasının **kuralını sen seçersin**. Kimi masa yalnızca adresi harfi harfine tutan mektupları geçirir. Kimisi adresin yalnız bir parçasına bakar. Kimisi de adrese hiç bakmadan mektubun kopyasını **herkese** dağıtır. Bu seçim, exchange'in **türüdür**.
 
-Bu neden önemli? Çünkü yönlendirme kuralı **broker'da** yaşarsa, yeni bir dinleyici eklemek için tek satır uygulama kodu değiştirmen gerekmez — yeni bir kuyruk açıp bağlarsın, biter.
+Bu neden önemli? Çünkü yönlendirme kuralı **broker'da** yaşarsa, yeni bir dinleyici eklemek için tek satır uygulama kodu değiştirmen gerekmez: yeni bir kuyruk açıp bağlarsın, biter.
 
 ### Temel kavramlar
 
@@ -93,7 +93,7 @@ Joker farkını örnekle sabitleyelim. Binding key `log.*.error` olsun:
 </svg>
 ```
 
-İki ayrıntı mülakatta sık sorulur. Birincisi **varsayılan (adsız) exchange**'tir. Adı boş metin (`""`) olan özel bir **direct** exchange'tir. **Aracı sunucu (broker)**, her kuyruğu otomatik olarak **kendi adıyla** bu exchange'e bağlar. `basicPublish("", "siparisKuyrugu", ...)` çağrısı bu yüzden çalışır: kuyruğun adı yönlendirme anahtarı olarak kullanılır. Yani ne rastgele bir davranıştır ne de fanout.
+İki ayrıntı sık karıştırılır. Birincisi **varsayılan (adsız) exchange**'tir. Adı boş metin (`""`) olan özel bir **direct** exchange'tir. **Aracı sunucu (broker)**, her kuyruğu otomatik olarak **kendi adıyla** bu exchange'e bağlar. `basicPublish("", "siparisKuyrugu", ...)` çağrısı bu yüzden çalışır: kuyruğun adı yönlendirme anahtarı olarak kullanılır. Yani ne rastgele bir davranıştır ne de fanout.
 
 İkincisi **yedek dağıtıcıdır (alternate exchange)**. Bir exchange hiçbir bağ (binding) ile eşleşme bulamazsa mesaj normalde sessizce düşer. Exchange'e bir yedek dağıtıcı tanımlarsan, eşleşmeyen mesajlar kaybolmak yerine oraya gider; oradan da bir "yakalanamayanlar" kuyruğuna düşer.
 
@@ -107,7 +107,7 @@ Bunu **ölü mektup dağıtıcısıyla (DLX)** karıştırma. DLX, bir kuyruğa 
     </marker>
   </defs>
   <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı mesaj, farklı yönlendirme: direct vs fanout</text>
-  <text x="165" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">direct — nokta atışı</text>
+  <text x="165" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">direct: nokta atışı</text>
   <rect x="30" y="88" width="90" height="40" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="75" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">direct</text>
   <rect x="220" y="60" width="90" height="34" rx="7" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -117,7 +117,7 @@ Bunu **ölü mektup dağıtıcısıyla (DLX)** karıştırma. DLX, bir kuyruğa 
   <line x1="120" y1="104" x2="216" y2="80" stroke="#25804C" stroke-width="2" marker-end="url(#rex-rt)"/>
   <text x="150" y="86" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">key=odeme</text>
   <text x="180" y="150" text-anchor="middle" font-size="9.5" fill="#8A2E2E" font-family="system-ui">eşleşmez</text>
-  <text x="495" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">fanout — yayın</text>
+  <text x="495" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">fanout: yayın</text>
   <rect x="360" y="88" width="90" height="40" rx="8" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="405" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B26B00" font-family="system-ui">fanout</text>
   <rect x="540" y="60" width="90" height="34" rx="7" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -131,14 +131,14 @@ Bunu **ölü mektup dağıtıcısıyla (DLX)** karıştırma. DLX, bir kuyruğa 
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Birebir eşleşme hangi tür?" — **direct**.
-- "Herkese yayın hangi tür?" — **fanout**; yeni abone eklemek için sadece yeni kuyruk açıp bağlarsın, üretici hiç değişmez.
-- "`log.*.error` neyi eşler?" — tam üç kelimelik, ortası tek kelime olan anahtarları.
-- "Exchange adı boş string ne demek?" — varsayılan (adsız) direct exchange.
-- "Yönlendirilemeyen mesajı nasıl yakalarım?" — sunucu tarafında **alternate exchange**, üretici tarafında `mandatory` + `basic.return`.
-- "RabbitMQ neden Kafka'dan esnek yönlendiriyor?" — Kafka'da mesaj bir topic/partition hedefler; içerik-tabanlı yönlendirme için tüketici kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da aynı iş **topic/headers exchange** ile, broker düzeyinde ve **bildirimsel** olarak yapılır. Bu bir depolama, ölçek veya sıralama iddiası değildir — Kafka kalıcı log tutar ve partition içinde güçlü sıra verir.
+- Birebir eşleşme: **direct**.
+- Herkese yayın: **fanout**; yeni abone eklemek için sadece yeni kuyruk açıp bağlarsın, üretici hiç değişmez.
+- `log.*.error` deseni tam üç kelimelik, ortası tek kelime olan anahtarları eşler.
+- Boş string exchange adı varsayılan (adsız) direct exchange'i gösterir.
+- Yönlendirilemeyen mesajı yakalamanın yolu: sunucu tarafında **alternate exchange**, üretici tarafında `mandatory` + `basic.return`.
+- RabbitMQ'nun yönlendirmede Kafka'dan esnek olmasının sebebi: Kafka'da mesaj bir topic/partition hedefler; içerik-tabanlı yönlendirme için tüketici kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da aynı iş **topic/headers exchange** ile, broker düzeyinde ve **bildirimsel** olarak yapılır. Bu bir depolama, ölçek veya sıralama iddiası değildir; Kafka kalıcı log tutar ve partition içinde güçlü sıra verir.
 
 ### Tek cümlede
 
@@ -222,7 +222,7 @@ Mesaj fanout gibi davranıp broker'daki tüm kuyruklara birer kopya olarak dağ�
 ## Doğru
 C
 ## Açıklama
-Boş string (`""`) exchange adı **varsayılan (default / adsız) exchange**'i belirtir. Bu özel bir **direct** exchange'tir ve broker, **her kuyruğu otomatik olarak kendi adıyla** buna bağlar. Dolayısıyla routing key olarak bir kuyruk adı verildiğinde mesaj o kuyruğa gider — "doğrudan kuyruğa gönderiyormuş gibi" görünen kodun altındaki mekanizma budur. Rastgele (B) veya fanout (D) davranışı yoktur; boş string tamamen geçerlidir (A yanlış). Üretim kodunda genelde açıkça adlandırılmış exchange kullanmak, yönlendirmeyi merkezi ve değiştirilebilir kıldığı için tercih edilir.
+Boş string (`""`) exchange adı **varsayılan (default / adsız) exchange**'i belirtir. Bu özel bir **direct** exchange'tir ve broker, **her kuyruğu otomatik olarak kendi adıyla** buna bağlar. Dolayısıyla routing key olarak bir kuyruk adı verildiğinde mesaj o kuyruğa gider. "Doğrudan kuyruğa gönderiyormuş gibi" görünen kodun altındaki mekanizma budur. Rastgele (B) veya fanout (D) davranışı yoktur; boş string tamamen geçerlidir (A yanlış). Üretim kodunda genelde açıkça adlandırılmış exchange kullanmak, yönlendirmeyi merkezi ve değiştirilebilir kıldığı için tercih edilir.
 
 # rex-5 | İleri
 ## Soru
@@ -242,7 +242,7 @@ Hedef kuyruğa mesaj TTL'i verip süresi dolan mesajları ayrı bir kuyrukta top
 ## Doğru
 A
 ## Açıklama
-**alternate exchange (AE)**, bir exchange'e tanımlanan yedek yönlendirme yoludur: ana exchange gelen bir mesajı **hiçbir binding ile eşleştiremezse**, mesajı sessizce düşürmek yerine tanımlı alternate exchange'e iletir — oradan da genelde bir "yakalanamayanlar" (unroutable) kuyruğuna bağlanır. Bu, sessiz mesaj kaybını önlemenin sunucu-taraflı yoludur (üretici tarafında `mandatory` + `basic.return` alternatifidir). **DLX** (C) farklı bir aşamadır: mesaj bir kuyruğa **girdikten** sonra reddedilirse veya TTL'i dolarsa devreye girer; hiç yönlendirilememiş mesajı kapsamaz. `mandatory=false` (B) varsayılandır ve hiçbir şey yakalamaz; TTL (D) yönlendirmeyle ilgisizdir.
+**alternate exchange (AE)**, bir exchange'e tanımlanan yedek yönlendirme yoludur: ana exchange gelen bir mesajı **hiçbir binding ile eşleştiremezse**, mesajı sessizce düşürmek yerine tanımlı alternate exchange'e iletir; oradan da genelde bir "yakalanamayanlar" (unroutable) kuyruğuna bağlanır. Bu, sessiz mesaj kaybını önlemenin sunucu-taraflı yoludur (üretici tarafında `mandatory` + `basic.return` alternatifidir). **DLX** (C) farklı bir aşamadır: mesaj bir kuyruğa **girdikten** sonra reddedilirse veya TTL'i dolarsa devreye girer; hiç yönlendirilememiş mesajı kapsamaz. `mandatory=false` (B) varsayılandır ve hiçbir şey yakalamaz; TTL (D) yönlendirmeyle ilgisizdir.
 
 # rex-6 | İleri
 ## Soru
@@ -262,4 +262,4 @@ RabbitMQ mesaj sıralamasını (ordering) Kafka'dan daha güçlü garanti ettiğ
 ## Doğru
 C
 ## Açıklama
-İddianın somut dayanağı **yönlendirmenin nerede tanımlandığıdır**. Kafka'da bir mesaj bir **topic** (ve içindeki partition) hedefler; "şu başlığı taşıyan veya şu desene uyan mesajları farklı tüketicilere gönder" gibi **içerik-tabanlı yönlendirme** için tüketici tarafında filtreleme kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da ise **topic** (desen: `*`/`#`) ve **headers** (başlık koşulu) exchange'leriyle bu yönlendirme **broker düzeyinde, bildirimsel (declarative)** olarak, uygulama kodu yazmadan kurulur ve sonradan değiştirilebilir. Depolama (A) iddiası zaten ters — Kafka kalıcı log tutar; ölçek (B) ve sıralama (D) gerçek tartışma başlıkları olsa da bu **yönlendirme esnekliği** iddiasının dayanağı değildir.
+İddianın somut dayanağı **yönlendirmenin nerede tanımlandığıdır**. Kafka'da bir mesaj bir **topic** (ve içindeki partition) hedefler; "şu başlığı taşıyan veya şu desene uyan mesajları farklı tüketicilere gönder" gibi **içerik-tabanlı yönlendirme** için tüketici tarafında filtreleme kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da ise **topic** (desen: `*`/`#`) ve **headers** (başlık koşulu) exchange'leriyle bu yönlendirme **broker düzeyinde, bildirimsel (declarative)** olarak, uygulama kodu yazmadan kurulur ve sonradan değiştirilebilir. Depolama (A) iddiası zaten ters, çünkü Kafka kalıcı log tutar; ölçek (B) ve sıralama (D) gerçek tartışma başlıkları olsa da bu **yönlendirme esnekliği** iddiasının dayanağı değildir.

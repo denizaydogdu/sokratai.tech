@@ -111,10 +111,10 @@ Tüketicinin geride kalması, log ucu ile commit edilen ofset arasındaki **lag*
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"Bir grup içinde bir bölümü kaç tüketici okur?"** Bir. Fazla tüketici boşta kalır; paralellik bölüm sayısıyla sınırlıdır. Farklı gruplar ise tamamen bağımsızdır, her birinin kendi offset'i vardır.
-- **"Ofset nerede saklanır?"** `__consumer_offsets` adlı iç, compacted topic'te — tüketicinin belleğinde ya da ZooKeeper'da değil (4.0'da ZooKeeper zaten yoktur).
+- **"Ofset nerede saklanır?"** `__consumer_offsets` adlı iç, compacted topic'te; tüketicinin belleğinde ya da ZooKeeper'da değil (4.0'da ZooKeeper zaten yoktur).
 - **"Otomatik mi manuel commit mi?"** Otomatik commit periyodiktir ve işlemeyle senkron değildir; teslim semantiğini kontrol etmek isteyen manuel commit yapar.
 - **"at-least-once mi at-most-once mı?"** Bunu **işleme ile commit'in sırası** belirler. İşle-sonra-commit → at-least-once; commit-sonra-işle → at-most-once.
 - **"`auto.offset.reset` ne zaman devreye girer?"** Yalnız geçerli commit'li ofset yoksa veya geçersizse. Commit sıklığı ayarı değildir (o `auto.commit.interval.ms`).
@@ -143,7 +143,7 @@ Grup içinde her partition tek bir tüketiciye atanır; farklı gruplar aynı ve
 ## Doğru
 D
 ## Açıklama
-Kafka'da **bir consumer group içinde** her partition **tek bir tüketiciye** atanır — böylece grup, veriyi bölüşerek işler ama bir partition'ın sırası korunur. Grup içi tüketici sayısı partition'dan fazlaysa **fazlalar boşta kalır** (B yanlış); paralellik partition sayısıyla tavanlıdır. **Farklı gruplar** ise aynı topic'i **bağımsız** okur, her birinin **kendi offset'i** vardır (C yanlış) — bu, aynı akışı hem gerçek zamanlı hem batch işleyen ekiplerin birlikte çalışmasını sağlar. Tüm tüketicilerin her mesajı aldığı broadcast (A) Kafka'nın grup modeli değildir.
+Kafka'da **bir consumer group içinde** her partition **tek bir tüketiciye** atanır. Böylece grup, veriyi bölüşerek işler ama bir partition'ın sırası korunur. Grup içi tüketici sayısı partition'dan fazlaysa **fazlalar boşta kalır** (B yanlış); paralellik partition sayısıyla tavanlıdır. **Farklı gruplar** ise aynı topic'i **bağımsız** okur, her birinin **kendi offset'i** vardır (C yanlış). Bu, aynı akışı hem gerçek zamanlı hem batch işleyen ekiplerin birlikte çalışmasını sağlar. Tüm tüketicilerin her mesajı aldığı broadcast (A) Kafka'nın grup modeli değildir.
 
 # kcons-2 | İleri
 ## Soru
@@ -163,7 +163,7 @@ Her poll çağrısı offset'i otomatik olarak diske yazar; bu davranış hiçbir
 ## Doğru
 A
 ## Açıklama
-Tüketici, işlediği son konumu **offset commit** ile kalıcılaştırır ve bu, `__consumer_offsets` adlı **iç, compacted bir topic'te** saklanır — böylece tüketici yeniden başladığında **kaldığı yerden** devam eder (B yanlış). Commit stratejisi seçilebilir: **otomatik** (`enable.auto.commit=true`, periyodik) veya **manuel** (`commitSync`/`commitAsync`) — manuel commit teslim semantiğini kontrol etmenin yoludur (D'nin "kapatılamaz" iddiası yanlış). Offset artık **ZooKeeper'da tutulmaz**; eski sürümlerde kısmen öyleydi ama uzun süredir iç topic'te, KRaft'la birlikte ZooKeeper zaten yok (C yanlış).
+Tüketici, işlediği son konumu **offset commit** ile kalıcılaştırır ve bu, `__consumer_offsets` adlı **iç, compacted bir topic'te** saklanır; böylece tüketici yeniden başladığında **kaldığı yerden** devam eder (B yanlış). Commit stratejisi seçilebilir: **otomatik** (`enable.auto.commit=true`, periyodik) veya **manuel** (`commitSync`/`commitAsync`). Manuel commit teslim semantiğini kontrol etmenin yoludur (D'nin "kapatılamaz" iddiası yanlış). Offset artık **ZooKeeper'da tutulmaz**; eski sürümlerde kısmen öyleydi ama uzun süredir iç topic'te, KRaft'la birlikte ZooKeeper zaten yok (C yanlış).
 
 # kcons-3 | İleri
 ## Soru
@@ -183,7 +183,7 @@ Offset commit'inin kaç milisaniyede bir yapılacağını, yani commit sıklığ
 ## Doğru
 B
 ## Açıklama
-`auto.offset.reset` bir **başlangıç noktası politikasıdır** ve yalnızca tüketicinin **geçerli bir commit edilmiş offset'i olmadığında** (ilk kez okuyan yeni grup) veya saklanan offset **artık geçersiz** olduğunda (ör. retention nedeniyle silinmiş) devreye girer. Seçenekler: `earliest` (mevcut en eski offset'ten), `latest` (yalnız yeni gelenlerden), `none` (offset yoksa hata fırlat). Normal rebalance'ta commit edilmiş offset korunur, reset tetiklenmez (A yanlış). Sabit `latest` değildir (C), commit sıklığıyla da ilgisizdir (D — o `auto.commit.interval.ms`'tir).
+`auto.offset.reset` bir **başlangıç noktası politikasıdır** ve yalnızca tüketicinin **geçerli bir commit edilmiş offset'i olmadığında** (ilk kez okuyan yeni grup) veya saklanan offset **artık geçersiz** olduğunda (ör. retention nedeniyle silinmiş) devreye girer. Seçenekler: `earliest` (mevcut en eski offset'ten), `latest` (yalnız yeni gelenlerden), `none` (offset yoksa hata fırlat). Normal rebalance'ta commit edilmiş offset korunur, reset tetiklenmez (A yanlış). Sabit `latest` değildir (C), commit sıklığıyla da ilgisizdir (D; o ayar `auto.commit.interval.ms`'tir).
 
 # kcons-4 | İleri
 ## Soru
@@ -203,7 +203,7 @@ Her iki sıralama da tek başına exactly-once garantisi verir; ek bir mekanizma
 ## Doğru
 C
 ## Açıklama
-Teslim semantiği, **işleme** ile **offset commit** arasındaki **sıraya** bağlıdır çünkü kritik pencere ikisi arasındadır. **İşle → sonra commit et**: mesaj işlendikten sonra commit'ten önce çökersen, offset ilerlememiştir ve mesaj yeniden işlenir → **at-least-once** (yinelenme mümkün). **Commit et → sonra işle**: commit'ten sonra işlemeden önce çökersen, offset ilerlemiştir ve mesaj bir daha okunmaz → **at-most-once** (kayıp mümkün, A bunu at-least-once sanır). Sıra semantiği belirler (B yanlış); hiçbiri tek başına **exactly-once** vermez (D) — EOS için transactions veya idempotent tüketim gerekir.
+Teslim semantiği, **işleme** ile **offset commit** arasındaki **sıraya** bağlıdır çünkü kritik pencere ikisi arasındadır. **İşle → sonra commit et**: mesaj işlendikten sonra commit'ten önce çökersen, offset ilerlememiştir ve mesaj yeniden işlenir → **at-least-once** (yinelenme mümkün). **Commit et → sonra işle**: commit'ten sonra işlemeden önce çökersen, offset ilerlemiştir ve mesaj bir daha okunmaz → **at-most-once** (kayıp mümkün, A bunu at-least-once sanır). Sıra semantiği belirler (B yanlış); hiçbiri tek başına **exactly-once** vermez (D); EOS için transactions veya idempotent tüketim gerekir.
 
 # kcons-5 | İleri
 ## Soru
@@ -223,7 +223,7 @@ Lag negatif olabilir; tüketici log ucunun ötesini okuduğunda bu sağlıklı b
 ## Doğru
 B
 ## Açıklama
-**Consumer lag**, bir partition'ın **son offset'i** (log ucu, yaklaşık HW/LEO) ile tüketicinin **commit ettiği offset** arasındaki farktır — yani **işlenmeyi bekleyen** mesaj miktarı. Sürekli **büyüyen lag**, tüketicinin üretim hızına yetişemediğinin en önemli sağlık sinyalidir (ölçeklemek veya işlemeyi hızlandırmak gerekir). Lag işlenen toplam değildir (A), ms cinsinden broker gecikmesi değildir (C — offset cinsindendir) ve tüketici log ucunun ötesine geçemeyeceği için **negatif olamaz** (D).
+**Consumer lag**, bir partition'ın **son offset'i** (log ucu, yaklaşık HW/LEO) ile tüketicinin **commit ettiği offset** arasındaki farktır, yani **işlenmeyi bekleyen** mesaj miktarı. Sürekli **büyüyen lag**, tüketicinin üretim hızına yetişemediğinin en önemli sağlık sinyalidir (ölçeklemek veya işlemeyi hızlandırmak gerekir). Lag işlenen toplam değildir (A), ms cinsinden broker gecikmesi değildir (C; lag offset cinsindendir) ve tüketici log ucunun ötesine geçemeyeceği için **negatif olamaz** (D).
 
 # kcons-6 | Uzman
 ## Soru
@@ -243,4 +243,4 @@ Poll'lar arası işleme `max.poll.interval.ms`'i aşıyor; çözüm daha az kay�
 ## Doğru
 D
 ## Açıklama
-Bu klasik bir **sonsuz rebalance** tuzağıdır. Kafka'da iki poll çağrısı arasında geçen süre `max.poll.interval.ms`'i **aşarsa**, tüketici kendini gruptan çeker (LeaveGroup) ve koordinatör partition'ları yeniden dağıtır; rebalance başlar. Yeni atanan tüketici de aynı uzun işi yapınca yine sınırı aşar ve **tekrar düşer** — mesajlar sürekli yeniden işlenir. Heartbeat'in ayrı thread'de olması bu sınırı **kaldırmaz** (A yanlış): heartbeat `session.timeout.ms`'i, işleme süresi ise `max.poll.interval.ms`'i ilgilendirir. Çözüm: **`max.poll.records`'u küçültmek** (her turda daha az iş — C tersini yapar), **`max.poll.interval.ms`'i büyütmek** veya ağır işi **asenkron/dışarıda** yürütmektir. Timeout'u sonsuza çekmek (B) gerçek ölü tüketicileri gizler, doğru çözüm değildir.
+Bu klasik bir **sonsuz rebalance** tuzağıdır. Kafka'da iki poll çağrısı arasında geçen süre `max.poll.interval.ms`'i **aşarsa**, tüketici kendini gruptan çeker (LeaveGroup) ve koordinatör partition'ları yeniden dağıtır; rebalance başlar. Yeni atanan tüketici de aynı uzun işi yapınca yine sınırı aşar ve **tekrar düşer**; mesajlar sürekli yeniden işlenir. Heartbeat'in ayrı thread'de olması bu sınırı **kaldırmaz** (A yanlış): heartbeat `session.timeout.ms`'i, işleme süresi ise `max.poll.interval.ms`'i ilgilendirir. Çözüm: **`max.poll.records`'u küçültmek** (her turda daha az iş; C tersini yapar), **`max.poll.interval.ms`'i büyütmek** veya ağır işi **asenkron/dışarıda** yürütmektir. Timeout'u sonsuza çekmek (B) gerçek ölü tüketicileri gizler, doğru çözüm değildir.

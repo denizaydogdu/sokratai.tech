@@ -21,11 +21,11 @@ Bu ilkeler hiçbir dile, çerçeveye veya veritabanına bağlı değildir. Kaç 
 Terimler:
 
 - **Süreç (process)**: işletim sisteminde çalışan program kopyası. Aynı uygulamayı beş kez başlatırsan beş süreç olur.
-- **Durum (state)**: sürecin belleğinde tuttuğu ve sonraki isteklerde gereken bilgi — kimin giriş yaptığı, sepetin içi gibi.
+- **Durum (state)**: sürecin belleğinde tuttuğu ve sonraki isteklerde gereken bilgi: kimin giriş yaptığı, sepetin içi gibi.
 - **Durumsuz (stateless)**: böyle bilgi biriktirmeyen süreç. Her istek kendi başına anlaşılır; hangi kopyaya düştüğü fark etmez.
-- **Yapılandırma (config)**: ortamdan ortama değişen ayarlar — veritabanı adresi, parola, dış servis adresi.
+- **Yapılandırma (config)**: ortamdan ortama değişen ayarlar: veritabanı adresi, parola, dış servis adresi.
 - **Ortam değişkeni (environment variable)**: işletim sisteminin programa çalışma anında verdiği ad=değer çifti. Kodun içinde değil, dışında durur.
-- **Destek servisi (backing service)**: uygulamanın ağ üzerinden kullandığı dış kaynak — veritabanı, Redis, kuyruk.
+- **Destek servisi (backing service)**: uygulamanın ağ üzerinden kullandığı dış kaynak: veritabanı, Redis, kuyruk.
 - **Yatay ölçekleme**: tek makineyi büyütmek değil, aynı sürecin kopya sayısını artırmak.
 - **Olay akışı (event stream)**: başı sonu belli bir dosya değil, zaman sırasıyla akıp giden satırlar dizisi.
 
@@ -35,7 +35,7 @@ On iki madde sırasıyla: I kod deposu, II bağımlılıklar, III yapılandırma
 
 Bir uygulama **tek bir kod deposunda** yaşar (I); aynı depodan birçok dağıtım çıkar. Kullandığı kütüphaneler **açıkça bir dosyada bildirilir** (II); "makinede zaten kuruludur" varsayımı yasaktır.
 
-**Yapılandırma ortam değişkeninden okunur** (III): koda gömülmez, git'e girmez. Ölçüt nettir — depo bu an herkese açılsa hiçbir parola sızmamalı. Şu üç yol anti-kalıptır: dev için bir ayar dosyası prod için başka bir dosya tutmak, ortam başına ayrı dal (branch) açmak, ortam başına ayrı imaj derlemek. Ortam sayısı arttıkça bunlar yönetilemez hale gelir. Üstelik aynı paketin her yerde çalıştığından emin olamazsın. Elle düzenlenen, sürüm kontrolü dışındaki paylaşımlı ayar tabloları da güvenilmezdir: kimin ne zaman ne değiştirdiği bilinmez ve değişiklik geri alınamaz.
+**Yapılandırma ortam değişkeninden okunur** (III): koda gömülmez, git'e girmez. Ölçüt nettir: depo bu an herkese açılsa hiçbir parola sızmamalı. Şu üç yol anti-kalıptır: dev için bir ayar dosyası prod için başka bir dosya tutmak, ortam başına ayrı dal (branch) açmak, ortam başına ayrı imaj derlemek. Ortam sayısı arttıkça bunlar yönetilemez hale gelir. Üstelik aynı paketin her yerde çalıştığından emin olamazsın. Elle düzenlenen, sürüm kontrolü dışındaki paylaşımlı ayar tabloları da güvenilmezdir: kimin ne zaman ne değiştirdiği bilinmez ve değişiklik geri alınamaz.
 
 **Destek servisleri takılıp çıkarılabilir kaynaklardır** (IV): yerel veritabanından bulut veritabanına geçmek bir kod değişikliği değil, adres (URL) değişikliğidir.
 
@@ -67,7 +67,7 @@ Bir uygulama **tek bir kod deposunda** yaşar (I); aynı depodan birçok dağıt
 </svg>
 ```
 
-**Süreçler durumsuz ve paylaşımsızdır** (VI): oturum, yüklenen dosya, sayaç gibi paylaşılan durum sürecin belleğinde değil, harici destek servisinde (Redis, veritabanı, nesne deposu) durur. Oturumu bellekte tutup kullanıcıyı hep aynı kopyaya yapıştırmak (yapışkan oturum, sticky session) anti-kalıptır: o kopya ölünce oturum kaybolur, yük dengesiz dağılır. Uygulama kendi web sunucusunu içerir ve bir **porta bağlanır** (VII); yük artınca **kopya sayısı artırılır** (VIII) — yatay ölçekleme ancak süreçler durumsuzsa mümkündür.
+**Süreçler durumsuz ve paylaşımsızdır** (VI): oturum, yüklenen dosya, sayaç gibi paylaşılan durum sürecin belleğinde değil, harici destek servisinde (Redis, veritabanı, nesne deposu) durur. Oturumu bellekte tutup kullanıcıyı hep aynı kopyaya yapıştırmak (yapışkan oturum, sticky session) anti-kalıptır: o kopya ölünce oturum kaybolur, yük dengesiz dağılır. Uygulama kendi web sunucusunu içerir ve bir **porta bağlanır** (VII); yük artınca **kopya sayısı artırılır** (VIII). Yatay ölçekleme ancak süreçler durumsuzsa mümkündür.
 
 ```svg
 <svg viewBox="0 0 660 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Durumsuz süreçler: durum harici destek servisinde">
@@ -100,7 +100,7 @@ Bir uygulama **tek bir kod deposunda** yaşar (I); aynı depodan birçok dağıt
 
 **Loglar olay akışıdır** (XI): uygulama log dosyası açmaz, dosya döndürme ve arşivleme yapmaz. Akışı `stdout`'a yazar, toplamayı çalışma ortamı üstlenir. Log üretmeyip yalnız hata anında e-posta göndermek de çözüm değildir: e-posta bir bildirim kanalıdır, gözlemlenebilirliğin ham verisi değil.
 
-**Yönetim görevleri** (XII) — veri göçü (migration), tek seferlik betikler — aynı ortamda ve aynı yayımla çalışan tek seferlik süreçler olarak yürütülür.
+**Yönetim görevleri** (XII), yani veri göçü (migration) ve tek seferlik betikler, aynı ortamda ve aynı yayımla çalışan tek seferlik süreçler olarak yürütülür.
 
 ```svg
 <svg viewBox="0 0 660 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Loglar olay akışı: uygulama stdout'a yazar, ortam toplar">
@@ -121,17 +121,17 @@ Bir uygulama **tek bir kod deposunda** yaşar (I); aynı depodan birçok dağıt
   <text x="553" y="110" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ELK / Loki</text>
   <path d="M194 96 L244 96" fill="none" stroke="#25804C" stroke-width="1.4" marker-end="url(#tf-log-arw)"/>
   <path d="M416 96 L466 96" fill="none" stroke="#25804C" stroke-width="1.4" marker-end="url(#tf-log-arw)"/>
-  <text x="330" y="156" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">uygulama dosya/rotasyon yönetmez — pod diski geçicidir</text>
+  <text x="330" y="156" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">uygulama dosya/rotasyon yönetmez: pod diski geçicidir</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Config neden ortam değişkeninde?"** — aynı paket hiç değişmeden dev/test/prod'da çalışsın diye. Ortam başına ayrı dosya grubu, ayrı dal veya ayrı imaj derlemek klasik tuzaktır; ortamlar arası eşliği de bozar. Not: parolanın asıl kaynağı bir sır kasasıdır, ortam değişkeni yalnız taşıma yoludur.
-- **"Durumsuzluk neden şart, yapışkan oturum neden çözüm değil?"** — yapışkan oturum bir yara bandıdır. Kopya ölünce oturum gider, yük de dengelenmez. Asıl çözüm oturumu dışsal depoya taşımaktır.
-- **"Uygulaman SIGTERM alınca ne yapıyor?"** — beklenen cevap: yeni istek almayı bırakıp elindeki işi bitiriyor, sonra çıkıyor.
-- **"Log'u neden uygulama yönetmiyor?"** — konteyner diski geçicidir. Toplama, döndürme ve saklama altyapının işidir. Log'u istek içinde eşzamanlı olarak veritabanına yazmak ise hem gecikmeyi hem arızanın etkisini büyütür.
-- **"Dev/prod eşliği nedir?"** — ortamlar arasındaki araç, servis türü ve dağıtım zamanı farkını küçültmek.
+- **"Config neden ortam değişkeninde?"** Aynı paket hiç değişmeden dev/test/prod'da çalışsın diye. Ortam başına ayrı dosya grubu, ayrı dal veya ayrı imaj derlemek klasik tuzaktır; ortamlar arası eşliği de bozar. Not: parolanın asıl kaynağı bir sır kasasıdır, ortam değişkeni yalnız taşıma yoludur.
+- **"Durumsuzluk neden şart, yapışkan oturum neden çözüm değil?"** Yapışkan oturum bir yara bandıdır. Kopya ölünce oturum gider, yük de dengelenmez. Asıl çözüm oturumu dışsal depoya taşımaktır.
+- **"Uygulama SIGTERM alınca ne yapmalı?"** Yeni istek almayı bırakır, elindeki işi bitirir, sonra çıkar.
+- **"Log'u neden uygulama yönetmiyor?"** Konteyner diski geçicidir. Toplama, döndürme ve saklama altyapının işidir. Log'u istek içinde eşzamanlı olarak veritabanına yazmak ise hem gecikmeyi hem arızanın etkisini büyütür.
+- **"Dev/prod eşliği nedir?"** Ortamlar arasındaki araç, servis türü ve dağıtım zamanı farkını küçültmektir.
 - **Yayımın değişmezliği**: canlıdaki sürümü elle düzeltmek yok; her düzeltme yeni bir yayımdır.
 
 ### Tek cümlede
@@ -156,7 +156,7 @@ Uygulamanın yalnız Java diliyle ve tek bir çerçeve (framework) üzerinde yaz
 ## Doğru
 C
 ## Açıklama
-**On İki Faktör**, ölçeklenebilir ve taşınabilir bulut uygulamaları için bir **işletim ilkeleri** kümesidir (dil ve altyapı bağımsız). Kod satırı (A), veritabanı normalizasyonu (B) veya belirli bir dil (D) ile ilgili değildir. İlkeler; kod tabanının versiyonlanması, bağımlılıkların açıkça bildirilmesi, **config'in ortamda** tutulması (III), **durumsuz süreçler** (VI), port bağlama, eşzamanlılık, **atılabilirlik** (IX), **dev/prod eşliği** (X) ve **logların olay akışı** olması (XI) gibi maddelerle uygulamayı **taşınabilir, yatay ölçeklenebilir ve tek-tıkla dağıtılabilir** kılmayı amaçlar — mikroservis + Kubernetes pratiğinin çoğu bu ilkelerden türer.
+**On İki Faktör**, ölçeklenebilir ve taşınabilir bulut uygulamaları için bir **işletim ilkeleri** kümesidir (dil ve altyapı bağımsız). Kod satırı (A), veritabanı normalizasyonu (B) veya belirli bir dil (D) ile ilgili değildir. İlkeler; kod tabanının versiyonlanması, bağımlılıkların açıkça bildirilmesi, **config'in ortamda** tutulması (III), **durumsuz süreçler** (VI), port bağlama, eşzamanlılık, **atılabilirlik** (IX), **dev/prod eşliği** (X) ve **logların olay akışı** olması (XI) gibi maddelerle uygulamayı **taşınabilir, yatay ölçeklenebilir ve tek-tıkla dağıtılabilir** kılmayı amaçlar. Mikroservis + Kubernetes pratiğinin çoğu bu ilkelerden türer.
 
 # tf-2 | Orta
 ## Soru
@@ -176,7 +176,7 @@ Ortam değişkenlerinde (environment variables), yani sürecin dışında tutula
 ## Doğru
 D
 ## Açıklama
-III. faktör config'i **koddan kesin biçimde ayırır** ve **ortam değişkeninde** tutar. Kritik testi şudur: "Kod tabanı bu an açık kaynak yapılsaydı, hiçbir kimlik bilgisi sızar mıydı?" — hayır olmalı. Config'i koda gömmek (A), ortam-başı imaj derlemek (B) veya sürümsüz bir tabloya elle yazmak (C) "aynı build, tüm ortamlarda değişmeden çalışır" ilkesini bozar. Ortam değişkeni yaklaşımıyla (D) tek bir imaj dev/test/prod'da aynen çalışır; ortamlar arası tek fark **enjekte edilen config**'tir. (Sırların kaynağı yine `Secret`/Vault'tur; ortam değişkeni yalnız taşıma yoludur.)
+III. faktör config'i **koddan kesin biçimde ayırır** ve **ortam değişkeninde** tutar. Kritik testi şudur: "Kod tabanı bu an açık kaynak yapılsaydı, hiçbir kimlik bilgisi sızar mıydı?" Cevap "hayır" olmalı. Config'i koda gömmek (A), ortam-başı imaj derlemek (B) veya sürümsüz bir tabloya elle yazmak (C) "aynı build, tüm ortamlarda değişmeden çalışır" ilkesini bozar. Ortam değişkeni yaklaşımıyla (D) tek bir imaj dev/test/prod'da aynen çalışır; ortamlar arası tek fark **enjekte edilen config**'tir. (Sırların kaynağı yine `Secret`/Vault'tur; ortam değişkeni yalnız taşıma yoludur.)
 
 # tf-3 | Orta
 ## Soru
@@ -196,14 +196,14 @@ Paylaşılan sayacı veritabanında tutup her kopyanın değeri oradan okuyup g�
 ## Doğru
 A
 ## Açıklama
-VI. faktör: süreçler **durumsuz** ve "paylaşılmayan hiçbir şey" (share-nothing) olmalıdır; kalıcı/paylaşılan durum **harici destek servisinde** (Redis, veritabanı, nesne deposu) tutulur. Böylece **herhangi bir istek herhangi bir kopyaya** gidebilir; yatay ölçekleme ve pod'un ölüp yeniden doğması sorunsuzdur. **İhlal (A)**: oturumu sürecin belleğinde tutmak, kullanıcıyı hep aynı pod'a bağlamayı (sticky session) zorunlu kılar — o pod ölünce oturum kaybolur, ölçekleme dengesiz olur, yeni pod eski durumu bilmez. B, C ve D durumu **dışarı** taşıdığından ilkeye uyar. Doğru cevap, ilkeyi bozan tasarımı (A) işaret eder.
+VI. faktör: süreçler **durumsuz** ve "paylaşılmayan hiçbir şey" (share-nothing) olmalıdır; kalıcı/paylaşılan durum **harici destek servisinde** (Redis, veritabanı, nesne deposu) tutulur. Böylece **herhangi bir istek herhangi bir kopyaya** gidebilir; yatay ölçekleme ve pod'un ölüp yeniden doğması sorunsuzdur. **İhlal (A)**: oturumu sürecin belleğinde tutmak, kullanıcıyı hep aynı pod'a bağlamayı (sticky session) zorunlu kılar: o pod ölünce oturum kaybolur, ölçekleme dengesiz olur, yeni pod eski durumu bilmez. B, C ve D durumu **dışarı** taşıdığından ilkeye uyar. Doğru cevap, ilkeyi bozan tasarımı (A) işaret eder.
 
 # tf-4 | İleri
 ## Soru
 On İki Faktör'ün IX. ilkesi "atılabilirlik" (disposability) neyi gerektirir ve Kubernetes'te neden kritiktir?
 ## A
 Süreçlerin asla kapanmaması; kesintisizlik için sonsuza dek ayakta tutulup hiç yeniden başlatılmaması
-🤖 ilke tam tersi — süreçler her an güvenle atılabilmeli, kapanıp yeniden doğabilmelidir.
+🤖 ilke tam tersi: süreçler her an güvenle atılabilmeli, kapanıp yeniden doğabilmelidir.
 ## B
 Süreçler hızlı açılmalı, kapatma sinyalinde zarifçe kapanmalı, ani ölümde de tutarlı kalmalıdır
 🤖 Doğru: hızlı açılış, SIGTERM'de zarif kapanış ve ani ölüme dayanıklılık, geçici pod dünyasının gereğidir.
@@ -216,7 +216,7 @@ Her sürecin kendi log dosyasını açıp boyut, rotasyon ve arşivleme politika
 ## Doğru
 B
 ## Açıklama
-IX. faktör **atılabilirlik**: süreçler **hızlı açılabilmeli** (yeni replika saniyeler içinde trafiğe hazır olmalı — ölçekleme ve hızlı toparlanma için) ve **nazikçe kapanabilmelidir** (SIGTERM'de yeni iş almayı durdurup süregelen işi bitirmek). Ayrıca beklenmedik ani ölümde de sistem tutarlı kalmalıdır (crash-only tasarım; yarım kalan işi kuyruk/idempotency toparlar). Bu, Kubernetes'te **kritiktir** çünkü pod'lar geçicidir: ölçekleme, düğüm bakımı, yeniden planlama nedeniyle her an öldürülüp taşınabilir. "Asla kapanmama" (A) ilkeye aykırıdır; yerel diske durum yazmak (C) geçici pod'da güvenilmezdir; log dosyası rotasyonu (D) XI. faktörle çelişir.
+IX. faktör **atılabilirlik**: süreçler **hızlı açılabilmeli** (yeni replika saniyeler içinde trafiğe hazır olmalı; ölçekleme ve hızlı toparlanma bunu gerektirir) ve **nazikçe kapanabilmelidir** (SIGTERM'de yeni iş almayı durdurup süregelen işi bitirmek). Ayrıca beklenmedik ani ölümde de sistem tutarlı kalmalıdır (crash-only tasarım; yarım kalan işi kuyruk/idempotency toparlar). Bu, Kubernetes'te **kritiktir** çünkü pod'lar geçicidir: ölçekleme, düğüm bakımı, yeniden planlama nedeniyle her an öldürülüp taşınabilir. "Asla kapanmama" (A) ilkeye aykırıdır; yerel diske durum yazmak (C) geçici pod'da güvenilmezdir; log dosyası rotasyonu (D) XI. faktörle çelişir.
 
 # tf-5 | Orta
 ## Soru
@@ -236,7 +236,7 @@ Geliştirme ile üretimin farklı işletim sistemi ve farklı kütüphane sürü
 ## Doğru
 B
 ## Açıklama
-X. faktör **dev/prod eşliği**: geliştirme, hazırlık (staging) ve üretim ortamları arasındaki **boşluğu küçük tutmayı** hedefler — aynı tür destek servisleri (dev'de gerçek Postgres, prod'da Postgres; bellek-içi taklit değil — C yanlış), yakın sürümler, benzer yapılandırma. Amaç, ortam farklarından doğan **"bende çalışıyordu ama prod'da patladı"** sınıfı sürprizleri önlemektir. **Konteynerler** bu ilkeyi güçlü kılan araçtır: uygulama + çalışma-zamanı + kütüphaneler tek imaja paketlenip her ortamda **aynen** çalıştığından ortamlar arası sapma en aza iner. Farkı savunan (A), farklı servis (C) veya farklı OS/sürüm (D) diyen şıklar ilkeyi ters çevirir.
+X. faktör **dev/prod eşliği**: geliştirme, hazırlık (staging) ve üretim ortamları arasındaki **boşluğu küçük tutmayı** hedefler: aynı tür destek servisleri (dev'de gerçek Postgres, prod'da Postgres; bellek-içi taklit değil, bu yüzden C yanlış), yakın sürümler, benzer yapılandırma. Amaç, ortam farklarından doğan **"bende çalışıyordu ama prod'da patladı"** sınıfı sürprizleri önlemektir. **Konteynerler** bu ilkeyi güçlü kılan araçtır: uygulama + çalışma-zamanı + kütüphaneler tek imaja paketlenip her ortamda **aynen** çalıştığından ortamlar arası sapma en aza iner. Farkı savunan (A), farklı servis (C) veya farklı OS/sürüm (D) diyen şıklar ilkeyi ters çevirir.
 
 # tf-6 | İleri
 ## Soru
@@ -256,4 +256,4 @@ Log üretmemeli; yalnız bir hata oluştuğunda ilgili ekibe e-posta bildirimi g
 ## Doğru
 C
 ## Açıklama
-XI. faktör: uygulama logu **zaman-sıralı bir olay akışı** olarak görmeli ve **`stdout`'a** yazmalıdır; **log dosyalarını, rotasyonu, arşivlemeyi kendisi yönetmemelidir** (A yanlış). Çalışma ortamı (Kubernetes + Fluent Bit/Promtail gibi bir ajan) bu akışı yakalar, toplar ve merkezî sisteme (ELK/Loki) yönlendirir. Bu ayrım önemlidir çünkü konteyner/pod diski **geçicidir** — uygulama içinde dosya yolu/rotasyon kurgulamak hem kaybolan log hem gereksiz bağlanım (coupling) demektir. Log'u senkron DB'ye yazmak (B) performans/dayanıklılık açısından hatalıdır; log üretmemek (D) gözlemlenebilirliği yok eder. Doğru desen: uygulama akışı **üretir**, ortam onu **toplar** — sorumluluklar temiz ayrılır.
+XI. faktör: uygulama, logu **zaman-sıralı bir olay akışı** olarak görmeli ve **`stdout`'a** yazmalıdır; **log dosyalarını, rotasyonu, arşivlemeyi kendisi yönetmemelidir** (A yanlış). Çalışma ortamı (Kubernetes + Fluent Bit/Promtail gibi bir ajan) bu akışı yakalar, toplar ve merkezî sisteme (ELK/Loki) yönlendirir. Bu ayrım önemlidir çünkü konteyner/pod diski **geçicidir**. Uygulama içinde dosya yolu/rotasyon kurgulamak hem kaybolan log hem gereksiz bağlanım (coupling) demektir. Log'u senkron DB'ye yazmak (B) performans/dayanıklılık açısından hatalıdır; log üretmemek (D) gözlemlenebilirliği yok eder. Doğru desen: uygulama akışı **üretir**, ortam onu **toplar**; böylece sorumluluklar temiz ayrılır.

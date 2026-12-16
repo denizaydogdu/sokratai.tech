@@ -64,7 +64,7 @@ Anahtar `null` ise mesajlar sırayla farklı bölümlere dağıtılır (sticky /
   <text x="500" y="152" font-size="10.5" fill="#5D7789" font-family="system-ui">P0 vs P1 arası</text>
   <text x="500" y="166" font-size="10.5" fill="#5D7789" font-family="system-ui">global sıra YOK</text>
 
-  <text x="320" y="262" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">A1'in B1'den önce mi geldiği tanımsızdır — yalnız aynı partition içi sıra bellidir.</text>
+  <text x="320" y="262" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">A1'in B1'den önce mi geldiği tanımsızdır: yalnız aynı partition içi sıra bellidir.</text>
   <text x="320" y="282" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">partitionSayisi değişirse aynı key farklı partition'a düşebilir → tarihsel sıra kırılır.</text>
 </svg>
 ```
@@ -154,14 +154,14 @@ Son bir nokta: fiziksel offset sırası korunsa bile **mantıksal** sıra bozula
 
 Üç çare vardır: o anahtarı geçici olarak bloklamak, DLT'yi sırayla yeniden işlemek, ya da kritik akışta mesajı atlamak yerine bölümün tamamını duraklatmak.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- Sıra hangi kapsamda garanti? (Yalnız bölüm içinde — konu geneli, tüketici grubu ya da "aynı broker" ölçekleri değil.)
+- Sıra hangi kapsamda garanti? (Yalnız bölüm içinde; konu geneli, tüketici grubu ya da "aynı broker" ölçekleri değil.)
 - Bir mesajın hangi bölüme gideceğini ne belirler? (Anahtarın hash'i; rastgelelik, zaman damgası veya mesaj boyutu değil.)
 - Canlıda bölüm sayısını artırmanın riski? (Bölen değişir, tarihsel sıra kırılır; sorun disk ya da grup silinmesi değildir.)
-- Paralellik/sıra tavizini anlat.
-- `max.in.flight>1` + retry + `idempotence=false` ne yapar?
-- Retry/DLT deseni sırayı nasıl bozar?
+- Paralellik ile sıra arasındaki ödünleşim (trade-off) nedir? (Bölüm sayısı arttıkça paralellik artar, sıra garantisinin kapsamı daralır.)
+- `max.in.flight>1` + retry + `idempotence=false` ne yapar? (Yeniden gönderilen parti gecikirken arkadaki partiler önce yazılabilir; bölüm içi sıra bozulur.)
+- Retry/DLT deseni sırayı nasıl bozar? (Başarısız mesaj kenara alınıp tüketici ilerleyince aynı anahtarın sonraki olayları ondan önce uygulanır; fiziksel sıra korunsa da mantıksal sıra bozulur.)
 
 ### Tek cümlede
 
@@ -185,7 +185,7 @@ Aynı broker (sunucu) üzerindeki tüm partition'lar arasında sıralıdır
 ## Doğru
 C
 ## Açıklama
-Kafka sıralamayı yalnızca **partition** düzeyinde garanti eder: bir partition'a yazılan mesajlar artan **offset** ile saklanır ve hep bu sırayla okunur. Bir **topic** genelde birden fazla partition'a yayıldığı için topic düzeyinde **global sıra yoktur** (A, B yanlış). Aynı broker üzerinde birden çok partition bulunsa bile her partition bağımsız bir append-only log'dur; aralarında bir sıra ilişkisi tanımlı değildir (D yanlış). Global sıra gerçekten şartsa tek partition kullanılır — ki bu da paralelliği ortadan kaldırır.
+Kafka sıralamayı yalnızca **partition** düzeyinde garanti eder: bir partition'a yazılan mesajlar artan **offset** ile saklanır ve hep bu sırayla okunur. Bir **topic** genelde birden fazla partition'a yayıldığı için topic düzeyinde **global sıra yoktur** (A, B yanlış). Aynı broker üzerinde birden çok partition bulunsa bile her partition bağımsız bir append-only log'dur; aralarında bir sıra ilişkisi tanımlı değildir (D yanlış). Global sıra gerçekten şartsa tek partition kullanılır, ama bu da paralelliği ortadan kaldırır.
 
 # ksira-2 | Orta
 ## Soru
@@ -205,7 +205,7 @@ Mesajın bayt cinsinden boyutu hangi partition'a gideceğini belirler
 ## Doğru
 A
 ## Açıklama
-Varsayılan partitioner, key varken mesajı `hash(key) % partitionCount` ile bir partition'a eşler. Bu deterministik olduğu için **aynı key'e sahip tüm mesajlar hep aynı partition'a** düşer ve aralarındaki sıra korunur — sıra-bağımlı sistemlerde key seçimi bu yüzden kritiktir. Key `null` ise mesajlar **sticky/round-robin** dağıtılır (belirli bir varlığa ait sıra garantisi kaybolur). Timestamp veya mesaj boyutu partition seçiminde rol oynamaz (C, D yanlış); dağıtım key varken rastgele değildir (B yanlış).
+Varsayılan partitioner, key varken mesajı `hash(key) % partitionCount` ile bir partition'a eşler. Bu deterministik olduğu için **aynı key'e sahip tüm mesajlar hep aynı partition'a** düşer ve aralarındaki sıra korunur; sıra-bağımlı sistemlerde key seçimi bu yüzden kritiktir. Key `null` ise mesajlar **sticky/round-robin** dağıtılır (belirli bir varlığa ait sıra garantisi kaybolur). Timestamp veya mesaj boyutu partition seçiminde rol oynamaz (C, D yanlış); dağıtım key varken rastgele değildir (B yanlış).
 
 # ksira-3 | İleri
 ## Soru
@@ -245,7 +245,7 @@ Partition sayısı ne sıralamayı ne paralelliği etkiler; bu ikisi tümüyle b
 ## Doğru
 B
 ## Açıklama
-Kafka'da paralellik birimi partition'dır: bir tüketici grubunda aynı anda en fazla partition sayısı kadar tüketici aktif çalışabilir. Partition sayısı arttıkça **paralellik (throughput) artar**, ancak sıra yalnız partition içinde korunduğundan **sıra garantisinin kapsamı daralır** — mesajlar daha çok bağımsız log'a yayılır. Bu iki şey aynı anda güçlenemez (A yanlış). Uçta tek partition **tam sıra** verir ama **paralelliği sıfırlar**; ikisini birden maksimuma çıkarmaz (C yanlış). Partition sayısı ikisini birlikte belirlediği için bağımsız da değildirler (D yanlış). Doğru yaklaşım, sıra ihtiyacını key ile en dar varlık düzeyine indirip partition sayısını buna göre seçmektir.
+Kafka'da paralellik birimi partition'dır: bir tüketici grubunda aynı anda en fazla partition sayısı kadar tüketici aktif çalışabilir. Partition sayısı arttıkça **paralellik (throughput) artar**, ancak sıra yalnız partition içinde korunduğundan **sıra garantisinin kapsamı daralır**, çünkü mesajlar daha çok bağımsız log'a yayılır. Bu iki şey aynı anda güçlenemez (A yanlış). Uçta tek partition **tam sıra** verir ama **paralelliği sıfırlar**; ikisini birden maksimuma çıkarmaz (C yanlış). Partition sayısı ikisini birlikte belirlediği için bağımsız da değildirler (D yanlış). Doğru yaklaşım, sıra ihtiyacını key ile en dar varlık düzeyine indirip partition sayısını buna göre seçmektir.
 
 # ksira-5 | İleri
 ## Soru

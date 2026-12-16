@@ -31,7 +31,7 @@ Kazanç büyüktür. Tam şema kilobaytlarca yer tutabilir; kimlik ise yalnız 4
 
 Confluent'in serileştiricileri hepsinde aynı **wire format** çerçevesini kullanır. Çerçeve şu üç parçadan oluşur: **1 sihirli bayt (magic byte, `0x00`)**, **4 bayt uzunluğunda ve büyük-uçlu (big-endian) yazılmış schema id**, ardından serileştirilmiş **gövde**.
 
-Buradan mülakatta çok sorulan bir arıza doğar. Ham baytları, Confluent'ten habersiz ("çıplak" / vanilla) bir Avro deserializer'a verdiğinizi düşünün. O deserializer baştaki **5 baytlık çerçeveyi** de veri sanır. Sonuç olarak şemayla hizalanamaz ve çıktıyı bozar. Sorunun sebebi ne şifreleme, ne format uyumsuzluğu, ne de bellek taşmasıdır; sebep, çerçevenin atlanmamış olmasıdır. Doğru çözüm Confluent deserializer kullanmaktır: o önce kimliği okur, şemayı çeker ve gövdeyi kalan baytlardan çözer.
+Buradan sık karşılaşılan bir arıza doğar. Ham baytları, Confluent'ten habersiz ("çıplak" / vanilla) bir Avro deserializer'a verdiğini düşün. O deserializer baştaki **5 baytlık çerçeveyi** de veri sanır. Sonuç olarak şemayla hizalanamaz ve çıktıyı bozar. Sorunun sebebi ne şifreleme, ne format uyumsuzluğu, ne de bellek taşmasıdır; sebep, çerçevenin atlanmamış olmasıdır. Doğru çözüm Confluent deserializer kullanmaktır: o önce kimliği okur, şemayı çeker ve gövdeyi kalan baytlardan çözer.
 
 ```svg
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Confluent wire format ve producer/consumer'ın Schema Registry ile şema id alışverişi">
@@ -141,13 +141,13 @@ Her modun bir de **TRANSITIVE** (geçişli) varyantı vardır. Normal mod yalnı
   <rect x="330" y="146" width="290" height="76" rx="10" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="346" y="168" font-size="12.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">NONE</text>
   <text x="346" y="190" font-size="10.5" fill="#1C3247" font-family="system-ui">hiç kontrol etmez</text>
-  <text x="346" y="210" font-size="10.5" fill="#8A2E2E" font-family="system-ui">sözleşme bozulabilir — riskli</text>
+  <text x="346" y="210" font-size="10.5" fill="#8A2E2E" font-family="system-ui">sözleşme bozulabilir: riskli</text>
 
   <text x="320" y="244" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Her modun tüm geçmişi kapsayan bir TRANSITIVE varyantı vardır.</text>
 </svg>
 ```
 
-Somut kural şudur: **BACKWARD modda yeni alan eklerken o alanın bir `default` (varsayılan) değeri olmalıdır.** Sebebi basittir. Eski kayıtlarda o alan fiziksel olarak yoktur. Yeni şemayla okurken bu boşluğu bir yerden doldurmak gerekir; varsayılan değer tam olarak bunu yapar. Varsayılansız zorunlu (`required`) bir alan eklerseniz eski veri okunamaz ve registry değişikliği reddeder.
+Somut kural şudur: **BACKWARD modda yeni alan eklerken o alanın bir `default` (varsayılan) değeri olmalıdır.** Sebebi basittir. Eski kayıtlarda o alan fiziksel olarak yoktur. Yeni şemayla okurken bu boşluğu bir yerden doldurmak gerekir; varsayılan değer tam olarak bunu yapar. Varsayılansız zorunlu (`required`) bir alan eklersen eski veri okunamaz ve registry değişikliği reddeder.
 
 Alan **silmek** BACKWARD uyumunu bozabilir, çünkü eski üretici o alanı hâlâ gönderiyor olabilir. Alan adını değiştirmek de risklidir; çünkü sistem bunu "sil ve ekle" gibi görür ve iki yönü birden etkiler. Buna karşılık alan adının büyük ya da küçük harfle başlaması uyumlulukla ilgili değildir.
 
@@ -155,9 +155,9 @@ Son konu **subject adlandırma stratejisidir**. Varsayılan olan **`TopicNameStr
 
 **`RecordNameStrategy`** ise subject adını kaydın tam nitelikli adından türetir. Böylece tek bir topic'te **birden çok kayıt tipi** akabilir ve her tip kendi uyumluluk geçmişine sahip olur. `TopicRecordNameStrategy` bu ikisini birleştirir. Strateji seçimi formattan bağımsızdır ve her ikisi de şemaları normal biçimde kaydeder.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Üretici şemayla ne yapar (kimliği gömer)? Avro, Protobuf ve JSON Schema arasındaki denge nedir? Çıplak deserializer neden bozulur (5 baytlık çerçeve)? BACKWARD neyi garanti eder ve dağıtım sırasını nasıl belirler? Yeni alan eklerken kural nedir (varsayılan değer)? `TopicNameStrategy` ile `RecordNameStrategy` arasındaki fark nedir?
+En sık karıştırılan noktalar şunlar: Üretici mesaja tam şemayı değil, yalnız şemanın kimliğini gömer. Avro, Protobuf ve JSON Schema aynı çıktıyı üretmez; aralarında boyut, okunabilirlik ve dil desteği dengesi vardır. Çıplak deserializer, baştaki 5 baytlık çerçeveyi veri sandığı için bozulur. BACKWARD, yeni şemanın eski veriyi okuyabilmesini garanti eder; bu yüzden önce tüketici güncellenir. Yeni alan eklerken varsayılan değer şarttır. `TopicNameStrategy` subject adını topic adından, `RecordNameStrategy` ise kaydın adından türetir.
 
 ### Tek cümlede
 
@@ -261,7 +261,7 @@ Yeni alanın bir default değeri olmalıdır; eski kayıtlardaki boşluk okunurk
 ## Doğru
 D
 ## Açıklama
-BACKWARD modda yeni şema eski veriyi okuyabilmelidir. Eski kayıtlarda yeni alan **fiziksel olarak yoktur**; yeni şema onları okurken o alanı bir yerden doldurmak zorundadır. Bu yüzden eklenen alanın bir **default** değeri olması şarttır — okuyucu eksik alanı default ile tamamlar ve BACKWARD korunur. Default'suz zorunlu (required) bir alan eklersen eski veri okunamaz ve uyumluluk kontrolü reddeder. Buna karşılık alan **silmek** BACKWARD'ı bozabilir (eski üretici silinen alanı hâlâ göndermek isteyebilir); yeniden adlandırma (rename) ise sil+ekle gibi davranıp iki yönden de risk taşır.
+BACKWARD modda yeni şema eski veriyi okuyabilmelidir. Eski kayıtlarda yeni alan **fiziksel olarak yoktur**; yeni şema onları okurken o alanı bir yerden doldurmak zorundadır. Bu yüzden eklenen alanın bir **default** değeri olması şarttır: okuyucu eksik alanı default ile tamamlar ve BACKWARD korunur. Default'suz zorunlu (required) bir alan eklersen eski veri okunamaz ve uyumluluk kontrolü reddeder. Buna karşılık alan **silmek** BACKWARD'ı bozabilir (eski üretici silinen alanı hâlâ göndermek isteyebilir); yeniden adlandırma (rename) ise sil+ekle gibi davranıp iki yönden de risk taşır.
 
 # kschema-6 | Orta
 ## Soru
@@ -281,4 +281,4 @@ BACKWARD modda yeni şema eski veriyi okuyabilmelidir. Eski kayıtlarda yeni ala
 ## Doğru
 A
 ## Açıklama
-**Subject**, registry'de bir şemanın sürüm geçmişinin tutulduğu isim alanıdır (namespace) ve uyumluluk kontrolleri subject bazında yapılır. **`TopicNameStrategy`** (varsayılan) subject'i topic adından türetir (ör. `<topic>-value`), yani bir topic tek bir şema ailesi taşır — homojen topic'ler için sadedir. **`RecordNameStrategy`** ise subject'i kaydın tam nitelikli adından (fully-qualified record name) türetir; böylece tek bir topic'te **birden çok farklı kayıt tipi** birlikte akabilir ve her tip kendi uyumluluk geçmişine sahip olur. Olay-güdümlü (event-driven), heterojen topic tasarımlarında ikincisi tercih edilir; `TopicRecordNameStrategy` ikisini birleştirir.
+**Subject**, registry'de bir şemanın sürüm geçmişinin tutulduğu isim alanıdır (namespace) ve uyumluluk kontrolleri subject bazında yapılır. **`TopicNameStrategy`** (varsayılan) subject'i topic adından türetir (ör. `<topic>-value`), yani bir topic tek bir şema ailesi taşır; homojen topic'ler için sadedir. **`RecordNameStrategy`** ise subject'i kaydın tam nitelikli adından (fully-qualified record name) türetir; böylece tek bir topic'te **birden çok farklı kayıt tipi** birlikte akabilir ve her tip kendi uyumluluk geçmişine sahip olur. Olay-güdümlü (event-driven), heterojen topic tasarımlarında ikincisi tercih edilir; `TopicRecordNameStrategy` ikisini birleştirir.

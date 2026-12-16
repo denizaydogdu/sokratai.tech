@@ -37,14 +37,14 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">KStream (olay) vs KTable (son durum) + changelog yedeği</text>
 
   <rect x="24" y="44" width="288" height="118" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="168" y="66" text-anchor="middle" font-size="13.5" font-weight="700" fill="#186399" font-family="system-ui">KStream — olay akışı (append)</text>
+  <text x="168" y="66" text-anchor="middle" font-size="13.5" font-weight="700" fill="#186399" font-family="system-ui">KStream: olay akışı (append)</text>
   <text x="168" y="88" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">(A, +10) (A, +20) (A, -5)</text>
   <text x="168" y="108" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">her kayıt bağımsız gerçek;</text>
   <text x="168" y="124" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">hiçbiri diğerini ezmez</text>
   <text x="168" y="146" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">3 olay = 3 kayıt kalır</text>
 
   <rect x="328" y="44" width="288" height="118" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="472" y="66" text-anchor="middle" font-size="13.5" font-weight="700" fill="#25804C" font-family="system-ui">KTable — changelog (upsert)</text>
+  <text x="472" y="66" text-anchor="middle" font-size="13.5" font-weight="700" fill="#25804C" font-family="system-ui">KTable: changelog (upsert)</text>
   <text x="472" y="88" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">(A, 10) (A, 30) (A, 25)</text>
   <text x="472" y="108" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">anahtar başına son değer;</text>
   <text x="472" y="124" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">null = silme (tombstone)</text>
@@ -52,7 +52,7 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
 
   <rect x="140" y="196" width="200" height="72" rx="10" fill="#ffffff" stroke="#1C3247" stroke-width="1.5"/>
   <text x="240" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1C3247" font-family="system-ui">State Store (RocksDB)</text>
-  <text x="240" y="242" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">yerel disk — kalıcı değil</text>
+  <text x="240" y="242" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">yerel disk: kalıcı değil</text>
   <text x="240" y="258" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">çökünce yeniden kurulur</text>
 
   <rect x="404" y="196" width="204" height="72" rx="10" fill="#186399" stroke="#1C3247" stroke-width="1.5"/>
@@ -83,7 +83,7 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
 <svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pencere türleri: tumbling çakışmaz, hopping çakışır, session hareketsizlik boşluğuna göre">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Pencere (window) türleri</text>
 
-  <text x="24" y="56" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Tumbling — sabit, çakışmayan, bitişik</text>
+  <text x="24" y="56" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Tumbling: sabit, çakışmayan, bitişik</text>
   <rect x="24" y="64" width="120" height="30" rx="5" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
   <rect x="148" y="64" width="120" height="30" rx="5" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
   <rect x="272" y="64" width="120" height="30" rx="5" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
@@ -92,7 +92,7 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
   <text x="332" y="84" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">10–15 dk</text>
   <text x="410" y="84" font-size="10.5" fill="#5D7789" font-family="system-ui">adım = boyut</text>
 
-  <text x="24" y="128" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">Hopping — çakışır (adım &lt; boyut)</text>
+  <text x="24" y="128" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">Hopping: çakışır (adım &lt; boyut)</text>
   <rect x="24" y="136" width="150" height="26" rx="5" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.3"/>
   <rect x="84" y="166" width="150" height="26" rx="5" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.3"/>
   <rect x="144" y="136" width="150" height="26" rx="5" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.3"/>
@@ -100,7 +100,7 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
   <text x="159" y="184" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">2–7 dk</text>
   <text x="410" y="158" font-size="10.5" fill="#5D7789" font-family="system-ui">bir olay çok pencerede</text>
 
-  <text x="24" y="226" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Session — hareketsizlik boşluğuna göre</text>
+  <text x="24" y="226" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Session: hareketsizlik boşluğuna göre</text>
   <rect x="24" y="234" width="90" height="28" rx="5" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
   <rect x="150" y="234" width="170" height="28" rx="5" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
   <text x="69" y="253" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">oturum A</text>
@@ -147,9 +147,9 @@ Diğer iki seçenek yanıltır. **İşleme zamanı (processing time)** olayı ya
 
 **ksqlDB** bunların üzerine oturan bir **SQL soyutlamasıdır**. Kod yazmadan akış işleme yapmanızı sağlar. Ancak karmaşık ve özel mantık gerektiğinde yine Streams DSL'ine veya Processor API'ye inilir. ksqlDB bir gösterge paneli (dashboard) aracı değildir ve Streams'in tümüyle yerine de geçmez.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-KStream mı KTable mı seçilir; ölçüt nedir (olay mı, güncelleme mi)? Durum deposu çöktüğünde kurtarma nasıl olur (changelog'un yeniden oynatılması)? Tumbling, hopping ve session pencerelerinin farkı nedir? Join'de neden `null` döner (eş-bölümleme) ve GlobalKTable'ın farkı nedir? Olay zamanı ile işleme zamanı arasındaki fark nedir? Streams'in düz tüketiciye üstünlüğü nedir ve ksqlDB nereye oturur?
+Bu konuda en sık karıştırılan noktalar şunlardır: KStream ile KTable arasındaki seçim ve ölçütü (olay mı, güncelleme mi); durum deposu çöktüğünde kurtarmanın nasıl işlediği (changelog'un yeniden oynatılması); tumbling, hopping ve session pencerelerinin farkı; join'in neden `null` döndürdüğü (eş-bölümleme) ve GlobalKTable'ın farkı; olay zamanı ile işleme zamanı arasındaki fark; Streams'in düz tüketiciye üstünlüğü ve ksqlDB'nin nereye oturduğu.
 
 ### Tek cümlede
 
@@ -213,7 +213,7 @@ Oturum penceresi (session window)
 ## Doğru
 B
 ## Açıklama
-**Tumbling window** (yuvarlanan pencere), sabit boyutlu, **çakışmayan** ve bitişik zaman bloklarıdır — "her 5 dakikalık dilim" tam olarak budur; adım (advance) = pencere boyutu. **Hopping window** (C) ilerleme adımı pencere boyutundan küçük olabildiği için **çakışır** (bir olay birden çok pencereye girer). **Sliding window** (A) olay çiftleri arasındaki zaman farkına göre tanımlanır (join/aggregate'te). **Session window** (D) sabit değildir; belirlenen **hareketsizlik boşluğu** (inactivity gap) aşılana dek büyür, kullanıcı oturumlarını modellemek için idealdir. Pencereli toplamalarda geç gelen olaylar için ayrıca bir **grace period** (erteleme payı) tanımlanır.
+**Tumbling window** (yuvarlanan pencere), sabit boyutlu, **çakışmayan** ve bitişik zaman bloklarıdır: "her 5 dakikalık dilim" tam olarak budur; adım (advance) = pencere boyutu. **Hopping window** (C) ilerleme adımı pencere boyutundan küçük olabildiği için **çakışır** (bir olay birden çok pencereye girer). **Sliding window** (A) olay çiftleri arasındaki zaman farkına göre tanımlanır (join/aggregate'te). **Session window** (D) sabit değildir; belirlenen **hareketsizlik boşluğu** (inactivity gap) aşılana dek büyür, kullanıcı oturumlarını modellemek için idealdir. Pencereli toplamalarda geç gelen olaylar için ayrıca bir **grace period** (erteleme payı) tanımlanır.
 
 # kstream-4 | İleri
 ## Soru
@@ -233,7 +233,7 @@ KTable join eş-bölümleme (co-partitioning) ister; GlobalKTable tam kopya tutt
 ## Doğru
 D
 ## Açıklama
-**KStream–KTable** join'i **eş-bölümleme** (co-partitioning) şartına tabidir: iki tarafın **aynı sayıda bölüme** sahip olması ve **aynı anahtarla** bölümlenmesi gerekir; aksi halde eşleşen anahtarlar farklı bölümlere düşer ve aynı görev (task) onları hiç bir araya getiremez → çoğu eşleşme **null**. Çözüm ya tarafları aynı anahtarla yeniden bölümlemek (`repartition`/`selectKey`) ya da bölüm sayılarını hizalamaktır. **GlobalKTable**, tablonun **tam kopyasını her örnekte** tuttuğu için co-partitioning **gerektirmez** ve join anahtarı KStream anahtarından farklı olabilir (bir `KeyValueMapper` ile seçilir) — küçük, sık okunan referans/lookup tabloları için idealdir. Bedeli: her örnekte tüm veriyi tutmanın bellek maliyeti.
+**KStream–KTable** join'i **eş-bölümleme** (co-partitioning) şartına tabidir: iki tarafın **aynı sayıda bölüme** sahip olması ve **aynı anahtarla** bölümlenmesi gerekir; aksi halde eşleşen anahtarlar farklı bölümlere düşer ve aynı görev (task) onları hiç bir araya getiremez → çoğu eşleşme **null**. Çözüm ya tarafları aynı anahtarla yeniden bölümlemek (`repartition`/`selectKey`) ya da bölüm sayılarını hizalamaktır. **GlobalKTable**, tablonun **tam kopyasını her örnekte** tuttuğu için co-partitioning **gerektirmez** ve join anahtarı KStream anahtarından farklı olabilir (bir `KeyValueMapper` ile seçilir). Küçük, sık okunan referans/lookup tabloları için idealdir. Bedeli: her örnekte tüm veriyi tutmanın bellek maliyeti.
 
 # kstream-5 | İleri
 ## Soru
@@ -253,7 +253,7 @@ Zaman anlayışının hiçbir önemi yoktur; Kafka Streams tüm pencereleri sist
 ## Doğru
 C
 ## Açıklama
-Pencerelemenin doğru olması için **olay zamanı** (event time) gerekir: olayın **gerçekleştiği** an (12:00:00), işlendiği an değil. Kafka Streams varsayılan olarak kaydın zaman damgasını bir **`TimestampExtractor`** ile okur; damga payload'a gömülüyse özel bir extractor ile onu çıkarırsınız. Böylece olay, işleme 10 saniye gecikse bile **12:00:00** penceresine düşer. **Processing time** (A) olayı yanlış/sonraki pencereye koyar, **ingestion time** (B) broker yazım anını yansıtır — ikisi de gerçek olay anını kaçırır. Geç gelen olayların kapanmış pencerelere dahil edilebilmesi için ayrıca bir **grace period** (erteleme payı) tanımlanır; bu süre dolduktan sonra gelenler düşürülür.
+Pencerelemenin doğru olması için **olay zamanı** (event time) gerekir: olayın **gerçekleştiği** an (12:00:00), işlendiği an değil. Kafka Streams varsayılan olarak kaydın zaman damgasını bir **`TimestampExtractor`** ile okur; damga payload'a gömülüyse özel bir extractor ile onu çıkarırsınız. Böylece olay, işleme 10 saniye gecikse bile **12:00:00** penceresine düşer. **Processing time** (A) olayı yanlış/sonraki pencereye koyar, **ingestion time** (B) broker yazım anını yansıtır; ikisi de gerçek olay anını kaçırır. Geç gelen olayların kapanmış pencerelere dahil edilebilmesi için ayrıca bir **grace period** (erteleme payı) tanımlanır; bu süre dolduktan sonra gelenler düşürülür.
 
 # kstream-6 | Orta
 ## Soru
@@ -266,11 +266,11 @@ Kafka Streams ayrı bir işlem kümesi (cluster) gerektirir ve tek avantajı dah
 🤖 Streams ayrı küme gerektirmez (uygulama içi kütüphanedir) ve avantajı ağ hızı değil durum/DSL/EOS'tur; ksqlDB dashboard aracı değildir.
 ## C
 Düz consumer/producer da state store, changelog ve exactly-once'ı otomatik sağladığı için Kafka Streams'in hiçbir ek faydası yoktur
-🤖 Düz consumer bunları otomatik vermez; durumu, changelog'u ve EOS koordinasyonunu elle kurmak gerekir — Streams'in faydası tam buradadır.
+🤖 Düz consumer bunları otomatik vermez; durumu, changelog'u ve EOS koordinasyonunu elle kurmak gerekir. Streams'in faydası tam buradadır.
 ## D
 ksqlDB, Kafka Streams'in yerini tümüyle alır ve karmaşık özel işlemler dahil her senaryoda onun yerine kullanılmalıdır
 🤖 ksqlDB Streams üzerine kuruludur ama karmaşık/özel mantıkta Streams (veya Processor API) hâlâ gerekir; tümüyle ikame etmez.
 ## Doğru
 A
 ## Açıklama
-**Kafka Streams**'in düz consumer/producer'a üstünlüğü, dağıtık akış işlemenin zor kısımlarını **hazır** vermesidir: yerel **durum yönetimi** (RocksDB state store + otomatik changelog yedeği), pencereleme/join/aggregate için yüksek seviyeli **DSL**, ve **tam-bir-kez** (exactly-once, EOS v2) işleme garantisi. Bunları düz consumer ile elle kurmak (offset+durum+üretim atomikliğini koordine etmek) hataya çok açıktır. Kafka Streams ayrı bir küme değildir; uygulamanızın içinde çalışan bir kütüphanedir. **ksqlDB** bu yeteneklerin üzerine oturan bir **SQL soyutlamasıdır**: `CREATE STREAM/TABLE ... SELECT ...` ile kod yazmadan, operasyonel olarak daha kolay akış işleme sağlar — ama gerçekten karmaşık, özel mantık gerektiğinde yine Kafka Streams DSL veya alt seviye Processor API'ye inilir.
+**Kafka Streams**'in düz consumer/producer'a üstünlüğü, dağıtık akış işlemenin zor kısımlarını **hazır** vermesidir: yerel **durum yönetimi** (RocksDB state store + otomatik changelog yedeği), pencereleme/join/aggregate için yüksek seviyeli **DSL**, ve **tam-bir-kez** (exactly-once, EOS v2) işleme garantisi. Bunları düz consumer ile elle kurmak (offset+durum+üretim atomikliğini koordine etmek) hataya çok açıktır. Kafka Streams ayrı bir küme değildir; uygulamanızın içinde çalışan bir kütüphanedir. **ksqlDB** bu yeteneklerin üzerine oturan bir **SQL soyutlamasıdır**: `CREATE STREAM/TABLE ... SELECT ...` ile kod yazmadan, operasyonel olarak daha kolay akış işleme sağlar. Ama gerçekten karmaşık, özel mantık gerektiğinde yine Kafka Streams DSL veya alt seviye Processor API'ye inilir.

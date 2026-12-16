@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Bir lokanta düşün. Başlangıçta tek bir mutfak var: aşçılar aynı odada, birbirine "tabak hazır!" diye seslenir, dolap ortaktır. İş büyüyünce iki yol çıkar: ya aynı mutfağı daha düzenli hale getirirsin, ya da yemeği ayrı binalardaki küçük mutfaklara bölüp aralarında telefonla konuşturursun. İkinci yol ekipleri birbirinden bağımsız kılar; ama artık her "tabak hazır!" bir telefon görüşmesidir — hat meşgul olabilir, karşı taraf açmayabilir, konuşma zaman alır. Yazılımda bu iki yolun adı **monolit** ve **mikroservistir**. Bu konu, hangisinin ne zaman doğru olduğunu ve ikincisinin faturasının tam olarak ne olduğunu anlatır.
+Bir lokanta düşün. Başlangıçta tek bir mutfak var: aşçılar aynı odada, birbirine "tabak hazır!" diye seslenir, dolap ortaktır. İş büyüyünce iki yol çıkar: ya aynı mutfağı daha düzenli hale getirirsin, ya da yemeği ayrı binalardaki küçük mutfaklara bölüp aralarında telefonla konuşturursun. İkinci yol ekipleri birbirinden bağımsız kılar; ama artık her "tabak hazır!" bir telefon görüşmesidir: hat meşgul olabilir, karşı taraf açmayabilir, konuşma zaman alır. Yazılımda bu iki yolun adı **monolit** ve **mikroservistir**. Bu konu, hangisinin ne zaman doğru olduğunu ve ikincisinin faturasının tam olarak ne olduğunu anlatır.
 
 ### Temel kavramlar
 
@@ -71,7 +71,7 @@ Mikroservise bölünce **aynı çağrı ağ üzerinden** yapılır. Kazanç aç�
 
 Bölmenin en sinsi hatası **senkron zincir** kurmaktır: A çağırır B'yi, B çağırır C'yi, C çağırır D'yi ve hepsi yanıtı bekler. Burada iki matematik birden aleyhine işler.
 
-Birincisi, **gecikmeler toplanır** — en yavaşa eşitlenmez. A'nın toplam süresi B, C ve D'nin sürelerinin toplamını içerir. İkincisi, **kullanılabilirlikler çarpılır**. Her biri %99,9 ise zincirin tamamı 0,999⁴ ≈ %99,6'ya iner. Üstelik tek bir halka düşerse tüm istek başarısız olur; arıza zincir boyunca yayılır, buna **zincirleme çöküş (cascading failure)** denir.
+Birincisi, **gecikmeler toplanır**, en yavaşa eşitlenmez. A'nın toplam süresi B, C ve D'nin sürelerinin toplamını içerir. İkincisi, **kullanılabilirlikler çarpılır**. Her biri %99,9 ise zincirin tamamı 0,999⁴ ≈ %99,6'ya iner. Üstelik tek bir halka düşerse tüm istek başarısız olur; arıza zincir boyunca yayılır, buna **zincirleme çöküş (cascading failure)** denir.
 
 Panzehir dörttür: eşzamansız (asenkron) olay tabanlı iletişim, **zaman aşımı (timeout)**, **devre kesici (circuit breaker)** ve zinciri düzleştirmek.
 
@@ -139,15 +139,15 @@ Dağıtık işlem (2PC/XA) teoride mümkündür. Ama kilit tutar, ölçeklenmez 
 
 Yerine **Saga (adım adım telafili işlem zinciri)** kullanılır. Akış bir dizi **yerel işleme** bölünür. Bir adım başarısız olursa, önceki adımların etkisini geri alan **telafi işlemleri (compensating transactions)** çalıştırılır. Sonuç **nihai tutarlılıktır (eventual consistency)**: anlık değildir, ama iş kurallarını koruyarak zamanla doğru duruma yakınsar. Saga iki biçimde kurulur: **koreografi** (servisler birbirini olaylarla tetikler) veya **orkestrasyon** (adımları merkezî bir koordinatör yönetir).
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **En temel takas**: yerel çağrı → ağ çağrısı. Buna değecek somut bir fayda yoksa bölme.
+- **En temel takas**: yerel çağrı ağ çağrısına dönüşür. Buna değecek somut bir fayda yoksa bölme.
 - **Sayılar**: 0,999⁴ ≈ %99,6; senkron zincirde gecikmeler toplanır, kullanılabilirlikler çarpılır.
-- **Conway Yasası**: tam ifadesi ve mikroservis kararına etkisi; Ters Conway Manevrası.
+- **Conway Yasası**: en sık karıştırılan nokta, yasanın teknik değil örgütsel bir gözlem olmasıdır. Mimari sınırlar er ya da geç ekip sınırlarına oturur; Ters Conway Manevrası bunu bilerek kullanır.
 - **Distributed monolith**: servislere bölünmüş ama sıkı bağlı; belirtileri paylaşılan veritabanı, senkron zincirler, birlikte dağıtım zorunluluğu (lock-step deployment). Monolitin tüm bağımlılığı + ağın tüm maliyeti = her iki dünyanın en kötüsü.
-- **Meşru gerekçeler**: bağımsız ölçeklenme, bağımsız dağıtan çok ekip, teknoloji/hata izolasyonu. Meşru olmayanlar: moda, CV, "yeni proje olduğu için", tek geliştirici.
-- **Tutarlılık**: 2PC neden varsayılan değil, Saga ve telafi işlemleri nasıl çalışır.
-- **Tuzak sorusu**: "Mikroservis daha hızlı mıdır?" Hayır — ağ eklendiği için tek istek genelde yavaşlar; kazanç bağımsız ölçek ve bağımsız dağıtımdır.
+- **Meşru gerekçeler**: bağımsız ölçeklenme, bağımsız dağıtan çok ekip, teknoloji/hata izolasyonu. Meşru olmayanlar: moda, "yeni teknolojiyi deneyelim" isteği, "yeni proje olduğu için", tek geliştirici.
+- **Tutarlılık**: 2PC kilit tuttuğu ve ölçeklenmediği için varsayılan değildir; yerine Saga ve telafi işlemleri kullanılır.
+- **Sık yanılgı**: "Mikroservis daha hızlıdır." Hayır. Ağ eklendiği için tek istek genelde yavaşlar; kazanç bağımsız ölçek ve bağımsız dağıtımdır.
 
 ### Tek cümlede
 
@@ -171,7 +171,7 @@ Veri sahipliği: her servis ortak tek bir veritabanına yazmak zorunda kalır
 ## Doğru
 A
 ## Açıklama
-Monolitte modüller aynı süreçte olduğu için aralarındaki iletişim **yerel fonksiyon çağrısıdır** — nanosaniyeler sürer, yolda kaybolmaz, tip güvenlidir. Mikroservise bölünce bu iletişim **ağ çağrısına** dönüşür: gecikme (latency) milisaniyelere çıkar, karşı taraf yavaşlayabilir veya düşebilir (kısmi hata / partial failure), veri serileştirilip (JSON/Protobuf) tekrar çözülmelidir. "Dağıtık hesaplamanın yanılgıları" (fallacies of distributed computing) tam da bunu anlatır: ağ güvenilir değildir, gecikme sıfır değildir. Diğer şıklar yanlış yönü gösterir: bellek azalmaz, her servis kendi çalışma zamanını taşıdığı için artar; derleme ortadan kalkmaz, servis başına çoğalır; ortak veritabanı ise mikroservisin kuralı değil, kaçındığı desendir. Bu yüzden bölme kararı, ağ maliyetini kaldıracak somut bir fayda gerektirir.
+Monolitte modüller aynı süreçte olduğu için aralarındaki iletişim **yerel fonksiyon çağrısıdır**: nanosaniyeler sürer, yolda kaybolmaz, tip güvenlidir. Mikroservise bölünce bu iletişim **ağ çağrısına** dönüşür: gecikme (latency) milisaniyelere çıkar, karşı taraf yavaşlayabilir veya düşebilir (kısmi hata / partial failure), veri serileştirilip (JSON/Protobuf) tekrar çözülmelidir. "Dağıtık hesaplamanın yanılgıları" (fallacies of distributed computing) tam da bunu anlatır: ağ güvenilir değildir, gecikme sıfır değildir. Diğer şıklar yanlış yönü gösterir: bellek azalmaz, her servis kendi çalışma zamanını taşıdığı için artar; derleme ortadan kalkmaz, servis başına çoğalır; ortak veritabanı ise mikroservisin kuralı değil, kaçındığı desendir. Bu yüzden bölme kararı, ağ maliyetini kaldıracak somut bir fayda gerektirir.
 
 # mono-2 | Temel
 ## Soru
@@ -191,7 +191,7 @@ Bir yazılım eskidikçe hata oranı artar, bu yüzden düzenli olarak yeniden y
 ## Doğru
 B
 ## Açıklama
-**Conway Yasası** (1967): *"Bir sistem tasarlayan örgütler, kaçınılmaz olarak kendi iletişim yapılarının kopyası olan tasarımlar üretir."* Bunun mikroservis kararına doğrudan etkisi vardır: mimari sınırlar er ya da geç **ekip sınırlarına** oturur. Dolayısıyla mikroservisin asıl kazancı teknik değil **örgütseldir** — bağımsız dağıtım yapabilen bağımsız ekiplerin paralel çalışabilmesi. Tek ekip çok sayıda servis işletiyorsa mimari örgüte uymaz; tüm dağıtık maliyet ödenir ama örgütsel fayda alınmaz. Yasa sayısal bir oran (A) vermez, performans hakkında (C) bir iddia içermez ve kod yaşlanmasıyla (D) ilgili değildir. Modern uygulamada "Ters Conway Manevrası" (Inverse Conway Maneuver) ile önce istenen mimariye uygun ekipler kurulur, mimarinin o yapıyı izlemesi beklenir.
+**Conway Yasası** (1967): *"Bir sistem tasarlayan örgütler, kaçınılmaz olarak kendi iletişim yapılarının kopyası olan tasarımlar üretir."* Bunun mikroservis kararına doğrudan etkisi vardır: mimari sınırlar er ya da geç **ekip sınırlarına** oturur. Dolayısıyla mikroservisin asıl kazancı teknik değil **örgütseldir**: bağımsız dağıtım yapabilen bağımsız ekiplerin paralel çalışabilmesi. Tek ekip çok sayıda servis işletiyorsa mimari örgüte uymaz; tüm dağıtık maliyet ödenir ama örgütsel fayda alınmaz. Yasa sayısal bir oran (A) vermez, performans hakkında (C) bir iddia içermez ve kod yaşlanmasıyla (D) ilgili değildir. Modern uygulamada "Ters Conway Manevrası" (Inverse Conway Maneuver) ile önce istenen mimariye uygun ekipler kurulur, mimarinin o yapıyı izlemesi beklenir.
 
 # mono-3 | Orta
 ## Soru
@@ -211,7 +211,7 @@ Zincirin toplam gecikmesi en yavaş servisin gecikmesine eşit kalır ve bu öl�
 ## Doğru
 C
 ## Açıklama
-Senkron çağrı zincirinde **kullanılabilirlik çarpılır**: her servis %99,9 uptime'a sahipse, 4'lü zincirin toplam kullanılabilirliği 0,999⁴ ≈ %99,6'ya düşer. **Gecikmeler ise toplanır** — A'nın yanıt süresi B+C+D'nin toplamını içerir, D'nin (en yavaşın) süresine eşitlenmez. Dahası, zincirin herhangi bir halkası düşerse tüm istek başarısız olur ve **kaskad hatalar** (cascading failures) oluşur. Bu aslında bir **distributed monolith** işaretidir: servisler fiziksel olarak ayrı ama senkron olarak sıkı bağlıdır. Çözüm yönü: asenkron/olay tabanlı mesajlaşma, zaman aşımı + **devre kesici** (circuit breaker), ve zinciri düzleştirip bağımlılık sayısını azaltmaktır.
+Senkron çağrı zincirinde **kullanılabilirlik çarpılır**: her servis %99,9 uptime'a sahipse, 4'lü zincirin toplam kullanılabilirliği 0,999⁴ ≈ %99,6'ya düşer. **Gecikmeler ise toplanır**: A'nın yanıt süresi B+C+D'nin toplamını içerir, D'nin (en yavaşın) süresine eşitlenmez. Dahası, zincirin herhangi bir halkası düşerse tüm istek başarısız olur ve **kaskad hatalar** (cascading failures) oluşur. Bu aslında bir **distributed monolith** işaretidir: servisler fiziksel olarak ayrı ama senkron olarak sıkı bağlıdır. Çözüm yönü: asenkron/olay tabanlı mesajlaşma, zaman aşımı + **devre kesici** (circuit breaker), ve zinciri düzleştirip bağımlılık sayısını azaltmaktır.
 
 # mono-4 | Orta
 ## Soru
@@ -227,11 +227,11 @@ Her servisin bağımsız dağıtıldığı, asenkron haberleşen olgun bir mikro
 🤖 Aynı makinede çalışmak sorun değildir; belirleyici olan bağımsız dağıtılıp dağıtılamadıklarıdır.
 ## D
 Servislere bölünmüş ama sıkı bağlı olduğundan hepsinin birlikte dağıtılması gereken yapı
-🤖 Doğru: fiziksel olarak ayrı, mantıksal olarak bağlı — bağımsız dağıtım imkânsızdır.
+🤖 Doğru: fiziksel olarak ayrı, mantıksal olarak bağlı; bağımsız dağıtım imkânsızdır.
 ## Doğru
 D
 ## Açıklama
-**Distributed monolith**, mikroservise geçişin en pahalı başarısızlığıdır: sistem servislere **fiziksel olarak** bölünmüştür ama **mantıksal olarak** hâlâ sıkı bağlıdır (tight coupling). Belirtileri: paylaşılan veritabanı veya ortak tablolar, senkron çağrı zincirleri, bir servisin API değişikliğinin diğerlerini kırması ve servislerin **birlikte dağıtılmak** zorunda olması (lock-step deployment). Belirleyici ölçüt bu son maddedir — servislerin aynı makinede çalışması (C) tek başına sorun değildir, bağımsız dağıtılamamaları sorundur. Sonuç: monolitin tüm bağımlılık sıkıntısı korunur, üstüne ağ gecikmesi, kısmi hata ve operasyonel yük eklenir — "her iki dünyanın en kötüsü". Kaçınmak için: gerçek veri sahipliği (database-per-service), asenkron/olay tabanlı iletişim ve geriye uyumlu (backward-compatible) API sözleşmeleri gerekir.
+**Distributed monolith**, mikroservise geçişin en pahalı başarısızlığıdır: sistem servislere **fiziksel olarak** bölünmüştür ama **mantıksal olarak** hâlâ sıkı bağlıdır (tight coupling). Belirtileri: paylaşılan veritabanı veya ortak tablolar, senkron çağrı zincirleri, bir servisin API değişikliğinin diğerlerini kırması ve servislerin **birlikte dağıtılmak** zorunda olması (lock-step deployment). Belirleyici ölçüt bu son maddedir: servislerin aynı makinede çalışması (C) tek başına sorun değildir, bağımsız dağıtılamamaları sorundur. Sonuç: monolitin tüm bağımlılık sıkıntısı korunur, üstüne ağ gecikmesi, kısmi hata ve operasyonel yük eklenir. Ortaya "her iki dünyanın en kötüsü" çıkar. Kaçınmak için: gerçek veri sahipliği (database-per-service), asenkron/olay tabanlı iletişim ve geriye uyumlu (backward-compatible) API sözleşmeleri gerekir.
 
 # mono-5 | İleri
 ## Soru
@@ -251,7 +251,7 @@ Tek geliştiricinin yazıp işlettiği, kod tabanını küçük parçalarda tutm
 ## Doğru
 A
 ## Açıklama
-Mikroservisin dağıtık maliyeti (ağ, tutarlılık, operasyon) ancak **somut bir kısıt** onu zorunlu kılınca değer üretir. Meşru gerekçeler: (1) **bağımsız ölçeklenme** — bir bileşen (ör. ödeme, arama) diğerlerinden farklı oranda ölçeklenmeli; (2) **örgütsel ölçek** — çok sayıda ekip birbirini beklemeden bağımsız dağıtabilmeli (Conway); (3) **teknoloji/dayanıklılık izolasyonu** — bir bileşenin farklı bir çalışma zamanı veya hata izolasyonu gerektirmesi. B "modaya uyma", C "erken optimizasyon" (sistem hakkında en az bilginin olduğu anda sınır çizme) ve D "gereksiz operasyon yükü" tuzaklarıdır; kodu küçük parçalarda tutmak isteniyorsa doğru araç mikroservis değil, modüler monolittir. Genel bilgelik: **"monolitle başla, ihtiyaç kanıtlanınca parçala"** (start with a monolith).
+Mikroservisin dağıtık maliyeti (ağ, tutarlılık, operasyon) ancak **somut bir kısıt** onu zorunlu kılınca değer üretir. Meşru gerekçeler: (1) **bağımsız ölçeklenme**: bir bileşen (ör. ödeme, arama) diğerlerinden farklı oranda ölçeklenmeli; (2) **örgütsel ölçek**: çok sayıda ekip birbirini beklemeden bağımsız dağıtabilmeli (Conway); (3) **teknoloji/dayanıklılık izolasyonu**: bir bileşenin farklı bir çalışma zamanı veya hata izolasyonu gerektirmesi. B "modaya uyma", C "erken optimizasyon" (sistem hakkında en az bilginin olduğu anda sınır çizme) ve D "gereksiz operasyon yükü" tuzaklarıdır; kodu küçük parçalarda tutmak isteniyorsa doğru araç mikroservis değil, modüler monolittir. Genel bilgelik: **"monolitle başla, ihtiyaç kanıtlanınca parçala"** (start with a monolith).
 
 # mono-6 | İleri
 ## Soru
@@ -271,4 +271,4 @@ Tüm servisler tek bir paylaşılan veritabanına yazarak tutarlılığı garant
 ## Doğru
 B
 ## Açıklama
-Database-per-service, tek veritabanının **ACID** garantisini ortadan kaldırır; iki servisi kapsayan işlem artık tek transaction'a sığmaz. Klasik çözüm dağıtık transaction (2PC/XA) olabilirdi ama 2PC **kilit tutar, ölçeklenmez ve koordinatör arızasında bloke olur** — bu yüzden modern mikroserviste genelde kaçınılır. Yerine **Saga deseni** kullanılır: iş akışı bir dizi **yerel transaction**'a bölünür; her servis kendi adımını commit eder, bir adım başarısız olursa önceki adımları geri alan **telafi işlemleri** (compensating transactions) çalışır. Sonuç **nihai tutarlılıktır** (eventual consistency) — anlık değil ama iş kurallarını koruyarak yakınsayan tutarlılık; bu, tutarsızlığı görmezden gelmekle (C) aynı şey değildir. Saga iki biçimde kurgulanır: koreografi (olaylarla) veya orkestrasyon (merkezi koordinatör). Paylaşılan veritabanı (D) sorunu "çözer" gibi görünse de mimarinin temel ilkesini bozar.
+Database-per-service, tek veritabanının **ACID** garantisini ortadan kaldırır; iki servisi kapsayan işlem artık tek transaction'a sığmaz. Klasik çözüm dağıtık transaction (2PC/XA) olabilirdi ama 2PC **kilit tutar, ölçeklenmez ve koordinatör arızasında bloke olur**; bu yüzden modern mikroserviste genelde kaçınılır. Yerine **Saga deseni** kullanılır: iş akışı bir dizi **yerel transaction**'a bölünür; her servis kendi adımını commit eder, bir adım başarısız olursa önceki adımları geri alan **telafi işlemleri** (compensating transactions) çalışır. Sonuç **nihai tutarlılıktır** (eventual consistency): anlık değil ama iş kurallarını koruyarak yakınsayan tutarlılık; bu, tutarsızlığı görmezden gelmekle (C) aynı şey değildir. Saga iki biçimde kurgulanır: koreografi (olaylarla) veya orkestrasyon (merkezi koordinatör). Paylaşılan veritabanı (D) sorunu "çözer" gibi görünse de mimarinin temel ilkesini bozar.

@@ -33,7 +33,7 @@ Büyük bir evi düşün. Odaları duvarlarla ayırmak (mutfak, yatak odası, ba
 
 Ana fikir iki kavramı ayırmaktır: **modülerlik** (kodun mantıksal sınırlara bölünmesi) ile **dağıtım** (kodun ayrı süreçlere fiziksel dağıtılması) **aynı şey değildir**. Modülerlik ucuzdur ve her zaman iyidir: net sınırlar, açık arayüz, gizli iç yapı. Dağıtım pahalıdır (ağ gecikmesi, dağıtık tutarlılık, operasyon) ve yalnız ölçek/ekip baskısı zorlayınca değer üretir.
 
-Modüler monolit tek süreçte çalışır. Ama modüller yalnız birbirlerinin **açık arayüzü** üzerinden konuşur; iç sınıflara erişim yasaktır. Böylece monolitin ucuz yanları korunur: yerel fonksiyon çağrısı, tek veritabanında ACID **işlem (transaction)**, tek dağıtım ve kolay hata ayıklama. Üstüne mikroservisin en değerli yanı — **net sınırlar** — bedavaya gelir.
+Modüler monolit tek süreçte çalışır. Ama modüller yalnız birbirlerinin **açık arayüzü** üzerinden konuşur; iç sınıflara erişim yasaktır. Böylece monolitin ucuz yanları korunur: yerel fonksiyon çağrısı, tek veritabanında ACID **işlem (transaction)**, tek dağıtım ve kolay hata ayıklama. Üstüne mikroservisin en değerli yanı olan **net sınırlar** da bedavaya gelir.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modüler monolit: tek süreç, katı iç sınırlar">
@@ -140,7 +140,7 @@ Aynı sınır bir **servis sınırına** dönüşmüşse pahalıdır. Veri iki a
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Modülerlik ≠ dağıtım**: modülerliği bugün al, dağıtımı erteleyebildiğin kadar ertele.
 - **Modüler monolit vs klasik monolit**: ikisi de tek süreç, tek dağıtım birimi; fark iç sınırların katılığı ve arayüz disiplini. Ayrı repo/ayrı CI ya da modül başına veritabanı şartı yoktur.
@@ -149,11 +149,11 @@ Aynı sınır bir **servis sınırına** dönüşmüşse pahalıdır. Veri iki a
 - **Neden test?** İnsan disiplini ve kod incelemesi ölçeklenmez; kural CI'da kırılmıyorsa er ya da geç ihlal edilir.
 - **Maliyet asimetrisi**: modül içi sınır ucuz taşınır, servis sınırı ağ + ayrı veritabanı + sözleşme yüzünden pahalı taşınır.
 - **Olay tabanlı bağlaşım**: derleme-zamanı bağımlılığını keser, çıkarmayı ucuzlatır; ama teslim garantisi ayrı bir iştir.
-- **Tuzak**: "Modüler monolit mikroservisin ucuz taklidi mi?" Hayır — farklı bir takas noktasıdır; sınır kalitesini korur, dağıtım maliyetini ödemez.
+- **Tuzak**: "Modüler monolit mikroservisin ucuz taklidi mi?" Hayır. Farklı bir ödünleşim (trade-off) noktasıdır; sınır kalitesini korur, dağıtım maliyetini ödemez.
 
 ### Tek cümlede
 
-Modüler monolit, mikroservisin en değerli parçasını — net sınırları — tek dağıtım birimi içinde kazanmaktır; bunu otomatik testlerle zorlayarak yapar. Dağıtımın ağ, tutarlılık ve operasyon faturasını ise gerçekten gerekene kadar erteler.
+Modüler monolit, mikroservisin en değerli parçasını (net sınırları) tek dağıtım birimi içinde kazanmaktır; bunu otomatik testlerle zorlayarak yapar. Dağıtımın ağ, tutarlılık ve operasyon faturasını ise gerçekten gerekene kadar erteler.
 
 # modmono-1 | Temel
 ## Soru
@@ -166,14 +166,14 @@ Modüler monolit her modül için ayrı bir veritabanı ve ayrı şema kullanmak
 🤖 Modüler monolit genelde tek veritabanı kullanır; ayrım fiziksel değil mantıksaldır.
 ## C
 Tek süreçte kalır ama modüller katı sınırlıdır; yalnız açık arayüzden konuşurlar
-🤖 Doğru: fark iç yapıdadır — net modül sınırları ve gizlenmiş iç yapı, tek dağıtım biriminde.
+🤖 Doğru: fark iç yapıdadır: net modül sınırları ve gizlenmiş iç yapı, tek dağıtım biriminde.
 ## D
 Modüler monolitte her modülün ayrı kod deposu ve ayrı dağıtım hattı bulunur
 🤖 Ayrı repo/hat şartı yoktur; modüler monolit tek depo ve tek dağıtım hattıyla çalışır.
 ## Doğru
 C
 ## Açıklama
-Her iki mimari de **tek süreçte, tek dağıtım birimi** olarak çalışır — dağıtım açısından aynıdırlar; ayrı repo, ayrı hat (D) ya da modül başına veritabanı (B) gerektirmezler. Fark **içeridedir**: klasik monolit katmanlıdır (controller/service/repository) ama iş alanları birbirine sızabilir; herhangi bir sınıf başka bir alanın iç sınıfını çağırabilir ve zamanla "büyük çamur topu" oluşur. **Modüler monolit** ise iş alanlarını **modüllere** ayırır; her modülün bir **açık arayüzü** (public API) ve gizlenmiş bir iç yapısı vardır, modüller yalnız bu arayüz üzerinden haberleşir. Böylece kodun anlaşılırlığı, bağımsız evrimi ve gerektiğinde çıkarılabilirliği (extractability) monolitin basitliğinden ödün vermeden kazanılır.
+Her iki mimari de **tek süreçte, tek dağıtım birimi** olarak çalışır; dağıtım açısından aynıdırlar, ayrı repo, ayrı hat (D) ya da modül başına veritabanı (B) gerektirmezler. Fark **içeridedir**: klasik monolit katmanlıdır (controller/service/repository) ama iş alanları birbirine sızabilir; herhangi bir sınıf başka bir alanın iç sınıfını çağırabilir ve zamanla "büyük çamur topu" oluşur. **Modüler monolit** ise iş alanlarını **modüllere** ayırır; her modülün bir **açık arayüzü** (public API) ve gizlenmiş bir iç yapısı vardır, modüller yalnız bu arayüz üzerinden haberleşir. Böylece kodun anlaşılırlığı, bağımsız evrimi ve gerektiğinde çıkarılabilirliği (extractability) monolitin basitliğinden ödün vermeden kazanılır.
 
 # modmono-2 | Temel
 ## Soru
@@ -213,7 +213,7 @@ Modüller arası çağrıları önbelleğe alarak veritabanı sorgularını hız
 ## Doğru
 A
 ## Açıklama
-**Spring Modulith**, modüler monolitin en büyük riskini — **sınırların zamanla erimesi** — doğrudan hedefler. Sağladıkları: (1) modülleri **paket yapısından** tanır; (2) `ApplicationModules.of(App.class).verify()` çağrısıyla **izin verilmeyen çapraz-modül bağımlılıklarını bir birim testinde kırar** — bir geliştirici başka modülün iç paketine bağımlılık eklerse test kırmızıya döner; (3) modüller arası gevşek bağlaşım için **uygulama olayları** (`@ApplicationModuleListener`) ve teslim dayanıklılığı için **event publication registry** sunar; (4) modül yapısının dokümantasyonunu ve C4 diyagramlarını üretir. Kritik nokta: sınır **niyetle değil, testle** zorlanır. Modulith kod bölmez, dağıtmaz (B), Kubernetes/mesh kurmaz (C), bir önbellek katmanı değildir (D); kapsamı tek süreç içindeki modülerliktir.
+**Spring Modulith**, modüler monolitin en büyük riskini, yani **sınırların zamanla erimesini**, doğrudan hedefler. Sağladıkları: (1) modülleri **paket yapısından** tanır; (2) `ApplicationModules.of(App.class).verify()` çağrısıyla **izin verilmeyen çapraz-modül bağımlılıklarını bir birim testinde kırar**: bir geliştirici başka modülün iç paketine bağımlılık eklerse test kırmızıya döner; (3) modüller arası gevşek bağlaşım için **uygulama olayları** (`@ApplicationModuleListener`) ve teslim dayanıklılığı için **event publication registry** sunar; (4) modül yapısının dokümantasyonunu ve C4 diyagramlarını üretir. Kritik nokta: sınır **niyetle değil, testle** zorlanır. Modulith kod bölmez, dağıtmaz (B), Kubernetes/mesh kurmaz (C), bir önbellek katmanı değildir (D); kapsamı tek süreç içindeki modülerliktir.
 
 # modmono-4 | Orta
 ## Soru
@@ -233,7 +233,7 @@ Sınır testleri modüller arası çağrıları hızlandırarak çalışma-zaman
 ## Doğru
 B
 ## Açıklama
-Modüler monolitin başarısı tümüyle **sınırların korunmasına** bağlıdır, ama hiçbir dil bir geliştiricinin başka modülün iç sınıfını `import` etmesini kendiliğinden engellemez. Sınırlar yalnız **konvansiyona ve niyete** bırakılırsa, zaman baskısı altında sızıntılar birikir ve birkaç ay içinde modüller birbirine dolanır — "büyük çamur topu" (big ball of mud). Kod incelemesine güvenmek (C) kısmi bir çözümdür: insan gözü yorulur, ekip değişir, acele edilir; kural yalnızca **otomatik** çalıştığında güvenilirdir. **Otomatik zorlama** erozyonu önler: Spring Modulith'in `verify()` testi veya ArchUnit kuralları, izin verilmeyen bir çapraz-modül bağımlılığı eklendiği anda CI'da build'i kırar. Böylece mimari kural bir **doğrulanabilir sözleşmeye** dönüşür ve modülü sonradan mikroservise çıkarmak da güvenli hale gelir, çünkü bağımlılıklar hep bilinir ve temizdir.
+Modüler monolitin başarısı tümüyle **sınırların korunmasına** bağlıdır, ama hiçbir dil bir geliştiricinin başka modülün iç sınıfını `import` etmesini kendiliğinden engellemez. Sınırlar yalnız **konvansiyona ve niyete** bırakılırsa, zaman baskısı altında sızıntılar birikir ve birkaç ay içinde modüller birbirine dolanır ve "büyük çamur topu" (big ball of mud) oluşur. Kod incelemesine güvenmek (C) kısmi bir çözümdür: insan gözü yorulur, ekip değişir, acele edilir; kural yalnızca **otomatik** çalıştığında güvenilirdir. **Otomatik zorlama** erozyonu önler: Spring Modulith'in `verify()` testi veya ArchUnit kuralları, izin verilmeyen bir çapraz-modül bağımlılığı eklendiği anda CI'da build'i kırar. Böylece mimari kural bir **doğrulanabilir sözleşmeye** dönüşür ve modülü sonradan mikroservise çıkarmak da güvenli hale gelir, çünkü bağımlılıklar hep bilinir ve temizdir.
 
 # modmono-5 | İleri
 ## Soru
@@ -273,4 +273,4 @@ Yayıncı tüketiciye bağlı kalmadan onu tetikler; olay sonradan kuyruğa dön
 ## Doğru
 D
 ## Açıklama
-Modüller arası **senkron çağrı**, yayıncı modülü tüketicinin arayüzüne **derleme-zamanı bağımlılığıyla** bağlar: "siparis" modülü "bildirim" modülünün metodunu doğrudan çağırırsa ona bağımlı hale gelir. **Uygulama olayı** yaklaşımı bunu tersine çevirir: "siparis" yalnız `SiparisOlusturuldu` olayını yayınlar, hangi modüllerin dinlediğini bilmez; tüketiciler `@ApplicationModuleListener` ile bağımsızca abone olur. Bu **gevşek bağlaşım** iki değer üretir: (1) modüller birbirinin iç yapısına bağlı kalmadan evrilebilir; (2) tüketici modül ileride mikroservise çıkarılırken süreç-içi olay **doğal olarak bir mesaj kuyruğuna** (Kafka/RabbitMQ) dönüştürülebilir — kod zaten olay tabanlı olduğundan geçiş minimum değişiklikle olur. Dikkat: süreç-içi olay kendi başına **teslim garantisi vermez** (B'nin yanılgısı); Spring Modulith bunun için olay yayınlarını kalıcılaştıran bir **event publication registry** sunar.
+Modüller arası **senkron çağrı**, yayıncı modülü tüketicinin arayüzüne **derleme-zamanı bağımlılığıyla** bağlar: "siparis" modülü "bildirim" modülünün metodunu doğrudan çağırırsa ona bağımlı hale gelir. **Uygulama olayı** yaklaşımı bunu tersine çevirir: "siparis" yalnız `SiparisOlusturuldu` olayını yayınlar, hangi modüllerin dinlediğini bilmez; tüketiciler `@ApplicationModuleListener` ile bağımsızca abone olur. Bu **gevşek bağlaşım** iki değer üretir: (1) modüller birbirinin iç yapısına bağlı kalmadan evrilebilir; (2) tüketici modül ileride mikroservise çıkarılırken süreç-içi olay **doğal olarak bir mesaj kuyruğuna** (Kafka/RabbitMQ) dönüştürülebilir. Kod zaten olay tabanlı olduğundan geçiş minimum değişiklikle olur. Dikkat: süreç-içi olay kendi başına **teslim garantisi vermez** (B'nin yanılgısı); Spring Modulith bunun için olay yayınlarını kalıcılaştıran bir **event publication registry** sunar.

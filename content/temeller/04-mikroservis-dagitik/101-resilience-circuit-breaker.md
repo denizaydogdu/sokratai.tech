@@ -67,7 +67,7 @@ Dikkat edilecek bir nokta: bekleyen çağrıların Open'dan çıkarken toplu hâ
 </svg>
 ```
 
-**Yeniden deneme (retry)** geçici hatada işe yarar. Ama sabit aralıkla değil: bekleme süresi her denemede katlanmalıdır. Buna **üstel geri çekilme (exponential backoff)** denir — 200 ms, 400 ms, 800 ms.
+**Yeniden deneme (retry)** geçici hatada işe yarar. Ama sabit aralıkla değil: bekleme süresi her denemede katlanmalıdır. Buna **üstel geri çekilme (exponential backoff)** denir. Örneğin bekleme 200 ms, 400 ms, 800 ms diye artar.
 
 Bu tek başına yetmez. Arızadan aynı anda etkilenen binlerce istemci aynı bekleme eğrisini izler. Hepsi geri sayımı aynı anda bitirir ve birlikte yeniden dener. Bu eşzamanlı dalgaya **sürü hücumu (thundering herd)** denir ve yeni toparlanan servisi tekrar devirir. Çözüm, her beklemeye **jitter (rastgele sapma)** eklemektir; Resilience4j'de bunu `ofExponentialRandomBackoff` yapar. Deneme sayısı da sınırlı olmalıdır, çünkü sınırsız yeniden deneme arızalı servisi dövmeye devam eder.
 
@@ -75,7 +75,7 @@ En kritik koşul şudur: **yeniden deneme yalnız idempotent işlemde güvenlidi
 
 **Zaman sınırlayıcı (TimeLimiter)** çağrıya üst süre koyar; süre aşılınca çağrı iptal edilir ve "yavaş çağrı" olarak devre kesicinin sayacına yazılır.
 
-**Bölme duvarı (bulkhead)** adını gemilerden alır: su alan bölme, geminin tamamını batırmaz. Yazılımda karşılığı şudur — her bağımlılığa ayrı bir eşzamanlılık bütçesi verilir. Böylece tek bir yavaş bağımlılık bütün thread'leri yutamaz. İki türü vardır.
+**Bölme duvarı (bulkhead)** adını gemilerden alır: su alan bölme, geminin tamamını batırmaz. Yazılımda karşılığı şudur: her bağımlılığa ayrı bir eşzamanlılık bütçesi verilir. Böylece tek bir yavaş bağımlılık bütün thread'leri yutamaz. İki türü vardır.
 
 `SemaphoreBulkhead` yalnız bir sayaç tutar. Sınır aşılırsa yeni çağrı reddedilir. Çağrı **çağıran thread'in içinde** çalışır; bu yüzden hafiftir ve `ThreadLocal`/`SecurityContext` bağlamı olduğu gibi korunur.
 
@@ -151,11 +151,11 @@ Supplier<Yanit> korunan = Retry.decorateSupplier(retry,
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Kıdemli seviyede soyut cevap kabul edilmez; eşiklerin adı ve gerekçesi istenir.
+Bu konuda soyut bilgi yetmez; eşiklerin adını ve neden öyle ayarlandığını bilmek gerekir. En sık karıştırılan noktalar şunlar:
 
-- **Üç durum ve geçiş koşulları** (`failureRateThreshold`, `slowCallRateThreshold`, `waitDurationInOpenState`, `permittedNumberOfCallsInHalfOpenState`) ezbere değil sebebiyle anlatılmalı. Örnek gerekçe: Half-Open, yarı toparlanmış bir servisi tam trafikle ezmemek için kontrollü yoklama yapar.
+- **Üç durum ve geçiş koşulları** (`failureRateThreshold`, `slowCallRateThreshold`, `waitDurationInOpenState`, `permittedNumberOfCallsInHalfOpenState`) ezberlenmemeli, sebebiyle anlaşılmalı. Örnek gerekçe: Half-Open, yarı toparlanmış bir servisi tam trafikle ezmemek için kontrollü yoklama yapar.
 - **Jitter neden şart?** Üstel backoff denemeleri zamana yayar ama istemcileri birbiriyle senkron bırakır. Rastgeleliği tek başına jitter getirir.
 - **Yeniden deneme hangi işlemde açılır?** Yalnız idempotent olanda. `POST` ancak idempotency anahtarıyla güvenli hale gelir.
 - **Semaphore mi, ThreadPool bulkhead mı?** Kısa çağrılarda sayaç yeter ve bağlam korunur. Yavaş bağımlılıkta havuz izolasyonu seçilir.
@@ -163,7 +163,7 @@ Kıdemli seviyede soyut cevap kabul edilmez; eşiklerin adı ve gerekçesi isten
 
 ### Tek cümlede
 
-Devre kesici arızalı bağımlılığa gitmeyi durdurur. Jitter'lı ve sayısı sınırlı yeniden deneme, geçici hataları toparlar — ama yalnız işlem idempotentse. Zaman aşımı ile bölme duvarı, beklemenin ve eşzamanlılığın faturasını sınırlar. Bunların hepsi ancak doğru sırayla sarıldığında birlikte çalışır.
+Devre kesici arızalı bağımlılığa gitmeyi durdurur. Jitter'lı ve sayısı sınırlı yeniden deneme, geçici hataları toparlar, ama yalnız işlem idempotentse. Zaman aşımı ile bölme duvarı, beklemenin ve eşzamanlılığın faturasını sınırlar. Bunların hepsi ancak doğru sırayla sarıldığında birlikte çalışır.
 
 # r4j-1 | İleri
 ## Soru
@@ -183,7 +183,7 @@ Süre dolsa da otomatik geçiş olmaz; kesici bir operatör `reset()` çağıran
 ## Doğru
 C
 ## Açıklama
-Devre kesici bir **durum makinesidir** (state machine). `Open` durumunda çağrılar `CallNotPermittedException` ile hızlıca reddedilir (downstream'e nefes aldırılır). `waitDurationInOpenState` dolunca kesici kendini **`Half-Open`**'a alır: yalnız `permittedNumberOfCallsInHalfOpenState` kadar deneme çağrısı geçirir. Bu denemelerin sonucu (hata oranı ve yavaş-çağrı oranı) eşiğin altındaysa `Closed`'a döner; değilse yeniden `Open`. Half-Open, "servis düzeldi mi?" sorusunu **kontrollü** yoklar ve yarı toparlanmış bir downstream'i tam trafikle yeniden ezmeyi engeller; bu yüzden ne doğrudan tam açılma ne de biriken çağrıların toplu boşaltılması söz konusudur. Ayrıntı: varsayılan yapılandırmada geçiş tembeldir — süre dolduktan sonra gelen ilk çağrı kesiciyi Half-Open'a alır; `automaticTransitionFromOpenToHalfOpenEnabled` açılırsa geçiş çağrı beklemeden zamanlayıcıyla yapılır. Her iki durumda da manuel `reset()` gerekmez.
+Devre kesici bir **durum makinesidir** (state machine). `Open` durumunda çağrılar `CallNotPermittedException` ile hızlıca reddedilir (downstream'e nefes aldırılır). `waitDurationInOpenState` dolunca kesici kendini **`Half-Open`**'a alır: yalnız `permittedNumberOfCallsInHalfOpenState` kadar deneme çağrısı geçirir. Bu denemelerin sonucu (hata oranı ve yavaş-çağrı oranı) eşiğin altındaysa `Closed`'a döner; değilse yeniden `Open`. Half-Open, "servis düzeldi mi?" sorusunu **kontrollü** yoklar ve yarı toparlanmış bir downstream'i tam trafikle yeniden ezmeyi engeller; bu yüzden ne doğrudan tam açılma ne de biriken çağrıların toplu boşaltılması söz konusudur. Ayrıntı: varsayılan yapılandırmada geçiş tembeldir: süre dolduktan sonra gelen ilk çağrı kesiciyi Half-Open'a alır; `automaticTransitionFromOpenToHalfOpenEnabled` açılırsa geçiş çağrı beklemeden zamanlayıcıyla yapılır. Her iki durumda da manuel `reset()` gerekmez.
 
 # r4j-2 | Orta
 ## Soru
@@ -203,7 +203,7 @@ Spring Boot çekirdeği yerleşik bir devre kesici sunar; harici kütüphaneye v
 ## Doğru
 A
 ## Açıklama
-Netflix **Hystrix** 2018'de resmen bakım moduna alındı ve yeni özellik almıyor; bu yüzden yeni projelerde tavsiye edilmez. **Resilience4j**, Java 8+ fonksiyonel arayüzleriyle çalışan hafif bir kütüphanedir ve Spring Cloud Circuit Breaker soyutlamasının varsayılan sağlayıcısıdır. Kubernetes probe'ları süreç/pod düzeyinde sağlık yönetir — çağrı düzeyinde hızlı-red, kayan pencere ve durum makinesi sağlamaz; tamamlayıcı ama farklı bir katmandır. Spring çekirdeği ise devre kesici içermez; soyutlamayı çalıştıran şey altındaki sağlayıcıdır.
+Netflix **Hystrix** 2018'de resmen bakım moduna alındı ve yeni özellik almıyor; bu yüzden yeni projelerde tavsiye edilmez. **Resilience4j**, Java 8+ fonksiyonel arayüzleriyle çalışan hafif bir kütüphanedir ve Spring Cloud Circuit Breaker soyutlamasının varsayılan sağlayıcısıdır. Kubernetes probe'ları süreç/pod düzeyinde sağlık yönetir; çağrı düzeyinde hızlı-red, kayan pencere ve durum makinesi sağlamaz; tamamlayıcı ama farklı bir katmandır. Spring çekirdeği ise devre kesici içermez; soyutlamayı çalıştıran şey altındaki sağlayıcıdır.
 
 # r4j-3 | İleri
 ## Soru
@@ -218,12 +218,12 @@ Yalnız `GET` isteklerinde; `PUT` ve `DELETE` dahil diğer bütün metotlarda re
 Non-idempotent `POST` çağrılarında da serbestçe retry yapılabilir; sunucu yinelenen istekleri kendiliğinden ayıklar
 🤖 böyle bir otomatik ayıklama yoktur; idempotency anahtarı olmadan `POST` retry'ı çift ödeme üretir.
 ## D
-Yalnız idempotent işlemlerde — `GET`, `PUT`, `DELETE` gibi; `POST`'ta retry çift yan etki riski taşır
+Yalnız idempotent işlemlerde (`GET`, `PUT`, `DELETE` gibi); `POST`'ta retry çift yan etki riski taşır
 🤖 Doğru: idempotentlik retry güvenliğinin ön koşuludur; `POST` ancak idempotency anahtarıyla güvenli olur.
 ## Doğru
 D
 ## Açıklama
-Yeniden deneme, ilk çağrının **etkisiz kalmış** olabileceği (timeout ama sunucu belki işledi) belirsizliğinde çalışır. Eğer işlem **idempotent** ise — aynı isteği N kez göndermek 1 kez göndermekle aynı sonucu verir (`GET`, `PUT`, `DELETE`) — retry güvenlidir. **Non-idempotent** bir `POST` (ör. "ödeme al") timeout sonrası retry edilirse iki ödeme oluşabilir; çünkü ilk isteğin sunucuda işlenip işlenmediği bilinmez. `POST`'u güvenli kılmak için istemci bir **idempotency anahtarı** (idempotency key) üretip başlıkta gönderir; sunucu aynı anahtarı ikinci kez görünce işlemi tekrarlamaz. Kuralı yalnız `GET`'e daraltmak da yanlıştır: `PUT` ve `DELETE` de idempotenttir ve retry edilebilir.
+Yeniden deneme, ilk çağrının **etkisiz kalmış** olabileceği (timeout ama sunucu belki işledi) belirsizliğinde çalışır. İşlem **idempotent** ise (aynı isteği N kez göndermek 1 kez göndermekle aynı sonucu verir: `GET`, `PUT`, `DELETE`) retry güvenlidir. **Non-idempotent** bir `POST` (ör. "ödeme al") timeout sonrası retry edilirse iki ödeme oluşabilir; çünkü ilk isteğin sunucuda işlenip işlenmediği bilinmez. `POST`'u güvenli kılmak için istemci bir **idempotency anahtarı** (idempotency key) üretip başlıkta gönderir; sunucu aynı anahtarı ikinci kez görünce işlemi tekrarlamaz. Kuralı yalnız `GET`'e daraltmak da yanlıştır: `PUT` ve `DELETE` de idempotenttir ve retry edilebilir.
 
 # r4j-4 | İleri
 ## Soru
@@ -243,7 +243,7 @@ Retry üst sınırını kaldırıp sınırsız denemeye geçmek; downstream er g
 ## Doğru
 B
 ## Açıklama
-Üstel backoff tek bir istemci için gecikmeyi artırır, ama **eşzamanlı** arızalanan binlerce istemci **aynı** backoff eğrisini izlediğinden hepsi 200ms, sonra 400ms, sonra 800ms'de **birlikte** yeniden dener — bu senkron tepe (thundering herd) yeni toparlanan downstream'i tekrar devirir. Çözüm **jitter**: her denemeye rastgele bir sapma ekleyip denemeleri zaman eksenine yaymak (Resilience4j'de `ofExponentialRandomBackoff`). Ayrıca retry mutlaka **sınırlı** olmalıdır: sınırsız deneme arızalı servisin toparlanmasını engeller. Sabit aralığa dönmek ise senkronizasyonu azaltmaz, artırır.
+Üstel backoff tek bir istemci için gecikmeyi artırır, ama **eşzamanlı** arızalanan binlerce istemci **aynı** backoff eğrisini izlediğinden hepsi 200ms, sonra 400ms, sonra 800ms'de **birlikte** yeniden dener. Bu senkron tepe (thundering herd) yeni toparlanan downstream'i tekrar devirir. Çözüm **jitter**: her denemeye rastgele bir sapma ekleyip denemeleri zaman eksenine yaymak (Resilience4j'de `ofExponentialRandomBackoff`). Ayrıca retry mutlaka **sınırlı** olmalıdır: sınırsız deneme arızalı servisin toparlanmasını engeller. Sabit aralığa dönmek ise senkronizasyonu azaltmaz, artırır.
 
 # r4j-5 | İleri
 ## Soru
@@ -263,16 +263,16 @@ Resilience4j'de `SemaphoreBulkhead` ile `ThreadPoolBulkhead` arasındaki temel f
 ## Doğru
 C
 ## Açıklama
-**Bulkhead**, bir bağımlılığın tüm eşzamanlılık kaynağını tüketmesini önler. **`SemaphoreBulkhead`** basit bir sayaçtır: eşzamanlı çağrı sayısı sınırı aşarsa yeni çağrı reddedilir/bekletilir, ama çağrı **çağıran thread'de** çalışır — hafiftir ve `ThreadLocal`/`SecurityContext` bağlamı korunur. **`ThreadPoolBulkhead`** çağrıyı **ayrı bir thread havuzuna** ve kuyruğa taşır: downstream tamamen izole edilir (yavaş bağımlılık çağıran thread'i bloklamaz), fakat context-switch maliyeti vardır ve `ThreadLocal`'a bağlı bağlam (güvenlik, MDC) otomatik taşınmaz. Senior tercih: kısa/hızlı çağrılar için Semaphore, izolasyonu kritik yavaş çağrılar için ThreadPool.
+**Bulkhead**, bir bağımlılığın tüm eşzamanlılık kaynağını tüketmesini önler. **`SemaphoreBulkhead`** basit bir sayaçtır: eşzamanlı çağrı sayısı sınırı aşarsa yeni çağrı reddedilir/bekletilir, ama çağrı **çağıran thread'de** çalışır; hafiftir ve `ThreadLocal`/`SecurityContext` bağlamı korunur. **`ThreadPoolBulkhead`** çağrıyı **ayrı bir thread havuzuna** ve kuyruğa taşır: downstream tamamen izole edilir (yavaş bağımlılık çağıran thread'i bloklamaz), fakat context-switch maliyeti vardır ve `ThreadLocal`'a bağlı bağlam (güvenlik, MDC) otomatik taşınmaz. Pratik tercih: kısa/hızlı çağrılar için Semaphore, izolasyonu kritik yavaş çağrılar için ThreadPool.
 
 # r4j-6 | Orta
 ## Soru
 Bir istemci hem `Retry` hem `CircuitBreaker` ile sarılıyor. Resilience4j'de önerilen dekoratör sırası (dıştan içe) nedir ve neden?
 ## A
-`Retry( CircuitBreaker( çağrı ) )` — Retry en dışta; her yeniden deneme devre kesiciden yeniden geçer
+`Retry( CircuitBreaker( çağrı ) )`: Retry en dışta; her yeniden deneme devre kesiciden yeniden geçer
 🤖 Doğru: bu sırada devre açıkken denemeler hızlıca reddedilir, downstream ve istemci kaynağı boşa harcanmaz.
 ## B
-`CircuitBreaker( Retry( çağrı ) )` — CB en dışta; retry döngüsünün tamamı ona tek bir çağrı gibi görünür
+`CircuitBreaker( Retry( çağrı ) )`: CB en dışta; retry döngüsünün tamamı ona tek bir çağrı gibi görünür
 🤖 ara denemeler kesiciden geçmediği için hızlı-red koruması kaybolur; önerilen varsayılan sıra bu değildir.
 ## C
 Sıra fark etmez; Resilience4j dekoratörleri değişmeli (commutative) olduğundan sonuç her hâlde aynı olur

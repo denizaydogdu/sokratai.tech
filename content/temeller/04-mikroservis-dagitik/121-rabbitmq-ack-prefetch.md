@@ -53,7 +53,7 @@ Buna **açlık (starvation)** denir. Dikkat: mesajların sırası bozulmaz ve t�
   <text x="565" y="86" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Hızlı: akışta</text>
   <text x="495" y="120" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">boşalan işçi bir sonrakini çeker</text>
   <line x1="20" y1="150" x2="640" y2="150" stroke="#D0D8DE" stroke-width="1"/>
-  <text x="330" y="176" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">TUZAK: prefetch=∞ → hızlı işçi tüm mesajları kapar, yavaş işçi boğulur (açlık).</text>
+  <text x="330" y="176" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">TUZAK: prefetch=∞ → mesajlar yavaş işçide birikir, hızlı işçi boşta kalır (açlık).</text>
   <text x="330" y="198" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Ayar: iş süresine göre küçük başla; ölç, sonra artır. Tek doğru değer yoktur.</text>
 </svg>
 ```
@@ -124,14 +124,14 @@ Hiçbir şey gönderilmezse mesaj **onaylanmamış (unacked)** olarak askıda ka
 
 `requeue=true`'yu koşulsuz kullanmanın tuzağı burada ortaya çıkar: kalıcı hatalı bir mesaj sonsuza dek dönüp durur. Tespit için mesajın **`redelivered`** bayrağına bakılır. Ama bu bayrak yalnızca "daha önce teslim edildi mi" der; kaç kez denendiğini saymaz. Sağlam çözüm bir **yeniden-deneme sayacı** tutup eşik aşılınca mesajı `requeue=false` ile reddetmek ve **DLQ**'ya almaktır. Mesajın `content-type`, `priority` gibi alanları ya da kuyruğun `x-max-length` ayarı bu bilgiyi taşımaz.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "autoack'te tüketici çökerse?" — mesaj kaybolur; geri dönmez, DLX'e gitmez, ack geri alınamaz.
-- "Yeniden denenmesini nasıl isterim?" — `nack`/`reject` + `requeue=true`.
-- "Poison message'ı nasıl kırarsın?" — `redelivered` + sayaç, eşikte `requeue=false` → DLQ. Spring AMQP'de `RepublishMessageRecoverer`.
-- "Prefetch sınırsızsa ne olur?" — açlık ve dengesiz yük.
-- "Fair dispatch nasıl kurulur?" — küçük prefetch + ölçüm.
-- "autoack ile prefetch birlikte?" — prefetch etkisiz kalır.
+- **autoack'te tüketici çökerse:** mesaj kaybolur. Kuyruğa geri dönmez, DLX'e gitmez, verilen ack geri alınamaz.
+- **Yeniden deneme istemek:** `nack`/`reject` + `requeue=true`.
+- **Poison message döngüsünü kırmak:** `redelivered` + sayaç, eşikte `requeue=false` → DLQ. Spring AMQP'de bunu `RepublishMessageRecoverer` yapar.
+- **Prefetch sınırsızsa:** açlık ve dengesiz yük oluşur.
+- **Fair dispatch kurmak:** küçük prefetch + ölçüm.
+- **autoack ile prefetch birlikte:** prefetch etkisiz kalır.
 
 ### Tek cümlede
 
@@ -155,7 +155,7 @@ Broker çökmeyi algılar, verilen ack'i geri alıp mesajı kuyrukta yeniden olu
 ## Doğru
 A
 ## Açıklama
-**Otomatik ack (autoack / no-ack)** modunda broker mesajı tüketiciye **ulaştırdığı anda** onaylanmış sayar ve kuyruktan siler — tüketicinin işi bitirip bitirmediğine bakmaz. Tüketici mesajı işlerken çökerse mesaj çoktan silinmiş olduğu için **kalıcı olarak kaybolur** (at-most-once semantiği). Yeniden teslim (B), DLQ'ya taşıma (C) veya ack geri alma (D) gibi kurtarma yollarının hiçbiri devreye girmez. Güvenilir teslim için **manuel ack** gerekir: mesaj yalnızca iş başarıyla bittikten sonra `basic.ack` ile onaylanır; tüketici ondan önce çökerse mesaj başka tüketiciye yeniden teslim edilir.
+**Otomatik ack (autoack / no-ack)** modunda broker mesajı tüketiciye **ulaştırdığı anda** onaylanmış sayar ve kuyruktan siler; tüketicinin işi bitirip bitirmediğine bakmaz. Tüketici mesajı işlerken çökerse mesaj çoktan silinmiş olduğu için **kalıcı olarak kaybolur** (at-most-once semantiği). Yeniden teslim (B), DLQ'ya taşıma (C) veya ack geri alma (D) gibi kurtarma yollarının hiçbiri devreye girmez. Güvenilir teslim için **manuel ack** gerekir: mesaj yalnızca iş başarıyla bittikten sonra `basic.ack` ile onaylanır; tüketici ondan önce çökerse mesaj başka tüketiciye yeniden teslim edilir.
 
 # rack-2 | Orta
 ## Soru
@@ -175,7 +175,7 @@ Hiçbir şey göndermeyip bağlantıyı açık tutmak; broker bir süre sonra me
 ## Doğru
 C
 ## Açıklama
-Başarısızlığı bildirip **yeniden deneme** istemek için `basic.nack` veya `basic.reject` kullanılır ve **`requeue=true`** verilir — mesaj kuyruğa geri konur ve yeniden teslim edilir (bu teslim `redelivered=true` bayrağı taşır). `requeue=false` (D) ise mesajı düşürür ya da kuyrukta DLX tanımlıysa oraya gönderir; yeniden denemez. `basic.ack` (A) başarı bildirimi olduğu için mesajı siler. Hiçbir şey göndermemek (B) mesajı "onaylanmamış" (unacked) durumda tutar; kuyruğa geri konması için tüketici/kanal düşmelidir — kasıtlı yeniden deneme için doğru araç değildir. Uyarı: `requeue=true`'yu koşulsuz kullanmak, kalıcı hatalı mesajlarda sonsuz döngü (poison message) üretir.
+Başarısızlığı bildirip **yeniden deneme** istemek için `basic.nack` veya `basic.reject` kullanılır ve **`requeue=true`** verilir. Mesaj kuyruğa geri konur ve yeniden teslim edilir (bu teslim `redelivered=true` bayrağı taşır). `requeue=false` (D) ise mesajı düşürür ya da kuyrukta DLX tanımlıysa oraya gönderir; yeniden denemez. `basic.ack` (A) başarı bildirimi olduğu için mesajı siler. Hiçbir şey göndermemek (B) mesajı "onaylanmamış" (unacked) durumda tutar; kuyruğa geri konması için tüketici/kanal düşmelidir. Bu, kasıtlı yeniden deneme için doğru araç değildir. Uyarı: `requeue=true`'yu koşulsuz kullanmak, kalıcı hatalı mesajlarda sonsuz döngü (poison message) üretir.
 
 # rack-3 | Orta
 ## Soru
@@ -195,7 +195,7 @@ Kuyruğun `x-max-length` ayarına (kuyrukta tutulabilecek azami mesaj sayısı)
 ## Doğru
 B
 ## Açıklama
-Yeniden teslim edilen bir mesaj **`redelivered=true`** bayrağı taşır — bu, "bu mesaj daha önce en az bir kez teslim edildi" demektir. Ancak `redelivered` yalnızca ikili bir işarettir, kaç kez denendiğini saymaz; sağlam poison-message koruması için genelde bir **yeniden-deneme sayacı** (mesaj başlığında veya DLX üzerinden bir sayaç) tutulur ve eşik aşılınca mesaj `requeue=false` ile reddedilip **DLQ**'ya alınır. `content-type` (A), `priority` (C) ve kuyruk düzeyindeki `x-max-length` (D) teslim geçmişiyle ilgili bilgi taşımaz. En temiz desen: sınırlı yeniden deneme + DLQ; Spring AMQP'de bu iş `RepublishMessageRecoverer` ile yapılır.
+Yeniden teslim edilen bir mesaj **`redelivered=true`** bayrağı taşır. Bu bayrak "bu mesaj daha önce en az bir kez teslim edildi" demektir. Ancak `redelivered` yalnızca ikili bir işarettir, kaç kez denendiğini saymaz; sağlam poison-message koruması için genelde bir **yeniden-deneme sayacı** (mesaj başlığında veya DLX üzerinden bir sayaç) tutulur ve eşik aşılınca mesaj `requeue=false` ile reddedilip **DLQ**'ya alınır. `content-type` (A), `priority` (C) ve kuyruk düzeyindeki `x-max-length` (D) teslim geçmişiyle ilgili bilgi taşımaz. En temiz desen: sınırlı yeniden deneme + DLQ; Spring AMQP'de bu iş `RepublishMessageRecoverer` ile yapılır.
 
 # rack-4 | İleri
 ## Soru
@@ -215,13 +215,13 @@ Yavaş tüketicilerin önünde mesajlar birikirken hızlı tüketiciler boşta k
 ## Doğru
 D
 ## Açıklama
-**Prefetch tuzağı**: prefetch, bir tüketiciye ack beklenmeden gönderilebilecek mesaj sayısını sınırlar. Sınırsız/çok yüksek olduğunda broker round-robin ile mesajları önden dağıtır ve **hızlı** ile **yavaş** tüketiciye aynı miktarda yükler. Uzun süren mesajlar yavaş tüketicinin önünde birikir, o boğulurken kısa mesajları bitiren hızlı tüketici **boşta** kalır — bu **açlık (starvation)** ve dengesiz yük demektir; toplam throughput düşer. Çözüm **fair dispatch**: prefetch'i işleme süresine göre küçük tutmak, böylece işini bitiren tüketici bir sonraki mesajı çeker. Ana sorun broker çökmesi (A), "hiç mesaj almama" (B) veya sıra bozulması (C) değil, yük dengesizliğidir.
+**Prefetch tuzağı**: prefetch, bir tüketiciye ack beklenmeden gönderilebilecek mesaj sayısını sınırlar. Sınırsız/çok yüksek olduğunda broker round-robin ile mesajları önden dağıtır ve **hızlı** ile **yavaş** tüketiciye aynı miktarda yükler. Uzun süren mesajlar yavaş tüketicinin önünde birikir, o boğulurken kısa mesajları bitiren hızlı tüketici **boşta** kalır. Bu **açlık (starvation)** ve dengesiz yük demektir; toplam throughput düşer. Çözüm **fair dispatch**: prefetch'i işleme süresine göre küçük tutmak, böylece işini bitiren tüketici bir sonraki mesajı çeker. Ana sorun broker çökmesi (A), "hiç mesaj almama" (B) veya sıra bozulması (C) değil, yük dengesizliğidir.
 
 # rack-5 | İleri
 ## Soru
 Yukarıdaki değişken-süreli iş kuyruğunda **fair dispatch** (adil dağıtım) sağlamak için en uygun prefetch stratejisi nedir?
 ## A
-prefetch'i olabildiğince yüksek tutmak (ör. 10.000) — ne kadar çok önden gönderilirse o kadar iyi
+prefetch'i olabildiğince yüksek tutmak (ör. 10.000); ne kadar çok önden gönderilirse o kadar iyi
 🤖 Yüksek prefetch tam da açlığı ve dengesizliği doğurur; fair dispatch'in tersidir.
 ## B
 prefetch = 0 (sınırsız) bırakmak; RabbitMQ yük dengesini kendi kendine ayarlar
@@ -235,7 +235,7 @@ Her mesajı ayrı bir kuyruğa koyup her kuyruğa yalnızca tek bir tüketici ba
 ## Doğru
 C
 ## Açıklama
-**Fair dispatch** için prefetch küçük tutulur: tüketici o an ancak sınırlı sayıda mesajı üstlenir, birini bitirip ack verince broker bir sonrakini gönderir — böylece boşta kalan işçi işi çeker, yavaş işçinin önünde yığılma olmaz. Değişken süreli işlerde tipik başlangıç 1–20 civarıdır; ama **tek doğru değer yoktur**: çok küçük (=1) prefetch her mesaj için ağ gidiş-dönüşü ekleyip throughput'u düşürür, çok büyük prefetch açlık yaratır. Doğru yaklaşım küçük başlayıp **ölçerek** ayarlamaktır. Yüksek/sınırsız prefetch (A, B) tuzağın kendisidir; mesaj başına ayrı kuyruk (D) gereksiz karmaşıklıktır.
+**Fair dispatch** için prefetch küçük tutulur: tüketici o an ancak sınırlı sayıda mesajı üstlenir, birini bitirip ack verince broker bir sonrakini gönderir. Böylece boşta kalan işçi işi çeker, yavaş işçinin önünde yığılma olmaz. Değişken süreli işlerde tipik başlangıç 1–20 civarıdır; ama **tek doğru değer yoktur**: çok küçük (=1) prefetch her mesaj için ağ gidiş-dönüşü ekleyip throughput'u düşürür, çok büyük prefetch açlık yaratır. Doğru yaklaşım küçük başlayıp **ölçerek** ayarlamaktır. Yüksek/sınırsız prefetch (A, B) tuzağın kendisidir; mesaj başına ayrı kuyruk (D) gereksiz karmaşıklıktır.
 
 # rack-6 | İleri
 ## Soru
@@ -255,4 +255,4 @@ autoack ve prefetch birlikte tanımlanamaz; broker kanalı kapatıp hata döndü
 ## Doğru
 A
 ## Açıklama
-**Prefetch (basic.qos)**, "bir tüketiciye **ack beklenmeden** gönderilebilecek mesaj" tavanıdır; yani onay bekleyen ("unacked") mesajları sayar. **autoack** modunda mesaj teslim anında zaten onaylanır, dolayısıyla **bekleyen ack yoktur** — prefetch sayacı hiç dolmaz ve akış sınırı **fiilen uygulanmaz**; broker mesajları olabildiğince hızlı iter (bu, tüketiciyi bunaltma ve bellek baskısı riski taşır). Bu yüzden prefetch ile akış kontrolü **yalnızca manuel ack** ile anlamlıdır (A doğru, B yanlış). autoack prefetch'i 1'e sabitlemez (C) ve ikisi birlikte tanımlanınca hata da vermez (D); prefetch sadece etkisiz kalır.
+**Prefetch (basic.qos)**, "bir tüketiciye **ack beklenmeden** gönderilebilecek mesaj" tavanıdır; yani onay bekleyen ("unacked") mesajları sayar. **autoack** modunda mesaj teslim anında zaten onaylanır, dolayısıyla **bekleyen ack yoktur**; prefetch sayacı hiç dolmaz ve akış sınırı **fiilen uygulanmaz**; broker mesajları olabildiğince hızlı iter (bu, tüketiciyi bunaltma ve bellek baskısı riski taşır). Bu yüzden prefetch ile akış kontrolü **yalnızca manuel ack** ile anlamlıdır (A doğru, B yanlış). autoack prefetch'i 1'e sabitlemez (C) ve ikisi birlikte tanımlanınca hata da vermez (D); prefetch sadece etkisiz kalır.

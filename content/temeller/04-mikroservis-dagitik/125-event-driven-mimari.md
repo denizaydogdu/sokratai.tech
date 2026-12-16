@@ -16,12 +16,12 @@ Olay güdümlü mimari (event-driven architecture) bunu tersine çevirir: servis
 
 ### Temel kavramlar
 
-- **Olay (event):** Geçmişte olmuş, artık değiştirilemeyecek bir gerçeğin kaydıdır: `SiparişOluşturuldu`, `ÖdemeAlındı`. Komuttan farkı zamandır — komut "şunu yap" der, olay "şu oldu" der.
+- **Olay (event):** Geçmişte olmuş, artık değiştirilemeyecek bir gerçeğin kaydıdır: `SiparişOluşturuldu`, `ÖdemeAlındı`. Komuttan farkı zamandır: komut "şunu yap" der, olay "şu oldu" der.
 - **Üretici (producer)** olayı yayınlar, **tüketici (consumer)** okur. Aradaki **broker** (Kafka, RabbitMQ) olayı saklayan postanedir.
 - **Gövde (payload):** olayın içinde taşınan veri.
 - **Bağlılık (coupling):** iki tarafın birbirine bağımlılığı. **Zamansal (temporal)** bağlılık "ikisi aynı anda ayakta olmalı" demektir; **şema/anlam bağlılığı** ise "tüketici payload'ın alanlarına ve anlamına güvenir" demektir.
 
-Aynı isim altında üç farklı **stil** toplanır. Mülakatta en sık düşülen tuzak bu üçünü birbirinden ayırt edememektir.
+Aynı isim altında üç farklı **stil** toplanır. En sık düşülen tuzak bu üçünü birbirinden ayırt edememektir.
 
 - **Olay bildirimi (event notification):** olay yalnız bir kimlik taşır. Tüketici ayrıntıyı öğrenmek için kaynağa geri döner.
 - **Durumu taşıyan olay (event-carried state transfer):** olay, tüketicinin ihtiyaç duyduğu bilgiyi eksiksiz içinde taşır.
@@ -64,7 +64,7 @@ Bir de "akışı kim yönetir?" ekseni vardır. **Koreografi**de merkezi bir bey
     </marker>
   </defs>
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Akışı kim yönetir?</text>
-  <text x="160" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Koreografi — merkez yok</text>
+  <text x="160" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Koreografi: merkez yok</text>
   <circle cx="90" cy="110" r="30" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="90" y="114" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">Svc A</text>
   <circle cx="240" cy="110" r="30" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -76,7 +76,7 @@ Bir de "akışı kim yönetir?" ekseni vardır. **Koreografi**de merkezi bir bey
   <line x1="140" y1="180" x2="95" y2="142" stroke="#25804C" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#eda-koor-g)"/>
   <text x="160" y="242" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">olay zinciri: herkes tepki verir</text>
   <line x1="320" y1="58" x2="320" y2="232" stroke="#5D7789" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="480" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Orkestrasyon — merkez var</text>
+  <text x="480" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Orkestrasyon: merkez var</text>
   <rect x="425" y="80" width="110" height="44" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="480" y="107" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Orkestratör</text>
   <rect x="378" y="180" width="70" height="40" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
@@ -124,7 +124,7 @@ Ama bağlılık yok olmaz, **yer değiştirir**: tüketici payload'ın yapısın
 </svg>
 ```
 
-Üretici ile tüketiciler **ayrı ayrı** yayına alındığı için ikisini aynı anda güncelleyemezsiniz. Şemayı eskiyi bozmadan değiştirmeye **şema evrimi (schema evolution)** denir. Güvenli değişikliğin kuralı **ekleyici (additive)** ve **isteğe bağlı (optional)** olmaktır. Yani: yeni alanı isteğe bağlı olarak ekleyin, var olan alanı silmeyin, tipini veya anlamını değiştirmeyin.
+Üretici ile tüketiciler **ayrı ayrı** yayına alındığı için ikisini aynı anda güncelleyemezsin. Şemayı eskiyi bozmadan değiştirmeye **şema evrimi (schema evolution)** denir. Güvenli değişikliğin kuralı **ekleyici (additive)** ve **isteğe bağlı (optional)** olmaktır. Yani: yeni alanı isteğe bağlı olarak ekle, var olan alanı silme, tipini veya anlamını değiştirme.
 
 Böylece eski tüketici bilmediği alanı yok sayar. Yeni tüketici de alanın hiç gelmemesine karşı dayanıklı kalır. Avro ve Protobuf gibi formatlar tam da bu kuralları zorlamak için vardır. Buna karşılık alan silmek ya da tip değiştirmek kırıcıdır. "Hepsini aynı anda yayına alırız" fikri ise dağıtık sistem gerçeğiyle çelişir.
 
@@ -134,17 +134,17 @@ State transfer bu geri çağrıyı ortadan kaldırır. Karşılığında veri **
 
 Bir uyarı: olayları yalnız denetim amacıyla bir kenara yazıp güncel durumu yine bir tablodan okuyan sistem event sourcing yapmıyordur. Ölçüt şudur: tek gerçeklik kaynağı (source of truth) hangisidir?
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- Verilen olay örneği hangi stildir ve gizli bedeli nedir?
-- "Olay yayınladık, gevşek bağlıyız" iddiasına şerhin ne? (Zamansal bağ çözülür, şema/anlam bağı kalır.)
-- Koreografi ile orkestrasyonun farkı nedir?
-- Çalışan tüketicileri bozmadan şemaya alan nasıl eklenir?
-- Olayları yalnız denetim için yazmak neden event sourcing sayılmaz?
+- **Stili tanımak:** bir olay örneğine bakınca hangi stil olduğunu ve gizli bedelini söyleyebilmek ayırt edici noktadır.
+- **"Olay yayınladık, gevşek bağlıyız" yanılgısı:** zamansal bağ çözülür, şema/anlam bağı kalır.
+- **Koreografi ile orkestrasyon:** fark, akışı yöneten merkezi bir bileşenin olup olmamasıdır.
+- **Şemaya alan eklemek:** çalışan tüketicileri bozmamak için alan isteğe bağlı ve yalnız ekleme yoluyla gelir.
+- **Denetim kaydı event sourcing değildir:** ölçüt, güncel durumun olaylardan türetilip türetilmediğidir.
 
 ### Tek cümlede
 
-Olay güdümlü mimari servisleri **zamanda** ayırır ama **sözleşmede** ayırmaz; stilini ve koordinasyon biçimini bilinçli seçmezseniz kazandığınızı sandığınız gevşekliği şema kırılmalarıyla geri ödersiniz.
+Olay güdümlü mimari servisleri **zamanda** ayırır ama **sözleşmede** ayırmaz; stilini ve koordinasyon biçimini bilinçli seçmezsen kazandığını sandığın gevşekliği şema kırılmalarıyla geri ödersin.
 
 # eda-1 | Orta
 ## Soru
@@ -191,7 +191,7 @@ Tam durum taşındığı için tüketicilerin tuttuğu kopya hiçbir zaman bayat
 ## Doğru
 C
 ## Açıklama
-Olayın içine ihtiyaç duyulan tam veriyi koymak **event-carried state transfer**'dir. Kazanç nettir: tüketici kaynağa geri-çağrı yapmadan çalışır, yani **runtime coupling** düşer ve kaynak servisin geçici kesintisi tüketiciyi durdurmaz. Bedeli de nettir: her tüketici kendi yerel **kopyasını** tutar (veri çoğaltma) ve kaynaktaki sonraki değişiklikler yayılana dek bu kopya **bayat** (stale) olabilir. Bu ödünleşmeyi görmek senior'ın işidir; "coupling her koşulda en aza iner" (A) veya "kopya asla bayatlamaz" (D) diyen basitleştirmeler yanlıştır. State transfer, event sourcing'i (B) gerektirmez.
+Olayın içine ihtiyaç duyulan tam veriyi koymak **event-carried state transfer**'dir. Kazanç nettir: tüketici kaynağa geri-çağrı yapmadan çalışır, yani **runtime coupling** düşer ve kaynak servisin geçici kesintisi tüketiciyi durdurmaz. Bedeli de nettir: her tüketici kendi yerel **kopyasını** tutar (veri çoğaltma) ve kaynaktaki sonraki değişiklikler yayılana dek bu kopya **bayat** (stale) olabilir. Bu ödünleşimi (trade-off) görmek tasarımın özüdür; "coupling her koşulda en aza iner" (A) veya "kopya asla bayatlamaz" (D) diyen basitleştirmeler yanlıştır. State transfer, event sourcing'i (B) gerektirmez.
 
 # eda-3 | İleri
 ## Soru
@@ -211,7 +211,7 @@ Sayılır; tek eksik, olay kayıtlarının ayrı bir veritabanında tutulmaması
 ## Doğru
 A
 ## Açıklama
-Event sourcing'in ölçütü "olay yazıyor muyuz" değil, "**güncel durumu nereden alıyoruz**"dur. Gerçek event sourcing'de durum hiçbir yerde saklanmaz: varlığın **değişmez olay akışı** baştan (performans için genelde son **snapshot**'tan) yeniden oynatılıp katlanarak (replay/fold) hesaplanır ve **olay günlüğü tek gerçeklik kaynağıdır**. Sorudaki sistemde durum tablosu güncelleniyor, olaylar ise yalnız yan bir denetim kaydı; tablo ile olaylar çelişirse doğru kabul edilen tablodur — bu klasik CRUD'dur (bu kullanım kötü değildir, sadece adı event sourcing değildir). Olayı yayınlamak (C) veya olayları ayrı veritabanına koymak (D) bu ölçütü değiştirmez; "olay yazan her sistem event sourcing'tir" (B) ise yaygın bir gevşeklik.
+Event sourcing'in ölçütü "olay yazıyor muyuz" değil, "**güncel durumu nereden alıyoruz**"dur. Gerçek event sourcing'de durum hiçbir yerde saklanmaz: varlığın **değişmez olay akışı** baştan (performans için genelde son **snapshot**'tan) yeniden oynatılıp katlanarak (replay/fold) hesaplanır ve **olay günlüğü tek gerçeklik kaynağıdır**. Sorudaki sistemde durum tablosu güncelleniyor, olaylar ise yalnız yan bir denetim kaydı; tablo ile olaylar çelişirse doğru kabul edilen tablodur. Bu klasik CRUD'dur (bu kullanım kötü değildir, sadece adı event sourcing değildir). Olayı yayınlamak (C) veya olayları ayrı veritabanına koymak (D) bu ölçütü değiştirmez; "olay yazan her sistem event sourcing'tir" (B) ise yaygın bir gevşeklik.
 
 # eda-4 | İleri
 ## Soru
@@ -251,7 +251,7 @@ Yeni alanı isteğe bağlı ve yalnız ekleyerek getir; eski tüketici bilmediğ
 ## Doğru
 C
 ## Açıklama
-Olay şeması evrimi (schema evolution) senior mikroservis işinin kalbindedir, çünkü üreticiyle tüketiciler **bağımsız** deploy edilir; ikisi aynı anda güncellenemez. Güvenli değişiklik **additive** ve **optional**'dır: yeni alan ekle, eski alanı kaldırma, var olanın anlamını veya tipini değiştirme (Avro/Protobuf gibi formatlar tam da bunun için kurallar koyar). Böylece eski tüketiciler bilmedikleri alanı **yok sayar** (forward compatibility) ve yeni tüketiciler alanın yokluğuna dayanmaz (backward compatibility). Alan silmek (A) veya tip değiştirmek (B) kırıcıdır; herkesi aynı anda deploy etmek (D) dağıtık gerçeklikle çelişir.
+Olay şeması evrimi (schema evolution) mikroservis işinin kalbindedir, çünkü üreticiyle tüketiciler **bağımsız** deploy edilir; ikisi aynı anda güncellenemez. Güvenli değişiklik **additive** ve **optional**'dır: yeni alan ekle, eski alanı kaldırma, var olanın anlamını veya tipini değiştirme (Avro/Protobuf gibi formatlar tam da bunun için kurallar koyar). Böylece eski tüketiciler bilmedikleri alanı **yok sayar** (forward compatibility) ve yeni tüketiciler alanın yokluğuna dayanmaz (backward compatibility). Alan silmek (A) veya tip değiştirmek (B) kırıcıdır; herkesi aynı anda deploy etmek (D) dağıtık gerçeklikle çelişir.
 
 # eda-6 | Uzman
 ## Soru
@@ -271,4 +271,4 @@ Coupling yalnız senkron HTTP çağrılarında doğar; asenkron mesajlaşmada ka
 ## Doğru
 B
 ## Açıklama
-Broker araya girince üretici ile tüketicinin **aynı anda ayakta olma** zorunluluğu (temporal coupling) çözülür ve "gevşek bağladık" hissi doğar. Ama coupling yok olmaz, **yer değiştirir**: tüketiciler olayın **payload yapısına ve anlamına** (semantic + schema coupling) bağımlı kalır. Üretici bir alanı yeniden adlandırır, bölerse ya da anlamını değiştirirse tüketiciler sessizce kırılır. Bu yüzden olay şeması bir **yayınlanmış sözleşmedir** (published contract) ve schema registry, sürümleme ve uyumluluk kurallarıyla, tıpkı bir REST API gibi yönetilir. "Sıfır coupling" (A), coupling'in yalnız veritabanında (C) veya yalnız senkron çağrıda (D) olduğu iddiaları senior seviyede yaygın yanılgılardır.
+Broker araya girince üretici ile tüketicinin **aynı anda ayakta olma** zorunluluğu (temporal coupling) çözülür ve "gevşek bağladık" hissi doğar. Ama coupling yok olmaz, **yer değiştirir**: tüketiciler olayın **payload yapısına ve anlamına** (semantic + schema coupling) bağımlı kalır. Üretici bir alanı yeniden adlandırır, bölerse ya da anlamını değiştirirse tüketiciler sessizce kırılır. Bu yüzden olay şeması bir **yayınlanmış sözleşmedir** (published contract) ve schema registry, sürümleme ve uyumluluk kurallarıyla, tıpkı bir REST API gibi yönetilir. "Sıfır coupling" (A), coupling'in yalnız veritabanında (C) veya yalnız senkron çağrıda (D) olduğu iddiaları deneyimli geliştiricilerde bile yaygın yanılgılardır.

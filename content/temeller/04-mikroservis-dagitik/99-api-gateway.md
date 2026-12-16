@@ -15,7 +15,7 @@ Büyük bir iş merkezini düşün: içeride yüzlerce ofis var. Ziyaretçilerin
 ### Temel kavramlar
 
 - **Servis**: bağımsız çalışan, kendisine ağ üzerinden erişilen uygulama parçası.
-- **İstemci (client)**: servisi kullanan taraf — tarayıcı, mobil uygulama, başka bir sistem.
+- **İstemci (client)**: servisi kullanan taraf: tarayıcı, mobil uygulama, başka bir sistem.
 - **İstek/yanıt**: istemcinin gönderdiği çağrı ve servisin döndürdüğü sonuç.
 - **Kimlik doğrulama (authentication)**: "sen kimsin?" sorusunun cevaplanması. **Yetkilendirme (authorization)**: "bunu yapmaya hakkın var mı?".
 - **JWT (jeton/token)**: kullanıcı kimliğini taşıyan, imzalı ve doğrulanabilir küçük veri paketi.
@@ -24,7 +24,7 @@ Büyük bir iş merkezini düşün: içeride yüzlerce ofis var. Ziyaretçilerin
 - **Çapraz kesen işler (cross-cutting concerns)**: her serviste tekrar edecek ortak işler (kimlik, kota, log, izleme).
 - **Yük dengeleyici (load balancer)**: gelen istekleri aynı işi yapan birden çok kopya arasında paylaştıran bileşen; sağlıksız kopyaya istek göndermez.
 - **Durumsuz (stateless)**: bileşenin istekler arasında kendine özel bilgi saklamaması; bu sayede **herhangi bir kopya** herhangi bir isteği karşılayabilir.
-- **Yatay ölçekleme**: aynı bileşenden çok sayıda kopya (örnek) çalıştırmak. **Dikey ölçekleme**: tek makineyi güçlendirmek — kopya sayısını artırmadığı için arıza dayanıklılığı sağlamaz.
+- **Yatay ölçekleme**: aynı bileşenden çok sayıda kopya (örnek) çalıştırmak. **Dikey ölçekleme**: tek makineyi güçlendirmek. Kopya sayısını artırmadığı için arıza dayanıklılığı sağlamaz.
 - **Tek nokta arıza (single point of failure)**: düştüğünde tüm sistemi durduran bileşen.
 - **Sidecar proxy**: her servisin yanına konan, o servisin tüm ağ trafiğini üstlenen küçük yardımcı süreç (ör. Envoy).
 - **mTLS**: iki tarafın da sertifikayla kimliğini kanıtladığı karşılıklı şifreli bağlantı.
@@ -71,7 +71,7 @@ Gateway veritabanına bağlanmaz, kod derleyip dağıtmaz. O bir **çalışma-za
 
 **Gateway vs Service Mesh** en sık karışan ayrımdır. Rakip değildirler; farklı **trafik eksenlerini** yönetirler. **API Gateway → kuzey-güney (north-south)**: dışarıdan sisteme giren/çıkan trafik. **Service Mesh (Istio, Linkerd) → doğu-batı (east-west)**: sistem içindeki servis-servis trafiği. Her servisin yanına bir **sidecar proxy** konur. Bu vekil sayesinde mTLS, **yeniden deneme (retry)**, **zaman aşımı (timeout)**, **devre kesici (circuit breaker)** ve gözlemlenebilirlik **uygulama koduna hiç dokunmadan** sağlanır. Trafiğin küçük bir yüzdesini yeni sürüme yönlendirme (**canary**, kademeli yayın) da bu katmanda yapılır. Büyük sistemlerde ikisi birlikte kullanılır. Mesh, gateway'in yerini almaz; dış istemcinin gireceği bir kapı yine gerekir.
 
-Kritik risk: gateway **tek nokta arıza** ve darboğaz adayıdır — tüm dış trafik ondan geçer. Gateway düşerse istekler kendiliğinden servislere dağılmaz; sistem dışarıya kapanır. Azaltma yolu gateway'i kaldırmak da değildir (o zaman kimlik/kota merkezi kaybolur ve istemci iç topolojiye bağlanır). Doğru yol: gateway'i **durumsuz** tut, **yatay ölçekle** (çok örnek), önüne bir **yük dengeleyici** koy ve yüksek erişilebilir (HA, çok bölge, sağlık kontrollü) kurgula. Tek güçlü makineye taşımak (dikey ölçekleme) arızayı ortadan kaldırmaz, çünkü hâlâ tek kopya vardır.
+Kritik risk: gateway **tek nokta arıza** ve darboğaz adayıdır, çünkü tüm dış trafik ondan geçer. Gateway düşerse istekler kendiliğinden servislere dağılmaz; sistem dışarıya kapanır. Azaltma yolu gateway'i kaldırmak da değildir (o zaman kimlik/kota merkezi kaybolur ve istemci iç topolojiye bağlanır). Doğru yol: gateway'i **durumsuz** tut, **yatay ölçekle** (çok örnek), önüne bir **yük dengeleyici** koy ve yüksek erişilebilir (HA, çok bölge, sağlık kontrollü) kurgula. Tek güçlü makineye taşımak (dikey ölçekleme) arızayı ortadan kaldırmaz, çünkü hâlâ tek kopya vardır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gateway tek nokta arıza riski: yük dengeleyici arkasında çok örnek">
@@ -139,13 +139,13 @@ Son olarak güvenlik. Kimlik gateway'de doğrulansa bile, iç servislerin bunu t
 
 Doğrusu **katmanlı savunma (defense in depth)** ve **sıfır güven (zero trust)** ilkesidir. Gateway kimliği doğrular ve isteğe **iletilen bir jeton** ekler. İç servisler bu jetonu **kendileri de doğrular** ve yetki kararını kendileri verir. Servis-servis düzeyinde **mTLS**, çağıranın kimliğini kriptografik olarak garanti eder. Yalnız ağ seviyesinde izolasyon (özel ağ, güvenlik duvarı) yeterli değildir. Tekrar doğrulama, jetonun kötüye kullanım riskini artırmaz; imza ve süre kontrolü sayesinde tam tersine azaltır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Gateway sorumlulukları**: yönlendirme, kimlik/yetki, hız sınırlama, TLS, log/izleme, protokol çevirisi. Değil: iş mantığı, veritabanı erişimi, derleme/dağıtım.
+- **Gateway sorumlulukları**: yönlendirme, kimlik/yetki, hız sınırlama, TLS, log/izleme, protokol çevirisi. Gateway'in işi olmayanlar: iş mantığı, veritabanı erişimi, derleme/dağıtım.
 - **BFF neden var?** Web ve mobilin veri ihtiyacı farklıdır; tek cephe ikisini de tam memnun edemez.
-- **Gateway vs mesh**: kuzey-güney vs doğu-batı; sidecar proxy; ikisi tamamlayıcıdır, mesh gateway'i gereksiz kılmaz.
-- **SPOF sorusu**: "Gateway tek nokta arıza değil mi?" Doğru cevap: evet, ama durumsuzluk + yatay ölçek + yük dengeleyici + HA ile azaltılır. Dikey ölçekleme çözüm değildir; kaldırmak hiç değildir.
-- **Gateway monoliti**: iş mantığı sızmasının dört sonucu — gizli monolit, bağımsızlık kaybı, dağıtım kilidi, sınır bulanıklığı.
+- **Gateway ve service mesh**: gateway kuzey-güney (dışarıdan içeri) trafiği, mesh ise sidecar proxy'lerle doğu-batı (servisler arası) trafiği yönetir. İkisi tamamlayıcıdır, mesh gateway'i gereksiz kılmaz.
+- **Tek nokta arıza (SPOF)**: gateway tek nokta arızadır, ama durumsuzluk + yatay ölçek + yük dengeleyici + HA ile bu risk azaltılır. En sık karıştırılan nokta: dikey ölçekleme çözüm değildir, gateway'i kaldırmak hiç değildir.
+- **Gateway monoliti**: iş mantığı sızmasının dört sonucu: gizli monolit, bağımsızlık kaybı, dağıtım kilidi, sınır bulanıklığı.
 - **Zero trust**: kenarda doğrulama tek başına yetmez; iletilen JWT'nin servislerde de doğrulanması ve mTLS.
 
 ### Tek cümlede
@@ -170,7 +170,7 @@ Kaynak kodu derleyip servislerin sürüm ve dağıtım süreçlerini yönetmek
 ## Doğru
 A
 ## Açıklama
-**API Gateway**, çok sayıda mikroservis varken dış istemcilere sunulan **tek giriş kapısıdır**. Değeri, her serviste tekrarlanacak **çapraz kesen işleri** kenarda **tek yerde** toplamaktır: istekleri doğru servise **yönlendirme**, **kimlik doğrulama/yetkilendirme**, **hız sınırlama ve kota**, TLS sonlandırma, loglama, izleme başlıkları, protokol çevirisi ve sınırlı istek toplama. Bu sayede istemci iç topolojiyi bilmez ve her servis güvenlik/kota mantığını yeniden yazmaz. Gateway bir **yönlendirme ve politika** katmanıdır — iş mantığı (B), veritabanı erişimi (C) ve derleme/dağıtım (D) onun sorumluluğu değildir. İş mantığını gateway'e koymak onu gizli bir monolite çevirir ve servislerin bağımsızlığını bozar.
+**API Gateway**, çok sayıda mikroservis varken dış istemcilere sunulan **tek giriş kapısıdır**. Değeri, her serviste tekrarlanacak **çapraz kesen işleri** kenarda **tek yerde** toplamaktır: istekleri doğru servise **yönlendirme**, **kimlik doğrulama/yetkilendirme**, **hız sınırlama ve kota**, TLS sonlandırma, loglama, izleme başlıkları, protokol çevirisi ve sınırlı istek toplama. Bu sayede istemci iç topolojiyi bilmez ve her servis güvenlik/kota mantığını yeniden yazmaz. Gateway bir **yönlendirme ve politika** katmanıdır; iş mantığı (B), veritabanı erişimi (C) ve derleme/dağıtım (D) onun sorumluluğu değildir. İş mantığını gateway'e koymak onu gizli bir monolite çevirir ve servislerin bağımsızlığını bozar.
 
 # gw-2 | Temel
 ## Soru
@@ -190,7 +190,7 @@ Her mikroservise kendi tarayıcı arayüzünü ekleyip ortak istemciyi tamamen k
 ## Doğru
 B
 ## Açıklama
-**BFF (Backend for Frontend)**, API Gateway fikrinin özelleşmiş halidir: tek "herkese uyan" gateway yerine **her istemci türü için ayrı bir cephe** kurulur. Gerekçe: web ile mobilin ihtiyaçları farklıdır — web zengin, çok alanlı veri isterken mobil bant genişliğini korumak için hafif ve seçili veri ister. Tek gateway ikisini de tam memnun edemez (biri fazla veri alır, diğeri eksik). **Web BFF** ve **mobil BFF** ayrı ayrı, kendi istemcisinin ihtiyacına göre veriyi toplar (aggregation) ve şekillendirir. Ek fayda: her BFF'i ilgili frontend ekibi sahiplenir (Conway ile uyumlu), böylece arayüz değişiklikleri diğer istemcileri etkilemeden hızlı ilerler. BFF, frontend'i backend'e birleştirmek (C) ya da arayüzü servislere dağıtmak (D) değildir.
+**BFF (Backend for Frontend)**, API Gateway fikrinin özelleşmiş halidir: tek "herkese uyan" gateway yerine **her istemci türü için ayrı bir cephe** kurulur. Gerekçe: web ile mobilin ihtiyaçları farklıdır: web zengin, çok alanlı veri isterken mobil bant genişliğini korumak için hafif ve seçili veri ister. Tek gateway ikisini de tam memnun edemez (biri fazla veri alır, diğeri eksik). **Web BFF** ve **mobil BFF** ayrı ayrı, kendi istemcisinin ihtiyacına göre veriyi toplar (aggregation) ve şekillendirir. Ek fayda: her BFF'i ilgili frontend ekibi sahiplenir (Conway ile uyumlu), böylece arayüz değişiklikleri diğer istemcileri etkilemeden hızlı ilerler. BFF, frontend'i backend'e birleştirmek (C) ya da arayüzü servislere dağıtmak (D) değildir.
 
 # gw-3 | Orta
 ## Soru
@@ -230,7 +230,7 @@ Doğrudur; gateway durumsuz tutulur, yatay ölçeklenir ve yük dengeleyici arka
 ## Doğru
 D
 ## Açıklama
-Tüm dış trafik gateway'den geçtiği için, gateway düşerse **sistem dışarıya tamamen kapanır** — bu onu klasik bir **tek nokta arıza** ve potansiyel darboğaz yapar; istemcilerin kendiliğinden servislere yönelmesi diye bir mekanizma yoktur (A). Endişe gerçektir ama çözüm gateway'i kaldırmak (B) değildir; bu, merkezîleştirdiği tüm değeri (kimlik, kota, yönlendirme) yok eder ve istemcileri iç topolojiye sıkı bağlar. Dikey ölçekleme (C) de yetmez: makineyi güçlendirmek kapasiteyi artırır ama ortada hâlâ **tek bir kopya** vardır, o kopya düştüğünde sistem yine kapanır. Doğru azaltma: gateway'i **durumsuz** tasarla (böylece herhangi bir örnek herhangi bir isteği karşılar), **yatay ölçekle** (birden çok örnek), önüne bir **yük dengeleyici** koy ve **yüksek erişilebilir** (çok bölge, sağlık kontrolü) kurgula. Böylece "tek kapı" mantıksal olarak tek kalır ama fiziksel olarak yedeklidir.
+Tüm dış trafik gateway'den geçtiği için, gateway düşerse **sistem dışarıya tamamen kapanır**. Bu durum onu klasik bir **tek nokta arıza** ve potansiyel darboğaz yapar; istemcilerin kendiliğinden servislere yönelmesi diye bir mekanizma yoktur (A). Endişe gerçektir ama çözüm gateway'i kaldırmak (B) değildir; bu, merkezîleştirdiği tüm değeri (kimlik, kota, yönlendirme) yok eder ve istemcileri iç topolojiye sıkı bağlar. Dikey ölçekleme (C) de yetmez: makineyi güçlendirmek kapasiteyi artırır ama ortada hâlâ **tek bir kopya** vardır, o kopya düştüğünde sistem yine kapanır. Doğru azaltma: gateway'i **durumsuz** tasarla (böylece herhangi bir örnek herhangi bir isteği karşılar), **yatay ölçekle** (birden çok örnek), önüne bir **yük dengeleyici** koy ve **yüksek erişilebilir** (çok bölge, sağlık kontrolü) kurgula. Böylece "tek kapı" mantıksal olarak tek kalır ama fiziksel olarak yedeklidir.
 
 # gw-5 | İleri
 ## Soru
@@ -250,7 +250,7 @@ Alan mantığı gateway'e taşınınca sistem otomatik hızlanır, bu istenen bi
 ## Doğru
 A
 ## Açıklama
-API Gateway bir **ince politika/yönlendirme katmanı** olarak kalmalıdır. **İş/alan mantığı** oraya taşınmaya başlayınca birkaç sorun birden doğar: (1) gateway giderek **gizli bir monolite** dönüşür — tüm alanların mantığı tek bileşende toplanır; (2) alan mantığı sahibi servisin dışına kaçtığı için o servis **bağımsız evrilemez**; (3) her mantık değişikliği gateway'in yeniden dağıtımını gerektirir, gateway **dağıtım kilidi ve darboğaz** olur; (4) **sorumluluk sınırı bulanır** — "bu kural nerede?" sorusu belirsizleşir ve tek nokta arıza riski büyür. Kod tekrarını azaltıyor gibi görünmesi (B) bu bedelleri karşılamaz ve sorun daha iyi testlerle (C) çözülmez, çünkü mesele kodun kalitesi değil sorumluluğun yeridir. Doğrusu: toplama gerekiyorsa ince tut veya ayrı bir **toplama/BFF servisine** al; iş kuralları **sahibi servisin içinde** kalsın.
+API Gateway bir **ince politika/yönlendirme katmanı** olarak kalmalıdır. **İş/alan mantığı** oraya taşınmaya başlayınca birkaç sorun birden doğar: (1) gateway giderek **gizli bir monolite** dönüşür, çünkü tüm alanların mantığı tek bileşende toplanır; (2) alan mantığı sahibi servisin dışına kaçtığı için o servis **bağımsız evrilemez**; (3) her mantık değişikliği gateway'in yeniden dağıtımını gerektirir, gateway **dağıtım kilidi ve darboğaz** olur; (4) **sorumluluk sınırı bulanır**: "bu kural nerede?" sorusu belirsizleşir ve tek nokta arıza riski büyür. Kod tekrarını azaltıyor gibi görünmesi (B) bu bedelleri karşılamaz ve sorun daha iyi testlerle (C) çözülmez, çünkü mesele kodun kalitesi değil sorumluluğun yeridir. Doğrusu: toplama gerekiyorsa ince tut veya ayrı bir **toplama/BFF servisine** al; iş kuralları **sahibi servisin içinde** kalsın.
 
 # gw-6 | İleri
 ## Soru
@@ -270,4 +270,4 @@ Servislerde tekrar doğrulama yapmak jetonun yeniden kullanım (replay) riskini 
 ## Doğru
 B
 ## Açıklama
-Kimliği yalnız gateway'de doğrulayıp iç servisleri **tümüyle güvenilir** saymak, "sert kabuk, yumuşak çekirdek" modelidir ve modern güvenlikte kırılgan kabul edilir. Riskler: iç ağa sızan bir saldırgan (lateral movement), yanlış yapılandırılmış bir yönlendirme veya gateway'i atlayan bir yol, doğrulanmamış isteklerin iç servislere ulaşmasına yol açabilir — bu yüzden "iç ağ güvenli" varsayımı (A) ve yalnız ağ izolasyonuna güvenmek (C) yetersizdir. **Katmanlı savunma** (defense in depth) ve **sıfır güven** (zero trust) ilkesi der ki: her servis kendisine geleni de doğrulamalı. Pratikte gateway kimliği doğrular ve **iletilen bir kimlik jetonu** (propagated JWT) ekler; iç servisler bu jetonu **kendileri de doğrular** ve yetki kararını verir. Tekrar doğrulama bir zafiyet üretmez (D): imza ve geçerlilik süresi kontrolü replay riskini tam tersine azaltır. Servis-servis düzeyinde **mTLS** (service mesh ile) çağıranın kimliğini kriptografik olarak garanti eder; böylece güvenlik tek kenar katmanına değil çok katmana dağılır.
+Kimliği yalnız gateway'de doğrulayıp iç servisleri **tümüyle güvenilir** saymak, "sert kabuk, yumuşak çekirdek" modelidir ve modern güvenlikte kırılgan kabul edilir. Riskler: iç ağa sızan bir saldırgan (lateral movement), yanlış yapılandırılmış bir yönlendirme veya gateway'i atlayan bir yol, doğrulanmamış isteklerin iç servislere ulaşmasına yol açabilir. Bu yüzden "iç ağ güvenli" varsayımı (A) ve yalnız ağ izolasyonuna güvenmek (C) yetersizdir. **Katmanlı savunma** (defense in depth) ve **sıfır güven** (zero trust) ilkesi der ki: her servis kendisine geleni de doğrulamalı. Pratikte gateway kimliği doğrular ve **iletilen bir kimlik jetonu** (propagated JWT) ekler; iç servisler bu jetonu **kendileri de doğrular** ve yetki kararını verir. Tekrar doğrulama bir zafiyet üretmez (D): imza ve geçerlilik süresi kontrolü replay riskini tam tersine azaltır. Servis-servis düzeyinde **mTLS** (service mesh ile) çağıranın kimliğini kriptografik olarak garanti eder; böylece güvenlik tek kenar katmanına değil çok katmana dağılır.

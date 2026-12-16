@@ -12,19 +12,19 @@ etiketler: 10,11
 
 Postaneye bir mektup bıraktın. İki ayrı soru var ve çoğu kişi bunları karıştırır:
 
-1. **"Postane mektubumu gerçekten aldı mı?"** — Bunun cevabı, gişedeki memurun sana verdiği **alındı belgesidir**. RabbitMQ'da buna **yayıncı onayları (publisher confirms)** denir.
-2. **"Mektup gideceği mahalledeki kutuya girebildi mi?"** — Bu bambaşka bir sorudur. Adres yanlışsa postane mektubu almıştır ama kutuya koyamaz. RabbitMQ'da bu soruyu **zorunlu yönlendirme bayrağı (mandatory)** ile onun cevabı olan **geri dönüş bildirimi (`basic.return`)** izler. mandatory şu anlama gelir: "bu mesaj hiçbir kuyruğa giremezse sessizce silme, bana geri yolla".
+1. **"Postane mektubumu gerçekten aldı mı?"** Bunun cevabı, gişedeki memurun sana verdiği **alındı belgesidir**. RabbitMQ'da buna **yayıncı onayları (publisher confirms)** denir.
+2. **"Mektup gideceği mahalledeki kutuya girebildi mi?"** Bu bambaşka bir sorudur. Adres yanlışsa postane mektubu almıştır ama kutuya koyamaz. RabbitMQ'da bu soruyu **zorunlu yönlendirme bayrağı (mandatory)** ile onun cevabı olan **geri dönüş bildirimi (`basic.return`)** izler. mandatory şu anlama gelir: "bu mesaj hiçbir kuyruğa giremezse sessizce silme, bana geri yolla".
 
 Bir de üçüncü durum var: mektup kutuya girdi ama alıcı onu açıp "bu bana göre değil" diye geri verdi, ya da kutuda çok uzun bekleyip bayatladı. Postaneler bu mektupları çöpe atmaz; **ölü mektup** bölümüne koyar, orada incelenir. RabbitMQ'da bu bölümün adı **DLX/DLQ**'dur: ölen mesajları toplayıp yönlendiren **ölü mektup dağıtıcısı (DLX, dead-letter exchange)** ve onların biriktiği **ölü mektup kuyruğu (DLQ, dead-letter queue)**.
 
-Bu üç mekanizmayı ayırt edebilmek, mülakatta "mesaj kayboldu, nereye gitti?" sorusunun tek cevabıdır.
+Bir mesaj kaybolduğunda "nereye gitti?" sorusunu yanıtlamanın tek yolu bu üç mekanizmayı ayırt edebilmektir.
 
 ### Temel kavramlar
 
 - **Aracı sunucu (broker)**: mesajları alan, saklayan ve dağıtan RabbitMQ sunucusu.
 - **Mesaj dağıtıcısı (exchange)**: üreticiden gelen mesajı alıp kurallara göre **kuyruklara (queue)** yönlendiren bileşen. Mesajı kendisi saklamaz.
 - **Yayıncı onayları (publisher confirms)**: kanal "confirm" kipine alınır. Aracı sunucu mesajı güvenle işleyince üreticiye **eşzamansız (asenkron)** bir **onay (ack)** döner. İşleyemezse **ret (nack)** döner.
-- **İşlem bloğu (transaction — `tx.select`/`tx.commit`)**: aynı güvenceyi veren eski yol. Ama her `commit`, **eşzamanlı (senkron)** bir gidiş-dönüş ve aracı sunucuda ek maliyet ister.
+- **İşlem bloğu (transaction: `tx.select`/`tx.commit`)**: aynı güvenceyi veren eski yol. Ama her `commit`, **eşzamanlı (senkron)** bir gidiş-dönüş ve aracı sunucuda ek maliyet ister.
 - **mandatory + `basic.return`**: mesaj hiçbir kuyruğa **giremezse** üreticiye geri döner.
 - **Ölü mektup (dead letter)**: bir kuyruğa girmiş ama orada "ölmüş" mesaj.
 - **Ölü mektup dağıtıcısı (DLX, dead-letter exchange)**: kuyruğa `x-dead-letter-exchange` ayarıyla tanımlanır; ölen mesajlar buraya yönlendirilir.
@@ -37,7 +37,7 @@ Bu üç mekanizmayı ayırt edebilmek, mülakatta "mesaj kayboldu, nereye gitti?
 
 **DLX + TTL** ikilisi, eklenti kurmadan **gecikmeli yeniden deneme (delay queue)** kurmanın klasik yoludur: başarısız mesaj, TTL'i 30 saniye olan ve **tüketicisi olmayan** bir "bekleme" kuyruğuna konur. Kuyrukta kimse dinlemediği için mesaj bekler; TTL dolunca ölü mektup olur ve o kuyruğun **DLX**'i onu **asıl işleme kuyruğuna** geri yollar. Sonuç: 30 saniye sonra yeniden denenmiş olur. Tüketicide `Thread.sleep` çağırmak aynı işi yapmaz. Tüketiciyi kilitler ve **tüketiciye peşin verilen mesaj sayısı (prefetch)** kotasındaki bir yeri boşuna işgal eder. `requeue=true` (kuyruğa geri koy) da çözüm değildir: mesajı **anında** geri koyar, yerleşik bir bekleme süresi yoktur.
 
-Kalıcılık ise **iki koşulun birlikteliğidir**: kuyruk **durable** olmalı **ve** mesaj **persistent** yayımlanmalı. Biri eksikse restart sonrası mesaj yaşamaz — durable kuyruk yalnız kuyruk tanımını kurtarır, içindeki geçici mesajları değil.
+Kalıcılık ise **iki koşulun birlikteliğidir**: kuyruk **durable** olmalı **ve** mesaj **persistent** yayımlanmalı. Biri eksikse restart sonrası mesaj yaşamaz. Durable kuyruk yalnız kuyruk tanımını kurtarır, içindeki geçici mesajları değil.
 
 ```svg
 <svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TTL dolan mesaj DLX üzerinden yeniden işleme kuyruğuna döner">
@@ -122,14 +122,14 @@ Kalıcılık ise **iki koşulun birlikteliğidir**: kuyruk **durable** olmalı *
 
 Son incelik şu: confirms etkinken mandatory ile yayımlanan bir mesaj hiçbir kuyruğa giremeyebilir. Bu durumda üretici **hem** bir `basic.return` **hem** bir confirm onayı (ack) görür. Çünkü confirms "broker mesajı işledi mi?" sorusunu, mandatory ise "bir kuyruğa girdi mi?" sorusunu yanıtlar. İkisi birlikte kullanılabilir ve genellikle birlikte kullanılır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Mesajın broker'a ulaştığını nasıl doğrularsın?" — publisher confirms; kuyruk sayısını sorgulamak (polling) yanlış ve yavaştır, autoack ise tüketici tarafı bir ayardır.
-- "Confirms mi transaction mı, neden?" — asenkron olduğu için confirms.
-- "DLX'i ne tetikler, ne tetiklemez?" — üç tetikleyici; ack ve `requeue=true` tetiklemez.
-- "Eklentisiz gecikmeli retry?" — TTL'li bekleme kuyruğu + DLX.
-- "durable kuyruk yeter mi?" — hayır; mesaj da persistent olmalı. (**Çoğunluk kuyrukları (quorum queue)** zaten daima kalıcıdır.)
-- "confirms + mandatory birlikte ne gösterir?" — return **ve** ack.
+- **Mesajın broker'a ulaştığı nasıl doğrulanır?** Publisher confirms ile; kuyruk sayısını sorgulamak (polling) yanlış ve yavaştır, autoack ise tüketici tarafı bir ayardır.
+- **Confirms mi transaction mı?** Confirms, çünkü asenkrondur; transaction her `commit`'te senkron bir gidiş-dönüş ister.
+- **DLX'i ne tetikler, ne tetiklemez?** Üç tetikleyici vardır: `requeue=false` ile red, TTL'in dolması ve kuyruk uzunluk sınırının aşılması. Başarılı ack ve `requeue=true` ile red tetiklemez.
+- **Eklentisiz gecikmeli yeniden deneme:** TTL'li bekleme kuyruğu + DLX.
+- **Durable kuyruk yeter mi?** Hayır; mesaj da persistent olmalı. (**Çoğunluk kuyrukları (quorum queue)** zaten daima kalıcıdır.)
+- **Hiçbir kuyruğa giremeyen mesajda confirms + mandatory ne gösterir?** Üretici `basic.return` **ve** ack görür.
 
 ### Tek cümlede
 
@@ -153,7 +153,7 @@ Publisher confirms (yayıncı onayları) etkinleştirmek; broker asenkron bir on
 ## Doğru
 D
 ## Açıklama
-**Publisher confirms**, üreticinin "mesajım broker'a güvenle ulaştı mı?" sorusunu yanıtlayan mekanizmadır: kanal confirm moduna alınır, broker her mesajı işleyip (kalıcıysa diske yazıp, kuyruklara yönlendirip) üreticiye **asenkron bir ack** (veya işleyemezse nack) döner. Asenkron olduğu için üretici yayımlamayı durdurmadan devam eder, onaylar arka planda toplanır — bu yüzden verim yüksektir. Standart `basic.publish` ateşle-unut olduğundan garanti vermez (C); autoack (B) tüketici tarafını ilgilendirir; kuyruk sorgulama (A) hem yanlış hem yavaştır.
+**Publisher confirms**, üreticinin "mesajım broker'a güvenle ulaştı mı?" sorusunu yanıtlayan mekanizmadır: kanal confirm moduna alınır, broker her mesajı işleyip (kalıcıysa diske yazıp, kuyruklara yönlendirip) üreticiye **asenkron bir ack** (veya işleyemezse nack) döner. Asenkron olduğu için üretici yayımlamayı durdurmadan devam eder, onaylar arka planda toplanır; bu yüzden verim yüksektir. Standart `basic.publish` ateşle-unut olduğundan garanti vermez (C); autoack (B) tüketici tarafını ilgilendirir; kuyruk sorgulama (A) hem yanlış hem yavaştır.
 
 # rconf-2 | Orta
 ## Soru
@@ -193,7 +193,7 @@ Mesajın `requeue=false` ile reddedilmesi, TTL'inin dolması veya uzunluk sını
 ## Doğru
 C
 ## Açıklama
-Bir mesaj **dead-letter** olur (yani kuyruğun `x-dead-letter-exchange`'ine yönlendirilir) üç durumda: (1) `basic.reject`/`basic.nack` ile **`requeue=false`** reddedilirse, (2) mesajın/kuyruğun **TTL**'i dolarsa, (3) kuyruk **uzunluk/bellek sınırını** (`x-max-length`) aşarsa. Başarılı ack (A) mesajı normal siler; `requeue=true` red (B) mesajı asıl kuyruğa geri koyar — ikisi de DLX tetiklemez. `mandatory` (D) tamamen farklı bir aşamadır (üretici → hiç kuyruğa giremeyen mesaj), DLX ile ilgisizdir. DLX + bir DLQ, hatalı mesajları izole edip incelemek için standart desendir.
+Bir mesaj **dead-letter** olur (yani kuyruğun `x-dead-letter-exchange`'ine yönlendirilir) üç durumda: (1) `basic.reject`/`basic.nack` ile **`requeue=false`** reddedilirse, (2) mesajın/kuyruğun **TTL**'i dolarsa, (3) kuyruk **uzunluk/bellek sınırını** (`x-max-length`) aşarsa. Başarılı ack (A) mesajı normal siler; `requeue=true` red (B) mesajı asıl kuyruğa geri koyar; ikisi de DLX tetiklemez. `mandatory` (D) tamamen farklı bir aşamadır (üretici → hiç kuyruğa giremeyen mesaj), DLX ile ilgisizdir. DLX + bir DLQ, hatalı mesajları izole edip incelemek için standart desendir.
 
 # rconf-4 | İleri
 ## Soru
@@ -213,7 +213,7 @@ Kuyruğa `x-max-priority` verip başarısız mesajların en son sırada işlenme
 ## Doğru
 A
 ## Açıklama
-Eklentisiz klasik **gecikmeli retry (delay queue)** deseni **TTL + DLX** birleşimidir: başarısız mesaj, TTL'i 30 saniye olan bir "bekleme/retry" kuyruğuna gönderilir; bu kuyruğun tüketicisi yoktur, sadece bekletir. TTL dolduğunda mesaj **dead-letter** olur ve kuyruğun **DLX**'i onu **asıl işleme kuyruğuna** geri yönlendirir — yani 30s sonra yeniden denenir. `Thread.sleep` (B) tüketiciyi bloke edip prefetch slotunu tıkar; `requeue=true` (C) mesajı anında geri koyup sıkı döngü yaratır; öncelik kuyruğu (D) gecikmeyle ilgisizdir. (Alternatif: `rabbitmq-delayed-message-exchange` eklentisi, ama soru "eklentisiz" istiyordu.)
+Eklentisiz klasik **gecikmeli retry (delay queue)** deseni **TTL + DLX** birleşimidir: başarısız mesaj, TTL'i 30 saniye olan bir "bekleme/retry" kuyruğuna gönderilir; bu kuyruğun tüketicisi yoktur, sadece bekletir. TTL dolduğunda mesaj **dead-letter** olur ve kuyruğun **DLX**'i onu **asıl işleme kuyruğuna** geri yönlendirir, yani 30s sonra yeniden denenir. `Thread.sleep` (B) tüketiciyi bloke edip prefetch slotunu tıkar; `requeue=true` (C) mesajı anında geri koyup sıkı döngü yaratır; öncelik kuyruğu (D) gecikmeyle ilgisizdir. (Alternatif: `rabbitmq-delayed-message-exchange` eklentisi, ama soru "eklentisiz" istiyordu.)
 
 # rconf-5 | İleri
 ## Soru
@@ -253,4 +253,4 @@ Sadece bir `basic.return` gelir; mesaj kuyruğa girmediği için confirm ack gö
 ## Doğru
 B
 ## Açıklama
-Bu, iki mekanizmanın **farklı soruları** yanıtladığını gösteren klasik senaryodur. **mandatory=true** "mesaj en az bir kuyruğa **girdi mi**?" sorusunu izler: girmediyse üreticiye `basic.return` ile mesaj geri döner. **Publisher confirms** ise "broker mesajı **güvenle işledi mi** (aldı ve yönlendirme kararını verdi)?" sorusunu izler ve mesaj kuyruğa girmese bile **confirm ack** döner (broker mesajla işini bitirmiştir). Dolayısıyla üretici **hem** bir `basic.return` **hem** bir confirm ack görür. Sağlam bir üretici bunu şöyle yorumlar: "broker aldı ama hiçbir kuyruğa koyamadı" — çoğu zaman bir yapılandırma/binding hatasının işaretidir. İkisi birlikte kullanılır (C yanlış) ve ack gelmemesi (A, D) yanlış beklentidir.
+Bu, iki mekanizmanın **farklı soruları** yanıtladığını gösteren klasik senaryodur. **mandatory=true** "mesaj en az bir kuyruğa **girdi mi**?" sorusunu izler: girmediyse üreticiye `basic.return` ile mesaj geri döner. **Publisher confirms** ise "broker mesajı **güvenle işledi mi** (aldı ve yönlendirme kararını verdi)?" sorusunu izler ve mesaj kuyruğa girmese bile **confirm ack** döner (broker mesajla işini bitirmiştir). Dolayısıyla üretici **hem** bir `basic.return` **hem** bir confirm ack görür. Sağlam bir üretici bunu şöyle yorumlar: "broker aldı ama hiçbir kuyruğa koyamadı". Bu çoğu zaman bir yapılandırma/binding hatasının işaretidir. İkisi birlikte kullanılır (C yanlış) ve ack gelmemesi (A, D) yanlış beklentidir.

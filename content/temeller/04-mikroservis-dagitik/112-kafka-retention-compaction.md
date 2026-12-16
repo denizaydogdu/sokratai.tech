@@ -21,7 +21,7 @@ Buradaki defterin adı **log**'dur: kayıtların sırayla sonuna eklendiği, ort
 
 ### Temel kavramlar
 
-- **Saklama süresi (retention):** mesajın log'da ne kadar kalacağı — `retention.ms` (süre) veya `retention.bytes` (**bölüm (partition)** başına boyut). Bölüm, bir konunun (topic) paralel çalışan alt-günlüklerinden biridir. Silme **tüketimden bağımsızdır**: mesaj okunmuş olsun olmasın, eşiği aşan eskiler gider.
+- **Saklama süresi (retention):** mesajın log'da ne kadar kalacağı: `retention.ms` (süre) veya `retention.bytes` (**bölüm (partition)** başına boyut). Bölüm, bir konunun (topic) paralel çalışan alt-günlüklerinden biridir. Silme **tüketimden bağımsızdır**: mesaj okunmuş olsun olmasın, eşiği aşan eskiler gider.
 - **Segment (parça dosya):** bir bölümün diskteki dosya parçası. Log tek bir dev dosya değildir; arka arkaya gelen segmentlerden oluşur. Silme tek tek mesaj değil, **segment** düzeyinde yapılır. Şu an yazılmakta olan **aktif segmente (head segment)** dokunulmaz.
 - **`cleanup.policy`:** `delete` (varsayılan; zaman/boyuta göre eski segmentleri sil), `compact` (anahtar başına son değeri tut) ya da `delete,compact` (ikisi birlikte).
 - **Anahtar (key):** mesajın kime/neye ait olduğunu söyleyen alan (ör. `musteri-42`). Compaction anahtar bazlıdır; anahtarsız mesajda tekilleştirilecek bir şey yoktur.
@@ -87,7 +87,7 @@ Varsayılan `delete` politikasında silme, anahtardan bağımsız olarak **zaman
 </svg>
 ```
 
-Compaction; **değişiklik günlüğü (changelog)** ve **veritabanı değişikliklerini yakalama (CDC — change data capture)** kalıplarının temelidir. Compaction açık bir topic, her anahtar için bir varlığın (kullanıcı, hesap, ürün) **güncel durumunu** taşır. Yani veritabanındaki **hazır sonuç tablosu (materialized view)** gibi okunabilir.
+Compaction; **değişiklik günlüğü (changelog)** ve **veritabanı değişikliklerini yakalama (CDC, change data capture)** kalıplarının temelidir. Compaction açık bir topic, her anahtar için bir varlığın (kullanıcı, hesap, ürün) **güncel durumunu** taşır. Yani veritabanındaki **hazır sonuç tablosu (materialized view)** gibi okunabilir.
 
 Tüketici topic'i baştan sona okur ve her anahtarın son değerini belleğe yükler. Böylece **durumu sıfırdan yeniden inşa edebilir**. Kafka Streams'in durum deposu (state store) ve Debezium'un CDC çıktısı tam olarak bu mantıkla çalışır.
 
@@ -111,7 +111,7 @@ Tüketici topic'i baştan sona okur ve her anahtarın son değerini belleğe yü
   <text x="320" y="98" text-anchor="middle" font-size="10.5" fill="#B26B00" font-family="system-ui">eski segment</text>
   <text x="320" y="126" text-anchor="middle" font-size="10.5" fill="#B26B00" font-family="system-ui">taşınır →</text>
   <rect x="360" y="48" width="250" height="120" rx="12" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.6"/>
-  <text x="485" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">Uzak depo — S3 (soğuk)</text>
+  <text x="485" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">Uzak depo: S3 (soğuk)</text>
   <rect x="380" y="88" width="90" height="30" rx="5" fill="#FBF7EF" stroke="#B26B00" stroke-width="1.2"/><text x="425" y="108" text-anchor="middle" font-size="10.5" fill="#B26B00" font-family="system-ui">eski seg</text>
   <rect x="480" y="88" width="90" height="30" rx="5" fill="#FBF7EF" stroke="#B26B00" stroke-width="1.2"/><text x="525" y="108" text-anchor="middle" font-size="10.5" fill="#B26B00" font-family="system-ui">eski seg</text>
   <text x="485" y="140" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ucuz, yüksek kapasiteli</text>
@@ -120,16 +120,16 @@ Tüketici topic'i baştan sona okur ve her anahtarın son değerini belleğe yü
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Kafka mesajı ne zaman siler?"** Tüketildiğinde değil, **retention eşiğinde**. Politika topic ve bölüm düzeyindedir; tüketiciye özel bir kopya ya da tüketiciye özel saklama yoktur.
-- **"`cleanup.policy` seçenekleri?"** `delete`, `compact` ve ikisinin birleşimi `delete,compact`.
-- **"Compaction bir sıkıştırma mıdır?"** Hayır. Sıkıştırma `compression.type`'tır; compaction **anahtar başına son değeri** tutmaktır.
-- **"Tombstone nedir?"** Değeri `null` olan mesaj: anahtarın silindiğini yayar ve `delete.retention.ms` sonrası kendisi de temizlenir — kalıcı değildir.
-- **"Compacted topic ne işe yarar?"** Changelog / CDC, state store, materialized view: durumu baştan okuyarak yeniden inşa etmek.
-- **"Compaction ofsetleri değiştirir mi?"** Hayır; ofsetler seyrekleşir ama **monotonik** kalır, yeniden numaralanmaz.
-- **"'Compacted = her anahtar için tek değer' doğru mu?"** Nihai olarak evet, **anlık olarak hayır**: asenkron çalışır ve aktif segmente dokunmaz.
-- **"Tiered Storage nedir?"** KIP-405; eski segmentler uzak/ucuz depoda tutulur, depolama hesaplamadan ayrışır. ZooKeeper ile ilgisi yoktur, `compact` gerektirmez.
+- **Silme zamanı**: Kafka mesajı tüketildiğinde değil, **retention eşiğinde** siler. Politika topic ve bölüm düzeyindedir; tüketiciye özel bir kopya ya da tüketiciye özel saklama yoktur.
+- **`cleanup.policy` seçenekleri**: `delete`, `compact` ve ikisinin birleşimi `delete,compact`.
+- **Compaction sıkıştırma değildir**: isim benzerliği en sık karıştırılan noktadır. Sıkıştırma `compression.type`'tır; compaction **anahtar başına son değeri** tutmaktır.
+- **Tombstone**: değeri `null` olan mesajdır. Anahtarın silindiğini yayar ve `delete.retention.ms` sonrası kendisi de temizlenir; kalıcı değildir.
+- **Compacted topic'in kullanım alanı**: changelog / CDC, state store, materialized view: durumu baştan okuyarak yeniden inşa etmek.
+- **Ofsetler**: compaction ofsetleri yeniden numaralamaz; ofsetler seyrekleşir ama **monotonik** kalır.
+- **"Compacted = her anahtar için tek değer"** (ayırt edici nokta): nihai olarak doğru, **anlık olarak yanlış**: asenkron çalışır ve aktif segmente dokunmaz.
+- **Tiered Storage**: KIP-405; eski segmentler uzak/ucuz depoda tutulur, depolama hesaplamadan ayrışır. ZooKeeper ile ilgisi yoktur, `compact` gerektirmez.
 
 ### Tek cümlede
 
@@ -153,7 +153,7 @@ Retention her tüketici için ayrı ayarlanır; tüketici okuyunca kendi kopyas�
 ## Doğru
 B
 ## Açıklama
-Kafka bir **commit-log** olduğundan mesajlar tüketilince silinmez (A yanlış). Ne zaman silineceğini **retention politikası** belirler: **zamana** göre (`retention.ms` — ör. 7 gün) veya **boyuta** göre (`retention.bytes` — partition başına). Eşiği aşan **eski segmentler** silinir; bu, **tüketici davranışından bağımsızdır** ve topic/partition düzeyinde ayarlanır (D yanlış — tüketiciye özel değildir). Sonsuz saklama zorunlu değildir (C); retention tam da veriyi sınırlı tutmak içindir (ya da bilinçli olarak çok uzun ayarlanır).
+Kafka bir **commit-log** olduğundan mesajlar tüketilince silinmez (A yanlış). Ne zaman silineceğini **retention politikası** belirler: **zamana** göre (`retention.ms`, ör. 7 gün) veya **boyuta** göre (`retention.bytes`, partition başına). Eşiği aşan **eski segmentler** silinir; bu, **tüketici davranışından bağımsızdır** ve topic/partition düzeyinde ayarlanır (D yanlış: tüketiciye özel değildir). Sonsuz saklama zorunlu değildir (C); retention tam da veriyi sınırlı tutmak içindir (ya da bilinçli olarak çok uzun ayarlanır).
 
 # kret-2 | Orta
 ## Soru
@@ -173,7 +173,7 @@ Yalnızca `delete` olabilir; Kafka'da mesaj temizliği için başka bir politika
 ## Doğru
 D
 ## Açıklama
-`cleanup.policy` üç biçimde çalışır: **`delete`** (varsayılan) mesajları **zamana/boyuta** göre segment segment siler; **`compact`** her **anahtar** için yalnız **en son değeri** korur (geçmiş değerleri temizler); ve **`delete,compact`** ikisini birlikte uygular (hem compaction yapar hem de çok eski segmentleri sürede siler). `compact` bir **sıkıştırma** değildir (B — isim benzerliği yanıltır; sıkıştırma `compression.type`'tır) ve tüm mesajları silmez (C — key başına son değer kalır). Yalnız `delete` var demek (A) compaction tabanlı changelog/CDC kullanımlarını gözden kaçırmaktır.
+`cleanup.policy` üç biçimde çalışır: **`delete`** (varsayılan) mesajları **zamana/boyuta** göre segment segment siler; **`compact`** her **anahtar** için yalnız **en son değeri** korur (geçmiş değerleri temizler); ve **`delete,compact`** ikisini birlikte uygular (hem compaction yapar hem de çok eski segmentleri sürede siler). `compact` bir **sıkıştırma** değildir (B: isim benzerliği yanıltır; sıkıştırma `compression.type`'tır) ve tüm mesajları silmez (C: key başına son değer kalır). Yalnız `delete` var demek (A) compaction tabanlı changelog/CDC kullanımlarını gözden kaçırmaktır.
 
 # kret-3 | Orta
 ## Soru
@@ -193,7 +193,7 @@ Compaction, anahtarı olmayan (null key) mesajlarda içeriğe bakarak tekilleşt
 ## Doğru
 A
 ## Açıklama
-**Log compaction**, her **anahtar (key)** için yalnızca **en son değeri** korur; aynı anahtarın eski değerleri arka planda temizlenir. Değeri **`null`** olan özel mesaj bir **tombstone**'dur: bir anahtarın **silindiğini** yayar (tüketiciler bu silmeyi görür), sonra `delete.retention.ms` süresi geçince tombstone da temizlenir (C tersini iddia eder — kalıcı değildir). Compaction **offset'leri yeniden numaralamaz** (B yanlış); mevcut offset'ler korunur, yalnız aradaki eski kayıtlar kalktığı için offset'ler **seyrekleşir** ama monotonik kalır. Compaction **anahtar** bazlı olduğundan key'siz mesajlarda anlamsızdır (D).
+**Log compaction**, her **anahtar (key)** için yalnızca **en son değeri** korur; aynı anahtarın eski değerleri arka planda temizlenir. Değeri **`null`** olan özel mesaj bir **tombstone**'dur: bir anahtarın **silindiğini** yayar (tüketiciler bu silmeyi görür), sonra `delete.retention.ms` süresi geçince tombstone da temizlenir (C tersini iddia eder; kalıcı değildir). Compaction **offset'leri yeniden numaralamaz** (B yanlış); mevcut offset'ler korunur, yalnız aradaki eski kayıtlar kalktığı için offset'ler **seyrekleşir** ama monotonik kalır. Compaction **anahtar** bazlı olduğundan key'siz mesajlarda anlamsızdır (D).
 
 # kret-4 | İleri
 ## Soru
@@ -213,7 +213,7 @@ Changelog için `cleanup.policy=delete` şarttır; compaction changelog semanti�
 ## Doğru
 C
 ## Açıklama
-Compacted topic her **anahtar** için **son değeri** tuttuğundan, bir varlığın (kullanıcı, hesap, ürün) **güncel durumunu** taşır — yani bir **materialized view** / **changelog** gibi okunabilir. Bir tüketici topic'i baştan okuyup her anahtarın son değerini yükleyerek **durumu yeniden inşa edebilir** (state rebuild). Bu, **Kafka Streams state store** ve **Debezium CDC** gibi araçların temelidir (B'nin "uyumsuz" iddiası yanlış). Changelog için gereken politika **compact**'tir; `delete` (D) eski durumu silip yeniden inşayı bozardı. Compacted topic'i salt arşiv sanmak (A), durum taşıma yeteneğini görmezden gelmektir.
+Compacted topic her **anahtar** için **son değeri** tuttuğundan, bir varlığın (kullanıcı, hesap, ürün) **güncel durumunu** taşır. Yani bir **materialized view** / **changelog** gibi okunabilir. Bir tüketici topic'i baştan okuyup her anahtarın son değerini yükleyerek **durumu yeniden inşa edebilir** (state rebuild). Bu, **Kafka Streams state store** ve **Debezium CDC** gibi araçların temelidir (B'nin "uyumsuz" iddiası yanlış). Changelog için gereken politika **compact**'tir; `delete` (D) eski durumu silip yeniden inşayı bozardı. Compacted topic'i salt arşiv sanmak (A), durum taşıma yeteneğini görmezden gelmektir.
 
 # kret-5 | Orta
 ## Soru
@@ -233,7 +233,7 @@ Tiered Storage yalnızca `cleanup.policy=compact` ayarlı topic'lerde çalışı
 ## Doğru
 B
 ## Açıklama
-**Tiered Storage** (KIP-405; 3.6'da erken erişim, **3.9'dan itibaren üretime hazır**), Kafka'nın depolamasını iki katmana ayırır: **sıcak** (yeni) segmentler broker'ın **yerel diskinde**, **soğuk** (eski) segmentler ise **S3** gibi **uzak, ucuz** bir depoda. Böylece uzun retention (haftalar/aylar) broker'ın pahalı yerel diskini **şişirmez**, depolama hesaplamadan ayrışır ve maliyet düşer. Bir sıkıştırma algoritması değildir (A), ZooKeeper gerektirmez (C — 4.0'da zaten yok) ve `compact`'e bağımlı değildir (D); tipik olarak retention'lı (delete) topic'lerde eski segmentleri katmanlar.
+**Tiered Storage** (KIP-405; 3.6'da erken erişim, **3.9'dan itibaren üretime hazır**), Kafka'nın depolamasını iki katmana ayırır: **sıcak** (yeni) segmentler broker'ın **yerel diskinde**, **soğuk** (eski) segmentler ise **S3** gibi **uzak, ucuz** bir depoda. Böylece uzun retention (haftalar/aylar) broker'ın pahalı yerel diskini **şişirmez**, depolama hesaplamadan ayrışır ve maliyet düşer. Bir sıkıştırma algoritması değildir (A), ZooKeeper gerektirmez (C: 4.0'da zaten yok) ve `compact`'e bağımlı değildir (D); tipik olarak retention'lı (delete) topic'lerde eski segmentleri katmanlar.
 
 # kret-6 | İleri
 ## Soru
@@ -253,4 +253,4 @@ Compaction asenkron çalışır ve aktif (head) segmente dokunmaz; bir anahtarı
 ## Doğru
 D
 ## Açıklama
-Compaction **arka planda, asenkron** çalışır ve **aktif (head) segmente dokunmaz** — yalnızca kapanmış segmentleri işler (B yanlış). Dolayısıyla bir anahtara yeni değer yazsan bile, eski değer **compaction thread'i o segmenti işleyene kadar** log'da kalır ve baştan okuyan bir tüketici tarafından **hâlâ görülebilir** (A'nın "anlık" iddiası yanlış). Offset'ler compaction sonrası **seyrekleşir** ama **monotonik** kalır; tüketici karışmaz (C yanlış). Yani "compacted topic = her anahtar için tek değer" **nihai (eventual)** bir durumdur, **anlık bir garanti değildir**. Uygulama, aynı anahtarın birden çok değerini geçici olarak görebileceğini varsaymalıdır (özellikle baştan okuma / rebuild sırasında).
+Compaction **arka planda, asenkron** çalışır ve **aktif (head) segmente dokunmaz**; yalnızca kapanmış segmentleri işler (B yanlış). Dolayısıyla bir anahtara yeni değer yazsan bile, eski değer **compaction thread'i o segmenti işleyene kadar** log'da kalır ve baştan okuyan bir tüketici tarafından **hâlâ görülebilir** (A'nın "anlık" iddiası yanlış). Offset'ler compaction sonrası **seyrekleşir** ama **monotonik** kalır; tüketici karışmaz (C yanlış). Yani "compacted topic = her anahtar için tek değer" **nihai (eventual)** bir durumdur, **anlık bir garanti değildir**. Uygulama, aynı anahtarın birden çok değerini geçici olarak görebileceğini varsaymalıdır (özellikle baştan okuma / rebuild sırasında).

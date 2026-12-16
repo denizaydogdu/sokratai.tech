@@ -14,7 +14,7 @@ Ağ üzerinden bir istek gönderdin ve yanıt gelmedi. İşte o an cevabı olmay
 
 Bu belirsizlik yüzünden dağıtık sistemler isteği **yeniden dener (retry)**. Mesaj kuyrukları da onaylanmamış mesajı tekrar teslim eder. Sonuç ortadadır: aynı işlem birden çok kez gelebilir. Buna **en az bir kez teslimat** (at-least-once delivery) denir.
 
-**Idempotency** — Türkçesiyle **tekrar edilse de sonucun değişmemesi** — bu dünyada hayatta kalma tekniğidir. Tanımı şudur: bir işlemi bir kez ya da beş kez uygulamak **aynı** sonucu verir.
+**Idempotency** (Türkçesiyle **tekrar edilse de sonucun değişmemesi**) bu dünyada hayatta kalma tekniğidir. Tanımı şudur: bir işlemi bir kez ya da beş kez uygulamak **aynı** sonucu verir.
 
 Asansör düğmesine beş kez basmak asansörü beş kez çağırmaz; bu işlem idempotenttir. Buna karşılık "hesaba 100 TL yükle" idempotent değildir; beş kez uygulanırsa 500 TL yüklenir. Onu idempotent hâle getirmenin yolu, isteğe bir kimlik takıp "bu kimlikli yükleme zaten yapıldı mı?" diye sormaktır. Amaç şudur: tekrarlar kaçınılmazken sonucun tek seferlik kalması.
 
@@ -72,11 +72,11 @@ Aktarıcının iki yaygın uygulaması vardır.
 
 **Yoklamalı yayıncı (polling publisher):** ayrı bir süreç giden kutusu tablosunu belirli aralıklarla sorgular. Henüz yayınlanmamış satırları gönderir ve "gönderildi" diye işaretler. Kurulumu basittir; buna karşılık veritabanına sürekli sorgu yükü biner ve olayın çıkışı yoklama aralığı kadar gecikir.
 
-**Değişiklik yakalama (CDC — Change Data Capture):** Debezium gibi bir araç, veritabanının kendi kayıt defterini izler. Bu defter PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Araç, giden kutusuna eklenen satırları neredeyse anında yakalar. Böylece **gecikme düşer** ve **veritabanı yükü azalır**; yüksek hacimli sistemlerde tercih edilen yol budur.
+**Değişiklik yakalama (CDC, Change Data Capture):** Debezium gibi bir araç, veritabanının kendi kayıt defterini izler. Bu defter PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Araç, giden kutusuna eklenen satırları neredeyse anında yakalar. Böylece **gecikme düşer** ve **veritabanı yükü azalır**; yüksek hacimli sistemlerde tercih edilen yol budur.
 
 Her iki yolda da aktarıcı aynı olayı iki kez yayınlayabilir. Örneğin satırı gönderip "gönderildi" işaretini yazamadan çökerse, ayağa kalktığında aynı satırı yeniden gönderir. Bu yüzden tüketiciler yine tekrar edilse de sonucu değişmeyen (idempotent) biçimde yazılmalıdır.
 
-Buradan mülakatın klasik ayrımına geliriz. **"Tam olarak bir kez teslimat" (exactly-once delivery)**, yani her mesajın ağ üzerinden tam bir kez ulaşması, genel dağıtık sistemlerde **sağlanamaz**. Sebebi baştaki belirsizliktir: çökme ve zaman aşımı durumlarında elinde ya "en az bir kez" ya da "en fazla bir kez" kalır, ikisinin ortası yoktur.
+Buradan en sık karıştırılan ayrıma geliriz. **"Tam olarak bir kez teslimat" (exactly-once delivery)**, yani her mesajın ağ üzerinden tam bir kez ulaşması, genel dağıtık sistemlerde **sağlanamaz**. Sebebi baştaki belirsizliktir: çökme ve zaman aşımı durumlarında elinde ya "en az bir kez" ya da "en fazla bir kez" kalır, ikisinin ortası yoktur.
 
 Doğru hedef **tam olarak bir kez işleme (exactly-once processing)**, diğer adıyla **effectively-once**'tır. Reçetesi şudur: teslimatın tekrarlamasına izin ver, böylece mesaj kaybolmasın; ama işlemeyi idempotent yap, böylece **etki yalnız bir kez** oluşsun. Kafka'nın "exactly-once" diye anılan özellikleri bile aslında bunu yapar; idempotent üretici (producer) ve işlem paketi içinde yazma ile bu davranışı belirli bir kapsamda kurar. Kısacası garantiyi teslimatta değil, **işlemede** ara.
 
@@ -136,14 +136,14 @@ Akla gelen kestirme yol, mesajı işlemeden önce onayı göndermektir. Bu yol t
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- Doğal ve yapay idempotency anahtarı arasındaki fark nedir?
-- Zaman aşımına uğrayan ödeme isteği nasıl güvenle tekrar denenir?
-- İdempotent consumer tekrarlardan nasıl korunur?
-- Dual write nedir, outbox onu nasıl çözer?
-- Relay için hangi iki yaklaşım var, hangisi neden daha verimli?
-- "Exactly-once" iddiasına cevabın ne?
+- Doğal anahtar işin kendi verisinden gelir (ör. istemcinin ürettiği sipariş numarası). Yapay anahtarı, doğal bir benzersizlik yoksa istemci üretir ve genelde `Idempotency-Key` başlığıyla taşır.
+- Zaman aşımına uğrayan ödeme isteği aynı idempotency anahtarıyla tekrar denenir; sunucu anahtarı daha önce gördüyse işlemi yinelemez.
+- İdempotent consumer, işlediği mesaj kimliklerini bir dedup deposunda tutar ve tekrar geleni atlar.
+- Dual write, veritabanına yazmayla broker'a yayının iki ayrı işlem olmasıdır; biri başarılı, diğeri başarısız olabilir. Outbox, olayı iş verisiyle aynı yerel transaction'da bir tabloya yazarak bunu çözer.
+- Relay için iki yaklaşım vardır: polling publisher ve CDC. CDC daha düşük gecikme ve daha az veritabanı yükü getirdiği için yüksek hacimde tercih edilir.
+- "Exactly-once" iddiasında ayırt edici nokta: exactly-once delivery sağlanamaz. Gerçekçi hedef at-least-once teslim + idempotent işlemedir, yani effectively-once.
 
 ### Tek cümlede
 
@@ -167,7 +167,7 @@ Doğal anahtar yalnız veritabanı birincil anahtarı (primary key) için tanım
 ## Doğru
 B
 ## Açıklama
-Idempotency'yi uygulamak için isteği benzersiz kimlikleyecek bir anahtara ihtiyaç vardır. **Doğal anahtar** işin kendi verisinden gelir — bir "sipariş oluştur" isteğinde istemcinin ürettiği sipariş numarası gibi; iş zaten benzersiz bir kimlik taşıyorsa onu kullanırsın. **Yapay (surrogate) anahtar** ise doğal bir benzersizlik olmadığında (ör. "hesaba 100 TL yükle" — iki gerçek yükleme birbirinin aynısı görünür) istemcinin özellikle ürettiği rastgele bir kimliktir; tipik olarak HTTP `Idempotency-Key` başlığıyla taşınır ve Stripe gibi API'lerin standardıdır. Sunucu bu anahtarı kaydeder ve tekrar görürse işlemi yinelemez. Yapay anahtar kötü değildir (C); doğal anahtar veritabanı primary key'ine indirgenmez (D).
+Idempotency'yi uygulamak için isteği benzersiz kimlikleyecek bir anahtara ihtiyaç vardır. **Doğal anahtar** işin kendi verisinden gelir: bir "sipariş oluştur" isteğinde istemcinin ürettiği sipariş numarası gibi; iş zaten benzersiz bir kimlik taşıyorsa onu kullanırsın. **Yapay (surrogate) anahtar** ise doğal bir benzersizlik olmadığında (ör. "hesaba 100 TL yükle"; iki gerçek yükleme birbirinin aynısı görünür) istemcinin özellikle ürettiği rastgele bir kimliktir; tipik olarak HTTP `Idempotency-Key` başlığıyla taşınır ve Stripe gibi API'lerin standardıdır. Sunucu bu anahtarı kaydeder ve tekrar görürse işlemi yinelemez. Yapay anahtar kötü değildir (C); doğal anahtar veritabanı primary key'ine indirgenmez (D).
 
 # idem-2 | İleri
 ## Soru
@@ -207,7 +207,7 @@ Mesajlar TCP üzerinden gittiği için tüketici düzeyinde tekrar zaten hiç ol
 ## Doğru
 A
 ## Açıklama
-At-least-once teslimatta bir tüketici, mesajı işleyip ama **ack göndermeden önce** çökerse mesaj yeniden teslim edilir — yani aynı mesaj iki kez işlenebilir. **Idempotent consumer** deseni tüketiciyi buna karşı savunur: her mesajın benzersiz bir kimliği (message id veya iş anahtarı) vardır ve tüketici işlediği kimlikleri bir **dedup deposunda** (tablo, Redis) tutar. Yeni mesaj geldiğinde önce bu depoya bakar; kimlik daha önce görülmüşse mesajı **atlar** (deduplication), yoksa işleyip kimliği kaydeder — ideal olarak iş etkisiyle aynı transaction içinde. Broker exactly-once garanti etmez (B); işlemeden önce ack göndermek (C) mesaj kaybına yol açar; TCP'ye güvenmek (D) uygulama düzeyi tekrarları önlemez.
+At-least-once teslimatta bir tüketici, mesajı işleyip ama **ack göndermeden önce** çökerse mesaj yeniden teslim edilir, yani aynı mesaj iki kez işlenebilir. **Idempotent consumer** deseni tüketiciyi buna karşı savunur: her mesajın benzersiz bir kimliği (message id veya iş anahtarı) vardır ve tüketici işlediği kimlikleri bir **dedup deposunda** (tablo, Redis) tutar. Yeni mesaj geldiğinde önce bu depoya bakar; kimlik daha önce görülmüşse mesajı **atlar** (deduplication), yoksa işleyip kimliği kaydeder; ideal olarak iş etkisiyle aynı transaction içinde. Broker exactly-once garanti etmez (B); işlemeden önce ack göndermek (C) mesaj kaybına yol açar; TCP'ye güvenmek (D) uygulama düzeyi tekrarları önlemez.
 
 # idem-4 | İleri
 ## Soru
@@ -227,7 +227,7 @@ Sıra değiştirilip önce Kafka'ya sonra veritabanına yazılırsa problem tüm
 ## Doğru
 C
 ## Açıklama
-**Dual write** problemi şudur: bir servis (1) veritabanını güncelleyip (2) broker'a olay yayınlamayı **iki ayrı işlemle** yaparsa, birincisi başarılı ikincisi başarısız olabilir (ya da tersi) — veritabanı güncellendi ama olay hiç yayınlanmadı ve sistem kalıcı biçimde tutarsız kaldı. İki farklı sistemi tek atomik işlemde birleştirmek doğrudan mümkün değildir. **Transactional outbox** çözümü: olayı, iş verisiyle **aynı yerel veritabanı transaction'ında** özel bir **outbox tablosuna** yazarsın — böylece "iş verisi değişti" ile "yayınlanacak olay var" ya birlikte commit olur ya birlikte olmaz. Sonra ayrı bir **message relay** outbox'ı okuyup broker'a yayınlar. Dual write'ı yok saymak (A), tek çare olarak 2PC'yi göstermek (B) veya sırayı değiştirmek (D) çözüm değildir.
+**Dual write** problemi şudur: bir servis (1) veritabanını güncelleyip (2) broker'a olay yayınlamayı **iki ayrı işlemle** yaparsa, birincisi başarılı ikincisi başarısız olabilir (ya da tersi): veritabanı güncellendi ama olay hiç yayınlanmadı ve sistem kalıcı biçimde tutarsız kaldı. İki farklı sistemi tek atomik işlemde birleştirmek doğrudan mümkün değildir. **Transactional outbox** çözümü: olayı, iş verisiyle **aynı yerel veritabanı transaction'ında** özel bir **outbox tablosuna** yazarsın; böylece "iş verisi değişti" ile "yayınlanacak olay var" ya birlikte commit olur ya birlikte olmaz. Sonra ayrı bir **message relay** outbox'ı okuyup broker'a yayınlar. Dual write'ı yok saymak (A), tek çare olarak 2PC'yi göstermek (B) veya sırayı değiştirmek (D) çözüm değildir.
 
 # idem-5 | Uzman
 ## Soru
@@ -247,7 +247,7 @@ At-least-once teslimat ile idempotent işlemenin birleşimi: etki bir kezmiş gi
 ## Doğru
 D
 ## Açıklama
-Senior seviyede kritik kavrayış: "exactly-once **delivery**" (her mesajın ağ üzerinden tam bir kez ulaşması) genel dağıtık sistemlerde **sağlanamaz** — çökme ve zaman aşımı belirsizlikleri her zaman en fazla "en az bir kez" veya "en fazla bir kez" bırakır. Doğru hedef **exactly-once processing**, yani **effectively-once**'tır: mesajın birden çok kez teslim edilmesine izin ver (at-least-once, kayıp olmasın), ama işlemeyi **idempotent** yap (dedup deposu / idempotency key) ki mesaj kaç kez gelirse gelsin **etki bir kez** oluşsun. Kafka'nın "exactly-once" özellikleri bile aslında idempotent producer ve transactional yazma ile bu semantiği belirli bir kapsamda kurar. Broker ayarı (A), TCP (B) veya retry'i kapatmak (C) bu sonucu vermez.
+Ayırt edici kavrayış şudur: "exactly-once **delivery**" (her mesajın ağ üzerinden tam bir kez ulaşması) genel dağıtık sistemlerde **sağlanamaz**, çünkü çökme ve zaman aşımı belirsizlikleri her zaman en fazla "en az bir kez" veya "en fazla bir kez" bırakır. Doğru hedef **exactly-once processing**, yani **effectively-once**'tır: mesajın birden çok kez teslim edilmesine izin ver (at-least-once, kayıp olmasın), ama işlemeyi **idempotent** yap (dedup deposu / idempotency key) ki mesaj kaç kez gelirse gelsin **etki bir kez** oluşsun. Kafka'nın "exactly-once" özellikleri bile aslında idempotent producer ve transactional yazma ile bu semantiği belirli bir kapsamda kurar. Broker ayarı (A), TCP (B) veya retry'i kapatmak (C) bu sonucu vermez.
 
 # idem-6 | İleri
 ## Soru
@@ -267,4 +267,4 @@ Broker'ın outbox tablosuna doğrudan bağlanıp satırları kendisinin okuyup s
 ## Doğru
 B
 ## Açıklama
-Outbox tablosuna yazılan olayları broker'a **taşıyan** bileşene **message relay** denir ve iki yaygın uygulaması vardır. (1) **Polling publisher** — ayrı bir süreç outbox tablosunu periyodik olarak sorgular, yayınlanmamış satırları broker'a gönderir ve işaretler/siler; basittir ama sorgu yükü ve gecikme getirir. (2) **CDC (Change Data Capture)** — Debezium gibi bir araç veritabanının **commit/transaction log'unu** (ör. PostgreSQL WAL, MySQL binlog) izleyip outbox'a eklenen satırları neredeyse gerçek zamanlı yakalar ve yayınlar; **daha düşük gecikme** ve **daha az veritabanı yükü** sağlar, bu yüzden yüksek hacimde tercih edilir. Her iki yaklaşımda da relay at-least-once yayınlayabileceği için tüketiciler yine idempotent olmalıdır. 2PC (A), istemcinin doğrudan yayını (C) ve broker'ın tabloyu kendisinin okuması (D) geçerli relay yöntemleri değildir.
+Outbox tablosuna yazılan olayları broker'a **taşıyan** bileşene **message relay** denir ve iki yaygın uygulaması vardır. (1) **Polling publisher**: ayrı bir süreç outbox tablosunu periyodik olarak sorgular, yayınlanmamış satırları broker'a gönderir ve işaretler/siler; basittir ama sorgu yükü ve gecikme getirir. (2) **CDC (Change Data Capture)**: Debezium gibi bir araç veritabanının **commit/transaction log'unu** (ör. PostgreSQL WAL, MySQL binlog) izleyip outbox'a eklenen satırları neredeyse gerçek zamanlı yakalar ve yayınlar; **daha düşük gecikme** ve **daha az veritabanı yükü** sağlar, bu yüzden yüksek hacimde tercih edilir. Her iki yaklaşımda da relay at-least-once yayınlayabileceği için tüketiciler yine idempotent olmalıdır. 2PC (A), istemcinin doğrudan yayını (C) ve broker'ın tabloyu kendisinin okuması (D) geçerli relay yöntemleri değildir.

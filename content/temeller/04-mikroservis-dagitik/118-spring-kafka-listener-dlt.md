@@ -45,9 +45,9 @@ Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup m
   <rect x="60" y="136" width="120" height="26" rx="6" fill="#EAF1F7" stroke="#186399" stroke-width="1.2"/>
   <text x="120" y="154" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">thread 3</text>
   <rect x="60" y="168" width="120" height="26" rx="6" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.2" stroke-dasharray="4 3"/>
-  <text x="120" y="186" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">thread 4 — boşta</text>
+  <text x="120" y="186" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">thread 4: boşta</text>
   <rect x="60" y="200" width="120" height="26" rx="6" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.2" stroke-dasharray="4 3"/>
-  <text x="120" y="218" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">thread 5 — boşta</text>
+  <text x="120" y="218" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">thread 5: boşta</text>
 
   <rect x="440" y="72" width="120" height="26" rx="6" fill="#E9F4EE" stroke="#25804C" stroke-width="1.2"/>
   <text x="500" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">partition 0</text>
@@ -60,7 +60,7 @@ Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup m
   <line x1="180" y1="117" x2="438" y2="117" stroke="#5D7789" stroke-width="1.4" marker-end="url(#spk-conc-ok)"/>
   <line x1="180" y1="149" x2="438" y2="149" stroke="#5D7789" stroke-width="1.4" marker-end="url(#spk-conc-ok)"/>
 
-  <text x="320" y="242" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Gerçek paralellik için önce partition sayısını artır — fazla thread yalnız israftır.</text>
+  <text x="320" y="242" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Gerçek paralellik için önce partition sayısını artır (fazla thread yalnız israftır).</text>
 </svg>
 ```
 
@@ -111,7 +111,7 @@ Buradan klasik bir tuzak doğar. `FixedBackOff(60_000, 10)` en kötü ihtimalle 
   <text x="320" y="182" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Blocking retry (DefaultErrorHandler + uzun BackOff): partition tıkanır</text>
 
   <rect x="20" y="204" width="300" height="70" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="170" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">partition 0 — aynı thread</text>
+  <text x="170" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">partition 0: aynı thread</text>
   <text x="170" y="247" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">m1 senkron bekliyor (backoff 30 sn × 5)</text>
   <text x="170" y="263" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">m2, m3, m4 → SIRADA BEKLİYOR</text>
 
@@ -147,9 +147,14 @@ Metodun **en başında** `acknowledge()` derseniz, iş sonradan patlasa bile oku
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-`groupId` ne işe yarar, `containerFactory` zorunlu mu, tek metot birden çok topic dinleyebilir mi? `concurrency` partition sayısını aşarsa ne olur? `FixedBackOff(1000L, 3)` kaç deneme yapar ve sonunda mesaj nereye gider? `@RetryableTopic` bloke edici midir, DLT'yi kim oluşturur? `acknowledge()` nereye konur ve hangi teslim garantisini verir? Uzun bekleme süresi neden rebalance doğurur?
+- **`groupId`** tüketici grubunu belirler; offset'ler grup bazında saklanır. `containerFactory` zorunlu değildir (verilmezse Spring Boot'un varsayılanı kullanılır). `topics` bir dizi olduğu için tek metot birden çok topic dinleyebilir.
+- **`concurrency` partition sayısını aşarsa** fazla thread'ler boşta bekler; paralelliği partition sayısı sınırlar.
+- **`FixedBackOff(1000L, 3)`** toplam 4 işleme girişimi demektir (1 ilk deneme + 3 yeniden deneme). Denemeler tükenince `DeadLetterPublishingRecoverer` mesajı DLT'ye yollar.
+- **`@RetryableTopic`** bloke edici değildir: bekleme ayrı retry topic'lerinde olur, DLT'yi de Spring kendisi oluşturur.
+- **`acknowledge()`** iş başarıyla bittikten sonra çağrılırsa en-az-bir-kez garantisi elde edilir; işten önce çağrılırsa hata anında mesaj kaybolur.
+- **Uzun bekleme rebalance doğurur**, çünkü bloke edici yeniden deneme sürerken `poll()` çağrılamaz; süre `max.poll.interval.ms`'i aşınca tüketici gruptan atılır.
 
 ### Tek cümlede
 
@@ -201,7 +206,7 @@ Kafka otomatik olarak topic'in partition sayısını 5'e çıkarıp thread'leri 
 ## Doğru
 C
 ## Açıklama
-`concurrency`, konteynerin kaç paralel tüketici thread'i (her biri kendi `KafkaConsumer`'ı) başlatacağını belirler. Kafka'da **bir partition aynı anda bir grup içinde yalnız bir tüketiciye** atanır; bu yüzden **paralellik partition sayısıyla sınırlıdır**. 3 partition + 5 thread → yalnız **3 thread** partition alır, kalan **2 thread boşta** bekler (hata değildir, sadece israftır). Gerçekten 5 paralel işlem istiyorsanız topic'i en az 5 partition'a çıkarmanız gerekir. Bu, mülakatta sık sorulan `concurrency ≤ partition` kuralıdır.
+`concurrency`, konteynerin kaç paralel tüketici thread'i (her biri kendi `KafkaConsumer`'ı) başlatacağını belirler. Kafka'da **bir partition aynı anda bir grup içinde yalnız bir tüketiciye** atanır; bu yüzden **paralellik partition sayısıyla sınırlıdır**. 3 partition + 5 thread → yalnız **3 thread** partition alır, kalan **2 thread boşta** bekler (hata değildir, sadece israftır). Gerçekten 5 paralel işlem istiyorsanız topic'i en az 5 partition'a çıkarmanız gerekir. Bu, sık karıştırılan `concurrency ≤ partition` kuralıdır.
 
 # spk-3 | İleri
 ## Soru
@@ -250,7 +255,7 @@ Spring artan gecikmeli ayrı retry topic'leri ve bir DLT oluşturur; ana partiti
 ## Doğru
 D
 ## Açıklama
-**`@RetryableTopic`** **non-blocking retry** sağlar: Spring, ana topic'in yanına **ayrı retry topic'leri** (`odemeler-retry-0`, `-retry-1`, … artan gecikmelerle; burada 5 sn, sonra ×2 = 10 sn …) ve **otomatik bir DLT** oluşturur. Başarısız kayıt ana partition'da **beklemez**; bir sonraki retry topic'ine kopyalanır, ana partition işlemeye devam eder. `attempts` deneme sayısını, `@Backoff` gecikme/çarpanı ayarlar. Denemeler tükenince mesaj **DLT'ye** gider — hepsi otomatik. Bu yüzden yalnız D doğrudur; DLT'yi elle kurmak (B) gerekmez.
+**`@RetryableTopic`** **non-blocking retry** sağlar: Spring, ana topic'in yanına **ayrı retry topic'leri** (`odemeler-retry-0`, `-retry-1`, … artan gecikmelerle; burada 5 sn, sonra ×2 = 10 sn …) ve **otomatik bir DLT** oluşturur. Başarısız kayıt ana partition'da **beklemez**; bir sonraki retry topic'ine kopyalanır, ana partition işlemeye devam eder. `attempts` deneme sayısını, `@Backoff` gecikme/çarpanı ayarlar. Denemeler tükenince mesaj **DLT'ye** gider; bunların hepsi otomatiktir. Bu yüzden yalnız D doğrudur; DLT'yi elle kurmak (B) gerekmez.
 
 # spk-5 | İleri
 ## Soru
@@ -279,7 +284,7 @@ public void isle(Olay o, Acknowledgment ack) {
 ## Doğru
 C
 ## Açıklama
-**`AckMode.MANUAL`** (veya `MANUAL_IMMEDIATE`) modunda offset commit'i tümüyle sizin elinizdedir; otomatik commit devre dışıdır. **En-az-bir-kez** garantisi için offset'i ancak iş **başarıyla tamamlandıktan sonra** commit etmelisiniz: `veritabaninaYaz(o)` çalıştıktan sonra `acknowledge()`. Böylece yazma sırasında istisna olursa offset **ilerlemez** ve mesaj yeniden teslim edilir (yeniden işlenir) — kayıp olmaz. Baştan commit etmek (A) offset'i işten önce ilerletir → hata olursa mesaj kaybolur (en-fazla-bir-kez). Bu yüzden C doğrudur. (Not: at-least-once, işin **idempotent** olmasını gerektirir, çünkü aynı mesaj tekrar işlenebilir.)
+**`AckMode.MANUAL`** (veya `MANUAL_IMMEDIATE`) modunda offset commit'i tümüyle sizin elinizdedir; otomatik commit devre dışıdır. **En-az-bir-kez** garantisi için offset'i ancak iş **başarıyla tamamlandıktan sonra** commit etmelisiniz: `veritabaninaYaz(o)` çalıştıktan sonra `acknowledge()`. Böylece yazma sırasında istisna olursa offset **ilerlemez** ve mesaj yeniden teslim edilir (yeniden işlenir); kayıp olmaz. Baştan commit etmek (A) offset'i işten önce ilerletir → hata olursa mesaj kaybolur (en-fazla-bir-kez). Bu yüzden C doğrudur. (Not: at-least-once, işin **idempotent** olmasını gerektirir, çünkü aynı mesaj tekrar işlenebilir.)
 
 # spk-6 | İleri
 ## Soru
@@ -288,7 +293,7 @@ C
 `FixedBackOff` gecikmesi çok kısa kalmış; daha uzun bir backoff vermek rebalance'ı çözer
 🤖 Sorun zaten uzun blocking backoff; daha da uzatmak rebalance'ı kötüleştirir, çözmez.
 ## B
-Blocking retry partition'ı bekletir; toplam bekleme `max.poll.interval.ms`'i aşınca üye atılır — çözüm non-blocking `@RetryableTopic`
+Blocking retry partition'ı bekletir; toplam bekleme `max.poll.interval.ms`'i aşınca üye atılır. Çözüm: non-blocking `@RetryableTopic`
 🤖 Doğru: blocking backoff `poll()` arası süreyi şişirir, limit aşılır ve rebalance olur; çözüm non-blocking retry'dir.
 ## C
 Rebalance her zaman bir ağ sorunudur; kod tarafında yapılabilecek hiçbir şey yoktur
@@ -299,4 +304,4 @@ Rebalance her zaman bir ağ sorunudur; kod tarafında yapılabilecek hiçbir şe
 ## Doğru
 B
 ## Açıklama
-**Bu klasik tuzaktır.** `DefaultErrorHandler`'ın retry'ı **bloke-edicidir** (blocking): başarısız mesaj **aynı thread**'de, **aynı partition**'da senkron beklenir. `FixedBackOff(60_000, 10)` en kötü halde ~10 dakika partition'ı kilitler. Kafka tüketicisi bu süre boyunca `poll()`'u çağıramaz; iki `poll()` arasındaki süre **`max.poll.interval.ms`** (varsayılan 5 dk) sınırını aşınca broker tüketiciyi **ölü** sayar, gruptan atar ve **rebalance** tetiklenir — bu da işi durdurup sorunu büyütür. Doğru çözüm: uzun gecikmeli/çok denemeli retry'ı **partition'ı bloke etmeyen** **`@RetryableTopic` (non-blocking)** ile yapmak; böylece bekleme ayrı retry topic'lerinde olur, ana `poll()` döngüsü akmaya devam eder ve `max.poll.interval.ms` aşılmaz. (Alternatif olarak backoff kısaltılıp `max.poll.interval.ms` artırılabilir ama uzun kesintiler için asıl doğru desen non-blocking retry'dir.)
+**Bu klasik tuzaktır.** `DefaultErrorHandler`'ın retry'ı **bloke-edicidir** (blocking): başarısız mesaj **aynı thread**'de, **aynı partition**'da senkron beklenir. `FixedBackOff(60_000, 10)` en kötü halde ~10 dakika partition'ı kilitler. Kafka tüketicisi bu süre boyunca `poll()`'u çağıramaz; iki `poll()` arasındaki süre **`max.poll.interval.ms`** (varsayılan 5 dk) sınırını aşınca broker tüketiciyi **ölü** sayar, gruptan atar ve **rebalance** tetiklenir. Bu da işi durdurup sorunu büyütür. Doğru çözüm: uzun gecikmeli/çok denemeli retry'ı **partition'ı bloke etmeyen** **`@RetryableTopic` (non-blocking)** ile yapmak; böylece bekleme ayrı retry topic'lerinde olur, ana `poll()` döngüsü akmaya devam eder ve `max.poll.interval.ms` aşılmaz. (Alternatif olarak backoff kısaltılıp `max.poll.interval.ms` artırılabilir ama uzun kesintiler için asıl doğru desen non-blocking retry'dir.)

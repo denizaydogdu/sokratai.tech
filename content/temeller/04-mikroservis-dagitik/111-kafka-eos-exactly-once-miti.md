@@ -22,8 +22,8 @@ Buradan üç "teslim sözü" doğar: en fazla bir kez, en az bir kez, tam bir ke
 - **Tekrar edilse de sonucu değişmeyen işlem (idempotent işlem):** aynı mesaj iki kez işlense de sonucu değişmeyen işlem. "Bakiyeyi 100 yap" böyledir; "bakiyeye 100 ekle" değildir, çünkü ikinci çalıştırmada bakiye 200 olur.
 - **Kafka işlemi (transaction):** birden çok **bölüme (partition)** ve konuya (topic) yazmayı, ayrıca okunan **okuma konumunun (offset)** kaydını **tek bir bölünmez (atomik) birim** hâline getiren mekanizma. Ya hepsi görünür olur ya hiçbiri. `transactional.id` ayarıyla açılır. Akış şu çağrılarla yürür: `initTransactions()`, `beginTransaction()`, `sendOffsetsToTransaction()`, `commitTransaction()`.
 - **`isolation.level` (yalıtım seviyesi):** tüketicinin, bir işlem içinde yazılmış mesajlardan hangisini göreceğini belirler. Varsayılan **`read_uncommitted`** hepsini gösterir. **`read_committed`** ise yalnız işlemi başarıyla tamamlanmış (commit) mesajları gösterir; iptal edilenleri (abort) ve henüz sonuçlanmamışları atlar.
-- **EOS (Exactly-Once Semantics — tam bir kez teslim semantiği):** idempotent üretici + işlem (transaction) + `read_committed` bileşimi.
-- **Yan etki (side effect):** Kafka dışında kalıcı iz bırakan iş — veritabanı satırı, e-posta, ödeme çağrısı.
+- **EOS (Exactly-Once Semantics: tam bir kez teslim semantiği):** idempotent üretici + işlem (transaction) + `read_committed` bileşimi.
+- **Yan etki (side effect):** Kafka dışında kalıcı iz bırakan iş: veritabanı satırı, e-posta, ödeme çağrısı.
 
 ```svg
 <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="read-process-write EOS akisi ve Kafka disi sinir">
@@ -110,9 +110,11 @@ Tüketicinin transactional mesajlardan hangisini gördüğü `isolation.level` i
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Üç semantiğin farkı?"** at-most-once kayıp riski taşır, at-least-once yinelenme riski taşır, exactly-once ikisini de istemez ama bedellidir. at-least-once **kayıp yapmaz** — bunu tersine bilmek klasik hatadır.
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+
+- **"Üç semantiğin farkı?"** at-most-once kayıp riski taşır, at-least-once yinelenme riski taşır, exactly-once ikisini de istemez ama bedellidir. at-least-once **kayıp yapmaz**; bunu tersine bilmek sık yapılan bir hatadır.
 - **"Kafka transaction ne sağlar?"** Çok bölüme yazma ile okuma konumu kaydının birlikte bölünmez olmasını, **tek küme (cluster)** içinde sağlar. Kümeler arası değildir, XA benzeri de değildir.
 - **"read-process-write'ta EOS nasıl kurulur?"** Ofseti `sendOffsetsToTransaction` ile aynı transaction'a alıp tek commit yaparak. Ofseti ayrı `commitSync` ile commit etmek EOS'u bozar.
 - **"`read_committed` ne yapar, varsayılan mıdır?"** Yalnız commit'li transactional mesajları gösterir; **varsayılan değildir** (varsayılan `read_uncommitted`), açıkça ayarlanır ve küçük bir gecikme ekleyebilir.
@@ -141,7 +143,7 @@ at-least-once, tanımı gereği mesajların bir kısmını mutlaka kaybeder ve b
 ## Doğru
 A
 ## Açıklama
-Üç kademe farklı risk profilleri tanımlar: **at-most-once** mesajı en fazla bir kez teslim eder (crash penceresinde **kayıp** mümkün); **at-least-once** en az bir kez teslim eder (**yinelenme** mümkün, ama kayıp yok — C tersini iddia eder); **exactly-once** tam bir kez ister ama **bedava değildir**, transaction/idempotency gerektirir (B yanlış). Dağıtık sistemlerde ağ ve crash gerçekleri yüzünden pratik ve sağlam hedef çoğu zaman **at-least-once + idempotent tüketim**'dir. Üçünü eşitlemek (D) sistemin kayıp/yinelenme davranışını yanlış tasarlamaktır.
+Üç kademe farklı risk profilleri tanımlar: **at-most-once** mesajı en fazla bir kez teslim eder (crash penceresinde **kayıp** mümkün); **at-least-once** en az bir kez teslim eder (**yinelenme** mümkün ama kayıp yok; C tersini iddia eder); **exactly-once** tam bir kez ister ama **bedava değildir**, transaction/idempotency gerektirir (B yanlış). Dağıtık sistemlerde ağ ve crash gerçekleri yüzünden pratik ve sağlam hedef çoğu zaman **at-least-once + idempotent tüketim**'dir. Üçünü eşitlemek (D) sistemin kayıp/yinelenme davranışını yanlış tasarlamaktır.
 
 # keos-2 | İleri
 ## Soru
@@ -161,7 +163,7 @@ Kafka dışı veritabanı satırlarını da aynı transaction'a dahil eder (XA b
 ## Doğru
 B
 ## Açıklama
-Kafka **transactions**, birden çok partition'a (hatta birden çok topic'e) yapılan yazmaları **ve** tüketilen offset'in commit'ini **tek atomik birim** yapar: transaction commit edilirse hepsi görünür olur, abort edilirse **hiçbiri**. API `transactional.id` ile başlar (üreticiyi kalıcı olarak tanımlar), `initTransactions/beginTransaction/.../commitTransaction` ile yürür. Ama kapsamı **tek Kafka cluster**'dır (A yanlış), **harici sistemleri kapsamaz** (D — XA benzeri değildir) ve tüketicinin gerçekten faydalanması için `isolation.level=read_committed` gerekir (C — tek başına yetmez).
+Kafka **transactions**, birden çok partition'a (hatta birden çok topic'e) yapılan yazmaları **ve** tüketilen offset'in commit'ini **tek atomik birim** yapar: transaction commit edilirse hepsi görünür olur, abort edilirse **hiçbiri**. API `transactional.id` ile başlar (üreticiyi kalıcı olarak tanımlar), `initTransactions/beginTransaction/.../commitTransaction` ile yürür. Ama kapsamı **tek Kafka cluster**'dır (A yanlış), **harici sistemleri kapsamaz** (D: XA benzeri değildir) ve tüketicinin gerçekten faydalanması için `isolation.level=read_committed` gerekir (C: tek başına yetmez).
 
 # keos-3 | Uzman
 ## Soru
@@ -201,7 +203,7 @@ Tüketici yalnız commit edilmiş transactional mesajları görür; abort edilen
 ## Doğru
 D
 ## Açıklama
-`isolation.level=read_committed` ayarıyla tüketici yalnız **commit edilmiş** transactional mesajları görür; **abort edilenleri** ve **henüz commit edilmemişleri** atlar (C tersini iddia eder). Bu, EOS akışlarında tüketicinin yarım kalmış işleri okumamasını sağlar. Varsayılan ise **`read_uncommitted`**'tır ve **her şeyi** gösterir (B yanlış) — EOS istiyorsan bunu açıkça değiştirmelisin. Ayrıca read_committed, henüz sonucu belli olmayan açık transaction'ların ötesindeki mesajları bekletebileceğinden küçük bir gecikme ekleyebilir (A'nın "hiç yavaşlatmaz" iddiası bu yüzden yanlış).
+`isolation.level=read_committed` ayarıyla tüketici yalnız **commit edilmiş** transactional mesajları görür; **abort edilenleri** ve **henüz commit edilmemişleri** atlar (C tersini iddia eder). Bu, EOS akışlarında tüketicinin yarım kalmış işleri okumamasını sağlar. Varsayılan ise **`read_uncommitted`**'tır ve **her şeyi** gösterir (B yanlış). EOS istiyorsan bunu açıkça değiştirmelisin. Ayrıca read_committed, henüz sonucu belli olmayan açık transaction'ların ötesindeki mesajları bekletebileceğinden küçük bir gecikme ekleyebilir (A'nın "hiç yavaşlatmaz" iddiası bu yüzden yanlış).
 
 # keos-5 | Uzman
 ## Soru
@@ -221,7 +223,7 @@ EOS, harici yan etkileri de otomatik olarak idempotent hâle getirir; ek bir ön
 ## Doğru
 C
 ## Açıklama
-Kafka'nın transactional **EOS garantisi yalnız Kafka→Kafka** akışları içindir: Kafka'dan oku, işle, Kafka'ya yaz ve tüketilen offset'i **aynı transaction'a** dahil et. İşin içine **harici bir sistem** (veritabanı satırı, e-posta gönderimi, ödeme API'si) girdiğinde Kafka'nın transaction'ı o çağrıyı **kapsamaz** — o yan etki transaction'a dahil değildir ve idempotent değilse (aynı mesaj tekrar işlenirse çift kayıt/çift ödeme) **EOS kırılır**. Kafka bu çağrıları otomatik idempotent yapmaz (D) ve garanti her downstream için otomatik değildir (A, B). Sınırı bilmek, "EOS açtık, artık her yerde tam bir kez" yanılgısından korur.
+Kafka'nın transactional **EOS garantisi yalnız Kafka→Kafka** akışları içindir: Kafka'dan oku, işle, Kafka'ya yaz ve tüketilen offset'i **aynı transaction'a** dahil et. İşin içine **harici bir sistem** (veritabanı satırı, e-posta gönderimi, ödeme API'si) girdiğinde Kafka'nın transaction'ı o çağrıyı **kapsamaz**; o yan etki transaction'a dahil değildir ve idempotent değilse (aynı mesaj tekrar işlenirse çift kayıt/çift ödeme) **EOS kırılır**. Kafka bu çağrıları otomatik idempotent yapmaz (D) ve garanti her downstream için otomatik değildir (A, B). Sınırı bilmek, "EOS açtık, artık her yerde tam bir kez" yanılgısından korur.
 
 # keos-6 | Uzman
 ## Soru

@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-İki kişi mektuplaşacak. Birinci yol: her mektubu düz Türkçe, herkesin okuyabileceği biçimde yazmak — herkes anlar, ama zarf kalınlaşır ve okuması zaman alır. İkinci yol: önceden anlaşılmış numaralı bir formu doldurmak — "3 numaralı kutu telefon demektir" — çok kısa ve hızlıdır, ama formu bilmeyen hiçbir şey anlamaz. Yazılımda birinci yol **REST/JSON**, ikinci yol **gRPC/Protobuf**'tur. Bu konu, iki servisin birbiriyle nasıl konuşacağına karar verirken neyi kazanıp neyi kaybettiğini anlatır.
+İki kişi mektuplaşacak. Birinci yol: her mektubu düz Türkçe, herkesin okuyabileceği biçimde yazmak. Herkes anlar ama zarf kalınlaşır ve okuması zaman alır. İkinci yol: önceden anlaşılmış numaralı bir formu doldurmak ("3 numaralı kutu telefon demektir"). Çok kısa ve hızlıdır, ama formu bilmeyen hiçbir şey anlamaz. Yazılımda birinci yol **REST/JSON**, ikinci yol **gRPC/Protobuf**'tur. Bu konu, iki servisin birbiriyle nasıl konuşacağına karar verirken neyi kazanıp neyi kaybettiğini anlatır.
 
 ### Temel kavramlar
 
@@ -27,7 +27,7 @@ etiketler: 9
 - **Şema evrimi (schema evolution)**: istemci ve sunucu farklı sürümlerdeyken mesaj biçiminin uyumlu kalması.
 - **Geriye/ileriye uyumluluk**: yeni sunucunun eski istemciyi, eski sunucunun yeni istemciyi kırmaması.
 - **gRPC-Web**: tarayıcıların gRPC ile konuşabilmesi için araya bir proxy gerektiren uyarlama.
-- **CORS**: tarayıcının farklı alan adına istek atmasını düzenleyen güvenlik kuralı — protokol yeteneğiyle ilgisi yoktur.
+- **CORS**: tarayıcının farklı alan adına istek atmasını düzenleyen güvenlik kuralı; protokol yeteneğiyle ilgisi yoktur.
 
 ### Nasıl çalışır?
 
@@ -149,11 +149,11 @@ JSON/REST'te aynı disiplin elle korunur. Yeni alan zorunlu değil, isteğe bağ
 </svg>
 ```
 
-**Tarayıcı kısıtı** ayrı bir tuzaktır. gRPC, HTTP/2'nin düşük seviye çerçevelerine dayanır — mesajın sonuna eklenen ek başlıklara (**trailer**) ve akış kontrolüne. Tarayıcıdaki JavaScript bu seviyeye erişemez. Bu yüzden tarayıcı **ham gRPC konuşamaz**. Mesajları JSON'a çevirmek, CORS başlıklarını açmak veya npm'den bir gRPC kütüphanesi kurmak (bu kütüphaneler Node.js içindir) bunu çözmez. İki gerçek çözüm vardır: **gRPC-Web + proxy** (ör. Envoy) ya da kenarda **REST/JSON veya GraphQL cephesi** sunmak.
+**Tarayıcı kısıtı** ayrı bir tuzaktır. gRPC, HTTP/2'nin düşük seviye çerçevelerine dayanır: mesajın sonuna eklenen ek başlıklara (**trailer**) ve akış kontrolüne. Tarayıcıdaki JavaScript bu seviyeye erişemez. Bu yüzden tarayıcı **ham gRPC konuşamaz**. Mesajları JSON'a çevirmek, CORS başlıklarını açmak veya npm'den bir gRPC kütüphanesi kurmak (bu kütüphaneler Node.js içindir) bunu çözmez. İki gerçek çözüm vardır: **gRPC-Web + proxy** (ör. Envoy) ya da kenarda **REST/JSON veya GraphQL cephesi** sunmak.
 
 ### Üçüncü seçenek: GraphQL
 
-**GraphQL** üçlüyü tamamlar ve bambaşka bir soruyu cevaplar. REST **kaynak** odaklıdır: hangi adresin ne döndüreceğine sunucu karar verir. gRPC **sözleşme ve performans** odaklıdır; iç servis-servis trafiği için tasarlanmıştır. GraphQL ise **istemcinin istediği alanı seçmesi** içindir — mobil hafif bir alt küme, web zengin bir küme çeker; aşırı ve eksik veri çekme (over-/under-fetching) böylece biter. Bedeli üç kalemdir. Birincisi **N+1 sorgu riski**: her alanı ayrı bir çözücü (resolver) hesaplar, listedeki her satır için veritabanına yeniden gidilir. Bu, JPA'daki N+1 ile aynı hastalıktır (`82`); ilacı da benzerdir, yani toplu yükleme. İkincisi **önbellekleme**: istekler tek adrese gönderildiği için HTTP seviyesinde önbellek devre dışı kalır. Üçüncüsü **sorgu karmaşıklığı**: derinlik ve maliyet sınırı konmazsa tek bir sorgu sunucuyu meşgul eder. Kural sadedir: dışa açık API'de REST, iç yüksek-hacimli trafikte gRPC, çok çeşitli istemciye tek esnek uç sunan **toplama katmanında** GraphQL.
+**GraphQL** üçlüyü tamamlar ve bambaşka bir soruyu cevaplar. REST **kaynak** odaklıdır: hangi adresin ne döndüreceğine sunucu karar verir. gRPC **sözleşme ve performans** odaklıdır; iç servis-servis trafiği için tasarlanmıştır. GraphQL ise **istemcinin istediği alanı seçmesi** içindir: mobil hafif bir alt küme, web zengin bir küme çeker; aşırı ve eksik veri çekme (over-/under-fetching) böylece biter. Bedeli üç kalemdir. Birincisi **N+1 sorgu riski**: her alanı ayrı bir çözücü (resolver) hesaplar, listedeki her satır için veritabanına yeniden gidilir. Bu, JPA'daki N+1 ile aynı hastalıktır (`82`); ilacı da benzerdir, yani toplu yükleme. İkincisi **önbellekleme**: istekler tek adrese gönderildiği için HTTP seviyesinde önbellek devre dışı kalır. Üçüncüsü **sorgu karmaşıklığı**: derinlik ve maliyet sınırı konmazsa tek bir sorgu sunucuyu meşgul eder. Kural sadedir: dışa açık API'de REST, iç yüksek-hacimli trafikte gRPC, çok çeşitli istemciye tek esnek uç sunan **toplama katmanında** GraphQL.
 
 ### Zaman aşımı yayılımı (deadline propagation)
 
@@ -200,7 +200,9 @@ Sözleşme-önce çalışmanın pratik anlamı buradadır. Sözleşme değişinc
 
 Son halka sürekli bütünleştirme hattıdır (`220`). Boru hattına bir **uyumluluk denetimi** adımı eklenir. Değişen `.proto`, bir önceki sürümle karşılaştırılır. Alan numarası değişmiş veya yeniden kullanılmışsa yapı kırılır. Böylece altın kural insan disiplinine değil, makineye emanet edilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar:
 
 - **gRPC'nin yığını**: Protobuf (ikili, şemalı) + HTTP/2. "JSON + HTTP/2" değil.
 - **Dört çağrı biçimi** ve hangisinin REST/HTTP/1.1'de doğal olmadığı: çift-yönlü akış. Sıkıştırma ve bağlantı yeniden kullanımı HTTP/1.1'de de vardır.
@@ -211,7 +213,7 @@ Son halka sürekli bütünleştirme hattıdır (`220`). Boru hattına bir **uyum
 - **Kod üretimi**: `.proto` nerede durur, nasıl sürümlenir, uyumluluk denetimi boru hattına (`220`) nasıl bağlanır.
 - **Tarayıcı problemi**: neden ham gRPC olmaz, gRPC-Web/proxy ya da REST kenarı nasıl çözer.
 - **GraphQL'in yeri**: over-/under-fetching çözümü, BFF benzeri toplama katmanı; bedeli N+1 (`82`), önbellek ve sorgu maliyeti.
-- **Tuzak**: "gRPC her zaman daha iyidir" — hata ayıklama zorluğu, araç maliyeti ve tarayıcı kısıtı takasa dâhildir.
+- **Tuzak**: "gRPC her zaman daha iyidir" yanılgısı. Hata ayıklama zorluğu, araç maliyeti ve tarayıcı kısıtı da ödünleşimin (trade-off) parçasıdır.
 
 ### Tek cümlede
 
@@ -235,7 +237,7 @@ JSON ve HTTP/2 (metin tabanlı, çoğullamalı taşıma)
 ## Doğru
 C
 ## Açıklama
-gRPC iki temel teknoloji üzerine kuruludur: (1) **Protocol Buffers (Protobuf)** — mesajların `.proto` dosyasında tanımlandığı, **ikili** ve şemalı bir serileştirme biçimi; JSON'a göre çok daha küçük ve hızlıdır çünkü alan adlarını metin olarak taşımaz, numaralı etiketler kullanır. (2) **HTTP/2** — çoğullama (tek bağlantıda eşzamanlı istekler), başlık sıkıştırma (HPACK) ve **çift yönlü akış** sağlayan taşıma katmanı. D şıkkı bu yüzden yarı doğrudur ve tipik bir tuzaktır: taşıma gerçekten HTTP/2'dir, ama serileştirme JSON değil Protobuf'tur. REST'in tipik yığını (JSON + HTTP/1.1) insan-okunur ama daha yavaş ve akış yeteneği sınırlıdır; XML/SOAP ise gRPC'nin yerini aldığı önceki kuşak teknolojilerdir.
+gRPC iki temel teknoloji üzerine kuruludur: (1) **Protocol Buffers (Protobuf)**: mesajların `.proto` dosyasında tanımlandığı, **ikili** ve şemalı bir serileştirme biçimi; JSON'a göre çok daha küçük ve hızlıdır çünkü alan adlarını metin olarak taşımaz, numaralı etiketler kullanır. (2) **HTTP/2**: çoğullama (tek bağlantıda eşzamanlı istekler), başlık sıkıştırma (HPACK) ve **çift yönlü akış** sağlayan taşıma katmanı. D şıkkı bu yüzden yarı doğrudur ve tipik bir tuzaktır: taşıma gerçekten HTTP/2'dir, ama serileştirme JSON değil Protobuf'tur. REST'in tipik yığını (JSON + HTTP/1.1) insan-okunur ama daha yavaş ve akış yeteneği sınırlıdır; XML/SOAP ise gRPC'nin yerini aldığı önceki kuşak teknolojilerdir.
 
 # grpc-2 | Temel
 ## Soru
@@ -275,7 +277,7 @@ Aynı bağlantıyı kapatmadan birden çok isteği sırayla göndermek
 ## Doğru
 A
 ## Açıklama
-gRPC, HTTP/2 taşıması sayesinde **dört çağrı biçimi** sunar: (1) **unary** (tek istek-tek yanıt, REST'e benzer), (2) **server streaming** (tek istek, sunucudan mesaj akışı), (3) **client streaming** (istemciden mesaj akışı, tek yanıt) ve (4) **bidirectional streaming** (çift-yönlü akış). Bunlardan **çift-yönlü akış** klasik REST/HTTP/1.1'in doğal olarak sağlayamadığıdır: istemci ve sunucu **aynı bağlantı üzerinden eşzamanlı** olarak mesaj gönderip alabilir — canlı sohbet, telemetri, gerçek-zamanlı senkronizasyon için idealdir. REST'te benzeri ancak SSE, WebSocket veya uzun yoklama gibi ek mekanizmalarla, protokolün dışında elle kurulur. Diğer şıklar HTTP/1.1'de zaten vardır: unary çağrı REST'in temel modelidir (B), gövde sıkıştırma gzip ile yapılır (C), bağlantıyı yeniden kullanıp istekleri sırayla göndermek ise keep-alive'dır (D) — HTTP/2'nin farkı bunları **eşzamanlı** yapabilmesidir.
+gRPC, HTTP/2 taşıması sayesinde **dört çağrı biçimi** sunar: (1) **unary** (tek istek-tek yanıt, REST'e benzer), (2) **server streaming** (tek istek, sunucudan mesaj akışı), (3) **client streaming** (istemciden mesaj akışı, tek yanıt) ve (4) **bidirectional streaming** (çift-yönlü akış). Bunlardan **çift-yönlü akış** klasik REST/HTTP/1.1'in doğal olarak sağlayamadığıdır: istemci ve sunucu **aynı bağlantı üzerinden eşzamanlı** olarak mesaj gönderip alabilir; canlı sohbet, telemetri, gerçek-zamanlı senkronizasyon için idealdir. REST'te benzeri ancak SSE, WebSocket veya uzun yoklama gibi ek mekanizmalarla, protokolün dışında elle kurulur. Diğer şıklar HTTP/1.1'de zaten vardır: unary çağrı REST'in temel modelidir (B), gövde sıkıştırma gzip ile yapılır (C), bağlantıyı yeniden kullanıp istekleri sırayla göndermek ise keep-alive'dır (D). HTTP/2'nin farkı bunları **eşzamanlı** yapabilmesidir.
 
 # grpc-4 | Orta
 ## Soru
@@ -295,7 +297,7 @@ Her değişiklikte tüm istemci ve sunucuları aynı anda yeniden dağıtmak
 ## Doğru
 B
 ## Açıklama
-Protobuf'un geriye-uyumluluğu tümüyle **alan numaralarına** (field tags) dayanır — mesajlar telde alan adıyla değil **numarayla** kodlanır. Bu yüzden altın kural: **bir alan numarasını asla değiştirme veya yeniden kullanma; yalnızca yeni alanı yeni bir numarayla ekle.** Yeni eklenen alanı eski istemci **tanımaz ve sessizce yok sayar**; eski alanı yeni istemci varsayılan değeriyle okur. Bir alan kaldırılırsa numarası `reserved` ile işaretlenir ki gelecekte yanlışlıkla farklı bir anlamla yeniden kullanılmasın. Numaraları yeniden sıralamak (A) bu sözleşmeyi tamamen bozar. Adları kısaltmak (C) boyutu etkilemez, çünkü ad zaten telde taşınmaz. Bu disiplin, istemci ve sunucunun **farklı sürümlerde bağımsız dağıtılmasını** mümkün kılar; D (lock-step dağıtım) ise tam da şema evriminin ortadan kaldırmaya çalıştığı bağımlılıktır.
+Protobuf'un geriye-uyumluluğu tümüyle **alan numaralarına** (field tags) dayanır: mesajlar telde alan adıyla değil **numarayla** kodlanır. Bu yüzden altın kural: **bir alan numarasını asla değiştirme veya yeniden kullanma; yalnızca yeni alanı yeni bir numarayla ekle.** Yeni eklenen alanı eski istemci **tanımaz ve sessizce yok sayar**; eski alanı yeni istemci varsayılan değeriyle okur. Bir alan kaldırılırsa numarası `reserved` ile işaretlenir ki gelecekte yanlışlıkla farklı bir anlamla yeniden kullanılmasın. Numaraları yeniden sıralamak (A) bu sözleşmeyi tamamen bozar. Adları kısaltmak (C) boyutu etkilemez, çünkü ad zaten telde taşınmaz. Bu disiplin, istemci ve sunucunun **farklı sürümlerde bağımsız dağıtılmasını** mümkün kılar; D (lock-step dağıtım) ise tam da şema evriminin ortadan kaldırmaya çalıştığı bağımlılıktır.
 
 # grpc-5 | İleri
 ## Soru
@@ -315,7 +317,7 @@ Tarayıcıya npm'den gRPC istemci kütüphanesi kurmak yeterlidir, proxy gerekme
 ## Doğru
 C
 ## Açıklama
-Sorun **tarayıcı kısıtıdır**: gRPC, JavaScript'in tarayıcıda erişemediği **düşük seviye HTTP/2 çerçeveleri** üzerinde çalışır (trailer'lar, akış kontrolü vb.). Bu yüzden bir tarayıcı **ham gRPC** konuşamaz — bu bir serileştirme (A), güvenlik başlığı (B) veya kütüphane kurulumu (D) meselesi değildir; npm'deki gRPC istemcileri Node.js çalışma zamanı içindir, tarayıcı için değil. İki yaygın çözüm vardır: (1) **gRPC-Web** kullanmak — tarayıcı gRPC-Web protokolünü konuşur, araya bir **proxy** (ör. Envoy) veya uyumlu bir sunucu konur ve bu gerçek gRPC'ye çevrilir; (2) kenarda (edge) bir **REST/JSON veya GraphQL cephesi** (API Gateway / BFF) sunup iç servis-servis iletişimini gRPC olarak tutmak. Bu, "kenarda REST, içeride gRPC" tipik mimarisinin de gerekçesidir.
+Sorun **tarayıcı kısıtıdır**: gRPC, JavaScript'in tarayıcıda erişemediği **düşük seviye HTTP/2 çerçeveleri** üzerinde çalışır (trailer'lar, akış kontrolü vb.). Bu yüzden bir tarayıcı **ham gRPC** konuşamaz. Bu bir serileştirme (A), güvenlik başlığı (B) veya kütüphane kurulumu (D) meselesi değildir; npm'deki gRPC istemcileri Node.js çalışma zamanı içindir, tarayıcı için değil. İki yaygın çözüm vardır: (1) **gRPC-Web** kullanmak: tarayıcı gRPC-Web protokolünü konuşur, araya bir **proxy** (ör. Envoy) veya uyumlu bir sunucu konur ve bu gerçek gRPC'ye çevrilir; (2) kenarda (edge) bir **REST/JSON veya GraphQL cephesi** (API Gateway / BFF) sunup iç servis-servis iletişimini gRPC olarak tutmak. Bu, "kenarda REST, içeride gRPC" tipik mimarisinin de gerekçesidir.
 
 # grpc-6 | İleri
 ## Soru
@@ -335,4 +337,4 @@ GraphQL: istemci tek istekte tam ihtiyaç duyduğu alanları sorgular
 ## Doğru
 D
 ## Açıklama
-Anlatılan sorun — **çeşitli istemcilerin farklı alan kümelerine ihtiyacı** ve **over-/under-fetching** — tam olarak **GraphQL'in** çözmek için tasarlandığı problemdir. GraphQL'de istemci, sunucunun sabit yanıt şeklini değil **tam istediği alanları** bir sorgu diliyle belirtir ve ilişkili verileri **tek istekte** toplar. Böylece mobil hafif bir alt küme, web zengin bir küme çekebilir; ne fazla ne eksik veri gider. gRPC (A) iç verimlilik içindir ama istemci-yönlü esnek sorguyu çözmez; uç nokta çoğaltma (B) ölçeklenmez ve bakım yükü getirir; her şeyi gönderip istemcide filtrelemek (C) over-fetching'i kötüleştirir. Not: GraphQL'in bedeli vardır — HTTP önbellekleme zorlaşır, karmaşık sorgular sunucuda maliyetli olabilir (N+1 riski, sorgu derinliği ve karmaşıklık sınırı gerekir). Bu yüzden GraphQL genelde **istemci-yönlü toplama katmanında** (BFF benzeri) kullanılır, iç yüksek-hacimli servis-servis iletişiminde değil.
+Anlatılan sorun (**çeşitli istemcilerin farklı alan kümelerine ihtiyacı** ve **over-/under-fetching**) tam olarak **GraphQL'in** çözmek için tasarlandığı problemdir. GraphQL'de istemci, sunucunun sabit yanıt şeklini değil **tam istediği alanları** bir sorgu diliyle belirtir ve ilişkili verileri **tek istekte** toplar. Böylece mobil hafif bir alt küme, web zengin bir küme çekebilir; ne fazla ne eksik veri gider. gRPC (A) iç verimlilik içindir ama istemci-yönlü esnek sorguyu çözmez; uç nokta çoğaltma (B) ölçeklenmez ve bakım yükü getirir; her şeyi gönderip istemcide filtrelemek (C) over-fetching'i kötüleştirir. Not: GraphQL'in bedeli vardır: HTTP önbellekleme zorlaşır, karmaşık sorgular sunucuda maliyetli olabilir (N+1 riski, sorgu derinliği ve karmaşıklık sınırı gerekir). Bu yüzden GraphQL genelde **istemci-yönlü toplama katmanında** (BFF benzeri) kullanılır, iç yüksek-hacimli servis-servis iletişiminde değil.

@@ -10,7 +10,7 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Bir okul düşün: gün içinde olan her şey büyük bir deftere **sırayla** yazılıyor — "08.10 zil çaldı", "08.15 yoklama alındı", "09.00 birinci ders başladı". Defteri okuyan öğretmen okuduğu satırı **silmez**; sadece "ben 12. satıra kadar okudum" diye kendine not tutar. Ertesi gün başka bir öğretmen aynı defteri baştan okuyabilir, çünkü yazılanlar hâlâ oradadır.
+Bir okul düşün: gün içinde olan her şey büyük bir deftere **sırayla** yazılıyor: "08.10 zil çaldı", "08.15 yoklama alındı", "09.00 birinci ders başladı". Defteri okuyan öğretmen okuduğu satırı **silmez**; sadece "ben 12. satıra kadar okudum" diye kendine not tutar. Ertesi gün başka bir öğretmen aynı defteri baştan okuyabilir, çünkü yazılanlar hâlâ oradadır.
 
 Kafka tam olarak böyle bir defterdir. İki program birbirine doğrudan telefon açar gibi bağlanırsa (biri çağırır, öbürü yanıt verene kadar bekler), karşı taraf kapalıyken iş durur. Araya defteri koyarsak: yazan yazar, okuyan hazır olduğunda okur. Programların birbirine mesaj bırakarak haberleşmesine **mesajlaşma** (messaging) denir; Kafka bunun dağıtık ve kalıcı biçimidir.
 
@@ -61,7 +61,7 @@ Bölüm dosyasının diskteki görünümü şöyledir:
 ```svg
 <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Partition log segmentlere bolunur eski segment retention ile silinir">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Partition = sıralı segment zinciri · retention eski segmenti siler</text>
-  <text x="30" y="52" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">P0 log dosyası — offset artışı →</text>
+  <text x="30" y="52" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">P0 log dosyası: offset artışı →</text>
   <rect x="30" y="66" width="130" height="60" rx="8" fill="#FBECEA" stroke="#8A2E2E" stroke-width="1.4" stroke-dasharray="4 3"/>
   <text x="95" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">segment 0</text>
   <text x="95" y="104" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">base offset 0</text>
@@ -114,14 +114,16 @@ Verimin mimari sırrı ise **kopyasız aktarım (zero-copy)**'dır. `sendfile` s
   <text x="525" y="161" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">tüketiciye</text>
   <path d="M190 147 L243 147" stroke="#25804C" stroke-width="2" marker-end="url(#kmimari-zc-arrow)"/>
   <path d="M395 147 L448 147" stroke="#25804C" stroke-width="2" marker-end="url(#kmimari-zc-arrow)"/>
-  <text x="320" y="112" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">sendfile() — tek sistem çağrısı</text>
+  <text x="320" y="112" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">sendfile(): tek sistem çağrısı</text>
   <text x="40" y="200" font-size="10.5" fill="#5D7789" font-family="system-ui">Veri diskten/page-cache'ten doğrudan sokete geçer: gereksiz bellek kopyaları ve context-switch elenir.</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Kafka bir mesaj kuyruğu mudur?"** Hayır — **dağıtık, kalıcı bir commit-log**'dur. Tüketim mesajı silmez; silme yalnız retention'a bağlıdır ve tüketiciden bağımsızdır. Bu yüzden birden çok tüketici grubu aynı veriyi bağımsız okuyabilir.
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+
+- **"Kafka bir mesaj kuyruğu mudur?"** Hayır, **dağıtık, kalıcı bir commit-log**'dur. Tüketim mesajı silmez; silme yalnız retention'a bağlıdır ve tüketiciden bağımsızdır. Bu yüzden birden çok tüketici grubu aynı veriyi bağımsız okuyabilir.
 - **"Offset global midir?"** Hayır, **bölüme (partition) özeldir** ve daima artar. Broker kimliği de zaman damgası da değildir.
 - **"Kafka 4.0'da ZooKeeper?"** Yoktur. Tek metadata modu **KRaft**'tır; controller quorum'u metadata'yı bir Raft log'unda tutar.
 - **"`bootstrap.servers` ne işe yarar?"** Yalnız ilk bağlantı ve keşif noktasıdır; gerçek yönlendirme metadata'dan gelir, tüm broker'ları listelemek gerekmez.
@@ -190,7 +192,7 @@ Offset, mesajın oluşturulma zaman damgasıdır (timestamp); aynı anda gelen i
 ## Doğru
 C
 ## Açıklama
-**Offset**, bir partition içindeki mesajın **monotonik artan konum numarasıdır** ve yalnızca o partition kapsamında anlamlıdır — farklı partition'lar bağımsız offset dizileri kullanır (B yanlış). Fiziksel depolamada partition, **segment** adı verilen dosyalara bölünür; saklama ve silme (retention) bu segmentler üzerinden yürür. Tüketici, işlediği son offset'i saklayarak kaldığı yerden devam eder. Offset'i broker kimliği (A) veya zaman damgası (D) sanmak, tüketici konumu ve tekrar-okuma mantığını yanlış kurar.
+**Offset**, bir partition içindeki mesajın **monotonik artan konum numarasıdır** ve yalnızca o partition kapsamında anlamlıdır; farklı partition'lar bağımsız offset dizileri kullanır (B yanlış). Fiziksel depolamada partition, **segment** adı verilen dosyalara bölünür; saklama ve silme (retention) bu segmentler üzerinden yürür. Tüketici, işlediği son offset'i saklayarak kaldığı yerden devam eder. Offset'i broker kimliği (A) veya zaman damgası (D) sanmak, tüketici konumu ve tekrar-okuma mantığını yanlış kurar.
 
 # kmimari-4 | Orta
 ## Soru
@@ -230,7 +232,7 @@ Yalnızca controller quorum'unun adreslerini içermelidir; veri broker'ları ayr
 ## Doğru
 C
 ## Açıklama
-`bootstrap.servers` bir **keşif noktasıdır**: istemci listedeki herhangi bir broker'a bağlanıp cluster'ın **metadata**'sını (tüm broker adresleri ve her partition'ın **lider** broker'ı) indirir, sonra doğrudan ilgili liderlerle konuşur. Bu yüzden tüm broker'ları listelemek şart değildir (B); yüksek erişilebilirlik için birkaç adres yazılır ki biri kapalıysa diğerinden bootstrap yapılabilsin. Tek adres zorunluluğu (A) veya controller adresi verme gereği (D) yanlış varsayımlardır — istemci gerisini metadata ile halleder.
+`bootstrap.servers` bir **keşif noktasıdır**: istemci listedeki herhangi bir broker'a bağlanıp cluster'ın **metadata**'sını (tüm broker adresleri ve her partition'ın **lider** broker'ı) indirir, sonra doğrudan ilgili liderlerle konuşur. Bu yüzden tüm broker'ları listelemek şart değildir (B); yüksek erişilebilirlik için birkaç adres yazılır ki biri kapalıysa diğerinden bootstrap yapılabilsin. Tek adres zorunluluğu (A) veya controller adresi verme gereği (D) yanlış varsayımlardır; istemci gerisini metadata ile halleder.
 
 # kmimari-6 | İleri
 ## Soru
@@ -250,4 +252,4 @@ Her tüketici için verinin ayrı bir kopyasını önceden çıkarıp hazır bek
 ## Doğru
 B
 ## Açıklama
-Kafka'nın yüksek throughput'u üç mimari seçime dayanır: **sıralı disk yazımı/okuması** (rastgele erişimden çok daha hızlı), **OS page cache**'e güvenmek (JVM heap yerine işletim sistemi önbelleği) ve **zero-copy** — `sendfile` sistem çağrısıyla disk/page-cache verisini **user-space'e kopyalamadan** doğrudan ağ soketine aktarmak. Bu, gereksiz bellek kopyalarını ve context-switch'leri ortadan kaldırır. Veriyi heap'te tutmak (A) veya RAM-only olmak (C) Kafka'nın modeli değildir; tek log tüm tüketicilerce paylaşılır, tüketici başına kopya çıkarılmaz (D).
+Kafka'nın yüksek throughput'u üç mimari seçime dayanır: **sıralı disk yazımı/okuması** (rastgele erişimden çok daha hızlı), **OS page cache**'e güvenmek (JVM heap yerine işletim sistemi önbelleği) ve **zero-copy** (`sendfile` sistem çağrısıyla disk/page-cache verisini **user-space'e kopyalamadan** doğrudan ağ soketine aktarmak). Bu, gereksiz bellek kopyalarını ve context-switch'leri ortadan kaldırır. Veriyi heap'te tutmak (A) veya RAM-only olmak (C) Kafka'nın modeli değildir; tek log tüm tüketicilerce paylaşılır, tüketici başına kopya çıkarılmaz (D).

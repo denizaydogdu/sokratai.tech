@@ -12,14 +12,14 @@ etiketler: 11
 
 Veriyi tek bir makinede tutarsan hayat basittir ama o makine ölünce her şey durur. Bu yüzden veri birden çok makineye **kopyalanır (replikasyon)**. Kopyalar hayat kurtarır, karşılığında yeni bir soru getirir: iki kopya birbirinden farklı olduğunda hangisi doğrudur ve müşteriye ne söyleyeceğiz?
 
-CAP ve PACELC bu soruya çerçeve verir. Bunlar "hangi veritabanı iyidir" listesi değil, **hangi kötü haberi kabul edeceğini seçme** kurallarıdır. Mülakatta CAP'i doğru çerçevelemek, dağıtık sistem olgunluğunun en hızlı göstergelerinden biridir.
+CAP ve PACELC bu soruya çerçeve verir. Bunlar "hangi veritabanı iyidir" listesi değil, **hangi kötü haberi kabul edeceğini seçme** kurallarıdır. CAP'i doğru çerçeveleyebilmek, dağıtık sistemleri gerçekten anladığını gösteren en açık işaretlerden biridir.
 
 ### Temel kavramlar
 
 - **Düğüm (node) / kopya (replica):** aynı veriyi tutan makineler.
-- **Tutarlılık (C — consistency):** her okumanın **en güncel** yazmayı görmesi. Buradaki C, ACID'in C'si (kısıtların korunması) değildir. Buradaki C, **doğrusallaştırılabilirliktir (linearizability)**: sistem, dışarıdan bakınca sanki tek bir kopya varmış gibi davranır.
-- **Kullanılabilirlik (A — availability):** ayakta olan her düğümün her isteğe (hata değil) bir yanıt vermesi.
-- **Ağ bölünmesi (P — network partition):** ağın kopması. İki grup düğüm birbiriyle konuşamaz ama ikisi de çalışmaya devam eder. Kablo kopar, anahtar arızalanır, veri merkezleri arası hat düşer. Bu bir tasarım seçeneği değil, er geç yaşanan bir **gerçektir**.
+- **Tutarlılık (C, consistency):** her okumanın **en güncel** yazmayı görmesi. Buradaki C, ACID'in C'si (kısıtların korunması) değildir. Buradaki C, **doğrusallaştırılabilirliktir (linearizability)**: sistem, dışarıdan bakınca sanki tek bir kopya varmış gibi davranır.
+- **Kullanılabilirlik (A, availability):** ayakta olan her düğümün her isteğe (hata değil) bir yanıt vermesi.
+- **Ağ bölünmesi (P, network partition):** ağın kopması. İki grup düğüm birbiriyle konuşamaz ama ikisi de çalışmaya devam eder. Kablo kopar, anahtar arızalanır, veri merkezleri arası hat düşer. Bu bir tasarım seçeneği değil, er geç yaşanan bir **gerçektir**.
 
 Buradan CAP'in doğru okuması çıkar. Yaygın "üçünden ikisini seç" özeti **yanıltıcıdır**, çünkü P'yi menüden çıkarma seçeneğin yoktur. Asıl seçim yalnız **bölünme sırasında** yapılır: tutarlılığı korumak için isteği reddetmek (**CP**) mi, yoksa elindeki muhtemelen bayat veriyle yanıt verip çakışmayı sonra çözmek (**AP**) mi? Bölünme yokken böyle bir ikilem CAP'in konusu değildir.
 
@@ -45,13 +45,13 @@ Buradan CAP'in doğru okuması çıkar. Yaygın "üçünden ikisini seç" özeti
 
 Bölünme anında bir düğüm, karşı tarafla konuşamadığı için en güncel veriyi garanti edemez. İki seçenek vardır. **CP** yolunda düğüm "emin olamıyorum" der ve isteği (özellikle yazmayı) **reddeder**. **Uzlaşma (consensus)** tabanlı **ZooKeeper** ve **etcd** böyledir; düğümlerin **çoğunluğu (quorum)** el sıkışmadan ilerlemezler.
 
-**AP** yolunda ise düğüm yanıt vermeye **devam eder** ve doğan çakışmaları sonradan çözer. Çözüm yolları şunlardır: son yazan kazanır, okuma sırasında onarım (read repair) ya da **çakışmasız kopyalanan veri tipleri (CRDT)** — yani birleştirildiğinde her zaman aynı sonucu veren özel veri yapıları. Dynamo soyundan gelen **Cassandra** varsayılanıyla bu uçtadır.
+**AP** yolunda ise düğüm yanıt vermeye **devam eder** ve doğan çakışmaları sonradan çözer. Çözüm yolları şunlardır: son yazan kazanır, okuma sırasında onarım (read repair) ya da **çakışmasız kopyalanan veri tipleri (CRDT)**, yani birleştirildiğinde her zaman aynı sonucu veren özel veri yapıları. Dynamo soyundan gelen **Cassandra** varsayılanıyla bu uçtadır.
 
 Bu ayrım "ilişkisel mi NoSQL mü" sorusu değildir. Sınıf sabit de değildir: birçok sistem istek başına **ayarlanabilir tutarlılık (tunable consistency)** sunar.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ağ bölünmesinde CP tutarlılık için reddeder AP yanıt vermeye devam eder">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Bölünme (P) kaçınılmaz — seçim: C mi A mı?</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Bölünme (P) kaçınılmaz (seçim: C mi A mı?)</text>
   <circle cx="150" cy="70" r="26" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="150" y="74" text-anchor="middle" font-size="10.5" fill="#186399" font-family="system-ui">N1</text>
   <circle cx="230" cy="70" r="26" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
@@ -63,17 +63,17 @@ Bu ayrım "ilişkisel mi NoSQL mü" sorusu değildir. Sınıf sabit de değildir
   <path d="M320 40 L308 60 L326 80 L310 100" fill="none" stroke="#8A2E2E" stroke-width="2.4"/>
   <text x="320" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">ağ bölündü</text>
   <rect x="40" y="140" width="270" height="74" rx="12" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
-  <text x="175" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B26B00" font-family="system-ui">CP — tutarlılığı koru</text>
+  <text x="175" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B26B00" font-family="system-ui">CP: tutarlılığı koru</text>
   <text x="175" y="186" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">erişilemez taraf yazmayı reddeder</text>
   <text x="175" y="204" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ZooKeeper, etcd · A'dan vazgeç</text>
   <rect x="330" y="140" width="270" height="74" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="465" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">AP — erişilebilirliği koru</text>
+  <text x="465" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">AP: erişilebilirliği koru</text>
   <text x="465" y="186" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">yanıt ver, çakışmayı sonra çöz</text>
   <text x="465" y="204" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Dynamo/Cassandra · C'den vazgeç</text>
 </svg>
 ```
 
-**PACELC** CAP'in bıraktığı boşluğu doldurur: eğer **P**artition varsa **A** ile **C** arasında seçim yaparsın; **E**lse — yani sistem sağlıklıyken — **L**atency ile **C**onsistency arasında seçim yaparsın. Anahtar kavrayış şudur: güçlü tutarlılık hiçbir bölünme olmasa **bile** bedelsiz değildir, çünkü kopyalar arasında senkron koordinasyon **gecikme** ekler. Böylece sistemler iki boyutlu sınıflanır: "PA/EL" (bölünmede kullanılabilirlik, normalde düşük gecikme) ya da "PC/EC" (her koşulda tutarlılık) gibi.
+**PACELC** CAP'in bıraktığı boşluğu doldurur: eğer **P**artition varsa **A** ile **C** arasında seçim yaparsın; **E**lse (yani sistem sağlıklıyken) **L**atency ile **C**onsistency arasında seçim yaparsın. Anahtar kavrayış şudur: güçlü tutarlılık hiçbir bölünme olmasa **bile** bedelsiz değildir, çünkü kopyalar arasında senkron koordinasyon **gecikme** ekler. Böylece sistemler iki boyutlu sınıflanır: "PA/EL" (bölünmede kullanılabilirlik, normalde düşük gecikme) ya da "PC/EC" (her koşulda tutarlılık) gibi.
 
 Cassandra varsayılanıyla PA/EL profilindedir. Ama `ONE`, `QUORUM`, `ALL` gibi tutarlılık seviyeleriyle daha güçlü tutarlılığa doğru kaydırılabilir. Klasik ölçüt `W + R > N` kuralıdır: yazmanın onay beklediği kopya sayısı (W) ile okumanın yanıt beklediği kopya sayısı (R) toplamı, toplam kopya sayısını (N) geçerse okuma en güncel yazmayı görmek zorundadır. Bedeli de vardır: daha çok gecikme ve daha az kullanılabilirlik.
 
@@ -105,13 +105,13 @@ Tutarlılık ikili bir anahtar (var/yok) değil, bir **spektrumdur**:
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- CAP bölünme anında tam olarak ne söyler? "İkisini seç" neden yanlış bir özettir?
-- CP ve AP sistemlere doğru örnek verebiliyor musun?
-- CAP'teki C hangi tutarlılıktır? (Linearizability, ACID'in C'si değil.)
-- PACELC CAP'e neyi ekler? Bölünme yokken hangi takas vardır?
-- Nedensel tutarlılık (causal consistency) nerede durur? Cassandra hangi profildedir?
+- CAP yalnız bölünme anında C ile A arasında seçim yaptırır. "Üçünden ikisini seç" özeti bu yüzden yanlıştır: P bir seçenek değil, er geç yaşanan bir gerçektir.
+- CP ve AP örneklerini doğru eşle: ZooKeeper ve etcd CP, Cassandra varsayılanıyla AP uçtadır.
+- En sık karıştırılan nokta: CAP'teki C doğrusallaştırılabilirliktir (linearizability), ACID'in C'si değildir.
+- PACELC, CAP'e bölünme yokken de bir takas olduğunu ekler: gecikme ile tutarlılık arasında.
+- Nedensel tutarlılık (causal consistency), güçlü tutarlılık ile nihai tutarlılık arasında durur. Cassandra varsayılanıyla PA/EL profilindedir.
 
 ### Tek cümlede
 
@@ -155,7 +155,7 @@ Bir sistemin CP/AP sınıfı sabittir; hiçbir yapılandırmayla tutarlılık da
 ## Doğru
 B
 ## Açıklama
-Bölünme anındaki tercih sistemleri ikiye ayırır. **CP** sistemler tutarlılığı korumak için erişilemez/azınlık tarafta **isteği reddeder** — konsensüs tabanlı **ZooKeeper** ve **etcd** tipik örneklerdir, çoğunluk kuorumu olmadan ilerlemezler. **AP** sistemler bölünmede **yanıt vermeye devam eder** ve doğan çakışmaları sonradan çözer (son yazan kazanır, CRDT, read-repair) — Dynamo soyundan **Cassandra** varsayılanıyla bu uçtadır. DNS bir AP örneğidir (A yanlış); Cassandra varsayılanıyla CP değildir (C yanlış); tutarlılık seviyesi birçok sistemde ayarlanabildiği için sınıf katı biçimde sabit değildir (D yanlış).
+Bölünme anındaki tercih sistemleri ikiye ayırır. **CP** sistemler tutarlılığı korumak için erişilemez/azınlık tarafta **isteği reddeder**; konsensüs tabanlı **ZooKeeper** ve **etcd** tipik örneklerdir, çoğunluk kuorumu olmadan ilerlemezler. **AP** sistemler bölünmede **yanıt vermeye devam eder** ve doğan çakışmaları sonradan çözer (son yazan kazanır, CRDT, read-repair). Dynamo soyundan **Cassandra** varsayılanıyla bu uçtadır. DNS bir AP örneğidir (A yanlış); Cassandra varsayılanıyla CP değildir (C yanlış); tutarlılık seviyesi birçok sistemde ayarlanabildiği için sınıf katı biçimde sabit değildir (D yanlış).
 
 # cap-3 | İleri
 ## Soru
@@ -195,7 +195,7 @@ Yalnız tek düğümlü veritabanları için tanımlıdır; çok kopyalı dağı
 ## Doğru
 A
 ## Açıklama
-CAP yalnız **bölünme anını** konuşur ve bölünme yokken sistemlerin nasıl farklılaştığı sorusunu boş bırakır. **PACELC** (Abadi) bu boşluğu doldurur: eğer **P**artition varsa **A** vs **C** (CAP'in klasik ikilemi); **E**lse — yani sistem sağlıklıyken — **L**atency vs **C**onsistency. Anahtar kavrayış: güçlü tutarlılık, hiçbir bölünme olmasa **bile** bir maliyet taşır, çünkü kopyalar arası senkron koordinasyon **gecikme** ekler. Böylece bir sistem "PA/EL" (bölünmede kullanılabilirlik, normalde düşük gecikme) veya "PC/EC" (her koşulda tutarlılık) gibi iki boyutlu sınıflanır. B, C ve D PACELC'yi yanlış tarif eder.
+CAP yalnız **bölünme anını** konuşur ve bölünme yokken sistemlerin nasıl farklılaştığı sorusunu boş bırakır. **PACELC** (Abadi) bu boşluğu doldurur: eğer **P**artition varsa **A** vs **C** (CAP'in klasik ikilemi); **E**lse (yani sistem sağlıklıyken) **L**atency vs **C**onsistency. Anahtar kavrayış: güçlü tutarlılık, hiçbir bölünme olmasa **bile** bir maliyet taşır, çünkü kopyalar arası senkron koordinasyon **gecikme** ekler. Böylece bir sistem "PA/EL" (bölünmede kullanılabilirlik, normalde düşük gecikme) veya "PC/EC" (her koşulda tutarlılık) gibi iki boyutlu sınıflanır. B, C ve D PACELC'yi yanlış tarif eder.
 
 # cap-5 | Uzman
 ## Soru
@@ -215,7 +215,7 @@ Eventual consistency, iki kopyanın sonsuza dek birbirinden farklı değer dönd
 ## Doğru
 B
 ## Açıklama
-Tutarlılık ikili (var/yok) değil, bir **spektrumdur**. En güçlü uçta **strong / linearizable**: tüm işlemler tek, ortak bir sıraya göre görünür ve her okuma en güncel yazmayı görür (yüksek koordinasyon → yüksek gecikme). Pratik uçların diğerinde **eventual**: yeni yazma durursa kopyalar **sonunda** aynı değere yakınsar, ama arada farklı değerler görülebilir. Ortada **causal consistency** vardır: **nedensel olarak ilişkili** işlemler (birinin diğerini gördüğü) herkeste aynı sırada görünür, ilişkisiz eşzamanlı işlemler farklı sıralanabilir — bu, güçlü tutarlılığın maliyetine katlanmadan sezgisel bir sebep-sonuç garantisi verir. A ve C güç sıralamasını, D ise eventual'ın yakınsama garantisini yanlış kurar.
+Tutarlılık ikili (var/yok) değil, bir **spektrumdur**. En güçlü uçta **strong / linearizable**: tüm işlemler tek, ortak bir sıraya göre görünür ve her okuma en güncel yazmayı görür (yüksek koordinasyon → yüksek gecikme). Pratik uçların diğerinde **eventual**: yeni yazma durursa kopyalar **sonunda** aynı değere yakınsar, ama arada farklı değerler görülebilir. Ortada **causal consistency** vardır: **nedensel olarak ilişkili** işlemler (birinin diğerini gördüğü) herkeste aynı sırada görünür, ilişkisiz eşzamanlı işlemler farklı sıralanabilir. Bu model, güçlü tutarlılığın maliyetine katlanmadan sezgisel bir sebep-sonuç garantisi verir. A ve C güç sıralamasını, D ise eventual'ın yakınsama garantisini yanlış kurar.
 
 # cap-6 | Uzman
 ## Soru
@@ -235,4 +235,4 @@ PA/EL: bölünmede kullanılabilirliği, normal çalışmada düşük gecikmeyi 
 ## Doğru
 D
 ## Açıklama
-**Cassandra**, Dynamo mimarisini izler ve varsayılanıyla **PA/EL** profilindedir: ağ **bölündüğünde** kullanılabilirliği (A) korur, düğümler yanıt vermeye devam eder; **normal çalışmada** ise kopyalar arası senkron koordinasyondan kaçınıp **düşük gecikmeyi** (L) önceler. Karşılığında güçlü tutarlılıktan ödün verilir. Ancak Cassandra **tunable consistency** sunar: istek başına `consistency level` (`ONE`, `QUORUM`, `ALL`) ile daha güçlü tutarlılığa doğru kayabilirsin — ör. yazma ve okuma kuorumları `W + R > N` olduğunda güçlü tutarlılığa yaklaşılır; bu da gecikme ve kullanılabilirlik bedeliyle gelir. PC/EC (A), PA/EC (B) ve PC/EL (C) bu davranışı yanlış tanımlar.
+**Cassandra**, Dynamo mimarisini izler ve varsayılanıyla **PA/EL** profilindedir: ağ **bölündüğünde** kullanılabilirliği (A) korur, düğümler yanıt vermeye devam eder; **normal çalışmada** ise kopyalar arası senkron koordinasyondan kaçınıp **düşük gecikmeyi** (L) önceler. Karşılığında güçlü tutarlılıktan ödün verilir. Ancak Cassandra **tunable consistency** sunar: istek başına `consistency level` (`ONE`, `QUORUM`, `ALL`) ile daha güçlü tutarlılığa doğru kayabilirsin. Örneğin yazma ve okuma kuorumları `W + R > N` olduğunda güçlü tutarlılığa yaklaşılır; bu da gecikme ve kullanılabilirlik bedeliyle gelir. PC/EC (A), PA/EC (B) ve PC/EL (C) bu davranışı yanlış tanımlar.

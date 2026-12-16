@@ -18,9 +18,9 @@ Taksiye binersen sürüşü de bırakırsın; yalnız nereye gideceğini söyler
 
 Otobüse binersen güzergâh bile senin değildir; hazır bir hizmete oturursun.
 
-Bulut tam olarak bu dört seçenektir. Sırasıyla: kendi sunucu odan, IaaS, PaaS ve SaaS. Aradaki tek fark şudur — işin ne kadarını sen yaparsın, ne kadarını sağlayıcı yapar.
+Bulut tam olarak bu dört seçenektir. Sırasıyla: kendi sunucu odan, IaaS, PaaS ve SaaS. Aradaki tek fark şudur: işin ne kadarını sen yaparsın, ne kadarını sağlayıcı yapar.
 
-Bu konu neden gerekli? İş ilanları "AWS, GCP, Azure, OpenShift veya benzeri deneyim" yazıyor. Buradaki anahtar kelime **"veya benzeri"**. İşveren belirli bir satıcının menüsünü ezberlemeni beklemiyor; beklediği şey bulut kavramlarını bilmen ve yeni bir satıcıya hızla uyum sağlaman.
+Bu konu neden gerekli? Gerçek projeler AWS, GCP, Azure, OpenShift gibi farklı platformlarda çalışır; proje taşındığında ya da yeni bir ekibe geçtiğinde platform da değişebilir. Bu yüzden belirli bir satıcının menüsünü ezberlemek yetmez. Gerçek projelerde beklenen şey, bulut kavramlarını bilmen ve yeni bir satıcıya hızla uyum sağlamandır.
 
 Bu yüzden bu konu **sağlayıcıdan bağımsız** yazıldı. Kavramlar her satıcıda aynıdır; yalnız ürün adları değişir. Konteyner ve Kubernetes ayrıntıları 105, 214, 215 ve 216-219 numaralı konulardadır. Burada tekrarlanmaz; yalnız buluta bakan yüzü anlatılır.
 
@@ -32,7 +32,7 @@ Bu yüzden bu konu **sağlayıcıdan bağımsız** yazıldı. Kavramlar her sat�
 - **IaaS (Infrastructure as a Service):** sana sanal makine, disk ve ağ verilir. İşletim sistemi ve üstü senindir.
 - **PaaS (Platform as a Service):** sana çalışma ortamı verilir. Kodunu verirsin, platform çalıştırır.
 - **SaaS (Software as a Service):** sana bitmiş uygulama verilir. Yalnız kullanırsın.
-- **Paylaşılan sorumluluk modeli (shared responsibility model):** hangi katmanın güvenliği sağlayıcıda, hangisi sende — yazılı ayrım.
+- **Paylaşılan sorumluluk modeli (shared responsibility model):** hangi katmanın güvenliğinin sağlayıcıda, hangisinin sende olduğunu belirleyen yazılı ayrım.
 - **Yönetilen servis (managed service):** sağlayıcının kurup işlettiği hazır bileşen. Veritabanı, kuyruk, önbellek gibi.
 - **Kimlik ve erişim yönetimi (Identity and Access Management, IAM):** kimin neye erişebileceğini tanımlayan sistem.
 - **Rol (role):** bir yetki paketinin adı. Kişi ya da uygulama o rolü üstlenir.
@@ -57,7 +57,7 @@ Bu üç kısaltma ürün adı değildir. Bir **sorumluluk çizgisidir**. Çizgi 
 
 **SaaS**'ta uygulama da sağlayıcınındır. E-posta servisi ya da kurumsal İK yazılımı böyledir. Sen yalnız kullanıcısın.
 
-Burada mülakatta en çok kaçırılan nokta şudur: **hiçbir modelde her şey sağlayıcıya geçmez.** Verinin içeriği, kimin hangi veriye eriştiği ve kullanıcı yetkileri her zaman sende kalır. Sağlayıcı "bulutun güvenliğinden" sorumludur, sen "buluttaki verinin güvenliğinden". Bu ayrımın adı paylaşılan sorumluluk modelidir.
+Burada en çok kaçırılan nokta şudur: **hiçbir modelde her şey sağlayıcıya geçmez.** Verinin içeriği, kimin hangi veriye eriştiği ve kullanıcı yetkileri her zaman sende kalır. Sağlayıcı "bulutun güvenliğinden" sorumludur, sen "buluttaki verinin güvenliğinden". Bu ayrımın adı paylaşılan sorumluluk modelidir.
 
 ```svg
 <svg viewBox="0 0 680 348" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IaaS PaaS SaaS sorumluluk katmanlari karsilastirmasi">
@@ -106,13 +106,13 @@ Diyelim ki uygulaman için PostgreSQL gerekiyor; önünde iki yol var.
 
 **İkinci yol:** sağlayıcının yönetilen veritabanı servisini alırsın. Yedekleme otomatik alınır, yama bakım penceresinde uygulanır, yük devretme (failover) çoğu üründe dakikalar içinde kendiliğinden olur. Sen yalnız bağlantı adresini alırsın.
 
-Peki neyi devretmiş olmazsın? Bu soru mülakatta ayırt edicidir. Şema tasarımı, sorgu performansı ve indeks kararı sende kalır. Bağlantı havuzu ayarı ve maliyet kontrolü de sende kalır. Yönetilen servis **işletim yükünü** alır, **tasarım sorumluluğunu** almaz.
+Peki neyi devretmiş olmazsın? Ayırt edici soru budur. Şema tasarımı, sorgu performansı ve indeks kararı sende kalır. Bağlantı havuzu ayarı ve maliyet kontrolü de sende kalır. Yönetilen servis **işletim yükünü** alır, **tasarım sorumluluğunu** almaz.
 
 Ne zaman kendi kurulumun daha doğrudur? Üç durumda bu tercih makul olur. Birincisi, sağlayıcının sunmadığı bir eklentiye veya çok özel bir ayara ihtiyacın varsa. İkincisi, mevzuat verinin belirli bir yerde durmasını şart koşuyorsa. Üçüncüsü, ölçek çok büyükse ve yönetilen servisin marjı fatura olarak geri dönüyorsa.
 
-Buna karşılık küçük ve orta ölçekte hesap genelde nettir. Yönetilen servisin ek ücreti, bir gece yarısı veri kaybının maliyetinin yanında küçük kalır. Kıdemli cevap şudur: "yönetilen servis parayla insan saati satın alır".
+Buna karşılık küçük ve orta ölçekte hesap genelde nettir. Yönetilen servisin ek ücreti, bir gece yarısı veri kaybının maliyetinin yanında küçük kalır. Kısaca: "yönetilen servis parayla insan saati satın alır".
 
-Ödünç alınan sorumluluğun bir bedeli daha vardır: satıcıya bağlanma. Standart bir motor (PostgreSQL, Redis, Kafka gibi) yönetilen halde alınırsa çıkış kolaydır. Sağlayıcıya özgü tescilli bir servise yaslanırsan çıkış zorlaşır. Ölçüt basittir — "yarın başka sağlayıcıya taşınsam bu parçayı nasıl değiştiririm?"
+Ödünç alınan sorumluluğun bir bedeli daha vardır: satıcıya bağlanma. Standart bir motor (PostgreSQL, Redis, Kafka gibi) yönetilen halde alınırsa çıkış kolaydır. Sağlayıcıya özgü tescilli bir servise yaslanırsan çıkış zorlaşır. Ölçüt basittir: "yarın başka sağlayıcıya taşınsam bu parçayı nasıl değiştiririm?"
 
 ### Kimlik ve yetki: anahtar gömmeyi bırak
 
@@ -148,8 +148,8 @@ Anahtarı ortam değişkenine taşımak da tam çözüm değildir; sır hâlâ u
   <line x1="166" y1="92" x2="196" y2="92" stroke="#5D7789" stroke-width="1.4" marker-end="url(#bulut-ok2)"/>
   <rect x="200" y="72" width="102" height="40" rx="8" fill="#F2F5F7" stroke="#5D7789" stroke-width="1.2"/>
   <text x="251" y="96" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1C3247" font-family="system-ui">bulut servisi</text>
-  <text x="167" y="136" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">süresiz geçerli — sızarsa hep açık</text>
-  <text x="167" y="158" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">değiştirmek elle iş — hep ertelenir</text>
+  <text x="167" y="136" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">süresiz geçerli: sızarsa hep açık</text>
+  <text x="167" y="158" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">değiştirmek elle iş, hep ertelenir</text>
   <text x="167" y="180" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">kolaylık olsun diye geniş yetkili üretilir</text>
   <text x="167" y="202" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">git geçmişine düşerse geri alınamaz</text>
   <text x="167" y="228" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">ortam değişkenine taşımak da çözmez</text>
@@ -162,7 +162,7 @@ Anahtarı ortam değişkenine taşımak da tam çözüm değildir; sır hâlâ u
   <rect x="512" y="72" width="114" height="40" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
   <text x="569" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#186399" font-family="system-ui">kimlik katmanı</text>
   <text x="569" y="103" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">rol + politika</text>
-  <text x="493" y="136" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">kısa ömürlü belge — saatlerde yenilenir</text>
+  <text x="493" y="136" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">kısa ömürlü belge: saatlerde yenilenir</text>
   <text x="493" y="158" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">kimlik çalıştığı yerden türetilir</text>
   <text x="493" y="180" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">politika tek kovayla sınırlanır</text>
   <text x="493" y="202" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">sızan belge kısa sürede geçersiz olur</text>
@@ -194,7 +194,7 @@ Klasik veri merkezinde kapasite peşin alınır: yılın en yoğun gününe gör
 
 Bulutun ticari vaadi bunu tersine çevirir: **talebe göre ödeme**. Kapasiteyi ihtiyaç anında açar, ihtiyaç geçince kapatırsın; otomatik ölçekleme bu açıp kapamayı senin yerine yapar.
 
-Ölçekleme yatay yapılır: makineyi büyütmek yerine kopya sayısını artırırsın (151). Bunun bir ön şartı vardır ve mülakatta cevabın kalbi budur: kopyalar birbirinin yerine geçebilmelidir. Bu da **durumsuzluk** demektir.
+Ölçekleme yatay yapılır: makineyi büyütmek yerine kopya sayısını artırırsın (151). Bunun bir ön şartı vardır ve konunun özü budur: kopyalar birbirinin yerine geçebilmelidir. Bu da **durumsuzluk** demektir.
 
 Servis oturumu kendi belleğinde tutuyorsa ne olur? Yeni açılan kopya o oturumu bilmez ve kullanıcı ona düşünce "oturumunuz düştü" hatası alır. Ölçek küçülünce de bellekteki oturumlar tamamen kaybolur. Çözüm durumu paylaşılan bir katmana taşımaktır: oturum önbelleğe, dosya nesne deposuna, veri veritabanına.
 
@@ -206,7 +206,7 @@ Maliyet tarafında iki not önemlidir. Otomatik ölçekleme yanlış kurulursa f
 
 ### OpenShift: Kubernetes'in kurumsal dağıtımı
 
-İlanlarda OpenShift adı sık geçer ve adayları tedirgin eder; oysa cevap rahatlatıcıdır.
+Kurumsal projelerde OpenShift adı sık geçer ve Kubernetes bilen geliştiriciyi tedirgin eder; oysa durum rahatlatıcıdır.
 
 OpenShift, Red Hat'in **Kubernetes dağıtımıdır**. Altında gerçek Kubernetes çalışır: Pod, Deployment, Service, ConfigMap ve Secret hepsi aynıdır, `kubectl` komutları da çalışır. Yani 105 ve 216-219 numaralı konularda öğrendiğin her şey doğrudan geçerlidir.
 
@@ -220,7 +220,7 @@ OpenShift, Red Hat'in **Kubernetes dağıtımıdır**. Altında gerçek Kubernet
 
 **Dört: entegre imaj deposu.** OpenShift kendi imaj deposuyla gelir. `ImageStream` adlı nesne, imajın yeni sürümünü izler ve dağıtımı tetikleyebilir.
 
-**Beş — ve en çok yaşanan fark: katı güvenlik varsayılanı.** Kubernetes'te bir konteyner varsayılan olarak `root` kullanıcısıyla çalışabilir; OpenShift ise buna izin vermez. Pod'a rastgele ve yüksek numaralı bir kullanıcı kimliği (UID) atanır. Bunu yöneten mekanizmanın adı güvenlik bağlam kısıtıdır (Security Context Constraints, SCC).
+**Beş (en çok yaşanan fark): katı güvenlik varsayılanı.** Kubernetes'te bir konteyner varsayılan olarak `root` kullanıcısıyla çalışabilir; OpenShift ise buna izin vermez. Pod'a rastgele ve yüksek numaralı bir kullanıcı kimliği (UID) atanır. Bunu yöneten mekanizmanın adı güvenlik bağlam kısıtıdır (Security Context Constraints, SCC).
 
 Sonuç şudur: kendi bilgisayarında sorunsuz çalışan imaj OpenShift'te başlamaz. En sık iki hata görülür. Birincisi, imaj `root` bekleyen bir işlem yapar ve izin hatası alır. İkincisi, uygulama bir dizine yazmaya çalışır ama o dizin rastgele kimliğe yazılabilir değildir.
 
@@ -266,13 +266,13 @@ Sonuç şudur: kendi bilgisayarında sorunsuz çalışan imaj OpenShift'te başl
 </svg>
 ```
 
-### "Bulut deneyiminiz var mı?" sorusuna dürüst köprü
+### Bildiğini yeni platforma taşımak: dürüst köprü
 
-Bu bölüm bilgi değil strateji anlatır; ama mülakatın sonucunu belirleyen çoğu zaman burasıdır.
+Bu bölüm bilgi değil yaklaşım anlatır; ama yeni bir platforma geçişin nasıl gideceğini çoğu zaman bu yaklaşım belirler.
 
-Durum şudur: ilan bulut istiyor, ama sen yönetilen bir bulutta çalışmadın. Kubernetes kurdun, konteyner yazdın, yatay ölçekledin ve sır yönettin; yalnız faturası gelen bir bulut hesabın hiç olmadı.
+Durum şudur: ekibin buluta geçiyor ya da katıldığın proje bulutta çalışıyor, ama sen yönetilen bir bulutta çalışmadın. Kubernetes kurdun, konteyner yazdın, yatay ölçekledin ve sır yönettin; yalnız faturası gelen bir bulut hesabın hiç olmadı.
 
-**Uydurmak yasaktır.** Sebebi ahlaki olduğu kadar pratiktir: mülakatçı bir alt soruyla anlar. "Hangi bölgede çalışıyordunuz?" ya da "IAM politikasını kim yazıyordu?" gibi bir soru yeter. Yakalandığın anda yalnız o soruyu değil, tüm görüşmeyi kaybedersin.
+**Uydurmak yasaktır.** Sebebi ahlaki olduğu kadar pratiktir: tek bir alt soru gerçeği ortaya çıkarır. "Hangi bölgede çalışıyordunuz?" ya da "IAM politikasını kim yazıyordu?" gibi bir soru yeter. Üstelik ekip işi senin söylediğine göre planlar. Yakalandığın anda yalnız o konudaki değil, söylediğin her şeydeki güvenilirliğini kaybedersin.
 
 Doğru yapı üç adımlıdır.
 
@@ -280,7 +280,7 @@ Doğru yapı üç adımlıdır.
 
 **Adım iki: taşınan deneyimi bağla.** Burada somut olman gerekir. Önce yeri söyle: kendi kurduğunuz Kubernetes kümesinde servisleri işlettiniz. Sonra işi bağla: konteyner imajı üretmek, sağlık kontrolü ve zarif kapanış, yatay ölçekleme, yapılandırmayı dışarıdan vermek ve sırları kasada tutmak. Bu işlerin hepsi bulutta da aynı adla ve aynı mantıkla vardır.
 
-**Adım üç: farkın nerede olduğunu bildiğini göster.** Bu adım seni ezberci adaydan ayırır. Eksik kısmı kendin adlandır: sağlayıcıya özgü kimlik modeli, yönetilen servis seçimi ve maliyet yönetimi. Sonra somut bir örnek ver. Bulutta anahtar gömmek yerine rol tabanlı iş yükü kimliği kullanılır. Kavramı bildiğini, ama o sağlayıcının arayüzünü kullanmadığını söyle.
+**Adım üç: farkın nerede olduğunu bildiğini göster.** Ezber ile gerçek kavrayış arasındaki fark bu adımda görünür. Eksik kısmı kendin adlandır: sağlayıcıya özgü kimlik modeli, yönetilen servis seçimi ve maliyet yönetimi. Sonra somut bir örnek ver. Bulutta anahtar gömmek yerine rol tabanlı iş yükü kimliği kullanılır. Kavramı bildiğini, ama o sağlayıcının arayüzünü kullanmadığını söyle.
 
 Kapanış cümlesi şöyle olabilir: "Kavramlar aynı, satıcı arayüzü farklı. Öğrenme maliyetini haftalarla ölçüyorum."
 
@@ -288,7 +288,9 @@ Aynı yapı OpenShift için de işler. "OpenShift kullanmadım; Kubernetes kulla
 
 Son bir uyarı: bu köprü ancak arkasında gerçek deneyim varsa taşır. Kubernetes'i de bilmiyorsan köprünün öteki ucu yoktur ve o zaman doğru cevap öğrenme planını anlatmaktır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **"IaaS, PaaS, SaaS farkı nedir?"** Sorumluluk çizgisinin yığında nereye çekildiğini anlat. Fiyat kademesi değildir.
 - **"Paylaşılan sorumluluk ne demek?"** Sağlayıcı bulutun güvenliğinden, sen buluttaki verinin güvenliğinden sorumlusun. Hiçbir modelde erişim yetkisi sağlayıcıya geçmez.
@@ -298,15 +300,15 @@ Son bir uyarı: bu köprü ancak arkasında gerçek deneyim varsa taşır. Kuber
 - **"Otomatik ölçekleme neyi şart koşar?"** Durumsuzluğu. Oturum bellekte durursa ölçekleme kullanıcıyı düşürür (151, 218).
 - **"OpenShift ile Kubernetes farkı ne?"** OpenShift bir Kubernetes dağıtımıdır. Route, DeploymentConfig, BuildConfig/S2I, entegre depo ve katı güvenlik varsayılanı eklenir.
 - **"Neden imajım OpenShift'te başlamadı?"** Büyük olasılıkla root bekliyordur ya da rastgele kullanıcı kimliğinin yazamadığı bir dizine yazıyordur.
-- **"Bulut deneyiminiz var mı?"** Sınırı net söyle, taşınan deneyimi bağla, farkın nerede olduğunu göster. Uydurma.
+- **"Bulut deneyimin var mı?"** Sınırı net söyle, taşınan deneyimi bağla, farkın nerede olduğunu göster. Uydurma.
 
 ### Tek cümlede
 
-Bulut, işin ne kadarını sağlayıcının yaptığına göre IaaS, PaaS ve SaaS diye ayrılır; ama veri ve erişim sorumluluğu her modelde sende kalır. Yönetilen servis işletim yükünü satın alır, tasarım sorumluluğunu değil. Uygulama sabit anahtar taşımaz, rol tabanlı kısa ömürlü kimlik alır. Dosya yerel diske değil nesne deposuna yazılır; ölçekleme durumsuzluk ister. OpenShift ise kurumsal bir Kubernetes dağıtımıdır — Route, S2I ve root yasağı dışında bildiğin her şey aynen geçerlidir.
+Bulut, işin ne kadarını sağlayıcının yaptığına göre IaaS, PaaS ve SaaS diye ayrılır; ama veri ve erişim sorumluluğu her modelde sende kalır. Yönetilen servis işletim yükünü satın alır, tasarım sorumluluğunu değil. Uygulama sabit anahtar taşımaz, rol tabanlı kısa ömürlü kimlik alır. Dosya yerel diske değil nesne deposuna yazılır; ölçekleme durumsuzluk ister. OpenShift ise kurumsal bir Kubernetes dağıtımıdır: Route, S2I ve root yasağı dışında bildiğin her şey aynen geçerlidir.
 
 # bulut-1 | Temel
 ## Soru
-Bir iş ilanı "AWS, GCP, OpenShift, Azure veya benzeri deneyim" istiyor. Mülakatta "IaaS, PaaS ve SaaS arasındaki fark nedir?" diye soruluyor. En doğru cevap hangisidir?
+Ekip yeni bir projeyi buluta taşımayı konuşuyor. Bir tasarım toplantısında "IaaS, PaaS ve SaaS arasındaki fark nedir?" diye soruluyor. En doğru cevap hangisidir?
 ## A
 Üçü aynı hizmetin farklı satıcılardaki ticari adıdır; teknik olarak aralarında bir fark yoktur
 🤖 satıcı adı değil, sorumluluk modeli ayrımıdır; aynı satıcı üç modeli birden sunar.
@@ -318,11 +320,11 @@ IaaS yalnız sanal sunucu, PaaS yalnız veritabanı, SaaS ise yalnız hazır uyg
 🤖 PaaS veritabanı pazarı değildir; kod çalıştıran bir platform katmanıdır.
 ## D
 Üçü, sorumluluğun yığında nereye kadar sağlayıcıya geçtiğini belirler; işletim sistemi, çalışma ortamı ve uygulama sırayla el değiştirir
-🤖 Doğru: ayrım katman ayrımıdır — IaaS'ta işletim sistemi sende, PaaS'ta değil.
+🤖 Doğru: ayrım katman ayrımıdır: IaaS'ta işletim sistemi sende, PaaS'ta değil.
 ## Doğru
 D
 ## Açıklama
-Bu üç kısaltma ürün adı değil, bir **sorumluluk çizgisidir**. Çizgi yığında nereye çekilirse model onun adını alır. **IaaS**'ta sağlayıcı bina, elektrik, ağ, fiziksel sunucu ve sanallaştırmayı üstlenir; sana boş bir sanal makine kalır. İşletim sistemi yaması, çalışma zamanı, uygulama ve veri senindir. **PaaS**'ta sağlayıcı işletim sistemini ve çalışma ortamını da alır; sen kod ile veriyi verirsin. **SaaS**'ta uygulama da sağlayıcınındır; sen yalnız kullanıcısın. Benzetme şudur: kendi araban, kiralık araba, taksi, otobüs. A şıkkı ayrımı satıcı markasına indirger; oysa aynı satıcı üç modeli birden satar. B şıkkı fiyat kademesi sanır; fiyat modelin sonucudur, tanımı değildir. C şıkkı her modele tek bir ürün türü yakıştırır; PaaS bir veritabanı pazarı değil, kod çalıştıran platform katmanıdır. Cevaba mutlaka eklenmesi gereken bir cümle daha vardır: **hiçbir modelde her şey devrolmaz**. Verinin içeriği, kimin neye eriştiği ve kullanıcı yetkileri her zaman sende kalır. Bunun adı paylaşılan sorumluluk modelidir — sağlayıcı bulutun güvenliğinden, sen buluttaki verinin güvenliğinden sorumlusun.
+Bu üç kısaltma ürün adı değil, bir **sorumluluk çizgisidir**. Çizgi yığında nereye çekilirse model onun adını alır. **IaaS**'ta sağlayıcı bina, elektrik, ağ, fiziksel sunucu ve sanallaştırmayı üstlenir; sana boş bir sanal makine kalır. İşletim sistemi yaması, çalışma zamanı, uygulama ve veri senindir. **PaaS**'ta sağlayıcı işletim sistemini ve çalışma ortamını da alır; sen kod ile veriyi verirsin. **SaaS**'ta uygulama da sağlayıcınındır; sen yalnız kullanıcısın. Benzetme şudur: kendi araban, kiralık araba, taksi, otobüs. A şıkkı ayrımı satıcı markasına indirger; oysa aynı satıcı üç modeli birden satar. B şıkkı fiyat kademesi sanır; fiyat modelin sonucudur, tanımı değildir. C şıkkı her modele tek bir ürün türü yakıştırır; PaaS bir veritabanı pazarı değil, kod çalıştıran platform katmanıdır. Buna mutlaka eklenmesi gereken bir bilgi daha vardır: **hiçbir modelde her şey devrolmaz**. Verinin içeriği, kimin neye eriştiği ve kullanıcı yetkileri her zaman sende kalır. Bunun adı paylaşılan sorumluluk modelidir: sağlayıcı bulutun güvenliğinden, sen buluttaki verinin güvenliğinden sorumlusun.
 
 # bulut-2 | Orta
 ## Soru
@@ -342,7 +344,7 @@ Yönetilen servis veritabanını kendiliğinden sınırsız ölçekler; kötü s
 ## Doğru
 B
 ## Açıklama
-Yönetilen servis **işletim yükünü** satın alır. Kendi kurulumunda yedeklemeyi sen kurarsın, güvenlik yamasını sen geçersin, sürüm yükseltmesini sen planlarsın, ana sunucu ölünce yedeğe geçişi sen yaparsın. Yönetilen serviste bunlar sağlayıcıya geçer; yedek otomatik alınır, yama pencerede uygulanır, yük devretme çoğu üründe otomatiktir. Devretmediğin şey ise **tasarım sorumluluğudur**: şema, indeks, sorgu performansı, bağlantı havuzu ayarı ve maliyet kontrolü sende kalır. A şıkkı tam bu sınırı kaçırır; sağlayıcı senin sorgunu yazmaz. D şıkkı "yönetilen = sınırsız" yanılgısıdır; yönetilen olmak kötü bir sorgunun kilitlenmesini önlemez. C şıkkı kararı tek yöne sabitler; oysa üç durumda kendi kurulumun daha doğrudur — sağlayıcının sunmadığı bir eklentiye ihtiyaç varsa, mevzuat verinin yerini şart koşuyorsa, ya da ölçek büyüdükçe hizmet marjı faturaya ağır biniyorsa. Kıdemli özet şudur: **yönetilen servis parayla insan saati satın alır**. Ek olarak satıcıya bağlanma (vendor lock-in) sorulur. Standart bir motoru (PostgreSQL, Redis, Kafka) yönetilen halde almak çıkışı kolay bırakır; sağlayıcıya özgü tescilli bir servise yaslanmak çıkışı pahalı yapar.
+Yönetilen servis **işletim yükünü** satın alır. Kendi kurulumunda yedeklemeyi sen kurarsın, güvenlik yamasını sen geçersin, sürüm yükseltmesini sen planlarsın, ana sunucu ölünce yedeğe geçişi sen yaparsın. Yönetilen serviste bunlar sağlayıcıya geçer; yedek otomatik alınır, yama pencerede uygulanır, yük devretme çoğu üründe otomatiktir. Devretmediğin şey ise **tasarım sorumluluğudur**: şema, indeks, sorgu performansı, bağlantı havuzu ayarı ve maliyet kontrolü sende kalır. A şıkkı tam bu sınırı kaçırır; sağlayıcı senin sorgunu yazmaz. D şıkkı "yönetilen = sınırsız" yanılgısıdır; yönetilen olmak kötü bir sorgunun kilitlenmesini önlemez. C şıkkı kararı tek yöne sabitler; oysa üç durumda kendi kurulumun daha doğrudur: sağlayıcının sunmadığı bir eklentiye ihtiyaç varsa, mevzuat verinin yerini şart koşuyorsa, ya da ölçek büyüdükçe hizmet marjı faturaya ağır biniyorsa. Kısa özet şudur: **yönetilen servis parayla insan saati satın alır**. Bir de satıcıya bağlanma (vendor lock-in) konusu vardır. Standart bir motoru (PostgreSQL, Redis, Kafka) yönetilen halde almak çıkışı kolay bırakır; sağlayıcıya özgü tescilli bir servise yaslanmak çıkışı pahalı yapar.
 
 # bulut-3 | Orta
 ## Soru
@@ -382,7 +384,7 @@ Anahtarı base64 ile kodlayıp depoda saklamak; okunamaz hale geldiği için sı
 ## Doğru
 A
 ## Açıklama
-Sabit gömülü anahtarın üç ayrı sorunu vardır. Birincisi süresizdir; bir kez sızarsa sonsuza kadar geçerlidir. İkincisi değiştirmek elle yapılan riskli bir iştir, bu yüzden hep ertelenir. Üçüncüsü kolaylık olsun diye genelde geniş yetkiyle üretilir; ihlal anındaki etki alanı büyür. Doğru çözümün adı **rol tabanlı iş yükü kimliğidir**. Fikir şudur: uygulamaya parola verme, **nerede çalıştığına bak**. Platform, uygulamanın hangi kümede ve hangi hesapla çalıştığını zaten bilir; buna dayanarak ona **kısa ömürlü** bir kimlik belgesi verir. Belge birkaç saatte bir kendiliğinden yenilenir ve kimse elle sır taşımaz. Yetki de rol ve politika üzerinden tanımlandığı için **en az yetki ilkesine** (189) uygun biçimde tek kovayla sınırlanabilir. B şıkkı kısmi bir iyileştirmedir: ortam değişkeni yapılandırmayı koddan ayırır (106), ama uzun ömürlü sırrın kendisi aynen durur. C şıkkı da kısmi iyileştirmedir; elle rotasyon pratikte unutulur ve iki rotasyon arasında sır tam yetkiyle geçerlidir. D şıkkı klasik yanılgıdır — base64 bir kodlamadır, şifreleme değildir ve tek komutla geri çevrilir. Ek olarak şu da söylenmelidir: anahtar git geçmişine düştüyse artık yanmış sayılır ve mutlaka iptal edilir.
+Sabit gömülü anahtarın üç ayrı sorunu vardır. Birincisi süresizdir; bir kez sızarsa sonsuza kadar geçerlidir. İkincisi değiştirmek elle yapılan riskli bir iştir, bu yüzden hep ertelenir. Üçüncüsü kolaylık olsun diye genelde geniş yetkiyle üretilir; ihlal anındaki etki alanı büyür. Doğru çözümün adı **rol tabanlı iş yükü kimliğidir**. Fikir şudur: uygulamaya parola verme, **nerede çalıştığına bak**. Platform, uygulamanın hangi kümede ve hangi hesapla çalıştığını zaten bilir; buna dayanarak ona **kısa ömürlü** bir kimlik belgesi verir. Belge birkaç saatte bir kendiliğinden yenilenir ve kimse elle sır taşımaz. Yetki de rol ve politika üzerinden tanımlandığı için **en az yetki ilkesine** (189) uygun biçimde tek kovayla sınırlanabilir. B şıkkı kısmi bir iyileştirmedir: ortam değişkeni yapılandırmayı koddan ayırır (106), ama uzun ömürlü sırrın kendisi aynen durur. C şıkkı da kısmi iyileştirmedir; elle rotasyon pratikte unutulur ve iki rotasyon arasında sır tam yetkiyle geçerlidir. D şıkkı klasik yanılgıdır: base64 bir kodlamadır, şifreleme değildir ve tek komutla geri çevrilir. Bir not daha: anahtar git geçmişine düştüyse artık yanmış sayılır ve mutlaka iptal edilir.
 
 # bulut-5 | İleri
 ## Soru
@@ -402,11 +404,11 @@ Bulut sağlayıcısının yük dengeleyicisi arızalı çalışıyor; yapışkan
 ## Doğru
 C
 ## Açıklama
-Yatay ölçeklemenin tek ön şartı vardır: **kopyalar birbirinin yerine geçebilmelidir** (151). Bu da durumsuzluk demektir. Servis oturumu kendi belleğinde tutuyorsa yeni açılan kopya o oturumu bilmez; kullanıcı ona düştüğünde "oturumunuz düştü" hatası alır. Ölçek küçülünce bellekteki oturumlar tamamen kaybolur. Çözüm durumu paylaşılan bir katmana taşımaktır: oturum önbelleğe, dosya nesne deposuna, veri veritabanına. Faturanın şişmesi ise ikinci bir belirtidir ve genelde **salınımdan** gelir: ölçek yukarı ve aşağı çok hızlı tepki verirse kopya sayısı dakikada bir inip çıkar, her açılış yeniden ücretlenir. Önlemi ölçek-aşağıya bir bekleme penceresi koymaktır; Kubernetes tarafındaki karşılığı 218 numaralı konudadır. A şıkkı yalnız maliyet tarafına dokunur ve oturum kaybının sebebini ıskalar. B şıkkı sorunu ters yönde büyütür; kopya arttıkça kullanıcının "yanlış" kopyaya düşme olasılığı da artar. D şıkkı belirtiyi örter: yapışkan oturum kullanıcıyı bir kopyaya bağlar, ama o kopya ölünce oturum yine gider ve yük dengesizleşir. Üçüncü bir gerçek de not edilmelidir: **soğuk başlangıç**. Yeni kopya bir anda hazır olmaz — imaj çekilir, JVM açılır, havuz kurulur, önbellek boştur. Bu yüzden ölçeklemenin ani sıçramaya yetişmesi için eşik erken tetiklenir ve bir miktar yedek kapasite hazır tutulur.
+Yatay ölçeklemenin tek ön şartı vardır: **kopyalar birbirinin yerine geçebilmelidir** (151). Bu da durumsuzluk demektir. Servis oturumu kendi belleğinde tutuyorsa yeni açılan kopya o oturumu bilmez; kullanıcı ona düştüğünde "oturumunuz düştü" hatası alır. Ölçek küçülünce bellekteki oturumlar tamamen kaybolur. Çözüm durumu paylaşılan bir katmana taşımaktır: oturum önbelleğe, dosya nesne deposuna, veri veritabanına. Faturanın şişmesi ise ikinci bir belirtidir ve genelde **salınımdan** gelir: ölçek yukarı ve aşağı çok hızlı tepki verirse kopya sayısı dakikada bir inip çıkar, her açılış yeniden ücretlenir. Önlemi ölçek-aşağıya bir bekleme penceresi koymaktır; Kubernetes tarafındaki karşılığı 218 numaralı konudadır. A şıkkı yalnız maliyet tarafına dokunur ve oturum kaybının sebebini ıskalar. B şıkkı sorunu ters yönde büyütür; kopya arttıkça kullanıcının "yanlış" kopyaya düşme olasılığı da artar. D şıkkı belirtiyi örter: yapışkan oturum kullanıcıyı bir kopyaya bağlar, ama o kopya ölünce oturum yine gider ve yük dengesizleşir. Üçüncü bir gerçek de not edilmelidir: **soğuk başlangıç**. Yeni kopya bir anda hazır olmaz: imaj çekilir, JVM açılır, havuz kurulur, önbellek boştur. Bu yüzden ölçeklemenin ani sıçramaya yetişmesi için eşik erken tetiklenir ve bir miktar yedek kapasite hazır tutulur.
 
 # bulut-6 | Uzman
 ## Soru
-İlanda OpenShift deneyimi isteniyor. Sen kendi kurduğunuz Kubernetes kümesinde iki yıl servis işlettin; OpenShift'e hiç dokunmadın. Mülakatçı "OpenShift deneyiminiz var mı?" diye soruyor. En iyi cevap hangisidir?
+Şirketin yeni bir proje için OpenShift'e geçiyor. Sen kendi kurduğunuz Kubernetes kümesinde iki yıl servis işlettin; OpenShift'e hiç dokunmadın. Geçişi planlayan teknik lider "OpenShift deneyimin var mı?" diye soruyor. En iyi cevap hangisidir?
 ## A
 "Evet, OpenShift kullandım" deyip Kubernetes deneyimini OpenShift adıyla anlatmak; kavramlar aynı olduğu için fark edilmez
 🤖 tek alt soruda çöker; Route veya SCC sorulunca cevap yoktur ve güven biter.
@@ -422,4 +424,4 @@ OpenShift kullanmadığını açıkça söylemek; Kubernetes deneyiminin taşın
 ## Doğru
 D
 ## Açıklama
-Doğru yapı üç adımlıdır. **Bir: sınırı net söyle** — "OpenShift kullanmadım". Tek cümle, özür yok. Bu cümle güvenilirlik kazandırır. **İki: taşınan deneyimi bağla** — kendi kurduğun Kubernetes kümesinde konteyner imajı üretmek, sağlık kontrolü ve zarif kapanış, yatay ölçekleme, yapılandırmayı dışarıdan vermek, sırları kasada tutmak (105, 214, 216-219). Bunların hepsi OpenShift'te aynı adla ve aynı mantıkla vardır; çünkü OpenShift bir Kubernetes **dağıtımıdır** ve altında gerçek Kubernetes çalışır. **Üç: farkın nerede olduğunu göster** — `Route` (Ingress yerine), `DeploymentConfig` (eski, artık kullanımdan kaldırılan dağıtım nesnesi), `BuildConfig`/S2I (derlemenin kümenin içine alınması), entegre imaj deposu ve en önemlisi katı güvenlik varsayılanı. OpenShift konteyneri varsayılan olarak `root` çalıştırmaz; pod'a rastgele yüksek numaralı bir kullanıcı kimliği atanır ve bunu SCC yönetir. En sık yaşanan hata da budur: yerelde çalışan imaj OpenShift'te başlamaz, çünkü root bekler ya da yazamadığı bir dizine yazmaya çalışır. A şıkkı en tehlikelisidir; uydurma tek bir alt soruyla çöker ve yalnız o soruyu değil tüm görüşmeyi kaybettirir. B şıkkı dürüsttür ama eksiktir; taşınabilir deneyim anlatılmadığı için fırsat kapanır. C şıkkı bilgisizlik olarak okunur — farklar gerçektir ve günlük işi doğrudan etkiler. Kapanış cümlesi şu olabilir: "Kavramlar aynı, satıcı arayüzü farklı; öğrenme maliyetini haftalarla ölçüyorum." Bu köprünün taşıması için arkasında gerçek Kubernetes deneyimi bulunmalıdır; yoksa doğru cevap öğrenme planını anlatmaktır.
+Doğru yapı üç adımlıdır. **Bir: sınırı net söyle:** "OpenShift kullanmadım". Tek cümle, özür yok. Bu cümle güvenilirlik kazandırır. **İki: taşınan deneyimi bağla:** kendi kurduğun Kubernetes kümesinde konteyner imajı üretmek, sağlık kontrolü ve zarif kapanış, yatay ölçekleme, yapılandırmayı dışarıdan vermek, sırları kasada tutmak (105, 214, 216-219). Bunların hepsi OpenShift'te aynı adla ve aynı mantıkla vardır; çünkü OpenShift bir Kubernetes **dağıtımıdır** ve altında gerçek Kubernetes çalışır. **Üç: farkın nerede olduğunu göster:** `Route` (Ingress yerine), `DeploymentConfig` (eski, artık kullanımdan kaldırılan dağıtım nesnesi), `BuildConfig`/S2I (derlemenin kümenin içine alınması), entegre imaj deposu ve en önemlisi katı güvenlik varsayılanı. OpenShift konteyneri varsayılan olarak `root` çalıştırmaz; pod'a rastgele yüksek numaralı bir kullanıcı kimliği atanır ve bunu SCC yönetir. En sık yaşanan hata da budur: yerelde çalışan imaj OpenShift'te başlamaz, çünkü root bekler ya da yazamadığı bir dizine yazmaya çalışır. A şıkkı en tehlikelisidir; uydurma tek bir alt soruyla çöker ve yalnız o konudaki değil, bütün güvenilirliğini kaybettirir. B şıkkı dürüsttür ama eksiktir; taşınabilir deneyim anlatılmadığı için fırsat kapanır. C şıkkı bilgisizlik olarak okunur, çünkü farklar gerçektir ve günlük işi doğrudan etkiler. Kapanış cümlesi şu olabilir: "Kavramlar aynı, satıcı arayüzü farklı; öğrenme maliyetini haftalarla ölçüyorum." Bu köprünün taşıması için arkasında gerçek Kubernetes deneyimi bulunmalıdır; yoksa doğru cevap öğrenme planını anlatmaktır.

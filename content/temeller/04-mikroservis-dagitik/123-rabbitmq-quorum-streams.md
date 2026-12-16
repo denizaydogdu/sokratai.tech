@@ -14,7 +14,7 @@ Bütün mesajlar tek bir bilgisayarda, tek bir kutuda duruyorsa o bilgisayarın 
 
 Ama kopya tutmak yeni bir sorun doğurur: kopyalar birbirinden farklı olursa hangisi doğrudur? Özellikle ağ kablosu kopup küme ikiye bölünürse, iki taraf da "asıl ben benim" deyip ayrı ayrı yazmaya başlarsa veriler çatallanır. Buna **split-brain (ikiye bölünmüş beyin)** denir ve veri kaybının en sinsi biçimidir.
 
-RabbitMQ **4.x**'in cevabı nettir: eski **aynalı klasik kuyruk (classic mirrored queue)** **tamamen kaldırıldı**. Yüksek erişilebilirliğin (HA, high availability) standardı artık **çoğunluk kuyruğudur (quorum queue)**. Mülakatta "aynalı kuyruk kurarım" demek güncelliğini yitirmiş bir cevaptır.
+RabbitMQ **4.x**'in cevabı nettir: eski **aynalı klasik kuyruk (classic mirrored queue)** **tamamen kaldırıldı**. Yüksek erişilebilirliğin (HA, high availability) standardı artık **çoğunluk kuyruğudur (quorum queue)**. Bugün "aynalı kuyruk kurarım" demek güncelliğini yitirmiş bir çözüm önermektir.
 
 ### Temel kavramlar
 
@@ -22,13 +22,13 @@ RabbitMQ **4.x**'in cevabı nettir: eski **aynalı klasik kuyruk (classic mirror
 - **Replikasyon (çoğaltma)**: aynı verinin birden çok düğümde kopyalanması.
 - **Konsensüs (uzlaşma)**: kopyaların "hangi veri geçerli" konusunda anlaşma yöntemi.
 - **Raft**: RabbitMQ'nun kullandığı konsensüs algoritması. Bir **lider** ve **takipçiler** vardır.
-- **Çoğunluk (quorum)**: düğümlerin yarısından fazlası — 3 düğümde 2, 5 düğümde 3.
+- **Çoğunluk (quorum)**: düğümlerin yarısından fazlası: 3 düğümde 2, 5 düğümde 3.
 - **Commit (onaylama)**: bir yazmanın "artık kalıcı, geri alınamaz" sayılması.
 - **`pause_minority`**: ağ bölünmesinde azınlıkta kalan tarafın kendini durdurması.
 - **Append-only log (yalnızca sona eklenen kayıt)**: mesajların defterin sonuna yazıldığı, hiçbirinin okununca silinmediği yapı.
 - **Okuma konumu (offset)**: bu defterdeki satır numarası; her okuyucu kendi satırını takip eder.
 - **Saklama sınırı (retention)**: defterin kaç gün ya da kaç gigabayt tutulacağı.
-- **Üstveri (metadata)**: mesajlar değil, **tanımlar** — **mesaj dağıtıcıları (exchange)**, kuyruklar, dağıtıcıyı kuyruğa bağlayan **bağlar (binding)**, kullanıcılar ve izinler.
+- **Üstveri (metadata)**: mesajlar değil, **tanımlar**: **mesaj dağıtıcıları (exchange)**, kuyruklar, dağıtıcıyı kuyruğa bağlayan **bağlar (binding)**, kullanıcılar ve izinler.
 
 ### Nasıl çalışır?
 
@@ -36,7 +36,7 @@ RabbitMQ **4.x**'in cevabı nettir: eski **aynalı klasik kuyruk (classic mirror
 
 Neden çoğunluk? Çünkü "tek düğüm yazdı" demek yetmez; o düğüm ölürse veri gider. Öte yandan "tüm düğümler yazsın" demek de gereksiz katıdır: bir düğüm düştüğü anda küme yazmayı tamamen durdururdu. Çoğunluk kuralı ikisinin ortasıdır ve **bir düğüm kaybında bile** kümenin çalışmasını sürdürür. (Bu, tüketicinin sonradan verdiği ack ile karıştırılmamalı; commit yayım aşamasındadır.) Quorum kuyruklar **daima kalıcıdır** ve kuyruk içi sırayı korur.
 
-Ağ bölünmesinde **`pause_minority`** devreye girer: yalnızca çoğunluğu gören taraf yazmayı sürdürür, **azınlıkta** kalan taraf kendini durdurur. Küme tamamen durmaz, azınlıktaki bir düğüm de kendini lider ilan edip yazamaz — çünkü çoğunluk oyu toplayamaz. Bölünme bitince azınlık düğüm tekrar katılıp lideri yakalar (catch-up). Split-brain böyle önlenir.
+Ağ bölünmesinde **`pause_minority`** devreye girer: yalnızca çoğunluğu gören taraf yazmayı sürdürür, **azınlıkta** kalan taraf kendini durdurur. Küme tamamen durmaz, azınlıktaki bir düğüm de kendini lider ilan edip yazamaz, çünkü çoğunluk oyu toplayamaz. Bölünme bitince azınlık düğüm tekrar katılıp lideri yakalar (catch-up). Split-brain böyle önlenir.
 
 ```svg
 <svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quorum queue Raft çoğunluğu ve pause_minority">
@@ -62,13 +62,13 @@ Ağ bölünmesinde **`pause_minority`** devreye girer: yalnızca çoğunluğu g�
 </svg>
 ```
 
-**RabbitMQ akışları (Streams)**, Kafka'ya benzeyen bir **append-only log**'tur. Mesajlar tüketilince **silinmez**; saklama sınırına kadar defterde durur. Her tüketici istediği **okuma konumundan (offset)** — baştan, ortadan ya da sondan — bağımsız okuyabilir. Yani **baştan tekrar okuma (replay)** mümkündür.
+**RabbitMQ akışları (Streams)**, Kafka'ya benzeyen bir **append-only log**'tur. Mesajlar tüketilince **silinmez**; saklama sınırına kadar defterde durur. Her tüketici istediği **okuma konumundan (offset)** (baştan, ortadan ya da sondan) bağımsız okuyabilir. Yani **baştan tekrar okuma (replay)** mümkündür.
 
 Bu, klasik kuyruğun "tüketince sil" modelinin alternatifidir. Mesajı **herkese dağıtan bir exchange (fanout)** ile çoğaltmak aynı şeyi vermez, çünkü her kopya yine tüketilince gider.
 
 ```svg
 <svg viewBox="0 0 660 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Streams append-only log: tüketiciler farklı offset'lerden bağımsız okur, mesaj silinmez">
-  <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Streams: append-only log — tüketince SİLİNMEZ, offset'ten replay</text>
+  <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Streams: append-only log: tüketince SİLİNMEZ, offset'ten replay</text>
   <rect x="40" y="70" width="60" height="40" rx="6" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="70" y="95" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">m0</text>
   <rect x="104" y="70" width="60" height="40" rx="6" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -90,7 +90,7 @@ Bu, klasik kuyruğun "tüketince sil" modelinin alternatifidir. Mesajı **herkes
 </svg>
 ```
 
-**Khepri** ise mesajların değil, **üstverinin (metadata)** yeni deposudur: exchange/kuyruk/binding tanımları, kullanıcılar, izinler, politikalar. Eski **Mnesia**'nın yerini alır ve o da **Raft-tabanlıdır**; yani aynı çoğunluk modeli metadata katmanına da taşınır. Kazanç, ağ bölünmesi sonrası tutarlı toparlanmadır (Mnesia'nın bölünme sonrası çakışma çözümü kırılgandı). Khepri harici bir sistem değildir — **etcd** ve **ZooKeeper** ayrı koordinasyon ürünleridir (ZooKeeper eski Kafka'da kullanılırdı), **Redis** ise tamamen başka bir alandır.
+**Khepri** ise mesajların değil, **üstverinin (metadata)** yeni deposudur: exchange/kuyruk/binding tanımları, kullanıcılar, izinler, politikalar. Eski **Mnesia**'nın yerini alır ve o da **Raft-tabanlıdır**; yani aynı çoğunluk modeli metadata katmanına da taşınır. Kazanç, ağ bölünmesi sonrası tutarlı toparlanmadır (Mnesia'nın bölünme sonrası çakışma çözümü kırılgandı). Khepri harici bir sistem değildir. **etcd** ve **ZooKeeper** ayrı koordinasyon ürünleridir (ZooKeeper eski Kafka'da kullanılırdı), **Redis** ise tamamen başka bir alandır.
 
 ```svg
 <svg viewBox="0 0 660 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Classic, quorum ve streams kuyruk türlerinin karşılaştırması">
@@ -120,14 +120,16 @@ Doğru araç seçimi şöyledir: iş kuyruğu + yüksek erişilebilirlik → **q
 
 "Her kuyruk quorum olsun" demek yanlıştır. Quorum her yazıda bir Raft gidiş-dönüşü (round-trip) yapar; bu da ek ağ ve disk maliyeti demektir. Ayrıca anlamlı bir çoğunluk için **en az 3 düğüm** ister. Tek düğümlü ortamda çoğaltacak başka düğüm yoktur; HA faydası gelmez ama maliyet ödenir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Mirrored queue nerede?" — 4.x'te kaldırıldı; yerine quorum queue. Federation ve Shovel broker'lar arası köprü/taşıma eklentileridir, küme içi HA replikasyonu değildir.
-- "Yazma ne zaman commit olur?" — çoğunluk kaydedince.
-- "Bölünmede ne olur?" — azınlık durur, çoğunluk çalışır.
-- "Replay istiyorum" — Streams (quorum veya DLQ değil).
-- "Metadata deposu?" — Khepri (Raft), Mnesia'nın yerine.
-- "Her yere quorum?" — maliyet ve topoloji eleştirisi; quorum güvensiz değildir, Streams'e bağımlı değildir, sırayı da korur.
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+
+- "Mirrored queue nerede?" → 4.x'te kaldırıldı; yerine quorum queue. Federation ve Shovel broker'lar arası köprü/taşıma eklentileridir, küme içi HA replikasyonu değildir.
+- "Yazma ne zaman commit olur?" → çoğunluk kaydedince.
+- "Bölünmede ne olur?" → azınlık durur, çoğunluk çalışır.
+- "Replay istiyorum" → Streams (quorum veya DLQ değil).
+- "Metadata deposu?" → Khepri (Raft), Mnesia'nın yerine.
+- "Her yere quorum?" → maliyet ve topoloji eleştirisi; quorum güvensiz değildir, Streams'e bağımlı değildir, sırayı da korur.
 
 ### Tek cümlede
 
@@ -151,7 +153,7 @@ Shovel eklentisiyle mesajları sürekli ikinci bir düğüme kopyalamak
 ## Doğru
 C
 ## Açıklama
-RabbitMQ **4.x** ile **classic mirrored queue tamamen kaldırıldı**; yüksek erişilebilirliğin (HA) standart yolu artık **quorum queue**'dur. Quorum queue, kuyruğu bir düğüm kümesinde **Raft** konsensüs algoritmasıyla çoğaltır ve yazmayı çoğunluk onayınca kabul eder. Kuyruğu iki düğümde ayrı ayrı tanımlamak (A) çoğaltma değildir. **Federation** (B) ve **Shovel** (D), broker'lar/kümeler arası mesaj taşıma/köprüleme eklentileridir — coğrafi dağıtım veya göç için kullanılır, tek küme içi HA replikasyonunun yerini tutmaz. Mülakatta "aynalı kuyruk kurarım" demek 4.x için güncelliğini yitirmiş bir yanıttır.
+RabbitMQ **4.x** ile **classic mirrored queue tamamen kaldırıldı**; yüksek erişilebilirliğin (HA) standart yolu artık **quorum queue**'dur. Quorum queue, kuyruğu bir düğüm kümesinde **Raft** konsensüs algoritmasıyla çoğaltır ve yazmayı çoğunluk onayınca kabul eder. Kuyruğu iki düğümde ayrı ayrı tanımlamak (A) çoğaltma değildir. **Federation** (B) ve **Shovel** (D), broker'lar/kümeler arası mesaj taşıma/köprüleme eklentileridir; coğrafi dağıtım veya göç için kullanılır, tek küme içi HA replikasyonunun yerini tutmaz. 4.x'te "aynalı kuyruk kurarım" demek güncelliğini yitirmiş bir çözümdür.
 
 # rquorum-2 | Orta
 ## Soru
@@ -191,7 +193,7 @@ Azınlık tarafı kendini durdurur; çoğunluk tarafı (2 düğüm) yazmaya deva
 ## Doğru
 D
 ## Açıklama
-**`pause_minority`** stratejisi Raft'ın çoğunluk kuralının doğal sonucudur: ağ bölünmesinde yalnızca **çoğunluğu** (3 düğümde 2) gören taraf yazma kabul edebilir; azınlıkta kalan taraf (1 düğüm) yeterli quorum'u sağlayamadığı için **kendini durdurur** ve yazmayı reddeder. Böylece iki tarafın birbirinden habersiz ilerleyip veriyi çatallaması — **split-brain** (A) — engellenir. Küme tamamen durmaz (B): çoğunluk tarafı hizmete devam eder. Azınlıkta kalan bir düğümün kendini lider ilan edip yazması (C) mümkün değildir, çünkü çoğunluk oyu toplayamaz. Bölünme bitince azınlık düğüm tekrar katılıp lideri yakalar (catch-up).
+**`pause_minority`** stratejisi Raft'ın çoğunluk kuralının doğal sonucudur: ağ bölünmesinde yalnızca **çoğunluğu** (3 düğümde 2) gören taraf yazma kabul edebilir; azınlıkta kalan taraf (1 düğüm) yeterli quorum'u sağlayamadığı için **kendini durdurur** ve yazmayı reddeder. Böylece iki tarafın birbirinden habersiz ilerleyip veriyi çatallaması (**split-brain**, A) engellenir. Küme tamamen durmaz (B): çoğunluk tarafı hizmete devam eder. Azınlıkta kalan bir düğümün kendini lider ilan edip yazması (C) mümkün değildir, çünkü çoğunluk oyu toplayamaz. Bölünme bitince azınlık düğüm tekrar katılıp lideri yakalar (catch-up).
 
 # rquorum-4 | İleri
 ## Soru
@@ -211,7 +213,7 @@ RabbitMQ Streams kullanmak; mesajlar tutulur ve offset'ten tekrar okunabilir
 ## Doğru
 D
 ## Açıklama
-**RabbitMQ Streams**, Kafka-benzeri bir **append-only log**'tur: mesajlar tüketilince silinmez, **retention** (boyut/süre) sınırına kadar tutulur ve her tüketici bir **offset** belirterek (baştan, belirli noktadan, sondan) bağımsız olarak okur — **replay** mümkündür. Bu, "log/olay akışı, çoklu bağımsız okuyucu, geçmişe erişim" senaryosunun doğru aracıdır. **Quorum queue** (A) ve klasik kuyruklar iş kuyruğudur: tüketilen mesaj silinir, offset'ten replay yoktur — fanout ile çoğaltmak (B) bunu değiştirmez, her kopya yine tüketilince gider. **DLQ** (C) hatalı mesaj izolasyonu içindir, log semantiği vermez. Streams'i seçmek, RabbitMQ'yu Kafka'nın güçlü olduğu bir alanda kullanabilmeyi sağlar.
+**RabbitMQ Streams**, Kafka-benzeri bir **append-only log**'tur: mesajlar tüketilince silinmez, **retention** (boyut/süre) sınırına kadar tutulur ve her tüketici bir **offset** belirterek (baştan, belirli noktadan, sondan) bağımsız olarak okur; **replay** mümkündür. Bu, "log/olay akışı, çoklu bağımsız okuyucu, geçmişe erişim" senaryosunun doğru aracıdır. **Quorum queue** (A) ve klasik kuyruklar iş kuyruğudur: tüketilen mesaj silinir, offset'ten replay yoktur. Fanout ile çoğaltmak (B) bunu değiştirmez, her kopya yine tüketilince gider. **DLQ** (C) hatalı mesaj izolasyonu içindir, log semantiği vermez. Streams'i seçmek, RabbitMQ'yu Kafka'nın güçlü olduğu bir alanda kullanabilmeyi sağlar.
 
 # rquorum-5 | İleri
 ## Soru
@@ -231,7 +233,7 @@ Redis
 ## Doğru
 A
 ## Açıklama
-**Khepri**, RabbitMQ'nun metadata deposunun (exchange, kuyruk ve binding tanımları, kullanıcılar, izinler, politikalar) yeni motorudur ve eski **Mnesia**'nın yerini alır. Kritik nokta: Khepri de **Raft-tabanlıdır** — yani quorum queue ile aynı konsensüs modelini metadata katmanına taşır. Bu, özellikle ağ bölünmesi sonrası metadata'nın **tutarlı** biçimde toparlanmasını iyileştirir; Mnesia'nın bölünme sonrası çakışma çözümü kırılgandı. **etcd** (B) ve **ZooKeeper** (C) harici koordinasyon sistemleridir (ZooKeeper eski Kafka'da kullanılırdı), RabbitMQ'nun yerleşik motoru değildir; **Redis** (D) tamamen farklı bir kullanım alanıdır.
+**Khepri**, RabbitMQ'nun metadata deposunun (exchange, kuyruk ve binding tanımları, kullanıcılar, izinler, politikalar) yeni motorudur ve eski **Mnesia**'nın yerini alır. Kritik nokta: Khepri de **Raft-tabanlıdır**; yani quorum queue ile aynı konsensüs modelini metadata katmanına taşır. Bu, özellikle ağ bölünmesi sonrası metadata'nın **tutarlı** biçimde toparlanmasını iyileştirir; Mnesia'nın bölünme sonrası çakışma çözümü kırılgandı. **etcd** (B) ve **ZooKeeper** (C) harici koordinasyon sistemleridir (ZooKeeper eski Kafka'da kullanılırdı), RabbitMQ'nun yerleşik motoru değildir; **Redis** (D) tamamen farklı bir kullanım alanıdır.
 
 # rquorum-6 | İleri
 ## Soru
@@ -251,4 +253,4 @@ Quorum queue tek bir kuyruk içinde bile mesaj sırasını (ordering) garanti et
 ## Doğru
 C
 ## Açıklama
-"Her yere quorum queue" yaklaşımının sorunu **maliyet ve topoloji uygunluğudur**. Quorum queue her yazıyı Raft ile çoğaltır ve çoğunluk onayını bekler; bu **ek gecikme, ağ ve disk maliyeti** getirir ve anlamlı HA için **en az 3 düğüm** ister (çoğunluk = 2). **Tek düğümlü** bir ortamda çoğaltacak başka düğüm olmadığından HA avantajı yoktur ama Raft ek yükü ve "daima kalıcı" davranışı yine ödenir — bu senaryoda gereksizdir. Çok kısa ömürlü, yeniden üretilebilir veya HA gerektirmeyen kuyruklarda **klasik kuyruk** daha hafif ve uygundur. Quorum queue veri güvenliği **yüksek** bir türdür (A yanlış), Streams'e bağımlı değildir (B) ve kuyruk içi sırayı korur (D); doğru eleştiri "her araç her işe uymaz"dır.
+"Her yere quorum queue" yaklaşımının sorunu **maliyet ve topoloji uygunluğudur**. Quorum queue her yazıyı Raft ile çoğaltır ve çoğunluk onayını bekler; bu **ek gecikme, ağ ve disk maliyeti** getirir ve anlamlı HA için **en az 3 düğüm** ister (çoğunluk = 2). **Tek düğümlü** bir ortamda çoğaltacak başka düğüm olmadığından HA avantajı yoktur ama Raft ek yükü ve "daima kalıcı" davranışı yine ödenir; bu senaryoda gereksizdir. Çok kısa ömürlü, yeniden üretilebilir veya HA gerektirmeyen kuyruklarda **klasik kuyruk** daha hafif ve uygundur. Quorum queue veri güvenliği **yüksek** bir türdür (A yanlış), Streams'e bağımlı değildir (B) ve kuyruk içi sırayı korur (D); doğru eleştiri "her araç her işe uymaz"dır.

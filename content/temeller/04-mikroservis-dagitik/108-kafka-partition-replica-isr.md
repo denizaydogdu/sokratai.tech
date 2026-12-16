@@ -20,9 +20,9 @@ Kopyalardan biri "asıl" defterdir: yazma ve okuma hep onun üzerinden gider, di
 - **Kopya (replica):** aynı bölümün başka bir **Kafka sunucusunda (broker)** duran birebir kopyası.
 - **Replikasyon çarpanı (replication factor, RF):** kaç kopya tutulacağı. RF=3 → aynı bölüm üç ayrı broker'da durur.
 - **Lider (leader) / takipçi (follower):** kopyalardan biri liderdir; üretici ve tüketici **daima lider** ile konuşur. Kalan (RF−1) kopya takipçidir, lideri arka planda kopyalar.
-- **ISR (In-Sync Replicas, senkron kopyalar):** lider dâhil, lidere **yeterince yakın** kopyaların kümesi. Bir takipçi `replica.lag.time.max.ms` boyunca geri kalırsa ISR'dan **düşer**, yetişince geri katılır — yani ISR **dinamiktir**.
-- **LEO (Log End Offset — log sonu konumu):** bir kopyanın kayıt defterinin bittiği yer. Son yazılan mesajın **okuma konumunun (offset)** bir fazlasıdır.
-- **High Watermark (HW — güvenli okuma sınırı):** ISR'daki **bütün kopyaların** kendine geçirdiği en yüksek offset. Yani "buraya kadarı kesin kayıtlı" sınırı. Tüketici yalnız HW'ye kadar okuyabilir; HW ile LEO arasındaki mesajlar henüz yolda sayılır. İlişki daima **HW ≤ LEO**'dur.
+- **ISR (In-Sync Replicas, senkron kopyalar):** lider dâhil, lidere **yeterince yakın** kopyaların kümesi. Bir takipçi `replica.lag.time.max.ms` boyunca geri kalırsa ISR'dan **düşer**, yetişince geri katılır. Yani ISR **dinamiktir**.
+- **LEO (Log End Offset, log sonu konumu):** bir kopyanın kayıt defterinin bittiği yer. Son yazılan mesajın **okuma konumunun (offset)** bir fazlasıdır.
+- **High Watermark (HW, güvenli okuma sınırı):** ISR'daki **bütün kopyaların** kendine geçirdiği en yüksek offset. Yani "buraya kadarı kesin kayıtlı" sınırı. Tüketici yalnız HW'ye kadar okuyabilir; HW ile LEO arasındaki mesajlar henüz yolda sayılır. İlişki daima **HW ≤ LEO**'dur.
 - **`acks`:** üreticinin kaç onay bekleyeceği. `acks=all` → o anki ISR'ın tümü yazana dek bekle.
 - **`min.insync.replicas` (misr):** bir yazmanın kabul edilmesi için ISR'da bulunması gereken **en az** kopya sayısı.
 
@@ -51,7 +51,7 @@ Kopyalardan biri "asıl" defterdir: yazma ve okuma hep onun üzerinden gider, di
 1. Üretici mesajı **lider** kopyaya yazar; mesaj liderin log'unun sonuna eklenir ve LEO artar.
 2. Takipçiler liderden veri **çeker** (fetch) ve aynı mesajı kendi log'larına yazar.
 3. Lider, ISR'daki kopyaların nereye kadar geldiğini görünce **HW**'yi ilerletir. Tüketiciler ancak HW'ye kadar okuyabildiği için, okunan her mesaj zaten birden çok kopyada vardır.
-4. `acks=all` ile üretici, o anki **ISR'ın tümü** yazana kadar onay beklemiş olur. Dikkat: "tümü" mutlak bir sayı değil, **o anki ISR**'dır — ISR tek kopyaya düşmüşse "tümü" = 1 demektir.
+4. `acks=all` ile üretici, o anki **ISR'ın tümü** yazana kadar onay beklemiş olur. Dikkat: "tümü" mutlak bir sayı değil, **o anki ISR**'dır: ISR tek kopyaya düşmüşse "tümü" = 1 demektir.
 5. Bu yüzden `acks=all` **tek başına yetmez**; `min.insync.replicas` ile birlikte anlam kazanır. ISR misr'in altına inerse broker yazmayı **NotEnoughReplicas** hatasıyla reddeder, sessizce eksik kopyayla devam etmez.
 6. Lider düşerse yeni lider **yalnız ISR içinden** seçilir; buna **lider seçimi (leader election)** denir. Atamayı, kümenin yönetim kurulu sayılan **denetleyici çoğunluğu (controller quorum)** yapar. İstemciler güncellenen **küme bilgisiyle (metadata)** yeni lidere yönelir.
 
@@ -111,14 +111,14 @@ Tehlikeli ayar `unclean.leader.election.enable=true`'dur. Bu açıkken ISR'da **
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Sıralama garantisi nerede geçerli?"** Yalnız bölüm içinde. Sırası önemli olan mesajlar aynı **anahtarla (key)** aynı bölüme yönlendirilir.
-- **"RF ile misr farkı ne?"** RF **kaç kopya saklanacağını**, misr **bir yazma için kaç kopyanın onaylaması gerektiğini** söyler. RF=3 + misr=1, RF'nin verdiği güveni yok eder: yazma fiilen `acks=1` gibi davranır.
-- **"RF=3'te misr kaç olmalı?"** **2**. misr=3 tolerans bırakmaz; tek broker düşünce yazma tümden durur.
-- **"HW ile LEO farkı?"** HW commit sınırıdır (tüm ISR onayladı, tüketici görebilir), LEO log'un sonudur. **HW ≤ LEO**; HW tüketicinin commit ettiği offset değildir.
-- **"Unclean leader election neden kapalı olmalı?"** Açıkken ISR-dışı kopya lider olabilir → commit'li veri **sessizce** kaybolur. Kapalıyken partition bir süre yazılamaz kalır; erişilebilirlik yerine tutarlılık seçilmiş olur.
-- **"`acks=all` veri kaybını imkânsız kılar mı?"** Hayır — garantisi `min.insync.replicas`'a bağlıdır.
+- **Sıralama garantisi**: yalnız bölüm içinde geçerlidir. Sırası önemli olan mesajlar aynı **anahtarla (key)** aynı bölüme yönlendirilir.
+- **RF ile misr farkı** (en sık karıştırılan nokta): RF **kaç kopya saklanacağını**, misr **bir yazma için kaç kopyanın onaylaması gerektiğini** söyler. RF=3 + misr=1, RF'nin verdiği güveni yok eder: yazma fiilen `acks=1` gibi davranır.
+- **RF=3 için misr**: **2** olmalıdır. misr=3 tolerans bırakmaz; tek broker düşünce yazma tümden durur.
+- **HW ile LEO farkı**: HW commit sınırıdır (tüm ISR onayladı, tüketici görebilir), LEO log'un sonudur. **HW ≤ LEO**; HW tüketicinin commit ettiği offset değildir.
+- **Unclean leader election kapalı olmalıdır**: açıkken ISR-dışı kopya lider olabilir → commit'li veri **sessizce** kaybolur. Kapalıyken partition bir süre yazılamaz kalır; erişilebilirlik yerine tutarlılık seçilmiş olur.
+- **Sık yanılgı**: "`acks=all` veri kaybını imkânsız kılar." Hayır; garantisi `min.insync.replicas`'a bağlıdır.
 
 ### Tek cümlede
 
@@ -142,7 +142,7 @@ Aynı tüketici grubunda bir partition'ı birden çok tüketici aynı anda payla
 ## Doğru
 B
 ## Açıklama
-Partition iki işlevi birden taşır: **paralellik** — bir tüketici grubunda bir partition en fazla **bir** tüketiciye atanır, dolayısıyla paralellik partition sayısıyla sınırlıdır (D yanlış); ve **sıralama** — Kafka mesaj sırasını **yalnızca partition içinde** garanti eder, topic genelinde toplam sıralama yoktur (C yanlış). Bu yüzden sırası önemli olan mesajlar (ör. aynı hesabın işlemleri) aynı key ile aynı partition'a yönlendirilir. Partition'ı salt depolama sanmak (A), Kafka'nın ölçekleme ve sıralama modelini yanlış kurar.
+Partition iki işlevi birden taşır. Birincisi **paralellik**: bir tüketici grubunda bir partition en fazla **bir** tüketiciye atanır, dolayısıyla paralellik partition sayısıyla sınırlıdır (D yanlış). İkincisi **sıralama**: Kafka mesaj sırasını **yalnızca partition içinde** garanti eder, topic genelinde toplam sıralama yoktur (C yanlış). Bu yüzden sırası önemli olan mesajlar (ör. aynı hesabın işlemleri) aynı key ile aynı partition'a yönlendirilir. Partition'ı salt depolama sanmak (A), Kafka'nın ölçekleme ve sıralama modelini yanlış kurar.
 
 # kpart-2 | İleri
 ## Soru
@@ -182,7 +182,7 @@ ISR, lidere yeterince yakın (replica.lag.time.max.ms içinde) kopyalayan senkro
 ## Doğru
 D
 ## Açıklama
-**ISR (In-Sync Replicas)**, lider dahil, lidere **yeterince yakın** kopyalayan replikaların kümesidir; bir takipçi `replica.lag.time.max.ms` süresince geri kalırsa ISR'dan **düşer**, tekrar yetişince geri katılır — yani ISR **dinamiktir** (A yanlış). `acks=all`, üreticinin **ISR'daki tüm** replikalar mesajı yazana kadar onay beklemesi demektir; High Watermark da ISR'ın kopyaladığı offset'e göre ilerler. ISR'ı yalnız lider (B) veya silinmiş partition listesi (C) sanmak, dayanıklılık ve HW mantığını yanlış kurar.
+**ISR (In-Sync Replicas)**, lider dahil, lidere **yeterince yakın** kopyalayan replikaların kümesidir; bir takipçi `replica.lag.time.max.ms` süresince geri kalırsa ISR'dan **düşer**, tekrar yetişince geri katılır. Yani ISR **dinamiktir** (A yanlış). `acks=all`, üreticinin **ISR'daki tüm** replikalar mesajı yazana kadar onay beklemesi demektir; High Watermark da ISR'ın kopyaladığı offset'e göre ilerler. ISR'ı yalnız lider (B) veya silinmiş partition listesi (C) sanmak, dayanıklılık ve HW mantığını yanlış kurar.
 
 # kpart-4 | İleri
 ## Soru
@@ -202,7 +202,7 @@ LEO her zaman HW'den küçüktür; log sonu, commit sınırının bir miktar ger
 ## Doğru
 A
 ## Açıklama
-**LEO (Log End Offset)** bir replikanın log'unun sonudur — son yazılan mesajın bir fazlası. **High Watermark (HW)**, **tüm ISR** tarafından kopyalanmış en yüksek offset'tir ve **commit sınırıdır**: tüketici yalnız **HW'ye kadar** olan mesajları görebilir. HW ile lider'in LEO'su arasındaki mesajlar henüz tüm ISR'a ulaşmadığından "uçuşta" (in-flight) sayılır, okunamaz. Böylece lider çökse bile tüketici sadece dayanıklı hale gelmiş veriyi görmüş olur. HW=LEO sanmak (B) veya HW'yi tüketici commit'iyle (C) karıştırmak, görünürlük ve dayanıklılık garantisini yanlış modellemektir. İlişki daima **HW ≤ LEO**'dur (D tersini iddia eder).
+**LEO (Log End Offset)** bir replikanın log'unun sonudur: son yazılan mesajın bir fazlası. **High Watermark (HW)**, **tüm ISR** tarafından kopyalanmış en yüksek offset'tir ve **commit sınırıdır**: tüketici yalnız **HW'ye kadar** olan mesajları görebilir. HW ile lider'in LEO'su arasındaki mesajlar henüz tüm ISR'a ulaşmadığından "uçuşta" (in-flight) sayılır, okunamaz. Böylece lider çökse bile tüketici sadece dayanıklı hale gelmiş veriyi görmüş olur. HW=LEO sanmak (B) veya HW'yi tüketici commit'iyle (C) karıştırmak, görünürlük ve dayanıklılık garantisini yanlış modellemektir. İlişki daima **HW ≤ LEO**'dur (D tersini iddia eder).
 
 # kpart-5 | İleri
 ## Soru

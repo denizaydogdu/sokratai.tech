@@ -14,7 +14,7 @@ Tek veritabanıyla çalışırken hayat kolaydır. "Parayı düş" ve "siparişi
 
 Mikroserviste bu paket kurulamaz. Sebebi şu: her servisin **kendi** veritabanı vardır. Sipariş bir yerde, ödeme başka yerde, stok bambaşka yerde durur. Sipariş servisi ödeme veritabanını geri saramaz; oraya erişimi bile yoktur.
 
-**Saga** — Türkçesiyle **adım adım telafili işlem zinciri** — tam bu boşluğu doldurur. Dağıtık iş akışını tek bir dev pakete sokmaya çalışmaz. Onun yerine akışı bir zincir olarak kurar: her halka, kendi veritabanında ayrı ayrı kalıcı yazılan bir **yerel işlem paketidir**. Bir adım patlarsa daha önce kapanmış adımlar **telafi işlemleriyle** geri alınır.
+**Saga** (Türkçesiyle **adım adım telafili işlem zinciri**) tam bu boşluğu doldurur. Dağıtık iş akışını tek bir dev pakete sokmaya çalışmaz. Onun yerine akışı bir zincir olarak kurar: her halka, kendi veritabanında ayrı ayrı kalıcı yazılan bir **yerel işlem paketidir**. Bir adım patlarsa daha önce kapanmış adımlar **telafi işlemleriyle** geri alınır.
 
 ### Temel kavramlar
 
@@ -124,13 +124,13 @@ Saga bir "dağıtık transaction" değil, "telafi edilebilir adımlar zinciridir
 
 Bir ek kural daha var. Akış öyle sıralanır ki, geri dönülemez **pivot adımdan sonraki** tüm adımlar **yeniden denenebilir (retriable)** olsun. Böylece pivot noktası geçildikten sonra akış ileri doğru güvenle yeniden denenebilir; geri dönmek gerekmez. "Tam olarak bir kez teslimat" (exactly-once delivery) arayışı bu tasarımın yerini tutmaz. Pratikte kullanılan reçete şudur: en az bir kez teslimat + tekrar edilse de sonucu değişmeyen işleme.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- Commit edilmiş adımlar nasıl geri alınır? (Telafi işlemiyle; rollback değil.)
-- Neden 2PC/XA yerine saga? Ödünleşme tam olarak nedir?
-- Telafi ikinci kez tetiklenirse sistem nasıl doğru kalır?
-- Orkestratörün "hangi adımdayız" bilgisi nerede durmalı?
-- Koreografide at-least-once teslimata karşı ne yaparsın?
+- Commit edilmiş adımlar rollback ile geri alınamaz; telafi işlemiyle anlamca tersine çevrilir.
+- Saga, 2PC/XA yerine seçilir, çünkü 2PC kilitleri commit'e kadar tutar ve koordinatörü tek hata noktası yapar. Ödünleşim şudur: saga kilitten ve koordinatör onayından kurtulur, karşılığında nihai tutarlılığı (kısa bir tutarsızlık penceresini) kabul eder.
+- Aynı telafi ikinci kez tetiklenebilir; sistemin doğru kalması için telafiler idempotent olmalıdır.
+- Orkestratörün "hangi adımdayız" bilgisi bellekte değil, kalıcı bir saga log'unda ya da durum tablosunda durmalıdır.
+- Koreografide at-least-once teslimata karşı tüketiciler ve telafiler idempotent yapılır; tekrar gelen olay tekilleştirilip (dedup) atlanır.
 
 ### Tek cümlede
 
@@ -154,7 +154,7 @@ Akış tek yerde açık bir durum makinesi olur; görünürlük ve telafi yönet
 ## Doğru
 C
 ## Açıklama
-Koreografide akış, servislerin birbirinin olaylarına tepkisinden **ortaya çıkar**; adım sayısı arttıkça "şu an nerede kaldık, neden takıldı" sorusunu yanıtlamak zorlaşır ve döngüsel olay bağımlılıkları oluşabilir. **Orkestrasyon** akışı merkezi bir orkestratörde **açık bir durum makinesi** olarak modeller: görünürlük artar, hata yönetimi merkezîleşir ve telafileri tetiklemek kolaylaşır. Bedeli, orkestratörün bir bağımlılık ve olası darboğaz olmasıdır — bu yüzden dayanıklı ve durumu kalıcı olmalıdır. "Daha az altyapı" (A) yanlıştır; "sıfır coupling" (B) yanlış hedeftir; saga 2PC (D) kullanmaz.
+Koreografide akış, servislerin birbirinin olaylarına tepkisinden **ortaya çıkar**; adım sayısı arttıkça "şu an nerede kaldık, neden takıldı" sorusunu yanıtlamak zorlaşır ve döngüsel olay bağımlılıkları oluşabilir. **Orkestrasyon** akışı merkezi bir orkestratörde **açık bir durum makinesi** olarak modeller: görünürlük artar, hata yönetimi merkezîleşir ve telafileri tetiklemek kolaylaşır. Bedeli, orkestratörün bir bağımlılık ve olası darboğaz olmasıdır; bu yüzden dayanıklı ve durumu kalıcı olmalıdır. "Daha az altyapı" (A) yanlıştır; "sıfır coupling" (B) yanlış hedeftir; saga 2PC (D) kullanmaz.
 
 # saga-2 | İleri
 ## Soru
@@ -174,7 +174,7 @@ Hiçbir şey yapılmaz; saga'da kalıcı tutarsızlık normal kabul edilen bir d
 ## Doğru
 A
 ## Açıklama
-Her saga adımı **kendi yerel transaction'ında commit** ettiği için, sonraki bir adım patladığında öncekileri klasik anlamda "rollback" edemezsin — o transaction'lar kapandı. Bunun yerine her adımın bir **telafi işlemi** (compensating transaction) tanımlanır: etkiyi **anlamca** tersine çeviren yeni bir ileri işlem (ödemeyi iade et, stok rezervasyonunu serbest bırak, siparişi iptal işaretle). Telafiler geriye doğru, en son başarılı adımdan başlangıca doğru çalışır. Otomatik DB rollback (B) veya 2PC koordinatörü (C) burada yoktur; tutarsızlığı kalıcı bırakmak (D) saga'nın amacına aykırıdır.
+Her saga adımı **kendi yerel transaction'ında commit** ettiği için, sonraki bir adım patladığında öncekileri klasik anlamda "rollback" edemezsin, çünkü o transaction'lar kapandı. Bunun yerine her adımın bir **telafi işlemi** (compensating transaction) tanımlanır: etkiyi **anlamca** tersine çeviren yeni bir ileri işlem (ödemeyi iade et, stok rezervasyonunu serbest bırak, siparişi iptal işaretle). Telafiler geriye doğru, en son başarılı adımdan başlangıca doğru çalışır. Otomatik DB rollback (B) veya 2PC koordinatörü (C) burada yoktur; tutarsızlığı kalıcı bırakmak (D) saga'nın amacına aykırıdır.
 
 # saga-3 | Uzman
 ## Soru
@@ -214,7 +214,7 @@ Telafi tetiklenmeden önce dağıtık kilit alınmalı; kilit ikinci çalışmay
 ## Doğru
 B
 ## Açıklama
-Kısmi başarısızlık (partial failure) saga'nın normalidir: adımlar da telafiler de mesajlarla tetiklenir ve mesajlaşma genelde **at-least-once**'tır, yani aynı telafi birden çok kez gelebilir. Bu yüzden telafiler **idempotent** olmalıdır — "ödemeyi iade et" iki kez gelirse yalnız bir iade oluşmalıdır (ör. iade edilmiş rezervasyon işaretlenir, tekrar gelen atlanır). Aynı şey ileri adımlar için de geçerlidir. "Asla retry etme" (A) dağıtık gerçekle çelişir; yeni saga başlatmak (C) durumu bozar; dağıtık kilit (D) çökme sonrası yeniden teslimi durdurmaz, çünkü kilit çoktan serbest kalmış olur.
+Kısmi başarısızlık (partial failure) saga'nın normalidir: adımlar da telafiler de mesajlarla tetiklenir ve mesajlaşma genelde **at-least-once**'tır, yani aynı telafi birden çok kez gelebilir. Bu yüzden telafiler **idempotent** olmalıdır: "ödemeyi iade et" iki kez gelirse yalnız bir iade oluşmalıdır (ör. iade edilmiş rezervasyon işaretlenir, tekrar gelen atlanır). Aynı şey ileri adımlar için de geçerlidir. "Asla retry etme" (A) dağıtık gerçekle çelişir; yeni saga başlatmak (C) durumu bozar; dağıtık kilit (D) çökme sonrası yeniden teslimi durdurmaz, çünkü kilit çoktan serbest kalmış olur.
 
 # saga-5 | Uzman
 ## Soru
@@ -234,7 +234,7 @@ Kalıcı bir durum makinesinde (saga log/tablo) saklanmalı; çökme sonrası ka
 ## Doğru
 D
 ## Açıklama
-Bir saga saniyeler, dakikalar, bazen günler sürebilen **uzun ömürlü (long-running)** bir iş akışıdır; bu süre boyunca orkestratör süreci yeniden başlayabilir, deploy edilebilir, çökebilir. Bu yüzden "nerede kaldık" bilgisi **kalıcı** olmalıdır — tipik olarak bir **saga log** veya durum tablosunda saklanan açık bir **durum makinesidir** (state machine). Böylece orkestratör kurtulunca durumu okuyup **kaldığı yerden** devam eder, tamamlanmamış adımları veya bekleyen telafileri sürdürür; bu, adım tetikleyicilerinin idempotency'siyle birlikte çalışır. Belleğe (A), hiç saklamamaya (B) veya istemciye (C) güvenmek, orkestratör her yeniden başladığında akışı kaybettirir.
+Bir saga saniyeler, dakikalar, bazen günler sürebilen **uzun ömürlü (long-running)** bir iş akışıdır; bu süre boyunca orkestratör süreci yeniden başlayabilir, deploy edilebilir, çökebilir. Bu yüzden "nerede kaldık" bilgisi **kalıcı** olmalıdır; tipik olarak bir **saga log** veya durum tablosunda saklanan açık bir **durum makinesidir** (state machine). Böylece orkestratör kurtulunca durumu okuyup **kaldığı yerden** devam eder, tamamlanmamış adımları veya bekleyen telafileri sürdürür; bu, adım tetikleyicilerinin idempotency'siyle birlikte çalışır. Belleğe (A), hiç saklamamaya (B) veya istemciye (C) güvenmek, orkestratör her yeniden başladığında akışı kaybettirir.
 
 # saga-6 | Uzman
 ## Soru
@@ -254,4 +254,4 @@ Olaylar TCP üzerinden gittiği için uygulama düzeyinde tekrar zaten oluşamaz
 ## Doğru
 A
 ## Açıklama
-Koreografi saga'da her adım bir olayla tetiklenir ve broker genelde **at-least-once** teslim eder — yani aynı olay tekrar gelebilir. Güvenlik iki tekniğin birleşimidir: (1) **idempotent tüketiciler ve idempotent telafiler** — işlenen olay/anahtar tekilleştirilir (dedup), tekrar gelen atlanır; (2) akışın, geri dönülemez ya da telafisi imkânsız **"pivot" adımdan** sonraki tüm adımlar **retriable/idempotent** olacak şekilde sıralanması, böylece pivot'tan sonra ilerleyen akış güvenle tekrarlanabilir. "Exactly-once teslimat" (B) bir efsanedir; global kilit (C) koreografiyi anlamsız kılar; TCP (D) uygulama düzeyi tekrarları önlemez.
+Koreografi saga'da her adım bir olayla tetiklenir ve broker genelde **at-least-once** teslim eder, yani aynı olay tekrar gelebilir. Güvenlik iki tekniğin birleşimidir: (1) **idempotent tüketiciler ve idempotent telafiler**: işlenen olay/anahtar tekilleştirilir (dedup), tekrar gelen atlanır; (2) akışın, geri dönülemez ya da telafisi imkânsız **"pivot" adımdan** sonraki tüm adımlar **retriable/idempotent** olacak şekilde sıralanması, böylece pivot'tan sonra ilerleyen akış güvenle tekrarlanabilir. "Exactly-once teslimat" (B) bir efsanedir; global kilit (C) koreografiyi anlamsız kılar; TCP (D) uygulama düzeyi tekrarları önlemez.
