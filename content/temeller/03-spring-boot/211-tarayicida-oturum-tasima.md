@@ -12,27 +12,27 @@ etiketler: 9
 
 Bir spor salonuna iki türlü girebilirsin. Birincisi: bileğine takılan bir **bileklik** vardır, turnikeye yaklaştığın anda okuyucu onu kendiliğinden okur; sen hiçbir şey yapmazsın. İkincisi: kimliğin cebindedir, her kapıda **sen çıkarıp gösterirsin**. İki yöntem de seni içeri alır ama zayıf noktaları farklıdır. Bileklik koluna takılıyken biri seni kapıya doğru itiverirse turnike açılır; sen istemesen bile geçmiş olursun. Cebindeki kimliği ise yankesici çalabilir ve senin olmadığın bir yerde kullanabilir.
 
-Web'de de durum aynıdır. HTTP **durumsuzdur** (stateless): sunucu iki isteği kendiliğinden birbirine bağlamaz, bu yüzden her istekte "ben kimim" bilgisini yeniden taşımak gerekir. Bu bilgiyi taşımanın iki yolu vardır: **çerez** (cookie) — tarayıcı otomatik ekler; **`Authorization: Bearer` başlığı** — JavaScript elle ekler. Bu tek fark, "token'ı nereye koyalım?" tartışmasının tamamının kaynağıdır ve backend geliştiriciye mülakatta en çok sorulan ön yüz sınırı sorusudur.
+Web'de de durum aynıdır. HTTP **durumsuzdur** (stateless): sunucu iki isteği kendiliğinden birbirine bağlamaz, bu yüzden her istekte "ben kimim" bilgisini yeniden taşımak gerekir. Bu bilgiyi taşımanın iki yolu vardır. **Çerezi** (cookie) tarayıcı otomatik ekler; **`Authorization: Bearer` başlığını** ise JavaScript elle ekler. Bu tek fark, "token'ı nereye koyalım?" tartışmasının tamamının kaynağıdır ve backend geliştiricinin ön yüzle sınırda en sık karşılaştığı sorudur.
 
 ### Temel kavramlar
 
 - **Durumsuzluk (statelessness)**: Sunucunun iki isteği kendiliğinden ilişkilendirmemesi; kimliğin her istekte yeniden taşınması gerekliliği.
-- **Çerez (cookie)**: Sunucunun `Set-Cookie` başlığıyla tarayıcıya yazdırdığı, tarayıcının eşleşen sonraki isteklere **kendiliğinden** eklediği küçük anahtar–değer verisi.
+- **Çerez (cookie)**: Sunucunun `Set-Cookie` başlığıyla tarayıcıya yazdırdığı, tarayıcının eşleşen sonraki isteklere **kendiliğinden** eklediği küçük anahtar-değer verisi.
 - **Oturum kimliği (session id)**: Sunucuda tutulan oturum kaydına işaret eden, kendi başına anlam taşımayan rastgele dize.
 - **`Authorization: Bearer <token>` başlığı**: Token'ın istekte taşındığı standart yer; tarayıcı bu başlığı **asla kendiliğinden eklemez**, uygulama kodu ekler.
 - **`HttpOnly`**: Çerezi sayfa betiğine kapatan öznitelik; `document.cookie` ile okunamaz.
 - **`Secure`**: Çerezin yalnız HTTPS bağlantılarında gönderilmesini zorlayan öznitelik.
 - **`SameSite`**: Çerezin **siteler arası** isteklerde gönderilip gönderilmeyeceğini belirleyen öznitelik (`Strict` / `Lax` / `None`).
 - **`localStorage` ve `sessionStorage` (tarayıcı deposu)**: Betiğin okuyup yazabildiği tarayıcı depoları; `sessionStorage` sekme kapanınca silinir, `localStorage` kalıcıdır. İkisi de **isteklere otomatik eklenmez**.
-- **XSS (cross-site scripting — siteler arası betik çalıştırma)**: Saldırganın senin sayfanda kendi JavaScript'ini çalıştırabilmesi.
-- **CSRF (cross-site request forgery — siteler arası istek sahteciliği)**: Kötü bir sitenin, kurbanın tarayıcısına senin sitene istek attırması; çerez otomatik gittiği için istek meşru görünür.
+- **XSS (cross-site scripting: siteler arası betik çalıştırma)**: Saldırganın senin sayfanda kendi JavaScript'ini çalıştırabilmesi.
+- **CSRF (cross-site request forgery: siteler arası istek sahteciliği)**: Kötü bir sitenin, kurbanın tarayıcısına senin sitene istek attırması; çerez otomatik gittiği için istek meşru görünür.
 - **Senkronizatör token deseni (synchronizer token pattern)**: Sunucunun ürettiği rastgele değerin isteğe **elle** eklenmesini şart koşan CSRF savunması (Spring Security'de `CsrfToken`; SPA'da `XSRF-TOKEN` çerezi + `X-XSRF-TOKEN` başlığı).
 - **Erişim token'ı (access token) / yenileme token'ı (refresh token)**: Kısa ömürlü, API'ye giden bilet; ve onun süresi dolunca yenisini almaya yarayan, daha uzun ömürlü ikinci bilet.
 - **Rotasyon (refresh token rotation)**: Yenileme token'ının her kullanımda yenisiyle değiştirilmesi; eski kopya tekrar gelirse hırsızlık sayılıp zincirin iptal edilmesi.
 - **Geri alma (revocation)**: Bir kimlik bilgisinin süresi dolmadan geçersiz kılınması.
 - **Sunucu-taraflı oturum (`HttpSession`)**: Kullanıcı durumunun sunucuda tutulması; istemcide yalnız oturum kimliği taşınır.
 - **BFF (backend for frontend)**: Yalnız bir ön yüzü besleyen ince arka uç katmanı; token'ı sunucu tarafında tutabilir.
-- **CSP (content security policy — içerik güvenliği politikası)**: Sayfada hangi kaynaktan betik çalışabileceğini kısıtlayan HTTP başlığı; XSS'e karşı yapısal savunma.
+- **CSP (content security policy: içerik güvenliği politikası)**: Sayfada hangi kaynaktan betik çalışabileceğini kısıtlayan HTTP başlığı; XSS'e karşı yapısal savunma.
 
 ### Nasıl çalışır?
 
@@ -68,7 +68,7 @@ Bu satırdan sonra tarayıcı, `Path` ve `Domain` ile eşleşen **her** isteğe 
 </svg>
 ```
 
-**CSRF nasıl işler?** Kurban senin sitene giriş yapmış, oturum çerezi tarayıcısında duruyor. Sonra kötü bir siteye uğruyor; o sitedeki gizli bir form ya da bir `<img>` etiketi senin sunucuna istek atıyor. Tarayıcı, isteği **kimin tetiklediğine** bakmaz — hedef adres senin siten olduğu için çerezi yine otomatik ekler. Sunucun isteği meşru sanar ve para transferini, şifre değişimini, silme işlemini yapar. Saldırganın çerezi **okumasına gerek yoktur**; okumadan kullandırır.
+**CSRF nasıl işler?** Kurban senin sitene giriş yapmış, oturum çerezi tarayıcısında duruyor. Sonra kötü bir siteye uğruyor; o sitedeki gizli bir form ya da bir `<img>` etiketi senin sunucuna istek atıyor. Tarayıcı, isteği **kimin tetiklediğine** bakmaz; hedef adres senin siten olduğu için çerezi yine otomatik ekler. Sunucun isteği meşru sanar ve para transferini, şifre değişimini, silme işlemini yapar. Saldırganın çerezi **okumasına gerek yoktur**; okumadan kullandırır.
 
 Savunma katmanları sırasıyla şöyledir.
 
@@ -101,17 +101,17 @@ Savunma katmanları sırasıyla şöyledir.
 </svg>
 ```
 
-**Peki `localStorage` tarafı?** Token'ı `localStorage`'a koyduğunda tarayıcı onu hiçbir isteğe otomatik eklemez; ekleyen senin kodundur. Bu, saf `Bearer` kurulumunu **CSRF'e yapısal olarak kapalı** yapar — token'cıların en güçlü argümanı budur. Bedeli şudur: `localStorage`'ı **JavaScript okuyabilir**, dolayısıyla sayfada tek bir XSS açığı token'ın saldırganın sunucusuna gönderilmesine yeter.
+**Peki `localStorage` tarafı?** Token'ı `localStorage`'a koyduğunda tarayıcı onu hiçbir isteğe otomatik eklemez; ekleyen senin kodundur. Bu, saf `Bearer` kurulumunu **CSRF'e yapısal olarak kapalı** yapar. Token'ı başlıkta taşımayı savunanların en güçlü argümanı budur. Bedeli şudur: `localStorage`'ı **JavaScript okuyabilir**, dolayısıyla sayfada tek bir XSS açığı token'ın saldırganın sunucusuna gönderilmesine yeter.
 
 Buna karşı sık duyulan itiraz şudur: "XSS varsa zaten her şey biter, fark etmez." Dürüst cevap: **fark eder.** `HttpOnly` çerezde saldırgan token'ı **dışarı çıkaramaz**. Yapabileceği tek şey, kurbanın tarayıcısından ve kurban o sayfadayken istek atmaktır. Bunun etki alanı ve süresi dardır; sunucu tarafında olağandışı davranış olarak yakalanabilir. Çalınan bir token ise saldırganın kendi makinesinden, kurban çevrimdışıyken bile, süresi dolana dek kullanılır. Yine de asıl savunmanın **çıktı kaçışlama (escaping)** ve **CSP** olduğunu unutma; depolama seçimi ikincil, hasarı sınırlayan bir savunmadır.
 
 **Token ömrü, yenileme ve geri alınamama.** Yaygın kurulum: dakikalarla ölçülen kısa ömürlü bir **erişim token'ı** + günlerle ölçülen bir **yenileme token'ı**. Yenileme token'ı en uzun ömürlü sırdır. Bu yüzden en korunaklı yerde durmalıdır: `HttpOnly` + `Secure` + `SameSite` bir çerezde. Ayrıca **rotasyon** uygulanır, yani her kullanımda yenisi verilir. Eski bir kopya tekrar gelirse hırsızlık varsayılır ve o zincirdeki tüm token'lar iptal edilir. Token'ı URL sorgu parametresinde taşımak ise hiçbir zaman doğru değildir: URL'ler sunucu günlüklerine, tarayıcı geçmişine ve `Referer` başlığına sızar.
 
-Buradan mülakatın ayırt edici sorusuna geliriz: **imzalı bir JWT geri alınamaz.** Sunucu durum tutmadığı için, kullanıcı "çıkış yap"a bastığında yapılan tek şey token'ı istemciden silmektir. Token'ın bir kopyası başka yerdeyse **süresi dolana dek çalışmaya devam eder**. Çareler: ömrü kısa tutmak, iptal edilenleri bir **kara listede** (genelde Redis) tutmak, ya da baştan **sunucu-taraflı oturum** kullanmak. Kara liste eklediğin anda durumsuzluğun bir kısmından zaten vazgeçmiş olursun — bu takası bilmek kıdem göstergesidir.
+Buradan konunun ayırt edici noktasına geliriz: **imzalı bir JWT geri alınamaz.** Sunucu durum tutmadığı için, kullanıcı "çıkış yap"a bastığında yapılan tek şey token'ı istemciden silmektir. Token'ın bir kopyası başka yerdeyse **süresi dolana dek çalışmaya devam eder**. Çareler: ömrü kısa tutmak, iptal edilenleri bir **kara listede** (genelde Redis) tutmak, ya da baştan **sunucu-taraflı oturum** kullanmak. Kara liste eklediğin anda durumsuzluğun bir kısmından zaten vazgeçmiş olursun. Bu ödünleşimi (trade-off: bir şeyi kazanırken başka bir şeyden vazgeçmek) bilmek, konuyu gerçekten anladığını gösterir.
 
 **Sunucu-taraflı oturum hâlâ meşru mu?** Evet. "JWT modern, session eski" bir yanılgıdır. `HttpSession`, tek uygulamada doğrudan; yatay ölçekte ise ya yapışkan oturumla (sticky session) ya da paylaşımlı bir depoyla (Spring Session + Redis) çalışır. Karşılaştırma nettir: JWT'nin kazancı **durumsuzluk** (doğrulama için depoya gitmeye gerek yok), bedeli **iptal edilememe** ve **boyut** (her istekte taşınan onlarca kilobayta varabilen yük; çerezler de her isteğe eklendiği için boyut maliyeti taşır). Sunucu oturumunun kazancı **anında iptal** ve küçük istemci yükü, bedeli **paylaşımlı durum** yönetimidir.
 
-**Çıkış ve sekmeler.** Çerezli kurulumda çıkış gerçek bir sunucu işlemidir: oturum kaydı silinir, çerez `Max-Age=0` ile düşürülür — aynı tarayıcının tüm sekmeleri anında etkilenir. `localStorage`'daki token'da çıkış yalnız o tarayıcıdaki kopyayı siler; token başka bir yere kopyalandıysa çıkış onu etkilemez. Ayrıca `localStorage` sekmeler arasında paylaşıldığı için bir sekmedeki çıkışın diğerlerine duyurulması ayrıca kodlanır.
+**Çıkış ve sekmeler.** Çerezli kurulumda çıkış gerçek bir sunucu işlemidir: oturum kaydı silinir, çerez `Max-Age=0` ile düşürülür. Aynı tarayıcının tüm sekmeleri anında etkilenir. `localStorage`'daki token'da çıkış yalnız o tarayıcıdaki kopyayı siler; token başka bir yere kopyalandıysa çıkış onu etkilemez. Ayrıca `localStorage` sekmeler arasında paylaşıldığı için bir sekmedeki çıkışın diğerlerine duyurulması ayrıca kodlanır.
 
 **Üçüncü yol: BFF deseni.** Tarayıcı, kendi kaynağındaki ince bir arka uca (BFF) **çerezle** konuşur; BFF token'ı sunucu tarafında tutar ve arka servislere `Bearer` ile gider. Böylece token tarayıcıya hiç inmez: XSS ile çalınacak bir şey kalmaz, CSRF savunması ise klasik yöntemlerle yapılır.
 
@@ -153,18 +153,18 @@ Buradan mülakatın ayırt edici sorusuna geliriz: **imzalı bir JWT geri alına
 </svg>
 ```
 
-Özetle 2026'nın yaygın kanaati: **tarayıcı istemcisi için `HttpOnly` + `Secure` + `SameSite` çerez varsayılandır**; `localStorage`'da uzun ömürlü JWT tutmak tavsiye edilmez. `Bearer` başlığı ise mobil ve servis-servis çağrılar için doğal seçimdir — orada tarayıcı olmadığı için CSRF zemini de yoktur.
+Özetle 2026'nın yaygın kanaati: **tarayıcı istemcisi için `HttpOnly` + `Secure` + `SameSite` çerez varsayılandır**; `localStorage`'da uzun ömürlü JWT tutmak tavsiye edilmez. `Bearer` başlığı ise mobil ve servis-servis çağrılar için doğal seçimdir, çünkü orada tarayıcı olmadığı için CSRF zemini de yoktur.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Token'ı `localStorage`'da mı tutarsın, çerezde mi?"** → Beklenen cevap tek kelime değil; **ödünleşmeyi** kurmandır. Çerez otomatik gider: CSRF riski doğar, ama `HttpOnly` sayesinde XSS'e kapalıdır. `localStorage` otomatik gitmez: CSRF yoktur, ama XSS olursa token çalınır. Tarayıcı istemcisi için varsayılan `HttpOnly` + `Secure` + `SameSite` çerez, CSRF koruması açık. "Herkes JWT kullanıyor" gerekçesi zayıf cevaptır.
+- **"Token'ı `localStorage`'da mı tutarsın, çerezde mi?"** → Cevap tek kelime değildir; **ödünleşimi** kurmak gerekir. Çerez otomatik gider: CSRF riski doğar, ama `HttpOnly` sayesinde XSS'e kapalıdır. `localStorage` otomatik gitmez: CSRF yoktur, ama XSS olursa token çalınır. Tarayıcı istemcisi için varsayılan `HttpOnly` + `Secure` + `SameSite` çerez, CSRF koruması açık. "Herkes JWT kullanıyor" zayıf bir gerekçedir.
 - **"`HttpOnly`, `Secure`, `SameSite` ne yapar?"** → Sırasıyla: betiğe kapatır, yalnız HTTPS'te gönderir, siteler arası gönderimi kısıtlar. Bunları karıştırmak sık görülen hatadır; `HttpOnly` şifreleme yapmaz.
-- **"CSRF'i tam olarak anlat."** → Saldırganın çerezi **okumasına gerek yoktur**; tarayıcının otomatik göndermesini sömürür. Savunma: `SameSite` (birincil), senkronizatör token, `Origin`/`Referer` denetimi. "SameSite koydum, bitti" cevabı eksiktir.
+- **"CSRF tam olarak nasıl işler?"** → Saldırganın çerezi **okumasına gerek yoktur**; tarayıcının otomatik göndermesini sömürür. Savunma: `SameSite` (birincil), senkronizatör token, `Origin`/`Referer` denetimi. "SameSite koydum, bitti" demek eksik kalır.
 - **"Neden saf Bearer kurulumunda CSRF yok?"** → `Authorization` başlığını tarayıcı kendiliğinden eklemediği için saldırının dayandığı otomatik gönderim yoktur. Dikkat: token bir çerezde taşınıyorsa bu bağışıklık **kaybolur**.
 - **"XSS varsa fark eder mi?"** → Eder. `HttpOnly` çerezde saldırgan token'ı dışarı çıkaramaz, yalnız kurbanın tarayıcısından ve o oturum süresince istek atabilir; çalınan token her yerden, kurban çevrimdışıyken de kullanılır. Asıl savunma yine çıktı kaçışlama ve CSP'dir.
-- **"Kullanıcı çıkış yaptı, JWT ne oldu?"** → Hâlâ geçerli. Durumsuz doğrulamada tek token geri alınamaz; çare kısa ömür, kara liste (Redis) veya sunucu-taraflı oturum. Bu soru kıdem ayıracıdır.
+- **"Kullanıcı çıkış yaptı, JWT ne oldu?"** → Hâlâ geçerli. Durumsuz doğrulamada tek token geri alınamaz; çare kısa ömür, kara liste (Redis) veya sunucu-taraflı oturum. Konuyu gerçekten anlayanla ezberleyeni ayıran nokta budur.
 - **"Yenileme token'ını nerede tutarsın?"** → `HttpOnly` + `Secure` + `SameSite` çerezde, rotasyonlu ve yeniden kullanım tespitiyle. En uzun ömürlü sır en korunaklı yerde durur; URL'de asla taşınmaz.
-- **"Session mı JWT mi?"** → "JWT modern, session eski" değil. JWT: durumsuzluk kazancı, iptal edilememe ve boyut bedeli. Session: anında iptal kazancı, paylaşımlı durum (Spring Session + Redis) bedeli. Doğru cevap bağlamı sormaktır.
+- **"Session mı JWT mi?"** → "JWT modern, session eski" değil. JWT: durumsuzluk kazancı, iptal edilememe ve boyut bedeli. Session: anında iptal kazancı, paylaşımlı durum (Spring Session + Redis) bedeli. Doğru seçim bağlama bağlıdır.
 - **"BFF nedir, burada ne işe yarar?"** → Tarayıcı BFF'e çerezle konuşur, BFF token'ı sunucuda tutup arka servislere `Bearer` ile gider; token tarayıcıya hiç inmediği için çalınacak bir şey kalmaz.
 
 ### Tek cümlede
@@ -189,7 +189,7 @@ Tarayıcıdaki bir uygulama, sunucuya "ben kimim" bilgisini çerezle ya da `Auth
 ## Doğru
 A
 ## Açıklama
-HTTP durumsuzdur, bu yüzden kimlik her istekte yeniden taşınır. **Çerezi tarayıcı taşır**: `Set-Cookie` ile yazıldıktan sonra, `Domain`/`Path` ile eşleşen her isteğe — sayfa gezinmesi, resim yüklemesi, hatta başka bir sitedeki formun gönderimi dahil — kendiliğinden eklenir. **`Authorization` başlığını ise kod taşır**: tarayıcı onu asla kendiliğinden eklemez, her istekte JavaScript koyar. Bu tek fark iki zafiyeti doğurur: otomatik gönderim CSRF'in zeminidir, elle gönderim ise token'ın betiğin erişebileceği bir yerde saklanmasını gerektirir. B yanlıştır, ikisi de her iki protokolde gider (HTTPS zorunluluğu `Secure` ile istenir); C saklama yerlerini ters çevirir; D ise tarayıcının çerezi şifrelediğini varsayar — şifrelemez.
+HTTP durumsuzdur, bu yüzden kimlik her istekte yeniden taşınır. **Çerezi tarayıcı taşır**: `Set-Cookie` ile yazıldıktan sonra, `Domain`/`Path` ile eşleşen her isteğe (sayfa gezinmesi, resim yüklemesi, hatta başka bir sitedeki formun gönderimi dahil) kendiliğinden eklenir. **`Authorization` başlığını ise kod taşır**: tarayıcı onu asla kendiliğinden eklemez, her istekte JavaScript koyar. Bu tek fark iki zafiyeti doğurur: otomatik gönderim CSRF'in zeminidir, elle gönderim ise token'ın betiğin erişebileceği bir yerde saklanmasını gerektirir. B yanlıştır, ikisi de her iki protokolde gider (HTTPS zorunluluğu `Secure` ile istenir); C saklama yerlerini ters çevirir; D ise tarayıcının çerezi şifrelediğini varsayar, oysa tarayıcı çerezi şifrelemez.
 
 # otrm-2 | Temel
 ## Soru
@@ -209,7 +209,7 @@ Sayfadaki JavaScript çereze erişemez; `document.cookie` ile okunamaz, dolayıs
 ## Doğru
 C
 ## Açıklama
-`HttpOnly` tek bir şey yapar: çerezi **sayfa betiğine kapatır**. `document.cookie` onu görmez, dolayısıyla sayfada bir XSS açığı olsa bile saldırganın betiği çerezin içeriğini okuyup kendi sunucusuna gönderemez. Bu, `localStorage`'a göre en büyük üstünlüktür. Karıştırılan diğer öznitelikler ayrı işler yapar: `Secure` çerezi yalnız HTTPS'e kısıtlar (A), `SameSite` siteler arası gönderimi kısıtlar (B). `HttpOnly` şifreleme değildir (D) — çerez düz metin olarak durur, onu koruyan şey erişim kısıtıdır. Dikkat: `HttpOnly` CSRF'e karşı hiçbir şey yapmaz; çerez betiğe kapalı olsa da tarayıcı onu otomatik göndermeye devam eder.
+`HttpOnly` tek bir şey yapar: çerezi **sayfa betiğine kapatır**. `document.cookie` onu görmez, dolayısıyla sayfada bir XSS açığı olsa bile saldırganın betiği çerezin içeriğini okuyup kendi sunucusuna gönderemez. Bu, `localStorage`'a göre en büyük üstünlüktür. Karıştırılan diğer öznitelikler ayrı işler yapar: `Secure` çerezi yalnız HTTPS'e kısıtlar (A), `SameSite` siteler arası gönderimi kısıtlar (B). `HttpOnly` şifreleme değildir (D): çerez düz metin olarak durur, onu koruyan şey erişim kısıtıdır. Dikkat: `HttpOnly` CSRF'e karşı hiçbir şey yapmaz; çerez betiğe kapalı olsa da tarayıcı onu otomatik göndermeye devam eder.
 
 # otrm-3 | Orta
 ## Soru
@@ -229,7 +229,7 @@ Fark yalnız başarımdadır: çerez her isteğe eklendiği için bant genişli�
 ## Doğru
 B
 ## Açıklama
-İtirazın doğru yanı var — XSS ciddi bir açıktır ve tek başına savunma olarak depolama seçimine güvenilmez — ama sonucu yanlıştır. `localStorage`'ı JavaScript okuyabildiği için saldırganın betiği token'ı **kendi sunucusuna taşır**; o token bundan sonra saldırganın makinesinden, kurban çevrimdışıyken bile, süresi dolana dek kullanılır. `HttpOnly` çerezde ise token dışarı **çıkarılamaz**; saldırganın yapabileceği tek şey kurban o sayfadayken onun tarayıcısından istek attırmaktır — etki alanı ve süresi dardır, sunucuda olağandışı davranış olarak yakalanabilir. C ifadeyi tersine çevirir (`localStorage` şifrelenmez), D ise gerçek olan boyut farkını güvenlik denkliğiyle karıştırır. Not: asıl savunma çıktı kaçışlama ve CSP'dir; depolama seçimi hasarı sınırlayan ikincil katmandır.
+İtirazın doğru bir yanı var (XSS ciddi bir açıktır ve tek başına savunma olarak depolama seçimine güvenilmez), ama sonucu yanlıştır. `localStorage`'ı JavaScript okuyabildiği için saldırganın betiği token'ı **kendi sunucusuna taşır**; o token bundan sonra saldırganın makinesinden, kurban çevrimdışıyken bile, süresi dolana dek kullanılır. `HttpOnly` çerezde ise token dışarı **çıkarılamaz**; saldırganın yapabileceği tek şey kurban o sayfadayken onun tarayıcısından istek attırmaktır. Bunun etki alanı ve süresi dardır, sunucuda olağandışı davranış olarak yakalanabilir. C ifadeyi tersine çevirir (`localStorage` şifrelenmez), D ise gerçek olan boyut farkını güvenlik denkliğiyle karıştırır. Not: asıl savunma çıktı kaçışlama ve CSP'dir; depolama seçimi hasarı sınırlayan ikincil katmandır.
 
 # otrm-4 | Orta
 ## Soru
@@ -249,7 +249,7 @@ Başka sitelerin tetiklediği isteklerde çerezin gönderilmesini büyük ölç�
 ## Doğru
 D
 ## Açıklama
-`SameSite`, çerezin **siteler arası** isteklerde gönderilip gönderilmeyeceğini belirler. `Lax` modern tarayıcılarda pratik varsayılandır ve çerezi başka bir sitenin tetiklediği POST isteklerinde göndermez; `Strict` daha katıdır (dış bağlantıdan gelen kullanıcı çıkış yapmış görünür), `None` ise gerçekten siteler arası kullanım için ayrılmıştır ve `Secure` ile birlikte zorunludur. Bu CSRF'in zeminini büyük ölçüde ortadan kaldırır ama **tek katman olarak bırakılmaz**: eski tarayıcılar, alt alan adları ve yanlış yapılandırma boşluk bırakır; bu yüzden senkronizatör token deseni (`XSRF-TOKEN` çerezi + `X-XSRF-TOKEN` başlığı) ve `Origin`/`Referer` denetimi eklenir. A bu derinlemesine savunmayı gereksiz sayar; B `SameSite`i ömür özniteliğiyle karıştırır; C ise `HttpOnly`nin işini `SameSite`e atfeder — üstelik CSRF'te saldırgan çerezi okumaz, okumadan kullandırır.
+`SameSite`, çerezin **siteler arası** isteklerde gönderilip gönderilmeyeceğini belirler. `Lax` modern tarayıcılarda pratik varsayılandır ve çerezi başka bir sitenin tetiklediği POST isteklerinde göndermez; `Strict` daha katıdır (dış bağlantıdan gelen kullanıcı çıkış yapmış görünür), `None` ise gerçekten siteler arası kullanım için ayrılmıştır ve `Secure` ile birlikte zorunludur. Bu CSRF'in zeminini büyük ölçüde ortadan kaldırır ama **tek katman olarak bırakılmaz**: eski tarayıcılar, alt alan adları ve yanlış yapılandırma boşluk bırakır; bu yüzden senkronizatör token deseni (`XSRF-TOKEN` çerezi + `X-XSRF-TOKEN` başlığı) ve `Origin`/`Referer` denetimi eklenir. A bu derinlemesine savunmayı gereksiz sayar; B `SameSite`i ömür özniteliğiyle karıştırır; C ise `HttpOnly`nin işini `SameSite`e atfeder; üstelik CSRF'te saldırgan çerezi okumaz, okumadan kullandırır.
 
 # otrm-5 | İleri
 ## Soru
@@ -261,7 +261,7 @@ Sunucu o token'ın imzasını geçersiz kılar; aynı token bundan sonra hiçbir
 Tarayıcı çıkışta bütün depolarını temizlediği için token her yerden silinir; başka bir yere kopyalanmış olsa bile kullanılamaz hale gelir.
 🤖 Tarayıcı yalnız kendi kopyasını siler; kopyalanmış token çalışmaya devam eder.
 ## C
-Token istemciden silinir ama sunucuda hâlâ geçerlidir; süresi dolana dek çalışır — çare kısa ömür, kara liste ya da sunucu-taraflı oturumdur.
+Token istemciden silinir ama sunucuda hâlâ geçerlidir; süresi dolana dek çalışır. Çare kısa ömür, kara liste ya da sunucu-taraflı oturumdur.
 🤖 Doğru: durumsuz doğrulamanın bedeli geri alınamamadır.
 ## D
 JWT'ler doğaları gereği tek kullanımlıktır; her istekte tüketilip düşürüldükleri için çıkıştan sonra elde zaten geçerli bir token kalmaz.
@@ -269,7 +269,7 @@ JWT'ler doğaları gereği tek kullanımlıktır; her istekte tüketilip düşü
 ## Doğru
 C
 ## Açıklama
-Durumsuz JWT doğrulamasında sunucu hiçbir oturum kaydı tutmaz; bir token'ın geçerliliği yalnızca **imzasından ve `exp` alanından** okunur. Bu yüzden "çıkış" gerçekte istemcideki kopyayı silmekten ibarettir — token başka bir yere kopyalanmışsa **süresi dolana dek çalışmaya devam eder**. Bu, JWT'nin durumsuzluk kazancının doğrudan bedelidir: **geri alınamama (revocation) problemi**. Çareler: ömrü dakikalarla sınırlamak, iptal edilen token'ları bir kara listede (genelde Redis) tutmak, ya da baştan sunucu-taraflı oturum kullanmak — ama kara liste eklendiği anda durumsuzluğun bir kısmından zaten vazgeçilmiş olur. A yanlıştır, imza anahtarı tüm token'lar için ortaktır ve tek token için geçersizleştirilemez; B tarayıcının silmesini evrensel bir iptal sanır; D ise JWT'yi tek kullanımlık zanneder.
+Durumsuz JWT doğrulamasında sunucu hiçbir oturum kaydı tutmaz; bir token'ın geçerliliği yalnızca **imzasından ve `exp` alanından** okunur. Bu yüzden "çıkış" gerçekte istemcideki kopyayı silmekten ibarettir: token başka bir yere kopyalanmışsa **süresi dolana dek çalışmaya devam eder**. Bu, JWT'nin durumsuzluk kazancının doğrudan bedelidir: **geri alınamama (revocation) problemi**. Çareler: ömrü dakikalarla sınırlamak, iptal edilen token'ları bir kara listede (genelde Redis) tutmak, ya da baştan sunucu-taraflı oturum kullanmak. Ama kara liste eklendiği anda durumsuzluğun bir kısmından zaten vazgeçilmiş olur. A yanlıştır, imza anahtarı tüm token'lar için ortaktır ve tek token için geçersizleştirilemez; B tarayıcının silmesini evrensel bir iptal sanır; D ise JWT'yi tek kullanımlık zanneder.
 
 # otrm-6 | İleri
 ## Soru
@@ -289,4 +289,4 @@ URL sorgu parametresinde taşınır; böylece ne çerez ne başlık kurulumuna d
 ## Doğru
 A
 ## Açıklama
-Yenileme token'ı sistemdeki **en uzun ömürlü sırdır**, bu yüzden en korunaklı yerde durmalıdır: `HttpOnly` + `Secure` + `SameSite` bir çerez, onu sayfa betiğine tamamen kapatır. Üstüne iki uygulama gelir: **rotasyon** — her yenileme çağrısında yeni bir yenileme token'ı verilir, eskisi düşürülür; ve **yeniden kullanım tespiti** — düşürülmüş bir kopya tekrar gelirse token'ın çalındığı varsayılıp o zincirdeki tüm token'lar iptal edilir. B en uzun ömürlü sırrı betiğe açık bir depoya koyar; C uzun ömürlü erişim token'ıyla geri alınamama penceresini günlere çıkarır — kısa ömür + yenileme deseninin varlık sebebi tam olarak budur; D ise sırrı URL'e koyar, oysa URL'ler sunucu günlüklerine, tarayıcı geçmişine ve `Referer` başlığına sızar. Alternatif bir yaklaşım BFF desenidir: token tarayıcıya hiç inmez, sunucu tarafında tutulur.
+Yenileme token'ı sistemdeki **en uzun ömürlü sırdır**, bu yüzden en korunaklı yerde durmalıdır: `HttpOnly` + `Secure` + `SameSite` bir çerez, onu sayfa betiğine tamamen kapatır. Üstüne iki uygulama gelir. **Rotasyon**: her yenileme çağrısında yeni bir yenileme token'ı verilir, eskisi düşürülür. **Yeniden kullanım tespiti**: düşürülmüş bir kopya tekrar gelirse token'ın çalındığı varsayılıp o zincirdeki tüm token'lar iptal edilir. B en uzun ömürlü sırrı betiğe açık bir depoya koyar; C uzun ömürlü erişim token'ıyla geri alınamama penceresini günlere çıkarır (kısa ömür + yenileme deseni tam da bu pencereyi daraltmak için vardır); D ise sırrı URL'e koyar, oysa URL'ler sunucu günlüklerine, tarayıcı geçmişine ve `Referer` başlığına sızar. Alternatif bir yaklaşım BFF desenidir: token tarayıcıya hiç inmez, sunucu tarafında tutulur.

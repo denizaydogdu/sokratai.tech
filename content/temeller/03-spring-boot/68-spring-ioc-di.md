@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip et, sebze, tencere aramaz; işe geldiğinde malzemeler tezgâhta hazırdır. Aşçının işi yemek pişirmektir, tedarik değil. Spring de yazılımda bu "tedarikçi"dir: bir sınıfın çalışmak için ihtiyaç duyduğu diğer nesneleri sınıf yerine kendisi kurar ve önüne koyar. Çözdüğü problem şudur: her sınıf kendi yardımcılarını kendi yaratırsa kod birbirine yapışır — bir parçayı değiştirmek için ötekine dokunmak, test etmek için gerçek veritabanını ayağa kaldırmak gerekir.
+Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip et, sebze, tencere aramaz; işe geldiğinde malzemeler tezgâhta hazırdır. Aşçının işi yemek pişirmektir, tedarik değil. Spring de yazılımda bu "tedarikçi"dir: bir sınıfın çalışmak için ihtiyaç duyduğu diğer nesneleri sınıf yerine kendisi kurar ve önüne koyar. Çözdüğü problem şudur: her sınıf kendi yardımcılarını kendi yaratırsa kod birbirine yapışır: bir parçayı değiştirmek için ötekine dokunmak, test etmek için gerçek veritabanını ayağa kaldırmak gerekir.
 
 ### Temel kavramlar
 
@@ -20,7 +20,7 @@ Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip 
 - **Anotasyon (annotation)**: `@` ile başlayan etiket (`@Service`, `@Autowired`). Kendisi iş yapmaz; çerçeveye "bu sınıfı/alanı şöyle işle" diye not bırakır.
 - **Spring kabı / konteyner (container)**: nesneleri kuran, bağlayan, saklayan ve kapanışta yıkan yönetici havuz. Spring'in çekirdeği budur. Bundan sonra kısaca "kap" ya da "container" diyeceğiz.
 - **Spring'in yönettiği nesne (bean)**: kabın kurduğu, bağımlılıklarını doldurduğu ve ömrünü yönettiği nesne. Elle `new` ile yarattığın nesne bean değildir.
-- **IoC (Inversion of Control — kontrolün tersine çevrilmesi)**: "nesneyi kim kuracak, ne zaman ve hangi bağımlılıklarla?" kararının koddan alınıp container'a devredilmesi. Buradaki "kontrol" iş mantığının çalışma sırası ya da senkron/asenkronluk **değildir**; nesne kurma ve bağlama **sorumluluğudur**.
+- **IoC (Inversion of Control: kontrolün tersine çevrilmesi)**: "nesneyi kim kuracak, ne zaman ve hangi bağımlılıklarla?" kararının koddan alınıp container'a devredilmesi. Buradaki "kontrol" iş mantığının çalışma sırası ya da senkron/asenkronluk **değildir**; nesne kurma ve bağlama **sorumluluğudur**.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geleneksel akış vs IoC container">
@@ -40,10 +40,10 @@ Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip 
 </svg>
 ```
 
-- **DI (Dependency Injection — bağımlılık enjeksiyonu)**: IoC'yi hayata geçiren teknik; container bean'in bağımlılıklarını dışarıdan verir (enjekte eder).
+- **DI (Dependency Injection: bağımlılık enjeksiyonu)**: IoC'yi hayata geçiren teknik; container bean'in bağımlılıklarını dışarıdan verir (enjekte eder).
 - **Gevşek bağlılık (loose coupling)**: sınıf somut sınıfa değil **arayüze** (interface) bağlanır. Üretimde gerçek, testte sahte (mock) implementasyon verilebilir; DI'nin ana kazancı budur.
 
-DI'nin ne **olmadığını** da baştan söyleyelim. DI bir hız optimizasyonu değildir ve `import` satırlarını yok etmez. Bean'leri sihirle iş parçacığı güvenli (thread-safe — birden çok iş parçacığı aynı anda kullanınca bozulmayan) hâle de getirmez. Kapta bir tipten tek örnek tutulur (singleton — tek örnek); o tek örnekte paylaşılan değişken durum hâlâ senin sorumluluğundadır.
+DI'nin ne **olmadığını** da baştan söyleyelim. DI bir hız optimizasyonu değildir ve `import` satırlarını yok etmez. Bean'leri sihirle iş parçacığı güvenli (thread-safe: birden çok iş parçacığı aynı anda kullanınca bozulmayan) hâle de getirmez. Kapta bir tipten tek örnek tutulur (singleton: tek örnek); o tek örnekte paylaşılan değişken durum hâlâ senin sorumluluğundadır.
 
 ### Nasıl çalışır?
 
@@ -93,15 +93,15 @@ class SiparisServisi {
 
 Üç somut üstünlüğü var. (1) Alan `final` olabilir; bu da değişmezlik (immutability) ve güvenli yayınlama demektir. (2) Zorunlu bağımlılık yapıcıda verilir, bu yüzden nesne asla **yarı-kurulmuş** var olamaz; eksik bağımlılık hatası (`NullPointerException`) çalışma anına değil kurulum anına çekilir. (3) `new SiparisServisi(sahteRepo)` yazarak nesneyi **kap olmadan** kurabilirsin; birim testi kolaylaşır.
 
-Spring 4.3'ten beri şu kolaylık var: sınıfın **tek** yapıcısı varsa `@Autowired` yazmak gereksizdir. Kap, tek adayı kendiliğinden enjeksiyon noktası kabul eder. Birden çok yapıcı varsa hangisinin kullanılacağını `@Autowired` ile işaretlemelisin. Parametresiz (no-arg — hiç parametre almayan) yapıcı hiç gerekmez; `final` alan sorun değil, tam tersine amaçtır.
+Spring 4.3'ten beri şu kolaylık var: sınıfın **tek** yapıcısı varsa `@Autowired` yazmak gereksizdir. Kap, tek adayı kendiliğinden enjeksiyon noktası kabul eder. Birden çok yapıcı varsa hangisinin kullanılacağını `@Autowired` ile işaretlemelisin. Parametresiz (no-arg: hiç parametre almayan) yapıcı hiç gerekmez; `final` alan sorun değil, tam tersine amaçtır.
 
 **Setter injection** (ayarlayıcı metot üzerinden): opsiyonel ya da sonradan değişebilen bağımlılıklar için. Alan `final` olamaz, yarı-kurulum riski vardır.
 
-**Field injection** (doğrudan alana enjeksiyon — `@Autowired private StokRepo stokRepo;`): kısa görünür ama bağımlılığı dışarıdan verecek bir **giriş noktası yoktur**; ne yapıcı parametresi ne setter. Alanı yalnız kap doldurabilir. Bunu, çalışma anında sınıfın içine bakıp alanı zorla yazan yansıma (reflection) mekanizmasıyla yapar.
+**Field injection** (doğrudan alana enjeksiyon, ör. `@Autowired private StokRepo stokRepo;`): kısa görünür ama bağımlılığı dışarıdan verecek bir **giriş noktası yoktur**; ne yapıcı parametresi ne setter. Alanı yalnız kap doldurabilir. Bunu, çalışma anında sınıfın içine bakıp alanı zorla yazan yansıma (reflection) mekanizmasıyla yapar.
 
-Testte `new SiparisServisi()` dersen alan `null` kalır. Sahte repo koyabilmek için ya Spring kabını ayağa kaldırırsın ya `ReflectionTestUtils`/yansıma ile zorlarsın. Alan `final` olamaz ve bağımlılık dışarıdan görünmez. Yasak değildir, derlenir ve çalışır — sadece önerilmez. (Enjekte edilen tipin arayüz olma zorunluluğu da yoktur; somut sınıf da enjekte edilebilir. `@Service` derleme koşulu değil, tarama koşuludur.)
+Testte `new SiparisServisi()` dersen alan `null` kalır. Sahte repo koyabilmek için ya Spring kabını ayağa kaldırırsın ya `ReflectionTestUtils`/yansıma ile zorlarsın. Alan `final` olamaz ve bağımlılık dışarıdan görünmez. Yasak değildir, derlenir ve çalışır; sadece önerilmez. (Enjekte edilen tipin arayüz olma zorunluluğu da yoktur; somut sınıf da enjekte edilebilir. `@Service` derleme koşulu değil, tarama koşuludur.)
 
-Constructor injection'ın bir yan etkisi var. İki bean birbirini yapıcıda isterse (**döngüsel bağımlılık** — circular dependency) hiçbiri diğerinden önce kurulamaz. Constructor injection bunu **çözmez**, erken teşhis eder. Spring Boot 2.6'dan beri döngüler **varsayılan olarak yasaktır** (`spring.main.allow-circular-references=false`). Böylece hatayı canlıda değil, uygulama ayağa kalkarken görürsün.
+Constructor injection'ın bir yan etkisi var. İki bean birbirini yapıcıda isterse (**döngüsel bağımlılık**, circular dependency) hiçbiri diğerinden önce kurulamaz. Constructor injection bunu **çözmez**, erken teşhis eder. Spring Boot 2.6'dan beri döngüler **varsayılan olarak yasaktır** (`spring.main.allow-circular-references=false`). Böylece hatayı canlıda değil, uygulama ayağa kalkarken görürsün.
 
 Container'ın iki yüzü vardır:
 
@@ -122,11 +122,13 @@ Container'ın iki yüzü vardır:
 </svg>
 ```
 
-`BeanFactory` çıplak çekirdektir: bean tanımlarını tutar ve nesneyi ancak istendiğinde kurar. Buna tembel yükleme (lazy — ihtiyaç olunca kurma) denir.
+`BeanFactory` çıplak çekirdektir: bean tanımlarını tutar ve nesneyi ancak istendiğinde kurar. Buna tembel yükleme (lazy: ihtiyaç olunca kurma) denir.
 
-`ApplicationContext` onu **genişletir** (extends); rakip değil üst kümedir. Üstüne şunları koyar: uygulama olayları (`ApplicationEvent`), uluslararasılaştırma (i18n `MessageSource`), kaynak yükleme ve `BeanPostProcessor`/`BeanFactoryPostProcessor` sınıflarının **otomatik** tespiti. Bir de tek örnekli (singleton) bean'leri peşinen kurar — buna hevesli yükleme (eager) denir — ve böylece hataları başlangıçta yakalar. Pratikte neredeyse her zaman `ApplicationContext` kullanılır; ikisi arasında "XML mi anotasyon mu" ya da "web mi konsol mu" gibi bir iş bölümü yoktur.
+`ApplicationContext` onu **genişletir** (extends); rakip değil üst kümedir. Üstüne şunları koyar: uygulama olayları (`ApplicationEvent`), uluslararasılaştırma (i18n `MessageSource`), kaynak yükleme ve `BeanPostProcessor`/`BeanFactoryPostProcessor` sınıflarının **otomatik** tespiti. Bir de tek örnekli (singleton) bean'leri peşinen kurar ve böylece hataları başlangıçta yakalar. Buna hevesli yükleme (eager) denir. Pratikte neredeyse her zaman `ApplicationContext` kullanılır; ikisi arasında "XML mi anotasyon mu" ya da "web mi konsol mu" gibi bir iş bölümü yoktur.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **"Neden constructor injection?"** → `final` alan + yarı-kurulumun imkânsızlığı + container'sız test. "Daha az bellek kullanır" yanlıştır; ikisi de kurulumda reflection kullanabilir.
 - **Spring 4.3+ kuralı** → tek yapıcı: `@Autowired` örtük; çok yapıcı: biri işaretlenmeli.
@@ -137,14 +139,14 @@ Container'ın iki yüzü vardır:
 
 ### Tek cümlede
 
-IoC "nesnemi kim kurar?" kararını container'a devretmek, DI ise container'ın bu bağımlılıkları — tercihen yapıcı üzerinden — dışarıdan vermesidir.
+IoC "nesnemi kim kurar?" kararını container'a devretmek, DI ise container'ın bu bağımlılıkları dışarıdan (tercihen yapıcı üzerinden) vermesidir.
 
 # ioc-1 | Temel
 ## Soru
 Inversion of Control (kontrolün tersine çevrilmesi) prensibi Spring bağlamında neyi ifade eder?
 ## A
 Uygulama sınıfları ihtiyaç duydukları bağımlılıkları `new` ile kendileri yaratır ve kullanacakları somut tipi doğrudan kendileri seçer
-🤖 Bu IoC'nin tam TERSİ — bağımlılığı sınıfın kendisinin yaratması geleneksel akıştır.
+🤖 Bu IoC'nin tam TERSİ: bağımlılığı sınıfın kendisinin yaratması geleneksel akıştır.
 ## B
 Nesne yaratma ve bağımlılık kurma sorumluluğu koddan alınıp container'a devredilir
 🤖 Doğru: "kontrolün tersine çevrilmesi" tam olarak bu devri anlatır.
@@ -157,7 +159,7 @@ Metot çağrıları senkron yerine asenkron sıraya alınır; çağıran taraf s
 ## Doğru
 B
 ## Açıklama
-IoC, "nesnelerimi ben mi kurarım, yoksa çerçeve mi kurup bana verir?" sorusunun cevabını **çerçeveye** çevirir. Geleneksel kodda sınıf, iş birliği yaptığı nesneleri (collaborators) `new` ile kendisi yaratır — kontrol koddadır (A). IoC'de bu sorumluluk **container'a** devredilir; sınıf yalnız neye ihtiyacı olduğunu bildirir, container onu kurar ve enjekte eder. "Control" burada iş mantığının çalışma sırası (C) veya asenkronluk (D) değil, **nesne yaratma/bağlama sorumluluğudur**.
+IoC, "nesnelerimi ben mi kurarım, yoksa çerçeve mi kurup bana verir?" sorusunun cevabını **çerçeveye** çevirir. Geleneksel kodda sınıf, iş birliği yaptığı nesneleri (collaborators) `new` ile kendisi yaratır; kontrol koddadır (A). IoC'de bu sorumluluk **container'a** devredilir; sınıf yalnız neye ihtiyacı olduğunu bildirir, container onu kurar ve enjekte eder. "Control" burada iş mantığının çalışma sırası (C) veya asenkronluk (D) değil, **nesne yaratma/bağlama sorumluluğudur**.
 
 # ioc-2 | Temel
 ## Soru
@@ -177,7 +179,7 @@ Tüm bean'leri otomatik olarak thread-safe (iş parçacığı güvenli) yapar, p
 ## Doğru
 C
 ## Açıklama
-DI'nin özü **gevşek bağlılıktır** (loose coupling): sınıf, iş birlikçisini kendisi yaratmak yerine dışarıdan (constructor/setter) aldığı için somut sınıfa değil **arayüze** bağlanabilir. Bu, üretimde gerçek implementasyonu, testte ise sahte (mock/stub) bir implementasyonu enjekte etmeyi mümkün kılar — test edilebilirlik doğrudan buradan gelir. DI bir performans hilesi (A) değildir, import'ları yok etmez (B) ve bean'leri sihirli biçimde thread-safe yapmaz (D) — singleton bean'de paylaşılan değişken durum hâlâ senin sorumluluğundadır.
+DI'nin özü **gevşek bağlılıktır** (loose coupling): sınıf, iş birlikçisini kendisi yaratmak yerine dışarıdan (constructor/setter) aldığı için somut sınıfa değil **arayüze** bağlanabilir. Bu, üretimde gerçek implementasyonu, testte ise sahte (mock/stub) bir implementasyonu enjekte etmeyi mümkün kılar. Test edilebilirlik doğrudan buradan gelir. DI bir performans hilesi (A) değildir, import'ları yok etmez (B) ve bean'leri sihirli biçimde thread-safe yapmaz (D). Singleton bean'de paylaşılan değişken durum hâlâ senin sorumluluğundadır.
 
 # ioc-3 | Orta
 ## Soru
@@ -197,7 +199,7 @@ Constructor injection döngüsel bağımlılıkları (circular dependency) otoma
 ## Doğru
 A
 ## Açıklama
-Constructor injection'ın üç somut üstünlüğü vardır: (1) bağımlılık alanı `final` olabilir — **değişmezlik** (immutability) ve yayınlama güvenliği; (2) zorunlu bağımlılık **yapıcıda** verildiği için nesne asla yarı-kurulmuş halde var olamaz — NPE riski erkene, kurulum anına çekilir; (3) nesne salt `new Service(mockRepo)` ile, **container olmadan** kurulabilir → birim testi kolaylaşır. Field injection'da alan `final` olamaz ve test için ya reflection ya da container gerekir. Field injection yasak değildir (C yanlış); sadece önerilmez. Döngüsel bağımlılığı constructor injection çözmez, aksine erken teşhis eder (D yanlış).
+Constructor injection'ın üç somut üstünlüğü vardır: (1) bağımlılık alanı `final` olabilir, bu da **değişmezlik** (immutability) ve yayınlama güvenliği sağlar; (2) zorunlu bağımlılık **yapıcıda** verildiği için nesne asla yarı-kurulmuş halde var olamaz, NPE riski erkene, kurulum anına çekilir; (3) nesne salt `new Service(mockRepo)` ile, **container olmadan** kurulabilir → birim testi kolaylaşır. Field injection'da alan `final` olamaz ve test için ya reflection ya da container gerekir. Field injection yasak değildir (C yanlış); sadece önerilmez. Döngüsel bağımlılığı constructor injection çözmez, aksine erken teşhis eder (D yanlış).
 
 # ioc-4 | Orta
 ## Soru
@@ -226,7 +228,7 @@ Testte `new SiparisServisi()` ile kurulan nesnede `stokRepo` `null` kalır
 ## Doğru
 D
 ## Açıklama
-Field injection'da bağımlılığı dışarıdan verecek bir **giriş noktası yoktur** (yapıcı parametresi veya setter). Alanı yalnız container reflection ile doldurur. Birim testinde `new SiparisServisi()` dediğinde `stokRepo` **null** kalır ve testte sahte bir repo koyabilmek için ya Spring container'ı ayağa kaldırman ya da `ReflectionTestUtils`/reflection ile alanı zorla enjekte etmen gerekir — ikisi de kırılgan ve ağırdır. Constructor injection'da ise `new SiparisServisi(mockRepo)` yeterlidir. A ve C konudan bağımsız yanlışlar; B ise field injection'ın `final` olamama gerçeğiyle çelişir.
+Field injection'da bağımlılığı dışarıdan verecek bir **giriş noktası yoktur** (yapıcı parametresi veya setter). Alanı yalnız container reflection ile doldurur. Birim testinde `new SiparisServisi()` dediğinde `stokRepo` **null** kalır ve testte sahte bir repo koyabilmek için ya Spring container'ı ayağa kaldırman ya da `ReflectionTestUtils`/reflection ile alanı zorla enjekte etmen gerekir. İkisi de kırılgan ve ağırdır. Constructor injection'da ise `new SiparisServisi(mockRepo)` yeterlidir. A ve C konudan bağımsız yanlışlar; B ise field injection'ın `final` olamama gerçeğiyle çelişir.
 
 # ioc-5 | İleri
 ## Soru
@@ -276,4 +278,4 @@ Bu yapı yalnız XML yapılandırmayla çalışır; component scan ile bulunan b
 ## Doğru
 A
 ## Açıklama
-Spring 4.3'ten beri bir bean sınıfının **tek bir yapıcısı** varsa, o yapıcıda `@Autowired` yazmak **gereksizdir** — Spring onu tek aday olduğu için otomatik enjeksiyon noktası kabul eder. Bu, modern (Boot 3.x/4) constructor injection kodunu daha temiz yapar: `final` alan + tek yapıcı + `@Autowired` yok. Birden çok yapıcı olsaydı Spring hangisini kullanacağını bilemez, o zaman birini `@Autowired` ile işaretlemen gerekirdi. `final` alan burada sorun değil, tam tersine amaçtır (C yanlış). Parametresiz yapıcı gerekmez (B yanlış), yapı anotasyon bağlamında da çalışır (D yanlış).
+Spring 4.3'ten beri bir bean sınıfının **tek bir yapıcısı** varsa, o yapıcıda `@Autowired` yazmak **gereksizdir**, çünkü Spring onu tek aday olduğu için otomatik enjeksiyon noktası kabul eder. Bu, modern (Boot 3.x/4) constructor injection kodunu daha temiz yapar: `final` alan + tek yapıcı + `@Autowired` yok. Birden çok yapıcı olsaydı Spring hangisini kullanacağını bilemez, o zaman birini `@Autowired` ile işaretlemen gerekirdi. `final` alan burada sorun değil, tam tersine amaçtır (C yanlış). Parametresiz yapıcı gerekmez (B yanlış), yapı anotasyon bağlamında da çalışır (D yanlış).

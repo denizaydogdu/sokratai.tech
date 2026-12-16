@@ -25,7 +25,7 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 - **Yoklama (probe)**: Kubernetes'in belirli aralıklarla "iyi misin?" diye çağırdığı adres.
 - **Pod**: Kubernetes'te uygulamanın çalıştığı en küçük dağıtım birimi.
 
-`spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi uçlar **tanımlanır**. Dikkat: tanımlanmak ile dışarı açılmak aynı şey değildir — HTTP üzerinden varsayılan olarak yalnız `/actuator/health` erişilebilir, gerisi `management.endpoints.web.exposure.include` ile açılır. `/actuator/prometheus` ise ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Actuator derlemeyle, veritabanı migrasyonuyla (o Flyway/Liquibase işidir) veya kod formatlamayla ilgilenmez; işi **çalışma anıdır**.
+`spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi uçlar **tanımlanır**. Dikkat: tanımlanmak ile dışarı açılmak aynı şey değildir: HTTP üzerinden varsayılan olarak yalnız `/actuator/health` erişilebilir, gerisi `management.endpoints.web.exposure.include` ile açılır. `/actuator/prometheus` ise ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Actuator derlemeyle, veritabanı migrasyonuyla (o Flyway/Liquibase işidir) veya kod formatlamayla ilgilenmez; işi **çalışma anıdır**.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Actuator health probe ve Micrometer OpenTelemetry gözlemlenebilirlik akışı">
@@ -60,7 +60,7 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 
 **1. Sağlık iki farklı soruyu ayırır.** Biri **ayakta mı** denetimi (liveness), öteki **hazır mı** denetimidir (readiness).
 
-`/actuator/health/liveness` "uygulama takıldı/öldü mü?" sorusunu yanıtlar. Başarısız olursa Kubernetes pod'u **öldürüp yeniden başlatır**; kalıcı kilitlenmeden kurtulma yolu budur. `/actuator/health/readiness` ise "bu pod şu an istek almaya hazır mı?" sorusunu yanıtlar. Başarısız olursa Kubernetes pod'u **öldürmez**; yalnızca Service'in yük dengeleme havuzundan geçici olarak çıkarır ve hazır olunca geri alır. İkisi de veri toplamaz, sadece durum bildirir. Bu ayrımı karıştırmak — hazır mı denetimini ayakta mı denetimi gibi ele almak — geçici bir bağımlılık kesintisini kalıcı yeniden başlatma döngüsüne çevirir.
+`/actuator/health/liveness` "uygulama takıldı/öldü mü?" sorusunu yanıtlar. Başarısız olursa Kubernetes pod'u **öldürüp yeniden başlatır**; kalıcı kilitlenmeden kurtulma yolu budur. `/actuator/health/readiness` ise "bu pod şu an istek almaya hazır mı?" sorusunu yanıtlar. Başarısız olursa Kubernetes pod'u **öldürmez**; yalnızca Service'in yük dengeleme havuzundan geçici olarak çıkarır ve hazır olunca geri alır. İkisi de veri toplamaz, sadece durum bildirir. Bu ayrımı karıştırmak (hazır mı denetimini ayakta mı denetimi gibi ele almak) geçici bir bağımlılık kesintisini kalıcı yeniden başlatma döngüsüne çevirir.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Liveness başarısızlığı podu yeniden başlatır, readiness başarısızlığı yalnız trafiği keser">
@@ -83,7 +83,7 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 </svg>
 ```
 
-**2. Metrikler Micrometer üzerinden akar.** Micrometer, metrikler için bir **cephedir** (facade) — SLF4J loglama için ne yapıyorsa Micrometer metrikler için onu yapar. Uygulama kodu satıcıdan bağımsız `Counter`/`Timer`/`Gauge` üretir; altta bir veya daha fazla **kayıt** (registry) bunları Prometheus, OTLP, Datadog veya CloudWatch formatına yazar. Böylece izleme arka ucunu değiştirmek kod değil, bağımlılık/konfigürasyon meselesidir. Micrometer'ın kendisi bir izleme **sunucusu değildir** (depolamayı arka uç yapar), yalnız JVM metrikleriyle sınırlı değildir ve bir loglama kütüphanesi de değildir. Actuator, JVM ve HTTP metriklerini otomatik olarak Micrometer üzerinden yayınlar.
+**2. Metrikler Micrometer üzerinden akar.** Micrometer, metrikler için bir **cephedir** (facade): SLF4J loglama için ne yapıyorsa Micrometer metrikler için onu yapar. Uygulama kodu satıcıdan bağımsız `Counter`/`Timer`/`Gauge` üretir; altta bir veya daha fazla **kayıt** (registry) bunları Prometheus, OTLP, Datadog veya CloudWatch formatına yazar. Böylece izleme arka ucunu değiştirmek kod değil, bağımlılık/konfigürasyon meselesidir. Micrometer'ın kendisi bir izleme **sunucusu değildir** (depolamayı arka uç yapar), yalnız JVM metrikleriyle sınırlı değildir ve bir loglama kütüphanesi de değildir. Actuator, JVM ve HTTP metriklerini otomatik olarak Micrometer üzerinden yayınlar.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Micrometer tek metrik cephesi altında Prometheus OTLP Datadog gibi kayıtlara yazar">
@@ -114,13 +114,13 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 </svg>
 ```
 
-**3. Dağıtık izleme el değiştirdi.** Eski **Spring Cloud Sleuth ÖLDÜ** — Spring Boot 3 ile kullanımdan kaldırıldı ve bakımı bırakıldı. Yerini `micrometer-tracing` aldı: `micrometer-tracing-bridge-otel` (OpenTelemetry köprüsü) veya `micrometer-tracing-bridge-brave` eklenir; trace/span'lar otomatik üretilir, MDC'ye `traceId`/`spanId` konur ve OTLP ile bir arka uca (Tempo, Jaeger, ticari APM) gönderilir. Destek kaldırılmamıştır, harici agent şart değildir ve izleme hem MVC hem WebFlux yığınında çalışır. **OTel köprüsü** endüstri standardı olduğu ve satıcı kilidini azalttığı için tercih edilir; eski Sleuth'a sürüm sabitleyip (pin) devam etmek yalnız teknik borç ve güvenlik riski biriktirir.
+**3. Dağıtık izleme el değiştirdi.** Eski **Spring Cloud Sleuth ÖLDÜ**: Spring Boot 3 ile kullanımdan kaldırıldı ve bakımı bırakıldı. Yerini `micrometer-tracing` aldı: `micrometer-tracing-bridge-otel` (OpenTelemetry köprüsü) veya `micrometer-tracing-bridge-brave` eklenir; trace/span'lar otomatik üretilir, MDC'ye `traceId`/`spanId` konur ve OTLP ile bir arka uca (Tempo, Jaeger, ticari APM) gönderilir. Destek kaldırılmamıştır, harici agent şart değildir ve izleme hem MVC hem WebFlux yığınında çalışır. **OTel köprüsü** endüstri standardı olduğu ve satıcı kilidini azalttığı için tercih edilir; eski Sleuth'a sürüm sabitleyip (pin) devam etmek yalnız teknik borç ve güvenlik riski biriktirir.
 
 **4. Kendi uç noktan.** Spring'in yönettiği bir nesneyi (bean) `@Endpoint(id = "...")` ile işaretlersin (yalnız HTTP için `@WebEndpoint`); içine `@ReadOperation` (GET), `@WriteOperation` (POST), `@DeleteOperation` (DELETE) metotları koyarsın. Böyle bir uç nokta Actuator altyapısına **tam katılır**: `exposure` ayarıyla açılıp kapanır, JMX üzerinden de yayınlanır, güvenlik kurallarına tabi olur. Sıradan bir `@RestController`'a `@GetMapping("/actuator/ozel")` yazmak bunların hiçbirine katılmaz; `application.properties`'e tek satır yazmak da yeni bir davranış tanımlamaz (property yalnız var olanı açar/kapar); `web.xml` servlet eşlemesi Boot'un yolu değildir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Liveness (ayakta mı) vs readiness (hazır mı)**: liveness başarısız → pod öldürülür ve **yeniden başlatılır**; readiness başarısız → pod **yaşar**, yalnız yük dengeleyicinin havuzundan çıkarılır. Rolleri ters söylemek klasik tuzaktır.
+- **Liveness (ayakta mı) vs readiness (hazır mı)**: liveness başarısız → pod öldürülür ve **yeniden başlatılır**; readiness başarısız → pod **yaşar**, yalnız yük dengeleyicinin havuzundan çıkarılır. Rolleri ters çevirmek klasik tuzaktır.
 - **Micrometer nedir?** Metrik **cephesi**; sunucu değil, kod satıcıdan bağımsız kalır.
 - **Sleuth nerede?** Öldü; `micrometer-tracing` + OTel/Brave köprüsü.
 - **Hassas uçlar varsayılan KAPALIDIR**: HTTP üzerinden varsayılan olarak yalnız `/actuator/health` açıktır. `env`, `beans`, `configprops`, `heapdump`, `threaddump` kapalıdır. Açmak için `management.endpoints.web.exposure.include=health,info,prometheus` gibi bir **liste** verilir; `include=*` hassas uçların tamamını da açar.
@@ -129,7 +129,7 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 
 ### Tek cümlede
 
-Actuator, çalışan uygulamanın sağlığını (liveness/readiness ayrımıyla), metriklerini (Micrometer cephesi üzerinden) ve izlerini (Sleuth değil, Micrometer Tracing + OpenTelemetry) standart uç noktalardan açar — ve bu uçlar hassas olduğu için varsayılan olarak kapalıdır.
+Actuator, çalışan uygulamanın sağlığını (liveness/readiness ayrımıyla), metriklerini (Micrometer cephesi üzerinden) ve izlerini (Sleuth değil, Micrometer Tracing + OpenTelemetry) standart uç noktalardan açar. Bu uçlar hassas olduğu için varsayılan olarak kapalıdır.
 
 # act-1 | Temel
 ## Soru
@@ -149,7 +149,7 @@ Kod formatlama kurallarını zorunlu kılıp ihlal olunca build'i kırar
 ## Doğru
 D
 ## Açıklama
-**Spring Boot Actuator**, çalışan bir uygulamaya üretim düzeyinde **gözlemlenebilirlik ve yönetim uç noktaları** ekler. `spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi HTTP uç noktaları **tanımlanır** — ama HTTP'den varsayılan olarak yalnız `/actuator/health` açıktır, gerisi açıkça açılmalıdır; `/actuator/prometheus` ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Amaç, uygulamanın iç durumunu (bellek, veritabanı bağlantısı, thread'ler, özel metrikler) dışarıya standart biçimde açmaktır; böylece izleme sistemleri, yük dengeleyiciler ve Kubernetes uygulamanın durumunu sorgulayabilir. Derleme, migrasyon veya formatlama Actuator'ın konusu değildir.
+**Spring Boot Actuator**, çalışan bir uygulamaya üretim düzeyinde **gözlemlenebilirlik ve yönetim uç noktaları** ekler. `spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi HTTP uç noktaları **tanımlanır**. Ama HTTP'den varsayılan olarak yalnız `/actuator/health` açıktır, gerisi açıkça açılmalıdır; `/actuator/prometheus` ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Amaç, uygulamanın iç durumunu (bellek, veritabanı bağlantısı, thread'ler, özel metrikler) dışarıya standart biçimde açmaktır; böylece izleme sistemleri, yük dengeleyiciler ve Kubernetes uygulamanın durumunu sorgulayabilir. Derleme, migrasyon veya formatlama Actuator'ın konusu değildir.
 
 # act-2 | Temel
 ## Soru
@@ -169,14 +169,14 @@ Readiness başarısız olunca pod öldürülür, liveness ise yalnız trafiği y
 ## Doğru
 B
 ## Açıklama
-**Liveness probe** "uygulama takıldı/öldü mü?" sorusuna bakar. Başarısız olursa Kubernetes pod'u **öldürüp yeniden başlatır** — kalıcı bir kilitlenmeden kurtulmanın yolu. **Readiness probe** ise "bu pod şu an istek almaya hazır mı?" sorusuna bakar. Başarısız olursa Kubernetes pod'u **öldürmez**, yalnızca Service'in yük dengeleme havuzundan geçici olarak **çıkarır** (trafik göndermeyi keser); pod hazır olunca geri alır. Spring Boot bunları `/actuator/health/liveness` ve `/actuator/health/readiness` gruplarıyla açar. Bu ayrımı karıştırmak (readiness'i liveness gibi ele almak) geçici bir bağımlılık kesintisini gereksiz restart döngülerine çevirir.
+**Liveness probe** "uygulama takıldı/öldü mü?" sorusuna bakar. Başarısız olursa Kubernetes pod'u **öldürüp yeniden başlatır**; kalıcı bir kilitlenmeden kurtulmanın yolu budur. **Readiness probe** ise "bu pod şu an istek almaya hazır mı?" sorusuna bakar. Başarısız olursa Kubernetes pod'u **öldürmez**, yalnızca Service'in yük dengeleme havuzundan geçici olarak **çıkarır** (trafik göndermeyi keser); pod hazır olunca geri alır. Spring Boot bunları `/actuator/health/liveness` ve `/actuator/health/readiness` gruplarıyla açar. Bu ayrımı karıştırmak (readiness'i liveness gibi ele almak) geçici bir bağımlılık kesintisini gereksiz restart döngülerine çevirir.
 
 # act-3 | Orta
 ## Soru
 Micrometer'ın Spring Boot metriklerindeki rolü en iyi nasıl tanımlanır?
 ## A
 Metrik üretimini satıcıdan bağımsız kılan bir cephe katmanıdır
-🤖 Doğru: Micrometer, SLF4J'in loglama için yaptığını metrikler için yapar — soyut cephe.
+🤖 Doğru: Micrometer, SLF4J'in loglama için yaptığını metrikler için yapar: soyut bir cephedir.
 ## B
 Kendi başına bir izleme (monitoring) sunucusudur; ayrıca bir Prometheus kurmaya gerek kalmaz
 🤖 Micrometer sunucu değildir; metriği toplar ve bir arka uca aktarır, depolamayı arka uç yapar.
@@ -189,7 +189,7 @@ Logları yapılandırılmış JSON'a çeviren bir loglama kütüphanesidir
 ## Doğru
 A
 ## Açıklama
-**Micrometer**, metrikler için bir **cephe/soyutlama katmanıdır** — tıpkı SLF4J'in loglama için yaptığı gibi. Uygulama kodu satıcıdan bağımsız API ile metrik üretir: `Counter` (artan sayaç), `Timer` (süre/gecikme), `Gauge` (anlık değer), `DistributionSummary` (dağılım). Altta bir veya daha fazla **kayıt** (registry) bu metrikleri belirli bir sistemin formatına yazar: Prometheus, OTLP, Datadog, CloudWatch. Böylece izleme arka ucunu değiştirmek uygulama kodunu değiştirmeden, yalnızca bağımlılık/konfigürasyon değişimiyle mümkün olur. Spring Boot Actuator, JVM ve HTTP metriklerini otomatik olarak Micrometer üzerinden yayınlar.
+**Micrometer**, metrikler için bir **cephe/soyutlama katmanıdır**, tıpkı SLF4J'in loglama için yaptığı gibi. Uygulama kodu satıcıdan bağımsız API ile metrik üretir: `Counter` (artan sayaç), `Timer` (süre/gecikme), `Gauge` (anlık değer), `DistributionSummary` (dağılım). Altta bir veya daha fazla **kayıt** (registry) bu metrikleri belirli bir sistemin formatına yazar: Prometheus, OTLP, Datadog, CloudWatch. Böylece izleme arka ucunu değiştirmek uygulama kodunu değiştirmeden, yalnızca bağımlılık/konfigürasyon değişimiyle mümkün olur. Spring Boot Actuator, JVM ve HTTP metriklerini otomatik olarak Micrometer üzerinden yayınlar.
 
 # act-4 | Orta
 ## Soru
@@ -262,4 +262,4 @@ Hiçbir risk yok; Actuator uç noktaları salt-okunurdur ve hassas veri döndür
 ## Doğru
 D
 ## Açıklama
-Tüm Actuator uç noktalarını açıp korumasız bırakmak ciddi bir **bilgi ifşası** açığıdır. `/actuator/env` ve `/actuator/configprops` ortam değişkenlerini ve yapılandırma özelliklerini (veritabanı parolaları, API anahtarları dahil, maskeleme yetersizse) gösterebilir. `/actuator/heapdump` tüm JVM heap'ini indirtir — içinde bellekteki token'lar, oturum verileri bulunabilir. `/actuator/threaddump` iç çağrı yığınlarını açar. Doğru yaklaşım: yalnız gerekli uç noktaları açmak (`exposure.include=health,info,prometheus`), `/actuator` altını Spring Security ile kimlik doğrulama/rol arkasına almak, hatta yönetim uç noktalarını ayrı bir porta (`management.server.port`) ve iç ağa taşımak. "Salt-okunur, zararsız" varsayımı (C) tehlikeli bir yanılgıdır.
+Tüm Actuator uç noktalarını açıp korumasız bırakmak ciddi bir **bilgi ifşası** açığıdır. `/actuator/env` ve `/actuator/configprops` ortam değişkenlerini ve yapılandırma özelliklerini (veritabanı parolaları, API anahtarları dahil, maskeleme yetersizse) gösterebilir. `/actuator/heapdump` tüm JVM heap'ini indirtir; içinde bellekteki token'lar, oturum verileri bulunabilir. `/actuator/threaddump` iç çağrı yığınlarını açar. Doğru yaklaşım: yalnız gerekli uç noktaları açmak (`exposure.include=health,info,prometheus`), `/actuator` altını Spring Security ile kimlik doğrulama/rol arkasına almak, hatta yönetim uç noktalarını ayrı bir porta (`management.server.port`) ve iç ağa taşımak. "Salt-okunur, zararsız" varsayımı (C) tehlikeli bir yanılgıdır.

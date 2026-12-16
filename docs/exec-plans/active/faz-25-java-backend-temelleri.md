@@ -26,7 +26,11 @@
 ## Adımlar
 
 - [x] 25.0 ADR-0026 + bu plan; `03-spring-boot` → `content/temeller/03-spring-boot` (`git mv`)
-- [ ] 25.1 Pilot dil dönüşümü: `content/temeller/03-spring-boot` (38 dosya, ~110 bin kelime, ~600 uzun çizgi, 66 "mülakat")
+- [x] 25.1 Pilot dil dönüşümü: `content/temeller/03-spring-boot` (38 dosya, ~110 bin kelime). Sonuç (2026-12-16): 599 uzun
+      çizgi, 37 "Mülakatta ne sorulur?" başlığı ve ~95 mülakat çerçevesi cümlesi ders diline döndü; birkaç küçük teknik düzeltme
+      (71 `@Qualifier`/`@Primary` sırası tutarlı, 86 "şifrelenmiş" → "hash'lenmiş parola", 72 AOP terimi). Doğru şık,
+      soru kimliği ve şık başlığı satırlarında değişiklik yok. Süre: 4 paralel ajan, ~4 dk; insan gözü okuması kullanıcıda.
+      Bilinçli: 92, 93, 94 iki diyagramlı kalır (3 diyagram kuralı `content/kaynaklar/` içindir)
 - [ ] 25.2 Kod: koşulsuz `TemellerRepo` (MulakatRepo ayrıştırıcısıyla `content/temeller/`), JS'siz `/temeller`,
       `/temeller/<alan>`, `/temeller/<alan>/<konu>` sayfaları (çerezsiz, açılışta üretilir), sitemap, `llms.txt`,
       `/dersler` ve uygulamadaki giriş bağlantısı, güvenlik yapılandırması; testler

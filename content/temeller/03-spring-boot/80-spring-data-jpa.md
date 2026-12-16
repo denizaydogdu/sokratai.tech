@@ -15,12 +15,12 @@ Bir kütüphanede her kitabı raftan kendin aramak yerine görevliye "Deniz'in 2
 ### Temel kavramlar
 
 - **Veritabanı ve tablo:** Verinin satır-sütun hâlinde saklandığı yer. Bir satır bir kaydı (bir kullanıcıyı), bir sütun bir özelliği (e-postayı) tutar.
-- **SQL:** Veritabanına sorgu sorma dili — `SELECT * FROM kullanici WHERE aktif = true`.
+- **SQL:** Veritabanına sorgu yazma dili, ör. `SELECT * FROM kullanici WHERE aktif = true`.
 - **ORM (Object-Relational Mapping):** Tablodaki satırla Java nesnesi arasındaki çeviri. `kullanici` tablosunun bir satırı ↔ bir `Kullanici` nesnesi. JPA bu çevirinin Java standardıdır.
 - **Varlık (entity):** Bir tabloya eşlenmiş Java sınıfı; `@Entity` ile işaretlenir.
 - **`EntityManager`:** JPA'nın asıl motoru; varlıkları kaydeder, bulur, siler.
-- **Arayüz (interface):** Java'da "hangi metotlar var" listesini gövdesiz tanımlayan yapı. Gövdeyi normalde bir sınıf yazar — burada **Spring yazar**.
-- **Repository:** Bir varlık tipine ait veri erişim metotlarını toplayan arayüz. `JpaRepository<Kullanici, Long>` genişleten bir arayüz yazmak, `save`, `findById`, `findAll`, `delete` gibi düzinelerce metodu bedavaya getirir — sen hiçbir gövde yazmazsın.
+- **Arayüz (interface):** Java'da "hangi metotlar var" listesini gövdesiz tanımlayan yapı. Gövdeyi normalde bir sınıf yazar; burada **Spring yazar**.
+- **Repository:** Bir varlık tipine ait veri erişim metotlarını toplayan arayüz. `JpaRepository<Kullanici, Long>` genişleten bir arayüz yazmak, `save`, `findById`, `findAll`, `delete` gibi düzinelerce metodu bedavaya getirir. Sen hiçbir gövde yazmazsın.
 - **Vekil nesne (proxy):** Çalışma zamanında üretilen ara nesne. Senin arayüzünü uygular ve çağrıları asıl işi yapan koda yönlendirir.
 - **JPQL:** SQL'e benzeyen ama tablo/sütun yerine **varlık ve alan adlarıyla** yazılan sorgu dili.
 - **Sayfalama (pagination):** Binlerce kaydı tek seferde değil, sayfa sayfa (örn. 20'şer) getirmek.
@@ -60,17 +60,17 @@ List<Kullanici> findByAktifTrueAndYasGreaterThanOrderByYasDesc(int yas);
 // YasGreaterThan → yas > ? | OrderByYasDesc → ORDER BY yas DESC
 ```
 
-  Üretilen SQL koşulu ve sıralamayı **veritabanında** uygular; hiçbir şey Java belleğine çekilip elle filtrelenmez. `And` gerçek bir bağlaçtır, yok sayılmaz; ad uzunluğu geçerliliği bozmaz — ama ad uzadıkça okunabilirlik düşer, o noktada `@Query`'ye geçilir.
+  Üretilen SQL koşulu ve sıralamayı **veritabanında** uygular; hiçbir şey Java belleğine çekilip elle filtrelenmez. `And` gerçek bir bağlaçtır, yok sayılmaz; ad uzunluğu geçerliliği bozmaz. Ama ad uzadıkça okunabilirlik düşer, o noktada `@Query`'ye geçilir.
 
-- **`@Query`**: JPQL (varlık/alan adlarıyla) veya `nativeQuery = true` ile ham SQL (tablo/sütun adlarıyla — bu yüzden veritabanı değişikliklerine daha kırılgandır). Karmaşık sorgular, JOIN'ler ve veritabanına özgü fonksiyonlar için. Veri değiştiren (`UPDATE`/`DELETE`) bir `@Query` metoduna **`@Modifying`** konur ve genelde bir `@Transactional` sınırı gerekir. `Page` döndüren **native** sorguda Spring ham SQL'i "anlamadığından" sayım (count) sorgusunu güvenilir türetemez; `@Query(value = ..., countQuery = "SELECT count(*) FROM ...", nativeQuery = true)` ile **elle** verilir. Native sorgu `Pageable` ile pekâlâ kullanılır; `LIMIT`/`OFFSET` kısmını Spring ekler. Bağlı parametre kullanıldığında native olmak ekstra bir güvenlik de getirmez — JPQL de aynı ölçüde korumalıdır.
+- **`@Query`**: JPQL (varlık/alan adlarıyla) veya `nativeQuery = true` ile ham SQL (tablo/sütun adlarıyla yazıldığı için veritabanı değişikliklerine daha kırılgandır). Karmaşık sorgular, JOIN'ler ve veritabanına özgü fonksiyonlar için. Veri değiştiren (`UPDATE`/`DELETE`) bir `@Query` metoduna **`@Modifying`** konur ve genelde bir `@Transactional` sınırı gerekir. `Page` döndüren **native** sorguda Spring ham SQL'i "anlamadığından" sayım (count) sorgusunu güvenilir türetemez; `@Query(value = ..., countQuery = "SELECT count(*) FROM ...", nativeQuery = true)` ile **elle** verilir. Native sorgu `Pageable` ile pekâlâ kullanılır; `LIMIT`/`OFFSET` kısmını Spring ekler. Bağlı parametre kullanıldığında native olmak ekstra bir güvenlik de getirmez; JPQL de aynı ölçüde korumalıdır.
 
 - **`Specification` / Querydsl**: koşulların çalışma-zamanında birleştirildiği dinamik filtreler için.
 
-Pratik kural: basit koşullar için türetilmiş metot, karmaşık okuma için `@Query`, çok değişkenli dinamik filtre için `Specification`. Sayfalama, sıralama ve projeksiyon üçünde de kullanılabilir — ve kıdemli geliştirici mülakatında asıl fark bu ayrıntılarda çıkar.
+Pratik kural: basit koşullar için türetilmiş metot, karmaşık okuma için `@Query`, çok değişkenli dinamik filtre için `Specification`. Sayfalama, sıralama ve projeksiyon üçünde de kullanılabilir. Asıl ayırt edici nokta bu ayrıntılardadır.
 
 Sayfalamada dönüş tipi seçimi de bir performans kararıdır. **`Page<T>`** iki sorgu çalıştırır: (1) sayfa verisi (`LIMIT`/`OFFSET`) ve (2) toplam eleman sayısı için bir **sayım (count) sorgusu**. Böylece toplam kayıt ve toplam sayfa sayısını bilir; ama büyük tabloda bu sayım pahalıdır.
 
-**`Slice<T>`** sayım sorgusu **atmaz**; istenen boyuttan bir kayıt fazla çekerek yalnız "sonraki sayfa var mı" (`hasNext`) bilgisini üretir — sonsuz kaydırma (infinite scroll) için idealdir. `Slice` de sonuçları sayfa sayfa çeker (hepsini belleğe almaz), `Sort`'u destekler ve önbellekle bir ilgisi yoktur; tek farkı atlanan sayım sorgusudur. Toplam sayfa sayısı gerekmiyorsa `Slice` seçmek doğrudan bir sorgu tasarrufudur.
+**`Slice<T>`** sayım sorgusu **atmaz**; istenen boyuttan bir kayıt fazla çekerek yalnız "sonraki sayfa var mı" (`hasNext`) bilgisini üretir. Sonsuz kaydırma (infinite scroll) için idealdir. `Slice` de sonuçları sayfa sayfa çeker (hepsini belleğe almaz), `Sort`'u destekler ve önbellekle bir ilgisi yoktur; tek farkı atlanan sayım sorgusudur. Toplam sayfa sayısı gerekmiyorsa `Slice` seçmek doğrudan bir sorgu tasarrufudur.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Türetilmiş sorgu metot adının parçalara ayrıştırılması">
@@ -117,15 +117,17 @@ Sayfalamada dönüş tipi seçimi de bir performans kararıdır. **`Page<T>`** i
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **Gövdesiz arayüz nasıl çalışıyor?** Spring açılışta arayüz için bir proxy üretir ve çağrıyı `SimpleJpaRepository` üzerinden `EntityManager`'a delege eder. Implementasyon sınıfı yazmak, `@Query` koymak veya bir SQL eşleme dosyası tutmak gerekmez.
 - **Türetilmiş metot ne üretir?** Ad dilbilgisine göre ayrıştırılır; koşul ve sıralama **SQL'e** çevrilip veritabanında uygulanır, Java'da elle filtreleme yapılmaz.
 - **`@Modifying` ne zaman?** `UPDATE`/`DELETE` yapan bir `@Query` metodunda zorunludur; yanında bir `@Transactional` sınırı gerekir.
 - **Native + `Page` tuzağı.** Sayım sorgusu güvenilir türetilemez; `countQuery` elle verilir. `LIMIT`/`OFFSET`'i Spring ekler, native olmak güvenlik avantajı sağlamaz.
 - **`Page` mi `Slice` mı?** `Page` ek `count` sorgusu çalıştırır ve toplam sayfayı bilir; `Slice` bu pahalı sayımı atlar, yalnız `hasNext` taşır.
-- **Kapalı mı açık mı projeksiyon?** Arayüz tabanlı **kapalı** (closed) projeksiyon yalnız getter içerir; Spring hangi alanların istendiğini bildiği için `SELECT ad, email` gibi **daraltılmış** bir sorgu üretebilir. `@Value("#{target.ad + ' ' + target.email}")` gibi SpEL ifadesi içeren **açık** (open) projeksiyonda ise gereken alanlar statik olarak bilinemez: Spring **varlığın tamamını çeker** ve ifadeyi bellekte değerlendirir — SpEL veritabanında değil bellekte çalışır. Yani tercih mümkün olduğunca kapalı projeksiyondur; projeksiyon `SELECT *`'a mahkûm değildir ve `LazyInitializationException` fırlatmaz.
-- **Denetim alanları neden `null`?** `@CreatedDate` / `@LastModifiedDate` **iki parçanın** birlikte kurulmasını ister: bir konfigürasyon sınıfında `@EnableJpaAuditing` ve varlıkta `@EntityListeners(AuditingEntityListener.class)` (ya da ortak bir `@MappedSuperclass` temel sınıf üzerinden). Bu dinleyici `persist`/`update` yaşam döngüsü olaylarını yakalayıp alanları doldurur; biri eksikse alanlar **sessizce** `null` kalır. Denetim sorgu türüne, `@Version` alanına veya alan tipine bağlı değildir (`Instant`, `LocalDateTime`, `Date` desteklenir); kullanıcı bilgisini doldurmak için ayrıca bir `AuditorAware` nesnesi (bean — Spring'in üretip yönettiği nesne) tanımlanır.
+- **Kapalı mı açık mı projeksiyon?** Arayüz tabanlı **kapalı** (closed) projeksiyon yalnız getter içerir; Spring hangi alanların istendiğini bildiği için `SELECT ad, email` gibi **daraltılmış** bir sorgu üretebilir. `@Value("#{target.ad + ' ' + target.email}")` gibi SpEL ifadesi içeren **açık** (open) projeksiyonda ise gereken alanlar statik olarak bilinemez: Spring **varlığın tamamını çeker** ve ifadeyi bellekte değerlendirir; SpEL veritabanında değil bellekte çalışır. Yani tercih mümkün olduğunca kapalı projeksiyondur; projeksiyon `SELECT *`'a mahkûm değildir ve `LazyInitializationException` fırlatmaz.
+- **Denetim alanları neden `null`?** `@CreatedDate` / `@LastModifiedDate` **iki parçanın** birlikte kurulmasını ister: bir konfigürasyon sınıfında `@EnableJpaAuditing` ve varlıkta `@EntityListeners(AuditingEntityListener.class)` (ya da ortak bir `@MappedSuperclass` temel sınıf üzerinden). Bu dinleyici `persist`/`update` yaşam döngüsü olaylarını yakalayıp alanları doldurur; biri eksikse alanlar **sessizce** `null` kalır. Denetim sorgu türüne, `@Version` alanına veya alan tipine bağlı değildir (`Instant`, `LocalDateTime`, `Date` desteklenir); kullanıcı bilgisini doldurmak için ayrıca bir `AuditorAware` nesnesi (bean: Spring'in üretip yönettiği nesne) tanımlanır.
 
 ### Tek cümlede
 
@@ -149,7 +151,7 @@ Metot adı bir SQL dosyasında aranır; bulunamazsa uygulama açılışta çöke
 ## Doğru
 C
 ## Açıklama
-Spring Data JPA'nın çekirdek fikri: **repository arayüzünü sen tanımlarsın, implementasyonu framework üretir.** Uygulama açılışında Spring, `JpaRepository`'yi genişleten her arayüz için bir **proxy** (JDK dynamic proxy) oluşturur; bu proxy `findById`, `save` gibi standart metotları `SimpleJpaRepository` üzerinden `EntityManager`'a delege eder. Türetilmiş metotları ise metot adından ürettiği sorguya bağlar. Bu yüzden ne bir implementasyon sınıfı (A) ne de bir SQL eşleme dosyası (D) gerekir; `@Query` de zorunlu değildir (B) — yalnız ad dilbilgisinin yetmediği yerlerde devreye girer.
+Spring Data JPA'nın çekirdek fikri: **repository arayüzünü sen tanımlarsın, implementasyonu framework üretir.** Uygulama açılışında Spring, `JpaRepository`'yi genişleten her arayüz için bir **proxy** (JDK dynamic proxy) oluşturur; bu proxy `findById`, `save` gibi standart metotları `SimpleJpaRepository` üzerinden `EntityManager`'a delege eder. Türetilmiş metotları ise metot adından ürettiği sorguya bağlar. Bu yüzden ne bir implementasyon sınıfı (A) ne de bir SQL eşleme dosyası (D) gerekir; `@Query` de zorunlu değildir (B); yalnız ad dilbilgisinin yetmediği yerlerde devreye girer.
 
 # sdjpa-2 | Temel
 ## Soru
@@ -173,7 +175,7 @@ Derleme hatası verir; metot adı çok uzun olduğu için ayrıştırıcı redde
 ## Doğru
 B
 ## Açıklama
-Türetilmiş sorgu metotları belirli bir **dilbilgisiyle** ayrıştırılır: `findBy` sonrası gelen özellik adları koşula, `OrderBy...` son eki sıralamaya çevrilir. Burada `AktifTrue` → `aktif = true`, `And` → mantıksal VE, `YasGreaterThan` → `yas > :yas`, `OrderByYasDesc` → `ORDER BY yas DESC`. Üretilen SQL koşulu ve sıralamayı **veritabanında** uygular; hiçbir şey Java belleğine çekilip elle filtrelenmez (A). `And` gerçek bir bağlaçtır (C), ad uzunluğu geçerliliği bozmaz (D). Not: ad çok uzayınca okunabilirlik düşer — bu noktada `@Query` tercih edilir.
+Türetilmiş sorgu metotları belirli bir **dilbilgisiyle** ayrıştırılır: `findBy` sonrası gelen özellik adları koşula, `OrderBy...` son eki sıralamaya çevrilir. Burada `AktifTrue` → `aktif = true`, `And` → mantıksal VE, `YasGreaterThan` → `yas > :yas`, `OrderByYasDesc` → `ORDER BY yas DESC`. Üretilen SQL koşulu ve sıralamayı **veritabanında** uygular; hiçbir şey Java belleğine çekilip elle filtrelenmez (A). `And` gerçek bir bağlaçtır (C), ad uzunluğu geçerliliği bozmaz (D). Not: ad çok uzayınca okunabilirlik düşer; bu noktada `@Query` tercih edilir.
 
 # sdjpa-3 | Orta
 ## Soru
@@ -200,7 +202,7 @@ JPQL'de Spring, `Page` için gereken **sayım (count) sorgusunu** otomatik türe
 Bir listeleme ekranında binlerce kayıt var. `Page<Urun>` yerine `Slice<Urun>` döndürmenin temel performans avantajı nedir?
 ## A
 Toplam sayı için ek `count` sorgusu ÇALIŞTIRMAZ; yalnız `hasNext` bilgisini taşır.
-🤖 Doğru: Page count sorgusu koşturur, Slice koşturmaz — pahalı sayımı atlar.
+🤖 Doğru: Page count sorgusu koşturur, Slice koşturmaz; pahalı sayımı atlar.
 ## B
 Tüm sonuçları tek seferde belleğe yükleyip sayfaları oradan verdiği için daha hızlıdır.
 🤖 Tam tersi; Slice de sayfa sayfa çeker, hepsini belleğe almaz.
@@ -213,7 +215,7 @@ Sonuçları veritabanı yerine ikinci seviye önbellekten (cache) okuduğu için
 ## Doğru
 A
 ## Açıklama
-`Page<T>` iki sorgu çalıştırır: (1) sayfa verisi (`LIMIT/OFFSET`) ve (2) **toplam eleman sayısı** için bir `count` sorgusu — böylece toplam sayfa sayısını bilir. Büyük tablolarda bu `count` sorgusu pahalıdır. `Slice<T>` toplam sayıyı **bilmez**; yalnız "sonraki sayfa var mı?" (`hasNext`) bilgisini, istenen boyuttan bir fazla kayıt çekerek anlar. Sonsuz kaydırma (infinite scroll) gibi "toplam sayfa" gerekmeyen arayüzlerde `Slice` ile pahalı `count` sorgusunu atlarsın. Slice her şeyi belleğe almaz (B), önbellekle ilgisi yoktur (C) ve `Sort`'u destekler (D).
+`Page<T>` iki sorgu çalıştırır: (1) sayfa verisi (`LIMIT/OFFSET`) ve (2) **toplam eleman sayısı** için bir `count` sorgusu. Böylece toplam sayfa sayısını bilir. Büyük tablolarda bu `count` sorgusu pahalıdır. `Slice<T>` toplam sayıyı **bilmez**; yalnız "sonraki sayfa var mı?" (`hasNext`) bilgisini, istenen boyuttan bir fazla kayıt çekerek anlar. Sonsuz kaydırma (infinite scroll) gibi "toplam sayfa" gerekmeyen arayüzlerde `Slice` ile pahalı `count` sorgusunu atlarsın. Slice her şeyi belleğe almaz (B), önbellekle ilgisi yoktur (C) ve `Sort`'u destekler (D).
 
 # sdjpa-5 | İleri
 ## Soru
@@ -233,7 +235,7 @@ Kapalı projeksiyon `LazyInitializationException` fırlatır; bu yüzden her zam
 ## Doğru
 B
 ## Açıklama
-**Kapalı projeksiyon** (yalnız getter'ları olan, SpEL içermeyen bir arayüz) Spring'e hangi alanların gerektiğini net söyler; Spring `SELECT ad, email` gibi **daraltılmış** bir sorgu üretebilir — daha az veri, daha hızlı. **Açık projeksiyon** ise `@Value("#{target.ad + ' ' + target.email}")` gibi SpEL ifadeleri içerir; Spring hangi alanların kullanılacağını statik olarak bilemez, bu yüzden **tüm varlığı çeker** ve ifadeyi bellekte (target üzerinde) değerlendirir. Yani senior tercih: mümkün olduğunca **kapalı** projeksiyon kullan. SpEL veritabanında değil bellekte çalışır (C), projeksiyon `SELECT *`'a mahkûm değildir (A) ve istisna fırlatmaz (D).
+**Kapalı projeksiyon** (yalnız getter'ları olan, SpEL içermeyen bir arayüz) Spring'e hangi alanların gerektiğini net söyler; Spring `SELECT ad, email` gibi **daraltılmış** bir sorgu üretebilir: daha az veri, daha hızlı. **Açık projeksiyon** ise `@Value("#{target.ad + ' ' + target.email}")` gibi SpEL ifadeleri içerir; Spring hangi alanların kullanılacağını statik olarak bilemez, bu yüzden **tüm varlığı çeker** ve ifadeyi bellekte (target üzerinde) değerlendirir. Yani doğru tercih: mümkün olduğunca **kapalı** projeksiyon kullan. SpEL veritabanında değil bellekte çalışır (C), projeksiyon `SELECT *`'a mahkûm değildir (A) ve istisna fırlatmaz (D).
 
 # sdjpa-6 | İleri
 ## Soru
@@ -253,4 +255,4 @@ Alan tipi `Instant` olduğu için dolmaz; denetim yalnız `java.util.Date` ile �
 ## Doğru
 C
 ## Açıklama
-Spring Data JPA denetimi (auditing) **iki parçanın** birlikte kurulmasını gerektirir: (1) bir konfigürasyon sınıfında `@EnableJpaAuditing` ve (2) denetlenecek varlıkta `@EntityListeners(AuditingEntityListener.class)` (veya bir ortak temel sınıf/`@MappedSuperclass` üzerinden). Bu dinleyici, `persist`/`update` yaşam döngüsü olaylarını yakalayıp `@CreatedDate`/`@LastModifiedDate` alanlarını doldurur. İkisinden biri eksikse alanlar sessizce `null` kalır — sık düşülen tuzak budur. Denetim, sorgu türüne (A), `@Version` varlığına (B) veya alan tipine (D — `Instant`/`LocalDateTime`/`Date` desteklenir) bağlı değildir; kullanıcı bilgisi için ayrıca bir `AuditorAware` bean'i tanımlanır.
+Spring Data JPA denetimi (auditing) **iki parçanın** birlikte kurulmasını gerektirir: (1) bir konfigürasyon sınıfında `@EnableJpaAuditing` ve (2) denetlenecek varlıkta `@EntityListeners(AuditingEntityListener.class)` (veya bir ortak temel sınıf/`@MappedSuperclass` üzerinden). Bu dinleyici, `persist`/`update` yaşam döngüsü olaylarını yakalayıp `@CreatedDate`/`@LastModifiedDate` alanlarını doldurur. İkisinden biri eksikse alanlar sessizce `null` kalır. Sık düşülen tuzak budur. Denetim, sorgu türüne (A), `@Version` varlığına (B) veya alan tipine (D; `Instant`/`LocalDateTime`/`Date` desteklenir) bağlı değildir; kullanıcı bilgisi için ayrıca bir `AuditorAware` bean'i tanımlanır.

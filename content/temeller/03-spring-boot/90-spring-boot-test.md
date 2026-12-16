@@ -15,7 +15,7 @@ Yeni bir bina teslim edilirken her şeyi aynı anda denemezsin. Önce tek bir pr
 ### Temel kavramlar
 
 - **Test**: Kodun beklendiği gibi davrandığını otomatik olarak doğrulayan başka bir kod parçası.
-- **Uygulama bağlamı (application context)**: Spring'in bütün bean'leri — yani kendi üretip yönettiği nesneleri — oluşturup birbirine bağladığı kap. Ayağa kalkması zaman alır.
+- **Uygulama bağlamı (application context)**: Spring'in bütün bean'leri (yani kendi üretip yönettiği nesneleri) oluşturup birbirine bağladığı kap. Ayağa kalkması zaman alır.
 - **Birim testi**: Tek bir sınıfın mantığını, Spring bağlamı hiç yüklemeden sınar. En hızlısıdır.
 - **Test dilimi (test slice)**: Bağlamın **yalnız bir katmanını** yükleyen test türü. `@WebMvcTest` yalnız web katmanını, `@DataJpaTest` yalnız JPA/repository katmanını, `@JsonTest` yalnız serileştirmeyi getirir.
 - **Entegrasyon testi**: Parçaların birlikte çalıştığını sınar; Spring'de `@SpringBootTest` ile tüm bağlam yüklenir.
@@ -36,8 +36,8 @@ Temel gerilim **kapsam ile hız** arasındadır. `@SpringBootTest` tüm bean'ler
   <text x="155" y="164" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">entegrasyon testi</text>
   <rect x="370" y="46" width="230" height="140" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="485" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Slice testleri</text>
-  <text x="485" y="94" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">@WebMvcTest — yalnız web</text>
-  <text x="485" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">@DataJpaTest — yalnız JPA</text>
+  <text x="485" y="94" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">@WebMvcTest: yalnız web</text>
+  <text x="485" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">@DataJpaTest: yalnız JPA</text>
   <text x="485" y="132" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">+ hızlı, odaklı</text>
   <text x="485" y="152" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">− tek katman (uçtan uca değil)</text>
   <text x="485" y="176" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">birim/katman testi</text>
@@ -85,7 +85,7 @@ mockMvc.perform(get("/kullanicilar/1"))
 
 Yönlendirme, serileştirme, doğrulama ve hata işleme davranışını hızlıca sınar. Bağlantı havuzu, üretim trafiği veya bellek sızıntısı `MockMvc`'nin konusu değildir. Reaktif (WebFlux) tarafta karşılığı `WebTestClient`'tır; `WebTestClient`, `@SpringBootTest(webEnvironment = RANDOM_PORT)` ile MVC'yi de test edebilir.
 
-**3. Dilimde bağımlılık sahte olmak zorundadır.** `@WebMvcTest` yalnız controller, `@ControllerAdvice`, filtreler ve `MockMvc`'yi yükler; **servis ve repository bean'lerini yüklemez**. Controller bir servise bağımlıysa bağlam "bean bulunamadı" diye başlamaz. Çözüm, bağımlılığı sahte bir bean olarak sağlamaktır — Boot 3.4+ ile **`@MockitoBean`** (eski `@MockBean` kullanımdan kaldırıldı):
+**3. Dilimde bağımlılık sahte olmak zorundadır.** `@WebMvcTest` yalnız controller, `@ControllerAdvice`, filtreler ve `MockMvc`'yi yükler; **servis ve repository bean'lerini yüklemez**. Controller bir servise bağımlıysa bağlam "bean bulunamadı" diye başlamaz. Çözüm, bağımlılığı sahte bir bean olarak sağlamaktır. Boot 3.4+ ile bunun için **`@MockitoBean`** kullanılır (eski `@MockBean` kullanımdan kaldırıldı):
 
 ```java
 @WebMvcTest(KullaniciController.class)
@@ -132,11 +132,11 @@ Testi silmek (kapsamı düşürür) veya üretim veritabanına bağlanmak (veriy
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Dilim vs tam bağlam**: `@SpringBootTest` tüm bağlamı (yavaş/gerçekçi), `@WebMvcTest`/`@DataJpaTest` tek katmanı (hızlı/odaklı) yükler. Aralarındaki fark yalnız isim değildir.
 - **`MockMvc` ne yapar?** Sunucu başlatmadan controller'a istek simüle edip durum kodunu, gövdeyi ve başlıkları doğrular.
-- **`@MockitoBean` vs `@Mock`**: `@MockitoBean` sahteyi **Spring bağlamına bean olarak** koyar — o tipte gerçek bir bean varsa yerini alır, yoksa ekler; `@Autowired`/constructor ile enjekte edilen her yerde bu sahte kullanılır. Mockito'nun `@Mock`'u ise yalnız test sınıfında yerel bir sahte nesnedir, konteynere girmez. Yığın (MVC/reaktif) kısıtı yoktur.
+- **`@MockitoBean` vs `@Mock`**: `@MockitoBean` sahteyi **Spring bağlamına bean olarak** koyar: o tipte gerçek bir bean varsa yerini alır, yoksa ekler; `@Autowired`/constructor ile enjekte edilen her yerde bu sahte kullanılır. Mockito'nun `@Mock`'u ise yalnız test sınıfında yerel bir sahte nesnedir, konteynere girmez. Yığın (MVC/reaktif) kısıtı yoktur.
 - **Testcontainers vs H2**: gerçek motor, lehçe/kısıt sürprizlerini test aşamasında yakalar.
 - **Bağlam önbelleği**: aynı yapılandırma paylaşılırsa bağlam bir kez kurulur; yapılandırma çeşitliliği paketi yavaşlatır.
 - **Ortam ayrımı**: `@ActiveProfiles("test")` + `src/test/resources/application-test.yml`; bean bazında `@Profile("test")`. Spring varsayılan `application.yml` ile `-test` dosyasını birleştirir, test değerleri üsttedir. `application.properties`'i elle düzenleyip geri almak kırılgan ve yarışa açıktır; her test sınıfı için ayrı uygulama yazmak gereksizdir.
@@ -163,7 +163,7 @@ Slice testleri üretim ortamında, `@SpringBootTest` yalnız yerel makinede çal
 ## Doğru
 B
 ## Açıklama
-**`@SpringBootTest`** tüm uygulama bağlamını (context) ayağa kaldırır — tüm bean'ler, otomatik yapılandırmalar, katmanlar. Bu en gerçekçi ama en yavaş ve en ağır testtir; uçtan uca entegrasyon senaryoları için uygundur. **Slice testleri** (`@WebMvcTest`, `@DataJpaTest`, `@JsonTest`…) bağlamın **yalnız bir dilimini** yükler: örneğin `@WebMvcTest` yalnız web katmanını (controller, filtreler, `MockMvc`) getirir, servis/repository katmanını yüklemez (onları mock'larsınız). Sonuç: çok daha hızlı başlangıç ve daha odaklı hata mesajları. İyi bir test stratejisi, çoğunlukla hızlı slice testleri + az sayıda tam `@SpringBootTest` entegrasyon testi kullanır.
+**`@SpringBootTest`** tüm uygulama bağlamını (context) ayağa kaldırır: tüm bean'ler, otomatik yapılandırmalar, katmanlar. Bu en gerçekçi ama en yavaş ve en ağır testtir; uçtan uca entegrasyon senaryoları için uygundur. **Slice testleri** (`@WebMvcTest`, `@DataJpaTest`, `@JsonTest`…) bağlamın **yalnız bir dilimini** yükler: örneğin `@WebMvcTest` yalnız web katmanını (controller, filtreler, `MockMvc`) getirir, servis/repository katmanını yüklemez (onları mock'larsın). Sonuç: çok daha hızlı başlangıç ve daha odaklı hata mesajları. İyi bir test stratejisi, çoğunlukla hızlı slice testleri + az sayıda tam `@SpringBootTest` entegrasyon testi kullanır.
 
 # test-2 | Temel
 ## Soru
@@ -183,7 +183,7 @@ JVM'deki bellek sızıntılarını heap analiziyle tespit eder
 ## Doğru
 A
 ## Açıklama
-**`MockMvc`**, Spring MVC controller'larını **gerçek bir sunucu (Tomcat) başlatmadan** test etmeyi sağlar. Servlet yığınını bellek içinde simüle eder; isteği (`get`, `post`, başlıklar, gövde) verirsiniz ve yanıtı akıcı bir API ile doğrularsınız:
+**`MockMvc`**, Spring MVC controller'larını **gerçek bir sunucu (Tomcat) başlatmadan** test etmeyi sağlar. Servlet yığınını bellek içinde simüle eder; isteği (`get`, `post`, başlıklar, gövde) verirsin ve yanıtı akıcı bir API ile doğrularsınız:
 
 ```java
 mockMvc.perform(get("/kullanicilar/1"))
@@ -266,7 +266,7 @@ Repository testlerini tamamen kaldırıp yalnız servis testlerine güvenmek
 ## Doğru
 A
 ## Açıklama
-H2 gibi gömülü veritabanları hızlıdır ama üretimdeki motorun (**PostgreSQL/MySQL**) SQL lehçesini, tip sistemini, kısıtlarını, indeks davranışını, `JSONB`/`ARRAY` gibi özel tiplerini ve fonksiyonlarını **tam taklit etmez**. Bu yüzden H2'de geçen bir test, gerçek veritabanında başarısız olabilir — testin güven verme amacı boşa çıkar. 2026 pratiği **Testcontainers**'tır: test sırasında **üretimdekiyle aynı** veritabanı imajını bir Docker konteynerinde başlatır, test bitince temizler. Spring Boot 3.1+ ile `@ServiceConnection` sayesinde bağlantı özellikleri otomatik enjekte edilir:
+H2 gibi gömülü veritabanları hızlıdır ama üretimdeki motorun (**PostgreSQL/MySQL**) SQL lehçesini, tip sistemini, kısıtlarını, indeks davranışını, `JSONB`/`ARRAY` gibi özel tiplerini ve fonksiyonlarını **tam taklit etmez**. Bu yüzden H2'de geçen bir test, gerçek veritabanında başarısız olabilir ve testin güven verme amacı boşa çıkar. 2026 pratiği **Testcontainers**'tır: test sırasında **üretimdekiyle aynı** veritabanı imajını bir Docker konteynerinde başlatır, test bitince temizler. Spring Boot 3.1+ ile `@ServiceConnection` sayesinde bağlantı özellikleri otomatik enjekte edilir:
 
 ```java
 @DataJpaTest
@@ -298,4 +298,4 @@ Her test sınıfı için ayrı bir Spring Boot uygulaması yazmak
 ## Doğru
 C
 ## Açıklama
-Spring'in **profil** (profile) mekanizması, ortama özgü yapılandırmayı temiz biçimde ayırır. Test için özel değerleri `src/test/resources/application-test.yml` (veya `application-test.properties`) içine koyarsınız — test veritabanı URL'i, kapalı planlayıcı, sahte dış servis adresleri gibi. Test sınıfında **`@ActiveProfiles("test")`** ile bu profili etkinleştirirsiniz; Spring hem varsayılan `application.yml`'i hem de `-test` ekli dosyayı birleştirir ve test değerleri üsttedir. Belirli bean'leri yalnız bir profilde oluşturmak için ilgili yapılandırmaya `@Profile("test")` konur. Bu, dosyaları elle düzenlemekten (A, yarış ve kirlilik riski) çok daha güvenli ve tekrarlanabilirdir; ayrıca CI'da deterministik çalışır.
+Spring'in **profil** (profile) mekanizması, ortama özgü yapılandırmayı temiz biçimde ayırır. Test için özel değerleri `src/test/resources/application-test.yml` (veya `application-test.properties`) içine koyarsın: test veritabanı URL'i, kapalı planlayıcı, sahte dış servis adresleri gibi. Test sınıfında **`@ActiveProfiles("test")`** ile bu profili etkinleştirirsin; Spring hem varsayılan `application.yml`'i hem de `-test` ekli dosyayı birleştirir ve test değerleri üsttedir. Belirli bean'leri yalnız bir profilde oluşturmak için ilgili yapılandırmaya `@Profile("test")` konur. Bu, dosyaları elle düzenlemekten (A, yarış ve kirlilik riski) çok daha güvenli ve tekrarlanabilirdir; ayrıca CI'da deterministik çalışır.

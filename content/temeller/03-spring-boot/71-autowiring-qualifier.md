@@ -16,7 +16,7 @@ Hastanede "kan tahlili lazım" dersin; kimin yapacağını sen seçmezsin, danı
 
 - **Bean**: container'ın kurup yönettiği nesne.
 - **Autowiring (otomatik bağlama)**: container'ın enjeksiyon noktasına uygun bean'i kendiliğinden bulup takması.
-- **Enjeksiyon noktası**: bağımlılığın verildiği yer — yapıcı parametresi, setter parametresi ya da alan.
+- **Enjeksiyon noktası**: bağımlılığın verildiği yer: yapıcı parametresi, setter parametresi ya da alan.
 - **Tipe göre çözüm (by type)**: aday arama ölçütünün alanın/parametrenin **tipi** olması.
 - **`@Primary`**: bir adayı "eşitler arasında birinci" ilan eder; qualifier verilmediğinde varsayılan seçilir.
 - **`@Qualifier("ad")`**: enjeksiyon noktasında **tam olarak hangi** bean'i istediğini adla söylemek.
@@ -89,13 +89,13 @@ Sıra gerekiyorsa bean'lere `@Order` (veya `Ordered` arayüzü) verilir. `Map<St
 
 Bir bağımlılık **opsiyonel** de olabilir; ilgili bean hiç tanımlı değilse uygulama patlamadan başlamalıdır. Bunun üç yerleşik yolu var:
 
-1. **`ObjectProvider<T>`** — en esneği. `getIfAvailable()` bean yoksa `null` döner, `getIfUnique()` birden çok aday varsa `null` döner. Ayrıca bean'i kullanım anında arar (lazy lookup — geç arama).
-2. **`Optional<T>`** — bean yoksa `Optional.empty()` enjekte edilir.
-3. **`@Autowired(required = false)`** — alan `null` bırakılır.
+1. **`ObjectProvider<T>`**: en esneği. `getIfAvailable()` bean yoksa `null` döner, `getIfUnique()` birden çok aday varsa `null` döner. Ayrıca bean'i kullanım anında arar (lazy lookup: geç arama).
+2. **`Optional<T>`**: bean yoksa `Optional.empty()` enjekte edilir.
+3. **`@Autowired(required = false)`**: alan `null` bırakılır.
 
 Yanlış yollar da var. Container başlatmayı `try/catch`'e sarmak kırılgandır ve kimse böyle yazmaz. `@Qualifier` yalnız var olan adaylar arasından seçer, bean'in hiç olmamasını tolere etmez. `@Primary` de sadece belirsizliği çözer. Modern kodda `ObjectProvider` öne çıkar, çünkü hem opsiyonelliği hem geç aramayı birlikte verir.
 
-Son konu **döngüsel bağımlılıktır** (circular dependency): A kurulmak için B'yi, B de A'yı yapıcıda isterse hiçbiri diğerinden önce var olamaz — döngü **kurulamaz**.
+Son konu **döngüsel bağımlılıktır** (circular dependency): A kurulmak için B'yi, B de A'yı yapıcıda isterse hiçbiri diğerinden önce var olamaz. Bu yüzden döngü **kurulamaz**.
 
 ```svg
 <svg viewBox="0 0 640 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Döngüsel bağımlılık kilitlenmesi ve çözümü">
@@ -128,14 +128,14 @@ Doğru çözüm ayarı `true` yapmak değil, **tasarımı düzeltmektir**. İki 
 
 Şunlar da olmaz: Spring döngüyü sessizce erken referansla çözmez ve `null` enjekte etmez. Yapıcı üzerinden kurulan döngü "kendiliğinden kırılmaz". Döngüyü kırabilecek olan alan/setter enjeksiyonudur, o da zaten kötü bir çözümdür.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **`@Autowired` neye göre çözer?** → önce tipe; çok aday varsa `@Primary` → `@Qualifier` → ad eşleşmesi; çözülemezse `NoUniqueBeanDefinitionException` (fail-fast).
-- **`@Primary` mi `@Qualifier` mı kazanır?** → enjeksiyon noktasındaki `@Qualifier`.
-- **`List<T>` enjeksiyonu** → o tipteki tüm bean'ler, `@Order` ile sıralı; `Map<String,T>` ad→bean; belirsizlik değildir.
-- **Opsiyonel bağımlılık** → `ObjectProvider.getIfAvailable()`, `Optional<T>`, `@Autowired(required = false)`.
-- **Döngüsel bağımlılık** → Boot 2.6+ varsayılan yasak; çözüm tasarım, son çare `@Lazy`, ayarı açmak yanlış cevap.
-- **Enjeksiyon ne zaman olur?** → bean kurulurken; ertelenmesi `@Lazy`/`ObjectProvider` ile.
+- **`@Autowired` ada göre değil, tipe göre çözer.** Çok aday varsa önce `@Qualifier` daraltır, sonra `@Primary`, en son ad eşleşmesi devreye girer; çözülemezse `NoUniqueBeanDefinitionException` (fail-fast).
+- **`@Primary` ile `@Qualifier` çakışmaz:** enjeksiyon noktasındaki `@Qualifier` kazanır. En sık karıştırılan nokta budur.
+- **`List<T>` enjeksiyonu belirsizlik değildir:** o tipteki tüm bean'ler gelir, `@Order` ile sıralanır; `Map<String,T>` ad → bean eşlemesi verir.
+- **Opsiyonel bağımlılığın yolu `@Qualifier` ya da `@Primary` değildir:** `ObjectProvider.getIfAvailable()`, `Optional<T>`, `@Autowired(required = false)`.
+- **Döngüsel bağımlılıkta ayarı açmak yanlış çözümdür:** Boot 2.6+ döngüyü varsayılan olarak yasaklar; çözüm tasarımı düzeltmek, son çare `@Lazy`.
+- **Enjeksiyon ilk kullanımda değil, bean kurulurken olur;** ertelenmesi `@Lazy`/`ObjectProvider` ile mümkündür.
 
 ### Tek cümlede
 
@@ -159,7 +159,7 @@ Tipe göre (by type): o tipte tek aday varsa onu enjekte eder
 ## Doğru
 D
 ## Açıklama
-`@Autowired`'ın birincil çözüm stratejisi **tipe göredir** (by type): Spring, enjekte edilecek alanın/parametrenin tipiyle uyumlu bean'leri arar. O tipte **tek** aday varsa doğrudan enjekte eder. **Birden fazla** aday varsa tip tek başına yetmez; Spring `@Primary`, `@Qualifier` veya son çare olarak **alanın/parametrenin adını** bean adıyla eşleştirmeye bakar — hiçbiri çözmezse `NoUniqueBeanDefinitionException` fırlatır. Yani ad (A) ikincil bir ipucudur, birincil değil; alfabetik sıra (B) kullanılmaz ve çözüm ilk kullanıma ertelenmez (C) — bağımlılık, bean kurulurken çözülür.
+`@Autowired`'ın birincil çözüm stratejisi **tipe göredir** (by type): Spring, enjekte edilecek alanın/parametrenin tipiyle uyumlu bean'leri arar. O tipte **tek** aday varsa doğrudan enjekte eder. **Birden fazla** aday varsa tip tek başına yetmez; Spring `@Primary`, `@Qualifier` veya son çare olarak **alanın/parametrenin adını** bean adıyla eşleştirmeye bakar; hiçbiri çözmezse `NoUniqueBeanDefinitionException` fırlatır. Yani ad (A) ikincil bir ipucudur, birincil değil; alfabetik sıra (B) kullanılmaz ve çözüm ilk kullanıma ertelenmez (C): bağımlılık, bean kurulurken çözülür.
 
 # aut-2 | Temel
 ## Soru
@@ -179,7 +179,7 @@ Spring çalışma zamanında her çağrıda sırayla farklı bir adayı kullanı
 ## Doğru
 B
 ## Açıklama
-Tipe göre çözümde **iki aday** olup hiçbir ayırt edici ipucu (qualifier/primary/ad eşleşmesi) yoksa Spring hangisini enjekte edeceğini bilemez ve **başlangıçta** `NoUniqueBeanDefinitionException` ile başarısız olur (fail-fast — sorunu prod'da değil ayağa kalkarken gösterir). İki çözüm vardır: adaylardan birini `@Primary` işaretleyip "varsayılan bu" demek, ya da enjeksiyon noktasında `@Qualifier("ad")` ile **tam olarak hangisini** istediğini belirtmek. Spring iki bean'i aynı noktaya enjekte etmez (A), sessizce `null` bırakmaz (C) ve runtime'da dönüşümlü seçim yapmaz (D).
+Tipe göre çözümde **iki aday** olup hiçbir ayırt edici ipucu (qualifier/primary/ad eşleşmesi) yoksa Spring hangisini enjekte edeceğini bilemez ve **başlangıçta** `NoUniqueBeanDefinitionException` ile başarısız olur (fail-fast: sorunu prod'da değil, ayağa kalkarken gösterir). İki çözüm vardır: adaylardan birini `@Primary` işaretleyip "varsayılan bu" demek, ya da enjeksiyon noktasında `@Qualifier("ad")` ile **tam olarak hangisini** istediğini belirtmek. Spring iki bean'i aynı noktaya enjekte etmez (A), sessizce `null` bırakmaz (C) ve runtime'da dönüşümlü seçim yapmaz (D).
 
 # aut-3 | Orta
 ## Soru
@@ -199,7 +199,7 @@ Enjeksiyon noktasındaki `@Qualifier`, `@Primary`'yi ezer
 ## Doğru
 C
 ## Açıklama
-`@Primary` **genel** bir varsayılandır: "bu tipte qualifier belirtilmezse beni seç" der. `@Qualifier("ad")` ise **belirli bir enjeksiyon noktasında** "tam olarak şu bean'i istiyorum" der — nokta-özel ve açık niyet olduğu için **`@Primary`'yi ezer**. Yani genelde `@Primary` işaretli bean gelir, ama bir noktada `@Qualifier` yazarsan orada onu değil, adı verdiğin bean'i alırsın. İkisi birlikte gayet kullanılır (B yanlış), önceliği `@Primary` değil qualifier alır (A ters), ve her ikisi de anotasyon yapılandırmasında çalışır (D yanlış). Pratik kural: yaygın durum için `@Primary`, istisnalar için nokta-özel `@Qualifier`.
+`@Primary` **genel** bir varsayılandır: "bu tipte qualifier belirtilmezse beni seç" der. `@Qualifier("ad")` ise **belirli bir enjeksiyon noktasında** "tam olarak şu bean'i istiyorum" der. Nokta-özel ve açık niyet olduğu için **`@Primary`'yi ezer**. Yani genelde `@Primary` işaretli bean gelir, ama bir noktada `@Qualifier` yazarsan orada onu değil, adı verdiğin bean'i alırsın. İkisi birlikte gayet kullanılır (B yanlış), önceliği `@Primary` değil qualifier alır (A ters), ve her ikisi de anotasyon yapılandırmasında çalışır (D yanlış). Pratik kural: yaygın durum için `@Primary`, istisnalar için nokta-özel `@Qualifier`.
 
 # aut-4 | Orta
 ## Soru
@@ -247,7 +247,7 @@ Bean'i `@Primary` ile işaretleyip yokluğunda varsayılan davranışa düşmesi
 ## Doğru
 C
 ## Açıklama
-Opsiyonel bağımlılık için Spring'in üç idiomatik aracı vardır: (1) **`ObjectProvider<T>`** — en esneği; `getIfAvailable()` bean yoksa `null`, `getIfUnique()` çok aday varsa `null` döner, ayrıca lazy lookup sağlar; (2) **`Optional<T>`** — bean yoksa `Optional.empty()` enjekte edilir; (3) **`@Autowired(required = false)`** — bean yoksa alan `null` bırakılır. Üçü de bean yokluğunda başlangıcı **patlatmaz**. Container başlatmayı `try/catch`'e sarmak (A) kırılgandır ve doğru yaklaşım değildir; `@Qualifier` (B) yalnız var olan adaylar arasından seçim yapar, yokluğu tolere etmez; `@Primary` (D) de yalnız belirsizlik çözer. Modern kodda `ObjectProvider` tercih edilir çünkü hem opsiyonellik hem de tembel çözüm sunar.
+Opsiyonel bağımlılık için Spring'in üç idiomatik aracı vardır: (1) **`ObjectProvider<T>`**: en esneği; `getIfAvailable()` bean yoksa `null`, `getIfUnique()` çok aday varsa `null` döner, ayrıca lazy lookup sağlar; (2) **`Optional<T>`**: bean yoksa `Optional.empty()` enjekte edilir; (3) **`@Autowired(required = false)`**: bean yoksa alan `null` bırakılır. Üçü de bean yokluğunda başlangıcı **patlatmaz**. Container başlatmayı `try/catch`'e sarmak (A) kırılgandır ve doğru yaklaşım değildir; `@Qualifier` (B) yalnız var olan adaylar arasından seçim yapar, yokluğu tolere etmez; `@Primary` (D) de yalnız belirsizlik çözer. Modern kodda `ObjectProvider` tercih edilir çünkü hem opsiyonellik hem de tembel çözüm sunar.
 
 # aut-6 | İleri
 ## Soru
@@ -267,4 +267,4 @@ Döngü yalnız field injection'da oluşur; constructor injection döngüyü her
 ## Doğru
 B
 ## Açıklama
-Constructor injection'da A, kurulmak için B'yi; B de A'yı ister — hiçbiri diğerinden önce var olamaz, dolayısıyla döngü **kurulamaz**. Spring Boot **2.6'dan beri** döngüleri **varsayılan olarak yasaklar** (`spring.main.allow-circular-references=false`) ve başlangıçta net bir hata verir (fail-fast) — bu bilinçli bir tasarım kararıdır, çünkü döngü genelde **sorumluluk sınırı sorununun** işaretidir. Doğru çözüm ayarı `true` yapmak değil, **tasarımı düzeltmektir**: ortak sorumluluğu üçüncü bir bean'e çıkarmak, ya da bağı bir olay/event üzerinden gevşetmek. Son çare `@Lazy` ile bir tarafı proxy üzerinden geç bağlamaktır (kod kokusunu maskeler ama derdi çözmez). Spring döngüyü sessizce çözmez (A), `null` enjekte etmez (C); constructor döngüsü de "otomatik kırılmaz" (D).
+Constructor injection'da A, kurulmak için B'yi; B de A'yı ister. Hiçbiri diğerinden önce var olamaz, dolayısıyla döngü **kurulamaz**. Spring Boot **2.6'dan beri** döngüleri **varsayılan olarak yasaklar** (`spring.main.allow-circular-references=false`) ve başlangıçta net bir hata verir (fail-fast). Bu bilinçli bir tasarım kararıdır, çünkü döngü genelde **sorumluluk sınırı sorununun** işaretidir. Doğru çözüm ayarı `true` yapmak değil, **tasarımı düzeltmektir**: ortak sorumluluğu üçüncü bir bean'e çıkarmak, ya da bağı bir olay/event üzerinden gevşetmek. Son çare `@Lazy` ile bir tarafı proxy üzerinden geç bağlamaktır (kod kokusunu maskeler ama derdi çözmez). Spring döngüyü sessizce çözmez (A), `null` enjekte etmez (C); constructor döngüsü de "otomatik kırılmaz" (D).

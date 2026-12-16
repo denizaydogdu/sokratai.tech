@@ -12,7 +12,7 @@ etiketler: 9
 
 İki usta bir evin iki yakasını aynı anda örüyorsa, ortada buluşacakları duvarın ölçüsünü **başlamadan önce** yazıya dökerler. Ölçü yazılı değilse iki taraf da hızlı çalışır ama duvar tutmaz; sökülüp yeniden örülür. Ön yüz (frontend) ekibiyle backend ekibinin arasındaki **API sözleşmesi** tam olarak o ölçüdür: hangi adrese hangi gövde gidecek, hangi alan hangi tipte dönecek, hata nasıl temsil edilecek.
 
-Bu konu bir çerçeve (framework) konusu değil, bir **süreç** konusudur; mülakatta da hem teknik hem davranışsal tarafı sorulur. Senden ön yüz yazman beklenmiyor. Beklenen üç şeyin cevabıdır. Aradaki sözleşmeyi **sen** yönetebiliyor musun? Kırıcı bir değişikliği fark edip zararsızca çıkarabiliyor musun? Anlaşmazlıkta "onların işi" mi diyorsun, yoksa ortak bir belgeye mi işaret ediyorsun?
+Bu konu bir çerçeve (framework) konusu değil, bir **süreç** konusudur; hem teknik hem de ekipler arası iletişim tarafı vardır. Senden ön yüz yazman beklenmez. Önemli olan üç sorunun cevabıdır. Aradaki sözleşmeyi **sen** yönetebiliyor musun? Kırıcı bir değişikliği fark edip zararsızca çıkarabiliyor musun? Anlaşmazlıkta "onların işi" mi diyorsun, yoksa ortak bir belgeye mi işaret ediyorsun?
 
 ### Temel kavramlar
 
@@ -32,7 +32,7 @@ Bu konu bir çerçeve (framework) konusu değil, bir **süreç** konusudur; mül
 
 ### Nasıl çalışır?
 
-**Sözleşme-önce mi, kod-önce mi?** Kod-önce yaklaşımda önce Java tarafını yazarsın, `springdoc-openapi` sınıflarından OpenAPI belgesini üretir. Hızlıdır ve belge kodla otomatik uyumludur. Ama iki bedeli vardır. Birincisi, ön yüz ekibi belge çıkana kadar **seni bekler**. İkincisi, sözleşmenin tartışmalı yerleri — alan adı, hata biçimi, sayfalama — ancak kod yazıldıktan **sonra** keşfedilir; düzeltmek artık kodu yeniden düzenlemek (refactor) demektir. Sözleşme-önce yaklaşımda ise OpenAPI belgesi önce yazılır. Tartışma en ucuz olduğu anda, hiç kod yokken yapılır; iki ekip belgeye bakarak aynı gün başlar. Bedeli disiplindir: belge kodla birlikte güncellenmezse yalan söylemeye başlar.
+**Sözleşme-önce mi, kod-önce mi?** Kod-önce yaklaşımda önce Java tarafını yazarsın, `springdoc-openapi` sınıflarından OpenAPI belgesini üretir. Hızlıdır ve belge kodla otomatik uyumludur. Ama iki bedeli vardır. Birincisi, ön yüz ekibi belge çıkana kadar **seni bekler**. İkincisi, sözleşmenin tartışmalı yerleri (alan adı, hata biçimi, sayfalama) ancak kod yazıldıktan **sonra** keşfedilir; düzeltmek artık kodu yeniden düzenlemek (refactor) demektir. Sözleşme-önce yaklaşımda ise OpenAPI belgesi önce yazılır. Tartışma en ucuz olduğu anda, hiç kod yokken yapılır; iki ekip belgeye bakarak aynı gün başlar. Bedeli disiplindir: belge kodla birlikte güncellenmezse yalan söylemeye başlar.
 
 Pratik kural: **birden çok tüketicisi olan veya ayrı bir ekibin beklediği** API'lerde sözleşme-önce; yalnız kendi kullandığın dahili bir uçta ya da hızlı bir prototipte kod-önce yeterlidir.
 
@@ -65,7 +65,7 @@ Pratik kural: **birden çok tüketicisi olan veya ayrı bir ekibin beklediği** 
 
 **Taklit (mock) sunucu ve kayma tuzağı.** Sözleşme yazıldıktan sonra ön yüz, OpenAPI belgesinden üretilen bir taklit sunucuya konuşarak ekranı bitirebilir. Buradaki klasik hata, taklit yanıtları **elle** yazmaktır: gerçek uç birkaç hafta içinde değişir, taklit değişmez ve ikisi birbirinden **kayar (drift)**. Ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün patlar. Çare mekaniktir: taklit sunucu **sözleşmeden üretilsin**, elle bakım gerektirmesin; sözleşme değişince taklit de kendiliğinden değişsin.
 
-**Sözleşme testi.** Kaymayı sadece "üretmek" tam kapatmaz; asıl güvence, sözleşmeye uyumun **CI'da otomatik doğrulanmasıdır**. Tüketici-güdümlü sözleşmede ön yüz "şu uçtan şu alanları, şu tiplerde bekliyorum" beklentisini bir dosyaya yazar; backend'in CI hattı bu beklentiyi gerçek uca karşı doğrular. Kırdıysan derlemede kırmızı görürsün — üretimde değil. Uçtan uca (end-to-end) testten farkı üç noktadadır: **hızlıdır** (tüm sistemi ayağa kaldırmaz), **kırılgan değildir** (ekran değişince kırılmaz) ve arıza anında **kimin kırdığını** doğrudan gösterir. Uçtan uca testi bitirmez, sayısını azaltır.
+**Sözleşme testi.** Kaymayı sadece "üretmek" tam kapatmaz; asıl güvence, sözleşmeye uyumun **CI'da otomatik doğrulanmasıdır**. Tüketici-güdümlü sözleşmede ön yüz "şu uçtan şu alanları, şu tiplerde bekliyorum" beklentisini bir dosyaya yazar; backend'in CI hattı bu beklentiyi gerçek uca karşı doğrular. Sözleşmeyi kırdıysan bunu üretimde değil, derlemede kırmızı olarak görürsün. Uçtan uca (end-to-end) testten farkı üç noktadadır: **hızlıdır** (tüm sistemi ayağa kaldırmaz), **kırılgan değildir** (ekran değişince kırılmaz) ve arıza anında **kimin kırdığını** doğrudan gösterir. Uçtan uca testi bitirmez, sayısını azaltır.
 
 Spring tarafında bunun ucuz karşılığı iki parçalıdır. Birincisi, yanıt şeklini `@WebMvcTest` + MockMvc ile kilitleyen bir test; burada alan adları ve tipleri iddia edilir (dilim testlerinin ayrıntısı `90-spring-boot-test.md` konusunda). İkincisi, `springdoc` ile üretilen OpenAPI belgesini depodaki sürümle karşılaştıran bir **fark (diff) denetimi**. Belge beklenmedik şekilde değiştiyse derleme durur; kırıcı değişiklik gözden kaçarak yayına gidemez.
 
@@ -101,22 +101,22 @@ Spring tarafında bunun ucuz karşılığı iki parçalıdır. Birincisi, yanıt
 Somut hâli, aynı alanın iki adla bir süre birlikte dönmesidir:
 
 ```json
-// 1) GENİŞLET — yeni alan eklendi, eski alan hâlâ dolduruluyor
+// 1) GENİŞLET: yeni alan eklendi, eski alan hâlâ dolduruluyor
 { "musteriAdi": "Ayse Yilmaz", "adSoyad": "Ayse Yilmaz" }
 
-// 3) DARALT — istemciler geçtikten sonra eski alan kaldırılır
+// 3) DARALT: istemciler geçtikten sonra eski alan kaldırılır
 { "adSoyad": "Ayse Yilmaz" }
 ```
 
 Sürümleme son çaredir, ilk çare değildir. Sürüm ya URL yolunda verilir (`/v2/...`) ya da medya tipinde (`application/vnd.firma.v2+json`). Her değişiklikte yeni sürüm çıkarmak, **n sürümü aynı anda canlı tutma** maliyetini doğurur: n kat bakım, n kat test, n kat güvenlik yaması. "Nasılsa sürüm atarız" demek maliyeti görmezden gelmektir.
 
-**Dağıtım eşzamansızlığı.** Ön yüz ve backend ayrı yayınlanır; bu yüzden "önce hangisi çıkar?" gerçek bir sorudur. Kural: **geriye dönük uyumlu backend önce çıkar**, ön yüz sonra. Tersini yaparsan ön yüz henüz olmayan bir alanı ister ve ekran, backend yayınlanana kadar bozuk kalır. Ekranı kullanıcıya ne zaman göstereceğini **özellik bayrağıyla** ayır: kod yayında olsun, bayrak hazır olduğunda açılsın. **Geri alma** senaryosunu da düşün: ön yüz eski sürüme dönerse eski istek gövdesini göndermeye başlar — backend bir süre daha o gövdeyi karşılayabilmelidir. Yani uyumluluk yalnız ileri değil, **geriye** doğru da gerekir.
+**Dağıtım eşzamansızlığı.** Ön yüz ve backend ayrı yayınlanır; bu yüzden "önce hangisi çıkar?" gerçek bir sorudur. Kural: **geriye dönük uyumlu backend önce çıkar**, ön yüz sonra. Tersini yaparsan ön yüz henüz olmayan bir alanı ister ve ekran, backend yayınlanana kadar bozuk kalır. Ekranı kullanıcıya ne zaman göstereceğini **özellik bayrağıyla** ayır: kod yayında olsun, bayrak hazır olduğunda açılsın. **Geri alma** senaryosunu da düşün: ön yüz eski sürüme dönerse eski istek gövdesini göndermeye başlar. Bu yüzden backend o gövdeyi bir süre daha karşılayabilmelidir. Yani uyumluluk yalnız ileri değil, **geriye** doğru da gerekir.
 
-**Sınır tartışmaları: kim ne yapar?** Doğrulama (validation) iki tarafta da yapılır ama amaçları farklıdır. Ön yüzde **kullanıcı deneyimi** için yapılır: anında geri bildirim vermek ve sunucuya boşuna gitmemek. Arka uçta (backend) ise **güvenlik** için yapılır; asıl olan budur. Çünkü istek tarayıcı arayüzünden geçmek zorunda değildir; herkes doğrudan HTTP isteği gönderebilir. Mülakatta "ön yüz zaten kontrol ediyor" cevabı kırmızı bayraktır.
+**Sınır tartışmaları: kim ne yapar?** Doğrulama (validation) iki tarafta da yapılır ama amaçları farklıdır. Ön yüzde **kullanıcı deneyimi** için yapılır: anında geri bildirim vermek ve sunucuya boşuna gitmemek. Arka uçta (backend) ise **güvenlik** için yapılır; asıl olan budur. Çünkü istek tarayıcı arayüzünden geçmek zorunda değildir; herkes doğrudan HTTP isteği gönderebilir. Bu yüzden "ön yüz zaten kontrol ediyor" gerekçesi bir kırmızı bayraktır (tehlike işaretidir).
 
 Aynısı yetkilendirme için daha da serttir. Ön yüzde saklanan role bakarak karar verilmez. Ön yüz butonu **gizler**, arka uç erişimi **reddeder**. Gizlemek koruma değildir; gizlenmiş uca doğrudan istek atılırsa nesne düzeyi yetki açığı (BOLA/IDOR) doğar.
 
-Buna karşılık yerelleştirme metni ve biçimlendirme ön yüzün işidir: tarih, para birimi, ondalık ayracı gibi. Arka uç ham ve standart veriyi döndürür — örneğin ISO 8601 tarih, kuruş cinsinden tamsayı tutar — sunumu istemci yapar. İş kuralının tek kaynağı ise arka uçtur.
+Buna karşılık yerelleştirme metni ve biçimlendirme ön yüzün işidir: tarih, para birimi, ondalık ayracı gibi. Arka uç ham ve standart veriyi döndürür (örneğin ISO 8601 tarih, kuruş cinsinden tamsayı tutar); sunumu istemci yapar. İş kuralının tek kaynağı ise arka uçtur.
 
 ```svg
 <svg viewBox="0 0 640 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sorumluluk sınırı tablosu: doğrulama, yetkilendirme, biçimlendirme ve iş kuralı kimde">
@@ -149,17 +149,17 @@ Buna karşılık yerelleştirme metni ve biçimlendirme ön yüzün işidir: tar
 </svg>
 ```
 
-**Davranışsal boyut.** "Ön yüz ekibiyle anlaşmazlık yaşadın mı, nasıl çözdün?" sorusu bu konunun mülakattaki doğrudan karşılığıdır. Beklenen kalıp şudur. Tartışmayı **koda başlamadan** öne al. Kararı yazılı tut: OpenAPI belgesi, gerekirse bir ADR. "Onların işi" demek yerine ortak sözleşmeye referans ver. Acil durumda geçici bir taklit ya da uyarlayıcı (adapter) ile ilerle, ama doğan borcu **takip listesine** yaz. Yanlış kalıplar da aynı ölçüde bilinir: ön yüzü suçlamak, sözleşmeyi sözlü anlaşmayla yürütmek ve kırıcı değişikliği "nasılsa sürüm atarız" diyerek önemsizleştirmek.
+**İnsan boyutu.** Ön yüz ekibiyle anlaşmazlık çıkması kaçınılmazdır; önemli olan nasıl çözüldüğüdür. İşe yarayan kalıp şudur. Tartışmayı **koda başlamadan** öne al. Kararı yazılı tut: OpenAPI belgesi, gerekirse bir ADR. "Onların işi" demek yerine ortak sözleşmeye referans ver. Acil durumda geçici bir taklit ya da uyarlayıcı (adapter) ile ilerle, ama doğan borcu **takip listesine** yaz. Kaçınılacak kalıplar da bellidir: ön yüzü suçlamak, sözleşmeyi sözlü anlaşmayla yürütmek ve kırıcı değişikliği "nasılsa sürüm atarız" diyerek önemsizleştirmek.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Sözleşme-önce mi kod-önce mi, neden?"** → Ayrı ekip bekliyorsa veya birden çok tüketici varsa sözleşme-önce (paralellik + tartışma erken); dahili/prototip uçta kod-önce yeterli. Kod-önce belge üretebilir, ama belgeyi kod yazıldıktan sonra keşfettirir.
-- **"Ön yüz backend hazır değilken nasıl ilerler?"** → OpenAPI'den **üretilen** taklit sunucu. Elle yazılan taklit kayar (drift); üretilen taklit sözleşmeyle birlikte değişir.
-- **"Sözleşme testi ile uçtan uca test farkı?"** → Sözleşme testi hızlıdır, kırılgan değildir ve kimin kırdığını gösterir; uçtan uca test sistemi bütün olarak doğrular ama yavaş ve gürültülüdür. Sözleşme testi uçtan ucayı bitirmez, azaltır.
-- **"Bir alanı yeniden adlandırman gerekiyor, nasıl?"** → Genişlet-ve-daralt: ekle → bir süre ikisini birlikte yayınla + `Deprecation`/`Sunset` duyur → kullanım bitince kaldır. Tek adımda silmek kesintidir.
-- **"Ön yüz mü backend mi önce yayınlanır?"** → Geriye dönük uyumlu backend önce; ön yüz sonra. Ekranı özellik bayrağıyla aç. Geri alma ihtimaline karşı backend eski gövdeyi bir süre daha kabul etmelidir.
-- **"Ön yüz doğruluyorsa backend'de tekrar gerekli mi?"** → Evet, zorunlu. Ön yüz doğrulaması deneyim içindir; güvenlik sınırı backend'dir. Yetki kontrolü ise **asla** istemcideki role bırakılmaz.
-- **"Ön yüz ekibiyle bir anlaşmazlığı anlat."** → Sözleşmeyi koddan önce tartışmak, kararı yazıya dökmek, ortak belgeye referans vermek, aciliyette geçici çözümle ilerleyip borcu takip etmek.
+- **Sözleşme-önce ile kod-önce:** ayrı bir ekip bekliyorsa ya da birden çok tüketici varsa sözleşme-önce (paralellik ve erken tartışma); dahili ya da prototip uçta kod-önce yeterli. En sık karıştırılan nokta: kod-önce de belge üretir, ama belgeyi ancak kod yazıldıktan sonra ortaya çıkarır.
+- **Ön yüz backend hazır değilken de ilerleyebilir:** OpenAPI'den **üretilen** taklit sunucuyla. Tuzak, taklidi elle yazmaktır: elle yazılan taklit kayar (drift), üretilen taklit sözleşmeyle birlikte değişir.
+- **Sözleşme testi uçtan uca testin yerine geçmez:** sözleşme testi hızlıdır, kırılgan değildir ve kimin kırdığını gösterir; uçtan uca test sistemi bütün olarak doğrular ama yavaş ve gürültülüdür. Sözleşme testi uçtan uca testi bitirmez, sayısını azaltır.
+- **Alanı yeniden adlandırmak tek adımda yapılmaz:** genişlet-ve-daralt uygulanır: ekle → bir süre ikisini birlikte yayınla ve `Deprecation`/`Sunset` ile duyur → kullanım bitince kaldır. Tek adımda silmek kesinti demektir.
+- **Yayın sırası:** geriye dönük uyumlu backend önce, ön yüz sonra çıkar. Ekranı özellik bayrağıyla aç. Geri alma ihtimaline karşı backend eski gövdeyi bir süre daha kabul etmelidir.
+- **"Ön yüz zaten doğruluyor" tuzağı:** backend'de doğrulama yine zorunludur. Ön yüz doğrulaması deneyim içindir; güvenlik sınırı backend'dir. Yetki kontrolü ise **asla** istemcideki role bırakılmaz.
+- **Anlaşmazlıkta ayırt edici nokta:** sözleşmeyi koddan önce tartışmak, kararı yazıya dökmek, ortak belgeye referans vermek, aciliyette geçici çözümle ilerleyip borcu takip etmek.
 
 ### Tek cümlede
 
@@ -183,7 +183,7 @@ Backend'in daha hızlı kod yazmasını sağlar; ekstra disiplin gerektirmediği
 ## Doğru
 B
 ## Açıklama
-**Sözleşme-önce**, OpenAPI belgesinin koddan önce yazılması demektir: alan adları, tipler, hata biçimi ve sayfalama en ucuz olduğu anda — hiç kod yokken — tartışılır ve iki ekip aynı belgeye bakarak **paralel** başlar. **Kod-önce** yaklaşımda belge yine üretilir (`springdoc-openapi` sınıflardan çıkarır), yani A yanlıştır; ama belge ancak kod yazıldıktan sonra ortaya çıkar, bu yüzden ön yüz **bekler** ve sözleşmenin tartışmalı yerleri geç keşfedilir — düzeltmek artık refactor demektir. D bu bekleme durumunu sözleşme-önceye yanlışlıkla atfeder. C ise iki hata yapar: sözleşme-önce backend'in yazma hızını artırmaz ve **disiplin ister** (belge kodla birlikte güncellenmezse yalan söyler). Pratik kural: ayrı bir ekip bekliyorsa ya da birden çok tüketici varsa sözleşme-önce, yalnız kendi kullandığın dahili uçta kod-önce yeterlidir.
+**Sözleşme-önce**, OpenAPI belgesinin koddan önce yazılması demektir: alan adları, tipler, hata biçimi ve sayfalama en ucuz olduğu anda (hiç kod yokken) tartışılır ve iki ekip aynı belgeye bakarak **paralel** başlar. **Kod-önce** yaklaşımda belge yine üretilir (`springdoc-openapi` sınıflardan çıkarır), yani A yanlıştır; ama belge ancak kod yazıldıktan sonra ortaya çıkar, bu yüzden ön yüz **bekler** ve sözleşmenin tartışmalı yerleri geç keşfedilir; düzeltmek artık refactor demektir. D bu bekleme durumunu sözleşme-önceye yanlışlıkla atfeder. C ise iki hata yapar: sözleşme-önce backend'in yazma hızını artırmaz ve **disiplin ister** (belge kodla birlikte güncellenmezse yalan söyler). Pratik kural: ayrı bir ekip bekliyorsa ya da birden çok tüketici varsa sözleşme-önce, yalnız kendi kullandığın dahili uçta kod-önce yeterlidir.
 
 # isbr-2 | Temel
 ## Soru
@@ -203,7 +203,7 @@ Taklit sunucu sözleşmenin yerini alır; çare, OpenAPI belgesini bırakıp tak
 ## Doğru
 A
 ## Açıklama
-Taklit (mock) sunucu, ön yüzün backend hazır olmadan ekranı bitirmesini sağlar — amacı tam olarak beklemeyi ortadan kaldırmaktır (bu yüzden B kendi çözmek istediği sorunu geri getirir). Asıl tuzak **kayma (drift)**: taklit yanıtlar elle yazıldığında gerçek uç haftalar içinde değişir, taklit olduğu yerde kalır; ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün patlar. Çare mekaniktir: taklit **OpenAPI sözleşmesinden üretilsin** (Prism, WireMock, MSW gibi araçlar bunu yapar), böylece sözleşme değişince taklit de kendiliğinden değişir. C yanlış bir teknik kısıt uydurur; taklit sunucular hata kodlarını da döndürebilir. D ise yönü tersine çevirir: tek doğruluk kaynağı sözleşmedir, taklit ondan türeyen bir çıktıdır.
+Taklit (mock) sunucu, ön yüzün backend hazır olmadan ekranı bitirmesini sağlar; amacı tam olarak beklemeyi ortadan kaldırmaktır (bu yüzden B kendi çözmek istediği sorunu geri getirir). Asıl tuzak **kayma (drift)**: taklit yanıtlar elle yazıldığında gerçek uç haftalar içinde değişir, taklit olduğu yerde kalır; ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün patlar. Çare mekaniktir: taklit **OpenAPI sözleşmesinden üretilsin** (Prism, WireMock, MSW gibi araçlar bunu yapar), böylece sözleşme değişince taklit de kendiliğinden değişir. C yanlış bir teknik kısıt uydurur; taklit sunucular hata kodlarını da döndürebilir. D ise yönü tersine çevirir: tek doğruluk kaynağı sözleşmedir, taklit ondan türeyen bir çıktıdır.
 
 # isbr-3 | Orta
 ## Soru
@@ -223,7 +223,7 @@ Var olan bir alanı yeniden adlandırmak veya tipini değiştirmek; istemci alan
 ## Doğru
 D
 ## Açıklama
-Geriye dönük uyumluluğun temel ayrımı şudur: **eklemek** genelde güvenlidir, **çıkarmak veya anlamını değiştirmek** kırıcıdır. Yanıta yeni bir alan eklemek (A) çoğu istemcide zararsızdır çünkü bilinmeyen alanlar yok sayılır; belgedeki açıklama metnini güncellemek (B) çalışma zamanı gövdesine hiç dokunmaz; yeni bir uç eklemek (C) eskiyi olduğu yerde bırakır. Buna karşılık bir alanı **yeniden adlandırmak** istemcide o alanı yok eder, **tipini değiştirmek** (`"123"` yerine `123`) ayrıştırmayı bozar — ikisi de klasik **kırıcı değişikliktir** (breaking change). Aynı sınıfa girenler: alan silmek, zorunlu bir istek alanı eklemek ve bir enum'a yeni değer eklemek (istemci bilmediği değerde çuvallayabilir). Bu tür bir değişiklik tek yayında yapılmaz; genişlet-ve-daralt ile üç adıma bölünür.
+Geriye dönük uyumluluğun temel ayrımı şudur: **eklemek** genelde güvenlidir, **çıkarmak veya anlamını değiştirmek** kırıcıdır. Yanıta yeni bir alan eklemek (A) çoğu istemcide zararsızdır çünkü bilinmeyen alanlar yok sayılır; belgedeki açıklama metnini güncellemek (B) çalışma zamanı gövdesine hiç dokunmaz; yeni bir uç eklemek (C) eskiyi olduğu yerde bırakır. Buna karşılık bir alanı **yeniden adlandırmak** istemcide o alanı yok eder, **tipini değiştirmek** (`"123"` yerine `123`) ayrıştırmayı bozar. İkisi de klasik **kırıcı değişikliktir** (breaking change). Aynı sınıfa girenler: alan silmek, zorunlu bir istek alanı eklemek ve bir enum'a yeni değer eklemek (istemci bilmediği değerde çuvallayabilir). Bu tür bir değişiklik tek yayında yapılmaz; genişlet-ve-daralt ile üç adıma bölünür.
 
 # isbr-4 | Orta
 ## Soru
@@ -243,11 +243,11 @@ Her yeniden adlandırmada yeni bir API sürümü çıkarırsın; eski sürümü 
 ## Doğru
 C
 ## Açıklama
-**Genişlet-ve-daralt**, kırıcı bir değişikliği kesintisiz üç adıma böler: (1) **genişlet** — yeni `adSoyad` alanı eklenir, `musteriAdi` doldurulmaya devam eder, bu adım geriye dönük uyumludur; (2) **birlikte yayın** — iki alan bir süre birlikte döner, `Deprecation`/`Sunset` başlıklarıyla eskinin emekliliği duyurulur, istemciler kendi hızlarında geçer; (3) **daralt** — kullanım ölçülerek sıfırlandığında eski alan kaldırılır. A tek adımda silmeyi önerir: iki ekip aynı saniyede yayınlayamayacağı için bu üretimde kesintidir; haber vermek bunu değiştirmez. B yayın sırasını tersine çevirir — kural, **geriye dönük uyumlu backend'in önce** çıkması, ön yüzün sonra gelmesidir. D sürümlemeyi ilk çare sanır; oysa her değişiklikte sürüm çıkarmak **n sürümü aynı anda canlı tutma** maliyetini (n kat bakım, test, güvenlik yaması) doğurur ve geçiş ihtiyacını ortadan kaldırmaz.
+**Genişlet-ve-daralt**, kırıcı bir değişikliği kesintisiz üç adıma böler: (1) **genişlet**: yeni `adSoyad` alanı eklenir, `musteriAdi` doldurulmaya devam eder, bu adım geriye dönük uyumludur; (2) **birlikte yayın**: iki alan bir süre birlikte döner, `Deprecation`/`Sunset` başlıklarıyla eskinin emekliliği duyurulur, istemciler kendi hızlarında geçer; (3) **daralt**: kullanım ölçülerek sıfırlandığında eski alan kaldırılır. A tek adımda silmeyi önerir: iki ekip aynı saniyede yayınlayamayacağı için bu üretimde kesintidir; haber vermek bunu değiştirmez. B yayın sırasını tersine çevirir. Kural, **geriye dönük uyumlu backend'in önce** çıkması, ön yüzün sonra gelmesidir. D sürümlemeyi ilk çare sanır; oysa her değişiklikte sürüm çıkarmak **n sürümü aynı anda canlı tutma** maliyetini (n kat bakım, test, güvenlik yaması) doğurur ve geçiş ihtiyacını ortadan kaldırmaz.
 
 # isbr-5 | İleri
 ## Soru
-Mülakatçı soruyor: "Ön yüz formu zaten doğruluyor ve yetkisiz kullanıcıya butonu hiç göstermiyor. Backend'de bunları tekrarlamak gereksiz iş değil mi?" En doğru cevap hangisidir?
+Bir kod incelemesinde ekip arkadaşın soruyor: "Ön yüz formu zaten doğruluyor ve yetkisiz kullanıcıya butonu hiç göstermiyor. Backend'de bunları tekrarlamak gereksiz iş değil mi?" En doğru cevap hangisidir?
 ## A
 Ön yüz kontrolü deneyim içindir; istek doğrudan da gönderilebildiğinden doğrulama ve yetki kararı backend'de zorunludur.
 🤖 Doğru: güvenlik sınırı backend'dir; istemci kontrolü yalnız deneyimi iyileştirir.
@@ -263,11 +263,11 @@ Backend hiç doğrulama yapmamalı; tüm isteklerin API ağ geçidinde şemaya g
 ## Doğru
 A
 ## Açıklama
-Doğrulama iki tarafta da yapılır ama amaçları farklıdır: ön yüzde **kullanıcı deneyimi** için (anında geri bildirim), backend'de **güvenlik** için — ve belirleyici olan ikincisidir. İstek tarayıcı arayüzünden geçmek zorunda değildir; herkes doğrudan HTTP isteği gönderebilir, dolayısıyla istemcideki hiçbir kontrol güvence sayılmaz. B'nin önerdiği veritabanı kısıtları yalnız veri bütünlüğünün bir kısmını korur, iş kurallarını ve yetkiyi karşılamaz. C daha da tehlikelidir: ön yüz yetkisiz butonu **gizler**, ama gizlemek koruma değildir — gizli uca doğrudan istek atılırsa nesne düzeyi yetki açığı (BOLA/IDOR) doğar; backend erişimi **kendisi reddetmelidir**. D'deki ağ geçidi şema süzgeci gövde biçimini kontrol edebilir ama "bu kayıt bu kullanıcıya mı ait" sorusunu yanıtlayamaz. Mülakatta "ön yüz zaten kontrol ediyor" cevabı kırmızı bayraktır.
+Doğrulama iki tarafta da yapılır ama amaçları farklıdır: ön yüzde **kullanıcı deneyimi** için (anında geri bildirim), backend'de **güvenlik** için. Belirleyici olan ikincisidir. İstek tarayıcı arayüzünden geçmek zorunda değildir; herkes doğrudan HTTP isteği gönderebilir, dolayısıyla istemcideki hiçbir kontrol güvence sayılmaz. B'nin önerdiği veritabanı kısıtları yalnız veri bütünlüğünün bir kısmını korur, iş kurallarını ve yetkiyi karşılamaz. C daha da tehlikelidir: ön yüz yetkisiz butonu **gizler**, ama gizlemek koruma değildir: gizli uca doğrudan istek atılırsa nesne düzeyi yetki açığı (BOLA/IDOR) doğar; backend erişimi **kendisi reddetmelidir**. D'deki ağ geçidi şema süzgeci gövde biçimini kontrol edebilir ama "bu kayıt bu kullanıcıya mı ait" sorusunu yanıtlayamaz. Bu yüzden "ön yüz zaten kontrol ediyor" gerekçesi bir kırmızı bayraktır.
 
 # isbr-6 | İleri
 ## Soru
-"Ön yüz ekibiyle bir anlaşmazlık yaşadın mı, nasıl çözdün?" sorusuna verilen hangi cevap kıdemli (senior) sinyali taşır?
+Bir proje değerlendirme toplantısında takım liderin soruyor: "Ön yüz ekibiyle bir anlaşmazlık yaşadın mı, nasıl çözdün?" Hangi cevap olgun bir sınır yönetimini gösterir?
 ## A
 "Sözleşme benim işim değil dedim; ön yüz ekibi benim döndürdüğüm gövdeye uyum sağlasın diye konuyu kapatıp geliştirmeye devam ettim."
 🤖 "Onların işi" tavrı ortak sözleşmeyi tek taraflı dayatmaktır; iş birliği sinyalini yok eder.
@@ -279,8 +279,8 @@ Doğrulama iki tarafta da yapılır ama amaçları farklıdır: ön yüzde **kul
 🤖 Sözlü sözleşme unutulur ve "sürüm atarız" kırıcı değişikliğin maliyetini görmezden gelir.
 ## D
 "Gecikmenin sorumlusunun ön yüz ekibi olduğunu yöneticiye ilettim; teslimin kaymasını onların hanesine yazdırıp kendi planladığım işime geri döndüm."
-🤖 Suçu başka ekibe yıkmak davranışsal mülakatta en zayıf kalıptır; sorunu çözmez, sahiplik göstermez.
+🤖 Suçu başka ekibe yıkmak en zayıf tutumdur; sorunu çözmez, sahiplik göstermez.
 ## Doğru
 B
 ## Açıklama
-Bu soruda ölçülen şey teknik bilgi değil, **sınır yönetimi olgunluğudur**. Beklenen kalıbın dört parçası vardır: tartışmayı **koda başlamadan** öne almak (en ucuz an), kararı **yazılı** tutmak (OpenAPI belgesi, gerekirse bir ADR), "onların işi" demek yerine **ortak sözleşmeye referans vermek**, ve aciliyette geçici bir taklit/uyarlayıcı ile ilerleyip doğan borcu **takip listesine yazmak** — B tam olarak bunu söyler. A ortak sözleşmeyi tek taraflı dayatır ve iş birliği sinyalini siler. C iki bilinen yanlışı birleştirir: sözleşmeyi sözlü anlaşmayla yürütmek (unutulur, "neden"i kaybolur) ve kırıcı değişikliği "nasılsa sürüm atarız" diye önemsizleştirmek (n sürümü canlı tutmanın maliyetini görmezden gelmek). D ise suçu başka ekibe yıkar; sorunu çözmediği gibi sahiplik de göstermez.
+Bu soruda ölçülen şey teknik bilgi değil, **sınır yönetimi olgunluğudur**. Beklenen kalıbın dört parçası vardır: tartışmayı **koda başlamadan** öne almak (en ucuz an), kararı **yazılı** tutmak (OpenAPI belgesi, gerekirse bir ADR), "onların işi" demek yerine **ortak sözleşmeye referans vermek**, ve aciliyette geçici bir taklit/uyarlayıcı ile ilerleyip doğan borcu **takip listesine yazmak**. B tam olarak bunu söyler. A ortak sözleşmeyi tek taraflı dayatır ve iş birliği sinyalini siler. C iki bilinen yanlışı birleştirir: sözleşmeyi sözlü anlaşmayla yürütmek (unutulur, "neden"i kaybolur) ve kırıcı değişikliği "nasılsa sürüm atarız" diye önemsizleştirmek (n sürümü canlı tutmanın maliyetini görmezden gelmek). D ise suçu başka ekibe yıkar; sorunu çözmediği gibi sahiplik de göstermez.

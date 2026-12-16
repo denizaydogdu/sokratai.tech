@@ -12,19 +12,19 @@ etiketler: 9
 
 Bir apartmanda oturduğunu düşün. Kendi dairenin içinde istediğin dolabı açarsın, kimse sormaz. Ama komşunun dairesinden bir şey almak istersen kapıda durursun: komşu "sen kimsin, ne alacaksın?" diye sorar ve **ancak izin verirse** içeri girersin. Tarayıcı da tam böyle çalışır: bir web sayfasında çalışan JavaScript, **kendi geldiği adresten** veri okumakta serbesttir; **başka bir adresten** veri okumak istediğinde ise o adresin açıkça izin vermesi gerekir. Bu izin verme protokolünün adı **CORS**'tur.
 
-Backend geliştirici olarak bu konu senin masana şöyle düşer: ön yüzcü gelir, "senin API'n CORS hatası veriyor, düzeltir misin?" der. Ve haklıdır — çünkü izni **veren taraf sunucudur**, tarayıcı yalnızca kuralı uygular. Bu yüzden CORS, ön yüz konusu gibi görünse de çözümü neredeyse her zaman backend tarafındadır. Mülakatta bu blokta en yüksek olasılıkla sorulacak konu budur.
+Backend geliştirici olarak bu konu senin masana şöyle düşer: ön yüzcü gelir, "senin API'n CORS hatası veriyor, düzeltir misin?" der. Haklıdır da, çünkü izni **veren taraf sunucudur**, tarayıcı yalnızca kuralı uygular. Bu yüzden CORS, ön yüz konusu gibi görünse de çözümü neredeyse her zaman backend tarafındadır. Bu bölümde en sık karşılaşacağın konu budur.
 
 ### Temel kavramlar
 
 - **Köken (origin)**: Bir adresin **şema + alan adı + port** üçlüsü. Yol (path) ve sorgu dizesi kökene dâhil değildir.
 - **Aynı köken (same-origin)**: İki adresin bu üç parçasının da birebir aynı olması.
 - **Same-Origin Politikası (SOP)**: Tarayıcının varsayılan güvenlik kuralı; bir sayfanın JavaScript'inin başka kökenden gelen **yanıtı okumasını** engeller.
-- **CORS (Cross-Origin Resource Sharing — köken ötesi kaynak paylaşımı)**: Sunucunun, belirli kökenlere "benim yanıtımı okuyabilirsin" diyebildiği başlık tabanlı protokol.
+- **CORS (Cross-Origin Resource Sharing: köken ötesi kaynak paylaşımı)**: Sunucunun, belirli kökenlere "benim yanıtımı okuyabilirsin" diyebildiği başlık tabanlı protokol.
 - **Basit istek (simple request)**: Preflight gerektirmeyen istek türü; GET/HEAD/POST + izinli `Content-Type` + özel başlık yok.
 - **Preflight (ön uçuş)**: Tarayıcının asıl istekten önce attığı, izin soran `OPTIONS` turu.
 - **`Origin` başlığı**: İsteği yapan sayfanın kökenini bildiren, tarayıcının otomatik koyduğu istek başlığı.
 - **Kimlik bilgisi (credentials)**: Çerez (cookie), `Authorization` başlığı ve TLS istemci sertifikası gibi kimliği taşıyan veriler.
-- **Joker (wildcard) köken**: `Access-Control-Allow-Origin: *` — "her kökene açığım" anlamına gelen değer.
+- **Joker (wildcard) köken**: `Access-Control-Allow-Origin: *`, yani "her kökene açığım" anlamına gelen değer.
 - **`Vary: Origin`**: "Bu yanıt isteğin `Origin` değerine göre değişir" diyen, ara önbelleklerin yanlış yanıt servis etmesini önleyen başlık.
 - **Ters vekil (reverse proxy)**: Ön yüz ile API'yi tek adres altında toplayan ara sunucu (ör. nginx); köken tekleşince CORS hiç devreye girmez.
 - **CSRF (cross-site request forgery)**: Kullanıcının oturumuyla istemediği bir **yazma** işleminin tetiklenmesi; CORS'un çözdüğü sorun bu **değildir**.
@@ -60,7 +60,7 @@ Her şey **köken** tanımıyla başlar. Tarayıcı iki adresi ancak şema, alan
 
 **Same-Origin Politikası (SOP)** tarayıcının varsayılan davranışıdır ve bir amacı vardır: kötü niyetli bir sitenin, sen o siteyi açıkken senin bankandaki **oturum çerezinle** isteğin atıp **yanıtı okumasını** engellemek. Yani korunan şey, senin kimliğinle elde edilen verinin başka bir siteye sızmasıdır.
 
-Burada mülakatta ayırt edici olan nüans şudur: **CORS isteği engellemez, yanıtı okumayı engeller.** Basit bir istekte tarayıcı isteği sunucuya gönderir. Sunucu onu **normal biçimde işler** — hatta veri tabanına yazar — ve yanıtı üretir. Tarayıcı yanıtta uygun izin başlığını görmezse yalnızca **JavaScript'in yanıta erişmesini** keser.
+Burada ayırt edici nokta şudur: **CORS isteği engellemez, yanıtı okumayı engeller.** Basit bir istekte tarayıcı isteği sunucuya gönderir. Sunucu onu **normal biçimde işler** (hatta veri tabanına yazar) ve yanıtı üretir. Tarayıcı yanıtta uygun izin başlığını görmezse yalnızca **JavaScript'in yanıta erişmesini** keser.
 
 Bu yüzden iki sonuç çıkar. Birincisi, **CORS bir güvenlik duvarı değildir**; sunucu tarafındaki kimlik doğrulama ve yetkilendirmenin yerini **tutmaz**. İkincisi, `curl` veya Postman'de CORS diye bir şey yoktur; kural tamamen **tarayıcıya** aittir ve sunucu bir şey engellemez. Konsoldaki CORS hatasını üreten sunucu değil tarayıcıdır; sunucu 200 dönmüş olabilir.
 
@@ -99,7 +99,7 @@ Basit olmayan isteklerde tarayıcı, asıl istekten **önce** bir **`OPTIONS`** 
 </svg>
 ```
 
-Sıradaki katman **kimlik bilgisi** taşıyan isteklerdir. Tarayıcı, köken ötesi isteklerde çerezi ve `Authorization` başlığını **varsayılan olarak göndermez**; ön yüzün `fetch(..., { credentials: 'include' })` demesi gerekir. Sunucu tarafında da `Access-Control-Allow-Credentials: true` şarttır. İşte tam bir mülakat sorusu burada: kimlik bilgisi taşıyan bir istekte **`Access-Control-Allow-Origin: *` artık geçersizdir**. Joker kabul edilmez; izin verilen köken **birebir** yazılmalıdır. Bunun yanına `Vary: Origin` konur, çünkü sunucu yanıtı isteğin `Origin` değerine göre değiştiriyorsa, ara önbelleklerin bir kökene ait yanıtı başka kökene servis etmesi (önbellek zehirlenmesi — cache poisoning) engellenmelidir.
+Sıradaki katman **kimlik bilgisi** taşıyan isteklerdir. Tarayıcı, köken ötesi isteklerde çerezi ve `Authorization` başlığını **varsayılan olarak göndermez**; ön yüzün `fetch(..., { credentials: 'include' })` demesi gerekir. Sunucu tarafında da `Access-Control-Allow-Credentials: true` şarttır. En sık karıştırılan nokta burasıdır: kimlik bilgisi taşıyan bir istekte **`Access-Control-Allow-Origin: *` artık geçersizdir**. Joker kabul edilmez; izin verilen köken **birebir** yazılmalıdır. Bunun yanına `Vary: Origin` konur, çünkü sunucu yanıtı isteğin `Origin` değerine göre değiştiriyorsa, ara önbelleklerin bir kökene ait yanıtı başka kökene servis etmesi engellenmelidir. Bu hataya önbellek zehirlenmesi (cache poisoning) denir.
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kimlik bilgisi taşıyan istekte joker köken geçersizdir, köken birebir yazılmalıdır">
@@ -125,7 +125,7 @@ Sıradaki katman **kimlik bilgisi** taşıyan isteklerdir. Tarayıcı, köken ö
 </svg>
 ```
 
-Bir ayrıntı daha var ve gözden kaçar: **yanıt başlığı okuma**. Köken ötesi bir yanıtta JavaScript varsayılan olarak yalnızca birkaç "güvenli" başlığı görebilir (`Cache-Control`, `Content-Language`, `Content-Type`, `Expires`, `Last-Modified`, `Pragma`). Sen sayfalama toplamını `X-Total-Count` diye bir başlıkta dönüyorsan, ön yüz onu `null` görür. Çözüm: **`Access-Control-Expose-Headers: X-Total-Count`**. Dikkat — `Access-Control-Allow-Headers` bununla karıştırılır: o, tarayıcının **isteğe** hangi başlıkları koyabileceğini belirler; **yanıt** başlığının okunmasını `Expose-Headers` açar.
+Bir ayrıntı daha var ve gözden kaçar: **yanıt başlığı okuma**. Köken ötesi bir yanıtta JavaScript varsayılan olarak yalnızca birkaç "güvenli" başlığı görebilir (`Cache-Control`, `Content-Language`, `Content-Type`, `Expires`, `Last-Modified`, `Pragma`). Sen sayfalama toplamını `X-Total-Count` diye bir başlıkta dönüyorsan, ön yüz onu `null` görür. Çözüm: **`Access-Control-Expose-Headers: X-Total-Count`**. Dikkat: `Access-Control-Allow-Headers` bununla sık karıştırılır. O başlık, tarayıcının **isteğe** hangi başlıkları koyabileceğini belirler; **yanıt** başlığının okunmasını `Expose-Headers` açar.
 
 Spring tarafında üç yol vardır. Tek bir uç nokta ya da denetleyici (controller) için `@CrossOrigin`; uygulama geneli için `WebMvcConfigurer` içinde `addCorsMappings`; en esnek ve Spring Security ile uyumlu yol ise bir `CorsConfigurationSource` bean'i (Spring'in yönettiği nesne) tanımlamaktır.
 
@@ -147,16 +147,18 @@ CorsConfigurationSource corsConfigurationSource() {
 
 Spring Security ile birlikte kullanırken klasik bir **sıra tuzağı** vardır. Preflight `OPTIONS` isteği tanım gereği **kimlik bilgisi taşımaz**; güvenlik zincirinde kimlik doğrulama adımına gelirse 401 yer ve tarayıcı asıl isteği hiç atmaz. Bu yüzden CORS, zincirde **kimlik doğrulamadan önce** ele alınmalıdır: güvenlik yapılandırmasında `http.cors(Customizer.withDefaults())` demek, yukarıdaki `CorsConfigurationSource`'u kullanan `CorsFilter`'ı zincirin doğru noktasına yerleştirir. "Geliştirmede çalıştı, prod'da patladı" hikâyelerinin çoğu buradan çıkar. Yalnızca `OPTIONS` metodunu `permitAll` yapmak yeterli değildir: 401 kalkar ama yanıtta izin başlıkları yine olmadığı için tarayıcı engellemeyi sürdürür.
 
-Son olarak kaçış yolları: geliştirmede Vite dev-server'ının **vekil (proxy)** özelliği ön yüz isteklerini kendi üzerinden API'ye taşır, böylece tarayıcı her şeyi aynı köken sanar ve CORS hiç devreye girmez. Üretimde de en temiz çözüm aynıdır: ön yüz ile API'yi bir **ters vekil** (nginx) arkasında **aynı köken** altında toplamak. Bu mümkün değilse izinli kökenleri tek tek yazarsın. `Access-Control-Allow-Origin: *` ile her şeye izin vermek ise hem tembelliktir hem risktir: herkesin API'ni tarayıcıdan çağırabilmesi demektir ve zaten kimlik bilgisi taşıyan isteklerde çalışmaz. Bir de sınırı net çizelim: CORS bir **CSRF** çözümü değildir — CSRF, saldırganın yanıtı okumadan yalnız isteği tetiklemesiyle ilgilidir ve tarayıcıda oturum taşıma konusunun (`211-tarayicida-oturum-tasima`) işidir.
+Son olarak kaçış yolları: geliştirmede Vite dev-server'ının **vekil (proxy)** özelliği ön yüz isteklerini kendi üzerinden API'ye taşır, böylece tarayıcı her şeyi aynı köken sanar ve CORS hiç devreye girmez. Üretimde de en temiz çözüm aynıdır: ön yüz ile API'yi bir **ters vekil** (nginx) arkasında **aynı köken** altında toplamak. Bu mümkün değilse izinli kökenleri tek tek yazarsın. `Access-Control-Allow-Origin: *` ile her şeye izin vermek ise hem tembelliktir hem risktir: herkesin API'ni tarayıcıdan çağırabilmesi demektir ve zaten kimlik bilgisi taşıyan isteklerde çalışmaz. Bir de sınırı net çizelim: CORS bir **CSRF** çözümü değildir. CSRF, saldırganın yanıtı okumadan yalnız isteği tetiklemesiyle ilgilidir ve tarayıcıda oturum taşıma konusunun (`211-tarayicida-oturum-tasima`) işidir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan sorular ve ayırt edici cevapları:
 
 - **"Köken nedir?"** → **Şema + alan adı + port** üçlüsü. Üçünden biri farklıysa köken farklıdır; yol farkı kökeni değiştirmez. `https://a.com` ile `http://a.com`, `a.com` ile `api.a.com`, `a.com:8080` ile `a.com:443` hep farklı kökendir.
 - **"CORS hatası aldığımda istek sunucuya ulaşmış mıdır?"** → Basit istekte **evet, ulaşır ve işlenir**; tarayıcı yalnız JS'in **yanıtı okumasını** keser. Preflight'ta ise izin verilmezse asıl istek hiç atılmaz. Hatayı üreten tarayıcıdır, sunucu 200 dönmüş olabilir. Bu yüzden CORS güvenlik duvarı değildir, sunucu tarafı yetkilendirmenin yerini tutmaz ve `curl`/Postman'de yoktur.
-- **"Preflight ne zaman tetiklenir?"** → İstek "basit" değilse. Basit istek = GET/HEAD/POST + `Content-Type` yalnız `text/plain`/`application/x-www-form-urlencoded`/`multipart/form-data` + özel başlık yok. **`application/json` göndermek preflight'ı tetikler** — en sık karşılaşılan durum budur.
+- **"Preflight ne zaman tetiklenir?"** → İstek "basit" değilse. Basit istek = GET/HEAD/POST + `Content-Type` yalnız `text/plain`/`application/x-www-form-urlencoded`/`multipart/form-data` + özel başlık yok. **`application/json` göndermek preflight'ı tetikler.** En sık karşılaşılan durum budur.
 - **"Preflight'ta hangi başlıklar gidip gelir?"** → Tarayıcı `Origin`, `Access-Control-Request-Method`, `Access-Control-Request-Headers` gönderir; sunucu `Access-Control-Allow-Origin`, `-Allow-Methods`, `-Allow-Headers` ile yanıtlar. `Access-Control-Max-Age` izni tarayıcıda önbellekler, böylece her istekte iki tur atılmaz.
 - **"Çerezle çalışan bir API'de `Allow-Origin: *` neden yetmez?"** → Kimlik bilgisi taşıyan isteklerde (`credentials: 'include'` + `Access-Control-Allow-Credentials: true`) **joker geçersizdir**; köken birebir yazılmalı, yanına `Vary: Origin` konmalıdır.
-- **"Özel yanıt başlığımı ön yüz neden okuyamıyor?"** → JS varsayılanda yalnız birkaç başlığı görür; `X-Total-Count` gibi başlıklar için **`Access-Control-Expose-Headers`** gerekir. `Allow-Headers` bunun karşılığı değildir — o **istek** başlıklarını yönetir.
+- **"Özel yanıt başlığımı ön yüz neden okuyamıyor?"** → JS varsayılanda yalnız birkaç başlığı görür; `X-Total-Count` gibi başlıklar için **`Access-Control-Expose-Headers`** gerekir. `Allow-Headers` bunun karşılığı değildir; o, **istek** başlıklarını yönetir.
 - **"Spring Security ekleyince preflight neden 401 alıyor?"** → `OPTIONS` isteği kimlik bilgisi taşımaz; CORS zincirde **kimlik doğrulamadan önce** ele alınmalıdır (`http.cors(...)` ile `CorsFilter` doğru noktaya girer). Yalnız `OPTIONS`'a `permitAll` vermek yetmez, çünkü izin başlıkları yine üretilmez.
 - **"CORS'tan tümüyle nasıl kurtulursun?"** → Ön yüz ile API'yi **aynı köken** altında toplayarak: geliştirmede Vite dev-server vekili, üretimde nginx gibi bir ters vekil. Köken tekleşince kural hiç devreye girmez.
 
@@ -182,7 +184,7 @@ CORS, tarayıcının Same-Origin Politikası'nı gevşetmek için sunucunun baş
 ## Doğru
 D
 ## Açıklama
-Köken (origin) **şema + alan adı + port** üçlüsüdür ve üçünün de birebir aynı olması gerekir. D'de üç parça da taban sayfayla aynıdır; farklı olan tek şey **yol**tur (`/liste/2`) ve yol kökene dâhil değildir — bu yüzden aynı kökendir, SOP hiç devreye girmez. A'da şema (`http` ↔ `https`), B'de alan adı (`api` alt alan adı ayrı bir kökendir), C'de ise port (`8080` ↔ varsayılan `443`) farklıdır; üçü de **farklı köken** sayılır ve o adreslere yapılan isteklerde CORS kuralları uygulanır. Alt alan adının ortak olması ya da aynı fiziksel sunucuda durmak kökeni aynı yapmaz.
+Köken (origin) **şema + alan adı + port** üçlüsüdür ve üçünün de birebir aynı olması gerekir. D'de üç parça da taban sayfayla aynıdır; farklı olan tek şey **yol**tur (`/liste/2`) ve yol kökene dâhil değildir. Bu yüzden aynı kökendir, SOP hiç devreye girmez. A'da şema (`http` ↔ `https`), B'de alan adı (`api` alt alan adı ayrı bir kökendir), C'de ise port (`8080` ↔ varsayılan `443`) farklıdır; üçü de **farklı köken** sayılır ve o adreslere yapılan isteklerde CORS kuralları uygulanır. Alt alan adının ortak olması ya da aynı fiziksel sunucuda durmak kökeni aynı yapmaz.
 
 # cors-2 | Temel
 ## Soru
@@ -202,7 +204,7 @@ Evet; sunucu isteği alsa bile CORS gereği yanıt gövdesini boş göndermek zo
 ## Doğru
 B
 ## Açıklama
-CORS **isteği engellemez, yanıtı okumayı engeller**. Basit bir istekte tarayıcı isteği gönderir, sunucu onu normal biçimde işler (yan etkisi varsa gerçekleşir bile) ve yanıtı üretir; tarayıcı yanıtta uygun `Access-Control-Allow-Origin` başlığını göremezse yalnızca **JavaScript'in yanıta erişmesini** keser ve konsola hata basar. Bu yüzden A ve D yanlıştır: engelleme ağ katmanında değil, tarayıcının yanıt teslim adımındadır. C de yanlıştır — hatayı üreten sunucu değil tarayıcıdır; sunucunun durum kodu 200 olabilir. Buradan iki sonuç çıkar: CORS bir güvenlik duvarı **değildir** ve sunucu tarafı yetkilendirmenin yerini tutmaz; ayrıca `curl` veya Postman'de CORS diye bir şey yoktur, çünkü kural tarayıcıya aittir.
+CORS **isteği engellemez, yanıtı okumayı engeller**. Basit bir istekte tarayıcı isteği gönderir, sunucu onu normal biçimde işler (yan etkisi varsa gerçekleşir bile) ve yanıtı üretir; tarayıcı yanıtta uygun `Access-Control-Allow-Origin` başlığını göremezse yalnızca **JavaScript'in yanıta erişmesini** keser ve konsola hata basar. Bu yüzden A ve D yanlıştır: engelleme ağ katmanında değil, tarayıcının yanıt teslim adımındadır. C de yanlıştır: hatayı üreten sunucu değil tarayıcıdır; sunucunun durum kodu 200 olabilir. Buradan iki sonuç çıkar: CORS bir güvenlik duvarı **değildir** ve sunucu tarafı yetkilendirmenin yerini tutmaz; ayrıca `curl` veya Postman'de CORS diye bir şey yoktur, çünkü kural tarayıcıya aittir.
 
 # cors-3 | Orta
 ## Soru
@@ -222,7 +224,7 @@ Sunucu `OPTIONS` metodunu açık bıraktığı için tarayıcı fırsat bulup ek
 ## Doğru
 C
 ## Açıklama
-Tarayıcı yalnızca **basit istek** olmayan çağrılarda preflight atar. Bir istek basit sayılmak için üç koşulu birden sağlamalıdır: metot `GET`/`HEAD`/`POST`; `Content-Type` yalnızca `text/plain`, `application/x-www-form-urlencoded` veya `multipart/form-data`; ve özel istek başlığı yok. `application/json` bu listede **olmadığı** için istek basitlikten çıkar ve `OPTIONS` turu zorunlu hale gelir — backend geliştiricinin en sık çarptığı nokta budur. B yanlıştır: `POST` izinli bir `Content-Type` ile pekâlâ basit istek olabilir. A yanlıştır: preflight `fetch`'e özgü değildir, `XMLHttpRequest` ile de aynı kural işler. D yanlıştır: tur sunucunun bir "açığı" değildir; `OPTIONS`'ı kapatırsan preflight başarısız olur ve asıl istek hiç gönderilmez.
+Tarayıcı yalnızca **basit istek** olmayan çağrılarda preflight atar. Bir istek basit sayılmak için üç koşulu birden sağlamalıdır: metot `GET`/`HEAD`/`POST`; `Content-Type` yalnızca `text/plain`, `application/x-www-form-urlencoded` veya `multipart/form-data`; ve özel istek başlığı yok. `application/json` bu listede **olmadığı** için istek basitlikten çıkar ve `OPTIONS` turu zorunlu hale gelir. Backend geliştiricinin en sık çarptığı nokta budur. B yanlıştır: `POST` izinli bir `Content-Type` ile pekâlâ basit istek olabilir. A yanlıştır: preflight `fetch`'e özgü değildir, `XMLHttpRequest` ile de aynı kural işler. D yanlıştır: tur sunucunun bir "açığı" değildir; `OPTIONS`'ı kapatırsan preflight başarısız olur ve asıl istek hiç gönderilmez.
 
 # cors-4 | Orta
 ## Soru
@@ -262,7 +264,7 @@ Sorun sunucuda değil tarayıcıdadır; `Access-Control-Max-Age` büyütülüp p
 ## Doğru
 B
 ## Açıklama
-Preflight `OPTIONS` isteği tanım gereği **kimlik bilgisi taşımaz** — tarayıcı ona çerez veya `Authorization` koymaz. Güvenlik filtre zincirinde kimlik doğrulama adımına ulaşırsa 401 döner, tarayıcı da asıl isteği hiç göndermez. Bu yüzden CORS, zincirde **kimlik doğrulamadan önce** ele alınmalıdır: güvenlik yapılandırmasında `http.cors(Customizer.withDefaults())` demek, `CorsConfigurationSource` bean'ini kullanan `CorsFilter`'ı zincirin doğru noktasına yerleştirir ve preflight daha doğrulamaya varmadan izin başlıklarıyla yanıtlanır. A yetersizdir: `permitAll` 401'i kaldırır ama izin başlıkları üretilmediği için tarayıcı engellemeyi sürdürür. C imkânsızdır: preflight'a başlık eklenemez. D konuyu ıskalar: `Max-Age` yalnızca izin verilmiş bir preflight'ı önbellekler.
+Preflight `OPTIONS` isteği tanım gereği **kimlik bilgisi taşımaz**: tarayıcı ona çerez veya `Authorization` koymaz. Güvenlik filtre zincirinde kimlik doğrulama adımına ulaşırsa 401 döner, tarayıcı da asıl isteği hiç göndermez. Bu yüzden CORS, zincirde **kimlik doğrulamadan önce** ele alınmalıdır: güvenlik yapılandırmasında `http.cors(Customizer.withDefaults())` demek, `CorsConfigurationSource` bean'ini kullanan `CorsFilter`'ı zincirin doğru noktasına yerleştirir ve preflight daha doğrulamaya varmadan izin başlıklarıyla yanıtlanır. A yetersizdir: `permitAll` 401'i kaldırır ama izin başlıkları üretilmediği için tarayıcı engellemeyi sürdürür. C imkânsızdır: preflight'a başlık eklenemez. D konuyu ıskalar: `Max-Age` yalnızca izin verilmiş bir preflight'ı önbellekler.
 
 # cors-6 | İleri
 ## Soru

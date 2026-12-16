@@ -15,7 +15,7 @@ Bir lokantada mutfakta tencere devrilirse garson masaya gelip "üç numaralı oc
 ### Temel kavramlar
 
 - **Web servisi (REST API):** Ekran değil, **program** için veri döndüren sunucu. İstek gelir, yanıt gider; yanıtın gövdesi genelde JSON'dur.
-- **JSON:** Veriyi metin olarak yazma biçimi — `{"ad": "Deniz", "yas": 20}`. Programlar arası ortak dildir.
+- **JSON:** Veriyi metin olarak yazma biçimi: `{"ad": "Deniz", "yas": 20}`. Programlar arası ortak dildir.
 - **İstisna (exception):** Program çalışırken ortaya çıkan, akışı kesen hata nesnesi. Kod bunu "fırlatır" (throw); yakalanmazsa (catch) istek çöker.
 - **HTTP durum kodu (status code):** Yanıtın başındaki üç haneli sayı. `2xx` başarı, `4xx` isteği yapan hatalı, `5xx` sunucu hatalı demektir.
 - **Denetleyici (controller):** Gelen HTTP isteğini karşılayan sınıf.
@@ -77,7 +77,7 @@ Sınıfı `ResponseEntityExceptionHandler`'dan türetirsen Spring'in kendi istis
 
 İşin diğer yarısı **durum kodu eşlemesidir**: istisnayı anlamına uygun HTTP koduna bağlamak. Kodu vermenin üç yolu var. İstisna sınıfına `@ResponseStatus(HttpStatus.NOT_FOUND)` koyabilirsin. `throw new ResponseStatusException(HttpStatus.NOT_FOUND, ...)` fırlatabilirsin. Ya da işleyicide `ProblemDetail`'in `status` alanını doldurabilirsin.
 
-Yanlış eşlemelerin bedeli ağırdır. Bilinen bir "yok" durumunu `500` yapmak gerçek arızaları gürültüde kaybettirir. `200 OK` + boş gövdeyle geçiştirmek REST sözleşmesini bozar, çünkü istemci başarı sanır. `400` isteğin **biçimsel** geçersizliğidir — bozuk JSON, eksik alan. Kaynağın yokluğu ise `400` değil `404`'tür.
+Yanlış eşlemelerin bedeli ağırdır. Bilinen bir "yok" durumunu `500` yapmak gerçek arızaları gürültüde kaybettirir. `200 OK` + boş gövdeyle geçiştirmek REST sözleşmesini bozar, çünkü istemci başarı sanır. `400` isteğin **biçimsel** geçersizliğidir: bozuk JSON, eksik alan. Kaynağın yokluğu ise `400` değil `404`'tür.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İstisna türünü doğru HTTP durum koduna eşleme tablosu">
@@ -143,7 +143,7 @@ Yanlış eşlemelerin bedeli ağırdır. Bilinen bir "yok" durumunu `500` yapmak
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Kapsam farkı.** Controller içindeki `@ExceptionHandler` yalnız o sınıfı kapsar (yerel). `@ControllerAdvice` ise tüm controller'lara uygulanan global bir bileşendir; hata yönetimini tek merkezde toplar, böylece aynı kodu tekrar tekrar yazmazsın (DRY). `@RestControllerAdvice`, `@ControllerAdvice` + `@ResponseBody`'dir.
 - **Öncelik.** Aynı tip için ikisi de varsa **yerel işleyici kazanır**. İkisi zincirlenip sırayla çalışmaz; seçim de rastgele değildir.
@@ -174,7 +174,7 @@ Hataları tek merkezde (`@RestControllerAdvice`) yakala, her istisnayı doğru H
 ## Doğru
 A
 ## Açıklama
-Kapsam farkıdır. Bir controller'ın içine konan **`@ExceptionHandler`** yalnız **o controller'daki** istisnaları yakalar (yerel). **`@ControllerAdvice`** (veya REST için `@RestControllerAdvice`) ise `@ExceptionHandler` metotlarını **tüm controller'lara** uygulayan **global** bir bileşendir — hata yönetimini tek merkezde toplar (DRY). `@RestControllerAdvice`, `@ControllerAdvice` + `@ResponseBody`'dir; dönüş değerini doğrudan gövdeye (JSON) yazar. Tipik mimari: ortak hataları global advice'ta ele al, yalnızca bir controller'a özgü nadir bir durumu o controller'ın yerel handler'ında yönet.
+Kapsam farkıdır. Bir controller'ın içine konan **`@ExceptionHandler`** yalnız **o controller'daki** istisnaları yakalar (yerel). **`@ControllerAdvice`** (veya REST için `@RestControllerAdvice`) ise `@ExceptionHandler` metotlarını **tüm controller'lara** uygulayan **global** bir bileşendir; hata yönetimini tek merkezde toplar (DRY). `@RestControllerAdvice`, `@ControllerAdvice` + `@ResponseBody`'dir; dönüş değerini doğrudan gövdeye (JSON) yazar. Tipik mimari: ortak hataları global advice'ta ele al, yalnızca bir controller'a özgü nadir bir durumu o controller'ın yerel handler'ında yönet.
 
 # exweb-2 | Temel
 ## Soru
@@ -194,7 +194,7 @@ XML tabanlı SOAP hata zarfı (fault envelope) biçimi; REST API'lerde de aynen 
 ## Doğru
 C
 ## Açıklama
-**ProblemDetail** (RFC 7807, güncel hâli **RFC 9457**), HTTP API hataları için **standart, makine-okunur bir gövde formatıdır**: `type` (hatayı tanımlayan URI), `title` (kısa özet), `status` (HTTP kodu), `detail` (insana yönelik açıklama), `instance` (bu olaya özgü URI) alanları ve isteğe bağlı **özel genişletmeler** (örn. `errors` listesi). Medya tipi **`application/problem+json`**'dır. Standart olması, farklı istemcilerin (mobil, entegrasyon) hataları **tutarlı** şekilde ayrıştırmasını sağlar — her ekibin kendi rastgele hata JSON'unu icat etmesini önler. Spring bunu yerleşik olarak destekler.
+**ProblemDetail** (RFC 7807, güncel hâli **RFC 9457**), HTTP API hataları için **standart, makine-okunur bir gövde formatıdır**: `type` (hatayı tanımlayan URI), `title` (kısa özet), `status` (HTTP kodu), `detail` (insana yönelik açıklama), `instance` (bu olaya özgü URI) alanları ve isteğe bağlı **özel genişletmeler** (örn. `errors` listesi). Medya tipi **`application/problem+json`**'dır. Standart olması, farklı istemcilerin (mobil, entegrasyon) hataları **tutarlı** şekilde ayrıştırmasını sağlar ve her ekibin kendi rastgele hata JSON'unu icat etmesini önler. Spring bunu yerleşik olarak destekler.
 
 # exweb-3 | Orta
 ## Soru
@@ -214,7 +214,7 @@ Spring 4.3'ten beri vardır; XML tabanlı hata yapılandırmasının yerini alm�
 ## Doğru
 B
 ## Açıklama
-Yerleşik **`ProblemDetail`** (`org.springframework.http.ProblemDetail`) ve RFC 7807 desteği **Spring Framework 6 / Spring Boot 3** ile geldi (2022). Bu, öncesinde Zalando Problem gibi üçüncü-parti kütüphanelerle yapılan işi çekirdeğe taşıdı: `ResponseEntityExceptionHandler` yerleşik Spring MVC istisnalarını otomatik olarak `ProblemDetail`'e çevirebilir ve `@ExceptionHandler` metotları doğrudan `ProblemDetail` döndürebilir. Boot 4'te de (RFC 9457'nin güncellemeleriyle) desteklenir ama **Boot 4'e özgü değildir** (A yanlış). Senior için önemi: standart hata formatına geçmek için artık ek bağımlılık gerekmez, çekirdek yeterlidir.
+Yerleşik **`ProblemDetail`** (`org.springframework.http.ProblemDetail`) ve RFC 7807 desteği **Spring Framework 6 / Spring Boot 3** ile geldi (2022). Bu, öncesinde Zalando Problem gibi üçüncü-parti kütüphanelerle yapılan işi çekirdeğe taşıdı: `ResponseEntityExceptionHandler` yerleşik Spring MVC istisnalarını otomatik olarak `ProblemDetail`'e çevirebilir ve `@ExceptionHandler` metotları doğrudan `ProblemDetail` döndürebilir. Boot 4'te de (RFC 9457'nin güncellemeleriyle) desteklenir ama **Boot 4'e özgü değildir** (A yanlış). Pratikteki önemi: standart hata formatına geçmek için artık ek bağımlılık gerekmez, çekirdek yeterlidir.
 
 # exweb-4 | Orta
 ## Soru
@@ -240,7 +240,7 @@ Spring, bir istisna için handler ararken **en yakın/en spesifik** olanı seçe
 ## Soru
 Bir kaynak bulunamadığında (`KullaniciBulunamadiException`) istemciye dönmesi gereken doğru HTTP durum kodu ve yaklaşım hangisidir?
 ## A
-`404 Not Found` — istisnayı bu duruma açıkça eşle
+`404 Not Found`: istisnayı bu duruma açıkça eşle
 🤖 Doğru: kaynağın yokluğu 404'tür; istisnayı bu koda açıkça eşlemek gerekir.
 ## B
 `200 OK` ile boş bir gövde döndürmek; istemci boşluğu kendisi yorumlar
@@ -254,7 +254,7 @@ Her durumda `500 Internal Server Error`; kaynak yoksa bu bir sunucu hatasıdır
 ## Doğru
 A
 ## Açıklama
-Kaynağın **yokluğu** için doğru kod **`404 Not Found`**'dur. İstisnayı bu koda eşlemenin yolları: istisna sınıfına **`@ResponseStatus(HttpStatus.NOT_FOUND)`** koymak, `throw new ResponseStatusException(HttpStatus.NOT_FOUND, ...)` fırlatmak, ya da bir `@ExceptionHandler`'da **`ProblemDetail`** (`status=404`) döndürmek. **500** (C) beklenmeyen/yakalanmamış sunucu hataları içindir — bilinen "yok" durumu 500 olmamalı (aksi hâlde gerçek arızalar gürültüde kaybolur). **400** (D) isteğin **biçimsel** geçersizliğidir (bozuk JSON, eksik alan); kaynağın yokluğu değildir. Doğru durum kodu eşlemesi, istemcinin hatayı doğru yorumlaması (yeniden dene? kullanıcıya "bulunamadı" göster?) için kritiktir.
+Kaynağın **yokluğu** için doğru kod **`404 Not Found`**'dur. İstisnayı bu koda eşlemenin yolları: istisna sınıfına **`@ResponseStatus(HttpStatus.NOT_FOUND)`** koymak, `throw new ResponseStatusException(HttpStatus.NOT_FOUND, ...)` fırlatmak, ya da bir `@ExceptionHandler`'da **`ProblemDetail`** (`status=404`) döndürmek. **500** (C) beklenmeyen/yakalanmamış sunucu hataları içindir; bilinen "yok" durumu 500 olmamalı (aksi hâlde gerçek arızalar gürültüde kaybolur). **400** (D) isteğin **biçimsel** geçersizliğidir (bozuk JSON, eksik alan); kaynağın yokluğu değildir. Doğru durum kodu eşlemesi, istemcinin hatayı doğru yorumlaması (yeniden dene? kullanıcıya "bulunamadı" göster?) için kritiktir.
 
 # exweb-6 | İleri
 ## Soru
@@ -274,4 +274,4 @@ Ayrıntıyı sunucuda logla, istemciye jenerik bir `ProblemDetail` döndür
 ## Doğru
 C
 ## Açıklama
-Beklenmeyen istisnalarda doğru yaklaşım **bilgi sızıntısını önlemektir**: ayrıntılı hata (stack trace, istisna mesajı, SQL) **sunucu logunda** kalmalı (izleme/korelasyon kimliğiyle), istemciye ise **kontrollü, jenerik bir `ProblemDetail`** dönmeli — `status=500`, güvenli bir `title/detail` ("Beklenmeyen bir hata oluştu") ve istemcinin destek için verebileceği bir **izleme kimliği** (trace/correlation id). Ham stack trace veya istisna metnini döndürmek (A, D) saldırgana teknoloji yığını, sınıf/paket yolları, veritabanı yapısı gibi ipuçları verir. Hatayı `200`'e çevirmek (B) ise istemciyi yanıltır ve REST sözleşmesini bozar. Bu, "hataları içeride ayrıntılı, dışarıda kontrollü ele al" ilkesidir.
+Beklenmeyen istisnalarda doğru yaklaşım **bilgi sızıntısını önlemektir**: ayrıntılı hata (stack trace, istisna mesajı, SQL) **sunucu logunda** kalmalı (izleme/korelasyon kimliğiyle), istemciye ise **kontrollü, jenerik bir `ProblemDetail`** dönmeli: `status=500`, güvenli bir `title/detail` ("Beklenmeyen bir hata oluştu") ve istemcinin destek için verebileceği bir **izleme kimliği** (trace/correlation id). Ham stack trace veya istisna metnini döndürmek (A, D) saldırgana teknoloji yığını, sınıf/paket yolları, veritabanı yapısı gibi ipuçları verir. Hatayı `200`'e çevirmek (B) ise istemciyi yanıltır ve REST sözleşmesini bozar. Bu, "hataları içeride ayrıntılı, dışarıda kontrollü ele al" ilkesidir.

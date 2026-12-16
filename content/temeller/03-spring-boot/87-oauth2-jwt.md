@@ -15,11 +15,11 @@ Arabanı otoparkta valeye bırakırken bütün anahtarlığını vermezsin; yaln
 ### Temel kavramlar
 
 - **Yetki devri (delegated authorization)**: Kullanıcının, kendi yetkisinin bir kısmını bir uygulamaya devretmesi.
-- **Jeton (token)**: Kimliği ve yetkileri temsil eden, isteğe eklenen dize — bir tür kimlik belgesi. Parolanın yerine geçer ama parolanın kendisi değildir.
+- **Jeton (token)**: Kimliği ve yetkileri temsil eden, isteğe eklenen dize; bir tür kimlik belgesi. Parolanın yerine geçer ama parolanın kendisi değildir.
 - **Erişim token'ı (access token)**: Korunan API'ye giderken taşınan, kısa ömürlü token.
 - **`Authorization: Bearer <token>` başlığı**: Token'ın HTTP isteğinde taşındığı standart yer.
-- **İddia (claim)**: Token'ın içindeki bilgi parçacığı — kim (`sub`), kim üretti (`iss`), ne zaman dolar (`exp`), kime hitap ediyor (`aud`), hangi yetkiler (`scope`).
-- **İmza (signature)**: Token'ın içeriği değiştirilmediğini kanıtlayan kriptografik mühür. **Şifreleme değildir** — mühür içeriği gizlemez, sadece bozulmadığını gösterir.
+- **İddia (claim)**: Token'ın içindeki bilgi parçacığı: kim (`sub`), kim üretti (`iss`), ne zaman dolar (`exp`), kime hitap ediyor (`aud`), hangi yetkiler (`scope`).
+- **İmza (signature)**: Token'ın içeriği değiştirilmediğini kanıtlayan kriptografik mühür. **Şifreleme değildir**: mühür içeriği gizlemez, sadece bozulmadığını gösterir.
 - **JWKS (JSON Web Key Set)**: Sağlayıcının, imzayı doğrulamaya yarayan **açık anahtarları** yayınladığı uç nokta.
 - **`kid` (key id)**: Token'ın hangi anahtarla imzalandığını söyleyen etiket.
 
@@ -100,12 +100,12 @@ Peki token'ın içinde ne var?
   <text x="528" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">Signature</text>
   <text x="528" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">gizli/özel anahtarla</text>
   <text x="528" y="108" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">imzalanır</text>
-  <text x="320" y="152" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Header ve payload yalnız Base64Url'dir — ŞİFRELİ DEĞİL, herkes okuyabilir</text>
+  <text x="320" y="152" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Header ve payload yalnız Base64Url'dir: ŞİFRELİ DEĞİL, herkes okuyabilir</text>
   <text x="320" y="174" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">Güvenlik imzadan gelir: içerik değişirse imza tutmaz</text>
 </svg>
 ```
 
-JWT (JSON Web Token) nokta ile ayrılmış üç parçadır: `header.payload.signature`. Bu parçalar yalnız **Base64Url ile kodlanmıştır — şifreli DEĞİLDİR**. Base64 bir gizleme yöntemi değildir; yalnız metni güvenle taşınabilir karakterlere çeviren bir dönüşümdür. Jetonu eline geçiren herkes gövdedeki (payload) iddiaları okuyabilir. Bu yüzden JWT'ye parola, kimlik numarası gibi **gizli veri konmaz**. Güvenlik imzadan gelir: içerik değiştirilirse imza tutmaz. Doğrulama da imzayla bitmez — `exp` (son kullanma), `iss` (üreten) ve `aud` (hedef kitle) alanları da denetlenmelidir.
+JWT (JSON Web Token) nokta ile ayrılmış üç parçadır: `header.payload.signature`. Bu parçalar yalnız **Base64Url ile kodlanmıştır, şifreli DEĞİLDİR**. Base64 bir gizleme yöntemi değildir; yalnız metni güvenle taşınabilir karakterlere çeviren bir dönüşümdür. Jetonu eline geçiren herkes gövdedeki (payload) iddiaları okuyabilir. Bu yüzden JWT'ye parola, kimlik numarası gibi **gizli veri konmaz**. Güvenlik imzadan gelir: içerik değiştirilirse imza tutmaz. Doğrulama da imzayla bitmez: `exp` (son kullanma), `iss` (üreten) ve `aud` (hedef kitle) alanları da denetlenmelidir.
 
 Son karar token türündedir.
 
@@ -131,32 +131,32 @@ Son karar token türündedir.
 
 ### OAuth2 ile OIDC farkı: yetki mi, kimlik mi?
 
-Bu ayrım mülakatın klasik ayırt edici sorusudur ve tek cümlede verilebilir: **OAuth2 "bu uygulama ne yapabilir?" sorusunu, OIDC "bu kullanıcı kim?" sorusunu cevaplar.**
+Bu ayrım en sık karıştırılan konulardan biridir ve tek cümlede verilebilir: **OAuth2 "bu uygulama ne yapabilir?" sorusunu, OIDC "bu kullanıcı kim?" sorusunu cevaplar.**
 
 **OpenID Connect (OIDC)**, OAuth2'nin üzerine kurulmuş ince bir kimlik katmanıdır. OAuth2'yi değiştirmez, ona bir şey ekler: **kimlik jetonu (`id_token`)**. Aradaki fark üç noktada somutlaşır.
 
 - **İki ayrı jeton, iki ayrı iş.** `access_token` **API'ye** gider; onu doğrulayan taraf kaynak sunucusudur ve "bu istek yetkili mi?" diye sorar. `id_token` ise **istemcide kalır**; onu doğrulayan taraf uygulamanın kendisidir ve "kullanıcı gerçekten oturum açtı mı, kim?" sorusunu cevaplar. `id_token`'ı API'ye taşımak yaygın bir hatadır.
-- **Standart kimlik iddiaları.** OIDC `sub` (kullanıcının değişmeyen kimliği), `email`, `name`, `picture` gibi alanları **standartlaştırır**. Saf OAuth2'de böyle bir standart yoktur; her sağlayıcı kullanıcı bilgisini farklı biçimde verir. OIDC ayrıca bir **`userinfo` ucu** ve sağlayıcının tüm adreslerini yayınladığı bir **keşif belgesi** (`/.well-known/openid-configuration`) tanımlar — Spring'in `issuer-uri` ile her şeyi kendiliğinden bulmasının sebebi budur.
+- **Standart kimlik iddiaları.** OIDC `sub` (kullanıcının değişmeyen kimliği), `email`, `name`, `picture` gibi alanları **standartlaştırır**. Saf OAuth2'de böyle bir standart yoktur; her sağlayıcı kullanıcı bilgisini farklı biçimde verir. OIDC ayrıca bir **`userinfo` ucu** ve sağlayıcının tüm adreslerini yayınladığı bir **keşif belgesi** (`/.well-known/openid-configuration`) tanımlar. Spring'in `issuer-uri` ile her şeyi kendiliğinden bulmasının sebebi budur.
 - **`scope` içinde `openid` olması şarttır.** Yetki isteğine `openid` kapsamı eklenmezse sağlayıcı `id_token` üretmez; akış saf OAuth2 olarak kalır.
 
 **Neden kimlik doğrulama için saf OAuth2 kullanmak yanlıştır?** Erişim jetonu sana **bir uygulamanın bir kaynağa erişebildiğini** söyler; o jetonun **hangi kullanıcı için** üretildiğini kanıtlamaz. Jeton başka bir uygulama için üretilmiş ve sana iletilmiş olabilir; bu, **karışık vekil (confused deputy)** durumudur. `id_token`'ın `aud` (kime hitap ediyor) ve `nonce` alanları tam olarak bunu engellemek için vardır: uygulama, jetonun **kendisi için** ve **kendi başlattığı oturum için** üretildiğini doğrular. "Erişim jetonunu aldım, demek ki kullanıcı doğrulandı" cümlesi bu yüzden yanlıştır.
 
 Pratikte Keycloak, Auth0, Okta ve Google gibi sağlayıcılar zaten OIDC konuşur; sen `openid` kapsamını isteyip `id_token`'ı doğrularsın. Kurumsal tarafta OIDC, eski SAML tabanlı tek oturum açma (single sign-on) kurulumlarının modern karşılığıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"OAuth2 ile OIDC farkı nedir?"** → OAuth2 **yetkilendirmedir** (ne yapabilirsin), OIDC onun üzerine kurulu **kimlik doğrulamadır** (kimsin). OIDC `id_token` ekler, kimlik iddialarını standartlaştırır, `userinfo` ve keşif belgesi tanımlar. `id_token` istemcide doğrulanır, `access_token` API'ye gider. Kimlik doğrulamayı saf erişim jetonuyla yapmak **karışık vekil** riskini doğurur.
-- **"OAuth2 neyi çözer?"** → **Yetki devrini**: istemci, kullanıcının parolasını hiç görmeden, kısa ömürlü bir erişim token'ıyla onun adına kaynaklara erişir. Parola hash'leme, bağlantı havuzu veya önbellekleme OAuth2'nin konusu değildir.
-- **"Resource Server nasıl kurulur?"** → `spring-boot-starter-oauth2-resource-server` + `issuer-uri` (veya `jwk-set-uri`); Spring imzayı ve `iss`/`exp` alanlarını otomatik doğrular. Authorization Server **üretir**, Resource Server **doğrular**.
-- **"PKCE ne işe yarar?"** → Authorization Code akışında **yetki kodunun çalınması** (authorization code interception) saldırısını engeller: kod, yalnız doğru `code_verifier`'a sahip istemci tarafından token'a çevrilebilir. Public istemcilerde zorunludur.
-- **"JWT şifreli midir?"** → **HAYIR.** JWT **imzalıdır**, şifreli değildir; header ve payload yalnız Base64Url'dür ve herkes okuyabilir. Gizli veri konmaz. Doğrulamada imzanın yanında `exp`, `iss` ve `aud` da denetlenir.
-- **"JWT vs opaque token?"** → **JWT** kendi kendini taşır (self-contained): iddiaları ve imzayı içerir, Resource Server imzayı JWKS'ten aldığı açık anahtarla **yerelde** doğrular — ağ turu yok, hızlıdır. Bedeli: **anlık iptal (revocation) zordur**, jeton `exp` dolana dek geçerlidir. **İçi okunamayan jeton** (opaque token) ise rastgele, anlamsız bir dizedir. Her istekte sağlayıcının `/introspect` uç noktasına sorulur; anlık iptal mümkün olur ama her istekte bir ağ turu ve sağlayıcıya bağımlılık doğar. İkisi aynı şeyin iki adı değildir; seçim hız ile iptal edilebilirlik arasındaki dengedir.
-- **"`hasAuthority(\"SCOPE_read\")` içindeki `SCOPE_` nedir?"** → Spring'in varsayılan `JwtGrantedAuthoritiesConverter`'ı, JWT'deki `scope` (veya `scp`) iddiasındaki her değeri **`SCOPE_` önekiyle** bir `GrantedAuthority`'ye çevirir: `"scope": "read write"` → `SCOPE_read`, `SCOPE_write`. Kontrol `.requestMatchers("/rapor/**").hasAuthority("SCOPE_read")` ya da `@PreAuthorize("hasAuthority('SCOPE_read')")` ile yapılır. Rollerdeki `ROLE_` önekine benzer bir eşleme kuralıdır — bir hata değil, şema adı da değil, imza algoritmasıyla da ilgisi yok (`alg` başlıktadır). Sağlayıcı yetkileri `roles`/`authorities` gibi başka bir iddiada veriyorsa `JwtAuthenticationConverter` özelleştirilerek önek ve iddia adı değiştirilir.
-- **"Anahtar rotasyonunda ne olmalı?"** → Resource Server, token'ın `kid`'ine karşılık gelen anahtarı JWKS'ten alıp doğrulamayı **kesintisiz sürdürür**. Yeniden derleme/dağıtım gerekmez, sistem çökmez (rotasyon kademelidir), anahtarlar elle dosyada tutulmaz.
+- **OAuth2 ile OIDC aynı şey değildir.** OAuth2 **yetkilendirmedir** (ne yapabilirsin), OIDC onun üzerine kurulu **kimlik doğrulamadır** (kimsin). OIDC `id_token` ekler, kimlik iddialarını standartlaştırır, `userinfo` ve keşif belgesi tanımlar. `id_token` istemcide doğrulanır, `access_token` API'ye gider. Kimlik doğrulamayı saf erişim jetonuyla yapmak **karışık vekil** riskini doğurur.
+- **OAuth2'nin çözdüğü sorun yetki devridir:** istemci, kullanıcının parolasını hiç görmeden, kısa ömürlü bir erişim token'ıyla onun adına kaynaklara erişir. Parola hash'leme, bağlantı havuzu veya önbellekleme OAuth2'nin konusu değildir.
+- **Resource Server kurmak için token'ı elle ayrıştırmak gerekmez:** `spring-boot-starter-oauth2-resource-server` + `issuer-uri` (veya `jwk-set-uri`); Spring imzayı ve `iss`/`exp` alanlarını otomatik doğrular. Authorization Server **üretir**, Resource Server **doğrular**.
+- **PKCE bir şifreleme mekanizması değildir:** Authorization Code akışında **yetki kodunun çalınması** (authorization code interception) saldırısını engeller: kod, yalnız doğru `code_verifier`'a sahip istemci tarafından token'a çevrilebilir. Public istemcilerde zorunludur.
+- **JWT şifreli değildir.** En sık karıştırılan nokta budur: JWT **imzalıdır**, şifreli değildir; header ve payload yalnız Base64Url'dür ve herkes okuyabilir. Gizli veri konmaz. Doğrulamada imzanın yanında `exp`, `iss` ve `aud` da denetlenir.
+- **JWT ile opaque token arasındaki fark doğrulamanın yeridir:** **JWT** kendi kendini taşır (self-contained): iddiaları ve imzayı içerir, Resource Server imzayı JWKS'ten aldığı açık anahtarla **yerelde** doğrular; ağ turu yoktur, hızlıdır. Bedeli: **anlık iptal (revocation) zordur**, jeton `exp` dolana dek geçerlidir. **İçi okunamayan jeton** (opaque token) ise rastgele, anlamsız bir dizedir. Her istekte sağlayıcının `/introspect` uç noktasına sorulur; anlık iptal mümkün olur ama her istekte bir ağ turu ve sağlayıcıya bağımlılık doğar. İkisi aynı şeyin iki adı değildir; seçim hız ile iptal edilebilirlik arasındaki dengedir.
+- **`hasAuthority("SCOPE_read")` içindeki `SCOPE_` bir hata değildir:** Spring'in varsayılan `JwtGrantedAuthoritiesConverter`'ı, JWT'deki `scope` (veya `scp`) iddiasındaki her değeri **`SCOPE_` önekiyle** bir `GrantedAuthority`'ye çevirir: `"scope": "read write"` → `SCOPE_read`, `SCOPE_write`. Kontrol `.requestMatchers("/rapor/**").hasAuthority("SCOPE_read")` ya da `@PreAuthorize("hasAuthority('SCOPE_read')")` ile yapılır. Rollerdeki `ROLE_` önekine benzer bir eşleme kuralıdır; şema adı değildir, imza algoritmasıyla da ilgisi yoktur (`alg` başlıktadır). Sağlayıcı yetkileri `roles`/`authorities` gibi başka bir iddiada veriyorsa `JwtAuthenticationConverter` özelleştirilerek önek ve iddia adı değiştirilir.
+- **Anahtar rotasyonu yeniden dağıtım gerektirmez:** Resource Server, token'ın `kid`'ine karşılık gelen anahtarı JWKS'ten alıp doğrulamayı **kesintisiz sürdürür**. Yeniden derleme/dağıtım gerekmez, sistem çökmez (rotasyon kademelidir), anahtarlar elle dosyada tutulmaz.
 
 ### Tek cümlede
 
-OAuth2 parolayı paylaşmadan yetki devretmenin standardıdır; JWT ise bu yetkiyi taşıyan **imzalı ama şifresiz** bir bilettir — herkes okur, kimse değiştiremez, iptali de kolay değildir.
+OAuth2 parolayı paylaşmadan yetki devretmenin standardıdır; JWT ise bu yetkiyi taşıyan **imzalı ama şifresiz** bir bilettir: herkes okur, kimse değiştiremez, iptali de kolay değildir.
 
 # oauth-1 | Temel
 ## Soru
@@ -247,7 +247,7 @@ JWT imzalı bilgiyi kendi içinde taşır, yerelde doğrulanır; opaque token sa
 ## Doğru
 C
 ## Açıklama
-**JWT** kendi kendini taşıyan (self-contained) bir token'dır: iddiaları (claims) ve imzayı içerir. Resource Server imzayı JWKS'ten aldığı açık anahtarla **yerelde** doğrular — sağlayıcıya ağ turu gerekmez, bu yüzden hızlıdır. Bedeli: token süresi dolana kadar **anlık iptal zordur**. **Opaque token** ise rastgele, anlamsız bir dizedir; Resource Server onu her istekte sağlayıcının `/introspect` uç noktasına sorarak geçerliliğini ve iddialarını öğrenir. Bu **anlık iptali** mümkün kılar ama her istekte ağ turu ve sağlayıcıya bağımlılık getirir. Seçim, hız ile iptal edilebilirlik arasındaki dengeye göre yapılır.
+**JWT** kendi kendini taşıyan (self-contained) bir token'dır: iddiaları (claims) ve imzayı içerir. Resource Server imzayı JWKS'ten aldığı açık anahtarla **yerelde** doğrular; sağlayıcıya ağ turu gerekmez, bu yüzden hızlıdır. Bedeli: token süresi dolana kadar **anlık iptal zordur**. **Opaque token** ise rastgele, anlamsız bir dizedir; Resource Server onu her istekte sağlayıcının `/introspect` uç noktasına sorarak geçerliliğini ve iddialarını öğrenir. Bu **anlık iptali** mümkün kılar ama her istekte ağ turu ve sağlayıcıya bağımlılık getirir. Seçim, hız ile iptal edilebilirlik arasındaki dengeye göre yapılır.
 
 # oauth-5 | İleri
 ## Soru
@@ -287,4 +287,4 @@ Resource Server anahtarları kendi diskinde sabit bir dosyada tutmalı ve elle g
 ## Doğru
 C
 ## Açıklama
-**Anahtar rotasyonu**, sağlayıcının imza anahtar çiftini periyodik değiştirmesidir. Her JWT'nin başlığında bir `kid` (key id) bulunur; **JWKS** uç noktası da o an geçerli açık anahtarları `kid`'leriyle yayınlar. Resource Server bir token'ı doğrularken `kid`'e karşılık gelen anahtarı JWKS önbelleğinden bulur; bulamazsa JWKS'i yeniden çeker (Spring'in `NimbusJwtDecoder`'ı bunu otomatik yapar). Sağlayıcı rotasyonu **kademeli** yürütür: yeni anahtarla imzalamaya başlamadan önce eski ve yeni anahtarı bir süre birlikte yayınlar, böylece dolaşımdaki eski token'lar süreleri dolana dek doğrulanabilir. Sonuç: uygulamayı yeniden dağıtmaya gerek kalmaz — bu, statik anahtar dosyalarına göre JWKS'in en büyük avantajıdır.
+**Anahtar rotasyonu**, sağlayıcının imza anahtar çiftini periyodik değiştirmesidir. Her JWT'nin başlığında bir `kid` (key id) bulunur; **JWKS** uç noktası da o an geçerli açık anahtarları `kid`'leriyle yayınlar. Resource Server bir token'ı doğrularken `kid`'e karşılık gelen anahtarı JWKS önbelleğinden bulur; bulamazsa JWKS'i yeniden çeker (Spring'in `NimbusJwtDecoder`'ı bunu otomatik yapar). Sağlayıcı rotasyonu **kademeli** yürütür: yeni anahtarla imzalamaya başlamadan önce eski ve yeni anahtarı bir süre birlikte yayınlar, böylece dolaşımdaki eski token'lar süreleri dolana dek doğrulanabilir. Sonuç: uygulamayı yeniden dağıtmaya gerek kalmaz. Bu, statik anahtar dosyalarına göre JWKS'in en büyük avantajıdır.

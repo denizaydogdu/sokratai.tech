@@ -10,14 +10,14 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir yemeği iki türlü hazırlayabilirsin. Ya siparişi alınca mutfağı ısıtır, malzemeyi çıkarır ve pişirmeye başlarsın — ilk tabak geç gelir ama mutfak ısındıkça hız artar. Ya da her şeyi önceden hazırlayıp donmuş porsiyon hâline getirirsin — tabak saniyeler içinde hazırdır, ama menü artık sabittir, sonradan malzeme ekleyemezsin. Klasik JVM birinci yöntemdir; GraalVM Native Image ikincisi. Amaç, sunucusuz (serverless) ve konteyner dünyasında kritik olan **milisaniye başlangıç** ve **düşük bellek** ayak izidir.
+Bir yemeği iki türlü hazırlayabilirsin. Ya siparişi alınca mutfağı ısıtır, malzemeyi çıkarır ve pişirmeye başlarsın. İlk tabak geç gelir ama mutfak ısındıkça hız artar. Ya da her şeyi önceden hazırlayıp donmuş porsiyon hâline getirirsin. Tabak saniyeler içinde hazırdır, ama menü artık sabittir, sonradan malzeme ekleyemezsin. Klasik JVM birinci yöntemdir; GraalVM Native Image ikincisi. Amaç, sunucusuz (serverless) ve konteyner dünyasında kritik olan **milisaniye başlangıç** ve **düşük bellek** ayak izidir.
 
 ### Temel kavramlar
 
 - **Derleme (compile)**: Kaynak kodu makinenin çalıştırabileceği biçime çevirme.
 - **Bytecode**: Java'nın ara dili. JVM bunu çalıştırır.
 - **JIT (Just-In-Time)**: JVM'in **çalışma zamanında**, gerçek kullanım profilini gözleyerek sıcak kodu makine koduna derlemesi. Zamanla hızlanır; buna **ısınma** (warm-up) denir.
-- **AOT (Ahead-Of-Time)**: İşin **build zamanında** önceden yapılması — tam tersi yön.
+- **AOT (Ahead-Of-Time)**: İşin **build zamanında** önceden yapılması, yani JIT'in tam tersi yön.
 - **Yansıma (reflection)**: Programın kendi sınıflarını çalışma anında isimle bulup metot/alanlarına erişmesi. Jackson, JPA ve Spring bunu yoğun kullanır.
 - **Vekil nesne (proxy)**: Bir nesnenin etrafına sarılan, çağrıları yakalayan sarmalayıcı. **JDK dinamik proxy** arayüzler için üretilir; **CGLIB** ise çalışma zamanında sınıfın **alt sınıfını** üretir.
 - **Reachability metadata (erişilebilirlik meta verisi)**: "Bu sınıfa/metoda yansımayla erişilecek" bilgisinin build'e bildirilmesi.
@@ -61,7 +61,7 @@ Zincirleme ama **ayrı** iki aşamayı karıştırmamak gerekir. **Spring AOT i�
 
 **2. Dinamik özellikler ipucuyla (hint) bildirilir.** Yansıma, dinamik vekil, JNI ve kaynak yükleme build anında statik görünmez. Spring, çerçeve tiplerinin çoğu için bu ipucunu **otomatik** üretir; kalanını geliştirici bildirir. Tipik senaryo şudur: Jackson'la serileştirdiğin bir DTO, native image'de yansıma hatasıyla patlar. Çözüm `@RegisterReflectionForBinding(MyDto.class)` yazmaktır; ya da `RuntimeHintsRegistrar` içinde `hints.reflection().registerType(...)` + `@ImportRuntimeHints` kullanmaktır. Bunlar hedef tipin kurucu ve alanlarını yansımaya kaydeder. DTO'yu `static` iç sınıf yapmak (görünürlük değişikliği metadata üretmez), alanları `transient` işaretlemek (yalnız serileştirmeden çıkarır) veya native'den tümüyle vazgeçmek sorunu çözmez.
 
-**3. Proxy'lerde iki ayrı durum.** **CGLIB alt-sınıflama** çalışma zamanında yeni sınıf üretmek demektir ve kapalı dünyada **kısıtlıdır** — serbest değildir. Bu yüzden Spring Boot 3, `@Configuration(proxyBeanMethods = false)` gibi seçeneklerle CGLIB ihtiyacını azaltır. **JDK dinamik proxy'leri** ise, hangi arayüz kümesi için üretilecekleri build anında bildirildiğinde desteklenir (Spring bunu çoğunlukla kendisi bildirir). Yani proxy kavramı tümüyle kalkmaz, ama "hiçbir yapılandırma gerekmez, her şey otomatik" de doğru değildir: uygulama-özel dinamik proxy'ler açık bildirim isteyebilir.
+**3. Proxy'lerde iki ayrı durum.** **CGLIB alt-sınıflama** çalışma zamanında yeni sınıf üretmek demektir ve kapalı dünyada **kısıtlıdır**, serbest değildir. Bu yüzden Spring Boot 3, `@Configuration(proxyBeanMethods = false)` gibi seçeneklerle CGLIB ihtiyacını azaltır. **JDK dinamik proxy'leri** ise, hangi arayüz kümesi için üretilecekleri build anında bildirildiğinde desteklenir (Spring bunu çoğunlukla kendisi bildirir). Yani proxy kavramı tümüyle kalkmaz, ama "hiçbir yapılandırma gerekmez, her şey otomatik" de doğru değildir: uygulama-özel dinamik proxy'ler açık bildirim isteyebilir.
 
 **4. Takas iyi anlaşılmalı.** Native image'in getirisi **hızlı başlangıç ve düşük bellektir**; ısınma yoktur, JIT derleyicisinin ve metadata'nın bellek yükü yoktur. Buna karşılık uzun ömürlü, yüksek-verim servislerde JVM'in profil-uyarlamalı JIT'i zamanla **daha yüksek tepe verime** ulaşır ve ısınma maliyeti bir kez ödenip amortize olur. Native tepe verimde her zaman kazanmaz; kod okunabilirliğiyle de ilgisi yoktur. Bedeli de vardır: native derleme dakikalarca sürer, çok bellek ister ve üretilen ikili **derlendiği işletim sistemi/mimariye özeldir**.
 
@@ -83,10 +83,12 @@ Zincirleme ama **ayrı** iki aşamayı karıştırmamak gerekir. **Spring AOT i�
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **AOT işleme ne yapar?** Build zamanında bağlamı çözer, `@Conditional`'ları çalıştırır ve bean tanımlarını üretilmiş Java koduna döker.
-- **AOT'nin native'siz faydası var mı?** Evet: önden üretilmiş `ApplicationContextInitializer`, **JVM üzerinde de** yansıma-ağırlıklı tarama ve koşul değerlendirmesini azaltıp başlangıcı hızlandırır. GC'yi kapatmakla, çok-thread'liliğe geçirmekle veya tembel (lazy) başlatmayla karıştırılmamalıdır — onlar ayrı mekanizmalardır.
+- **AOT'nin native'siz faydası var mı?** Evet: önden üretilmiş `ApplicationContextInitializer`, **JVM üzerinde de** yansıma-ağırlıklı tarama ve koşul değerlendirmesini azaltıp başlangıcı hızlandırır. GC'yi kapatmakla, çok-thread'liliğe geçirmekle veya tembel (lazy) başlatmayla karıştırılmamalıdır; onlar ayrı mekanizmalardır.
 - **Kapalı-dünya ne zorunlu kılar?** Yansıma/proxy ile erişilecek her şey **build anında bildirilmelidir**.
 - **Reflection hatası nasıl çözülür?** `@RegisterReflectionForBinding` / `RuntimeHintsRegistrar` / `@ImportRuntimeHints`.
 - **CGLIB vs JDK proxy**: CGLIB çalışma-zamanı sınıf üretimi kısıtlı → `proxyBeanMethods=false`; JDK proxy'ler bildirilen arayüz kümesiyle desteklenir.
@@ -215,7 +217,7 @@ En güçlü: saatlerce süren gece batch işi; en zayıf: lambda işlevi
 ## Doğru
 A
 ## Açıklama
-Native image, **başlangıç süresi ve bellek** kritik olduğunda kazanır: sunucusuz işlevler (soğuk başlangıç), CLI araçları, hızlı ölçeklenen kısa ömürlü konteynerler. Buna karşılık **uzun ömürlü, yüksek-verim** servislerde JIT'in profil-uyarlamalı tepe optimizasyonu zamanla native'in önüne geçer ve ısınma maliyeti bir kez ödenip amortize olur — burada native'in getirisi zayıflar. Dolayısıyla serverless en güçlü, uzun-ömürlü throughput servisi en zayıf adaydır. B ve D tam tersini söyler; C ise derleme modunun iş yükünü etkilemediğini varsayar (yanlış).
+Native image, **başlangıç süresi ve bellek** kritik olduğunda kazanır: sunucusuz işlevler (soğuk başlangıç), CLI araçları, hızlı ölçeklenen kısa ömürlü konteynerler. Buna karşılık **uzun ömürlü, yüksek-verim** servislerde JIT'in profil-uyarlamalı tepe optimizasyonu zamanla native'in önüne geçer ve ısınma maliyeti bir kez ödenip amortize olur. Burada native'in getirisi zayıflar. Dolayısıyla serverless en güçlü, uzun-ömürlü throughput servisi en zayıf adaydır. B ve D tam tersini söyler; C ise derleme modunun iş yükünü etkilemediğini varsayar (yanlış).
 
 # native-7 | İleri
 ## Soru
@@ -235,4 +237,4 @@ Bağlam kurulumunu önden üretilmiş koda taşıyıp başlangıcı hızlandır�
 ## Doğru
 D
 ## Açıklama
-Spring AOT işleme yalnızca native image için değildir: ürettiği **önden hesaplanmış bağlam kodu** (bean tanımları, çözülmüş koşullar) JVM üzerinde çalıştırıldığında da başlangıç anındaki **yansıma-ağırlıklı tarama ve koşul değerlendirmesini** azaltır, dolayısıyla başlangıç süresini düşürür. Bu, GC'yi kapatmakla (A), eşzamanlılıkla (B) veya lazy başlatmayla (C) ilgili değildir — o seçenekler ayrı mekanizmalardır. Kısacası AOT işleme native derlemenin ön koşulu olsa da, tek başına JVM modunda da ölçülebilir bir başlangıç kazancı sunar.
+Spring AOT işleme yalnızca native image için değildir: ürettiği **önden hesaplanmış bağlam kodu** (bean tanımları, çözülmüş koşullar) JVM üzerinde çalıştırıldığında da başlangıç anındaki **yansıma-ağırlıklı tarama ve koşul değerlendirmesini** azaltır, dolayısıyla başlangıç süresini düşürür. Bu, GC'yi kapatmakla (A), eşzamanlılıkla (B) veya lazy başlatmayla (C) ilgili değildir; o seçenekler ayrı mekanizmalardır. Kısacası AOT işleme native derlemenin ön koşulu olsa da, tek başına JVM modunda da ölçülebilir bir başlangıç kazancı sunar.

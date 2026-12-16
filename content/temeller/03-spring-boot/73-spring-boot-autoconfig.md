@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Yeni bir eve taşındığını düşün. Bir seçenek: elektrik, su, internet, mobilya — hepsini tek tek sen ayarlarsın. Diğer seçenek: kapıdan girersin, ışıklar yanıyor, su akıyor, internet bağlı; çünkü biri "herkesin isteyeceği makul varsayılanları" önceden kurmuş. Beğenmediğin bir şey olursa yalnız onu değiştirirsin. Spring Boot'un **auto-configuration**'ı tam olarak bu ikinci evdir: eskiden bir web uygulaması için onlarca ayar elle yazılırken, Boot bunu "sen bir şey demezsen ben makul olanı kurarım, dersen çekilirim" ilkesine indirger.
+Yeni bir eve taşındığını düşün. Bir seçenek: elektrik, su, internet, mobilya: hepsini tek tek sen ayarlarsın. Diğer seçenek: kapıdan girersin, ışıklar yanıyor, su akıyor, internet bağlı; çünkü biri "herkesin isteyeceği makul varsayılanları" önceden kurmuş. Beğenmediğin bir şey olursa yalnız onu değiştirirsin. Spring Boot'un **auto-configuration**'ı tam olarak bu ikinci evdir: eskiden bir web uygulaması için onlarca ayar elle yazılırken, Boot bunu "sen bir şey demezsen ben makul olanı kurarım, dersen çekilirim" ilkesine indirger.
 
 ### Temel kavramlar
 
@@ -57,11 +57,11 @@ public class UygulamaMain {
 
 `@SpringBootApplication` tek başına iş yapmaz; **üç anotasyonu birleştiren bileşik (composed) bir anotasyondur**:
 
-1. `@SpringBootConfiguration` — bir `@Configuration` çeşidi; sınıfın bean tanımı barındırabileceğini söyler.
-2. `@ComponentScan` — senin yazdığın `@Service`, `@Repository`, `@Controller` sınıflarını bulunduğu paketten aşağı doğru tarar.
-3. `@EnableAutoConfiguration` — auto-configuration zincirini tetikleyen anotasyon budur.
+1. `@SpringBootConfiguration`: bir `@Configuration` çeşidi; sınıfın bean tanımı barındırabileceğini söyler.
+2. `@ComponentScan`: senin yazdığın `@Service`, `@Repository`, `@Controller` sınıflarını bulunduğu paketten aşağı doğru tarar.
+3. `@EnableAutoConfiguration`: auto-configuration zincirini tetikleyen anotasyon budur.
 
-Yani ana sınıfına `@SpringBootApplication` yazdığın anda auto-configuration **örtük olarak zaten açıktır**. Dikkat: `@Configuration` yalnız bean tanımı içindir, `@ComponentScan` yalnız senin sınıflarını tarar, `@Bean` yalnız tek bir bean üretir — hiçbiri auto-config zincirini başlatmaz.
+Yani ana sınıfına `@SpringBootApplication` yazdığın anda auto-configuration **örtük olarak zaten açıktır**. Dikkat: `@Configuration` yalnız bean tanımı içindir, `@ComponentScan` yalnız senin sınıflarını tarar, `@Bean` yalnız tek bir bean üretir. Hiçbiri auto-config zincirini başlatmaz.
 
 Sonra sıra koşullara gelir: `spring-boot-starter-web` bağımlılığını eklediğin an zincir şöyle işler.
 
@@ -128,13 +128,13 @@ Güncel yol `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfigur
 
 `spring-boot-actuator` varsa aynı bilgiyi `/actuator/conditions` uç noktası (endpoint) da verir. Bu bir **çalışma anı** kararıdır: yeniden derlemek onu göstermez, hata ayıklayıcıyla (debugger) bean'leri tek tek izlemek de doğru araç değildir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Starter nedir?** Bağımlılık demeti — içinde kod yok, `main` yok, motor yok. Getirdiği kütüphaneler auto-config koşullarını tetikler.
-- **Auto-config'i ne tetikler?** `@EnableAutoConfiguration`; pratikte `@SpringBootApplication` içinde gelir. Üç bileşenini sayabil: `@SpringBootConfiguration` + `@ComponentScan` + `@EnableAutoConfiguration`.
+- **Starter nedir?** Bağımlılık demeti: içinde kod yok, `main` yok, motor yok. Getirdiği kütüphaneler auto-config koşullarını tetikler.
+- **Auto-config'i ne tetikler?** `@EnableAutoConfiguration`; pratikte `@SpringBootApplication` içinde gelir. Üç bileşeni: `@SpringBootConfiguration` + `@ComponentScan` + `@EnableAutoConfiguration`.
 - **Seçici davranışın kaynağı?** `@Conditional` ailesi; rastgelelik veya profil bağımlılığı yoktur.
-- **Override'ın idiomatik yolu?** Kendi `@Bean`'ini tanımla — `@ConditionalOnMissingBean` sayesinde varsayılan geri çekilir. Tümden dışlama için `exclude`.
-- **Kendi starter'ında kayıt dosyası?** `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`. `spring.factories` Boot 3'te **kaldırıldı** — en sık düşülen tuzak budur.
+- **Override'ın idiomatik yolu?** Kendi `@Bean`'ini tanımla; `@ConditionalOnMissingBean` sayesinde varsayılan geri çekilir. Tümden dışlama için `exclude`.
+- **Kendi starter'ında kayıt dosyası?** `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`. `spring.factories` Boot 3'te **kaldırıldı**. En sık düşülen tuzak budur.
 - **Teşhis aracı?** `--debug` → conditions report (positive/negative matches), ya da `/actuator/conditions`.
 
 ### Tek cümlede
@@ -159,7 +159,7 @@ Auto-configuration sınıflarını sırayla çalıştıran runtime motorudur
 ## Doğru
 B
 ## Açıklama
-Bir **starter**, içinde genelde **hiç kod bulunmayan**, yalnızca birlikte kullanılması mantıklı kütüphaneleri (ve uyumlu sürümlerini) tek bir Maven/Gradle koordinatında toplayan bir **bağımlılık tanımıdır**. Örneğin `spring-boot-starter-web` çekildiğinde beraberinde Spring MVC, gömülü Tomcat, Jackson gibi bağımlılıklar gelir — sen tek satır ekler, uyumlu bir web yığınına kavuşursun. Starter'ın kendisi `main` içermez (A), JVM eklentisi değildir (C) ve auto-config'i "çalıştıran motor" da değildir (D). Ama classpath'e getirdiği kütüphaneler, auto-configuration'ın `@ConditionalOnClass` koşullarını **tetikleyen** şeydir — starter ile auto-config birbirini böyle tamamlar.
+Bir **starter**, içinde genelde **hiç kod bulunmayan**, yalnızca birlikte kullanılması mantıklı kütüphaneleri (ve uyumlu sürümlerini) tek bir Maven/Gradle koordinatında toplayan bir **bağımlılık tanımıdır**. Örneğin `spring-boot-starter-web` çekildiğinde beraberinde Spring MVC, gömülü Tomcat, Jackson gibi bağımlılıklar gelir: sen tek satır ekler, uyumlu bir web yığınına kavuşursun. Starter'ın kendisi `main` içermez (A), JVM eklentisi değildir (C) ve auto-config'i "çalıştıran motor" da değildir (D). Ama classpath'e getirdiği kütüphaneler, auto-configuration'ın `@ConditionalOnClass` koşullarını **tetikleyen** şeydir. Starter ile auto-config birbirini böyle tamamlar.
 
 # auto-2 | Temel
 ## Soru
@@ -179,7 +179,7 @@ Auto-configuration mekanizmasını tetikleyen anotasyon hangisidir ve tipik uygu
 ## Doğru
 A
 ## Açıklama
-Auto-configuration'ı **`@EnableAutoConfiguration`** açar. Modern uygulamada bunu doğrudan yazmazsın; ana sınıftaki **`@SpringBootApplication`** üç anotasyonu birleştirir: `@SpringBootConfiguration` (bir `@Configuration` çeşidi), `@ComponentScan` (kendi bean'lerini tarar) ve `@EnableAutoConfiguration` (auto-config'i tetikler). `@Configuration` (B) yalnız bean tanımı için, `@ComponentScan` (C) kendi sınıflarını taramak için, `@Bean` (D) tek bir bean üretmek içindir — hiçbiri auto-config zincirini başlatmaz. Kısaca: `@SpringBootApplication` yazınca `@EnableAutoConfiguration` örtük olarak zaten aktiftir.
+Auto-configuration'ı **`@EnableAutoConfiguration`** açar. Modern uygulamada bunu doğrudan yazmazsın; ana sınıftaki **`@SpringBootApplication`** üç anotasyonu birleştirir: `@SpringBootConfiguration` (bir `@Configuration` çeşidi), `@ComponentScan` (kendi bean'lerini tarar) ve `@EnableAutoConfiguration` (auto-config'i tetikler). `@Configuration` (B) yalnız bean tanımı için, `@ComponentScan` (C) kendi sınıflarını taramak için, `@Bean` (D) tek bir bean üretmek içindir; hiçbiri auto-config zincirini başlatmaz. Kısaca: `@SpringBootApplication` yazınca `@EnableAutoConfiguration` örtük olarak zaten aktiftir.
 
 # auto-3 | Orta
 ## Soru
@@ -219,13 +219,13 @@ Kendi `@Bean ObjectMapper` tanımını uygulamaya eklemek
 ## Doğru
 D
 ## Açıklama
-Auto-config bean'lerinin çoğu `@ConditionalOnMissingBean` ile korunur: "kullanıcı bu tipte bir bean **tanımlamadıysa** benimkini kur." Dolayısıyla override etmenin idiomatik yolu, basitçe **kendi bean'ini tanımlamaktır** — sen bir `ObjectMapper` `@Bean`'i yazınca Boot'un varsayılanı koşulu sağlamadığı için **geri çekilir** ve seninki kullanılır. Bu, kütüphaneyi kurcalamaktan (A) veya tüm auto-config'i kapatıp (B) diğer yararlı varsayılanları da kaybetmekten çok daha temizdir; belirsiz bir property flag'e güvenmek (C) de gerekmez. Belirli bir auto-config'i tümüyle dışlamak istersen `@SpringBootApplication(exclude = ...)` ayrı bir seçenektir, ama tekil override için kendi bean'in yeter.
+Auto-config bean'lerinin çoğu `@ConditionalOnMissingBean` ile korunur: "kullanıcı bu tipte bir bean **tanımlamadıysa** benimkini kur." Dolayısıyla override etmenin idiomatik yolu, basitçe **kendi bean'ini tanımlamaktır**: sen bir `ObjectMapper` `@Bean`'i yazınca Boot'un varsayılanı koşulu sağlamadığı için **geri çekilir** ve seninki kullanılır. Bu, kütüphaneyi kurcalamaktan (A) veya tüm auto-config'i kapatıp (B) diğer yararlı varsayılanları da kaybetmekten çok daha temizdir; belirsiz bir property flag'e güvenmek (C) de gerekmez. Belirli bir auto-config'i tümüyle dışlamak istersen `@SpringBootApplication(exclude = ...)` ayrı bir seçenektir, ama tekil override için kendi bean'in yeter.
 
 # auto-5 | İleri
 ## Soru
 Kendi Spring Boot starter'ını yazıyorsun. Güncel Boot sürümlerinde (2.7 ve sonrası) auto-configuration sınıflarını Boot'un keşfetmesi için hangi dosyayı kullanırsın?
 ## A
-`META-INF/spring.factories` içinde `EnableAutoConfiguration` anahtarına sınıfı eklemek — bu dosya bugün de auto-config keşfinin tek resmî yoludur
+`META-INF/spring.factories` içinde `EnableAutoConfiguration` anahtarına sınıfı eklemek; bu dosya bugün de auto-config keşfinin tek resmî yoludur
 🤖 Bu ESKİ yöntem; 2.7'de kullanımdan kalktı, 3.x'te tamamen kaldırıldı.
 ## B
 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` dosyasına sınıf adını yazmak
@@ -239,7 +239,7 @@ Sınıfı `@Component` ile işaretleyip component scan'e güvenmek
 ## Doğru
 B
 ## Açıklama
-Auto-config sınıfları, kullanıcının component-scan paketinin **dışında** olduğu için normal tarama ile bulunmaz; Boot onları özel bir kayıt dosyasından okur. Eski yöntem `META-INF/spring.factories` içindeki `org.springframework.boot.autoconfigure.EnableAutoConfiguration=...` anahtarıydı (A) — ancak bu **Boot 2.7'de deprecated** oldu ve **Boot 3.x'te kaldırıldı**. Güncel yol: `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` dosyasına, **her satıra bir** auto-config sınıfının tam nitelikli adını yazmaktır. Sınıf ayrıca `@AutoConfiguration` ile işaretlenir. properties (C) veya `@Component`+scan (D) bu kayıt için kullanılmaz.
+Auto-config sınıfları, kullanıcının component-scan paketinin **dışında** olduğu için normal tarama ile bulunmaz; Boot onları özel bir kayıt dosyasından okur. Eski yöntem `META-INF/spring.factories` içindeki `org.springframework.boot.autoconfigure.EnableAutoConfiguration=...` anahtarıydı (A). Ancak bu **Boot 2.7'de deprecated** oldu ve **Boot 3.x'te kaldırıldı**. Güncel yol: `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` dosyasına, **her satıra bir** auto-config sınıfının tam nitelikli adını yazmaktır. Sınıf ayrıca `@AutoConfiguration` ile işaretlenir. properties (C) veya `@Component`+scan (D) bu kayıt için kullanılmaz.
 
 # auto-6 | İleri
 ## Soru
@@ -259,4 +259,4 @@ Uygulamayı `--debug` ile çalıştırıp conditions report çıktısını okuma
 ## Doğru
 C
 ## Açıklama
-Spring Boot, auto-configuration kararlarını açıklayan hazır bir **conditions report** (auto-configuration report) üretir. Uygulamayı `--debug` argümanıyla veya `application.properties`'e `debug=true` ekleyerek çalıştırdığında, çıktıda **Positive matches** (koşulları sağlanıp devreye giren auto-config'ler) ve **Negative matches** (hangi koşul sağlanmadığı için atlananlar) listelenir — böylece "bean neden var/yok" sorusunu tahminle değil, kanıtla yanıtlarsın. Ayrıca `spring-boot-actuator` varsa `/actuator/conditions` endpoint'i aynı bilgiyi verir. Yeniden derleme (A) çalışma zamanı kararını göstermez, debugger (B) araç değil son çare, tümünü kapatıp deneme (D) ise bilgi vermeyen kaba bir yaklaşımdır.
+Spring Boot, auto-configuration kararlarını açıklayan hazır bir **conditions report** (auto-configuration report) üretir. Uygulamayı `--debug` argümanıyla veya `application.properties`'e `debug=true` ekleyerek çalıştırdığında, çıktıda **Positive matches** (koşulları sağlanıp devreye giren auto-config'ler) ve **Negative matches** (hangi koşul sağlanmadığı için atlananlar) listelenir. Böylece "bean neden var/yok" sorusunu tahminle değil, kanıtla yanıtlarsın. Ayrıca `spring-boot-actuator` varsa `/actuator/conditions` endpoint'i aynı bilgiyi verir. Yeniden derleme (A) çalışma zamanı kararını göstermez, debugger (B) araç değil son çare, tümünü kapatıp deneme (D) ise bilgi vermeyen kaba bir yaklaşımdır.

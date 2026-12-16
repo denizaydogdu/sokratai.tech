@@ -15,8 +15,8 @@ Büyük bir otelin resepsiyonunu düşün: gelen herkes önce tek bir bankoya u�
 ### Temel kavramlar
 
 - **İstemci (client) / sunucu (server):** İstemci veriyi isteyen taraftır (tarayıcı, mobil uygulama, başka bir servis); sunucu sürekli açık durup gelen istekleri karşılayan ve yanıt üreten programdır. Senin Spring Boot uygulaman bir sunucudur.
-- **HTTP isteği (request):** İstemcinin sunucuya gönderdiği, kurallı biçimde yazılmış metin mesajı. Dört parçası vardır: **metot** (`GET`, `POST`, `PUT`, `DELETE` — niyet), **yol** (`/urun/42?detay=true` — hedef), **başlıklar (headers)** (`Accept`, `Content-Type` gibi ek bilgiler) ve isteğe bağlı **gövde (body)** (genelde JSON veri). Yanıt da aynı yapıdadır ve bir **durum kodu** taşır (200, 404 …).
-- **Servlet:** Java'nın "gelen HTTP isteğini alıp yanıt üreten bileşen" standardı; Tomcat gibi sunucular servlet çalıştırır. Spring MVC tek bir servlet kullanır — **DispatcherServlet**. Tüm trafik önce ondan geçtiği için buna **front controller** (önyüz denetleyici) deseni denir.
+- **HTTP isteği (request):** İstemcinin sunucuya gönderdiği, kurallı biçimde yazılmış metin mesajı. Dört parçası vardır: **metot** (niyet: `GET`, `POST`, `PUT`, `DELETE`), **yol** (hedef: `/urun/42?detay=true`), **başlıklar (headers)** (`Accept`, `Content-Type` gibi ek bilgiler) ve isteğe bağlı **gövde (body)** (genelde JSON veri). Yanıt da aynı yapıdadır ve bir **durum kodu** taşır (200, 404 …).
+- **Servlet:** Java'nın "gelen HTTP isteğini alıp yanıt üreten bileşen" standardı; Tomcat gibi sunucular servlet çalıştırır. Spring MVC tek bir servlet kullanır: **DispatcherServlet**. Tüm trafik önce ondan geçtiği için buna **front controller** (önyüz denetleyici) deseni denir.
 - **Controller:** Belirli bir yolu karşılayan metotları barındıran sınıfın; `@GetMapping("/urun/{id}")` gibi anotasyonlarla hangi isteğe baktığı yazılır.
 - **`HttpMessageConverter`:** Java nesnesi ↔ JSON/XML çevirisini yapan dönüştürücü.
 - **`ViewResolver`:** HTML sayfası döndüren klasik uygulamalarda, metodun döndürdüğü view adını gerçek şablona (JSP/Thymeleaf) çözüp render eden bileşen.
@@ -58,7 +58,7 @@ Son adımda **iki yol** vardır. `@ResponseBody`/`@RestController` varsa dönü�
 
 `@RestController` = `@Controller` + `@ResponseBody`. `@Controller` sınıfı bir web bileşeni yapar. `@ResponseBody` ise dönüş değerinin doğrudan yanıt gövdesine (tipik olarak JSON'a) yazılacağını, **görünüm çözümlenmeyeceğini** söyler.
 
-Klasik `@Controller`'da her metoda ayrı `@ResponseBody` yazman gerekir; `@RestController` bunu sınıf düzeyinde bir kez sağlar. HTML döndüren geleneksel MVC uygulamalarında ise `@ResponseBody`'siz `@Controller` kullanılır. Bunu başka anotasyon birleşimleriyle karıştırma: `@Service` + `@Transactional`, `@Component` + `@Configuration` ya da `@RequestMapping` + `@Bean` — hiçbiri gövdeye yazma davranışını vermez.
+Klasik `@Controller`'da her metoda ayrı `@ResponseBody` yazman gerekir; `@RestController` bunu sınıf düzeyinde bir kez sağlar. HTML döndüren geleneksel MVC uygulamalarında ise `@ResponseBody`'siz `@Controller` kullanılır. Bunu başka anotasyon birleşimleriyle karıştırma: `@Service` + `@Transactional`, `@Component` + `@Configuration` ya da `@RequestMapping` + `@Bean`. Hiçbiri gövdeye yazma davranışını vermez.
 
 **Veri nereden alınır?** Bunu URL'nin yapısı belirler.
 
@@ -121,7 +121,7 @@ Bunu **`Content-Type`** ile karıştırma. `Content-Type` **gönderilen gövdeni
   <text x="471" y="96" text-anchor="middle" font-size="12" fill="#1C3247" font-family="system-ui">POST</text>
   <text x="471" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">her çağrı yeni kaynak/etki</text>
   <text x="471" y="142" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">2 kez → 2 sipariş</text>
-  <text x="320" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Not: idempotent ≠ yan etkisiz — DELETE durumu değiştirir ama tekrarı aynı</text>
+  <text x="320" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Not: idempotent ≠ yan etkisiz (DELETE durumu değiştirir ama tekrarı aynı)</text>
 </svg>
 ```
 
@@ -135,7 +135,7 @@ Pratik kural: yaratma → `POST` + `201` + `Location`; tam güncelleme → `PUT`
 
 ### Araya girme noktaları: Filter mi Interceptor mı?
 
-İsteğin yolu üzerinde iki ayrı "araya girme" noktası vardır; mülakatta farkları sık sorulur.
+İsteğin yolu üzerinde iki ayrı "araya girme" noktası vardır; farkları sık karıştırılır.
 
 **Filter** (servlet filtresi) Java servlet standardına aittir ve **DispatcherServlet'ten önce** çalışır. Ham `HttpServletRequest`/`HttpServletResponse` üzerinde durur; hangi controller metodunun çalışacağını **bilmez**. Spring Security'nin tüm zinciri filtrelerden oluşur, çünkü kimlik doğrulama isteğin Spring MVC'ye girmesinden önce yapılmalıdır.
 
@@ -147,7 +147,9 @@ Seçim kuralı da buradan çıkar. İsteğin tamamını ilgilendiren ve Spring'e
 
 Üçüncü bir alternatif de **AOP**'dur. AOP HTTP katmanına değil, herhangi bir bean metoduna uygulanır (`72`). Üçü arasında seçim yaparken tek soru yeter: "bu iş HTTP isteğine mi bağlı, yoksa bir servis metoduna mı?" Ayrıca `afterCompletion`'ın istisna durumunda da çalıştığını bilmek, `ThreadLocal` sızıntısı sorularında (`55`) doğrudan işe yarar.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **DispatcherServlet akışı?** `HandlerMapping` → `HandlerAdapter` → controller metodu → `HttpMessageConverter` (REST) **veya** `ViewResolver` (HTML).
 - **Filter ile Interceptor farkı?** Filter servlet seviyesindedir ve DispatcherServlet'ten **önce** çalışır, handler'ı bilmez (Spring Security); Interceptor Spring MVC içindedir, handler'a erişir, `preHandle`/`postHandle`/`afterCompletion` kancaları vardır. Sıra: Filter → DispatcherServlet → Interceptor → Controller.
@@ -156,7 +158,7 @@ Seçim kuralı da buradan çıkar. İsteğin tamamını ilgilendiren ve Spring'e
 - **Yaratma yanıtı?** `201 Created` + `Location` (`ResponseEntity.created(uri).body(...)`).
 - **`ResponseEntity`'nin faydası?** Durum kodu + başlık + gövdeyi açıkça kontrol etmek.
 - **Yanıt formatını ne belirler?** İsteğin `Accept` başlığı; `Content-Type` gövdenin formatıdır.
-- **Hangi metotlar idempotent?** GET, PUT, DELETE; POST değil — ve idempotent ≠ yan etkisiz.
+- **Hangi metotlar idempotent?** GET, PUT, DELETE; POST değil. Ayrıca idempotent ≠ yan etkisiz.
 
 ### Tek cümlede
 
@@ -240,7 +242,7 @@ Idempotency yalnız "yan etkisi olmayan" metotları kapsar; DELETE dışta kalı
 ## Doğru
 B
 ## Açıklama
-**Idempotency**: aynı isteği **N kez** göndermek, **1 kez** göndermekle **aynı sunucu durumunu** bırakır. **GET** (okuma, durumu değiştirmez), **PUT** (tam değiştirme — aynı gövdeyle tekrarı aynı hedef duruma götürür) ve **DELETE** (silme — ilkinde kaynak gider, tekrarlar zaten yok olanı silmeye çalışır, durum değişmez) idempotenttir. **POST** değildir: her çağrı yeni bir kaynak/işlem yaratabilir (aynı siparişi iki kez göndermek iki sipariş). Kritik nüans (D): idempotency "yan etki yok" demek **değildir** — DELETE durumu değiştirir ama tekrarı aynı sonucu verir. Bu, ağ hatasında güvenli **yeniden deneme** (retry) tasarımının temelidir.
+**Idempotency**: aynı isteği **N kez** göndermek, **1 kez** göndermekle **aynı sunucu durumunu** bırakır. **GET** (okuma, durumu değiştirmez), **PUT** (tam değiştirme: aynı gövdeyle tekrarı aynı hedef duruma götürür) ve **DELETE** (silme: ilkinde kaynak gider, tekrarlar zaten yok olanı silmeye çalışır, durum değişmez) idempotenttir. **POST** değildir: her çağrı yeni bir kaynak/işlem yaratabilir (aynı siparişi iki kez göndermek iki sipariş). Kritik nüans (D): idempotency "yan etki yok" demek **değildir**: DELETE durumu değiştirir ama tekrarı aynı sonucu verir. Bu, ağ hatasında güvenli **yeniden deneme** (retry) tasarımının temelidir.
 
 # mvc-5 | Orta
 ## Soru
@@ -280,4 +282,4 @@ Veriyi taşıyan veritabanı sütununun tipine göre
 ## Doğru
 A
 ## Açıklama
-**İçerik anlaşması** (content negotiation), sunucunun istemcinin **`Accept`** başlığındaki tercih edilen medya tipine göre uygun `HttpMessageConverter`'ı seçmesidir: `Accept: application/json` → JSON, `Accept: application/xml` → XML (uygun converter/kütüphane sınıf yolundaysa). Spring bunu varsayılan olarak `Accept` başlığı üzerinden yapar; ek olarak URL uzantısı veya `format` sorgu parametresi stratejileri de yapılandırılabilir ama bunlar varsayılan/önerilen değildir. **`Content-Type`** (C) ise isteğin **gövdesinin** formatını anlatır — sunucunun `@RequestBody`'yi nasıl çözeceğini belirler, yanıt formatını değil. Bu ayrım, aynı endpoint'in farklı istemcilere (tarayıcı, mobil, entegrasyon) farklı format sunmasını sağlar.
+**İçerik anlaşması** (content negotiation), sunucunun istemcinin **`Accept`** başlığındaki tercih edilen medya tipine göre uygun `HttpMessageConverter`'ı seçmesidir: `Accept: application/json` → JSON, `Accept: application/xml` → XML (uygun converter/kütüphane sınıf yolundaysa). Spring bunu varsayılan olarak `Accept` başlığı üzerinden yapar; ek olarak URL uzantısı veya `format` sorgu parametresi stratejileri de yapılandırılabilir ama bunlar varsayılan/önerilen değildir. **`Content-Type`** (C) ise isteğin **gövdesinin** formatını anlatır; sunucunun `@RequestBody`'yi nasıl çözeceğini belirler, yanıt formatını değil. Bu ayrım, aynı endpoint'in farklı istemcilere (tarayıcı, mobil, entegrasyon) farklı format sunmasını sağlar.

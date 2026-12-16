@@ -10,15 +10,15 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir iş merkezi düşün: her ofisin kapısına ayrı güvenlik görevlisi koymak yerine binanın girişine tek turnike koyarsın — kim girdi, kim çıktı, yetkisi var mı, hepsi tek noktada tutulur. Yazılımda da loglama, yetki kontrolü, işlem (transaction) sınırı, önbellek ve metrik gibi işler **yüzlerce metotta** tekrar eder. Bunları her metodun içine elle yazarsan iş mantığı görünmez olur ve kuralı değiştirmek için yüzlerce yeri açman gerekir. AOP bu tekrarları tek yerde toplar ve iş mantığından ayırır.
+Bir iş merkezi düşün: her ofisin kapısına ayrı güvenlik görevlisi koymak yerine binanın girişine tek turnike koyarsın: kim girdi, kim çıktı, yetkisi var mı, hepsi tek noktada tutulur. Yazılımda da loglama, yetki kontrolü, işlem (transaction) sınırı, önbellek ve metrik gibi işler **yüzlerce metotta** tekrar eder. Bunları her metodun içine elle yazarsan iş mantığı görünmez olur ve kuralı değiştirmek için yüzlerce yeri açman gerekir. AOP bu tekrarları tek yerde toplar ve iş mantığından ayırır.
 
 ### Temel kavramlar
 
-- **Kesişen ilgi (cross-cutting concern)**: tek bir sınıfa ait olmayan, kodun her yerinden geçen ihtiyaç — log, güvenlik, transaction, cache, metrik.
-- **AOP (Aspect-Oriented Programming — en-boyuta yönelik programlama)**: bu ilgileri iş mantığından ayırıp ayrı modüllerde toplama yaklaşımı. Bir bellek optimizasyonu, bir paralellik tekniği ya da arayüzü somut sınıfa çeviren bir araç **değildir**; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
+- **Kesişen ilgi (cross-cutting concern)**: tek bir sınıfa ait olmayan, kodun her yerinden geçen ihtiyaç: log, güvenlik, transaction, cache, metrik.
+- **AOP (Aspect-Oriented Programming: aspect yönelimli programlama)**: bu ilgileri iş mantığından ayırıp ayrı modüllerde toplama yaklaşımı. Bir bellek optimizasyonu, bir paralellik tekniği ya da arayüzü somut sınıfa çeviren bir araç **değildir**; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
 - **Join point**: advice'in bağlanabileceği program noktası. Spring AOP'de bu **bir metot çağrısıdır**.
-- **Pointcut**: hangi join point'lerin eşleşeceğini seçen ifade — "**nerede**" sorusu (`execution(* tr.velzon..servis..*(..))`).
-- **Advice**: eşleşen noktada çalışan kod — "**ne yapılacak**" sorusu. Türleri: `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü).
+- **Pointcut**: hangi join point'lerin eşleşeceğini seçen ifade, yani "**nerede**" sorusu (`execution(* tr.velzon..servis..*(..))`).
+- **Advice**: eşleşen noktada çalışan kod, yani "**ne yapılacak**" sorusu. Türleri: `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü).
 - **Aspect (`@Aspect`)**: pointcut + advice'i bir arada tutan modül.
 - **Vekil (proxy)**: gerçek nesnenin önüne konan, dışarıdan aynı tip görünen sarmalayıcı nesne.
 - **Interceptor**: proxy içinde çağrıyı yakalayıp öncesinde/sonrasında iş yapan halka.
@@ -28,15 +28,15 @@ Bir iş merkezi düşün: her ofisin kapısına ayrı güvenlik görevlisi koyma
 <svg viewBox="0 0 640 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aspect pointcut advice join point sözlüğü">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">AOP sözlüğü</text>
   <rect x="24" y="42" width="592" height="150" rx="14" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.6"/>
-  <text x="44" y="64" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">Aspect (@Aspect) — pointcut + advice'i bir arada tutan modül</text>
+  <text x="44" y="64" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">Aspect (@Aspect): pointcut + advice'i bir arada tutan modül</text>
   <rect x="44" y="76" width="264" height="46" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
-  <text x="176" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#186399" font-family="system-ui">Pointcut — "NEREDE"</text>
+  <text x="176" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#186399" font-family="system-ui">Pointcut: "NEREDE"</text>
   <text x="176" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">execution(* servis..*(..))</text>
   <rect x="332" y="76" width="264" height="46" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
-  <text x="464" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Advice — "NE YAPILACAK"</text>
+  <text x="464" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Advice: "NE YAPILACAK"</text>
   <text x="464" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">@Before @AfterReturning @Around</text>
   <rect x="44" y="132" width="552" height="46" rx="10" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.4"/>
-  <text x="320" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#B26B00" font-family="system-ui">Join point — advice'in bağlanabileceği nokta</text>
+  <text x="320" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#B26B00" font-family="system-ui">Join point: advice'in bağlanabileceği nokta</text>
   <text x="320" y="170" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Spring AOP'de: bir metot çağrısı</text>
 </svg>
 ```
@@ -109,15 +109,17 @@ Bu mekaniğin en can yakan sonucu **self-invocation** sınırıdır. Self-invoca
 
 Bir bean **kendi** metodunu `this.b()` diye çağırırsa çağrı gerçek nesnenin içinde kalır; araya vekil girmez. Dolayısıyla `b()` üzerindeki `@Transactional`/`@Cacheable` **hiç tetiklenmez**. Sorun metodun public olması ya da anotasyonun yanlış yazılması değildir. İşlem otomatik olarak dış metoda da taşınmaz; hiç başlamaz.
 
-Üç çözüm var: (1) metodu **başka bir bean'e** taşıyıp onu enjekte etmek — dış çağrı vekilden geçer; (2) bean'in **kendi vekilini** enjekte edip (`self`/`ObjectProvider` ya da `AopContext.currentProxy()`) çağrıyı onun üzerinden yapmak; (3) vekil yerine **AspectJ** dokumasını (weaving) kullanmak.
+Üç çözüm var: (1) metodu **başka bir bean'e** taşıyıp onu enjekte etmek (dış çağrı vekilden geçer); (2) bean'in **kendi vekilini** enjekte edip (`self`/`ObjectProvider` ya da `AopContext.currentProxy()`) çağrıyı onun üzerinden yapmak; (3) vekil yerine **AspectJ** dokumasını (weaving) kullanmak.
 
 `@Transactional`, `@Cacheable`, `@Async` gibi anotasyonların tümü bu altyapıyla çalışır. Bir metot **vekil üzerinden** çağrıldığında `@Transactional` için `TransactionInterceptor` devreye girer. Metottan önce işlemi başlatır ya da var olana katılır. Metot **normal dönerse** değişiklikleri kalıcı yapar (commit). Kontrol edilmeyen bir istisna (runtime exception) atarsa varsayılan davranışla değişiklikleri **geri alır** (rollback). Burada derleyicinin ürettiği özel bytecode ya da ayrı bir iş parçacığı yoktur; anotasyon salt dokümantasyon işareti de değildir.
 
 **AspectJ** ise farklı bir mekanik kullanır. Aspect kodunu hedefin **bytecode'una** derleme anında (compile-time) ya da sınıf yüklenirken (load-time) **dokur**; bu işleme dokuma (weaving) denir.
 
-Sonucu şudur: self-invocation dahil her çağrıyı yakalayabilir. **Metot dışı** join point'leri de görür — yapıcının çalışması, alan okuma/yazma gibi. Container'ın yönetmediği, bean olmayan nesnelerde bile çalışır ve tüm advice türlerini destekler. Bedeli, derleme/yükleme aşamasında ek kurulumdur (dokuyucu — weaver — ya da JVM ajanı). Spring AOP ise yalnız **container'ın yönettiği bean'lere dıştan gelen metot çağrılarını** sarar. Buna karşılık kurulumu basittir, ek derleme adımı istemez ve vakaların çoğu için yeterlidir.
+Sonucu şudur: self-invocation dahil her çağrıyı yakalayabilir. **Metot dışı** join point'leri de görür: yapıcının çalışması, alan okuma/yazma gibi. Container'ın yönetmediği, bean olmayan nesnelerde bile çalışır ve tüm advice türlerini destekler. Bedeli, derleme/yükleme aşamasında ek kurulumdur (dokuyucu, yani weaver, ya da JVM ajanı). Spring AOP ise yalnız **container'ın yönettiği bean'lere dıştan gelen metot çağrılarını** sarar. Buna karşılık kurulumu basittir, ek derleme adımı istemez ve vakaların çoğu için yeterlidir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **Pointcut vs advice** → biri "nerede" (seçici ifade), diğeri "ne yapılacak" (çalışan kod); ikisini `@Aspect` birleştirir.
 - **JDK proxy mi CGLIB mi?** → arayüz varsa JDK, yoksa CGLIB; **Spring Boot varsayılanı çoğunlukla CGLIB** (`proxyTargetClass=true`).
@@ -129,7 +131,7 @@ Sonucu şudur: self-invocation dahil her çağrıyı yakalayabilir. **Metot dı�
 
 ### Tek cümlede
 
-Spring AOP, kesişen ilgileri aspect'lerde toplayıp bean'in önüne koyduğu bir proxy üzerinden uygular; gücü de sınırı da buradan gelir — çağrı proxy'den geçmezse advice hiç çalışmaz.
+Spring AOP, kesişen ilgileri aspect'lerde toplayıp bean'in önüne koyduğu bir proxy üzerinden uygular; gücü de sınırı da buradan gelir: çağrı proxy'den geçmezse advice hiç çalışmaz.
 
 # aop-1 | Orta
 ## Soru
@@ -149,7 +151,7 @@ Pointcut advice'in uygulanacağı bean tipini, advice ise o bean'in kapsamını 
 ## Doğru
 A
 ## Açıklama
-AOP'de **pointcut** "**nerede**" sorusunu yanıtlar: bir ifade (ör. `execution(* tr.velzon..servis..*(..))`) ile hangi join point'lerin (Spring AOP'de metot çağrılarının) eşleşeceğini seçer. **Advice** ise "**ne yapılacak**" sorusunu yanıtlar: eşleşen noktada çalışacak koddur ve zamanlaması türüne göre değişir — `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü). Bu ikisini bir **aspect** (`@Aspect`) modülü bir araya getirir. B tanımı ters, C ikisini karıştırır, D ise bean/scope ile ilgisiz kavramlara bağlar.
+AOP'de **pointcut** "**nerede**" sorusunu yanıtlar: bir ifade (ör. `execution(* tr.velzon..servis..*(..))`) ile hangi join point'lerin (Spring AOP'de metot çağrılarının) eşleşeceğini seçer. **Advice** ise "**ne yapılacak**" sorusunu yanıtlar: eşleşen noktada çalışacak koddur ve zamanlaması türüne göre değişir: `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü). Bu ikisini bir **aspect** (`@Aspect`) modülü bir araya getirir. B tanımı ters, C ikisini karıştırır, D ise bean/scope ile ilgisiz kavramlara bağlar.
 
 # aop-2 | Orta
 ## Soru
@@ -169,7 +171,7 @@ Arayüzleri çalışma zamanında somut sınıflara dönüştürüp `new` ihtiya
 ## Doğru
 C
 ## Açıklama
-Loglama, yetkilendirme, işlem sınırı, önbellek, metrik gibi ilgiler **birçok** metotta tekrar eder ve iş mantığının içine serpiştirilirse hem kodu kirletir hem de tek noktadan değiştirilemez hale gelir. Bunlara **kesişen ilgiler** (cross-cutting concerns) denir. AOP bu ilgileri ayrı **aspect**'lerde toplayıp, pointcut'larla hangi metotlara uygulanacağını bildirerek iş mantığından **ayırır** — kod tekrarı biter, ilgi tek yerden yönetilir. Bu bir bellek (A) veya paralellik (B) tekniği değildir, arayüz dönüşümüyle (D) de ilgisizdir; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
+Loglama, yetkilendirme, işlem sınırı, önbellek, metrik gibi ilgiler **birçok** metotta tekrar eder ve iş mantığının içine serpiştirilirse hem kodu kirletir hem de tek noktadan değiştirilemez hale gelir. Bunlara **kesişen ilgiler** (cross-cutting concerns) denir. AOP bu ilgileri ayrı **aspect**'lerde toplayıp, pointcut'larla hangi metotlara uygulanacağını bildirerek iş mantığından **ayırır**. Böylece kod tekrarı biter, ilgi tek yerden yönetilir. Bu bir bellek (A) veya paralellik (B) tekniği değildir, arayüz dönüşümüyle (D) de ilgisizdir; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
 
 # aop-3 | İleri
 ## Soru
@@ -189,7 +191,7 @@ Arayüz uygulayan bean'de JDK proxy, uygulamayanda CGLIB proxy'si üretir
 ## Doğru
 D
 ## Açıklama
-Klasik kural: bean en az bir **arayüz** uyguluyorsa Spring **JDK dynamic proxy** üretir (proxy o arayüzü implemente eder, bu yüzden bean'i **arayüz tipiyle** enjekte etmelisin — somut tiple istersen `ClassCastException` riski doğar). Arayüz yoksa **CGLIB** ile bean'in **alt sınıfı** üretilir; bu yüzden CGLIB'de sınıf ve metotlar `final` **olmamalıdır** (final metot override edilemez, advice uygulanamaz). Spring Boot, tutarlılık için birçok senaryoda **CGLIB'i varsayılan** yapar (`proxyTargetClass=true`). Seçim rastgele (C) veya sınıfın büyüklüğüne bağlı (B) değildir; "her zaman JDK" (A) da yanlıştır.
+Klasik kural: bean en az bir **arayüz** uyguluyorsa Spring **JDK dynamic proxy** üretir (proxy o arayüzü implemente eder, bu yüzden bean'i **arayüz tipiyle** enjekte etmelisin; somut tiple istersen `ClassCastException` riski doğar). Arayüz yoksa **CGLIB** ile bean'in **alt sınıfı** üretilir; bu yüzden CGLIB'de sınıf ve metotlar `final` **olmamalıdır** (final metot override edilemez, advice uygulanamaz). Spring Boot, tutarlılık için birçok senaryoda **CGLIB'i varsayılan** yapar (`proxyTargetClass=true`). Seçim rastgele (C) veya sınıfın büyüklüğüne bağlı (B) değildir; "her zaman JDK" (A) da yanlıştır.
 
 # aop-4 | İleri
 ## Soru
@@ -209,7 +211,7 @@ Her `@Transactional` metot, işlemi izole etmek için ayrı bir thread'de çalı
 ## Doğru
 B
 ## Açıklama
-`@Transactional` de tıpkı diğer Spring anotasyonları gibi **proxy tabanlı** çalışır. Spring, ilgili bean'in yerine bir proxy koyar; `@Transactional` bir metot **proxy üzerinden** çağrıldığında bir işlem interceptor'ı (`TransactionInterceptor`) devreye girer: metottan önce bir işlem (transaction) başlatır/katılır, metot **normal dönerse commit**, bir **runtime exception** atarsa (varsayılan) **rollback** yapar. Bu yüzden davranışı gerçektir (D yanlış), derleyici sihri (A) veya ayrı thread (C) söz konusu değildir. Ve tam da proxy'ye dayandığı için **self-invocation** ile atlanır — bir sonraki sorunun konusu.
+`@Transactional` de tıpkı diğer Spring anotasyonları gibi **proxy tabanlı** çalışır. Spring, ilgili bean'in yerine bir proxy koyar; `@Transactional` bir metot **proxy üzerinden** çağrıldığında bir işlem interceptor'ı (`TransactionInterceptor`) devreye girer: metottan önce bir işlem (transaction) başlatır/katılır, metot **normal dönerse commit**, bir **runtime exception** atarsa (varsayılan) **rollback** yapar. Bu yüzden davranışı gerçektir (D yanlış), derleyici sihri (A) veya ayrı thread (C) söz konusu değildir. Ve tam da proxy'ye dayandığı için **self-invocation** ile atlanır. Bu, bir sonraki sorunun konusudur.
 
 # aop-5 | İleri
 ## Soru
@@ -240,7 +242,7 @@ Aynı bean içinden çağrıldığı için işlem otomatik olarak dış metot `d
 ## Doğru
 D
 ## Açıklama
-Advice yalnız çağrı **proxy'den geçtiğinde** çalışır. `disKayit()` içindeki `this.icKayit()` çağrısı **gerçek nesnenin** kendi metoduna doğrudan gider — araya proxy girmez, dolayısıyla `@Transactional` interceptor'ı **hiç tetiklenmez** ve `icKayit()` işlemsiz çalışır. Buna **self-invocation** denir ve proxy tabanlı AOP'nin en sinsi sınırıdır. Çözümler: (1) metodu **başka bir bean'e** taşıyıp onu enjekte etmek (dış çağrı proxy'den geçer); (2) bean'in **kendi proxy'sini** enjekte edip (`self`/`ObjectProvider` veya `AopContext.currentProxy()`) onun üzerinden çağırmak; (3) proxy yerine **AspectJ** weaving kullanmak. Sorun public/iç metot (A), yazım (B) veya otomatik taşıma (C) değildir.
+Advice yalnız çağrı **proxy'den geçtiğinde** çalışır. `disKayit()` içindeki `this.icKayit()` çağrısı **gerçek nesnenin** kendi metoduna doğrudan gider; araya proxy girmez, dolayısıyla `@Transactional` interceptor'ı **hiç tetiklenmez** ve `icKayit()` işlemsiz çalışır. Buna **self-invocation** denir ve proxy tabanlı AOP'nin en sinsi sınırıdır. Çözümler: (1) metodu **başka bir bean'e** taşıyıp onu enjekte etmek (dış çağrı proxy'den geçer); (2) bean'in **kendi proxy'sini** enjekte edip (`self`/`ObjectProvider` veya `AopContext.currentProxy()`) onun üzerinden çağırmak; (3) proxy yerine **AspectJ** weaving kullanmak. Sorun public/iç metot (A), yazım (B) veya otomatik taşıma (C) değildir.
 
 # aop-6 | Uzman
 ## Soru
@@ -260,4 +262,4 @@ AspectJ daha zayıftır; yalnız `@Before` advice'ini destekler, `@Around` gibi 
 ## Doğru
 A
 ## Açıklama
-İki AOP yaklaşımı temelden farklı mekanikler kullanır. **Spring AOP** *runtime proxy* tabanlıdır: yalnız **container'ın yönettiği bean'lerin** dıştan gelen **metot** çağrılarını sarar; bu yüzden self-invocation'da atlanır ve constructor/alan erişimi gibi noktaları göremez — ama kurulumu basittir, ek derleme adımı istemez ve vakaların çoğu için yeterlidir. **AspectJ** ise *weaving* yapar: aspect kodunu hedefin **bytecode'una** derleme anında (compile-time) veya sınıf yüklenirken (load-time) **dokur**; sonuç olarak self-invocation dahil her çağrıyı, ayrıca **metot dışı** join point'leri (constructor çalışması, alan okuma/yazma) de yakalayabilir ve bean olmayan nesnelerde bile çalışır. Bedeli: derleme/yükleme aşamasında ek kurulum (weaver/agent). B ilişkiyi ters kurar, C ikisini eşitler, D AspectJ'yi haksızca kısıtlar.
+İki AOP yaklaşımı temelden farklı mekanikler kullanır. **Spring AOP** *runtime proxy* tabanlıdır: yalnız **container'ın yönettiği bean'lerin** dıştan gelen **metot** çağrılarını sarar; bu yüzden self-invocation'da atlanır ve constructor/alan erişimi gibi noktaları göremez. Buna karşılık kurulumu basittir, ek derleme adımı istemez ve vakaların çoğu için yeterlidir. **AspectJ** ise *weaving* yapar: aspect kodunu hedefin **bytecode'una** derleme anında (compile-time) veya sınıf yüklenirken (load-time) **dokur**; sonuç olarak self-invocation dahil her çağrıyı, ayrıca **metot dışı** join point'leri (constructor çalışması, alan okuma/yazma) de yakalayabilir ve bean olmayan nesnelerde bile çalışır. Bedeli: derleme/yükleme aşamasında ek kurulum (weaver/agent). B ilişkiyi ters kurar, C ikisini eşitler, D AspectJ'yi haksızca kısıtlar.

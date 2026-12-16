@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Bir kuruma dilekçe verirken memur formu alır almaz bakar: ad boş mu, numara 11 hane mi, tarih geçerli mi? Eksikse formu **daha içeri göndermeden** geri verir. Yazılımda buna **doğrulama (validation)** denir: dışarıdan gelen veriyi, iş mantığına girmeden önce kurallara uyup uymadığı açısından denetlemek. Dışarıdan gelen hiçbir veri güvenilir değildir — kullanıcı yanlış yazabilir, başka bir sistem bozuk veri gönderebilir, kötü niyetli biri kasten uygunsuz girdi deneyebilir. Doğrulamayı en dış sınırda yaparsan hata mesajı net olur ve bozuk veri veritabanına hiç ulaşmaz.
+Bir kuruma dilekçe verirken memur formu alır almaz bakar: ad boş mu, numara 11 hane mi, tarih geçerli mi? Eksikse formu **daha içeri göndermeden** geri verir. Yazılımda buna **doğrulama (validation)** denir: dışarıdan gelen veriyi, iş mantığına girmeden önce kurallara uyup uymadığı açısından denetlemek. Dışarıdan gelen hiçbir veri güvenilir değildir: kullanıcı yanlış yazabilir, başka bir sistem bozuk veri gönderebilir, kötü niyetli biri kasten uygunsuz girdi deneyebilir. Doğrulamayı en dış sınırda yaparsan hata mesajı net olur ve bozuk veri veritabanına hiç ulaşmaz.
 
 ### Temel kavramlar
 
@@ -18,10 +18,10 @@ Bir kuruma dilekçe verirken memur formu alır almaz bakar: ad boş mu, numara 1
 - **Kısıt (constraint):** Bir alanın uyması gereken kuraldır ve alanın üstüne anotasyonla yazılır: `@NotNull` (null olamaz), `@NotBlank` (String: null/boş/yalnız-boşluk olamaz), `@NotEmpty` (koleksiyon veya String boş olamaz), `@Size(min, max)`, `@Min`/`@Max`, `@Email`, `@Pattern` (düzenli ifade), `@Positive` (pozitif sayı) …
 - **Jakarta Bean Validation:** Bu kısıtların Java standardıdır (eski adıyla JSR-380, paketi `jakarta.validation`). Spring kendi doğrulama dilini icat etmez, bu standardı kullanır.
 - **Tetikleyici:** Kısıtlar kendiliğinden çalışmaz. Bir nesnenin doğrulanması için `@Valid` ya da `@Validated` ile **açıkça tetiklenmesi** gerekir; tetikleyici yoksa kısıtlar DTO'da tanımlı olsa bile hiçbiri kontrol edilmez.
-- **`@Valid` (Jakarta standardı):** Nesnenin doğrulamasını tetikler ve **iç içe (nested/cascade)** doğrulamayı yayar — `@Valid` konmuş alt nesneler de doğrulanır. **Doğrulama gruplarını desteklemez.**
+- **`@Valid` (Jakarta standardı):** Nesnenin doğrulamasını tetikler ve **iç içe (nested/cascade)** doğrulamayı yayar: `@Valid` konmuş alt nesneler de doğrulanır. **Doğrulama gruplarını desteklemez.**
 - **`@Validated` (Spring'e özgü):** `@Valid`'in yaptıklarına ek olarak **doğrulama gruplarını** destekler ve sınıfa konduğunda **metot-düzeyi doğrulamayı** etkinleştirir.
 
-Yön sık karıştırılır: standart olan `@Valid`, Spring'e özgü olan `@Validated`'tır — tersi değil. İkisi de alan tipine göre (sayısal/String) ayrım yapmaz ve aralarındaki fark bir isim tercihi değildir.
+Yön sık karıştırılır: standart olan `@Valid`, Spring'e özgü olan `@Validated`'tır, tersi değil. İkisi de alan tipine göre (sayısal/String) ayrım yapmaz ve aralarındaki fark bir isim tercihi değildir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="@Valid ile @Validated farkı">
@@ -60,7 +60,7 @@ class KullaniciController {
 }
 ```
 
-`@RequestBody` gövdedeki JSON'u nesneye çevirir (deserialization — JSON'dan nesneye okuma), `@Valid` ise nesnedeki kısıtları tetikler. İhlal varsa Spring MVC **`MethodArgumentNotValidException`** fırlatır; Spring Boot bunu varsayılan olarak **`400 Bad Request`**'e çevirir.
+`@RequestBody` gövdedeki JSON'u nesneye çevirir (deserialization: JSON'dan nesneye okuma), `@Valid` ise nesnedeki kısıtları tetikler. İhlal varsa Spring MVC **`MethodArgumentNotValidException`** fırlatır; Spring Boot bunu varsayılan olarak **`400 Bad Request`**'e çevirir.
 
 `@Valid` yazılmazsa gövde bağlanır ama **doğrulanmaz**. `@PathVariable` yol parçası içindir, JSON gövdesini bağlamaz. Hiç anotasyon koymamak ise ne bağlamayı ne doğrulamayı garanti eder.
 
@@ -118,7 +118,7 @@ Yanit yarat(@RequestBody @Validated(Olustur.class) KullaniciDto dto) { ... }
 
 Grup belirtilmeyen kısıtlar varsayılan (`Default`) gruba aittir. `@Valid` grup desteklemediği için bu senaryoda `@Validated` şarttır. Grupların tek işi, hangi kısıtların ne zaman çalışacağını seçmektir. Bir hızlandırma aracı, çoklu hata mesajı gösterme yöntemi ya da hataları toplayıp e-posta bildirimi atma mekanizması **değildirler**.
 
-**Özel (custom) kısıt** iki parçadan oluşur: (1) `@Constraint(validatedBy = ...)` ile işaretlenmiş anotasyon — `message`, `groups`, `payload` öznitelikleriyle; (2) `ConstraintValidator<A, T>` arayüzünü uygulayan sınıf. Mantık bu sınıfın `isValid` metodunda yaşar:
+**Özel (custom) kısıt** iki parçadan oluşur: (1) `@Constraint(validatedBy = ...)` ile işaretlenmiş anotasyon (`message`, `groups`, `payload` öznitelikleriyle); (2) `ConstraintValidator<A, T>` arayüzünü uygulayan sınıf. Mantık bu sınıfın `isValid` metodunda yaşar:
 
 ```java
 public class TcKimlikValidator implements ConstraintValidator<TcKimlik, String> {
@@ -129,7 +129,7 @@ public class TcKimlikValidator implements ConstraintValidator<TcKimlik, String> 
 }
 ```
 
-`true` geçerli, `false` ihlal demektir. Bu tasarım doğrulamayı **yeniden kullanılabilir ve bildirimsel (declarative — "nasıl" değil "ne" yazarsın)** kılar. Mantık tek yerde durur; controller içindeki `if` bloklarına, bir ayar dosyasındaki düzenli ifade (regex) satırına ya da veritabanı tetikleyicisine (trigger) dağılmaz. Hata mesajını üç yerden özelleştirebilirsin: anotasyonun `message` özniteliği, `messages.properties` dosyası ya da `isValid` içinde `ctx` nesnesi.
+`true` geçerli, `false` ihlal demektir. Bu tasarım doğrulamayı **yeniden kullanılabilir ve bildirimsel (declarative: "nasıl" değil "ne" yazarsın)** kılar. Mantık tek yerde durur; controller içindeki `if` bloklarına, bir ayar dosyasındaki düzenli ifade (regex) satırına ya da veritabanı tetikleyicisine (trigger) dağılmaz. Hata mesajını üç yerden özelleştirebilirsin: anotasyonun `message` özniteliği, `messages.properties` dosyası ya da `isValid` içinde `ctx` nesnesi.
 
 Controller sınırındaki akışın tamamı şöyle özetlenir.
 
@@ -157,19 +157,19 @@ Controller sınırındaki akışın tamamı şöyle özetlenir.
   <line x1="166" y1="80" x2="188" y2="80" stroke="#186399" stroke-width="1.7" marker-end="url(#val-arw)"/>
   <line x1="340" y1="80" x2="362" y2="80" stroke="#186399" stroke-width="1.7" marker-end="url(#val-arw)"/>
   <line x1="524" y1="80" x2="546" y2="80" stroke="#186399" stroke-width="1.7" marker-end="url(#val-arw)"/>
-  <text x="320" y="138" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">@Valid olmadan kısıtlar çalışmaz — gövde bağlanır ama doğrulanmaz</text>
+  <text x="320" y="138" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">@Valid olmadan kısıtlar çalışmaz: gövde bağlanır ama doğrulanmaz</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`@NotNull` / `@NotEmpty` / `@NotBlank` farkı?** `null` → üçü de reddeder; `""` → yalnız `@NotNull` geçirir; `"   "` → yalnız `@NotBlank` reddeder.
-- **Gövdeyi doğrulayan doğru imza?** `kaydet(@RequestBody @Valid KullaniciDto dto)` — tetikleyici olmadan kısıtlar çalışmaz.
+- **Gövdeyi doğrulayan doğru imza?** `kaydet(@RequestBody @Valid KullaniciDto dto)`; tetikleyici olmadan kısıtlar çalışmaz.
 - **`@Valid` vs `@Validated`?** `@Valid` Jakarta standardıdır, cascade yayar, **grup yoktur**; `@Validated` Spring'e özgüdür, **grup + metot-düzeyi doğrulama** getirir.
 - **Hangi istisna, hangi durum kodu?** Controller'da `MethodArgumentNotValidException` → **400 Bad Request**; `@Validated` bean metot parametresinde `ConstraintViolationException`.
 - **Gruplar ne işe yarar?** Aynı DTO'yu oluşturma/güncelleme gibi senaryolara göre farklı kısıt alt kümeleriyle doğrulamak.
 - **Özel kısıt mantığı nerede yazılır?** `ConstraintValidator`'ı uygulayan sınıfın `isValid(...)` metodunda.
-- **Servis metot parametreleri nasıl doğrulanır?** Sınıfa `@Validated`; proxy gereği metot public ve bean yönetilen olmalı — `static` ve self-invocation doğrulamayı atlar.
+- **Servis metot parametreleri nasıl doğrulanır?** Sınıfa `@Validated`; proxy gereği metot public ve bean yönetilen olmalı; `static` ve self-invocation doğrulamayı atlar.
 
 ### Tek cümlede
 
@@ -202,18 +202,18 @@ Bir controller metodunda gelen JSON gövdesini doğrulamak için hangi imza doğ
 `public Yanit kaydet(@RequestBody @Valid KullaniciDto dto)`
 🤖 Doğru: `@RequestBody` gövdeyi bağlar, `@Valid` doğrulamayı tetikler; geçersizse MethodArgumentNotValidException.
 ## B
-`public Yanit kaydet(@RequestBody KullaniciDto dto)` — doğrulama otomatik çalışır
+`public Yanit kaydet(@RequestBody KullaniciDto dto)` (doğrulama otomatik çalışır)
 🤖 `@Valid`/`@Validated` olmadan kısıtlar tetiklenmez; gövde bağlanır ama doğrulanmaz.
 ## C
 `public Yanit kaydet(@PathVariable @Valid KullaniciDto dto)`
 🤖 `@PathVariable` bir yol parçasını bağlar, JSON gövdesini değil; nesne bağlama için yanlış.
 ## D
-`public Yanit kaydet(KullaniciDto dto)` — Spring her parametreyi doğrular
+`public Yanit kaydet(KullaniciDto dto)` (Spring her parametreyi doğrular)
 🤖 Anotasyon olmadan ne bağlama ne doğrulama garanti değildir; kısıtlar çalışmaz.
 ## Doğru
 A
 ## Açıklama
-Controller'da JSON gövdesini bir DTO'ya bağlayıp doğrulamak için **`@RequestBody @Valid`** birlikte kullanılır: `@RequestBody` gövdeyi nesneye çevirir (deserialization), **`@Valid`** ise nesnedeki `jakarta.validation` kısıtlarını tetikler. Kısıt ihlali varsa Spring MVC **`MethodArgumentNotValidException`** fırlatır (varsayılanı `400 Bad Request`). Kritik nokta: **`@Valid` olmadan doğrulama çalışmaz** (B, D yanlış) — kısıt anotasyonları DTO'da tanımlı olsa bile tetikleyici gerekir. `@PathVariable` (C) yol parçası içindir, gövde bağlama için değil. Bu, "girdi asla güvenli değildir" ilkesinin controller sınırındaki uygulamasıdır.
+Controller'da JSON gövdesini bir DTO'ya bağlayıp doğrulamak için **`@RequestBody @Valid`** birlikte kullanılır: `@RequestBody` gövdeyi nesneye çevirir (deserialization), **`@Valid`** ise nesnedeki `jakarta.validation` kısıtlarını tetikler. Kısıt ihlali varsa Spring MVC **`MethodArgumentNotValidException`** fırlatır (varsayılanı `400 Bad Request`). Kritik nokta: **`@Valid` olmadan doğrulama çalışmaz** (B, D yanlış): kısıt anotasyonları DTO'da tanımlı olsa bile tetikleyici gerekir. `@PathVariable` (C) yol parçası içindir, gövde bağlama için değil. Bu, "girdi asla güvenli değildir" ilkesinin controller sınırındaki uygulamasıdır.
 
 # val-3 | Orta
 ## Soru
@@ -273,11 +273,11 @@ Veritabanı tarafında tanımlanmış bir trigger (tetikleyici) içinde
 ## Doğru
 C
 ## Açıklama
-Özel bir kısıt iki parçadan oluşur: (1) `@Constraint(validatedBy = ...)` ile işaretlenmiş **anotasyon** (mesaj, groups, payload öznitelikleriyle), (2) **`ConstraintValidator<A, T>`** arayüzünü uygulayan sınıf. Doğrulama mantığı bu sınıfın **`isValid(T deger, ConstraintValidatorContext ctx)`** metodunda yazılır; `true` geçerli, `false` ihlal demektir. Örneğin bir TC kimlik numarası algoritması burada çalışır. Bu tasarım, doğrulamayı **yeniden kullanılabilir ve bildirimsel** (declarative) kılar — mantık controller'a (A) veya DB'ye (D) dağılmaz. Mesaj `isValid` içinde `ctx` ile özelleştirilebilir veya anotasyonun `message` özniteliği / `messages.properties` üzerinden gelir.
+Özel bir kısıt iki parçadan oluşur: (1) `@Constraint(validatedBy = ...)` ile işaretlenmiş **anotasyon** (mesaj, groups, payload öznitelikleriyle), (2) **`ConstraintValidator<A, T>`** arayüzünü uygulayan sınıf. Doğrulama mantığı bu sınıfın **`isValid(T deger, ConstraintValidatorContext ctx)`** metodunda yazılır; `true` geçerli, `false` ihlal demektir. Örneğin bir TC kimlik numarası algoritması burada çalışır. Bu tasarım, doğrulamayı **yeniden kullanılabilir ve bildirimsel** (declarative) kılar: mantık controller'a (A) veya DB'ye (D) dağılmaz. Mesaj `isValid` içinde `ctx` ile özelleştirilebilir veya anotasyonun `message` özniteliği / `messages.properties` üzerinden gelir.
 
 # val-6 | İleri
 ## Soru
-Bir `@Service` bean'inin metot parametresine `@NotNull`/`@Size` gibi kısıtlar koyup bunların çalışmasını istiyorsak ne gerekir?
+Bir `@Service` bean'inin metot parametresine `@NotNull`/`@Size` gibi kısıtlar koyup bunların çalışmasını istiyorsan ne gerekir?
 ## A
 Hiçbir şey; Spring, yönetilen tüm bean'lerin metot parametrelerini kendiliğinden doğrular
 🤖 Metot-düzeyi doğrulama otomatik değildir; sınıfın `@Validated` ile işaretlenmesi gerekir.

@@ -23,7 +23,7 @@ Kargo şubesine gidip paket bıraktığını düşün. Görevli seni paketin tes
 - **Vekil nesne (proxy)**: Spring'in bean'in (kendi yönettiği nesnenin) etrafına sardığı sarmalayıcı. Çağrıyı yakalar, ek davranışı (asenkronluk, işlem, önbellek) ekler, sonra gerçek metoda geçirir.
 - **Sanal thread (virtual thread)**: Java 21+ ile kararlı hâle gelen, işletim sistemi thread'ine göre çok ucuz thread. Bloke olunca altındaki **taşıyıcı** (carrier) platform thread'ini serbest bırakır.
 
-`@Async`, işaretlenen metodu çağıran thread yerine bir `TaskExecutor` havuzunda çalıştırır; çağıran hemen devam eder. Metot `void`, `Future<T>` veya tercihen `CompletableFuture<T>` döndürebilir. `@Async`'in önbelleklemeyle (`@Cacheable`), işlem yönetimiyle (`@Transactional`) veya derlemeyle ilgisi yoktur. `@Scheduled` ise metodu periyodik tekrarlar — tek seferlik değildir.
+`@Async`, işaretlenen metodu çağıran thread yerine bir `TaskExecutor` havuzunda çalıştırır; çağıran hemen devam eder. Metot `void`, `Future<T>` veya tercihen `CompletableFuture<T>` döndürebilir. `@Async`'in önbelleklemeyle (`@Cacheable`), işlem yönetimiyle (`@Transactional`) veya derlemeyle ilgisi yoktur. `@Scheduled` ise metodu periyodik olarak tekrarlar; tek seferlik değildir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Async metot proxy üzerinden ayrı thread havuzunda çalışır, self-invocation atlar">
@@ -41,7 +41,7 @@ Kargo şubesine gidip paket bıraktığını düşün. Görevli seni paketin tes
   <path d="M380 76 L428 76" stroke="#5D7789" stroke-width="1.5" marker-end="url(#async-ok)"/>
   <rect x="150" y="150" width="340" height="44" rx="10" fill="#FBEDED" stroke="#B23B3B" stroke-width="1.5"/>
   <text x="320" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">Tuzak: this.asyncMetot() proxy'yi ATLAR</text>
-  <text x="320" y="187" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">kendini-çağırma senkron çalışır — asenkron olmaz</text>
+  <text x="320" y="187" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">kendini-çağırma senkron çalışır, asenkron olmaz</text>
   <defs>
     <marker id="async-ok" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
       <path d="M0 0 L6 3 L0 6 Z" fill="#5D7789"/>
@@ -54,7 +54,7 @@ Kargo şubesine gidip paket bıraktığını düşün. Görevli seni paketin tes
 
 **1. `@Async` proxy'ye bağlıdır.** İki koşul gerekir: `@EnableAsync` ile özellik açılmalı ve çağrı **proxy üzerinden** geçmeli. Aynı sınıf içinden `this.gonder()` yazarsan çağrı doğrudan nesnenin kendisine gider. **Vekil atlanır** ve asenkronluğu ekleyen sarmalayıcı hiç çalışmaz; metot sıradan senkron çağrı gibi yürür. Bu klasik tuzağın adı **nesnenin kendi metodunu kendi içinden çağırmasıdır** (self-invocation).
 
-Çözüm, `@Async` metodu **ayrı bir bean'e** taşıyıp enjekte ederek çağırmaktır; nadiren `AopContext.currentProxy()` kullanılır. Ayrıca `@Async` metotları, vekilin sarabilmesi için **public** olmalıdır (private değil). Dönüş tipi kısıtı yoktur ve metot herhangi bir Spring bean'inde çalışır — controller zorunluluğu yoktur.
+Çözüm, `@Async` metodu **ayrı bir bean'e** taşıyıp enjekte ederek çağırmaktır; nadiren `AopContext.currentProxy()` kullanılır. Ayrıca `@Async` metotları, vekilin sarabilmesi için **public** olmalıdır (private değil). Dönüş tipi kısıtı yoktur ve metot herhangi bir Spring bean'inde çalışır; controller zorunluluğu yoktur.
 
 **2. `fixedRate` ile `fixedDelay` farklı şeyleri ölçer.** İkisi de milisaniye alır; fark birimde değil, süreyi **neyin arasında** saydıklarındadır. `fixedRate` ardışık çalıştırmaların **başlangıç anları** arasındaki sabit süredir. `fixedRate=1000` ile her saniye başında yeni çalıştırma tetiklenmeye çalışılır; görev süresi bu aralığı aşarsa çalıştırmalar sıkışır ve kuyruğa girer.
 
@@ -114,16 +114,16 @@ Kargo şubesine gidip paket bıraktığını düşün. Görevli seni paketin tes
   <text x="471" y="130" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Thread-2: B çalışıyor</text>
   <rect x="346" y="144" width="250" height="26" rx="6" fill="#FFFFFF" stroke="#25804C" stroke-width="1.2"/>
   <text x="471" y="162" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Thread-3: C çalışıyor</text>
-  <text x="471" y="184" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">paralel — birbirini bloke etmez</text>
+  <text x="471" y="184" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">paralel: birbirini bloke etmez</text>
 </svg>
 ```
 
-**4. Hata `void`'de kaybolur.** `@Async` metot çağıran thread'den bağımsız çalıştığı için, `void` dönen bir async metotta fırlayan istisna **çağırana geri dönemez**; çağıran zaten devam etmiştir. Varsayılan davranış yalnız loglamaktır — kolayca gözden kaçar. Uygulama çökmez, JVM kapanmaz ve istisna bir sonraki HTTP yanıtına da iliştirilmez. Yakalamak için `AsyncConfigurer.getAsyncUncaughtExceptionHandler()` ezilerek bir **`AsyncUncaughtExceptionHandler`** bağlanır. Metot `CompletableFuture<T>` döndürüyorsa istisna future'ın tamamlanma durumuna yerleşir ve `.exceptionally(...)`, `.handle(...)` veya `get()` (ki `ExecutionException` sarar) ile ele alınır. Bu yüzden hata yönetimi önemli işlerde `void` yerine `CompletableFuture` tercih edilir.
+**4. Hata `void`'de kaybolur.** `@Async` metot çağıran thread'den bağımsız çalıştığı için, `void` dönen bir async metotta fırlayan istisna **çağırana geri dönemez**; çağıran zaten devam etmiştir. Varsayılan davranış yalnız loglamaktır; bu yüzden hata kolayca gözden kaçar. Uygulama çökmez, JVM kapanmaz ve istisna bir sonraki HTTP yanıtına da iliştirilmez. Yakalamak için `AsyncConfigurer.getAsyncUncaughtExceptionHandler()` ezilerek bir **`AsyncUncaughtExceptionHandler`** bağlanır. Metot `CompletableFuture<T>` döndürüyorsa istisna future'ın tamamlanma durumuna yerleşir ve `.exceptionally(...)`, `.handle(...)` veya `get()` (ki `ExecutionException` sarar) ile ele alınır. Bu yüzden hata yönetimi önemli işlerde `void` yerine `CompletableFuture` tercih edilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **`@Async` neden çalışmadı?** Ya `@EnableAsync` yok, ya self-invocation: `this.metot()` **proxy'yi atlar**, iş senkron yürür.
-- **`fixedRate` vs `fixedDelay`**: **başlangıçtan başlangıca** / **bitişten başlangıca**. Tek cümlelik bu ayrım klasik elemedir.
+- **`@Async` çalışmıyorsa** ya `@EnableAsync` yoktur ya da self-invocation vardır: `this.metot()` **proxy'yi atlar**, iş senkron yürür.
+- **`fixedRate` ile `fixedDelay`**: **başlangıçtan başlangıca** / **bitişten başlangıca**. Tek cümlelik bu ayrım en sık karıştırılan noktadır.
 - **Varsayılan havuz**: `@Scheduled` planlayıcısı **tek thread'lidir**; üretimde boyut ayarlanmalı ya da iş türüne göre ayrı executor tanımlanmalıdır.
 - **2026 executor seçimi**: I/O ağırlıklı işlerde `Executors.newVirtualThreadPerTaskExecutor()` en uygunudur; her göreve ucuz bir sanal thread düşer, bloke olunca taşıyıcı platform thread'i serbest kalır ve az OS thread'iyle on binlerce eş zamanlı bloke görev taşınır. Boot 3.2+ ile `spring.threads.virtual.enabled=true` bunu `@Async`, web istekleri ve zamanlanmış görevler için otomatik açar. Küçük sabit platform havuzu I/O'da eş zamanlılığı boğar, elle `new Thread(...)` yönetilemez, senkron çalıştırmak zaten asenkronluğu kaldırır. **DİKKAT:** CPU-yoğun işlerde sanal thread avantaj sağlamaz; orada sınırlı bir platform havuzu daha uygundur.
 - **Async hata yönetimi**: `void` → `AsyncUncaughtExceptionHandler`; `CompletableFuture` → istisna future içinde taşınır.
@@ -170,7 +170,7 @@ D
 ## Doğru
 C
 ## Açıklama
-**`fixedRate`**, ardışık çalıştırmaların **başlangıç anları** arasındaki sabit süredir: görev 100 ms sürse de `fixedRate=1000` ile her saniye başında yeni çalıştırma tetiklenmeye çalışılır (önceki bittiyse). Görev süresi rate'i aşarsa çalıştırmalar sıkışır/kuyruklanır. **`fixedDelay`** ise bir çalıştırmanın **bittiği** an ile bir sonrakinin **başladığı** an arasındaki sabit süredir: `fixedDelay=1000` ile görev bitince 1 saniye beklenir, sonra tekrar başlar — böylece çalıştırmalar asla üst üste binmez, süre ne olursa olsun aralarında sabit boşluk kalır. Takvim tabanlı tetikleme (örn. "her Pazartesi 09:00") için `cron` ifadesi kullanılır. İş süresi değişkense ve örtüşme istenmiyorsa genellikle `fixedDelay` tercih edilir.
+**`fixedRate`**, ardışık çalıştırmaların **başlangıç anları** arasındaki sabit süredir: görev 100 ms sürse de `fixedRate=1000` ile her saniye başında yeni çalıştırma tetiklenmeye çalışılır (önceki bittiyse). Görev süresi rate'i aşarsa çalıştırmalar sıkışır/kuyruklanır. **`fixedDelay`** ise bir çalıştırmanın **bittiği** an ile bir sonrakinin **başladığı** an arasındaki sabit süredir: `fixedDelay=1000` ile görev bitince 1 saniye beklenir, sonra tekrar başlar. Böylece çalıştırmalar asla üst üste binmez, süre ne olursa olsun aralarında sabit boşluk kalır. Takvim tabanlı tetikleme (örn. "her Pazartesi 09:00") için `cron` ifadesi kullanılır. İş süresi değişkense ve örtüşme istenmiyorsa genellikle `fixedDelay` tercih edilir.
 
 # async-3 | Orta
 ## Soru
@@ -190,7 +190,7 @@ Spring `@Async`'i yalnız controller sınıflarında destekler, servislerde dest
 ## Doğru
 B
 ## Açıklama
-Spring, `@Async` (ve `@Transactional`, `@Cacheable`) davranışını **proxy** üzerinden ekler: bean'in etrafına sarılan bir vekil, metot çağrısını yakalayıp işi ayrı thread'e devreder. Ancak bir metot **aynı sınıf içinden** başka bir metodu `this.gonder()` ile çağırırsa, çağrı doğrudan nesnenin kendisine gider ve **proxy'yi atlar** — dolayısıyla asenkronluğu ekleyen sarmalayıcı hiç çalışmaz, metot sıradan senkron çağrı gibi yürür. Bu klasik **self-invocation** tuzağıdır. Çözümler: (1) `@Async` metodu **ayrı bir bean'e** taşıyıp onu enjekte ederek çağırmak (proxy devreye girer); (2) nadiren, `AopContext.currentProxy()` ile proxy'yi elde etmek. Ayrıca `@Async` metotları proxy'nin sarabilmesi için **public** olmalıdır.
+Spring, `@Async` (ve `@Transactional`, `@Cacheable`) davranışını **proxy** üzerinden ekler: bean'in etrafına sarılan bir vekil, metot çağrısını yakalayıp işi ayrı thread'e devreder. Ancak bir metot **aynı sınıf içinden** başka bir metodu `this.gonder()` ile çağırırsa, çağrı doğrudan nesnenin kendisine gider ve **proxy'yi atlar**; dolayısıyla asenkronluğu ekleyen sarmalayıcı hiç çalışmaz, metot sıradan senkron çağrı gibi yürür. Bu klasik **self-invocation** tuzağıdır. Çözümler: (1) `@Async` metodu **ayrı bir bean'e** taşıyıp onu enjekte ederek çağırmak (proxy devreye girer); (2) nadiren, `AopContext.currentProxy()` ile proxy'yi elde etmek. Ayrıca `@Async` metotları proxy'nin sarabilmesi için **public** olmalıdır.
 
 # async-4 | Orta
 ## Soru
@@ -250,4 +250,4 @@ Uygulama anında çöker (crash) ve JVM tüm thread'leriyle birlikte kapanır
 ## Doğru
 B
 ## Açıklama
-`@Async` metot **çağıran thread'den bağımsız** bir thread'de çalıştığı için, `void` dönen bir async metotta fırlayan istisna **çağırana geri dönemez** — çağıran zaten dönüşü beklemeden devam etmiştir. Böyle bir istisna varsayılan olarak yalnız loglanır (kolayca gözden kaçar). Yakalamak için bir **`AsyncUncaughtExceptionHandler`** tanımlanır; `AsyncConfigurer.getAsyncUncaughtExceptionHandler()` ezilerek bu handler bağlanır ve tüm `void` async istisnaları oraya düşer. Metot **`CompletableFuture<T>`** döndürüyorsa durum farklıdır: istisna future'ın **tamamlanma durumuna** yerleşir ve çağıran `.exceptionally(...)`, `.handle(...)` veya `get()` (ki `ExecutionException` sarar) ile ele alır. Bu yüzden hata yönetimi önemli async işlerde `void` yerine `CompletableFuture` dönmek genellikle tercih edilir.
+`@Async` metot **çağıran thread'den bağımsız** bir thread'de çalıştığı için, `void` dönen bir async metotta fırlayan istisna **çağırana geri dönemez**; çağıran zaten dönüşü beklemeden devam etmiştir. Böyle bir istisna varsayılan olarak yalnız loglanır (kolayca gözden kaçar). Yakalamak için bir **`AsyncUncaughtExceptionHandler`** tanımlanır; `AsyncConfigurer.getAsyncUncaughtExceptionHandler()` ezilerek bu handler bağlanır ve tüm `void` async istisnaları oraya düşer. Metot **`CompletableFuture<T>`** döndürüyorsa durum farklıdır: istisna future'ın **tamamlanma durumuna** yerleşir ve çağıran `.exceptionally(...)`, `.handle(...)` veya `get()` (ki `ExecutionException` sarar) ile ele alır. Bu yüzden hata yönetimi önemli async işlerde `void` yerine `CompletableFuture` dönmek genellikle tercih edilir.

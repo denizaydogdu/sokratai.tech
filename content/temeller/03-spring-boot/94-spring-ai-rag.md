@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Açık kitap sınavına giren bir öğrenci düşün. Her şeyi ezberlemiş olması gerekmez; soruyu okur, kitapta ilgili sayfayı bulur ve cevabı o sayfaya dayandırır. Kapalı kitap sınavında hatırlamadığını uydurma riski vardır — açık kitapta ise kaynağını gösterebilir. RAG tam olarak budur: modele kendi eğitim verisinde olmayan güncel veya kuruma özel bilgiyi, **soru sorulduğu anda ilgili belge parçalarını bularak** vermek. Bu hem güncelliği sağlar, hem halüsinasyonu azaltır, hem de kaynak göstermeyi mümkün kılar.
+Açık kitap sınavına giren bir öğrenci düşün. Her şeyi ezberlemiş olması gerekmez; soruyu okur, kitapta ilgili sayfayı bulur ve cevabı o sayfaya dayandırır. Kapalı kitap sınavında hatırlamadığını uydurma riski vardır; açık kitapta ise kaynağını gösterebilir. RAG tam olarak budur: modele kendi eğitim verisinde olmayan güncel veya kuruma özel bilgiyi, **soru sorulduğu anda ilgili belge parçalarını bularak** vermek. Bu hem güncelliği sağlar, hem halüsinasyonu azaltır, hem de kaynak göstermeyi mümkün kılar.
 
 ### Temel kavramlar
 
@@ -21,7 +21,7 @@ Açık kitap sınavına giren bir öğrenci düşün. Her şeyi ezberlemiş olma
 - **Benzerlik araması (similarity search)**: Sorgu vektörüne en yakın vektörleri bulma işlemi.
 - **Parça (chunk)**: Uzun bir belgenin bölündüğü, tek başına vektörlenen anlamlı bölüm. Bölme işleminin adı **metni parçalara bölmedir** (chunking).
 - **Overlap (örtüşme)**: Ardışık parçaların sınırda bir miktar ortak metin paylaşması; bağlamın kopmasını engeller.
-- **Metadata (üst veri)**: Parçayla birlikte saklanan tanımlayıcı bilgi — `department`, `tenantId`, `dil`.
+- **Metadata (üst veri)**: Parçayla birlikte saklanan tanımlayıcı bilgi: `department`, `tenantId`, `dil`.
 - **RAG (Retrieval-Augmented Generation / erişimle-zenginleştirilmiş üretim)**: Erişim + üretimi birleştiren mimari.
 
 RAG bir donanım/performans optimizasyonu değildir, derleme süresiyle ilgisi yoktur, bağlantı havuzu yönetimiyle de alakası yoktur. Kritik nokta: cevap kalitesi doğrudan **erişim kalitesine** bağlıdır.
@@ -33,10 +33,10 @@ Spring AI'da RAG iki hattan oluşur.
 **1. İndeksleme (offline, ETL pipeline).** Klasik "oku → dönüştür → yaz" hattıdır ve üç rol birbirinden ayrıdır, zincirlemedir, yeniden çalıştırılabilir:
 
 - **`DocumentReader`**: Kaynaktan belgeleri okur ve `Document` nesnelerine dönüştürür (PDF, Markdown, HTML, JSON okuyucuları vardır).
-- **`DocumentTransformer`**: Belgeleri işler — **metni parçalara bölme** (chunking), metadata ekleme/zenginleştirme, temizleme.
+- **`DocumentTransformer`**: Belgeleri işler: **metni parçalara bölme** (chunking), metadata ekleme/zenginleştirme, temizleme.
 - **`DocumentWriter`**: Sonucu hedefe yazar; RAG'da bu tipik olarak bir `VectorStore`'dur ve yazarken parçalar `EmbeddingModel` ile vektörleştirilir.
 
-**2. Sorgu (online).** Kullanıcı sorusu önce `EmbeddingModel` ile vektöre çevrilir. Sonra `VectorStore`'da benzerlik aramasıyla en yakın parçalar bulunur. `QuestionAnswerAdvisor` bu parçaları prompt'a bağlam olarak ekler ve `ChatModel` cevabı erişilen içeriğe dayandırarak üretir: `chatClient.prompt().advisors(new QuestionAnswerAdvisor(vectorStore)).user(...)`. Advisor bir writer değildir, cevabı bölmez, API anahtarı yönetmez — işi erişim ve enjeksiyondur.
+**2. Sorgu (online).** Kullanıcı sorusu önce `EmbeddingModel` ile vektöre çevrilir. Sonra `VectorStore`'da benzerlik aramasıyla en yakın parçalar bulunur. `QuestionAnswerAdvisor` bu parçaları prompt'a bağlam olarak ekler ve `ChatModel` cevabı erişilen içeriğe dayandırarak üretir: `chatClient.prompt().advisors(new QuestionAnswerAdvisor(vectorStore)).user(...)`. Advisor bir writer değildir, cevabı bölmez, API anahtarı yönetmez; işi erişim ve enjeksiyondur.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RAG: ETL indeksleme hattı ve sorgu hattı">
@@ -81,11 +81,11 @@ Spring AI'da RAG iki hattan oluşur.
 
 **3. `VectorStore` soyutlaması.** Gömme vektörlerini **saklama** ve bir sorgu vektörüne en yakın parçaları **getirme** işlemlerini tek arayüzde toplar: `add(...)` / `similaritySearch(...)`. Altta **PGVector, Redis, Chroma, Milvus** gibi farklı vektör veritabanları takılabilir; değiştirmek bir bağımlılık/config meselesidir. Yani `ChatModel` soyutlamasının vektör dünyasındaki karşılığıdır. `VectorStore` modeli yeniden **eğitmez**, yalnızca bellek-içi bir liste değildir ve prompt şablonu saklamaz.
 
-**4. Metni parçalara bölmek (chunking) bir takastır.** Belgeler bütün hâlde değil, anlamlı parçalara bölünür. Benzerlik araması vektör uzayında yapıldığı için **parça boyutu erişim isabetini belirler**. Çok büyük parçalar tek vektöre birçok farklı konuyu sıkıştırır; gürültü katar ve isabeti düşürür. Çok küçük parçalar ise bağlamı koparıp anlamı böler. İyi bir strateji boyut, örtüşme ve sınır seçimini birlikte dengeler. Parçalama bir disk tasarrufu yöntemi değildir, "gereksiz token silme" hiç değildir ve gömme vektörü olmadan vektör araması yapılamaz.
+**4. Metni parçalara bölmek (chunking) bir ödünleşimdir (trade-off).** Belgeler bütün hâlde değil, anlamlı parçalara bölünür. Benzerlik araması vektör uzayında yapıldığı için **parça boyutu erişim isabetini belirler**. Çok büyük parçalar tek vektöre birçok farklı konuyu sıkıştırır; gürültü katar ve isabeti düşürür. Çok küçük parçalar ise bağlamı koparıp anlamı böler. İyi bir strateji boyut, örtüşme ve sınır seçimini birlikte dengeler. Parçalama bir disk tasarrufu yöntemi değildir, "gereksiz token silme" hiç değildir ve gömme vektörü olmadan vektör araması yapılamaz.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Çok büyük chunk gürültü katar, uygun chunk isabetli erişir, çok küçük chunk bağlamı koparır">
-  <text x="320" y="22" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C3247" font-family="system-ui">Chunk boyutu takası: erişim isabeti ile bağlam bütünlüğü</text>
+  <text x="320" y="22" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C3247" font-family="system-ui">Chunk boyutu ödünleşimi: erişim isabeti ile bağlam bütünlüğü</text>
   <rect x="18" y="38" width="192" height="158" rx="12" fill="#FBEDED" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="114" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Çok büyük parça</text>
   <rect x="38" y="72" width="152" height="60" rx="6" fill="#FFFFFF" stroke="#8A2E2E" stroke-width="1.1"/>
@@ -122,13 +122,13 @@ Spring AI'da RAG iki hattan oluşur.
 
 **Satıcı iddiasına şerh:** "RAG halüsinasyonu bitirir" abartıdır. Cevap **erişilen belgelerin kalitesine** bağımlıdır; kötü chunking, zayıf embedding veya alakasız erişim yanlış ama "kaynaklı görünen" cevaplar üretebilir. Erişim kalitesi (hybrid search, metadata filtre, yeniden sıralama/reranking) asıl mühendislik işidir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **RAG neyi çözer?** Modelin bilmediği güncel/özel bilgiyi erişimle bağlama eklemek; cevabı kaynaklandırmak.
 - **Boru hattı**: Reader okur → Transformer parçalar ve zenginleştirir → Writer (VectorStore) depolar; sorguda embedding → benzerlik araması → `QuestionAnswerAdvisor` → `ChatModel`.
-- **Chunk takası**: çok büyük = gürültü ve düşük isabet; çok küçük = kopuk bağlam; overlap dengeler.
+- **Chunk boyutu ödünleşimi**: çok büyük = gürültü ve düşük isabet; çok küçük = kopuk bağlam; overlap dengeler.
 - **Embedding modeli tutarlılığı**: indeks ve sorgu aynı modeli kullanmalı; model değişimi **tam yeniden indeksleme** demektir.
-- **Çok kiracılı (multi-tenant) izolasyon**: benzerlik aramasına **metadata filtresi** eklenir. Prompt'a "başka departmanın belgesini gösterme" yazmak güvenilmezdir — alakasız belgeler yine erişilir. Kullanıcı başına LLM eğitmek savurgandır; her şeyi tek parçada tutmak hem erişimi hem izolasyonu bozar. İzolasyon **erişim katmanında** yapılır.
+- **Çok kiracılı (multi-tenant) izolasyon**: benzerlik aramasına **metadata filtresi** eklenir. Prompt'a "başka departmanın belgesini gösterme" yazmak güvenilmezdir, çünkü alakasız belgeler yine erişilir. Kullanıcı başına LLM eğitmek savurgandır; her şeyi tek parçada tutmak hem erişimi hem izolasyonu bozar. İzolasyon **erişim katmanında** yapılır.
 - **`VectorStore`**: embedding saklama + benzerlik araması soyutlaması; depo değiştirilebilir.
 - **MCP**: modele araç/bağlam sunmanın standardı; Spring AI hem istemci hem sunucu olabilir.
 
@@ -154,7 +154,7 @@ Veritabanı bağlantı havuzunu yönetip bağlantı sızıntılarını önlemek
 ## Doğru
 A
 ## Açıklama
-**RAG**, bir LLM'in bilmediği (eğitim kesim tarihinden sonraki veya kuruma özel gizli) bilgiyi, **soruya en ilgili belge parçalarını çalışma zamanında bularak** modelin bağlamına eklemenin mimarisidir. Model cevabı bu erişilen kaynaklara dayandırır; bu hem güncelliği sağlar hem de halüsinasyonu azaltıp kaynak gösterebilmeyi mümkün kılar. RAG bir donanım/performans optimizasyonu (B), derleme (C) veya bağlantı havuzu (D) tekniği değildir. Kritik nokta: cevap kalitesi doğrudan **erişim kalitesine** bağlıdır — bu yüzden chunking ve arama tasarımı önemlidir.
+**RAG**, bir LLM'in bilmediği (eğitim kesim tarihinden sonraki veya kuruma özel gizli) bilgiyi, **soruya en ilgili belge parçalarını çalışma zamanında bularak** modelin bağlamına eklemenin mimarisidir. Model cevabı bu erişilen kaynaklara dayandırır; bu hem güncelliği sağlar hem de halüsinasyonu azaltıp kaynak gösterebilmeyi mümkün kılar. RAG bir donanım/performans optimizasyonu (B), derleme (C) veya bağlantı havuzu (D) tekniği değildir. Kritik nokta: cevap kalitesi doğrudan **erişim kalitesine** bağlıdır. Bu yüzden chunking ve arama tasarımı önemlidir.
 
 # sairag-2 | Temel
 ## Soru
@@ -210,11 +210,11 @@ Chunking, modeli hızlandırmak için gereksiz token'ları metinden siler
 🤖 Token silme değil; anlamlı parçalara bölme ve her parçayı vektörleştirme söz konusudur.
 ## D
 Uygun boyutlu parçalar benzerlik aramasının isabetini artırır
-🤖 Doğru: çok büyük parça gürültü katar, çok küçük parça bağlamı koparır — boyut bir takastır.
+🤖 Doğru: çok büyük parça gürültü katar, çok küçük parça bağlamı koparır; boyut bir ödünleşimdir.
 ## Doğru
 D
 ## Açıklama
-RAG'da belgeler bütün halde değil, **anlamlı parçalara (chunk)** bölünür ve her parça `EmbeddingModel` ile bir **vektöre** çevrilerek `VectorStore`'a yazılır. Sorgu anında benzerlik araması bu vektör uzayında yapıldığından, **parça boyutu erişim isabetini belirler**: çok büyük parçalar tek vektöre çok fazla farklı konuyu sıkıştırıp gürültü katar ve isabeti düşürür; çok küçük parçalar ise bağlamı koparıp anlamı bölebilir. İyi bir chunking stratejisi (boyut + örtüşme/overlap + sınır seçimi) bu takası dengeler. Chunking disk tasarrufu (A), token silme (C) değildir ve embedding olmadan vektör araması yapılamaz (B).
+RAG'da belgeler bütün halde değil, **anlamlı parçalara (chunk)** bölünür ve her parça `EmbeddingModel` ile bir **vektöre** çevrilerek `VectorStore`'a yazılır. Sorgu anında benzerlik araması bu vektör uzayında yapıldığından, **parça boyutu erişim isabetini belirler**: çok büyük parçalar tek vektöre çok fazla farklı konuyu sıkıştırıp gürültü katar ve isabeti düşürür; çok küçük parçalar ise bağlamı koparıp anlamı bölebilir. İyi bir chunking stratejisi (boyut + örtüşme/overlap + sınır seçimi) bu ödünleşimi dengeler. Chunking disk tasarrufu (A), token silme (C) değildir ve embedding olmadan vektör araması yapılamaz (B).
 
 # sairag-5 | İleri
 ## Soru
@@ -234,7 +234,7 @@ Tüm belgeleri tek bir parçada saklayıp modele bütün hâlde vermek
 ## Doğru
 A
 ## Açıklama
-İzolasyon ve alaka **erişim katmanında** sağlanır: indeksleme sırasında her belge parçası, kaynağını tanımlayan **metadata** ile yazılır (ör. `department`, `tenantId`, `dil`). Sorgu anında `VectorStore` benzerlik aramasına bir **metadata filtresi** (Spring AI'ın filter ifadesi, ör. `department == 'finans'`) eklenerek erişim yalnız ilgili parçalarla sınırlanır — hem güvenlik/kiracı izolasyonu hem de alaka artar. Kullanıcı başına model eğitmek (B) savurgan ve gereksizdir; prompt'a talimat yazmak (C) alakasız belgelerin erişilmesini engellemez (güvenilmez); her şeyi tek parçada tutmak (D) erişimi de bozar. Metadata filtresi, üretim RAG'ının temel taşıdır.
+İzolasyon ve alaka **erişim katmanında** sağlanır: indeksleme sırasında her belge parçası, kaynağını tanımlayan **metadata** ile yazılır (ör. `department`, `tenantId`, `dil`). Sorgu anında `VectorStore` benzerlik aramasına bir **metadata filtresi** (Spring AI'ın filter ifadesi, ör. `department == 'finans'`) eklenerek erişim yalnız ilgili parçalarla sınırlanır. Böylece hem güvenlik/kiracı izolasyonu sağlanır hem de alaka artar. Kullanıcı başına model eğitmek (B) savurgan ve gereksizdir; prompt'a talimat yazmak (C) alakasız belgelerin erişilmesini engellemez (güvenilmez); her şeyi tek parçada tutmak (D) erişimi de bozar. Metadata filtresi, üretim RAG'ının temel taşıdır.
 
 # sairag-6 | İleri
 ## Soru
@@ -244,7 +244,7 @@ Sırasıyla: modeli eğitir, cevabı üretir ve sonucu loglar
 🤖 ETL bileşenleri model eğitimi/üretimi değil; belge okuma, dönüştürme ve yazma yapar.
 ## B
 Üçü de aynı işi yapar; yalnızca isimleri ve paketleri farklıdır
-🤖 Her rol farklı bir aşamadır: okuma, dönüştürme, yazma — birbirinin yerine geçmez.
+🤖 Her rol farklı bir aşamadır: okuma, dönüştürme, yazma; birbirinin yerine geçmez.
 ## C
 Sırasıyla: HTTP isteğini alır, JSON'a çevirir ve ilişkisel veritabanına yazar
 🤖 Bu genel bir web akışı; ETL burada belge/RAG bağlamında okuma-dönüştürme-yazmadır.
@@ -254,7 +254,7 @@ Reader okur; Transformer parçalar ve zenginleştirir; Writer depolar
 ## Doğru
 D
 ## Açıklama
-Spring AI'ın **ETL (Extract-Transform-Load) pipeline'ı** RAG'ın offline indeksleme hattını üç rolle modeller: **DocumentReader** kaynaktan belgeleri okur ve `Document` nesnelerine dönüştürür (PDF, Markdown, HTML, JSON okuyucuları vardır); **DocumentTransformer** bu belgeleri işler — **chunking** (parçalama), metadata ekleme/zenginleştirme, temizleme; **DocumentWriter** ise sonucu hedefe yazar; RAG'da bu tipik olarak bir `VectorStore`'dur ve yazarken parçalar `EmbeddingModel` ile vektörleştirilir. Bu "oku → dönüştür → yaz" hattı yeniden çalıştırılabilir ve modülerdir. A, B, C bu rol ayrımını yanlış tanımlar; her aşama ayrı ve zincirlemedir.
+Spring AI'ın **ETL (Extract-Transform-Load) pipeline'ı** RAG'ın offline indeksleme hattını üç rolle modeller: **DocumentReader** kaynaktan belgeleri okur ve `Document` nesnelerine dönüştürür (PDF, Markdown, HTML, JSON okuyucuları vardır); **DocumentTransformer** bu belgeleri işler (**chunking** yani parçalama, metadata ekleme/zenginleştirme, temizleme); **DocumentWriter** ise sonucu hedefe yazar; RAG'da bu tipik olarak bir `VectorStore`'dur ve yazarken parçalar `EmbeddingModel` ile vektörleştirilir. Bu "oku → dönüştür → yaz" hattı yeniden çalıştırılabilir ve modülerdir. A, B, C bu rol ayrımını yanlış tanımlar; her aşama ayrı ve zincirlemedir.
 
 # sairag-7 | İleri
 ## Soru

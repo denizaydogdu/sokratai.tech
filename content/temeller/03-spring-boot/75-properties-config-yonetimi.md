@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Aynı kahve makinesini evde ve ofiste kullandığını düşün: makine aynı, ama su sertliği ve öğütme ayarı bulunduğu yere göre değişiyor. Yazılımda da aynı uygulama, geliştirici bilgisayarında test veritabanına, üretimde gerçek veritabanına bağlanmalıdır — ama **kod değişmemelidir**. Bunu sağlayan şeye **dış konfigürasyon** (externalized configuration) denir: değişen değerleri koddan çıkarıp dosyaya, ortam değişkenine veya başlatma komutuna taşımak. Spring Boot bu kaynakları katmanlar hâlinde okur ve sabit bir **öncelik sırasıyla** birleştirir.
+Aynı kahve makinesini evde ve ofiste kullandığını düşün: makine aynı, ama su sertliği ve öğütme ayarı bulunduğu yere göre değişiyor. Yazılımda da aynı uygulama, geliştirici bilgisayarında test veritabanına, üretimde gerçek veritabanına bağlanmalıdır, ama **kod değişmemelidir**. Bunu sağlayan şeye **dış konfigürasyon** (externalized configuration) denir: değişen değerleri koddan çıkarıp dosyaya, ortam değişkenine veya başlatma komutuna taşımak. Spring Boot bu kaynakları katmanlar hâlinde okur ve sabit bir **öncelik sırasıyla** birleştirir.
 
 ### Temel kavramlar
 
@@ -26,7 +26,7 @@ uygulama:
 ```
 
 ```properties
-# application.properties — aynı bilgi, düz sözdizimi
+# application.properties: aynı bilgi, düz sözdizimi
 server.port=8080
 uygulama.max-baglanti=20
 ```
@@ -52,7 +52,7 @@ Aynı anahtar birden çok yerde tanımlıysa Spring hata vermez ve rastgele seç
   <text x="320" y="168" text-anchor="middle" font-size="12" fill="#1C3247" font-family="system-ui">4) application.yml (varsayılan)</text>
   <rect x="150" y="184" width="340" height="30" rx="8" fill="#F4F6F8" stroke="#5D7789" stroke-width="1.5"/>
   <text x="320" y="204" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">5) @PropertySource / kod içi varsayılan</text>
-  <text x="320" y="236" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Ortam değişkeni, dosyadaki değeri EZER — sır/parola için ideal</text>
+  <text x="320" y="236" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Ortam değişkeni, dosyadaki değeri EZER: sır/parola için ideal</text>
 </svg>
 ```
 
@@ -107,7 +107,7 @@ public class UygulamaAyarlari {
 
 `@ConfigurationProperties(prefix = "...")` ise **bir anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` …) tek bir **tip-güvenli düz Java nesnesine (POJO)** bağlar. Yanında iç içe yapı ve liste desteği, editör otomatik tamamlaması, `@Validated` + `jakarta.validation` ile **doğrulama** ve **esnek eşleme (relaxed binding)** gelir.
 
-Kıdemli tercihi nettir: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties`, tek ve dağınık değer için `@Value`. İkisi yalnız isim farkı olan eşdeğerler **değildir**; fark davranıştadır.
+Pratikteki tercih nettir: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties`, tek ve dağınık değer için `@Value`. İkisi yalnız isim farkı olan eşdeğerler **değildir**; fark davranıştadır.
 
 **Esnek eşleme (relaxed binding)** aynı ayarın farklı yazımlarını tek alana bağlar.
 
@@ -137,20 +137,20 @@ Kıdemli tercihi nettir: birbiriyle ilişkili çok sayıda ayar için `@Configur
 </svg>
 ```
 
-`uygulama.maxBaglanti`, `uygulama.max-baglanti`, `uygulama.max_baglanti` ve ortam değişkeni biçimi **`UYGULAMA_MAXBAGLANTI`** — hepsi POJO'daki `maxBaglanti` alanına bağlanır.
+`uygulama.maxBaglanti`, `uygulama.max-baglanti`, `uygulama.max_baglanti` ve ortam değişkeni biçimi **`UYGULAMA_MAXBAGLANTI`**: hepsi POJO'daki `maxBaglanti` alanına bağlanır.
 
 Ortam değişkenleri nokta ve tire içeremez. Bu yüzden Spring'in belgelediği **standart biçim büyük harf + alt çizgidir** (`ONEK_AYARADI`). Kubernetes ve Docker'da ayarlar bu nedenle `UYGULAMA_MAXBAGLANTI=50` diye verilir.
 
 Ortam değişkenleri de birer ayar kaynağıdır: `@ConfigurationProperties` nesnelerine bağlanırlar ve dosyayı ezecek önceliktedirler. Tip dönüşümü (`String` → `int`) bağlama sırasında otomatik yapılır; değer geçersizse bağlama hatası fırlar. Aynı kural `SERVER_PORT` → `server.port` eşlemesini de açıklar.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **`.yml` vs `.properties`?** Fark yalnız sözdizimi; ikisi de aynı `Environment`'a yüklenir, ikisi de profilleri destekler, çakışmada `.properties` `.yml`'yi ezer.
-- **`@Value` vs `@ConfigurationProperties`?** Tek değer + SpEL — karşısında tip-güvenli grup bağlama + relaxed binding + doğrulama.
-- **Öncelik sırası?** Komut satırı > ortam değişkeni / sistem property > profil dosyası > `application.yml` > `@PropertySource` > kod içi varsayılan. En tepede komut satırı argümanları vardır.
-- **`SERVER_PORT=9090` + dosyada 8080 → hangisi?** 9090; deterministik önceliğin sonucudur.
-- **Profil dosyası varsayılanı ezer mi?** Evet, üzerine biner; String'ler birleştirilmez.
-- **Ortam değişkeninden POJO alanı nasıl beslenir?** `PREFIX_ALANADI` (`UYGULAMA_MAXBAGLANTI`) biçiminde; noktalı veya camelCase yazım ortam değişkeninde kullanılamaz.
+- **`.yml` ile `.properties` arasında hız ya da yetenek farkı yoktur:** fark yalnız sözdizimidir. İkisi de aynı `Environment`'a yüklenir, ikisi de profilleri destekler; çakışmada `.properties` `.yml`'yi ezer.
+- **`@Value` ile `@ConfigurationProperties` eşdeğer değildir:** biri tek değer ve SpEL verir; diğeri tip-güvenli grup bağlama, relaxed binding ve doğrulama verir.
+- **Öncelik sırası:** komut satırı > ortam değişkeni / sistem property > profil dosyası > `application.yml` > `@PropertySource` > kod içi varsayılan. En tepede komut satırı argümanları vardır.
+- **`SERVER_PORT=9090` varken dosyada 8080 yazıyorsa** uygulama 9090'ı dinler. Bu bir çakışma hatası ya da rastgele seçim değil, deterministik önceliğin sonucudur.
+- **Profil dosyası varsayılanı ezer,** üzerine biner; String değerler birleştirilmez.
+- **Ortam değişkeninden POJO alanını beslemek için** `PREFIX_ALANADI` (`UYGULAMA_MAXBAGLANTI`) biçimi kullanılır; noktalı ya da camelCase yazım ortam değişkeninde kullanılamaz. En sık karıştırılan nokta budur.
 
 ### Tek cümlede
 
@@ -194,27 +194,27 @@ B
 ## Doğru
 C
 ## Açıklama
-`@ConfigurationProperties(prefix = "uygulama")` bir **anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` ...) tek bir **tip-güvenli POJO'ya** bağlar; **relaxed binding** (`zamanAsimi`/`zaman-asimi`/`ZAMAN_ASIMI` hepsi eşleşir), **doğrulama** (`@Validated` + `jakarta.validation`) ve iç içe yapı/liste desteği sağlar. `@Value("${...}")` ise **tek bir değeri** enjekte eder ve SpEL ifadelerini destekler. Senior tercihi: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties` (tip güvenliği + IDE otomatik tamamlama + doğrulama), tek/dağınık değer için `@Value`.
+`@ConfigurationProperties(prefix = "uygulama")` bir **anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` ...) tek bir **tip-güvenli POJO'ya** bağlar; **relaxed binding** (`zamanAsimi`/`zaman-asimi`/`ZAMAN_ASIMI` hepsi eşleşir), **doğrulama** (`@Validated` + `jakarta.validation`) ve iç içe yapı/liste desteği sağlar. `@Value("${...}")` ise **tek bir değeri** enjekte eder ve SpEL ifadelerini destekler. Pratik tercih: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties` (tip güvenliği + IDE otomatik tamamlama + doğrulama), tek/dağınık değer için `@Value`.
 
 # prop-3 | Orta
 ## Soru
 `application.yml`'de `server.port: 8080` var, ama uygulama `SERVER_PORT=9090` ortam değişkeniyle başlatılıyor. Uygulama hangi portu dinler?
 ## A
-8080 — dosyadaki değer her zaman kazanır
+8080: dosyadaki değer her zaman kazanır
 🤖 Tersine: ortam değişkeni dosyadaki değerden daha yüksek önceliktedir.
 ## B
-Başlatma hatası verir — aynı anahtarın iki kaynakta tanımlanması çakışma sayılır
+Başlatma hatası verir: aynı anahtarın iki kaynakta tanımlanması çakışma sayılır
 🤖 Çakışma hata değildir; Spring öncelik sırasına göre birini seçer, hata atmaz.
 ## C
 Rastgele biri seçilir
 🤖 Seçim rastgele değil, deterministik öncelik sırasına göredir.
 ## D
-9090 — ortam değişkeni `application.yml`'deki değeri ezer
+9090: ortam değişkeni `application.yml`'deki değeri ezer
 🤖 Doğru: OS ortam değişkeni, application.yml'den daha yüksek önceliklidir; relaxed binding ile `SERVER_PORT` → `server.port`.
 ## Doğru
 D
 ## Açıklama
-Spring Boot öncelik sırasında **OS ortam değişkenleri**, `application.yml`/`.properties` dosyalarından **daha yüksektir**. Bu yüzden `SERVER_PORT=9090`, dosyadaki `server.port: 8080` değerini **ezer** ve uygulama **9090**'ı dinler. Buradaki ikinci incelik **relaxed binding**'dir: `SERVER_PORT` (büyük harf + alt çizgi) otomatik olarak `server.port` anahtarına eşlenir. Bu davranış, aynı imajı farklı ortamlarda (dev/prod) yeniden derlemeden yapılandırmayı ve **sırları** (parola, token) ortam değişkeniyle güvenle geçirmeyi mümkün kılar — 12-Factor App ilkesidir.
+Spring Boot öncelik sırasında **OS ortam değişkenleri**, `application.yml`/`.properties` dosyalarından **daha yüksektir**. Bu yüzden `SERVER_PORT=9090`, dosyadaki `server.port: 8080` değerini **ezer** ve uygulama **9090**'ı dinler. Buradaki ikinci incelik **relaxed binding**'dir: `SERVER_PORT` (büyük harf + alt çizgi) otomatik olarak `server.port` anahtarına eşlenir. Bu davranış, aynı imajı farklı ortamlarda (dev/prod) yeniden derlemeden yapılandırmayı ve **sırları** (parola, token) ortam değişkeniyle güvenle geçirmeyi mümkün kılar. Bu bir 12-Factor App ilkesidir.
 
 # prop-4 | Orta
 ## Soru

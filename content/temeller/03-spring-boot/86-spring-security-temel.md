@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir konser alanının kapısını düşün. Görevli önce kimliğine bakar: "Sen gerçekten bu bilette yazan kişi misin?" Kimliğin doğrulanınca içeri girersin. Ama sahne arkasına geçmek istediğinde ikinci bir kontrol vardır: "Senin bilekliğin sahne arkasına giriyor mu?" İki ayrı sorudur bunlar — biri **kim olduğun**, diğeri **neye izinli olduğun**. Spring Security uygulamaya gelen her isteği tam olarak bu iki kapıdan geçirir ve bu işi iş mantığından tamamen ayrı tutar; controller kodun güvenlikten habersiz yazılabilir.
+Bir konser alanının kapısını düşün. Görevli önce kimliğine bakar: "Sen gerçekten bu bilette yazan kişi misin?" Kimliğin doğrulanınca içeri girersin. Ama sahne arkasına geçmek istediğinde ikinci bir kontrol vardır: "Senin bilekliğin sahne arkasına giriyor mu?" Bunlar iki ayrı sorudur: biri **kim olduğun**, diğeri **neye izinli olduğun**. Spring Security uygulamaya gelen her isteği tam olarak bu iki kapıdan geçirir ve bu işi iş mantığından tamamen ayrı tutar; controller kodun güvenlikten habersiz yazılabilir.
 
 ### Temel kavramlar
 
@@ -27,7 +27,7 @@ Bir konser alanının kapısını düşün. Görevli önce kimliğine bakar: "Se
 
 Spring Security servlet konteynerine tek bir filtre (`DelegatingFilterProxy`) olarak kaydolur; arkasında `FilterChainProxy`, `SecurityFilterChain` içindeki sıralı filtreleri çalıştırır. Her filtre tek bir sorumluluk taşır: `UsernamePasswordAuthenticationFilter` form-login kimliğini çıkarır, `CsrfFilter` CSRF jetonunu (token) doğrular, `AuthorizationFilter` erişim kararını verir. İstek ancak bu zinciri geçerse controller'a ulaşır.
 
-Yani güvenlik ne controller metotlarının içine derleme zamanında enjekte edilir, ne veritabanı trigger'ıyla uygulanır, ne de istek başına ayrı bir JVM süreci açılır — hepsi aynı süreçte, servlet filtre zincirinde olur.
+Yani güvenlik ne controller metotlarının içine derleme zamanında enjekte edilir, ne veritabanı trigger'ıyla uygulanır, ne de istek başına ayrı bir JVM süreci açılır. Hepsi aynı süreçte, servlet filtre zincirinde olur.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spring Security filtre zinciri: kimlik doğrulama sonra yetkilendirme">
@@ -50,7 +50,7 @@ Yani güvenlik ne controller metotlarının içine derleme zamanında enjekte ed
   <path d="M310 79 L338 79" stroke="#5D7789" stroke-width="1.5" marker-end="url(#sec-ok)"/>
   <path d="M490 79 L518 79" stroke="#5D7789" stroke-width="1.5" marker-end="url(#sec-ok)"/>
   <text x="320" y="150" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Yapılandırma: SecurityFilterChain bean'i + lambda DSL</text>
-  <text x="320" y="172" text-anchor="middle" font-size="11" fill="#B23B3B" font-family="system-ui">WebSecurityConfigurerAdapter — Spring Security 6'da KALDIRILDI</text>
+  <text x="320" y="172" text-anchor="middle" font-size="11" fill="#B23B3B" font-family="system-ui">WebSecurityConfigurerAdapter: Spring Security 6'da KALDIRILDI</text>
   <defs>
     <marker id="sec-ok" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
       <path d="M0 0 L6 3 L0 6 Z" fill="#5D7789"/>
@@ -73,7 +73,7 @@ SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 }
 ```
 
-Eski `WebSecurityConfigurerAdapter` sınıfı Spring Security 6'da **tamamen KALDIRILDI** — ondan türetmek artık derlenmez. Zincirleme `.and()` çağrıları 6.1'de kullanımdan kaldırıldı (deprecated) ve sonraki sürümlerde silindi. `web.xml` ile elle filtre sıralaması modern Boot uygulamasında kullanılmaz; `application.properties` yalnız temel ayarları verir, zincirin kurallarını değil.
+Eski `WebSecurityConfigurerAdapter` sınıfı Spring Security 6'da **tamamen KALDIRILDI**; ondan türetmek artık derlenmez. Zincirleme `.and()` çağrıları 6.1'de kullanımdan kaldırıldı (deprecated) ve sonraki sürümlerde silindi. `web.xml` ile elle filtre sıralaması modern Boot uygulamasında kullanılmaz; `application.properties` yalnız temel ayarları verir, zincirin kurallarını değil.
 
 Kimlik doğrulama adımının kendisi iki bileşene dayanır ve rolleri karıştırılmamalıdır.
 
@@ -105,7 +105,7 @@ Kimlik doğrulama adımının kendisi iki bileşene dayanır ve rolleri karışt
 </svg>
 ```
 
-`UserDetailsService.loadUserByUsername(...)` kullanıcı adına karşılık gelen `UserDetails` kaydını — kullanıcı adı, **hash'lenmiş parola** ve yetkiler — tipik olarak veritabanından yükler. `PasswordEncoder` ise girişte gelen ham parolayı saklanan hash ile `matches(raw, encoded)` çağrısıyla karşılaştırır. Biri kaydı **getirir**, diğeri parolayı **doğrular**; ikisi de kimlik doğrulama aşamasının parçasıdır, yetki kararının değil.
+`UserDetailsService.loadUserByUsername(...)` kullanıcı adına karşılık gelen `UserDetails` kaydını (kullanıcı adı, **hash'lenmiş parola** ve yetkiler) tipik olarak veritabanından yükler. `PasswordEncoder` ise girişte gelen ham parolayı saklanan hash ile `matches(raw, encoded)` çağrısıyla karşılaştırır. Biri kaydı **getirir**, diğeri parolayı **doğrular**; ikisi de kimlik doğrulama aşamasının parçasıdır, yetki kararının değil.
 
 Parolalar **tek yönlü** ve kasıtlı olarak **yavaş** algoritmalarla saklanır. Varsayılan `DelegatingPasswordEncoder`, hash'in başına algoritma önekini koyar: `{bcrypt}$2a$10$...`. Bunun iki faydası var: doğrulamada hangi algoritmanın kullanılacağı hash'in kendisinden okunur ve ileride Argon2 veya scrypt gibi daha güçlü bir algoritmaya geçiş, eski kayıtları bozmadan yapılabilir. Yanlış seçenekler nettir. MD5/SHA-1 hem hızlıdır hem de kriptografik olarak kırıktır; bu yüzden kaba kuvvet denemelerine açıktır. Parolayı düz metin saklamak, tek bir sızıntıda tüm hesapları açık eder. AES gibi **geri çözülebilir** şifreleme de parola için yanlıştır: hedef, çözülebilir bir sır değil, doğrulanabilir tek yönlü bir hash'tir.
 
@@ -131,14 +131,14 @@ Son bir ayrım da isteğin kimliğini **nerede taşıdığıyla** ilgilidir.
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Authentication ve authorization farkı?"** → Önce "sen kimsin" (sonuç: `SecurityContext` içindeki `Authentication` nesnesi), sonra "iznin var mı" (`GrantedAuthority`/rol kontrolü). Sıra önemlidir ve ikisi aynı şey değildir: doğrulanmış bir kullanıcı yine de yetkisiz olabilir. Kimliği doğrulanmamış istek **401**, doğrulanmış ama yetkisiz istek **403** alır — bu ayrım çok sorulur. İkisi de performans/önbellek meselesi değildir.
+- **"Authentication ve authorization farkı?"** → Önce "sen kimsin" (sonuç: `SecurityContext` içindeki `Authentication` nesnesi), sonra "iznin var mı" (`GrantedAuthority`/rol kontrolü). Sıra önemlidir ve ikisi aynı şey değildir: doğrulanmış bir kullanıcı yine de yetkisiz olabilir. Kimliği doğrulanmamış istek **401**, doğrulanmış ama yetkisiz istek **403** alır. Bu ayrım en sık karıştırılan noktadır. İkisi de performans/önbellek meselesi değildir.
 - **"Spring Security isteği nasıl işler?"** → `DelegatingFilterProxy` → `FilterChainProxy` → sıralı `SecurityFilterChain` filtreleri. Her filtre tek bir güvenlik görevi üstlenir; istek zinciri geçince controller'a ulaşır.
 - **"2026'da yapılandırma nasıl yazılır?"** → `SecurityFilterChain` bean'i + `HttpSecurity` lambda DSL. `WebSecurityConfigurerAdapter` **kaldırıldı**, ondan türetmek derlenmez; `.and()` zincirlemesi de silindi. `web.xml` ya da yalnız property ile filtre kuralı tanımlanmaz.
 - **"`UserDetailsService` ve `PasswordEncoder` ne yapar?"** → İlki kullanıcı kaydını (hash ve yetkiler dahil) yükler, ikincisi ham parolayı hash ile karşılaştırır. Roller ters çevrilmez; parolayı `UserDetailsService` şifrelemez, kullanıcıyı `PasswordEncoder` çekmez.
 - **"Parola nasıl saklanır?"** → Varsayılan `DelegatingPasswordEncoder` ile; hash'in `{bcrypt}` gibi öneki algoritmayı işaretler ve ileride algoritma geçişini eski kayıtları bozmadan mümkün kılar. Argon2 ve scrypt de desteklenir. MD5, düz metin ve geri çözülebilir şifreleme yanlıştır.
-- **"Durum tutmayan (stateless) JWT API'de neden `csrf.disable()` makul?"** → CSRF, tarayıcının **oturum çerezini otomatik eklemesini** sömürür. Saldırganın sitesi kurbanın tarayıcısından hedefe istek yaptırır; çerez otomatik eklendiği için istek "kimlikli" görünür. Durum tutmayan API'de kimlik çerezde değil, JavaScript'in elle koyduğu `Authorization: Bearer ...` başlığındadır; tarayıcı bu başlığı kendiliğinden eklemez, dolayısıyla saldırının dayandığı zemin yoktur. Bu bir performans kararı değildir ve Spring CSRF'i zorla açık tutmaz — `csrf(csrf -> csrf.disable())` ile kapatılır. **DİKKAT:** token bir çerezde tutuluyorsa CSRF yeniden gündeme gelir; ayrıca oturum çerezi kullanan klasik form-login uygulamasında CSRF'i kapatmak ciddi bir açıktır. Karar, "kimlik nerede taşınıyor" sorusuna bağlıdır. (Not: gerekçe JWT'nin şifreli olması değildir — JWT genelde imzalıdır, şifreli olması şart değildir.)
+- **"Durum tutmayan (stateless) JWT API'de neden `csrf.disable()` makul?"** → CSRF, tarayıcının **oturum çerezini otomatik eklemesini** sömürür. Saldırganın sitesi kurbanın tarayıcısından hedefe istek yaptırır; çerez otomatik eklendiği için istek "kimlikli" görünür. Durum tutmayan API'de kimlik çerezde değil, JavaScript'in elle koyduğu `Authorization: Bearer ...` başlığındadır; tarayıcı bu başlığı kendiliğinden eklemez, dolayısıyla saldırının dayandığı zemin yoktur. Bu bir performans kararı değildir ve Spring CSRF'i zorla açık tutmaz; `csrf(csrf -> csrf.disable())` ile kapatılır. **DİKKAT:** token bir çerezde tutuluyorsa CSRF yeniden gündeme gelir; ayrıca oturum çerezi kullanan klasik form-login uygulamasında CSRF'i kapatmak ciddi bir açıktır. Karar, "kimlik nerede taşınıyor" sorusuna bağlıdır. (Not: gerekçe JWT'nin şifreli olması değildir. JWT genelde imzalıdır, şifreli olması şart değildir.)
 
 ### Tek cümlede
 
@@ -162,7 +162,7 @@ Kimlik doğrulama "sen kimsin?"; yetkilendirme "bu kaynağa iznin var mı?" soru
 ## Doğru
 C
 ## Açıklama
-**Kimlik doğrulama** kullanıcının iddia ettiği kimliği kanıtlamasıdır (parola, token, sertifika) ve sonucu `SecurityContext` içine konan bir `Authentication` nesnesidir. **Yetkilendirme** ise bu doğrulanmış kimliğin sahip olduğu yetkilere (`GrantedAuthority`/rol) göre belirli bir kaynağa erişimin kararıdır. Sıra önemlidir: önce "kimsin", sonra "iznin var mı". Doğrulanmış ama yetkisiz bir kullanıcı `401` değil `403` alır — bu ayrım mülakatta sık sorulur.
+**Kimlik doğrulama** kullanıcının iddia ettiği kimliği kanıtlamasıdır (parola, token, sertifika) ve sonucu `SecurityContext` içine konan bir `Authentication` nesnesidir. **Yetkilendirme** ise bu doğrulanmış kimliğin sahip olduğu yetkilere (`GrantedAuthority`/rol) göre belirli bir kaynağa erişimin kararıdır. Sıra önemlidir: önce "kimsin", sonra "iznin var mı". Doğrulanmış ama yetkisiz bir kullanıcı `401` değil `403` alır. Bu ayrım sık karıştırılır.
 
 # sec-2 | Temel
 ## Soru
@@ -182,7 +182,7 @@ Her istek için ayrı bir JVM süreci başlatıp isteği o süreçte yalıtarak
 ## Doğru
 A
 ## Açıklama
-Spring Security, servlet konteynerine tek bir `DelegatingFilterProxy` olarak bağlanır ve arkasında **sıralı filtrelerden oluşan bir zincir** (`FilterChainProxy` → `SecurityFilterChain`) çalıştırır. Her filtre tek bir sorumluluk taşır: örneğin `UsernamePasswordAuthenticationFilter` form-login kimliğini çıkarır, `AuthorizationFilter` erişim kararını verir, `CsrfFilter` CSRF token'ını doğrular. İstek bu zinciri geçtikten sonra controller'a ulaşır. Bu yüzden güvenlik iş mantığından ayrık kalır — controller kodu güvenlikten habersiz yazılabilir.
+Spring Security, servlet konteynerine tek bir `DelegatingFilterProxy` olarak bağlanır ve arkasında **sıralı filtrelerden oluşan bir zincir** (`FilterChainProxy` → `SecurityFilterChain`) çalıştırır. Her filtre tek bir sorumluluk taşır: örneğin `UsernamePasswordAuthenticationFilter` form-login kimliğini çıkarır, `AuthorizationFilter` erişim kararını verir, `CsrfFilter` CSRF token'ını doğrular. İstek bu zinciri geçtikten sonra controller'a ulaşır. Bu yüzden güvenlik iş mantığından ayrık kalır: controller kodu güvenlikten habersiz yazılabilir.
 
 # sec-3 | Orta
 ## Soru
@@ -236,7 +236,7 @@ Eski `WebSecurityConfigurerAdapter` **tamamen kaldırıldığı** için (A) derl
 ## Doğru
 D
 ## Açıklama
-`UserDetailsService.loadUserByUsername(...)` verilen kullanıcı adına karşılık gelen `UserDetails` kaydını (kullanıcı adı, **şifrelenmiş parola**, yetkiler) döndürür — tipik olarak veritabanından. `PasswordEncoder` ise girişte gelen düz parolayı, saklanan hash ile `matches(raw, encoded)` çağrısıyla karşılaştırır. Parola asla düz metin saklanmaz; `DelegatingPasswordEncoder` (varsayılan) hash'in başına `{bcrypt}` gibi bir önek koyarak hangi algoritmayla üretildiğini işaretler ve doğrulamada onu kullanır. Bu iki bileşen birlikte kimlik doğrulama aşamasını oluşturur.
+`UserDetailsService.loadUserByUsername(...)` verilen kullanıcı adına karşılık gelen `UserDetails` kaydını (kullanıcı adı, **hash'lenmiş parola**, yetkiler) döndürür; bu kayıt tipik olarak veritabanından gelir. `PasswordEncoder` ise girişte gelen düz parolayı, saklanan hash ile `matches(raw, encoded)` çağrısıyla karşılaştırır. Parola asla düz metin saklanmaz; `DelegatingPasswordEncoder` (varsayılan) hash'in başına `{bcrypt}` gibi bir önek koyarak hangi algoritmayla üretildiğini işaretler ve doğrulamada onu kullanır. Bu iki bileşen birlikte kimlik doğrulama aşamasını oluşturur.
 
 # sec-5 | İleri
 ## Soru

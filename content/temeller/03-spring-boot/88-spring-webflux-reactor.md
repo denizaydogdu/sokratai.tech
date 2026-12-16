@@ -21,8 +21,8 @@ Bir lokanta düşün. Klasik düzende her masaya bir garson atanır ve garson mu
 - **Akış (stream)**: Zaman içinde tek tek gelen öğeler dizisi. Liste "hepsi elimde" demektir; akış "gelecekte gelecekler" demektir.
 - **Yayıncı (publisher) / abone (subscriber)**: Öğeleri üreten taraf ve onları tüketen taraf. Reactive Streams bu ikisi arasındaki sözleşmedir.
 - **Reaktif (reactive)**: Veriyi çekerek beklemek yerine, veri geldikçe tepki vermeye dayalı programlama biçimi.
-- **`Mono<T>`**: 0 veya 1 öğe yayan yayıncı — tek kullanıcı, tek kayıt sonucu, `void` benzeri tamamlanma.
-- **`Flux<T>`**: 0..N öğe yayan yayıncı — bir sorgunun tüm satırları, sunucu-gönderimli olaylar (SSE), sürekli veri akışı.
+- **`Mono<T>`**: 0 veya 1 öğe yayan yayıncı. Örnek: tek kullanıcı, tek kayıt sonucu, `void` benzeri tamamlanma.
+- **`Flux<T>`**: 0..N öğe yayan yayıncı. Örnek: bir sorgunun tüm satırları, sunucu-gönderimli olaylar (SSE), sürekli veri akışı.
 - **Operatör**: Akışa takılan dönüşüm halkası (`map`, `filter`, `flatMap`).
 - **Scheduler (zamanlayıcı)**: Operatörlerin hangi thread havuzunda yürüyeceğini belirleyen bileşen.
 
@@ -33,16 +33,16 @@ Bir lokanta düşün. Klasik düzende her masaya bir garson atanır ve garson mu
   <text x="160" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#186399" font-family="system-ui">MVC: thread-per-request</text>
   <rect x="30" y="40" width="260" height="150" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <rect x="50" y="60" width="220" height="26" rx="6" fill="#FFFFFF" stroke="#B23B3B" stroke-width="1.2"/>
-  <text x="160" y="78" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Thread 1 — I/O'da BLOKE bekliyor</text>
+  <text x="160" y="78" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Thread 1: I/O'da BLOKE bekliyor</text>
   <rect x="50" y="94" width="220" height="26" rx="6" fill="#FFFFFF" stroke="#B23B3B" stroke-width="1.2"/>
-  <text x="160" y="112" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Thread 2 — I/O'da BLOKE bekliyor</text>
+  <text x="160" y="112" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Thread 2: I/O'da BLOKE bekliyor</text>
   <rect x="50" y="128" width="220" height="26" rx="6" fill="#FFFFFF" stroke="#B23B3B" stroke-width="1.2"/>
-  <text x="160" y="146" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Thread 3 — I/O'da BLOKE bekliyor</text>
+  <text x="160" y="146" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Thread 3: I/O'da BLOKE bekliyor</text>
   <text x="160" y="176" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">çok istek = çok thread = çok bellek</text>
   <text x="480" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#25804C" font-family="system-ui">WebFlux: event loop</text>
   <rect x="350" y="40" width="260" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <rect x="370" y="70" width="220" height="30" rx="6" fill="#FFFFFF" stroke="#25804C" stroke-width="1.2"/>
-  <text x="480" y="89" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Az thread — I/O'da BLOKE OLMAZ</text>
+  <text x="480" y="89" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Az thread: I/O'da BLOKE OLMAZ</text>
   <text x="480" y="126" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">iş bitince geri çağrılır (callback)</text>
   <text x="480" y="148" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">backpressure: request(n)</text>
   <text x="480" y="176" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">az thread ile çok eş zamanlı istek</text>
@@ -65,7 +65,7 @@ Flux.just("a", "b", "c")
 
 Kod sorunsuz derlenir (`map` hem `Mono`'da hem `Flux`'ta vardır), `just` dolu bir akış üretir, `toUpperCase` `null` döndürmez. Sorun başkadır: yayıncılar **tembeldir** (lazy). Zincir sadece bir işlem tarifi kurar; veri, `subscribe()` çağrılana kadar akmaz. WebFlux controller'ında `Flux` döndürmek yeterlidir, çünkü yanıtı yazarken **framework abone olur**.
 
-**2. Senkron dönüşüm `map`, asenkron dönüşüm `flatMap`.** `map` bire-bir ve senkrondur. Ama `profilServisi.getir(id)` çağrısı `Mono<Profil>` döndürüyorsa, `map` ile yazmak iç içe `Mono<Mono<Profil>>` üretir — kullanılamaz. `flatMap` iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar. Sıra korunacaksa `concatMap`, eşzamanlılık sınırlanacaksa `flatMap`'in eşzamanlılık parametresi kullanılır. `filter` yalnız öğe seçer; `block()` ise zinciri bekletir ve çözüm değildir.
+**2. Senkron dönüşüm `map`, asenkron dönüşüm `flatMap`.** `map` bire-bir ve senkrondur. Ama `profilServisi.getir(id)` çağrısı `Mono<Profil>` döndürüyorsa, `map` ile yazmak iç içe `Mono<Mono<Profil>>` üretir ve bu kullanılamaz. `flatMap` iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar. Sıra korunacaksa `concatMap`, eşzamanlılık sınırlanacaksa `flatMap`'in eşzamanlılık parametresi kullanılır. `filter` yalnız öğe seçer; `block()` ise zinciri bekletir ve çözüm değildir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="map senkron bire-bir dönüşüm yapar; flatMap her öğeyi asenkron yayıncıya çevirip düzleştirir">
@@ -95,7 +95,7 @@ Kod sorunsuz derlenir (`map` hem `Mono`'da hem `Flux`'ta vardır), `just` dolu b
   <path d="M88 153 L134 153" stroke="#5D7789" stroke-width="1.4" marker-end="url(#flux2-ar)"/>
   <path d="M296 153 L342 153" stroke="#5D7789" stroke-width="1.4" marker-end="url(#flux2-ar)"/>
   <path d="M464 153 L510 153" stroke="#5D7789" stroke-width="1.4" marker-end="url(#flux2-ar)"/>
-  <text x="320" y="196" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">map ile yazılsa Mono&lt;Mono&lt;R&gt;&gt; oluşurdu — asenkronda flatMap gerekir</text>
+  <text x="320" y="196" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">map ile yazılsa Mono&lt;Mono&lt;R&gt;&gt; oluşurdu; asenkronda flatMap gerekir</text>
   <defs>
     <marker id="flux2-ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
       <path d="M0 0 L6 3 L0 6 Z" fill="#5D7789"/>
@@ -128,12 +128,14 @@ Kod sorunsuz derlenir (`map` hem `Mono`'da hem `Flux`'ta vardır), `just` dolu b
 </svg>
 ```
 
-**4. Event loop bloke edilmemelidir.** Zincirin ortasındaki JDBC, `RestTemplate`, `.block()` veya `Thread.sleep` çağrısı bir event loop thread'ini I/O boyunca kilitler. Kod derlenir; Spring bunu otomatik olarak başka havuza **taşımaz**. Elde birkaç thread olduğu için birkaç eş zamanlı bloke çağrı havuzu tüketir ve **iş hacmi (throughput)** çöker. Çözüm uçtan uca non-blocking bileşenlerdir (R2DBC, `WebClient`). Bloke çağrı zorunluysa `subscribeOn(Schedulers.boundedElastic())` ile izole edilir — ama bu reactive'in avantajını törpüler.
+**4. Event loop bloke edilmemelidir.** Zincirin ortasındaki JDBC, `RestTemplate`, `.block()` veya `Thread.sleep` çağrısı bir event loop thread'ini I/O boyunca kilitler. Kod derlenir; Spring bunu otomatik olarak başka havuza **taşımaz**. Elde birkaç thread olduğu için birkaç eş zamanlı bloke çağrı havuzu tüketir ve **iş hacmi (throughput)** çöker. Çözüm uçtan uca non-blocking bileşenlerdir (R2DBC, `WebClient`). Bloke çağrı zorunluysa `subscribeOn(Schedulers.boundedElastic())` ile izole edilir. Ama bu, reactive'in avantajını törpüler.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 
 - **`Mono` mu `Flux` mu?** 0..1 ise `Mono`, 0..N ise `Flux`. İkisi de tembel, asenkron ve `Publisher`.
-- **"Neden hiçbir şey olmuyor?"** Abone olunmamıştır. *Nothing happens until you subscribe.*
+- **"Neden hiçbir şey olmuyor?"** Abone olunmamıştır. *Nothing happens until you subscribe* (abone olunana kadar hiçbir şey olmaz).
 - **`map` vs `flatMap`**: senkron dönüşüm `map`; yayıncı döndüren asenkron çağrı `flatMap` (yoksa `Mono<Mono<T>>`).
 - **Geri basınç (backpressure)**: `request(n)` ile talep tabanlı akış; hızlı üretici yavaş tüketiciyi boğmaz.
 - **Event loop'ta bloklama YASAK**: JDBC/`block()` iş hacmini çökertir; otomatik kurtarma yoktur.
@@ -162,7 +164,7 @@ Reactor'da `Mono` ile `Flux` arasındaki fark nedir?
 ## Doğru
 A
 ## Açıklama
-Reactor iki temel yayıncı (publisher) tipi sunar. **`Mono<T>`** en fazla bir öğe yayar (0 veya 1) — tek bir kullanıcı çekmek, bir kayıt işleminin sonucu, `void` benzeri tamamlanma gibi durumlar için. **`Flux<T>`** ise 0'dan N'e öğe yayan bir **akıştır** — bir sorgunun tüm satırları, sunucu-gönderimli olaylar (SSE), sürekli bir veri akışı. İkisi de Reactive Streams `Publisher` sözleşmesini uygular, tembeldir (abone olunana dek çalışmaz) ve aynı operatörlerin çoğunu paylaşır. Doğru tipi seçmek API'nin niyetini belgeler: dönüş tipi `Mono` ise çağıran "tek sonuç", `Flux` ise "akış" bekler.
+Reactor iki temel yayıncı (publisher) tipi sunar. **`Mono<T>`** en fazla bir öğe yayar (0 veya 1): tek bir kullanıcı çekmek, bir kayıt işleminin sonucu, `void` benzeri tamamlanma gibi durumlar için. **`Flux<T>`** ise 0'dan N'e öğe yayan bir **akıştır**: bir sorgunun tüm satırları, sunucu-gönderimli olaylar (SSE), sürekli bir veri akışı. İkisi de Reactive Streams `Publisher` sözleşmesini uygular, tembeldir (abone olunana dek çalışmaz) ve aynı operatörlerin çoğunu paylaşır. Doğru tipi seçmek API'nin niyetini belgeler: dönüş tipi `Mono` ise çağıran "tek sonuç", `Flux` ise "akış" bekler.
 
 # flux-2 | Temel
 ## Soru
@@ -174,7 +176,7 @@ Flux.just("a", "b", "c")
 ```
 ## A
 `map` yalnızca `Mono` üzerinde tanımlıdır, `Flux` üzerinde derleme hatası verir
-🤖 Kod geçerli derlenir; `map` her iki tipte de vardır — sorun çalışma anındaki davranıştadır.
+🤖 Kod geçerli derlenir; `map` her iki tipte de vardır; sorun çalışma anındaki davranıştadır.
 ## B
 `Flux.just` çağrısı boş bir akış üretir, dolayısıyla yayılacak hiç öğe yoktur
 🤖 `just` verilen öğeleri yayan dolu bir akış üretir; sorun burada değil.
@@ -187,7 +189,7 @@ Yayıncılar tembeldir; `subscribe` çağrılmadan akış başlamaz
 ## Doğru
 C
 ## Açıklama
-Reactor yayıncıları **tembeldir** (lazy). `Flux.just(...).map(...)` yalnızca bir **işlem tarifi** kurar; hiçbir veri, `subscribe()` çağrılana (ya da WebFlux'ta framework abone olana) kadar akmaz. Yukarıdaki kod bir `Flux` nesnesi üretir ama kimse abone olmadığından `map` hiç çalışmaz ve çıktı olmaz. Düzeltme: `.subscribe(System.out::println)` eklemek — veya WebFlux controller'ında `Flux`'ı döndürmek, çünkü framework yanıtı yazarken abone olur. "Nothing happens until you subscribe" Reactor'ın temel kuralıdır.
+Reactor yayıncıları **tembeldir** (lazy). `Flux.just(...).map(...)` yalnızca bir **işlem tarifi** kurar; hiçbir veri, `subscribe()` çağrılana (ya da WebFlux'ta framework abone olana) kadar akmaz. Yukarıdaki kod bir `Flux` nesnesi üretir ama kimse abone olmadığından `map` hiç çalışmaz ve çıktı olmaz. Düzeltme: `.subscribe(System.out::println)` eklemek ya da WebFlux controller'ında `Flux`'ı döndürmek, çünkü framework yanıtı yazarken abone olur. "Nothing happens until you subscribe" (abone olunana kadar hiçbir şey olmaz) Reactor'ın temel kuralıdır.
 
 # flux-3 | Orta
 ## Soru
@@ -207,7 +209,7 @@ Bir kullanıcının id'siyle başka bir asenkron servisten (dönüşü `Mono<Pro
 ## Doğru
 D
 ## Açıklama
-Bir öğeyi **asenkron** bir işleme (başka bir `Mono`/`Flux` döndüren) çevirmek gerektiğinde **`flatMap`** kullanılır. `map(id -> profilServisi.getir(id))` yazsaydınız, `getir` bir `Mono<Profil>` döndürdüğü için sonuç `Mono<Mono<Profil>>` olur — iç içe, kullanılamaz. `flatMap` bu iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar: `Mono<Profil>`. Kural: dönüşüm **senkron** ise `map`, **asenkron (yayıncı döndürüyor)** ise `flatMap`. Sıralamanın korunması gerekiyorsa `concatMap`, eşzamanlılık sınırı gerekiyorsa `flatMap`'in eşzamanlılık parametresi kullanılır.
+Bir öğeyi **asenkron** bir işleme (başka bir `Mono`/`Flux` döndüren) çevirmek gerektiğinde **`flatMap`** kullanılır. `map(id -> profilServisi.getir(id))` yazsaydınız, `getir` bir `Mono<Profil>` döndürdüğü için sonuç `Mono<Mono<Profil>>` olur: iç içe, kullanılamaz. `flatMap` bu iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar: `Mono<Profil>`. Kural: dönüşüm **senkron** ise `map`, **asenkron (yayıncı döndürüyor)** ise `flatMap`. Sıralamanın korunması gerekiyorsa `concatMap`, eşzamanlılık sınırı gerekiyorsa `flatMap`'in eşzamanlılık parametresi kullanılır.
 
 # flux-4 | Orta
 ## Soru
@@ -247,7 +249,7 @@ Yanıt daha hızlı döner, çünkü senkron çağrı bekleme adımını kısalt
 ## Doğru
 C
 ## Açıklama
-WebFlux, çok sayıda isteği **az sayıda** event loop thread'iyle yürütür; bu thread'lerin asla bloke olmaması varsayımına dayanır. Reaktif zincirin ortasında **bloke eden** bir çağrı (JDBC, `RestTemplate`, `.block()`, `Thread.sleep`) yapılırsa, o çağrı bir event loop thread'ini I/O süresince **kilitler**. Elde yalnızca birkaç thread olduğundan, birkaç eş zamanlı bloke çağrı tüm thread havuzunu tüketir ve sunucu yeni istekleri işleyemez — throughput çöker. Çözüm: uçtan uca non-blocking bileşenler (R2DBC, `WebClient`). Bloke bir çağrı zorunluysa `subscribeOn(Schedulers.boundedElastic())` ile ayrı bir thread havuzuna izole edilmelidir — ama bu, reactive'in avantajını törpüler.
+WebFlux, çok sayıda isteği **az sayıda** event loop thread'iyle yürütür; bu thread'lerin asla bloke olmaması varsayımına dayanır. Reaktif zincirin ortasında **bloke eden** bir çağrı (JDBC, `RestTemplate`, `.block()`, `Thread.sleep`) yapılırsa, o çağrı bir event loop thread'ini I/O süresince **kilitler**. Elde yalnızca birkaç thread olduğundan, birkaç eş zamanlı bloke çağrı tüm thread havuzunu tüketir ve sunucu yeni istekleri işleyemez; throughput çöker. Çözüm: uçtan uca non-blocking bileşenler (R2DBC, `WebClient`). Bloke bir çağrı zorunluysa `subscribeOn(Schedulers.boundedElastic())` ile ayrı bir thread havuzuna izole edilmelidir. Ama bu, reactive'in avantajını törpüler.
 
 # flux-6 | İleri
 ## Soru
@@ -267,4 +269,4 @@ Sanal thread'ler yalnız reactive kodla çalışır; MVC yığınında etkinleş
 ## Doğru
 A
 ## Açıklama
-**Sanal thread'ler**, "her isteğe bir thread" (thread-per-request) modelinde thread'i neredeyse bedava kıldı: bloke eden **basit, okunması kolay** senkron kod yazıp yine on binlerce eş zamanlı isteği taşımak mümkün oldu. Reactive'in tarihsel ana satış argümanı **"az kaynakla yüksek eş zamanlılık"** olduğundan, bu argüman sanal thread'li MVC ile büyük ölçüde karşılandı — basit CRUD servisleri için reactive'in bilişsel maliyetine (zor hata ayıklama, öğrenme eğrisi, uçtan uca non-blocking zorunluluğu) katlanmak çoğu ekip için artık gereksiz. Ancak reactive'in **akış işleme, backpressure, olay birleştirme, geriye-basınçlı veri boru hatları** gibi senaryolardaki ifade gücü sanal thread'lerle birebir karşılanmaz. 2026 dengesi: "ölçek için değil, akış modeli için reactive seç."
+**Sanal thread'ler**, "her isteğe bir thread" (thread-per-request) modelinde thread'i neredeyse bedava kıldı: bloke eden **basit, okunması kolay** senkron kod yazıp yine on binlerce eş zamanlı isteği taşımak mümkün oldu. Reactive'in tarihsel ana satış argümanı **"az kaynakla yüksek eş zamanlılık"** olduğundan, bu argüman sanal thread'li MVC ile büyük ölçüde karşılandı. Basit CRUD servisleri için reactive'in bilişsel maliyetine (zor hata ayıklama, öğrenme eğrisi, uçtan uca non-blocking zorunluluğu) katlanmak çoğu ekip için artık gereksiz. Ancak reactive'in **akış işleme, backpressure, olay birleştirme, geriye-basınçlı veri boru hatları** gibi senaryolardaki ifade gücü sanal thread'lerle birebir karşılanmaz. 2026 dengesi: "ölçek için değil, akış modeli için reactive seç."

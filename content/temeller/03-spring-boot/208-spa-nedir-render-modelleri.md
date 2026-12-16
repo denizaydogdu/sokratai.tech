@@ -10,24 +10,24 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Eski usul bir restoranda her yeni istek için garson mutfağa gidip **tabağın tamamını** yeniden getirir: çorba isteyince masadaki her şey toplanır, yepyeni bir servis kurulur. Klasik sunucu-render (Thymeleaf, JSP) böyle çalışır — her tıklamada sunucu **tam bir HTML sayfası** üretir, tarayıcı sayfayı baştan çizer, ekran bir an beyazlar.
+Eski usul bir restoranda her yeni istek için garson mutfağa gidip **tabağın tamamını** yeniden getirir: çorba isteyince masadaki her şey toplanır, yepyeni bir servis kurulur. Klasik sunucu-render (Thymeleaf, JSP) böyle çalışır: her tıklamada sunucu **tam bir HTML sayfası** üretir, tarayıcı sayfayı baştan çizer, ekran bir an beyazlar.
 
-Modern ön yüz ise masayı bir kez kurar, sonra yalnız **eksik malzemeyi** ister. İlk açılışta tarayıcıya neredeyse boş bir kabuk ile bir JavaScript paketi iner; o paket çalışıp arayüzü kurar. Sonrasında her tıklamada sunucudan sayfa değil **veri (JSON)** çekilir ve ekranın yalnız değişen parçası JS ile güncellenir. Buna **tek sayfa uygulaması** (single page application — SPA) denir. Sen arka uç (backend) geliştiricisisin; senden bunu yazman beklenmiyor. Ama sınırda seni doğrudan ilgilendiren üç sonucu var. Birincisi, sunucudan artık HTML değil JSON isteniyor. İkincisi, `curl` ile sayfayı çektiğinde içerik göremiyorsun. Üçüncüsü, derin bağlantılar (deep link) sunucu tarafında özel bir ayar istiyor.
+Modern ön yüz ise masayı bir kez kurar, sonra yalnız **eksik malzemeyi** ister. İlk açılışta tarayıcıya neredeyse boş bir kabuk ile bir JavaScript paketi iner; o paket çalışıp arayüzü kurar. Sonrasında her tıklamada sunucudan sayfa değil **veri (JSON)** çekilir ve ekranın yalnız değişen parçası JS ile güncellenir. Buna **tek sayfa uygulaması** (single page application, SPA) denir. Sen arka uç (backend) geliştiricisisin; senden bunu yazman beklenmiyor. Ama sınırda seni doğrudan ilgilendiren üç sonucu var. Birincisi, sunucudan artık HTML değil JSON isteniyor. İkincisi, `curl` ile sayfayı çektiğinde içerik göremiyorsun. Üçüncüsü, derin bağlantılar (deep link) sunucu tarafında özel bir ayar istiyor.
 
 ### Temel kavramlar
 
-- **Tek sayfa uygulaması (SPA — single page application)**: Tarayıcıya bir kez yüklenen, sonraki gezinmelerde tam sayfa yenilemeden ekranı JS ile güncelleyen uygulama.
+- **Tek sayfa uygulaması (SPA, single page application)**: Tarayıcıya bir kez yüklenen, sonraki gezinmelerde tam sayfa yenilemeden ekranı JS ile güncelleyen uygulama.
 - **Sunucu-render (server-rendered)**: Her istekte HTML'in sunucudaki şablon motoruyla (Thymeleaf/JSP) doldurulup gönderilmesi.
-- **CSR (client-side rendering — istemci tarafı render)**: HTML'in tarayıcıda, inen JS paketi tarafından üretilmesi.
-- **SSR (server-side rendering — sunucu tarafı render)**: HTML'in istek anında ön yüzün kendi çalışma zamanı sunucusunda (genelde Node) üretilmesi.
-- **SSG (static site generation — statik site üretimi)**: HTML'in derleme zamanında bir kez üretilip hazır dosya olarak servis edilmesi.
+- **CSR (client-side rendering: istemci tarafı render)**: HTML'in tarayıcıda, inen JS paketi tarafından üretilmesi.
+- **SSR (server-side rendering: sunucu tarafı render)**: HTML'in istek anında ön yüzün kendi çalışma zamanı sunucusunda (genelde Node) üretilmesi.
+- **SSG (static site generation: statik site üretimi)**: HTML'in derleme zamanında bir kez üretilip hazır dosya olarak servis edilmesi.
 - **Canlandırma (hydration)**: Sunucudan gelen hazır ama "ölü" HTML'e, tarayıcıda JS olay dinleyicilerinin (event listener) bağlanması.
 - **Paket (bundle)**: Yüzlerce kaynak modülün birleştirilip tarayıcıya gönderilebilir hâle getirildiği çıktı dosyası.
 - **Derleme (build)**: `npm run build` ile kaynak kodun `dist/` altında yayına hazır dosyalara dönüştürülmesi.
 - **Ağaç sallama (tree shaking)**: Derleme sırasında hiç kullanılmayan kodun paketten ayıklanması.
 - **Kod bölme (code splitting)**: Paketi parçalara ayırıp her sayfanın yalnız ihtiyacı olan parçayı indirmesi.
 - **İstemci tarafı yönlendirme (client-side routing)**: Adres çubuğundaki URL'in sunucuya istek gitmeden JS tarafından değiştirilmesi.
-- **Derin bağlantı (deep link)**: Uygulamanın iç bir ekranına doğrudan giden adres (`/urunler/42`) — yer imine eklenen ya da paylaşılan bağlantı.
+- **Derin bağlantı (deep link)**: Uygulamanın iç bir ekranına doğrudan giden adres (`/urunler/42`); yer imine eklenen ya da paylaşılan bağlantı.
 - **Geri dönüş (fallback)**: Sunucunun tanımadığı bir yola 404 yerine `index.html`'i döndürme kuralı.
 
 ### Nasıl çalışır?
@@ -76,9 +76,9 @@ JS paketi indikten sonra çalışır, arayüzü kurar ve `/api/urunler` gibi uç
 </svg>
 ```
 
-**CSR'de HTML'i tarayıcı üretir.** Bunun backend'çiyi doğrudan ilgilendiren sonucu şudur: sayfayı `curl` ile çektiğinde ekranda gördüğün metinlerin **hiçbirini** yanıt gövdesinde bulamazsın — yalnız boş bir `<div id="root">` vardır. "Sayfa çalışmıyor mu?" diye paniklemeden önce bunu bil. Bedeli de burada: arama motoru botu JS çalıştırmazsa içeriği göremez (SEO sorunu) ve kullanıcı, paket inip çalışana kadar boş ekrana bakar (ilk boyama gecikmesi).
+**CSR'de HTML'i tarayıcı üretir.** Bunun backend'çiyi doğrudan ilgilendiren sonucu şudur: sayfayı `curl` ile çektiğinde ekranda gördüğün metinlerin **hiçbirini** yanıt gövdesinde bulamazsın, yalnız boş bir `<div id="root">` vardır. "Sayfa çalışmıyor mu?" diye paniklemeden önce bunu bil. Bedeli de burada: arama motoru botu JS çalıştırmazsa içeriği göremez (SEO sorunu) ve kullanıcı, paket inip çalışana kadar boş ekrana bakar (ilk boyama gecikmesi).
 
-**SSR'de HTML'i sunucu üretir** — ama senin Spring sunucun değil, ön yüzün **kendi Node sunucusu**. Backend geliştiricilerin en sık kaçırdığı nokta budur: SSR kullanan bir ön yüz artık "birkaç statik dosya" değildir; ayağa kaldırılması, izlenmesi, yeniden başlatılması gereken **ikinci bir çalışma zamanı süreci**dir. Dağıtım planı yaparken bunu hesaba katmayan ekipler yayına çıkarken şaşırır.
+**SSR'de HTML'i sunucu üretir**, ama senin Spring sunucun değil, ön yüzün **kendi Node sunucusu**. Backend geliştiricilerin en sık kaçırdığı nokta budur: SSR kullanan bir ön yüz artık "birkaç statik dosya" değildir; ayağa kaldırılması, izlenmesi, yeniden başlatılması gereken **ikinci bir çalışma zamanı süreci**dir. Dağıtım planı yaparken bunu hesaba katmayan ekipler yayına çıkarken şaşırır.
 
 **SSG'de HTML derleme zamanında** üretilir: `npm run build` sırasında her sayfa için hazır bir `.html` dosyası yazılır, bunlar CDN'den servis edilir. İstek anında hiçbir üretim yoktur; en hızlı ve en ucuz seçenektir ama içerik ancak yeni bir derlemeyle tazelenir. Blog, dokümantasyon ve pazarlama sayfaları için biçilmiş kaftandır.
 
@@ -109,7 +109,7 @@ JS paketi indikten sonra çalışır, arayüzü kurar ve `/api/urunler` gibi uç
 </svg>
 ```
 
-SSR ve SSG'nin ortak sorusu şudur: sunucudan gelen HTML **görünür** ama henüz **ölüdür** — üzerindeki butonun hangi fonksiyonu çağıracağı tarayıcıda bilinmiyordur. JS paketi indikten sonra çerçeve, ekrandaki mevcut HTML'i dolaşıp olay dinleyicilerini bağlar; bu adıma **canlandırma (hydration)** denir. Aradaki pencerede kullanıcı butonu **görür ama tıklaması hiçbir şey yapmaz**. (Kademe 7'de Playwright testlerinin ara ara başarısız olmasının kök nedeni de tam olarak budur: test, buton göründüğü an tıklar, canlandırma bitmediği için tıklama düşer.)
+SSR ve SSG'nin ortak sorusu şudur: sunucudan gelen HTML **görünür** ama henüz **ölüdür**: üzerindeki butonun hangi fonksiyonu çağıracağı tarayıcıda bilinmiyordur. JS paketi indikten sonra çerçeve, ekrandaki mevcut HTML'i dolaşıp olay dinleyicilerini bağlar; bu adıma **canlandırma (hydration)** denir. Aradaki pencerede kullanıcı butonu **görür ama tıklaması hiçbir şey yapmaz**. (Kademe 7'de Playwright testlerinin ara ara başarısız olmasının kök nedeni de tam olarak budur: test, buton göründüğü an tıklar, canlandırma bitmediği için tıklama düşer.)
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydration zaman çizgisi: HTML geldi, görünür ama tepkisiz, JS yüklendi, canlandı">
@@ -141,9 +141,9 @@ dist/
   assets/app-8b2e07.css
 ```
 
-Dosya adındaki hash tesadüfi değildir: içerik değişince ad da değişir, böylece tarayıcı eski sürümü önbellekten sunmaya devam edemez (önbellek tazeleme — cache busting). Çıktı yine tarayıcının çalıştırdığı sıradan JS'tir; şifrelenmiş ya da ikili (binary) bir biçim değildir.
+Dosya adındaki hash tesadüfi değildir: içerik değişince ad da değişir, böylece tarayıcı eski sürümü önbellekten sunmaya devam edemez (önbellek tazeleme, cache busting). Çıktı yine tarayıcının çalıştırdığı sıradan JS'tir; şifrelenmiş ya da ikili (binary) bir biçim değildir.
 
-Son ve mülakatta en çok sorulan parça: **istemci tarafı yönlendirme**. SPA'da bir bağlantıya tıkladığında adres çubuğu `/urunler/42` olur ama **sunucuya hiçbir istek gitmez** — yolu tarayıcıdaki yönlendirici (router) çözer. Sorun kullanıcı o sayfadayken **F5'e bastığında** çıkar: bu kez tarayıcı gerçekten sunucuya `GET /urunler/42` gönderir, sunucu böyle bir yol tanımadığı için **404** döner. Uygulama içinden gezinmek çalışırken yenilemenin patlaması klasik belirtidir. Çözüm sunucu tarafında bir **geri dönüş (fallback)** kuralıdır: bilinen API yolları ve statik dosyalar dışındaki her isteğe `index.html` döndürülür, gerisini tarayıcıdaki yönlendirici halleder.
+Son ve en sık karıştırılan parça: **istemci tarafı yönlendirme**. SPA'da bir bağlantıya tıkladığında adres çubuğu `/urunler/42` olur ama **sunucuya hiçbir istek gitmez**; yolu tarayıcıdaki yönlendirici (router) çözer. Sorun kullanıcı o sayfadayken **F5'e bastığında** çıkar: bu kez tarayıcı gerçekten sunucuya `GET /urunler/42` gönderir, sunucu böyle bir yol tanımadığı için **404** döner. Uygulama içinden gezinmek çalışırken yenilemenin patlaması klasik belirtidir. Çözüm sunucu tarafında bir **geri dönüş (fallback)** kuralıdır: bilinen API yolları ve statik dosyalar dışındaki her isteğe `index.html` döndürülür, gerisini tarayıcıdaki yönlendirici halleder.
 
 ```bash
 # nginx tarafında klasik geri dönüş kuralı
@@ -152,16 +152,16 @@ location / {
 }
 ```
 
-Peki her ekran SPA olmak zorunda mı? Hayır. Tek bir form, basit bir CRUD yönetim ekranı ya da içerik ağırlıklı bir sayfa için sunucu-render hâlâ tamamen meşrudur ve genelde daha ucuzdur. SPA'nın bedeli gerçektir: paket boyutu, ayrı bir derleme hattı, ayrı ekip/dil, SEO ve canlandırma dertleri. Ölçüt basittir — arayüzde çok sayıda **durum** (state) ve sayfa yenilemeden akan yoğun bir etkileşim varsa SPA kendini öder; yoksa ödemez. (SPA ile sunucu arasındaki API sözleşmesi ve durum kodları ayrı bir konudur; burada girmiyoruz.)
+Peki her ekran SPA olmak zorunda mı? Hayır. Tek bir form, basit bir CRUD yönetim ekranı ya da içerik ağırlıklı bir sayfa için sunucu-render hâlâ tamamen meşrudur ve genelde daha ucuzdur. SPA'nın bedeli gerçektir: paket boyutu, ayrı bir derleme hattı, ayrı ekip/dil, SEO ve canlandırma dertleri. Ölçüt basittir: arayüzde çok sayıda **durum** (state) ve sayfa yenilemeden akan yoğun bir etkileşim varsa SPA kendini öder; yoksa ödemez. (SPA ile sunucu arasındaki API sözleşmesi ve durum kodları ayrı bir konudur; burada girmiyoruz.)
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"SPA nedir, klasik sunucu-render'dan farkı ne?"** → Klasikte her tıkta sunucu **tam HTML** döner; SPA'da ilk yükte kabuk + JS paketi iner, sonrasında sunucudan **veri (JSON)** çekilir ve DOM'u JS günceller. Yanlış cevap kalıbı: "SPA sitenin tek sayfadan oluşması" — hayır, ekran sayısı sınırsızdır, **tam sayfa yenileme** olmamasıdır kastedilen.
-- **"CSR, SSR, SSG farkı?"** → Tek eksende cevapla: **HTML nerede ve ne zaman üretiliyor.** CSR → tarayıcıda, JS çalışınca. SSR → ön yüzün Node sunucusunda, her istekte. SSG → derleme zamanında, bir kez. Bu üçlüyü tek cümlede toparlaman kıdem işareti sayılır.
-- **"SSR kullanıyoruz dediler, altyapıda ne değişir?"** → Ön yüz artık salt statik dosya değildir; **çalışan bir Node süreci** vardır — dağıtım, izleme, sağlık kontrolü, yeniden başlatma gerekir. Backend'çilerin en sık kaçırdığı nokta budur.
+- **"SPA nedir, klasik sunucu-render'dan farkı ne?"** → Klasikte her tıkta sunucu **tam HTML** döner; SPA'da ilk yükte kabuk + JS paketi iner, sonrasında sunucudan **veri (JSON)** çekilir ve DOM'u JS günceller. Sık yanılgı: "SPA, sitenin tek sayfadan oluşmasıdır". Hayır, ekran sayısı sınırsızdır; kastedilen, **tam sayfa yenileme** olmamasıdır.
+- **"CSR, SSR, SSG farkı?"** → Tek eksende düşün: **HTML nerede ve ne zaman üretiliyor.** CSR → tarayıcıda, JS çalışınca. SSR → ön yüzün Node sunucusunda, her istekte. SSG → derleme zamanında, bir kez. Ayırt edici nokta budur: üçü de aynı sorunun farklı cevaplarıdır.
+- **"SSR kullanıyoruz dediler, altyapıda ne değişir?"** → Ön yüz artık salt statik dosya değildir; **çalışan bir Node süreci** vardır: dağıtım, izleme, sağlık kontrolü, yeniden başlatma gerekir. Backend'çilerin en sık kaçırdığı nokta budur.
 - **"CSR bir sayfayı `curl` ile çekince ne görürsün?"** → Boş kabuk: `<div id="root">` ve `<script>` etiketleri. İçerik yok. Sonuçları: arama motoru botu JS çalıştırmıyorsa içeriği göremez, kullanıcı da paket inene kadar bekler.
 - **"Hydration nedir?"** → Sunucudan gelen hazır HTML'e tarayıcıda **olay dinleyicilerinin bağlanması**. Kritik ayrıntı: canlandırma bitene kadar sayfa **görünür ama tepkisizdir**; görünürlük ile etkileşilebilirlik aynı an değildir. Otomatik testlerin ara ara başarısız olmasının sık nedeni budur.
-- **"SPA'da `/urunler/42` yenilendiğinde 404 alıyoruz, neden?"** → URL'i **istemci tarafı yönlendirici** yönetir; yenilemede istek gerçekten sunucuya gider ve sunucu o yolu tanımaz. Çözüm **geri dönüş**: bilinmeyen yolları `index.html`'e döndür (nginx'te `try_files $uri $uri/ /index.html`). Bu, backend'e sorulan en somut SPA sorusudur. Yanlış cevap kalıbı: "CORS sorunu" ya da "önbellek sorunu" demek.
+- **"SPA'da `/urunler/42` yenilendiğinde 404 alıyoruz, neden?"** → URL'i **istemci tarafı yönlendirici** yönetir; yenilemede istek gerçekten sunucuya gider ve sunucu o yolu tanımaz. Çözüm **geri dönüş**: bilinmeyen yolları `index.html`'e döndür (nginx'te `try_files $uri $uri/ /index.html`). Arka ucu en somut ilgilendiren SPA sorunu budur. Sık yanılgı: bunu "CORS sorunu" ya da "önbellek sorunu" sanmak.
 - **"`npm run build` ne yapıyor?"** → Modülleri birleştirir, kullanılmayan kodu ayıklar (ağaç sallama), paketi parçalara böler (kod bölme), küçültür ve `dist/` altına adında hash taşıyan dosyalar yazar; hash **önbellek tazeleme** içindir. Çıktı yine tarayıcının çalıştırdığı JS'tir.
 - **"Her yerde SPA mı kullanmalı?"** → Hayır. Basit form/CRUD ekranında sunucu-render meşru ve ucuzdur. SPA'nın bedeli (paket boyutu, karmaşıklık, SEO, ayrı derleme hattı) yalnız zengin ve durum yoğun arayüzlerde kendini öder.
 
@@ -187,7 +187,7 @@ Neredeyse boş bir kabuk: birkaç `<script>` etiketi ve içi boş bir `<div id="
 ## Doğru
 C
 ## Açıklama
-CSR'de HTML'i **tarayıcı** üretir: sunucu yalnızca bir kabuk gönderir, içeriği inen JS paketi çalıştıktan sonra kurar. Bu yüzden `curl` gibi JS çalıştırmayan bir istemci sayfayı çektiğinde ekranda gördüğün metinlerin hiçbirini bulamaz — elinde boş bir `<div id="root">` ve birkaç `<script>` etiketi kalır. Sunucu-render (A) tam tersini yapar, HTML'i veriyle doldurup gönderir. Yanıt boş ya da hatalı değildir (B); geçerli bir HTML belgesidir, sadece içi boştur. Sıkıştırma varsa da bu standart HTTP içerik kodlamasıdır, tarayıcıya özel bir ikili biçim yoktur (D). Bunun iki bedeli vardır: JS çalıştırmayan arama motoru botu içeriği göremez (SEO) ve kullanıcı paket inene kadar boş ekrana bakar.
+CSR'de HTML'i **tarayıcı** üretir: sunucu yalnızca bir kabuk gönderir, içeriği inen JS paketi çalıştıktan sonra kurar. Bu yüzden `curl` gibi JS çalıştırmayan bir istemci sayfayı çektiğinde ekranda gördüğün metinlerin hiçbirini bulamaz: elinde boş bir `<div id="root">` ve birkaç `<script>` etiketi kalır. Sunucu-render (A) tam tersini yapar, HTML'i veriyle doldurup gönderir. Yanıt boş ya da hatalı değildir (B); geçerli bir HTML belgesidir, sadece içi boştur. Sıkıştırma varsa da bu standart HTTP içerik kodlamasıdır, tarayıcıya özel bir ikili biçim yoktur (D). Bunun iki bedeli vardır: JS çalıştırmayan arama motoru botu içeriği göremez (SEO) ve kullanıcı paket inene kadar boş ekrana bakar.
 
 # spa-2 | Temel
 ## Soru
@@ -207,7 +207,7 @@ Tarayıcı hiç JavaScript indirmez; sayfanın tamamı sunucudan geldiği için 
 ## Doğru
 A
 ## Açıklama
-SSR'de HTML **istek anında sunucuda** üretilir — ama bu, senin Spring sunucun değil, ön yüzün **kendi Node çalışma zamanıdır**. Altyapı açısından sonuç nettir: dağıtılacak, izlenecek, sağlık kontrolü yapılacak ve yeniden başlatılacak **ikinci bir süreç** doğar; "ön yüz sadece birkaç statik dosyadır" varsayımı artık geçersizdir ve bu, backend geliştiricilerin en sık kaçırdığı noktadır. B, CSR ya da SSG dağıtımını tarif eder (orada gerçekten hazır dosyalar servis edilir). Spring'in Thymeleaf'ine geçiş söz konusu değildir (C); iki dünya birbirinin yerine geçmez. JS de ortadan kalkmaz (D): sunucudan gelen HTML görünür ama ölüdür, paket inip canlandırma (hydration) yapıldıktan sonra etkileşimli olur.
+SSR'de HTML **istek anında sunucuda** üretilir, ama bu senin Spring sunucun değil, ön yüzün **kendi Node çalışma zamanıdır**. Altyapı açısından sonuç nettir: dağıtılacak, izlenecek, sağlık kontrolü yapılacak ve yeniden başlatılacak **ikinci bir süreç** doğar; "ön yüz sadece birkaç statik dosyadır" varsayımı artık geçersizdir ve bu, backend geliştiricilerin en sık kaçırdığı noktadır. B, CSR ya da SSG dağıtımını tarif eder (orada gerçekten hazır dosyalar servis edilir). Spring'in Thymeleaf'ine geçiş söz konusu değildir (C); iki dünya birbirinin yerine geçmez. JS de ortadan kalkmaz (D): sunucudan gelen HTML görünür ama ölüdür, paket inip canlandırma (hydration) yapıldıktan sonra etkileşimli olur.
 
 # spa-3 | Orta
 ## Soru
@@ -227,7 +227,7 @@ Sunucu bu yolu tanımaz; bilinmeyen yolları `index.html`'e döndüren bir geri 
 ## Doğru
 D
 ## Açıklama
-Uygulama içinden tıklayarak gezinirken URL'i **istemci tarafı yönlendirici** değiştirir ve sunucuya hiçbir istek gitmez — bu yüzden çalışır. F5'te ise tarayıcı gerçekten `GET /urunler/42` gönderir; sunucu böyle bir yol tanımadığı için **404** döner. Çözüm sunucu tarafında bir **geri dönüş (fallback)** kuralıdır: API yolları ve statik dosyalar dışındaki istekler `index.html` ile yanıtlanır, yolu tarayıcıdaki yönlendirici çözer (nginx'te `try_files $uri $uri/ /index.html`). Önbellek (A) burada rol oynamaz; sayfa hiç önbelleğe girmemiş olsa da aynı 404 gelir. CORS (B) kaynaklar arası isteklerin izin mekanizmasıdır, burada tek kaynak vardır. JS'in yükleme sırası (C) da fark etmez: 404 yanıtı tarayıcı tek satır JS çalıştırmadan önce gelir.
+Uygulama içinden tıklayarak gezinirken URL'i **istemci tarafı yönlendirici** değiştirir ve sunucuya hiçbir istek gitmez; bu yüzden çalışır. F5'te ise tarayıcı gerçekten `GET /urunler/42` gönderir; sunucu böyle bir yol tanımadığı için **404** döner. Çözüm sunucu tarafında bir **geri dönüş (fallback)** kuralıdır: API yolları ve statik dosyalar dışındaki istekler `index.html` ile yanıtlanır, yolu tarayıcıdaki yönlendirici çözer (nginx'te `try_files $uri $uri/ /index.html`). Önbellek (A) burada rol oynamaz; sayfa hiç önbelleğe girmemiş olsa da aynı 404 gelir. CORS (B) kaynaklar arası isteklerin izin mekanizmasıdır, burada tek kaynak vardır. JS'in yükleme sırası (C) da fark etmez: 404 yanıtı tarayıcı tek satır JS çalıştırmadan önce gelir.
 
 # spa-4 | Orta
 ## Soru
@@ -247,7 +247,7 @@ HTML hiç üretilmez; arama motoru botları sayfayı JS çalıştırarak kendisi
 ## Doğru
 B
 ## Açıklama
-Üç modeli tek eksende ayırmak gerekir: **HTML nerede ve ne zaman üretiliyor.** SSG'de üretim **derleme zamanında** olur — `npm run build` sırasında her sayfa için hazır bir HTML dosyası yazılır ve bunlar CDN'den servis edilir; istek geldiğinde hiçbir şablon çalıştırılmaz. Bu yüzden hem en hızlı hem en ucuz seçenektir ve içerik hazır olduğu için SEO sorunsuzdur; bedeli, içeriğin ancak yeni bir derlemeyle tazelenmesidir — günde bir değişen bir pazarlama sitesi için bu tam uyar. A, SSR'yi tarif eder (her istekte Node sunucusunda üretim). C, CSR'yi tarif eder (üretim tarayıcıda). D ise SSG'nin varlık sebebini tersine çevirir: SSG işi bota bırakmaz, tam tersine botun doğrudan okuyabileceği hazır HTML'i önceden üretir.
+Üç modeli tek eksende ayırmak gerekir: **HTML nerede ve ne zaman üretiliyor.** SSG'de üretim **derleme zamanında** olur: `npm run build` sırasında her sayfa için hazır bir HTML dosyası yazılır ve bunlar CDN'den servis edilir; istek geldiğinde hiçbir şablon çalıştırılmaz. Bu yüzden hem en hızlı hem en ucuz seçenektir ve içerik hazır olduğu için SEO sorunsuzdur; bedeli, içeriğin ancak yeni bir derlemeyle tazelenmesidir. Günde bir değişen bir pazarlama sitesi için bu tam uyar. A, SSR'yi tarif eder (her istekte Node sunucusunda üretim). C, CSR'yi tarif eder (üretim tarayıcıda). D ise SSG'nin varlık sebebini tersine çevirir: SSG işi bota bırakmaz, tam tersine botun doğrudan okuyabileceği hazır HTML'i önceden üretir.
 
 # spa-5 | İleri
 ## Soru
@@ -267,7 +267,7 @@ Sunucu oturumu (session) henüz açılmamıştır; çerez yazılana kadar sunucu
 ## Doğru
 A
 ## Açıklama
-SSR (ve SSG) sayfayı **erken görünür** kılar, çünkü hazır HTML gelir — ama o HTML "ölüdür": hangi butonun hangi fonksiyonu çağıracağı tarayıcıda henüz bilinmiyordur. JS paketi inip çalıştıktan sonra çerçeve mevcut HTML'i dolaşıp **olay dinleyicilerini bağlar**; bu adım **canlandırmadır (hydration)**. Arada kalan pencerede kullanıcı butonu görür ama tıklaması hiçbir şey yapmaz. Kilit cümle: **görünürlük ile etkileşilebilirlik aynı an değildir.** B yanlıştır, çünkü kullanıcı butonu görüyorsa HTML zaten gelmiştir. CSS (C) yalnız görünümü belirler; olay dinleyicisi bağlamaz. Oturum/çerez (D) da rol oynamaz, zira tıklama sunucuya hiç ulaşmaz. Aynı olgu otomatik arayüz testlerinin ara ara başarısız olmasının (flaky) sık nedenidir: test, buton göründüğü an tıklar.
+SSR (ve SSG) sayfayı **erken görünür** kılar, çünkü hazır HTML gelir. Ama o HTML "ölüdür": hangi butonun hangi fonksiyonu çağıracağı tarayıcıda henüz bilinmiyordur. JS paketi inip çalıştıktan sonra çerçeve mevcut HTML'i dolaşıp **olay dinleyicilerini bağlar**; bu adım **canlandırmadır (hydration)**. Arada kalan pencerede kullanıcı butonu görür ama tıklaması hiçbir şey yapmaz. Kilit cümle: **görünürlük ile etkileşilebilirlik aynı an değildir.** B yanlıştır, çünkü kullanıcı butonu görüyorsa HTML zaten gelmiştir. CSS (C) yalnız görünümü belirler; olay dinleyicisi bağlamaz. Oturum/çerez (D) da rol oynamaz, zira tıklama sunucuya hiç ulaşmaz. Aynı olgu otomatik arayüz testlerinin ara ara başarısız olmasının (flaky) sık nedenidir: test, buton göründüğü an tıklar.
 
 # spa-6 | İleri
 ## Soru
@@ -287,4 +287,4 @@ Modülleri birleştirir, kullanılmayan kodu ayıklar ve parçalara böler; hash
 ## Doğru
 D
 ## Açıklama
-Derleme adımı kaynak kodu yayına hazır hâle getirir: yüzlerce modülü **birleştirir** (bundling), hiç kullanılmayan kodu **ayıklar** (ağaç sallama — tree shaking), paketi sayfa/rota başına parçalara **böler** (kod bölme — code splitting) ve çıktıyı küçültür. Dosya adındaki **hash** tesadüfi değildir: içerik değişince ad da değişir, böylece tarayıcı eski sürümü önbellekten sunmaya devam edemez — buna önbellek tazeleme (cache busting) denir. Bu yüzden A yanlıştır: ortada salt kopyalama yoktur ve hash elle verilen bir sürüm etiketi değildir. B yanlıştır, çünkü çıktı hâlâ tarayıcının doğrudan yorumladığı JavaScript'tir; ikili bir biçim üretilmez. C de yanlıştır: küçültme (minification) kodu okunaksızlaştırır ama bu şifreleme değildir ve amaç gizlilik değil, indirilen bayt miktarını ve yükleme süresini azaltmaktır.
+Derleme adımı kaynak kodu yayına hazır hâle getirir: yüzlerce modülü **birleştirir** (bundling), hiç kullanılmayan kodu **ayıklar** (ağaç sallama, tree shaking), paketi sayfa/rota başına parçalara **böler** (kod bölme, code splitting) ve çıktıyı küçültür. Dosya adındaki **hash** tesadüfi değildir: içerik değişince ad da değişir, böylece tarayıcı eski sürümü önbellekten sunmaya devam edemez. Buna önbellek tazeleme (cache busting) denir. Bu yüzden A yanlıştır: ortada salt kopyalama yoktur ve hash elle verilen bir sürüm etiketi değildir. B yanlıştır, çünkü çıktı hâlâ tarayıcının doğrudan yorumladığı JavaScript'tir; ikili bir biçim üretilmez. C de yanlıştır: küçültme (minification) kodu okunaksızlaştırır ama bu şifreleme değildir ve amaç gizlilik değil, indirilen bayt miktarını ve yükleme süresini azaltmaktır.

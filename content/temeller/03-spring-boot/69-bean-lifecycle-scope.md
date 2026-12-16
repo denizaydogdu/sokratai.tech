@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir otel düşün. Lobideki piyano tektir, bütün misafirler aynı piyanoyu kullanır. Havlu ise her misafire yeni verilir; kullanıldıktan sonra onu takip etmek otelin işi değildir. "Bu şeyden kaç tane olacak ve ne kadar yaşayacak?" sorusunun cevabına Spring'de **kapsam** (scope) denir. Bir de her nesnenin bir doğum ve bir ölüm anı vardır: bağlantıyı doğumda açar, ölümde kapatırsın. Bu iki konu birleşince mülakatların en verimli tuzak alanı çıkar: "her seferinde yeni sanıyordum, hep aynısı geldi."
+Bir otel düşün. Lobideki piyano tektir, bütün misafirler aynı piyanoyu kullanır. Havlu ise her misafire yeni verilir; kullanıldıktan sonra onu takip etmek otelin işi değildir. "Bu şeyden kaç tane olacak ve ne kadar yaşayacak?" sorusunun cevabına Spring'de **kapsam** (scope) denir. Bir de her nesnenin bir doğum ve bir ölüm anı vardır: bağlantıyı doğumda açar, ölümde kapatırsın. Bu iki konu birleşince Spring'in en sık karıştırılan tuzaklarından biri ortaya çıkar: "her seferinde yeni sanıyordum, hep aynısı geldi."
 
 ### Temel kavramlar
 
@@ -54,10 +54,10 @@ Kapsamlar örnek sayısını ve yaşam süresini belirler:
 </svg>
 ```
 
-- **singleton** — varsayılan. Container başına **tek** örnek. Klasik GoF singleton deseninden farkı: "JVM başına tek" değil, "**ApplicationContext başına tek**". Aynı tipi kaç yere enjekte edersen et hepsi **aynı** nesneyi paylaşır; bu yüzden singleton bean durumsuz (stateless) veya thread-safe olmalıdır.
-- **prototype** — her istendiğinde yeni örnek.
-- **request** — yalnız web; her HTTP isteğinde taze örnek, istek bitince yıkılır. İsteğe özgü durumu güvenle taşır: kullanıcı bilgisi, isteği uçtan uca izlemeye yarayan ilişkilendirme numarası (correlation id) gibi.
-- **session** — yalnız web; oturum başına tek örnek, aynı kullanıcının tüm istekleri paylaşır.
+- **singleton**: varsayılan. Container başına **tek** örnek. Klasik GoF singleton deseninden farkı: "JVM başına tek" değil, "**ApplicationContext başına tek**". Aynı tipi kaç yere enjekte edersen et hepsi **aynı** nesneyi paylaşır; bu yüzden singleton bean durumsuz (stateless) veya thread-safe olmalıdır.
+- **prototype**: her istendiğinde yeni örnek.
+- **request**: yalnız web; her HTTP isteğinde taze örnek, istek bitince yıkılır. İsteğe özgü durumu güvenle taşır: kullanıcı bilgisi, isteği uçtan uca izlemeye yarayan ilişkilendirme numarası (correlation id) gibi.
+- **session**: yalnız web; oturum başına tek örnek, aynı kullanıcının tüm istekleri paylaşır.
 
 Spring'in yerleşik bir "thread başına" varsayılan kapsamı yoktur.
 
@@ -100,7 +100,7 @@ Kapanış sırası ise kısadır: `@PreDestroy` → `DisposableBean.destroy()` �
   <rect x="415" y="70" width="120" height="66" rx="10" fill="#FBF4E6" stroke="#B98900" stroke-width="1.4"/>
   <text x="475" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#976f00" font-family="system-ui">4 · @PreDestroy</text>
   <text x="475" y="116" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">container kapanır</text>
-  <text x="320" y="176" text-anchor="middle" font-size="11" fill="#B3453B" font-family="system-ui">prototype: adım 4 ÇAĞRILMAZ — temizlik sana ait</text>
+  <text x="320" y="176" text-anchor="middle" font-size="11" fill="#B3453B" font-family="system-ui">prototype: adım 4 ÇAĞRILMAZ (temizlik sana ait)</text>
   <text x="320" y="198" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">singleton varsayılan · her enjeksiyon aynı nesne</text>
 </svg>
 ```
@@ -157,9 +157,9 @@ class SingletonServis {
 
 `jakarta.inject.Provider<Gorev>` aynı işi görür. Bir başka yol da `@Lookup` ile işaretlenmiş soyut metottur; Spring bu metodu çalışma anında CGLIB kütüphanesiyle üretilen bir alt sınıfta doldurur ve her çağrıda taze bean döndürür.
 
-Yanlış çözümler de var. Servisi prototype yapmak yanlış katmanı değiştirir. Bean'i `@Component` yerine `@Bean` metoduyla tanımlamak ya da `@Autowired` yerine `@Resource` kullanmak da kapsam davranışına dokunmaz. Kilit fikir tek cümlede: bean'i **kullanım anında iste** (lazy lookup — geç arama), enjeksiyon anında peşinen alıp saklama (eager injection).
+Yanlış çözümler de var. Servisi prototype yapmak yanlış katmanı değiştirir. Bean'i `@Component` yerine `@Bean` metoduyla tanımlamak ya da `@Autowired` yerine `@Resource` kullanmak da kapsam davranışına dokunmaz. Kilit fikir tek cümlede: bean'i **kullanım anında iste** (lazy lookup: geç arama), enjeksiyon anında peşinen alıp saklama (eager injection).
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Varsayılan kapsam** → singleton; "container başına tek", JVM başına değil. Paylaşıldığı için durumsuz olmalı.
 - **Yaşam döngüsünün tam sırası** → yapıcı → enjeksiyon → `*Aware` → BPP-before → `@PostConstruct` → `afterPropertiesSet()` → `initMethod` → BPP-after (AOP proxy burada) → kullanım → `@PreDestroy` → `destroy()` → `destroyMethod`.
@@ -176,16 +176,16 @@ Kapsam bean'den kaç örnek olacağını, yaşam döngüsü kancaları o örneğ
 ## Soru
 Bir Spring bean'i için varsayılan kapsam (scope) ve bunun anlamı nedir?
 ## A
-prototype — her `@Autowired` noktasına ve her kullanıma ayrı bir örnek enjekte edilir
+prototype: her `@Autowired` noktasına ve her kullanıma ayrı bir örnek enjekte edilir
 🤖 Varsayılan prototype değildir; bu davranış ancak scope'u prototype yaparsan olur.
 ## B
-request — her HTTP isteği için ayrı bir örnek oluşturulur; web dışı uygulamada da aynı şekilde geçerlidir
+request: her HTTP isteği için ayrı bir örnek oluşturulur; web dışı uygulamada da aynı şekilde geçerlidir
 🤖 request web'e özgü ve varsayılan değildir; ayrıca web dışı uygulamada anlamsızdır.
 ## C
-singleton — container başına tek örnek; tüm enjeksiyon noktaları aynı nesneyi paylaşır
+singleton: container başına tek örnek; tüm enjeksiyon noktaları aynı nesneyi paylaşır
 🤖 Doğru: Spring bean'i varsayılan olarak container-başına-tek örnektir.
 ## D
-thread — her iş parçacığı (thread) için ayrı örnek tutulur, böylece durum paylaşımı sorunu doğmaz
+thread: her iş parçacığı (thread) için ayrı örnek tutulur, böylece durum paylaşımı sorunu doğmaz
 🤖 Spring'in yerleşik varsayılanı thread-scope değildir; böyle bir standart kapsam yok.
 ## Doğru
 C
@@ -210,7 +210,7 @@ Bean'in `@Transactional` işlem sınırını açar ve kapatır; commit/rollback 
 ## Doğru
 A
 ## Açıklama
-`@PostConstruct` işaretli metot, container **yapıcıyı çağırıp tüm bağımlılıkları enjekte ettikten sonra**, bean hizmete girmeden hemen önce **bir kez** çalışır — yapıcıda henüz enjekte edilmemiş alanlara dokunamayacağın init işleri (önbellek ısıtma, bağlantı açma) buraya konur. `@PreDestroy` ise container kapanırken (graceful shutdown) bean yıkılmadan önce **bir kez** çalışır — kaynak kapatma, flush gibi temizlikler için. Metot-başına (B), asenkron (C) veya transaction (D) semantiği yoktur; bunlar tek seferlik yaşam döngüsü kancalarıdır.
+`@PostConstruct` işaretli metot, container **yapıcıyı çağırıp tüm bağımlılıkları enjekte ettikten sonra**, bean hizmete girmeden hemen önce **bir kez** çalışır. Yapıcıda henüz enjekte edilmemiş alanlara dokunamayacağın init işleri (önbellek ısıtma, bağlantı açma) buraya konur. `@PreDestroy` ise container kapanırken (graceful shutdown) bean yıkılmadan önce **bir kez** çalışır; kaynak kapatma, flush gibi temizlikler buraya konur. Metot-başına (B), asenkron (C) veya transaction (D) semantiği yoktur; bunlar tek seferlik yaşam döngüsü kancalarıdır.
 
 # bean-3 | Orta
 ## Soru
@@ -230,7 +230,7 @@ Hiçbir prototype örneği için çağrılmaz; temizlik kullanan kodun sorumlulu
 ## Doğru
 D
 ## Açıklama
-prototype bean'de container **yarım** bir yaşam döngüsü yönetir: örnekler, bağımlılıkları enjekte eder ve `@PostConstruct`'ı çağırır — sonra örneği **çağırana teslim edip unutur**. Container prototype örneklerine referans tutmadığı için hangi örneklerin yaşadığını bilmez; dolayısıyla `@PreDestroy`/`destroy` callback'lerini **hiçbiri** için çağıramaz. Temizlik (bağlantı kapatma vb.) tamamen kullanan kodun sorumluluğudur — gerekirse `ObjectProvider` ile alıp elle `close()` çağırırsın veya `DisposableBeanAdapter` benzeri bir desen kurarsın. Bu, prototype scope'un en sık gözden kaçan gerçeğidir.
+prototype bean'de container **yarım** bir yaşam döngüsü yönetir: örnekler, bağımlılıkları enjekte eder ve `@PostConstruct`'ı çağırır. Sonra örneği **çağırana teslim edip unutur**. Container prototype örneklerine referans tutmadığı için hangi örneklerin yaşadığını bilmez; dolayısıyla `@PreDestroy`/`destroy` callback'lerini **hiçbiri** için çağıramaz. Temizlik (bağlantı kapatma vb.) tamamen kullanan kodun sorumluluğudur; gerekirse `ObjectProvider` ile alıp elle `close()` çağırırsın veya `DisposableBeanAdapter` benzeri bir desen kurarsın. Bu, prototype scope'un en sık gözden kaçan gerçeğidir.
 
 # bean-4 | Orta
 ## Soru
@@ -250,7 +250,7 @@ Her oturum (session) için tek örnek yaratılır; aynı kullanıcının tüm is
 ## Doğru
 B
 ## Açıklama
-`request` scope, bean'in yaşamını **tek bir HTTP isteğine** bağlar: istek geldiğinde örnek kurulur, istek bitince yıkılır; her yeni istek **taze** bir örnek görür. Bu yüzden istek-özel durumu (o isteğe ait kullanıcı, correlation id vb.) güvenle tutabilir. `singleton` (A) uygulama-başına tek, `session` (C) oturum-başına tektir — karıştırma. request/session bean'ler aktif bir web istek bağlamı gerektirdiği için, onları düz singleton'a enjekte ederken proxy (`proxyMode`) kullanmak gerekir ve web bağlamı yoksa (D) çözümleme başarısız olur.
+`request` scope, bean'in yaşamını **tek bir HTTP isteğine** bağlar: istek geldiğinde örnek kurulur, istek bitince yıkılır; her yeni istek **taze** bir örnek görür. Bu yüzden istek-özel durumu (o isteğe ait kullanıcı, correlation id vb.) güvenle tutabilir. `singleton` (A) uygulama-başına tek, `session` (C) oturum-başına tektir; bu ikisini karıştırma. request/session bean'ler aktif bir web istek bağlamı gerektirdiği için, onları düz singleton'a enjekte ederken proxy (`proxyMode`) kullanmak gerekir ve web bağlamı yoksa (D) çözümleme başarısız olur.
 
 # bean-5 | İleri
 ## Soru
@@ -282,7 +282,7 @@ Singleton bir kez kurulduğu için prototype bağımlılığı da yalnız bir ke
 ## Doğru
 D
 ## Açıklama
-Bu, "**singleton'a prototype enjekte etme tuzağı**"dır. `SingletonServis` container ömründe **bir kez** kurulur; yapıcısı bir kez çağrılır ve o an bir tek `Gorev` örneği çözülüp `gorev` alanına **sabitlenir**. prototype scope "her *enjeksiyon* noktasında yeni" demektir, "her *kullanımda* yeni" değil — singleton'a enjekte edilince tek enjeksiyon olur, dolayısıyla tek örnek. `@Scope` yok sayılmaz (A), Spring bean'in durum tutup tutmadığına bakıp kapsamı değiştirmez (C), `final` de sorun değil (B). Çözüm bir sonraki soruda: kullanım anında taze örnek istemek.
+Bu, "**singleton'a prototype enjekte etme tuzağı**"dır. `SingletonServis` container ömründe **bir kez** kurulur; yapıcısı bir kez çağrılır ve o an bir tek `Gorev` örneği çözülüp `gorev` alanına **sabitlenir**. prototype scope "her *enjeksiyon* noktasında yeni" demektir, "her *kullanımda* yeni" değil. Singleton'a enjekte edilince tek enjeksiyon olur, dolayısıyla tek örnek. `@Scope` yok sayılmaz (A), Spring bean'in durum tutup tutmadığına bakıp kapsamı değiştirmez (C), `final` de sorun değil (B). Çözüm bir sonraki soruda: kullanım anında taze örnek istemek.
 
 # bean-6 | İleri
 ## Soru
@@ -302,4 +302,4 @@ Bir önceki tuzağı (singleton içinden **her çağrıda taze** prototype örne
 ## Doğru
 C
 ## Açıklama
-Doğru çözüm, prototype örneğini **enjeksiyon anında** değil **kullanım anında** istemektir. `ObjectProvider<Gorev>` (Spring) veya `jakarta.inject.Provider<Gorev>` enjekte edilir; `isle()` her çalıştığında `provider.getObject()` çağrısı container'dan **taze** bir prototype `Gorev` ister — böylece "her çağrıda yeni" beklentisi karşılanır. Alternatif `@Lookup` işaretli soyut metottur (Spring, CGLIB ile override eder). Servisi prototype yapmak (A) yanlış katmanı değiştirir, bean'i `@Bean` metoduyla tanımlamak (B) kapsam semantiğine dokunmaz, farklı anotasyon (D) scope davranışını değiştirmez. Kilit fikir: **lazy lookup**, eager injection değil.
+Doğru çözüm, prototype örneğini **enjeksiyon anında** değil **kullanım anında** istemektir. `ObjectProvider<Gorev>` (Spring) veya `jakarta.inject.Provider<Gorev>` enjekte edilir; `isle()` her çalıştığında `provider.getObject()` çağrısı container'dan **taze** bir prototype `Gorev` ister; böylece "her çağrıda yeni" beklentisi karşılanır. Alternatif `@Lookup` işaretli soyut metottur (Spring, CGLIB ile override eder). Servisi prototype yapmak (A) yanlış katmanı değiştirir, bean'i `@Bean` metoduyla tanımlamak (B) kapsam semantiğine dokunmaz, farklı anotasyon (D) scope davranışını değiştirmez. Kilit fikir: **lazy lookup**, eager injection değil.
