@@ -14,13 +14,13 @@ etiketler: 8
 
 Playwright, Selenium'un yıllardır çözdüğü işi yapar; ama farklı bir varsayımla kurulmuştur. Varsayım şudur: testin en büyük düşmanı kararsızlıktır. Kararsızlığın en büyük kaynağı da "elemente ne zaman dokunulacağını bilmemektir". Playwright bu soruyu senin yerine cevaplar.
 
-Bu projede (`eriklabs_web_case`) testler e-bebek'in **canlı sitesine** karşı koşuyor; ayrı bir test ortamı yok. Böyle bir ortam Playwright'ı asıl sınavına sokar: gerçek ağ gecikmesi, geç yüklenen bileşenler ve beklenmedik üst katman pencereleri (overlay).
+Bu konuda örnek aldığımız test projesinde testler bir e-ticaret sitesinin **canlı sürümüne** karşı koşuyor; ayrı bir test ortamı yok. Böyle bir ortam Playwright'ı asıl sınavına sokar: gerçek ağ gecikmesi, geç yüklenen bileşenler ve beklenmedik üst katman pencereleri (overlay).
 
 ### Temel kavramlar
 
 - **Kendiliğinden bekleme (auto-waiting).** Playwright bir elemente tıklamadan önce dört şartı kendisi bekler: element sayfada var olacak, görünür olacak, etkileşime kapalı olmayacak (`disabled` değil) ve durulmuş olacak (animasyonu bitmiş). Bu davranış `sleep(2000)` gibi sabit beklemeleri büyük ölçüde gereksiz kılar. Sabit bekleme ya gereğinden uzun sürer ve testi yavaşlatır, ya da gereğinden kısa kalır ve testi kararsızlaştırır.
 - **`expect(locator)` ve `expect.poll`.** Kendiliğinden bekleme yalnız *eylemler* için geçerlidir; yani tıklama ve yazma için. Bir *durumun* doğru olmasını beklemek ayrı bir araç ister. Örnek durum: "sepet özeti güncellenene kadar bekle". `expect(locator).toBeVisible()` bir seçicinin durumunu bekler. `expect.poll(fn).toBe(deger)` ise herhangi bir eşzamansız ifadenin sonucunu, koşul sağlanana kadar aralıklarla yeniden değerlendirir.
-- **BrowserContext (tarayıcı bağlamı).** Tek bir tarayıcı süreci (`Browser`) içinde açılan yalıtılmış bir profildir. Kendi çerezi, oturumu ve `localStorage` alanı vardır; tarayıcıdaki gizli sekme gibi düşünülebilir. Bu projede tarayıcı `BeforeAll` ile **bir kez** açılır, ama her senaryo kendi bağlamını alır ve senaryo bitince o bağlam kapanır. Böylece paralel koşan senaryolar birbirinin çerezini veya sepetini görmez. (Bu konu Kademe 8'de derinleşir; burada yalnız tanıtım var.)
+- **BrowserContext (tarayıcı bağlamı).** Tek bir tarayıcı süreci (`Browser`) içinde açılan yalıtılmış bir profildir. Kendi çerezi, oturumu ve `localStorage` alanı vardır; tarayıcıdaki gizli sekme gibi düşünülebilir. Bu projede tarayıcı `BeforeAll` ile **bir kez** açılır, ama her senaryo kendi bağlamını alır ve senaryo bitince o bağlam kapanır. Böylece paralel koşan senaryolar birbirinin çerezini veya sepetini görmez. (Bu konu "Test İzolasyonu ve Paralel Koşum" konusunda derinleşir; burada yalnız tanıtım var.)
 - **İzleme kaydı (trace).** Koşumun tamamını kaydeden özelliktir. Her adımdaki sayfa anlık görüntüsü (snapshot), ağ istekleri ve konsol kayıtları saklanır. Kayıt `context.tracing.start({ screenshots: true, snapshots: true })` ile başlar, `context.tracing.stop({ path: ... })` ile dosyaya yazılır. Bir test kırıldığında koşumu geriye sarıp tam o anda ekranda ne olduğunu görebilirsin.
 - **Ekransız / ekranlı mod ve `SLOW_MO`.** Ekransız (headless) modda tarayıcı görünmeden arka planda çalışır; sürekli tümleştirme (CI) sunucusu için hızlıdır. Ekranlı (headed) modda pencere açılır; hata ayıklarken akışı gözle görürsün. `SLOW_MO` her eylem arasına milisaniye cinsinden gecikme koyar ve akışı insan gözüyle izlenebilir kılar.
 
@@ -52,7 +52,7 @@ Sorun şudur: Playwright "elemente tıklanabilir mi?" sorusunu yanıtlar. Burada
 
 **İşlem zaman aşımı ile `expect` zaman aşımı farkı.** Bu projede tarayıcı bağlamı 20 saniyelik işlem zaman aşımıyla kurulur (`config.defaultTimeout`). Ama Playwright'ta `expect` varsayılanı 5 saniyedir.
 
-Bu tutarsızlığın sonucu şuydu: sunucudan dönen bir geçişi doğrulayan adımlar — örneğin giriş sonrası açılan form — sayfa normal çalışırken bile ara ara düşüyordu. Çözüm, `utils/expect.js` içinde `playwrightExpect.configure({ timeout: config.defaultTimeout })` ile ortak bir süre tanımlamak oldu. Doğrulamalar artık işlemlerle aynı bütçeyi paylaşıyor.
+Bu tutarsızlığın sonucu şuydu: sunucudan dönen bir geçişi doğrulayan adımlar (örneğin giriş sonrası açılan form) sayfa normal çalışırken bile ara ara düşüyordu. Çözüm, `utils/expect.js` içinde `playwrightExpect.configure({ timeout: config.defaultTimeout })` ile ortak bir süre tanımlamak oldu. Doğrulamalar artık işlemlerle aynı bütçeyi paylaşıyor.
 
 **İzleme kaydı neden ekran görüntüsünden fazlasıdır?** Tek bir ekran görüntüsü testin **son anını** gösterir. İzleme kaydı ise testin **tüm geçmişini** saklar: her adımdaki sayfa durumunu, ağ isteklerini ve konsolu.
 
@@ -75,14 +75,14 @@ Bu projede izleme kaydı yalnız başarısız senaryolarda Allure raporuna eklen
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Playwright'ı Selenium'dan ayıran temel fark nedir?"** Beklenen: en büyük fark otomatik bekleme — Selenium'da her eylem öncesi `WebDriverWait` ile elle beklemek yaygın bir gerekliliktir, Playwright bunu varsayılan davranış yapar. Ayrıca tek API ile birden çok tarayıcı motorunu (Chromium/Firefox/WebKit) destekler.
-- **"Sabit `sleep` kullanmamanın maliyeti ve kazancı ne?"** Beklenen: kazanç kararlılık ve hızdır; koşul sağlanınca test hemen devam eder. Ama kendiliğinden bekleme yalnız "elemente dokunulabilir mi?" sorusuna cevap verir. "Dokunma bir şey yaptı mı?" sorusuna cevap vermez. Bu yüzden bazı durumlarda ek doğrulama gerekir; olay dinleyicisi geç bağlanan buton buna örnektir.
-- **"`expect(locator)` ile `expect.poll` ne zaman hangisi?"** Beklenen: `expect(locator)` doğrudan bir locator'ın durumunu (görünür/gizli/metin) bekler; `expect.poll` locator'la ifade edilemeyen, keyfi bir asenkron hesaplamayı (örn. URL path'inin değişmesi, bir input değerinin normalize edilmiş hâli) koşul sağlanana kadar tekrar tekrar değerlendirir.
-- **"Neden headless yerine bazen headed/SLOW_MO ile koşuyorsun?"** Beklenen: CI'da hız ve kaynak tasarrufu için headless; hata ayıklarken veya demo göstermek için headed + `SLOW_MO`, akışı gözle takip edebilmek için.
-- **"Trace'i nasıl kullandın, ne işine yaradı?"** Beklenen: `context.tracing.start/stop` ile kayıt; kırılan bir testte trace görüntüleyicide adım adım geriye sarıp, o anki DOM'u ve ağ isteklerini görerek kararsızlığın kaynağını bulmak — sadece son ekran görüntüsüyle yetinmemek.
-- **"Testler canlı siteye karşı koşuyor; bunun riski ne, nasıl azalttın?"** Beklenen: riskler gerçek verinin, fiyatın ve stoğun değişkenliği, ağ gecikmesi ve CDN engelidir. Azaltma stratejisi üç adımlıdır: sabit değer beklemek yerine göreli (delta) doğrulama yapmak, üstü örten pencereleri zorlamadan kapatmak, kendiliğinden bekleme ile `expect.poll` kullanarak kararsızlığı emmek.
+- **Playwright'ı Selenium'dan ayıran temel fark nedir?** En büyük fark otomatik beklemedir. Selenium'da her eylemden önce `WebDriverWait` ile elle beklemek yaygın bir gerekliliktir; Playwright bunu varsayılan davranış yapar. Ayrıca tek API ile birden çok tarayıcı motorunu (Chromium/Firefox/WebKit) destekler.
+- **Sabit `sleep` kullanmamanın maliyeti ve kazancı ne?** Kazanç kararlılık ve hızdır; koşul sağlanınca test hemen devam eder. Ama kendiliğinden bekleme yalnız "elemente dokunulabilir mi?" sorusuna cevap verir. "Dokunma bir şey yaptı mı?" sorusuna cevap vermez. En sık karıştırılan nokta budur: bazı durumlarda ek doğrulama gerekir; olay dinleyicisi geç bağlanan buton buna örnektir.
+- **`expect(locator)` ile `expect.poll` ne zaman hangisi?** `expect(locator)` doğrudan bir locator'ın durumunu (görünür/gizli/metin) bekler; `expect.poll` locator'la ifade edilemeyen, keyfi bir asenkron hesaplamayı (örn. URL path'inin değişmesi, bir input değerinin normalize edilmiş hâli) koşul sağlanana kadar tekrar tekrar değerlendirir.
+- **Ne zaman headless, ne zaman headed ve `SLOW_MO`?** CI'da hız ve kaynak tasarrufu için headless kullanılır. Hata ayıklarken ya da akışı birine gösterirken headed + `SLOW_MO` seçilir, çünkü akış gözle takip edilebilir.
+- **Trace nasıl kullanılır, ne işe yarar?** Kayıt `context.tracing.start/stop` ile alınır. Kırılan bir testte trace görüntüleyicide adım adım geriye sarılır; o anki DOM ve ağ istekleri görülerek kararsızlığın kaynağı bulunur. Ayırt edici nokta şudur: yalnız son ekran görüntüsüyle yetinilmez.
+- **Testler canlı siteye karşı koşuyorsa risk ne, nasıl azaltılır?** Riskler gerçek verinin, fiyatın ve stoğun değişkenliği, ağ gecikmesi ve CDN engelidir. Azaltma stratejisi üç adımlıdır: sabit değer beklemek yerine göreli (delta) doğrulama yapmak, üstü örten pencereleri zorlamadan kapatmak, kendiliğinden bekleme ile `expect.poll` kullanarak kararsızlığı emmek.
 
 ### Tek cümlede
 
@@ -106,7 +106,7 @@ Sabit bekleme yalnızca Selenium'da vardır; Playwright'ta zaman aşımı (timeo
 ## Doğru
 B
 ## Açıklama
-Sabit bir bekleme (`sleep`/`waitForTimeout`) ağ ve sunucu koşullarından bağımsız, önceden belirlenmiş bir süre bekler: yavaş bir ağda bu süre yetmeyip test kararsızlaşır (flaky), hızlı bir ağda ise gereksiz yere uzayıp testi yavaşlatır. Playwright'ın otomatik beklemesi bunun yerine "eleman DOM'da var mı, görünür mü, etkileşime açık mı, stabil mi" koşulunu sağlanana kadar bekler ve koşul sağlanır sağlanmaz devam eder. Bu, hem daha kararlı hem genelde daha hızlı bir sonuç verir. Ancak bu otomatik bekleme yalnız "elemente dokunulabilir mi" sorusunu çözer — dokunmanın gerçekten bir etki yarattığını garanti etmez (bkz. pw-3).
+Sabit bir bekleme (`sleep`/`waitForTimeout`) ağ ve sunucu koşullarından bağımsız, önceden belirlenmiş bir süre bekler: yavaş bir ağda bu süre yetmeyip test kararsızlaşır (flaky), hızlı bir ağda ise gereksiz yere uzayıp testi yavaşlatır. Playwright'ın otomatik beklemesi bunun yerine "eleman DOM'da var mı, görünür mü, etkileşime açık mı, stabil mi" koşulunu sağlanana kadar bekler ve koşul sağlanır sağlanmaz devam eder. Bu, hem daha kararlı hem genelde daha hızlı bir sonuç verir. Ancak bu otomatik bekleme yalnız "elemente dokunulabilir mi" sorusunu çözer; dokunmanın gerçekten bir etki yarattığını garanti etmez (bkz. pw-3).
 
 # pw-2 | Temel
 ## Soru
@@ -126,7 +126,7 @@ Context'ler aynı `Browser` sürecini paylaştığı için çerezleri de paylaş
 ## Doğru
 A
 ## Açıklama
-Tek bir `Browser` süreci içinde açılan her `BrowserContext`, kendi çerezine, oturumuna (localStorage/sessionStorage) ve sekme kümesine sahip bağımsız bir "profil" gibi davranır — gizli sekme açmaya benzer. Tarayıcıyı `BeforeAll` ile bir kez başlatıp her senaryoya ayrı context vermek, süreç başlatma maliyetinden (yavaş) kaçınırken senaryolar arası izolasyonu (kritik) korumanın yoludur: bir senaryonun çerezi, sepeti veya oturumu bir sonrakine sızmaz. Bu tasarım özellikle paralel koşumda önemlidir çünkü aynı anda çalışan senaryolar birbirinin durumunu bozmamalıdır.
+Tek bir `Browser` süreci içinde açılan her `BrowserContext`, kendi çerezine, oturumuna (localStorage/sessionStorage) ve sekme kümesine sahip bağımsız bir "profil" gibi davranır; gizli sekme açmaya benzer. Tarayıcıyı `BeforeAll` ile bir kez başlatıp her senaryoya ayrı context vermek, süreç başlatma maliyetinden (yavaş) kaçınırken senaryolar arası izolasyonu (kritik) korumanın yoludur: bir senaryonun çerezi, sepeti veya oturumu bir sonrakine sızmaz. Bu tasarım özellikle paralel koşumda önemlidir çünkü aynı anda çalışan senaryolar birbirinin durumunu bozmamalıdır.
 
 # pw-3 | Temel
 ## Soru
@@ -146,7 +146,7 @@ Otomatik bekleme devre dışı bırakılıp her tıklamadan önce elle `waitForT
 ## Doğru
 A
 ## Açıklama
-Playwright'ın otomatik beklemesi elementin DOM'da var, görünür, `disabled` olmayan ve konumu stabil olduğunu kontrol eder — bunların hepsi sağlanabilir ama elementin arkasındaki uygulama mantığı (ör. Angular'ın olay dinleyicisini bağlaması) henüz hazır olmayabilir. Bu durumda tıklama "başarılı" görünür ama hiçbir etki yaratmaz. Çözüm otomatik beklemeye daha fazla güvenmek değil, **eylemin sonucunu kanıt saymaktır**: örneğin sitenin kendi onay penceresinin açılmasını beklemek, açılmazsa tıklamayı tekrarlamak. Bu, "otomatik bekleme her belirsizliği çözer" varsayımının sınırını gösteren somut bir örnektir.
+Playwright'ın otomatik beklemesi elementin DOM'da var, görünür, `disabled` olmayan ve konumu stabil olduğunu kontrol eder. Bunların hepsi sağlanabilir ama elementin arkasındaki uygulama mantığı (ör. Angular'ın olay dinleyicisini bağlaması) henüz hazır olmayabilir. Bu durumda tıklama "başarılı" görünür ama hiçbir etki yaratmaz. Çözüm otomatik beklemeye daha fazla güvenmek değil, **eylemin sonucunu kanıt saymaktır**: örneğin sitenin kendi onay penceresinin açılmasını beklemek, açılmazsa tıklamayı tekrarlamak. Bu, "otomatik bekleme her belirsizliği çözer" varsayımının sınırını gösteren somut bir örnektir.
 
 # pw-4 | Temel
 ## Soru
@@ -166,7 +166,7 @@ Her adımdan sonra sayfayı elle yeniden yükleyip (reload) doğrulamayı tekrar
 ## Doğru
 B
 ## Açıklama
-Aksiyon zaman aşımı (elemente tıklama, yazma gibi eylemler için) ile assertion zaman aşımı (`expect`) Playwright'ta ayrı ayrı yapılandırılabilir; varsayılanları farklıdır (`expect` için 5 sn). Bir context 20 saniyelik aksiyon bütçesiyle kurulmuşsa ama assertion'lar hâlâ 5 saniyede pes ediyorsa, sunucudan dönen normal ama biraz gecikmeli bir geçiş "hata" gibi görünür — oysa sayfa hâlâ çalışmaktadır. Çözüm, `expect`'i aksiyonlarla aynı süreyi kullanacak şekilde merkezi olarak yapılandırmaktır (`playwrightExpect.configure({ timeout })`). Böylece assertion'lar ile aksiyonlar aynı "sabır" bütçesini paylaşır ve aralıklı, yanlış-negatif başarısızlıklar ortadan kalkar.
+Aksiyon zaman aşımı (elemente tıklama, yazma gibi eylemler için) ile assertion zaman aşımı (`expect`) Playwright'ta ayrı ayrı yapılandırılabilir; varsayılanları farklıdır (`expect` için 5 sn). Bir context 20 saniyelik aksiyon bütçesiyle kurulmuşsa ama assertion'lar hâlâ 5 saniyede pes ediyorsa, sunucudan dönen normal ama biraz gecikmeli bir geçiş "hata" gibi görünür; oysa sayfa hâlâ çalışmaktadır. Çözüm, `expect`'i aksiyonlarla aynı süreyi kullanacak şekilde merkezi olarak yapılandırmaktır (`playwrightExpect.configure({ timeout })`). Böylece assertion'lar ile aksiyonlar aynı "sabır" bütçesini paylaşır ve aralıklı, yanlış-negatif başarısızlıklar ortadan kalkar.
 
 # pw-5 | Temel
 ## Soru
@@ -186,7 +186,7 @@ Trace yalnız headed modda kayıt yapabilir, headless modda hiç çalışmaz
 ## Doğru
 C
 ## Açıklama
-Tek bir ekran görüntüsü yalnızca testin **kırıldığı andaki** durumu gösterir — o ana nasıl gelindiğini göstermez. Trace ise `tracing.start({ screenshots: true, snapshots: true })` ile başlatılıp `tracing.stop({ path })` ile dosyaya yazılan, koşumun **tamamını** — her adımdaki DOM anlık görüntüsünü, ağ isteklerini, konsol loglarını — saklayan bir kayıttır. Bir test kırıldığında trace görüntüleyicide geriye sarılıp, kararsızlığın nerede başladığı adım adım izlenebilir. Bu yüzden trace'ler genelde yalnız başarısız senaryolarda saklanır (başarılı koşumlarda kimse bakmayacağı için dosya silinir) — disk maliyeti ile hata ayıklama değeri arasındaki dengeyi gösterir.
+Tek bir ekran görüntüsü yalnızca testin **kırıldığı andaki** durumu gösterir; o ana nasıl gelindiğini göstermez. Trace ise `tracing.start({ screenshots: true, snapshots: true })` ile başlatılıp `tracing.stop({ path })` ile dosyaya yazılan, koşumun **tamamını** (her adımdaki DOM anlık görüntüsünü, ağ isteklerini, konsol loglarını) saklayan bir kayıttır. Bir test kırıldığında trace görüntüleyicide geriye sarılıp, kararsızlığın nerede başladığı adım adım izlenebilir. Bu yüzden trace'ler genelde yalnız başarısız senaryolarda saklanır (başarılı koşumlarda kimse bakmayacağı için dosya silinir). Bu tercih, disk maliyeti ile hata ayıklama değeri arasındaki dengeyi gösterir.
 
 # pw-6 | Temel
 ## Soru
@@ -206,4 +206,4 @@ Tüm assertion'ları kaldırıp yalnızca sayfanın açıldığını kontrol etm
 ## Doğru
 C
 ## Açıklama
-Canlı bir siteye karşı test koşmanın doğal riski, verinin (fiyat, stok, kampanya) her an değişebilmesidir. Testi sabit bir değere ("ara toplam tam olarak 450 TL olmalı") göre yazmak, veri değiştiğinde testi kırar — ama bu kırılma bir **hata değil**, testin kırılgan tasarımıdır. Göreli (delta) doğrulama ise mutlak değere değil **hesaplama mantığına** bakar: "adet bir artınca ara toplam tam olarak birim fiyat kadar arttı mı?" sorusu, fiyat ne olursa olsun sınanabilir bir davranıştır. Bu yaklaşım, canlı ortamın kaçınılmaz değişkenliğini test tasarımının bir parçası olarak kabul eder, onunla savaşmaz.
+Canlı bir siteye karşı test koşmanın doğal riski, verinin (fiyat, stok, kampanya) her an değişebilmesidir. Testi sabit bir değere ("ara toplam tam olarak 450 TL olmalı") göre yazmak, veri değiştiğinde testi kırar; ama bu kırılma bir **hata değil**, testin kırılgan tasarımıdır. Göreli (delta) doğrulama ise mutlak değere değil **hesaplama mantığına** bakar: "adet bir artınca ara toplam tam olarak birim fiyat kadar arttı mı?" sorusu, fiyat ne olursa olsun sınanabilir bir davranıştır. Bu yaklaşım, canlı ortamın kaçınılmaz değişkenliğini test tasarımının bir parçası olarak kabul eder, onunla savaşmaz.

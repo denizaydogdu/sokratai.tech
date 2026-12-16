@@ -17,7 +17,7 @@ Bir e-ticaret sitesi için bu soru akademik değildir. Yılın cirosunun kayda d
 ### Temel kavramlar
 
 - **Yük testi (load test)**: sistemi **beklenen/hedeflenen** yükte koşturup hizmet seviyesi hedeflerini (SLO) tutup tutmadığını ölçer. Cevapladığı soru: "Normal bir yoğun günde iyi miyiz?"
-- **Stres testi (stress test)**: yükü kırılma noktasına kadar artırır. Cevapladığı soru: "Nerede **ve nasıl** kırılıyoruz?" Zarifçe mi kırılıyoruz — istek reddi, kuyruk sınırı ile — yoksa çığ gibi mi: bellek taşması, yeniden başlatma döngüsü? Ayrıca yük kalktığında sistem kendiliğinden toparlanıyor mu?
+- **Stres testi (stress test)**: yükü kırılma noktasına kadar artırır. Cevapladığı soru: "Nerede **ve nasıl** kırılıyoruz?" Zarifçe mi kırılıyoruz (istek reddi, kuyruk sınırı), yoksa çığ gibi mi (bellek taşması, yeniden başlatma döngüsü)? Ayrıca yük kalktığında sistem kendiliğinden toparlanıyor mu?
 - **Dayanıklılık testi (soak / endurance)**: orta bir yükte **saatlerce** koşar. Cevapladığı soru: "Zamanla ne birikiyor?" Bellek sızıntısı, kapatılmayan bağlantılar, dolan disk, şişen kayıt dosyaları ve önbellek büyümesi burada ortaya çıkar. Bunlar 10 dakikalık testlerde görünmezler.
 - **Ani yük testi (spike test)**: yük saniyeler içinde onlarca kat fırlar. Cevapladığı soru: "Kampanya saniyesine ya da televizyon reklamına yetişiyor muyuz?" Otomatik ölçekleme dakikalar sürer. Bu arada saniyeler içinde gelen yük kuyruğu taşırabilir.
 - **Ölçeklenebilirlik testi (scalability test)**: kaynak eklendiğinde (sunucu/kopya sayısı) verim orantılı artıyor mu, yoksa paylaşılan bir darboğaza mı takılıyor?
@@ -28,8 +28,8 @@ Bir e-ticaret sitesi için bu soru akademik değildir. Yılın cirosunun kayda d
 - **Yanıt süresi (response time) ve gecikme (latency)** ile **yüzdelikler (percentile)**: p50 ortancadır; p95 ve p99 kuyruğu gösterir. Tabloyu iki şey daha tamamlar: **hata oranı (error rate)** ve **kaynak kullanımı** (CPU, bellek, iş parçacığı havuzu, bağlantı havuzu doluluğu).
 - **Düşünme süresi (think time)**: gerçek kullanıcının iki isteği arasında geçen süredir; sayfayı okuma, ürün seçme gibi. Senaryoya konmazsa üretilen yük gerçek trafiğe benzemez.
 - **Kademeli artış (ramp-up), sabit yük (steady state) ve soğuma (ramp-down)**: bir yük profilinin üç evresidir. Ölçüm sabit yük evresinde alınır. Kademeli artış sırasındaki sayılar kirlidir; çünkü önbellek ve bağlantı havuzu henüz ısınmaktadır.
-- **Eşik (threshold)**: koşumun geçti/kaldı kararını veren kural — k6'da `thresholds`, ör. `p(95)<800`.
-- **Little yasası (Little's law)**: `L = λ × W` — sistemdeki ortalama eşzamanlı istek sayısı, verim ile ortalama yanıt süresinin çarpımıdır.
+- **Eşik (threshold)**: koşumun geçti/kaldı kararını veren kuraldır. k6'da `thresholds` ile tanımlanır, ör. `p(95)<800`.
+- **Little yasası (Little's law)**: `L = λ × W`. Sistemdeki ortalama eşzamanlı istek sayısı, verim ile ortalama yanıt süresinin çarpımıdır.
 - **APM** (uygulama performans izleme, application performance monitoring): sunucu tarafında hangi çağrının ne kadar sürdüğünü gösteren izleme katmanı.
 
 ```svg
@@ -95,11 +95,11 @@ Birincisi: gerçek gecikme dağılımı çoğu zaman **çok modludur (multimodal
   <text x="175" y="148" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">240 × 0,5 = 120 eşzamanlı istek</text>
   <text x="175" y="164" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">iş parçacığı ve bağlantı havuzu bütçesi</text>
   <rect x="340" y="94" width="290" height="76" rx="9" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
-  <text x="485" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Mülakat tuzağı</text>
+  <text x="485" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Sık tuzak</text>
   <text x="485" y="132" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">"500 VU ile test ettim" ≠ 500 istek/sn</text>
   <text x="485" y="148" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">sistem yavaşlarsa aynı VU sayısı</text>
   <text x="485" y="164" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">DAHA AZ verim üretir</text>
-  <text x="330" y="192" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Think time eklenince:  verim ≈ VU ÷ (yanıt süresi + düşünme süresi)  —  100 VU, 0,2 sn yanıt, 1 sn think time ≈ 83 istek/sn</text>
+  <text x="330" y="192" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Think time eklenince:  verim ≈ VU ÷ (yanıt süresi + düşünme süresi);  100 VU, 0,2 sn yanıt, 1 sn think time ≈ 83 istek/sn</text>
 </svg>
 ```
 
@@ -111,7 +111,7 @@ Birincisi: gerçek gecikme dağılımı çoğu zaman **çok modludur (multimodal
 - **Hangisi ne zaman?** Ekip JVM'deyse, geniş protokol ile eklenti desteği ve arayüzden hızlı prototip istiyorsa JMeter uygundur. "Kod olarak test", CI kapısı ve açık model öncelikliyse k6 uygundur. JVM'de kalıp yüksek yük ve zengin rapor isteniyorsa Gatling uygundur. **Şerh:** "X aracı Y'den 10 kat fazla yük üretir" tipindeki satıcı ve blog iddialarını olduğu gibi almayın. Ölçülen farkın büyük kısmı çoğu zaman aracın markasından gelmez. Fark; yük üreticinin yapılandırmasından, ölçüm modelinden (kapalı/açık) ve üreticinin kendi doygunluğundan gelir. Aracı seçmeden önce **kendi senaryonuzda** karşılaştırın.
 
 ```javascript
-// k6: Black Friday kampanya saniyesi — AÇIK model (hedef istek/sn sabitlenir)
+// k6: Black Friday kampanya saniyesi, AÇIK model (hedef istek/sn sabitlenir)
 import http from 'k6/http';
 import { sleep, check } from 'k6';
 
@@ -158,11 +158,11 @@ jmeter -n -t kampanya-plani.jmx -l sonuc/ham.jtl -e -o sonuc/rapor
 
 **Açık (open, arrival-rate) modelde** ise hedef istek/saniye sabittir. Sistem yavaşlarsa istekler birikir ve kuyruk gecikmesi ölçüme yansır. Gerçek dünyadaki kullanıcı davranışı da budur; çünkü kullanıcılar "sistem yavaşladı" diye tıklamayı bırakmaz. Kampanya saniyesi gibi senaryolarda açık model neredeyse zorunludur.
 
-**Ortam ve veri gerçekçiliği — en çok burada yalan söylenir.**
+**Ortam ve veri gerçekçiliği: en çok burada yalan söylenir.**
 
 - **Ortam boyutu.** Üretimin onda biri kaynakla kurulmuş bir test ortamında çıkan sayı doğrusal ölçeklenmez. Bağlantı havuzu, çöp toplayıcı (GC) davranışı ve önbellek isabet oranı farklı çalışır. Küçük ortamda test etmek yine de değerlidir. Ama sonuç **mutlak kapasite** olarak değil, **sürümler arası karşılaştırma** olarak okunmalıdır.
 - **Veri hacmi.** 1000 ürünlük bir test veritabanında hemen her sorgu hızlıdır; indeks olmasa bile. 5 milyon üründe aynı sorgu tam tarama (seq scan) yapıp çöker. Üretim benzeri hacim olmadan yapılan yük testi, üretimdeki asıl darboğazı **tanım gereği** göremez.
-- **Önbelleğin sonucu güzelleştirmesi.** Tüm sanal kullanıcılar aynı 5 ürünü çekiyorsa isabet oranı %100'e yakın olur. O zaman ölçtüğünüz şey büyük ölçüde önbellek performansıdır; gerçek okuma yolu hiç zorlanmaz. Diğer uçta tamamen düzgün rastgele seçim de gerçek dışıdır; çünkü gerçek trafikte popüler ürünler vardır. Doğru yaklaşım, üretimdeki erişim dağılımına yakın bir seçimdir — yani popüler ürünlerin ağırlıklı olduğu bir seçim.
+- **Önbelleğin sonucu güzelleştirmesi.** Tüm sanal kullanıcılar aynı 5 ürünü çekiyorsa isabet oranı %100'e yakın olur. O zaman ölçtüğünüz şey büyük ölçüde önbellek performansıdır; gerçek okuma yolu hiç zorlanmaz. Diğer uçta tamamen düzgün rastgele seçim de gerçek dışıdır; çünkü gerçek trafikte popüler ürünler vardır. Doğru yaklaşım, üretimdeki erişim dağılımına yakın bir seçimdir; yani popüler ürünlerin ağırlıklı olduğu bir seçim.
 - **Sıcak nokta (hot spot).** Aynı kampanya ürününü satın alan binlerce kullanıcı, veritabanında **aynı stok satırını** güncellemeye çalışır. Bu satır üzerindeki kilit çekişmesi işlemleri sıraya sokar. Sonuç şudur: CPU boşta görünürken iş hacmi çakılır. Bu, okuma tarafındaki önbellek sorununun yazma tarafındaki aynasıdır. Black Friday'in en klasik arızasıdır ve testte bilinçli olarak modellenmelidir.
 - **Üçüncü parti.** Gerçek ödeme sağlayıcısına yük göndermek genellikle hem pahalıdır hem de sözleşmeye aykırıdır; bu yüzden sanal servis kullanılır. Ama sanal servis anında `200` dönerse ölçüm yalan olur. Gerçekçi gecikme ve hata oranı **enjekte edilmelidir**. Aksi hâlde sistemin zaman aşımı ve devre kesici (circuit breaker) davranışı hiç sınanmaz.
 
@@ -204,7 +204,7 @@ jmeter -n -t kampanya-plani.jmx -l sonuc/ham.jtl -e -o sonuc/rapor
   <rect x="22" y="142" width="616" height="72" rx="9" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
   <text x="330" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Klasik yanlış teşhis</text>
   <text x="330" y="184" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">"Veritabanı CPU'su %20, demek ki sorun veritabanı değil."</text>
-  <text x="330" y="204" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">İstekler veritabanına hiç ulaşmadan bağlantı havuzunda sıra bekliyor olabilir — bu yüzden veritabanı boşta görünür.</text>
+  <text x="330" y="204" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">İstekler veritabanına hiç ulaşmadan bağlantı havuzunda sıra bekliyor olabilir; bu yüzden veritabanı boşta görünür.</text>
 </svg>
 ```
 
@@ -219,18 +219,18 @@ Sırasıyla şüphelenilecekler:
 
 **CI'da performans kapısı.** Her pull request'te tam yük testi koşmak hem pahalı hem gürültülüdür. Yaygın ve savunulabilir düzen üç katmanlıdır. Her PR'da çok kısa bir **duman testi (smoke test)** koşulur: 1-5 VU, 1 dakika. Amacı performans ölçmek değil, senaryonun bozulmadığını doğrulamaktır. Gecelik olarak bir **yük testi** koşulur. Sürüm öncesinde ise **stres ve dayanıklılık** testleri koşulur.
 
-Eşik seçiminde iki yaklaşım birlikte kullanılır. **Mutlak eşik** (`p95 < 800 ms`) hedefi temsil eder ama ortam gürültüsüne duyarlıdır. **Regresyon eşiği** — bir önceki sürüme göre p95'te %20'den fazla kötüleşme — aynı ortamda karşılaştırma yaptığı için gürültüye daha dayanıklıdır. Paylaşımlı CI makinelerinde ölçüm zaten oynaktır. Toleransı gerçekçi tutmazsanız performans kapısı **kararsız (flaky)** bir teste dönüşür ve ekip onu kapatır. Kapatılan bir kapı, olmayan bir kapıdan daha kötüdür; çünkü var sanılır. Son olarak: sonuçları sürüm sürüm saklamak ve eğilim grafiği çıkarmak, tek koşumun mutlak sayısından çok daha fazla bilgi verir.
+Eşik seçiminde iki yaklaşım birlikte kullanılır. **Mutlak eşik** (`p95 < 800 ms`) hedefi temsil eder ama ortam gürültüsüne duyarlıdır. **Regresyon eşiği** (bir önceki sürüme göre p95'te %20'den fazla kötüleşme) aynı ortamda karşılaştırma yaptığı için gürültüye daha dayanıklıdır. Paylaşımlı CI makinelerinde ölçüm zaten oynaktır. Toleransı gerçekçi tutmazsanız performans kapısı **kararsız (flaky)** bir teste dönüşür ve ekip onu kapatır. Kapatılan bir kapı, olmayan bir kapıdan daha kötüdür; çünkü var sanılır. Son olarak: sonuçları sürüm sürüm saklamak ve eğilim grafiği çıkarmak, tek koşumun mutlak sayısından çok daha fazla bilgi verir.
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Yük, stres ve dayanıklılık testi arasındaki fark nedir?"** Beklenen: yük testi beklenen yükte SLO'ları ölçer; stres testi kırılma noktasını ve kırılma biçimini bulur; dayanıklılık testi zamanla biriken sızıntıyı ortaya çıkarır. Üçünü "sistemi zorlamak" diye tek başlıkta toplarsanız elenirsiniz.
-- **"Kaç sanal kullanıcıyla test ettin?"** Beklenen: VU bir girdidir. Asıl cevap **iş hacmi** (istek/saniye) ve yanıt süresi yüzdelikleridir. "500 VU koştum" tek başına bir sonuç değildir.
-- **"200 istek/saniye hedefliyoruz, kaç eşzamanlı istek bekleriz?"** Beklenen: Little yasası, yani iş hacmi × yanıt süresi. Bu sayı iş parçacığı ve bağlantı havuzu bütçesine çevrilir.
-- **"Senaryona düşünme süresi koyar mısın?"** Beklenen: evet, gerçekçilik için. Ama düşünme süresi iş hacmini düşürür. Bu yüzden hedef istek/saniyeyi tutturmak için VU sayısı buna göre hesaplanır.
-- **"Testte p95 45 ms çıktı, sistem hazır mı?"** Beklenen: veri hacmi, önbellek isabet oranı ve ürün seçimi sorgulanır. Aynı birkaç ürünü çeken bir test önbelleği ölçer, sistemi değil.
-- **"Veritabanı CPU'su düşük, o hâlde darboğaz veritabanı değil, değil mi?"** Beklenen: hayır. Bağlantı havuzu doluysa istekler veritabanına hiç ulaşmaz. Havuz doluluğu ve bekleme süresi ayrıca ölçülmelidir.
-- **"Yük testinin sonucuna neden tek başına güvenmezsin?"** Beklenen: sunucu tarafı metrik veya APM yoksa gecikmenin nerede geçtiği bilinmez. Ayrıca yük üreticinin kendisi doygun olabilir.
-- **"CI'da performans kapısı nasıl kurulur?"** Beklenen: PR'da kısa bir duman testi, gecelik tam yük testi. Eşik olarak mutlak eşik ile önceki sürüme göre regresyon eşiği birlikte kullanılır. Tolerans ise gürültüye dayanıklı seçilir.
+- **Yük, stres ve dayanıklılık testi aynı şey değildir.** Yük testi beklenen yükte SLO'ları ölçer; stres testi kırılma noktasını ve kırılma biçimini bulur; dayanıklılık testi zamanla biriken sızıntıyı ortaya çıkarır. En sık karıştırılan nokta, üçünü "sistemi zorlamak" diye tek başlıkta toplamaktır.
+- **"Kaç sanal kullanıcıyla test edildi?" yanlış sorudur.** VU bir girdidir. Asıl sonuç **iş hacmi** (istek/saniye) ve yanıt süresi yüzdelikleridir. "500 VU koştum" tek başına bir sonuç değildir.
+- **200 istek/saniye hedefinde kaç eşzamanlı istek beklenir?** Little yasasıyla hesaplanır: iş hacmi × yanıt süresi. Bu sayı iş parçacığı ve bağlantı havuzu bütçesine çevrilir.
+- **Düşünme süresi gerçekçilik için konur,** ama iş hacmini düşürür. Bu yüzden hedef istek/saniyeyi tutturmak için VU sayısı buna göre hesaplanır.
+- **Testte p95 45 ms çıktıysa sistem hazır mı?** Önce veri hacmi, önbellek isabet oranı ve ürün seçimi sorgulanır. Aynı birkaç ürünü çeken bir test önbelleği ölçer, sistemi değil.
+- **"Veritabanı CPU'su düşük, o hâlde darboğaz veritabanı değil"** yanlış bir çıkarımdır. Bağlantı havuzu doluysa istekler veritabanına hiç ulaşmaz. Havuz doluluğu ve bekleme süresi ayrıca ölçülmelidir.
+- **Yük testinin sonucuna tek başına güvenilmez.** Sunucu tarafı metrik veya APM yoksa gecikmenin nerede geçtiği bilinmez. Ayrıca yük üreticinin kendisi doygun olabilir.
+- **CI'da performans kapısı:** PR'da kısa bir duman testi, gecelik tam yük testi. Eşik olarak mutlak eşik ile önceki sürüme göre regresyon eşiği birlikte kullanılır; tolerans gürültüye dayanıklı seçilir.
 
 ### Tek cümlede
 
@@ -254,7 +254,7 @@ Hacim (volume) testi; veri boyutunu üretim seviyesine çıkararak sorgu planlar
 ## Doğru
 B
 ## Açıklama
-Anlatılan belirti klasik bir **birikim** sorunudur: bellek sızıntısı, kapatılmayan veritabanı/HTTP bağlantısı, sınırsız büyüyen bir önbellek veya dolan disk. Bu tür arızalar yükün büyüklüğüyle değil **süresiyle** ortaya çıkar; on dakikalık bir koşum, iki saatte dolan bir yığını (heap) doldurmaya yetmez. **Dayanıklılık testi** (soak / endurance) tam bunun içindir: orta, sürdürülebilir bir yükte saatlerce koşulur ve bellek kullanımı, GC davranışı, açık bağlantı sayısı ve disk gibi metriklerin **eğilimi** izlenir — düz bir çizgi bekleniyorsa yukarı tırmanan bir çizgi bulgudur. Ani yük (A) kısa bir tepe uygular, stres (C) kapasite sınırını arar, hacim (D) veri boyutunu değiştirir; üçü de zaman eksenindeki birikimi hedeflemediği için bu arızayı kaçırır.
+Anlatılan belirti klasik bir **birikim** sorunudur: bellek sızıntısı, kapatılmayan veritabanı/HTTP bağlantısı, sınırsız büyüyen bir önbellek veya dolan disk. Bu tür arızalar yükün büyüklüğüyle değil **süresiyle** ortaya çıkar; on dakikalık bir koşum, iki saatte dolan bir yığını (heap) doldurmaya yetmez. **Dayanıklılık testi** (soak / endurance) tam bunun içindir: orta, sürdürülebilir bir yükte saatlerce koşulur ve bellek kullanımı, GC davranışı, açık bağlantı sayısı ve disk gibi metriklerin **eğilimi** izlenir. Düz bir çizgi beklenirken yukarı tırmanan bir çizgi bulgudur. Ani yük (A) kısa bir tepe uygular, stres (C) kapasite sınırını arar, hacim (D) veri boyutunu değiştirir; üçü de zaman eksenindeki birikimi hedeflemediği için bu arızayı kaçırır.
 
 # yuk-2 | Orta
 ## Soru
@@ -274,7 +274,7 @@ Düşünme süresi yalnızca JMeter'ın thread group modelinde anlamlıdır; k6 
 ## Doğru
 D
 ## Açıklama
-Gerçek bir kullanıcı sayfayı okur, ürünü inceler, karar verir; iki isteği arasında saniyeler geçer. **Düşünme süresi (think time)** bu boşluğu modeller. Beklemesiz koşan bir VU ise saniyede onlarca istek üretir, dolayısıyla 200 VU 200 kullanıcıya değil, belki binlerce kullanıcının ürettiği yüke karşılık gelir — ama ürettiği yükün **profili** de gerçek dışıdır: bağlantı yeniden kullanımı, önbellek isabet oranı ve isteklerin zamana yayılımı gerçek trafikten sapar. Doğru yaklaşım rastgele bir bekleme koymak (`sleep(2..6)`) ve hedef istek/saniyeyi tutturmak için gereken VU sayısını Little yasasıyla hesaplamaktır — think time verimi düşürdüğü için daha çok VU gerekir. A ve B aracın davranışı hakkında yanlış iddialardır; C ise araçtan bağımsız bir modelleme kavramını JMeter'a özgü sanar.
+Gerçek bir kullanıcı sayfayı okur, ürünü inceler, karar verir; iki isteği arasında saniyeler geçer. **Düşünme süresi (think time)** bu boşluğu modeller. Beklemesiz koşan bir VU ise saniyede onlarca istek üretir, dolayısıyla 200 VU 200 kullanıcıya değil, belki binlerce kullanıcının ürettiği yüke karşılık gelir. Üstelik ürettiği yükün **profili** de gerçek dışıdır: bağlantı yeniden kullanımı, önbellek isabet oranı ve isteklerin zamana yayılımı gerçek trafikten sapar. Doğru yaklaşım rastgele bir bekleme koymak (`sleep(2..6)`) ve hedef istek/saniyeyi tutturmak için gereken VU sayısını Little yasasıyla hesaplamaktır; think time verimi düşürdüğü için daha çok VU gerekir. A ve B aracın davranışı hakkında yanlış iddialardır; C ise araçtan bağımsız bir modelleme kavramını JMeter'a özgü sanar.
 
 # yuk-3 | İleri
 ## Soru
@@ -294,7 +294,7 @@ Hesaplanamaz; Little yasası yalnızca kuyruk teorisi problemlerinde geçerlidir
 ## Doğru
 A
 ## Açıklama
-Little yasası `L = λ × W` biçimindedir: sistemdeki ortalama iş sayısı (`L`), varış/tamamlanma hızı (`λ`, burada 240 istek/saniye) ile bir işin sistemde geçirdiği ortalama süreyi (`W`, burada 0,5 saniye) çarpar → **120 eşzamanlı istek**. Bu sayı soyut bir merak değildir: uygulama sunucusunun iş parçacığı havuzu ve veritabanı bağlantı havuzu en az bu eşzamanlılığı taşıyacak (ya da bilinçli olarak sınırlayıp kuyruklayacak) biçimde boyutlandırılır. Aynı yasa ters yönde de okunur: sabit VU sayısıyla koşan bir testte `verim ≈ VU ÷ (yanıt süresi + düşünme süresi)` — bu yüzden sistem yavaşladığında aynı VU sayısı **daha az** verim üretir ve "500 VU ile test ettim" cümlesi tek başına bir kapasite ifadesi değildir. B işlemi tersine çevirir, C uydurma bir eşik ekler, D ise yasanın geçerlilik alanını gereksiz daraltır — kararlı durumdaki bir HTTP servisi de bir kuyruk sistemidir.
+Little yasası `L = λ × W` biçimindedir: sistemdeki ortalama iş sayısı (`L`), varış/tamamlanma hızı (`λ`, burada 240 istek/saniye) ile bir işin sistemde geçirdiği ortalama süreyi (`W`, burada 0,5 saniye) çarpar → **120 eşzamanlı istek**. Bu sayı soyut bir merak değildir: uygulama sunucusunun iş parçacığı havuzu ve veritabanı bağlantı havuzu en az bu eşzamanlılığı taşıyacak (ya da bilinçli olarak sınırlayıp kuyruklayacak) biçimde boyutlandırılır. Aynı yasa ters yönde de okunur: sabit VU sayısıyla koşan bir testte `verim ≈ VU ÷ (yanıt süresi + düşünme süresi)`. Bu yüzden sistem yavaşladığında aynı VU sayısı **daha az** verim üretir ve "500 VU ile test ettim" cümlesi tek başına bir kapasite ifadesi değildir. B işlemi tersine çevirir, C uydurma bir eşik ekler, D ise yasanın geçerlilik alanını gereksiz daraltır; oysa kararlı durumdaki bir HTTP servisi de bir kuyruk sistemidir.
 
 # yuk-4 | İleri
 ## Soru
@@ -306,7 +306,7 @@ Yük üreticinin saati sunucununkiyle kaymış; NTP senkronizasyonu düzeltilere
 Sanal kullanıcı sayısı yetersiz; 5000 VU'ya çıkıldığında yüzdelikler gerçeğe yaklaşır ve sorun ortadan kalkar
 🤖 VU sayısını artırmak kapalı modelin geri çekilme davranışını değiştirmez; aynı iyimserlik daha yüksek yükte tekrarlanır.
 ## C
-Sistem yavaşlayınca üreteç de yavaşlar; kaçırılan yük ölçüme girmez — hedef istek/saniyeyi sabitleyen açık model (arrival rate) kullanılmalıdır
+Sistem yavaşlayınca üreteç de yavaşlar; kaçırılan yük ölçüme girmez; hedef istek/saniyeyi sabitleyen açık model (arrival rate) kullanılmalıdır
 🤖 Doğru: koordine edilmiş atlama (coordinated omission) tam olarak budur; açık modelde kuyruk gecikmesi ölçüme yansır.
 ## D
 Düşünme süresi fazla yüksek ayarlanmış; `sleep` çağrıları kaldırılırsa yüzdelikler gerçek değerlerine oturur
@@ -314,7 +314,7 @@ Düşünme süresi fazla yüksek ayarlanmış; `sleep` çağrıları kaldırıl�
 ## Doğru
 C
 ## Açıklama
-Kapalı (closed) modelde yük, sistemin hızına **bağımlıdır**: her VU bir yanıtı beklerken yeni istek göndermez, dolayısıyla sistem yavaşladıkça üreticinin ürettiği istek/saniye de düşer. Sonuç, tam da sistemin en çok zorlandığı anda ölçüme girmeyen isteklerdir — buna **koordine edilmiş atlama** (coordinated omission) denir ve raporu sistematik olarak iyimser yapar. Gerçek dünyada kullanıcılar böyle davranmaz: site yavaşladı diye tıklamayı bırakmazlar, aksine yenilerler; istekler birikir. Açık (open / arrival-rate) modelde hedef istek/saniye sabittir; sistem yavaşladığında istekler kuyruklanır ve o kuyruk süresi ölçülen gecikmeye **dahil olur**. k6'da bu, `ramping-vus` yerine `constant-arrival-rate` / `ramping-arrival-rate` seçmek demektir. A saat senkronizasyonunu suçlar ama gecikme tek makinede ölçülür; B daha çok VU ekler ama aynı geri çekilme davranışı sürer; D think time'ı kaldırarak yükü artırır, modelin kendisini değiştirmez.
+Kapalı (closed) modelde yük, sistemin hızına **bağımlıdır**: her VU bir yanıtı beklerken yeni istek göndermez, dolayısıyla sistem yavaşladıkça üreticinin ürettiği istek/saniye de düşer. Sonuç, tam da sistemin en çok zorlandığı anda ölçüme girmeyen isteklerdir. Buna **koordine edilmiş atlama** (coordinated omission) denir ve raporu sistematik olarak iyimser yapar. Gerçek dünyada kullanıcılar böyle davranmaz: site yavaşladı diye tıklamayı bırakmazlar, aksine yenilerler; istekler birikir. Açık (open / arrival-rate) modelde hedef istek/saniye sabittir; sistem yavaşladığında istekler kuyruklanır ve o kuyruk süresi ölçülen gecikmeye **dahil olur**. k6'da bu, `ramping-vus` yerine `constant-arrival-rate` / `ramping-arrival-rate` seçmek demektir. A saat senkronizasyonunu suçlar ama gecikme tek makinede ölçülür; B daha çok VU ekler ama aynı geri çekilme davranışı sürer; D think time'ı kaldırarak yükü artırır, modelin kendisini değiştirmez.
 
 # yuk-5 | İleri
 ## Soru
@@ -334,7 +334,7 @@ Bağlantı havuzu; istekler veritabanına hiç ulaşmadan havuzda sıra bekliyor
 ## Doğru
 D
 ## Açıklama
-Verilen metrikler bir eleme yapıyor: veritabanı CPU'su düşük ve yavaş sorgu logu boşsa, sorgular veritabanına **ulaştıklarında** hızlı dönüyor demektir; ağ doygun değil; yük üreticinin CPU'su da doygunluk eşiğinin (~%70) altında. Geriye tek tutarlı açıklama kalıyor: `maximumPoolSize=10` olan havuzda aktif bağlantı **sürekli** 10 ve bekleme kuyruğu dolu — yani istekler zamanlarının büyük kısmını bir bağlantı sırasında geçiriyor. Bu, performans avındaki en klasik yanlış teşhisin kaynağıdır: "veritabanı CPU'su %20, sorun veritabanı değil" denir; oysa istekler veritabanına hiç ulaşmadığı için veritabanı **boşta görünür**. Düzeltme kör bir havuz büyütmesi değildir: önce her isteğin bağlantıyı ne kadar süre tuttuğu (uzun süren işlemler, işlem sınırları dışında yapılan uzak çağrılar) incelenir, sonra havuz boyutu veritabanının kaldırabileceği eşzamanlılık ve Little yasasıyla hesaplanan ihtiyaç birlikte değerlendirilerek ayarlanır.
+Verilen metrikler bir eleme yapıyor: veritabanı CPU'su düşük ve yavaş sorgu logu boşsa, sorgular veritabanına **ulaştıklarında** hızlı dönüyor demektir; ağ doygun değil; yük üreticinin CPU'su da doygunluk eşiğinin (~%70) altında. Geriye tek tutarlı açıklama kalıyor: `maximumPoolSize=10` olan havuzda aktif bağlantı **sürekli** 10 ve bekleme kuyruğu dolu; yani istekler zamanlarının büyük kısmını bir bağlantı sırasında geçiriyor. Bu, performans avındaki en klasik yanlış teşhisin kaynağıdır: "veritabanı CPU'su %20, sorun veritabanı değil" denir; oysa istekler veritabanına hiç ulaşmadığı için veritabanı **boşta görünür**. Düzeltme kör bir havuz büyütmesi değildir: önce her isteğin bağlantıyı ne kadar süre tuttuğu (uzun süren işlemler, işlem sınırları dışında yapılan uzak çağrılar) incelenir, sonra havuz boyutu veritabanının kaldırabileceği eşzamanlılık ve Little yasasıyla hesaplanan ihtiyaç birlikte değerlendirilerek ayarlanır.
 
 # yuk-6 | Uzman
 ## Soru
@@ -354,4 +354,4 @@ p95 yerine ortalama yanıt süresine bakılmalıydı; kampanya senaryolarında o
 ## Doğru
 B
 ## Açıklama
-Beş ürünü çeken iki bin sanal kullanıcı, önbellek isabet oranını %100'e yakın bir yere sabitler: ilk birkaç istekten sonra hiçbir istek gerçek okuma yoluna, uygulama katmanının derinliklerine veya veritabanına **inmez**. Ölçülen 45 ms, önbelleğin hızını raporlar; sistemin Black Friday'de yapacağı işi değil. Gerçekçi kurulum, üretimin erişim dağılımına yakın bir ürün seçimidir — tamamen düzgün rastgele seçim de gerçek dışıdır, çünkü gerçek trafikte popüler ürünler ağır basar; doğru olan popülerliği ağırlıklandırmaktır. Bu okuma tarafındaki sorunun **yazma tarafındaki aynası** aynı senaryoda gizlidir ve daha tehlikelidir: binlerce kullanıcı aynı kampanya ürününü satın aldığında veritabanında **aynı stok satırı** güncellenir; o satır üzerindeki kilit çekişmesi işlemleri sıraya sokar ve CPU boşta görünürken verim çakılır. Sepet–ödeme adımı Black Friday'in en kritik yoludur ve tam bu sıcak nokta üzerinden geçer. A uydurma bir VU alt sınırı öne sürer, C metrik seçimini tersine çevirir (ortalama kuyruğu gizler), D ise sayfa seçimini suçlayarak asıl kusuru — veri ve önbellek gerçekçiliğini — ıskalar.
+Beş ürünü çeken iki bin sanal kullanıcı, önbellek isabet oranını %100'e yakın bir yere sabitler: ilk birkaç istekten sonra hiçbir istek gerçek okuma yoluna, uygulama katmanının derinliklerine veya veritabanına **inmez**. Ölçülen 45 ms, önbelleğin hızını raporlar; sistemin Black Friday'de yapacağı işi değil. Gerçekçi kurulum, üretimin erişim dağılımına yakın bir ürün seçimidir. Tamamen düzgün rastgele seçim de gerçek dışıdır, çünkü gerçek trafikte popüler ürünler ağır basar; doğru olan popülerliği ağırlıklandırmaktır. Bu okuma tarafındaki sorunun **yazma tarafındaki aynası** aynı senaryoda gizlidir ve daha tehlikelidir: binlerce kullanıcı aynı kampanya ürününü satın aldığında veritabanında **aynı stok satırı** güncellenir; o satır üzerindeki kilit çekişmesi işlemleri sıraya sokar ve CPU boşta görünürken verim çakılır. Sepet ve ödeme adımı Black Friday'in en kritik yoludur ve tam bu sıcak nokta üzerinden geçer. A uydurma bir VU alt sınırı öne sürer, C metrik seçimini tersine çevirir (ortalama kuyruğu gizler), D ise sayfa seçimini suçlayarak asıl kusuru (veri ve önbellek gerçekçiliğini) ıskalar.

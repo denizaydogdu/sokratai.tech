@@ -12,7 +12,7 @@ etiketler: 8
 
 Cucumber senaryoları **adımlardan (step)** oluşur. Her adımın arkasında bir JavaScript fonksiyonu vardır; buna **adım tanımı (step definition)** denir.
 
-Aynı cümle kalıbını — örneğin "X elementine tıklanır" — her senaryoda yeniden yazmak gereksizdir. Onun yerine **parametreli ve tekrar kullanılabilir** adımlar tanımlanır. Bunlara **hazır adım (generic step)** denir. Bu projede on bir hazır adım vardır ve senaryoların çoğu bunlarla yazılmıştır. Özellik (feature) dosyalarında hiç CSS seçici geçmez.
+Aynı cümle kalıbını (örneğin "X elementine tıklanır") her senaryoda yeniden yazmak gereksizdir. Onun yerine **parametreli ve tekrar kullanılabilir** adımlar tanımlanır. Bunlara **hazır adım (generic step)** denir. Bu bölümde kullanılan örnek test projesinde (bir e-ticaret sitesini sınayan Cucumber + Playwright projesi) on bir hazır adım vardır ve senaryoların çoğu bunlarla yazılmıştır. Özellik (feature) dosyalarında hiç CSS seçici geçmez.
 
 Buradaki asıl mühendislik kararı iki sorudan oluşur. Hazır adımlar **ne zaman yeterlidir?** **Ne zaman alan bilgisi gerektiren özel bir adım yazmak gerekir?**
 
@@ -24,7 +24,7 @@ Bir de üçüncü soru var. Aynı iş için ikinci bir adım tanımlanırsa buna
 - **Element sözlüğü (element registry)**, `features/support/element-registry.js` dosyasındadır. İş dilindeki element isimlerini (`'e-posta alanı'`, `'hesap menüsü'`) `pages/locators.js` içindeki gerçek CSS seçicilere çevirir. Hazır adımlar seçiciyi bilmez; yalnızca ismi bilir, çevirmeyi sözlük yapar.
 - **Tek noktadan güncelleme.** Bir seçici değiştiğinde güncellenecek yer `locators.js` dosyasıdır (bkz. Sayfa Nesnesi konusu). Element sözlüğündeki isim-seçici eşlemesi de aynı zincirin parçasıdır. İsim aynı kalırken arkasındaki seçici değişebilir; hazır adımlar ve özellik dosyaları bundan etkilenmez.
 - **Alana özel adım (domain-specific step).** Giriş akışı (`auth.steps.js`) ve sepet matematiği gibi iş mantığı içeren işler hazır adımlarla ifade edilemez. Çünkü bunlar tek bir tıklama veya doldurma değildir; **birden çok adımı ve bir kararı** kapsarlar. Örnek karar: "şifre alanına geçilsin mi, geçilmesin mi?" Bu durumlarda ayrı ve anlamlı isimli adımlar yazılır.
-- **Mükerrer adım tanımı, tekrar etme ilkesinin (DRY) ihlalidir.** Aynı cümle kalıbını, ya da anlamca aynı işi yapan farklı bir cümleyi iki kez tanımlamak sorun çıkarır. Cucumber ya çakışma hatası verir ya da hangi adımın çalışacağı belirsizleşir. Vaka çalışmasının kurallarında bu doğrudan eksi puandır.
+- **Mükerrer adım tanımı, tekrar etme ilkesinin (DRY) ihlalidir.** Aynı cümle kalıbını, ya da anlamca aynı işi yapan farklı bir cümleyi iki kez tanımlamak sorun çıkarır. Cucumber ya çakışma hatası verir ya da hangi adımın çalışacağı belirsizleşir. Bu yüzden birçok ekibin kodlama kuralı mükerrer adımı doğrudan reddeder.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generic step akışı: feature, step definition, element registry, locators">
@@ -91,7 +91,7 @@ When('{string} kullanıcısı ile giriş denenir', async function (userKey) {
 
 Aynı ayrım sepet matematiğinde de geçerlidir. "Sepetteki toplam, satırların toplamına eşit mi?" gibi bir kontrol tek bir hazır adıma indirgenemez. Çünkü bu kontrol birden çok satırı gezmeyi ve fiyat metinlerini sayıya çevirmeyi gerektirir. Bu yüzden `CartPage` üzerinden özel bir doğrulama yazılır.
 
-Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir adım tanımlandığını düşünün: "X elementine basılır", "X elementine tıklanır"ın neredeyse aynısıdır. Cucumber ya çakışma hatası verir ya da hangi adımın eşleşeceği belirsizleşir. Ekip büyüdükçe kimin hangi adımı kullanacağı da belirsizleşir. Vaka çalışmasının kuralı bu yüzden nettir: gerektiğinde yeni adım yazılabilir, ama var olanı kopyalamak eksi puandır.
+Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir adım tanımlandığını düşünün: "X elementine basılır", "X elementine tıklanır"ın neredeyse aynısıdır. Cucumber ya çakışma hatası verir ya da hangi adımın eşleşeceği belirsizleşir. Ekip büyüdükçe kimin hangi adımı kullanacağı da belirsizleşir. Projenin kuralı bu yüzden nettir: gerektiğinde yeni adım yazılabilir, ama var olanı kopyalamak kabul edilmez.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ne zaman generic step yeter, ne zaman alan-özel step gerekir">
@@ -109,38 +109,38 @@ Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir a
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Generic step nedir, feature dosyalarında selector geçmez demek ne anlama gelir?"** Beklenen: generic step, parametreli/tekrar kullanılabilir bir cümle kalıbıdır; element ismini alır, gerçek CSS seçiciye çözümlemeyi element registry yapar — feature dosyası yalnız iş dili görür.
-- **"Element registry olmasaydı ne kaybederdin?"** Beklenen: seçici değiştiğinde her step'i veya feature dosyasını tek tek taramak gerekirdi; registry sayesinde isim-seçici eşlemesi tek dosyada değişir.
-- **"Neden her şeyi generic step'le yazmadın, hangi durumlarda özel step gerekti?"** Beklenen: giriş akışı ve sepet matematiği gibi çok adımlı, koşul/karar içeren, alan bilgisi gerektiren işler — tek bir "tıkla/yaz" generic step'e sığmaz.
-- **"İki step aynı işi yapıyorsa ne olur, neden önemli?"** Beklenen: DRY ihlali; Cucumber'da çakışma veya belirsiz eşleşme riski, ekipte bakım maliyeti artar; case kuralı bunu eksi puan sayar.
-- **"11 generic step yeterli mi, her yeni senaryo için yeni step mi yazarsın?"** Beklenen: önce mevcut generic step'lerle ifade edilip edilemeyeceğine bakılır; sadece gerçekten yeni bir eylem/kontrol kalıbı varsa yeni step yazılır, var olanı kopyalamak yerine.
-- **"`resolveElement` bilinmeyen bir isim aldığında ne olur?"** Beklenen: hata fırlatır ve tanımlı elementlerin listesini mesaja ekler; bu, yazım hatasının sessizce geçmesini engeller.
+- **"Feature dosyalarında seçici geçmez" ne demek?** Hazır adım (generic step), parametreli ve tekrar kullanılabilir bir cümle kalıbıdır; element ismini alır, gerçek CSS seçiciye çevirme işini element sözlüğü (element registry) yapar. Feature dosyası yalnız iş dilini görür.
+- **Element sözlüğü olmasaydı ne kaybedilirdi?** Seçici değiştiğinde her step'i veya feature dosyasını tek tek taramak gerekirdi; registry sayesinde isim-seçici eşlemesi tek dosyada değişir.
+- **Her şey hazır adımla yazılabilir mi?** En sık karıştırılan nokta budur. Giriş akışı ve sepet matematiği gibi çok adımlı, koşul ya da karar içeren, alan bilgisi gerektiren işler tek bir "tıkla/yaz" hazır adımına sığmaz; bunlar için özel adım yazılır.
+- **İki adım aynı işi yapıyorsa ne olur?** Bu bir DRY ihlalidir: Cucumber'da çakışma ya da belirsiz eşleşme riski doğar, ekipte bakım maliyeti artar. Projenin kuralı da bunu kabul etmez.
+- **Her yeni senaryo için yeni adım mı yazılır?** Hayır. Önce mevcut generic step'lerle ifade edilip edilemeyeceğine bakılır; sadece gerçekten yeni bir eylem/kontrol kalıbı varsa yeni step yazılır, var olanı kopyalamak yerine.
+- **`resolveElement` bilinmeyen bir isim alırsa ne olur?** Hata fırlatır ve tanımlı elementlerin listesini mesaja ekler; bu, yazım hatasının sessizce geçmesini engeller.
 
 ### Tek cümlede
 
-Hazır adımlar tek eylemli, parametreli ve tekrar kullanılabilir yapı taşlarıdır; element sözlüğü sayesinde içlerinde seçici geçmez. Giriş akışı ve sepet matematiği gibi çok adımlı, karar içeren işler ise alana özel adım gerektirir. Var olan bir adımı kopyalamak her zaman tekrar etme ilkesinin ihlalidir ve eksi puandır.
+Hazır adımlar tek eylemli, parametreli ve tekrar kullanılabilir yapı taşlarıdır; element sözlüğü sayesinde içlerinde seçici geçmez. Giriş akışı ve sepet matematiği gibi çok adımlı, karar içeren işler ise alana özel adım gerektirir. Var olan bir adımı kopyalamak tekrar etme ilkesinin ihlalidir.
 
 # step-1 | Orta
 ## Soru
 Bu projede feature dosyalarında hiç CSS seçici geçmiyor; senaryolar "e-posta alanı", "hesap menüsü" gibi iş dilindeki isimleri kullanıyor. Bu isimlerin gerçek CSS seçicilere dönüşümünü hangi bileşen yapar?
 ## A
-`pages/locators.js` — element isimlerini doğrudan kendi içinde saklar ve step'lere döndürür
+`pages/locators.js`: element isimlerini doğrudan kendi içinde saklar ve step'lere döndürür
 🤖 `locators.js` yalnız seçicileri tutar; iş dili isimlerini seçiciye eşleme işini yapan ayrı bir katman vardır.
 ## B
-`features/support/element-registry.js` — iş dili isimlerini `locators.js`'teki tanımlara eşler
+`features/support/element-registry.js`: iş dili isimlerini `locators.js`'teki tanımlara eşler
 🤖 Doğru: `resolveElement()` ismi alır, `elements` sözlüğünden karşılık gelen locator tanımını döndürür.
 ## C
-`generic.steps.js` — her step fonksiyonu kendi içinde bir switch-case ile ismi seçiciye çevirir
+`generic.steps.js`: her step fonksiyonu kendi içinde bir switch-case ile ismi seçiciye çevirir
 🤖 Generic step'ler çözümleme mantığını kendileri barındırmaz; `resolveElement`'e delege ederler.
 ## D
-Playwright'ın kendi API'si — element isimlerini otomatik olarak DOM'daki metinle eşler
+Playwright'ın kendi API'si: element isimlerini otomatik olarak DOM'daki metinle eşler
 🤖 Playwright böyle bir otomatik eşleme sunmaz; eşleme bu projeye özgü `element-registry.js` ile yapılır.
 ## Doğru
 B
 ## Açıklama
-`element-registry.js` içindeki `elements` sözlüğü, iş dilindeki her ismi (`'e-posta alanı'`, `'hesap menüsü'`) `pages/locators.js`'teki karşılığına (`locators.login.emailInput`, `locators.header.accountMenu`) eşler. Generic step'ler (`generic.steps.js`) bu çözümlemeyi kendileri yapmaz; `locatorFor(world, name)` yardımcı fonksiyonu üzerinden `resolveElement(name)`'i çağırıp sonucu `resolveLocator`'a iletirler. Bu ayrım sayesinde feature dosyaları, step tanımları ve hatta locator değerleri birbirinden bağımsız değişebilir — isim aynı kalırken arkasındaki seçici güncellenebilir.
+`element-registry.js` içindeki `elements` sözlüğü, iş dilindeki her ismi (`'e-posta alanı'`, `'hesap menüsü'`) `pages/locators.js`'teki karşılığına (`locators.login.emailInput`, `locators.header.accountMenu`) eşler. Generic step'ler (`generic.steps.js`) bu çözümlemeyi kendileri yapmaz; `locatorFor(world, name)` yardımcı fonksiyonu üzerinden `resolveElement(name)`'i çağırıp sonucu `resolveLocator`'a iletirler. Bu ayrım sayesinde feature dosyaları, step tanımları ve hatta locator değerleri birbirinden bağımsız değişebilir; isim aynı kalırken arkasındaki seçici güncellenebilir.
 
 # step-2 | Orta
 ## Soru
@@ -156,15 +156,15 @@ Generic step'ler yalnızca `login` sayfasında çalışır, `auth.steps.js` baş
 🤖 Bu step de `login` sayfasını hedefliyor (`this.pages.login.open()`); sayfa farkı ayrı step yazmanın nedeni değil.
 ## D
 Bu step çok adımlı ve koşullu bir iş akışıdır; generic step'ler tek bir eylemi ifade eder, dallanan iş mantığını taşımaz
-🤖 Doğru: step, telefon numarasını gönderdikten sonra yalnızca `user.password` tanımlıysa şifre adımına geçiyor — bu, tek bir "tıkla/yaz" generic step'ine sığmayan bir iş kararı.
+🤖 Doğru: step, telefon numarasını gönderdikten sonra yalnızca `user.password` tanımlıysa şifre adımına geçiyor. Bu, tek bir "tıkla/yaz" generic step'ine sığmayan bir iş kararı.
 ## Doğru
 D
 ## Açıklama
-Generic step'ler ("X elementine tıklanır", "X alanına Y yazılır") tek bir, dallanmayan eylemi ifade etmek için tasarlanmıştır: bir elementi bul, bir işlem yap. `'{string} kullanıcısı ile giriş denenir'` step'i ise `users` sözlüğünden kullanıcıyı bulur, telefon numarasını gönderir ve **yalnızca `password` tanımlıysa** şifre adımına geçer — numara geçersizse akış orada durur, çünkü site bu durumda şifre alanını hiç göstermez. Bu, tek bir generic step'in taşıyamayacağı kadar iş mantığı (domain knowledge) içerir; bu yüzden alan-özel bir step olarak `auth.steps.js` içinde ayrı tanımlanmıştır.
+Generic step'ler ("X elementine tıklanır", "X alanına Y yazılır") tek bir, dallanmayan eylemi ifade etmek için tasarlanmıştır: bir elementi bul, bir işlem yap. `'{string} kullanıcısı ile giriş denenir'` step'i ise `users` sözlüğünden kullanıcıyı bulur, telefon numarasını gönderir ve **yalnızca `password` tanımlıysa** şifre adımına geçer. Numara geçersizse akış orada durur, çünkü site bu durumda şifre alanını hiç göstermez. Bu, tek bir generic step'in taşıyamayacağı kadar iş mantığı (domain knowledge) içerir; bu yüzden alan-özel bir step olarak `auth.steps.js` içinde ayrı tanımlanmıştır.
 
 # step-3 | Orta
 ## Soru
-Ekipteki bir geliştirici, var olan `'{string} elementine tıklanır'` step'i dururken, aynı işi yapan yeni bir step `'{string} elementine basılır'` ekliyor. Case study kurallarına göre bu neden eksi puan sayılır?
+Ekipteki bir geliştirici, var olan `'{string} elementine tıklanır'` step'i dururken, aynı işi yapan yeni bir step `'{string} elementine basılır'` ekliyor. Projenin kodlama kurallarına göre bu neden kusur sayılır?
 ## A
 Cucumber'da aynı anlama gelen iki farklı step cümlesi tanımlamak sözdizimi hatası verir ve koşum hiç başlamadan çöker
 🤖 Bu bir sözdizimi hatası değildir; Cucumber iki farklı cümleyi ayrı step olarak kabul eder, kod çalışır.
@@ -175,12 +175,12 @@ Yalnızca `generic.steps.js` dosyasına yeni step eklemek yasaktır, diğer step
 Bu bir DRY ihlalidir: mükerrer step tanımı bakım maliyetini artırır ve hangi step'in kullanılacağı belirsizleşir
 🤖 Doğru: iki step aynı işi görüyorsa biri gereksizdir; ekip hangisini kullanacağını bilemez, ikisi de bağımsız bakım gerektirir.
 ## D
-Yeni step'in cümlesi proje konvansiyonundaki fiil kalıbına uymuyor; case study yalnızca "tıklanır" ile biten step adlarına izin veriyor
-🤖 Case study böyle bir fiil kalıbı dayatmıyor; sorun cümlenin biçimi değil, işlevin tekrarlanmasıdır.
+Yeni step'in cümlesi proje konvansiyonundaki fiil kalıbına uymuyor; proje kuralları yalnızca "tıklanır" ile biten step adlarına izin veriyor
+🤖 Proje kuralları böyle bir fiil kalıbı dayatmıyor; sorun cümlenin biçimi değil, işlevin tekrarlanmasıdır.
 ## Doğru
 C
 ## Açıklama
-Case study kuralı nettir: hazır (generic) step kütüphanesi kullanılmalı, gerektiğinde yeni step yazılabilir, ama **kopya (duplicate) step tanımları eksi puandır**. `'{string} elementine tıklanır'` zaten "bir elemente tıkla" işini karşılıyorken aynı işi yapan `'{string} elementine basılır'` eklemek klasik bir DRY (Don't Repeat Yourself) ihlalidir: artık iki step aynı davranışı bağımsız olarak taşır, biri değişirse diğeri unutulabilir, yeni bir senaryo yazan kişi hangisini kullanacağını bilemez. Doğru yaklaşım, önce mevcut step kütüphanesinde karşılığı olup olmadığını kontrol etmek, yalnızca gerçekten yeni bir eylem/kontrol kalıbı için yeni step tanımlamaktır.
+Projenin kuralı nettir: hazır (generic) step kütüphanesi kullanılmalı, gerektiğinde yeni step yazılabilir, ama **kopya (duplicate) step tanımları kabul edilmez**. `'{string} elementine tıklanır'` zaten "bir elemente tıkla" işini karşılıyorken aynı işi yapan `'{string} elementine basılır'` eklemek klasik bir DRY (Don't Repeat Yourself) ihlalidir: artık iki step aynı davranışı bağımsız olarak taşır, biri değişirse diğeri unutulabilir, yeni bir senaryo yazan kişi hangisini kullanacağını bilemez. Doğru yaklaşım, önce mevcut step kütüphanesinde karşılığı olup olmadığını kontrol etmek, yalnızca gerçekten yeni bir eylem/kontrol kalıbı için yeni step tanımlamaktır.
 
 # step-4 | Orta
 ## Soru
@@ -200,7 +200,7 @@ Cucumber, `{string}` parametresiyle yalnızca çoğul kontrol step'lerinin yazı
 ## Doğru
 A
 ## Açıklama
-"Metin görünmüyor" iddiasını yalnızca ilk eşleşen elementin gizli olduğuna bakarak doğrulamak yanıltıcı olabilir: sayfada aynı metni taşıyan, DOM'da daha aşağıda ama **görünür** ikinci bir kopya varsa, yalnız ilk elemana bakan bir kontrol bunu gözden kaçırır ve test yanlışlıkla geçer. Bu step bunun yerine `getByText(text, { exact: false }).filter({ visible: true })` ile **tüm görünür eşleşmeleri** toplar ve sayının 0 olduğunu (`toHaveCount(0)`) doğrular — yani "hiçbir görünür kopya kalmadı" iddiasını tam olarak karşılar. Bu, generic step tasarlarken bile alan bilgisinin (burada: DOM'un birden fazla eşleşme barındırabileceği gerçeği) göz ardı edilmemesi gerektiğinin bir örneğidir.
+"Metin görünmüyor" iddiasını yalnızca ilk eşleşen elementin gizli olduğuna bakarak doğrulamak yanıltıcı olabilir: sayfada aynı metni taşıyan, DOM'da daha aşağıda ama **görünür** ikinci bir kopya varsa, yalnız ilk elemana bakan bir kontrol bunu gözden kaçırır ve test yanlışlıkla geçer. Bu step bunun yerine `getByText(text, { exact: false }).filter({ visible: true })` ile **tüm görünür eşleşmeleri** toplar ve sayının 0 olduğunu (`toHaveCount(0)`) doğrular. Yani "hiçbir görünür kopya kalmadı" iddiasını tam olarak karşılar. Bu, generic step tasarlarken bile alan bilgisinin (burada: DOM'un birden fazla eşleşme barındırabileceği gerçeği) göz ardı edilmemesi gerektiğinin bir örneğidir.
 
 # step-5 | Orta
 ## Soru
@@ -236,8 +236,8 @@ Element registry'nin, bulunamayan isim için CSS seçiciyi otomatik olarak DOM'd
 🤖 `resolveElement` otomatik keşif yapmaz; yalnızca elle tanımlanmış `elements` sözlüğünde arama yapar.
 ## D
 Yanlış yazılmış veya kayıtlı olmayan bir element adının sessizce geçmesini engeller; mesaj geçerli isimleri de listeler
-🤖 Doğru: hatanın erken ve açıklayıcı olması, senaryo yazan kişinin doğru element adını bulmasını kolaylaştırır — mesaja tanımlı tüm element isimleri eklenir.
+🤖 Doğru: hatanın erken ve açıklayıcı olması, senaryo yazan kişinin doğru element adını bulmasını kolaylaştırır; mesaja tanımlı tüm element isimleri eklenir.
 ## Doğru
 D
 ## Açıklama
-`resolveElement(name)`, `elements` sözlüğünde ismi bulamazsa `` `"${name}" element kaydı bulunamadı. Tanımlı elementler: ${Object.keys(elements).join(', ')}` `` mesajıyla hata fırlatır. Bu, generic step yaklaşımının en kırılgan noktasını — serbest metin parametresiyle çalışmak — güvenli hale getirir: bir senaryo yazarı "e-posta alanı" yerine yanlışlıkla "eposta alani" yazarsa, test sessizce yanlış bir elemente bakmaz veya anlaşılmaz bir Playwright hatası vermez; anında "bu isim tanımlı değil, işte tanımlı olanlar" der. Bu, generic step kütüphanesinin büyüdükçe de güvenilir kalmasını sağlayan küçük ama önemli bir tasarım detayıdır.
+`resolveElement(name)`, `elements` sözlüğünde ismi bulamazsa `` `"${name}" element kaydı bulunamadı. Tanımlı elementler: ${Object.keys(elements).join(', ')}` `` mesajıyla hata fırlatır. Bu, generic step yaklaşımının en kırılgan noktasını (serbest metin parametresiyle çalışmayı) güvenli hâle getirir: bir senaryo yazarı "e-posta alanı" yerine yanlışlıkla "eposta alani" yazarsa, test sessizce yanlış bir elemente bakmaz veya anlaşılmaz bir Playwright hatası vermez; anında "bu isim tanımlı değil, işte tanımlı olanlar" der. Bu, generic step kütüphanesinin büyüdükçe de güvenilir kalmasını sağlayan küçük ama önemli bir tasarım detayıdır.

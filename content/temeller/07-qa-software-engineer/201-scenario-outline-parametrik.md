@@ -14,13 +14,13 @@ etiketler: 8
 
 Şablonun altındaki **Örnekler (Examples)** tablosunun her satırı, o şablondan üretilen **bağımsız bir senaryo örneğidir**. Her satırın kendi adı, kendi sonucu ve kendi raporu vardır.
 
-Bu projede vaka çalışmasının (case study) zorunlu negatif giriş senaryoları bu yapıyla yazılmıştır. *Hatalı şifre*, *eksik haneli telefon* ve *boş telefon* durumlarının adım dizileri birebir aynıdır; bu yüzden tek bir `Senaryo taslağı` altında toplanmışlardır. E-posta ile ilgili iki negatif durum farklı adımlar içerdiği için ayrı `Senaryo:` blokları olarak bırakılmıştır.
+Örnek test projesinde, gereksinimlerin istediği negatif giriş senaryoları bu yapıyla yazılmıştır. *Hatalı şifre*, *eksik haneli telefon* ve *boş telefon* durumlarının adım dizileri birebir aynıdır; bu yüzden tek bir `Senaryo taslağı` altında toplanmışlardır. E-posta ile ilgili iki negatif durum farklı adımlar içerdiği için ayrı `Senaryo:` blokları olarak bırakılmıştır.
 
 Buradaki parametrik veri tasarımı salt bir sözdizimi alıştırması değildir. Testler **gerçek bir hesaba karşı** koştuğu için hesabın kilitlenme riskiyle de hesaplaşmak gerekmiştir.
 
 ### Temel kavramlar
 
-- **`Senaryo taslağı` + `<placeholder>`.** Adım metninde açılı ayraç içinde yazılmış (`<kullanıcı>`) bir isim geçer; bu isim, Examples tablosundaki aynı isimli sütundan değer alır. Aynı taslak, tablo kaç satırsa o kadar kez — her seferinde farklı değerlerle — çalıştırılır.
+- **`Senaryo taslağı` + `<placeholder>`.** Adım metninde açılı ayraç içinde yazılmış (`<kullanıcı>`) bir isim geçer; bu isim, Examples tablosundaki aynı isimli sütundan değer alır. Aynı taslak, tablo kaç satırsa o kadar kez, her seferinde farklı değerlerle çalıştırılır.
 - **`Örnekler:` tablosu.** İlk satır sütun başlıklarıdır (`kullanıcı`, `hata mesajı`). Sonraki her satır bağımsız bir test örneğidir. Bir satır başarısız olursa diğerleri etkilenmez; her biri ayrı ayrı raporlanır. Java dünyasındaki `@ParameterizedTest` ile aynı fikirdir.
 - **Aynı isimli senaryoları ayırt etme sorunu.** Bir şablonun tüm örnek satırları **aynı senaryo adını** paylaşır, çünkü hepsi aynı `Senaryo taslağı:` başlığından türer. Raporda "Hatalı bilgilerle giriş denemesi engellenir" satırı üç kez görünür. Hangi satırın hangi durumu test ettiği isimden anlaşılmaz.
 - **Çözüm: ilk adımı isme eklemek.** Bu projedeki `readable-formatter.js` dosyası bu sorunu çözer. Aynı isimli pickle varsa senaryo adının sonuna ilk adımın metnini ekler. (Pickle, Cucumber'ın koşturduğu somut senaryo örneğidir.) Çıktı şöyle olur: `"Hatalı bilgilerle giriş denemesi engellenir → hatalı şifre kullanıcısı ile giriş denenir"`. Böylece üç satır birbirinden ayrılır.
@@ -105,16 +105,16 @@ Bu durum, gerçek bir hesaba karşı koşan bir otomasyon için doğrudan riskti
 </svg>
 ```
 
-Buradaki ders şudur: parametrik tablonun her satırı eşit maliyetli değildir. Tabloya yeni bir satır eklemek görünüşte bedavadır. Ama satırın arkasındaki gerçek sistem davranışı — burada deneme sayacı — farklı satırlara farklı riskler yükler.
+Buradaki ders şudur: parametrik tablonun her satırı eşit maliyetli değildir. Tabloya yeni bir satır eklemek görünüşte bedavadır. Ama satırın arkasındaki gerçek sistem davranışı (burada deneme sayacı) farklı satırlara farklı riskler yükler.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Scenario Outline + Examples ne zaman kullanılır, `<placeholder>` nasıl çalışır?"** Beklenen: aynı adım dizisi farklı veri kümeleriyle tekrarlanacaksa kullanılır; adımdaki `<isim>` Examples tablosundaki aynı başlıklı sütundan değer alır, her satır bağımsız bir senaryo örneği üretir.
-- **"Raporda üç satır aynı isimle görünüyor, bunu nasıl çözdün?"** Beklenen: `readable-formatter.js`'teki `describe()` metodu, aynı isimli pickle'lar varsa senaryo adının sonuna ilk adımın metnini ekleyerek satırları ayırt edilebilir hale getiriyor.
-- **"Neden Examples tablosunda 'hatalı şifre' yalnızca bir kez var, birden çok yanlış şifre varyasyonu eklemedin mi?"** Beklenen: site hatalı şifre denemelerini sayıyor ve hesabı kilitleyebiliyor; gerçek hesaba karşı test edildiği için deneme sayısı bilinçli olarak sınırlı tutuluyor.
-- **"Bütün negatif durumlar gerçek hesaba mı gidiyor?"** Beklenen: hayır. Yalnızca "hatalı şifre" satırı hesaba başarısız bir şifre denemesi gönderir. Diğer iki satırda akış telefon biçim kontrolünde takılır. `fixtures/users.js` dosyasında `password` tanımlı olmadığı için `submitPassword` hiç çağrılmaz ve deneme sayacı artmaz.
-- **"Scenario Outline'ın parametrik testten (ör. JUnit `@ParameterizedTest`) farkı ne?"** Beklenen: kavramsal olarak aynı fikir — her satır bağımsız örnek, biri kalsa diğerleri koşar — ama Gherkin'de bu, iş dilinde okunabilir bir tabloya (Examples) karşılık gelir; teknik parametre listesine değil.
-- **"Examples tablosuna yeni bir negatif durum eklemek her zaman 'bedava' mı?"** Beklenen: hayır; yeni satırın arkasındaki gerçek sistem davranışı (ör. bir sayaç, bir kilitlenme eşiği) farklı maliyet/risk taşıyabilir — veri tasarımı bu riski hesaba katmalı.
+- **Scenario Outline ne zaman kullanılır, `<placeholder>` nasıl çalışır?** Aynı adım dizisi farklı veri kümeleriyle tekrarlanacaksa kullanılır. Adımdaki `<isim>`, Examples tablosundaki aynı başlıklı sütundan değer alır; her satır bağımsız bir senaryo örneği üretir.
+- **Raporda üç satırın aynı isimle görünmesi:** `readable-formatter.js` içindeki `describe()` metodu, aynı isimli pickle'lar varsa senaryo adının sonuna ilk adımın metnini ekler ve satırları ayırt edilebilir hale getirir.
+- **Tabloda "hatalı şifre" neden yalnızca bir kez var?** Site hatalı şifre denemelerini sayıyor ve hesabı kilitleyebiliyor. Testler gerçek hesaba karşı koştuğu için deneme sayısı bilinçli olarak sınırlı tutuluyor.
+- **Bütün negatif durumlar gerçek hesaba gitmez.** Yalnızca "hatalı şifre" satırı hesaba başarısız bir şifre denemesi gönderir. Diğer iki satırda akış telefon biçim kontrolünde takılır. `fixtures/users.js` dosyasında `password` tanımlı olmadığı için `submitPassword` hiç çağrılmaz ve deneme sayacı artmaz.
+- **Scenario Outline ile JUnit `@ParameterizedTest` arasındaki fark:** kavramsal olarak aynı fikirdir (her satır bağımsız örnektir, biri kalsa diğerleri koşar). Ama Gherkin'de bu yapı, teknik bir parametre listesine değil, iş dilinde okunabilir bir tabloya (Examples) karşılık gelir.
+- **Examples tablosuna yeni satır eklemek her zaman "bedava" değildir.** Yeni satırın arkasındaki gerçek sistem davranışı (ör. bir sayaç, bir kilitlenme eşiği) farklı maliyet ve risk taşıyabilir; veri tasarımı bu riski hesaba katmalı.
 
 ### Tek cümlede
 
@@ -124,21 +124,21 @@ Parametrik senaryo şablonu, tek bir adım dizisini yer tutucular üzerinden ço
 ## Soru
 `login_negative.feature` dosyasındaki `Senaryo taslağı: Hatalı bilgilerle giriş denemesi engellenir` birden fazla satırlık bir `Örnekler:` tablosuyla birlikte tanımlı. Cucumber bu yapıyı çalıştırdığında ortaya kaç bağımsız senaryo örneği (pickle) çıkar?
 ## A
-Bir — tüm satırlar tek bir senaryo içinde sırayla değerlendirilir, ortak bir sonuç üretir
+Bir: tüm satırlar tek bir senaryo içinde sırayla değerlendirilir, ortak bir sonuç üretir
 🤖 Scenario Outline böyle çalışmaz; her Examples satırı ayrı, bağımsız bir senaryo örneği üretir.
 ## B
-Üç — Examples tablosundaki her satır, taslaktan türeyen bağımsız bir senaryo örneğidir
+Üç: Examples tablosundaki her satır, taslaktan türeyen bağımsız bir senaryo örneğidir
 🤖 Doğru: taslak + üç satırlık tablo, her biri kendi adımları/sonucuyla koşan üç ayrı pickle üretir.
 ## C
-Dört — taslağın kendisi de ayrı bir senaryo olarak koşulur, tablo satırlarına ek olarak
+Dört: taslağın kendisi de ayrı bir senaryo olarak koşulur, tablo satırlarına ek olarak
 🤖 Taslağın kendisi bağımsız koşulmaz; yalnızca Examples satırları somut senaryo üretir.
 ## D
-Sıfır — `Senaryo taslağı` yalnız dokümantasyon amaçlıdır, gerçek koşum için ayrı `Senaryo:` bloğu gerekir
+Sıfır: `Senaryo taslağı` yalnız dokümantasyon amaçlıdır, gerçek koşum için ayrı `Senaryo:` bloğu gerekir
 🤖 `Senaryo taslağı` dokümantasyon değildir; Examples tablosuyla birleşip gerçekten koşulan senaryolar üretir.
 ## Doğru
 B
 ## Açıklama
-Scenario Outline (Senaryo taslağı), `<placeholder>` içeren bir adım şablonudur; kendi başına koşulmaz. Altındaki `Örnekler:` tablosunun her veri satırı, şablondaki yer tutucuları o satırın değerleriyle doldurup **bağımsız bir senaryo örneği (pickle)** üretir. Bu projedeki tabloda üç satır (hatalı şifre, eksik haneli telefon, boş telefon) olduğu için üç ayrı senaryo koşulur; her biri kendi adımlarını çalıştırır, kendi sonucunu (geçti/kaldı) üretir ve raporda ayrı bir satır olarak görünür — biri başarısız olsa diğer ikisi etkilenmez.
+Scenario Outline (Senaryo taslağı), `<placeholder>` içeren bir adım şablonudur; kendi başına koşulmaz. Altındaki `Örnekler:` tablosunun her veri satırı, şablondaki yer tutucuları o satırın değerleriyle doldurup **bağımsız bir senaryo örneği (pickle)** üretir. Bu projedeki tabloda üç satır (hatalı şifre, eksik haneli telefon, boş telefon) olduğu için üç ayrı senaryo koşulur; her biri kendi adımlarını çalıştırır, kendi sonucunu (geçti/kaldı) üretir ve raporda ayrı bir satır olarak görünür. Biri başarısız olsa diğer ikisi etkilenmez.
 
 # outline-2 | Orta
 ## Soru
@@ -158,7 +158,7 @@ Her satır ayrı bir `.feature` dosyasına bölünerek dosya adı üzerinden ayr
 ## Doğru
 C
 ## Açıklama
-`readable-formatter.js` içindeki `describe(pickle)` metodu, çalışma zamanında tüm pickle'ları tarar; aynı isme sahip birden fazla pickle varsa (`duplicated` true), senaryo adının sonuna o pickle'ın **ilk adımının metnini** ("hatalı şifre kullanıcısı ile giriş denenir" gibi, çünkü `<kullanıcı>` yerine gerçek değer geçmiştir) `→` işaretiyle ekler. Böylece konsol çıktısında ve olay akışında üç satır `"...engellenir → hatalı şifre..."`, `"...engellenir → eksik haneli telefon..."` gibi ayırt edilebilir hale gelir — tabloya elle bir isim sütunu eklemeye gerek kalmaz, çünkü ilk adım zaten doğal bir ayraçtır.
+`readable-formatter.js` içindeki `describe(pickle)` metodu, çalışma zamanında tüm pickle'ları tarar; aynı isme sahip birden fazla pickle varsa (`duplicated` true), senaryo adının sonuna o pickle'ın **ilk adımının metnini** ("hatalı şifre kullanıcısı ile giriş denenir" gibi, çünkü `<kullanıcı>` yerine gerçek değer geçmiştir) `→` işaretiyle ekler. Böylece konsol çıktısında ve olay akışında üç satır `"...engellenir → hatalı şifre..."`, `"...engellenir → eksik haneli telefon..."` gibi ayırt edilebilir hale gelir. Tabloya elle bir isim sütunu eklemeye gerek kalmaz, çünkü ilk adım zaten doğal bir ayraçtır.
 
 # outline-3 | Orta
 ## Soru
@@ -174,18 +174,18 @@ Playwright, aynı test dosyasında birden fazla başarısız login denemesini te
 🤖 Playwright'ın böyle bir kısıtlaması yoktur; sorun teknik değil, test edilen gerçek hesabın durumudur.
 ## D
 Testler gerçek bir hesaba karşı koşuyor; her ek "hatalı şifre" satırı hesaba bir başarısız deneme daha gönderirdi
-🤖 Doğru: deneme sayacı gerçek, tekrar eden yanlış şifre denemeleri hesabı kilitleme eşiğine yaklaştırır — veri tasarımı bu riski azaltmak için bilinçli olarak tek satırla sınırlanmış.
+🤖 Doğru: deneme sayacı gerçektir, tekrar eden yanlış şifre denemeleri hesabı kilitleme eşiğine yaklaştırır. Veri tasarımı bu riski azaltmak için bilinçli olarak tek satırla sınırlanmış.
 ## Doğru
 D
 ## Açıklama
-Bu proje, negatif senaryoları **gerçek** bir hesaba karşı test eder; sahte/mock bir kimlik doğrulama katmanı yoktur. Site arka planda başarısız şifre denemelerini sayar ve kullanıcıya "Kalan deneme hakkınız: 4" gibi bir uyarı gösterir; belli bir eşikten sonra hesap kilitlenir. Examples tablosuna "hatalı şifre" için birden fazla varyasyon eklemek, her test koşusunda hesaba ek başarısız denemeler göndermek anlamına gelirdi — bu, testin kendisinin hesabı kilitleyip sonraki tüm testleri (ve gerçek kullanıcıyı) etkileme riski taşırdı. Bu yüzden tasarım bilinçli olarak tek bir "hatalı şifre" satırıyla sınırlanmış; diğer negatif durumlar ise hesaba hiç dokunmayan bir yolla (format doğrulaması) test edilerek sınırsız tekrarlanabilir kalmıştır.
+Bu proje, negatif senaryoları **gerçek** bir hesaba karşı test eder; sahte/mock bir kimlik doğrulama katmanı yoktur. Site arka planda başarısız şifre denemelerini sayar ve kullanıcıya "Kalan deneme hakkınız: 4" gibi bir uyarı gösterir; belli bir eşikten sonra hesap kilitlenir. Examples tablosuna "hatalı şifre" için birden fazla varyasyon eklemek, her test koşusunda hesaba ek başarısız denemeler göndermek anlamına gelirdi. Bu da testin kendisinin hesabı kilitleyip sonraki tüm testleri (ve gerçek kullanıcıyı) etkileme riski taşırdı. Bu yüzden tasarım bilinçli olarak tek bir "hatalı şifre" satırıyla sınırlanmış; diğer negatif durumlar ise hesaba hiç dokunmayan bir yolla (format doğrulaması) test edilerek sınırsız tekrarlanabilir kalmıştır.
 
 # outline-4 | Orta
 ## Soru
 Aynı `Senaryo taslağı`'ndaki "eksik haneli telefon" ve "boş telefon" satırları, "hatalı şifre" satırının aksine sınırsız sayıda tekrar koşulabilir. Bu farkın temel nedeni nedir?
 ## A
 Bu iki durumda akış telefon format kontrolünde takılıp şifre adımına hiç ulaşmaz; hesabın deneme sayacı artmaz
-🤖 Doğru: `fixtures/users.js`'te bu iki kullanıcı için `password` alanı yoktur, bu yüzden `auth.steps.js`'teki `if (user.password !== undefined)` koşulu sağlanmaz ve `submitPassword` hiç çağrılmaz — akış şifre adımına hiç ulaşmaz, deneme sayacı artmaz.
+🤖 Doğru: `fixtures/users.js`'te bu iki kullanıcı için `password` alanı yoktur, bu yüzden `auth.steps.js`'teki `if (user.password !== undefined)` koşulu sağlanmaz ve `submitPassword` hiç çağrılmaz; akış şifre adımına hiç ulaşmaz, deneme sayacı artmaz.
 ## B
 Bu iki durum ayrı bir test ortamında (staging) koşulduğu için gerçek hesap hiç devreye girmez
 🤖 Proje tek bir test ortamı kullanır; ayrım staging/production değil, doğrulamanın nerede durduğudur.
@@ -198,7 +198,7 @@ Bu iki durum farklı bir tarayıcı bağlamında (incognito) çalıştığı iç
 ## Doğru
 A
 ## Açıklama
-"Eksik haneli telefon" ve "boş telefon" durumlarında beklenen hata mesajı `"Lütfen 10 haneli olan geçerli bir telefon numarası giriniz"`dir — bu, kimlik doğrulama sonucu değil, telefon **format** kontrolünün ürettiği bir mesajdır. Akış şifre adımına hiç ulaşmaz: `fixtures/users.js`'te bu iki kullanıcı için `password` alanı yoktur, bu yüzden `auth.steps.js`'teki `if (user.password !== undefined)` koşulu sağlanmaz ve `submitPassword` hiç çağrılmaz. Sonuç: hesaba **başarısız şifre denemesi** gitmez, deneme sayacı artmaz — bu iki satır istenildiği kadar tekrar koşulabilir. "Hatalı şifre" satırı ise gerçek telefon numarasıyla şifre adımına kadar ilerler ve gerçek bir başarısız deneme olarak sayılır.
+"Eksik haneli telefon" ve "boş telefon" durumlarında beklenen hata mesajı `"Lütfen 10 haneli olan geçerli bir telefon numarası giriniz"`dir. Bu, kimlik doğrulama sonucu değil, telefon **format** kontrolünün ürettiği bir mesajdır. Akış şifre adımına hiç ulaşmaz: `fixtures/users.js`'te bu iki kullanıcı için `password` alanı yoktur, bu yüzden `auth.steps.js`'teki `if (user.password !== undefined)` koşulu sağlanmaz ve `submitPassword` hiç çağrılmaz. Sonuç: hesaba **başarısız şifre denemesi** gitmez, deneme sayacı artmaz; bu iki satır istenildiği kadar tekrar koşulabilir. "Hatalı şifre" satırı ise gerçek telefon numarasıyla şifre adımına kadar ilerler ve gerçek bir başarısız deneme olarak sayılır.
 
 # outline-5 | Orta
 ## Soru
@@ -238,4 +238,4 @@ Gherkin'de bir `.feature` dosyasında yalnızca bir tane `Senaryo taslağı` blo
 ## Doğru
 D
 ## Açıklama
-Scenario Outline'ı anlamlı kılan şey, adım dizisinin **birebir aynı kalıp yalnızca verinin değişmesidir**. "Hatalı şifre", "eksik haneli telefon" ve "boş telefon" durumlarının üçü de aynı üç adımı izler: giriş dene, hata mesajını kontrol et, misafir durumunu doğrula — yalnızca kullanıcı ve beklenen mesaj değişir. "Kayıtlı olmayan e-posta" senaryosu ise farklı bir akış izler (e-posta sekmesine tıklanır, kayıt formunun açıldığı doğrulanır — hata mesajı değil), "geçersiz formatlı e-posta" senaryosu da kendi özel adımlarını içerir. Bu adımları zorla ortak bir Scenario Outline'a sıkıştırmak, `<placeholder>`'ları gereksiz yere karmaşıklaştırır ve okunabilirliği azaltırdı; bu yüzden yalnızca gerçekten aynı adım dizisini paylaşan durumlar taslağa alınmış, farklı akışlar ayrı `Senaryo:` blokları olarak bırakılmıştır.
+Scenario Outline'ı anlamlı kılan şey, adım dizisinin **birebir aynı kalıp yalnızca verinin değişmesidir**. "Hatalı şifre", "eksik haneli telefon" ve "boş telefon" durumlarının üçü de aynı üç adımı izler: giriş dene, hata mesajını kontrol et, misafir durumunu doğrula. Yalnızca kullanıcı ve beklenen mesaj değişir. "Kayıtlı olmayan e-posta" senaryosu ise farklı bir akış izler (e-posta sekmesine tıklanır, hata mesajı değil, kayıt formunun açıldığı doğrulanır), "geçersiz formatlı e-posta" senaryosu da kendi özel adımlarını içerir. Bu adımları zorla ortak bir Scenario Outline'a sıkıştırmak, `<placeholder>`'ları gereksiz yere karmaşıklaştırır ve okunabilirliği azaltırdı; bu yüzden yalnızca gerçekten aynı adım dizisini paylaşan durumlar taslağa alınmış, farklı akışlar ayrı `Senaryo:` blokları olarak bırakılmıştır.

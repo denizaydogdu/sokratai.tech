@@ -10,9 +10,9 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Vaka çalışmasının (case study) raporlama için koştuğu iki şart nettir. Birincisi: senaryolar anlamlı etiketlerle gruplanacak, senaryo öncesi ve sonrası çalışan kancalar kullanılacak, başarısız senaryolarda ekran görüntüsü otomatik olarak rapora eklenecek. İkincisi: Allure raporu adım açıklamalarını, ortam bilgisini ve hata anındaki ekran görüntüsünü içerecek.
+Bu konuda örnek aldığımız test projesinin raporlama için koyduğu iki şart nettir. Birincisi: senaryolar anlamlı etiketlerle gruplanacak, senaryo öncesi ve sonrası çalışan kancalar kullanılacak, başarısız senaryolarda ekran görüntüsü otomatik olarak rapora eklenecek. İkincisi: Allure raporu adım açıklamalarını, ortam bilgisini ve hata anındaki ekran görüntüsünü içerecek.
 
-Bu bir "güzel görünsün" isteği değildir. Mülakatı yapan kişinin önüne açacağı asıl kanıt katmanı budur. Bir testin "geçti" demesi yetmez. Test, **neden** geçtiğini, hangi ortamda koştuğunu ve kaldıysa nereden kaldığını gösteren bir iz bırakmalıdır.
+Bu bir "güzel görünsün" isteği değildir. Testin sonucunu inceleyen kişinin önüne açacağı asıl kanıt katmanı budur. Bir testin "geçti" demesi yetmez. Test, **neden** geçtiğini, hangi ortamda koştuğunu ve kaldıysa nereden kaldığını gösteren bir iz bırakmalıdır.
 
 Bu konuda üç şey birbirine geçer. **Etiketler (tag)** hangi senaryonun hangi alt kümeye ait olduğunu söyler. **Kancalar (hooks)** her senaryodan önce ve sonra neyin otomatik olacağını belirler. **Allure** ise bunların hepsini okunur bir rapora dönüştürür. Üçü tek başına anlamsızdır; birlikte "test koştu, kanıtı burada" cümlesini kurar.
 
@@ -114,14 +114,14 @@ Bir de video politikası var. Video varsayılan olarak **kapalıdır**, çünkü
 
 Pratik kural şu: etiketler **hangi alt kümenin koşacağını** çözer. Kancalar **hangi çıktının ne zaman toplanacağını ve bağlamın nasıl güvenle kapatılacağını** çözer. Allure ise **bunların hepsini nasıl okunur hâle getireceğini** çözer.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Rapor hiç üretilmiyordu, hata da vermiyordu. Sebebi neydi?"** Beklenen: cucumber-js tek formatter'ı stdout'a bağlar, ikinci formatter (Allure) sessizce düşüyordu; çözüm çıktısını bir dosyaya yönlendirmek.
-- **"Ekran görüntüleri neden rapora bağlanmıyordu?"** Beklenen: `allure-js-commons`'ın kendi attach fonksiyonu yerine Cucumber'ın `this.attach`'ına geçmek gerekti; `allure-cucumberjs` yalnız bu köprüyü dinliyor.
-- **"After hook'unda try/finally neden zorunlu?"** Beklenen: `screenshot()` sayfa çökmüşse hata fırlatabilir; `finally` olmadan `closeBrowser()` hiç çağrılmaz, context worker boyunca açık kalır.
-- **"Video neden varsayılan kapalı?"** Beklenen: koşum süresi + disk maliyeti; `VIDEO=true` ile bile yalnız başarısızların kaydı saklanır.
-- **"@auth, @negative, @regression gibi tag'lar neden aynı senaryoya birden fazla veriliyor?"** Beklenen: alt küme koşumları (`npm run test:smoke` vb.) tag ifadesiyle filtrelenir; bir senaryo birden çok alt kümeye ait olabilir.
-- **"`environment.properties` ne işe yarıyor?"** Beklenen: raporun hangi ortamda (baseUrl, headless, locale, Node sürümü) koştuğunu gösterir; `BeforeAll`'da bir kez yazılır.
+- **Rapor hiç üretilmiyor, hata da vermiyorsa sebep ne olabilir?** cucumber-js tek formatter'ı stdout'a bağlar; ikinci formatter (Allure) sessizce düşüyordu. Çözüm, Allure'un çıktısını bir dosyaya yönlendirmektir.
+- **Ekran görüntüleri neden rapora bağlanmıyordu?** `allure-js-commons`'ın kendi attach fonksiyonu yerine Cucumber'ın `this.attach`'ına geçmek gerekti; `allure-cucumberjs` yalnız bu köprüyü dinliyor.
+- **`After` hook'unda try/finally neden zorunlu?** `screenshot()` sayfa çökmüşse hata fırlatabilir; `finally` olmadan `closeBrowser()` hiç çağrılmaz, context worker boyunca açık kalır.
+- **Video neden varsayılan olarak kapalı?** Koşum süresi ve disk maliyeti yüzünden; `VIDEO=true` ile bile yalnız başarısızların kaydı saklanır.
+- **`@auth`, `@negative`, `@regression` gibi tag'lar neden aynı senaryoya birlikte veriliyor?** Alt küme koşumları (`npm run test:smoke` vb.) tag ifadesiyle filtrelenir; bir senaryo birden çok alt kümeye ait olabilir. Sık karıştırılan nokta: tag'lar ayrık kutular değil, kesişen kümelerdir.
+- **`environment.properties` ne işe yarıyor?** Raporun hangi ortamda (baseUrl, headless, locale, Node sürümü) koştuğunu gösterir; `BeforeAll`'da bir kez yazılır.
 
 ### Tek cümlede
 
@@ -129,7 +129,7 @@ Allure, kancalar ve etiketler birlikte bir hesap verebilirlik katmanı kurar. Bu
 
 # allure-1 | Orta
 ## Soru
-Case study zorunlu kılıyor: senaryolar anlamlı tag'larla gruplanmalı. Projede `login_negative` senaryosu `@auth @negative @regression`, `cart_persistence` senaryosu `@cart @auth @regression` taşıyor — yani bir senaryo birden fazla tag alabiliyor. Bu çoklu-tag yaklaşımının pratik faydası nedir?
+Projenin kuralı şu: senaryolar anlamlı tag'larla gruplanmalı. Projede `login_negative` senaryosu `@auth @negative @regression`, `cart_persistence` senaryosu `@cart @auth @regression` taşıyor; yani bir senaryo birden fazla tag alabiliyor. Bu çoklu-tag yaklaşımının pratik faydası nedir?
 ## A
 Bir senaryo birden fazla alt küme koşumunun parçası olabilir; tag'lar ayrık kategoriler değil, kesişen kümelerdir
 🤖 Doğru: tag ifadeleri filtre görevi görür, aynı senaryo hem `@negative` hem `@regression` koşumuna dahil olabilir.
@@ -155,7 +155,7 @@ Tag ifadeleri (`npm run test:smoke` → `--tags @smoke`, `test:regression` → `
 🤖 `finally` performans için değil; senkron/asenkron ayrımı burada belirleyici değil.
 ## B
 Artefakt toplama hata fırlatabilir; `finally` olmadan context hiç kapanmaz, worker boyunca açık kalır
-🤖 Doğru: REVIEW.md'de bulunup düzeltilen gerçek bir hata — `finally` olmadan artefakt toplama hatası context sızıntısına yol açıyordu.
+🤖 Doğru: REVIEW.md'de bulunup düzeltilen gerçek bir hata; `finally` olmadan artefakt toplama hatası context sızıntısına yol açıyordu.
 ## C
 Trace dosyasının diske yazılmasını hızlandırmak için `finally` bloğu kullanılır
 🤖 Trace yazımı `finally`'den önce tamamlanır; `finally`'nin amacı yazım hızı değil.
@@ -165,7 +165,7 @@ Trace dosyasının diske yazılmasını hızlandırmak için `finally` bloğu ku
 ## Doğru
 B
 ## Açıklama
-`After` hook'unda artefakt toplama sırasında hata çıkabilir — sayfa zaten çökmüşse `screenshot()` fırlatır, `tracing.stop()` de diske yazarken hata verebilir. Ekran görüntüsü kendi `try/catch`'i içindedir; trace bloğunun `finally`'si ise `closeBrowser()`'ı garantiler. `finally` olmasaydı, trace tarafındaki bir hata `closeBrowser()` çağrısını hiç yapmadan hook'u sonlandırır, context açık kalır ve worker'ın kalan koşumu boyunca kaynak sızdırırdı. Bu, projenin gerçek gözden geçirmesinde bulunup düzeltilen bir hatadır — kozmetik bir tercih değil, somut bir kaynak sızıntısı düzeltmesidir. Performans (A, C) veya `AfterAll`'a özgü olma (D) bu tasarımın gerekçesi değildir.
+`After` hook'unda artefakt toplama sırasında hata çıkabilir: sayfa zaten çökmüşse `screenshot()` fırlatır, `tracing.stop()` de diske yazarken hata verebilir. Ekran görüntüsü kendi `try/catch`'i içindedir; trace bloğunun `finally`'si ise `closeBrowser()`'ı garantiler. `finally` olmasaydı, trace tarafındaki bir hata `closeBrowser()` çağrısını hiç yapmadan hook'u sonlandırır, context açık kalır ve worker'ın kalan koşumu boyunca kaynak sızdırırdı. Bu, projenin gerçek gözden geçirmesinde bulunup düzeltilen bir hatadır; kozmetik bir tercih değil, somut bir kaynak sızıntısı düzeltmesidir. Performans (A, C) veya `AfterAll`'a özgü olma (D) bu tasarımın gerekçesi değildir.
 
 # allure-3 | Orta
 ## Soru
@@ -185,7 +185,7 @@ Testler iki worker ile paralel koştuğu için ikisi de aynı `allure-results` d
 ## Doğru
 C
 ## Açıklama
-cucumber-js, birden fazla formatter tanımlandığında bunların yalnızca **birini** stdout'a bağlar; fazlası sessizce elenir — hata fırlatmaz, uyarı da vermez. Bu projede elenen formatter Allure'unkiydi, bu yüzden koşum normal görünüyor ama `allure-results/` altında hiçbir JSON oluşmuyordu. Çözüm, Allure'un kullanılmayan akış çıktısını ayrı bir dosyaya yönlendirmekti; konsol ilerlemesi (readable-formatter) stdout'ta kaldı. `.gitignore` (A) yalnızca versiyon kontrolünü etkiler, Allure CLI kurulumu (B) rapor *üretim* adımıyla ilgilidir (sorun kaynak veri eksikliğiydi), paralel çakışma (D) ise worker'ların ayrı dosyalara yazmasından dolayı burada gerçekleşmiyordu.
+cucumber-js, birden fazla formatter tanımlandığında bunların yalnızca **birini** stdout'a bağlar; fazlası sessizce elenir: hata fırlatmaz, uyarı da vermez. Bu projede elenen formatter Allure'unkiydi, bu yüzden koşum normal görünüyor ama `allure-results/` altında hiçbir JSON oluşmuyordu. Çözüm, Allure'un kullanılmayan akış çıktısını ayrı bir dosyaya yönlendirmekti; konsol ilerlemesi (readable-formatter) stdout'ta kaldı. `.gitignore` (A) yalnızca versiyon kontrolünü etkiler, Allure CLI kurulumu (B) rapor *üretim* adımıyla ilgilidir (sorun kaynak veri eksikliğiydi), paralel çakışma (D) ise worker'ların ayrı dosyalara yazmasından dolayı burada gerçekleşmiyordu.
 
 # allure-4 | Orta
 ## Soru
@@ -205,7 +205,7 @@ Ekran görüntüsünü PNG yerine JPEG formatında kaydetmek, Allure'ın PNG des
 ## Doğru
 D
 ## Açıklama
-`allure-cucumberjs` paketi (dosyanın başında `require('allure-cucumberjs')` ile içeri alınıp Allure'un Cucumber runtime köprüsünü kurar) yalnızca Cucumber'ın kendi `this.attach` çağrılarını dinler. İlk denemede `allure-js-commons`'ın kendi attachment fonksiyonu doğrudan çağrılıyordu; bu çağrı Allure JSON'una hiç düşmüyordu çünkü köprünün dinlediği kanal değildi. Çözüm, `this.attach(screenshot, { mediaType: ContentType.PNG, ... })` çağrısına geçmekti — proje kodunda bugünkü hali budur. Görüntü formatı (A, B) veya klasör oluşturma (C) bu sorunun kaynağı değildi.
+`allure-cucumberjs` paketi (dosyanın başında `require('allure-cucumberjs')` ile içeri alınıp Allure'un Cucumber runtime köprüsünü kurar) yalnızca Cucumber'ın kendi `this.attach` çağrılarını dinler. İlk denemede `allure-js-commons`'ın kendi attachment fonksiyonu doğrudan çağrılıyordu; bu çağrı Allure JSON'una hiç düşmüyordu çünkü köprünün dinlediği kanal değildi. Çözüm, `this.attach(screenshot, { mediaType: ContentType.PNG, ... })` çağrısına geçmekti; proje kodunda bugünkü hali budur. Görüntü formatı (A, B) veya klasör oluşturma (C) bu sorunun kaynağı değildi.
 
 # allure-5 | Orta
 ## Soru
@@ -225,7 +225,7 @@ CI ortamı video codec'ini desteklemediği için yalnız yerel koşumlarda video
 ## Doğru
 A
 ## Açıklama
-Video kaydı, koşum süresine ve diske somut bir maliyet ekler; bir kaydın değeri neredeyse yalnızca hata ayıklarken ortaya çıkar. Bu yüzden proje video'yu varsayılan kapalı tutuyor (`VIDEO=true` ile açılıyor) ve açık olsa bile yalnızca başarısız senaryoların kaydını saklıyor — başarılı senaryolarınki koşum sonunda siliniyor. `VIDEO=all` ile demo/hata ayıklama amaçlı her senaryonun kaydı senaryo adıyla tutulabiliyor. Bu kısıtlama Playwright'ın teknik yeteneğinden (B), Allure'un oynatma desteğinden (C) veya CI codec desteğinden (D) değil, bilinçli bir maliyet/fayda kararından kaynaklanır.
+Video kaydı, koşum süresine ve diske somut bir maliyet ekler; bir kaydın değeri neredeyse yalnızca hata ayıklarken ortaya çıkar. Bu yüzden proje video'yu varsayılan kapalı tutuyor (`VIDEO=true` ile açılıyor) ve açık olsa bile yalnızca başarısız senaryoların kaydını saklıyor; başarılı senaryolarınki koşum sonunda siliniyor. `VIDEO=all` ile demo/hata ayıklama amaçlı her senaryonun kaydı senaryo adıyla tutulabiliyor. Bu kısıtlama Playwright'ın teknik yeteneğinden (B), Allure'un oynatma desteğinden (C) veya CI codec desteğinden (D) değil, bilinçli bir maliyet/fayda kararından kaynaklanır.
 
 # allure-6 | Temel
 ## Soru
@@ -245,4 +245,4 @@ Her senaryo sonunda çalışıp o senaryonun ortam değişkenlerini ayrı ayrı 
 ## Doğru
 B
 ## Açıklama
-`writeAllureEnvironment()`, `allure-results/environment.properties` dosyasına `BaseURL`, `Browser`, `Headless`, `Locale`, `Node`, `Platform` satırlarını bir kez yazar. Allure raporu bu dosyayı okuyup "Environment" sekmesinde gösterir — böylece rapora bakan biri hangi ortama, hangi tarayıcıyla, headless mi headed mi koştuğunu görebilir. Fonksiyon `BeforeAll`'da çalıştığı için koşum başına bir kez yeterlidir; senaryo başına tekrarlanmaz (D yanlış). Context temizliği (A) `Before` hook'unun, Allure CLI kurulumu (C) ise `npm run report`'un sorumluluğundadır.
+`writeAllureEnvironment()`, `allure-results/environment.properties` dosyasına `BaseURL`, `Browser`, `Headless`, `Locale`, `Node`, `Platform` satırlarını bir kez yazar. Allure raporu bu dosyayı okuyup "Environment" sekmesinde gösterir. Böylece rapora bakan biri hangi ortama, hangi tarayıcıyla, headless mi headed mi koştuğunu görebilir. Fonksiyon `BeforeAll`'da çalıştığı için koşum başına bir kez yeterlidir; senaryo başına tekrarlanmaz (D yanlış). Context temizliği (A) `Before` hook'unun, Allure CLI kurulumu (C) ise `npm run report`'un sorumluluğundadır.

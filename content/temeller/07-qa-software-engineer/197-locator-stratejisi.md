@@ -14,7 +14,7 @@ Bir uçtan uca (e2e) testin her adımı, sayfadaki bir elementi bulmakla başlar
 
 Seçici, testin en kırılgan noktasıdır. Çünkü sayfanın tasarımı, kullandığı çatı (framework) ve iç yapısı sana haber verilmeden değişebilir. İyi bir seçici stratejisi iki şey sağlar. Birincisi, sayfa görsel olarak değişse bile test kırılmaz. İkincisi, sayfanın iç yapısı değiştiğinde test **doğru yerden** ve **tek bir dosyadan** güncellenir.
 
-Bu projede çözüm şöyle olmuş. E-bebek sitesi bir **SAP Spartacus (Angular)** uygulamasıdır. Anlamlı `id` değerleri ve bileşen sınıfları (class) kararlı olduğu için kırılgan XPath zincirlerine hiç ihtiyaç duyulmamıştır.
+Bu bölümde örnek bir test projesi üzerinden gideceğiz. Projenin test ettiği e-ticaret sitesi bir **SAP Spartacus (Angular)** uygulamasıdır. Anlamlı `id` değerleri ve bileşen sınıfları (class) kararlı olduğu için kırılgan XPath zincirlerine hiç ihtiyaç duyulmamıştır.
 
 Tüm CSS ve rol seçicileri tek dosyada toplanmıştır: `pages/locators.js`. Yalnız birkaç metin sabiti kullanıldığı yerde durur; örneğin `'Ürünler Toplamı'` özet satırı. Böylece bir seçici değiştiğinde güncellenecek yer tektir.
 
@@ -26,7 +26,7 @@ Tüm CSS ve rol seçicileri tek dosyada toplanmıştır: `pages/locators.js`. Ya
 - **Kararlı CSS sınıfı.** `.basket-product-item` veya `.old-price` gibi, bileşenin işlevini yansıtan sınıflar. Bunlar çatı tarafından tutarlı biçimde üretilir. Otomatik üretilmiş sınıflardan ayırt edilmelidir; `ng-tns-c123-4` gibi görünenler makine işidir. O tür sınıflar bir sayaçtan gelir, bileşen tipine göre değişir ve sonraki koşumda farklı olabilir.
 - **XPath zinciri (en son çare).** `//div[3]/ul/li[2]/a` gibi, sayfa ağacındaki **konuma** dayanan seçim. Kırılgandır, çünkü hiçbir anlamsal çapaya bağlı değildir; ne id'ye, ne role, ne kararlı bir sınıfa. Araya bir `<div>` eklenmesi bile zinciri kırar. Bu projede hiç gerekmemiştir. `pages/locators.js` dosyasının başındaki not bunu açıkça yazar: kararlı `id` ve bileşen sınıfları olduğu için XPath zincirine ihtiyaç duyulmadı.
 - **`data-testid` yok.** Bazı projelerde sadece testler için `data-testid` özniteliği eklenir; bu sitede yoktur. Bunun anlamı "site test edilemez" değildir. Anlamı, önceliğin bir sonraki basamağına inmektir: önce anlamlı `id`, sonra rol/metin.
-- **Playwright'ın resmî sırası farklıdır.** Playwright belgeleri önce kullanıcıya dönük seçicileri önerir (`getByRole`, `getByLabel`, `getByText`), sonra `getByTestId` gelir; CSS ve id "uygulama detayına bağlı" sayılır. Bu projedeki sıralama bilinçli bir uyarlamadır. Gerekçeleri şunlar: site test ekibinin kontrolünde değildir, `data-testid` yoktur ve Spartacus zaten anlamlı, kararlı id'ler üretir. Ayrıca rol + isim eşleşmesi görünen Türkçe metne bağlıdır; bu yüzden kampanya veya metin değişimine `id`'den daha duyarlıdır. Mülakatta bu farkı **kendin söylemek** en güçlü cevaptır.
+- **Playwright'ın resmî sırası farklıdır.** Playwright belgeleri önce kullanıcıya dönük seçicileri önerir (`getByRole`, `getByLabel`, `getByText`), sonra `getByTestId` gelir; CSS ve id "uygulama detayına bağlı" sayılır. Bu projedeki sıralama bilinçli bir uyarlamadır. Gerekçeleri şunlar: site test ekibinin kontrolünde değildir, `data-testid` yoktur ve Spartacus zaten anlamlı, kararlı id'ler üretir. Ayrıca rol + isim eşleşmesi görünen Türkçe metne bağlıdır; bu yüzden kampanya veya metin değişimine `id`'den daha duyarlıdır. Bu farkı **bilerek** sıra seçmek, kuralı ezberden uygulamaktan daha sağlamdır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Locator öncelik hiyerarşisi: id, rol/metin, stabil CSS, XPath en son çare">
@@ -47,7 +47,7 @@ Tüm CSS ve rol seçicileri tek dosyada toplanmıştır: `pages/locators.js`. Ya
   <line x1="315" y1="72" x2="330" y2="72" stroke="#5D7789" stroke-width="1.4" marker-end="url(#locarrow)"/>
   <line x1="460" y1="72" x2="475" y2="72" stroke="#5D7789" stroke-width="1.4" marker-end="url(#locarrow)"/>
   <text x="320" y="130" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">→ sağa gidildikçe kırılganlık artar, anlamsal bağ azalır</text>
-  <text x="320" y="158" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">e-bebek (Spartacus/Angular) için: id ve bileşen sınıfları kararlı</text>
+  <text x="320" y="158" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Örnek site (Spartacus/Angular): id ve bileşen sınıfları kararlı</text>
   <text x="320" y="178" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">→ 1., 2., 3. basamaklar yeterli; XPath zincirine hiç ihtiyaç duyulmadı</text>
   <defs>
     <marker id="locarrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
@@ -59,7 +59,7 @@ Tüm CSS ve rol seçicileri tek dosyada toplanmıştır: `pages/locators.js`. Ya
 
 ### Nasıl çalışır?
 
-**Neden bu sıralama, tersi değil?** `id` genelde tekildir ve elementin kimliğini doğrudan taşır. Sayfanın görsel tasarımı — renk, boşluk, sıralama — değişse bile `id` çoğunlukla sabit kalır.
+**Neden bu sıralama, tersi değil?** `id` genelde tekildir ve elementin kimliğini doğrudan taşır. Sayfanın görsel tasarımı (renk, boşluk, sıralama) değişse bile `id` çoğunlukla sabit kalır.
 
 `getByRole` bir adım daha soyuttur. Sayfada hangi etiketin kullanıldığına bakmaz; `<button>` da olabilir `<a role="button">` de. Erişilebilirlik ağacındaki **role** ve görünen **metne** bakar. Bu yüzden bir `<div onclick>` yerine gerçek bir `<button>` konulsa bile, rol ve isim aynı kaldıkça seçici kırılmaz.
 
@@ -73,7 +73,7 @@ Bu projede yoktur, çünkü site test ekibinin kontrolünde değildir; canlı ve
 
 **Seçicilerin tek dosyada toplanması.** `pages/locators.js`, projedeki CSS ve rol tabanlı seçicilerin tek kaynağıdır. Yalnız birkaç metin sabiti kullanıldığı yerde kalır; örneğin sepet özetindeki `'Ürünler Toplamı'` satırı.
 
-Bu dosyayı iki taraf okur: sayfa nesneleri (`LoginPage` gibi) ve hazır adımların arkasındaki `element-registry.js`. Kazanç şudur: "Sepete Ekle" butonunun CSS sınıfı değişirse güncellenecek yer **tek satırdır**. Testin geri kalanına — sayfa nesnelerine, adımlara, özellik dosyalarına — hiç dokunulmaz.
+Bu dosyayı iki taraf okur: sayfa nesneleri (`LoginPage` gibi) ve hazır adımların arkasındaki `element-registry.js`. Kazanç şudur: "Sepete Ekle" butonunun CSS sınıfı değişirse güncellenecek yer **tek satırdır**. Testin geri kalanına (sayfa nesnelerine, adımlara, özellik dosyalarına) hiç dokunulmaz.
 
 Aşağıdaki gerçek örnek, hem `id` hem rol/metin tabanlı seçimin birlikte kullanıldığını gösterir:
 
@@ -91,15 +91,15 @@ cart: {
 
 `utils/locator.js` içindeki `resolveLocator` fonksiyonu bu iki biçimi tek arayüz altında birleştirir: CSS metni ve `{ role, name }` nesnesi. Böylece sayfa nesneleri hangi stratejinin kullanıldığını bilmek zorunda kalmaz; hepsi `this.locator(descriptor)` çağırır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Locator stratejin ne, neden `data-testid` kullanmadın?"** Beklenen: öncelik sırası anlamlı `id` → rol/metin → stabil CSS sınıfı; `data-testid` kontrol edildi ve sitede yok, ama Spartacus tabanlı olduğu için anlamlı `id`'ler zaten mevcuttu, XPath zincirine hiç gerek kalmadı.
-- **"Neden XPath zinciri yerine `id`/rol tercih edilir?"** Beklenen: XPath zinciri DOM'daki konuma dayanır, anlamsal çapası yoktur; bir `<div>` eklenmesi veya sıralama değişimi zinciri kırar. `id` ve rol, elementin kimliğine/işlevine bağlıdır, görsel/yapısal değişime karşı daha dayanıklıdır.
-- **"`getByRole` ile CSS sınıfı arasındaki fark ne, ne zaman hangisini seçersin?"** Beklenen: `getByRole` erişilebilirlik ağacı üzerinden çalışır ve sayfadaki etiketten bağımsızdır; dolaylı olarak erişilebilirliği de sınar. CSS sınıfı ise sayfanın iç yapısına daha yakındır. Yine de çatının ürettiği kararlı ve anlamlı sınıflarla kullanılırsa yeterince güvenilirdir.
-- **"Tüm selector'ları neden tek dosyada topladın, ayrı ayrı page object'lerde tutmadın?"** Beklenen: bir selector değiştiğinde güncellenecek yerin tek dosya olmasını sağlamak; hem page object'ler hem generic step'lerin arkasındaki element-registry aynı kaynaktan okuyor, tekrarı ve senkronizasyon riskini ortadan kaldırıyor.
-- **"Rastgele/otomatik üretilmiş bir CSS sınıfını (ör. `ng-tns-c123-4`) locator olarak kullanır mısın?"** Beklenen: hayır — bu tür sınıflar Angular'ın animasyon altyapısının çalışma zamanında ürettiği sayaçlardır, koşumdan koşuma değişebilir, stabil değildir; yalnız bileşenin işlevsel adını taşıyan, framework tarafından tutarlı üretilen sınıflar (`.basket-product-item` gibi) tercih edilir.
-- **"Playwright'ın kendi dokümantasyonu önce `getByRole` öneriyor; sen neden `id` ile başlıyorsun?"** Beklenen: farkın bilincinde olduğunu göstermek. Playwright'ın sırası (`getByRole` → `getByLabel`/`getByText` → `getByTestId`) kullanıcıya dönük seçicileri öne alır ve CSS/id'yi uygulama detayı sayar. Burada sıra bilinçli olarak uyarlandı: site kontrolümüzde değil, `data-testid` yok, Spartacus kararlı ve anlamlı `id`'ler üretiyor; buna karşılık rol+isim eşleşmesi görünen Türkçe metne bağlı olduğu için kampanya/metin değişimine `id`'den daha duyarlı. Kendi ürününde `data-testid` ekleyebiliyorsan Playwright'ın sırası daha doğrudur.
-- **"Sayfanın tasarımı değişse seçicilerin ne kadarı kırılır?"** Beklenen: `id` ve rol/metin tabanlı seçiciler görsel değişime dayanıklıdır; kimlik ve işlev korunduğu sürece kırılmazlar. Asıl risk sayfanın iç yapısı değişirse ortaya çıkar; element hiyerarşisi veya sıralama değişince CSS sınıfı ve varsa XPath zincirleri risk altındadır. XPath bu yüzden en son çaredir.
+- **`data-testid` yoksa ne olur?** En sık karıştırılan nokta, bunu "site test edilemez" diye okumaktır. Öncelik sırası anlamlı `id` → rol/metin → stabil CSS sınıfı olarak devam eder. Örnek sitede `data-testid` yoktu, ama Spartacus tabanlı olduğu için anlamlı `id`'ler zaten mevcuttu ve XPath zincirine hiç gerek kalmadı.
+- **XPath zinciri yerine neden `id`/rol?** XPath zinciri DOM'daki konuma dayanır, anlamsal çapası yoktur; bir `<div>` eklenmesi veya sıralama değişimi zinciri kırar. `id` ve rol, elementin kimliğine/işlevine bağlıdır, görsel/yapısal değişime karşı daha dayanıklıdır.
+- **`getByRole` ile CSS sınıfı arasındaki fark.** `getByRole` erişilebilirlik ağacı üzerinden çalışır ve sayfadaki etiketten bağımsızdır; dolaylı olarak erişilebilirliği de sınar. CSS sınıfı ise sayfanın iç yapısına daha yakındır. Yine de çatının ürettiği kararlı ve anlamlı sınıflarla kullanılırsa yeterince güvenilirdir.
+- **Seçicileri neden tek dosyada toplamalı, her sayfa nesnesine (page object) dağıtmamalı?** Amaç, bir seçici değiştiğinde güncellenecek yerin tek dosya olması. Hem sayfa nesneleri hem genel adımların (generic step) arkasındaki `element-registry` aynı kaynaktan okur; böylece tekrar ve eşitleme (senkronizasyon) riski ortadan kalkar.
+- **Otomatik üretilmiş bir CSS sınıfı (ör. `ng-tns-c123-4`) seçici olarak kullanılır mı?** Hayır. Bu tür sınıflar Angular'ın animasyon altyapısının çalışma zamanında ürettiği sayaçlardır, koşumdan koşuma değişebilir, stabil değildir; yalnız bileşenin işlevsel adını taşıyan, framework tarafından tutarlı üretilen sınıflar (`.basket-product-item` gibi) tercih edilir.
+- **Playwright'ın kendi belgeleri önce `getByRole` öneriyor; bu örnekte neden `id` ile başlanıyor?** Ayırt edici nokta, farkın bilincinde olmak. Playwright'ın sırası (`getByRole` → `getByLabel`/`getByText` → `getByTestId`) kullanıcıya dönük seçicileri öne alır ve CSS/id'yi uygulama detayı sayar. Burada sıra bilinçli olarak uyarlandı: site kontrolümüzde değil, `data-testid` yok, Spartacus kararlı ve anlamlı `id`'ler üretiyor; buna karşılık rol+isim eşleşmesi görünen Türkçe metne bağlı olduğu için kampanya/metin değişimine `id`'den daha duyarlı. Kendi ürününde `data-testid` ekleyebiliyorsan Playwright'ın sırası daha doğrudur.
+- **Sayfanın tasarımı değişirse seçicilerin ne kadarı kırılır?** `id` ve rol/metin tabanlı seçiciler görsel değişime dayanıklıdır; kimlik ve işlev korunduğu sürece kırılmazlar. Asıl risk sayfanın iç yapısı değişirse ortaya çıkar; element hiyerarşisi veya sıralama değişince CSS sınıfı ve varsa XPath zincirleri risk altındadır. XPath bu yüzden en son çaredir.
 
 ### Tek cümlede
 
@@ -123,7 +123,7 @@ Sırasız: hangisi önce bulunursa o kullanılır; seçicinin çalışıyor olma
 ## Doğru
 A
 ## Açıklama
-Locator önceliği rastgele değil, **kırılganlığa göre** sıralanır. Anlamlı `id` genelde tekildir ve elementin kimliğini doğrudan taşır; görsel tasarım değişse bile sabit kalır. Rol/metin tabanlı seçim (`getByRole`) erişilebilirlik ağacına dayanır, DOM etiketinden bağımsızdır. Stabil CSS sınıfı, framework'ün tutarlı ürettiği işlevsel sınıflarla makuldür. XPath zinciri ise DOM'daki **konuma** dayandığı için en kırılgandır — hiçbir anlamsal çapası yoktur, bu yüzden yalnız hiçbir alternatif kalmadığında son çare olarak kullanılır.
+Locator önceliği rastgele değil, **kırılganlığa göre** sıralanır. Anlamlı `id` genelde tekildir ve elementin kimliğini doğrudan taşır; görsel tasarım değişse bile sabit kalır. Rol/metin tabanlı seçim (`getByRole`) erişilebilirlik ağacına dayanır, DOM etiketinden bağımsızdır. Stabil CSS sınıfı, framework'ün tutarlı ürettiği işlevsel sınıflarla makuldür. XPath zinciri ise DOM'daki **konuma** dayandığı için en kırılgandır. Hiçbir anlamsal çapası yoktur, bu yüzden yalnız hiçbir alternatif kalmadığında son çare olarak kullanılır.
 
 # loc-2 | Temel
 ## Soru
@@ -143,7 +143,7 @@ XPath zincirleri Playwright'ta artık desteklenmiyor, bu yüzden rol tabanlı se
 ## Doğru
 B
 ## Açıklama
-`getByRole`, elementin DOM'daki konumuna değil **erişilebilirlik ağacındaki rolüne ve görünen adına** bakar — ekran okuyucuların kullandığı aynı bilgidir. Bu yüzden buton `<button>` yerine `role="button"` taşıyan bir `<div>` olsa bile, ya da form içindeki başka bir alan eklenip sıralama değişse bile, rol ve isim aynı kaldığı sürece locator kırılmaz. `//form/div[2]/button[1]` gibi bir XPath zinciri ise tam da bu yapısal konuma bağımlıdır: aradaki bir `<div>`'in eklenmesi veya sırasının değişmesi zinciri geçersiz kılar. Bu yüzden rol/metin tabanlı seçim, DOM konumuna dayanan zincirlerden yapısal olarak daha dayanıklıdır.
+`getByRole`, elementin DOM'daki konumuna değil **erişilebilirlik ağacındaki rolüne ve görünen adına** bakar; ekran okuyucuların kullandığı aynı bilgidir. Bu yüzden buton `<button>` yerine `role="button"` taşıyan bir `<div>` olsa bile, ya da form içindeki başka bir alan eklenip sıralama değişse bile, rol ve isim aynı kaldığı sürece locator kırılmaz. `//form/div[2]/button[1]` gibi bir XPath zinciri ise tam da bu yapısal konuma bağımlıdır: aradaki bir `<div>`'in eklenmesi veya sırasının değişmesi zinciri geçersiz kılar. Bu yüzden rol/metin tabanlı seçim, DOM konumuna dayanan zincirlerden yapısal olarak daha dayanıklıdır.
 
 # loc-3 | Temel
 ## Soru
@@ -163,7 +163,7 @@ Hiçbiri; bu durumda iki sınıfı birleştirip (`.basket-product-item.ng-tns-c1
 ## Doğru
 C
 ## Açıklama
-`.basket-product-item` gibi bir sınıf, bileşenin **işlevini** yansıtan ve genelde framework/geliştirici tarafından bilinçli, tutarlı biçimde verilen bir isimdir — derlemeler arasında değişmesi beklenmez. Buna karşılık `ng-tns-c118-7` gibi sınıflar Angular'ın **animasyon** altyapısının (transition namespace) çalışma zamanında ürettiği bir sayaçtır; bileşen tipine ve örneğine göre değişir, sonraki koşumda/derlemede farklı olabilir. (Angular'ın **view encapsulation** mekanizması ise sınıf değil `_ngcontent-*`/`_nghost-*` **öznitelikleri** üretir — ikisi karıştırılmamalı.) Locator seçerken "bu sınıf bir isim mi, yoksa bir üretim artefaktı mı?" sorusunu sormak, stabil olanı ayırt etmenin pratik yoludur. Kararsız sınıfı kararlı olanla birleştirmek (D) de çare değildir: bileşik seçici, en kararsız parçası kadar kararlıdır.
+`.basket-product-item` gibi bir sınıf, bileşenin **işlevini** yansıtan ve genelde framework/geliştirici tarafından bilinçli, tutarlı biçimde verilen bir isimdir; derlemeler arasında değişmesi beklenmez. Buna karşılık `ng-tns-c118-7` gibi sınıflar Angular'ın **animasyon** altyapısının (transition namespace) çalışma zamanında ürettiği bir sayaçtır; bileşen tipine ve örneğine göre değişir, sonraki koşumda/derlemede farklı olabilir. (Angular'ın **view encapsulation** mekanizması ise sınıf değil `_ngcontent-*`/`_nghost-*` **öznitelikleri** üretir; ikisi karıştırılmamalı.) Locator seçerken "bu sınıf bir isim mi, yoksa bir üretim artefaktı mı?" sorusunu sormak, stabil olanı ayırt etmenin pratik yoludur. Kararsız sınıfı kararlı olanla birleştirmek (D) de çare değildir: bileşik seçici, en kararsız parçası kadar kararlıdır.
 
 # loc-4 | Temel
 ## Soru
@@ -183,7 +183,7 @@ Sitenin geliştiricilerinden `data-testid` eklemeleri istenir; öznitelikler ekl
 ## Doğru
 C
 ## Açıklama
-`data-testid`, bazı projelerde test kolaylığı için özel olarak eklenen bir özniteliktir, ama her sitede bulunması beklenmez — özellikle test ekibinin kontrolünde olmayan, üçüncü taraf bir sitede. Bu yokluk bir engel değil, locator hiyerarşisinin bir sonraki basamağına inmeyi gerektirir: önce anlamlı `id` (genelde framework tarafından zaten üretilmiştir), sonra rol/metin tabanlı seçim, sonra stabil CSS sınıfı. Yalnızca bunların hiçbiri yoksa (nadir durum) XPath zinciri son çare olarak devreye girer. Doğrudan XPath'e atlamak (B) veya projeden vazgeçmek (A) hiyerarşiyi atlamaktır. Geliştiricilerden `data-testid` eklemelerini istemek (D) **kendi ürününde** en doğru yaklaşımdır — sektör pratiği de budur; ama burada site üçüncü tarafın, o kanal kapalıdır.
+`data-testid`, bazı projelerde test kolaylığı için özel olarak eklenen bir özniteliktir, ama her sitede bulunması beklenmez; özellikle test ekibinin kontrolünde olmayan, üçüncü taraf bir sitede. Bu yokluk bir engel değil, locator hiyerarşisinin bir sonraki basamağına inmeyi gerektirir: önce anlamlı `id` (genelde framework tarafından zaten üretilmiştir), sonra rol/metin tabanlı seçim, sonra stabil CSS sınıfı. Yalnızca bunların hiçbiri yoksa (nadir durum) XPath zinciri son çare olarak devreye girer. Doğrudan XPath'e atlamak (B) veya projeden vazgeçmek (A) hiyerarşiyi atlamaktır. Geliştiricilerden `data-testid` eklemelerini istemek (D) **kendi ürününde** en doğru yaklaşımdır (sektör pratiği de budur); ama burada site üçüncü tarafın, o kanal kapalıdır.
 
 # loc-5 | Temel
 ## Soru
@@ -203,11 +203,11 @@ Projede "giriş yap butonu" `{ role: 'button', name: /giriş yap/i }` tanımıyl
 ## Doğru
 A
 ## Açıklama
-`getByRole`'un `name` seçeneği elementin **erişilebilir adına** (görünen metin, `aria-label`, ilişkili `<label>`) bakar. Bu isim bir **string** olarak verilirse Playwright varsayılan olarak harf duyarsız, boşlukları kırpılmış bir **alt-dize** araması yapar; `exact: true` verildiğinde eşleşme harf duyarlı ve tam-dize hâline gelir. İsim bir **regex** ise `exact` tamamen yok sayılır — kalıbın kendisi zaten neyin eşleşeceğini belirler. Projede `submitButton: { role: 'button', name: /giriş yap/i }` tanımının regex olması bilinçlidir: canlı sitedeki butonun metni "Giriş Yap", "GİRİŞ YAP" veya etrafında ek boşlukla gelebilir; `/i` bayrağı bu varyasyonları tek kalıpta emer. `resolveLocator` yine de `exact`'i ileri taşır, çünkü düz string ile tanımlanacak bir gelecek locator'da ("Sil" gibi kısa bir metnin başka bir butona da uyması riskine karşı) daraltma gerekebilir.
+`getByRole`'un `name` seçeneği elementin **erişilebilir adına** (görünen metin, `aria-label`, ilişkili `<label>`) bakar. Bu isim bir **string** olarak verilirse Playwright varsayılan olarak harf duyarsız, boşlukları kırpılmış bir **alt-dize** araması yapar; `exact: true` verildiğinde eşleşme harf duyarlı ve tam-dize hâline gelir. İsim bir **regex** ise `exact` tamamen yok sayılır, çünkü kalıbın kendisi zaten neyin eşleşeceğini belirler. Projede `submitButton: { role: 'button', name: /giriş yap/i }` tanımının regex olması bilinçlidir: canlı sitedeki butonun metni "Giriş Yap", "GİRİŞ YAP" veya etrafında ek boşlukla gelebilir; `/i` bayrağı bu varyasyonları tek kalıpta emer. `resolveLocator` yine de `exact`'i ileri taşır, çünkü düz string ile tanımlanacak bir gelecek locator'da ("Sil" gibi kısa bir metnin başka bir butona da uyması riskine karşı) daraltma gerekebilir.
 
 # loc-6 | Temel
 ## Soru
-Bir mülakatçı soruyor: "Kırılgan XPath zincirlerinden neden kaçındın?" En doğru cevap hangisidir?
+Bir kod incelemesinde ekip arkadaşın soruyor: "Kırılgan XPath zincirlerinden neden kaçındın?" En doğru cevap hangisidir?
 ## A
 XPath yalnız sunucudan gelen statik HTML'de çalışır; Angular gibi tek sayfa uygulamalarında JavaScript ile sonradan oluşan DOM'da sonuç döndüremez
 🤖 XPath, o anki DOM üzerinde çalışır; içeriğin sunucudan mı JavaScript'ten mi geldiği eşleşmeyi etkilemez.
@@ -223,4 +223,4 @@ XPath zinciri DOM'daki konuma dayanır; ara bir element eklenmesi veya sıralama
 ## Doğru
 D
 ## Açıklama
-XPath zinciri (`//div[3]/ul/li[2]/a` gibi) elementi **DOM ağacındaki konumuna** göre bulur; hiçbir anlamsal çapaya (id, rol, kararlı sınıf adı) bağlı değildir. Bu, sayfanın **görsel** olarak hiç değişmediği durumlarda bile — örneğin geliştiricinin ilgisiz bir `<div>` sarmalayıcı eklemesi, bir stil düzeltmesi için hiyerarşiyi yeniden düzenlemesi gibi — zincirin kırılabileceği anlamına gelir. Bu kırılganlık, testin bakım maliyetini artırır: her ilgisiz DOM değişikliğinde testler kırılır ve gerçek bir hatayı mı yoksa yalnız bir yapı değişikliğini mi gösterdiğini ayırt etmek zaman alır. Bu yüzden XPath zinciri yalnız hiçbir alternatif kalmadığında son çare sayılır. Bu projede o noktaya hiç gelinmedi: `pages/locators.js` başlığındaki not, Spartacus'ün kararlı `id`'leri ve bileşen sınıfları sayesinde XPath zincirine ihtiyaç duyulmadığını açıkça yazar.
+XPath zinciri (`//div[3]/ul/li[2]/a` gibi) elementi **DOM ağacındaki konumuna** göre bulur; hiçbir anlamsal çapaya (id, rol, kararlı sınıf adı) bağlı değildir. Bu, sayfanın **görsel** olarak hiç değişmediği durumlarda bile (örneğin geliştiricinin ilgisiz bir `<div>` sarmalayıcı eklemesi ya da bir stil düzeltmesi için hiyerarşiyi yeniden düzenlemesi) zincirin kırılabileceği anlamına gelir. Bu kırılganlık, testin bakım maliyetini artırır: her ilgisiz DOM değişikliğinde testler kırılır ve gerçek bir hatayı mı yoksa yalnız bir yapı değişikliğini mi gösterdiğini ayırt etmek zaman alır. Bu yüzden XPath zinciri yalnız hiçbir alternatif kalmadığında son çare sayılır. Bu projede o noktaya hiç gelinmedi: `pages/locators.js` başlığındaki not, Spartacus'ün kararlı `id`'leri ve bileşen sınıfları sayesinde XPath zincirine ihtiyaç duyulmadığını açıkça yazar.

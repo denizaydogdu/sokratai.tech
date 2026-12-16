@@ -12,12 +12,12 @@ etiketler: 12
 
 Bir mağazanın deposunu telsizle yöneten bir sorumlu düşün: kendisi depoda değil, ofiste oturuyor. "Üçüncü rafın ikinci gözünde ne var?" diye soruyor, telsizin öbür ucundaki görevli bakıp cevap veriyor; "onu al, sepete koy" diyor, görevli yapıyor. Her soru ve her komut ayrı bir telsiz konuşması. Sorumlu depoyu gerçekten yönetebiliyor ama depodaki her ayrıntıyı (kutunun içinde ne var, ışık ne zaman yandı) göremiyor ve her konuşma birkaç saniye alıyor. **Selenium WebDriver** tam olarak böyle çalışır: test kodun tarayıcının *dışında*, ayrı bir süreçte koşar; tarayıcıyla arasında standart bir protokol konuşan bir **sürücü (driver)** vardır. Bu tasarımın hem büyük gücü hem de bilinen sınırları buradan doğar.
 
-Selenium 2004'ten beri hayatta ve bugün **W3C WebDriver** adıyla bir tarayıcı standardıdır — yani Chrome, Firefox, Edge, Safari bu protokolü *kendi* destekler. Bir e-ticaret ekibinde "regresyon paketimiz Selenium" cümlesini duyduğunda, arkasında genelde yıllarca birikmiş yüzlerce test, kurumsal bir **Grid** altyapısı ve Appium ile ortak bir mobil zemin vardır.
+Selenium 2004'ten beri hayatta ve bugün **W3C WebDriver** adıyla bir tarayıcı standardıdır. Yani Chrome, Firefox, Edge ve Safari bu protokolü *kendileri* destekler. Bir e-ticaret ekibinde "regresyon paketimiz Selenium" cümlesini duyduğunda, arkasında genelde yıllarca birikmiş yüzlerce test, kurumsal bir **Grid** altyapısı ve Appium ile ortak bir mobil zemin vardır.
 
 ### Temel kavramlar
 
-- **Selenium ailesi.** Üç ayrı ürün vardır ve mülakatta karıştırılmaları sık görülür. **WebDriver**: kodla tarayıcı süren kütüphane ve protokoldür; asıl iş budur. **Selenium IDE**: bir tarayıcı eklentisidir; kaydet-oynat ile hızlı prototip içindir, ciddi bir regresyon paketi için değildir. **Selenium Grid**: testleri birden çok makineye ve tarayıcıya dağıtan koşum altyapısıdır. Tarihte kalan **Selenium RC** (Remote Control) ise sayfaya JavaScript enjekte ederek çalışırdı; WebDriver onun yerini aldı ve artık kullanılmaz.
-- **W3C WebDriver protokolü.** İstemci (test kodun) ile sürücü arasındaki iletişim **HTTP üzerinden JSON** ile yapılır. `driver.findElement(...)` çağrısı aslında `POST /session/{oturumId}/element` gibi bir HTTP isteğine dönüşür. Bu bir standarttır: Java, Python, C#, JavaScript, Ruby istemcileri aynı protokolü konuşur — bu yüzden Selenium'un dil desteği bu kadar geniştir.
+- **Selenium ailesi.** Üç ayrı ürün vardır ve sık karıştırılır. **WebDriver**: kodla tarayıcı süren kütüphane ve protokoldür; asıl iş budur. **Selenium IDE**: bir tarayıcı eklentisidir; kaydet-oynat ile hızlı prototip içindir, ciddi bir regresyon paketi için değildir. **Selenium Grid**: testleri birden çok makineye ve tarayıcıya dağıtan koşum altyapısıdır. Tarihte kalan **Selenium RC** (Remote Control) ise sayfaya JavaScript enjekte ederek çalışırdı; WebDriver onun yerini aldı ve artık kullanılmaz.
+- **W3C WebDriver protokolü.** İstemci (test kodun) ile sürücü arasındaki iletişim **HTTP üzerinden JSON** ile yapılır. `driver.findElement(...)` çağrısı aslında `POST /session/{oturumId}/element` gibi bir HTTP isteğine dönüşür. Bu bir standarttır: Java, Python, C#, JavaScript, Ruby istemcileri aynı protokolü konuşur; bu yüzden Selenium'un dil desteği bu kadar geniştir.
 - **Süreç dışı (out-of-process) mimari.** Test JVM'i ile tarayıcı **ayrı işletim sistemi süreçleridir**. Bunun üç sonucu vardır. (1) Her komut bir ağ gidiş-dönüşüdür; çok sayıda ince taneli komut atan testlerde gecikme birikir. (2) Tarayıcının iç durumuna doğrudan erişim yoktur; yani hangi JavaScript olay dinleyicisinin bağlandığını veya hangi ağ isteğinin uçuşta olduğunu göremezsiniz. Yalnız protokolün açtığı kadarını görürsünüz. (3) Buna karşılık test kodu tarayıcıdan tamamen bağımsızdır. Gerçek tarayıcıda gerçek davranış ölçülür ve altyapı standarttır.
 - **Sürücü (driver) ve sürüm uyumu.** Her tarayıcının kendi sürücü ikilisi vardır: `chromedriver`, `geckodriver` (Firefox), `msedgedriver`, `safaridriver`. Eskiden bu ikililerin tarayıcı sürümüyle *aynı ana sürümde* olması gerekirdi ve Chrome kendini otomatik güncelledikçe CI kırılırdı; ekipler bunu `WebDriverManager` kütüphanesiyle çözerdi. **Selenium 4.6'dan itibaren gömülü gelen Selenium Manager** bu işi kendisi yapar: doğru sürücüyü bulur, yoksa indirir, `PATH` ayarıyla uğraşmana gerek kalmaz. Şerh: indirme yapabilmesi için ağ erişimi ister; kapalı (air-gapped) bir CI ağında sürücüyü elle sağlamak veya önbelleği önceden doldurmak hâlâ gerekir.
 - **`WebDriver`, `WebElement`, `By`.** `WebDriver` tarayıcı oturumunu temsil eden arayüzdür (`get`, `quit`, `switchTo`, `manage`). `WebElement` sayfadaki tek bir düğüme **o anki** referanstır (`click`, `sendKeys`, `getText`). `By` ise arama ölçütüdür (`By.id`, `By.cssSelector`, `By.xpath`, `By.tagName`).
@@ -25,8 +25,8 @@ Selenium 2004'ten beri hayatta ve bugün **W3C WebDriver** adıyla bir tarayıc�
 - **Üç bekleme türü.** **Örtük bekleme (implicit wait)** sürücü oturumuna bir kez kurulur, *yalnız element arama* çağrılarına uygulanır ve "bulunana kadar dene" der. **Açık bekleme (explicit wait)** `WebDriverWait` + `ExpectedConditions` ile *belirli bir koşulu* bekler (görünür oldu mu, tıklanabilir mi, metin geldi mi). **Akıcı bekleme (fluent wait)** `FluentWait` ile aynı işi yapar ama yoklama aralığını (`pollingEvery`) ve yok sayılacak istisnaları (`ignoring`) ayarlamana izin verir.
 - **İki bekleme türünü karıştırmanın tehlikesi.** Selenium'un kendi belgeleri açıkça uyarır: örtük ve açık beklemeyi **birlikte kullanma**. Sebebi şu: açık beklemenin her yoklaması içeride bir element arama çağrısı yapar, o çağrı da örtük bekleme bütçesini tetikler; süreler çarpışıp toplam bekleme **öngörülemez** hale gelir. 5 saniyelik bir `WebDriverWait` pratikte 30+ saniye sürebilir. Kural: örtük beklemeyi hiç kurma (0'da bırak), her beklemeyi açık yaz.
 - **`Thread.sleep` neden yasak.** Sabit süre bir koşulu değil saati bekler: hızlı ortamda boşuna harcanır, yavaş ortamda (CI yükü, paralel koşum, ağ gecikmesi) yine yetersiz kalır. Yarış koşulunu **çözmez, gizler**; ortam değişince test yeniden kırmızı yanar.
-- **`StaleElementReferenceException`.** Elinde tuttuğun `WebElement`, bulunduğu andaki DOM düğümüne bir referanstır. Sayfa o bölümü yeniden çizerse (Angular/React yeniden render, sayfa yenileme, liste güncellemesi) eski düğüm atılır ve referans **bayatlar** — sonraki her çağrı bu istisnayı verir. `NoSuchElementException` ile farkı önemlidir: `NoSuchElement` "hiç bulamadım" der, `StaleElementReference` "bulmuştum ama artık geçerli değil" der.
-- **`ElementClickInterceptedException`.** Tıklamak istediğin elementin tam üstünde başka bir element vardır — çerez banner'ı, yapışkan (sticky) başlık, kampanya açılır penceresi. Element görünür ve etkindir, ama tıklama koordinatına düşen başka bir düğümdür. Çözüm engeli kaldırmaktır (banner'ı kapat, elemente kaydır), JavaScript ile zorla tıklamak değil — o, gerçek kullanıcının yapamayacağı bir şeyi yapıp hatayı gizler.
+- **`StaleElementReferenceException`.** Elinde tuttuğun `WebElement`, bulunduğu andaki DOM düğümüne bir referanstır. Sayfa o bölümü yeniden çizerse (Angular/React yeniden render, sayfa yenileme, liste güncellemesi) eski düğüm atılır ve referans **bayatlar**; sonraki her çağrı bu istisnayı verir. `NoSuchElementException` ile farkı önemlidir: `NoSuchElement` "hiç bulamadım" der, `StaleElementReference` "bulmuştum ama artık geçerli değil" der.
+- **`ElementClickInterceptedException`.** Tıklamak istediğin elementin tam üstünde başka bir element vardır: çerez banner'ı, yapışkan (sticky) başlık, kampanya açılır penceresi. Element görünür ve etkindir, ama tıklama koordinatına düşen başka bir düğümdür. Çözüm engeli kaldırmaktır (banner'ı kapat, elemente kaydır), JavaScript ile zorla tıklamak değil, çünkü zorla tıklama gerçek kullanıcının yapamayacağı bir şeyi yapıp hatayı gizler.
 - **Selenium Grid.** Testleri merkezi bir uç noktaya gönderip birden çok makinede/tarayıcıda koşturan altyapı. Klasik anlatımı **hub-node**'dur: testler hub'a bağlanır, hub uygun node'a dağıtır. Selenium 4'te bu bileşenlere ayrıldı (Router, Distributor, Session Map, Node) ve tek makinede `standalone` modda da çalışır. Test tarafında değişen tek şey `ChromeDriver` yerine `RemoteWebDriver` kullanmaktır.
 
 ```svg
@@ -74,7 +74,7 @@ Selenium 2004'ten beri hayatta ve bugün **W3C WebDriver** adıyla bir tarayıc�
 
 ### Nasıl çalışır? / Pratikte nasıl yapılır?
 
-1. **Oturumu aç ve kapat (TestNG iskeleti).** `@BeforeMethod` her test metodundan önce, `@AfterMethod` sonra çalışır; sürücüyü burada açıp kapatmak testler arası izolasyonun temelidir. `quit()` yalnız pencereyi değil sürücü sürecini de sonlandırır (`close()` sadece o pencereyi kapatır — CI'da unutulursa süreç sızıntısı olur).
+1. **Oturumu aç ve kapat (TestNG iskeleti).** `@BeforeMethod` her test metodundan önce, `@AfterMethod` sonra çalışır; sürücüyü burada açıp kapatmak testler arası izolasyonun temelidir. `quit()` yalnız pencereyi değil sürücü sürecini de sonlandırır (`close()` sadece o pencereyi kapatır; CI'da `quit()` unutulursa süreç sızıntısı olur).
 
 ```java
 public class SepetTesti {
@@ -101,7 +101,7 @@ public class SepetTesti {
 }
 ```
 
-2. **Elementi bul ve eylemi yap — beklemeyi açık yaz.** Aşağıdaki akış e-ticaret için tipik: ürün ara, ilk sonuca gir, sepete ekle, sepet rozetinin güncellenmesini kanıt say.
+2. **Elementi bul ve eylemi yap; beklemeyi açık yaz.** Aşağıdaki akış e-ticaret için tipik: ürün ara, ilk sonuca gir, sepete ekle, sepet rozetinin güncellenmesini kanıt say.
 
 ```java
 @Test(groups = {"sepet"})
@@ -134,12 +134,12 @@ Assert.assertTrue(butonlar.isEmpty(), "Stok yokken sepete ekle butonu görünmem
 4. **Bayat referansı (stale) locator saklayarak çöz.** Sepette adet artırınca satır listesi yeniden çizilir; elde tutulan `WebElement` referansı ölür.
 
 ```java
-// YANLIŞ — element referansı saklanıyor
+// YANLIŞ: element referansı saklanıyor
 WebElement satir = driver.findElement(By.cssSelector("[data-test='sepet-satir']"));
 driver.findElement(By.cssSelector("[data-test='adet-arttir']")).click();
 satir.getText();   // StaleElementReferenceException: satır yeniden çizildi
 
-// DOĞRU — locator saklanır, element her seferinde yeniden bulunur
+// DOĞRU: locator saklanır, element her seferinde yeniden bulunur
 By satirLocator = By.cssSelector("[data-test='sepet-satir']");
 driver.findElement(By.cssSelector("[data-test='adet-arttir']")).click();
 bekle.until(ExpectedConditions.textToBePresentInElementLocated(satirLocator, "2"));
@@ -235,7 +235,7 @@ driver = new RemoteWebDriver(new URL("http://localhost:4444"), secenekler);
 
 ```svg
 <svg viewBox="0 0 660 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Örtük, açık ve akıcı bekleme karşılaştırması ve karıştırma uyarısı">
-  <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç bekleme türü — ve karıştırma yasağı</text>
+  <text x="330" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç bekleme türü ve karıştırma yasağı</text>
   <rect x="14" y="42" width="200" height="150" rx="11" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
   <text x="114" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#B07D20" font-family="system-ui">Örtük (implicit)</text>
   <text x="114" y="90" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">oturuma bir kez kurulur</text>
@@ -266,7 +266,7 @@ driver = new RemoteWebDriver(new URL("http://localhost:4444"), secenekler);
 </svg>
 ```
 
-**Selenium 4 ile ne değişti?** Mülakatta "Selenium 3'ten sonra ne oldu?" sorusu sık gelir:
+**Selenium 4 ile ne değişti?** Selenium 3'ten sonra gelen başlıca değişiklikler şunlardır:
 
 - **W3C protokolüne tam geçiş.** Eski JSON Wire Protocol kaldırıldı. Pratik sonucu: istemci ile sürücü arasında protokol çevirisi yok, davranış tarayıcılar arasında daha tutarlı.
 - **Göreli konumlandırıcılar (relative locators).** Bir elementi başka bir elemente göre konumundan bulmak: `above`, `below`, `toLeftOf`, `toRightOf`, `near`.
@@ -278,8 +278,8 @@ WebElement sepeteEkle = driver.findElement(
     with(By.tagName("button")).below(By.cssSelector("[data-test='urun-fiyat']")));
 ```
 
-  Şerh: göreli konumlandırıcılar *görsel* konuma bağlıdır; duyarlı (responsive) bir düzende ekran boyutu değişince "altında" olan element değişebilir. Kararlı bir `data-test` özniteliği varken bunu tercih etmek kırılganlık üretir — bu yetenek, tutunacak başka hiçbir şeyin olmadığı eski sayfalar için bir çıkış kapısıdır.
-- **CDP erişimi ve BiDi yönü.** Selenium 4, Chromium tabanlı tarayıcılarda **Chrome DevTools Protocol (CDP)** üzerinden ağ isteğine müdahale, konsol logu okuma, coğrafi konum sahteleme gibi işlere kapı açtı. Şerh — mülakatta bunu söylemek fark yaratır: CDP **Chromium'a özgüdür** ve tarayıcı sürümüne sıkı bağlıdır (Chrome ana sürüm atlayınca kırılabilir); Selenium bunu kalıcı bir taahhüt olarak sunmaz. Standart ve uzun vadeli yön **WebDriver BiDi**'dir: W3C'nin, tarayıcıyla çift yönlü ve olay tabanlı iletişim için hazırladığı yeni standart. BiDi olgunlaştıkça Selenium'un "tek yönlü komut/cevap" sınırı büyük ölçüde kalkacaktır.
+  Şerh: göreli konumlandırıcılar *görsel* konuma bağlıdır; duyarlı (responsive) bir düzende ekran boyutu değişince "altında" olan element değişebilir. Kararlı bir `data-test` özniteliği varken bunu tercih etmek kırılganlık üretir. Bu yetenek, tutunacak başka hiçbir şeyin olmadığı eski sayfalar için bir çıkış kapısıdır.
+- **CDP erişimi ve BiDi yönü.** Selenium 4, Chromium tabanlı tarayıcılarda **Chrome DevTools Protocol (CDP)** üzerinden ağ isteğine müdahale, konsol logu okuma, coğrafi konum sahteleme gibi işlere kapı açtı. Şerh: CDP **Chromium'a özgüdür** ve tarayıcı sürümüne sıkı bağlıdır (Chrome ana sürüm atlayınca kırılabilir); Selenium bunu kalıcı bir taahhüt olarak sunmaz. Standart ve uzun vadeli yön **WebDriver BiDi**'dir: W3C'nin, tarayıcıyla çift yönlü ve olay tabanlı iletişim için hazırladığı yeni standart. BiDi olgunlaştıkça Selenium'un "tek yönlü komut/cevap" sınırı büyük ölçüde kalkacaktır.
 - **Yeni pencere/sekme API'si.** Artık pencere açmak için JavaScript hilesine gerek yok: `driver.switchTo().newWindow(WindowType.TAB)` doğrudan yeni sekme açıp odağı ona verir.
 
 ```svg
@@ -307,30 +307,30 @@ WebElement sepeteEkle = driver.findElement(
   <line x1="394" y1="130" x2="466" y2="130" stroke="#186399" stroke-width="1.6" marker-end="url(#selwd-gridok)"/>
   <line x1="394" y1="150" x2="466" y2="178" stroke="#186399" stroke-width="1.6" marker-end="url(#selwd-gridok)"/>
   <rect x="470" y="58" width="176" height="46" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
-  <text x="558" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Node — Chrome</text>
+  <text x="558" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Node: Chrome</text>
   <text x="558" y="95" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">3 eşzamanlı oturum</text>
   <rect x="470" y="110" width="176" height="46" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
-  <text x="558" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Node — Firefox</text>
+  <text x="558" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Node: Firefox</text>
   <text x="558" y="147" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">2 eşzamanlı oturum</text>
   <rect x="470" y="162" width="176" height="46" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
-  <text x="558" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Node — Edge</text>
+  <text x="558" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Node: Edge</text>
   <text x="558" y="199" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">2 eşzamanlı oturum</text>
-  <text x="330" y="232" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Dikkat: Grid ölçek ve tarayıcı çeşitliliği kazandırır — tek testi hızlandırmaz, araya bir ağ atlaması daha ekler.</text>
+  <text x="330" y="232" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Dikkat: Grid ölçek ve tarayıcı çeşitliliği kazandırır; tek testi hızlandırmaz, araya bir ağ atlaması daha ekler.</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Selenium nasıl çalışır, mimarisini anlat."** Beklenen: test kodu → Selenium istemci kütüphanesi → W3C WebDriver protokolü (HTTP + JSON) → tarayıcı sürücüsü (chromedriver) → tarayıcı. Süreç dışıdır; bedeli komut başına ağ gidiş-dönüşü ve tarayıcı iç durumuna sınırlı erişim, kazancı standart protokol ve çok geniş dil/altyapı desteğidir. **Elenme sebebi:** "Selenium sayfaya JavaScript enjekte eder" demek — o, 2011'de emekliye ayrılan Selenium RC'ydi.
-- **"`findElement` ile `findElements` farkı ne?"** Beklenen: biri bulunamayınca `NoSuchElementException` fırlatır, diğeri boş liste döner. Devamı da sorulur: "bir elementin sayfada *olmadığını* nasıl doğrularsın?" → `findElements(...).isEmpty()`.
-- **"Örtük ve açık bekleme farkı; ikisini birlikte kullanır mısın?"** Beklenen: kesin "hayır". Örtük yalnız element aramaya uygulanır ve koşul bekleyemez; ikisi birlikteyken süreler öngörülemez biçimde birleşir. **Elenme sebebi:** "İkisini birlikte kullanırım, garanti olsun diye" demek.
-- **"`Thread.sleep` neden kullanmıyorsun?"** Beklenen: sabit süre koşulu değil saati bekler; yarış koşulunu çözmez, gizler. Hızlı ortamda israf, yavaş ortamda yetersizdir.
-- **"`StaleElementReferenceException` neden alınır, nasıl çözülür?"** Beklenen: DOM o bölümü yeniden çizdi, elde tutulan referans bayatladı. Çözüm: `WebElement` değil `By` sakla, elementi eylem anında yeniden bul; sık bayatlayan bölgede `FluentWait().ignoring(StaleElementReferenceException.class)`. **Tuzak:** bunu `NoSuchElementException` ile karıştırmak veya `Thread.sleep` ile geçmeye çalışmak.
-- **"`ElementClickInterceptedException` alıyorsun, ne yaparsın?"** Beklenen: üstte bir element var (çerez banner'ı, sticky başlık, açılır pencere) — engeli kaldır veya elemente kaydır. **Tuzak:** "JavascriptExecutor ile zorla tıklarım" demek; bu gerçek kullanıcının yapamayacağı bir eylemdir ve gerçek bir arayüz hatasını gizler.
-- **"Sürücü sürüm uyumunu nasıl yönetiyorsun?"** Beklenen: Selenium 4.6+ ile gelen Selenium Manager doğru sürücüyü kendisi bulur/indirir; öncesinde WebDriverManager ya da elle sürüm sabitleme kullanılırdı. Kapalı ağda önbelleği önceden doldurmak gerekir.
-- **"Grid ne işe yarar, ne zaman kullanırsın?"** Beklenen: farklı tarayıcı/işletim sistemi kombinasyonlarını merkezi altyapıda koşturmak ve ölçeklemek. Testte değişen tek şey `RemoteWebDriver`. **Tuzak:** "Grid testleri hızlandırır" demek — Grid *paralelliği ölçekler*, tek bir testin süresini araya bir ağ atlaması daha ekleyerek **uzatır**.
-- **"TestNG ile paralel nasıl koşturursun?"** Beklenen: `testng.xml` içinde `parallel="methods"` (veya `classes`) ve `thread-count`; sürücü `ThreadLocal` ile iş parçacığına özel tutulur, `@AfterMethod`'da `quit()` + `remove()`. **Tuzak:** paylaşılan `private WebDriver driver` alanıyla `parallel="methods"` kullanmak.
-- **"Selenium 4 ile ne geldi?"** Beklenen: W3C'ye tam geçiş, göreli konumlandırıcılar, CDP erişimi ve BiDi yönü, yeni pencere/sekme API'si, Grid'in bileşen mimarisi. CDP'yi anlatırken Chromium'a özgü ve sürüme bağlı olduğunu, standart yönün BiDi olduğunu eklemek olgunluk gösterir.
+- **Selenium nasıl çalışır?** Zincir şöyledir: test kodu → Selenium istemci kütüphanesi → W3C WebDriver protokolü (HTTP + JSON) → tarayıcı sürücüsü (chromedriver) → tarayıcı. Mimari süreç dışıdır. Bedeli komut başına bir ağ gidiş-dönüşü ve tarayıcının iç durumuna sınırlı erişimdir; kazancı standart protokol ve çok geniş dil ve altyapı desteğidir. **En sık karıştırılan nokta:** "Selenium sayfaya JavaScript enjekte eder" demek. O, 2011'de emekliye ayrılan Selenium RC'ydi.
+- **`findElement` ile `findElements` farkı:** biri bulamayınca `NoSuchElementException` fırlatır, diğeri boş liste döner. Bu yüzden bir elementin sayfada *olmadığını* doğrulamanın yolu `findElements(...).isEmpty()`'dir.
+- **Örtük ve açık bekleme birlikte kullanılmaz.** Örtük bekleme yalnız element aramaya uygulanır ve koşul bekleyemez; ikisi birlikteyken süreler öngörülemez biçimde birleşir. **Tuzak:** "ikisini birlikte kullanayım, garanti olsun" düşüncesi.
+- **`Thread.sleep` neden kullanılmaz?** Sabit süre koşulu değil saati bekler; yarış koşulunu çözmez, gizler. Hızlı ortamda israf, yavaş ortamda yetersizdir.
+- **`StaleElementReferenceException` neden alınır, nasıl çözülür?** DOM o bölümü yeniden çizmiştir ve elde tutulan referans bayatlamıştır. Çözüm: `WebElement` değil `By` sakla, elementi eylem anında yeniden bul; sık bayatlayan bölgede `FluentWait().ignoring(StaleElementReferenceException.class)` kullan. **Tuzak:** bunu `NoSuchElementException` ile karıştırmak veya `Thread.sleep` ile geçiştirmeye çalışmak.
+- **`ElementClickInterceptedException` alınca:** üstte bir element vardır (çerez banner'ı, sticky başlık, açılır pencere). Engeli kaldır veya elemente kaydır. **Tuzak:** `JavascriptExecutor` ile zorla tıklamak. Bu, gerçek kullanıcının yapamayacağı bir eylemdir ve gerçek bir arayüz hatasını gizler.
+- **Sürücü sürüm uyumu:** Selenium 4.6+ ile gelen Selenium Manager doğru sürücüyü kendisi bulur ve indirir; öncesinde WebDriverManager ya da elle sürüm sabitleme kullanılırdı. Kapalı ağda önbelleği önceden doldurmak gerekir.
+- **Grid ne işe yarar?** Farklı tarayıcı ve işletim sistemi kombinasyonlarını merkezi bir altyapıda koşturmaya ve ölçeklemeye. Testte değişen tek şey `RemoteWebDriver`'dır. **Tuzak:** "Grid testleri hızlandırır" sanmak. Grid *paralelliği ölçekler*; tek bir testin süresini ise araya bir ağ atlaması daha ekleyerek **uzatır**.
+- **TestNG ile paralel koşum:** `testng.xml` içinde `parallel="methods"` (veya `classes`) ve `thread-count` ayarlanır; sürücü `ThreadLocal` ile iş parçacığına özel tutulur, `@AfterMethod` içinde `quit()` + `remove()` çağrılır. **Tuzak:** paylaşılan `private WebDriver driver` alanıyla `parallel="methods"` kullanmak.
+- **Selenium 4 ile gelenler:** W3C'ye tam geçiş, göreli konumlandırıcılar, CDP erişimi ve BiDi yönü, yeni pencere/sekme API'si, Grid'in bileşen mimarisi. Ayırt edici nokta: CDP Chromium'a özgüdür ve sürüme bağlıdır; standart yön BiDi'dir.
 
 ### Tek cümlede
 
@@ -354,7 +354,7 @@ Bir e-ticaret testinde "stokta olmayan üründe Sepete Ekle butonu hiç görünm
 ## Doğru
 B
 ## Açıklama
-`findElement` tek bir element döndürmek zorundadır; bulamazsa yapabileceği tek şey `NoSuchElementException` fırlatmaktır. `findElements` ise bir liste döndürür ve "hiç yok" durumunun doğal karşılığı **boş listedir** — istisna fırlatmaz. Bu fark, negatif doğrulamalarda belirleyicidir: `findElement`'i `try/catch` ile sarmalamak hem okunabilirliği bozar hem de örtük bekleme kuruluysa her negatif kontrolü tam bekleme bütçesi kadar yavaşlatır. `List<WebElement> butonlar = driver.findElements(...); assertTrue(butonlar.isEmpty())` biçimi hem niyeti açıkça söyler hem de istisna akışını iş mantığı için kullanmaktan kaçınır.
+`findElement` tek bir element döndürmek zorundadır; bulamazsa yapabileceği tek şey `NoSuchElementException` fırlatmaktır. `findElements` ise bir liste döndürür ve "hiç yok" durumunun doğal karşılığı **boş listedir**; istisna fırlatmaz. Bu fark, negatif doğrulamalarda belirleyicidir: `findElement`'i `try/catch` ile sarmalamak hem okunabilirliği bozar hem de örtük bekleme kuruluysa her negatif kontrolü tam bekleme bütçesi kadar yavaşlatır. `List<WebElement> butonlar = driver.findElements(...); assertTrue(butonlar.isEmpty())` biçimi hem niyeti açıkça söyler hem de istisna akışını iş mantığı için kullanmaktan kaçınır.
 
 # sel-2 | Orta
 ## Soru
@@ -374,7 +374,7 @@ Açık bekleme her zaman örtük beklemeyi ezer; fazladan geçen süre tamamen G
 ## Doğru
 C
 ## Açıklama
-Örtük bekleme sürücü oturumuna kurulan **global** bir "elementi bulana kadar dene" bütçesidir ve her element arama çağrısına uygulanır. Açık bekleme (`WebDriverWait`) ise bir koşulu yoklarken, her yoklama turunda içeride yine bir element arama çağrısı yapar — o çağrı da örtük bütçeyi tetikler. Sonuç, iki sürenin toplanması değil, **iç içe geçip öngörülemez biçimde çarpışmasıdır**; 5 saniyelik bir bekleme pratikte onlarca saniyeye çıkabilir. `WebDriverWait`'in milisaniye/saniye birimi ya da Grid gecikmesi bu ölçekte bir fark yaratmaz, örtük beklemenin yalnız `findElements`'a uygulandığı iddiası da yanlıştır. Doğru duruş nettir: örtük beklemeyi hiç kurma (0'da bırak), her beklemeyi koşula bağlı olarak açık yaz.
+Örtük bekleme sürücü oturumuna kurulan **global** bir "elementi bulana kadar dene" bütçesidir ve her element arama çağrısına uygulanır. Açık bekleme (`WebDriverWait`) ise bir koşulu yoklarken, her yoklama turunda içeride yine bir element arama çağrısı yapar; o çağrı da örtük bütçeyi tetikler. Sonuç, iki sürenin toplanması değil, **iç içe geçip öngörülemez biçimde çarpışmasıdır**; 5 saniyelik bir bekleme pratikte onlarca saniyeye çıkabilir. `WebDriverWait`'in milisaniye/saniye birimi ya da Grid gecikmesi bu ölçekte bir fark yaratmaz, örtük beklemenin yalnız `findElements`'a uygulandığı iddiası da yanlıştır. Doğru duruş nettir: örtük beklemeyi hiç kurma (0'da bırak), her beklemeyi koşula bağlı olarak açık yaz.
 
 # sel-3 | Orta
 ## Soru
@@ -394,11 +394,11 @@ Sürücü sürümü tarayıcı sürümüyle uyumsuzdur; Selenium Manager sürüc
 ## Doğru
 A
 ## Açıklama
-`WebElement`, bulunduğu andaki DOM düğümüne verilen bir tutamaçtır. Uygulama o bölümü yeniden render ettiğinde (liste güncellemesi, sayfa yenileme, bileşenin yeniden oluşturulması) eski düğüm atılır ve tutamaç **bayatlar** — sonraki her çağrı `StaleElementReferenceException` verir. Bu, elementin hiç bulunamadığı `NoSuchElementException` durumundan farklıdır; üstte başka bir element olması durumu ise `ElementClickInterceptedException` ile raporlanır ve konuyla ilgisizdir. Sürücü-tarayıcı sürüm uyumsuzluğu da oturum açılışında patlar, çalışan bir akışta bayat referans üretmez. Doğru kalıp elementi değil **`By` locator'ını** saklamak ve elementi kullanılacağı anda yeniden bulmaktır; sürekli bayatlayan bölgelerde `FluentWait().ignoring(StaleElementReferenceException.class)` ile yeniden deneme de eklenebilir.
+`WebElement`, bulunduğu andaki DOM düğümüne verilen bir tutamaçtır. Uygulama o bölümü yeniden render ettiğinde (liste güncellemesi, sayfa yenileme, bileşenin yeniden oluşturulması) eski düğüm atılır ve tutamaç **bayatlar**; sonraki her çağrı `StaleElementReferenceException` verir. Bu, elementin hiç bulunamadığı `NoSuchElementException` durumundan farklıdır; üstte başka bir element olması durumu ise `ElementClickInterceptedException` ile raporlanır ve konuyla ilgisizdir. Sürücü-tarayıcı sürüm uyumsuzluğu da oturum açılışında patlar, çalışan bir akışta bayat referans üretmez. Doğru kalıp elementi değil **`By` locator'ını** saklamak ve elementi kullanılacağı anda yeniden bulmaktır; sürekli bayatlayan bölgelerde `FluentWait().ignoring(StaleElementReferenceException.class)` ile yeniden deneme de eklenebilir.
 
 # sel-4 | İleri
 ## Soru
-Bir mülakatta "ağ isteklerini kesip taklit etmek (mock) için Selenium'un CDP desteğini kullanacağım, bu kalıcı bir çözüm" dedin. Aşağıdaki ifadelerden hangisi bu konuda doğrudur?
+Bir tasarım toplantısında ekip arkadaşın "ağ isteklerini kesip taklit etmek (mock) için Selenium'un CDP desteğini kullanacağım, bu kalıcı bir çözüm" diyor. Aşağıdaki ifadelerden hangisi bu konuda doğrudur?
 ## A
 W3C WebDriver protokolü ağ isteğini kesme yeteneğini zaten standart olarak sunar; CDP'ye hiç gerek yoktur
 🤖 Klasik W3C WebDriver komut kümesi ağ katmanına müdahale sunmaz; bu boşluk tam da CDP'nin ve sonrasında BiDi'nin doldurmaya çalıştığı yerdir.
@@ -414,7 +414,7 @@ CDP Chromium'a özgüdür ve tarayıcı sürümüne sıkı bağlıdır; standart
 ## Doğru
 D
 ## Açıklama
-Selenium 4 ile eski JSON Wire Protocol tamamen kaldırıldı ve **W3C WebDriver** tek protokol oldu; bu protokol tek yönlü komut/cevap modeline dayanır ve ağ katmanına müdahale, konsol olaylarını dinleme gibi yetenekleri standart olarak sunmaz. Selenium bu boşluğu Chromium tabanlı tarayıcılarda **CDP (Chrome DevTools Protocol)** erişimiyle kapatır — ama CDP Chromium'un kendi protokolüdür, Firefox veya Safari'de aynı komut kümesiyle çalışmaz ve tarayıcının ana sürümü atladığında kırılabilir. Bu yüzden CDP'ye dayanan bir çözüm pratik ama kırılgan ve taşınabilir olmayan bir tercihtir. W3C'nin çift yönlü, olay tabanlı yeni standardı **WebDriver BiDi** tam olarak bu ihtiyaç için geliştiriliyor; mülakatta CDP'den bahsederken bu şerhi düşmek, aracı ezberden değil sınırlarıyla birlikte bildiğini gösterir.
+Selenium 4 ile eski JSON Wire Protocol tamamen kaldırıldı ve **W3C WebDriver** tek protokol oldu; bu protokol tek yönlü komut/cevap modeline dayanır ve ağ katmanına müdahale, konsol olaylarını dinleme gibi yetenekleri standart olarak sunmaz. Selenium bu boşluğu Chromium tabanlı tarayıcılarda **CDP (Chrome DevTools Protocol)** erişimiyle kapatır. Ama CDP Chromium'un kendi protokolüdür, Firefox veya Safari'de aynı komut kümesiyle çalışmaz ve tarayıcının ana sürümü atladığında kırılabilir. Bu yüzden CDP'ye dayanan bir çözüm pratik ama kırılgan ve taşınabilir olmayan bir tercihtir. W3C'nin çift yönlü, olay tabanlı yeni standardı **WebDriver BiDi** tam olarak bu ihtiyaç için geliştiriliyor. CDP'ye dayanan bir çözüm önerirken bu şerhi düşmek, aracı ezberden değil sınırlarıyla birlikte bilmek demektir.
 
 # sel-5 | İleri
 ## Soru
@@ -446,7 +446,7 @@ Grid, gönderilen senaryoları her zaman sırayla koşturur; gerçek paralellik 
 `RemoteWebDriver`, yerel sürücülerin kullandığı W3C protokolü yerine daha yavaş olan eski JSON Wire Protocol'ü kullanmak zorundadır
 🤖 Selenium 4 ile JSON Wire Protocol tamamen kaldırıldı; `RemoteWebDriver` da aynı W3C protokolünü konuşur.
 ## C
-Her komut bir HTTP gidiş-dönüşüdür; Grid araya bir ağ atlaması daha ekler ve ince taneli komutlarda gecikme birikir — Grid ölçek içindir, tek testi hızlandırmak için değil
+Her komut bir HTTP gidiş-dönüşüdür; Grid araya bir ağ atlaması daha ekler ve ince taneli komutlarda gecikme birikir; Grid ölçek içindir, tek testi hızlandırmak için değil
 🤖 Doğru: süreç dışı mimaride komut sayısı doğrudan gecikmeye dönüşür; Grid bu gecikmeyi artırır ama karşılığında eşzamanlı kapasite ve tarayıcı matrisi sunar.
 ## D
 Grid node'ları headless çalışamaz; her oturumda sanal ekran (Xvfb) başlatma maliyeti eklendiği için toplam süre uzamıştır
@@ -454,4 +454,4 @@ Grid node'ları headless çalışamaz; her oturumda sanal ekran (Xvfb) başlatma
 ## Doğru
 C
 ## Açıklama
-Selenium'un süreç dışı mimarisinde `findElement`, `click`, `getText` gibi her çağrı ayrı bir HTTP isteğine dönüşür; bir senaryonun süresi, komut sayısı ile komut başına gecikmenin çarpımına yakındır. Yerelde bu gecikme `localhost` üzerinden mikro saniyeler mertebesindeyken, Grid'de istek önce Router'a, oradan node'a gider — yani her komuta bir ağ atlaması daha eklenir. Yüzlerce ince taneli komut atan bir pakette bu fark toplamda dakikalara çıkar; gözlenen 22 → 26 dakika artışı beklenen bir sonuçtur, bir arıza değil. Grid'in vaadi tek bir testi hızlandırmak değildir: aynı anda çok daha fazla oturum koşturabilmek (yatay ölçek) ve tek bir paketi Chrome/Firefox/Edge gibi farklı tarayıcı ve sürümlerde çalıştırabilmektir. Doğru okuma şudur: 3 node'un toplam kapasitesi yerel makineyi aşana kadar iş parçacığı sayısı artırılmalı; kazanç ancak eşzamanlılık ölçeklendiğinde görünür. Ayrıca `RemoteWebDriver` da aynı W3C protokolünü konuşur ve node'lar headless koşabilir — süre farkının kaynağı protokol veya ekran değil, ağ mesafesidir.
+Selenium'un süreç dışı mimarisinde `findElement`, `click`, `getText` gibi her çağrı ayrı bir HTTP isteğine dönüşür; bir senaryonun süresi, komut sayısı ile komut başına gecikmenin çarpımına yakındır. Yerelde bu gecikme `localhost` üzerinden mikro saniyeler mertebesindeyken, Grid'de istek önce Router'a, oradan node'a gider; yani her komuta bir ağ atlaması daha eklenir. Yüzlerce ince taneli komut atan bir pakette bu fark toplamda dakikalara çıkar; gözlenen 22 → 26 dakika artışı beklenen bir sonuçtur, bir arıza değil. Grid'in vaadi tek bir testi hızlandırmak değildir: aynı anda çok daha fazla oturum koşturabilmek (yatay ölçek) ve tek bir paketi Chrome/Firefox/Edge gibi farklı tarayıcı ve sürümlerde çalıştırabilmektir. Doğru okuma şudur: 3 node'un toplam kapasitesi yerel makineyi aşana kadar iş parçacığı sayısı artırılmalı; kazanç ancak eşzamanlılık ölçeklendiğinde görünür. Ayrıca `RemoteWebDriver` da aynı W3C protokolünü konuşur ve node'lar headless koşabilir. Süre farkının kaynağı protokol veya ekran değil, ağ mesafesidir.

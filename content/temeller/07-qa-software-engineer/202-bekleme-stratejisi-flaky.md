@@ -12,18 +12,18 @@ etiketler: 8
 
 **Kararsız test (flaky test)**, aynı kodu aynı ortamda koşturduğunda bazen yeşil bazen kırmızı yanan testtir. Hatanın nedeni test edilen özellik değildir; testin **zamanlama varsayımıdır**.
 
-Bu, kullanıcı arayüzü (UI) testlerinde en sık görülen kalite sorunudur. Sayfanın çizilmesi, ağ isteği, animasyon ve tarayıcının olay döngüsü — hepsi eşzamansız (asenkron) çalışır. Test kodu "şu an hazır" diye varsayıp devam ederse bazen haklı, bazen haksız çıkar.
+Bu, kullanıcı arayüzü (UI) testlerinde en sık görülen kalite sorunudur. Sayfanın çizilmesi, ağ isteği, animasyon ve tarayıcının olay döngüsü: hepsi eşzamansız (asenkron) çalışır. Test kodu "şu an hazır" diye varsayıp devam ederse bazen haklı, bazen haksız çıkar.
 
-Bu projede vaka çalışmasının (case study) açık bir kuralı vardı: **sabit süre beklemek (`sleep` / `waitForTimeout`) yasak**. Sebep teknik değil, kavramsaldır. Sabit bir bekleme süresi iki türlü de yanlıştır. Ya gereksiz uzundur; durum hızlı gerçekleşince boşuna beklenir. Ya da yetersizdir; durum yavaş gerçekleşince hâlâ erken davranılır.
+Bu konuda örnek aldığımız test projesinin açık bir kuralı vardı: **sabit süre beklemek (`sleep` / `waitForTimeout`) yasak**. Sebep teknik değil, kavramsaldır. Sabit bir bekleme süresi iki türlü de yanlıştır. Ya gereksiz uzundur; durum hızlı gerçekleşince boşuna beklenir. Ya da yetersizdir; durum yavaş gerçekleşince hâlâ erken davranılır.
 
-Hiçbir sabit sayı **yarış durumunu (race condition)** çözmez; yalnızca görünmez kılar. Test bir süre yeşil kalır. Ortam yavaşladığında — sürekli tümleştirme (CI) sunucusu yüklendiğinde, ağ geciktiğinde, paralel koşumda — test yeniden kırmızı yanar.
+Hiçbir sabit sayı **yarış durumunu (race condition)** çözmez; yalnızca görünmez kılar. Test bir süre yeşil kalır. Ortam yavaşladığında test yeniden kırmızı yanar: sürekli tümleştirme (CI) sunucusu yüklendiğinde, ağ geciktiğinde ya da paralel koşumda.
 
 Bu bölüm, sabit süre yerine **koşullu bekleme** ile "kanıt" temelli doğrulamanın nasıl kurulduğunu anlatıyor. Anlatım gerçek kararsızlık vakaları üzerinden ilerliyor.
 
 ### Temel kavramlar
 
 - **Koşullu bekleme (conditional wait)**: "şu kadar bekle" değil, "şu koşul doğru olana kadar bekle" mantığı. Bu ailenin dört üyesi vardır. Playwright'ın kendiliğinden beklemesi (auto-wait) işlemi, öğe görünür ve etkileşime hazır olana kadar erteler. `expect(locator)` bir sayfa koşulunu zaman aşımına kadar yeniden dener. `expect.poll(fn)` herhangi bir eşzamansız ifadeyi koşul sağlanana kadar yeniden dener. Son olarak projeye özel yardımcılar vardır (`utils/waits.js`).
-- **Kanıt (proof)**: bir işlemin **gerçekten yürüdüğünü gösteren gözlenebilir belirti**. Kanıt seçimi kararsız testin can alıcı noktasıdır. Yanlış kanıt seçilirse — örneğin "buton görünür" veya "adet metni değişti" — işlem başarısız olsa bile test yeşil yanabilir. Doğru kanıt, sunucunun ya da uygulamanın **kendi ürettiği** bir sonuçtur: onay penceresinin açılması, özet metninin değişmesi gibi. İstemcinin iyimser tahmini kanıt sayılmaz.
+- **Kanıt (proof)**: bir işlemin **gerçekten yürüdüğünü gösteren gözlenebilir belirti**. Kanıt seçimi kararsız testin can alıcı noktasıdır. Yanlış kanıt seçilirse (örneğin "buton görünür" veya "adet metni değişti"), işlem başarısız olsa bile test yeşil yanabilir. Doğru kanıt, sunucunun ya da uygulamanın **kendi ürettiği** bir sonuçtur: onay penceresinin açılması, özet metninin değişmesi gibi. İstemcinin iyimser tahmini kanıt sayılmaz.
 - **İyimser güncelleme (optimistic UI update)**: arayüzün, sunucu cevabını beklemeden isteğin başarılı olacağını varsayıp anında güncellenmesi. Kullanıcıya hızlı hissettirir ama test için tuzaktır. Arayüz güncellendi diye istek gerçekten sunucuya ulaşmış olmayabilir.
 - **Yeniden deneme ile kök neden analizi arasındaki fark**: Cucumber'ın yeniden deneme (retry) mekanizması başarısız senaryoyu otomatik tekrar koşturabilir. Bu, kararsızlığı **çözmez, gizler**. Testi yeşile çevirir, ama altındaki gerçek uygulama davranışını ortaya çıkarmaz. O davranış erken tıklanabilen bir buton veya iyimser bir güncelleme olabilir.
 - **İşlem zaman aşımı ile doğrulama zaman aşımı ayrıdır**: Playwright'ta bir tıklamanın veya doldurmanın ne kadar bekleyeceği (action timeout) ile bir doğrulamanın ne kadar yeniden deneneceği (assertion timeout) **ayrı ayarlardır**. Birini uzatmak diğerini uzatmaz.
@@ -49,7 +49,7 @@ Bu bölüm, sabit süre yerine **koşullu bekleme** ile "kanıt" temelli doğrul
 
 ### Nasıl çalışır?
 
-**1) Maskeli telefon alanı — yazma yönteminin yarattığı yarış.** Giriş formundaki telefon alanı maskelidir. Rakamları tek tek yazan yaklaşım (`pressSequentially`), maskenin imleci yeniden konumlandırmasıyla yarıştı. **Paralel koşumda** haneler yer değiştirdi: `5551234567` yerine `5551234657` yazıldı.
+**1) Maskeli telefon alanı: yazma yönteminin yarattığı yarış.** Giriş formundaki telefon alanı maskelidir. Rakamları tek tek yazan yaklaşım (`pressSequentially`), maskenin imleci yeniden konumlandırmasıyla yarıştı. **Paralel koşumda** haneler yer değiştirdi: `5551234567` yerine `5551234657` yazıldı.
 
 Çözüm iki adımlıydı. Değer **tek işlemde** yazılacak, sonra tıklamadan önce formun değeri gerçekten aldığı doğrulanacak (`pages/LoginPage.js`):
 
@@ -161,14 +161,14 @@ const expect = playwrightExpect.configure({ timeout: config.defaultTimeout });
 
 Cucumber'ın kendi **yeniden deneme (retry)** özelliği de bilinçli olarak kullanılmadı. Gerekçe şu: yeniden deneme kararsızlığı çözmez, gizler. Önce kök neden arandı. Bulunanlar gerçek uygulama davranışlarıydı: iyimser güncellenen adet metni ve olay dinleyicisi bağlanmadan tıklanabilen buton. Bunlar yeniden denemeyle geçiştirilseydi hiç öğrenilemezdi.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Kod tabanında hiç sleep yok mu, nasıl garanti ediyorsun?"** Beklenen: `waitForTimeout`/`sleep` aranabilir, hiç geçmiyor; her bekleme somut bir koşula (görünürlük, satır sayısı, özet metni) bağlı.
-- **"En zorlandığın flaky durum neydi, nasıl buldun?"** Beklenen: maskeli telefon alanı — yalnız paralel koşumda ortaya çıkması, seri koşumda hiç görünmemesi kanıttı; kök neden yazma stratejisiydi, zamanlama değil.
-- **"Neden Cucumber'ın retry özelliğini kullanmadın?"** Beklenen: retry semptomu gizler, kök nedeni gizler; case study'de flaky'ler gerçek uygulama davranışlarını (Angular handler gecikmesi, iyimser güncelleme) ortaya çıkardı.
-- **"Zaman aşımı değerlerini nasıl seçtin?"** Beklenen: aksiyon 20 sn, navigasyon 45 sn (`.env`'den ayarlanabilir); `expect`'in kendi 5 sn'lik varsayılanı fark yarattığı için `utils/expect.js` ile aksiyonlarla eşitlendi.
-- **"Sepete eklemede retry mantığı çift ekleme riski taşımıyor mu?"** Beklenen: evet, bilinen ve belgelenmiş bir taviz — pencere süresi (8 sn) gözlenen açılma süresinin (1-3 sn) belirgin üzerinde tutularak risk küçültüldü; kesin çözüm sepeti API'den doğrulamak olurdu.
-- **"expect.poll içindeki .catch neden var?"** Beklenen: sayfa yeniden render olurken okuma anlık patlayabilir; bu durumu "koşul sağlanmadı" gibi ele almak için, poll'u kırmamak için.
+- **Kod tabanında hiç `sleep` olmadığı nasıl garanti edilir?** `waitForTimeout`/`sleep` kod tabanında aranabilir; örnek projede hiç geçmiyor. Her bekleme somut bir koşula (görünürlük, satır sayısı, özet metni) bağlı.
+- **En sinsi flaky durum hangisiydi, nasıl bulundu?** Maskeli telefon alanı. Hatanın yalnız paralel koşumda ortaya çıkması, seri koşumda hiç görünmemesi ipucuydu. En sık karıştırılan nokta: kök neden zamanlama değil, yazma stratejisiydi.
+- **Neden Cucumber'ın retry özelliği kullanılmadı?** Retry belirtiyi de kök nedeni de gizler. Örnek projede flaky'ler gerçek uygulama davranışlarını (Angular olay dinleyicisinin gecikmesi, iyimser güncelleme) ortaya çıkardı.
+- **Zaman aşımı değerleri nasıl seçildi?** Aksiyon 20 sn, navigasyon 45 sn (`.env`'den ayarlanabilir); `expect`'in kendi 5 sn'lik varsayılanı fark yarattığı için `utils/expect.js` ile aksiyonlarla eşitlendi.
+- **Sepete eklemedeki yeniden deneme mantığı çift ekleme riski taşımıyor mu?** Evet, bu bilinen ve belgelenmiş bir tavizdir. Pencere süresi (8 sn) gözlenen açılma süresinin (1-3 sn) belirgin üzerinde tutularak risk küçültüldü; kesin çözüm sepeti API'den doğrulamak olurdu.
+- **`expect.poll` içindeki `.catch` neden var?** Sayfa yeniden çizilirken (render) okuma anlık olarak hata verebilir. `.catch` bu durumu "koşul henüz sağlanmadı" gibi ele alır ve poll döngüsünü kırmaz.
 
 ### Tek cümlede
 
@@ -176,7 +176,7 @@ Kararsız test yönetimi üç işten oluşur. Sabit süre yerine **gözlenebilir
 
 # flaky-1 | İleri
 ## Soru
-Case study kuralı "sleep / waitForTimeout kullanımı yasaktır" diyor. Bir ekip arkadaşın "madem UI gecikmeleri değişken, neden sabit bir süre (ör. 3 saniye) yeterince güvenli olmasın?" diye soruyor. Bu kurala teknik olarak en isabetli gerekçe hangisidir?
+Projenin kuralı "sleep / waitForTimeout kullanımı yasaktır" diyor. Bir ekip arkadaşın "madem UI gecikmeleri değişken, neden sabit bir süre (ör. 3 saniye) yeterince güvenli olmasın?" diye soruyor. Bu kurala teknik olarak en isabetli gerekçe hangisidir?
 ## A
 Playwright API'sinde `waitForTimeout` metodu artık kaldırıldığı için kullanılamaz
 🤖 Metot hâlâ Playwright API'sinde var; yasak API eksikliğinden değil, tasarım kararından.
@@ -192,7 +192,7 @@ CI ortamında `waitForTimeout` çağrıları güvenlik taraması tarafından oto
 ## Doğru
 B
 ## Açıklama
-Sabit bir bekleme süresi (`sleep`/`waitForTimeout`) iki türlü de yanlıştır: durum beklenenden hızlı gerçekleşirse test gereksiz yere yavaşlar; durum beklenenden yavaş gerçekleşirse (CI yükü, ağ gecikmesi, paralel koşumda kaynak paylaşımı) süre hâlâ yetersiz kalır ve test erken davranır. Hiçbir sabit sayı yarış koşulunu **çözmez**, yalnızca bir süreliğine görünmez kılar — ortam koşulları değiştiğinde flaky davranış geri döner. Doğru çözüm, süre tahmin etmek değil, koşulun kendisini (element görünürlüğü, özet metninin değişmesi gibi) beklemektir.
+Sabit bir bekleme süresi (`sleep`/`waitForTimeout`) iki türlü de yanlıştır: durum beklenenden hızlı gerçekleşirse test gereksiz yere yavaşlar; durum beklenenden yavaş gerçekleşirse (CI yükü, ağ gecikmesi, paralel koşumda kaynak paylaşımı) süre hâlâ yetersiz kalır ve test erken davranır. Hiçbir sabit sayı yarış koşulunu **çözmez**, yalnızca bir süreliğine görünmez kılar. Ortam koşulları değiştiğinde flaky davranış geri döner. Doğru çözüm, süre tahmin etmek değil, koşulun kendisini (element görünürlüğü, özet metninin değişmesi gibi) beklemektir.
 
 # flaky-2 | İleri
 ## Soru
@@ -219,11 +219,11 @@ Bu değişikliğin asıl nedeni neydi?
 🤖 Tam tersi: `fill` DOM değerini doğrudan atar, klavye olaylarını simüle etmez; asıl avantajı maskeyle yarışa hiç girmemesidir.
 ## D
 `expect.poll` eklenmeden önce alan tamamen boş kalıyordu; değer hiç yazılmadığı için gönder butonu boş formu gönderiyordu
-🤖 Alan boş kalmıyordu; sorun değerin yazılmaması değil, yanlış sırada/hatalı yazılmasıydı — `expect.poll` bunu doğrulamak için eklendi.
+🤖 Alan boş kalmıyordu; sorun değerin yazılmaması değil, yanlış sırada/hatalı yazılmasıydı; `expect.poll` bunu doğrulamak için eklendi.
 ## Doğru
 A
 ## Açıklama
-Maskeli alanlar, kullanıcının yazdığı her tuşa göre imleci ve görüntülenen değeri kendi mantığıyla yeniden konumlandırır. `pressSequentially` her rakamı ayrı bir tuş olayı olarak gönderdiği için bu iç mantıkla **yarışır**; sonuç, özellikle kaynakların paylaşıldığı paralel koşumda hanelerin karışmasıydı (`5551234567` yerine `5551234657`). `fill` değeri **tek işlemde** DOM'a yazdığı için bu yarışa hiç girmez. `expect.poll` ise ek bir güvence katmanıdır: değerin forma gerçekten işlendiğini, göze güvenmek yerine `inputValue()` üzerinden nesnel olarak doğrular — böylece bir sonraki adım (gönder butonuna tıklama) yanlış bir değer üzerinden ilerlemez.
+Maskeli alanlar, kullanıcının yazdığı her tuşa göre imleci ve görüntülenen değeri kendi mantığıyla yeniden konumlandırır. `pressSequentially` her rakamı ayrı bir tuş olayı olarak gönderdiği için bu iç mantıkla **yarışır**; sonuç, özellikle kaynakların paylaşıldığı paralel koşumda hanelerin karışmasıydı (`5551234567` yerine `5551234657`). `fill` değeri **tek işlemde** DOM'a yazdığı için bu yarışa hiç girmez. `expect.poll` ise ek bir güvence katmanıdır: değerin forma gerçekten işlendiğini, göze güvenmek yerine `inputValue()` üzerinden nesnel olarak doğrular. Böylece bir sonraki adım (gönder butonuna tıklama) yanlış bir değer üzerinden ilerlemez.
 
 # flaky-3 | İleri
 ## Soru
@@ -244,7 +244,7 @@ Sayfa her yenilendiğinde modal bileşenini yeniden DOM'a eklemek için gereken 
 Angular uygulamasının aynı anda birden fazla modal açmasını engellemek için tarayıcı düzeyinde bir kısıtlama uygulamak
 🤖 Bu satır tarayıcıya bir kısıtlama uygulamaz; yalnızca test tarafında hangi pencerenin hangi tıklamaya ait olduğunu netleştirir.
 ## C
-Önceki üründen kalmış açık bir onay penceresi varsa kapatmak — yoksa bu ürün için yanlışlıkla "kanıt" sayılabilir
+Önceki üründen kalmış açık bir onay penceresi varsa kapatmak; yoksa bu ürün için yanlışlıkla "kanıt" sayılabilir
 🤖 Doğru: eski pencere kapatılmazsa, bu tıklama hiç işlemese bile eski pencerenin varlığı "onaylandı" sanılıp yanlış pozitif üretir.
 ## D
 Üç deneme hakkının ilkini her zaman "ısınma" turu olarak harcayıp asıl tıklamayı ikinci denemeden başlatmak
@@ -252,7 +252,7 @@ Angular uygulamasının aynı anda birden fazla modal açmasını engellemek iç
 ## Doğru
 C
 ## Açıklama
-`addToCart()` üç deneme boyunca tıklayıp onay penceresinin (modal) açılmasını **kanıt** sayıyor. Ancak bir önceki ürün eklendiğinde açılan pencere kapatılmadan bu ürüne geçilmişse, döngü başında hâlâ görünür olabilir. O durumda `modal.waitFor({ state: 'visible' })` hemen "başarılı" dönebilir — oysa bu tıklama hiç işlememiş, ekranda duran **eski** ürünün penceresidir. `if (await modal.isVisible())` satırı bu tuzağı önler: döngüye girmeden önce eski pencere varsa kapatılır, böylece asıl tıklamadan sonra görünen pencere gerçekten **bu ürünün** kanıtı olur.
+`addToCart()` üç deneme boyunca tıklayıp onay penceresinin (modal) açılmasını **kanıt** sayıyor. Ancak bir önceki ürün eklendiğinde açılan pencere kapatılmadan bu ürüne geçilmişse, döngü başında hâlâ görünür olabilir. O durumda `modal.waitFor({ state: 'visible' })` hemen "başarılı" dönebilir; oysa bu tıklama hiç işlememiş, ekranda duran **eski** ürünün penceresidir. `if (await modal.isVisible())` satırı bu tuzağı önler: döngüye girmeden önce eski pencere varsa kapatılır, böylece asıl tıklamadan sonra görünen pencere gerçekten **bu ürünün** kanıtı olur.
 
 # flaky-4 | İleri
 ## Soru
@@ -282,7 +282,7 @@ Adet metni sunucu onayından bağımsız, iyimser (optimistic) güncelleniyor; t
 ## Doğru
 D
 ## Açıklama
-Sepette adet metni **iyimser (optimistic)** güncellenir: arayüz, sunucudan cevap gelmeden isteğin başarılı olacağını varsayıp satırı hemen "2" gösterir. İstek sunucuya hiç ulaşmasa bile bu görünür değişir — bu yüzden yalnız `quantity > before` kontrolü, isteğin gerçekten işlendiğini garanti etmez. Sunucunun onayladığı tek gözlenebilir işaret, ara toplamı da içeren **özetin (summary) değişmesidir**. İki koşulu birlikte istemek (`quantity > before && summary !== summaryBefore`), iyimser güncellemeyi kanıt sanma hatasını önler; `.catch` blokları ise sayfa yeniden render olurken oluşabilecek anlık okuma hatalarını "koşul henüz sağlanmadı" olarak ele alır, poll'u kırmaz.
+Sepette adet metni **iyimser (optimistic)** güncellenir: arayüz, sunucudan cevap gelmeden isteğin başarılı olacağını varsayıp satırı hemen "2" gösterir. İstek sunucuya hiç ulaşmasa bile bu görünür değişir. Bu yüzden yalnız `quantity > before` kontrolü, isteğin gerçekten işlendiğini garanti etmez. Sunucunun onayladığı tek gözlenebilir işaret, ara toplamı da içeren **özetin (summary) değişmesidir**. İki koşulu birlikte istemek (`quantity > before && summary !== summaryBefore`), iyimser güncellemeyi kanıt sanma hatasını önler; `.catch` blokları ise sayfa yeniden render olurken oluşabilecek anlık okuma hatalarını "koşul henüz sağlanmadı" olarak ele alır, poll'u kırmaz.
 
 # flaky-5 | Orta
 ## Soru
@@ -302,7 +302,7 @@ Cucumber'ın retry özelliği paralel koşumda worker'lar arası kilitlenmeye yo
 ## Doğru
 B
 ## Açıklama
-Retry, başarısız bir senaryoyu otomatik olarak tekrar koşturup genellikle testi yeşile çevirir — ama **neden** ilk seferinde başarısız olduğunu açıklamaz. Bu projede karşılaşılan kararsızlıklar (Angular olay dinleyicisinin geç bağlanması, adet metninin iyimser güncellenmesi) gerçek uygulama davranışlarıydı; retry ile üzeri örtülseydi bu davranışlar hiç keşfedilmeyecek, kod da gerçek bir kanıt beklemeyi öğrenmeyecekti. Kök nedene inmek daha yavaş ama testin **neyi doğruladığını** gerçekten anlamlı kılan yoldur; retry, CI'da nadir/dış kaynaklı dalgalanmalara karşı ek bir güvenlik ağı olarak sonradan eklenebilir, ama kök neden analizinin yerine geçmez.
+Retry, başarısız bir senaryoyu otomatik olarak tekrar koşturup genellikle testi yeşile çevirir; ama **neden** ilk seferinde başarısız olduğunu açıklamaz. Bu projede karşılaşılan kararsızlıklar (Angular olay dinleyicisinin geç bağlanması, adet metninin iyimser güncellenmesi) gerçek uygulama davranışlarıydı; retry ile üzeri örtülseydi bu davranışlar hiç keşfedilmeyecek, kod da gerçek bir kanıt beklemeyi öğrenmeyecekti. Kök nedene inmek daha yavaş ama testin **neyi doğruladığını** gerçekten anlamlı kılan yoldur; retry, CI'da nadir/dış kaynaklı dalgalanmalara karşı ek bir güvenlik ağı olarak sonradan eklenebilir, ama kök neden analizinin yerine geçmez.
 
 # flaky-6 | İleri
 ## Soru
@@ -326,4 +326,4 @@ Aksiyonların zaman aşımı ile assertion'ların zaman aşımı Playwright'ta b
 ## Doğru
 D
 ## Açıklama
-Playwright'ta bir **aksiyonun** (tıklama, doldurma) ne kadar bekleyeceği ile bir **assertion'ın** (`expect(locator)`) ne kadar yeniden deneneceği birbirinden bağımsız ayarlardır. Context üzerinde `setDefaultTimeout(20000)` çağrısı yalnızca aksiyonları kapsar; `expect`'in kendi varsayılanı (5 sn) bundan etkilenmez. Sonuç, sayfa hâlâ normal çalışırken, sunucudan dönen bir geçişi doğrulayan adımların aralıklı olarak zaman aşımına uğramasıydı — geçiş bazen `expect`'in 5 saniyelik varsayılanını aşıyordu, oysa aynı bekleme aksiyonlar için 20 saniyeye kadar tanınıyordu. `playwrightExpect.configure({ timeout: config.defaultTimeout })` ile projenin tüm `expect` çağrıları aksiyonlarla **aynı bütçeyi** paylaşacak şekilde yeniden tanımlandı.
+Playwright'ta bir **aksiyonun** (tıklama, doldurma) ne kadar bekleyeceği ile bir **assertion'ın** (`expect(locator)`) ne kadar yeniden deneneceği birbirinden bağımsız ayarlardır. Context üzerinde `setDefaultTimeout(20000)` çağrısı yalnızca aksiyonları kapsar; `expect`'in kendi varsayılanı (5 sn) bundan etkilenmez. Sonuç, sayfa hâlâ normal çalışırken, sunucudan dönen bir geçişi doğrulayan adımların aralıklı olarak zaman aşımına uğramasıydı: geçiş bazen `expect`'in 5 saniyelik varsayılanını aşıyordu, oysa aynı bekleme aksiyonlar için 20 saniyeye kadar tanınıyordu. `playwrightExpect.configure({ timeout: config.defaultTimeout })` ile projenin tüm `expect` çağrıları aksiyonlarla **aynı bütçeyi** paylaşacak şekilde yeniden tanımlandı.

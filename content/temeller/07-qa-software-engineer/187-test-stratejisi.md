@@ -12,15 +12,15 @@ etiketler: 12
 
 **Test** demek, yazdığın kodun beklediğin işi yapıp yapmadığını senin yerine kontrol eden **ikinci bir kod parçası** yazmaktır. Bir hesap makinesi yazdıysan, `topla(2, 3)` çağırıp sonucun 5 olup olmadığına bakan küçücük program bir testtir. Elle tıklayıp gözle bakmanın yerine geçer: bilgisayar bu kontrolü saniyede binlerce kez, yorulmadan ve her seferinde aynı titizlikle yapar.
 
-Neden şart? Çünkü program büyüdükçe bir yeri düzeltirken farkında olmadan başka bir yeri bozarsın — buna **regresyon** (eskiden çalışan şeyin bozulması) denir. Testler, kodu her değiştirdiğinde eski davranışın hâlâ doğru olduğunu anında haber veren alarm sistemidir. **Test stratejisi** ise "neyi, hangi seviyede, ne kadar test edelim?" sorusunun cevabıdır; çünkü her şeyi en pahalı yoldan test etmek de bir hatadır.
+Neden şart? Çünkü program büyüdükçe bir yeri düzeltirken farkında olmadan başka bir yeri bozarsın. Buna **regresyon** (eskiden çalışan şeyin bozulması) denir. Testler, kodu her değiştirdiğinde eski davranışın hâlâ doğru olduğunu anında haber veren alarm sistemidir. **Test stratejisi** ise "neyi, hangi seviyede, ne kadar test edelim?" sorusunun cevabıdır; çünkü her şeyi en pahalı yoldan test etmek de bir hatadır.
 
 ### Temel kavramlar
 
 - **Birim testi** (unit test): tek bir sınıfı/fonksiyonu tek başına sınar. Milisaniye sürer, çok sayıda yazılır.
-- **Entegrasyon testi** (integration test): birkaç parçayı birlikte sınar — servis + gerçek veritabanı gibi. Saniyeler sürer.
+- **Entegrasyon testi** (integration test): birkaç parçayı birlikte sınar; örneğin servis ile gerçek veritabanını. Saniyeler sürer.
 - **E2E testi** (uçtan uca, end-to-end): sistemin tamamını kullanıcı gözünden sınar. En gerçekçi, ama en yavaş, en pahalı, en kırılgan.
-- **Test piramidi** (test pyramid): bu üç seviyenin sağlıklı dağılımını anlatan metafor — tabanda çok birim, ortada daha az entegrasyon, tepede çok az E2E. Ters çevrilirse ("test dondurması" anti-deseni) boru hattı yavaşlar ve durmadan sebepsiz kırmızı yanar.
-- **Sahte nesne** (test double): gerçek bir bağımlılığın yerine testte geçirilen taklit nesne — sinemada oyuncunun yerine geçen dublör gibi. Beş türü vardır ve **aralarındaki ayrım mülakatta doğrudan sorulur**:
+- **Test piramidi** (test pyramid): bu üç seviyenin sağlıklı dağılımını anlatan benzetme: tabanda çok birim, ortada daha az entegrasyon, tepede çok az E2E. Ters çevrilirse ("test dondurması" anti-deseni) boru hattı yavaşlar ve durmadan sebepsiz kırmızı yanar.
+- **Sahte nesne** (test double): gerçek bir bağımlılığın yerine testte geçirilen taklit nesne; sinemada oyuncunun yerine geçen dublör gibi. Beş türü vardır ve **aralarındaki ayrım en sık karıştırılan konulardandır**:
   - **dummy**: hiç kullanılmaz, yalnız parametre boşluğunu doldurur.
   - **stub**: sorulduğunda önceden belirlenmiş sabit cevabı döner.
   - **spy**: gerçek işi yapar ama kendisine gelen çağrıları kaydeder.
@@ -31,7 +31,7 @@ Neden şart? Çünkü program büyüdükçe bir yeri düzeltirken farkında olma
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Test piramidi: birim, entegrasyon, E2E">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Test Piramidi — tabana yatır</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Test Piramidi: tabana yatır</text>
   <polygon points="320,44 240,104 400,104" fill="#F3E1E1" stroke="#B5504F" stroke-width="1.5"/>
   <text x="320" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#B5504F" font-family="system-ui">E2E (az, yavaş)</text>
   <polygon points="240,108 400,108 440,168 200,168" fill="#FBF0DE" stroke="#B07D28" stroke-width="1.5"/>
@@ -47,7 +47,7 @@ Neden şart? Çünkü program büyüdükçe bir yeri düzeltirken farkında olma
 
 Her testi **doğrulama değeri / bakım maliyeti** oranına göre yerleştir: E2E'yi kritik kullanıcı yolculuklarıyla sınırla, iş mantığını aşağı seviyelere it. Testleri paralel koşmak toplam süreyi kısaltır ama yanlış seviyede test etmenin kök nedenini çözmez.
 
-**TDD** (Test-Driven Development, testle güdümlü geliştirme) üç adımlı bir döngüdür ve sırası bağlayıcıdır. **Kırmızı:** henüz yazılmamış davranış için önce **başarısız olan** testi yaz — bu adım hem davranışı koddan önce tanımlar hem testin gerçekten bir şey ölçtüğünü kanıtlar. **Yeşil:** testi geçiren en yalın kodu yaz. **Refactor:** testler yeşilken tasarımı temizle. Kod önce yazılıp test sonra eklenirse buna TDD değil "test-after" denir. Akrabası **BDD**, davranışı `Given/When/Then` diliyle iş tarafıyla ortak yazar.
+**TDD** (Test-Driven Development, testle güdümlü geliştirme) üç adımlı bir döngüdür ve sırası bağlayıcıdır. **Kırmızı:** henüz yazılmamış davranış için önce **başarısız olan** testi yaz. Bu adım hem davranışı koddan önce tanımlar hem testin gerçekten bir şey ölçtüğünü kanıtlar. **Yeşil:** testi geçiren en yalın kodu yaz. **Refactor:** testler yeşilken tasarımı temizle. Kod önce yazılıp test sonra eklenirse buna TDD değil "test-after" denir. Akrabası **BDD**, davranışı `Given/When/Then` diliyle iş tarafıyla ortak yazar.
 
 Servisler arası uyum için **sözleşme testi (contract test)** vardır. Çağıran tarafa **tüketici** (consumer), çağrılan tarafa **sağlayıcı** (provider) denir.
 
@@ -112,17 +112,17 @@ Kestirme çözümler işe yaramaz. Uyku süresini uzatmak, otomatik yeniden dene
   <text x="531" y="136" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sözleşmeyi doğrular</text>
   <line x1="194" y1="110" x2="231" y2="110" stroke="#5D7789" stroke-width="1.5" marker-end="url(#teststr-contract)"/>
   <line x1="405" y1="110" x2="442" y2="110" stroke="#5D7789" stroke-width="1.5" marker-end="url(#teststr-contract)"/>
-  <text x="320" y="176" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Uyum bozulursa boru hattı kırmızı yanar — tam ortam gerekmez.</text>
+  <text x="320" y="176" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Uyum bozulursa boru hattı kırmızı yanar, tam ortam gerekmez.</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Boru hattı 40 dakika ve sürekli kırmızı; testlerin çoğu E2E — ne yaparsın?"** Beklenen: mantığı birim/entegrasyona indir, E2E'yi kritik yolculuklara sınırla. Paralellik süreyi kısaltır, dağılımı düzeltmez; E2E'yi çoğaltmak piramidi ters çevirir.
-- **"Mock ile stub farkı ne?"** Beklenen: mock **etkileşim beklentisi** doğrular, stub yalnız hazır cevap döner; dummy hiç kullanılmaz, fake çalışan basit gerçeklemedir.
-- **"TDD'de kırmızı adımın amacı ne?"** Beklenen: davranışı koddan önce tanımlamak ve testin ölçtüğünü kanıtlamak. Kapsam ölçmek ya da mevcut testleri kırmak değildir.
-- **"İki servisin API uyumunu ortam kurmadan nasıl doğrularsın?"** Beklenen: tüketici-yönlü contract test; sözleşmeyi sağlayıcı bağımsız doğrular. Elle şema karşılaştırması otomatik regresyon güvenliği vermez.
-- **"Flaky testi kalıcı nasıl çözersin?"** Beklenen: kök nedeni (zaman, paylaşılan durum) kaldır; retry veya `@Disabled` çözüm değil, örtbastır.
+- **Boru hattı 40 dakika sürüyor ve sürekli kırmızı, testlerin çoğu E2E.** Doğru yön: mantığı birim/entegrasyona indir, E2E'yi kritik yolculuklara sınırla. Paralellik süreyi kısaltır, dağılımı düzeltmez; E2E'yi çoğaltmak piramidi ters çevirir.
+- **Mock ile stub farkı.** Ayırt edici nokta: mock **etkileşim beklentisi** doğrular, stub yalnız hazır cevap döner; dummy hiç kullanılmaz, fake çalışan basit gerçeklemedir.
+- **TDD'de kırmızı adımın amacı.** Amaç, davranışı koddan önce tanımlamak ve testin ölçtüğünü kanıtlamak. Kapsam ölçmek ya da mevcut testleri kırmak değildir.
+- **İki servisin API uyumunu ortam kurmadan doğrulamak.** Çözüm, tüketici-yönlü contract test; sözleşmeyi sağlayıcı bağımsız doğrular. Elle şema karşılaştırması otomatik regresyon güvenliği vermez.
+- **Flaky testi kalıcı olarak çözmek.** Kök nedeni (zaman, paylaşılan durum) kaldır; retry veya `@Disabled` çözüm değil, örtbastır.
 
 ### Tek cümlede
 
@@ -146,7 +146,7 @@ Testleri paralel koşarak süreyi kısaltmak, seviye dağılımını olduğu gib
 ## Doğru
 B
 ## Açıklama
-Sorun testlerin **seviyesi**: iş mantığı en ucuz ve en kararlı yer olan birim/entegrasyon katmanında doğrulanmalı. E2E, sistemin tamamını kullanıcı gözünden gördüğü için değerlidir ama yavaş ve kırılgandır; bu yüzden yalnız **kritik kullanıcı yolculuklarına** ayrılır. Piramidi ters çevirmek (C) "test dondurması" anti-desenidir. Paralellik (D) süreyi düşürür ama kök nedeni — yanlış katmanda test — çözmez. Manuel teste dönmek (A) regresyon güvenliğini yok eder.
+Sorun testlerin **seviyesi**: iş mantığı en ucuz ve en kararlı yer olan birim/entegrasyon katmanında doğrulanmalı. E2E, sistemin tamamını kullanıcı gözünden gördüğü için değerlidir ama yavaş ve kırılgandır; bu yüzden yalnız **kritik kullanıcı yolculuklarına** ayrılır. Piramidi ters çevirmek (C) "test dondurması" anti-desenidir. Paralellik (D) süreyi düşürür ama kök nedeni (yanlış katmanda test) çözmez. Manuel teste dönmek (A) regresyon güvenliğini yok eder.
 
 # teststr-2 | Orta
 ## Soru
@@ -166,7 +166,7 @@ Fake
 ## Doğru
 C
 ## Açıklama
-**Mock**, üzerinde davranışsal beklenti (expectation) kurulan test double'dır: "`stokDus()` tam bir kez, şu argümanla çağrılmalı" gibi. Mockito'da `verify(envanter, times(1)).stokDus(...)` bunu yapar. **Stub** yalnız girdiye hazır cevap döndürür (durum doğrular, etkileşim değil). **Dummy** sadece parametre doldurur, kullanılmaz. **Fake** ise gerçek bir çalışan gerçeklemedir (in-memory repository gibi) — hızlıdır ama etkileşim beklentisi doğrulamaz. Ayrım kritiktir: mock **etkileşimi** (kaç kez çağrıldı), stub/fake ise **durumu** (sonuç ne oldu) doğrular.
+**Mock**, üzerinde davranışsal beklenti (expectation) kurulan test double'dır: "`stokDus()` tam bir kez, şu argümanla çağrılmalı" gibi. Mockito'da `verify(envanter, times(1)).stokDus(...)` bunu yapar. **Stub** yalnız girdiye hazır cevap döndürür (durum doğrular, etkileşim değil). **Dummy** sadece parametre doldurur, kullanılmaz. **Fake** ise gerçek bir çalışan gerçeklemedir (in-memory repository gibi); hızlıdır ama etkileşim beklentisi doğrulamaz. Ayrım kritiktir: mock **etkileşimi** (kaç kez çağrıldı), stub/fake ise **durumu** (sonuç ne oldu) doğrular.
 
 # teststr-3 | Orta
 ## Soru
@@ -186,7 +186,7 @@ Refactor sırasında performans darboğazını profil çıkararak bulmak
 ## Doğru
 A
 ## Açıklama
-TDD döngüsünde **kırmızı**, henüz gerçeklenmemiş davranış için **başarısız bir test** yazmaktır. Bu adımın iki değeri var: (1) istenen davranışı kodu yazmadan önce net biçimde tanımlar, (2) testin gerçekten anlamlı olduğunu kanıtlar — hiç kırmızı olmayan bir test yanlış pozitif olabilir. Ardından **yeşil** için testi geçiren en yalın kod yazılır, sonra **refactor** ile tasarım iyileştirilir (testler yeşilken). "Test-after" (C) TDD değildir; kapsam ölçümü döngünün amacı değildir.
+TDD döngüsünde **kırmızı**, henüz gerçeklenmemiş davranış için **başarısız bir test** yazmaktır. Bu adımın iki değeri var: (1) istenen davranışı kodu yazmadan önce net biçimde tanımlar, (2) testin gerçekten anlamlı olduğunu kanıtlar, çünkü hiç kırmızı olmayan bir test yanlış pozitif olabilir. Ardından **yeşil** için testi geçiren en yalın kod yazılır, sonra **refactor** ile tasarım iyileştirilir (testler yeşilken). "Test-after" (C) TDD değildir; kapsam ölçümü döngünün amacı değildir.
 
 # teststr-4 | İleri
 ## Soru
@@ -206,7 +206,7 @@ Tüketici-yönlü sözleşme (contract) testi kurup sözleşmeyi sağlayıcıya 
 ## Doğru
 D
 ## Açıklama
-**Contract test** (tüketici-yönlü sözleşme, ör. Pact) tam bu problemi çözer: tüketici (`SiparisServisi`) beklediği istek/yanıt biçimini bir **sözleşmeye** yazar, bu sözleşme sağlayıcı (`KargoServisi`) tarafında bağımsız olarak doğrulanır. İki servis asla aynı anda ayağa kaldırılmaz; yine de uyum bozulursa boru hattı kırmızı yanar. Salt mock (C) yalnız tüketici tarafını doğrular — sağlayıcının gerçekten uyduğunu garanti etmez. E2E (A) çalışır ama pahalı ve tam ortam ister. Elle şema karşılaştırması (B) ise otomatik regresyon güvenliği vermez — her değişiklikte yeniden gözden kaçar.
+**Contract test** (tüketici-yönlü sözleşme, ör. Pact) tam bu problemi çözer: tüketici (`SiparisServisi`) beklediği istek/yanıt biçimini bir **sözleşmeye** yazar, bu sözleşme sağlayıcı (`KargoServisi`) tarafında bağımsız olarak doğrulanır. İki servis asla aynı anda ayağa kaldırılmaz; yine de uyum bozulursa boru hattı kırmızı yanar. Salt mock (C) yalnız tüketici tarafını doğrular; sağlayıcının gerçekten uyduğunu garanti etmez. E2E (A) çalışır ama pahalı ve tam ortam ister. Elle şema karşılaştırması (B) ise otomatik regresyon güvenliği vermez, her değişiklikte yeniden gözden kaçar.
 
 # teststr-5 | İleri
 ## Soru
@@ -219,14 +219,14 @@ Testi `@Disabled` ile devre dışı bırakıp ilerideki bir sprint'e borç olara
 🤖 Kapatmak kapsamı yok eder ve borç unutulur; flaky testin ölçtüğü davranış korunmaz.
 ## C
 Sabit uyku yerine koşulu belirli bir zaman aşımı içinde yoklayan (polling) bekleme kullanmak
-🤖 Doğru: deterministik senkronizasyon — koşul sağlanınca hemen devam eder, zaman aşımıyla üst sınır korunur.
+🤖 Doğru: deterministik senkronizasyon: koşul sağlanınca hemen devam eder, zaman aşımıyla üst sınır korunur.
 ## D
 Testi başarısız olduğunda 3 kez otomatik yeniden deneyip (retry) biri geçerse yeşil saymak
 🤖 Retry semptomu maskeler; altındaki yarış durumunu (race) gizler ve gerçek regresyonları da yutar.
 ## Doğru
 C
 ## Açıklama
-Flaky'nin kök nedeni **zamana dayalı varsayım**: `Thread.sleep(200)` işlemin 200 ms'de biteceğini varsayar; yüklü CI makinesinde bazen bitmez. Sağlam çözüm **koşula dayalı bekleme**: Awaitility gibi bir araçla "şu koşul sağlanana kadar, en fazla N saniye yokla" denir — koşul erken sağlanınca hemen devam eder, sağlanmazsa deterministik olarak zaman aşımına düşer. Uykuyu uzatmak (A) olasılığı düşürür ama determinizm getirmez. Retry (D) ve `@Disabled` (B) semptomu gizler; retry gerçek yarış durumlarını ve regresyonları da maskeleyebilir.
+Flaky'nin kök nedeni **zamana dayalı varsayım**: `Thread.sleep(200)` işlemin 200 ms'de biteceğini varsayar; yüklü CI makinesinde bazen bitmez. Sağlam çözüm **koşula dayalı bekleme**: Awaitility gibi bir araçla "şu koşul sağlanana kadar, en fazla N saniye yokla" denir. Koşul erken sağlanınca hemen devam eder, sağlanmazsa deterministik olarak zaman aşımına düşer. Uykuyu uzatmak (A) olasılığı düşürür ama determinizm getirmez. Retry (D) ve `@Disabled` (B) semptomu gizler; retry gerçek yarış durumlarını ve regresyonları da maskeleyebilir.
 
 # teststr-6 | İleri
 ## Soru
@@ -244,7 +244,7 @@ void raporTarihiBugunOlmali() {
 `assertEquals` yerine AssertJ'nin `assertThat` zinciri kullanılmadığı için hata mesajı zayıf kalıyor
 🤖 Assertion kütüphanesi seçimi okunabilirliktir; kırılganlığın kaynağı değildir.
 ## B
-Kontrol edilemeyen `LocalDate.now()` ve testler arası taşınan `static sonId` — iki ayrı belirsizlik kaynağı
+Kontrol edilemeyen `LocalDate.now()` ve testler arası taşınan `static sonId`: iki ayrı belirsizlik kaynağı
 🤖 Doğru: kontrol edilemeyen zaman kaynağı ve paylaşılan değişebilir durum, klasik iki flaky nedenidir.
 ## C
 `raporServisi` mock'lanmadığından test gerçek bağımlılığa gidiyor ve yavaş çalışıyor
@@ -255,4 +255,4 @@ Kontrol edilemeyen `LocalDate.now()` ve testler arası taşınan `static sonId` 
 ## Doğru
 B
 ## Açıklama
-İki bağımsız flaky kaynağı var. Birincisi **kontrol edilemeyen zaman**: `LocalDate.now()` üretim sırasında gün değişimine denk gelirse, servis içindeki `now()` ile testteki `now()` farklı güne düşebilir — çözüm, kesilebilir bir `Clock`'u enjekte edip test etmektir. İkincisi **paylaşılan değişebilir durum**: `static sonId` testler arasında taşınır; testlerin çalışma **sırasına** bağımlılık yaratır ve paralel/rastgele sırada kırılır — her test kendi durumunu izole kurmalıdır. Assertion kütüphanesi (A), hız (C) veya sözde uyumsuzluk (D) kırılganlığın nedeni değildir.
+İki bağımsız flaky kaynağı var. Birincisi **kontrol edilemeyen zaman**: `LocalDate.now()` çağrısı rapor üretimi sırasında gün değişimine denk gelirse, servis içindeki `now()` ile testteki `now()` farklı güne düşebilir. Çözüm, sabitlenebilir bir `Clock`'u enjekte edip test etmektir. İkincisi **paylaşılan değişebilir durum**: `static sonId` testler arasında taşınır; testlerin çalışma **sırasına** bağımlılık yaratır ve paralel/rastgele sırada kırılır. Her test kendi durumunu izole kurmalıdır. Assertion kütüphanesi (A), hız (C) veya sözde uyumsuzluk (D) kırılganlığın nedeni değildir.

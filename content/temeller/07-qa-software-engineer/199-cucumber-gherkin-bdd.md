@@ -14,7 +14,7 @@ etiketler: 8
 
 Fikir şudur: testler yalnız yazılımcının değil, **ürün sahibinin de** okuyup anlayabileceği bir dille yazılır. Böylece "bu senaryo doğru mu?" sorusuna teknik bilgisi olmayan biri de cevap verebilir.
 
-Bu projede karar somuttur: senaryolar **Türkçe Gherkin** ile yazılmıştır. Sebebi, vaka çalışmasındaki (case study) ekibin Türk olması ve iş dilinin Türkçe olmasıdır.
+Bu projede karar somuttur: senaryolar **Türkçe Gherkin** ile yazılmıştır. Sebebi, projeyi isteyen ekibin Türk olması ve iş dilinin Türkçe olmasıdır.
 
 Kod tarafı ise ağırlıklı olarak İngilizcedir. Değişken ve fonksiyon adları tamamen, yorumların çoğu İngilizcedir; birkaç yerde siteye özgü Türkçe not vardır. Bu ayrım kendi başına BDD'nin "iş dili ile teknik detayı ayır" ilkesinin bir yansımasıdır.
 
@@ -74,11 +74,11 @@ Gherkin'de şu cümle yazıldığını düşünün: `Eğer ki "e-posta alanı" a
 
 `locatorFor` fonksiyonu ise `elementName` değerini `element-registry.js` üzerinden `pages/locators.js` içindeki gerçek CSS seçiciye (`#txtEmail`) çevirir. Bu iki aşamalı çözümleme sayesinde özellik dosyasında **hiçbir zaman** seçici geçmez.
 
-**Neden Türkçe Gherkin?** Cevap nettir: vaka çalışması senaryoların iş diliyle yazılmasını istiyordu; Türk bir ekipte iş dili Türkçedir. Bu, BDD'nin temel önermesinin doğrudan uygulanmasıdır. Senaryolar, o dili konuşan paydaşın **kendi dilinde** okuyabileceği bir belge olmalıdır. Paydaş ürün sahibi, test uzmanı veya geliştirici olabilir.
+**Neden Türkçe Gherkin?** Cevap nettir: proje senaryoların iş diliyle yazılmasını istiyordu; Türk bir ekipte iş dili Türkçedir. Bu, BDD'nin temel önermesinin doğrudan uygulanmasıdır. Senaryolar, o dili konuşan paydaşın **kendi dilinde** okuyabileceği bir belge olmalıdır. Paydaş ürün sahibi, test uzmanı veya geliştirici olabilir.
 
 Kod tarafı ise ağırlıklı olarak İngilizce kalmıştır. Değişken ve fonksiyon adları tamamen İngilizcedir; yorumların çoğu da öyledir. Birkaç dosyada siteye özgü davranışı anlatan Türkçe notlar vardır (`auth.steps.js`, `locators.js`, `config.js`). Gerekçe şu: yazılım geliştirmenin evrensel dili İngilizcedir. Ayrım, dilin **kime** hitap ettiğine göre yapılmıştır: senaryo iş insanına konuşur, kod yazılımcıya.
 
-**"Site değişirse senaryoyu değil, arkasındaki kodu güncelliyorum."** Bu cümle BDD'nin pratik kazancını özetler. Bir seçici ya da akış detayı değiştiğinde — örneğin bir butonun sınıf adı değiştiğinde — güncellenecek yer `pages/locators.js` veya bir adım tanımıdır. Özellik dosyasındaki `Eğer ki "sepete ekle butonu" elementine tıklanır` cümlesi **aynı kalır**.
+**"Site değişirse senaryo değil, arkasındaki kod güncellenir."** Bu cümle BDD'nin pratik kazancını özetler. Bir seçici ya da akış detayı değiştiğinde (örneğin bir butonun sınıf adı değiştiğinde) güncellenecek yer `pages/locators.js` veya bir adım tanımıdır. Özellik dosyasındaki `Eğer ki "sepete ekle butonu" elementine tıklanır` cümlesi **aynı kalır**.
 
 Bu ayrım olmasaydı ne olurdu? Senaryolarda doğrudan CSS seçici geçseydi, sayfadaki her değişiklik hem teknik dosyaları hem de "iş belgesi" sayılan senaryoları kırardı. Senaryoların okunabilirlik değeri kaybolurdu.
 
@@ -86,14 +86,14 @@ Bu ayrım olmasaydı ne olurdu? Senaryolarda doğrudan CSS seçici geçseydi, sa
 
 Bu durum, "her şeyi hazır adımla yapalım" yaklaşımının sınırını gösterir. Hazır adımlar tekrar eden basit etkileşimler için idealdir: tıklama, yazma, görünürlük kontrolü. İş mantığı barındıran akışlar ise kendi adına adım yazmayı hak eder. Aksi hâlde özellik dosyası okunaklılığını kaybeder ve adım adım bir betiğe dönüşür.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Neden Türkçe Gherkin kullandın, İngilizce değil?"** Beklenen: case ekibinin iş dili Türkçe; BDD'nin amacı senaryonun iş tarafınca okunabilir olması, bu yüzden Türkçe seçildi. Kod tarafı ağırlıklı olarak İngilizce (değişken/fonksiyon adları tamamen; yorumların çoğu — birkaç yerde siteye özgü Türkçe not var) tutularak yazılım pratiğinin evrensel diliyle uyumlu kalındı.
-- **"Bir özellik dosyasında CSS seçici veya API çağrısı görürsen ne düşünürsün?"** Beklenen: bu, BDD'nin amacına aykırıdır. Özellik dosyaları teknik detaydan arındırılmalıdır. Seçiciler element sözlüğü veya `locators.js` gibi ayrı bir katmanda tutulmalıdır. Aksi hâlde senaryo iş tarafı için okunmaz hâle gelir ve her sayfa değişikliğinde kırılır.
-- **"`{string}` gibi bir yer tutucu adım tanımında nasıl çalışır?"** Beklenen: Cucumber, Gherkin cümlesindeki tırnak içi metni adım tanımının kalıbıyla eşleştirir. Eşleşen kısmı sırasıyla fonksiyon parametresi olarak geçirir. Böylece tek bir adım tanımı, farklı element adları veya değerlerle birden fazla cümleyi karşılayabilir.
-- **"Element adını (`'e-posta alanı'`) doğrudan adım tanımına gömmek yerine ayrı bir sözlükte tutmanın kazancı ne?"** Beklenen: element adı ile gerçek seçici arasındaki eşleme tek dosyada toplanır. Hem hazır adımlar hem sayfa nesneleri aynı kaynaktan okur. Bir seçici değiştiğinde güncellenecek yer tek olur.
-- **"Her adımı hazır adımla mı yazdın?"** Beklenen: hayır. Tekrar eden basit etkileşimler hazır adımlarla yazıldı. İki aşamalı giriş akışı veya sepet ara toplamı gibi alan bilgisi gerektiren işler kendine özel adım tanımı aldı. Çünkü bunları zorla hazır adıma sığdırmak okunabilirliği ve niyeti gizler.
-- **"BDD'nin test otomasyonuna kattığı gerçek değer nedir, sadece süslü bir sözdizimi mi?"** Beklenen: hayır. Asıl değer, iş dili ile teknik detayın ayrılmasıdır. Senaryo hem çalıştırılabilir bir test hem de paydaşların okuyup doğrulayabileceği bir belge olur. Ayrıca sayfa veya kod değişince senaryonun kendisi değil, arkasındaki kod güncellenir.
+- **Neden Türkçe Gherkin, İngilizce değil?** Projeyi isteyen ekibin iş dili Türkçedir. BDD'nin amacı senaryonun iş tarafınca okunabilir olmasıdır, bu yüzden Türkçe seçildi. Kod tarafı ağırlıklı olarak İngilizce tutuldu (değişken ve fonksiyon adları tamamen, yorumların çoğu; birkaç yerde siteye özgü Türkçe not var). Böylece kod, yazılım pratiğinin evrensel diliyle uyumlu kaldı. Sık karıştırılan nokta: bu bir tutarsızlık değil, kitleye göre yapılmış bilinçli bir ayrımdır.
+- **Bir özellik dosyasında CSS seçici veya API çağrısı görürsen ne düşünmelisin?** Bu, BDD'nin amacına aykırıdır. Özellik dosyaları teknik detaydan arındırılmalıdır. Seçiciler element sözlüğü veya `locators.js` gibi ayrı bir katmanda tutulmalıdır. Aksi hâlde senaryo iş tarafı için okunmaz hâle gelir ve her sayfa değişikliğinde kırılır.
+- **`{string}` gibi bir yer tutucu adım tanımında nasıl çalışır?** Cucumber, Gherkin cümlesindeki tırnak içi metni adım tanımının kalıbıyla eşleştirir. Eşleşen kısmı sırasıyla fonksiyon parametresi olarak geçirir. Böylece tek bir adım tanımı, farklı element adları veya değerlerle birden fazla cümleyi karşılayabilir.
+- **Element adını (`'e-posta alanı'`) doğrudan adım tanımına gömmek yerine ayrı bir sözlükte tutmanın kazancı ne?** Element adı ile gerçek seçici arasındaki eşleme tek dosyada toplanır. Hem hazır adımlar hem sayfa nesneleri aynı kaynaktan okur. Bir seçici değiştiğinde güncellenecek yer tek olur.
+- **Her adım hazır adımla mı yazılmalı?** Hayır. Tekrar eden basit etkileşimler hazır adımlarla yazıldı. İki aşamalı giriş akışı veya sepet ara toplamı gibi alan bilgisi gerektiren işler kendine özel adım tanımı aldı. Çünkü bunları zorla hazır adıma sığdırmak okunabilirliği ve niyeti gizler.
+- **BDD'nin test otomasyonuna kattığı gerçek değer nedir, yalnız süslü bir sözdizimi mi?** Hayır. Asıl değer, iş dili ile teknik detayın ayrılmasıdır. Senaryo hem çalıştırılabilir bir test hem de paydaşların okuyup doğrulayabileceği bir belge olur. Ayrıca sayfa veya kod değişince senaryonun kendisi değil, arkasındaki kod güncellenir.
 
 ### Tek cümlede
 
@@ -101,7 +101,7 @@ Cucumber ve Gherkin, senaryoları `Diyelim ki` / `Eğer ki` / `O zaman` kalıpla
 
 # bdd-1 | Temel
 ## Soru
-Bir case study ekibi test senaryolarının hem geliştiriciler hem ürün sahibi tarafından okunup onaylanabilmesini istiyor. Cucumber/Gherkin ile BDD (davranış odaklı geliştirme) yaklaşımının bu isteğe verdiği temel cevap nedir?
+Bir ürün ekibi test senaryolarının hem geliştiriciler hem ürün sahibi tarafından okunup onaylanabilmesini istiyor. Cucumber/Gherkin ile BDD (davranış odaklı geliştirme) yaklaşımının bu isteğe verdiği temel cevap nedir?
 ## A
 Senaryoları programlama dili yerine iş diline yakın, yapılandırılmış bir dille (Given/When/Then) yazdırmak
 🤖 Doğru: BDD'nin temel önermesi, senaryonun hem çalıştırılabilir test hem okunabilir belge olmasıdır.
@@ -117,7 +117,7 @@ Senaryoları yalnızca İngilizce yazmayı zorunlu kılarak uluslararası ekiple
 ## Doğru
 A
 ## Açıklama
-BDD'nin (davranış odaklı geliştirme) temel fikri, testleri yalnızca yazılımcının değil **iş tarafının da** okuyup anlayabileceği bir dille yazmaktır. Cucumber, bu dili Gherkin ile sağlar: `Diyelim ki`/`Eğer ki`/`O zaman` (Given/When/Then) yapısı, teknik detaydan arındırılmış, düz cümlelerle senaryo yazmaya izin verir. Bu cümleler arkada step definition'lar aracılığıyla gerçek koda bağlanır (B ve C, Gherkin'in ne yaptığını yanlış tarif ediyor), ama dil seçimi zorunlu değildir — ekibin iş diline göre belirlenir (D yanlış, bu proje Türkçe kullanmış).
+BDD'nin (davranış odaklı geliştirme) temel fikri, testleri yalnızca yazılımcının değil **iş tarafının da** okuyup anlayabileceği bir dille yazmaktır. Cucumber, bu dili Gherkin ile sağlar: `Diyelim ki`/`Eğer ki`/`O zaman` (Given/When/Then) yapısı, teknik detaydan arındırılmış, düz cümlelerle senaryo yazmaya izin verir. Bu cümleler arkada step definition'lar aracılığıyla gerçek koda bağlanır (B ve C, Gherkin'in ne yaptığını yanlış tarif ediyor), ama dil seçimi zorunlu değildir; ekibin iş diline göre belirlenir (D yanlış, bu proje Türkçe kullanmış).
 
 # bdd-2 | Temel
 ## Soru
@@ -134,7 +134,7 @@ O zaman "Geçerli bir e-posta adresi giriniz." metninin görünür olduğu kontr
 Bu senaryonun BDD prensiplerine en uygun özelliği hangisidir?
 ## A
 Senaryo, `#txtEmail` gibi doğrudan CSS seçicileri içeriyor, bu da BDD'nin önerdiği yöntemdir
-🤖 Senaryoda hiçbir selector geçmiyor; BDD'nin önerdiği de tam olarak bu — teknik detayın senaryodan uzak tutulması.
+🤖 Senaryoda hiçbir selector geçmiyor; BDD'nin önerdiği de tam olarak bu: teknik detayın senaryodan uzak tutulması.
 ## B
 Senaryo yalnızca geliştiriciler tarafından anlaşılabilecek teknik jargon kullanıyor
 🤖 Tam tersi: senaryo bilinçli olarak teknik jargondan arındırılmış, iş diliyle yazılmış cümleler kullanıyor.
@@ -147,7 +147,7 @@ Senaryo doğrudan bir JavaScript fonksiyonu çağırıyor; bu da adım eşleşme
 ## Doğru
 C
 ## Açıklama
-Bu senaryonun dikkat çeken özelliği, "e-posta sekmesi", "e-posta alanı" gibi **iş diline yakın isimler** kullanması ve hiçbir CSS selector, API çağrısı veya teknik uygulama detayı içermemesidir. Bu isimler arka planda (bu projede `element-registry.js` üzerinden) gerçek selector'lara çözülür, ama senaryonun kendisi bu çözümlemeden habersizdir. Bu ayrım, BDD'nin temel amacını — senaryonun iş tarafınca okunup doğrulanabilmesini — pratikte gerçekleştirir. Site değiştiğinde güncellenecek olan, senaryo değil arkasındaki kod ve locator tanımlarıdır.
+Bu senaryonun dikkat çeken özelliği, "e-posta sekmesi", "e-posta alanı" gibi **iş diline yakın isimler** kullanması ve hiçbir CSS selector, API çağrısı veya teknik uygulama detayı içermemesidir. Bu isimler arka planda (bu projede `element-registry.js` üzerinden) gerçek selector'lara çözülür, ama senaryonun kendisi bu çözümlemeden habersizdir. Bu ayrım, BDD'nin temel amacını (senaryonun iş tarafınca okunup doğrulanabilmesini) pratikte gerçekleştirir. Site değiştiğinde güncellenecek olan, senaryo değil arkasındaki kod ve locator tanımlarıdır.
 
 # bdd-3 | Temel
 ## Soru
@@ -175,11 +175,11 @@ Cucumber tırnaklı ifadeleri sırayla `elementName` ve `value` parametrelerine 
 ## Doğru
 D
 ## Açıklama
-Cucumber-expression'daki `{string}` yer tutucuları, Gherkin cümlesindeki **tırnak içi ifadelerle** soldan sağa eşleşir ve bu değerleri step definition fonksiyonuna parametre olarak geçirir. `"e-posta alanı" alanına "gecersiz-eposta" yazılır` cümlesinde ilk tırnaklı ifade (`"e-posta alanı"`) `elementName`'e, ikincisi (`"gecersiz-eposta"`) `value`'ya bağlanır. Fonksiyon içinde `locatorFor(this, elementName)` bu ismi gerçek bir selector'a çözer (element registry üzerinden), `value` ise `fill()` ile forma yazılır. Bu mekanizma, tek bir step definition'ın registry'de tanımlı **herhangi bir** element adıyla ve herhangi bir değerle çalışabilmesini sağlar — bu yüzden aynı step, e-posta alanı, telefon alanı gibi birçok farklı alanda tekrar tekrar kullanılabilir.
+Cucumber-expression'daki `{string}` yer tutucuları, Gherkin cümlesindeki **tırnak içi ifadelerle** soldan sağa eşleşir ve bu değerleri step definition fonksiyonuna parametre olarak geçirir. `"e-posta alanı" alanına "gecersiz-eposta" yazılır` cümlesinde ilk tırnaklı ifade (`"e-posta alanı"`) `elementName`'e, ikincisi (`"gecersiz-eposta"`) `value`'ya bağlanır. Fonksiyon içinde `locatorFor(this, elementName)` bu ismi gerçek bir selector'a çözer (element registry üzerinden), `value` ise `fill()` ile forma yazılır. Bu mekanizma, tek bir step definition'ın registry'de tanımlı **herhangi bir** element adıyla ve herhangi bir değerle çalışabilmesini sağlar. Bu yüzden aynı step, e-posta alanı, telefon alanı gibi birçok farklı alanda tekrar tekrar kullanılabilir.
 
 # bdd-4 | Temel
 ## Soru
-Kullanıcı, mülakatta "Neden Türkçe Gherkin kullandın?" sorusuna şu cevabı veriyor: "Case senaryoların iş diliyle yazılmasını istiyordu. Türk bir ekipte iş dili Türkçe... Kod tarafı — değişken ve fonksiyon isimleri, yorumların çoğu — İngilizce." Bu cevabın gösterdiği ayrım nedir?
+Bir kod incelemesinde ekip arkadaşın "Neden Türkçe Gherkin kullandın?" diye soruyor. Projenin yazarı şu cevabı veriyor: "Proje senaryoların iş diliyle yazılmasını istiyordu. Türk bir ekipte iş dili Türkçe... Kod tarafı (değişken ve fonksiyon isimleri, yorumların çoğu) İngilizce." Bu cevabın gösterdiği ayrım nedir?
 ## A
 Türkçe Gherkin kullanmak Cucumber'ın teknik bir kısıtlamasıdır; senaryoları başka bir dilde yazmak mümkün değildir
 🤖 Cucumber birçok dili destekler (`# language: tr` gibi); Türkçe seçimi kısıtlama değil ekibin tercihidir.
@@ -188,14 +188,14 @@ Gherkin'in dili iş tarafına, kodun dili yazılım pratiğinin evrensel diline 
 🤖 Doğru: dil seçimi kime hitap edildiğine göre bilinçli yapılmış; senaryo iş tarafına, kod yazılımcıya konuşuyor.
 ## C
 Kod içindeki yorumların İngilizce olması, aynı projedeki Gherkin dosyalarının da tutarlılık gereği İngilizce yazılmasını gerektirir
-🤖 Bu proje tam tersini gösteriyor: Gherkin Türkçe, kod İngilizce — iki katman farklı dillerde bilinçli olarak tutulabilir.
+🤖 Bu proje tam tersini gösteriyor: Gherkin Türkçe, kod İngilizce; iki katman farklı dillerde bilinçli olarak tutulabilir.
 ## D
 Bu bir tutarsızlıktır; ya tüm proje Türkçe ya tüm proje İngilizce olmalıydı, karışık kullanım bakımı zorlaştırır
 🤖 Bu bir tutarsızlık değil, bilinçli bir ayrımdır: BDD'nin "iş dili / teknik dil" ayrımının doğal bir sonucudur.
 ## Doğru
 B
 ## Açıklama
-BDD'nin merkezi fikri iş dili ile teknik detayın ayrılmasıdır; bu ayrım dil seçimine de yansır. Gherkin senaryoları, o senaryoyu okuyacak **iş tarafına** (ürün sahibi, test uzmanı) hitap eder — Türk bir ekipte bu Türkçe demektir. Kod tarafı ise ağırlıklı olarak İngilizce'de kalır — değişken/fonksiyon adları tamamen, yorumların çoğu; birkaç yerde siteye özgü davranışı anlatan Türkçe notlar bulunur — çünkü bu katmanı okuyacak kitle geliştiricilerdir ve İngilizce teknik terimler, kütüphane dokümantasyonuyla ve genel pratikle uyumludur. Bu, tutarsızlık değil (D), BDD'nin katmanlar arası ayrımının dil düzeyinde somutlaşmasıdır.
+BDD'nin merkezi fikri iş dili ile teknik detayın ayrılmasıdır; bu ayrım dil seçimine de yansır. Gherkin senaryoları, o senaryoyu okuyacak **iş tarafına** (ürün sahibi, test uzmanı) hitap eder; Türk bir ekipte bu Türkçe demektir. Kod tarafı ise ağırlıklı olarak İngilizcede kalır (değişken/fonksiyon adları tamamen, yorumların çoğu; birkaç yerde siteye özgü davranışı anlatan Türkçe notlar bulunur), çünkü bu katmanı okuyacak kitle geliştiricilerdir ve İngilizce teknik terimler, kütüphane dokümantasyonuyla ve genel pratikle uyumludur. Bu, tutarsızlık değil (D), BDD'nin katmanlar arası ayrımının dil düzeyinde somutlaşmasıdır.
 
 # bdd-5 | Temel
 ## Soru
@@ -215,7 +215,7 @@ Cucumber teknik olarak yalnızca sınırlı sayıda generic step tanımlamaya iz
 ## Doğru
 B
 ## Açıklama
-Generic step'ler ("elementine tıklanır", "alanına yazılır" gibi) basit, tekrar eden ve iş mantığı taşımayan etkileşimler için idealdir — aynı kalıp onlarca farklı elementte yeniden kullanılabilir. Ama iki adımlı giriş akışı (telefon doğrulanır, sonra şifre alanı açılır) veya sepet ara toplamının doğru hesaplandığının kontrolü gibi işler **alan bilgisi (domain knowledge)** taşır; bunu zorla generic bir "tıkla ve yaz" kalıbına sıkıştırmak, senaryoyu okuyanın gerçekte neyin test edildiğini anlamasını zorlaştırır. Kendine özel bir step definition (`{string} kullanıcısı ile giriş denenir` gibi), o iş akışını tek, anlamlı bir cümlede özetleyerek hem senaryonun okunabilirliğini korur hem karmaşık mantığı kendi step'inin içine hapseder.
+Generic step'ler ("elementine tıklanır", "alanına yazılır" gibi) basit, tekrar eden ve iş mantığı taşımayan etkileşimler için idealdir: aynı kalıp onlarca farklı elementte yeniden kullanılabilir. Ama iki adımlı giriş akışı (telefon doğrulanır, sonra şifre alanı açılır) veya sepet ara toplamının doğru hesaplandığının kontrolü gibi işler **alan bilgisi (domain knowledge)** taşır; bunu zorla generic bir "tıkla ve yaz" kalıbına sıkıştırmak, senaryoyu okuyanın gerçekte neyin test edildiğini anlamasını zorlaştırır. Kendine özel bir step definition (`{string} kullanıcısı ile giriş denenir` gibi), o iş akışını tek, anlamlı bir cümlede özetleyerek hem senaryonun okunabilirliğini korur hem karmaşık mantığı kendi step'inin içine hapseder.
 
 # bdd-6 | Temel
 ## Soru
@@ -235,4 +235,4 @@ Türkçe Gherkin'de anahtar kelimeler yalnızca süslemedir; ne Cucumber ne de o
 ## Doğru
 A
 ## Açıklama
-Cucumber-js'te `Given`, `When` ve `Then` **aynı kayıt defterine** yazar: bir adım aranırken yalnız cümlenin metni (cucumber-expression veya regex) karşılaştırılır, cümlenin başındaki anahtar kelime hesaba katılmaz. Bu yüzden `Given(...)` ile kaydedilmiş `geçerli kullanıcı bilgileri ile giriş yapılır` adımı, feature dosyasında `Eğer ki` ile de çağrılabilir. Anahtar kelime yine de anlamsız değildir — **okuyucuya** adımın senaryodaki rolünü anlatır: `login.feature`'da giriş, ardından gelen doğrulamaların **ön koşuludur** (`Diyelim ki`); `cart_persistence.feature`'da ise asıl merak edilen davranış "giriş yapınca misafir sepeti korunuyor mu" olduğu için giriş **test edilen eylemdir** (`Eğer ki`). Aynı kodu iki farklı anlatı rolünde kullanabilmek, Gherkin'in okunabilirlik değerini bozmadan tekrarı önler. Mülakatta bunu şöyle özetleyebilirsin: "Anahtar kelime çalıştırıcı için değil, okuyucu için."
+Cucumber-js'te `Given`, `When` ve `Then` **aynı kayıt defterine** yazar: bir adım aranırken yalnız cümlenin metni (cucumber-expression veya regex) karşılaştırılır, cümlenin başındaki anahtar kelime hesaba katılmaz. Bu yüzden `Given(...)` ile kaydedilmiş `geçerli kullanıcı bilgileri ile giriş yapılır` adımı, feature dosyasında `Eğer ki` ile de çağrılabilir. Anahtar kelime yine de anlamsız değildir: **okuyucuya** adımın senaryodaki rolünü anlatır: `login.feature`'da giriş, ardından gelen doğrulamaların **ön koşuludur** (`Diyelim ki`); `cart_persistence.feature`'da ise asıl merak edilen davranış "giriş yapınca misafir sepeti korunuyor mu" olduğu için giriş **test edilen eylemdir** (`Eğer ki`). Aynı kodu iki farklı anlatı rolünde kullanabilmek, Gherkin'in okunabilirlik değerini bozmadan tekrarı önler. Kısaca: "Anahtar kelime çalıştırıcı için değil, okuyucu için."

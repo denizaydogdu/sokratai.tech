@@ -14,18 +14,18 @@ Bir tiyatro provası düşünün. Her prova öncesi sahne kurulmalıdır: dekor,
 
 ERP testi tam olarak böyle bir yerdir. Bir sipariş testi koşabilmek için önce **ana verinin** hazır olması gerekir: ürün, cari (müşteri/tedarikçi), depo, fiyat listesi, KDV oranı ve ödeme koşulu. Bunlar sahne dekorudur. Test koştuğunuzda ortaya çıkan fatura ve muhasebe fişi ise **silinemez**; bunlar da sahnede kalan sandalyelerdir.
 
-Bu konu iki soruyu birlikte cevaplar. (1) ERP'yi hangi katmandan otomatikleştirmek gerekir ki test paketi yavaş ve kırılgan olmasın? (2) Test verisi bu "temizlenemeyen" dünyada nasıl yönetilir ki ortam aylar içinde kullanılamaz hâle gelmesin? ERP'nin genel doğası — ana veri, geri alınamazlık, ortam ayrımı — `235`'te ele alındı. Siparişten muhasebeye uzanan zincirin uçtan uca doğrulanması ve mutabakat ise `236`'da anlatıldı. Buradaki odak **otomasyon mimarisi ve test verisi stratejisidir**.
+Bu konu iki soruyu birlikte cevaplar. (1) ERP'yi hangi katmandan otomatikleştirmek gerekir ki test paketi yavaş ve kırılgan olmasın? (2) Test verisi bu "temizlenemeyen" dünyada nasıl yönetilir ki ortam aylar içinde kullanılamaz hâle gelmesin? ERP'nin genel doğası (ana veri, geri alınamazlık, ortam ayrımı) `235`'te ele alındı. Siparişten muhasebeye uzanan zincirin uçtan uca doğrulanması ve mutabakat ise `236`'da anlatıldı. Buradaki odak **otomasyon mimarisi ve test verisi stratejisidir**.
 
 ### Temel kavramlar
 
 - **Tepetaklak piramit (ters piramit / dondurma külahı, ice-cream-cone anti-pattern)**: testlerin çoğunluğunun arayüz (UI) seviyesinde olduğu, birim ve servis seviyesinin ise cılız kaldığı dağılımdır. Test piramidinin kendisi `187`'de anlatıldı. Burada ERP'nin bu piramidi neden özellikle ters çevirdiğine bakıyoruz.
 - **Katman ayrımı (ne nerede doğrulanır)**: **iş kuralı** (KDV hesabı, iskonto kademesi, kredi limiti) → birim/servis testi; **süreç** (sipariş → sevkiyat → fatura) → API testi; **kritik kullanıcı yolu** (sipariş girişi ekranı, fatura ekranı) → UI/E2E testi.
-- **Servis ucu (endpoint) üzerinden doğrulama**: `POST /api/siparis`, `POST /api/sevkiyat`, `POST /api/fatura` gibi uçların doğrudan çağrılmasıdır. Araçların kendisi — Postman/Newman, REST Assured, JSON şema doğrulaması — `232`'de anlatıldı. Burada bu uçların ERP'deki **rolü** konu ediliyor.
+- **Servis ucu (endpoint) üzerinden doğrulama**: `POST /api/siparis`, `POST /api/sevkiyat`, `POST /api/fatura` gibi uçların doğrudan çağrılmasıdır. Araçların kendisi (Postman/Newman, REST Assured, JSON şema doğrulaması) `232`'de anlatıldı. Burada bu uçların ERP'deki **rolü** konu ediliyor.
 - **Veritabanı doğrulaması (DB assertion)**: testin sonucunu ekrandan değil, veritabanından SQL ile teyit etmesidir. Örnek: muhasebe fişinin borç/alacak denkliği, stok hareketi ile stok bakiyesinin tutarlılığı.
 - **Salt-okunur test hesabı (read-only account)**: doğrulama sorgularının, yanlışlıkla bile veri değiştiremeyecek bir veritabanı kullanıcısıyla koşulmasıdır.
 - **Kararlı test kimliği (`data-testid`)**: arayüzde otomasyonun tutunacağı, tasarım değişikliğinden etkilenmeyen özniteliktir. **Seçici (locator)** stratejisinin kendisi `197`'de anlatıldı. Buradaki konu, **kendi geliştiricinizden bunu isteyebiliyor olmanın** avantajıdır.
 - **Ana veri şablonu (master data template)**: testin ön koşulu olan temel kayıt kümesidir. Koşumlar arasında paylaşılır ve **değiştirilmez**. İçeriği: ürün, cari, depo, fiyat listesi, hesap planı, mali dönem.
-- **İşlem verisi (transaction data)**: teste özel üretilen ve testin sahiplendiği kayıtlardır — sipariş, sevk irsaliyesi, fatura, tahsilat.
+- **İşlem verisi (transaction data)**: teste özel üretilen ve testin sahiplendiği kayıtlardır: sipariş, sevk irsaliyesi, fatura, tahsilat.
 - **Damgalama (benzersiz ön ek)**: her koşumun ürettiği kayıtlara `TEST-20260729-1432-a3f` gibi ayırt edici bir ön ek koymaktır. Damga; sonradan filtrelemeyi, raporlardan dışlamayı ve sahiplik takibini mümkün kılar.
 - **Ters kayıt (iptal fişi, reversal)**: silinemeyen bir mali kaydın etkisini sıfırlayan karşıt kayıttır. Fiziksel silme değil, **mantıksal** temizliktir; iz kalır.
 - **Ortam yenileme (refresh)**: test ortamının bilinen bir anlık görüntüden (snapshot) veya üretim kopyasından yeniden kurulmasıdır.
@@ -44,25 +44,25 @@ Bu konu iki soruyu birlikte cevaplar. (1) ERP'yi hangi katmandan otomatikleştir
   <text x="330" y="20" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">ERP'de piramit neden ters döner, doğrusu nasıl olmalı?</text>
   <text x="164" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Sık görülen: tepetaklak piramit</text>
   <rect x="24" y="52" width="280" height="46" rx="8" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.7"/>
-  <text x="164" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">UI / E2E — her şey ekrandan</text>
+  <text x="164" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">UI / E2E: her şey ekrandan</text>
   <text x="164" y="88" text-anchor="middle" font-size="9.5" fill="#B23B3B" font-family="system-ui">yüzlerce senaryo, saatler süren koşum</text>
   <rect x="66" y="102" width="196" height="36" rx="8" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.4"/>
-  <text x="164" y="119" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B07D20" font-family="system-ui">API / servis — birkaç tane</text>
+  <text x="164" y="119" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B07D20" font-family="system-ui">API / servis: birkaç tane</text>
   <text x="164" y="133" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">"nasılsa ekran testi kapsıyor"</text>
   <rect x="108" y="142" width="112" height="30" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
-  <text x="164" y="161" text-anchor="middle" font-size="10" font-weight="700" fill="#186399" font-family="system-ui">Birim — neredeyse yok</text>
+  <text x="164" y="161" text-anchor="middle" font-size="10" font-weight="700" fill="#186399" font-family="system-ui">Birim: neredeyse yok</text>
   <text x="164" y="192" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Sonuç: yavaş geri bildirim, kırılgan paket,</text>
   <text x="164" y="206" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">bir alan adı değişince 40 test birden kırmızı,</text>
   <text x="164" y="220" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">hatanın hangi katmanda olduğu belirsiz</text>
   <line x1="330" y1="46" x2="330" y2="264" stroke="#5D7789" stroke-width="1" stroke-dasharray="4 4"/>
   <text x="496" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Hedef: doğrulamayı en ucuz katmana indir</text>
   <rect x="440" y="52" width="112" height="30" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
-  <text x="496" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#186399" font-family="system-ui">UI — yalnız kritik yol</text>
+  <text x="496" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#186399" font-family="system-ui">UI: yalnız kritik yol</text>
   <rect x="398" y="86" width="196" height="38" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="496" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">API / servis — SÜREÇ</text>
+  <text x="496" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">API / servis: SÜREÇ</text>
   <text x="496" y="118" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">sipariş → sevkiyat → fatura zinciri</text>
   <rect x="356" y="128" width="280" height="46" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.7"/>
-  <text x="496" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Birim / servis — İŞ KURALI</text>
+  <text x="496" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Birim / servis: İŞ KURALI</text>
   <text x="496" y="164" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">KDV, iskonto kademesi, kredi limiti, yuvarlama</text>
   <text x="496" y="192" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Sonuç: saniyeler içinde geri bildirim,</text>
   <text x="496" y="206" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">hata hangi katmanda çıktıysa orada teşhis edilir,</text>
@@ -78,16 +78,16 @@ Bu konu iki soruyu birlikte cevaplar. (1) ERP'yi hangi katmandan otomatikleştir
 
 1. **Süreci uçlara böl, her doğrulamayı en ucuz katmana indir.** Önce şu soruyu sorun: "Bu doğrulama gerçekten tarayıcı gerektiriyor mu?" KDV oranının doğru uygulanıp uygulanmadığı bir hesaplama kuralıdır; birim testi işidir. Siparişin sevkiyata, sevkiyatın faturaya dönüşmesi bir süreç doğrulamasıdır; servis çağrılarıyla test edilir. "Sipariş giriş ekranında müşteri seçilince fiyat listesi otomatik geliyor mu?" ise gerçekten bir arayüz davranışıdır; orada UI testi haklıdır.
 2. **Ana veri şablonlarını bir kez kur, koşumların ona dokunmasını yasakla.** Şunlar testin ön koşuludur: ürün, cari, depo, fiyat listesi, KDV oranı, ödeme koşulu, hesap planı ve mali dönem. Her testin bunların kendi kopyasını üretmesi hem pahalı hem gereksizdir. Bu küme **salt-okunur bir sözleşmedir**. Hiçbir test paylaşılan ürünün fiyatını değiştirmez; paylaşılan carinin risk limitini oynatmaz.
-3. **Teste özel işlem verisini test kendi kursun — ama arayüzden değil.** Sipariş, sevkiyat, fatura gibi kayıtları testin kendisi üretir. Üretimi ekranlardan tıklayarak değil, servis uçlarından yapar. On kalemlik bir siparişi ekrandan girmek dakikalar sürer; ekranın her değişiminde de kurulum kodu kırılır. Aynı siparişi servisten kurmak ise saniyeler sürer ve arayüzden bağımsızdır.
+3. **Teste özel işlem verisini test kendi kursun, ama arayüzden değil.** Sipariş, sevkiyat, fatura gibi kayıtları testin kendisi üretir. Üretimi ekranlardan tıklayarak değil, servis uçlarından yapar. On kalemlik bir siparişi ekrandan girmek dakikalar sürer; ekranın her değişiminde de kurulum kodu kırılır. Aynı siparişi servisten kurmak ise saniyeler sürer ve arayüzden bağımsızdır.
 4. **Kurulumu ERP'nin kendi servisinden yap, SQL'e doğrudan yazmaktan kaçın.** Veritabanına elle satır eklemek hızlıdır ama **iş kurallarını atlar**. Örneğin stok hareketi olmadan bakiye yazarsanız, gerçekte hiç oluşamayacak bir durum kurmuş olursunuz. O zaman testiniz, üretimde asla yaşanmayacak bir senaryoyu doğrular. Kural şudur: **kurulum servisten, doğrulama SQL'den**.
 5. **Her kaydı damgala.** Kurulan her kayda benzersiz bir ön ek koyun: `TEST-20260729-1432-a3f-URUN-01`. Damga üç işe yarar. Aynı anda koşan iki testin birbirinin kaydını görmesini önler (`203`). Raporlardan ve mutabakatlardan test kaydını dışlamayı mümkün kılar. Aylar sonra "bu kayıt kimin, nereden geldi?" sorusunu cevaplar.
 6. **Doğrulamayı katmanlı yap.** Sıra şudur: servis cevabı (durum kodu, gövde) → veritabanı durumu (fiş denkliği, stok tutarlılığı) → yalnız kritik akışlarda ekran. Üçü aynı şeyi farklı derinlikte söyler; biri diğerinin yerine geçmez.
-7. **Temizliği ikiye ayır.** Silinebilenler test sonunda silinir: taslak sipariş, sepet, geçici rezervasyon. Silinemeyenler için — fatura, muhasebe fişi, stok hareketi — **temizlik hedefi terk edilir**. Onun yerine izolasyon ve yenileme stratejisi konur.
+7. **Temizliği ikiye ayır.** Silinebilenler test sonunda silinir: taslak sipariş, sepet, geçici rezervasyon. Silinemeyenler (fatura, muhasebe fişi, stok hareketi) için **temizlik hedefi terk edilir**. Onun yerine izolasyon ve yenileme stratejisi konur.
 8. **Regresyon paketini risk bazlı seç, koşum takvimini ortamın takvimine göre kur.** Her commit'te birim + servis; gecelik API regresyonu (toplu işler bittikten sonra); haftalık tam paket + UI E2E.
 
 **Katman katman: ne, nerede doğrulanır?**
 
-**(a) API / servis seviyesi — paketin belkemiği.** ERP süreci aslında bir servis çağrıları zinciridir: sipariş oluştur → stok rezerve et/düş → sevkiyat oluştur → fatura kes → muhasebe fişi üret → tahsilat işle. Bu zincir tarayıcı olmadan koşulabilir, saniyeler sürer ve arayüz değişikliklerinden etkilenmez. Araç tarafı `232`'de ayrıntılı anlatıldı: Postman/Newman koleksiyonları, REST Assured, JSON şema doğrulaması, kimlik doğrulama akışı. Burada eklenmesi gereken tek şey şudur: ERP'de API testi bir "birim testi tamamlayıcısı" değil, **paketin ana gövdesidir**. UI testlerinin sayısı onlarla, API testlerinin sayısı yüzlerle ifade edilmelidir.
+**(a) API / servis seviyesi: paketin belkemiği.** ERP süreci aslında bir servis çağrıları zinciridir: sipariş oluştur → stok rezerve et/düş → sevkiyat oluştur → fatura kes → muhasebe fişi üret → tahsilat işle. Bu zincir tarayıcı olmadan koşulabilir, saniyeler sürer ve arayüz değişikliklerinden etkilenmez. Araç tarafı `232`'de ayrıntılı anlatıldı: Postman/Newman koleksiyonları, REST Assured, JSON şema doğrulaması, kimlik doğrulama akışı. Burada eklenmesi gereken tek şey şudur: ERP'de API testi bir "birim testi tamamlayıcısı" değil, **paketin ana gövdesidir**. UI testlerinin sayısı onlarla, API testlerinin sayısı yüzlerle ifade edilmelidir.
 
 ```javascript
 // Test verisi kurulumu: UI'dan değil, ERP'nin kendi servis uçlarından.
@@ -111,7 +111,7 @@ async function siparisKur(api, { musteriKodu, kalemler }) {
 // veritabanına doğrudan INSERT edilseydi bu kuralların hiçbiri devreye girmezdi.
 ```
 
-**(b) Veritabanı doğrulaması — ERP testinin ayırt edici silahı.** Bir e-ticaret sitesinde "sepet toplamı doğru mu?" sorusu ekrandan cevaplanabilir. ERP'de ise doğrulanması gereken şeylerin bir kısmı **hiçbir ekranda görünmez**. Örnekler: Bir siparişin muhasebeleşmesi sonucu oluşan fişte borç toplamı alacak toplamına eşit mi? Stok hareket satırlarının toplamı stok bakiyesiyle tutuyor mu? Fatura tutarı ile muhasebe fişindeki tutar aynı mı? Bunlar SQL ile doğrulanır.
+**(b) Veritabanı doğrulaması: ERP testinin ayırt edici silahı.** Bir e-ticaret sitesinde "sepet toplamı doğru mu?" sorusu ekrandan cevaplanabilir. ERP'de ise doğrulanması gereken şeylerin bir kısmı **hiçbir ekranda görünmez**. Örnekler: Bir siparişin muhasebeleşmesi sonucu oluşan fişte borç toplamı alacak toplamına eşit mi? Stok hareket satırlarının toplamı stok bakiyesiyle tutuyor mu? Fatura tutarı ile muhasebe fişindeki tutar aynı mı? Bunlar SQL ile doğrulanır.
 
 ```sql
 -- 1) Muhasebe fişi denkliği: her fişin borç toplamı alacak toplamına eşit olmalı.
@@ -136,14 +136,14 @@ GROUP  BY b.urun_kodu, b.depo_kodu, b.miktar
 HAVING b.miktar <> COALESCE(SUM(CASE WHEN h.yon = 'GIRIS' THEN h.miktar ELSE -h.miktar END), 0);
 ```
 
-Bu yaklaşımın **avantajı** büyüktür. Hiçbir ekranın göstermediği tutarsızlıkları yakalar, hızlıdır ve ERP'nin asıl vaadini — defterin tutmasını — doğrudan sınar. **Tehlikesi** de aynı ölçüde gerçektir. Mülakatta bu tehlikeleri kendiliğinden söylemek puan getirir:
+Bu yaklaşımın **avantajı** büyüktür. Hiçbir ekranın göstermediği tutarsızlıkları yakalar, hızlıdır ve ERP'nin asıl vaadini (defterin tutmasını) doğrudan sınar. **Tehlikesi** de aynı ölçüde gerçektir. Bu tehlikeleri baştan bilmek gerekir:
 
 - **Şemaya sıkı bağlanma.** Tablo veya kolon adı değişince testler kırılır. Panzehir şudur: sorguları test kodunun içine dağıtmayın. Sorguları tek bir doğrulama katmanında toplayın (repository veya yardımcı sınıf); şema değişince tek noktadan düzeltirsiniz. Bu, `198`'deki Page Object fikrinin veritabanı tarafındaki karşılığıdır: kırılgan detayı tek bir yere hapsetmek.
 - **Yetki riski.** Doğrulama hesabı **salt-okunur** olmalıdır. Yazma yetkisi olan bir test hesabı, bir gün yanlış yazılmış bir `UPDATE` ile ortamı bozar.
 - **Yanlış güven.** Veritabanı doğru olabilir ama kullanıcı ekranda yanlış rakam görüyor olabilir. Sebebi biçimlendirme, yuvarlama, para birimi veya yetki filtresi olabilir. Veritabanı doğrulaması, arayüz doğrulamasının yerine geçmez; onu **tamamlar**.
 - **İç yapıyı test etmek.** Doğrulamayı iş anlamı taşıyan değişmezler üzerinden kurun: fiş denkliği, bakiye tutarlılığı gibi. "Şu kolonda şu iç durum kodu var" gibi uygulama detayına bağlanan sorgular, her yeniden yapılandırmada kırılır.
 
-**(c) UI otomasyonu — az ama kararlı.** Kendi yazdığınız ERP web tabanlıysa Playwright doğrudan çalışır. Ek bir eklenti, özel bir sürücü ya da ticari lisans gerekmez. Buradaki asıl kazanç teknik değil, **örgütseldir**: geliştiriciler sizin ekibinizde. Kritik ekranlara `data-testid` gibi kararlı test kimlikleri konmasını bir rica olarak bırakmayın. Bunu **tanımlı bitiş kriteri (definition of done)** hâline getirebilirsiniz. Seçici (locator) stratejisinin ayrıntısı `197`'de anlatıldı. ERP'ye özgü kısım şudur: ERP ekranları çok alanlı, çok sekmeli ve dinamik satırlıdır — örneğin sipariş kalem tablosu. Bu yüzden test kimlikleri **satır bazlı** olmalıdır: `data-testid="siparis-kalem-satir-3-miktar"` gibi. Sekme adına veya sütun sırasına dayanan bir seçici, kolon eklendiği gün kırılır.
+**(c) UI otomasyonu: az ama kararlı.** Kendi yazdığınız ERP web tabanlıysa Playwright doğrudan çalışır. Ek bir eklenti, özel bir sürücü ya da ticari lisans gerekmez. Buradaki asıl kazanç teknik değil, **örgütseldir**: geliştiriciler sizin ekibinizde. Kritik ekranlara `data-testid` gibi kararlı test kimlikleri konmasını bir rica olarak bırakmayın. Bunu **tanımlı bitiş kriteri (definition of done)** hâline getirebilirsiniz. Seçici (locator) stratejisinin ayrıntısı `197`'de anlatıldı. ERP'ye özgü kısım şudur: ERP ekranları çok alanlı, çok sekmeli ve dinamik satırlıdır (örneğin sipariş kalem tablosu). Bu yüzden test kimlikleri **satır bazlı** olmalıdır: `data-testid="siparis-kalem-satir-3-miktar"` gibi. Sekme adına veya sütun sırasına dayanan bir seçici, kolon eklendiği gün kırılır.
 
 ```javascript
 // UI'da yalnız kritik yol: sipariş girişi ekranı.
@@ -162,15 +162,15 @@ test('sipariş giriş ekranı: müşteri seçilince fiyat listesi ve KDV otomati
 
 Dikkat: bu testte ön koşul veri **API'den** kuruldu, ekrandan değil. Ekran testi yalnız ekranın kendi işini doğruluyor. Bekleme stratejisi ve **kararsız (flaky)** test yönetimi `202`'de ele alındığı için burada tekrarlanmıyor.
 
-**Paket ERP'lerde otomasyon neden zor, sizde neden değil?**
+**Paket ERP'lerde otomasyon neden zor, şirket içinde yazılan ERP'de neden değil?**
 
-Bu karşılaştırmayı bilmek mülakatta işe yarar, çünkü "ERP otomasyonu" denince karşınızdaki kişinin aklına genellikle paket ERP dünyasının zorlukları gelir.
+Bu karşılaştırmayı bilmek işe yarar, çünkü "ERP otomasyonu" denince çoğu kişinin aklına paket ERP dünyasının zorlukları gelir.
 
 - **SAP GUI for Windows** bir masaüstü istemcidir. Selenium veya Playwright gibi tarayıcı otomasyon araçları onu göremez; çünkü ortada bir DOM (belge nesne modeli) yoktur. Bu istemci için SAP'nin kendi betik arayüzü (SAP GUI Scripting) kullanılır. Bu arayüzün hem sunucu hem istemci tarafında ayrıca **etkinleştirilmesi** gerekir. Birçok kurumda ise güvenlik gerekçesiyle kapalıdır.
 - **SAP Fiori / UI5** web tabanlıdır; yani tarayıcı araçları teknik olarak çalışır. Ancak bu çatı, öğe kimliklerini çoğu zaman **otomatik üretir** (`__button12` gibi). Bu kimlikler sayfa yapısı değiştiğinde kayabilir. Bu yüzden UI5 için çatıya özel araçlar tercih edilir: OPA5, wdi5.
 - Bu kısıtlar yüzünden paket ERP dünyasında **ticari test araçları** yaygındır: Tricentis Tosca, Worksoft Certify, OpenText UFT One (uzun süre Micro Focus adıyla anıldı). Bu araçların iki iddiası vardır: teknoloji çeşitliliğini (masaüstü + web + terminal) tek yerden ele almak ve hazır iş süreci kütüphanesi sunmak. **Şerh:** satıcıların "model tabanlı test, bakım maliyetini şu kadar azaltır" biçimindeki oranlarını olduğu gibi almayın. Bu sayılar satıcının seçtiği vaka üzerinden üretilir. Lisans maliyeti ve araca kilitlenme (vendor lock-in) riski de ayrıca değerlendirilmelidir.
 - Paket dünyada arayüzden kaçmanın yolu **servis seviyesi arayüzlerdir**: BAPI/RFC (uzak fonksiyon çağrısı), OData (Fiori'nin altındaki servis katmanı) ve IDoc (belge değişim formatı).
-- **Sizde durum farklı.** Kendi yazdığınız web tabanlı ERP'de bu kısıtların hiçbiri yoktur: ne masaüstü istemci kısıtı, ne otomatik üretilen kimlik sorunu, ne de ticari araç zorunluluğu. Playwright doğrudan çalışır. Kararlı test kimliklerini geliştiriciden isteyebilirsiniz. API sözleşmesini test edilebilirlik gözüyle etkileyebilirsiniz. Test verisi kurulumu için özel uçlar açtırabilirsiniz. Bunu mülakatta **bilinçli bir avantaj** olarak dile getirmek işe yarar; konuya paket dünyanın refleksleriyle bakmadığınızı gösterir. Madalyonun diğer yüzü de dürüstçe söylenmelidir: hazır süreç kütüphanesi ve hazır test varlıkları da yoktur. İş kuralı bilgisini ve test verisi altyapısını sıfırdan siz kurarsınız.
+- **Şirket içinde yazılan ERP'de durum farklı.** Kendi yazdığınız web tabanlı ERP'de bu kısıtların hiçbiri yoktur: ne masaüstü istemci kısıtı, ne otomatik üretilen kimlik sorunu, ne de ticari araç zorunluluğu. Playwright doğrudan çalışır. Kararlı test kimliklerini geliştiriciden isteyebilirsiniz. API sözleşmesini test edilebilirlik gözüyle etkileyebilirsiniz. Test verisi kurulumu için özel uçlar açtırabilirsiniz. Bunu **bilinçli bir avantaj** olarak görmek gerekir; konuya paket dünyanın refleksleriyle bakmamak bu demektir. Madalyonun diğer yüzü de dürüstçe söylenmelidir: hazır süreç kütüphanesi ve hazır test varlıkları da yoktur. İş kuralı bilgisini ve test verisi altyapısını sıfırdan siz kurarsınız.
 
 ### Test verisi yönetimi: bu konunun kalbi
 
@@ -230,7 +230,7 @@ Bu karşılaştırmayı bilmek mülakatta işe yarar, çünkü "ERP otomasyonu" 
   <text x="567" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#B23B3B" font-family="system-ui">ham veri ASLA taşınmaz</text>
   <text x="567" y="254" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">tutarlı ve geri döndürülemez</text>
   <text x="330" y="284" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Sonuç: ERP'de hedef "ortamı test öncesi hâline döndürmek" değil, kirlenmeyi ÖNGÖRÜLEBİLİR ve İZOLE kılmaktır.</text>
-  <text x="330" y="304" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">"Her test kendi verisini kurar ve sonunda temizler" ilkesi burada yarısıyla uygulanır: kurar, evet — temizler, her zaman değil.</text>
+  <text x="330" y="304" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">"Her test kendi verisini kurar ve sonunda temizler" ilkesi burada yarısıyla uygulanır: kurar, evet (temizler ise her zaman değil).</text>
 </svg>
 ```
 
@@ -396,30 +396,30 @@ Son bir uyarı: "her şeyi otomatikleştirelim" hedefi ERP'de özellikle pahalı
 - **Zamana bağlı davranış.** Vade hesapları, gecikme faizi, kampanya tarihleri ve yaşlandırma raporları tarihe bağlıdır. Sistem saatini ileri almak tüm ortamı ve o sırada koşan diğer testleri etkiler. Doğru çözümün iki parçası vardır. Uygulama zamanı dışarıdan verilebilir bir parametre olarak ele almalıdır. Test ise tarihi **veri seviyesinde** kurmalıdır: dünkü tarihli fatura üretmek, ileri vadeli sipariş girmek gibi.
 - **Performans yanılsaması.** Bin ürünlük bir test ortamında her sorgu hızlıdır. Üretim benzeri hacim olmadan ölçülen performans, üretimdeki asıl darboğazı tanım gereği göremez (`233`). ERP tarafındaki özel biçimi şudur: yıl büyüdükçe muhasebe hareket tablosu şişer ve dönem raporları yavaşlar. Bu ancak yıllara yayılmış hacimli veriyle görülür.
 
-### Mülakat cevabı kalıbı
+### Bir test stratejisi toplantısında: zayıf ve güçlü plan
 
-**Zayıf cevap:** "ERP'yi Playwright ile otomatikleştiririm, ekranları gezip kontrol ederim." Bu cevap üç şeyi ıskalar: hangi katmanda ne doğrulanacağını, test verisinin nereden geleceğini ve sonucun defterde tutup tutmadığını.
+**Zayıf plan:** "ERP'yi Playwright ile otomatikleştiririm, ekranları gezip kontrol ederim." Bu plan üç şeyi ıskalar: hangi katmanda ne doğrulanacağını, test verisinin nereden geleceğini ve sonucun defterde tutup tutmadığını.
 
-**Güçlü cevap üç ayak üzerinde durur:**
+**Güçlü plan üç ayak üzerinde durur:**
 
 1. **Katman ayrımı.** "İş kuralını birim/servis testinde, süreci API seviyesinde, yalnız kritik kullanıcı yolunu UI'da doğrularım; ERP'de piramit kolayca ters döner, bunu bilinçli olarak engellerim."
 2. **Test verisi stratejisi.** "Paylaşılan ana veriyi salt-okunur tutarım. İşlem verisini her test kendi damgasıyla servis ucundan kurar. Fatura ve fiş silinemediği için ayrı test şirketi ile ayrı dönem kullanır, buna periyodik yenileme eklerim. Üretimden veri alınacaksa maskeleme şarttır."
 3. **Mutabakat doğrulaması.** "Testin başarısı, ekranda 'başarılı' yazması değildir. Başarı; siparişin sevkiyata, sevkiyatın faturaya, faturanın muhasebe fişine tutarlı biçimde yansımasıdır. Bunu SQL ile, salt-okunur bir hesapla doğrularım."
 
-Bu üçlüye kendi bağlamınızı da ekleyin: "ERP'yi kendimiz yazdığımız için SAP GUI veya otomatik üretilen kimlik gibi kısıtlarımız yok. Geliştiriciden kararlı test kimliği ve test verisi kurulum ucu isteyebiliyoruz. Bu, paket ERP dünyasına göre ciddi bir avantaj."
+ERP şirket içinde yazılıyorsa bu üçlüye kendi bağlamını da ekle: "ERP'yi kendimiz yazdığımız için SAP GUI veya otomatik üretilen kimlik gibi kısıtlarımız yok. Geliştiriciden kararlı test kimliği ve test verisi kurulum ucu isteyebiliyoruz. Bu, paket ERP dünyasına göre ciddi bir avantaj."
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
 
-- **"ERP'yi nasıl otomatikleştirirsin?"** Beklenen üçlü: katman ayrımı, test verisi stratejisi ve mutabakat doğrulaması. "Playwright ile ekranları otomatikleştiririm" tek başına zayıf bir cevaptır.
-- **"Test verisini nasıl yönetirsin?"** Beklenen: paylaşılan salt-okunur ana veri artı teste özel damgalı işlem verisi. Kurulum servis ucundan, doğrulama SQL'den yapılır.
-- **"Fatura silinemiyor, ortamı nasıl temiz tutuyorsun?"** Beklenen: temizlik hedefinden vazgeçip izolasyona geçmek. Araçlar şunlardır: damgalama, ayrı test şirketi ve dönemi, ters kayıt, periyodik yenileme. "Test sonunda faturayı silerim" derseniz ERP bilmediğiniz anlaşılır.
-- **"Üretim verisini test ortamına alır mısın?"** Beklenen: hacim ve gerçekçilik için değerlidir, ama **maskelenmeden asla**. Maskeleme tutarlı ve geri döndürülemez olmalı, güvenli bir aracı adımda yapılmalıdır. "Yedeği açar test ederiz" cevabı KVKK ihlalidir ve adayı eler.
-- **"SQL ile doğrulama yapar mısın?"** Beklenen: evet. Fiş denkliği ve stok/bakiye tutarlılığı gibi ekranda görünmeyen değişmezler için yapılır. Salt-okunur bir hesapla koşulur, sorgular tek bir katmanda toplanır ve şemaya bağlanma riskinin farkında olunur.
-- **"Her test kendi verisini kursun ilkesi ERP'de geçerli mi?"** Beklenen: yarısıyla geçerlidir. Test verisini kurar, ama her zaman temizleyemez. Ana veri paylaşılır; işlem verisi teste özeldir.
-- **"Depo görevlisi fatura kesemiyor, nasıl test edersin?"** Beklenen: ekranda butonun gizli olması yetmez. O rolün belirteciyle uç doğrudan çağrılır ve 403 beklenir. Ayrıca yatay yetki (başka şubenin kaydı) denenir ve denetim izi doğrulanır.
-- **"Her sürümde tam regresyon koşar mısın?"** Beklenen: hayır. Risk bazlı seçim ve duman paketi kullanılır. Tam regresyon ise sürüm yükseltmesinde ve mevzuat değişikliğinde koşulur. "Her şeyi koşarım" cevabı ERP ölçeğini bilmemektir.
-- **"Gece koşan testleriniz neden ara ara kırmızı?"** Beklenen: önce toplu iş penceresiyle çakışma ihtimali elenir. Her düşüşü "kararsız test" diye etiketlemek teşhis değil, teşhisten kaçmaktır.
-- **"Paket ERP'lerde neden özel araçlar kullanılıyor?"** Beklenen: masaüstü istemci (SAP GUI) ve otomatik üretilen dinamik kimlikler yüzünden. Bu yüzden servis seviyesi arayüzler tercih edilir: BAPI/RFC, OData, IDoc. Ardından "kendi ERP'mizde bu kısıt yok" avantajı dile getirilir.
+- **ERP nasıl otomatikleştirilir?** Üç ayak: katman ayrımı, test verisi stratejisi ve mutabakat doğrulaması. "Playwright ile ekranları otomatikleştiririm" tek başına zayıf bir plandır.
+- **Test verisi nasıl yönetilir?** Paylaşılan salt-okunur ana veri artı teste özel damgalı işlem verisi. Kurulum servis ucundan, doğrulama SQL'den yapılır.
+- **Fatura silinemiyorsa ortam nasıl temiz tutulur?** Temizlik hedefinden vazgeçilir, izolasyona geçilir. Araçlar şunlardır: damgalama, ayrı test şirketi ve dönemi, ters kayıt, periyodik yenileme. "Test sonunda faturayı silerim" demek, ERP'nin doğasını bilmemek demektir.
+- **Üretim verisi test ortamına alınır mı?** Hacim ve gerçekçilik için değerlidir, ama **maskelenmeden asla**. Maskeleme tutarlı ve geri döndürülemez olmalı, güvenli bir aracı adımda yapılmalıdır. "Yedeği açar test ederiz" yaklaşımı KVKK ihlalidir.
+- **SQL ile doğrulama yapılır mı?** Evet. Fiş denkliği ve stok/bakiye tutarlılığı gibi ekranda görünmeyen değişmezler için yapılır. Salt-okunur bir hesapla koşulur, sorgular tek bir katmanda toplanır ve şemaya bağlanma riskinin farkında olunur.
+- **"Her test kendi verisini kursun" ilkesi ERP'de geçerli mi?** Yarısıyla geçerlidir. Test verisini kurar, ama her zaman temizleyemez. Ana veri paylaşılır; işlem verisi teste özeldir.
+- **"Depo görevlisi fatura kesemez" kuralı nasıl test edilir?** Ekranda butonun gizli olması yetmez. O rolün belirteciyle uç doğrudan çağrılır ve 403 beklenir. Ayrıca yatay yetki (başka şubenin kaydı) denenir ve denetim izi doğrulanır.
+- **Her sürümde tam regresyon koşulur mu?** Hayır. Risk bazlı seçim ve duman paketi kullanılır. Tam regresyon ise sürüm yükseltmesinde ve mevzuat değişikliğinde koşulur. "Her şeyi koşarım" yaklaşımı ERP ölçeğini bilmemektir.
+- **Gece koşan testler neden ara ara kırmızı?** Önce toplu iş penceresiyle çakışma ihtimali elenir. Her düşüşü "kararsız test" diye etiketlemek teşhis değil, teşhisten kaçmaktır.
+- **Paket ERP'lerde neden özel araçlar kullanılıyor?** Masaüstü istemci (SAP GUI) ve otomatik üretilen dinamik kimlikler yüzünden. Bu yüzden servis seviyesi arayüzler tercih edilir: BAPI/RFC, OData, IDoc. Şirket içinde yazılan ERP'de bu kısıtların olmaması ise ayrı bir avantajdır.
 
 ### Tek cümlede
 
@@ -443,7 +443,7 @@ UI testlerinin sayısı doğru; asıl eksik, her ekran için ayrı bir Page Obje
 ## Doğru
 C
 ## Açıklama
-ERP'de süreç kullanıcıya ekran ekran göründüğü için ekipler "süreci test etmek" ile "ekranları gezmek" arasındaki farkı kolayca kaybeder ve piramit tepetaklak döner: yüzlerce UI senaryosu, birkaç API testi, neredeyse hiç birim testi. Sonuç tam da tarif edilen tablodur — saatler süren koşum, tek bir arayüz değişikliğinde toplu kırılma ve hatanın hangi katmanda olduğunun belirsizleşmesi. Doğru düzeltme katman ayrımıdır: KDV, iskonto kademesi, kredi limiti gibi **iş kuralları** birim/servis testine; sipariş → sevkiyat → fatura **süreci** API testine; yalnız sipariş girişi ve fatura ekranı gibi **kritik kullanıcı yolları** UI'a bırakılır. Araç değiştirmek (A) katman sorununu çözmez; paralellik (B) süreyi kısaltır ama kırılganlığa dokunmaz; Page Object (D) bakımı kolaylaştırır ama 180 senaryonun yanlış katmanda olduğu gerçeğini değiştirmez.
+ERP'de süreç kullanıcıya ekran ekran göründüğü için ekipler "süreci test etmek" ile "ekranları gezmek" arasındaki farkı kolayca kaybeder ve piramit tepetaklak döner: yüzlerce UI senaryosu, birkaç API testi, neredeyse hiç birim testi. Sonuç tam da tarif edilen tablodur: saatler süren koşum, tek bir arayüz değişikliğinde toplu kırılma ve hatanın hangi katmanda olduğunun belirsizleşmesi. Doğru düzeltme katman ayrımıdır: KDV, iskonto kademesi, kredi limiti gibi **iş kuralları** birim/servis testine; sipariş → sevkiyat → fatura **süreci** API testine; yalnız sipariş girişi ve fatura ekranı gibi **kritik kullanıcı yolları** UI'a bırakılır. Araç değiştirmek (A) katman sorununu çözmez; paralellik (B) süreyi kısaltır ama kırılganlığa dokunmaz; Page Object (D) bakımı kolaylaştırır ama 180 senaryonun yanlış katmanda olduğu gerçeğini değiştirmez.
 
 # erpotom-2 | Orta
 ## Soru
@@ -463,7 +463,7 @@ Kurulum yöntemi önemsizdir; önemli olan verinin damgalanmasıdır, damga vars
 ## Doğru
 A
 ## Açıklama
-ERP'de test verisi kurulumunun altın kuralı şudur: **kurulum servis ucundan, doğrulama SQL'den**. Servis ucundan kurmak üç şey kazandırır — hız (dakikalar yerine saniyeler), arayüz değişikliklerinden bağımsızlık ve en önemlisi iş kurallarının çalışması: fiyat listesi uygulanır, KDV hesaplanır, kredi limiti denetlenir, stok hareketi ile bakiye birlikte güncellenir. Doğrudan `INSERT` (C) bu kuralların hepsini atlar ve gerçekte oluşamayacak bir durum kurar; böyle bir taban üzerinde koşan test, üretimde hiç yaşanmayacak bir senaryoyu doğruladığı gibi gerçek bir hatayı da maskeleyebilir. Ekrandan kurulum (B) yavaşlığı ve kırılganlığı yüzünden paketin en büyük bakım kalemine dönüşür. Damgalama (D) ayrı ve tamamlayıcı bir konudur: kayıtların sahibini ve izolasyonunu sağlar, kurulum yolunun doğruluğunu değil.
+ERP'de test verisi kurulumunun altın kuralı şudur: **kurulum servis ucundan, doğrulama SQL'den**. Servis ucundan kurmak üç şey kazandırır: hız (dakikalar yerine saniyeler), arayüz değişikliklerinden bağımsızlık ve en önemlisi iş kurallarının çalışması: fiyat listesi uygulanır, KDV hesaplanır, kredi limiti denetlenir, stok hareketi ile bakiye birlikte güncellenir. Doğrudan `INSERT` (C) bu kuralların hepsini atlar ve gerçekte oluşamayacak bir durum kurar; böyle bir taban üzerinde koşan test, üretimde hiç yaşanmayacak bir senaryoyu doğruladığı gibi gerçek bir hatayı da maskeleyebilir. Ekrandan kurulum (B) yavaşlığı ve kırılganlığı yüzünden paketin en büyük bakım kalemine dönüşür. Damgalama (D) ayrı ve tamamlayıcı bir konudur: kayıtların sahibini ve izolasyonunu sağlar, kurulum yolunun doğruluğunu değil.
 
 # erpotom-3 | Orta
 ## Soru
@@ -483,7 +483,7 @@ Silme hedefinden vazgeçilir; damgalı ön ek, ayrı test şirketi veya mali dö
 ## Doğru
 D
 ## Açıklama
-Fatura, muhasebe fişi ve stok hareketi ERP'de bilinçli olarak silinemez kılınmıştır — bu bir eksik değil, denetlenebilirlik gereğidir. Dolayısıyla "test sonunda sil" (A) hem mümkün değildir hem de veritabanı üzerinden zorlandığında bakiye tutarlılığını ve belge numaralandırmasını bozar. Her koşum öncesi ortam yenilemek (B) maliyet olarak gerçekçi değildir ve üretim yedeğini maskelemeden kullanmak ayrı bir ihlaldir. Kapsamı daraltmak (C) sorunu çözmez, otomasyonun değerini yok eder. Doğru yaklaşım stratejileri **birlikte** kullanmaktır: her kayda `TEST-<zaman damgası>-<rastgele>` biçiminde damga koymak (filtreleme, raporlardan dışlama, paralel koşumda çakışmama), ayrı bir test şirketi/şube veya ayrı bir mali dönem kullanarak gerçek defteri hiç kirletmemek, gerektiğinde ters kayıtla mali etkiyi sıfırlamak ve ortamı **takvime bağlı** olarak periyodik yenilemek. Yenilemenin takvime bağlanması şarttır: habersiz bir refresh, o sırada koşan testleri açıklanamaz biçimde düşürür.
+Fatura, muhasebe fişi ve stok hareketi ERP'de bilinçli olarak silinemez kılınmıştır. Bu bir eksik değil, denetlenebilirlik gereğidir. Dolayısıyla "test sonunda sil" (A) hem mümkün değildir hem de veritabanı üzerinden zorlandığında bakiye tutarlılığını ve belge numaralandırmasını bozar. Her koşum öncesi ortam yenilemek (B) maliyet olarak gerçekçi değildir ve üretim yedeğini maskelemeden kullanmak ayrı bir ihlaldir. Kapsamı daraltmak (C) sorunu çözmez, otomasyonun değerini yok eder. Doğru yaklaşım stratejileri **birlikte** kullanmaktır: her kayda `TEST-<zaman damgası>-<rastgele>` biçiminde damga koymak (filtreleme, raporlardan dışlama, paralel koşumda çakışmama), ayrı bir test şirketi/şube veya ayrı bir mali dönem kullanarak gerçek defteri hiç kirletmemek, gerektiğinde ters kayıtla mali etkiyi sıfırlamak ve ortamı **takvime bağlı** olarak periyodik yenilemek. Yenilemenin takvime bağlanması şarttır: habersiz bir refresh, o sırada koşan testleri açıklanamaz biçimde düşürür.
 
 # erpotom-4 | İleri
 ## Soru
@@ -503,7 +503,7 @@ Kişisel alanlar geri döndürülebilir bir şifreleme ile maskelenir; hata ara�
 ## Doğru
 B
 ## Açıklama
-Üretim kopyası, gerçek veri hacmi ve gerçek veri dağılımı sağladığı için performans ve uç durum testlerinde çok değerlidir; ama kişisel veri (ad, soyad, TCKN, adres, telefon, e-posta, kart bilgisi) ham hâliyle test ortamına **hiç** taşınmaz. Maskeleme üretim ortamında ya da test ortamında değil, ikisinin arasındaki **güvenli bir aracı adımda** yapılır — maskelenmemiş kopyanın test ortamında bir an bile bulunması ihlaldir (A). Doğru maskelemenin dört özelliği vardır: geri döndürülemezlik (D'nin aksine, anahtarla gerçek değere dönülememesi), **tutarlılık** (aynı gerçek müşteri her tabloda aynı takma değere dönüşmeli — bağımsız rastgeleleştirme (C) ilişkileri koparır ve sipariş-fatura-tahsilat zinciri doğrulanamaz hâle gelir), biçim korunumu (telefon yine telefon biçiminde olsun ki uygulamanın doğrulama kuralları çalışsın) ve kapsam bütünlüğü (tek bir alan değil, kişisel veri niteliğindeki tüm alanlar). Üretim kopyası hiç istenmiyorsa alternatif, kurallara göre üretilen sentetik veridir: gizlilik riski yoktur ama gerçek verinin tuhaflıklarını barındırmaz.
+Üretim kopyası, gerçek veri hacmi ve gerçek veri dağılımı sağladığı için performans ve uç durum testlerinde çok değerlidir; ama kişisel veri (ad, soyad, TCKN, adres, telefon, e-posta, kart bilgisi) ham hâliyle test ortamına **hiç** taşınmaz. Maskeleme üretim ortamında ya da test ortamında değil, ikisinin arasındaki **güvenli bir aracı adımda** yapılır; maskelenmemiş kopyanın test ortamında bir an bile bulunması ihlaldir (A). Doğru maskelemenin dört özelliği vardır: geri döndürülemezlik (D'nin aksine, anahtarla gerçek değere dönülememesi), **tutarlılık** (aynı gerçek müşteri her tabloda aynı takma değere dönüşmeli; bağımsız rastgeleleştirme (C) ilişkileri koparır ve sipariş-fatura-tahsilat zinciri doğrulanamaz hâle gelir), biçim korunumu (telefon yine telefon biçiminde olsun ki uygulamanın doğrulama kuralları çalışsın) ve kapsam bütünlüğü (tek bir alan değil, kişisel veri niteliğindeki tüm alanlar). Üretim kopyası hiç istenmiyorsa alternatif, kurallara göre üretilen sentetik veridir: gizlilik riski yoktur ama gerçek verinin tuhaflıklarını barındırmaz.
 
 # erpotom-5 | İleri
 ## Soru
@@ -523,7 +523,7 @@ Eksik, testin yalnızca tek bir rolle koşulmasıdır; aynı senaryo tüm roller
 ## Doğru
 C
 ## Açıklama
-ERP'de yetki bir arayüz meselesi değil, iç kontrol meselesidir. Arayüzde butonun görünmemesi kullanıcı deneyimi iyileştirmesidir; asıl denetim sunucu tarafında olmak zorundadır. Doğru negatif test, depo görevlisinin belirteciyle (token) `POST /api/fatura` ucunun **doğrudan** çağrılması ve **403** beklenmesidir — buradan 200 dönüyorsa arayüzde buton gizli olsa bile ciddi bir iç kontrol açığı vardır, çünkü isteği elle üretmek zor değildir. Doğrulama iki yönde derinleşir: dikey yetki yükseltme (düşük yetkili rolün üst yetki gerektiren işlemi çağırması) ve yatay yetki ihlali (doğru role sahip kullanıcının başka bir şubenin/kaydın verisine erişmesi). Buna denetim izi kontrolü eklenir: reddedilen denemenin de iz bırakması beklenir. A seçeneği tam da elenmeye yol açan cevaptır; B konuyu kod düzenine kaydırır; D ise yetersiz doğrulamayı çoğaltmaktan öteye geçmez.
+ERP'de yetki bir arayüz meselesi değil, iç kontrol meselesidir. Arayüzde butonun görünmemesi kullanıcı deneyimi iyileştirmesidir; asıl denetim sunucu tarafında olmak zorundadır. Doğru negatif test, depo görevlisinin belirteciyle (token) `POST /api/fatura` ucunun **doğrudan** çağrılması ve **403** beklenmesidir. Buradan 200 dönüyorsa arayüzde buton gizli olsa bile ciddi bir iç kontrol açığı vardır, çünkü isteği elle üretmek zor değildir. Doğrulama iki yönde derinleşir: dikey yetki yükseltme (düşük yetkili rolün üst yetki gerektiren işlemi çağırması) ve yatay yetki ihlali (doğru role sahip kullanıcının başka bir şubenin/kaydın verisine erişmesi). Buna denetim izi kontrolü eklenir: reddedilen denemenin de iz bırakması beklenir. A seçeneği en sık düşülen yanılgıdır; B konuyu kod düzenine kaydırır; D ise yetersiz doğrulamayı çoğaltmaktan öteye geçmez.
 
 # erpotom-6 | Uzman
 ## Soru
@@ -543,4 +543,4 @@ Gecelik koşum tamamen kaldırılıp tam regresyon haftalığa alınır; böylec
 ## Doğru
 A
 ## Açıklama
-Tabloda üç ayrı kök neden iç içe geçmiştir ve her biri kendi çözümünü gerektirir. **Birincisi katman yanlışı:** paketin %80'i UI senaryosuysa süre tanım gereği uzundur; KDV/iskonto gibi iş kuralları birim/servis testine, sipariş → sevkiyat → fatura süreci API testine indirilir, UI'da yalnız sipariş girişi ve fatura ekranı gibi kritik yollar kalır — süreyi asıl kısaltan budur. **İkincisi zamanlama:** gece toplu işleri veriyi topluca değiştirir ve kilit tutar; o pencerede koşan test yarı işlenmiş veri görüp düşer. Bu bir kırılganlık değil bağımlılıktır, çözümü koşumu toplu işin bitiş sinyaline bağlamaktır — ayrıca toplu işin kendisi de doğrulanmalıdır. **Üçüncüsü veri paylaşımı:** paylaşılan birkaç ürün ve tek cari üzerinden koşan testler birbirinin stoğunu ve bakiyesini ezer; ana veri salt-okunur tutulmalı, her test kendi damgalı işlem verisini servis ucundan kurmalıdır — paralelleştirme ancak bu yapıldıktan sonra güvenlidir. B seçeneği tam da bu sırayı ters çevirdiği için paralelliği artırmak çakışmayı büyütür; C sorunu yeniden denemeyle örter; D ise çakışmayı çözerken geri bildirim döngüsünü bir haftaya çıkarıp gecelik güvenceyi feda eder.
+Tabloda üç ayrı kök neden iç içe geçmiştir ve her biri kendi çözümünü gerektirir. **Birincisi katman yanlışı:** paketin %80'i UI senaryosuysa süre tanım gereği uzundur; KDV/iskonto gibi iş kuralları birim/servis testine, sipariş → sevkiyat → fatura süreci API testine indirilir, UI'da yalnız sipariş girişi ve fatura ekranı gibi kritik yollar kalır. Süreyi asıl kısaltan budur. **İkincisi zamanlama:** gece toplu işleri veriyi topluca değiştirir ve kilit tutar; o pencerede koşan test yarı işlenmiş veri görüp düşer. Bu bir kırılganlık değil bağımlılıktır, çözümü koşumu toplu işin bitiş sinyaline bağlamaktır. Ayrıca toplu işin kendisi de doğrulanmalıdır. **Üçüncüsü veri paylaşımı:** paylaşılan birkaç ürün ve tek cari üzerinden koşan testler birbirinin stoğunu ve bakiyesini ezer; ana veri salt-okunur tutulmalı, her test kendi damgalı işlem verisini servis ucundan kurmalıdır. Paralelleştirme ancak bu yapıldıktan sonra güvenlidir. B seçeneği tam da bu sırayı ters çevirdiği için paralelliği artırmak çakışmayı büyütür; C sorunu yeniden denemeyle örter; D ise çakışmayı çözerken geri bildirim döngüsünü bir haftaya çıkarıp gecelik güvenceyi feda eder.

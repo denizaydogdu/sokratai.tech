@@ -17,7 +17,7 @@ Aynı iş kuralını API seviyesinde doğrulamak saniyeler yerine milisaniyeler 
 ### Temel kavramlar
 
 - **API** (uygulama programlama arayüzü, application programming interface): bir sistemin dışarıya açtığı sözleşmeli giriş noktaları. Web dünyasında genellikle HTTP üzerinden JSON konuşulur.
-- **Uç nokta (endpoint)**: tek bir kaynağa karşılık gelen adres — `GET /urunler`, `POST /sepet/satirlar`.
+- **Uç nokta (endpoint)**: tek bir kaynağa karşılık gelen adres; örneğin `GET /urunler`, `POST /sepet/satirlar`.
 - **Güvenli metot (safe)**: sunucudaki durumu değiştirmeyen metot. `GET`, `HEAD`, `OPTIONS` güvenlidir; salt okumadır.
 - **Etkisiz-tekrarlı metot (idempotent, tekrar edilse de sonucu değişmeyen)**: aynı isteği 1 kez de 10 kez de göndersen sunucuda **aynı durumu** bırakan metottur. `GET`, `PUT`, `DELETE` ve `HEAD` böyledir; `POST` **değildir**. Kritik ayrım şudur: bu özellik *sunucu durumu* hakkındadır, *yanıt kodu* hakkında değil. İkinci `DELETE` çağrısı `404` dönebilir; kayıt yine yoktur ve metot yine idempotenttir.
 - **Idempotency-Key (tekrar anahtarı)**: `POST` gibi tekrar güvenli olmayan isteklerde istemcinin ürettiği benzersiz anahtardır. Ağ zaman aşımından sonra istemci aynı anahtarla tekrar dener. Sunucu bunun *aynı* işlem olduğunu tanır ve ikinci siparişi oluşturmaz.
@@ -49,7 +49,7 @@ Aynı iş kuralını API seviyesinde doğrulamak saniyeler yerine milisaniyeler 
   <text x="470" y="154" font-size="10" fill="#5D7789" font-family="system-ui">hata yollarını kolay üretir</text>
   <text x="470" y="178" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">çok sayıda</text>
   <text x="470" y="194" font-size="10" fill="#5D7789" font-family="system-ui">tek sınıf, tek karar</text>
-  <text x="330" y="240" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">Tuzak: "API testi varsa UI'a gerek yok" — API yeşilken buton görünmüyor/tıklanamıyor olabilir.</text>
+  <text x="330" y="240" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">Tuzak: "API testi varsa UI'a gerek yok". API yeşilken buton görünmüyor/tıklanamıyor olabilir.</text>
   <text x="330" y="254" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">API testi UI testini AZALTIR, ortadan kaldırmaz.</text>
 </svg>
 ```
@@ -78,19 +78,19 @@ Aynı iş kuralını API seviyesinde doğrulamak saniyeler yerine milisaniyeler 
   <text x="82" y="97" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">GET</text>
   <text x="197" y="97" text-anchor="middle" font-size="10" fill="#25804C" font-family="system-ui">evet</text>
   <text x="317" y="97" text-anchor="middle" font-size="10" fill="#25804C" font-family="system-ui">evet</text>
-  <text x="392" y="97" font-size="9.5" fill="#5D7789" font-family="system-ui">ürün listesi çek — kaç kez çekersen çek değişmez</text>
+  <text x="392" y="97" font-size="9.5" fill="#5D7789" font-family="system-ui">ürün listesi çek: kaç kez çekersen çek değişmez</text>
   <text x="82" y="125" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B23B3B" font-family="system-ui">POST</text>
   <text x="197" y="125" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">hayır</text>
   <text x="317" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#B23B3B" font-family="system-ui">HAYIR</text>
-  <text x="392" y="125" font-size="9.5" fill="#B23B3B" font-family="system-ui">sipariş oluştur — iki kez gönderirsen İKİ sipariş</text>
+  <text x="392" y="125" font-size="9.5" fill="#B23B3B" font-family="system-ui">sipariş oluştur: iki kez gönderirsen İKİ sipariş</text>
   <text x="82" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">PUT</text>
   <text x="197" y="153" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">hayır</text>
   <text x="317" y="153" text-anchor="middle" font-size="10" fill="#25804C" font-family="system-ui">evet</text>
-  <text x="392" y="153" font-size="9.5" fill="#5D7789" font-family="system-ui">sepet satırını "adet = 3" yap — 5 kez gönder, adet 3</text>
+  <text x="392" y="153" font-size="9.5" fill="#5D7789" font-family="system-ui">sepet satırını "adet = 3" yap: 5 kez gönder, adet 3</text>
   <text x="82" y="181" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">DELETE</text>
   <text x="197" y="181" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">hayır</text>
   <text x="317" y="181" text-anchor="middle" font-size="10" fill="#25804C" font-family="system-ui">evet</text>
-  <text x="392" y="181" font-size="9.5" fill="#5D7789" font-family="system-ui">satırı sil — ikinci çağrı 404 dönebilir, durum aynı</text>
+  <text x="392" y="181" font-size="9.5" fill="#5D7789" font-family="system-ui">satırı sil: ikinci çağrı 404 dönebilir, durum aynı</text>
   <text x="82" y="209" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B07D20" font-family="system-ui">PATCH</text>
   <text x="197" y="209" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">hayır</text>
   <text x="317" y="209" text-anchor="middle" font-size="10" fill="#B07D20" font-family="system-ui">garanti yok</text>
@@ -106,7 +106,7 @@ Aynı iş kuralını API seviyesinde doğrulamak saniyeler yerine milisaniyeler 
 2. **401 ile 403 farkı.** `401 Unauthorized` aslında "kimliğin *doğrulanamadı*" demektir; token yoktur, bozuktur ya da süresi dolmuştur. Standarda göre bu yanıta `WWW-Authenticate` başlığı eşlik eder. `403 Forbidden` ise "kim olduğun belli ama bu kaynağa yetkin yok" demektir. Süresi dolmuş bir token'a `403` dönen API sözleşme hatası yapıyordur; bu bir bulgudur.
 3. **404 ile 410 farkı.** `404 Not Found` "bulamadım" der. Kaynak hiç var olmamış olabilir; bilerek gizleniyor da olabilir. `410 Gone` ise "vardı, kalıcı olarak kaldırıldı" der. Kaldırılan bir kampanya ürününde `410` dönmek, istemciye ve arama motoruna daha fazla bilgi verir.
 
-Ek olarak `201 Created` yanıtında `Location` başlığını doğrulamak, `204 No Content` yanıtında ise **gövde doğrulaması yapmamak** gerekir — orada gövde yoktur.
+Ek olarak `201 Created` yanıtında `Location` başlığını doğrulamak, `204 No Content` yanıtında ise **gövde doğrulaması yapmamak** gerekir, çünkü orada gövde yoktur.
 
 **Postman ile adım adım.**
 
@@ -138,7 +138,7 @@ if (Date.now() - sonAlim > 50 * 60 * 1000) {
 ```
 
 ```javascript
-// Test betiği: sepete ekleme yanıtı — sadece 200'e bakmıyoruz
+// Test betiği: sepete ekleme yanıtı; sadece 200'e bakmıyoruz
 pm.test("201 Created ve Location başlığı dönüyor", function () {
     pm.response.to.have.status(201);
     pm.expect(pm.response.headers.get("Location")).to.include("/sepet/satirlar/");
@@ -201,24 +201,24 @@ public void stokYetersizkenSiparisReddedilir() {
 }
 ```
 
-**Ne doğrulanmalı — "200 döndü" bir test değildir.** Mülakatta en çok eleyen cevap "durum kodunun 200 olduğunu kontrol ederim" cümlesidir. Doğrulama katmanları şunlardır:
+**Ne doğrulanmalı? "200 döndü" bir test değildir.** En sık yapılan hata, yalnız durum kodunun 200 olduğunu kontrol edip testi bitmiş saymaktır. Doğrulama katmanları şunlardır:
 
 ```svg
 <svg viewBox="0 0 660 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="API testinde dogrulama derinligi katmanlari">
   <text x="330" y="20" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">Doğrulama derinliği: yukarıdan aşağı indikçe test gerçekten test olur</text>
-  <text x="330" y="38" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Örnek: POST /sepet/satirlar — 2 adet SKU-1001</text>
+  <text x="330" y="38" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Örnek: POST /sepet/satirlar, 2 adet SKU-1001</text>
   <rect x="30" y="50" width="600" height="32" rx="7" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
-  <text x="44" y="70" font-size="10.5" fill="#B23B3B" font-family="system-ui">1 · Durum kodu — 201 mi? Yalnız buraya bakmak en sık yapılan hatadır</text>
+  <text x="44" y="70" font-size="10.5" fill="#B23B3B" font-family="system-ui">1 · Durum kodu: 201 mi? Yalnız buraya bakmak en sık yapılan hatadır</text>
   <rect x="30" y="88" width="600" height="32" rx="7" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
-  <text x="44" y="108" font-size="10.5" fill="#1C3247" font-family="system-ui">2 · Gövde alanları — sepetId, satirlar[0].adet, toplam gerçekten var mı?</text>
+  <text x="44" y="108" font-size="10.5" fill="#1C3247" font-family="system-ui">2 · Gövde alanları: sepetId, satirlar[0].adet, toplam gerçekten var mı?</text>
   <rect x="30" y="126" width="600" height="32" rx="7" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
-  <text x="44" y="146" font-size="10.5" fill="#1C3247" font-family="system-ui">3 · Tipler ve şema — toplam sayı mı yoksa "259.80" metni mi? JSON şema doğrulaması</text>
+  <text x="44" y="146" font-size="10.5" fill="#1C3247" font-family="system-ui">3 · Tipler ve şema: toplam sayı mı yoksa "259.80" metni mi? JSON şema doğrulaması</text>
   <rect x="30" y="164" width="600" height="32" rx="7" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="44" y="184" font-size="10.5" fill="#1C3247" font-family="system-ui">4 · İş kuralı — 2 x 129,90 = 259,80; %10 kupon sonrası 233,82</text>
+  <text x="44" y="184" font-size="10.5" fill="#1C3247" font-family="system-ui">4 · İş kuralı: 2 x 129,90 = 259,80; %10 kupon sonrası 233,82</text>
   <rect x="30" y="202" width="600" height="32" rx="7" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="44" y="222" font-size="10.5" fill="#1C3247" font-family="system-ui">5 · Hata gövdesi biçimi — stok yetersizken hangi kod, hangi mesaj alanı?</text>
+  <text x="44" y="222" font-size="10.5" fill="#1C3247" font-family="system-ui">5 · Hata gövdesi biçimi: stok yetersizken hangi kod, hangi mesaj alanı?</text>
   <rect x="30" y="240" width="600" height="32" rx="7" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="44" y="260" font-size="10.5" fill="#1C3247" font-family="system-ui">6 · Süre ve güvenlik — 800 ms altı; token yanıt gövdesine/loga sızmıyor</text>
+  <text x="44" y="260" font-size="10.5" fill="#1C3247" font-family="system-ui">6 · Süre ve güvenlik: 800 ms altı; token yanıt gövdesine/loga sızmıyor</text>
   <text x="330" y="288" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">"Durum kodu 200" tek başına bir test değildir: 200 dönüp gövdede hata bildiren API'ler yaygındır.</text>
 </svg>
 ```
@@ -229,18 +229,18 @@ public void stokYetersizkenSiparisReddedilir() {
 
 **Taklit nesne / sanal servis ne zaman doğru?** WireMock gibi bir sanal servis üç durumda **doğru** araçtır. (1) Bağımlılık üçüncü partidir ve her koşumda gerçek para veya SMS harcanamaz; ödeme sağlayıcısı ve kargo firması gibi. (2) Gerçekte üretilmesi çok zor olan hata durumlarını tetiklemen gerekir: `503`, zaman aşımı, bozuk gövde. (3) Bağımlı servis henüz yazılmamıştır ve paralel geliştirme yapılıyordur. **Yalancı güven** ise şurada başlar: taklit nesne senin *varsayımını* yansıtır, gerçek sağlayıcının davranışını değil. Sağlayıcı sürüm yükseltip bir alan adını değiştirdiğinde taklit eski cevabı vermeye devam eder. Testler yeşil kalır, üretim kırılır. Bu boşluğu kapatan şey **sözleşme testidir** (contract test, 187). Taklidin yansıttığı beklenti bir sözleşmeye yazılır. Sağlayıcı da kendi boru hattında bu sözleşmeye karşı **bağımsız** olarak doğrulanır.
 
-**Sayfalama, filtre ve sınır değerler.** `GET /urunler?kategori=bebek-bezi&sayfa=2&adet=20&sirala=fiyat_artan` gibi bir uç noktada şunlar doğrulanır. Dönen eleman sayısı `adet` ile uyuşuyor mu? `toplamKayit` ile sayfa sayısı tutarlı mı? `sayfa=0` ve `adet=100000` gibi sınır değerlerde ne oluyor — `400`/`422` mi dönüyor, yoksa sessizce üst sınıra mı çekiliyor? Filtre gerçekten uygulanıyor mu; yani dönen her ürünün kategorisi doğru mu? Sıralama gerçekten artan mı? Son olarak: sayfa 1 ile sayfa 2 arasında **tekrar eden kayıt** var mı? Sıralama alanı benzersiz değilse bu klasik bir hatadır.
+**Sayfalama, filtre ve sınır değerler.** `GET /urunler?kategori=bebek-bezi&sayfa=2&adet=20&sirala=fiyat_artan` gibi bir uç noktada şunlar doğrulanır. Dönen eleman sayısı `adet` ile uyuşuyor mu? `toplamKayit` ile sayfa sayısı tutarlı mı? `sayfa=0` ve `adet=100000` gibi sınır değerlerde ne oluyor: `400`/`422` mi dönüyor, yoksa sessizce üst sınıra mı çekiliyor? Filtre gerçekten uygulanıyor mu; yani dönen her ürünün kategorisi doğru mu? Sıralama gerçekten artan mı? Son olarak: sayfa 1 ile sayfa 2 arasında **tekrar eden kayıt** var mı? Sıralama alanı benzersiz değilse bu klasik bir hatadır.
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
 
-- **"API testi arayüz testinin yerine geçer mi?"** Beklenen: hayır; azaltır ama kaldırmaz. "API yeşilse arayüz de çalışıyordur" derseniz elenirsiniz. Buton görünmeyebilir, tıklanamayabilir veya tutar ekranda yanlış biçimlenmiş olabilir.
-- **"POST idempotent midir?"** Beklenen: hayır. Ağ zaman aşımında tekrar denemek ikinci siparişi oluşturur; çözüm `Idempotency-Key` başlığıdır. "DELETE ikinci çağrıda 404 dönüyor, o hâlde idempotent değil" demek de bir tuzaktır. Bu özellik sunucu durumu hakkındadır.
-- **"Bu API testinde neyi doğrularsın?"** Beklenen sıra: durum kodu → gövde alanları → tipler ve şema → iş kuralı → hata gövdesi biçimi → süre ve güvenlik. Sadece `200` demek en hızlı eleme sebebidir.
-- **"401 mi 403 mü?"** Beklenen: `401` kimliğin doğrulanamadığını söyler; token yoktur, bozuktur veya süresi dolmuştur. `403` ise kimliğin belli ama yetkinin olmadığını söyler. Süresi dolmuş token'a `403` dönmesi bulgu olarak raporlanır.
-- **"Postman koleksiyonunu CI'da nasıl koşarsın, anahtarı nereye koyarsın?"** Beklenen: Newman ile koşarım. Anahtar koleksiyonda durmaz; `{{apiKey}}` yer tutucusu olarak durur. Değeri `--env-var` ile CI'nın gizli anahtar kasasından gelir.
-- **"Şema doğrulamayı neden alan alan doğrulama yerine tercih edersin?"** Beklenen: şema, sözleşmenin tamamını tek yerde tutar. Yeni alan eklenince veya tip değişince tek noktadan yakalar. Alan alan yazılan doğrulamalar ise dağınık ve eksik kalır.
-- **"Testlerini paralel koşabiliyor musun?"** Beklenen: evet. Çünkü her test kendi verisini kuruyor ve temizliyor. Sıra bağımlılığı yok ve benzersiz test verisi üretiliyor.
-- **"Taklit nesne (mock) kullanır mısın?"** Beklenen: üçüncü parti servis, üretilmesi zor hata durumu ve henüz yazılmamış servis için evet. Ama taklit, gerçek sağlayıcıyı garanti etmez. Bu boşluk sözleşme testiyle kapatılır.
+- **API testi arayüz testinin yerine geçer mi?** Hayır; azaltır ama kaldırmaz. En sık karıştırılan nokta "API yeşilse arayüz de çalışıyordur" varsayımıdır. Buton görünmeyebilir, tıklanamayabilir veya tutar ekranda yanlış biçimlenmiş olabilir.
+- **POST idempotent midir?** Hayır. Ağ zaman aşımında tekrar denemek ikinci siparişi oluşturur; çözüm `Idempotency-Key` başlığıdır. "DELETE ikinci çağrıda 404 dönüyor, o hâlde idempotent değil" demek de bir tuzaktır. Bu özellik sunucu durumu hakkındadır.
+- **Bir API testinde ne doğrulanır?** Sıra: durum kodu → gövde alanları → tipler ve şema → iş kuralı → hata gövdesi biçimi → süre ve güvenlik. Yalnız `200`'e bakmak, testi hiç yazmamaya yakındır.
+- **401 mi 403 mü?** `401` kimliğin doğrulanamadığını söyler; token yoktur, bozuktur veya süresi dolmuştur. `403` ise kimliğin belli ama yetkinin olmadığını söyler. Süresi dolmuş token'a `403` dönmesi bulgu olarak raporlanır.
+- **Postman koleksiyonu CI'da nasıl koşulur, anahtar nereye konur?** Newman ile koşulur. Anahtar koleksiyonda durmaz; `{{apiKey}}` yer tutucusu olarak durur. Değeri `--env-var` ile CI'nın gizli anahtar kasasından gelir.
+- **Şema doğrulaması neden alan alan doğrulamaya tercih edilir?** Şema, sözleşmenin tamamını tek yerde tutar. Yeni alan eklenince veya tip değişince tek noktadan yakalar. Alan alan yazılan doğrulamalar ise dağınık ve eksik kalır.
+- **Testler paralel koşabilir mi?** Ayırt edici nokta veri yönetimidir. Her test kendi verisini kuruyor ve temizliyorsa, sıra bağımlılığı yoksa ve benzersiz test verisi üretiliyorsa evet.
+- **Taklit nesne (mock) ne zaman kullanılır?** Üçüncü parti servis, üretilmesi zor hata durumu ve henüz yazılmamış servis için evet. Ama taklit, gerçek sağlayıcıyı garanti etmez. Bu boşluk sözleşme testiyle kapatılır.
 
 ### Tek cümlede
 
@@ -264,7 +264,7 @@ API testi geliştiricilerin sorumluluğundadır; QA mühendisi yalnızca UI sevi
 ## Doğru
 A
 ## Açıklama
-Test piramidinin tek kuralı, bir doğrulamayı **yapılabilecek en ucuz ve en kararlı seviyede** yapmaktır. Kupon indirimi bir iş kuralıdır ve sunucuda hesaplanır; API'den doğrulandığında tarayıcı açılmaz, sayfa render edilmez, seçici değişikliğinden etkilenmez ve koşum milisaniyeler sürer. UI testi ise gerçekten arayüze ait olan şeyler için saklanır: kupon kutusu görünüyor mu, hata mesajı kullanıcıya gösteriliyor mu, tutar doğru biçimlendirilmiş mi. B'deki "kullanıcı UI kullanıyor" gerekçesi yaygın bir yanlış inanıştır — kullanıcının arayüzü kullanması, her doğrulamanın arayüzden yapılmasını gerektirmez. C, ölçülebilir bir farkı tercih meselesine indirger. D ise katman ayrımını role bağlar; oysa API testi QA'in çekirdek yetkinliğidir. Yine de dikkat: API testi UI testini **azaltır**, ortadan kaldırmaz.
+Test piramidinin tek kuralı, bir doğrulamayı **yapılabilecek en ucuz ve en kararlı seviyede** yapmaktır. Kupon indirimi bir iş kuralıdır ve sunucuda hesaplanır; API'den doğrulandığında tarayıcı açılmaz, sayfa render edilmez, seçici değişikliğinden etkilenmez ve koşum milisaniyeler sürer. UI testi ise gerçekten arayüze ait olan şeyler için saklanır: kupon kutusu görünüyor mu, hata mesajı kullanıcıya gösteriliyor mu, tutar doğru biçimlendirilmiş mi. B'deki "kullanıcı UI kullanıyor" gerekçesi yaygın bir yanlış inanıştır: kullanıcının arayüzü kullanması, her doğrulamanın arayüzden yapılmasını gerektirmez. C, ölçülebilir bir farkı tercih meselesine indirger. D ise katman ayrımını role bağlar; oysa API testi QA'in çekirdek yetkinliğidir. Yine de dikkat: API testi UI testini **azaltır**, ortadan kaldırmaz.
 
 # apitest-2 | Orta
 ## Soru
@@ -304,7 +304,7 @@ Bir e-ticaret API'sinde şu dört durum oluşuyor: (1) gövde geçersiz JSON ola
 ## Doğru
 B
 ## Açıklama
-`400 Bad Request` isteğin **biçimini** reddeder: ayrıştırılamayan JSON, eksik zorunlu alan, tamamen yanlış tip. `422 Unprocessable Content` ise "isteği anladım ama **iş kuralı** kabul etmiyor" der — negatif adet, süresi dolmuş kupon, teslimat bölgesi dışı adres. `401 Unauthorized` adı yanıltıcıdır; gerçekte "kimliğin **doğrulanamadı**" demektir (token yok, bozuk ya da süresi dolmuş) ve standarda göre `WWW-Authenticate` başlığı eşlik eder. `403 Forbidden` ise kimliğin bilindiği ama **yetkinin** yetmediği durumdur — başkasının siparişi tam olarak budur. A ve C bu ayrımları karıştırır, D ise geçersiz gövdeyi `404` ile eşler ki bu tamamen farklı bir anlamdır (kaynak yok). Pratik şerh: gerçek dünyada pek çok API `422`'yi `400` içine toplar; testi kitaba göre değil **API'nin kendi belgelenmiş sözleşmesine** göre yazarsın, sözleşme yoksa bunun kendisi raporlanacak bir bulgudur.
+`400 Bad Request` isteğin **biçimini** reddeder: ayrıştırılamayan JSON, eksik zorunlu alan, tamamen yanlış tip. `422 Unprocessable Content` ise "isteği anladım ama **iş kuralı** kabul etmiyor" der: negatif adet, süresi dolmuş kupon, teslimat bölgesi dışı adres. `401 Unauthorized` adı yanıltıcıdır; gerçekte "kimliğin **doğrulanamadı**" demektir (token yok, bozuk ya da süresi dolmuş) ve standarda göre `WWW-Authenticate` başlığı eşlik eder. `403 Forbidden` ise kimliğin bilindiği ama **yetkinin** yetmediği durumdur; başkasının siparişi tam olarak budur. A ve C bu ayrımları karıştırır, D ise geçersiz gövdeyi `404` ile eşler ki bu tamamen farklı bir anlamdır (kaynak yok). Pratik şerh: gerçek dünyada pek çok API `422`'yi `400` içine toplar; testi kitaba göre değil **API'nin kendi belgelenmiş sözleşmesine** göre yazarsın, sözleşme yoksa bunun kendisi raporlanacak bir bulgudur.
 
 # apitest-4 | İleri
 ## Soru
@@ -324,7 +324,7 @@ Koleksiyonda yalnızca `{{apiKey}}` yer tutucusu bırakmak, değeri CI secret ka
 ## Doğru
 D
 ## Açıklama
-Postman'de doğru ayrım şudur: **koleksiyon** isteklerin yapısını, **ortam** ise adres ve kimlik değerlerini tutar; isteklerde `{{apiKey}}`, `{{baseUrl}}`, `{{token}}` gibi yer tutucular bulunur. CI'da Newman bu değerleri `--env-var` ile dışarıdan alır ve değer GitHub Actions gibi bir secret kasasından ortam değişkeni olarak gelir; loglarda maskelenir, dosyaya yazılmaz. Kritik ikinci adım çoğu zaman atlanır: anahtar bir kez repoya girdiyse commit'i geri almak yetmez — git geçmişinde ve tüm klonlarda durmaya devam eder, bu yüzden **iptal edilip yeniden üretilmesi** gerekir. A anahtarı koleksiyonun içinde bırakır, B görünürlük ayarını sır yönetimi sanır, C ise base64'ü şifreleme sanar; üçü de anahtarı okunabilir hâlde tutar.
+Postman'de doğru ayrım şudur: **koleksiyon** isteklerin yapısını, **ortam** ise adres ve kimlik değerlerini tutar; isteklerde `{{apiKey}}`, `{{baseUrl}}`, `{{token}}` gibi yer tutucular bulunur. CI'da Newman bu değerleri `--env-var` ile dışarıdan alır ve değer GitHub Actions gibi bir secret kasasından ortam değişkeni olarak gelir; loglarda maskelenir, dosyaya yazılmaz. Kritik ikinci adım çoğu zaman atlanır: anahtar bir kez repoya girdiyse commit'i geri almak yetmez. Anahtar git geçmişinde ve tüm klonlarda durmaya devam eder, bu yüzden **iptal edilip yeniden üretilmesi** gerekir. A anahtarı koleksiyonun içinde bırakır, B görünürlük ayarını sır yönetimi sanır, C ise base64'ü şifreleme sanar; üçü de anahtarı okunabilir hâlde tutar.
 
 # apitest-5 | İleri
 ## Soru
@@ -344,7 +344,7 @@ Stok kontrolü bir kullanıcı arayüzü davranışıdır; bu senaryo API testiy
 ## Doğru
 C
 ## Açıklama
-Bir API testinde "durum kodu `200`" tek başına neredeyse hiçbir şey doğrulamaz. Gerçek dünyada pek çok API iş kuralı reddini de `200` ile döner ve hatayı gövdedeki bir alanda (`{"basarili": false, "hataKodu": "STOK_YETERSIZ"}`) bildirir; böyle bir API'de yalnız durum koduna bakan test **her koşulda yeşil yanar**. Doğrulama katmanları sırayla inmelidir: durum kodu, gövde alanlarının varlığı, tipleri (şema doğrulaması), **iş kuralı** (sipariş numarası üretilmemiş olmalı, stok düşmemeli), hata gövdesinin biçimi (`hataKodu` ve `mesaj` alanları dolu mu) ve yanıt süresi. A ve B işe yarar ama ilgisiz eklemelerdir; D ise sunucu tarafındaki bir iş kuralını arayüz davranışı sanarak doğrulamayı yanlış katmana taşır — üstelik UI'dan doğrulamak aynı kuralı daha yavaş ve daha kırılgan biçimde sınamak olurdu.
+Bir API testinde "durum kodu `200`" tek başına neredeyse hiçbir şey doğrulamaz. Gerçek dünyada pek çok API iş kuralı reddini de `200` ile döner ve hatayı gövdedeki bir alanda (`{"basarili": false, "hataKodu": "STOK_YETERSIZ"}`) bildirir; böyle bir API'de yalnız durum koduna bakan test **her koşulda yeşil yanar**. Doğrulama katmanları sırayla inmelidir: durum kodu, gövde alanlarının varlığı, tipleri (şema doğrulaması), **iş kuralı** (sipariş numarası üretilmemiş olmalı, stok düşmemeli), hata gövdesinin biçimi (`hataKodu` ve `mesaj` alanları dolu mu) ve yanıt süresi. A ve B işe yarar ama ilgisiz eklemelerdir; D ise sunucu tarafındaki bir iş kuralını arayüz davranışı sanarak doğrulamayı yanlış katmana taşır. Üstelik UI'dan doğrulamak aynı kuralı daha yavaş ve daha kırılgan biçimde sınamak olurdu.
 
 # apitest-6 | İleri
 ## Soru

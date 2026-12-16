@@ -10,13 +10,13 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Vaka çalışmasının (case study) gereksinimi netti: senaryolar en az 2 işçi süreçle (worker) paralel koşabilmeli ve sonuç her koşumda aynı çıkmalı. Ayrıca senaryolar arası veri veya oturum sızıntısı olmamalı. Bu tek cümle aslında iki ayrı problemi işaret eder.
+Gerçek test projelerinde sık görülen bir gereksinim şudur: senaryolar en az 2 işçi süreçle (worker) paralel koşabilmeli ve sonuç her koşumda aynı çıkmalı. Ayrıca senaryolar arası veri veya oturum sızıntısı olmamalı. Bu tek cümle aslında iki ayrı problemi işaret eder.
 
 Birincisi **hız**. Senaryoları tek tek, sırayla koşturmak koşum süresini gereksiz uzatır.
 
 İkincisi ve daha kritik olanı **doğruluk**. Senaryolar aynı anda koşarken birbirinin çerezini, oturumunu veya sepetini görüp ezebilir. O zaman testler öngörülebilir (deterministik) olmaktan çıkar. Bir senaryonun geçip geçmemesi, o an hangi senaryolarla birlikte koştuğuna bağlı hâle gelir.
 
-Bu projede izolasyon özellikle önemlidir. Testler canlı ve gerçek bir e-ticaret sitesine karşı koşuyor. Giriş gerektiren senaryolar da **aynı test hesabını** paylaşıyor. Ortada sıfırlanabilecek bir test veritabanı yok; izolasyon yalnızca test kodunun kendi tasarımıyla sağlanabilir.
+Bu bölümdeki örnek test projesinde izolasyon özellikle önemlidir. Testler canlı ve gerçek bir e-ticaret sitesine karşı koşuyor. Giriş gerektiren senaryolar da **aynı test hesabını** paylaşıyor. Ortada sıfırlanabilecek bir test veritabanı yok; izolasyon yalnızca test kodunun kendi tasarımıyla sağlanabilir.
 
 ### Temel kavramlar
 
@@ -33,7 +33,7 @@ Bu projede izolasyon özellikle önemlidir. Testler canlı ve gerçek bir e-tica
   <rect x="24" y="56" width="284" height="176" rx="11" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="166" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Worker 1 (ayrı Node process'i)</text>
   <rect x="42" y="92" width="248" height="42" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
-  <text x="166" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">Browser (BeforeAll — bu worker'da bir kez)</text>
+  <text x="166" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">Browser (BeforeAll: bu worker'da bir kez)</text>
   <text x="166" y="126" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">kendi Chromium process'i</text>
   <text x="166" y="154" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Senaryo A → kendi BrowserContext</text>
   <text x="166" y="172" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Senaryo B → kendi BrowserContext</text>
@@ -42,7 +42,7 @@ Bu projede izolasyon özellikle önemlidir. Testler canlı ve gerçek bir e-tica
   <rect x="332" y="56" width="284" height="176" rx="11" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="474" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Worker 2 (ayrı Node process'i)</text>
   <rect x="350" y="92" width="248" height="42" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
-  <text x="474" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">Browser (BeforeAll — bu worker'da bir kez)</text>
+  <text x="474" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">Browser (BeforeAll: bu worker'da bir kez)</text>
   <text x="474" y="126" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">kendi Chromium process'i</text>
   <text x="474" y="154" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Senaryo C → kendi BrowserContext</text>
   <text x="474" y="172" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Senaryo D → kendi BrowserContext</text>
@@ -115,14 +115,14 @@ REVIEW.md bu düzeltmenin nedenini belgeliyor. Ekran görüntüsü veya izleme k
 
 Veri sızıntısı olmadığının garantisi de yapısaldır. Sızıntı zaten mümkün değildir: her senaryo kendi `BrowserContext` bağlamını alır ve bu bağlam senaryo sonunda kapatılır. Bağlamlar çerezi ve tarayıcı deposunu (storage) paylaşmaz.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"İzolasyonu nasıl kurdun?"** Beklenen: iki katman — process (worker, `parallel`/`WORKERS`) eşzamanlılığı, BrowserContext (senaryo başına, `world.js`) veri izolasyonunu sağlar.
-- **"Browser'ı neden her senaryoda yeniden açmıyorsun?"** Beklenen: Browser açmak pahalı (yeni process); Context açmak ucuz. Pahalı kaynak **worker içinde** paylaşılır (her worker kendi tarayıcısını açar), izolasyon ucuz katmanda kurulur.
-- **"İki worker'dan fazlasını denedin mi?"** Beklenen: `WORKERS=4` çalışıyor; varsayılan 2, çünkü canlı siteye yük bindirmemek ve paylaşılan hesabı korumak için.
-- **"Aynı hesapla paralel koşuyorsun, çakışma olmuyor mu?"** Beklenen: sepet oturuma bağlı; giriş gerektiren tek senaryo sepete dokunuyor, sepet matematiği misafir sepetiyle test ediliyor.
-- **"Senaryolar arasında veri sızıntısı olmadığını nasıl biliyorsun?"** Beklenen: yapısal garanti — her senaryo kendi BrowserContext'ini alıp senaryo sonunda kapatıyor; context'ler çerez/storage paylaşmıyor, ayrıca modül seviyesinde paylaşılan durum yok.
-- **"After hook'ta neden try/finally var?"** Beklenen: artefakt (ekran görüntüsü/trace) toplama sırasında oluşan bir hata, context'in kapatılmasını engellememeli; aksi halde context sızıntısı olur.
+- **İzolasyon tek katman değildir.** En sık karıştırılan nokta, worker ile context'i aynı şey sanmaktır. İki katman vardır: process (worker, `parallel`/`WORKERS`) eşzamanlılığı, BrowserContext (senaryo başına, `world.js`) veri izolasyonunu sağlar.
+- **Browser neden her senaryoda yeniden açılmaz?** Browser açmak pahalı (yeni process); Context açmak ucuz. Pahalı kaynak **worker içinde** paylaşılır (her worker kendi tarayıcısını açar), izolasyon ucuz katmanda kurulur.
+- **Worker sayısını artırmak her zaman iyi mi?** Hayır. `WORKERS=4` çalışıyor, ama varsayılan 2, çünkü canlı siteye yük bindirmemek ve paylaşılan hesabı korumak için.
+- **Aynı hesapla paralel koşum çakışma yaratmaz mı?** Yaratabilir; ayırt edici nokta çözümün tasarımda olmasıdır. Sepet oturuma bağlı; giriş gerektiren tek senaryo sepete dokunuyor, sepet matematiği misafir sepetiyle test ediliyor.
+- **Veri sızıntısı olmadığı nereden bilinir?** Garanti yapısaldır: her senaryo kendi BrowserContext'ini alıp senaryo sonunda kapatıyor; context'ler çerez/storage paylaşmıyor, ayrıca modül seviyesinde paylaşılan durum yok.
+- **After hook'ta neden try/finally var?** Artefakt (ekran görüntüsü/trace) toplama sırasında oluşan bir hata, context'in kapatılmasını engellememeli; aksi halde context sızıntısı olur.
 
 ### Tek cümlede
 
@@ -139,14 +139,14 @@ Yalnızca senaryo seviyesinde izolasyon sağlanır; process seviyesinde ekstra b
 🤖 `parallel` ayarı tam olarak process seviyesinde bir eşzamanlılık/izolasyon katmanı ekler; tüm senaryolar tek process'te koşmaz.
 ## C
 İki ayrı katman: worker'lar hangi senaryoların eşzamanlı koştuğunu, BrowserContext ise her senaryonun verisinin izolasyonunu belirler
-🤖 Doğru: process izolasyonu eşzamanlılığı, context izolasyonu ise senaryolar arası veri sızıntısını önler — ikisi farklı sorunları çözer.
+🤖 Doğru: process izolasyonu eşzamanlılığı, context izolasyonu ise senaryolar arası veri sızıntısını önler; ikisi farklı sorunları çözer.
 ## D
 İzolasyon veritabanı seviyesinde sağlanır: her worker koşum başında kendi test veritabanı şemasını oluşturur ve senaryolar bu şema üzerinden birbirinden ayrılır
 🤖 Bu projede test edilen canlı bir web sitesi; ayrı bir test veritabanı yok. İzolasyon tarayıcı context'i seviyesinde sağlanır.
 ## Doğru
 C
 ## Açıklama
-İzolasyon iki bağımsız katmanda kurulur. Process seviyesinde Cucumber'ın `parallel` ayarı (varsayılan 2, `WORKERS` ile artırılabilir) senaryoları ayrı worker process'lerine dağıtır — bu, hangi senaryoların **aynı anda** koşacağını belirler. Senaryo seviyesinde ise her senaryo `world.js` içindeki `openBrowser()` ile kendi `BrowserContext`'ini alır ve senaryo bitince kapatılır; bu da o senaryonun çerezlerinin, oturumunun ve sepetinin başka hiçbir senaryoyla paylaşılmamasını sağlar. İki katman farklı sorunları çözer: yalnız context izolasyonu olsaydı ama tüm senaryolar tek worker'da koşsaydı paralellik kazanılmazdı; yalnız worker paralelliği olsaydı ama context paylaşılsaydı senaryolar birbirinin çerezini/sepetini görürdü.
+İzolasyon iki bağımsız katmanda kurulur. Process seviyesinde Cucumber'ın `parallel` ayarı (varsayılan 2, `WORKERS` ile artırılabilir) senaryoları ayrı worker process'lerine dağıtır. Bu, hangi senaryoların **aynı anda** koşacağını belirler. Senaryo seviyesinde ise her senaryo `world.js` içindeki `openBrowser()` ile kendi `BrowserContext`'ini alır ve senaryo bitince kapatılır; bu da o senaryonun çerezlerinin, oturumunun ve sepetinin başka hiçbir senaryoyla paylaşılmamasını sağlar. İki katman farklı sorunları çözer: yalnız context izolasyonu olsaydı ama tüm senaryolar tek worker'da koşsaydı paralellik kazanılmazdı; yalnız worker paralelliği olsaydı ama context paylaşılsaydı senaryolar birbirinin çerezini/sepetini görürdü.
 
 # izol-2 | İleri
 ## Soru
@@ -166,11 +166,11 @@ Context paylaşılırsa senaryolar arası veri sızıntısı garanti olur; bu y�
 ## Doğru
 A
 ## Açıklama
-Bir `Browser` örneği açmak (`chromium.launch`) yeni bir tarayıcı process'i başlatmak demektir — bu, saniyeler mertebesinde bir maliyettir ve bu maliyeti her senaryoda tekrar ödemek koşum süresini ciddi biçimde uzatırdı. Bir `BrowserContext` ise aynı tarayıcı process'i içinde açılan izole bir oturumdur — "gizli sekme (incognito) gibi" düşünülebilir: kendi çerezine, `localStorage`'ına ve sekmelerine sahiptir ama alttaki tarayıcı motorunu paylaşır. `hooks.js` bu yüzden `Browser`'ı `BeforeAll`'da — her worker process'inde bir kez — açıp `AfterAll`'da kapatır (pahalı kaynak worker içindeki tüm senaryolarca paylaşılır), `world.js` ise her senaryo öncesi yeni bir `BrowserContext` açar ve senaryo sonunda kapatır (izolasyon ucuz katmanda kurulur). Bu ayrım hem hız hem izolasyon kazandırır — biri diğerinden feragat gerektirmez.
+Bir `Browser` örneği açmak (`chromium.launch`) yeni bir tarayıcı process'i başlatmak demektir. Bu, saniyeler mertebesinde bir maliyettir ve bu maliyeti her senaryoda tekrar ödemek koşum süresini ciddi biçimde uzatırdı. Bir `BrowserContext` ise aynı tarayıcı process'i içinde açılan izole bir oturumdur; "gizli sekme (incognito) gibi" düşünülebilir: kendi çerezine, `localStorage`'ına ve sekmelerine sahiptir ama alttaki tarayıcı motorunu paylaşır. `hooks.js` bu yüzden `Browser`'ı `BeforeAll`'da (her worker process'inde bir kez) açıp `AfterAll`'da kapatır (pahalı kaynak worker içindeki tüm senaryolarca paylaşılır), `world.js` ise her senaryo öncesi yeni bir `BrowserContext` açar ve senaryo sonunda kapatır (izolasyon ucuz katmanda kurulur). Bu ayrım hem hız hem izolasyon kazandırır; biri için diğerinden vazgeçmek gerekmez.
 
 # izol-3 | Orta
 ## Soru
-`EbebekWorld` sınıfı `this.state = {}` ile başlıyor ve adımlar arası veri (seçilen ürünler, ölçülen tutarlar) modül seviyesinde bir değişken yerine bu `this.state` üzerinde tutuluyor. Bunun paralel koşumdaki önemi nedir?
+`CustomWorld` sınıfı `this.state = {}` ile başlıyor ve adımlar arası veri (seçilen ürünler, ölçülen tutarlar) modül seviyesinde bir değişken yerine bu `this.state` üzerinde tutuluyor. Bunun paralel koşumdaki önemi nedir?
 ## A
 `this.state` yalnızca performans amaçlı bir önbellektir (cache); paralel koşumla doğrudan ilgisi yoktur
 🤖 İlgisi var: modül seviyesinde bir değişken kullanılsaydı, aynı process içinde art arda koşan senaryolar bu değişkeni paylaşır, biri diğerinin verisini ezerdi.
@@ -182,11 +182,11 @@ Cucumber World nesnesi zorunlu bir arayüzdür (interface); `this.state` olmadan
 🤖 Tam tersi: her senaryo kendi `World` örneğini (dolayısıyla kendi `state`'ini) alır; amaç paylaşım değil, senaryolar arası veri sızıntısını önlemektir.
 ## D
 Her senaryo kendi `World` örneğini, dolayısıyla kendi `this.state`'ini aldığı için senaryolar arası veri karışması imkânsız hale gelir
-🤖 Doğru: World, Cucumber'ın senaryo-özel durum taşıma mekanizmasıdır; `this.state` bu izolasyonu adımlar arası veri için de genişletir — modül seviyesinde paylaşılan bir değişken olsaydı bu garanti kaybolurdu.
+🤖 Doğru: World, Cucumber'ın senaryo-özel durum taşıma mekanizmasıdır; `this.state` bu izolasyonu adımlar arası veri için de genişletir. Modül seviyesinde paylaşılan bir değişken olsaydı bu garanti kaybolurdu.
 ## Doğru
 D
 ## Açıklama
-Cucumber, her senaryo için ayrı bir `World` örneği oluşturur — `EbebekWorld` bu örneğin projeye özel genişletmesidir ve `this.context`, `this.page`, `this.state` gibi alanları taşır. Adımlar arası veri (hangi ürün seçildi, hangi tutar ölçüldü) modül seviyesinde bir değişkende tutulsaydı, aynı process içinde ardışık koşan senaryolar bu değişkeni **paylaşırdı** — biri diğerinin verisini ezebilir veya bir önceki senaryodan kalan veriyi okuyabilirdi. `this.state` bunu yapısal olarak imkânsız kılar: her senaryonun kendi `World`'ü, dolayısıyla kendi `state`'i vardır ve senaryo bitince o örnekle birlikte atılır.
+Cucumber, her senaryo için ayrı bir `World` örneği oluşturur. `CustomWorld` bu örneğin projeye özel genişletmesidir ve `this.context`, `this.page`, `this.state` gibi alanları taşır. Adımlar arası veri (hangi ürün seçildi, hangi tutar ölçüldü) modül seviyesinde bir değişkende tutulsaydı, aynı process içinde ardışık koşan senaryolar bu değişkeni **paylaşırdı**: biri diğerinin verisini ezebilir veya bir önceki senaryodan kalan veriyi okuyabilirdi. `this.state` bunu yapısal olarak imkânsız kılar: her senaryonun kendi `World`'ü, dolayısıyla kendi `state`'i vardır ve senaryo bitince o örnekle birlikte atılır.
 
 # izol-4 | İleri
 ## Soru
@@ -206,7 +206,7 @@ Artefakt toplama hata fırlattığında, hemen ardından gelen `closeBrowser()` 
 ## Doğru
 B
 ## Açıklama
-`After` hook'u önce başarısız senaryolar için ekran görüntüsü alıyor, sonra trace'i durdurup dosyaya yazıyor, en sonunda `closeBrowser()` ile context'i kapatıyor. Bu adımlar art arda, `try/finally` olmadan yazılmış olsaydı, örneğin sayfa çökmüş bir senaryoda `this.page.screenshot()` çağrısı hata fırlatabilir ve fonksiyon bu hatayla birlikte **hemen sonlanırdı** — `closeBrowser()`'a hiç sıra gelmezdi. Sonuç, açık kalan bir `BrowserContext`; bu context o worker'ın kalan koşumu boyunca bellekte kalır, birikir ve kaynak sızıntısına yol açar. `try { /* ekran görüntüsü + trace */ } finally { await this.closeBrowser(); }` yapısı, artefakt toplama ne olursa olsun (başarılı ya da hatalı) context'in **her koşulda** kapatılmasını garanti eder.
+`After` hook'u önce başarısız senaryolar için ekran görüntüsü alıyor, sonra trace'i durdurup dosyaya yazıyor, en sonunda `closeBrowser()` ile context'i kapatıyor. Bu adımlar art arda, `try/finally` olmadan yazılmış olsaydı, örneğin sayfa çökmüş bir senaryoda `this.page.screenshot()` çağrısı hata fırlatabilir ve fonksiyon bu hatayla birlikte **hemen sonlanırdı** ve `closeBrowser()`'a hiç sıra gelmezdi. Sonuç, açık kalan bir `BrowserContext`; bu context o worker'ın kalan koşumu boyunca bellekte kalır, birikir ve kaynak sızıntısına yol açar. `try { /* ekran görüntüsü + trace */ } finally { await this.closeBrowser(); }` yapısı, artefakt toplama ne olursa olsun (başarılı ya da hatalı) context'in **her koşulda** kapatılmasını garanti eder.
 
 # izol-5 | Orta
 ## Soru
@@ -226,7 +226,7 @@ Testler canlı siteye karşı koşuyor; daha fazla eşzamanlı istek hem siteye 
 ## Doğru
 C
 ## Açıklama
-`WORKERS=4` teknik olarak çalışıyor — mimari buna hazır. Varsayılanın 2'de bırakılmasının nedeni teknik bir sınır değil, bir **risk kararı**: testler gerçek, canlı bir siteye karşı koşuyor ve giriş gerektiren senaryolar aynı test hesabını paylaşıyor. Daha yüksek eşzamanlılık hem canlı siteye gereksiz yük bindirir hem de paylaşılan hesap üzerinde çakışma riskini artırır. Ayrı/izole bir test ortamı (staging) olsaydı worker sayısı rahatlıkla artırılabilirdi; canlı ortama karşı koşarken 2, hız ile risk arasında bilinçli seçilmiş bir denge noktasıdır.
+`WORKERS=4` teknik olarak çalışıyor; mimari buna hazır. Varsayılanın 2'de bırakılmasının nedeni teknik bir sınır değil, bir **risk kararı**: testler gerçek, canlı bir siteye karşı koşuyor ve giriş gerektiren senaryolar aynı test hesabını paylaşıyor. Daha yüksek eşzamanlılık hem canlı siteye gereksiz yük bindirir hem de paylaşılan hesap üzerinde çakışma riskini artırır. Ayrı/izole bir test ortamı (staging) olsaydı worker sayısı rahatlıkla artırılabilirdi; canlı ortama karşı koşarken 2, hız ile risk arasında bilinçli seçilmiş bir denge noktasıdır.
 
 # izol-6 | İleri
 ## Soru
@@ -246,4 +246,4 @@ Giriş gerektiren senaryolar koşuma başlamadan veritabanı seviyesinde bir kil
 ## Doğru
 A
 ## Açıklama
-Sepet sunucu tarafında oturuma bağlı bir kaynaktır; aynı hesapla eşzamanlı iki senaryo sepete dokunsaydı biri diğerinin değişikliğini görebilir veya ezebilirdi. Proje bunu altyapı (kilit, ayrı hesap havuzu) yerine **senaryo tasarımıyla** çözüyor: giriş gerektiren senaryolardan yalnızca biri sepet üzerinde işlem yapıyor, sepet matematiğini (ekleme, adet artırma, silme) doğrulayan senaryolar ise **misafir** (giriş yapılmamış) sepeti üzerinden koşuyor — bu sepet oturuma değil tarayıcı context'ine bağlı olduğu için paralel senaryolar arasında zaten izole. Ölçek büyüyüp giriş gerektiren sepet senaryosu sayısı artarsa, ekip bunun bir hesap havuzu gerektireceğini kabul ediyor.
+Sepet sunucu tarafında oturuma bağlı bir kaynaktır; aynı hesapla eşzamanlı iki senaryo sepete dokunsaydı biri diğerinin değişikliğini görebilir veya ezebilirdi. Proje bunu altyapı (kilit, ayrı hesap havuzu) yerine **senaryo tasarımıyla** çözüyor: giriş gerektiren senaryolardan yalnızca biri sepet üzerinde işlem yapıyor, sepet matematiğini (ekleme, adet artırma, silme) doğrulayan senaryolar ise **misafir** (giriş yapılmamış) sepeti üzerinden koşuyor. Bu sepet oturuma değil tarayıcı context'ine bağlı olduğu için paralel senaryolar arasında zaten izole. Ölçek büyüyüp giriş gerektiren sepet senaryosu sayısı artarsa, ekip bunun bir hesap havuzu gerektireceğini kabul ediyor.
