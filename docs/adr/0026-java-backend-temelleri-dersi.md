@@ -1,0 +1,50 @@
+# ADR-0026: Mülakat içeriğinin genel kısmı sitede "Java ve Backend Temelleri" dersi olur
+
+- **Durum:** Kabul edildi
+- **Tarih:** 2026-12-16
+- **Bağlam sahibi:** kullanıcı kararı (2026-12-05 "yapılacaklara ekle", 2026-12-16 "başla")
+
+## Bağlam
+
+`content/mulakat/` kullanıcının kendi mülakat hazırlığıydı ve ADR-0011 ile kapalı (varsayılan `app.mulakat.etkin=false`).
+İçinde iki tür malzeme var: (1) herkese yararlı genel konular (01 Java, 02 JVM, 03 Spring, 04 mikroservis, 05 mimari,
+06 uzmanlık, 07 QA; yaklaşık 250 dosya, çoğunda 3 SVG diyagram ve dörder şıklı sorular), (2) kişiye ya da iş ilanına
+özgü bölümler (08 banka, 09 havacılık, 10 ödeme, 11 gerçek mülakat soruları, 12 .NET kartlı ödeme, 14 iş ilanı; 13 test
+mühendisi duruma göre). Genel kısım, sitenin 12 haftalık programının önkoşulu olan backend temellerini zaten anlatıyor.
+Metin ise mülakat çerçevesiyle yazılmış ("mülakatta ne sorulur?") ve yazım kılavuzuna uymuyor (yalnız Spring
+bölümünde ~600 uzun çizgi).
+
+## Karar
+
+1. **Ayrı dizin, ayrı okuyucu.** Açılan bölüm `git mv` ile `content/mulakat/<NN-alan>/` altından
+   `content/temeller/<NN-alan>/` altına taşınır. Sitede yalnız `content/temeller/` okunur; `content/mulakat/` (kapalı
+   bölümler) sunucuda hiç okunmaz, ADR-0011 aynen geçerli. Tek doğruluk kaynağı: taşınan dosya mülakat dizininde kopya
+   olarak kalmaz (mülakat modülü yerelde açılırsa taşınan bölümü göstermez; bilinçli).
+2. **Biçim aynı, ayrıştırıcı ortak.** Dosya biçimi mülakat biçimidir (frontmatter + konu anlatımı + `# id | Zorluk`
+   soruları); `MulakatRepo`'nun yükleme anı denetimi (4 şık, geçerli doğru şık, benzersiz soru kimliği, fence takibi)
+   `content/temeller/` için de çalışır. Yeni bean koşulsuzdur, mülakat bayrağına bağlı değildir.
+3. **Ders dili.** Taşınan her dosya yazım kılavuzuna (`docs/yazim-kilavuzu.md`) çevrilir: uzun çizgi yok, "Mülakatta
+   ne sorulur?" bölümü "Sık karıştırılanlar ve tuzaklar" olur, "mülakatta şöyle anlat" çerçevesi ders diline döner,
+   teknik içerik değişmez. `IcerikYazimKurallariTest` `content/temeller/`i kapsar (yalnız `content/mulakat` dışlanır).
+4. **Önce JS'siz sayfalar.** `/temeller` (dizin), `/temeller/<alan>` ve `/temeller/<alan>/<konu>` açılışta üretilen,
+   çerezsiz, salt okunur sayfalardır (ADR-0020 deseni); sorular şık listesi + `<details>` içinde doğru cevap ve
+   açıklamayla gösterilir, cevap kaydı ve AI açıklaması YOK. Sitemap, `llms.txt` ve `/dersler` bağlantısı genişler.
+   Uygulama içi (SPA) görünüm ve ziyaretçi anahtarıyla AI açıklaması ayrı bir adım ve ayrı karar.
+5. **Fazlı açılış.** Pilot yalnız `03-spring-boot` (38 dosya). Pilotta dil dönüşümünün maliyeti ölçülür; kalan
+   bölümler (01, 02 ve 04 ile 07 arası) aynı yolla, her biri ayrı commit ile açılır. 06 bölümünde kişisel/mülakat odaklı dosyalar
+   (ör. `220-cicd-pipeline-banka`, `256-mulakat-anlatim-teknikleri`) taşınmaz.
+
+## Sonuçlar
+
+- (+) Sitenin içeriği yaklaşık 250 konu ve 1500'e yakın soruyla büyür; içerik zaten diyagramlı.
+- (+) Kapalı bölümler okunmadığı için kişisel ve ilana özgü malzeme sitede görünemez (dizin düzeyinde ayrım).
+- (−) Dil dönüşümü büyük bir el işi (insan gözü denetimi gerekir); pilotla ölçülür.
+- (−) Yeni herkese açık rota güvenlik yapılandırmasına dokunur: `qa-code-reviewer` + Codex incelemesi zorunlu
+  (AGENTS.md OVERRIDE).
+
+## Değerlendirilen alternatifler
+
+- **Mülakat modülünü sitede bölüm izin listesiyle açmak:** kapalı bölümler yine sunucuda okunurdu (izin listesi
+  hatası = sızıntı); cevap kaydı ve AI açıklama uçları da siteye taşınırdı. Reddedildi.
+- **Dosyaları kopyalamak (mülakatta da kalsın):** iki kopya ayrışır, düzeltme iki yerde yapılır. Reddedildi.
+- **Yeni ayrıştırıcı yazmak:** aynı biçim için ikinci kod; denetim kuralları ayrışır. Reddedildi.
