@@ -10,12 +10,12 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup mesaj istemeniz, gelen baytları nesneye çevirmeniz, "nereye kadar okudum" bilgisini kaydetmeniz ve hata çıkınca ne yapacağınıza karar vermeniz gerekir. Spring Kafka bunların hepsini üstlenir. Siz yalnız "şu **konuya (topic)** mesaj gelince şu metodu çalıştır" dersiniz. Kafka'da topic, mesajların yazıldığı adlandırılmış kanaldır. Asıl mesele de burada başlar: **mesaj işlenemezse ne olacak?** Sürekli patlayan tek bir mesajın bütün akışı kilitlemesine izin veremezsiniz.
+Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup mesaj istemen, gelen baytları nesneye çevirmen, "nereye kadar okudum" bilgisini kaydetmen ve hata çıkınca ne yapacağına karar vermen gerekir. Spring Kafka bunların hepsini üstlenir. Sen yalnız "şu **konuya (topic)** mesaj gelince şu metodu çalıştır" dersin. Kafka'da topic, mesajların yazıldığı adlandırılmış kanaldır. Asıl mesele de burada başlar: **mesaj işlenemezse ne olacak?** Sürekli patlayan tek bir mesajın bütün akışı kilitlemesine izin veremezsin.
 
 ### Temel kavramlar
 
 - **`@KafkaListener`:** bir metodu bir (veya birkaç) topic'e bağlayan işaret. `topics` bir **dizi** alır, yani tek metot birden çok topic dinleyebilir.
-- **Listener container (dinleyici konteyneri):** arka planda `poll()` döngüsünü çeviren Spring bileşenidir. `poll()`, "yeni mesaj var mı?" diye brokera sorma çağrısıdır. Konteyner gelen mesajı nesneye çevirir ve sizin metodunuza teslim eder. `containerFactory` ile özelleştirilir. **Belirtmezseniz** Spring Boot'un otomatik kurduğu `kafkaListenerContainerFactory` kullanılır; bunu yazmamak hata değildir.
+- **Listener container (dinleyici konteyneri):** arka planda `poll()` döngüsünü çeviren Spring bileşenidir. `poll()`, "yeni mesaj var mı?" diye brokera sorma çağrısıdır. Konteyner gelen mesajı nesneye çevirir ve senin metoduna teslim eder. `containerFactory` ile özelleştirilir. **Belirtmezsen** Spring Boot'un otomatik kurduğu `kafkaListenerContainerFactory` kullanılır; bunu yazmamak hata değildir.
 - **`groupId` (tüketici grubu / consumer group):** aynı işi yapan tüketicilerin oluşturduğu takımdır. Bir topic'in **bölümleri (partition)** bu takımın üyeleri arasında paylaştırılır; bölüm, topic'in paralel okunabilmesi için ayrıldığı parçalardan her biridir. Her bölüm için **okuma konumu (offset)**, yani "nereye kadar okundu" bilgisi de grup adına saklanır. Farklı `groupId` değerleri aynı mesajları birbirinden bağımsız okur. Yani `groupId` sadece bir log etiketi değildir.
 - **`concurrency`:** konteynerin başlatacağı paralel tüketici thread sayısı.
 - **Yeniden deneme (retry):** hata veren mesajı bir süre sonra tekrar işlemeyi denemek. **Bekleme politikası (BackOff):** denemeler arasında ne kadar bekleneceğini belirler; süre sabit olabilir ya da her denemede katlanarak artabilir.
@@ -24,7 +24,7 @@ Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup m
 
 ### Nasıl çalışır?
 
-**Paralellik kuralı.** Kafka'da bir partition, bir grup içinde aynı anda **yalnız bir** tüketiciye atanır. Dolayısıyla `concurrency`, dinlenen topic'in **partition sayısını aşamaz**. Örnek: 3 partition ve `concurrency=5` verirseniz yalnız 3 thread partition alır, kalan 2 thread boşta bekler. Bu bir hata değildir; uygulama normal açılır, sadece iki thread israf olur. Kafka bir partition'ı ikiye bölüp iki thread'e paylaştırmaz. Tüketici tarafı partition sayısını da artıramaz. Gerçekten 5 paralel işlem istiyorsanız önce topic'i 5 partition'a çıkarmalısınız.
+**Paralellik kuralı.** Kafka'da bir partition, bir grup içinde aynı anda **yalnız bir** tüketiciye atanır. Dolayısıyla `concurrency`, dinlenen topic'in **partition sayısını aşamaz**. Örnek: 3 partition ve `concurrency=5` verirsen yalnız 3 thread partition alır, kalan 2 thread boşta bekler. Bu bir hata değildir; uygulama normal açılır, sadece iki thread israf olur. Kafka bir partition'ı ikiye bölüp iki thread'e paylaştırmaz. Tüketici tarafı partition sayısını da artıramaz. Gerçekten 5 paralel işlem istiyorsan önce topic'i 5 partition'a çıkarmalısın.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3 partition, concurrency 5: yalnız 3 thread partition alır, 2 thread boşta bekler">
@@ -64,7 +64,7 @@ Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup m
 </svg>
 ```
 
-**Hata yönetimi.** Eski `SeekToCurrentErrorHandler`'ın yerini **`DefaultErrorHandler`** aldı. Bir `BackOff` nesnesiyle (ör. `FixedBackOff`, `ExponentialBackOff`) kaç kez ve hangi gecikmelerle yeniden deneneceğini tanımlarsınız. `new FixedBackOff(1000L, 3)` şu demektir: denemeler arası 1 saniye bekle, en fazla **3 yeniden deneme** yap. Yani 1 ilk deneme + 3 yeniden deneme = toplam 4 işleme girişimi olur. Sonsuz döngü oluşmaz; ilk hatada da doğrudan DLT'ye gidilmez.
+**Hata yönetimi.** Eski `SeekToCurrentErrorHandler`'ın yerini **`DefaultErrorHandler`** aldı. Bir `BackOff` nesnesiyle (ör. `FixedBackOff`, `ExponentialBackOff`) kaç kez ve hangi gecikmelerle yeniden deneneceğini tanımlarsın. `new FixedBackOff(1000L, 3)` şu demektir: denemeler arası 1 saniye bekle, en fazla **3 yeniden deneme** yap. Yani 1 ilk deneme + 3 yeniden deneme = toplam 4 işleme girişimi olur. Sonsuz döngü oluşmaz; ilk hatada da doğrudan DLT'ye gidilmez.
 
 Denemeler tükenince **`DeadLetterPublishingRecoverer`** devreye girer. Kaydı `<topic>.DLT` adlı topic'e yayınlar, okuma konumu ilerler ve **tüketim devam eder**. Konteyner durmaz. DLT yalnız baytları nesneye çevirme (deserialization) hatalarına özgü de değildir; kalıcı olarak işlenemeyen her mesaj oraya düşebilir.
 
@@ -125,11 +125,11 @@ Buradan klasik bir tuzak doğar. `FixedBackOff(60_000, 10)` en kötü ihtimalle 
 </svg>
 ```
 
-**Uzun gecikmeli yeniden denemenin doğru yolu: `@RetryableTopic` (bloke etmeyen / non-blocking).** Spring, ana topic'in yanına **ayrı yeniden deneme topic'leri** açar (`...-retry-0`, `...-retry-1`; gecikmeleri gittikçe artar). Ayrıca **DLT'yi de kendisi oluşturur**. Başarısız mesaj ana partition'da beklemez. Bir sonraki yeniden deneme topic'ine kopyalanır ve gecikmenin sonunda orada tekrar işlenir. Ana `poll()` döngüsü akmaya devam ettiği için `max.poll.interval.ms` aşılmaz. Deneme sayısını `attempts`, gecikme ve çarpanı `@Backoff` belirler; bu değerler sabit değildir. DLT'yi elle kurmanız da gerekmez.
+**Uzun gecikmeli yeniden denemenin doğru yolu: `@RetryableTopic` (bloke etmeyen / non-blocking).** Spring, ana topic'in yanına **ayrı yeniden deneme topic'leri** açar (`...-retry-0`, `...-retry-1`; gecikmeleri gittikçe artar). Ayrıca **DLT'yi de kendisi oluşturur**. Başarısız mesaj ana partition'da beklemez. Bir sonraki yeniden deneme topic'ine kopyalanır ve gecikmenin sonunda orada tekrar işlenir. Ana `poll()` döngüsü akmaya devam ettiği için `max.poll.interval.ms` aşılmaz. Deneme sayısını `attempts`, gecikme ve çarpanı `@Backoff` belirler; bu değerler sabit değildir. DLT'yi elle kurman da gerekmez.
 
-**Manuel onay ve teslim garantisi.** `AckMode.MANUAL` (veya `MANUAL_IMMEDIATE`) modunda otomatik kayıt kapanır. Okuma konumunu siz `Acknowledgment.acknowledge()` ile ilerletirsiniz; çağırmazsanız konum hiç ilerlemez. Bu çağrının **yeri** teslim garantisini belirler.
+**Manuel onay ve teslim garantisi.** `AckMode.MANUAL` (veya `MANUAL_IMMEDIATE`) modunda otomatik kayıt kapanır. Okuma konumunu sen `Acknowledgment.acknowledge()` ile ilerletirsin; çağırmazsan konum hiç ilerlemez. Bu çağrının **yeri** teslim garantisini belirler.
 
-Metodun **en başında** `acknowledge()` derseniz, iş sonradan patlasa bile okuma konumu ilerlemiş olur ve mesaj kaybolur. Buna **en-fazla-bir-kez (at-most-once)** denir. İş **başarıyla bittikten sonra** çağırırsanız, hata hâlinde konum ilerlemez ve mesaj yeniden teslim edilir. Buna da **en-az-bir-kez (at-least-once)** denir. İkinci yol, işin **tekrar edilse de sonucu değişmeyen (idempotent)** olmasını gerektirir; aynı mesaj iki kez işlenebilir çünkü. Onayı ayrı bir thread'e taşımak garantiyi bozar, çünkü kaydı işin sonucundan koparır.
+Metodun **en başında** `acknowledge()` dersen, iş sonradan patlasa bile okuma konumu ilerlemiş olur ve mesaj kaybolur. Buna **en-fazla-bir-kez (at-most-once)** denir. İş **başarıyla bittikten sonra** çağırırsan, hata hâlinde konum ilerlemez ve mesaj yeniden teslim edilir. Buna da **en-az-bir-kez (at-least-once)** denir. İkinci yol, işin **tekrar edilse de sonucu değişmeyen (idempotent)** olmasını gerektirir; aynı mesaj iki kez işlenebilir çünkü. Onayı ayrı bir thread'e taşımak garantiyi bozar, çünkü kaydı işin sonucundan koparır.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="acknowledge() işten önce çağrılırsa hata halinde mesaj kaybolur; işten sonra çağrılırsa yeniden işlenir">
@@ -190,7 +190,7 @@ B
 
 # spk-2 | İleri
 ## Soru
-Bir topic'in **3 partition**'ı var ve dinleyici konteynerinizi `concurrency = 5` ile yapılandırdınız. Sonuç ne olur?
+Bir topic'in **3 partition**'ı var ve dinleyici konteynerini `concurrency = 5` ile yapılandırdın. Sonuç ne olur?
 ## A
 5 thread'in tümü aktif çalışır; Kafka partition'ları thread'ler arasında böler
 🤖 Bir partition aynı anda tek thread'e atanır; partition bölünüp paylaşılmaz.
@@ -206,11 +206,11 @@ Kafka otomatik olarak topic'in partition sayısını 5'e çıkarıp thread'leri 
 ## Doğru
 C
 ## Açıklama
-`concurrency`, konteynerin kaç paralel tüketici thread'i (her biri kendi `KafkaConsumer`'ı) başlatacağını belirler. Kafka'da **bir partition aynı anda bir grup içinde yalnız bir tüketiciye** atanır; bu yüzden **paralellik partition sayısıyla sınırlıdır**. 3 partition + 5 thread → yalnız **3 thread** partition alır, kalan **2 thread boşta** bekler (hata değildir, sadece israftır). Gerçekten 5 paralel işlem istiyorsanız topic'i en az 5 partition'a çıkarmanız gerekir. Bu, sık karıştırılan `concurrency ≤ partition` kuralıdır.
+`concurrency`, konteynerin kaç paralel tüketici thread'i (her biri kendi `KafkaConsumer`'ı) başlatacağını belirler. Kafka'da **bir partition aynı anda bir grup içinde yalnız bir tüketiciye** atanır; bu yüzden **paralellik partition sayısıyla sınırlıdır**. 3 partition + 5 thread → yalnız **3 thread** partition alır, kalan **2 thread boşta** bekler (hata değildir, sadece israftır). Gerçekten 5 paralel işlem istiyorsan topic'i en az 5 partition'a çıkarman gerekir. Bu, sık karıştırılan `concurrency ≤ partition` kuralıdır.
 
 # spk-3 | İleri
 ## Soru
-`DefaultErrorHandler`'ı `new FixedBackOff(1000L, 3)` ve bir `DeadLetterPublishingRecoverer` ile yapılandırdınız. Bir mesajı işlerken metot her seferinde istisna fırlatıyor. Ne olur?
+`DefaultErrorHandler`'ı `new FixedBackOff(1000L, 3)` ve bir `DeadLetterPublishingRecoverer` ile yapılandırdın. Bir mesajı işlerken metot her seferinde istisna fırlatıyor. Ne olur?
 ## A
 Mesaj toplam 4 kez denenir (1 ilk + 3 retry, 1'er sn arayla), sonra DLT'ye yayınlanır
 🤖 Doğru: `FixedBackOff(1000,3)` 3 yeniden deneme demek; tükenince recoverer DLT'ye yollar.
@@ -244,7 +244,7 @@ public void isle(Odeme o) {
 `@RetryableTopic` retry'ları ana topic'in aynı partition'ında senkron bekleterek gerçekleştirir
 🤖 Tam tersi; `@RetryableTopic` non-blocking'tir, ana partition'ı bloke etmez.
 ## B
-DLT'yi kendiniz elle oluşturup yapılandırmalısınız; `@RetryableTopic` yalnız retry topic'lerini üretir
+DLT'yi kendin elle oluşturup yapılandırmalısın; `@RetryableTopic` yalnız retry topic'lerini üretir
 🤖 `@RetryableTopic` denemeler tükenince otomatik bir DLT de oluşturur ve yönlendirir.
 ## C
 Retry sayısı yapılandırılamaz; annotation'da ne yazarsa yazsın her zaman sabit 3'tür
@@ -259,7 +259,7 @@ D
 
 # spk-5 | İleri
 ## Soru
-`AckMode.MANUAL` ile yapılandırılmış bir dinleyicide **en-az-bir-kez** (at-least-once) teslim istiyorsunuz. `acknowledge()` çağrısını nereye koymalısınız?
+`AckMode.MANUAL` ile yapılandırılmış bir dinleyicide **en-az-bir-kez** (at-least-once) teslim istiyorsun. `acknowledge()` çağrısını nereye koymalısın?
 
 ```java
 @KafkaListener(topics = "olaylar", containerFactory = "manuelAckFactory")
@@ -284,11 +284,11 @@ public void isle(Olay o, Acknowledgment ack) {
 ## Doğru
 C
 ## Açıklama
-**`AckMode.MANUAL`** (veya `MANUAL_IMMEDIATE`) modunda offset commit'i tümüyle sizin elinizdedir; otomatik commit devre dışıdır. **En-az-bir-kez** garantisi için offset'i ancak iş **başarıyla tamamlandıktan sonra** commit etmelisiniz: `veritabaninaYaz(o)` çalıştıktan sonra `acknowledge()`. Böylece yazma sırasında istisna olursa offset **ilerlemez** ve mesaj yeniden teslim edilir (yeniden işlenir); kayıp olmaz. Baştan commit etmek (A) offset'i işten önce ilerletir → hata olursa mesaj kaybolur (en-fazla-bir-kez). Bu yüzden C doğrudur. (Not: at-least-once, işin **idempotent** olmasını gerektirir, çünkü aynı mesaj tekrar işlenebilir.)
+**`AckMode.MANUAL`** (veya `MANUAL_IMMEDIATE`) modunda offset commit'i tümüyle senin elindedir; otomatik commit devre dışıdır. **En-az-bir-kez** garantisi için offset'i ancak iş **başarıyla tamamlandıktan sonra** commit etmelisin: `veritabaninaYaz(o)` çalıştıktan sonra `acknowledge()`. Böylece yazma sırasında istisna olursa offset **ilerlemez** ve mesaj yeniden teslim edilir (yeniden işlenir); kayıp olmaz. Baştan commit etmek (A) offset'i işten önce ilerletir → hata olursa mesaj kaybolur (en-fazla-bir-kez). Bu yüzden C doğrudur. (Not: at-least-once, işin **idempotent** olmasını gerektirir, çünkü aynı mesaj tekrar işlenebilir.)
 
 # spk-6 | İleri
 ## Soru
-**[TUZAK]** Uzun süreli bir dış servis kesintisine karşı `DefaultErrorHandler`'a `new FixedBackOff(60_000L, 10)` (her deneme arası 60 sn, 10 deneme) verdiniz. Yük altında tüketiciler beklenmedik biçimde gruptan atılıp sürekli **rebalance** yaşıyor. En olası neden ve doğru çözüm nedir?
+**[TUZAK]** Uzun süreli bir dış servis kesintisine karşı `DefaultErrorHandler`'a `new FixedBackOff(60_000L, 10)` (her deneme arası 60 sn, 10 deneme) verdin. Yük altında tüketiciler beklenmedik biçimde gruptan atılıp sürekli **rebalance** yaşıyor. En olası neden ve doğru çözüm nedir?
 ## A
 `FixedBackOff` gecikmesi çok kısa kalmış; daha uzun bir backoff vermek rebalance'ı çözer
 🤖 Sorun zaten uzun blocking backoff; daha da uzatmak rebalance'ı kötüleştirir, çözmez.

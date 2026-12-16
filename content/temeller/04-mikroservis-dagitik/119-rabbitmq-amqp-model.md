@@ -163,7 +163,7 @@ AMQP modelinde üretici ile kuyruk arasında **her zaman bir exchange** vardır.
 
 # ramq-2 | Temel
 ## Soru
-RabbitMQ'da bir mesaj bir tüketici tarafından başarıyla işlenip **ack**'lendiğinde ne olur? (Kafka ile farkı vurgulayın.)
+RabbitMQ'da bir mesaj bir tüketici tarafından başarıyla işlenip **ack**'lendiğinde ne olur? (Kafka ile farkı vurgula.)
 ## A
 Mesaj kuyruktan silinir; klasik/quorum kuyrukta tüketilen mesajı tekrar okumanın yerleşik bir yolu yoktur
 🤖 Doğru: RabbitMQ broker-merkezlidir, ack sonrası mesaj kuyruktan kaldırılır; replay yerleşik değildir.
@@ -223,7 +223,7 @@ Bir exchange, gelen mesajı eşleşen bir binding bulamazsa **yönlendiremez** v
 
 # ramq-5 | İleri
 ## Soru
-Çok-kiracılı (multi-tenant) bir platformda her müşterinin exchange, kuyruk ve izinlerini birbirinden **mantıksal olarak izole** etmek istiyorsunuz. AMQP'de bunun yerleşik birimi nedir?
+Çok-kiracılı (multi-tenant) bir platformda her müşterinin exchange, kuyruk ve izinlerini birbirinden **mantıksal olarak izole** etmek istiyorsun. AMQP'de bunun yerleşik birimi nedir?
 ## A
 Sanal host (virtual host / vhost): kaynakları ve izinleri kendi ad alanında ayıran mantıksal birim
 🤖 Doğru: vhost, tek broker içinde ad alanı ve izin izolasyonu sağlayan yerleşik birimdir.

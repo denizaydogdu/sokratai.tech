@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Bir alışveriş sitesinde arama kutusuna "ayakkabı" yazdığınızı düşünün. Sayfanın solunda bir filtre çubuğu belirir: "Marka: Nike (42), Adidas (31)", "Fiyat: 0-100 TL (12)", "Renk: Siyah (25)". O çubuğu üreten şeyin adı **faceting** (kırılım sayımı). Diğer davranışların da adları var. Sonuç kartlarında aradığınız kelimenin işaretli çıkması **highlighting** (vurgulama). Aynı ayakkabının 38, 39, 40 numaralarının tek kart hâlinde görünmesi **collapsing** (katlama). "Kredii" yazınca "kredi mi demek istediniz?" uyarısının çıkması **spellcheck** (yazım düzeltme). Siz yazarken açılan öneri listesi ise **suggester** (tamamlayıcı). Solr bu vitrin davranışlarının hepsini arama sonucuyla aynı istekte döndürür. Uygulamanın ayrıca veritabanına gidip saydırmasına gerek kalmaz.
+Bir alışveriş sitesinde arama kutusuna "ayakkabı" yazdığını düşün. Sayfanın solunda bir filtre çubuğu belirir: "Marka: Nike (42), Adidas (31)", "Fiyat: 0-100 TL (12)", "Renk: Siyah (25)". O çubuğu üreten şeyin adı **faceting** (kırılım sayımı). Diğer davranışların da adları var. Sonuç kartlarında aradığın kelimenin işaretli çıkması **highlighting** (vurgulama). Aynı ayakkabının 38, 39, 40 numaralarının tek kart hâlinde görünmesi **collapsing** (katlama). "Kredii" yazınca "kredi mi demek istediniz?" uyarısının çıkması **spellcheck** (yazım düzeltme). Sen yazarken açılan öneri listesi ise **suggester** (tamamlayıcı). Solr bu vitrin davranışlarının hepsini arama sonucuyla aynı istekte döndürür. Uygulamanın ayrıca veritabanına gidip saydırmasına gerek kalmaz.
 
 ### Temel kavramlar
 
@@ -18,7 +18,7 @@ Bir alışveriş sitesinde arama kutusuna "ayakkabı" yazdığınızı düşün�
 
 **Belge (document)**: aramanın tek bir kaydı; burada bir ürün. Kütüphanedeki tek bir fiş gibi. **Alan (field)**: belgenin adlandırılmış parçası. Ürünün `marka`, `fiyat`, `renk` ve `aciklama` alanları vardır; bunlar fişteki satırlardır. **Terim (term)**: metin alanının parçalanmış hâli. "Kırmızı Spor Ayakkabı" başlığı "kırmızı", "spor" ve "ayakkabı" terimlerine ayrılır. **İndeks (index)**: kitabın arkasındaki dizin gibi, hangi terimin hangi belgelerde geçtiğini tutan defter. **Sorgu (query)**: kullanıcının isteği. **Alaka (relevance)**: bir sonucun sorguya ne kadar uyduğunu söyleyen puan; sıralamayı o belirler.
 
-Facet dört türlüdür ve en sık karıştırılan şey bu türlerin farkıdır. **Field facet (alan kırılımı)** bir alanın ayrık değerlerini sayar; kenar çubuğunun kendisi budur. **Range facet (aralık kırılımı)** sayısal ya da tarih alanını `start`, `end` ve `gap` (adım) parametreleriyle otomatik kovalara böler. **Query facet (sorgu kırılımı)** ise elle yazdığınız her sorgu için bir sayaç döndürür; kovaları siz yazarsınız, Solr sizin yerinize bölmez. **Pivot facet (çapraz kırılım)** iki alanı çaprazlar: "Apple içinde Siyah 12, Beyaz 8" gibi. Ama yalnızca *sayar*; sonuç listesine dokunmaz.
+Facet dört türlüdür ve en sık karıştırılan şey bu türlerin farkıdır. **Field facet (alan kırılımı)** bir alanın ayrık değerlerini sayar; kenar çubuğunun kendisi budur. **Range facet (aralık kırılımı)** sayısal ya da tarih alanını `start`, `end` ve `gap` (adım) parametreleriyle otomatik kovalara böler. **Query facet (sorgu kırılımı)** ise elle yazdığın her sorgu için bir sayaç döndürür; kovaları sen yazarsın, Solr senin yerine bölmez. **Pivot facet (çapraz kırılım)** iki alanı çaprazlar: "Apple içinde Siyah 12, Beyaz 8" gibi. Ama yalnızca *sayar*; sonuç listesine dokunmaz.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Facet türleri: field, range, pivot">
@@ -147,14 +147,14 @@ Pivot facet: iki alanı çaprazlayıp iç içe kırılım sayaçları üretir
 🤖 Çapraz kırılım verir ama sayısal ekseni aralıklara bölmez.
 ## C
 Query facet: elle yazılan her sorgu ifadesi için ayrı bir sayaç verir
-🤖 Aralıkları tek tek siz yazarsınız; otomatik bölme yapmaz.
+🤖 Aralıkları tek tek sen yazarsın; otomatik bölme yapmaz.
 ## D
 Range facet: sayısal alanı start-end-gap ile otomatik kovalara böler
-🤖 Doğru: sınırları ve adımı verirsiniz, kovaları Solr üretir.
+🤖 Doğru: sınırları ve adımı verirsin, kovaları Solr üretir.
 ## Doğru
 D
 ## Açıklama
-Fiyat gibi **sürekli/sayısal** bir alanı sabit aralıklara bölmek **range facet**'in işidir (D): `start`, `end` ve `gap` (adım) verilir, Solr `[0 TO 100)`, `[100 TO 200)`… kovalarını kendisi üretip her birinin belge sayısını döndürür; tarih alanlarında da çalışır ("son 7 gün"). **Field facet** (A) her **benzersiz** fiyatı ayrı sayardı; yüksek kardinalitede kullanışsız bir liste çıkar. **Pivot facet** (B) marka×renk gibi çapraz kırılım içindir, sayısal ekseni bölmez. **Query facet** (C) gerçek bir türdür ve `fiyat:[0 TO 100]` gibi **elle yazdığınız** her sorgu için sayaç verir; aralıkları siz yazdığınız için "otomatik bölme" yoktur. Kova sayısı arttıkça sorgu da şişer. Aynı iş JSON Facet API'de `type: range` ile daha esnek ifade edilir.
+Fiyat gibi **sürekli/sayısal** bir alanı sabit aralıklara bölmek **range facet**'in işidir (D): `start`, `end` ve `gap` (adım) verilir, Solr `[0 TO 100)`, `[100 TO 200)`… kovalarını kendisi üretip her birinin belge sayısını döndürür; tarih alanlarında da çalışır ("son 7 gün"). **Field facet** (A) her **benzersiz** fiyatı ayrı sayardı; yüksek kardinalitede kullanışsız bir liste çıkar. **Pivot facet** (B) marka×renk gibi çapraz kırılım içindir, sayısal ekseni bölmez. **Query facet** (C) gerçek bir türdür ve `fiyat:[0 TO 100]` gibi **elle yazdığın** her sorgu için sayaç verir; aralıkları sen yazdığın için "otomatik bölme" yoktur. Kova sayısı arttıkça sorgu da şişer. Aynı iş JSON Facet API'de `type: range` ile daha esnek ifade edilir.
 
 # facet-3 | Orta
 ## Soru

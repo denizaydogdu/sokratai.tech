@@ -162,12 +162,12 @@ D
 
 # dds-3 | İleri
 ## Soru
-Eski (legacy) bir ödeme sisteminin garip veri modeli, yeni ve temiz alan modelinize sızmasın istiyorsunuz. Hangi desen bunu sağlar?
+Eski (legacy) bir ödeme sisteminin garip veri modeli, yeni ve temiz alan modeline sızmasın istiyorsun. Hangi desen bunu sağlar?
 ## A
-Anti-Corruption Layer: dış modeli kendi modelinize çeviren koruyucu katman
-🤖 Doğru: ACL dış/eski modeli çevirerek kendi modelinizi korur.
+Anti-Corruption Layer: dış modeli kendi modeline çeviren koruyucu katman
+🤖 Doğru: ACL dış/eski modeli çevirerek kendi modelini korur.
 ## B
-Conformist: dış modeli olduğu gibi benimseyip ona çeviri yapmadan uyum sağlarsınız
+Conformist: dış modeli olduğu gibi benimseyip ona çeviri yapmadan uyum sağlarsın
 🤖 Conformist tam tersini yapar; çeviri koymadan dış modele teslim olur.
 ## C
 Shared Kernel: iki context ortak bir model parçasını paylaşıp birlikte sahiplenir
@@ -178,7 +178,7 @@ Big Ball of Mud: sınırların olmadığı, her şeyin birbirine karıştığı 
 ## Doğru
 A
 ## Açıklama
-**Anti-Corruption Layer (ACL)**, bir context'in dış ya da eski bir sistemin modelini **çevirerek** kendi temiz modelini yabancı kavramlardan **koruyan** katmandır. Dışarıdan gelen veri ACL'de kendi ubiquitous language'inize **tercüme** edilir; legacy'nin garip yapısı sınırın içine geçemez, değişirse yalnız çeviri katmanı güncellenir. Bedeli ek kod ve bakım maliyetidir. Bu, **Conformist** deseninin (B) zıddıdır: conformist'te güç dış context'te olduğu ve çeviri maliyeti göze alınmadığı için onun modeline **aynen uyulur**. **Shared Kernel** (C) iki context'in bilinçli olarak ortak sahiplendiği model parçasıdır: koruma değil, ortaklık ve dolayısıyla karşılıklı bağımlılık kurar. **Big Ball of Mud** (D) sınırların çöktüğü bir anti-desendir.
+**Anti-Corruption Layer (ACL)**, bir context'in dış ya da eski bir sistemin modelini **çevirerek** kendi temiz modelini yabancı kavramlardan **koruyan** katmandır. Dışarıdan gelen veri ACL'de kendi ubiquitous language'ine **tercüme** edilir; legacy'nin garip yapısı sınırın içine geçemez, değişirse yalnız çeviri katmanı güncellenir. Bedeli ek kod ve bakım maliyetidir. Bu, **Conformist** deseninin (B) zıddıdır: conformist'te güç dış context'te olduğu ve çeviri maliyeti göze alınmadığı için onun modeline **aynen uyulur**. **Shared Kernel** (C) iki context'in bilinçli olarak ortak sahiplendiği model parçasıdır: koruma değil, ortaklık ve dolayısıyla karşılıklı bağımlılık kurar. **Big Ball of Mud** (D) sınırların çöktüğü bir anti-desendir.
 
 # dds-4 | İleri
 ## Soru

@@ -224,9 +224,9 @@ junit.jupiter.execution.order.random.seed = 1753800000000
 class SepetHesaplamaTesti { /* ... */ }
 ```
 
-TestNG'de yerleşik bir "rastgele sırala" anahtarı yoktur. Sıra `preserve-order` ayarı ve bağımlılıklarla yönetilir. Karıştırmak isterseniz `IMethodInterceptor` uygulayan küçük bir sınıf yazarsınız. Bu sınıf metot listesini tohumlu bir `Random` ile karıştırır ve kullanılan tohumu log'a yazar. Playwright ile Cucumber tarafında da doğrudan bir "rastgele sırala" ayarı yoktur. Ancak paralel koşumda senaryoların işçilere (worker) dağılımı koşumdan koşuma değişir. Bu yüzden **fiilen** benzer bir karıştırma etkisi doğar. Bu etki rastgele sıranın yerini tutmaz ama aynı sınıf hataları (yani gizli bağımlılıkları) ortaya çıkarır.
+TestNG'de yerleşik bir "rastgele sırala" anahtarı yoktur. Sıra `preserve-order` ayarı ve bağımlılıklarla yönetilir. Karıştırmak istersen `IMethodInterceptor` uygulayan küçük bir sınıf yazarsın. Bu sınıf metot listesini tohumlu bir `Random` ile karıştırır ve kullanılan tohumu log'a yazar. Playwright ile Cucumber tarafında da doğrudan bir "rastgele sırala" ayarı yoktur. Ancak paralel koşumda senaryoların işçilere (worker) dağılımı koşumdan koşuma değişir. Bu yüzden **fiilen** benzer bir karıştırma etkisi doğar. Bu etki rastgele sıranın yerini tutmaz ama aynı sınıf hataları (yani gizli bağımlılıkları) ortaya çıkarır.
 
-**5) Fuzzing'i küçük ve hedefli tutmak.** Adres formuna karşı kısa bir bozuk girdi listesi hazırlayın: 10.000 karakterlik metin, emoji, `<script>` benzeri işaretleme, `%00`, çok baytlı bozuk UTF-8 ve negatif ya da aşırı büyük sayılar. Bu listeyi uçtan uca test paketine koymayın; **ayrı ve gece koşan (nightly) bir işe** koyun. Beklenti "doğru sonuç" değildir. Beklenti şudur: uygulama 500 dönmemeli, sunucu log'una yakalanmamış hata (unhandled exception) düşmemeli ve kullanıcıya anlaşılır bir doğrulama mesajı gösterilmelidir.
+**5) Fuzzing'i küçük ve hedefli tutmak.** Adres formuna karşı kısa bir bozuk girdi listesi hazırla: 10.000 karakterlik metin, emoji, `<script>` benzeri işaretleme, `%00`, çok baytlı bozuk UTF-8 ve negatif ya da aşırı büyük sayılar. Bu listeyi uçtan uca test paketine koyma; **ayrı ve gece koşan (nightly) bir işe** koy. Beklenti "doğru sonuç" değildir. Beklenti şudur: uygulama 500 dönmemeli, sunucu log'una yakalanmamış hata (unhandled exception) düşmemeli ve kullanıcıya anlaşılır bir doğrulama mesajı gösterilmelidir.
 
 ```svg
 <svg viewBox="0 0 660 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tohumsuz rastgelelik hatayı kaybettirir, tohumlu rastgelelik hatayı yeniden ürettirir">
@@ -293,11 +293,11 @@ Bir planlama toplantısında ürün sahibi "sizin ekipte random test yapılıyor
 ## Doğru
 A
 ## Açıklama
-"Random test" ifadesi üç ayrı konudan birini kastedebilir: (1) rastgele/keşifsel **test yaklaşımı**: keşifsel test, maymun testi, fuzzing; (2) rastgele **test verisi**: Faker/Datafaker ile üretilen isim, adres, kupon kodu; (3) rastgele **test sırası**: testlerin her koşumda farklı sırada çalıştırılması. Üçü bağımsız konulardır ve biri diğerinin yerini tutmaz, bu yüzden tek bir anlamı varsayıp anlatmak (B ve D) sorunun yarısını cevaplamak demektir. Rastgeleliği toptan reddetmek (C) de doğru değildir: tohumlanmış rastgele veri, rastgele koşum sırası ve planlı keşifsel oturumlar belirlenimcilikten feragat etmeden kalite kazandırır. En güçlü hamle önce ayrımı yapmak, sonra hangisini nasıl kullandığınızı anlatmaktır.
+"Random test" ifadesi üç ayrı konudan birini kastedebilir: (1) rastgele/keşifsel **test yaklaşımı**: keşifsel test, maymun testi, fuzzing; (2) rastgele **test verisi**: Faker/Datafaker ile üretilen isim, adres, kupon kodu; (3) rastgele **test sırası**: testlerin her koşumda farklı sırada çalıştırılması. Üçü bağımsız konulardır ve biri diğerinin yerini tutmaz, bu yüzden tek bir anlamı varsayıp anlatmak (B ve D) sorunun yarısını cevaplamak demektir. Rastgeleliği toptan reddetmek (C) de doğru değildir: tohumlanmış rastgele veri, rastgele koşum sırası ve planlı keşifsel oturumlar belirlenimcilikten feragat etmeden kalite kazandırır. En güçlü hamle önce ayrımı yapmak, sonra hangisini nasıl kullandığını anlatmaktır.
 
 # rastgele-2 | Orta
 ## Soru
-Bir ekip arkadaşınız "keşifsel test zaten plansız test demek, dokümante edilemez" diyor. Keşifsel testi ad-hoc testten ayıran şey nedir?
+Bir ekip arkadaşın "keşifsel test zaten plansız test demek, dokümante edilemez" diyor. Keşifsel testi ad-hoc testten ayıran şey nedir?
 ## A
 Keşifsel test yalnızca otomasyon araçlarıyla yapılır; ad-hoc test elle yapılır
 🤖 Keşifsel test tanımı gereği insanın öğrenip anında yeni test tasarladığı bir yaklaşımdır; araç kullanılabilir ama ayrım el/otomasyon ekseninde değildir.

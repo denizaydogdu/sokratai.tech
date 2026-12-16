@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-İki tür restoran vardır. Birincisi siparişi aldıktan sonra pişirmeye başlar: ilk tabak geç gelir, ama aşçı sizin damak zevkinizi öğrendikçe yemek giderek iyileşir. İkincisi her şeyi önceden hazırlayıp paketlemiştir: kapıdan girer girmez saniyeler içinde yersiniz, ama menü sabittir, o an bir şey değiştiremezsiniz. Klasik Java birincisidir (JIT), GraalVM Native Image ikincisidir (AOT). Hangisinin doğru olduğu, "ne kadar bekleyebilirsin" ve "ne kadar esneklik gerekiyor" sorularına bağlıdır.
+İki tür restoran vardır. Birincisi siparişi aldıktan sonra pişirmeye başlar: ilk tabak geç gelir, ama aşçı senin damak zevkini öğrendikçe yemek giderek iyileşir. İkincisi her şeyi önceden hazırlayıp paketlemiştir: kapıdan girer girmez saniyeler içinde yersin, ama menü sabittir, o an bir şey değiştiremezsin. Klasik Java birincisidir (JIT), GraalVM Native Image ikincisidir (AOT). Hangisinin doğru olduğu, "ne kadar bekleyebilirsin" ve "ne kadar esneklik gerekiyor" sorularına bağlıdır.
 
 ### Temel kavramlar
 

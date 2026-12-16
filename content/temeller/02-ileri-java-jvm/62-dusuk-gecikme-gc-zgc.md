@@ -14,7 +14,7 @@ Bir program çalışırken sürekli yeni nesneler üretir ve çoğunu kısa sür
 
 ### Temel kavramlar
 
-- **Yığın (heap)**: nesnelerin yaşadığı bellek alanı. `new` ile ürettiğiniz her nesne buraya konur.
+- **Yığın (heap)**: nesnelerin yaşadığı bellek alanı. `new` ile ürettiğin her nesne buraya konur.
 - **Çöp toplama (garbage collection, GC)**: artık hiçbir yerden erişilemeyen nesnelerin belleğinin geri alınması.
 - **Duraklama (pause) / dünyayı durdurma (stop-the-world, STW)**: GC'nin işini yapabilmek için uygulamanın TÜM iş parçacıklarını dondurduğu an. Program o süre boyunca hiçbir iş yapmaz; kullanıcı bunu "takılma" olarak görür.
 - **Gecikme (latency) ve verim (throughput)**: gecikme, TEK bir isteğin ne kadar sürede bittiğidir; verim, birim zamanda toplam ne kadar iş bitirildiğidir. Aynı şey değildirler: saatte çok iş bitiren bir sistem arada yarım saniyelik duraklamalar yaşayabilir.

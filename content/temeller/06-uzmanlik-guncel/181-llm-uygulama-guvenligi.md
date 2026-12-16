@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir metni okuyup ona uygun metin yazan bir program düşün. Adı **LLM** (Large Language Model: "büyük dil modeli"). Ona yazdığın metnin tamamına **istem (prompt)** denir. Model istemi harf harf okumaz; **jeton (token)** denen küçük parçalara böler. Bir jeton kabaca bir kelime ya da bir kelimenin bir bölümüdür.
+Bir metni okuyup ona uygun metin yazan bir program düşün. Adı **LLM** (Large Language Model: "büyük dil modeli"). Ona yazdığın metnin tamamına **prompt** denir. Model prompt'u harf harf okumaz; **token** denen küçük parçalara böler. Bir token kabaca bir kelime ya da bir kelimenin bir bölümüdür.
 
 Bir şirket bu modeli kendi uygulamasına koyduğunda (destek botu, belge özetleyici, kod yardımcısı) yeni bir güvenlik alanı doğar. Bu bölüm o alanın kurallarını anlatır: kötü niyetli birinin modele gizlice emir vermesini nasıl engellersin, model yanlış bir şey yazdığında hasarı nasıl sınırlarsın.
 
@@ -26,7 +26,7 @@ Bir şirket bu modeli kendi uygulamasına koyduğunda (destek botu, belge özetl
 
 ### Nasıl çalışır?
 
-Kök neden tek cümledir: **kod (talimat) ile veri (girdi) aynı jeton dizisinde karışır.** Klasik yazılımda talimat ayrı kanaldan, veri ayrı kanaldan gelir; parametreli bir SQL sorgusunda veri asla komut olamaz. LLM'de böyle bir kanal ayrımı yoktur. Sistem talimatın da, kullanıcının sorusu da, getirilen belge de aynı düz metin akışına girer. Model "bu satır emir mi, veri mi?" ayrımını garantiyle yapamaz. Bu yüzden istem enjeksiyonu **tamamen kapatılabilen bir hata değil**, yönetilmesi gereken yapısal bir özelliktir.
+Kök neden tek cümledir: **kod (talimat) ile veri (girdi) aynı token dizisinde karışır.** Klasik yazılımda talimat ayrı kanaldan, veri ayrı kanaldan gelir; parametreli bir SQL sorgusunda veri asla komut olamaz. LLM'de böyle bir kanal ayrımı yoktur. Sistem talimatın da, kullanıcının sorusu da, getirilen belge de aynı düz metin akışına girer. Model "bu satır emir mi, veri mi?" ayrımını garantiyle yapamaz. Bu yüzden istem enjeksiyonu **tamamen kapatılabilen bir hata değil**, yönetilmesi gereken yapısal bir özelliktir.
 
 ```svg
 <svg viewBox="0 0 640 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Klasik yazılımda kod ve veri ayrı, LLM'de aynı token dizisinde karışır">

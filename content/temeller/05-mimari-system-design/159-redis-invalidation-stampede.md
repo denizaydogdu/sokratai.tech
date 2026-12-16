@@ -65,7 +65,7 @@ Savunmalar:
 - **Null / tombstone önbelleği**: "bu id yok" sonucunu **kısa** TTL ile önbellekle, tekrarlar DB'yi vurmasın.
 - **Bloom filtresi**: var olan kimliklerin kümesini az yer kaplayarak tutan, olasılığa dayalı bir üyelik yapısıdır. İki cevabı vardır: "**kesinlikle yok**" ya da "**muhtemelen var**". Yani **yanlış pozitif** mümkündür: var olmayana "olabilir" der ve nadiren boşa bir veritabanı sorgusu geçer. Ama **yanlış negatif asla** olmaz; var olanı hiçbir zaman "yok" demez. Delinme savunmasında onu güvenli kılan tam da budur: "yok" dediğinde bu kesindir ve veritabanına hiç gitmezsin.
 
-  Ödünleşmesi şudur: az yer kaplar ama olasılığa dayalıdır ve üyelerin kendisini saklamaz. Ayrıca **standart Bloom filtresinden üye silinemez**; silme gerekiyorsa **Counting Bloom** ya da **Cuckoo filtresi** kullanılır. Redis 8 / Redis Stack bunları hazır modül olarak sunar.
+  Ödünleşimi şudur: az yer kaplar ama olasılığa dayalıdır ve üyelerin kendisini saklamaz. Ayrıca **standart Bloom filtresinden üye silinemez**; silme gerekiyorsa **Counting Bloom** ya da **Cuckoo filtresi** kullanılır. Redis 8 / Redis Stack bunları hazır modül olarak sunar.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bloom filtresi var olmayan idyi DBye ulaşmadan eler, olabilir derse cache ve DB devreye girer">
@@ -132,7 +132,7 @@ En basit ve etkili ilk önlem **sapmalı (jitter'lı) TTL**'dir: TTL'e rastgele 
 - "Nasıl önlersin?" → mutex/tek uçuş, PER ile erken yenileme, jitter'lı TTL.
 - "PER ne yapar?" → TTL dolmadan, artan bir olasılıkla tek istek değeri tazeler; anahtar hiç boşalmaz.
 - "Penetration savunması?" → null/tombstone önbelleği ve Bloom filtresi. TTL artırmak işe yaramaz.
-- "Bloom'un ödünleşmesi?" → false positive var, false negative yok; standart Bloom'dan silme yapılamaz.
+- "Bloom'un ödünleşimi?" → false positive var, false negative yok; standart Bloom'dan silme yapılamaz.
 - "Avalanche'ın ilk önlemi?" → jitter'lı TTL; ardından çok katmanlı önbellek ve devre kesici.
 
 ### Tek cümlede
@@ -241,7 +241,7 @@ C
 
 # rinval-6 | Uzman
 ## Soru
-Bloom filtresini cache penetration savunmasında kullanınca hangi ödünleşmeyi (trade-off) kabul edersin?
+Bloom filtresini cache penetration savunmasında kullanınca hangi ödünleşimi (trade-off) kabul edersin?
 ## A
 Hiç yanılmaz; üyelik sorusuna her koşulda kesin ve doğru bir cevap verir
 🤖 Bloom filtresi olasılıksaldır; "muhtemelen var" cevabı yanılabilir.
@@ -257,4 +257,4 @@ False positive mümkündür ama false negative asla; ayrıca standart Bloom'dan 
 ## Doğru
 D
 ## Açıklama
-**Bloom filtresi** olasılıksal bir üyelik yapısıdır: "bu eleman **kesinlikle kümede yok**" veya "**muhtemelen var**" der. Yani **false positive** mümkündür (var olmayana "olabilir" der, nadiren gereksiz bir DB sorgusu geçer) ama **false negative asla** olmaz; var olanı asla "yok" demez (B yanlış). Penetration savunmasında güvenli kılan budur: "yok" dediğinde kesindir, DB'ye hiç gitmezsin. Ödünleşmeler: (1) kompakttır ama olasılıksaldır ve üyeleri saklamaz (C yanlış), yanılmazlık iddiası da yoktur (A yanlış); (2) standart Bloom'dan **silme yapılamaz**; silme gerekiyorsa **Counting Bloom** veya **Cuckoo filtresi** kullanılır. Redis Stack / Redis 8 bunları modül olarak sunar.
+**Bloom filtresi** olasılıksal bir üyelik yapısıdır: "bu eleman **kesinlikle kümede yok**" veya "**muhtemelen var**" der. Yani **false positive** mümkündür (var olmayana "olabilir" der, nadiren gereksiz bir DB sorgusu geçer) ama **false negative asla** olmaz; var olanı asla "yok" demez (B yanlış). Penetration savunmasında güvenli kılan budur: "yok" dediğinde kesindir, DB'ye hiç gitmezsin. Ödünleşimler: (1) kompakttır ama olasılıksaldır ve üyeleri saklamaz (C yanlış), yanılmazlık iddiası da yoktur (A yanlış); (2) standart Bloom'dan **silme yapılamaz**; silme gerekiyorsa **Counting Bloom** veya **Cuckoo filtresi** kullanılır. Redis Stack / Redis 8 bunları modül olarak sunar.

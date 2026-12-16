@@ -160,7 +160,7 @@ A
 ## Soru
 Spring AI'ın `VectorStore` soyutlaması ne sağlar?
 ## A
-Modeli sizin verinizle otomatik olarak yeniden eğitir
+Modeli senin verinle otomatik olarak yeniden eğitir
 🤖 Eğitim yapmaz; embedding'leri saklayıp benzerlik araması sunan bir depo soyutlamasıdır.
 ## B
 Yalnızca bellek-içi bir listedir; kalıcı bir vektör veritabanı desteği bulunmaz

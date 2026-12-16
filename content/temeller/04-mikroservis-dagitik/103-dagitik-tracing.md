@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Bir kargo gönderdiğinizde elinize bir takip numarası verilir. Paket depoya, araca, şubeye ve kuryeye geçerken her durakta aynı numarayla kaydedilir. Sonunda tek ekranda "şu saatte şuradaydı" listesini görürsünüz.
+Bir kargo gönderdiğinde eline bir takip numarası verilir. Paket depoya, araca, şubeye ve kuryeye geçerken her durakta aynı numarayla kaydedilir. Sonunda tek ekranda "şu saatte şuradaydı" listesini görürsün.
 
 Yazılımda da bir **istek (request)** çoğu zaman tek programda bitmez. İstek, kullanıcının bir düğmeye basıp sunucudan cevap beklediği tek işlemdir; bu tek işlem sekiz ayrı servise uğrayabilir. "Bu istek neden 3 saniye sürdü?" sorusunu tek bir servisin kayıt dosyası yanıtlayamaz, çünkü her servis yalnız kendi parçasını görür. **Dağıtık izleme (distributed tracing)** isteğe bir takip numarası verir ve uğradığı her durağı tek bir zaman çizelgesinde birleştirir.
 

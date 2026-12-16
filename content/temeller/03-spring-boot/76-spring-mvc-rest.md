@@ -262,7 +262,7 @@ Metodu asenkron (non-blocking) hâle getirip isteği ayrı bir iş parçacığı
 ## Doğru
 C
 ## Açıklama
-`ResponseEntity<T>`, yanıtın **durum kodunu, başlıklarını ve gövdesini** programatik olarak belirlemeyi sağlar. Doğrudan `return kullanici;` dediğinizde Spring gövdeyi serileştirir ama durum kodu varsayılan `200 OK` olur ve başlıkları elle set edemezsiniz. `ResponseEntity` ile aynı metot duruma göre `200 OK` (bulundu), `404 Not Found` (yok), `201 Created` + `Location` (yaratıldı) döndürebilir. İçerik yine aynı `HttpMessageConverter`'larla serileştirilir (B yanlış), işlem yönetimiyle (A) veya asenkronlukla (D) ilgisi yoktur. Doğru durum kodu iletmek REST sözleşmesinin bir gereğidir; `ResponseEntity` bunun aracıdır.
+`ResponseEntity<T>`, yanıtın **durum kodunu, başlıklarını ve gövdesini** programatik olarak belirlemeyi sağlar. Doğrudan `return kullanici;` dediğinde Spring gövdeyi serileştirir ama durum kodu varsayılan `200 OK` olur ve başlıkları elle set edemezsin. `ResponseEntity` ile aynı metot duruma göre `200 OK` (bulundu), `404 Not Found` (yok), `201 Created` + `Location` (yaratıldı) döndürebilir. İçerik yine aynı `HttpMessageConverter`'larla serileştirilir (B yanlış), işlem yönetimiyle (A) veya asenkronlukla (D) ilgisi yoktur. Doğru durum kodu iletmek REST sözleşmesinin bir gereğidir; `ResponseEntity` bunun aracıdır.
 
 # mvc-6 | İleri
 ## Soru

@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir odada çalışıyorsunuz; kâğıtlar, bardaklar, kutular birikiyor. Bazı dillerde her nesneyi çöpe atmak sizin işinizdir: unutursanız oda dolar (bellek sızıntısı), erken atarsanız hâlâ kullandığınız şeyi kaybedersiniz. Java'da bu işi sizin yerinize bir görevli yapar: odayı dolaşır, **artık hiç kimsenin ulaşamadığı** eşyaları toplar, kalanları düzgünce yan yana dizer. Bu görevliye **çöp toplayıcı (garbage collector, GC)** denir. GC'yi anlamak, uygulamanın neden ara ara duraksadığını ve bu duraksamanın nasıl kısaltılacağını anlamaktır.
+Bir odada çalışıyorsun; kâğıtlar, bardaklar, kutular birikiyor. Bazı dillerde her nesneyi çöpe atmak senin işindir: unutursan oda dolar (bellek sızıntısı), erken atarsan hâlâ kullandığın şeyi kaybedersin. Java'da bu işi senin yerine bir görevli yapar: odayı dolaşır, **artık hiç kimsenin ulaşamadığı** eşyaları toplar, kalanları düzgünce yan yana dizer. Bu görevliye **çöp toplayıcı (garbage collector, GC)** denir. GC'yi anlamak, uygulamanın neden ara ara duraksadığını ve bu duraksamanın nasıl kısaltılacağını anlamaktır.
 
 ### Temel kavramlar
 

@@ -185,11 +185,11 @@ Gece çalışan bir toplu iş (batch) ile günde bir kez baştan yeniden üretil
 🤖 Gecelik batch bazı raporlarda kabul edilebilir ama CQRS'in tipik güncelleme yolu değildir.
 ## D
 Olaylardan beslenen bir projeksiyonla asenkron güncellenir; sonuç nihai tutarlılık olur
-🤖 Doğru: asenkron projeksiyon → nihai tutarlılık, CQRS'in kabul edilen ödünleşmesidir.
+🤖 Doğru: asenkron projeksiyon → nihai tutarlılık, CQRS'in kabul edilen ödünleşimidir.
 ## Doğru
 D
 ## Açıklama
-CQRS'te okuma modeli genelde yazma tarafında olan değişikliklerden (olaylar veya değişiklik akışı) beslenen bir **projeksiyon** ile **asenkron** güncellenir. Bunun kaçınılmaz sonucu **nihai tutarlılıktır**: bir yazmadan hemen sonra okuma modeli o değişikliği henüz göstermeyebilir (kısa bir gecikme penceresi). Bu, CQRS'i benimserken bilinçli kabul edilen ödünleşmedir ve arayüz bunu tolere edecek şekilde tasarlanır (ör. iyimser güncelleme). Aynı transaction içinde senkron güncelleme (A) ayrışmayı bozar; bir kez doldurup bırakmak (B) veya gecelik batch (C) okuma modelini bayat bırakır.
+CQRS'te okuma modeli genelde yazma tarafında olan değişikliklerden (olaylar veya değişiklik akışı) beslenen bir **projeksiyon** ile **asenkron** güncellenir. Bunun kaçınılmaz sonucu **nihai tutarlılıktır**: bir yazmadan hemen sonra okuma modeli o değişikliği henüz göstermeyebilir (kısa bir gecikme penceresi). Bu, CQRS'i benimserken bilinçli kabul edilen ödünleşimdir ve arayüz bunu tolere edecek şekilde tasarlanır (ör. iyimser güncelleme). Aynı transaction içinde senkron güncelleme (A) ayrışmayı bozar; bir kez doldurup bırakmak (B) veya gecelik batch (C) okuma modelini bayat bırakır.
 
 # cqrs-3 | İleri
 ## Soru

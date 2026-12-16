@@ -191,7 +191,7 @@ B
 
 # sbatch-2 | Orta
 ## Soru
-Gün sonu tahakkuk işini her gece hiç parametre vermeden `JobLauncher` ile başlatıyorsunuz. İlk gece sorunsuz çalıştı, ikinci gece `JobInstanceAlreadyCompleteException` ile düştü. Sebep ve doğru çözüm nedir?
+Gün sonu tahakkuk işini her gece hiç parametre vermeden `JobLauncher` ile başlatıyorsun. İlk gece sorunsuz çalıştı, ikinci gece `JobInstanceAlreadyCompleteException` ile düştü. Sebep ve doğru çözüm nedir?
 ## A
 JobRepository tabloları dolduğu için yeni kayıt yazılamıyor; her gece işten önce `BATCH_JOB_EXECUTION` tablosunu temizlemek gerekir
 🤖 hatanın sebebi tablo doluluğu değil kimlik çakışmasıdır; meta veriyi silmek denetim izini yok eder ve çift çalışmanın önünü açar.
@@ -251,7 +251,7 @@ Spring Batch iki adım tipi sunar. **Chunk** tipi adım, bir **kayıt akışı**
 
 # sbatch-5 | İleri
 ## Soru
-İlk adımda okuduğunuz mutabakat dosyasındaki kayıt sayısını, ikinci adımda üretilecek özet raporda kullanmak istiyorsunuz. Spring Batch'te doğru yöntem hangisidir?
+İlk adımda okuduğun mutabakat dosyasındaki kayıt sayısını, ikinci adımda üretilecek özet raporda kullanmak istiyorsun. Spring Batch'te doğru yöntem hangisidir?
 ## A
 Değeri bir Spring singleton bean'inin alanında (ya da statik bir alanda) tutup ikinci adımda oradan okumak
 🤖 bellekteki değer meta veriye yazılmadığı için yeniden başlatmada kaybolur ve iş başka bir süreçte devam ederse hiç bulunmaz.

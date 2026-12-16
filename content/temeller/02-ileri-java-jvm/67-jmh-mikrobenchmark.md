@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir koşucunun hızını kronometreyle ölçmek istiyorsunuz. Ama pist yokuş aşağı, arkadan rüzgâr var ve koşucu daha ısınmamış. Kronometre doğru çalışsa bile ÇIKAN SAYI yalan söyler. Java'da bir kod parçasının süresini `System.nanoTime()` ile ölçmek tam olarak budur: JVM canlı bir sistemdir; ölçtüğünüz sırada kodu değiştirir, hatta hesabı tümden siler. JMH, bu bozucu etkileri tek tek etkisizleştiren standart ölçüm düzeneğidir.
+Bir koşucunun hızını kronometreyle ölçmek istiyorsun. Ama pist yokuş aşağı, arkadan rüzgâr var ve koşucu daha ısınmamış. Kronometre doğru çalışsa bile ÇIKAN SAYI yalan söyler. Java'da bir kod parçasının süresini `System.nanoTime()` ile ölçmek tam olarak budur: JVM canlı bir sistemdir; ölçtüğün sırada kodu değiştirir, hatta hesabı tümden siler. JMH, bu bozucu etkileri tek tek etkisizleştiren standart ölçüm düzeneğidir.
 
 ### Temel kavramlar
 

@@ -21,7 +21,7 @@ Bir çamaşır makinesinin sıcaklığını ve devrini düğmeden seçersin; mak
 - **İmaj (image):** Uygulamanın kurulu haldeki dondurulmuş paketi. Aynı imaj her ortamda çalışır; farkı yalnızca dışarıdan verilen yapılandırma yaratır.
 - **Dağıtım (deployment):** Bu imajın bir ortamda çalıştırılması işlemi.
 - **Yeniden başlatma (restart):** Sürecin kapatılıp yeniden açılması. Bazı ayarlar yalnızca bu anda okunur.
-- **Gizli bilgi (secret):** Şifre, jeton (token), API anahtarı gibi ifşa olmaması gereken değerler; sıradan ayarlardan farklı muamele görür.
+- **Gizli bilgi (secret):** Şifre, token, API anahtarı gibi ifşa olmaması gereken değerler; sıradan ayarlardan farklı muamele görür.
 - **Merkezî yapılandırma sunucusu (config server):** Tüm servislerin ayarlarını tek yerden dağıtan bileşen; Spring Cloud Config, Consul, etcd gibi.
 
 ```svg
@@ -120,7 +120,7 @@ Ama her ayar böyle tazelenmez. Açılışta kurulan bağlantı havuzu boyutu ya
 </svg>
 ```
 
-**Gizli bilgi ayrı durur.** Şifre, jeton veya anahtar koda, `application.yml`'e ve git deposuna asla düz metin yazılmaz. Git geçmişi kalıcıdır; bir kez giren sır sızmış sayılır ve değiştirilmesi gerekir. Doğru desen şudur: dosyada yalnızca `${DB_SIFRE}` gibi bir **yer tutucu (placeholder)** bulunur. Gerçek değer çalışma anında dışarıdan verilir. Kaynağı Kubernetes `Secret` ya da HashiCorp Vault gibi bir kasadır. Vault ayrıca kısa ömürlü kimlik bilgisi üretip değiştirmeyi (rotasyon) otomatikleştirebilir.
+**Gizli bilgi ayrı durur.** Şifre, token veya anahtar koda, `application.yml`'e ve git deposuna asla düz metin yazılmaz. Git geçmişi kalıcıdır; bir kez giren sır sızmış sayılır ve değiştirilmesi gerekir. Doğru desen şudur: dosyada yalnızca `${DB_SIFRE}` gibi bir **yer tutucu (placeholder)** bulunur. Gerçek değer çalışma anında dışarıdan verilir. Kaynağı Kubernetes `Secret` ya da HashiCorp Vault gibi bir kasadır. Vault ayrıca kısa ömürlü kimlik bilgisi üretip değiştirmeyi (rotasyon) otomatikleştirebilir.
 
 Burada sık düşülen bir tuzak var. `Secret` varsayılan olarak base64 kodlamasıyla saklanır. Bu şifreleme değildir; tek komutla geri çevrilebilen bir yazım biçimidir. Gerçek koruma için ya etcd şifrelemesi (encryption at rest) açılır ya da kasa kullanılır. `ConfigMap` sıradan ayarlar içindir; sır oraya konmaz.
 

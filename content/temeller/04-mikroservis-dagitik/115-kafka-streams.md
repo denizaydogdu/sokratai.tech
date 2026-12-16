@@ -10,12 +10,12 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Kafka'dan mesaj okumak kolaydır. Zor olan, okurken **hatırlamaktır**. Şu üç soru bunu iyi anlatır: "Bu kullanıcının son 5 dakikadaki tıklama sayısı kaç?" · "Bu hesabın güncel bakiyesi ne?" · "Bu siparişe müşteri adını nasıl eklerim?" Bunları düz bir tüketiciyle yazarsanız üç işi elle yönetmek zorunda kalırsınız: hafızayı, çökme sonrası kurtarmayı ve tekrar işlemeyi. **Kafka Streams** tam olarak bu zor kısımları hazır verir.
+Kafka'dan mesaj okumak kolaydır. Zor olan, okurken **hatırlamaktır**. Şu üç soru bunu iyi anlatır: "Bu kullanıcının son 5 dakikadaki tıklama sayısı kaç?" · "Bu hesabın güncel bakiyesi ne?" · "Bu siparişe müşteri adını nasıl eklerim?" Bunları düz bir tüketiciyle yazarsan üç işi elle yönetmek zorunda kalırsın: hafızayı, çökme sonrası kurtarmayı ve tekrar işlemeyi. **Kafka Streams** tam olarak bu zor kısımları hazır verir.
 
 ### Temel kavramlar
 
 - **Stream (akış):** durmadan gelen mesaj dizisi.
-- **Kütüphane, küme değil:** Kafka Streams ayrı bir sunucu kümesi kurmanızı istemez; kendi uygulamanızın içinde çalışan bir kütüphanedir.
+- **Kütüphane, küme değil:** Kafka Streams ayrı bir sunucu kümesi kurmanı istemez; kendi uygulamanın içinde çalışan bir kütüphanedir.
 - **KStream:** her kaydı **bağımsız bir olay** sayar. Aynı anahtarla gelen iki kayıt iki ayrı gerçektir ("hesaba +10", sonra "+20"); hiçbiri diğerini ezmez.
 - **KTable:** her kaydı anahtar başına bir **güncelleme** (upsert) sayar; yalnız o anahtarın **son değeri** tutulur. Değeri `null` olan kayıt ise o anahtarın **silinmesi** demektir (buna *tombstone*, mezar taşı denir).
 - **GlobalKTable:** KTable'ın bölümlenmemiş kardeşi; tablonun **tam kopyası her uygulama örneğinde** durur.
@@ -26,11 +26,11 @@ Kafka'dan mesaj okumak kolaydır. Zor olan, okurken **hatırlamaktır**. Şu ü�
 
 ### Nasıl çalışır?
 
-**Model seçimi** verinin şekline değil, anlamına bakar. Kayıtlar birbirini ezmeyen olaylarsa **KStream** seçilir. Anahtar başına güncel durum tutuluyorsa **KTable** seçilir. İkisi aynı topic'ten okusa bile davranışları özdeş değildir: KStream ekler, KTable üzerine yazar. Anahtarın tekrar etmesi tek başına KTable'ı gerektirmez. Toplam almak istiyorsanız KStream'i `groupByKey().reduce(...)` ile birleştirir ve sonucu KTable olarak alırsınız.
+**Model seçimi** verinin şekline değil, anlamına bakar. Kayıtlar birbirini ezmeyen olaylarsa **KStream** seçilir. Anahtar başına güncel durum tutuluyorsa **KTable** seçilir. İkisi aynı topic'ten okusa bile davranışları özdeş değildir: KStream ekler, KTable üzerine yazar. Anahtarın tekrar etmesi tek başına KTable'ı gerektirmez. Toplam almak istiyorsan KStream'i `groupByKey().reduce(...)` ile birleştirir ve sonucu KTable olarak alırsın.
 
 **Durum ve dayanıklılık.** Toplama (aggregate), pencereleme ve birleştirme (join) gibi durum tutan işlemler verilerini yerel durum deposunda saklar. Ama yerel disk kalıcı değildir: makine çöker ya da iş yükü bomboş bir makineye taşınır. Bu yüzden her depo otomatik olarak bir **changelog topic**'e yedeklenir.
 
-Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (replay)** deposunu kurar. Kaynak topic'i baştan alıp tüm iş mantığını tekrar çalıştırmaz; çünkü changelog zaten hesaplanmış son durumu taşır. Durum, ZooKeeper veya KRaft üst veri katmanında saklanmaz. `num.standby.replicas` ayarıyla sıcak yedek örnekler tutarak bu geri yükleme süresini kısaltabilirsiniz.
+Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (replay)** deposunu kurar. Kaynak topic'i baştan alıp tüm iş mantığını tekrar çalıştırmaz; çünkü changelog zaten hesaplanmış son durumu taşır. Durum, ZooKeeper veya KRaft üst veri katmanında saklanmaz. `num.standby.replicas` ayarıyla sıcak yedek örnekler tutarak bu geri yükleme süresini kısaltabilirsin.
 
 ```svg
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KStream olay akışı ile KTable son durum farkı ve state store changelog yedeği">
@@ -145,7 +145,7 @@ Diğer iki seçenek yanıltır. **İşleme zamanı (processing time)** olayı ya
 
 **Neden düz tüketici değil?** Streams üç şeyi hazır verir: durum yönetimini, akışı tarif eden hazır dili (DSL) ve **tam-bir-kez (exactly-once, EOS v2)** garantisini. Düz bir tüketici bunları kendiliğinden sağlamaz.
 
-**ksqlDB** bunların üzerine oturan bir **SQL soyutlamasıdır**. Kod yazmadan akış işleme yapmanızı sağlar. Ancak karmaşık ve özel mantık gerektiğinde yine Streams DSL'ine veya Processor API'ye inilir. ksqlDB bir gösterge paneli (dashboard) aracı değildir ve Streams'in tümüyle yerine de geçmez.
+**ksqlDB** bunların üzerine oturan bir **SQL soyutlamasıdır**. Kod yazmadan akış işleme yapmanı sağlar. Ancak karmaşık ve özel mantık gerektiğinde yine Streams DSL'ine veya Processor API'ye inilir. ksqlDB bir gösterge paneli (dashboard) aracı değildir ve Streams'in tümüyle yerine de geçmez.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -157,7 +157,7 @@ Kafka Streams akışı KStream (olay) ve KTable (son durum) olarak modeller, dur
 
 # kstream-1 | İleri
 ## Soru
-Bir ödeme sisteminde aynı `hesapId` anahtarıyla arka arkaya `+10`, `+20`, `-5` kayıtları geliyor. Bu veriyi **KStream** olarak mı yoksa **KTable** olarak mı modellemek gerektiğini şu ölçüte göre seçin: "Her kayıt geçmişte gerçekten olmuş, birbirini ezmeyen bir olay mı, yoksa aynı anahtarın güncel değerinin yeniden yazımı mı?"
+Bir ödeme sisteminde aynı `hesapId` anahtarıyla arka arkaya `+10`, `+20`, `-5` kayıtları geliyor. Bu veriyi **KStream** olarak mı yoksa **KTable** olarak mı modellemek gerektiğini şu ölçüte göre seç: "Her kayıt geçmişte gerçekten olmuş, birbirini ezmeyen bir olay mı, yoksa aynı anahtarın güncel değerinin yeniden yazımı mı?"
 ## A
 Birbirini ezmeyen bağımsız olaylar olduğu için KStream; KTable seçilseydi ara işlemler kaybolurdu
 🤖 Doğru: append semantiği olan olaylar KStream; KTable upsert yapıp önceki değerleri ezerdi.
@@ -173,11 +173,11 @@ GlobalKTable; tüm ödeme olaylarının her uygulama örneğinde tam kopyası bu
 ## Doğru
 A
 ## Açıklama
-Ölçüt olayların **doğasıdır**. `+10`, `+20`, `-5` birbirini ezmeyen, geçmişte olmuş bağımsız gerçeklerdir → **KStream** (append/olay semantiği). Aynı veriyi KTable olarak okusaydınız, KTable her kaydı anahtar başına **upsert** sayacağı için yalnızca son kayıt (`-5`) kalır, ara işlemler görünmez olurdu. Anahtarın tekrar etmesi (B) tek başına KTable gerektirmez; belirleyici olan kayıtların olay mı yoksa güncelleme mi olduğudur. Toplam bakiyeyi istiyorsanız KStream'i `groupByKey().reduce(...)` ile birleştirir, sonucu bir KTable olarak elde edersiniz.
+Ölçüt olayların **doğasıdır**. `+10`, `+20`, `-5` birbirini ezmeyen, geçmişte olmuş bağımsız gerçeklerdir → **KStream** (append/olay semantiği). Aynı veriyi KTable olarak okusaydın, KTable her kaydı anahtar başına **upsert** sayacağı için yalnızca son kayıt (`-5`) kalır, ara işlemler görünmez olurdu. Anahtarın tekrar etmesi (B) tek başına KTable gerektirmez; belirleyici olan kayıtların olay mı yoksa güncelleme mi olduğudur. Toplam bakiyeyi istiyorsan KStream'i `groupByKey().reduce(...)` ile birleştirir, sonucu bir KTable olarak elde edersin.
 
 # kstream-2 | İleri
 ## Soru
-Kafka Streams uygulamanız RocksDB tabanlı bir **state store** kullanıyor. Çalıştığı sunucu çöküyor ve iş yükü tamamen boş bir makinedeki yeni bir örneğe (instance) taşınıyor. Durum deposu nasıl geri kazanılır?
+Kafka Streams uygulaman RocksDB tabanlı bir **state store** kullanıyor. Çalıştığı sunucu çöküyor ve iş yükü tamamen boş bir makinedeki yeni bir örneğe (instance) taşınıyor. Durum deposu nasıl geri kazanılır?
 ## A
 Geri kazanılamaz; state store yerel diskte tutulduğu için sunucu çökünce durum kalıcı olarak kaybolur
 🤖 Kaybolmaz; state store'un changelog topic yedeği tam da bu senaryo için vardır.
@@ -193,11 +193,11 @@ Durum, ZooKeeper/KRaft meta veri katmanında saklandığından yeni örnek onu a
 ## Doğru
 C
 ## Açıklama
-Her **state store**, Kafka Streams tarafından otomatik olarak bir **changelog topic**'e (log-compacted, hatasız/fault-tolerant) yedeklenir. Yerel RocksDB deposu diskte kalıcı olmadığından (yeni makine, boş disk), yeni örnek atanan bölümlerin (partition) changelog'unu **replay** ederek deposunu yeniden inşa eder. Bu, kaynak topic'in tüm iş mantığını baştan çalıştırmaktan (B) çok daha hızlı ve doğrudur; çünkü changelog zaten hesaplanmış son durumu taşır. `num.standby.replicas` ile sıcak yedek (standby) örnekler tutarak bu geri yükleme süresini (ve failover kesintisini) daha da kısaltabilirsiniz.
+Her **state store**, Kafka Streams tarafından otomatik olarak bir **changelog topic**'e (log-compacted, hatasız/fault-tolerant) yedeklenir. Yerel RocksDB deposu diskte kalıcı olmadığından (yeni makine, boş disk), yeni örnek atanan bölümlerin (partition) changelog'unu **replay** ederek deposunu yeniden inşa eder. Bu, kaynak topic'in tüm iş mantığını baştan çalıştırmaktan (B) çok daha hızlı ve doğrudur; çünkü changelog zaten hesaplanmış son durumu taşır. `num.standby.replicas` ile sıcak yedek (standby) örnekler tutarak bu geri yükleme süresini (ve failover kesintisini) daha da kısaltabilirsin.
 
 # kstream-3 | Orta
 ## Soru
-"Son **5 dakikada** her kullanıcının tıklama sayısı" gibi, sabit uzunlukta, çakışmayan ve bitişik zaman aralıklarında toplama (aggregate) yapmak istiyorsunuz. Hangi pencere (window) türü tam olarak buna uyar?
+"Son **5 dakikada** her kullanıcının tıklama sayısı" gibi, sabit uzunlukta, çakışmayan ve bitişik zaman aralıklarında toplama (aggregate) yapmak istiyorsun. Hangi pencere (window) türü tam olarak buna uyar?
 ## A
 Kayan pencere (sliding window)
 🤖 Sliding window, olaylar arası zaman farkına göre kayan aralıklar üretir; sabit, çakışmayan bloklar tanımlamaz.
@@ -217,7 +217,7 @@ B
 
 # kstream-4 | İleri
 ## Soru
-Bir `siparisler` **KStream**'ini bir `musteriler` **KTable**'ı ile `musteriId` üzerinden join etmek istiyorsunuz. Uygulama çalışınca beklenen eşleşmelerin çoğunun boş (null) döndüğünü görüyorsunuz. En olası neden ve KTable ile GlobalKTable join arasındaki temel fark nedir?
+Bir `siparisler` **KStream**'ini bir `musteriler` **KTable**'ı ile `musteriId` üzerinden join etmek istiyorsun. Uygulama çalışınca beklenen eşleşmelerin çoğunun boş (null) döndüğünü görüyorsun. En olası neden ve KTable ile GlobalKTable join arasındaki temel fark nedir?
 ## A
 KStream–KTable join Kafka Streams'te hiçbir zaman desteklenmez; yalnızca KStream–KStream join vardır
 🤖 KStream–KTable join tam da bu zenginleştirme senaryosu için vardır; desteklenmiyor demek yanlış.
@@ -237,7 +237,7 @@ D
 
 # kstream-5 | İleri
 ## Soru
-Bir olay saat 12:00:00'da **gerçekleşti** ama ağ gecikmesi yüzünden Kafka Streams'e 12:00:09'da **ulaştı** ve 12:00:10'da **işlendi**. Pencereli (windowed) toplamaların doğru pencereye düşmesi için hangi zaman anlayışını (time semantics) kullanmalısınız ve bunu nasıl sağlarsınız?
+Bir olay saat 12:00:00'da **gerçekleşti** ama ağ gecikmesi yüzünden Kafka Streams'e 12:00:09'da **ulaştı** ve 12:00:10'da **işlendi**. Pencereli (windowed) toplamaların doğru pencereye düşmesi için hangi zaman anlayışını (time semantics) kullanmalısın ve bunu nasıl sağlarsın?
 ## A
 İşleme zamanı (processing time); olay ne zaman işlendiyse o pencereye koymak en doğru sonucu verir
 🤖 Processing time geç gelen olayı yanlış (sonraki) pencereye koyar; olayın gerçekleştiği zamanı yansıtmaz.
@@ -253,7 +253,7 @@ Zaman anlayışının hiçbir önemi yoktur; Kafka Streams tüm pencereleri sist
 ## Doğru
 C
 ## Açıklama
-Pencerelemenin doğru olması için **olay zamanı** (event time) gerekir: olayın **gerçekleştiği** an (12:00:00), işlendiği an değil. Kafka Streams varsayılan olarak kaydın zaman damgasını bir **`TimestampExtractor`** ile okur; damga payload'a gömülüyse özel bir extractor ile onu çıkarırsınız. Böylece olay, işleme 10 saniye gecikse bile **12:00:00** penceresine düşer. **Processing time** (A) olayı yanlış/sonraki pencereye koyar, **ingestion time** (B) broker yazım anını yansıtır; ikisi de gerçek olay anını kaçırır. Geç gelen olayların kapanmış pencerelere dahil edilebilmesi için ayrıca bir **grace period** (erteleme payı) tanımlanır; bu süre dolduktan sonra gelenler düşürülür.
+Pencerelemenin doğru olması için **olay zamanı** (event time) gerekir: olayın **gerçekleştiği** an (12:00:00), işlendiği an değil. Kafka Streams varsayılan olarak kaydın zaman damgasını bir **`TimestampExtractor`** ile okur; damga payload'a gömülüyse özel bir extractor ile onu çıkarırsın. Böylece olay, işleme 10 saniye gecikse bile **12:00:00** penceresine düşer. **Processing time** (A) olayı yanlış/sonraki pencereye koyar, **ingestion time** (B) broker yazım anını yansıtır; ikisi de gerçek olay anını kaçırır. Geç gelen olayların kapanmış pencerelere dahil edilebilmesi için ayrıca bir **grace period** (erteleme payı) tanımlanır; bu süre dolduktan sonra gelenler düşürülür.
 
 # kstream-6 | Orta
 ## Soru
@@ -273,4 +273,4 @@ ksqlDB, Kafka Streams'in yerini tümüyle alır ve karmaşık özel işlemler da
 ## Doğru
 A
 ## Açıklama
-**Kafka Streams**'in düz consumer/producer'a üstünlüğü, dağıtık akış işlemenin zor kısımlarını **hazır** vermesidir: yerel **durum yönetimi** (RocksDB state store + otomatik changelog yedeği), pencereleme/join/aggregate için yüksek seviyeli **DSL**, ve **tam-bir-kez** (exactly-once, EOS v2) işleme garantisi. Bunları düz consumer ile elle kurmak (offset+durum+üretim atomikliğini koordine etmek) hataya çok açıktır. Kafka Streams ayrı bir küme değildir; uygulamanızın içinde çalışan bir kütüphanedir. **ksqlDB** bu yeteneklerin üzerine oturan bir **SQL soyutlamasıdır**: `CREATE STREAM/TABLE ... SELECT ...` ile kod yazmadan, operasyonel olarak daha kolay akış işleme sağlar. Ama gerçekten karmaşık, özel mantık gerektiğinde yine Kafka Streams DSL veya alt seviye Processor API'ye inilir.
+**Kafka Streams**'in düz consumer/producer'a üstünlüğü, dağıtık akış işlemenin zor kısımlarını **hazır** vermesidir: yerel **durum yönetimi** (RocksDB state store + otomatik changelog yedeği), pencereleme/join/aggregate için yüksek seviyeli **DSL**, ve **tam-bir-kez** (exactly-once, EOS v2) işleme garantisi. Bunları düz consumer ile elle kurmak (offset+durum+üretim atomikliğini koordine etmek) hataya çok açıktır. Kafka Streams ayrı bir küme değildir; uygulamanın içinde çalışan bir kütüphanedir. **ksqlDB** bu yeteneklerin üzerine oturan bir **SQL soyutlamasıdır**: `CREATE STREAM/TABLE ... SELECT ...` ile kod yazmadan, operasyonel olarak daha kolay akış işleme sağlar. Ama gerçekten karmaşık, özel mantık gerektiğinde yine Kafka Streams DSL veya alt seviye Processor API'ye inilir.

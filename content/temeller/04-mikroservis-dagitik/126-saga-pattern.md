@@ -147,7 +147,7 @@ Servislere tam otonomi ve sıfır coupling verir; kimse kimseye bağımlı kalma
 🤖 Orkestrasyonda servisler orkestratöre bağlanır; "sıfır coupling" zaten ulaşılabilir bir hedef değildir.
 ## C
 Akış tek yerde açık bir durum makinesi olur; görünürlük ve telafi yönetimi kolaylaşır
-🤖 Doğru: akış tek yerde görünür ve yönetilir; ödünleşme orkestratöre olan bağımlılıktır.
+🤖 Doğru: akış tek yerde görünür ve yönetilir; ödünleşim orkestratöre olan bağımlılıktır.
 ## D
 İki fazlı commit (2PC) kullanarak tüm adımları güçlü tutarlılıkla tek pakette birleştirir
 🤖 Saga 2PC kullanmaz; hem koreografi hem orkestrasyon nihai tutarlılık verir.
@@ -184,7 +184,7 @@ Mikroservislerde dağıtık bir iş akışı için neden **2PC/XA** yerine **Sag
 🤖 Tam ters: 2PC senkron kilitleriyle ölçeklenmez; Saga ölçek ve dayanıklılık için tercih edilir.
 ## B
 2PC modern diller ve veritabanı sürücüleri tarafından artık desteklenmediği için
-🤖 XA teknik olarak hâlâ vardır; tercih dil desteğiyle değil, mimari ödünleşmeyle ilgilidir.
+🤖 XA teknik olarak hâlâ vardır; tercih dil desteğiyle değil, mimari ödünleşimle ilgilidir.
 ## C
 Saga güçlü tutarlılık verirken 2PC yalnızca nihai tutarlılık sağlayabildiği için tercih edilir
 🤖 Tersi doğru: 2PC güçlü tutarlılık hedefler, Saga nihai tutarlılık verir.
@@ -194,7 +194,7 @@ Saga güçlü tutarlılık verirken 2PC yalnızca nihai tutarlılık sağlayabil
 ## Doğru
 D
 ## Açıklama
-**2PC/XA** güçlü tutarlılık için katılımcı kaynaklarda **kilitleri prepare fazından commit'e dek tutar**; bu gecikme ve düşük throughput yaratır, koordinatör commit ile abort arasında çökerse katılımcılar belirsizlikte (in-doubt) askıda kalır ve koordinatör bir **tek hata noktasıdır**. Ayrıca farklı veritabanı ve mesaj teknolojileri arasında XA desteği kırılgandır. **Saga**, her adımı bağımsız commit edip başarısızlığı telafiyle çözerek bu kilitlerden ve koordinatör bağımlılığından kaçınır; bedeli, aradaki pencerede sistemin **nihai tutarlı** olmasıdır. Yani seçim "güçlü tutarlılık + kilit + kırılganlık" ile "kullanılabilirlik + gevşek bağlama + nihai tutarlılık" arasındadır. A, B ve C bu ödünleşmeyi ters kurar.
+**2PC/XA** güçlü tutarlılık için katılımcı kaynaklarda **kilitleri prepare fazından commit'e dek tutar**; bu gecikme ve düşük throughput yaratır, koordinatör commit ile abort arasında çökerse katılımcılar belirsizlikte (in-doubt) askıda kalır ve koordinatör bir **tek hata noktasıdır**. Ayrıca farklı veritabanı ve mesaj teknolojileri arasında XA desteği kırılgandır. **Saga**, her adımı bağımsız commit edip başarısızlığı telafiyle çözerek bu kilitlerden ve koordinatör bağımlılığından kaçınır; bedeli, aradaki pencerede sistemin **nihai tutarlı** olmasıdır. Yani seçim "güçlü tutarlılık + kilit + kırılganlık" ile "kullanılabilirlik + gevşek bağlama + nihai tutarlılık" arasındadır. A, B ve C bu ödünleşimi ters kurar.
 
 # saga-4 | İleri
 ## Soru

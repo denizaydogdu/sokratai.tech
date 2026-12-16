@@ -206,7 +206,7 @@ A
 
 # rex-4 | Orta
 ## Soru
-Uygulama kodunuz mesajı `channel.basicPublish("", "siparisKuyrugu", ...)` ile, yani exchange adı **boş string** vererek yayımlıyor. Burada ne olur?
+Uygulama kodun mesajı `channel.basicPublish("", "siparisKuyrugu", ...)` ile, yani exchange adı **boş string** vererek yayımlıyor. Burada ne olur?
 ## A
 Publish hata verir; AMQP'de exchange adı boş bırakılamayan zorunlu bir alandır
 🤖 Boş string geçerlidir; varsayılan exchange'i ifade eder, hata olmaz.
@@ -226,7 +226,7 @@ Boş string (`""`) exchange adı **varsayılan (default / adsız) exchange**'i b
 
 # rex-5 | İleri
 ## Soru
-Bir exchange'e gelen ve **hiçbir binding ile eşleşmeyen** mesajların sessizce düşmesini istemiyor, bunları ayrı bir "yakalama" kuyruğunda toplamak istiyorsunuz. RabbitMQ'da bunun için hangi mekanizmayı kullanırsınız?
+Bir exchange'e gelen ve **hiçbir binding ile eşleşmeyen** mesajların sessizce düşmesini istemiyor, bunları ayrı bir "yakalama" kuyruğunda toplamak istiyorsun. RabbitMQ'da bunun için hangi mekanizmayı kullanırsın?
 ## A
 Exchange'e bir alternate exchange (alternatif exchange) tanımlamak
 🤖 Doğru: alternate exchange tam olarak yönlendirilemeyen mesajları toplamak içindir.

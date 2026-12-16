@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Yazdığınız `.java` dosyası derlenince `.class` dosyasına dönüşür; içinde işlemcinin değil, **JVM'in (Java Sanal Makinesi)** anladığı komutlar vardır. JVM, bilgisayarınızın içinde çalışan bir tür "sahte bilgisayar"dır ve bu komutları yürütür. Peki bu `.class` dosyaları belleğe nasıl girer? Bir kütüphaneyi düşünün: kitap rafta durur, ama okunabilmesi için birinin gidip alması, sahte/yırtık olup olmadığını kontrol etmesi ve masaya koyması gerekir. **Sınıf yükleme (class loading)** tam olarak budur; bu işi yapan görevlilere de **sınıf yükleyici (ClassLoader)** denir.
+Yazdığın `.java` dosyası derlenince `.class` dosyasına dönüşür; içinde işlemcinin değil, **JVM'in (Java Sanal Makinesi)** anladığı komutlar vardır. JVM, bilgisayarının içinde çalışan bir tür "sahte bilgisayar"dır ve bu komutları yürütür. Peki bu `.class` dosyaları belleğe nasıl girer? Bir kütüphaneyi düşün: kitap rafta durur, ama okunabilmesi için birinin gidip alması, sahte/yırtık olup olmadığını kontrol etmesi ve masaya koyması gerekir. **Sınıf yükleme (class loading)** tam olarak budur; bu işi yapan görevlilere de **sınıf yükleyici (ClassLoader)** denir.
 
 ### Temel kavramlar
 
@@ -43,7 +43,7 @@ Hiyerarşinin her katmanının işi bellidir. **Bootstrap**, `java.base` gibi ç
 
 Devretmenin amacı güvenlik ve tutarlılıktır: istek **yukarı** çıkar, yükleme **aşağı** iner. `java.lang.String` gibi çekirdek sınıflar her zaman Bootstrap'tan geldiği için kötü niyetli bir uygulama aynı adla sahte bir çekirdek sınıf enjekte edemez. (Bazı uygulama sunucuları bilinçli olarak tersini, yani "önce kendisi dener" diyen child-first modelini kullanır; standart JDK modeli parent-first'tür.)
 
-Kendi **özel sınıf yükleyicinizi (custom ClassLoader)** de yazabilirsiniz. `java.lang.ClassLoader`'dan türetilir; ebeveyne devretme bozulmadan genelde **`findClass(String)`** metodu geçersiz kılınır (override). Sınıf baytları istenen kaynaktan okunur: şifreli bir dosya, ağ, veritabanı ya da üretilmiş bayt kodu. Okunan baytlar **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürülür. Bu kalıp eklenti (plugin) sistemlerinde, sıcak yeniden yüklemede (hot reload) ve uygulama sunucularındaki sınıf izolasyonunda kullanılır. Bunun için bir ek açıklama (annotation) ya da `-Xloader` gibi bir JVM bayrağı yoktur; özel yükleyici yalnızca kodla yazılır.
+Kendi **özel sınıf yükleyicini (custom ClassLoader)** de yazabilirsin. `java.lang.ClassLoader`'dan türetilir; ebeveyne devretme bozulmadan genelde **`findClass(String)`** metodu geçersiz kılınır (override). Sınıf baytları istenen kaynaktan okunur: şifreli bir dosya, ağ, veritabanı ya da üretilmiş bayt kodu. Okunan baytlar **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürülür. Bu kalıp eklenti (plugin) sistemlerinde, sıcak yeniden yüklemede (hot reload) ve uygulama sunucularındaki sınıf izolasyonunda kullanılır. Bunun için bir ek açıklama (annotation) ya da `-Xloader` gibi bir JVM bayrağı yoktur; özel yükleyici yalnızca kodla yazılır.
 
 Bir `.class`, kullanılabilir hâle gelene dek **üç aşamadan** geçer ve bu sıra sabittir:
 
@@ -190,23 +190,23 @@ B
 
 # clsload-5 | İleri
 ## Soru
-Kendi özel sınıf yükleyicinizi (custom ClassLoader) yazmak için tipik olarak ne yaparsınız?
+Kendi özel sınıf yükleyicini (custom ClassLoader) yazmak için tipik olarak ne yaparsın?
 ## A
-`ClassLoader`'dan türetip `findClass(String)` metodunu geçersiz kılar, baytları `defineClass` ile `Class`'a dönüştürürsünüz
+`ClassLoader`'dan türetip `findClass(String)` metodunu geçersiz kılar, baytları `defineClass` ile `Class`'a dönüştürürsün
 🤖 Doğru: `findClass`'ı override edip `defineClass` çağırmak standart kalıptır.
 ## B
-`main` metoduna `@ClassLoader` ek açıklaması (annotation) koyup yükleyici sınıfını belirtirsiniz
+`main` metoduna `@ClassLoader` ek açıklaması (annotation) koyup yükleyici sınıfını belirtirsin
 🤖 Böyle bir annotation yoktur; özel yükleyici sınıf türeterek yazılır.
 ## C
-`Thread` sınıfını genişletir, `run` metodunu geçersiz kılıp sınıfları orada yüklersiniz
+`Thread` sınıfını genişletir, `run` metodunu geçersiz kılıp sınıfları orada yüklersin
 🤖 İplik ile ilgisi yoktur; `ClassLoader` türetilir.
 ## D
-JVM bayrağı `-Xloader` ile yükleyici sınıfını belirtir, hiç kod yazmazsınız
+JVM bayrağı `-Xloader` ile yükleyici sınıfını belirtir, hiç kod yazmazsın
 🤖 Böyle bir bayrak yoktur; özel yükleyici kodla tanımlanır.
 ## Doğru
 A
 ## Açıklama
-Özel bir sınıf yükleyici yazmanın standart yolu, `java.lang.ClassLoader`'dan **türetmek** ve ebeveyne devretme ilkesini bozmadan **`findClass(String name)`** metodunu geçersiz kılmaktır. Bu metotta sınıf baytlarını istediğiniz kaynaktan (şifreli dosya, ağ, veritabanı, üretilmiş bayt kodu...) okur ve **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürürsünüz. Bu kalıp; eklenti sistemleri (plugin), sıcak yeniden yükleme (hot reload) ve uygulama sunucularındaki (app server) sınıf izolasyonu için kullanılır. B, C, D uydurma mekanizmalardır; özel yükleyici yalnızca `ClassLoader` türetilerek yazılır.
+Özel bir sınıf yükleyici yazmanın standart yolu, `java.lang.ClassLoader`'dan **türetmek** ve ebeveyne devretme ilkesini bozmadan **`findClass(String name)`** metodunu geçersiz kılmaktır. Bu metotta sınıf baytlarını istediğin kaynaktan (şifreli dosya, ağ, veritabanı, üretilmiş bayt kodu...) okur ve **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürürsün. Bu kalıp; eklenti sistemleri (plugin), sıcak yeniden yükleme (hot reload) ve uygulama sunucularındaki (app server) sınıf izolasyonu için kullanılır. B, C, D uydurma mekanizmalardır; özel yükleyici yalnızca `ClassLoader` türetilerek yazılır.
 
 # clsload-6 | İleri
 ## Soru

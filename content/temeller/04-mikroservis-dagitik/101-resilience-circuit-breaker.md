@@ -23,7 +23,7 @@ Bir alışveriş merkezinde tek dükkânda yangın çıktığında yangın kapı
 - **Eşzamanlılık (concurrency):** aynı anda kaç işin yürüdüğü. Sınırlamak, tek bir bağımlılığın bütün thread'leri yutmasını önler.
 - **Gecikme (latency):** cevabın gelme süresi; hata vermeyen ama çok yavaş servis de arızadır.
 - **Geçici hata (transient fault):** kendiliğinden düzelen kısa ömürlü hata, ağ dalgalanması gibi.
-- **Idempotent işlem:** aynı isteği bir kez de beş kez de gönderseniz sonucu değişmeyen işlem. `GET`, `PUT`, `DELETE` böyledir; "ödeme al" gibi bir `POST` değildir.
+- **Idempotent işlem:** aynı isteği bir kez de beş kez de göndersen sonucu değişmeyen işlem. `GET`, `PUT`, `DELETE` böyledir; "ödeme al" gibi bir `POST` değildir.
 - **Resilience4j:** bu kalıpları hazır sunan, çağrıyı katman katman saran (dekoratör) hafif Java kütüphanesi; 2026'da fiili standart. Netflix'in eski kütüphanesi **Hystrix** 2018'de bakım moduna (maintenance mode) alındı, yeni özellik almıyor. Spring çekirdeği tek başına devre kesici sunmaz; Spring Cloud Circuit Breaker soyutlaması altta Resilience4j'yi kullanır. Kubernetes'in liveness probe'u ayrı katmandır: sağlıksız pod'u yeniden başlatır, tek tek çağrıları reddedemez.
 
 ### Nasıl çalışır?

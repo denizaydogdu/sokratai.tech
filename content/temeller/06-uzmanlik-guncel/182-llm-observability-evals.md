@@ -16,7 +16,7 @@ Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)*
 
 ### Temel kavramlar
 
-- **İstem (prompt)**: modele verdiğin metin. **Jeton (token)**: modelin metni böldüğü küçük parça; kabaca bir kelime ya da kelimenin bir bölümü.
+- **Prompt**: modele verdiğin metin. **Token**: modelin metni böldüğü küçük parça; kabaca bir kelime ya da kelimenin bir bölümü.
 - **Değerlendirme testi (eval)**: bir çıktı kümesini belirli bir ölçüte göre puanlama işi.
 - **Altın küme (golden dataset / eval set)**: elle doğrulanmış, sabit tutulan örnek soru–beklenen çıktı kümesi. Ölçümün terazisi budur.
 - **Rubrik**: puanlama ölçütü: "cevap kaynağa dayanıyor mu, soruyu gerçekten yanıtlıyor mu, uydurma bilgi (hallucination) var mı?"
@@ -70,7 +70,7 @@ Puanlama üç katmandır. **Kural/kod tabanlı** yöntem (düzenli ifade, JSON �
 </svg>
 ```
 
-Gözlemlenebilirlik tarafında tek bir "toplam süre" sayısı işe yaramaz. Bir LLM isteği çok adımlıdır ve asıl soru şudur: "8 saniyenin 6'sı nerede geçti?" Uçtan uca akışı bir **izleme kaydı**, her adımı da ayrı bir **izleme adımı** olarak kaydedersen darboğazı nokta atışı bulursun. Her adımda dört şey tutulur: gecikme (latency), harcanan jeton sayısı, girdi/çıktı ve hata.
+Gözlemlenebilirlik tarafında tek bir "toplam süre" sayısı işe yaramaz. Bir LLM isteği çok adımlıdır ve asıl soru şudur: "8 saniyenin 6'sı nerede geçti?" Uçtan uca akışı bir **izleme kaydı**, her adımı da ayrı bir **izleme adımı** olarak kaydedersen darboğazı nokta atışı bulursun. Her adımda dört şey tutulur: gecikme (latency), harcanan token sayısı, girdi/çıktı ve hata.
 
 Bu, dağıtık izlemenin (OpenTelemetry) izleme kaydı/adım modelinin LLM hattına doğrudan uygulanmış hâlidir. Üretimden toplanan izleme kayıtları aynı zamanda altın kümenin yakıtıdır: gerçek başarısızlıklar toplanıp değerlendirme kümesine eklenir, böylece küme canlı kalır.
 

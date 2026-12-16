@@ -91,7 +91,7 @@ When('{string} kullanıcısı ile giriş denenir', async function (userKey) {
 
 Aynı ayrım sepet matematiğinde de geçerlidir. "Sepetteki toplam, satırların toplamına eşit mi?" gibi bir kontrol tek bir hazır adıma indirgenemez. Çünkü bu kontrol birden çok satırı gezmeyi ve fiyat metinlerini sayıya çevirmeyi gerektirir. Bu yüzden `CartPage` üzerinden özel bir doğrulama yazılır.
 
-Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir adım tanımlandığını düşünün: "X elementine basılır", "X elementine tıklanır"ın neredeyse aynısıdır. Cucumber ya çakışma hatası verir ya da hangi adımın eşleşeceği belirsizleşir. Ekip büyüdükçe kimin hangi adımı kullanacağı da belirsizleşir. Projenin kuralı bu yüzden nettir: gerektiğinde yeni adım yazılabilir, ama var olanı kopyalamak kabul edilmez.
+Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir adım tanımlandığını düşün: "X elementine basılır", "X elementine tıklanır"ın neredeyse aynısıdır. Cucumber ya çakışma hatası verir ya da hangi adımın eşleşeceği belirsizleşir. Ekip büyüdükçe kimin hangi adımı kullanacağı da belirsizleşir. Projenin kuralı bu yüzden nettir: gerektiğinde yeni adım yazılabilir, ama var olanı kopyalamak kabul edilmez.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ne zaman generic step yeter, ne zaman alan-özel step gerekir">

@@ -22,7 +22,7 @@ Bu yüzden asıl edinilecek şey hazır çözüm ezberi değil, her problemde te
 - **API (uygulama programlama arayüzü):** sistemin dışarıya sunduğu işlemlerin sözleşmesi; kimin ne göndereceğini ve ne alacağını sabitler (`POST /links {uzunUrl} → {kisaKod}`).
 - **Veri modeli:** hangi varlığın hangi alanlarla, nasıl saklanacağı ve hangi erişim desenine göre indeksleneceği.
 - **Derinleşme (deep dive):** seçilmiş tek bir bileşenin iç tasarımına inmek.
-- **Trade-off (ödünleşme):** bir şeyi kazanırken başka bir şeyden vazgeçmek; her mimari kararın kaçınılmaz yüzü.
+- **Trade-off (ödünleşim):** bir şeyi kazanırken başka bir şeyden vazgeçmek; her mimari kararın kaçınılmaz yüzü.
 
 ```svg
 <svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System design 5 adımlı iskelet akışı">
@@ -59,7 +59,7 @@ Bu yüzden asıl edinilecek şey hazır çözüm ezberi değil, her problemde te
 
 **4. Deep dive (10-15 dk).** Ekip (ya da sen) bir bileşeni veya darboğazı seçer ("benzersiz kısa anahtarı nasıl üretirsin?"). Doğru ele alış, tek bir cevap vermek değil **alternatifleri karşılaştırmaktır**. Şu seçenekler karşılaştırılır: özet fonksiyonu (hash) + çakışma kontrolü, önceden üretilmiş anahtar havuzu, base62 ile kodlanmış artan id, Snowflake benzeri dağıtık id. Her birini dört eksende tart: çarpışma riski, dışarıdan tahmin edilebilirlik, sunucular arası koordinasyon ihtiyacı ve ölçeğe etkisi.
 
-**5. Ödünleşmeler ve ölçekleme (yaklaşık 5 dk).** Darboğazları, tek hata noktalarını ve büyüme planını özetler, kararların bedelini açıkça söylersin.
+**5. Ödünleşimler ve ölçekleme (yaklaşık 5 dk).** Darboğazları, tek hata noktalarını ve büyüme planını özetler, kararların bedelini açıkça söylersin.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fonksiyonel ne yapar, non-fonksiyonel nasıl olur">
@@ -115,7 +115,7 @@ Sistem tasarımında belirleyici olan ezberlenmiş bir çözüm değil, izlediğ
 Bir tasarım toplantısında sana açık uçlu bir sistem tasarımı problemi verildi. En sağlam genel yaklaşım hangisidir?
 ## A
 Belirsiz problemi tutarlı bir iskelete oturtup adım adım ve dengeli biçimde ilerlemek
-🤖 Doğru: değerlendirilen şey yapılandırılmış düşünme ve gerekçeli ödünleşmelerdir.
+🤖 Doğru: değerlendirilen şey yapılandırılmış düşünme ve gerekçeli ödünleşimlerdir.
 ## B
 Ezberlediğin bir referans mimariyi, soruyu hiç dinlemeden baştan sona anlatmak
 🤖 Ezber çözüm probleme uymayabilir; önemli olan süreç ve uyarlamadır, ezber değil.
@@ -128,7 +128,7 @@ Tek bir bileşeni sürenin tamamında detaylandırıp genel resmi hiç çizmemek
 ## Doğru
 A
 ## Açıklama
-Sistem tasarımı problemi **açık uçludur**; tek doğru cevap yoktur, belirleyici olan belirsizliği **yapılandırılmış** biçimde yönetme ve gerekçeli **ödünleşme** yapma becerisidir. Sağlam yaklaşım tutarlı bir iskeleti izlemektir: gereksinimi netleştir → kapasiteyi tahmin et → API, veri modeli ve yüksek seviye tasarımı kur → deep dive → ödünleşme ve ölçekleme özeti. Ezberlenmiş mimariyi soruyu dinlemeden anlatmak (B) probleme uymaz ve uyarlama becerisini gizler; teknoloji adı saymak (C) derinlik yerine gürültü üretir; tek bileşende boğulup genel resmi çizmemek (D) dengesizdir. İskelet, tartışmaya katılan herkesin aynı noktada kalmasını ve zamanın dengeli kullanılmasını sağlar.
+Sistem tasarımı problemi **açık uçludur**; tek doğru cevap yoktur, belirleyici olan belirsizliği **yapılandırılmış** biçimde yönetme ve gerekçeli **ödünleşim** yapma becerisidir. Sağlam yaklaşım tutarlı bir iskeleti izlemektir: gereksinimi netleştir → kapasiteyi tahmin et → API, veri modeli ve yüksek seviye tasarımı kur → deep dive → ödünleşim ve ölçekleme özeti. Ezberlenmiş mimariyi soruyu dinlemeden anlatmak (B) probleme uymaz ve uyarlama becerisini gizler; teknoloji adı saymak (C) derinlik yerine gürültü üretir; tek bileşende boğulup genel resmi çizmemek (D) dengesizdir. İskelet, tartışmaya katılan herkesin aynı noktada kalmasını ve zamanın dengeli kullanılmasını sağlar.
 
 # sd-2 | İleri
 ## Soru
@@ -177,7 +177,7 @@ Gereksinimleri netleştirdin ve kapasite tahminini yaptın. İskelette bunu izle
 Ekibin henüz seçmediği bir bileşeni kendi başına derinlemesine detaylandırmak
 🤖 Deep dive genel resimden sonra ve genellikle ekibin birlikte seçtiği bileşen üzerinde yapılır.
 ## B
-Doğrudan darboğaz ve ölçekleme tartışmasına geçip ödünleşme özetini vermek
+Doğrudan darboğaz ve ölçekleme tartışmasına geçip ödünleşim özetini vermek
 🤖 Bu son adımdır; ortada henüz ölçeklenecek somut bir tasarım yoktur.
 ## C
 Bulut sağlayıcıyı, sunucu tipini ve dağıtım aracını seçip altyapıyı sabitlemek
@@ -195,20 +195,20 @@ D
 Tasarımında veri deposu için SQL yerine NoSQL seçtin. Bu kararı tasarım incelemesinde ekibe sunmanın en güçlü yolu nedir?
 ## A
 "NoSQL bugün en modern ve en popüler veri deposu olduğu için onu seçtim" demek
-🤖 Popülerlik gerekçe değildir; karar iş gereksinimine ve ödünleşmeye dayanmalıdır.
+🤖 Popülerlik gerekçe değildir; karar iş gereksinimine ve ödünleşime dayanmalıdır.
 ## B
 "NoSQL her koşulda SQL'den daha ölçeklenebilir ve her açıdan daha iyidir" demek
 🤖 Mutlak iddia yanlış; her bağlamda üstün olan bir veri deposu yoktur.
 ## C
 Kararı gereksinime bağlamak ve bedelini söylemek: ne kazandırıyor, ne kaybettiriyor
-🤖 Doğru: kararı gereksinime bağla ve ödünleşmeyi her iki yönüyle sun.
+🤖 Doğru: kararı gereksinime bağla ve ödünleşimi her iki yönüyle sun.
 ## D
 Kararı hiç gerekçelendirmeden bırakıp doğrudan bir sonraki bileşene geçmek
 🤖 Gerekçesiz karar en zayıf seçenektir; ekip asıl "neden"i görmek ister.
 ## Doğru
 C
 ## Açıklama
-Bir teknoloji kararını sunmanın en güçlü yolu, onu **gereksinime bağlamak** ve **ödünleşmesini her iki yönüyle** söylemektir: "Yüksek yazma hacmi, yatay ölçekleme ihtiyacı ve evrilen şema için NoSQL seçiyorum; **karşılığında** güçlü tutarlılıktan (çoğu NoSQL'de nihai tutarlılık), çok tablolu join ve ACID transaction kolaylığından **ödün veriyorum**. Bu sistemde okuma erişilebilirliği tutarlılıktan öncelikli olduğu için bu ödün kabul edilebilir." Bu, mühendislik olgunluğunun en açık göstergesidir, çünkü hiçbir seçimin bedelsiz olmadığını gösterir. "Popüler olduğu için" (A) veya "her zaman daha iyi" (B) gibi mutlak ifadeler ve sessiz geçiş (D) zayıf kalır; ekip kararın kendisinden çok **muhakemesini** sorgular.
+Bir teknoloji kararını sunmanın en güçlü yolu, onu **gereksinime bağlamak** ve **ödünleşimini her iki yönüyle** söylemektir: "Yüksek yazma hacmi, yatay ölçekleme ihtiyacı ve evrilen şema için NoSQL seçiyorum; **karşılığında** güçlü tutarlılıktan (çoğu NoSQL'de nihai tutarlılık), çok tablolu join ve ACID transaction kolaylığından **ödün veriyorum**. Bu sistemde okuma erişilebilirliği tutarlılıktan öncelikli olduğu için bu ödün kabul edilebilir." Bu, mühendislik olgunluğunun en açık göstergesidir, çünkü hiçbir seçimin bedelsiz olmadığını gösterir. "Popüler olduğu için" (A) veya "her zaman daha iyi" (B) gibi mutlak ifadeler ve sessiz geçiş (D) zayıf kalır; ekip kararın kendisinden çok **muhakemesini** sorgular.
 
 # sd-6 | İleri
 ## Soru
@@ -217,7 +217,7 @@ Yüksek seviye tasarımdan sonra ekip arkadaşın "URL kısaltmada benzersiz kı
 Gereksinim netleştirme aşaması; kapsamı en baştan sormaya geri dönmelisin
 🤖 Kapsam zaten netleşti; bu, seçili bir bileşende derinleşme talebidir, baştan başlama değil.
 ## B
-Deep dive aşaması; bileşeni alternatifleri ve ödünleşmeleriyle detaylandırmalısın
+Deep dive aşaması; bileşeni alternatifleri ve ödünleşimleriyle detaylandırmalısın
 🤖 Doğru: belirli bir bileşende derinleşip alternatifleri karşılaştırma anıdır.
 ## C
 Kapasite tahmini aşaması; yalnızca QPS ve depolama hesabını yeniden yapmalısın
@@ -228,4 +228,4 @@ Kapanış aşaması; tasarımı kısaca özetleyip konuyu burada sonlandırmalı
 ## Doğru
 B
 ## Açıklama
-Belirli bir bileşene ("benzersiz kısa anahtar üretimi") odaklanan bu soru **deep dive** aşamasıdır: ekip genel resmi gördükten sonra bir bileşeni veya darboğazı **derinlemesine** görmek ister. Doğru ele alış tek bir cevap vermek değil, **alternatifleri karşılaştırıp ödünleşmelerini sunmaktır**: hash + çakışma kontrolü (basit ama çakışma yönetimi ister), önceden üretilmiş anahtar havuzu (KGS: koordinasyon ve depolama gerektirir), base62 kodlanmış artan id (basit ama tahmin edilebilir), Snowflake benzeri dağıtık id (koordinasyonsuz ama daha karmaşık). Her birinin çarpışma olasılığı, tahmin edilebilirlik, koordinasyon maliyeti ve ölçek etkisi tartışılır. Bunu gereksinim (A), kapasite (C) veya kapanış (D) aşamasıyla karıştırmak, sorunun istediği teknik derinliği kaçırmaktır.
+Belirli bir bileşene ("benzersiz kısa anahtar üretimi") odaklanan bu soru **deep dive** aşamasıdır: ekip genel resmi gördükten sonra bir bileşeni veya darboğazı **derinlemesine** görmek ister. Doğru ele alış tek bir cevap vermek değil, **alternatifleri karşılaştırıp ödünleşimlerini sunmaktır**: hash + çakışma kontrolü (basit ama çakışma yönetimi ister), önceden üretilmiş anahtar havuzu (KGS: koordinasyon ve depolama gerektirir), base62 kodlanmış artan id (basit ama tahmin edilebilir), Snowflake benzeri dağıtık id (koordinasyonsuz ama daha karmaşık). Her birinin çarpışma olasılığı, tahmin edilebilirlik, koordinasyon maliyeti ve ölçek etkisi tartışılır. Bunu gereksinim (A), kapasite (C) veya kapanış (D) aşamasıyla karıştırmak, sorunun istediği teknik derinliği kaçırmaktır.

@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Bir sipariş için önce "oluşturuldu", sonra "ödendi", sonra "iptal edildi" olayları geliyor. Bunlar yanlış sırada işlenirse iptal edilmiş bir sipariş ödenmiş görünebilir. Yani **sıra** çoğu iş kuralının sessiz ön şartıdır. Kafka sıra konusunda çok net ama çok da dar bir söz verir; bu sözü tam olarak bilmezseniz sistemde en zor bulunan hataları üretirsiniz.
+Bir sipariş için önce "oluşturuldu", sonra "ödendi", sonra "iptal edildi" olayları geliyor. Bunlar yanlış sırada işlenirse iptal edilmiş bir sipariş ödenmiş görünebilir. Yani **sıra** çoğu iş kuralının sessiz ön şartıdır. Kafka sıra konusunda çok net ama çok da dar bir söz verir; bu sözü tam olarak bilmezsen sistemde en zor bulunan hataları üretirsin.
 
 ### Temel kavramlar
 
@@ -165,7 +165,7 @@ Son bir nokta: fiziksel offset sırası korunsa bile **mantıksal** sıra bozula
 
 ### Tek cümlede
 
-Kafka sırayı yalnız **bölüm (partition) içinde** garanti eder; sırayı doğru anahtar seçimiyle kazanır, bölüm sayısını değiştirerek veya idempotence'ı kapatarak kaybedersiniz.
+Kafka sırayı yalnız **bölüm (partition) içinde** garanti eder; sırayı doğru anahtar seçimiyle kazanır, bölüm sayısını değiştirerek veya idempotence'ı kapatarak kaybedersin.
 
 # ksira-1 | Orta
 ## Soru

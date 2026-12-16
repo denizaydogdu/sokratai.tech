@@ -139,7 +139,7 @@ Yapısal kalıplar, nesneyi aynı arayüzü koruyan bir sarmalayıcının içine
 
 # dpstruct-1 | Temel
 ## Soru
-Elinizde `EskiOdemeApi` var ama sisteminiz `OdemeGecidi` arayüzü bekliyor; `EskiOdemeApi`'yi değiştiremiyorsunuz. Hangi kalıp bu uyumsuzluğu çözer?
+Elinde `EskiOdemeApi` var ama sistemin `OdemeGecidi` arayüzü bekliyor; `EskiOdemeApi`'yi değiştiremiyorsun. Hangi kalıp bu uyumsuzluğu çözer?
 ## A
 Facade; alt sistemin karmaşıklığını tek bir basit çağrının ardına gizlemek gerekir
 🤖 Facade sadeleştirir ama arayüz çevirmez; buradaki sorun tek tek çağrı çokluğu değil, imza uyumsuzluğu.
@@ -190,7 +190,7 @@ B
 
 # dpstruct-3 | Orta
 ## Soru
-Bir `Kahve` nesnesine çalışma zamanında, sınıf patlaması yaşamadan "süt", "şeker", "krema" gibi katkıları esnek biçimde eklemek istiyorsunuz. Hangi kalıp uygundur?
+Bir `Kahve` nesnesine çalışma zamanında, sınıf patlaması yaşamadan "süt", "şeker", "krema" gibi katkıları esnek biçimde eklemek istiyorsun. Hangi kalıp uygundur?
 ## A
 Adapter; her katkı için ayrı bir arayüz çevirisi sınıfı yazılıp zincire eklenir
 🤖 Katkı eklemek arayüz uyumsuzluğu değildir; çeviriyle çözülecek bir sorun yok.

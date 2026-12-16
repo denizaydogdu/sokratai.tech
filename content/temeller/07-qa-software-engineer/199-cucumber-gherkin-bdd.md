@@ -70,7 +70,7 @@ When('{string} alanına {string} yazılır', async function (elementName, value)
 });
 ```
 
-Gherkin'de şu cümle yazıldığını düşünün: `Eğer ki "e-posta alanı" alanına "gecersiz-eposta" yazılır`. Cucumber yukarıdaki tanımı bulur ve `{string}` yer tutucularını sırayla doldurur: `elementName = "e-posta alanı"`, `value = "gecersiz-eposta"`.
+Gherkin'de şu cümle yazıldığını düşün: `Eğer ki "e-posta alanı" alanına "gecersiz-eposta" yazılır`. Cucumber yukarıdaki tanımı bulur ve `{string}` yer tutucularını sırayla doldurur: `elementName = "e-posta alanı"`, `value = "gecersiz-eposta"`.
 
 `locatorFor` fonksiyonu ise `elementName` değerini `element-registry.js` üzerinden `pages/locators.js` içindeki gerçek CSS seçiciye (`#txtEmail`) çevirir. Bu iki aşamalı çözümleme sayesinde özellik dosyasında **hiçbir zaman** seçici geçmez.
 

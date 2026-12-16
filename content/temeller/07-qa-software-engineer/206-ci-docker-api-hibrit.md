@@ -26,14 +26,14 @@ Bu konu bir hız katmanı değildir; **güvenilirlik ve dürüstlük** katmanıd
 - **Artifact**: koşum bittikten sonra indirilebilir hâle getirilen çıktı dosyası (artifact); burada Allure raporu ve ham sonuç JSON'ları.
 - **CDN** (içerik dağıtım ağı, content delivery network): siteyi kullanıcıya yakın sunuculardan servis eden ara katman. Siteye gelen tüm trafiği ilk o karşılar; dolayısıyla engelleme de burada yapılır. Örnek sitenin önündeki CDN, Amazon'un **CloudFront** hizmetidir.
 - **Storefront**: e-ticaret uygulamasının müşteriye görünen ön yüzü (storefront). **Spartacus**, SAP Commerce'in Angular tabanlı hazır storefront'udur; örnek site bunu kullanır.
-- **OAuth**: bir uygulamanın kullanıcı adına yetki jetonu (token) almasını sağlayan standart protokol. `grant_type=password` akışında telefon+şifre doğrudan token uç noktasına gönderilir, karşılığında erişim jetonu (access token) döner.
+- **OAuth**: bir uygulamanın kullanıcı adına yetki token'ı almasını sağlayan standart protokol. `grant_type=password` akışında telefon+şifre doğrudan token uç noktasına gönderilir, karşılığında erişim token'ı (access token) döner.
 - **Storage state**: tarayıcının oturumu tuttuğu yer: çerezler ve `localStorage` içeriği. "Oturumu enjekte etmek", UI'dan giriş yapmak yerine bu değeri doğrudan yazmak demektir.
 
 Şimdi projenin somut kararları:
 
 - **İki ayrı CI işi**: `unit` işi `main` dalına her gönderimde ve her değişiklik isteğinde (pull request) koşar; yaklaşık 15 saniye sürer ve tarayıcı gerektirmez. `e2e` işi ise yalnızca elle tetiklenir (`workflow_dispatch`). Bu iş `TEST_PHONE` ve `TEST_PASSWORD` gizli değerlerini okur. `if: always()` sayesinde koşum kırılsa bile rapor indirilebilir çıktı olarak yüklenir.
 - **CloudFront engeli**: örnek sitenin önünde bir CDN vardır. GitHub'ın paylaşımlı makinelerinin IP adresleri `403 Request blocked` yanıtıyla reddedilir. Bu bir **altyapı erişim** sorunudur; test kodunun sorunu değildir.
-- **Oturum verisinin doğrudan yazılması**: `utils/api-auth.js` dosyası jetonu doğrudan ön yüzün OAuth uç noktasından alır. Sonra bu jetonu Spartacus'un oturumu sakladığı tek `localStorage` anahtarına (`spartacus⚿⚿auth`) yazar ve sayfayı yeniler.
+- **Oturum verisinin doğrudan yazılması**: `utils/api-auth.js` dosyası token'ı doğrudan ön yüzün OAuth uç noktasından alır. Sonra bu token'ı Spartacus'un oturumu sakladığı tek `localStorage` anahtarına (`spartacus⚿⚿auth`) yazar ve sayfayı yeniler.
 - **`addInitScript` ile tek seferlik yazma farkı**: `addInitScript`, o bağlamdaki **her sayfa geçişinde** yeniden çalışır. Tek seferlik yazma ve ardından sayfa yenileme ise yalnızca **bir kez** yazar.
 - **OAuth `client_id`/`client_secret`**: storefront'un herkese açık değerleri: her tarayıcı isteğinde görünürler, kullanıcı sırrı değildirler. Gerçek hesap bilgileri `.env`/GitHub Secrets üzerinden gelir.
 - **Docker imaj sürümünün hizalanması**: `Dockerfile`, `mcr.microsoft.com/playwright:v1.61.1-noble` imajını temel alır. Bu sürüm `package.json` içindeki Playwright sürümüyle **bilinçli olarak eşitlenmiştir**; esnek sürüm aralığı (`^1.61`) kullanılmaz.
@@ -76,7 +76,7 @@ Doğru çözüm, çıkış IP adresi engellenmeyen kendi barındırdığın bir 
 
 **API + arayüz karması, yalnızca ön koşul olduğu yerde.** Çıkış senaryosunda test edilen şey çıkışın kendisidir; giriş yalnızca bir ön koşuldur. Bu yüzden iki adımlı giriş formu doldurulmaz.
 
-`utils/api-auth.js` içindeki `fetchAccessToken`, ön yüzün OAuth uç noktasına doğrudan istek atar (`grant_type=password`). Dönen jeton, `sessionStorageValue()` yardımıyla Spartacus'un oturumu sakladığı **tek** `localStorage` anahtarına (`spartacus⚿⚿auth`) yazılır. Ardından sayfa yenilenir.
+`utils/api-auth.js` içindeki `fetchAccessToken`, ön yüzün OAuth uç noktasına doğrudan istek atar (`grant_type=password`). Dönen token, `sessionStorageValue()` yardımıyla Spartacus'un oturumu sakladığı **tek** `localStorage` anahtarına (`spartacus⚿⚿auth`) yazılır. Ardından sayfa yenilenir.
 
 ```javascript
 async function fetchAccessToken({ phone, password }) {
@@ -97,9 +97,9 @@ async function fetchAccessToken({ phone, password }) {
 }
 ```
 
-Yazma işlemi bilinçli olarak **tek seferliktir**. `addInitScript` ile yapılsaydı, o bağlamdaki **her sayfa geçişinde** jeton yeniden yazılırdı.
+Yazma işlemi bilinçli olarak **tek seferliktir**. `addInitScript` ile yapılsaydı, o bağlamdaki **her sayfa geçişinde** token yeniden yazılırdı.
 
-Çıkış senaryosunda bu ölümcül olurdu. Çıkış işleminden sonraki ilk sayfa yüklemesinde jeton sessizce geri yazılırdı. Misafir (guest) durumu hiçbir zaman doğrulanamazdı.
+Çıkış senaryosunda bu ölümcül olurdu. Çıkış işleminden sonraki ilk sayfa yüklemesinde token sessizce geri yazılırdı. Misafir (guest) durumu hiçbir zaman doğrulanamazdı.
 
 Tek seferlik yazma ve ardından açık bir `reload()` çağrısı, uygulamanın oturum açık olarak **başlamasını** sağlar. Sonraki sayfa geçişlerine ise müdahale etmez. Böylece çıkış sonrasındaki gerçek misafir durumu gözlemlenebilir kalır.
 

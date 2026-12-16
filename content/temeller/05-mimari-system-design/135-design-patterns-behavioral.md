@@ -135,7 +135,7 @@ Davranışsal kalıplar, değişen davranışı bir arayüzün ardına alır. So
 
 # behav-1 | Temel
 ## Soru
-Bir ödeme sisteminde çalışma zamanında "kredi kartı", "havale", "kripto" gibi farklı hesaplama/işleme algoritmaları arasında geçiş yapmak istiyorsunuz. Hangi kalıp uygundur?
+Bir ödeme sisteminde çalışma zamanında "kredi kartı", "havale", "kripto" gibi farklı hesaplama/işleme algoritmaları arasında geçiş yapmak istiyorsun. Hangi kalıp uygundur?
 ## A
 Template Method; ödeme akışının iskeleti üst sınıfta sabitlenip adımlar bölünür
 🤖 Burada birkaç adım değil, algoritmanın tamamı değişiyor; ayrıca kalıtım çalışma zamanı geçişi sunmaz.
@@ -217,7 +217,7 @@ B
 
 # behav-4 | Orta
 ## Soru
-Bir metin editöründe her kullanıcı işlemini (yaz, sil, biçimlendir) geri alınabilir (undo) ve loglanabilir kılmak; işlemleri kuyruğa alıp sonra çalıştırabilmek istiyorsunuz. Hangi kalıp uygundur?
+Bir metin editöründe her kullanıcı işlemini (yaz, sil, biçimlendir) geri alınabilir (undo) ve loglanabilir kılmak; işlemleri kuyruğa alıp sonra çalıştırabilmek istiyorsun. Hangi kalıp uygundur?
 ## A
 Strategy; her işlem, seçilebilir bir algoritma olarak ortak arayüz ardına alınır
 🤖 Strategy algoritma seçer ama işlemi saklanabilir bir nesneye çevirmez; undo/kuyruk doğmaz.

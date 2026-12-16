@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Evdeki dolabı düşünün. Temizlikçi, "artık kimsenin işine yaramayan" eşyaları atıyor. Ama siz her eski kutunun üstüne "belki lazım olur" etiketi yapıştırırsanız, temizlikçi hiçbirini atamaz ve dolap dolup taşar. Java'da da öyle: çöp toplayıcı, hâlâ bir yerden ERİŞİLEBİLEN hiçbir nesneyi toplayamaz. Bellek sızıntısı, tam olarak bu istemsiz etiketlerin birikmesidir; sonu `OutOfMemoryError`'dur.
+Evdeki dolabı düşün. Temizlikçi, "artık kimsenin işine yaramayan" eşyaları atıyor. Ama sen her eski kutunun üstüne "belki lazım olur" etiketi yapıştırırsan, temizlikçi hiçbirini atamaz ve dolap dolup taşar. Java'da da öyle: çöp toplayıcı, hâlâ bir yerden ERİŞİLEBİLEN hiçbir nesneyi toplayamaz. Bellek sızıntısı, tam olarak bu istemsiz etiketlerin birikmesidir; sonu `OutOfMemoryError`'dur.
 
 ### Temel kavramlar
 
@@ -107,7 +107,7 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 
 **`unable to create native thread` neyi gösterir?** Heap'le İLGİLİ DEĞİLDİR. Her Java iş parçacığı bir yerel (native) iş parçacığına eşlenir ve kendi çağrı yığını (`-Xss`) için native bellek ister. Sınırsız iş parçacığı açmak (her istek için yeni thread, sınırsız havuz, thread sızıntısı) OS sınırına dayanır. İlginç sonuç: `-Xmx`'i büyütmek bunu KÖTÜLEŞTİREBİLİR, çünkü native belleğe daha az yer kalır. Çözüm: sınırlı havuzlar, sanal iş parçacıkları (virtual threads).
 
-**OOM türlerini karıştırmayın.** Şişen koleksiyon → "Java heap space"; kontrolsüz sınıf yükleme → "Metaspace"; heap dışı tampon tükenmesi → "direct buffer memory"; iş parçacığı taşması → "unable to create native thread". Hata mesajını okumak doğru teşhisin ilk adımıdır.
+**OOM türlerini karıştırma.** Şişen koleksiyon → "Java heap space"; kontrolsüz sınıf yükleme → "Metaspace"; heap dışı tampon tükenmesi → "direct buffer memory"; iş parçacığı taşması → "unable to create native thread". Hata mesajını okumak doğru teşhisin ilk adımıdır.
 
 **Leak avı iş akışı (doğru sıra budur):** (1) GC logunda (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak; ilk kanıt budur. (2) Şüphe kesinleşince **heap dump** al. (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle. (4) O köke giden **referans zincirini (GC root path)** izle ve "bu neden hâlâ erişilebilir?" sorusunu yanıtla. `-Xmx`'i iki katına çıkarmak yalnızca OOM'u erteler; körlemesine tüm statikleri/önbellekleri temizlemek davranışı bozar; gece yarısı yeniden başlatan cron işi ise semptomu maskeler ve borcu büyütür.
 
@@ -193,7 +193,7 @@ Her dinleyici kendi iş parçacığını açtığı için bellek tükenir
 ## Doğru
 C
 ## Açıklama
-Bir nesneyi olay kaynağına dinleyici olarak eklediğinizde, kaynak o dinleyiciye bir **referans** tutar (olayları ona iletebilmek için). Dinleyici artık gerekmediğinde (ör. kapatılan bir ekran bileşeni) `source.removeListener(x)` çağrılmazsa, kaynak yaşadığı sürece dinleyici (ve dinleyicinin dolaylı tuttuğu tüm nesne grafiği) **erişilebilir** kalır, dolayısıyla toplanamaz. Uzun ömürlü bir kaynak (singleton event bus gibi) varsa bu birikir ve sızar. Çözüm: simetrik ekleme/çıkarma disiplini ya da zayıf referanslı (weak) dinleyici kaydı. Dinleyiciyi tutan nesnenin kapsam dışına çıkması yetmez (A); kaynaktan gelen referans onu hâlâ erişilebilir kılar. İç sınıf olup olmaması da belirleyici değildir (B): anonim/iç sınıf dinleyici, dış nesneyi de birlikte tuttuğu için sızıntıyı yalnızca BÜYÜTÜR, sebebi değildir. Dinleyici kaydı iş parçacığı da açmaz (D). Bu, klasik **istenmeyen erişilebilirlik** kalıbıdır.
+Bir nesneyi olay kaynağına dinleyici olarak eklediğinde, kaynak o dinleyiciye bir **referans** tutar (olayları ona iletebilmek için). Dinleyici artık gerekmediğinde (ör. kapatılan bir ekran bileşeni) `source.removeListener(x)` çağrılmazsa, kaynak yaşadığı sürece dinleyici (ve dinleyicinin dolaylı tuttuğu tüm nesne grafiği) **erişilebilir** kalır, dolayısıyla toplanamaz. Uzun ömürlü bir kaynak (singleton event bus gibi) varsa bu birikir ve sızar. Çözüm: simetrik ekleme/çıkarma disiplini ya da zayıf referanslı (weak) dinleyici kaydı. Dinleyiciyi tutan nesnenin kapsam dışına çıkması yetmez (A); kaynaktan gelen referans onu hâlâ erişilebilir kılar. İç sınıf olup olmaması da belirleyici değildir (B): anonim/iç sınıf dinleyici, dış nesneyi de birlikte tuttuğu için sızıntıyı yalnızca BÜYÜTÜR, sebebi değildir. Dinleyici kaydı iş parçacığı da açmaz (D). Bu, klasik **istenmeyen erişilebilirlik** kalıbıdır.
 
 # leak-5 | İleri
 ## Soru

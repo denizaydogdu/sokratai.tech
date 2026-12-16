@@ -25,7 +25,7 @@ Buradan CAP'in doğru okuması çıkar. Yaygın "üçünden ikisini seç" özeti
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PACELC karar ağacı: partition varsa A/C, yoksa L/C">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">PACELC: iki durum, iki ödünleşme</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">PACELC: iki durum, iki ödünleşim</text>
   <rect x="234" y="40" width="172" height="44" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="320" y="67" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Ağ bölünmesi (P) var mı?</text>
   <rect x="70" y="120" width="200" height="76" rx="10" fill="#FBECEA" stroke="#B0453B" stroke-width="1.5"/>
@@ -161,7 +161,7 @@ Bölünme anındaki tercih sistemleri ikiye ayırır. **CP** sistemler tutarlıl
 ## Soru
 CAP teoremi hakkındaki **en yaygın yanlış anlama** hangisidir?
 ## A
-CAP, dağıtık sistem tasarımının tüm ödünleşmelerini tek çerçevede eksiksiz özetler
+CAP, dağıtık sistem tasarımının tüm ödünleşimlerini tek çerçevede eksiksiz özetler
 🤖 CAP dar bir teoremdir (yalnız bölünme anı); ama sorulan klasik hata bu değil, aşağıdaki daha temel olandır.
 ## B
 CAP yalnız yazma işlemleri için geçerlidir; okuma tarafı tümüyle kapsam dışıdır ve etkilenmez

@@ -100,7 +100,7 @@ Seçim kuralı şudur: stil moda ya da alışkanlıkla seçilmez. Sistemin **ön
 
 ### Tek cümlede
 
-Katmanlı mimari, kodu sorumluluk bölmelerine ayırır ve bağımlılığı tek yöne (aşağı) zorlayarak değişimi yalıtır. Asıl tehlikesi, iş kurallarının alan nesnelerinden servise sızdığı anemik modeldir. Stil seçimi de her zaman öncelikli niteliklerin ödünleşme analizine dayanır.
+Katmanlı mimari, kodu sorumluluk bölmelerine ayırır ve bağımlılığı tek yöne (aşağı) zorlayarak değişimi yalıtır. Asıl tehlikesi, iş kurallarının alan nesnelerinden servise sızdığı anemik modeldir. Stil seçimi de her zaman öncelikli niteliklerin ödünleşim analizine dayanır.
 
 # layer-1 | Temel
 ## Soru
@@ -206,7 +206,7 @@ Event-driven mimari, bileşenleri **olaylar** üzerinden **gevşek bağlı** hab
 ## Soru
 Bir mimari stili seçerken en sağlam yaklaşım hangisidir?
 ## A
-Öncelikli mimari nitelikleri belirle, stilleri ödünleşmelerine göre karşılaştır
+Öncelikli mimari nitelikleri belirle, stilleri ödünleşimlerine göre karşılaştır
 🤖 Doğru: seçim, önceliklendirilmiş kalite niteliklerinin trade-off analizine dayanır.
 ## B
 Her zaman katmanlı mimariyi seç; en basit seçenek her bağlamda en iyi olandır
@@ -220,4 +220,4 @@ Sektörde en popüler olan modern stili seç; yaygın tercih en güvenli terciht
 ## Doğru
 A
 ## Açıklama
-Mimari seçimi bir **ödünleşme (trade-off) analizidir**: hiçbir stil bütün nitelikleri birden maksimize edemez. Doğru yöntem, sistemin **öncelikli mimari niteliklerini** (-ility: ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans, maliyet) bağlama göre belirlemek, sonra aday stillerin bu niteliklerdeki güçlü ve zayıf yönlerini karşılaştırmaktır. Katmanlı stil basitlik ve test edilebilirlik verir ama dağıtık ölçeklenmede zayıftır; event-driven ölçek verir ama gözlemlenebilirlikten ödün verir; microkernel özelleştirilebilirlik verir. "Her zaman katmanlı" (B), "yalnız performans" (C) veya "en popüler" (D) bağlamı görmezden gelen kör kurallardır. Mimaride bağlamsız, mutlak bir "en iyi" yoktur.
+Mimari seçimi bir **ödünleşim (trade-off) analizidir**: hiçbir stil bütün nitelikleri birden maksimize edemez. Doğru yöntem, sistemin **öncelikli mimari niteliklerini** (-ility: ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans, maliyet) bağlama göre belirlemek, sonra aday stillerin bu niteliklerdeki güçlü ve zayıf yönlerini karşılaştırmaktır. Katmanlı stil basitlik ve test edilebilirlik verir ama dağıtık ölçeklenmede zayıftır; event-driven ölçek verir ama gözlemlenebilirlikten ödün verir; microkernel özelleştirilebilirlik verir. "Her zaman katmanlı" (B), "yalnız performans" (C) veya "en popüler" (D) bağlamı görmezden gelen kör kurallardır. Mimaride bağlamsız, mutlak bir "en iyi" yoktur.

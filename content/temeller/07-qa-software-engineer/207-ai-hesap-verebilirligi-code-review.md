@@ -65,7 +65,7 @@ Dördüncü bölüm olan "Yapılmayanlar" ayrı tutulur. Çünkü oradakiler kus
 
 Ortak desen şudur: yapay zekânın çıktısı **makul görünür**, ama projenin özel kısıtlarını bilmez. Bu kısıtlar proje kurallarının yasakları, sitenin gerçek davranışı ve koşumun gerçek koşullarıdır. Mühendisin işi üretmek değil **doğrulamaktır**: gözlemlemek, karşılaştırmak ve gerçek koşum koşullarında sınamak.
 
-**"Gerçekten sen mi yazdın?" sorusunun doğru çerçevesi.** Sahiplik, hangi elin hangi karakteri yazdığıyla ölçülmez. Doğru cevap şuna benzer: "Üretimin büyük kısmını yapay zekâ ile yaptım ve bunu PR açıklamasında da yazdım. Ama doğrulama, düzeltme ve tasarım kararları bana ait."
+**"Gerçekten sen mi yazdın?" sorusunun doğru çerçevesi.** Sahiplik, hangi elin hangi karakteri yazdığıyla ölçülmez. Doğru yanıt şuna benzer: "Üretimin büyük kısmını yapay zekâ ile yaptım ve bunu PR açıklamasında da yazdım. Ama doğrulama, düzeltme ve tasarım kararları bana ait."
 
 Sahiplik burada üç yetenektir: doğrulama, tasarım kararı ve herhangi bir satırı talep üzerine açıklayabilme. "Neyi yanlış yaptın?" sorusunun cevabı da aynı derse çıkar: "Başta gereksinim metnindeki varsayımlara güvenip senaryoları öyle yazmaya başladım. Siteyi önce incelemem gerekirdi." Ders şu: yapay zekânın çıktısına güvenmeden önce gözlemle.
 

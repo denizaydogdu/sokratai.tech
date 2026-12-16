@@ -18,7 +18,7 @@ Hız sınırlayıcı üç işi birden yapar: kapasiteyi korur, maliyeti öngör�
 
 - **Pencere (window)**: kotanın sayıldığı zaman aralığı, ör. 1 dakika.
 - **Patlama (burst)**: kısa bir an içinde yoğunlaşan istek yığını. Bir uygulamanın açılışta 20 isteği birden atması normal bir patlamadır.
-- **Jeton kovası (token bucket)**: Kovaya sabit ortalama hızda jeton (token) düşer ve her istek bir jeton harcar. Kova doluysa biriken jetonlar kadar **patlamaya izin verilir**. Kova boşsa istek reddedilir. Uzun vadede ortalama hız, jeton doldurma hızıyla sınırlı kalır.
+- **Token kovası (token bucket)**: Kovaya sabit ortalama hızda token düşer ve her istek bir token harcar. Kova doluysa biriken token'lar kadar **patlamaya izin verilir**. Kova boşsa istek reddedilir. Uzun vadede ortalama hız, token doldurma hızıyla sınırlı kalır.
 - **Sızdıran kova (leaky bucket)**: İstekler bir kuyruğa alınır ve kuyruktan **sabit hızda** çıkar. Giriş ne kadar dalgalı olursa olsun çıkış pürüzsüzdür. Yani bu yöntem patlamayı **düzleştirir (smoothing)**.
 - **Fixed window**: her pencerede sıfırlanan basit bir sayaç.
 - **Sliding window**: gerçekten kayan son N saniyeyi sayan yaklaşım (istek günlüğü ya da iki komşu pencereyi ağırlıklı harmanlayan sayaç).
@@ -138,7 +138,7 @@ Kısa patlamalara (burst) izin vermek ama uzun-vade ortalama hızı kısıtlamak
 Leaky bucket, çünkü sabit hıza düzleştirir ve patlamayı yasaklar
 🤖 Leaky bucket patlamayı KALDIRIR; istenen bu değil.
 ## B
-Token bucket, çünkü jetonlar ortalama hızda dolar ve dolu kova patlamaya izin verir
+Token bucket, çünkü token'lar ortalama hızda dolar ve dolu kova patlamaya izin verir
 🤖 Doğru: tam bunun için tasarlandı: burst + ortalama sınırı bir arada.
 ## C
 Fixed window sayacı, çünkü uygulaması en basit ve en ucuz olanı

@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir mutfağı düşünün. Ortada büyük bir **ortak tezgâh** var: yemekler orada duruyor, herkes oradan alıp oraya koyuyor ve zaman zaman biri gelip artıkları topluyor. Bir de her aşçının önünde kendi **küçük kesme tahtası** var: yalnız o kullanıyor, iş bitince siliniyor. Duvarda ise tarif defterleri asılı: yemeğin kendisi değil, "nasıl yapılacağı" bilgisi. JVM belleği de böyle bölünür; hangi şeyin nerede durduğunu bilmek, "bu hatayı neden aldım" sorusunun cevabıdır.
+Bir mutfağı düşün. Ortada büyük bir **ortak tezgâh** var: yemekler orada duruyor, herkes oradan alıp oraya koyuyor ve zaman zaman biri gelip artıkları topluyor. Bir de her aşçının önünde kendi **küçük kesme tahtası** var: yalnız o kullanıyor, iş bitince siliniyor. Duvarda ise tarif defterleri asılı: yemeğin kendisi değil, "nasıl yapılacağı" bilgisi. JVM belleği de böyle bölünür; hangi şeyin nerede durduğunu bilmek, "bu hatayı neden aldım" sorusunun cevabıdır.
 
 ### Temel kavramlar
 
@@ -50,7 +50,7 @@ Bir mutfağı düşünün. Ortada büyük bir **ortak tezgâh** var: yemekler or
 
 En temel ayrım, bir alanın her iplik için ayrı mı yoksa tüm iplikler arasında paylaşılan mı olduğudur. **İplik-özel** olanlar (PC register, JVM stack, native method stack) iplik doğunca oluşur, ölünce gider. **Paylaşılan** olanlar (heap, Metaspace) ise GC'nin ve senkronizasyonun anlamlı olduğu yerdir.
 
-Bundan çıkan altın kural: **nesne heap'te, referans stack'te.** `Kullanici k = new Kullanici();` yazdığınızda nesnenin gövdesi heap'te ayrılır; `k` yerel değişkeni yalnızca ona işaret eden bir **referanstır** ve ipliğin yığıtında durur. Nesne gövdesi ne CPU yazmaçlarında (register) ne de Metaspace'te tutulur. (Tek ince istisna: JIT'in **kaçış analiziyle** skaler değişime uğrattığı bazı nesneler yığıta ayrılabilir; bu bir optimizasyondur, kavramsal kural yine "nesne heap'te"dir.)
+Bundan çıkan altın kural: **nesne heap'te, referans stack'te.** `Kullanici k = new Kullanici();` yazdığında nesnenin gövdesi heap'te ayrılır; `k` yerel değişkeni yalnızca ona işaret eden bir **referanstır** ve ipliğin yığıtında durur. Nesne gövdesi ne CPU yazmaçlarında (register) ne de Metaspace'te tutulur. (Tek ince istisna: JIT'in **kaçış analiziyle** skaler değişime uğrattığı bazı nesneler yığıta ayrılabilir; bu bir optimizasyondur, kavramsal kural yine "nesne heap'te"dir.)
 
 **PermGen → Metaspace.** Java 8'de kalıcı nesil (**PermGen**) tamamen **kaldırıldı**, yerini **Metaspace** aldı. Metaspace de sınıf üstverisini tutar, ama artık JVM yığınının sabit boyutlu bir bölgesi değil, **yerel bellektedir** ve varsayılan olarak ihtiyaca göre **otomatik büyür** (üst sınır `-XX:MaxMetaspaceSize`). Bu değişiklik klasik `OutOfMemoryError: PermGen space` derdini ve elle boyutlandırma zahmetini bitirdi. Üstveri hâlâ gereklidir; yalnız durduğu yer değişti: iplik-özel stack'te değil, Metaspace'te.
 
@@ -78,7 +78,7 @@ Bundan çıkan altın kural: **nesne heap'te, referans stack'te.** `Kullanici k 
 </svg>
 ```
 
-Hangi alanın tükendiği, hangi hatayı göreceğinizi belirler. **`StackOverflowError`**, bir ipliğin **yığıt derinliği** aşılınca atılır: her metot çağrısı bir çerçeve ekler, sonsuz ya da çok derin özyineleme (recursion) çerçeveleri biriktirir ve `-Xss` ile belirlenen sınır aşılır. JVM özyinelemeyi belli bir derinlikten sonra kendiliğinden durdurmaz; hata `NullPointerException` değildir ve heap'le ilgisi yoktur. **`OutOfMemoryError`** ise bir **bellek alanına yer ayrılamayınca** atılır; alt mesajı hangi alanın tükendiğini söyler: `Java heap space`, `Metaspace`, `Direct buffer memory`, `unable to create new native thread`. İkisi de çalışma zamanında oluşur ve JVM aralarında rastgele seçim yapmaz.
+Hangi alanın tükendiği, hangi hatayı göreceğini belirler. **`StackOverflowError`**, bir ipliğin **yığıt derinliği** aşılınca atılır: her metot çağrısı bir çerçeve ekler, sonsuz ya da çok derin özyineleme (recursion) çerçeveleri biriktirir ve `-Xss` ile belirlenen sınır aşılır. JVM özyinelemeyi belli bir derinlikten sonra kendiliğinden durdurmaz; hata `NullPointerException` değildir ve heap'le ilgisi yoktur. **`OutOfMemoryError`** ise bir **bellek alanına yer ayrılamayınca** atılır; alt mesajı hangi alanın tükendiğini söyler: `Java heap space`, `Metaspace`, `Direct buffer memory`, `unable to create new native thread`. İkisi de çalışma zamanında oluşur ve JVM aralarında rastgele seçim yapmaz.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StackOverflowError ve OutOfMemoryError farkı">
@@ -109,11 +109,11 @@ Hangi alanın tükendiği, hangi hatayı göreceğinizi belirler. **`StackOverfl
 
 ### Tek cümlede
 
-JVM belleği; paylaşılan ve çöp toplanan **heap** (nesneler), iplik başına ayrı **stack** (çerçeveler ve referanslar), yerel bellekteki **Metaspace** (sınıf üstverisi) ve yığın dışı **direct memory** olarak bölünür. Hangi alanın tükendiği hangi hatayı alacağınızı belirler.
+JVM belleği; paylaşılan ve çöp toplanan **heap** (nesneler), iplik başına ayrı **stack** (çerçeveler ve referanslar), yerel bellekteki **Metaspace** (sınıf üstverisi) ve yığın dışı **direct memory** olarak bölünür. Hangi alanın tükendiği hangi hatayı alacağını belirler.
 
 # jvmmem-1 | İleri
 ## Soru
-Java'da bir nesneyi `new` ile oluşturduğunuzda, nesnenin kendisi nerede yer alır?
+Java'da bir nesneyi `new` ile oluşturduğunda, nesnenin kendisi nerede yer alır?
 ## A
 Her zaman ilgili iş parçacığının yığıtında (stack), diğer ipliklerden yalıtılmış olarak
 🤖 Yığıtta yalnız yerel değişkenler/referanslar durur; nesnenin gövdesi heap'tedir.

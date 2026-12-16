@@ -108,7 +108,7 @@ Birincisi: gerçek gecikme dağılımı çoğu zaman **çok modludur (multimodal
 - **JMeter** (Apache, Java): en yaygın ve en eski araçtır. Test planı arayüzle (GUI) kurulur. **Thread group** modelinde her sanal kullanıcı bir işletim sistemi iş parçacığıdır; bu yüzden çok yüksek VU sayılarında bellek maliyeti hissedilir. Kritik nokta şudur: **arayüzde yük koşulmaz.** Arayüzün kendisi ciddi kaynak tüketir ve ölçümü bozar; JMeter'ın kendi uyarısı da bu yöndedir. Arayüz yalnız tasarım ve hata ayıklama içindir; yük ekransız (headless) koşar. Eklenti ekosistemi çok geniştir. Buna karşılık test planı XML olduğu için sürüm kontrolünde fark (diff) okumak zordur.
 - **k6** (Grafana): test **kod olarak** JavaScript ile yazılır; çekirdeği Go'dur. Sanal kullanıcılar işletim sistemi iş parçacığı değildir. Bu yüzden tek makineden yüksek VU sayısına çıkmak daha ucuzdur. En ayırt edici özelliği `thresholds`'tur: geçti/kaldı kararı test dosyasının içinde tanımlıdır, dolayısıyla CI kapısı kurmak doğaldır. `executor` seçimiyle iki model arasında bilinçli seçim yapılır: **kapalı model** (`ramping-vus`) ve **açık model** (`constant-arrival-rate`, `ramping-arrival-rate`). Bunun neden kritik olduğu aşağıda anlatılıyor. k6 protokol seviyesinde çalışır; tarayıcının sayfayı çizme süresini ölçmez.
 - **Gatling** (Scala/Java/Kotlin DSL): asenkron ve olay güdümlü bir çekirdek üzerine kuruludur. Bu yüzden VU başına iş parçacığı ayırmaz. JVM ekosisteminde kalarak az kaynakla yüksek yük üretmek isteyen ekipler onu tercih eder. Ürettiği HTML raporu ayrıntılıdır. Bedeli, kendi diline (DSL) alışma süresidir.
-- **Hangisi ne zaman?** Ekip JVM'deyse, geniş protokol ile eklenti desteği ve arayüzden hızlı prototip istiyorsa JMeter uygundur. "Kod olarak test", CI kapısı ve açık model öncelikliyse k6 uygundur. JVM'de kalıp yüksek yük ve zengin rapor isteniyorsa Gatling uygundur. **Şerh:** "X aracı Y'den 10 kat fazla yük üretir" tipindeki satıcı ve blog iddialarını olduğu gibi almayın. Ölçülen farkın büyük kısmı çoğu zaman aracın markasından gelmez. Fark; yük üreticinin yapılandırmasından, ölçüm modelinden (kapalı/açık) ve üreticinin kendi doygunluğundan gelir. Aracı seçmeden önce **kendi senaryonuzda** karşılaştırın.
+- **Hangisi ne zaman?** Ekip JVM'deyse, geniş protokol ile eklenti desteği ve arayüzden hızlı prototip istiyorsa JMeter uygundur. "Kod olarak test", CI kapısı ve açık model öncelikliyse k6 uygundur. JVM'de kalıp yüksek yük ve zengin rapor isteniyorsa Gatling uygundur. **Şerh:** "X aracı Y'den 10 kat fazla yük üretir" tipindeki satıcı ve blog iddialarını olduğu gibi alma. Ölçülen farkın büyük kısmı çoğu zaman aracın markasından gelmez. Fark; yük üreticinin yapılandırmasından, ölçüm modelinden (kapalı/açık) ve üreticinin kendi doygunluğundan gelir. Aracı seçmeden önce **kendi senaryonda** karşılaştır.
 
 ```javascript
 // k6: Black Friday kampanya saniyesi, AÇIK model (hedef istek/sn sabitlenir)
@@ -162,7 +162,7 @@ jmeter -n -t kampanya-plani.jmx -l sonuc/ham.jtl -e -o sonuc/rapor
 
 - **Ortam boyutu.** Üretimin onda biri kaynakla kurulmuş bir test ortamında çıkan sayı doğrusal ölçeklenmez. Bağlantı havuzu, çöp toplayıcı (GC) davranışı ve önbellek isabet oranı farklı çalışır. Küçük ortamda test etmek yine de değerlidir. Ama sonuç **mutlak kapasite** olarak değil, **sürümler arası karşılaştırma** olarak okunmalıdır.
 - **Veri hacmi.** 1000 ürünlük bir test veritabanında hemen her sorgu hızlıdır; indeks olmasa bile. 5 milyon üründe aynı sorgu tam tarama (seq scan) yapıp çöker. Üretim benzeri hacim olmadan yapılan yük testi, üretimdeki asıl darboğazı **tanım gereği** göremez.
-- **Önbelleğin sonucu güzelleştirmesi.** Tüm sanal kullanıcılar aynı 5 ürünü çekiyorsa isabet oranı %100'e yakın olur. O zaman ölçtüğünüz şey büyük ölçüde önbellek performansıdır; gerçek okuma yolu hiç zorlanmaz. Diğer uçta tamamen düzgün rastgele seçim de gerçek dışıdır; çünkü gerçek trafikte popüler ürünler vardır. Doğru yaklaşım, üretimdeki erişim dağılımına yakın bir seçimdir; yani popüler ürünlerin ağırlıklı olduğu bir seçim.
+- **Önbelleğin sonucu güzelleştirmesi.** Tüm sanal kullanıcılar aynı 5 ürünü çekiyorsa isabet oranı %100'e yakın olur. O zaman ölçtüğün şey büyük ölçüde önbellek performansıdır; gerçek okuma yolu hiç zorlanmaz. Diğer uçta tamamen düzgün rastgele seçim de gerçek dışıdır; çünkü gerçek trafikte popüler ürünler vardır. Doğru yaklaşım, üretimdeki erişim dağılımına yakın bir seçimdir; yani popüler ürünlerin ağırlıklı olduğu bir seçim.
 - **Sıcak nokta (hot spot).** Aynı kampanya ürününü satın alan binlerce kullanıcı, veritabanında **aynı stok satırını** güncellemeye çalışır. Bu satır üzerindeki kilit çekişmesi işlemleri sıraya sokar. Sonuç şudur: CPU boşta görünürken iş hacmi çakılır. Bu, okuma tarafındaki önbellek sorununun yazma tarafındaki aynasıdır. Black Friday'in en klasik arızasıdır ve testte bilinçli olarak modellenmelidir.
 - **Üçüncü parti.** Gerçek ödeme sağlayıcısına yük göndermek genellikle hem pahalıdır hem de sözleşmeye aykırıdır; bu yüzden sanal servis kullanılır. Ama sanal servis anında `200` dönerse ölçüm yalan olur. Gerçekçi gecikme ve hata oranı **enjekte edilmelidir**. Aksi hâlde sistemin zaman aşımı ve devre kesici (circuit breaker) davranışı hiç sınanmaz.
 
@@ -210,8 +210,8 @@ jmeter -n -t kampanya-plani.jmx -l sonuc/ham.jtl -e -o sonuc/rapor
 
 Sırasıyla şüphelenilecekler:
 
-1. **Yük üreticinin kendisi.** En sık atlanan madde budur. Tek makineden 5000 VU koşarken üreticinin CPU'su %90'a çıkmışsa, ölçülen gecikmenin bir kısmı **sizin makinenizde** üretilmiştir. Ayrıca kısa ömürlü port tükenmesi ve DNS çözümleme maliyeti de aynı yerde ortaya çıkar. Pratik kural şudur: yük üreticinin CPU'su %70'i geçiyorsa dağıtık koşuma geçin ve sonucu şüpheyle okuyun.
-2. **Ağ ve bağlantı kurulumu.** Keep-alive kapalıysa her istek yeni bir TCP ve TLS el sıkışması demektir. O zaman ölçtüğünüz şey uygulama değil, el sıkışma maliyeti olur.
+1. **Yük üreticinin kendisi.** En sık atlanan madde budur. Tek makineden 5000 VU koşarken üreticinin CPU'su %90'a çıkmışsa, ölçülen gecikmenin bir kısmı **senin makinende** üretilmiştir. Ayrıca kısa ömürlü port tükenmesi ve DNS çözümleme maliyeti de aynı yerde ortaya çıkar. Pratik kural şudur: yük üreticinin CPU'su %70'i geçiyorsa dağıtık koşuma geç ve sonucu şüpheyle oku.
+2. **Ağ ve bağlantı kurulumu.** Keep-alive kapalıysa her istek yeni bir TCP ve TLS el sıkışması demektir. O zaman ölçtüğün şey uygulama değil, el sıkışma maliyeti olur.
 3. **Uygulama sunucusu iş parçacığı havuzu.** Havuz dolduğunda istekler kuyrukta bekler. CPU düşük görünür ama yanıt süresi patlar.
 4. **Veritabanı bağlantı havuzu.** Klasik yanlış teşhis buradadır. Veritabanı CPU'su %20 diye "sorun veritabanı değil" denir. Oysa istekler veritabanına **hiç ulaşmadan** havuzda sıra bekliyordur. Havuz doluluğu ve bekleme süresi ayrıca ölçülmelidir.
 5. **Yavaş sorgu, N+1 ve kilit çekişmesi.** Sıcak satır güncellemeleri burada görünür.
@@ -219,7 +219,7 @@ Sırasıyla şüphelenilecekler:
 
 **CI'da performans kapısı.** Her pull request'te tam yük testi koşmak hem pahalı hem gürültülüdür. Yaygın ve savunulabilir düzen üç katmanlıdır. Her PR'da çok kısa bir **duman testi (smoke test)** koşulur: 1-5 VU, 1 dakika. Amacı performans ölçmek değil, senaryonun bozulmadığını doğrulamaktır. Gecelik olarak bir **yük testi** koşulur. Sürüm öncesinde ise **stres ve dayanıklılık** testleri koşulur.
 
-Eşik seçiminde iki yaklaşım birlikte kullanılır. **Mutlak eşik** (`p95 < 800 ms`) hedefi temsil eder ama ortam gürültüsüne duyarlıdır. **Regresyon eşiği** (bir önceki sürüme göre p95'te %20'den fazla kötüleşme) aynı ortamda karşılaştırma yaptığı için gürültüye daha dayanıklıdır. Paylaşımlı CI makinelerinde ölçüm zaten oynaktır. Toleransı gerçekçi tutmazsanız performans kapısı **kararsız (flaky)** bir teste dönüşür ve ekip onu kapatır. Kapatılan bir kapı, olmayan bir kapıdan daha kötüdür; çünkü var sanılır. Son olarak: sonuçları sürüm sürüm saklamak ve eğilim grafiği çıkarmak, tek koşumun mutlak sayısından çok daha fazla bilgi verir.
+Eşik seçiminde iki yaklaşım birlikte kullanılır. **Mutlak eşik** (`p95 < 800 ms`) hedefi temsil eder ama ortam gürültüsüne duyarlıdır. **Regresyon eşiği** (bir önceki sürüme göre p95'te %20'den fazla kötüleşme) aynı ortamda karşılaştırma yaptığı için gürültüye daha dayanıklıdır. Paylaşımlı CI makinelerinde ölçüm zaten oynaktır. Toleransı gerçekçi tutmazsan performans kapısı **kararsız (flaky)** bir teste dönüşür ve ekip onu kapatır. Kapatılan bir kapı, olmayan bir kapıdan daha kötüdür; çünkü var sanılır. Son olarak: sonuçları sürüm sürüm saklamak ve eğilim grafiği çıkarmak, tek koşumun mutlak sayısından çok daha fazla bilgi verir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -258,7 +258,7 @@ Anlatılan belirti klasik bir **birikim** sorunudur: bellek sızıntısı, kapat
 
 # yuk-2 | Orta
 ## Soru
-k6 senaryonuzda `sleep()` çağrısı hiç yok; 200 sanal kullanıcı (VU) arka arkaya, hiç beklemeden istek gönderiyor. Ekip "200 eşzamanlı kullanıcıyı simüle ettik" diyor. Bu kurulumun temel sorunu nedir?
+k6 senaryonda `sleep()` çağrısı hiç yok; 200 sanal kullanıcı (VU) arka arkaya, hiç beklemeden istek gönderiyor. Ekip "200 eşzamanlı kullanıcıyı simüle ettik" diyor. Bu kurulumun temel sorunu nedir?
 ## A
 k6 `sleep` çağrısı olmadan senaryoyu çalıştırmaz; iterasyon tanımı eksik kaldığı için koşum hata vererek düşer
 🤖 k6 `sleep` olmadan sorunsuz koşar; sorun aracın çalışmaması değil, üretilen yükün gerçeği temsil etmemesidir.
@@ -298,7 +298,7 @@ Little yasası `L = λ × W` biçimindedir: sistemdeki ortalama iş sayısı (`L
 
 # yuk-4 | İleri
 ## Soru
-Yük üreticiniz 500 VU ile **kapalı döngü** (closed model) çalışıyor: her sanal kullanıcı bir isteği bitirmeden yenisini göndermiyor. Sistem yavaşladıkça raporlanan gecikme yüzdelikleri beklenenden **iyi** çıkıyor ve gerçek kullanıcı şikâyetleriyle uyuşmuyor. Nedeni ve doğru düzeltme nedir?
+Yük üreticin 500 VU ile **kapalı döngü** (closed model) çalışıyor: her sanal kullanıcı bir isteği bitirmeden yenisini göndermiyor. Sistem yavaşladıkça raporlanan gecikme yüzdelikleri beklenenden **iyi** çıkıyor ve gerçek kullanıcı şikâyetleriyle uyuşmuyor. Nedeni ve doğru düzeltme nedir?
 ## A
 Yük üreticinin saati sunucununkiyle kaymış; NTP senkronizasyonu düzeltilerek ölçüm doğrulanır
 🤖 Gecikme tek makinede istek başlangıcı ve bitişi arasından ölçülür; saat kayması bu sistematik iyimserliği açıklamaz.

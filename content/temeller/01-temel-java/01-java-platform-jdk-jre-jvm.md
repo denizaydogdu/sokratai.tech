@@ -177,7 +177,7 @@ B
 
 # jdk-3 | Temel
 ## Soru
-Bir makinede yalnızca Java **çalıştırmak** (derlemek değil) istiyorsanız minimum olarak hangisi yeterlidir?
+Bir makinede yalnızca Java **çalıştırmak** (derlemek değil) istiyorsan minimum olarak hangisi yeterlidir?
 ## A
 JDK; başka türlü hiçbir Java programı çalışmaz
 🤖 JDK çalışır ama gereğinden fazladır; salt çalıştırma için derleyici gerekmez.

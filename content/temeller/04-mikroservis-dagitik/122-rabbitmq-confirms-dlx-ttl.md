@@ -197,7 +197,7 @@ Bir mesaj **dead-letter** olur (yani kuyruğun `x-dead-letter-exchange`'ine yön
 
 # rconf-4 | İleri
 ## Soru
-Başarısız bir mesajı **hemen değil, 30 saniye sonra** yeniden denemek (gecikmeli retry / delay) istiyorsunuz, üstelik bir eklenti kurmadan. Klasik RabbitMQ deseni nedir?
+Başarısız bir mesajı **hemen değil, 30 saniye sonra** yeniden denemek (gecikmeli retry / delay) istiyorsun, üstelik bir eklenti kurmadan. Klasik RabbitMQ deseni nedir?
 ## A
 Mesajı, TTL=30s tanımlı ve DLX'i asıl işleme kuyruğuna bağlı bir bekleme kuyruğuna koymak
 🤖 Doğru: TTL + DLX birleşimi eklentisiz klasik delay/retry desenidir.

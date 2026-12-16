@@ -178,7 +178,7 @@ Yalnız bir kimlik taşıyıp tüketiciyi detay için kaynağa döndüren stil *
 Bir ekip olayların içine ilgili varlığın **tam durumunu** koymaya karar verdi (tüketiciler kaynağı hiç çağırmasın diye). Bu yaklaşım hakkında hangisi doğrudur?
 ## A
 Event notification'dır; payload küçük kaldığı için coupling her koşulda en aza iner
-🤖 Tam durum taşımak notification değil state transfer'dir; ayrıca "her zaman en iyi" yoktur, ödünleşme vardır.
+🤖 Tam durum taşımak notification değil state transfer'dir; ayrıca "her zaman en iyi" yoktur, ödünleşim vardır.
 ## B
 Yalnız event sourcing kullanan sistemlerde mümkündür; event store olmadan yapılamaz
 🤖 State transfer, event sourcing'den bağımsızdır; olayın payload'ını zenginleştirmek için event store gerekmez.

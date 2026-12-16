@@ -236,7 +236,7 @@ Kimlik bilgisi taşıyan isteklerde joker köken geçersizdir; izin verilen kök
 `Access-Control-Allow-Credentials` yalnız preflight yanıtında anlamlıdır; asıl yanıtta bulunmasının hiçbir etkisi yoktur.
 🤖 Bu başlık asıl yanıtta da gereklidir; buradaki sorun joker kökendir.
 ## C
-Çerezler köken ötesi isteklerde hiçbir yapılandırmayla gönderilemez; tek yol kimlik jetonunu istek gövdesinde taşımaktır.
+Çerezler köken ötesi isteklerde hiçbir yapılandırmayla gönderilemez; tek yol kimlik token'ını istek gövdesinde taşımaktır.
 🤖 Böyle mutlak bir yasak yoktur; uygun kurulumla çerez pekâlâ gönderilebilir.
 ## D
 `Access-Control-Max-Age` verilmediği için izin önbelleğe alınamamış ve tarayıcı elindeki yanıtı düşürmek zorunda kalmıştır.

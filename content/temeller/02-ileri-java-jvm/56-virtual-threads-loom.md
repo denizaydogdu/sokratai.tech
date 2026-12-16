@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir lokanta düşünün: her müşteriye bir garson atanıyor ve garson, müşterinin yemeğini beklerken mutfağın önünde boş boş dikiliyor. Garson tutmak pahalı olduğundan lokanta ancak birkaç yüz kişiye hizmet verebiliyor. Sanal iplikler tam bu israfı bitirir: beklemeye geçen müşteriyi bırakan garson hemen başka masaya koşar. Yazılımda "müşteri" bir istek, "garson" ise işletim sisteminin verdiği pahalı bir iş parçacığıdır. Böylece sade ve okunaklı kodla aynı anda milyonlarca işi yürütebilirsiniz.
+Bir lokanta düşün: her müşteriye bir garson atanıyor ve garson, müşterinin yemeğini beklerken mutfağın önünde boş boş dikiliyor. Garson tutmak pahalı olduğundan lokanta ancak birkaç yüz kişiye hizmet verebiliyor. Sanal iplikler tam bu israfı bitirir: beklemeye geçen müşteriyi bırakan garson hemen başka masaya koşar. Yazılımda "müşteri" bir istek, "garson" ise işletim sisteminin verdiği pahalı bir iş parçacığıdır. Böylece sade ve okunaklı kodla aynı anda milyonlarca işi yürütebilirsin.
 
 ### Temel kavramlar
 
@@ -48,9 +48,9 @@ Thread t = Thread.ofVirtual().name("isci").start(() -> islemYap());   // sanal i
 Thread p = Thread.ofPlatform().name("agir").start(() -> islemYap());  // platform iplik
 ```
 
-`Executors.newVirtualThreadPerTaskExecutor()` sabit boyutlu bir havuz **değildir**; gönderilen **her görev için yeni bir sanal iplik** açar. 10.000 görev gönderirseniz 10.000 sanal iplik doğar (10.000 OS ipliği değil) ve bunlar birkaç taşıyıcı üzerinde mount/unmount ile çoğullanır. Sabit havuzlu bir executor'daki gibi "çekirdek sayısı kadarı başlar, kalanı kuyrukta bekler" davranışı yoktur; görevler tek bir iplikte sırayla da çalışmaz.
+`Executors.newVirtualThreadPerTaskExecutor()` sabit boyutlu bir havuz **değildir**; gönderilen **her görev için yeni bir sanal iplik** açar. 10.000 görev gönderirsen 10.000 sanal iplik doğar (10.000 OS ipliği değil) ve bunlar birkaç taşıyıcı üzerinde mount/unmount ile çoğullanır. Sabit havuzlu bir executor'daki gibi "çekirdek sayısı kadarı başlar, kalanı kuyrukta bekler" davranışı yoktur; görevler tek bir iplikte sırayla da çalışmaz.
 
-Kritik ilke: sanal iplikleri **havuzlamayın (don't pool)**. Havuzun amacı pahalı bir kaynağı paylaştırmaktır; sanal iplik pahalı değildir, ucuz ve tek-kullanımlıktır. Sayılarını çekirdek sayısına sabitlemek de gereksizdir; o, platform ipliği mantığıdır.
+Kritik ilke: sanal iplikleri **havuzlama (don't pool)**. Havuzun amacı pahalı bir kaynağı paylaştırmaktır; sanal iplik pahalı değildir, ucuz ve tek-kullanımlıktır. Sayılarını çekirdek sayısına sabitlemek de gereksizdir; o, platform ipliği mantığıdır.
 
 Bir sanal ipliğin ömrü, "bekleme neden ucuz" sorusunun cevabıdır. İplik taşıyıcıya **mount** olup (binip) çalışır. Engelleyici bir I/O'da **unmount** olur, yani taşıyıcıdan iner ve onu serbest bırakır. Taşıyıcı bu boşlukta başka bir sanal ipliğe hizmet eder; I/O bitince iplik **yeniden mount** edilir.
 
@@ -193,7 +193,7 @@ D
 
 # vthread-5 | İleri
 ## Soru
-`Executors.newVirtualThreadPerTaskExecutor()` ile 10.000 görev gönderirseniz ne olur?
+`Executors.newVirtualThreadPerTaskExecutor()` ile 10.000 görev gönderirsen ne olur?
 ## A
 Her görev kendi sanal ipliğinde çalışır; bunlar az sayıda taşıyıcı platform ipliği üzerinde mount/unmount edilerek yürütülür
 🤖 Doğru: görev başına bir sanal iplik, birkaç taşıyıcı üzerinde çoğullanır.

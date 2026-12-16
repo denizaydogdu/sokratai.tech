@@ -209,7 +209,7 @@ Bir kullanıcının id'siyle başka bir asenkron servisten (dönüşü `Mono<Pro
 ## Doğru
 D
 ## Açıklama
-Bir öğeyi **asenkron** bir işleme (başka bir `Mono`/`Flux` döndüren) çevirmek gerektiğinde **`flatMap`** kullanılır. `map(id -> profilServisi.getir(id))` yazsaydınız, `getir` bir `Mono<Profil>` döndürdüğü için sonuç `Mono<Mono<Profil>>` olur: iç içe, kullanılamaz. `flatMap` bu iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar: `Mono<Profil>`. Kural: dönüşüm **senkron** ise `map`, **asenkron (yayıncı döndürüyor)** ise `flatMap`. Sıralamanın korunması gerekiyorsa `concatMap`, eşzamanlılık sınırı gerekiyorsa `flatMap`'in eşzamanlılık parametresi kullanılır.
+Bir öğeyi **asenkron** bir işleme (başka bir `Mono`/`Flux` döndüren) çevirmek gerektiğinde **`flatMap`** kullanılır. `map(id -> profilServisi.getir(id))` yazsaydın, `getir` bir `Mono<Profil>` döndürdüğü için sonuç `Mono<Mono<Profil>>` olur: iç içe, kullanılamaz. `flatMap` bu iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar: `Mono<Profil>`. Kural: dönüşüm **senkron** ise `map`, **asenkron (yayıncı döndürüyor)** ise `flatMap`. Sıralamanın korunması gerekiyorsa `concatMap`, eşzamanlılık sınırı gerekiyorsa `flatMap`'in eşzamanlılık parametresi kullanılır.
 
 # flux-4 | Orta
 ## Soru

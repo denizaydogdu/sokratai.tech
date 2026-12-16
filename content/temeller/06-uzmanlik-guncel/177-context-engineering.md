@@ -15,7 +15,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 ### Temel kavramlar
 
 - **Büyük dil modeli (LLM)**: Metnin devamını olasılığa göre üreten program. Hiçbir şeyi "hatırlamaz"; her çağrıda yalnızca o an kendisine verilen metni görür.
-- **Token (jeton)**: Metnin en küçük işleme parçası; kabaca bir kelime veya kelime parçası. Hem ücret hem de sınır token üzerinden sayılır.
+- **Token**: Metnin en küçük işleme parçası; kabaca bir kelime veya kelime parçası. Hem ücret hem de sınır token üzerinden sayılır.
 - **Bağlam penceresi (context window)**: Modelin tek seferde işleyebileceği toplam token sayısı. Talimat, veri, sohbet geçmişi ve üretilecek cevap hep bu tavanın altına sığmalıdır. Büyük olması (ör. 200K) sınırın kalktığı anlamına gelmez.
 - **Token bütçesi**: Bu sonlu tavanı bölümlere ayırma kararı: sistem talimatı için şu kadar, kullanıcının sorusu için şu kadar, getirilen kanıt için şu kadar, geçmiş/özet için şu kadar.
 - **"Ortada kaybolma" (lost in the middle)**: Uzun bağlamlarda modelin, metnin **başındaki ve sonundaki** bilgiye ortasındakinden daha güvenilir eriştiği, ölçümlerle gösterilmiş davranış.
@@ -73,9 +73,9 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 
 ### Sık karıştırılanlar ve tuzaklar
 
-En sık karıştırılan nokta, bağlam mühendisliğinin istem (prompt) mühendisliğinden farkıdır. İstem mühendisliği "talimatı nasıl yazarım" sorusuyla ilgilenir: rol, biçim, örnekler. Bağlam mühendisliği ise "pencereye ne koyarım, ne kadar koyarım, neyi atarım" sorusuyla. İkisi tamamlayıcıdır; iyi bir talimat, kötü seçilmiş bir bağlamda işe yaramaz.
+En sık karıştırılan nokta, bağlam mühendisliğinin prompt mühendisliğinden farkıdır. Prompt mühendisliği "talimatı nasıl yazarım" sorusuyla ilgilenir: rol, biçim, örnekler. Bağlam mühendisliği ise "pencereye ne koyarım, ne kadar koyarım, neyi atarım" sorusuyla. İkisi tamamlayıcıdır; iyi bir talimat, kötü seçilmiş bir bağlamda işe yaramaz.
 
-İkinci tuzak "ne olur ne olmaz, hepsini koyalım" düşüncesidir. Hepsini koymamak için dört somut sebep var. (1) Her jeton maliyet ve gecikme demektir. (2) İlgisiz metin dikkati seyreltir ve doğru bilgiyi gölgeler. (3) Uzun bağlamın **ortasındaki** bilgi fark edilmeyebilir. (4) Çelişen içerik modeli yanıltır. Model bu durumda hata da vermez; kalite **sessizce** düşer, ki bu daha tehlikelidir.
+İkinci tuzak "ne olur ne olmaz, hepsini koyalım" düşüncesidir. Hepsini koymamak için dört somut sebep var. (1) Her token maliyet ve gecikme demektir. (2) İlgisiz metin dikkati seyreltir ve doğru bilgiyi gölgeler. (3) Uzun bağlamın **ortasındaki** bilgi fark edilmeyebilir. (4) Çelişen içerik modeli yanıltır. Model bu durumda hata da vermez; kalite **sessizce** düşer, ki bu daha tehlikelidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ortada kaybolma: bağlamın baş ve sonundaki bilgiye orta bölümden daha güvenilir erişilir">

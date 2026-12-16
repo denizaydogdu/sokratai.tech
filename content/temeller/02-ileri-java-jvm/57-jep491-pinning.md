@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Lokanta benzetmesine dönelim: sanal ipliğin bütün marifeti, beklemeye geçtiğinde garsonu (taşıyıcıyı) serbest bırakmasıydı. Peki garson masaya **kelepçelenirse** ne olur? Müşteri beklerken garson da orada çakılı kalır. Elinizde yalnız birkaç garson olduğundan, birkaç kelepçe bütün lokantayı kilitler. İşte **pinning (sabitlenme)** budur; hangi durumlarda oluştuğunu bilmek, sanal iplik kullanan her ekibin işidir.
+Lokanta benzetmesine dönelim: sanal ipliğin bütün marifeti, beklemeye geçtiğinde garsonu (taşıyıcıyı) serbest bırakmasıydı. Peki garson masaya **kelepçelenirse** ne olur? Müşteri beklerken garson da orada çakılı kalır. Elinde yalnız birkaç garson olduğundan, birkaç kelepçe bütün lokantayı kilitler. İşte **pinning (sabitlenme)** budur; hangi durumlarda oluştuğunu bilmek, sanal iplik kullanan her ekibin işidir.
 
 ### Temel kavramlar
 
@@ -65,7 +65,7 @@ Pinning'in neden bu kadar tehlikeli olduğu taşıyıcı sayısının azlığın
 </svg>
 ```
 
-Peki pinning'i pratikte nasıl yakalarsınız? Salt CPU grafiğine bakmak yanıltıcıdır: pinlenmiş iplikler beklerken CPU %100 olmayabilir; asıl sorun taşıyıcıların tükenmesidir. Tek seferlik bir `jstack` dökümü de pinlenen yolu güvenilir biçimde göstermez. Doğru araç **JDK Flight Recorder (JFR)** olay akışıdır: yük altında kayıt açılır ve `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği andaki **çağrı yığınını (stack trace)** kaydeder; böylece pinleyen native/FFM çağrısını doğrudan görürsünüz. Eski JDK'lerdeki `-Djdk.tracePinnedThreads=full` bayrağı yerine bugün bu JFR olayı tercih edilir. `-Xmx` gibi bellek ayarlarını büyütmek hiçbir işe yaramaz; bu bir eşzamanlılık sorunudur, bellek sorunu değil.
+Peki pinning'i pratikte nasıl yakalarsın? Salt CPU grafiğine bakmak yanıltıcıdır: pinlenmiş iplikler beklerken CPU %100 olmayabilir; asıl sorun taşıyıcıların tükenmesidir. Tek seferlik bir `jstack` dökümü de pinlenen yolu güvenilir biçimde göstermez. Doğru araç **JDK Flight Recorder (JFR)** olay akışıdır: yük altında kayıt açılır ve `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği andaki **çağrı yığınını (stack trace)** kaydeder; böylece pinleyen native/FFM çağrısını doğrudan görürsün. Eski JDK'lerdeki `-Djdk.tracePinnedThreads=full` bayrağı yerine bugün bu JFR olayı tercih edilir. `-Xmx` gibi bellek ayarlarını büyütmek hiçbir işe yaramaz; bu bir eşzamanlılık sorunudur, bellek sorunu değil.
 
 ```svg
 <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinning teşhisi: JFR kaydı jdk.VirtualThreadPinned olayını yakalar, çağrı yığını pinleyen native veya FFM çağrısını gösterir">
@@ -161,7 +161,7 @@ JEP 491 `synchronized` pinlemesini çözse de pinning tamamen bitmedi: **native/
 
 # pin-4 | İleri
 ## Soru
-Uygulamanızda pinning olup olmadığını nasıl teşhis edersiniz?
+Uygulamanda pinning olup olmadığını nasıl teşhis edersin?
 ## A
 Yalnız CPU kullanımına bakmak yeterlidir; pinning her zaman %100 CPU demektir
 🤖 Pinning mutlaka CPU'yu doldurmaz; çoğu zaman iplikler beklerken taşıyıcılar tükenir.
@@ -177,7 +177,7 @@ Yalnız `jstack` ile tek seferlik bir iplik dökümü almak; pinning orada net g
 ## Doğru
 B
 ## Açıklama
-Pinning'in doğru teşhisi **JDK Flight Recorder (JFR)** üzerindendir: `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği yerdeki çağrı yığınını (stack trace) yakalar; böylece hangi `synchronized`/native/FFM çağrısının pinlediğini görürsünüz. (Eski JDK'lerde `-Djdk.tracePinnedThreads=full` bayrağı da vardı ama artık JFR olayı tercih edilir.) Salt CPU kullanımı (A) yanıltıcıdır çünkü pinlenmiş iplikler beklerken CPU %100 olmayabilir; sorun taşıyıcıların tükenmesidir. Yığın boyutunu artırmak (C) bir eşzamanlılık sorununu çözmez. Tek seferlik `jstack` (D) pinlenen yolu güvenilir yakalamaz; sürekli JFR kaydı gerekir.
+Pinning'in doğru teşhisi **JDK Flight Recorder (JFR)** üzerindendir: `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği yerdeki çağrı yığınını (stack trace) yakalar; böylece hangi `synchronized`/native/FFM çağrısının pinlediğini görürsün. (Eski JDK'lerde `-Djdk.tracePinnedThreads=full` bayrağı da vardı ama artık JFR olayı tercih edilir.) Salt CPU kullanımı (A) yanıltıcıdır çünkü pinlenmiş iplikler beklerken CPU %100 olmayabilir; sorun taşıyıcıların tükenmesidir. Yığın boyutunu artırmak (C) bir eşzamanlılık sorununu çözmez. Tek seferlik `jstack` (D) pinlenen yolu güvenilir yakalamaz; sürekli JFR kaydı gerekir.
 
 # pin-5 | Uzman
 ## Soru

@@ -183,7 +183,7 @@ JVM'deki bellek sızıntılarını heap analiziyle tespit eder
 ## Doğru
 A
 ## Açıklama
-**`MockMvc`**, Spring MVC controller'larını **gerçek bir sunucu (Tomcat) başlatmadan** test etmeyi sağlar. Servlet yığınını bellek içinde simüle eder; isteği (`get`, `post`, başlıklar, gövde) verirsin ve yanıtı akıcı bir API ile doğrularsınız:
+**`MockMvc`**, Spring MVC controller'larını **gerçek bir sunucu (Tomcat) başlatmadan** test etmeyi sağlar. Servlet yığınını bellek içinde simüle eder; isteği (`get`, `post`, başlıklar, gövde) verirsin ve yanıtı akıcı bir API ile doğrularsın:
 
 ```java
 mockMvc.perform(get("/kullanicilar/1"))

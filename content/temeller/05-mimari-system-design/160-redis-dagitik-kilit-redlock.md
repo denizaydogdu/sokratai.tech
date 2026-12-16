@@ -112,9 +112,9 @@ Eleştirinin özü şudur: Redlock, kilit süresinin anlamlı olması için sist
 </svg>
 ```
 
-**5) Kilit jetonu (fencing token).** Kleppmann'ın çözümü şudur: kilit her verildiğinde **sürekli artan** bir sayı üret. Redis'te bunu `INCR`, ZooKeeper'da `zxid` sağlar. İstemci korunan kaynağa yazarken bu jetonu da taşır. **Kaynak** (veritabanı, dosya deposu) ise yalnız o ana kadar gördüğü **en yüksek** jetondan büyük olan yazmayı kabul eder. Böylece gecikmiş eski sahibin düşük jetonlu yazması **reddedilir**. Kritik ayrıntı: bu korumayı kilit değil, **kaynağın kendisi** uygular.
+**5) Kilit token'ı (fencing token).** Kleppmann'ın çözümü şudur: kilit her verildiğinde **sürekli artan** bir sayı üret. Redis'te bunu `INCR`, ZooKeeper'da `zxid` sağlar. İstemci korunan kaynağa yazarken bu token'ı da taşır. **Kaynak** (veritabanı, dosya deposu) ise yalnız o ana kadar gördüğü **en yüksek** token'dan büyük olan yazmayı kabul eder. Böylece gecikmiş eski sahibin düşük token'lı yazması **reddedilir**. Kritik ayrıntı: bu korumayı kilit değil, **kaynağın kendisi** uygular.
 
-> **[TUZAK]** Redis kilidi tek başına bir **verimlilik (efficiency)** aracıdır: "aynı pahalı işi iki kez yapmayalım" der. Nadir bir çift çalışma zararsızsa bu yeter. Ama **doğruluk (correctness)** için, yani "aynı kaynağa iki yazar asla dokunmasın" garantisi için Redis kilidi **yetmez**. Orada **çit jetonu** şarttır.
+> **[TUZAK]** Redis kilidi tek başına bir **verimlilik (efficiency)** aracıdır: "aynı pahalı işi iki kez yapmayalım" der. Nadir bir çift çalışma zararsızsa bu yeter. Ama **doğruluk (correctness)** için, yani "aynı kaynağa iki yazar asla dokunmasın" garantisi için Redis kilidi **yetmez**. Orada **çit token'ı** şarttır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Redis kilidi efficiency sağlar correctness için fencing token gerekir">
@@ -141,11 +141,11 @@ Eleştirinin özü şudur: Redlock, kilit süresinin anlamlı olması için sist
 - **Neden düz `DEL` değil?** TTL dolmuşsa başkasının kilidini silersin; sahiplik doğrulanmalı.
 - **Neden Lua?** `GET` ile `DEL` arasını tek bölünmez adıma çevirmek için. Ağ tasarrufu yalnız yan faydadır.
 - **Kleppmann'ın itirazı ne?** Zamanlama varsayımları (çöp toplama duraklaması, saat kayması) doğruluk garantisini bozar.
-- **Doğruluk için ne eklenir?** Kilit jetonu (fencing token). Kaynak yalnız gördüğü en yüksek jetondan büyük olanı kabul eder.
+- **Doğruluk için ne eklenir?** Kilit token'ı (fencing token). Kaynak yalnız gördüğü en yüksek token'dan büyük olanı kabul eder.
 
 ### Tek cümlede
 
-Redis kilidi doğru kurulduğunda işin iki kez yapılmasını büyük ölçüde önler: `SET NX PX` ile alırsın, Lua ile sahipliği doğrulayıp bırakırsın. Ama "asla iki yazar" garantisi istiyorsan kilide güvenemezsin; kaynağın uyguladığı çit jetonuna güvenmelisin.
+Redis kilidi doğru kurulduğunda işin iki kez yapılmasını büyük ölçüde önler: `SET NX PX` ile alırsın, Lua ile sahipliği doğrulayıp bırakırsın. Ama "asla iki yazar" garantisi istiyorsan kilide güvenemezsin; kaynağın uyguladığı çit token'ına güvenmelisin.
 
 # rlock-1 | Temel
 ## Soru

@@ -272,13 +272,13 @@ Bu bölüm bilgi değil yaklaşım anlatır; ama yeni bir platforma geçişin na
 
 Durum şudur: ekibin buluta geçiyor ya da katıldığın proje bulutta çalışıyor, ama sen yönetilen bir bulutta çalışmadın. Kubernetes kurdun, konteyner yazdın, yatay ölçekledin ve sır yönettin; yalnız faturası gelen bir bulut hesabın hiç olmadı.
 
-**Uydurmak yasaktır.** Sebebi ahlaki olduğu kadar pratiktir: tek bir alt soru gerçeği ortaya çıkarır. "Hangi bölgede çalışıyordunuz?" ya da "IAM politikasını kim yazıyordu?" gibi bir soru yeter. Üstelik ekip işi senin söylediğine göre planlar. Yakalandığın anda yalnız o konudaki değil, söylediğin her şeydeki güvenilirliğini kaybedersin.
+**Uydurmak yasaktır.** Sebebi ahlaki olduğu kadar pratiktir: tek bir alt soru gerçeği ortaya çıkarır. "Hangi bölgede çalışıyordun?" ya da "IAM politikasını kim yazıyordu?" gibi bir soru yeter. Üstelik ekip işi senin söylediğine göre planlar. Yakalandığın anda yalnız o konudaki değil, söylediğin her şeydeki güvenilirliğini kaybedersin.
 
 Doğru yapı üç adımlıdır.
 
 **Adım bir: sınırı net söyle.** Örneğin: "Yönetilen bir bulut sağlayıcısında üretim iş yükü işletmedim." Tek cümle kurarsın; özür de savunma da gerekmez. Bu açıklık sana güvenilirlik kazandırır.
 
-**Adım iki: taşınan deneyimi bağla.** Burada somut olman gerekir. Önce yeri söyle: kendi kurduğunuz Kubernetes kümesinde servisleri işlettiniz. Sonra işi bağla: konteyner imajı üretmek, sağlık kontrolü ve zarif kapanış, yatay ölçekleme, yapılandırmayı dışarıdan vermek ve sırları kasada tutmak. Bu işlerin hepsi bulutta da aynı adla ve aynı mantıkla vardır.
+**Adım iki: taşınan deneyimi bağla.** Burada somut olman gerekir. Önce yeri söyle: kendi kurduğun Kubernetes kümesinde servisleri işlettin. Sonra işi bağla: konteyner imajı üretmek, sağlık kontrolü ve zarif kapanış, yatay ölçekleme, yapılandırmayı dışarıdan vermek ve sırları kasada tutmak. Bu işlerin hepsi bulutta da aynı adla ve aynı mantıkla vardır.
 
 **Adım üç: farkın nerede olduğunu bildiğini göster.** Ezber ile gerçek kavrayış arasındaki fark bu adımda görünür. Eksik kısmı kendin adlandır: sağlayıcıya özgü kimlik modeli, yönetilen servis seçimi ve maliyet yönetimi. Sonra somut bir örnek ver. Bulutta anahtar gömmek yerine rol tabanlı iş yükü kimliği kullanılır. Kavramı bildiğini, ama o sağlayıcının arayüzünü kullanmadığını söyle.
 
@@ -408,7 +408,7 @@ Yatay ölçeklemenin tek ön şartı vardır: **kopyalar birbirinin yerine geçe
 
 # bulut-6 | Uzman
 ## Soru
-Şirketin yeni bir proje için OpenShift'e geçiyor. Sen kendi kurduğunuz Kubernetes kümesinde iki yıl servis işlettin; OpenShift'e hiç dokunmadın. Geçişi planlayan teknik lider "OpenShift deneyimin var mı?" diye soruyor. En iyi cevap hangisidir?
+Şirketin yeni bir proje için OpenShift'e geçiyor. Sen kendi kurduğun Kubernetes kümesinde iki yıl servis işlettin; OpenShift'e hiç dokunmadın. Geçişi planlayan teknik lider "OpenShift deneyimin var mı?" diye soruyor. En iyi cevap hangisidir?
 ## A
 "Evet, OpenShift kullandım" deyip Kubernetes deneyimini OpenShift adıyla anlatmak; kavramlar aynı olduğu için fark edilmez
 🤖 tek alt soruda çöker; Route veya SCC sorulunca cevap yoktur ve güven biter.

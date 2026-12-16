@@ -161,7 +161,7 @@ A
 
 # native-4 | Orta
 ## Soru
-Jackson'la serileştirdiğiniz bir DTO, native image'de `ClassNotFoundException`/yansıma hatasıyla patlıyor. En yerinde çözüm hangisidir?
+Jackson'la serileştirdiğin bir DTO, native image'de `ClassNotFoundException`/yansıma hatasıyla patlıyor. En yerinde çözüm hangisidir?
 ## A
 DTO'yu `static` bir iç sınıf (inner class) hâline getirmek
 🤖 Görünürlük değişikliği reachability metadata'yı üretmez; sorun yansıma bilgisinin eksikliğidir.

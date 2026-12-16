@@ -88,7 +88,7 @@ Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez
 
 ### Sık karıştırılanlar ve tuzaklar
 
-**"Parça boyutunu nasıl seçersin?"** Bu bir **ödünleşimdir (trade-off)**. Çok büyük parça birden çok konuyu karıştırır; gürültü getirir ve boşuna jeton harcatır. Çok küçük parça ise cümleyi bağlamından koparır ve anlamı kaybettirir. En iyi boyut, alana ve sorgu tipine göre ölçülerek bulunur.
+**"Parça boyutunu nasıl seçersin?"** Bu bir **ödünleşimdir (trade-off)**. Çok büyük parça birden çok konuyu karıştırır; gürültü getirir ve boşuna token harcatır. Çok küçük parça ise cümleyi bağlamından koparır ve anlamı kaybettirir. En iyi boyut, alana ve sorgu tipine göre ölçülerek bulunur.
 
 **"Neden hem BM25 hem vektör?"** İkisi **farklı hataları** yakalar. BM25 nadir terimi, tam kod/ürün/hata adını iyi bulur ama eş anlamı kaçırır. Vektör araması eş anlamı ve niyeti yakalar ama nadir terimde zayıflayabilir. Birleşim, her birinin kör noktasını kapatır ve **bulma oranını (recall: gerçekten ilgili belgelerin yüzde kaçını yakaladığın)** yükseltir.
 

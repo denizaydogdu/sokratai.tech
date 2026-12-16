@@ -232,7 +232,7 @@ JDBC'de bir `Connection`'ın varsayılan `autocommit` davranışı nedir ve bunu
 `autocommit=true`; her SQL ifadesi çalışır çalışmaz kendi başına commit edilir, kalıcı olur
 🤖 Doğru: varsayılanda her ifade ayrı bir transaction gibi anında kalıcı olur.
 ## B
-`autocommit=false`; hiçbir ifade siz `commit()` demeden kalıcı olmaz
+`autocommit=false`; hiçbir ifade sen `commit()` demeden kalıcı olmaz
 🤖 Varsayılan `true`'dur; `false` davranışını elle etkinleştirirsin.
 ## C
 Autocommit diye bir kavram JDBC'de yoktur

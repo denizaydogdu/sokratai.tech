@@ -25,7 +25,7 @@ Bir konser alanının kapısını düşün. Görevli önce kimliğine bakar: "Se
 
 ### Nasıl çalışır?
 
-Spring Security servlet konteynerine tek bir filtre (`DelegatingFilterProxy`) olarak kaydolur; arkasında `FilterChainProxy`, `SecurityFilterChain` içindeki sıralı filtreleri çalıştırır. Her filtre tek bir sorumluluk taşır: `UsernamePasswordAuthenticationFilter` form-login kimliğini çıkarır, `CsrfFilter` CSRF jetonunu (token) doğrular, `AuthorizationFilter` erişim kararını verir. İstek ancak bu zinciri geçerse controller'a ulaşır.
+Spring Security servlet konteynerine tek bir filtre (`DelegatingFilterProxy`) olarak kaydolur; arkasında `FilterChainProxy`, `SecurityFilterChain` içindeki sıralı filtreleri çalıştırır. Her filtre tek bir sorumluluk taşır: `UsernamePasswordAuthenticationFilter` form-login kimliğini çıkarır, `CsrfFilter` CSRF token'ını doğrular, `AuthorizationFilter` erişim kararını verir. İstek ancak bu zinciri geçerse controller'a ulaşır.
 
 Yani güvenlik ne controller metotlarının içine derleme zamanında enjekte edilir, ne veritabanı trigger'ıyla uygulanır, ne de istek başına ayrı bir JVM süreci açılır. Hepsi aynı süreçte, servlet filtre zincirinde olur.
 

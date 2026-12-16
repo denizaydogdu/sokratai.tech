@@ -18,7 +18,7 @@ Bir sistemden iki tür şey istenir. Birincisi **ne yaptığıdır**: "kullanıc
 
 - **Mimari nitelik:** üç öbekte toplanır. **Operasyonel** öbek çalışma zamanı davranışıdır: erişilebilirlik (availability), performans, ölçeklenebilirlik, kurtarılabilirlik. **Yapısal** öbek kodun iç yapısı ve evrimidir: modülerlik, test edilebilirlik, dağıtılabilirlik, bakım kolaylığı. **Kesişen (cross-cutting)** öbek ise sistemin her yerini keser: güvenlik, gizlilik, erişilebilirlik (accessibility).
 - **7±2 kuralı:** bir sistem için açıkça hedeflenen nitelik sayısı bir avuçtan fazla olamaz; "hepsi kritik" demek pratikte "hiçbiri öncelikli değil" demektir.
-- **Trade-off (ödünleşme):** bir niteliği güçlendiren kararın başka bir nitelikten ödün vermesi.
+- **Trade-off (ödünleşim):** bir niteliği güçlendiren kararın başka bir nitelikten ödün vermesi.
 - **ADR (Architecture Decision Record):** Michael Nygard'ın önerdiği, sürüm kontrolünde kodun yanında duran kısa belge. Bölümleri: **Başlık**, **Durum** (proposed → accepted → superseded/deprecated), **Bağlam**, **Karar**, **Sonuçlar**.
 - **Fitness function:** bir mimari niteliği ya da kuralı **otomatik ve sürekli** ölçen, ihlalinde derlemeyi kıran nesnel test.
 - **Connascence (birlikte doğma):** iki kod öğesinin **birlikte değişmek zorunda olma** derecesini ölçen bir bağlılık (coupling) ölçüsüdür. Statik türleri vardır: name, type, meaning, position, algorithm. Bir de daha güçlü olan dinamik türleri vardır: execution/timing, value, identity.
@@ -46,7 +46,7 @@ Bir sistemden iki tür şey istenir. Birincisi **ne yaptığıdır**: "kullanıc
 
 ### Nasıl çalışır?
 
-Nitelikler birbiriyle **çatışır**. Yüksek performans genellikle basitlikten ve maliyetten ödün ister. Güçlü tutarlılık erişilebilirlikten ödün ister (CAP). Sıkı güvenlik kullanım kolaylığından ödün ister. Bu yüzden mimarlık "en iyi"yi değil, öncelikli nitelikler için **en az kötü ödünleşmeyi** aramaktır.
+Nitelikler birbiriyle **çatışır**. Yüksek performans genellikle basitlikten ve maliyetten ödün ister. Güçlü tutarlılık erişilebilirlikten ödün ister (CAP). Sıkı güvenlik kullanım kolaylığından ödün ister. Bu yüzden mimarlık "en iyi"yi değil, öncelikli nitelikler için **en az kötü ödünleşimi** aramaktır.
 
 Doğru yöntem iki adımlıdır. Önce paydaşlarla somut senaryolar üzerinden konuşup küçük ve **açıkça sıralanmış** bir nitelik çekirdeği belirlersin. Sonra her kararın hangi niteliği güçlendirip hangisini zayıflattığını görünür kılarsın.
 
@@ -114,7 +114,7 @@ ADR'ler **eklemeli bir defterdir**: bir ADR **accepted** olduktan sonra metni de
 
 ### Tek cümlede
 
-Mimari nitelikler birbiriyle çatıştığı için önceliklendirilmeleri zorunludur. Seçilen ödünleşmenin gerekçesi ADR'lerde saklanır; bu kayıtlar değiştirilmez, gerektiğinde superseded edilip üstüne yenisi yazılır. Kararın zamanla aşınmaması ise fitness function'larla otomatik olarak korunur.
+Mimari nitelikler birbiriyle çatıştığı için önceliklendirilmeleri zorunludur. Seçilen ödünleşimin gerekçesi ADR'lerde saklanır; bu kayıtlar değiştirilmez, gerektiğinde superseded edilip üstüne yenisi yazılır. Kararın zamanla aşınmaması ise fitness function'larla otomatik olarak korunur.
 
 # nfr-1 | İleri
 ## Soru
@@ -146,7 +146,7 @@ Sorun yok; yetkin bir mimar bütün nitelikleri aynı anda maksimize edebilir
 Yalnızca erişilebilirlik eksik; onu da listeye eklerse iddia eksiksiz hale gelir
 🤖 Sorun eksik nitelik değil; hepsini birden maksimize etme varsayımının kendisi.
 ## C
-Nitelikler çatışır; mimari maksimizasyon değil en az kötü ödünleşmeyi arar
+Nitelikler çatışır; mimari maksimizasyon değil en az kötü ödünleşimi arar
 🤖 Doğru: mimari maksimizasyon değil, önceliklere göre trade-off dengesidir.
 ## D
 Sorun ölçülebilir hedef verilmemesi; her niteliğe sayısal eşik yazılırsa hepsi sağlanır
@@ -154,7 +154,7 @@ Sorun ölçülebilir hedef verilmemesi; her niteliğe sayısal eşik yazılırsa
 ## Doğru
 C
 ## Açıklama
-Mimarinin temel gerçeği, niteliklerin **çatışmasıdır**: yüksek performans genellikle basitlikten ve maliyetten ödün ister; güçlü tutarlılık erişilebilirlikten (CAP); sıkı güvenlik kullanım kolaylığı ve performanstan. Bu yüzden "hepsini maksimize et" **imkansız** bir hedeftir; her mimari karar bazı nitelikleri güçlendirirken başkalarını zayıflatır. İyi mimarlık "en iyi"yi değil, sistemin **öncelikli** nitelikleri için **en az kötü ödünleşmeyi** seçmektir. Bu da niteliklerin **açıkça önceliklendirilmesini** gerektirir (7±2 kuralı); "hepsi eşit önemli" demek pratikte "hiçbiri öncelikli değil" demektir ve bir çatışma çıktığında neyin feda edileceğine karar vermeyi imkansız kılar. Sayısal eşik yazmak (D) hedefi ölçülebilir yapar ama çatışmayı ortadan kaldırmaz.
+Mimarinin temel gerçeği, niteliklerin **çatışmasıdır**: yüksek performans genellikle basitlikten ve maliyetten ödün ister; güçlü tutarlılık erişilebilirlikten (CAP); sıkı güvenlik kullanım kolaylığı ve performanstan. Bu yüzden "hepsini maksimize et" **imkansız** bir hedeftir; her mimari karar bazı nitelikleri güçlendirirken başkalarını zayıflatır. İyi mimarlık "en iyi"yi değil, sistemin **öncelikli** nitelikleri için **en az kötü ödünleşimi** seçmektir. Bu da niteliklerin **açıkça önceliklendirilmesini** gerektirir (7±2 kuralı); "hepsi eşit önemli" demek pratikte "hiçbiri öncelikli değil" demektir ve bir çatışma çıktığında neyin feda edileceğine karar vermeyi imkansız kılar. Sayısal eşik yazmak (D) hedefi ölçülebilir yapar ama çatışmayı ortadan kaldırmaz.
 
 # nfr-3 | İleri
 ## Soru

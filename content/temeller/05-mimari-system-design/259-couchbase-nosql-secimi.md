@@ -141,7 +141,7 @@ Bunlara **XDCR** eklenir: veri merkezleri arasında sürekli kopyalama sağlar. 
 
 ### Ne zaman hangisi? Karar matrisi
 
-Bu bölüm konunun kalbidir. Bir tasarım toplantısında genelde "Couchbase mi MongoDB mi?" diye sorulur, ama doğru cevap bir ürün adı değildir. Doğru cevap, erişim desenini tarif etmektir.
+Bu bölüm konunun kalbidir. Bir tasarım toplantısında genelde "Couchbase mi MongoDB mi?" diye sorulur, ama doğru cevap bir ürün adı değildir. Doğru yanıt, erişim desenini tarif etmektir.
 
 **İlişkisel (Oracle, MSSQL).** Çok tablolu birleştirme var ve önceden bilinmeyen sorgular geliyor. Para ve muhasebe kuralları katı, işlem (transaction) ile ACID garantisi şart; cevap ilişkiseldir (`227`).
 

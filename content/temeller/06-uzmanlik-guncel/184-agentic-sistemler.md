@@ -47,7 +47,7 @@ Bir **LLM** (Large Language Model: büyük dil modeli) tek başına yalnızca me
 
 Döngü yapısı gereği kendi kendine durmaz. Model aynı aramayı biraz farklı argümanlarla defalarca deneyip sonuç alamadan dönebilir. Her tur bir model çağrısı daha ve bir araç **gecikmesi (latency)** daha demektir. Üstelik bağlam her turda büyüdüğü için maliyet tur sayısından daha hızlı artar.
 
-Bu yüzden durma güvenceleri **mimari zorunluluktur**. Üç tanesi şart: en fazla kaç adım atılacağı, en fazla kaç **jeton (token: metnin model için sayılan birimi)** ve kaç para harcanacağı, bir de aynı ya da benzer çağrının tekrarını yakalayan **döngü tespiti**. Sınır aşılınca ajan durdurulur veya işi insana devreder.
+Bu yüzden durma güvenceleri **mimari zorunluluktur**. Üç tanesi şart: en fazla kaç adım atılacağı, en fazla kaç **token (metnin model için sayılan birimi)** ve kaç para harcanacağı, bir de aynı ya da benzer çağrının tekrarını yakalayan **döngü tespiti**. Sınır aşılınca ajan durdurulur veya işi insana devreder.
 
 Araç hataları (API 500, timeout) ajan yaşamının normal parçasıdır. Sağlam desen, hatayı **yapılandırılmış bir gözlem** olarak bağlama geri vermektir (hangi araç, hangi argüman, hangi hata); böylece model yeniden denesin, alternatif araca geçsin veya insana devretsin. Hatayı yutup "başarılı" gibi devam etmek ajanı yanlış duruma sokar; ilk hatada çökmek ise geçici sorunlarda dayanıklılığı yok eder.
 
@@ -80,7 +80,7 @@ Yeniden deneme ise doğrudan **idempotency** sorununu doğurur. Ağ zaman aşım
 
 Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, dışarıya e-posta) son savunma hattı **insan onayıdır**: ajan eylemi ve gerekçesini önerir, insan onaylamadan uygulanmaz. Bu kapı iki tehlikeye karşı birden çalışır: modelin kendi hatasına ve bir **istem enjeksiyonuna (prompt injection: okunan bir metnin içine gizlenmiş, modeli kandıran komut)**. İkincisinde ajan, dışarıdan gelen bir belgedeki gizli talimatı kendi görevi sanıp kötü yöne sürüklenir.
 
-Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu-ajan mimarisinde bir yönetici (orchestrator) alt-ajanlara görev dağıtır. Gerçekten ayrıştırılabilir, paralel işlerde güçlüdür. Bedeli ağırdır: koordinasyon karmaşıklığı, her ajanın ek model çağrılarından gelen jeton ve para artışı, birbirini bekleyen adımlardan doğan gecikme, bir de genişleyen hata yüzeyi. Basit veya iyi tanımlı bir işte tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir.
+Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu-ajan mimarisinde bir yönetici (orchestrator) alt-ajanlara görev dağıtır. Gerçekten ayrıştırılabilir, paralel işlerde güçlüdür. Bedeli ağırdır: koordinasyon karmaşıklığı, her ajanın ek model çağrılarından gelen token ve para artışı, birbirini bekleyen adımlardan doğan gecikme, bir de genişleyen hata yüzeyi. Basit veya iyi tanımlı bir işte tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir.
 
 ```svg
 <svg viewBox="0 0 640 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek ajan basit ve ucuz, çok-ajan güçlü ama koordinasyon maliyet latency yükü getirir">

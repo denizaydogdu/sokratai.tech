@@ -18,7 +18,7 @@ Büyük bir iş merkezini düşün: içeride yüzlerce ofis var. Ziyaretçilerin
 - **İstemci (client)**: servisi kullanan taraf: tarayıcı, mobil uygulama, başka bir sistem.
 - **İstek/yanıt**: istemcinin gönderdiği çağrı ve servisin döndürdüğü sonuç.
 - **Kimlik doğrulama (authentication)**: "sen kimsin?" sorusunun cevaplanması. **Yetkilendirme (authorization)**: "bunu yapmaya hakkın var mı?".
-- **JWT (jeton/token)**: kullanıcı kimliğini taşıyan, imzalı ve doğrulanabilir küçük veri paketi.
+- **JWT (token)**: kullanıcı kimliğini taşıyan, imzalı ve doğrulanabilir küçük veri paketi.
 - **Hız sınırlama (rate limiting)**: bir istemcinin belirli sürede atabileceği istek sayısını sınırlamak.
 - **TLS sonlandırma**: şifreli bağlantının açıldığı nokta; sonrasında iç ağda düz veya yeniden şifreli devam eder.
 - **Çapraz kesen işler (cross-cutting concerns)**: her serviste tekrar edecek ortak işler (kimlik, kota, log, izleme).
@@ -34,7 +34,7 @@ Büyük bir iş merkezini düşün: içeride yüzlerce ofis var. Ziyaretçilerin
 **API Gateway**, istemci ile iç servisler arasındaki **tek giriş kapısıdır** (single entry point). Tipik sorumlulukları şunlardır:
 
 - **Yönlendirme (routing)**: isteği doğru servise iletir. İstemci iç yerleşimi bilmek zorunda kalmaz.
-- **Kimlik doğrulama ve yetkilendirme**: jeton doğrulamayı kenarda, tek yerde toplar.
+- **Kimlik doğrulama ve yetkilendirme**: token doğrulamayı kenarda, tek yerde toplar.
 - **Hız sınırlama (rate limiting) ve kota**: bir istemcinin belirli sürede atabileceği istek sayısını kısıtlar.
 - **Diğer çapraz kesen işler**: TLS sonlandırma, loglama, dağıtık izleme başlığı ekleme, sıkıştırma, önbellek, protokol çevirisi (dışa REST, içeri gRPC) ve sınırlı istek toplama.
 
@@ -137,7 +137,7 @@ Bu yaklaşımın kod tekrarını azalttığı görüntüsü yanıltıcıdır. So
 
 Son olarak güvenlik. Kimlik gateway'de doğrulansa bile, iç servislerin bunu tamamen görmezden gelmesi risklidir. Buna "sert kabuk, yumuşak çekirdek" modeli denir ve üç durumda çöker. Birincisi: bir saldırgan iç ağa sızıp yanlamasına ilerler. Buna **lateral movement (yanal hareket)** denir; saldırgan ilk girdiği makineden diğerlerine atlar. İkincisi: bir yol yanlış yapılandırılır. Üçüncüsü: bir çağrı gateway'i hiç uğramadan atlar.
 
-Doğrusu **katmanlı savunma (defense in depth)** ve **sıfır güven (zero trust)** ilkesidir. Gateway kimliği doğrular ve isteğe **iletilen bir jeton** ekler. İç servisler bu jetonu **kendileri de doğrular** ve yetki kararını kendileri verir. Servis-servis düzeyinde **mTLS**, çağıranın kimliğini kriptografik olarak garanti eder. Yalnız ağ seviyesinde izolasyon (özel ağ, güvenlik duvarı) yeterli değildir. Tekrar doğrulama, jetonun kötüye kullanım riskini artırmaz; imza ve süre kontrolü sayesinde tam tersine azaltır.
+Doğrusu **katmanlı savunma (defense in depth)** ve **sıfır güven (zero trust)** ilkesidir. Gateway kimliği doğrular ve isteğe **iletilen bir token** ekler. İç servisler bu token'ı **kendileri de doğrular** ve yetki kararını kendileri verir. Servis-servis düzeyinde **mTLS**, çağıranın kimliğini kriptografik olarak garanti eder. Yalnız ağ seviyesinde izolasyon (özel ağ, güvenlik duvarı) yeterli değildir. Tekrar doğrulama, token'ın kötüye kullanım riskini artırmaz; imza ve süre kontrolü sayesinde tam tersine azaltır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -265,9 +265,9 @@ Kimlik doğrulama (authentication) API Gateway'de merkezîleştirilse bile, iç 
 Ağ seviyesinde izolasyon (özel ağ, güvenlik duvarı) yeterlidir; uygulama doğrulaması gereksizdir
 🤖 Ağ izolasyonu iyi bir katmandır ama tek başına yetmez; içeri sızan trafik yine doğrulanmalıdır.
 ## D
-Servislerde tekrar doğrulama yapmak jetonun yeniden kullanım (replay) riskini artırır
+Servislerde tekrar doğrulama yapmak token'ın yeniden kullanım (replay) riskini artırır
 🤖 Tersine, imza ve geçerlilik süresi kontrolü bu riski azaltır; tekrar doğrulama zafiyet yaratmaz.
 ## Doğru
 B
 ## Açıklama
-Kimliği yalnız gateway'de doğrulayıp iç servisleri **tümüyle güvenilir** saymak, "sert kabuk, yumuşak çekirdek" modelidir ve modern güvenlikte kırılgan kabul edilir. Riskler: iç ağa sızan bir saldırgan (lateral movement), yanlış yapılandırılmış bir yönlendirme veya gateway'i atlayan bir yol, doğrulanmamış isteklerin iç servislere ulaşmasına yol açabilir. Bu yüzden "iç ağ güvenli" varsayımı (A) ve yalnız ağ izolasyonuna güvenmek (C) yetersizdir. **Katmanlı savunma** (defense in depth) ve **sıfır güven** (zero trust) ilkesi der ki: her servis kendisine geleni de doğrulamalı. Pratikte gateway kimliği doğrular ve **iletilen bir kimlik jetonu** (propagated JWT) ekler; iç servisler bu jetonu **kendileri de doğrular** ve yetki kararını verir. Tekrar doğrulama bir zafiyet üretmez (D): imza ve geçerlilik süresi kontrolü replay riskini tam tersine azaltır. Servis-servis düzeyinde **mTLS** (service mesh ile) çağıranın kimliğini kriptografik olarak garanti eder; böylece güvenlik tek kenar katmanına değil çok katmana dağılır.
+Kimliği yalnız gateway'de doğrulayıp iç servisleri **tümüyle güvenilir** saymak, "sert kabuk, yumuşak çekirdek" modelidir ve modern güvenlikte kırılgan kabul edilir. Riskler: iç ağa sızan bir saldırgan (lateral movement), yanlış yapılandırılmış bir yönlendirme veya gateway'i atlayan bir yol, doğrulanmamış isteklerin iç servislere ulaşmasına yol açabilir. Bu yüzden "iç ağ güvenli" varsayımı (A) ve yalnız ağ izolasyonuna güvenmek (C) yetersizdir. **Katmanlı savunma** (defense in depth) ve **sıfır güven** (zero trust) ilkesi der ki: her servis kendisine geleni de doğrulamalı. Pratikte gateway kimliği doğrular ve **iletilen bir kimlik token'ı** (propagated JWT) ekler; iç servisler bu token'ı **kendileri de doğrular** ve yetki kararını verir. Tekrar doğrulama bir zafiyet üretmez (D): imza ve geçerlilik süresi kontrolü replay riskini tam tersine azaltır. Servis-servis düzeyinde **mTLS** (service mesh ile) çağıranın kimliğini kriptografik olarak garanti eder; böylece güvenlik tek kenar katmanına değil çok katmana dağılır.

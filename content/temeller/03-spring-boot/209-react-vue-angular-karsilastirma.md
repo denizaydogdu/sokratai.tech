@@ -118,7 +118,7 @@ document.querySelector("#uyari").hidden = (sayac < 10);  // görünürlüğü el
 </svg>
 ```
 
-**Dördüncü fikir: seçim bir mühendislik kararıdır.** Üç aracın da tipik bir kurumsal uygulamada performansı birbirine yakındır; kıyaslama testleri kararı belirlemez. Belirleyen şey **ekiptir**. Sorulacak sorular şunlardır: Kaç kişisiniz ve kadro ne sıklıkla değişiyor? Kurumda tek bir standart dayatmanız gerekiyor mu? Şehrinizde hangi aday havuzu daha büyük? Elinizdeki bileşen kütüphanesi ve tasarım sistemi hangisiyle uyumlu? Ekip dik bir öğrenme eğrisini kaldırabilir mi? "Kararı benim yerime araç versin" mi diyorsunuz, yoksa "seçim özgürlüğü isterim" mi? Kural tek cümledir: **teknoloji seçimini ekibin bildiği ve sürdürebileceği şey belirler, moda değil.**
+**Dördüncü fikir: seçim bir mühendislik kararıdır.** Üç aracın da tipik bir kurumsal uygulamada performansı birbirine yakındır; kıyaslama testleri kararı belirlemez. Belirleyen şey **ekiptir**. Sorulacak sorular şunlardır: Ekip kaç kişi ve kadro ne sıklıkla değişiyor? Kurumda tek bir standart dayatman gerekiyor mu? Şehrinde hangi aday havuzu daha büyük? Elindeki bileşen kütüphanesi ve tasarım sistemi hangisiyle uyumlu? Ekip dik bir öğrenme eğrisini kaldırabilir mi? "Kararı benim yerime araç versin" mi diyorsun, yoksa "seçim özgürlüğü isterim" mi? Kural tek cümledir: **teknoloji seçimini ekibin bildiği ve sürdürebileceği şey belirler, moda değil.**
 
 ```svg
 <svg viewBox="0 0 660 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="React Vue Angular seçim karar matrisi tablosu">
@@ -156,7 +156,7 @@ document.querySelector("#uyari").hidden = (sayac < 10);  // görünürlüğü el
   <text x="302" y="222" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">düşük</text>
   <text x="438" y="222" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">orta</text>
   <text x="571" y="222" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B67A1A" font-family="system-ui">en yüksek</text>
-  <text x="330" y="256" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Kolon değil satır okunur: hangi ölçüt sizin bağlamınızda ağır basıyor?</text>
+  <text x="330" y="256" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Kolon değil satır okunur: hangi ölçüt senin bağlamında ağır basıyor?</text>
   <text x="330" y="272" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C3247" font-family="system-ui">Seçimi ekibin bildiği ve sürdürebileceği şey belirler, moda değil.</text>
 </svg>
 ```
@@ -277,7 +277,7 @@ Ekibin bildiği ve sürdürebileceği aracı seçmek; ölçüt ekip büyüklüğ
 ## Doğru
 D
 ## Açıklama
-Üç aracın da tipik bir kurumsal uygulamadaki performansı birbirine yakındır; bu yüzden kararı **bağlam ölçütleri** verir: ekip büyüklüğü ve kadro devri, kurumda tek bir standart dayatma ihtiyacı, bölgedeki işe alım havuzu, elinizdeki bileşen kütüphanesi/tasarım sistemiyle uyum, öğrenme eğrisini kaldırma kapasitesi ve "kararı araç versin" mi yoksa "seçim özgürlüğü isterim" mi tercihi. Büyük ve değişken kadrolu kurumsal ekipte Angular'ın kutudan çıkan bütünlüğü tutarlılık kazandırır; küçük ve hızlı bir ekipte Vue'nun yumuşak eğrisi veya React'in geniş ekosistemi öne çıkar. Sürüm notu ve popülerlik (A) mühendislik ölçütü değildir; üç aracı aynı üründe karıştırmak (B) bakım ve işe alım maliyetini artırıp kararı erteler; sentetik kıyaslama (C) ise tek başına belirleyici olamaz. İlke: **teknoloji seçimini ekibin bildiği ve sürdürebileceği şey belirler, moda değil.**
+Üç aracın da tipik bir kurumsal uygulamadaki performansı birbirine yakındır; bu yüzden kararı **bağlam ölçütleri** verir: ekip büyüklüğü ve kadro devri, kurumda tek bir standart dayatma ihtiyacı, bölgedeki işe alım havuzu, elindeki bileşen kütüphanesi/tasarım sistemiyle uyum, öğrenme eğrisini kaldırma kapasitesi ve "kararı araç versin" mi yoksa "seçim özgürlüğü isterim" mi tercihi. Büyük ve değişken kadrolu kurumsal ekipte Angular'ın kutudan çıkan bütünlüğü tutarlılık kazandırır; küçük ve hızlı bir ekipte Vue'nun yumuşak eğrisi veya React'in geniş ekosistemi öne çıkar. Sürüm notu ve popülerlik (A) mühendislik ölçütü değildir; üç aracı aynı üründe karıştırmak (B) bakım ve işe alım maliyetini artırıp kararı erteler; sentetik kıyaslama (C) ise tek başına belirleyici olamaz. İlke: **teknoloji seçimini ekibin bildiği ve sürdürebileceği şey belirler, moda değil.**
 
 # uclu-6 | İleri
 ## Soru

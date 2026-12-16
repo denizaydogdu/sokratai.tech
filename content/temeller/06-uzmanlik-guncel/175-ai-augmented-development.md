@@ -15,7 +15,7 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 ### Temel kavramlar
 
 - **Büyük dil modeli (LLM: Large Language Model)**: Devasa miktarda metinle beslenerek "bu metinden sonra hangi parçanın gelme ihtimali yüksek?" sorusunu cevaplamayı öğrenmiş bir program. Anlamaz, **tahmin eder**; bu yüzden çok emin bir tonla yanlış da yazabilir.
-- **Token (jeton)**: Modelin metni işlerken kullandığı en küçük parça: kabaca bir kelime veya kelime parçası. Modele giden ve modelden gelen her şey token olarak sayılır; ücret ve hız bu sayıdan hesaplanır.
+- **Token**: Modelin metni işlerken kullandığı en küçük parça: kabaca bir kelime veya kelime parçası. Modele giden ve modelden gelen her şey token olarak sayılır; ücret ve hız bu sayıdan hesaplanır.
 - **Prompt (istem)**: Modele verdiğin yazılı talimat ve ona eklediğin bilgi. Bir fonksiyonun girdisi gibidir.
 - **Kod asistanı**: Bir LLM'i editöre/IDE'ye bağlayan araç (Copilot, Cursor, Claude Code gibi). Açık dosyaları ve yazmakta olduğun satırları kendiliğinden prompt'a katar.
 - **Uydurma (hallucination / halüsinasyon)**: Modelin uydurduğu, doğruymuş gibi duran bilgi. Koddaki karşılığı, var olmayan bir kütüphane metodunu çağırmaktır.
@@ -96,7 +96,7 @@ En sık karıştırılan nokta, asistanın faydasının nasıl ölçüleceğidir
 </svg>
 ```
 
-**"Ölçekte ne bozulur?"** Üretim ucuzlayınca darboğaz insan incelemesine kayar. Doğru cevap "incelemeyi kaldıralım" değil, **üretim hızını incelenebilir hacme sınırlamak** ve kapıları (test, statik analiz, güvenlik taraması) otomatikleştirmektir. AI çıktısını, işe yeni başlamış bir geliştiricinin PR'ı gibi ele al: hızlıdır, ama denetlenmesi şarttır.
+**"Ölçekte ne bozulur?"** Üretim ucuzlayınca darboğaz insan incelemesine kayar. Doğru yanıt "incelemeyi kaldıralım" değil, **üretim hızını incelenebilir hacme sınırlamak** ve kapıları (test, statik analiz, güvenlik taraması) otomatikleştirmektir. AI çıktısını, işe yeni başlamış bir geliştiricinin PR'ı gibi ele al: hızlıdır, ama denetlenmesi şarttır.
 
 ### Tek cümlede
 

@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Markete üç kişi gönderdiğinizi düşünün: biri ekmek, biri süt, biri yumurta alacak. Kapıdan çıktıktan sonra onları izleyemiyorsanız, biri kaybolduğunda kimsenin haberi olmaz; ötekiler boşuna alışverişe devam eder ve kimse kimseye "vazgeçtik, dön" diyemez. Klasik iplik kullanımı böyle dağınıktır. Yapısal eşzamanlılık bu üç kişiyi **tek bir gezi** gibi ele alır: hepsi birlikte çıkar, biri başarısız olursa hepsi geri çağrılır ve herkes dönmeden kapı kapanmaz.
+Markete üç kişi gönderdiğini düşün: biri ekmek, biri süt, biri yumurta alacak. Kapıdan çıktıktan sonra onları izleyemiyorsan, biri kaybolduğunda kimsenin haberi olmaz; ötekiler boşuna alışverişe devam eder ve kimse kimseye "vazgeçtik, dön" diyemez. Klasik iplik kullanımı böyle dağınıktır. Yapısal eşzamanlılık bu üç kişiyi **tek bir gezi** gibi ele alır: hepsi birlikte çıkar, biri başarısız olursa hepsi geri çağrılır ve herkes dönmeden kapı kapanmaz.
 
 ### Temel kavramlar
 
@@ -158,7 +158,7 @@ A
 
 # struct-3 | İleri
 ## Soru
-Birden çok kaynaktan aynı veriyi çekip **ilk yanıt vereni** kullanmak istiyorsanız hangi kalıp uygundur?
+Birden çok kaynaktan aynı veriyi çekip **ilk yanıt vereni** kullanmak istiyorsan hangi kalıp uygundur?
 ## A
 `ShutdownOnFailure`: hepsinin başarılı bitmesini bekler, ilk hatada kalanları iptal eder
 🤖 Bu "hepsi gerekli" kalıbıdır; ilk başarıda durmaz, ilk hatada durur.

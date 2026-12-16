@@ -10,7 +10,7 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Bir sipariş servisi düşünün. Bu servis iki iş yapıyor: siparişi kendi veritabanına kaydediyor **ve** "sipariş oluşturuldu" haberini Kafka'ya duyuruyor. Haberi duyuruyor ki stok, fatura ve kargo servisleri harekete geçsin. Yani iki iş var ve bu işler iki ayrı yerde yapılıyor.
+Bir sipariş servisi düşün. Bu servis iki iş yapıyor: siparişi kendi veritabanına kaydediyor **ve** "sipariş oluşturuldu" haberini Kafka'ya duyuruyor. Haberi duyuruyor ki stok, fatura ve kargo servisleri harekete geçsin. Yani iki iş var ve bu işler iki ayrı yerde yapılıyor.
 
 Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya sipariş kaydedilir ama kimse haber almaz, ya da haber gider ama sipariş kaydedilmez. **Transactional outbox** (Türkçesiyle **işlem paketine dahil giden kutusu**), bu "yarım kalma" ihtimalini ortadan kaldıran desenin adıdır.
 
@@ -23,7 +23,7 @@ Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya
 - **Giden kutusu (outbox):** aynı veritabanında duran, gönderilecek olayları tutan sıradan bir tablo.
 - **Aktarıcı (relay):** giden kutusundaki satırları okuyup Kafka'ya yayınlayan ayrı süreç.
 - **En az bir kez (at-least-once):** "kaybetmem, ama bazen aynı mesajı iki kez gönderebilirim" garantisi.
-- **Tekrar edilse de sonucun değişmemesi (idempotentlik):** bir işi bir kez de yapsanız beş kez de yapsanız sonucun aynı kalması.
+- **Tekrar edilse de sonucun değişmemesi (idempotentlik):** bir işi bir kez de yapsan beş kez de yapsan sonucun aynı kalması.
 
 ### Nasıl çalışır?
 
@@ -37,9 +37,9 @@ Görüldüğü gibi sıralamayı değiştirmek sorunu çözmez, yalnız şeklini
 
 **Giden kutusunun fikri şudur:** atomiklik sınırını tek bir veritabanının içine çekmek.
 
-İş verisini `siparis` tablosuna, olayı temsil eden satırı da `outbox` tablosuna yazarsınız. Kritik nokta şu: bu iki yazma **aynı yerel işlem paketi (transaction) içinde** yapılır. Dolayısıyla ikisi ya birlikte kalıcı olur ya birlikte geri alınır. Bunu bedava alırsınız, çünkü ortada aynı veritabanının tek bir işlemi vardır.
+İş verisini `siparis` tablosuna, olayı temsil eden satırı da `outbox` tablosuna yazarsın. Kritik nokta şu: bu iki yazma **aynı yerel işlem paketi (transaction) içinde** yapılır. Dolayısıyla ikisi ya birlikte kalıcı olur ya birlikte geri alınır. Bunu bedava alırsın, çünkü ortada aynı veritabanının tek bir işlemi vardır.
 
-Kafka bu sınırın **tamamen dışında** kalır. Onu iki fazlı kalıcı yazmaya (2PC) sokmaya çalışmazsınız; tam tersine 2PC'den kaçınmış olursunuz. Olayın Kafka'ya gitmesi ikinci bir bileşenin işidir: ayrı çalışan bir **aktarıcı (relay)** süreci giden kutusunu okur, Kafka'ya yayınlar ve satırı işaretler ya da siler. "İş verisi kaydedildi ama olay kayboldu" hâli böylece imkânsızlaşır.
+Kafka bu sınırın **tamamen dışında** kalır. Onu iki fazlı kalıcı yazmaya (2PC) sokmaya çalışmazsın; tam tersine 2PC'den kaçınmış olursun. Olayın Kafka'ya gitmesi ikinci bir bileşenin işidir: ayrı çalışan bir **aktarıcı (relay)** süreci giden kutusunu okur, Kafka'ya yayınlar ve satırı işaretler ya da siler. "İş verisi kaydedildi ama olay kayboldu" hâli böylece imkânsızlaşır.
 
 ```svg
 <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-write problemi ile transactional outbox çözümünün karşılaştırması">
@@ -105,11 +105,11 @@ Tipik bir `outbox` tablosu şu alanları taşır: benzersiz **olay/mesaj kimliğ
 
 Yayınlanan satırlar tabloda birikir. Bu yüzden bir **temizlik/saklama (retention)** süreci şarttır: satırlar ya silinir ya da arşiv tablosuna taşınır. "Denetim için sonsuza dek tutalım" demek tabloyu şişirir ve sorguları yavaşlatır.
 
-**Aktarıcıyı iki şekilde kurabilirsiniz.**
+**Aktarıcıyı iki şekilde kurabilirsin.**
 
 *Yoklamalı yayıncı (polling publisher)*, giden kutusu tablosunu belirli aralıklarla `SELECT` ile tarar. Basittir ve ek altyapı istemez. Karşılığında iki bedeli vardır: olay, yoklama aralığı kadar gecikerek çıkar ve veritabanına sürekli tekrarlanan sorgu yükü biner.
 
-*Değişiklik yakalama (CDC, Change Data Capture)* ise başka bir yol izler; bu alanda en yaygın araç **Debezium**'dur. CDC, veritabanının **işlem günlüğünü (transaction log)** izler; bu günlük PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Böylece gecikme düşer ve veritabanına ek sorgu yükü binmez. Bedeli operasyoneldir: bağlayıcı (connector), kopyalama yuvası (replication slot), okuma konumu (offset) ve şema evrimi yönetmeniz gerekir.
+*Değişiklik yakalama (CDC, Change Data Capture)* ise başka bir yol izler; bu alanda en yaygın araç **Debezium**'dur. CDC, veritabanının **işlem günlüğünü (transaction log)** izler; bu günlük PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Böylece gecikme düşer ve veritabanına ek sorgu yükü binmez. Bedeli operasyoneldir: bağlayıcı (connector), kopyalama yuvası (replication slot), okuma konumu (offset) ve şema evrimi yönetmen gerekir.
 
 Küçük bir yanlış inanışa da şerh düşelim: Debezium ilişkisel veritabanlarıyla gayet iyi çalışır, "yalnız NoSQL ile kullanılır" gibi bir kısıt yoktur.
 
@@ -139,7 +139,7 @@ Küçük bir yanlış inanışa da şerh düşelim: Debezium ilişkisel veritaba
 
 Gerçek dayanıklılığı **idempotent tüketici** sağlar. Kurulumu şöyledir: her olaya benzersiz bir **mesaj kimliği** verilir. Tüketici, işlediği kimlikleri bir `islenmis_id` tablosunda tutar. Daha önce gördüğü bir kimlik yeniden gelirse o mesajı **eler**; buna tekilleştirme (deduplication) denir. Böylece olay iki kez gelse bile yan etki yalnız bir kez uygulanır.
 
-Burada iki tuzağa dikkat edin. Birincisi, `enable.idempotence=true` ayarı **üretici ile Kafka sunucusu arasındaki** tekrarları engeller; tüketicideki iş mantığının tekrar çalışmasını kapsamaz. İkincisi, tüketicide paralelliği kapatmak ya da okuma konumunu erkenden otomatik işaretlemek (auto-commit) de tekrarı önlemez.
+Burada iki tuzağa dikkat et. Birincisi, `enable.idempotence=true` ayarı **üretici ile Kafka sunucusu arasındaki** tekrarları engeller; tüketicideki iş mantığının tekrar çalışmasını kapsamaz. İkincisi, tüketicide paralelliği kapatmak ya da okuma konumunu erkenden otomatik işaretlemek (auto-commit) de tekrarı önlemez.
 
 ```svg
 <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="En-az-bir-kez teslimde aynı olay iki kez gelir; tüketici islenmis_id tablosuyla tekrarı eler, etki bir kez uygulanır">

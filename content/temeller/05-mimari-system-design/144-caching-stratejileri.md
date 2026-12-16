@@ -12,7 +12,7 @@ etiketler: 12
 
 Bir programın sakladığı bilgiler (kullanıcılar, siparişler, yorumlar) elektrik kesilince kaybolmasın diye **veritabanı** (database) denen özel bir programda, diskte tutulur. Diskten okumak güvenilirdir ama yavaştır. Bilgisayarın hızlı belleğine (RAM) göre binlerce kat daha uzun sürer. Üstelik aynı bilgi saniyede binlerce kez istenir; örneğin ana sayfadaki en popüler 10 haber. Her seferinde de aynı yavaş yolculuk baştan tekrarlanır.
 
-**Önbellek** (cache), sık kullanılan verinin **hızlı erişilen bir yerde tutulan kopyasıdır**. Masanızda çalışırken en çok baktığınız kitabı her seferinde rafa götürüp geri getirmek yerine masanın üstünde tutmaya benzer. Kazanç ikilidir: kullanıcı cevabı daha çabuk alır (**gecikme / latency** düşer) ve veritabanı daha az yorulur (arka uç yükü azalır). Bedeli ise şudur: elinizdeki artık **kopyadır**, aslı değişmiş olabilir.
+**Önbellek** (cache), sık kullanılan verinin **hızlı erişilen bir yerde tutulan kopyasıdır**. Masanda çalışırken en çok baktığın kitabı her seferinde rafa götürüp geri getirmek yerine masanın üstünde tutmaya benzer. Kazanç ikilidir: kullanıcı cevabı daha çabuk alır (**gecikme / latency** düşer) ve veritabanı daha az yorulur (arka uç yükü azalır). Bedeli ise şudur: elindeki artık **kopyadır**, aslı değişmiş olabilir.
 
 ### Temel kavramlar
 

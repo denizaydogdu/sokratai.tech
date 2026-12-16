@@ -19,7 +19,7 @@ Tek bir programın içinde bu iş kolaydır: Java'da `synchronized` ya da `Lock`
 - **Kiralama (lease):** dağıtık kilit süresizce verilmez, çünkü kilidi alan makine ölürse kilit sonsuza kadar takılı kalır. Bu yüzden kilit bir süre için verilir; süre dolunca kendiliğinden serbest kalır.
 - **Çöp toplama duraklaması (GC pause):** Java'nın çöp toplayıcısının programı saniyelerce **durdurması**. Program durduğunu fark etmez; uyanınca hiçbir şey olmamış gibi devam eder.
 - **Saat kayması (clock drift):** makinelerin saatleri birbirinden sapar, NTP düzeltmesi saati ileri/geri sıçratabilir. Yani "süre doldu mu" sorusunun cevabı her makinede aynı olmayabilir.
-- **Kilit jetonu (fencing token):** kilit her verildiğinde üretilen, **monoton artan** (hep büyüyen) bir sayı. Kimin daha yeni kilit aldığını söyler.
+- **Kilit token'ı (fencing token):** kilit her verildiğinde üretilen, **monoton artan** (hep büyüyen) bir sayı. Kimin daha yeni kilit aldığını söyler.
 
 ### Nasıl çalışır?
 
@@ -53,7 +53,7 @@ Buradaki en derin tartışma **Kleppmann'ın Redis Redlock eleştirisidir**. Red
 </svg>
 ```
 
-Çözüm **artan sıra numaralı kilit jetonudur (fencing token)**: kilit her verildiğinde monoton artan bir belirteç üretilir (33, 34, 35…). İstemci **korunan kaynağa** her yazımda bu belirteci ekler. Kaynak da o ana dek gördüğü **en yüksek** belirteci hatırlar ve daha küçük belirteç taşıyan yazımı **reddeder**. Uykuya dalıp geç uyanan istemci 33 numaralı jetonla yazmaya kalkarsa, kaynak artık 34'ü gördüğü için onu reddeder.
+Çözüm **artan sıra numaralı kilit token'ıdır (fencing token)**: kilit her verildiğinde monoton artan bir belirteç üretilir (33, 34, 35…). İstemci **korunan kaynağa** her yazımda bu belirteci ekler. Kaynak da o ana dek gördüğü **en yüksek** belirteci hatırlar ve daha küçük belirteç taşıyan yazımı **reddeder**. Uykuya dalıp geç uyanan istemci 33 numaralı token'la yazmaya kalkarsa, kaynak artık 34'ü gördüğü için onu reddeder.
 
 Kritik nokta, belirtecin **monoton artan** olmasıdır. Rastgele bir UUID sıralanamaz; bu yüzden eski/yeni ayrımını yapamaz. Sabit bir istemci kimliği ise yalnız "kim" sorusunu yanıtlar, "hangisi daha yeni" sorusunu değil. Fencing'i, **kiralama süresini uzatmakla (lease renewal)** de karıştırma; o bambaşka bir mekanizmadır.
 

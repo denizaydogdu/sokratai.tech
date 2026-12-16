@@ -21,7 +21,7 @@ Bir **LLM** (Large Language Model: büyük dil modeli, yani yazıyı okuyup yaz�
 - **Prompt caching (istem önbellekleme)**: isteğin **değişmeyen ön-eki** sağlayıcı tarafında saklanır, sonraki isteklerde yeniden işlenmez.
 - **Routing (yönlendirme)**: her isteği zorluğuna göre farklı büyüklükte bir modele göndermek.
 - **Batch (toplu) API**: anında sonuç gerekmeyen işleri kuyruğa alıp indirimli işleyen uç.
-- **Maliyet gözlemlenebilirliği (cost observability)**: jeton (token) ve dolar ölçümlerini istek, kullanıcı ve özellik başına ayrı ayrı ölçmek.
+- **Maliyet gözlemlenebilirliği (cost observability)**: token ve dolar ölçümlerini istek, kullanıcı ve özellik başına ayrı ayrı ölçmek.
 
 ### Nasıl çalışır?
 
@@ -49,9 +49,9 @@ Temel formül basittir: **toplam ≈ (girdi_token × girdi_fiyatı + çıktı_to
 
 Bu formül şunu açıklar: üç şey doğrudan faturaya yansır. Uzun sistem istemleri (prompt), şişkin RAG bağlamı (gereğinden büyük top-K, yani gereğinden çok parça getirmek) ve "biraz daha açıklayayım" diye uzayan cevaplar. Çıktı pahalı olduğu için **kısa ve yapılandırılmış cevap istemek** en ucuz kaldıraçlardan biridir.
 
-İkinci kaldıraç **prompt caching**. Sağlayıcı, isteğin başındaki **birebir aynı** ön-eki (uzun sistem talimatı, araç tanımları, sabit few-shot örnekleri, büyük bir referans doküman) önbellekte tutar; sonraki isteklerde bu kısmı yeniden işlemez. Önbellekten okunan jetonlar tipik olarak temel girdi fiyatının onda birine düşer; gecikme (latency) de azalır. Şart nettir: önbelleklenen kısım **değişmez** ve **prompt'un başında** olmalıdır, çünkü eşleşme bir ön-ek karşılaştırmasıdır, tek bayt değişse ondan sonrası geçersiz olur. Bu yüzden prompt "sabit → değişken" sırasıyla kurulur; sistem prompt'una `datetime.now()` gibi her istekte değişen bir şey koyarsan hiçbir istek önbelleğe düşmez.
+İkinci kaldıraç **prompt caching**. Sağlayıcı, isteğin başındaki **birebir aynı** ön-eki (uzun sistem talimatı, araç tanımları, sabit few-shot örnekleri, büyük bir referans doküman) önbellekte tutar; sonraki isteklerde bu kısmı yeniden işlemez. Önbellekten okunan token'lar tipik olarak temel girdi fiyatının onda birine düşer; gecikme (latency) de azalır. Şart nettir: önbelleklenen kısım **değişmez** ve **prompt'un başında** olmalıdır, çünkü eşleşme bir ön-ek karşılaştırmasıdır, tek bayt değişse ondan sonrası geçersiz olur. Bu yüzden prompt "sabit → değişken" sırasıyla kurulur; sistem prompt'una `datetime.now()` gibi her istekte değişen bir şey koyarsan hiçbir istek önbelleğe düşmez.
 
-**Önemli uyarı: istem önbelleği (prompt caching) sağlayıcıya özeldir.** Anthropic'te önbellek açıkça işaretlenir (`cache_control`). Önbelleğe yazma işlemi normal fiyatın 1,25 katıdır; uzun yaşam süresinde (TTL) 2 katıdır. Önbelleğin bir yaşam süresi vardır. Ayrıca **önbelleğe alınabilecek asgari bir ön-ek boyutu** aranır; bu boyut modele göre 512 ile 4096 jeton (token) arasında değişir. Bunun altındaki bir ön-ek sessizce önbelleğe alınmaz. Başka sağlayıcılarda ise işaretleme otomatiktir, kurallar ve fiyat çarpanları farklıdır, bazılarında bu özellik hiç yoktur. "Bir sağlayıcıda işe yaradı" başka sağlayıcıda aynı tasarrufu garanti etmez; kazanç her sağlayıcıda yeniden ölçülür.
+**Önemli uyarı: prompt önbelleği (prompt caching) sağlayıcıya özeldir.** Anthropic'te önbellek açıkça işaretlenir (`cache_control`). Önbelleğe yazma işlemi normal fiyatın 1,25 katıdır; uzun yaşam süresinde (TTL) 2 katıdır. Önbelleğin bir yaşam süresi vardır. Ayrıca **önbelleğe alınabilecek asgari bir ön-ek boyutu** aranır; bu boyut modele göre 512 ile 4096 token arasında değişir. Bunun altındaki bir ön-ek sessizce önbelleğe alınmaz. Başka sağlayıcılarda ise işaretleme otomatiktir, kurallar ve fiyat çarpanları farklıdır, bazılarında bu özellik hiç yoktur. "Bir sağlayıcıda işe yaradı" başka sağlayıcıda aynı tasarrufu garanti etmez; kazanç her sağlayıcıda yeniden ölçülür.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sabit ön-ek önbelleklenir, değişken kısım sona konur">
@@ -115,7 +115,7 @@ Sık düşülen tuzaklar da bellidir: sıcaklığı düşürmek, her yere en kü
 
 ### Tek cümlede
 
-LLM faturası jeton (token) başınadır ve çıktı pahalıdır. Kazanç dört yoldan gelir: bağlamı budamak, sabit ön-eki sağlayıcıya özgü kurallarla önbelleğe almak, işi doğru büyüklükteki modele yönlendirmek ve ertelenebilir yükü toplu işlemeye (batch) taşımak. Hepsinin ortak şartı ölçmektir.
+LLM faturası token başınadır ve çıktı pahalıdır. Kazanç dört yoldan gelir: bağlamı budamak, sabit ön-eki sağlayıcıya özgü kurallarla önbelleğe almak, işi doğru büyüklükteki modele yönlendirmek ve ertelenebilir yükü toplu işlemeye (batch) taşımak. Hepsinin ortak şartı ölçmektir.
 
 # finops-1 | Orta
 ## Soru

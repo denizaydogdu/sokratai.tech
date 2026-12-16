@@ -15,7 +15,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 ### Temel kavramlar
 
 - **Büyük dil modeli (LLM)**: Çok büyük metin yığınlarıyla eğitilmiş, "bundan sonra en olası parça ne?" sorusunu cevaplayan program. Kesin bir fonksiyon değil, **olasılıksal** bir üreteçtir.
-- **Token (jeton)**: Metnin en küçük işleme parçası; kabaca bir kelime ya da kelime parçası. Gönderdiğin ve aldığın her şey token sayılır, maliyet buradan çıkar.
+- **Token**: Metnin en küçük işleme parçası; kabaca bir kelime ya da kelime parçası. Gönderdiğin ve aldığın her şey token sayılır, maliyet buradan çıkar.
 - **Prompt (istem)**: Modele gönderdiğin metnin tamamı. İki katmanı vardır: **system (sistem/rol) mesajı** kalıcı davranışı ve kimliği sabitler; **user (kullanıcı) mesajı** o anki veriyi ve isteği taşır. Çatışma olursa system önceliklidir.
 - **Örneksiz / örnekli isteme (zero-shot / few-shot)**: Hiç örnek vermeden istemek örneksizdir (zero-shot). İstemin içine 2-5 adet **girdi→çıktı örneği** koymak örneklidir (few-shot). Örnek vermek modelin ağırlıklarını değiştirmez; yalnız o çağrı için beklenen biçimi gösterir (bağlam-içi öğrenme).
 - **Sıcaklık (temperature)**: Modelin bir sonraki parçayı seçerken ne kadar "risk aldığını" ayarlayan sayı. Yüksekse çeşitli ve yaratıcı, düşükse dar ve tekrarlanabilir çıktı gelir.
@@ -75,7 +75,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 
 **"İyi prompt'un parçaları nedir?"** Rol, bağlam, görev ve format. Belirsiz bırakılan her parçayı model kendi olasılık dağılımından doldurur; sonuç savrulur. "Bu metni özetle" ile "teknik editör rolüyle, en fazla 3 madde, yalnız `{"maddeler":[...]}` JSON'u" arasındaki fark budur.
 
-**"Örnek vermeyi ne zaman tercih edersin?"** Örneksiz istem yeterince kararlı sonuç veriyorsa örnek eklemek boşuna jeton yakar ve gecikmeyi artırır. Tutarsızlık varsa 2-5 iyi seçilmiş örnek çoğu zaman en ucuz çözümdür. Unutma: örnekler eğitim değil, biçim şablonudur.
+**"Örnek vermeyi ne zaman tercih edersin?"** Örneksiz istem yeterince kararlı sonuç veriyorsa örnek eklemek boşuna token yakar ve gecikmeyi artırır. Tutarsızlık varsa 2-5 iyi seçilmiş örnek çoğu zaman en ucuz çözümdür. Unutma: örnekler eğitim değil, biçim şablonudur.
 
 **"`temperature=0` çıktıyı her seferinde aynı yapar mı?"** Kararlılığı çok artırır, ama **harfi harfine aynı çıktıyı garanti etmez**. Model sürümündeki değişiklikler, sunucu tarafında isteklerin toplu işlenmesi (batching), kayan noktalı sayı ve donanım farkları küçük sapmalar üretebilir. Bu yüzden doğruluğu "hep aynı çıkar" varsayımına değil, **doğrulamaya** dayandırırsın.
 

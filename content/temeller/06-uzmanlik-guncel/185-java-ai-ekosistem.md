@@ -10,7 +10,7 @@ etiketler: 7
 
 ### Bu ne işe yarar?
 
-**LLM** (Large Language Model: büyük dil modeli), verdiğin metni okuyup metin üreten bir servistir. Ona gönderdiğin metnin tamamına **istem (prompt)**, metnin bölündüğü küçük parçalara **jeton (token)** denir. Bu bölüm, o servisi bir Java/JVM uygulamasına bağlamanın yollarını ve hangisini ne zaman seçeceğini anlatır.
+**LLM** (Large Language Model: büyük dil modeli), verdiğin metni okuyup metin üreten bir servistir. Ona gönderdiğin metnin tamamına **prompt**, metnin bölündüğü küçük parçalara **token** denir. Bu bölüm, o servisi bir Java/JVM uygulamasına bağlamanın yollarını ve hangisini ne zaman seçeceğini anlatır.
 
 Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, kontrol ve sağlayıcı değiştirme özgürlüğü arasındaki dengeyi nerede kuracaksın?
 
@@ -20,7 +20,7 @@ Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, ko
 - **Spring AI**: Spring ekosistemine yerleşik soyutlama. `ChatClient` tek bir arayüz sunar. Starter'lar ve **auto-config** sayesinde sağlayıcı, yapılandırma dosyasından seçilir. `advisor`'lar RAG ve bellek ekler. Yeniden deneme, metrikler ve **izleme kayıtları (tracing)** Spring'in **gözlemlenebilirlik (observability)** altyapısına bağlanır.
 - **LangChain4j**: Spring'e bağlı olmayan, çatı-bağımsız (framework-bağımsız) kütüphane. `ChatModel` düşük seviyeli arayüzdür. `AiServices` ile açıklama (annotation) taşıyan bir Java arayüzü yazarak bildirimsel kullanım sağlanır; RAG ve araç çağrısı hazır gelir.
 - **Sağlayıcı soyutlaması**: LLM erişimini tek bir arayüz (port) arkasına koymak. İş mantığı sağlayıcıyı tanımaz, değişim tek bir adaptöre izole olur ve satıcıya kilitlenme (vendor lock-in) azalır.
-- **Akıtma (streaming)**: jetonlar üretildikçe parça parça istemciye göndermek.
+- **Akıtma (streaming)**: token'lar üretildikçe parça parça istemciye göndermek.
 - **Yapılandırılmış çıktı (structured output)**: modeli bir JSON şemasına veya Java record'una uydurup tip-güvenli nesne almak.
 - **RAG (Retrieval-Augmented Generation)**: modelin eğitiminde olmayan bilgiyi, soruya benzeyen belgeleri geri getirip isteme ekleyerek yanıtlatmak.
 
@@ -52,7 +52,7 @@ Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, ko
 
 Seçim kuralı sadedir. Uygulama zaten **Spring Boot** ise Spring AI en az sürtünmeyi verir: `ChatClient`, auto-config ve observability hazır gelir. Uygulama Spring kullanmıyorsa veya taşınabilir bir kütüphane yazıyorsan **LangChain4j** doğal seçimdir. İhtiyaç tek bir basit çağrıysa ve yeni bağımlılık istemiyorsan direkt API yeterlidir. Hangi yolu seçersen seç **çağrıyı tek bir soyutlama arkasında tut**: bu projede `ai/` paketi ve ArchUnit kuralları LLM çağrısını tek yere hapseder, sağlayıcı OpenRouter üzerinden Spring AI ile soyutlanır (ADR-0004).
 
-**Akıtma (streaming)** uzun yanıtlarda vazgeçilmezdir. Toplam süre aynı kalsa bile kullanıcı ilk jetonu hemen gördüğü için **algılanan gecikme (perceived latency)** çarpıcı biçimde düşer. JVM'de tipik yol reaktif bir akıştır: Spring AI'da `chatClient…stream()` bir `Flux<String>` döner ve Server-Sent Events ile tarayıcıya akıtılır. LangChain4j'nin akıtma API'si de aynı işi yapar.
+**Akıtma (streaming)** uzun yanıtlarda vazgeçilmezdir. Toplam süre aynı kalsa bile kullanıcı ilk token'ı hemen gördüğü için **algılanan gecikme (perceived latency)** çarpıcı biçimde düşer. JVM'de tipik yol reaktif bir akıştır: Spring AI'da `chatClient…stream()` bir `Flux<String>` döner ve Server-Sent Events ile tarayıcıya akıtılır. LangChain4j'nin akıtma API'si de aynı işi yapar.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Streaming ilk token'ı erken gösterir, algılanan gecikme düşer">

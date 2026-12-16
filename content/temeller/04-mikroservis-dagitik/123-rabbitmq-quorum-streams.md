@@ -197,7 +197,7 @@ D
 
 # rquorum-4 | İleri
 ## Soru
-Bir olay akışını **birden çok tüketicinin bağımsız olarak, geçmişe dönük (replay) dahil** okuyabilmesini istiyorsunuz; mesajlar tüketilince **silinmemeli**, retention sınırına kadar tutulmalı. RabbitMQ 4.x'te hangi yapı doğrudur?
+Bir olay akışını **birden çok tüketicinin bağımsız olarak, geçmişe dönük (replay) dahil** okuyabilmesini istiyorsun; mesajlar tüketilince **silinmemeli**, retention sınırına kadar tutulmalı. RabbitMQ 4.x'te hangi yapı doğrudur?
 ## A
 Klasik bir quorum queue kullanmak; kuyrukta retention ayarını açmak yeterlidir
 🤖 Quorum queue bir iş kuyruğudur; tüketilen mesaj silinir ve offset'ten replay sunmaz.
