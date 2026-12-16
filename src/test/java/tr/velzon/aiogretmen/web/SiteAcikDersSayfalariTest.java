@@ -319,7 +319,8 @@ class SiteAcikDersSayfalariTest {
             assertThat(govde).as(yol).doesNotContain(KOK + "/mulakat").doesNotContain("href=\"/mulakat")
                     .doesNotContain("](/mulakat").doesNotContain(KOK + "/atolye")
                     .doesNotContain("Mülakat Hazırlığı")
-                    .doesNotContain("Java Platformu: JDK / JRE / JVM"); // bir mülakat konusunun başlığı
+                    .doesNotContain("Kredi Sistemleri Alan Bilgisi") // kapalı kalan banka bölümünden bir konu
+                    .doesNotContain("Online Kodlama Testleri"); // temel-java klasöründen mülakatta bırakılan konu (ADR-0026)
         }
         mvc.perform(get("/kaynak/mulakat")).andExpect(status().isNotFound());
         mvc.perform(get("/kaynak/01-temel-java")).andExpect(status().isNotFound());
