@@ -16,7 +16,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 
 - **Büyük dil modeli (LLM)**: Metnin devamını olasılığa göre üreten program. Hiçbir şeyi "hatırlamaz"; her çağrıda yalnızca o an kendisine verilen metni görür.
 - **Token (jeton)**: Metnin en küçük işleme parçası; kabaca bir kelime veya kelime parçası. Hem ücret hem de sınır token üzerinden sayılır.
-- **Bağlam penceresi (context window)**: Modelin tek seferde işleyebileceği toplam token sayısı — talimat, veri, sohbet geçmişi ve üretilecek cevap hep bu tavanın altına sığmalıdır. Büyük olması (ör. 200K) sınırın kalktığı anlamına gelmez.
+- **Bağlam penceresi (context window)**: Modelin tek seferde işleyebileceği toplam token sayısı. Talimat, veri, sohbet geçmişi ve üretilecek cevap hep bu tavanın altına sığmalıdır. Büyük olması (ör. 200K) sınırın kalktığı anlamına gelmez.
 - **Token bütçesi**: Bu sonlu tavanı bölümlere ayırma kararı: sistem talimatı için şu kadar, kullanıcının sorusu için şu kadar, getirilen kanıt için şu kadar, geçmiş/özet için şu kadar.
 - **"Ortada kaybolma" (lost in the middle)**: Uzun bağlamlarda modelin, metnin **başındaki ve sonundaki** bilgiye ortasındakinden daha güvenilir eriştiği, ölçümlerle gösterilmiş davranış.
 - **Pencereyi tıka basa doldurma (context stuffing)**: "Ne olur ne olmaz, hepsini koyayım" alışkanlığı. Bu bir çözüm değil, bir tuzaktır.
@@ -26,7 +26,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 ### Nasıl çalışır?
 
 1. Toplam pencere tavanını öğrenirsin ve bölümlere **bütçe** ayırırsın.
-2. Sistem talimatı ve o anki soru sabit ve kısa tutulur — bunlar pazarlık dışıdır.
+2. Sistem talimatı ve o anki soru sabit ve kısa tutulur; bunlar pazarlık dışıdır.
 3. Kanıt tarafı **geri getirme** ile doldurulur: tüm belgeler değil, yalnız en ilgili ilk k parça.
 4. Sohbet geçmişi bütçeyi zorlamaya başlayınca eskiyen kısım **özetlenir**, kalıcı olgular dışsal belleğe yazılır.
 5. Kritik kanıt bağlamın **başına ya da sonuna** konumlandırılır; ortada gömülü bırakılmaz.
@@ -66,16 +66,16 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
   <text x="375" y="104" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">o an ilgili parçalar</text>
   <text x="540" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#6B3FA0" font-family="system-ui">Geçmiş / özet</text>
   <text x="540" y="104" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">damıtılmış</text>
-  <text x="320" y="150" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Her bölüme ayrı bütçe — toplam pencere sınırını aşamaz</text>
+  <text x="320" y="150" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Her bölüme ayrı bütçe: toplam pencere sınırını aşamaz</text>
   <text x="320" y="172" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bir bölüm şişerse diğerini gölgeler</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"İstem (prompt) mühendisliğinden farkı ne?"** İstem mühendisliği "talimatı nasıl yazarım" sorusuyla ilgilenir: rol, biçim, örnekler. Bağlam mühendisliği ise "pencereye ne koyarım, ne kadar koyarım, neyi atarım" sorusuyla. İkisi tamamlayıcıdır; iyi bir talimat, kötü seçilmiş bir bağlamda işe yaramaz.
+En sık karıştırılan nokta, bağlam mühendisliğinin istem (prompt) mühendisliğinden farkıdır. İstem mühendisliği "talimatı nasıl yazarım" sorusuyla ilgilenir: rol, biçim, örnekler. Bağlam mühendisliği ise "pencereye ne koyarım, ne kadar koyarım, neyi atarım" sorusuyla. İkisi tamamlayıcıdır; iyi bir talimat, kötü seçilmiş bir bağlamda işe yaramaz.
 
-**"Neden hepsini koymuyoruz?"** Dört somut sebep var. (1) Her jeton maliyet ve gecikme demektir. (2) İlgisiz metin dikkati seyreltir ve doğru bilgiyi gölgeler. (3) Uzun bağlamın **ortasındaki** bilgi fark edilmeyebilir. (4) Çelişen içerik modeli yanıltır. Model bu durumda hata da vermez; kalite **sessizce** düşer, ki bu daha tehlikelidir.
+İkinci tuzak "ne olur ne olmaz, hepsini koyalım" düşüncesidir. Hepsini koymamak için dört somut sebep var. (1) Her jeton maliyet ve gecikme demektir. (2) İlgisiz metin dikkati seyreltir ve doğru bilgiyi gölgeler. (3) Uzun bağlamın **ortasındaki** bilgi fark edilmeyebilir. (4) Çelişen içerik modeli yanıltır. Model bu durumda hata da vermez; kalite **sessizce** düşer, ki bu daha tehlikelidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ortada kaybolma: bağlamın baş ve sonundaki bilgiye orta bölümden daha güvenilir erişilir">
@@ -87,7 +87,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
   <text x="165" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">yüksek</text>
   <rect x="265" y="122" width="110" height="40" rx="4" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="320" y="182" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Bağlam ortası</text>
-  <text x="320" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">düşük — kaybolur</text>
+  <text x="320" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">düşük: kaybolur</text>
   <rect x="420" y="62" width="110" height="100" rx="4" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="475" y="182" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Bağlam sonu</text>
   <text x="475" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">yüksek</text>
@@ -102,7 +102,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 
 ### Tek cümlede
 
-Bağlamı bir bütçe gibi yönet: doldurmak yerine seç, eskiyi özetle, ilgiliyi geri getir — az ama ilgili bağlam, her zaman çok ama gürültülü bağlamı yener.
+Bağlamı bir bütçe gibi yönet: doldurmak yerine seç, eskiyi özetle, ilgiliyi geri getir. Az ama ilgili bağlam, her zaman çok ama gürültülü bağlamı yener.
 
 # ctxeng-1 | Orta
 ## Soru
@@ -142,7 +142,7 @@ Model bağlamı çok uzun bulup çalışmayı reddeder ve tamamen boş çıktı 
 ## Doğru
 C
 ## Açıklama
-**Context stuffing** ("ne olur ne olmaz hepsini koy") klasik bir tuzaktır. Riskleri: (1) her token maliyet ve gecikme demektir, (2) ilgisiz metin modelin dikkatini seyreltir ve doğru bilgiyi gölgeler, (3) uzun bağlamın **ortasındaki** bilginin fark edilme olasılığı düşer ("lost in the middle"), (4) çelişen içerik modeli yanıltır (C). Yani **daha çok bağlam ≠ daha iyi cevap** (B yanlış). Doldurma hız kazandırmaz (A) ve modeli durdurmaz (D) — kaliteyi sessizce düşürür, ki fark edilmesi en zor bozulma budur. Doğru yol: az ama ilgili.
+**Context stuffing** ("ne olur ne olmaz hepsini koy") klasik bir tuzaktır. Riskleri: (1) her token maliyet ve gecikme demektir, (2) ilgisiz metin modelin dikkatini seyreltir ve doğru bilgiyi gölgeler, (3) uzun bağlamın **ortasındaki** bilginin fark edilme olasılığı düşer ("lost in the middle"), (4) çelişen içerik modeli yanıltır (C). Yani **daha çok bağlam ≠ daha iyi cevap** (B yanlış). Doldurma hız kazandırmaz (A) ve modeli durdurmaz (D). Kaliteyi sessizce düşürür ve fark edilmesi en zor bozulma da budur. Doğru yol: az ama ilgili.
 
 # ctxeng-3 | Orta
 ## Soru
@@ -202,7 +202,7 @@ Bağlamın yetersiz kaldığını; daha fazla belge eklenirse orta bölge güçl
 ## Doğru
 A
 ## Açıklama
-Bu, ölçümlerle belgelenmiş **"lost in the middle" (ortada kaybolma)** olgusudur: modeller uzun bağlamın **baş ve son** bölümündeki bilgiye, **orta** bölümündekinden daha güvenilir erişir (A). Pratik çıkarımlar: (1) kritik kanıtı bağlamın başına veya sonuna konumlandır, (2) bağlamı kısa ve ilgili tut — gereksiz doldurma orta bölgeyi büyütüp riski artırır, (3) çok sayıda parça varsa yeniden sıralama (reranking) ile en ilgiliyi öne al. Bunu modelin toptan arızası saymak (B), sıcaklığa bağlamak (C) veya daha fazla doldurmayı önermek (D) yanlıştır. Konum ve alaka, uzun bağlamda birinci sınıf tasarım değişkenleridir.
+Bu, ölçümlerle belgelenmiş **"lost in the middle" (ortada kaybolma)** olgusudur: modeller uzun bağlamın **baş ve son** bölümündeki bilgiye, **orta** bölümündekinden daha güvenilir erişir (A). Pratik çıkarımlar: (1) kritik kanıtı bağlamın başına veya sonuna konumlandır, (2) bağlamı kısa ve ilgili tut, çünkü gereksiz doldurma orta bölgeyi büyütüp riski artırır, (3) çok sayıda parça varsa yeniden sıralama (reranking) ile en ilgiliyi öne al. Bunu modelin toptan arızası saymak (B), sıcaklığa bağlamak (C) veya daha fazla doldurmayı önermek (D) yanlıştır. Konum ve alaka, uzun bağlamda birinci sınıf tasarım değişkenleridir.
 
 # ctxeng-6 | Uzman
 ## Soru
@@ -222,4 +222,4 @@ Pencere büyükse özetleme ve getirme tamamen gereksizdir; bunlar küçük penc
 ## Doğru
 B
 ## Açıklama
-Büyük bağlam penceresi (200K vb.) doldurma davranışını **haklı çıkarmaz**. Pencere hâlâ **sonlu ve pahalı** bir kaynaktır: her istekte tüm belgeleri göndermek token maliyetini ve gecikmeyi katlar, "ortada kaybolma" ve gürültüyle doğruluğu düşürebilir (B). Doğru yaklaşım, getirme (retrieval) ile **soruya özgü, ilgili ve küçük** bir bağlam kurmaktır — hem daha ucuz hem çoğu zaman daha isabetli. "Büyük pencere = doldurmak güvenli" (A), sorunu yalnız gizliliğe indirgemek (C) veya büyük pencerede özetleme/getirmeyi gereksiz saymak (D) yanlıştır. Pencere kapasitesi bir bütçe artışıdır, savurganlık ruhsatı değil.
+Büyük bağlam penceresi (200K vb.) doldurma davranışını **haklı çıkarmaz**. Pencere hâlâ **sonlu ve pahalı** bir kaynaktır: her istekte tüm belgeleri göndermek token maliyetini ve gecikmeyi katlar, "ortada kaybolma" ve gürültüyle doğruluğu düşürebilir (B). Doğru yaklaşım, getirme (retrieval) ile **soruya özgü, ilgili ve küçük** bir bağlam kurmaktır: hem daha ucuz hem çoğu zaman daha isabetli. "Büyük pencere = doldurmak güvenli" (A), sorunu yalnız gizliliğe indirgemek (C) veya büyük pencerede özetleme/getirmeyi gereksiz saymak (D) yanlıştır. Pencere kapasitesi bir bütçe artışıdır, savurganlık ruhsatı değil.

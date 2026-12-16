@@ -14,8 +14,8 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 
 ### Temel kavramlar
 
-- **Büyük dil modeli (LLM — Large Language Model)**: Devasa miktarda metinle beslenerek "bu metinden sonra hangi parçanın gelme ihtimali yüksek?" sorusunu cevaplamayı öğrenmiş bir program. Anlamaz, **tahmin eder**; bu yüzden çok emin bir tonla yanlış da yazabilir.
-- **Token (jeton)**: Modelin metni işlerken kullandığı en küçük parça — kabaca bir kelime veya kelime parçası. Modele giden ve modelden gelen her şey token olarak sayılır; ücret ve hız bu sayıdan hesaplanır.
+- **Büyük dil modeli (LLM: Large Language Model)**: Devasa miktarda metinle beslenerek "bu metinden sonra hangi parçanın gelme ihtimali yüksek?" sorusunu cevaplamayı öğrenmiş bir program. Anlamaz, **tahmin eder**; bu yüzden çok emin bir tonla yanlış da yazabilir.
+- **Token (jeton)**: Modelin metni işlerken kullandığı en küçük parça: kabaca bir kelime veya kelime parçası. Modele giden ve modelden gelen her şey token olarak sayılır; ücret ve hız bu sayıdan hesaplanır.
 - **Prompt (istem)**: Modele verdiğin yazılı talimat ve ona eklediğin bilgi. Bir fonksiyonun girdisi gibidir.
 - **Kod asistanı**: Bir LLM'i editöre/IDE'ye bağlayan araç (Copilot, Cursor, Claude Code gibi). Açık dosyaları ve yazmakta olduğun satırları kendiliğinden prompt'a katar.
 - **Uydurma (hallucination / halüsinasyon)**: Modelin uydurduğu, doğruymuş gibi duran bilgi. Koddaki karşılığı, var olmayan bir kütüphane metodunu çağırmaktır.
@@ -25,7 +25,7 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 ### Nasıl çalışır?
 
 1. Niyetini yazarsın; ya da kod yazarken asistan çevredeki dosyaları okuyup bağlamı kendisi toplar.
-2. Model, eğitimindeki kalıplara bakarak en olası devamı üretir. Doğruluğu değil **olasılığı** hesapladığı için çıktı akıcı ve kendinden emin görünür — akıcılık, doğruluk kanıtı değildir.
+2. Model, eğitimindeki kalıplara bakarak en olası devamı üretir. Doğruluğu değil **olasılığı** hesapladığı için çıktı akıcı ve kendinden emin görünür. Ama akıcılık, doğruluk kanıtı değildir.
 3. Sen okur, çalıştırır, test eder, güvenlik açığına bakarsın. İnsan-döngüde doğrulama adımı tam da budur.
 4. Kabul edersen commit senin adınla gider: hata da, güvenlik açığı da, bakım yükü de senin sorumluluğundadır.
 
@@ -53,9 +53,9 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Asistanın faydasını nasıl ölçersin?"** Kabul edilen öneri sayısı veya üretilen satır sayısı yanıltıcı ölçütlerdir: kod bir varlık değil **yükümlülüktür** (liability); her satır test, inceleme ve bakım maliyeti getirir. Anlamlı ölçütler sonuç odaklıdır: özellik başına teslim süresi (lead time), üretime kaçan hata oranı ve incelemede yakalanan sorun oranı. Satır saymak "daha çok kod = daha çok değer" gibi tehlikeli bir teşvik yaratır ve döküntü birikimini gizler.
+En sık karıştırılan nokta, asistanın faydasının nasıl ölçüleceğidir. Kabul edilen öneri sayısı veya üretilen satır sayısı yanıltıcı ölçütlerdir: kod bir varlık değil **yükümlülüktür** (liability); her satır test, inceleme ve bakım maliyeti getirir. Anlamlı ölçütler sonuç odaklıdır: özellik başına teslim süresi (lead time), üretime kaçan hata oranı ve incelemede yakalanan sorun oranı. Satır saymak "daha çok kod = daha çok değer" gibi tehlikeli bir teşvik yaratır ve döküntü birikimini gizler.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kod bir varlık değil yükümlülüktür: satır saymak yerine sonuç ölç">
@@ -86,7 +86,7 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Veracode 2025: model büyüklüğü açığı çözmez</text>
   <line x1="80" y1="178" x2="580" y2="178" stroke="#5D7789" stroke-width="1.5"/>
   <line x1="80" y1="68" x2="580" y2="68" stroke="#8A2E2E" stroke-width="1.5" stroke-dasharray="6 5"/>
-  <text x="574" y="60" text-anchor="end" font-size="10.5" fill="#8A2E2E" font-family="system-ui">~%45 açık — sabit hat</text>
+  <text x="574" y="60" text-anchor="end" font-size="10.5" fill="#8A2E2E" font-family="system-ui">~%45 açık: sabit hat</text>
   <rect x="150" y="68" width="120" height="110" rx="4" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="210" y="60" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B26B00" font-family="system-ui">%45</text>
   <text x="210" y="196" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Küçük / eski model</text>
@@ -100,7 +100,7 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 
 ### Tek cümlede
 
-AI kod asistanı hızlı bir taslak makinesidir; kazandırdığı hız, çıktısını insan gözüyle süzebildiğin oranda gerçektir — imza her zaman mühendisindir.
+AI kod asistanı hızlı bir taslak makinesidir; kazandırdığı hız, çıktısını insan gözüyle süzebildiğin oranda gerçektir. İmza her zaman mühendisindir.
 
 # aiaug-1 | Orta
 ## Soru
@@ -120,7 +120,7 @@ Kabul edilen (accepted) AI önerisi satır sayısı
 ## Doğru
 A
 ## Açıklama
-"Kabul edilen satır" veya "üretilen kod miktarı" klasik **verimlilik yanılgısıdır**. Kod bir varlık değil, bir yükümlülüktür (liability): her satır bakım, test ve inceleme maliyeti getirir. AI'ın gerçek katkısı ancak **sonuç metrikleriyle** ölçülür — teslim süresi (B), hata oranı (C), inceleme etkinliği (D). Satır saymak "daha çok kod = daha çok değer" gibi tehlikeli bir teşvik yaratır. Üstelik algı da yanıltır: 2025'teki kontrollü METR ölçümünde geliştiriciler asistanla daha yavaş çalıştıkları hâlde kendilerini daha hızlı sanmıştır — bu yüzden ölçüm sonuç tarafında yapılır.
+"Kabul edilen satır" veya "üretilen kod miktarı" klasik **verimlilik yanılgısıdır**. Kod bir varlık değil, bir yükümlülüktür (liability): her satır bakım, test ve inceleme maliyeti getirir. AI'ın gerçek katkısı ancak **sonuç metrikleriyle** ölçülür: teslim süresi (B), hata oranı (C), inceleme etkinliği (D). Satır saymak "daha çok kod = daha çok değer" gibi tehlikeli bir teşvik yaratır. Üstelik algı da yanıltır: 2025'teki kontrollü METR ölçümünde geliştiriciler asistanla daha yavaş çalıştıkları hâlde kendilerini daha hızlı sanmıştır; bu yüzden ölçüm sonuç tarafında yapılır.
 
 # aiaug-2 | Orta
 ## Soru
@@ -140,7 +140,7 @@ Testler yeşil olduğu sürece kodun satır satır okunmasına gerek yoktur
 ## Doğru
 B
 ## Açıklama
-AI-destekli geliştirmenin altın kuralı: **asistan bir taslak aracıdır, sorumluluğu devretmez**. Kodu commit eden mühendis, onun doğruluğundan, güvenliğinden ve bakımından sorumludur (B). Sorumluluğu sağlayıcıya yıkmak (A), incelemeyi atlamak (C) veya sadece yeşil teste güvenmek (D) hepsi "AI slop"un ve güvenlik açıklarının üretime sızma yollarıdır. Pratik: her AI çıktısını, işe yeni başlamış bir geliştiricinin PR'ı gibi ele al — hızlı ama denetlenmesi şart.
+AI-destekli geliştirmenin altın kuralı: **asistan bir taslak aracıdır, sorumluluğu devretmez**. Kodu commit eden mühendis, onun doğruluğundan, güvenliğinden ve bakımından sorumludur (B). Sorumluluğu sağlayıcıya yıkmak (A), incelemeyi atlamak (C) veya sadece yeşil teste güvenmek (D) hepsi "AI slop"un ve güvenlik açıklarının üretime sızma yollarıdır. Pratik: her AI çıktısını, işe yeni başlamış bir geliştiricinin PR'ı gibi ele al: hızlı ama denetlenmesi şart.
 
 # aiaug-3 | İleri
 ## Soru
@@ -226,4 +226,4 @@ Tüm PR'ları otomatik merge edip ortaya çıkan sorunları üretimde düzeltmek
 ## Doğru
 A
 ## Açıklama
-Buradaki sistemik ilke şudur: **darboğaz kod üretimi değil, güvenilir incelemedir**. AI üretimi ucuzladıkça asıl kısıt insan inceleme kapasitesidir; bu yüzden üretim hızı **incelenebilir hacme** göre ayarlanmalı ve inceleme mekanikleştirilmelidir — CI'da statik analiz (SAST), test kapıları, güvenlik taraması ve odaklı insan incelemesi (A). İncelemeyi kaldırmak (B), koşulsuz hacim (C) veya otomatik merge (D) hepsi "AI slop" ve güvenlik açıklarını üretime taşır. Özet: AI çıktısının değeri, onu güvenle süzebildiğin oranda gerçektir.
+Buradaki sistemik ilke şudur: **darboğaz kod üretimi değil, güvenilir incelemedir**. AI üretimi ucuzladıkça asıl kısıt insan inceleme kapasitesidir; bu yüzden üretim hızı **incelenebilir hacme** göre ayarlanmalı ve inceleme mekanikleştirilmelidir: CI'da statik analiz (SAST), test kapıları, güvenlik taraması ve odaklı insan incelemesi (A). İncelemeyi kaldırmak (B), koşulsuz hacim (C) veya otomatik merge (D) hepsi "AI slop" ve güvenlik açıklarını üretime taşır. Özet: AI çıktısının değeri, onu güvenle süzebildiğin oranda gerçektir.

@@ -10,20 +10,20 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-İki tür veri işleme vardır. **Batch (toplu)**: veri önce bir yere birikir, sonra hepsi birden işlenir — "dünkü satışları sabah raporla". **Stream processing (akış işleme)**: veri geldikçe, o anda işlenir — "şu an dakikada kaç tıklama geliyor". Akış **sınırsızdır (unbounded)**: hiç bitmez, "hepsi geldi" diyebileceğin bir an yoktur.
+İki tür veri işleme vardır. **Batch (toplu)**: veri önce bir yere birikir, sonra hepsi birden işlenir: "dünkü satışları sabah raporla". **Stream processing (akış işleme)**: veri geldikçe, o anda işlenir: "şu an dakikada kaç tıklama geliyor". Akış **sınırsızdır (unbounded)**: hiç bitmez, "hepsi geldi" diyebileceğin bir an yoktur.
 
-Neden gerekir? Dolandırıcılık tespiti, canlı gösterge panosu, stok ve fiyat güncellemesi, uyarı sistemleri — kısacası cevabın yarın değil şimdi gerekmesi. JVM dünyasında iki baskın araç var: **Kafka Streams** (uygulamanın içinde koşan bir kütüphane) ve **Apache Flink** (ayrı çalışan dağıtık motor; ağır durum ve düşük **gecikme (latency)** gereken işler için).
+Neden gerekir? Dolandırıcılık tespiti, canlı gösterge panosu, stok ve fiyat güncellemesi, uyarı sistemleri. Kısacası, cevabın yarın değil şimdi gerekmesi. JVM dünyasında iki baskın araç var: **Kafka Streams** (uygulamanın içinde koşan bir kütüphane) ve **Apache Flink** (ayrı çalışan dağıtık motor; ağır durum ve düşük **gecikme (latency)** gereken işler için).
 
 ### Temel kavramlar
 
-- **Olay (event)**: akıştaki tek kayıt — bir tıklama, bir ödeme, bir sensör ölçümü. Her olayın bir zaman damgası vardır.
+- **Olay (event)**: akıştaki tek kayıt: bir tıklama, bir ödeme, bir sensör ölçümü. Her olayın bir zaman damgası vardır.
 - **Pencere (window)**: sınırsız akışı sonlu zaman dilimlerine bölme. Toplam ve ortalama gibi hesaplar ancak bir pencere içinde anlamlıdır.
   - **Tumbling**: bitişik, çakışmayan sabit pencereler (her 1 dakika).
   - **Hopping / Sliding**: çakışabilen, kaydırmalı pencereler (her 1 dakikada bir, son 5 dakika).
   - **Session**: sabit süresi yoktur; belirlenen **hareketsizlik boşluğu (gap)** kadar olay gelmeyince kapanan, değişken uzunlukta pencere.
 - **Olay zamanı (event time)**: olayın gerçekte olduğu an. **İşleme zamanı (processing time)**: olayın senin sistemine ulaştığı an. İkisi ağ ve kuyruk gecikmesi yüzünden farklıdır.
 - **Su işareti (watermark)**: "olay zamanı T'ye kadarki olayları büyük ihtimalle aldım" diyen, akışta ilerleyen bir eşik.
-- **Durum (state)**: işin hatırladığı bilgi — sayaçlar, görülmüş anahtarlar, birleştirme (join) tamponları.
+- **Durum (state)**: işin hatırladığı bilgi: sayaçlar, görülmüş anahtarlar, birleştirme (join) tamponları.
 - **Tam bir kez etki (exactly-once)**: bir olay, hata ve yeniden işleme durumunda bile sonucu tam bir kez etkiler.
 
 ```svg
@@ -55,7 +55,7 @@ Neden gerekir? Dolandırıcılık tespiti, canlı gösterge panosu, stok ve fiya
 
 Sınırsız bir akışta "son 1 dakikadaki tıklama sayısı" ancak pencerelemeyle hesaplanır: akış sonlu dilimlere bölünür, her dilim kapandığında toplulaştırma yayınlanır. Pencereleme, batch dünyasındaki "GROUP BY zaman" işleminin karşılığıdır.
 
-Zor kısım şudur: olaylar **sırasız (out-of-order)** ve **geç** gelir. Mobil cihaz çevrimdışıydı, kuyruk birikti, bir **bölüm (partition — konunun paralel işlenen parçalarından biri)** yavaştı. İşleme zamanına göre pencereyi kapatırsan, 12:00:59'da gerçekleşen ama 12:01:03'te ulaşan olay yanlış pencereye düşer veya tümüyle kaybolur.
+Zor kısım şudur: olaylar **sırasız (out-of-order)** ve **geç** gelir. Mobil cihaz çevrimdışıydı, kuyruk birikti, bir **bölüm (partition: konunun paralel işlenen parçalarından biri)** yavaştı. İşleme zamanına göre pencereyi kapatırsan, 12:00:59'da gerçekleşen ama 12:01:03'te ulaşan olay yanlış pencereye düşer veya tümüyle kaybolur.
 
 Doğrusu **olay zamanına göre** hesaplamak, pencereyi ne zaman kapatacağına da **su işaretiyle** karar vermektir. Su işareti pencerenin bitiş zamanını geçtiğinde pencere kapanır ve sonuç yayınlanır. Sonradan gelen **geç (late) veri** izin verilen gecikme payı (allowed lateness) içindeyse pencereyi günceller; değilse ayrı bir yan çıkışa (side output) yönlendirilir. Su işareti özünde bir denge ayarıdır: ne kadar beklersen doğruluk artar, gecikme de artar.
 
@@ -81,7 +81,7 @@ Doğrusu **olay zamanına göre** hesaplamak, pencereyi ne zaman kapatacağına 
 
 Birleştirme (join), toplulaştırma (aggregation) ve tekilleştirme (dedup) **durumlu (stateful)** işlemlerdir; doğru sonuç için geçmişi hatırlamak gerekir. Bu durum bir **durum deposunda (state store)** tutulur ve arızaya dayanıklı olmalıdır. Flink bunu belirli aralıklarla aldığı **durum anlık kaydıyla (checkpoint)** ve elle alınan savepoint'lerle yapar. Kafka Streams ise durum deposunu bir **changelog topic**'e yazar. Süreç çökerse durum son tutarlı noktadan geri yüklenir.
 
-Buradan **tam bir kez etkiye (exactly-once)** geliriz. Çökme sonrası toparlanmada (recovery) bazı olaylar yeniden işlenir. Buna rağmen sonucun tam bir kez etkilenmesi isteniyorsa iki parça birlikte gerekir. Birincisi durumun tutarlı **anlık kaydı**. İkincisi, çıktı yazımının **tekrar edilse de sonucu değişmeyen (idempotent) ya da işlem (transaction) içinde** olması — Kafka transactions veya Flink'in iki fazlı commit yapan çıkış hedefi (sink) gibi.
+Buradan **tam bir kez etkiye (exactly-once)** geliriz. Çökme sonrası toparlanmada (recovery) bazı olaylar yeniden işlenir. Buna rağmen sonucun tam bir kez etkilenmesi isteniyorsa iki parça birlikte gerekir. Birincisi durumun tutarlı **anlık kaydı**. İkincisi, çıktı yazımının **tekrar edilse de sonucu değişmeyen (idempotent) ya da işlem (transaction) içinde** olması. Örnek: Kafka transactions ya da Flink'in iki fazlı commit yapan çıkış hedefi (sink).
 
 Kritik incelik şudur: tam bir kez etki ancak **uçtan uca** geçerlidir. Yani kaynağın **okuma konumu (offset)**, durum ve çıkış hedefinin commit'i birlikte, tek parça hâlinde onaylanmalıdır. Motorun içinde garanti verip çıkış hedefine sıradan bir `INSERT` atarsan zincir kopar ve çift yazma görürsün. Bu yüzden bir satıcı "exactly-once garantisi var" dediğinde sorulacak soru bellidir: kapsam nedir, çıkış hedefine yazım nasıl commit ediliyor?
 
@@ -107,15 +107,15 @@ Karşılaştırma için iki zayıf garanti daha vardır. **En fazla bir kez (at-
   <text x="471" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B26B00" font-family="system-ui">Sink</text>
   <text x="471" y="118" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">transactional / idempotent</text>
   <rect x="20" y="152" width="526" height="30" rx="8" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.4"/>
-  <text x="283" y="172" text-anchor="middle" font-size="10.5" fill="#6B3FA0" font-family="system-ui">Üçü birlikte atomik commit — biri transactional değilse garanti kopar</text>
+  <text x="283" y="172" text-anchor="middle" font-size="10.5" fill="#6B3FA0" font-family="system-ui">Üçü birlikte atomik commit: biri transactional değilse garanti kopar</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Sık sorulanlar: "Toplu (batch) işleme ile akış işleme farkı nedir?" "Olay zamanı ile işleme zamanı — neden önemli?" "Su işareti ne yapar, geç veriye ne olur?" "Hangi pencere türünü ne zaman seçersin?" (oturum davranışı → session). "Birleştirme ve tekilleştirme neden durumludur, durum nasıl kurtarılır?" "Tam bir kez etki nasıl sağlanır ve zincir nerede kopar?"
+Bu konuyu çalıştıktan sonra şu sorulara cevap verebilmelisin: "Toplu (batch) işleme ile akış işleme farkı nedir?" "Olay zamanı ile işleme zamanı farkı neden önemli?" "Su işareti ne yapar, geç veriye ne olur?" "Hangi pencere türünü ne zaman seçersin?" (oturum davranışı → session). "Birleştirme ve tekilleştirme neden durumludur, durum nasıl kurtarılır?" "Tam bir kez etki nasıl sağlanır ve zincir nerede kopar?"
 
-Yanlış cevap kalıpları: "veriyi biriktirip toplu koşarız", "işleme zamanı yeter", "durumu bellekte tutarız", "satıcının garanti sözü yeterli".
+En sık karıştırılan noktalar şu varsayımlardır: "veriyi biriktirip toplu koşarız", "işleme zamanı yeter", "durumu bellekte tutarız", "satıcının garanti sözü yeterli". Dördü de sırasız veri, çökme ya da dış sisteme yazım anında yanlış sonuç üretir.
 
 ### Tek cümlede
 
@@ -139,7 +139,7 @@ Olayları bir tabloya yazıp her saniye SELECT COUNT(*) sorgusu koşturmak
 ## Doğru
 B
 ## Açıklama
-Sınırsız bir akışta "son 1 dakika" gibi toplu bir hesap, akışı sonlu dilimlere bölmeden yapılamaz; bunu sağlayan kavram **windowing (pencereleme)**'dir. Pencere türleri: **tumbling** (bitişik, çakışmayan sabit pencere — "her 1 dakika"), **hopping/sliding** (çakışan kaydırmalı pencere) ve **session** (aktivite boşluğuna göre dinamik). Her pencere kapandığında o dilimdeki olaylar toplulaştırılır. Tümünü toplayıp batch saymak (A) imkânsızdır çünkü akış bitmez; tek tek işleme (C) toplamı vermez. Tabloya yazıp saniyede bir `COUNT(*)` çekmek (D) sahada sık görülen bir yanılgıdır: hacim büyüdükçe ölçeklenmez, geç gelen olayları doğru pencereye yazamaz ve zaten pencerelemeyi elle ve hatalı biçimde yeniden icat eder. Pencereleme, batch dünyasının "GROUP BY zaman" karşılığıdır.
+Sınırsız bir akışta "son 1 dakika" gibi toplu bir hesap, akışı sonlu dilimlere bölmeden yapılamaz; bunu sağlayan kavram **windowing (pencereleme)**'dir. Pencere türleri: **tumbling** (bitişik, çakışmayan sabit pencere, örneğin "her 1 dakika"), **hopping/sliding** (çakışan kaydırmalı pencere) ve **session** (aktivite boşluğuna göre dinamik). Her pencere kapandığında o dilimdeki olaylar toplulaştırılır. Tümünü toplayıp batch saymak (A) imkânsızdır çünkü akış bitmez; tek tek işleme (C) toplamı vermez. Tabloya yazıp saniyede bir `COUNT(*)` çekmek (D) sahada sık görülen bir yanılgıdır: hacim büyüdükçe ölçeklenmez, geç gelen olayları doğru pencereye yazamaz ve zaten pencerelemeyi elle ve hatalı biçimde yeniden icat eder. Pencereleme, batch dünyasının "GROUP BY zaman" karşılığıdır.
 
 # dstream-2 | İleri
 ## Soru
@@ -159,7 +159,7 @@ Watermark: olay zamanında ilerleyen eşik; pencere sonunu geçince pencere kapa
 ## Doğru
 D
 ## Açıklama
-**Watermark (su işareti)**, olay-zamanı temelli işlemenin kalbidir: akışta ilerleyen ve "event time T'ye kadar (muhtemelen) tüm olayları aldım" diyen bir eşiktir. Watermark bir pencerenin bitiş zamanını geçtiğinde o pencere kapatılır ve sonucu yayınlanır; sonrasında gelen **geç (late) veri** yapılandırmaya göre tolere edilir (izin verilen gecikme içinde pencere güncellenir) veya ayrı bir yan çıkışa (side output) yönlendirilir. Processing time'a göre kapatmak (A) sırasız ve geç veriyi bozar. Pencereyi atmak (B) agregasyonu yok eder. Kaynakta küresel sıralama yapmak (C) cazip görünen ama uygulanamaz bir fikirdir: sınırsız ve dağıtık bir akışta tüm bölümleri (partition) küresel olarak sıralamak sınırsız tampon ve sınırsız bekleme gerektirir — watermark tam da bunun pratik alternatifidir. Watermark, doğruluk (geç veriyi bekle) ile latency (sonucu üret) arasındaki dengeyi ilkeli biçimde kurar.
+**Watermark (su işareti)**, olay-zamanı temelli işlemenin kalbidir: akışta ilerleyen ve "event time T'ye kadar (muhtemelen) tüm olayları aldım" diyen bir eşiktir. Watermark bir pencerenin bitiş zamanını geçtiğinde o pencere kapatılır ve sonucu yayınlanır; sonrasında gelen **geç (late) veri** yapılandırmaya göre tolere edilir (izin verilen gecikme içinde pencere güncellenir) veya ayrı bir yan çıkışa (side output) yönlendirilir. Processing time'a göre kapatmak (A) sırasız ve geç veriyi bozar. Pencereyi atmak (B) agregasyonu yok eder. Kaynakta küresel sıralama yapmak (C) cazip görünen ama uygulanamaz bir fikirdir: sınırsız ve dağıtık bir akışta tüm bölümleri (partition) küresel olarak sıralamak sınırsız tampon ve sınırsız bekleme gerektirir; watermark tam da bunun pratik alternatifidir. Watermark, doğruluk (geç veriyi bekle) ile latency (sonucu üret) arasındaki dengeyi ilkeli biçimde kurar.
 
 # dstream-3 | İleri
 ## Soru
@@ -179,7 +179,7 @@ Best-effort: motor elinden geleni yapar, hata durumunda bir garanti verilmez
 ## Doğru
 A
 ## Açıklama
-Aranan semantik **exactly-once (tam-bir-kez)**'dir: bir olay, hata ve yeniden işleme (recovery) durumunda bile sonucu **tam bir kez** etkiler. Tipik sağlanışı iki parçalıdır: (1) işleme durumu periyodik **checkpoint** ile tutarlı biçimde kaydedilir (Flink checkpoint, Kafka Streams changelog), (2) çıktı yazımı **idempotent veya transactional** olur (Kafka transactions, Flink two-phase commit sink). Kurtulmada durum son checkpoint'e döner ve transactional sink yarım veya yinelenen yazımı geri alır; net etki tam bir kezdir. At-most-once (B) veri kaybına izin verir. At-least-once (C) en sık karıştırılan seçenektir: olayın kaybolmamasını garanti eder ama **yinelenmesine izin verir** — sink idempotent değilse sayaç iki kez artar, dolayısıyla "sonucu bozmaz" ifadesi yanlıştır. Best-effort (D) hiçbir garanti vermez.
+Aranan semantik **exactly-once (tam-bir-kez)**'dir: bir olay, hata ve yeniden işleme (recovery) durumunda bile sonucu **tam bir kez** etkiler. Tipik sağlanışı iki parçalıdır: (1) işleme durumu periyodik **checkpoint** ile tutarlı biçimde kaydedilir (Flink checkpoint, Kafka Streams changelog), (2) çıktı yazımı **idempotent veya transactional** olur (Kafka transactions, Flink two-phase commit sink). Kurtulmada durum son checkpoint'e döner ve transactional sink yarım veya yinelenen yazımı geri alır; net etki tam bir kezdir. At-most-once (B) veri kaybına izin verir. At-least-once (C) en sık karıştırılan seçenektir: olayın kaybolmamasını garanti eder ama **yinelenmesine izin verir**: sink idempotent değilse sayaç iki kez artar, dolayısıyla "sonucu bozmaz" ifadesi yanlıştır. Best-effort (D) hiçbir garanti vermez.
 
 # dstream-4 | İleri
 ## Soru
@@ -199,7 +199,7 @@ Durumu yalnız süreç belleğinde tutmak en hızlısıdır; yeniden başlatmada
 ## Doğru
 C
 ## Açıklama
-Join, aggregation ve dedup **durumlu (stateful)** işlemlerdir: doğru sonuç için geçmiş olayları ve anahtarları hatırlamak gerekir — join için karşı akışın tampon durumu, dedup için görülmüş anahtarlar, sayım için biriken değer. Bu durum bir **state store**'da tutulur ve **dayanıklı (fault-tolerant)** olmalıdır: Flink'te checkpoint/savepoint, Kafka Streams'te changelog topic'e yazılan state store. Böylece süreç çökse bile durum son tutarlı noktadan kurtulur ve exactly-once mümkün hâle gelir. İşlemleri durumsuz sanmak (A) temel bir yanlıştır; donanım büyütmek (B) sorunu yanlış eksende ele alır — mesele hız değil kurtarılabilirliktir; durumu yedeksiz bellekte tutmak (D) çökmede sayaçları sıfırlar ve yarım kalan join eşleşmelerini kaybettirir. Durum yönetimi ve dayanıklılığı, stateful stream işlerinin en kritik tasarım eksenidir.
+Join, aggregation ve dedup **durumlu (stateful)** işlemlerdir: doğru sonuç için geçmiş olayları ve anahtarları hatırlamak gerekir: join için karşı akışın tampon durumu, dedup için görülmüş anahtarlar, sayım için biriken değer. Bu durum bir **state store**'da tutulur ve **dayanıklı (fault-tolerant)** olmalıdır: Flink'te checkpoint/savepoint, Kafka Streams'te changelog topic'e yazılan state store. Böylece süreç çökse bile durum son tutarlı noktadan kurtulur ve exactly-once mümkün hâle gelir. İşlemleri durumsuz sanmak (A) temel bir yanlıştır; donanım büyütmek (B) sorunu yanlış eksende ele alır (mesele hız değil kurtarılabilirliktir); durumu yedeksiz bellekte tutmak (D) çökmede sayaçları sıfırlar ve yarım kalan join eşleşmelerini kaybettirir. Durum yönetimi ve dayanıklılığı, stateful stream işlerinin en kritik tasarım eksenidir.
 
 # dstream-5 | Orta
 ## Soru
@@ -219,24 +219,24 @@ Global window: hiç bölme yapmadan tüm akışı tek pencerede toplamak
 ## Doğru
 B
 ## Açıklama
-Kullanıcı oturumlarını **hareketsizlik boşluğuna** göre gruplamak tam olarak **session window**'un işidir: pencere olaylar geldikçe uzar ve belirlenen boşluk süresi (gap) kadar hiç olay gelmeyince kapanır — böylece her kullanıcının doğal oturumu değişken uzunlukta yakalanır. Tumbling (A) sabit dilimler verir ve oturum sınırıyla hizalanmaz; global window (C) hiç ayırmaz; sabit süreli hopping (D) değişken oturum uzunluğuna uymaz. Session window'lar özellikle kullanıcı davranışı, cihaz oturumları ve doğal aktivite kümeleri için tasarlanmıştır. Boşluk süresi doğru seçilmelidir: çok kısa bir gap tek oturumu ikiye böler, çok uzun bir gap ayrı oturumları tek oturumda birleştirir.
+Kullanıcı oturumlarını **hareketsizlik boşluğuna** göre gruplamak tam olarak **session window**'un işidir: pencere olaylar geldikçe uzar ve belirlenen boşluk süresi (gap) kadar hiç olay gelmeyince kapanır. Böylece her kullanıcının doğal oturumu değişken uzunlukta yakalanır. Tumbling (A) sabit dilimler verir ve oturum sınırıyla hizalanmaz; global window (C) hiç ayırmaz; sabit süreli hopping (D) değişken oturum uzunluğuna uymaz. Session window'lar özellikle kullanıcı davranışı, cihaz oturumları ve doğal aktivite kümeleri için tasarlanmıştır. Boşluk süresi doğru seçilmelidir: çok kısa bir gap tek oturumu ikiye böler, çok uzun bir gap ayrı oturumları tek oturumda birleştirir.
 
 # dstream-6 | Uzman
 ## Soru
-Bir satıcı ürünü için "exactly-once garantisi var" diyor. Senior mühendis olarak hangi soruyu sormak en kritik?
+Bir satıcı ürünü için "exactly-once garantisi var" diyor. Ekipte bu iddiayı değerlendirmek sana düşüyor. Hangi soruyu sormak en kritik?
 ## A
-"Saniyede kaç olay işliyor?" — asıl kritik olan garanti değil, iş hacmi (throughput) rakamıdır
+"Saniyede kaç olay işliyor?": asıl kritik olan garanti değil, iş hacmi (throughput) rakamıdır
 🤖 Throughput ayrı bir eksendir; doğruluk garantisinin kapsamını hiç açıklamaz.
 ## B
-"Consumer commit'i otomatik mi?" — otomatik commit açıksa exactly-once kendiliğinden sağlanır
+"Consumer commit'i otomatik mi?": otomatik commit açıksa exactly-once kendiliğinden sağlanır
 🤖 Otomatik commit tam tersine yineleme ve kayıp üretir; exactly-once garantisi vermez.
 ## C
 "Hiçbir soru sormaya gerek yok; sözleşmede yazan garanti ifadesi bağlayıcıdır"
 🤖 Çıplak garanti sözü uçtan uca kapsamı doğrulamaz; sorgulamak gerekir.
 ## D
-"Garanti uçtan uca mı — kaynak, durum ve sink birlikte mi commit ediliyor?"
+"Garanti uçtan uca mı, yani kaynak, durum ve sink birlikte mi commit ediliyor?"
 🤖 Doğru: exactly-once ancak kaynak+durum+sink zinciri birlikte atomikse gerçekten geçerlidir.
 ## Doğru
 D
 ## Açıklama
-"Exactly-once" iddiası **kapsam** belirtilmeden yanıltıcıdır. Bir motor kendi iç durumunu checkpoint ile exactly-once tutabilir; ama sonuç **dış sistemlere** (veritabanı, başka bir topic, bir API) yazılıyorsa gerçek uçtan uca exactly-once ancak **sink transactional veya idempotent** olduğunda geçerlidir. Bu yüzden kritik soru şudur: garanti uçtan uca mı — kaynak okuma offset'i, durum ve çıkış commit'i birlikte atomik mi — yoksa yalnız motor içi mi? Sink'e yazım nasıl commit ediliyor (two-phase commit, idempotency anahtarı)? Throughput sormak (A) ayrı bir eksendir ve doğruluk garantisini açıklamaz. Otomatik commit (B) yaygın bir yanılgıdır: otomatik offset commit, işlem tamamlanmadan ilerleyebildiği için kayıp veya yineleme üretir, exactly-once'ın tam tersidir. Garantiyi sorgusuz kabul etmek (C) üretimde sessiz çift yazma veya kayıp riskidir.
+"Exactly-once" iddiası **kapsam** belirtilmeden yanıltıcıdır. Bir motor kendi iç durumunu checkpoint ile exactly-once tutabilir; ama sonuç **dış sistemlere** (veritabanı, başka bir topic, bir API) yazılıyorsa gerçek uçtan uca exactly-once ancak **sink transactional veya idempotent** olduğunda geçerlidir. Bu yüzden kritik soru şudur: garanti uçtan uca mı (kaynak okuma offset'i, durum ve çıkış commit'i birlikte atomik mi), yoksa yalnız motor içi mi? Sink'e yazım nasıl commit ediliyor (two-phase commit, idempotency anahtarı)? Throughput sormak (A) ayrı bir eksendir ve doğruluk garantisini açıklamaz. Otomatik commit (B) yaygın bir yanılgıdır: otomatik offset commit, işlem tamamlanmadan ilerleyebildiği için kayıp veya yineleme üretir, exactly-once'ın tam tersidir. Garantiyi sorgusuz kabul etmek (C) üretimde sessiz çift yazma veya kayıp riskidir.

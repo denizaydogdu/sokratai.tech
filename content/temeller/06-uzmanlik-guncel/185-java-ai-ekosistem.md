@@ -10,7 +10,7 @@ etiketler: 7
 
 ### Bu ne işe yarar?
 
-**LLM** (Large Language Model — büyük dil modeli), verdiğin metni okuyup metin üreten bir servistir. Ona gönderdiğin metnin tamamına **istem (prompt)**, metnin bölündüğü küçük parçalara **jeton (token)** denir. Bu bölüm, o servisi bir Java/JVM uygulamasına bağlamanın yollarını ve hangisini ne zaman seçeceğini anlatır.
+**LLM** (Large Language Model: büyük dil modeli), verdiğin metni okuyup metin üreten bir servistir. Ona gönderdiğin metnin tamamına **istem (prompt)**, metnin bölündüğü küçük parçalara **jeton (token)** denir. Bu bölüm, o servisi bir Java/JVM uygulamasına bağlamanın yollarını ve hangisini ne zaman seçeceğini anlatır.
 
 Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, kontrol ve sağlayıcı değiştirme özgürlüğü arasındaki dengeyi nerede kuracaksın?
 
@@ -74,7 +74,7 @@ Seçim kuralı sadedir. Uygulama zaten **Spring Boot** ise Spring AI en az sürt
 </svg>
 ```
 
-**Yapılandırılmış çıktı**, LLM cevabını kodda güvenle kullanmanın standart yoludur. Yanıtı `String` alıp regex veya `split` ile ayrıştırmak kırılgandır; biçim en ufak saptığında patlar. Bunun yerine modele hedef şema verilir ve yanıt doğrudan nesneye eşlenir: Spring AI'da `…entity(Fatura.class)`, LangChain4j'de `AiServices` arayüzünün dönüş tipini bir record yapmak. Sıcaklığı (temperature) 0'a çekmek geçerli JSON garantisi vermez — garanti şema kısıtından gelir.
+**Yapılandırılmış çıktı**, LLM cevabını kodda güvenle kullanmanın standart yoludur. Yanıtı `String` alıp regex veya `split` ile ayrıştırmak kırılgandır; biçim en ufak saptığında patlar. Bunun yerine modele hedef şema verilir ve yanıt doğrudan nesneye eşlenir: Spring AI'da `…entity(Fatura.class)`, LangChain4j'de `AiServices` arayüzünün dönüş tipini bir record yapmak. Sıcaklığı (temperature) 0'a çekmek geçerli JSON garantisi vermez; garanti şema kısıtından gelir.
 
 **RAG** ile model, eğitiminde hiç görmediği güncel veya şirkete özel bilgiyi yanıtlayabilir. Akış şöyledir: soru bir **sayısal vektör temsiline (embedding)** çevrilir, **vektör deposunda** benzerliğe göre en yakın K metin parçası çekilir ve bu parçalar bağlam olarak isteme eklenir. Spring AI'da `VectorStore` ve `QuestionAnswerAdvisor`, LangChain4j'de RAG bileşenleri bunu sağlar. Modeli her gece yeniden eğitmeye (fine-tune) gerek yoktur.
 
@@ -107,11 +107,11 @@ Seçim kuralı sadedir. Uygulama zaten **Spring Boot** ise Spring AI en az sürt
 
 Son bir karar var: açık ağırlıklı (open-weight) bir modeli **kendi sunucunda çalıştırmak (self-host)** mı, yönetilen bir API kullanmak mı? Bu ideoloji değil bir **takastır**. Beş şey tartılır: GPU ve donanım maliyeti, gecikme (latency), ölçeklenebilirlik, işletme yükü (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk gereksinimleri. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine soyutlamanın arkasında durur.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Sık sorulanlar: "Spring AI mı LangChain4j mi, neden?" "ChatClient neyi soyutlar?" "Algılanan gecikmeyi nasıl düşürürsün?" (akıtma). "LLM cevabını bir record'a nasıl güvenle eşlersin?" (yapılandırılmış çıktı). "Güncel şirket dokümanlarını modele nasıl bağlarsın?" (RAG). "Modeli kendi sunucunda çalıştırmaya ne zaman geçersin?"
+Konuyu şu sorularla sınayabilirsin: "Spring AI mı LangChain4j mi, neden?" "ChatClient neyi soyutlar?" "Algılanan gecikmeyi nasıl düşürürsün?" (akıtma). "LLM cevabını bir record'a nasıl güvenle eşlersin?" (yapılandırılmış çıktı). "Güncel şirket dokümanlarını modele nasıl bağlarsın?" (RAG). "Modeli kendi sunucunda çalıştırmaya ne zaman geçersin?"
 
-Yanlış cevap kalıpları: sıcaklığı 0 yapıp biçim garantisi ummak, "JVM'de olmaz, Python şart" demek, sağlayıcının SDK'sını iş mantığının her yerine yaymak.
+Sık düşülen tuzaklar: sıcaklığı 0 yapıp biçim garantisi ummak, "JVM'de olmaz, Python şart" demek, sağlayıcının SDK'sını iş mantığının her yerine yaymak.
 
 ### Tek cümlede
 
@@ -155,7 +155,7 @@ Python'a geçmek; JVM'de tool-calling ve RAG olgun biçimde yapılamaz
 ## Doğru
 A
 ## Açıklama
-Spring'e bağlı olmayan, **taşınabilir** bir kütüphanede RAG ve tool-calling gerekiyorsa **LangChain4j** en uygundur: framework-bağımsız, sağlayıcı-bağımsız, `AiServices` ile bildirimsel LLM arayüzleri, hazır RAG ve tool/function-calling desteği sunar. Spring AI (B) Spring ekosistemine yaslanır; Spring kullanmayan bir kütüphaneye starter zorlamak gereksiz bağımlılık ve sürtünme yaratır. Her şeyi sıfırdan yazmak (C) olgun kütüphane varken gereksiz emek ve risktir. Python'a geçmek (D) yanlıştır — JVM bu yetenekleri tam destekler. Seçim ilkesi nettir: kütüphaneyi framework bağlamına (Spring var mı yok mu) ve taşınabilirlik ihtiyacına göre seç.
+Spring'e bağlı olmayan, **taşınabilir** bir kütüphanede RAG ve tool-calling gerekiyorsa **LangChain4j** en uygundur: framework-bağımsız, sağlayıcı-bağımsız, `AiServices` ile bildirimsel LLM arayüzleri, hazır RAG ve tool/function-calling desteği sunar. Spring AI (B) Spring ekosistemine yaslanır; Spring kullanmayan bir kütüphaneye starter zorlamak gereksiz bağımlılık ve sürtünme yaratır. Her şeyi sıfırdan yazmak (C) olgun kütüphane varken gereksiz emek ve risktir. Python'a geçmek (D) yanlıştır, çünkü JVM bu yetenekleri tam destekler. Seçim ilkesi nettir: kütüphaneyi framework bağlamına (Spring var mı yok mu) ve taşınabilirlik ihtiyacına göre seç.
 
 # javaai-3 | Orta
 ## Soru
@@ -175,7 +175,7 @@ Streaming: token'lar üretildikçe reaktif akışla (Flux/SSE) kullanıcıya ak�
 ## Doğru
 D
 ## Açıklama
-**Streaming**, token'ları model üretir üretmez istemciye akıtmaktır; JVM'de tipik olarak reaktif bir akışla yapılır (`Flux<String>` ve Server-Sent Events). Kullanıcı ilk token'ı saniyeler sonra değil neredeyse anında görür; toplam süre aynı kalsa bile **algılanan gecikme** belirgin düşer ve deneyim akıcılaşır. Tam yanıtı beklemek (B) algılanan gecikmeyi maksimuma çıkarır; model küçültmek (A) kaliteyi gereksiz feda eder; `max_tokens` düşürmek (C) yaygın bir karıştırmadır — cevabı kısaltır, içerik kaybettirir ve ilk token'ın görünme anını değiştirmez. Hem Spring AI (`stream()`) hem LangChain4j hem de direkt API bu akışı destekler; uzun yanıtlı sohbet arayüzlerinde streaming neredeyse zorunlu bir UX kaldıracıdır.
+**Streaming**, token'ları model üretir üretmez istemciye akıtmaktır; JVM'de tipik olarak reaktif bir akışla yapılır (`Flux<String>` ve Server-Sent Events). Kullanıcı ilk token'ı saniyeler sonra değil neredeyse anında görür; toplam süre aynı kalsa bile **algılanan gecikme** belirgin düşer ve deneyim akıcılaşır. Tam yanıtı beklemek (B) algılanan gecikmeyi maksimuma çıkarır; model küçültmek (A) kaliteyi gereksiz feda eder; `max_tokens` düşürmek (C) yaygın bir karıştırmadır: cevabı kısaltır, içerik kaybettirir ve ilk token'ın görünme anını değiştirmez. Hem Spring AI (`stream()`) hem LangChain4j hem de direkt API bu akışı destekler; uzun yanıtlı sohbet arayüzlerinde streaming neredeyse zorunlu bir UX kaldıracıdır.
 
 # javaai-4 | Orta
 ## Soru
@@ -215,7 +215,7 @@ Sıcaklığı düşürüp modelin şirket dokümanlarını daha doğru hatırlam
 ## Doğru
 C
 ## Açıklama
-Modelin eğitiminde olmayan güncel veya şirkete özel bilgi için doğru desen **RAG (Retrieval-Augmented Generation)**'dir: dokümanlar parçalara bölünüp **embedding** (sayı vektörü) hâline getirilir ve bir **vektör deposunda** saklanır; soru geldiğinde soru da vektöre çevrilir, benzerliğe göre en yakın top-K parça çekilir ve bağlam olarak prompt'a eklenir. JVM'de bunu Spring AI (`VectorStore` + `QuestionAnswerAdvisor`) veya LangChain4j'nin RAG bileşenleri sağlar. Tüm arşivi prompt'a doldurmak (A) bağlam penceresine sığmaz ve sığsa bile maliyeti uçurur. Gecelik fine-tune (B) pahalı ve yavaştır, üstelik belirli bir gerçeği hatırlamayı garanti etmez — fine-tune davranış/biçim öğretmek içindir, bilgi tazelemek için değil. Sıcaklık (D) modele bilgi eklemez.
+Modelin eğitiminde olmayan güncel veya şirkete özel bilgi için doğru desen **RAG (Retrieval-Augmented Generation)**'dir: dokümanlar parçalara bölünüp **embedding** (sayı vektörü) hâline getirilir ve bir **vektör deposunda** saklanır; soru geldiğinde soru da vektöre çevrilir, benzerliğe göre en yakın top-K parça çekilir ve bağlam olarak prompt'a eklenir. JVM'de bunu Spring AI (`VectorStore` + `QuestionAnswerAdvisor`) veya LangChain4j'nin RAG bileşenleri sağlar. Tüm arşivi prompt'a doldurmak (A) bağlam penceresine sığmaz ve sığsa bile maliyeti uçurur. Gecelik fine-tune (B) pahalı ve yavaştır, üstelik belirli bir gerçeği hatırlamayı garanti etmez; fine-tune davranış/biçim öğretmek içindir, bilgi tazelemek için değil. Sıcaklık (D) modele bilgi eklemez.
 
 # javaai-6 | İleri
 ## Soru
@@ -235,4 +235,4 @@ Barındırma kararı tamamen tercih meselesidir; maliyet ve latency ölçmeye ge
 ## Doğru
 A
 ## Açıklama
-Açık ağırlıklı bir modeli **self-host** etmek bir **takas kararıdır**, ideoloji değil: GPU/donanım maliyeti, latency, ölçeklenebilirlik, operasyonel bakım (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk ihtiyaçları yönetilen API kullanımına karşı tartılır. Bazı durumlarda (gizlilik zorunluluğu, yüksek ve sabit hacim, düşük latency ihtiyacı) self-host kazanır; çoğu durumda yönetilen API daha az bakım ve daha hızlı başlangıç sunar. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine bir **soyutlama** arkasında tutulur — yerel bir çıkarım sunucusunu HTTP ile tüketmek de buna dâhildir. "Her zaman self-host" (B), "JVM'de imkânsız" (C) veya "karar keyfî" (D) yanlıştır; karar ölçülebilir maliyet/latency/bakım verileriyle verilir.
+Açık ağırlıklı bir modeli **self-host** etmek bir **takas kararıdır**, ideoloji değil: GPU/donanım maliyeti, latency, ölçeklenebilirlik, operasyonel bakım (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk ihtiyaçları yönetilen API kullanımına karşı tartılır. Bazı durumlarda (gizlilik zorunluluğu, yüksek ve sabit hacim, düşük latency ihtiyacı) self-host kazanır; çoğu durumda yönetilen API daha az bakım ve daha hızlı başlangıç sunar. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine bir **soyutlama** arkasında tutulur. Yerel bir çıkarım sunucusunu HTTP ile tüketmek de buna dâhildir. "Her zaman self-host" (B), "JVM'de imkânsız" (C) veya "karar keyfî" (D) yanlıştır; karar ölçülebilir maliyet/latency/bakım verileriyle verilir.

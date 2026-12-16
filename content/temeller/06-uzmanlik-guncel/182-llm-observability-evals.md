@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Sıradan bir programda 2+2 her zaman 4'tür; test ya geçer ya kalır. **LLM** (Large Language Model — yazıyı okuyup yazı üreten büyük dil modeli) böyle değildir: **olasılıksaldır (probabilistic)**, aynı soruya iki kez farklı cevap verebilir ve "doğru cevap" çoğu zaman tek bir metin değildir. Bu yüzden "testler yeşil" demek yetmez.
+Sıradan bir programda 2+2 her zaman 4'tür; test ya geçer ya kalır. **LLM** (Large Language Model: yazıyı okuyup yazı üreten büyük dil modeli) böyle değildir: **olasılıksaldır (probabilistic)**, aynı soruya iki kez farklı cevap verebilir ve "doğru cevap" çoğu zaman tek bir metin değildir. Bu yüzden "testler yeşil" demek yetmez.
 
 Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)**: modelin çıktısını ölçen otomatik sınavlar. **Gözlemlenebilirlik (observability)**: üretimde ne olup bittiğini dışarı verilen izlerden görebilme. Bu bölüm ikisini de sıfırdan anlatır.
 
@@ -19,11 +19,11 @@ Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)*
 - **İstem (prompt)**: modele verdiğin metin. **Jeton (token)**: modelin metni böldüğü küçük parça; kabaca bir kelime ya da kelimenin bir bölümü.
 - **Değerlendirme testi (eval)**: bir çıktı kümesini belirli bir ölçüte göre puanlama işi.
 - **Altın küme (golden dataset / eval set)**: elle doğrulanmış, sabit tutulan örnek soru–beklenen çıktı kümesi. Ölçümün terazisi budur.
-- **Rubrik**: puanlama ölçütü — "cevap kaynağa dayanıyor mu, soruyu gerçekten yanıtlıyor mu, uydurma bilgi (hallucination) var mı?"
+- **Rubrik**: puanlama ölçütü: "cevap kaynağa dayanıyor mu, soruyu gerçekten yanıtlıyor mu, uydurma bilgi (hallucination) var mı?"
 - **Dağıtım öncesi değerlendirme (offline eval)**: dağıtımdan **önce**, sabit altın küme üzerinde koşulur. CI hattındaki geriye gidiş kapısıdır.
-- **Canlı değerlendirme (online eval)**: **üretimde**, gerçek trafik üzerinde ölçüm — kullanıcı geri bildirimi ve örneklenmiş otomatik puanlama.
+- **Canlı değerlendirme (online eval)**: **üretimde**, gerçek trafik üzerinde ölçüm (kullanıcı geri bildirimi ve örneklenmiş otomatik puanlama).
 - **Geriye gidiş (regresyon)**: yeni sürümün eskisine göre kötüleşmesi.
-- **İzleme kaydı / izleme adımı (trace / span)**: bir isteğin uçtan uca kaydı **izleme kaydıdır**. İçindeki her adım — belge geri getirme (retrieval), istem kurulumu, model çağrısı, araç çağrısı, cevabı ayrıştırma — birer **izleme adımıdır**.
+- **İzleme kaydı / izleme adımı (trace / span)**: bir isteğin uçtan uca kaydı **izleme kaydıdır**. İçindeki her adım (belge geri getirme (retrieval), istem kurulumu, model çağrısı, araç çağrısı, cevabı ayrıştırma) birer **izleme adımıdır**.
 - **Hakem model (LLM-as-judge)**: bir modelin, başka bir modelin çıktısını rubriğe göre puanlaması.
 - **A/B testi**: canlı trafiği ikiye bölüp iki sürümü aynı koşulda kıyaslama.
 
@@ -51,20 +51,20 @@ Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)*
 
 Puanlama üç katmandır. **Kural/kod tabanlı** yöntem (düzenli ifade, JSON şeması, birebir eşleşme) kesin ve neredeyse bedavadır ama dar kapsamlıdır. **Referans tabanlı** yöntem (BLEU, ROUGE, **sayısal vektör temsili (embedding)** benzerliği) anlam yakınlığını ölçer; karşılığında elde hazır bir referans cevap ister.
 
-**Hakem model (LLM-as-judge)** esnek ve ölçeklidir. Ancak hakem de bir modeldir ve **kendi önyargıları** vardır: seçeneklerden ilkini ya da sonuncusunu kayırma (position bias), uzun ve gösterişli cevaba meyil, kendi ürettiği metni kayırma. Bu yüzden hakemin ham puanına körü körüne güvenilmez. Dört önlem gerekir: net ve nesnel bir rubrik, düşük sıcaklık, seçenek sırasını karıştırmak ve **insan etiketli bir alt kümeyle kalibrasyon** — yani hakem insanla ne kadar uyuşuyor, onu ölçmek.
+**Hakem model (LLM-as-judge)** esnek ve ölçeklidir. Ancak hakem de bir modeldir ve **kendi önyargıları** vardır: seçeneklerden ilkini ya da sonuncusunu kayırma (position bias), uzun ve gösterişli cevaba meyil, kendi ürettiği metni kayırma. Bu yüzden hakemin ham puanına körü körüne güvenilmez. Dört önlem gerekir: net ve nesnel bir rubrik, düşük sıcaklık, seçenek sırasını karıştırmak ve **insan etiketli bir alt kümeyle kalibrasyon**. Kalibrasyon, hakemin insanla ne kadar uyuştuğunu ölçmektir.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Puanlama yöntemleri: kural tabanlı, referans tabanlı, LLM-as-judge">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Puanlama yöntemleri: katı/dar → esnek/kalibrasyon gerek</text>
   <rect x="34" y="42" width="572" height="44" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
   <text x="52" y="62" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">1) Kural / kod tabanlı</text>
-  <text x="52" y="79" font-size="10.5" fill="#1C3247" font-family="system-ui">regex · JSON şema · exact-match — kesin ve ucuz, ama dar kapsam</text>
+  <text x="52" y="79" font-size="10.5" fill="#1C3247" font-family="system-ui">regex · JSON şema · exact-match: kesin ve ucuz, ama dar kapsam</text>
   <rect x="34" y="94" width="572" height="44" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
   <text x="52" y="114" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">2) Referans tabanlı</text>
-  <text x="52" y="131" font-size="10.5" fill="#1C3247" font-family="system-ui">BLEU · ROUGE · embedding benzerliği — anlamsal, ama referans gerekir</text>
+  <text x="52" y="131" font-size="10.5" fill="#1C3247" font-family="system-ui">BLEU · ROUGE · embedding benzerliği: anlamsal, ama referans gerekir</text>
   <rect x="34" y="146" width="572" height="52" rx="9" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.4"/>
   <text x="52" y="166" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">3) LLM-as-judge</text>
-  <text x="52" y="183" font-size="10.5" fill="#1C3247" font-family="system-ui">rubriğe göre puanlar — esnek ve ölçekli, ama önyargılı</text>
+  <text x="52" y="183" font-size="10.5" fill="#1C3247" font-family="system-ui">rubriğe göre puanlar: esnek ve ölçekli, ama önyargılı</text>
   <text x="52" y="196" font-size="10.5" fill="#8A2E2E" font-family="system-ui">→ düşük sıcaklık + net rubrik + insan etiketiyle kalibrasyon</text>
   <text x="320" y="220" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Aşağı indikçe esneklik artar, güven için kalibrasyon zorunlulaşır.</text>
 </svg>
@@ -79,7 +79,7 @@ Bu, dağıtık izlemenin (OpenTelemetry) izleme kaydı/adım modelinin LLM hatt�
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Trace = uçtan uca akış · span = her adım (latency nerede?)</text>
   <line x1="40" y1="128" x2="600" y2="128" stroke="#5D7789" stroke-width="1"/>
   <rect x="40" y="70" width="230" height="40" rx="6" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="2"/>
-  <text x="155" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">retrieval — darboğaz</text>
+  <text x="155" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">retrieval (darboğaz)</text>
   <rect x="272" y="70" width="46" height="40" rx="6" fill="#EAF1F7" stroke="#186399" stroke-width="1.2"/>
   <rect x="320" y="70" width="150" height="40" rx="6" fill="#EAF1F7" stroke="#186399" stroke-width="1.2"/>
   <text x="395" y="94" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">model çağrısı</text>
@@ -98,11 +98,11 @@ Bu, dağıtık izlemenin (OpenTelemetry) izleme kaydı/adım modelinin LLM hatt�
 
 Son olarak satıcı iddiaları. "Modelimiz sizin görevinizde %95 doğru" cümlesi, **hangi veri kümesinde, hangi metrikle, hangi dağılımda** ölçüldüğü bilinmeden bağlayıcı değildir; benchmark sızıntısı ve seçmeci raporlama (cherry-picking) yaygındır. Kural: kendi altın kümende, kendi rubriğinle, kendi kullanıcı dağılımında ölçmediğin bir metrik seninle ilgili değildir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Sık sorulanlar: "Dağıtım öncesi ile canlı değerlendirme farkı nedir, hangisi ne zaman?" "Altın küme nasıl kurulur ve nasıl güncellenir?" "Hakem modele ne kadar güvenirsin?" "İstem değişikliğinin geriye gidiş yapmadığını nasıl kanıtlarsın?" "Gecikme darboğazını nasıl bulursun?" (izleme kaydı ve adımları). "İki istem sürümünü gerçek kullanıcıda nasıl kıyaslarsın?" (A/B).
+Bu konuyu çalıştıktan sonra şu sorulara cevap verebilmelisin: "Dağıtım öncesi ile canlı değerlendirme farkı nedir, hangisi ne zaman?" "Altın küme nasıl kurulur ve nasıl güncellenir?" "Hakem modele ne kadar güvenirsin?" "İstem değişikliğinin geriye gidiş yapmadığını nasıl kanıtlarsın?" "Gecikme darboğazını nasıl bulursun?" (izleme kaydı ve adımları). "İki istem sürümünü gerçek kullanıcıda nasıl kıyaslarsın?" (A/B).
 
-Yanlış cevap kalıpları: tek örnekte elle denemek, sıcaklığı oynatmak, modeli büyütmek, satıcının metriğini olduğu gibi kabul etmek.
+En sık karıştırılan nokta, ölçüm yerine geçen alışkanlıklardır: tek örnekte elle denemek, sıcaklığı oynatmak, modeli büyütmek, satıcının metriğini olduğu gibi kabul etmek. Bunların hiçbiri bir ölçüm üretmez.
 
 ### Tek cümlede
 
@@ -126,7 +126,7 @@ Yeni prompt'u önce yalnız geliştiricilerin kullandığı ortamda birkaç gün
 ## Doğru
 B
 ## Açıklama
-Dağıtımdan önce regresyonu yakalamanın doğru yolu **offline eval**'dir: sabit, temsili bir **altın küme (golden dataset)** üzerinde yeni sürümü koşup skoru önceki sürümle karşılaştırmak — tıpkı bir CI test kapısı gibi. Tekrarlanabilir, ucuz ve otomatiktir; skor eşiğin altına düşerse dağıtım durur. Canlı şikâyet beklemek (A) reaktiftir; birkaç örnekte elle bakmak (C) olasılıksal bir sistemde istatistiksel güç taşımaz; bir süre bekletmek (D) bir ölçüm üretmez, yalnızca kararı erteler. Kapının değerini belirleyen şey, kümenin gerçekten temsili olmasıdır.
+Dağıtımdan önce regresyonu yakalamanın doğru yolu **offline eval**'dir: sabit, temsili bir **altın küme (golden dataset)** üzerinde yeni sürümü koşup skoru önceki sürümle karşılaştırmak; tıpkı bir CI test kapısı gibi. Tekrarlanabilir, ucuz ve otomatiktir; skor eşiğin altına düşerse dağıtım durur. Canlı şikâyet beklemek (A) reaktiftir; birkaç örnekte elle bakmak (C) olasılıksal bir sistemde istatistiksel güç taşımaz; bir süre bekletmek (D) bir ölçüm üretmez, yalnızca kararı erteler. Kapının değerini belirleyen şey, kümenin gerçekten temsili olmasıdır.
 
 # llmeval-2 | İleri
 ## Soru
@@ -146,7 +146,7 @@ Judge'ın kendi önyargısı vardır; net rubrik, düşük sıcaklık ve insan e
 ## Doğru
 D
 ## Açıklama
-**LLM-as-judge** ölçeklenebilir ve esnektir, ama bir model olduğu için **kendi hataları ve önyargıları** vardır: konum yanlılığı (position bias — ilk veya son seçeneği kayırma), uzun ve gösterişli cevaba meyil, kendi ürettiği metni kayırma. Doğru kullanım: net ve nesnel bir **rubrik**, tutarlılık için **düşük sıcaklık**, seçenek sırasının karıştırılması ve skorların **insan etiketli bir alt kümeyle kalibrasyonu** — yani judge'ın insanla ne kadar uyuştuğunu ölçmek. Judge'ı yanılmaz saymak (B) yanıltır; boyut (A) tek başına güveni belirlemez; tümüyle insana dönmek (C) ölçeklenmez. Judge, insan denetimiyle kalibre edilmiş bir tahmin aracıdır.
+**LLM-as-judge** ölçeklenebilir ve esnektir, ama bir model olduğu için **kendi hataları ve önyargıları** vardır: konum yanlılığı (position bias: ilk veya son seçeneği kayırma), uzun ve gösterişli cevaba meyil, kendi ürettiği metni kayırma. Doğru kullanım: net ve nesnel bir **rubrik**, tutarlılık için **düşük sıcaklık**, seçenek sırasının karıştırılması ve skorların **insan etiketli bir alt kümeyle kalibrasyonu**, yani judge'ın insanla ne kadar uyuştuğunu ölçmek. Judge'ı yanılmaz saymak (B) yanıltır; boyut (A) tek başına güveni belirlemez; tümüyle insana dönmek (C) ölçeklenmez. Judge, insan denetimiyle kalibre edilmiş bir tahmin aracıdır.
 
 # llmeval-3 | İleri
 ## Soru
@@ -190,7 +190,7 @@ Gerçek kullanıcı etkisini kıyaslamanın doğru yolu **A/B testidir (online)*
 
 # llmeval-5 | İleri
 ## Soru
-Bir satıcı "modelimiz sizin göreviniz için %95 doğru" diyor. Senior mühendis olarak doğru tutum nedir?
+Bir satıcı "modelimiz sizin göreviniz için %95 doğru" diyor. Ekipte bu iddiayı değerlendirmek sana düşüyor. Doğru tutum nedir?
 ## A
 İddiayı olduğu gibi kabul edip mimari dokümana referans olarak yazmak
 🤖 Bağımsız doğrulanmamış satıcı metriği bağlayıcı değildir; kendi bağlamında ölçülmeli.
@@ -206,7 +206,7 @@ Satıcının yayımladığı genel benchmark tablosuna bakıp en yüksek skorlu 
 ## Doğru
 B
 ## Açıklama
-Satıcı doğruluk iddiaları **hangi veri kümesinde, hangi metrikle, hangi dağılımda** ölçüldüğüne bağlıdır ve senin üretim trafiğinle örtüşmeyebilir. Senior tutum: iddiayı **kendi altın kümende, kendi rubriğinle, kendi kullanıcı dağılımında** yeniden ölçmek ve metriğin tanımını sorgulamak. İddiayı olduğu gibi kabul etmek (A) veya eval'i atlamak (C) doğrulama değildir. Genel benchmark tablosuna bakmak (D) da yeterli değildir: yayımlanmış benchmark'lar eğitim verisine sızmış (benchmark contamination) olabilir, seçmeci raporlanmış olabilir ve her hâlükârda senin görev dağılımını temsil etmez. Kendi bağlamında ölçülmeyen metrik bağlayıcı değildir.
+Satıcı doğruluk iddiaları **hangi veri kümesinde, hangi metrikle, hangi dağılımda** ölçüldüğüne bağlıdır ve senin üretim trafiğinle örtüşmeyebilir. Doğru tutum: iddiayı **kendi altın kümende, kendi rubriğinle, kendi kullanıcı dağılımında** yeniden ölçmek ve metriğin tanımını sorgulamak. İddiayı olduğu gibi kabul etmek (A) veya eval'i atlamak (C) doğrulama değildir. Genel benchmark tablosuna bakmak (D) da yeterli değildir: yayımlanmış benchmark'lar eğitim verisine sızmış (benchmark contamination) olabilir, seçmeci raporlanmış olabilir ve her hâlükârda senin görev dağılımını temsil etmez. Kendi bağlamında ölçülmeyen metrik bağlayıcı değildir.
 
 # llmeval-6 | Uzman
 ## Soru
@@ -226,4 +226,4 @@ Küme üretim dağılımını temsil etmiyor: uç ve gerçek hata vakaları eksi
 ## Doğru
 D
 ## Açıklama
-Bir altın kümenin değeri örnek sayısından değil, **üretim dağılımını ne kadar temsil ettiğinden** gelir. Yalnız kolay ve tipik örneklerden oluşan bir küme, zor sorular, belirsiz istekler, uzun bağlamlar ve gerçek hata vakaları hakkında hiçbir şey söylemez; alınan yüksek skor sahte bir güven verir. Altı ay güncellenmemiş olması ikinci sorunu doğurur: kullanıcıların sorduğu şey zamanla değişir (**dağılım kayması**) ve donmuş küme bunu göremez. Doğru pratik, üretim trace'lerinden gelen gerçek başarısızlıkları elle etiketleyip kümeye eklemek ve kümeyi **sürümlemektir** — böylece hem karşılaştırılabilirlik korunur hem küme canlı kalır. Örnek sayısını aynı kolay dağılımdan çoğaltmak (A) sorunu büyütür; kümeyi kalıcı dondurmak (C) körlüğü kalıcılaştırır.
+Bir altın kümenin değeri örnek sayısından değil, **üretim dağılımını ne kadar temsil ettiğinden** gelir. Yalnız kolay ve tipik örneklerden oluşan bir küme, zor sorular, belirsiz istekler, uzun bağlamlar ve gerçek hata vakaları hakkında hiçbir şey söylemez; alınan yüksek skor sahte bir güven verir. Altı ay güncellenmemiş olması ikinci sorunu doğurur: kullanıcıların sorduğu şey zamanla değişir (**dağılım kayması**) ve donmuş küme bunu göremez. Doğru pratik, üretim trace'lerinden gelen gerçek başarısızlıkları elle etiketleyip kümeye eklemek ve kümeyi **sürümlemektir**. Böylece hem karşılaştırılabilirlik korunur hem küme canlı kalır. Örnek sayısını aynı kolay dağılımdan çoğaltmak (A) sorunu büyütür; kümeyi kalıcı dondurmak (C) körlüğü kalıcılaştırır.

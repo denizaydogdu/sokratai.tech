@@ -10,13 +10,13 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir **LLM** (Large Language Model — büyük dil modeli, yani yazıyı okuyup yazı üreten program) kullanmak ücretsiz değildir. Fatura ne saate ne de "kaç kere kullandın"a bakar; **token**'a bakar. Token, modelin metni böldüğü küçük parçadır — kabaca bir kelime ya da kelimenin bir bölümü. Modele gönderdiğin her token ve modelin ürettiği her token sayaca yazılır.
+Bir **LLM** (Large Language Model: büyük dil modeli, yani yazıyı okuyup yazı üreten program) kullanmak ücretsiz değildir. Fatura ne saate ne de "kaç kere kullandın"a bakar; **token**'a bakar. Token, modelin metni böldüğü küçük parçadır: kabaca bir kelime ya da kelimenin bir bölümü. Modele gönderdiğin her token ve modelin ürettiği her token sayaca yazılır.
 
 **FinOps**, bu sayacı mühendislik kararlarıyla yönetme disiplinidir: aynı kaliteyi belirgin biçimde daha ucuza almak. Bu bölüm hangi kaldıraçların gerçekten işe yaradığını ve hangilerinin efsane olduğunu anlatır.
 
 ### Temel kavramlar
 
-- **Girdi (input) token**: modele gönderdiğin her şey — sistem talimatı, araç tanımları, sohbet geçmişi, RAG ile eklenen belgeler, kullanıcının sorusu.
+- **Girdi (input) token**: modele gönderdiğin her şey: sistem talimatı, araç tanımları, sohbet geçmişi, RAG ile eklenen belgeler, kullanıcının sorusu.
 - **Çıktı (output) token**: modelin ürettiği metin. **Ayrı fiyatlandırılır ve tipik olarak girdiden birkaç kat pahalıdır** (yaygın sağlayıcı fiyatlarında çıktı, girdinin yaklaşık beş katıdır).
 - **Prompt caching (istem önbellekleme)**: isteğin **değişmeyen ön-eki** sağlayıcı tarafında saklanır, sonraki isteklerde yeniden işlenmez.
 - **Routing (yönlendirme)**: her isteği zorluğuna göre farklı büyüklükte bir modele göndermek.
@@ -49,7 +49,7 @@ Temel formül basittir: **toplam ≈ (girdi_token × girdi_fiyatı + çıktı_to
 
 Bu formül şunu açıklar: üç şey doğrudan faturaya yansır. Uzun sistem istemleri (prompt), şişkin RAG bağlamı (gereğinden büyük top-K, yani gereğinden çok parça getirmek) ve "biraz daha açıklayayım" diye uzayan cevaplar. Çıktı pahalı olduğu için **kısa ve yapılandırılmış cevap istemek** en ucuz kaldıraçlardan biridir.
 
-İkinci kaldıraç **prompt caching**. Sağlayıcı, isteğin başındaki **birebir aynı** ön-eki (uzun sistem talimatı, araç tanımları, sabit few-shot örnekleri, büyük bir referans doküman) önbellekte tutar; sonraki isteklerde bu kısmı yeniden işlemez. Önbellekten okunan jetonlar tipik olarak temel girdi fiyatının onda birine düşer; gecikme (latency) de azalır. Şart nettir: önbelleklenen kısım **değişmez** ve **prompt'un başında** olmalıdır — eşleşme bir ön-ek karşılaştırmasıdır, tek bayt değişse ondan sonrası geçersiz olur. Bu yüzden prompt "sabit → değişken" sırasıyla kurulur; sistem prompt'una `datetime.now()` gibi her istekte değişen bir şey koyarsan hiçbir istek önbelleğe düşmez.
+İkinci kaldıraç **prompt caching**. Sağlayıcı, isteğin başındaki **birebir aynı** ön-eki (uzun sistem talimatı, araç tanımları, sabit few-shot örnekleri, büyük bir referans doküman) önbellekte tutar; sonraki isteklerde bu kısmı yeniden işlemez. Önbellekten okunan jetonlar tipik olarak temel girdi fiyatının onda birine düşer; gecikme (latency) de azalır. Şart nettir: önbelleklenen kısım **değişmez** ve **prompt'un başında** olmalıdır, çünkü eşleşme bir ön-ek karşılaştırmasıdır, tek bayt değişse ondan sonrası geçersiz olur. Bu yüzden prompt "sabit → değişken" sırasıyla kurulur; sistem prompt'una `datetime.now()` gibi her istekte değişen bir şey koyarsan hiçbir istek önbelleğe düşmez.
 
 **Önemli uyarı: istem önbelleği (prompt caching) sağlayıcıya özeldir.** Anthropic'te önbellek açıkça işaretlenir (`cache_control`). Önbelleğe yazma işlemi normal fiyatın 1,25 katıdır; uzun yaşam süresinde (TTL) 2 katıdır. Önbelleğin bir yaşam süresi vardır. Ayrıca **önbelleğe alınabilecek asgari bir ön-ek boyutu** aranır; bu boyut modele göre 512 ile 4096 jeton (token) arasında değişir. Bunun altındaki bir ön-ek sessizce önbelleğe alınmaz. Başka sağlayıcılarda ise işaretleme otomatiktir, kurallar ve fiyat çarpanları farklıdır, bazılarında bu özellik hiç yoktur. "Bir sağlayıcıda işe yaradı" başka sağlayıcıda aynı tasarrufu garanti etmez; kazanç her sağlayıcıda yeniden ölçülür.
 
@@ -68,7 +68,7 @@ Bu formül şunu açıklar: üç şey doğrudan faturaya yansır. Uzun sistem is
 </svg>
 ```
 
-Üçüncü kaldıraç **model seçimidir**. Her işe en güçlü modeli koşmak israftır: basit sınıflandırma ve alan çıkarma işlerini küçük ve ucuz bir model, çok adımlı akıl yürütmeyi büyük model yapar. Bu ayrımı veren bileşene **router** denir; karar basit sezgisellerle (uzunluk, istek türü) veya küçük bir sınıflandırıcı modelle verilir ve **ölçülerek kalibre edilir** — aşırı agresif routing kaliteyi düşürüp yeniden-deneme maliyeti doğurur.
+Üçüncü kaldıraç **model seçimidir**. Her işe en güçlü modeli koşmak israftır: basit sınıflandırma ve alan çıkarma işlerini küçük ve ucuz bir model, çok adımlı akıl yürütmeyi büyük model yapar. Bu ayrımı veren bileşene **router** denir; karar basit sezgisellerle (uzunluk, istek türü) veya küçük bir sınıflandırıcı modelle verilir ve **ölçülerek kalibre edilir**, çünkü aşırı agresif routing kaliteyi düşürüp yeniden-deneme maliyeti doğurur.
 
 Dördüncüsü **batch**: sonucun anında gerekmediği toplu işler (gecelik 100.000 doküman özeti) batch uca taşınır; sağlayıcılar tipik olarak ~%50 indirim verir, karşılığında sonuç saatler içinde gelir. Yani **gecikme toleransını paraya çevirirsin**.
 
@@ -100,9 +100,9 @@ Dördüncüsü **batch**: sonucun anında gerekmediği toplu işler (gecelik 100
 
 Hepsinin önkoşulu ölçmektir: istek, kullanıcı, özellik ve model başına token/$ kırılımı olmadan yüksek faturanın kaynağı görünmez. Genelde birkaç özellik veya birkaç ağır kullanıcı maliyetin çoğunu üretir (Pareto). Ölçülmeyen maliyet kontrol edilemez.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Sorulanlar şunlardır:
+Konuyu şu sorularla sınayabilirsin:
 
 - "Maliyet nasıl hesaplanır?" Girdi ve çıktı ayrı ücretlenir; çıktı pahalıdır.
 - "İstem önbelleğinden nasıl faydalanırsın, önbellek ne zaman ıskalar?"
@@ -111,7 +111,7 @@ Sorulanlar şunlardır:
 - "Toplu işlemeyi (batch) ne zaman kullanırsın?"
 - "Fatura patladı, ilk adımın ne?" Önce kırılımı ölç.
 
-Yanlış cevap kalıpları da bellidir: sıcaklığı düşürmek, her yere en küçük modeli koşmak, ölçmeden iyileştirmeye kalkmak.
+Sık düşülen tuzaklar da bellidir: sıcaklığı düşürmek, her yere en küçük modeli koşmak, ölçmeden iyileştirmeye kalkmak.
 
 ### Tek cümlede
 
@@ -155,7 +155,7 @@ Aynı metni istemci tarafında önbelleğe alıp her istekte sağlayıcıya yeni
 ## Doğru
 C
 ## Açıklama
-**Prompt caching**, isteğin **birebir aynı ön-ekini** sağlayıcı tarafında önbelleğe alır; sonraki isteklerde bu kısım yeniden işlenmez ve önbellekten okuma tipik olarak temel girdi fiyatının onda birine düşer (latency de azalır). Şart: önbelleklenen içerik **değişmez** ve **prompt'un başındadır** — eşleşme bir ön-ek karşılaştırması olduğu için ön-ekteki tek bayt değişse ondan sonrası geçersiz olur. Doğru tasarım bu yüzden **sabit içeriği (sistem talimatı, araç tanımları, sabit few-shot) başa, değişken kullanıcı girdisini sona** koymaktır. Değişkeni başa almak (A) veya sistem prompt'una her istekte değişen bir tarih/kullanıcı adı gömmek (B) her isteği cache-miss yapar — bu, sahada en sık görülen sessiz önbellek katilidir. İstemci tarafında saklamak (D) sağlayıcıya giden token sayısını hiç azaltmaz.
+**Prompt caching**, isteğin **birebir aynı ön-ekini** sağlayıcı tarafında önbelleğe alır; sonraki isteklerde bu kısım yeniden işlenmez ve önbellekten okuma tipik olarak temel girdi fiyatının onda birine düşer (latency de azalır). Şart: önbelleklenen içerik **değişmez** ve **prompt'un başındadır**. Eşleşme bir ön-ek karşılaştırması olduğu için ön-ekteki tek bayt değişse ondan sonrası geçersiz olur. Doğru tasarım bu yüzden **sabit içeriği (sistem talimatı, araç tanımları, sabit few-shot) başa, değişken kullanıcı girdisini sona** koymaktır. Değişkeni başa almak (A) veya sistem prompt'una her istekte değişen bir tarih/kullanıcı adı gömmek (B) her isteği cache-miss yapar. Bu, sahada en sık görülen ve fark edilmesi en zor önbellek hatasıdır. İstemci tarafında saklamak (D) sağlayıcıya giden token sayısını hiç azaltmaz.
 
 # finops-3 | İleri
 ## Soru
@@ -175,7 +175,7 @@ Modeli istek başına rastgele seçip uzun vadede ortalamanın tutmasını bekle
 ## Doğru
 B
 ## Açıklama
-İş yükü heterojense doğru yaklaşım **model yönlendirmesidir (routing)**: her isteği zorluğuna göre uygun modele göndermek — basit sınıflandırma ve alan çıkarma küçük ve ucuz modele, çok adımlı akıl yürütme büyük modele. Böylece kalite gereken yerde korunur, maliyet gerekmeyen yerde düşer. Her yere en büyük modeli koşmak (A) israftır; her yere en küçüğünü koşmak (C) karmaşık işlerde kaliteyi düşürüp yeniden-deneme maliyeti doğurur; rastgele atama (D) hem kaliteyi hem maliyeti öngörülemez kılar. Routing kararı basit sezgisellerle (uzunluk, istek türü) veya küçük bir sınıflandırıcı modelle verilebilir, ama mutlaka ölçülüp kalibre edilmelidir: yanlış yönlendirilen zor istekler yeniden denemeyle tasarrufu geri götürür.
+İş yükü heterojense doğru yaklaşım **model yönlendirmesidir (routing)**: her isteği zorluğuna göre uygun modele göndermek: basit sınıflandırma ve alan çıkarma küçük ve ucuz modele, çok adımlı akıl yürütme büyük modele. Böylece kalite gereken yerde korunur, maliyet gerekmeyen yerde düşer. Her yere en büyük modeli koşmak (A) israftır; her yere en küçüğünü koşmak (C) karmaşık işlerde kaliteyi düşürüp yeniden-deneme maliyeti doğurur; rastgele atama (D) hem kaliteyi hem maliyeti öngörülemez kılar. Routing kararı basit sezgisellerle (uzunluk, istek türü) veya küçük bir sınıflandırıcı modelle verilebilir, ama mutlaka ölçülüp kalibre edilmelidir: yanlış yönlendirilen zor istekler yeniden denemeyle tasarrufu geri götürür.
 
 # finops-4 | Orta
 ## Soru
@@ -195,7 +195,7 @@ Batch API kullanmak: ertelenebilir toplu işler tipik olarak ~%50 indirimle işl
 ## Doğru
 D
 ## Açıklama
-Sonucun anında gerekmediği **toplu (batch), ertelenebilir** işler için sağlayıcıların **batch API**'si idealdir: istekler bir kuyruğa alınır, belirli bir pencere içinde (tipik olarak saatler) işlenir ve gerçek-zamanlı uca göre önemli bir indirim (yaygın olarak ~%50) sunar. 100.000 dokümanı gecelik özetlemek tam bu profildir. Gerçek-zamanlı uçtan tek tek koşmak (A) en pahalı yoldur. Hepsini tek dev prompt'a doldurmak (B) yaygın bir yanılgıdır: token sayısı azalmaz, bağlam penceresi aşılır ve uzun bağlamda kalite düşer — indirim de gelmez. Üç kez koşup en iyisini seçmek (C) maliyeti üçe katlar. Kural: gecikme toleransını maliyete çevir, beklemeye razı olduğun işi batch'e taşı.
+Sonucun anında gerekmediği **toplu (batch), ertelenebilir** işler için sağlayıcıların **batch API**'si idealdir: istekler bir kuyruğa alınır, belirli bir pencere içinde (tipik olarak saatler) işlenir ve gerçek-zamanlı uca göre önemli bir indirim (yaygın olarak ~%50) sunar. 100.000 dokümanı gecelik özetlemek tam bu profildir. Gerçek-zamanlı uçtan tek tek koşmak (A) en pahalı yoldur. Hepsini tek dev prompt'a doldurmak (B) yaygın bir yanılgıdır: token sayısı azalmaz, bağlam penceresi aşılır ve uzun bağlamda kalite düşer; indirim de gelmez. Üç kez koşup en iyisini seçmek (C) maliyeti üçe katlar. Kural: gecikme toleransını maliyete çevir, beklemeye razı olduğun işi batch'e taşı.
 
 # finops-5 | İleri
 ## Soru
@@ -215,7 +215,7 @@ Aylık toplam faturayı takip edip bütçe aşılınca istek sayısına kota koy
 ## Doğru
 A
 ## Açıklama
-FinOps'un birinci kuralı **ölçmeden optimize etmemektir**: istek, kullanıcı, özellik ve model başına **token ve $ metriklerini** izlemeye almak (maliyet observability). Kırılım olmadan yüksek faturanın kaynağı görünmez — genelde tek bir özellik veya birkaç ağır kullanıcı maliyetin çoğunu üretir (Pareto). Kırılımı gördükten sonra hedefli optimizasyon (caching, routing, bağlam budama, batch) uygulanır. Tahminle bir yeri optimize etmek (B) körlemesinedir; körü körüne model küçültmek (C) kaliteyi gereksiz feda eder; toplam faturaya bakıp kota koymak (D) semptomu bastırır ama nedeni gizler ve kullanıcı deneyimini bozar. "Ölçülmeyen maliyet kontrol edilemez" ilkesi, observability ilkesiyle aynıdır.
+FinOps'un birinci kuralı **ölçmeden optimize etmemektir**: istek, kullanıcı, özellik ve model başına **token ve $ metriklerini** izlemeye almak (maliyet observability). Kırılım olmadan yüksek faturanın kaynağı görünmez. Genelde tek bir özellik veya birkaç ağır kullanıcı maliyetin çoğunu üretir (Pareto). Kırılımı gördükten sonra hedefli optimizasyon (caching, routing, bağlam budama, batch) uygulanır. Tahminle bir yeri optimize etmek (B) körlemesinedir; körü körüne model küçültmek (C) kaliteyi gereksiz feda eder; toplam faturaya bakıp kota koymak (D) semptomu bastırır ama nedeni gizler ve kullanıcı deneyimini bozar. "Ölçülmeyen maliyet kontrol edilemez" ilkesi, observability ilkesiyle aynıdır.
 
 # finops-6 | Uzman
 ## Soru

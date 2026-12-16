@@ -12,19 +12,19 @@ etiketler: 11
 
 Kapalı bir kutunun içinde bir makine çalışıyor; kutuyu açman yasak. Elinde yalnız kutunun dışarı verdiği sesler, ışıklar ve fişler var. **Gözlemlenebilirlik** (observability) budur: bir yazılımın dışarı verdiği izlere bakarak içeride ne olduğunu anlayabilme derecesi.
 
-Neden gerekir? Üretimde (production — gerçek kullanıcıların kullandığı ortam) sorunlar öngördüğün biçimde çıkmaz: "dün gece 03:00'te yalnız mobil kullanıcıların ödemesi neden yavaşladı?" sorusu hazır panolarda yoktur. Gözlemlenebilirlik, **önceden aklına gelmemiş soruları sonradan sorabilmektir**.
+Neden gerekir? Üretimde (production: gerçek kullanıcıların kullandığı ortam) sorunlar öngördüğün biçimde çıkmaz: "dün gece 03:00'te yalnız mobil kullanıcıların ödemesi neden yavaşladı?" sorusu hazır panolarda yoktur. Gözlemlenebilirlik, **önceden aklına gelmemiş soruları sonradan sorabilmektir**.
 
 ### Temel kavramlar
 
-- **Log (günlük kaydı):** programın "şu an şunu yaptım" diye tuttuğu, zaman damgalı tek tek not satırları — defter gibi. En zengin bilgiyi verir ("tam olarak ne oldu"), ama hacim arttıkça saklaması pahalanır. Düz cümle yerine alan–değer çiftleri (JSON) hâlinde yazılana **yapılandırılmış log** (structured log) denir; makine onu kolayca arar.
+- **Log (günlük kaydı):** programın "şu an şunu yaptım" diye tuttuğu, zaman damgalı tek tek not satırları; bir defter gibi. En zengin bilgiyi verir ("tam olarak ne oldu"), ama hacim arttıkça saklaması pahalanır. Düz cümle yerine alan-değer çiftleri (JSON) hâlinde yazılana **yapılandırılmış log** (structured log) denir; makine onu kolayca arar.
 - **Metrik (ölçüm):** sayı. "Son bir dakikada 1200 istek", "hata oranı %2". Aynı ölçümün zamana göre dizilmiş hâli **zaman serisi**dir (time series). Ucuzdur, maliyeti neredeyse sabittir; grafikler ve alarmlar buradan kurulur, ama "hangi kullanıcı" ayrıntısını taşımaz.
-- **İzleme kaydı (trace):** tek bir isteğin servisten servise dolaşırken bıraktığı yol haritası. Kargo takip numarası gibi düşün. Bu yoldaki her durak bir **izleme adımıdır (span)** — örneğin "veri tabanı sorgusu 40 ms". "Nerede yavaşladı" sorusunu yanıtlar.
+- **İzleme kaydı (trace):** tek bir isteğin servisten servise dolaşırken bıraktığı yol haritası. Kargo takip numarası gibi düşün. Bu yoldaki her durak bir **izleme adımıdır (span)**, örneğin "veri tabanı sorgusu 40 ms". "Nerede yavaşladı" sorusunu yanıtlar.
 
 Bu üçüne **üç sütun** (three pillars) denir: metrik "ne kadar", izleme kaydı "nerede", log "tam olarak ne" sorusunu yanıtlar. Dört kavram daha var. **Etiket (label)**, metriğe iliştirilen ayırt edici bilgidir (`route=/odeme`, `status=500`). **Hizmet göstergesi (SLI)**, kullanıcının hissettiği ölçümdür (başarı oranı, p99 gecikme). **Hizmet hedefi (SLO)**, o göstergeye koyduğun hedeftir (%99,9). **Hata bütçesi (error budget)** ise hedefin izin verdiği başarısızlık payıdır (%0,1). Koda bu sinyalleri üretecek satırları eklemeye **enstrümantasyon** denir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üç sütun ve korelasyon ekseni">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç sütun — asıl değer korelasyonda</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç sütun: asıl değer korelasyonda</text>
   <rect x="26" y="44" width="180" height="96" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="116" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Metrikler</text>
   <text x="116" y="92" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">"kaç / ne kadar"</text>
@@ -96,22 +96,22 @@ Google SRE deseni **çok-pencereli, çok-oranlı** (multi-window multi-burn-rate
 
 **Sondan örneklemede (tail-based)** ise Collector, izin tüm adımlarını iz tamamlanana kadar bekletir. Kararı sonra verir; kural şöyle olabilir: hatalı ya da 2 saniyeden uzun her iz kalsın. Bedeli vardır. Collector durum tutmak zorunda kalır, bellek harcar ve aynı izin bütün adımları aynı Collector örneğine yönlendirilmelidir. İki yöntemin farkı oran değil, **kararın ne zaman verildiğidir**.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Altı başlık sorulur:
+Bu bölümde en sık karıştırılan altı nokta:
 
 - Üç sütunun farkı ve RED/USE çerçevelerinin nereye oturduğu.
-- "Metriğe `user_id` etiketi ekleyelim mi" tuzağı. Refleks cevap: etiket çeşitliliği patlar.
+- "Metriğe `user_id` etiketi ekleyelim mi" tuzağı. Ayırt edici nokta: etiket çeşitliliği patlar.
 - Hizmet hedefi ve bütçe tüketim hızı alarmının, CPU eşiğine neden üstün olduğu.
 - `trace_id` ile örnek nokta üzerinden korelasyon deseni.
 - OTel'in ne olduğu ve ne olmadığı.
 - Baştan ve sondan örneklemenin ödünü.
 
-Kıdem sinyali, her cevapta maliyeti ve ödünü kendiliğinden söylemektir.
+Her birinde ayırt edici nokta, maliyeti ve ödünleşimi (trade-off) açıkça hesaba katmaktır.
 
 ### Tek cümlede
 
-Gözlemlenebilirlik, metrik–izleme kaydı–log'u ortak `trace_id` ekseninde birleştirip etiket çeşitliliğini ve örnekleme bütçesini bilinçle yönetmek, alarmı ise nedene değil kullanıcıyı etkileyen belirtiye ve hata bütçesinin tüketim hızına bağlamaktır.
+Gözlemlenebilirlik, metrik, izleme kaydı ve log'u ortak `trace_id` ekseninde birleştirip etiket çeşitliliğini ve örnekleme bütçesini bilinçle yönetmek, alarmı ise nedene değil kullanıcıyı etkileyen belirtiye ve hata bütçesinin tüketim hızına bağlamaktır.
 
 # obs3-1 | Orta
 ## Soru
@@ -151,7 +151,7 @@ Label yerine bunu histogram bucket'ı yap; histogram önceden toplandığı (agg
 ## Doğru
 A
 ## Açıklama
-Prometheus gibi boyutlu (dimensional) metrik sistemlerinde bir metriğin maliyeti, **etkin zaman serisi sayısıyla** (active time series) orantılıdır ve bu sayı label değerlerinin **kartezyen çarpımıdır**. `user_id` gibi milyonlarca ayrı değer alan bir label, tek bir metriği milyonlarca seriye böler — bellek (her seri RAM'de tutulur), disk, sorgu süresi ve WAL hepsi patlar. Yüksek-kardinalite veri metriğe değil, **log veya trace'e** (yüksek-kardinalite ama sorgu-zamanı indekslenen sütunlar) aittir. Modern yaklaşım: metrikte düşük-kardinalite label (route, status, region), yüksek-kardinalite bağlamı ise trace exemplar'ı ve structured log ile bağla.
+Prometheus gibi boyutlu (dimensional) metrik sistemlerinde bir metriğin maliyeti, **etkin zaman serisi sayısıyla** (active time series) orantılıdır ve bu sayı label değerlerinin **kartezyen çarpımıdır**. `user_id` gibi milyonlarca ayrı değer alan bir label, tek bir metriği milyonlarca seriye böler. Bellek (her seri RAM'de tutulur), disk, sorgu süresi ve WAL birlikte patlar. Yüksek-kardinalite veri metriğe değil, **log veya trace'e** (yüksek-kardinalite ama sorgu-zamanı indekslenen sütunlar) aittir. Modern yaklaşım: metrikte düşük-kardinalite label (route, status, region), yüksek-kardinalite bağlamı ise trace exemplar'ı ve structured log ile bağla.
 
 # obs3-3 | İleri
 ## Soru
@@ -171,7 +171,7 @@ Alarm eşiği diye bir şey kalmaz; ekip yalnız SLO panosuna bakar ve ihlali ke
 ## Doğru
 C
 ## Açıklama
-Neden-tabanlı alarmlar (CPU %90) **yanlış-pozitif** üretir: yüksek CPU her zaman kullanıcıyı etkilemez, düşük CPU da sorunu garanti etmez. **SLO tabanlı alerting** ise doğrudan kullanıcı deneyimini ölçen **SLI**'ya (başarı oranı, p99 gecikme) bakar ve **hata bütçesi** (SLO'nun izin verdiği başarısızlık payı) tüketim hızına — **burn rate** — göre ateşler. Google SRE deseni **çok-pencereli, çok-oranlı** (multi-window multi-burn-rate) alarmdır: hızlı tükeniş (örn. 1 saatte bütçenin %2'si) hemen sayfalar (page), yavaş tükeniş bir ticket açar. Böylece bildirim hem gürültüsüz hem aciliyetle orantılı olur. A alarmın amacını "daha çok bildirim" sanır, B SLI'nın kaynağını karıştırır, D ise alarmın tümden kalktığını varsayar — üçü de belirti + bütçe hızı fikrini ıskalar.
+Neden-tabanlı alarmlar (CPU %90) **yanlış-pozitif** üretir: yüksek CPU her zaman kullanıcıyı etkilemez, düşük CPU da sorunu garanti etmez. **SLO tabanlı alerting** ise doğrudan kullanıcı deneyimini ölçen **SLI**'ya (başarı oranı, p99 gecikme) bakar ve **hata bütçesi** (SLO'nun izin verdiği başarısızlık payı) tüketim hızına (**burn rate**) göre ateşler. Google SRE deseni **çok-pencereli, çok-oranlı** (multi-window multi-burn-rate) alarmdır: hızlı tükeniş (örn. 1 saatte bütçenin %2'si) hemen sayfalar (page), yavaş tükeniş bir ticket açar. Böylece bildirim hem gürültüsüz hem aciliyetle orantılı olur. A alarmın amacını "daha çok bildirim" sanır, B SLI'nın kaynağını karıştırır, D ise alarmın tümden kalktığını varsayar; üçü de belirti + bütçe hızı fikrini ıskalar.
 
 # obs3-4 | İleri
 ## Soru
@@ -191,7 +191,7 @@ Ortak bir `trace_id` üret; yapılandırılmış log'a alan olarak yaz ve metri�
 ## Doğru
 D
 ## Açıklama
-Korelasyonun anahtarı **paylaşılan kimliktir**: OpenTelemetry bağlam yayılımı (context propagation) her isteğe bir `trace_id`/`span_id` verir. Bu kimlik (1) **structured log**'a alan olarak yazılır (log satırından trace'e atlarsın), (2) metriklere **exemplar** olarak iliştirilir (bir histogram bucket'ındaki örnek isteğin trace_id'sini taşır — dashboard'daki noktadan trace'e tıklarsın). Böylece "metrikte sıçrama → o zaman diliminin exemplar trace'i → trace'teki yavaş span → o span'in trace_id'li logları" akışı saniyeler sürer. A saat damgasıyla gözle eşleştirmeye güvenir (yüksek trafikte imkânsız), B tek satıcıda toplamayı bağ sanır, C sütunları teke indirip bağlamı kaybeder; hiçbiri kimliğe dayalı korelasyonu kurmaz.
+Korelasyonun anahtarı **paylaşılan kimliktir**: OpenTelemetry bağlam yayılımı (context propagation) her isteğe bir `trace_id`/`span_id` verir. Bu kimlik (1) **structured log**'a alan olarak yazılır (log satırından trace'e atlarsın), (2) metriklere **exemplar** olarak iliştirilir (bir histogram bucket'ındaki örnek isteğin trace_id'sini taşır; dashboard'daki noktadan trace'e tıklarsın). Böylece "metrikte sıçrama → o zaman diliminin exemplar trace'i → trace'teki yavaş span → o span'in trace_id'li logları" akışı saniyeler sürer. A saat damgasıyla gözle eşleştirmeye güvenir (yüksek trafikte imkânsız), B tek satıcıda toplamayı bağ sanır, C sütunları teke indirip bağlamı kaybeder; hiçbiri kimliğe dayalı korelasyonu kurmaz.
 
 # obs3-5 | Orta
 ## Soru
@@ -211,14 +211,14 @@ OTel yalnız iz (trace) standardıdır; metrik ve loglar için yine her satıcı
 ## Doğru
 A
 ## Açıklama
-**OpenTelemetry** (OTel), metrik/log/trace için tek bir **satıcı-bağımsız** enstrümantasyon standardı (API + SDK) ve merkezi bir **Collector** sunar. Uygulaman OTLP protokolüyle Collector'a veri gönderir; Collector veriyi işler (örnekleme, filtreleme, zenginleştirme) ve istediğin backend'e (Datadog, Grafana Tempo/Mimir, Jaeger, Honeycomb...) aktarır. Bu ayrım **satıcı kilidini** (vendor lock-in) kırar: backend değiştirmek Collector konfigürasyonunu değiştirmektir, binlerce satır enstrümantasyon kodunu değil. B OTel'i depolama/pano ürünü sanar (OTel veriyi saklamaz), C onu performans aracı sanar, D ise yalnız iz standardı olduğunu sanır — OTel üç sinyali de kapsar.
+**OpenTelemetry** (OTel), metrik/log/trace için tek bir **satıcı-bağımsız** enstrümantasyon standardı (API + SDK) ve merkezi bir **Collector** sunar. Uygulaman OTLP protokolüyle Collector'a veri gönderir; Collector veriyi işler (örnekleme, filtreleme, zenginleştirme) ve istediğin backend'e (Datadog, Grafana Tempo/Mimir, Jaeger, Honeycomb...) aktarır. Bu ayrım **satıcı kilidini** (vendor lock-in) kırar: backend değiştirmek Collector konfigürasyonunu değiştirmektir, binlerce satır enstrümantasyon kodunu değil. B OTel'i depolama/pano ürünü sanar (OTel veriyi saklamaz), C onu performans aracı sanar, D ise yalnız iz standardı olduğunu sanır. Oysa OTel üç sinyali de kapsar.
 
 # obs3-6 | Uzman
 ## Soru
 Yüksek trafikli bir serviste her trace'i saklamak pahalı. Ekip **head-based** (baştan, rastgele oranla) yerine **tail-based sampling** öneriyor. Tail-based'in temel üstünlüğü nedir ve maliyeti nedir?
 ## A
 Tail-based örnekleme iz toplamaz; span'lerden yalnız metrik üretip atar, bu yüzden depolama maliyeti sıfırdır
-🤖 İz toplar; kararı yalnız toplama sonrasına erteler — "hiç iz saklanmaz" yanlıştır.
+🤖 İz toplar; kararı yalnız toplama sonrasına erteler. "Hiç iz saklanmaz" yanlıştır.
 ## B
 Tail-based durumsuzdur (stateless) ve head-based'den daha az bellek kullanır; kararı tek span'e bakarak anında verir
 🤖 Tersine: iz tamamlanana dek span'leri tamponladığı için durumludur, bellek/ölçek maliyeti daha yüksektir.
@@ -231,4 +231,4 @@ Karar iz tamamlandıktan sonra verilir; hatalı ve yavaş izler bilerek tutulur.
 ## Doğru
 C
 ## Açıklama
-**Head-based sampling** kararı trace'in ilk span'inde, sonucu bilmeden verir (örn. %1'i tut) — ucuz ve durumsuzdur ama nadir-değerli trace'leri (p99 yavaşlık, 500 hatası) kör şansa bağlı olarak kaybeder. **Tail-based sampling** ise tüm span'leri Collector'da **tamponlar**, trace tamamlanınca (tüm span'ler gelince) kurala göre karar verir: "hatalı veya >2sn süren her trace'i tut, gerisinden %1". Böylece örnekleme bütçesini bilgi-yoğun trace'lere harcarsın. Bedeli mimaridir: Collector durumlu (stateful) olur, açık trace'lerin span'lerini bellekte tutar ve aynı trace'in tüm span'lerini aynı Collector örneğine yönlendirmek için tutarlı-hash tabanlı yük dağıtımı (load balancing) gerekir. A iz'in hiç saklanmadığını sanır, B durum/bellek maliyetini ters çevirir, D ise farkı "oran" sanar — oysa fark **kararın ne zaman verildiğidir**.
+**Head-based sampling** kararı trace'in ilk span'inde, sonucu bilmeden verir (örn. %1'i tut). Ucuz ve durumsuzdur ama nadir-değerli trace'leri (p99 yavaşlık, 500 hatası) kör şansa bağlı olarak kaybeder. **Tail-based sampling** ise tüm span'leri Collector'da **tamponlar**, trace tamamlanınca (tüm span'ler gelince) kurala göre karar verir: "hatalı veya >2sn süren her trace'i tut, gerisinden %1". Böylece örnekleme bütçesini bilgi-yoğun trace'lere harcarsın. Bedeli mimaridir: Collector durumlu (stateful) olur, açık trace'lerin span'lerini bellekte tutar ve aynı trace'in tüm span'lerini aynı Collector örneğine yönlendirmek için tutarlı-hash tabanlı yük dağıtımı (load balancing) gerekir. A iz'in hiç saklanmadığını sanır, B durum/bellek maliyetini ters çevirir, D ise farkı "oran" sanar; oysa fark **kararın ne zaman verildiğidir**.

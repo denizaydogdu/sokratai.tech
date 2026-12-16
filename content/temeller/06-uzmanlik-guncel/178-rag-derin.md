@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez; kitapta doğru sayfayı bulup önüne koyarsan cevabı oradan yazarsın. Yanlış sayfayı açarsan, ne kadar iyi yazarsan yaz, cevap yanlış olur. **RAG** (Retrieval-Augmented Generation — getirmeyle zenginleştirilmiş üretim) yapay zekâ modeline tam bunu yaptırır: modeli yeniden eğitmeden, sorulan soruya ilgili belge parçalarını bulup modelin önüne koyar, cevabı o parçalara dayandırır. Böylece kurum içi, güncel veya gizli bilgi, modelin eğitimine hiç girmemiş olsa bile kullanılabilir.
+Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez; kitapta doğru sayfayı bulup önüne koyarsan cevabı oradan yazarsın. Yanlış sayfayı açarsan, ne kadar iyi yazarsan yaz, cevap yanlış olur. **RAG** (Retrieval-Augmented Generation: getirmeyle zenginleştirilmiş üretim) yapay zekâ modeline tam bunu yaptırır: modeli yeniden eğitmeden, sorulan soruya ilgili belge parçalarını bulup modelin önüne koyar, cevabı o parçalara dayandırır. Böylece kurum içi, güncel veya gizli bilgi, modelin eğitimine hiç girmemiş olsa bile kullanılabilir.
 
 ### Temel kavramlar
 
@@ -82,15 +82,15 @@ Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez
   <text x="520" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Anlamsal + örtüşme</text>
   <rect x="444" y="84" width="130" height="26" rx="3" fill="#E9F4EE" stroke="#25804C" stroke-width="1.2"/>
   <rect x="466" y="104" width="130" height="26" rx="3" fill="#E9F4EE" stroke="#25804C" stroke-width="1.2"/>
-  <text x="520" y="160" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">denge — isabetli</text>
+  <text x="520" y="160" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">denge: isabetli</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Parça boyutunu nasıl seçersin?"** Bu bir **takastır**. Çok büyük parça birden çok konuyu karıştırır; gürültü getirir ve boşuna jeton harcatır. Çok küçük parça ise cümleyi bağlamından koparır ve anlamı kaybettirir. En iyi boyut, alana ve sorgu tipine göre ölçülerek bulunur.
+**"Parça boyutunu nasıl seçersin?"** Bu bir **ödünleşimdir (trade-off)**. Çok büyük parça birden çok konuyu karıştırır; gürültü getirir ve boşuna jeton harcatır. Çok küçük parça ise cümleyi bağlamından koparır ve anlamı kaybettirir. En iyi boyut, alana ve sorgu tipine göre ölçülerek bulunur.
 
-**"Neden hem BM25 hem vektör?"** İkisi **farklı hataları** yakalar. BM25 nadir terimi, tam kod/ürün/hata adını iyi bulur ama eş anlamı kaçırır. Vektör araması eş anlamı ve niyeti yakalar ama nadir terimde zayıflayabilir. Birleşim, her birinin kör noktasını kapatır ve **bulma oranını (recall — gerçekten ilgili belgelerin yüzde kaçını yakaladığın)** yükseltir.
+**"Neden hem BM25 hem vektör?"** İkisi **farklı hataları** yakalar. BM25 nadir terimi, tam kod/ürün/hata adını iyi bulur ama eş anlamı kaçırır. Vektör araması eş anlamı ve niyeti yakalar ama nadir terimde zayıflayabilir. Birleşim, her birinin kör noktasını kapatır ve **bulma oranını (recall: gerçekten ilgili belgelerin yüzde kaçını yakaladığın)** yükseltir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hybrid search: BM25 sözlüksel ile vektör anlamsal arama tamamlayıcıdır, birleşim recall artırır">
@@ -113,7 +113,7 @@ Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez
 
 **"Gömme modelini değiştirirsek?"** Kritik nokta şudur: sorgu ile belgeler **aynı vektör uzayında** olmalıdır. Model ya da sürümü değişirse eski vektörler yeni sorgu vektörleriyle kıyaslanamaz. Bu durumda **tüm koleksiyon yeniden indekslenmelidir**; yani sürüm ve maliyet planlaması gerektiren bir karardır. Metadata alanları (dil, tarih, yetki) da parçalarla birlikte saklanır ki filtreli arama yapılabilsin.
 
-**"RAG uydurmayı bitirir mi?"** Hayır — bu satıcı iddiasına şerh koy. RAG uydurmayı **azaltır**, ortadan kaldırmaz: model doğru kanıt önündeyken bile kanıtın ötesine geçebilir. Bir koruma bandı seti gerekir: yalnız verilen bağlama dayan, bilgi yoksa "bilmiyorum" de, her iddiaya **kaynak/atıf** ver, bağlam boş veya alakasızsa üretimi hiç başlatma.
+**"RAG uydurmayı bitirir mi?"** Hayır. Bu satıcı iddiasına şerh düşmek gerekir. RAG uydurmayı **azaltır**, ortadan kaldırmaz: model doğru kanıt önündeyken bile kanıtın ötesine geçebilir. Bir koruma bandı seti gerekir: yalnız verilen bağlama dayan, bilgi yoksa "bilmiyorum" de, her iddiaya **kaynak/atıf** ver, bağlam boş veya alakasızsa üretimi hiç başlatma.
 
 **"Kaliteyi nasıl ölçersin?"** RAG bir zincirdir; uçtan uca beğeni ölçmek hatanın nerede olduğunu gizler. Geri getirme katmanı ayrı ölçülür: **recall@k** (ilk k sonuçta doğru belgeyi yakalama oranı), **MRR** (doğru belge ortalama kaçıncı sırada çıkıyor), **nDCG** (sıralamanın kalitesi). Düşük bulma oranı parçalama, gömme veya arama sorununu gösterir. Bulma oranı iyi olduğu hâlde cevap kötüyse sorun üretim ya da koruma bandı katmanındadır.
 
@@ -139,7 +139,7 @@ Parçalama yalnızca embedding modelinin çalışmasını hızlandırmak için y
 ## Doğru
 C
 ## Açıklama
-Getirmenin **arama birimi chunk'tır**; dolayısıyla parçalama, neyin bulunup bağlama gireceğini doğrudan belirler (C). Çok büyük parçalar birden çok konuyu karıştırıp gürültü ve gereksiz token getirir; çok küçük parçalar cümleyi bağlamından koparıp anlamı kaybettirir. İyi strateji **anlamsal/başlık sınırlarına saygılı** böler ve sınırdaki bağlamı korumak için **örtüşme (overlap)** kullanır. Boyutu salt depolamaya (A) veya hıza (D) indirgemek yanlıştır; "büyük daima iyi" (B) de yanlıştır — optimum, alana ve sorgu tipine göre ayarlanan bir dengedir.
+Getirmenin **arama birimi chunk'tır**; dolayısıyla parçalama, neyin bulunup bağlama gireceğini doğrudan belirler (C). Çok büyük parçalar birden çok konuyu karıştırıp gürültü ve gereksiz token getirir; çok küçük parçalar cümleyi bağlamından koparıp anlamı kaybettirir. İyi strateji **anlamsal/başlık sınırlarına saygılı** böler ve sınırdaki bağlamı korumak için **örtüşme (overlap)** kullanır. Boyutu salt depolamaya (A) veya hıza (D) indirgemek yanlıştır; "büyük daima iyi" (B) de yanlıştır; en iyi boyut, alana ve sorgu tipine göre ayarlanan bir dengedir.
 
 # ragd-2 | Uzman
 ## Soru
@@ -159,7 +159,7 @@ Vektör arama her tür sorguda BM25'ten üstündür; birleşim yalnızca gereksi
 ## Doğru
 B
 ## Açıklama
-**Hybrid search**, iki farklı sinyalin **tamamlayıcılığından** güç alır: **BM25** (sözlüksel/seyrek) nadir terimleri, tam anahtar-kelime, kod/isim/ID eşleşmesini iyi bulur ama eş anlamı kaçırır; **vektör** (anlamsal/yoğun) eş anlam ve niyeti yakalar ama tam nadir-terim eşleşmesinde zayıflayabilir. İkisini birleştirmek her birinin kör noktasını kapatır ve recall'ı artırır (B). BM25 eskimiş değildir (A), vektör her durumda üstün değildir (C) ve amaç gecikme düşürmek değildir (D) — iki arama genelde gecikmeyi artırır ama isabeti yükseltir.
+**Hybrid search**, iki farklı sinyalin **tamamlayıcılığından** güç alır: **BM25** (sözlüksel/seyrek) nadir terimleri, tam anahtar-kelime, kod/isim/ID eşleşmesini iyi bulur ama eş anlamı kaçırır; **vektör** (anlamsal/yoğun) eş anlam ve niyeti yakalar ama tam nadir-terim eşleşmesinde zayıflayabilir. İkisini birleştirmek her birinin kör noktasını kapatır ve recall'ı artırır (B). BM25 eskimiş değildir (A), vektör her durumda üstün değildir (C) ve amaç gecikme düşürmek değildir (D). İki arama genelde gecikmeyi artırır ama isabeti yükseltir.
 
 # ragd-3 | Uzman
 ## Soru
@@ -199,7 +199,7 @@ Bağlama daha fazla belge doldurup modelin doğru bilgiyi bulma ihtimalini yüks
 ## Doğru
 A
 ## Açıklama
-Doğru belge getirilse bile model "kanıtın ötesine" geçebilir; bunu sınırlamak **guardrail** işidir. Etkili set: (1) talimatla modeli **yalnız verilen bağlama** dayanmaya ve bilgi yoksa **"bilmiyorum"** demeye zorlamak, (2) her iddiayı **kaynak/atıf** ile desteklettirmek (böylece dayanaksız iddia görünür olur), (3) bağlam boş veya alakasızsa üretimi **engellemek**, (4) çıktıyı kanıta karşı doğrulamak (A). Sıcaklığı yükseltmek (B), getirmeyi kapatmak (C) veya ilgisiz doldurma (D) halüsinasyonu artırır. Not: RAG halüsinasyonu **bitirmez, azaltır** — "RAG kurduk, halüsinasyon sorunu çözüldü" iddiası ölçümle değil temenniyle konuşur.
+Doğru belge getirilse bile model "kanıtın ötesine" geçebilir; bunu sınırlamak **guardrail** işidir. Etkili set: (1) talimatla modeli **yalnız verilen bağlama** dayanmaya ve bilgi yoksa **"bilmiyorum"** demeye zorlamak, (2) her iddiayı **kaynak/atıf** ile desteklettirmek (böylece dayanaksız iddia görünür olur), (3) bağlam boş veya alakasızsa üretimi **engellemek**, (4) çıktıyı kanıta karşı doğrulamak (A). Sıcaklığı yükseltmek (B), getirmeyi kapatmak (C) veya ilgisiz doldurma (D) halüsinasyonu artırır. Not: RAG halüsinasyonu **bitirmez, azaltır**. "RAG kurduk, halüsinasyon sorunu çözüldü" iddiası ölçümle değil temenniyle konuşur.
 
 # ragd-5 | İleri
 ## Soru
@@ -219,7 +219,7 @@ Zincir en zayıf halkası kadar güçlüdür; katmanlı ölçüm darboğazın ye
 ## Doğru
 D
 ## Açıklama
-RAG bir **zincirdir**; uçtan-uca kullanıcı beğenisi, hatanın **getirmede mi üretimde mi** olduğunu gizler. Model, alakasız kanıttan iyi cevap üretemez, bu yüzden **getirme ayrı ölçülmelidir**: **recall@k** (ilgili belge ilk k içinde mi), **MRR** (ilk ilgili sonucun sırası), **nDCG** (sıralama kalitesi) (D). Bu metrikler darboğazı izole eder — düşük recall parçalama/embedding/arama sorununu, iyi recall'a rağmen kötü cevap ise üretim/guardrail sorununu işaret eder. Getirmeyi ölçülemez saymak (A), üretimin her şeyi telafi ettiğini varsaymak (B) veya yalnız gecikmeye bakmak (C) yanlıştır.
+RAG bir **zincirdir**; uçtan-uca kullanıcı beğenisi, hatanın **getirmede mi üretimde mi** olduğunu gizler. Model, alakasız kanıttan iyi cevap üretemez, bu yüzden **getirme ayrı ölçülmelidir**: **recall@k** (ilgili belge ilk k içinde mi), **MRR** (ilk ilgili sonucun sırası), **nDCG** (sıralama kalitesi) (D). Bu metrikler darboğazı izole eder: düşük recall parçalama/embedding/arama sorununu, iyi recall'a rağmen kötü cevap ise üretim/guardrail sorununu işaret eder. Getirmeyi ölçülemez saymak (A), üretimin her şeyi telafi ettiğini varsaymak (B) veya yalnız gecikmeye bakmak (C) yanlıştır.
 
 # ragd-6 | Uzman
 ## Soru
@@ -239,4 +239,4 @@ Soruyu kullanıcıya daha iyi kelimelerle yeniden yazdırmasını isteyerek soru
 ## Doğru
 B
 ## Açıklama
-İlk aşama getirme (BM25/vektör/RRF) **hızlı ama kaba** bir sıralama üretir; doğru belge aday kümesinde olsa da alt sıralarda kalabilir. **Reranking**, bu aday kümesini bir **cross-encoder** ile — soru ve belgeyi birlikte kodlayıp derin alaka skoru üreterek — yeniden sıralar ve en ilgiliyi ilk sıralara taşır (B). Böylece modele giren küçük bağlam gerçekten en ilgili parçalardan oluşur ve "ortada kaybolma" azalır. 50 adayı doldurmak (A) gürültü ekler; C'deki hamle ise ayrı bir tuzaktır: **sorgu ve belge aynı embedding uzayında olmak zorundadır**, embedding modeli değişince tüm koleksiyon yeniden indekslenmeden arama bozulur. Soruyu kullanıcıya yıkmak (D) sistematik çözüm değildir. Tipik desen: geniş getir → RRF birleştir → dar reranking → küçük, isabetli bağlam.
+İlk aşama getirme (BM25/vektör/RRF) **hızlı ama kaba** bir sıralama üretir; doğru belge aday kümesinde olsa da alt sıralarda kalabilir. **Reranking**, bu aday kümesini bir **cross-encoder** ile (soru ve belgeyi birlikte kodlayıp derin alaka skoru üreterek) yeniden sıralar ve en ilgiliyi ilk sıralara taşır (B). Böylece modele giren küçük bağlam gerçekten en ilgili parçalardan oluşur ve "ortada kaybolma" azalır. 50 adayı doldurmak (A) gürültü ekler; C'deki hamle ise ayrı bir tuzaktır: **sorgu ve belge aynı embedding uzayında olmak zorundadır**, embedding modeli değişince tüm koleksiyon yeniden indekslenmeden arama bozulur. Soruyu kullanıcıya yıkmak (D) sistematik çözüm değildir. Tipik desen: geniş getir → RRF birleştir → dar reranking → küçük, isabetli bağlam.

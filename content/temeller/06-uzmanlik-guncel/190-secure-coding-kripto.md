@@ -10,14 +10,14 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-**Şifreleme** (encryption), bir metni yalnız doğru **anahtarı** olanın geri okuyabileceği anlaşılmaz bir hâle çevirmektir. Anahtar varsa geri çevrilir — mektubu kilitli bir kutuya koymak gibi. **Hash** (özet) ise başka bir şeydir: girdiyi sabit uzunlukta bir damgaya çevirir ve **geri döndürülemez**. Eti kıymaya çevirmek gibi: kıymadan ete dönemezsin, ama aynı etten hep aynı kıyma çıkar, dolayısıyla iki şeyin aynı olup olmadığını anlarsın. Bu ayrım mülakatın en sık takıldığı yerdir.
+**Şifreleme** (encryption), bir metni yalnız doğru **anahtarı** olanın geri okuyabileceği anlaşılmaz bir hâle çevirmektir. Anahtar varsa geri çevrilir: mektubu kilitli bir kutuya koymak gibi. **Hash** (özet) ise başka bir şeydir: girdiyi sabit uzunlukta bir damgaya çevirir ve **geri döndürülemez**. Eti kıymaya çevirmek gibi: kıymadan ete dönemezsin, ama aynı etten hep aynı kıyma çıkar, dolayısıyla iki şeyin aynı olup olmadığını anlarsın. Bu ayrım bu konuda en sık karıştırılan noktadır.
 
 Güvenli kodlama bunları doğru yerde kullanmayı öğretir. En temel refleks tek cümledir: **veri, koddan ayrıdır**. Kullanıcının yazdığı metni asla çalıştırılabilir bir komutun/sorgunun parçası hâline getirmezsin. Parolayı asla geri çözülebilir biçimde saklamazsın. Anahtarı asla kodun içine gömmezsin.
 
 ### Temel kavramlar
 
 - **Injection** (enjeksiyon): kullanıcı verisinin, çalıştırılan bir metnin (SQL sorgusu, kabuk komutu) içine yapışıp **anlamını değiştirmesi**. `ad` alanına `' OR '1'='1` yazan biri sorgunun tüm satırları döndürmesini sağlar.
-- **Parametreli sorgu** (prepared statement): sorguda değerin yerine `?` bırakıp değeri ayrıca bağlamak (`setString(1, ad)`). Sürücü değeri daima **veri** olarak taşır, asla SQL olarak yorumlamaz — enjeksiyon yapısal olarak kapanır. Kaçış karakteri temizlemek kırılgan bir yamadır; parametreleştirme yapısal çözümdür.
+- **Parametreli sorgu** (prepared statement): sorguda değerin yerine `?` bırakıp değeri ayrıca bağlamak (`setString(1, ad)`). Sürücü değeri daima **veri** olarak taşır, asla SQL olarak yorumlamaz; böylece enjeksiyon yapısal olarak kapanır. Kaçış karakteri temizlemek kırılgan bir yamadır; parametreleştirme yapısal çözümdür.
 - **Command injection**: aynı hatanın kabuk (shell) hâli. `exec("convert " + dosyaAdi)` çağrısına `resim.png; rm -rf /` gelirse ikinci komut da çalışır. Çözüm komutu ve argümanları **dizi olarak** vermektir (`ProcessBuilder("convert", dosyaAdi, "out.png")`); bu, kabuk ayrıştırmasını tümüyle atlar.
 - **Allowlist / denylist**: "yalnız beklenen geçerli biçimi kabul et" (izin listesi) ile "bilinen kötüleri engelle" (yasak listesi).
 - **Salt** (tuz): her parolaya eklenen, kullanıcıya özgü rastgele değer.
@@ -42,13 +42,13 @@ Güvenli kodlama bunları doğru yerde kullanmayı öğretir. En temel refleks t
 
 ### Nasıl çalışır?
 
-**Parola neden şifrelenmez, hashlenir?** Şifreleme geri çözülebilir: anahtar sızarsa tüm parolalar açığa çıkar. Hash tek yönlüdür — sistem parolayı hiç bilmeden, girilen parolanın özetini kayıtlı özetle karşılaştırarak doğrular. Ama her hash uygun değildir: `MD5` ve `SHA-256` **genel amaçlı ve çok hızlıdır**; saldırgan sızdırdığı özet listesine karşı GPU ile saniyede milyarlarca tahmin dener. Parolada **hız düşmandır**. Doğru araç **kasıtlı yavaş çalışan ve bol bellek isteyen** (memory-hard) algoritmalardır: **Argon2** (güncel tercih), **bcrypt**, **scrypt**. Bol bellek istemeleri önemlidir, çünkü GPU'ların güçlü yanı hesap gücüdür, bellek değil. Bunlar her denemeyi pahalı kılarak kaba kuvvet denemesini (brute force) ekonomik olmaktan çıkarır.
+**Parola neden şifrelenmez, hashlenir?** Şifreleme geri çözülebilir: anahtar sızarsa tüm parolalar açığa çıkar. Hash tek yönlüdür: sistem parolayı hiç bilmeden, girilen parolanın özetini kayıtlı özetle karşılaştırarak doğrular. Ama her hash uygun değildir: `MD5` ve `SHA-256` **genel amaçlı ve çok hızlıdır**; saldırgan sızdırdığı özet listesine karşı GPU ile saniyede milyarlarca tahmin dener. Parolada **hız düşmandır**. Doğru araç **kasıtlı yavaş çalışan ve bol bellek isteyen** (memory-hard) algoritmalardır: **Argon2** (güncel tercih), **bcrypt**, **scrypt**. Bol bellek istemeleri önemlidir, çünkü GPU'ların güçlü yanı hesap gücüdür, bellek değil. Bunlar her denemeyi pahalı kılarak kaba kuvvet denemesini (brute force) ekonomik olmaktan çıkarır.
 
 **Tuz (salt) neden şart?** Tuzsuz hashte aynı parolayı kullanan iki kişi aynı özete düşer ve önceden hesaplanmış devasa tablolarla (**rainbow table**) özet anında çözülür. Her kullanıcıya özgü rastgele tuz, aynı parolaları farklı özetlere dağıtır ve hazır tabloları işe yaramaz kılar.
 
 **Allowlist neden denylist'e üstün?** Kötü girdilerin kümesi **açık uçludur**: saldırgan URL kodlaması, çift kodlama veya Unicode varyantıyla listede olmayan bir biçim bulur; yasak listesi hep bir adım geride kalır. İzin listesi ise **kapalı bir kümedir** ("yalnız `[a-z0-9_]`, 3-20 karakter") ve tanımı gereği dışındaki her şeyi reddeder. Gerekçe performans veya kod miktarı değil, **kapsamdır**.
 
-**TLS ikisini neden birleştirir?** Simetrik şifreleme hızlıdır ama iki tarafın **aynı gizli anahtarı** güvenle paylaşması gerekir — internette bu tek başına imkânsızdır. Asimetrik şifreleme tam bu boşluğu doldurur: sertifikayla sunucunun kimliğini doğrular ve güvensiz kanalda anahtar üzerinde anlaşmayı mümkün kılar, ama yavaştır. **TLS el sıkışması** (handshake) önce asimetrik kriptoyla (ya da Diffie-Hellman anahtar değişimiyle) bir **simetrik oturum anahtarı** üzerinde anlaşır; sonra tüm uygulama verisi bu anahtarla hızlı simetrik şifreyle akar. Her biri güçlü olduğu işte kullanılır.
+**TLS ikisini neden birleştirir?** Simetrik şifreleme hızlıdır ama iki tarafın **aynı gizli anahtarı** güvenle paylaşması gerekir. İnternette bu tek başına imkânsızdır. Asimetrik şifreleme tam bu boşluğu doldurur: sertifikayla sunucunun kimliğini doğrular ve güvensiz kanalda anahtar üzerinde anlaşmayı mümkün kılar, ama yavaştır. **TLS el sıkışması** (handshake) önce asimetrik kriptoyla (ya da Diffie-Hellman anahtar değişimiyle) bir **simetrik oturum anahtarı** üzerinde anlaşır; sonra tüm uygulama verisi bu anahtarla hızlı simetrik şifreyle akar. Her biri güçlü olduğu işte kullanılır.
 
 **Anahtar yönetimi.** Anahtar kodda ya da JAR içinde tutulmaz. Derlemek gizlemek değildir; bytecode'dan sabitler kolayca çıkarılır. Üstelik koda gömülü anahtar **değiştirilemez**, çünkü değiştirmek için yeniden derleyip dağıtmak gerekir.
 
@@ -96,14 +96,14 @@ Pratik kural: girdiyi **allowlist** ile doğrula, sorguyu **parametreleştir**, 
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Bu JDBC kodundaki açık ne?"** Beklenen: SQL injection; çözüm `PreparedStatement` + `?`. `getParameter` hiçbir temizleme yapmaz; kaçış karakteri yamaları yapısal çözüm değildir.
-- **"Parolayı nasıl saklarsın?"** Beklenen: kullanıcıya özgü tuz + Argon2/bcrypt. SHA-256 kırık değildir ama parola için **fazla hızlıdır**; AES ile şifrelemek daha kötüdür (geri çözülebilir).
-- **"TLS neden hem asimetrik hem simetrik kullanır?"** Beklenen: asimetrik anahtar dağıtımı ve kimlik için, simetrik toplu veri için. Roller ters çevrilirse cevap yanlıştır.
-- **"Kullanıcı girdisi kabuğa gidiyor, ne yaparsın?"** Beklenen: `ProcessBuilder` ile argüman dizisi + allowlist doğrulama. String `exec` güvenli değildir.
-- **"Allowlist mi denylist mi, neden?"** Beklenen: kötünün kümesi açık uçlu, iyinin kümesi kapalı. Gerekçe performans/kod miktarı değil.
-- **"Anahtar JAR'a gömülü, sorun ne?"** Beklenen: okunabilir ve döndürülemez; KMS/HSM'e taşı, rotate et. Anahtarı uzatmak çözüm değil.
+- **"Bu JDBC kodundaki açık ne?"** Doğrusu: SQL injection; çözüm `PreparedStatement` + `?`. `getParameter` hiçbir temizleme yapmaz; kaçış karakteri yamaları yapısal çözüm değildir.
+- **"Parolayı nasıl saklarsın?"** Doğrusu: kullanıcıya özgü tuz + Argon2/bcrypt. SHA-256 kırık değildir ama parola için **fazla hızlıdır**; AES ile şifrelemek daha kötüdür (geri çözülebilir).
+- **"TLS neden hem asimetrik hem simetrik kullanır?"** Doğrusu: asimetrik anahtar dağıtımı ve kimlik için, simetrik toplu veri için. Roller ters çevrilirse cevap yanlıştır.
+- **"Kullanıcı girdisi kabuğa gidiyor, ne yaparsın?"** Doğrusu: `ProcessBuilder` ile argüman dizisi + allowlist doğrulama. String `exec` güvenli değildir.
+- **"Allowlist mi denylist mi, neden?"** Doğrusu: kötünün kümesi açık uçlu, iyinin kümesi kapalı. Gerekçe performans/kod miktarı değil.
+- **"Anahtar JAR'a gömülü, sorun ne?"** Doğrusu: okunabilir ve döndürülemez; KMS/HSM'e taşı, rotate et. Anahtarı uzatmak çözüm değil.
 
 ### Tek cümlede
 
@@ -119,21 +119,21 @@ String sql = "SELECT * FROM kullanici WHERE ad = '" + ad + "'";
 stmt.executeQuery(sql);
 ```
 ## A
-Command injection — komut `ProcessBuilder` ile argüman dizisi olarak çalıştırılmalı
+Command injection: komut `ProcessBuilder` ile argüman dizisi olarak çalıştırılmalı
 🤖 Bu bir shell komutu değil, SQL sorgusu; ilgili zafiyet SQL injection.
 ## B
 Zafiyet yok; `getParameter` gelen girdiyi çerçeve düzeyinde zaten temizler
 🤖 `getParameter` ham girdiyi döner, hiçbir temizleme yapmaz; sorgu birleştirmesi açık kapı bırakır.
 ## C
-SQL injection — girdi sorgu metnine birleştiriliyor, `PreparedStatement` kullanılmalı
+SQL injection: girdi sorgu metnine birleştiriliyor, `PreparedStatement` kullanılmalı
 🤖 Doğru: parametreli sorgu veriyi koddan ayırır; `ad`'ın içeriği artık SQL olarak yorumlanmaz.
 ## D
-XSS — değer ekrana basılmadan önce HTML olarak kaçışlanmalı (escape)
+XSS: değer ekrana basılmadan önce HTML olarak kaçışlanmalı (escape)
 🤖 XSS çıktı tarafındadır; buradaki kusur girdinin SQL'e enjekte edilmesidir.
 ## Doğru
 C
 ## Açıklama
-Kullanıcı girdisi (`ad`) doğrudan SQL metnine **birleştirildiği** için saldırgan `' OR '1'='1` gibi bir değerle sorgunun anlamını değiştirebilir — klasik **SQL injection**. `getParameter` (B) ham veriyi döndürür, hiçbir doğrulama/temizleme yapmaz. Doğru çözüm **parametreli sorgu** (`PreparedStatement` + `WHERE ad = ?` + `setString`): sürücü değeri **veri** olarak bağlar, asla çalıştırılabilir SQL olarak yorumlamaz. String temizleme/kaçışlama kırılgandır; parametreleştirme yapısal çözümdür. Bu shell komutu (A) veya çıktı kaçışı (D XSS) sorunu değildir.
+Kullanıcı girdisi (`ad`) doğrudan SQL metnine **birleştirildiği** için saldırgan `' OR '1'='1` gibi bir değerle sorgunun anlamını değiştirebilir: klasik **SQL injection**. `getParameter` (B) ham veriyi döndürür, hiçbir doğrulama/temizleme yapmaz. Doğru çözüm **parametreli sorgu** (`PreparedStatement` + `WHERE ad = ?` + `setString`): sürücü değeri **veri** olarak bağlar, asla çalıştırılabilir SQL olarak yorumlamaz. String temizleme/kaçışlama kırılgandır; parametreleştirme yapısal çözümdür. Bu shell komutu (A) veya çıktı kaçışı (D XSS) sorunu değildir.
 
 # seccode-2 | İleri
 ## Soru
@@ -163,7 +163,7 @@ Asimetrik daha güvenli olduğu için tüm veri onunla şifrelenir, simetrik yal
 🤖 Tersi: asimetrik yavaştır, tüm veriyi onunla şifrelemek verimsizdir; asıl veri simetrik akar.
 ## B
 Asimetrik anahtar dağıtımını ve kimliği çözer ama yavaştır; veri simetrik anahtarla akar
-🤖 Doğru: asimetrik anahtar kurulumu için, simetrik ise toplu veri için — her biri güçlü olduğu yerde.
+🤖 Doğru: asimetrik anahtar kurulumu için, simetrik ise toplu veri için; her biri güçlü olduğu yerde.
 ## C
 İkisi aynı işi yapar; TLS geriye dönük uyumluluk için her ikisini de içerir
 🤖 İkisi farklı problemleri çözer (anahtar dağıtımı vs toplu şifreleme); uyumluluk meselesi değil.
@@ -173,7 +173,7 @@ Simetrik şifreleme kimlik doğrulama yapar, asimetrik ise toplu veriyi şifrele
 ## Doğru
 B
 ## Açıklama
-İki şifreleme türü farklı problemleri çözer. **Asimetrik** (RSA/ECC) güvensiz bir kanalda **anahtar dağıtımını** ve sunucunun **kimliğini** (sertifika) çözer — ama hesaplama olarak pahalıdır, büyük veriyi onunla şifrelemek verimsizdir. **Simetrik** (AES) çok hızlıdır ama önce iki tarafın **aynı gizli anahtarı** güvenle paylaşması gerekir. TLS ikisini birleştirir: el sıkışmada asimetrik kriptoyla (veya Diffie-Hellman anahtar değişimiyle) bir **simetrik oturum anahtarı** üzerinde güvenle anlaşılır, ardından tüm uygulama verisi bu anahtarla **hızlı simetrik** şifreyle akar. Böylece hem güvenli anahtar kurulumu hem yüksek verim elde edilir.
+İki şifreleme türü farklı problemleri çözer. **Asimetrik** (RSA/ECC) güvensiz bir kanalda **anahtar dağıtımını** ve sunucunun **kimliğini** (sertifika) çözer, ama hesaplama olarak pahalıdır, büyük veriyi onunla şifrelemek verimsizdir. **Simetrik** (AES) çok hızlıdır ama önce iki tarafın **aynı gizli anahtarı** güvenle paylaşması gerekir. TLS ikisini birleştirir: el sıkışmada asimetrik kriptoyla (veya Diffie-Hellman anahtar değişimiyle) bir **simetrik oturum anahtarı** üzerinde güvenle anlaşılır, ardından tüm uygulama verisi bu anahtarla **hızlı simetrik** şifreyle akar. Böylece hem güvenli anahtar kurulumu hem yüksek verim elde edilir.
 
 # seccode-4 | İleri
 ## Soru
@@ -198,7 +198,7 @@ Command injection; komut ve argümanlar dizi olarak `ProcessBuilder` ile verilme
 ## Doğru
 D
 ## Açıklama
-Kullanıcı girdisi bir **kabuk komut metnine** birleştirildiği için saldırgan `resim.png; rm -rf /` gibi bir değerle ek komut çalıştırabilir — **command injection**. En sağlam çözüm komutu ve argümanları **dizi olarak** vermektir (`new ProcessBuilder("convert", dosyaAdi, "out.png")`): bu, kabuk yorumlamasını tümüyle atlar, `dosyaAdi` yalnız tek bir argüman olarak geçer, meta karakterlerin özel anlamı kalmaz. Ek katman olarak `dosyaAdi` bir **allowlist** ile (ör. yalnız beklenen uzantı ve karakter kümesi) doğrulanır. String `exec` (B) güvenli değildir; sorun path traversal (A) veya buffer overflow (C) değildir.
+Kullanıcı girdisi bir **kabuk komut metnine** birleştirildiği için saldırgan `resim.png; rm -rf /` gibi bir değerle ek komut çalıştırabilir: **command injection**. En sağlam çözüm komutu ve argümanları **dizi olarak** vermektir (`new ProcessBuilder("convert", dosyaAdi, "out.png")`): bu, kabuk yorumlamasını tümüyle atlar, `dosyaAdi` yalnız tek bir argüman olarak geçer, meta karakterlerin özel anlamı kalmaz. Ek katman olarak `dosyaAdi` bir **allowlist** ile (ör. yalnız beklenen uzantı ve karakter kümesi) doğrulanır. String `exec` (B) güvenli değildir; sorun path traversal (A) veya buffer overflow (C) değildir.
 
 # seccode-5 | İleri
 ## Soru
@@ -218,7 +218,7 @@ Allowlist daha az kod gerektirir ve uzun vadede bakımı belirgin biçimde kolay
 ## Doğru
 A
 ## Açıklama
-**Denylist** (yasak listesi) "kötü olanı say ve engelle" der — ama kötü girdilerin kümesi **açık uçludur**: saldırgan yeni kodlamalar (URL-encode, çift kodlama, Unicode varyantları) veya listede olmayan payload'lar bulabilir; liste daima bir adım geride kalır. **Allowlist** (izin listesi) ise "yalnız beklenen geçerli biçimi kabul et" der — bu **kapalı bir kümedir** ve tanımı gereği dışındaki her şeyi reddeder. Bu yüzden güvenli kodlamada varsayılan yaklaşım allowlist'tir (ör. "yalnız `[a-z0-9_]`, 3-20 karakter"). Gerekçe performans (B), kod miktarı (C) değil; ikisi güvenlik açısından **eşdeğer değildir** (D).
+**Denylist** (yasak listesi) "kötü olanı say ve engelle" der, ama kötü girdilerin kümesi **açık uçludur**: saldırgan yeni kodlamalar (URL-encode, çift kodlama, Unicode varyantları) veya listede olmayan payload'lar bulabilir; liste daima bir adım geride kalır. **Allowlist** (izin listesi) ise "yalnız beklenen geçerli biçimi kabul et" der; bu **kapalı bir kümedir** ve tanımı gereği dışındaki her şeyi reddeder. Bu yüzden güvenli kodlamada varsayılan yaklaşım allowlist'tir (ör. "yalnız `[a-z0-9_]`, 3-20 karakter"). Gerekçe performans (B), kod miktarı (C) değil; ikisi güvenlik açısından **eşdeğer değildir** (D).
 
 # seccode-6 | İleri
 ## Soru
@@ -238,4 +238,4 @@ Sorun yok; JAR derlenmiş bytecode olduğu için içindeki anahtar okunamaz
 ## Doğru
 C
 ## Açıklama
-Sorun algoritmada değil **anahtar yönetiminde**. Koda gömülü bir anahtar (1) JAR'a erişen veya onu **tersine çeviren** (decompile) herkese açıktır — derleme gizleme değildir (D yanlış); (2) **döndürülemez** — sızarsa tüm veriyi yeniden şifrelemeden değiştirilemez; (3) sürüm kontrolüne ve yedeklere yayılır. Doğru yaklaşım: anahtarı bir **KMS/HSM** veya gizli kasada saklamak, uygulamaya **çalışma zamanında** vermek, erişimi **en az yetkiyle** sınırlamak ve **periyodik döndürmek**. Anahtar uzunluğunu artırmak (B) gömülü olma sorununu çözmez; AES zaten güçlüdür (A).
+Sorun algoritmada değil **anahtar yönetiminde**. Koda gömülü bir anahtar (1) JAR'a erişen veya onu **tersine çeviren** (decompile) herkese açıktır, derleme gizleme değildir (D yanlış); (2) **döndürülemez**: sızarsa tüm veriyi yeniden şifrelemeden değiştirilemez; (3) sürüm kontrolüne ve yedeklere yayılır. Doğru yaklaşım: anahtarı bir **KMS/HSM** veya gizli kasada saklamak, uygulamaya **çalışma zamanında** vermek, erişimi **en az yetkiyle** sınırlamak ve **periyodik döndürmek**. Anahtar uzunluğunu artırmak (B) gömülü olma sorununu çözmez; AES zaten güçlüdür (A).

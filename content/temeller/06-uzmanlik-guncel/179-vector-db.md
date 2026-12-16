@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koordinatı varsa cevabı bulabilirsin, ama tek tek bütün şehri gezerek değil — mahallelere bölünmüş bir harita ile. **Vektör veritabanı** aynı işi anlamlar için yapar: her metni bir "koordinat"a çevirip saklar ve "bu soruya anlamca en yakın parçalar hangileri?" sorusunu milisaniyeler içinde cevaplar. Klasik veritabanı "ad = 'Deniz'" gibi **kesin eşleşme** arar; vektör veritabanı ise **yakınlık** arar. RAG sistemlerinin bilgi deposu tam olarak budur.
+Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koordinatı varsa cevabı bulabilirsin, ama tek tek bütün şehri gezerek değil, mahallelere bölünmüş bir harita ile. **Vektör veritabanı** aynı işi anlamlar için yapar: her metni bir "koordinat"a çevirip saklar ve "bu soruya anlamca en yakın parçalar hangileri?" sorusunu milisaniyeler içinde cevaplar. Klasik veritabanı "ad = 'Deniz'" gibi **kesin eşleşme** arar; vektör veritabanı ise **yakınlık** arar. RAG sistemlerinin bilgi deposu tam olarak budur.
 
 ### Temel kavramlar
 
@@ -21,7 +21,7 @@ Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koord
 - **ANN (Approximate Nearest Neighbor)**: "Yaklaşık" en yakın komşu. Küçük bir doğruluk ödünüyle çok daha hızlı cevap verir.
 - **Recall (bulma oranı)**: Gerçek en yakın komşuların yüzde kaçını yakaladığın. ANN'in ödün verdiği şey budur.
 - **İndeks**: Aramayı hızlandıran veri yapısı. İki yaygın aile: **HNSW** (katmanlı çizge) ve **IVF** (kümelere bölme).
-- **Metadata**: Vektörün yanında saklanan yapısal alanlar (dil, tarih, yetki, müşteri no) — filtreleme bunlarla yapılır.
+- **Metadata**: Vektörün yanında saklanan yapısal alanlar (dil, tarih, yetki, müşteri no). Filtreleme bunlarla yapılır.
 
 ### Nasıl çalışır?
 
@@ -52,13 +52,13 @@ Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koord
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Neden kesin arama değil?"** Yüksek boyutlu uzayda kesin kNN, her sorguda tüm vektörleri taramayı gerektirir (lineer tarama, O(n)). Milyonlarca vektörde bu gecikme kabul edilemez olur. ANN bilinçli bir **hız–bulma oranı takasıdır**: biraz doğruluk verir, çok hız alır. Sorgu anında `efSearch` (HNSW) veya `nprobe` (IVF) ile bu denge ayarlanır.
+En sık karıştırılan nokta, neden kesin arama yapılmadığıdır. Yüksek boyutlu uzayda kesin kNN, her sorguda tüm vektörleri taramayı gerektirir (lineer tarama, O(n)). Milyonlarca vektörde bu gecikme kabul edilemez olur. ANN, hız ile bulma oranı arasında bilinçli bir **takastır**: biraz doğruluk verir, çok hız alır. Sorgu anında `efSearch` (HNSW) veya `nprobe` (IVF) ile bu denge ayarlanır.
 
-**"HNSW mi IVF mi?"** HNSW katmanlı bir çizge kurar; hızlı sorgu ve yüksek bulma oranı verir. Buna karşılık **bellek yoğundur** ve indeksin inşası maliyetlidir. IVF ise uzayı kümelere böler ve sorguda yalnız birkaç kümeyi tarar; **bellekte daha ekonomiktir** ve `nprobe` ile ayarlanabilir. `M` ve `efConstruction` gibi HNSW parametrelerini büyütmek bulma oranını yükseltir; ama belleği ve indeks inşa süresini de yükseltir. Bedava öğle yemeği yoktur.
+İkinci karıştırılan konu, HNSW ile IVF arasındaki seçimdir. HNSW katmanlı bir çizge kurar; hızlı sorgu ve yüksek bulma oranı verir. Buna karşılık **bellek yoğundur** ve indeksin inşası maliyetlidir. IVF ise uzayı kümelere böler ve sorguda yalnız birkaç kümeyi tarar; **bellekte daha ekonomiktir** ve `nprobe` ile ayarlanabilir. `M` ve `efConstruction` gibi HNSW parametrelerini büyütmek bulma oranını yükseltir; ama belleği ve indeks inşa süresini de yükseltir. Kazancın bir bedeli vardır.
 
-**"Metriği nasıl seçersin?"** Metrik, "yakınlık" tanımının ta kendisidir ve **gömme modelinin eğitildiği metrikle eşleşmelidir**. Kosinüs için eğitilmiş bir modelde L2 kullanmak yakınlık geometrisini değiştirir ve sıralamayı bozabilir. Not: vektörler birim uzunluğa normalize edilirse kosinüs ile iç çarpım aynı sırayı verir.
+Üçüncü tuzak metrik seçimidir. Metrik, "yakınlık" tanımının ta kendisidir ve **embedding modelinin eğitildiği metrikle eşleşmelidir**. Kosinüs için eğitilmiş bir modelde L2 kullanmak yakınlık geometrisini değiştirir ve sıralamayı bozabilir. Not: vektörler birim uzunluğa normalize edilirse kosinüs ile iç çarpım aynı sırayı verir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Metadata filtre: pre-filter önce koşul sonra ANN, post-filter önce ANN sonra koşul">
@@ -71,7 +71,7 @@ Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koord
   <rect x="218" y="48" width="120" height="46" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="278" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">ANN arama</text>
   <text x="360" y="66" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Pre-filter</text>
-  <text x="360" y="84" font-size="10.5" fill="#5D7789" font-family="system-ui">doğru — ama indeks desteği ister</text>
+  <text x="360" y="84" font-size="10.5" fill="#5D7789" font-family="system-ui">doğru (indeks desteği ister)</text>
   <rect x="24" y="120" width="120" height="46" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="84" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">ANN arama</text>
   <path d="M144 143 L184 143" stroke="#5D7789" stroke-width="2" fill="none"/>
@@ -80,7 +80,7 @@ Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koord
   <text x="263" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B26B00" font-family="system-ui">Filtre koşulu</text>
   <text x="263" y="158" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sonradan ele</text>
   <text x="360" y="138" font-size="11" font-weight="700" fill="#B26B00" font-family="system-ui">Post-filter</text>
-  <text x="360" y="156" font-size="10.5" fill="#5D7789" font-family="system-ui">hızlı — ama sonuç kıtlığı riski</text>
+  <text x="360" y="156" font-size="10.5" fill="#5D7789" font-family="system-ui">hızlı (sonuç kıtlığı riski)</text>
   <text x="320" y="194" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">seçim: filtrenin seçiciliği + indeksin yeteneği belirler</text>
 </svg>
 ```
@@ -106,7 +106,7 @@ Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koord
 </svg>
 ```
 
-**"pgvector mi, özel vektör DB mi?"** Zaten Postgres kullanan, orta ölçekli (birkaç milyon vektör), güçlü ilişkisel filtre/join ve işlemsel tutarlılık isteyen bir uygulama için **pgvector** pragmatik seçimdir: tek sistem, ACID, SQL filtre. **Özel** vektör DB'ler (Milvus, Qdrant, Weaviate) asıl değerini devasa ölçek, dağıtık ANN ve yüksek eşzamanlılıkta gösterir — bedeli ayrı bir sistemi işletmek ve iki depo arasında tutarlılık köprüsü kurmaktır.
+Son ayrım, pgvector ile özel vektör DB arasındaki seçimdir. Zaten Postgres kullanan, orta ölçekli (birkaç milyon vektör), güçlü ilişkisel filtre/join ve işlemsel tutarlılık isteyen bir uygulama için **pgvector** pragmatik seçimdir: tek sistem, ACID, SQL filtre. **Özel** vektör DB'ler (Milvus, Qdrant, Weaviate) asıl değerini devasa ölçek, dağıtık ANN ve yüksek eşzamanlılıkta gösterir; bedeli ayrı bir sistemi işletmek ve iki depo arasında tutarlılık köprüsü kurmaktır.
 
 ### Tek cümlede
 
@@ -130,7 +130,7 @@ Yüksek boyutlu uzayda kesin arama matematiksel olarak imkânsızdır; tek seçe
 ## Doğru
 A
 ## Açıklama
-Yüksek-boyutlu uzayda **kesin** en-yakın-komşu, her sorgu için tüm vektörleri taramayı (lineer, O(n)) gerektirir; milyonlarca vektörde bu gecikme kabul edilemez olur. **ANN**, indeks yapılarıyla (HNSW, IVF…) arama uzayını akıllıca daraltarak **çok daha hızlı** yanıt verir; karşılığında bazı gerçek komşuları kaçırabilir — yani **recall'dan biraz ödün verilir** (A). Bu bilinçli bir **hız/doğruluk takasıdır**. ANN daha doğru değildir (B), boyut düşürmez (C) ve kesin arama imkânsız değildir (D) — sadece ölçekte pahalıdır. Sorgu anında `efSearch`/`nprobe` ile denge ayarlanır.
+Yüksek-boyutlu uzayda **kesin** en-yakın-komşu, her sorgu için tüm vektörleri taramayı (lineer, O(n)) gerektirir; milyonlarca vektörde bu gecikme kabul edilemez olur. **ANN**, indeks yapılarıyla (HNSW, IVF…) arama uzayını akıllıca daraltarak **çok daha hızlı** yanıt verir; karşılığında bazı gerçek komşuları kaçırabilir, yani **recall'dan biraz ödün verilir** (A). Bu bilinçli bir **hız/doğruluk takasıdır**. ANN daha doğru değildir (B), boyut düşürmez (C) ve kesin arama imkânsız değildir (D); sadece ölçekte pahalıdır. Sorgu anında `efSearch`/`nprobe` ile denge ayarlanır.
 
 # vecdb-2 | Orta
 ## Soru
@@ -150,7 +150,7 @@ HNSW verinin ekleme sırasına göre sıralı olmasını gerektirir; IVF rastgel
 ## Doğru
 C
 ## Açıklama
-**HNSW**, vektörleri **katmanlı bir gezinilebilir çizgede** (navigable small world graph) düğüm olarak bağlar; sorgu üst katmandan aşağı doğru komşuları izleyerek hızla yakınsar. Yüksek recall ve düşük gecikme verir ama **bellek yoğundur** ve inşası maliyetlidir. **IVF**, uzayı önce **kümelere** (Voronoi hücreleri) böler; sorguda yalnız en yakın `nprobe` kümeyi tarar — **bellekte daha ekonomiktir** ve `nprobe` artırılınca recall (ve gecikme) yükselir (C). Donanım ayrımı (A), eşdeğerlik (B) veya sıralılık koşulu (D) yanlıştır. Seçim ölçek, bellek bütçesi ve hedef recall'a göre yapılır.
+**HNSW**, vektörleri **katmanlı bir gezinilebilir çizgede** (navigable small world graph) düğüm olarak bağlar; sorgu üst katmandan aşağı doğru komşuları izleyerek hızla yakınsar. Yüksek recall ve düşük gecikme verir ama **bellek yoğundur** ve inşası maliyetlidir. **IVF**, uzayı önce **kümelere** (Voronoi hücreleri) böler; sorguda yalnız en yakın `nprobe` kümeyi tarar. **Bellekte daha ekonomiktir** ve `nprobe` artırılınca recall (ve gecikme) yükselir (C). Donanım ayrımı (A), eşdeğerlik (B) veya sıralılık koşulu (D) yanlıştır. Seçim ölçek, bellek bütçesi ve hedef recall'a göre yapılır.
 
 # vecdb-3 | İleri
 ## Soru
@@ -170,7 +170,7 @@ Veritabanı uyumsuzluğu algılayıp embedding modelini otomatik olarak yeniden 
 ## Doğru
 B
 ## Açıklama
-Benzerlik metriği, "iki vektör ne kadar yakın" sorusunun **tanımıdır**. Bir embedding modeli belirli bir metrik (çoğunlukla kosinüs veya iç çarpım) altında anlamlı olacak şekilde eğitilir. Yanlış metrik seçmek — ör. kosinüs için eğitilmiş modelde L2 kullanmak — "yakınlık" geometrisini değiştirir; normalize edilmemiş vektörlerde sıralama bozulur ve **getirme kalitesi düşer** (B). Not: vektörler birim uzunluğa normalize edilirse kosinüs ile iç çarpım aynı sırayı verir, ama L2 yine farklı davranabilir. "Tüm metrikler aynı" (A), "model yeniden eğitilir" (C) ve "Öklid her zaman üstün" (D) yanlıştır. Kural: metriği embedding modelinin dokümantasyonuna göre seç.
+Benzerlik metriği, "iki vektör ne kadar yakın" sorusunun **tanımıdır**. Bir embedding modeli belirli bir metrik (çoğunlukla kosinüs veya iç çarpım) altında anlamlı olacak şekilde eğitilir. Yanlış metrik seçmek (ör. kosinüs için eğitilmiş modelde L2 kullanmak) "yakınlık" geometrisini değiştirir; normalize edilmemiş vektörlerde sıralama bozulur ve **getirme kalitesi düşer** (B). Not: vektörler birim uzunluğa normalize edilirse kosinüs ile iç çarpım aynı sırayı verir, ama L2 yine farklı davranabilir. "Tüm metrikler aynı" (A), "model yeniden eğitilir" (C) ve "Öklid her zaman üstün" (D) yanlıştır. Kural: metriği embedding modelinin dokümantasyonuna göre seç.
 
 # vecdb-4 | İleri
 ## Soru
@@ -190,7 +190,7 @@ Pre-filter doğrudur ama indeks desteği ister; post-filter hızlıdır ama aday
 ## Doğru
 D
 ## Açıklama
-Metadata filtresi ile ANN'i birleştirmenin iki temel stratejisi vardır. **Pre-filter**: önce koşul (`dil='tr' AND yil>=2024`) uygulanır, ANN yalnız uygun alt küme içinde çalışır — sonuçlar doğrudur ama indeksin **filtreli aramayı** desteklemesi gerekir ve dar filtrelerde maliyetli olabilir. **Post-filter**: önce ANN top-k getirir, sonra koşul uygulanır — basit ve hızlıdır ama filtre adayların çoğunu elerse **yeterli sonuç kalmayabilir** (top-k'yı büyütmek gerekir) (D). Yani seçim, filtrenin seçiciliği ve indeksin yeteneğine bağlı bir dengedir. Diğer şıklar (A/B/C) bu takası yok sayar.
+Metadata filtresi ile ANN'i birleştirmenin iki temel stratejisi vardır. **Pre-filter**: önce koşul (`dil='tr' AND yil>=2024`) uygulanır, ANN yalnız uygun alt küme içinde çalışır. Sonuçlar doğrudur ama indeksin **filtreli aramayı** desteklemesi gerekir ve dar filtrelerde maliyetli olabilir. **Post-filter**: önce ANN top-k getirir, sonra koşul uygulanır. Basit ve hızlıdır ama filtre adayların çoğunu elerse **yeterli sonuç kalmayabilir** (top-k'yı büyütmek gerekir) (D). Yani seçim, filtrenin seçiciliği ve indeksin yeteneğine bağlı bir dengedir. Diğer şıklar (A/B/C) bu takası yok sayar.
 
 # vecdb-5 | İleri
 ## Soru
@@ -210,7 +210,7 @@ Yalnızca sorgu gecikmesini artırır; recall, bellek ve inşa süresi bu ayarla
 ## Doğru
 C
 ## Açıklama
-HNSW'de `M` her düğümün komşu sayısını, `efConstruction` inşa sırasında değerlendirilen aday sayısını belirler. Bunları artırmak **daha zengin ve iyi bağlı bir çizge** kurar → genelde **daha yüksek recall ve daha iyi sorgu kalitesi**; ama karşılığında **bellek kullanımı ve indeks inşa süresi artar** (C). Bu klasik bir **takastır** — "ücretsiz öğle yemeği yoktur". Parametreleri azaltmak belleği düşürür ama recall'ı riske atar (A tersini söylüyor). Bunları kozmetik saymak (B) veya etkisini yalnız gecikmeye indirgemek (D) yanlıştır. Doğru ayar; hedef recall, bellek bütçesi ve kabul edilebilir inşa süresine göre ölçülerek yapılır.
+HNSW'de `M` her düğümün komşu sayısını, `efConstruction` inşa sırasında değerlendirilen aday sayısını belirler. Bunları artırmak **daha zengin ve iyi bağlı bir çizge** kurar → genelde **daha yüksek recall ve daha iyi sorgu kalitesi**; ama karşılığında **bellek kullanımı ve indeks inşa süresi artar** (C). Bu klasik bir **takastır**: bir şeyi kazanırken başka bir şeyden vazgeçersin. Parametreleri azaltmak belleği düşürür ama recall'ı riske atar (A tersini söylüyor). Bunları kozmetik saymak (B) veya etkisini yalnız gecikmeye indirgemek (D) yanlıştır. Doğru ayar; hedef recall, bellek bütçesi ve kabul edilebilir inşa süresine göre ölçülerek yapılır.
 
 # vecdb-6 | İleri
 ## Soru
@@ -230,4 +230,4 @@ pgvector yalnızca ilişkisel veriyi saklar; vektör benzerlik aramasını hiç 
 ## Doğru
 A
 ## Açıklama
-Bu profil — **orta ölçek**, zaten **Postgres**, güçlü **ilişkisel filtre/join** ve **işlemsel tutarlılık** — **pgvector** için idealdir (A). pgvector, vektörleri ilişkisel verinin yanında tutar; tek sistemde ACID, SQL `JOIN`/`WHERE` filtreleri ve işlemsel tutarlılık sağlar, ayrı bir altyapı işletme yükü getirmez. **Özel** vektör DB'ler (Milvus, Qdrant, Weaviate…) asıl değerini **devasa ölçek**, dağıtık ANN ve yüksek eşzamanlı yükte gösterir — ama ayrı bir sistemin işletilmesi, senkronizasyonu ve tutarlılık köprüsü maliyet getirir. "Özel her zaman üstün" (B), "fark yok" (C) ve "pgvector vektör aramayı desteklemez" (D) yanlıştır. İlke: ölçek özel DB'yi zorlayana kadar mevcut Postgres'te kal.
+Bu profil (**orta ölçek**, zaten **Postgres**, güçlü **ilişkisel filtre/join** ve **işlemsel tutarlılık**) **pgvector** için idealdir (A). pgvector, vektörleri ilişkisel verinin yanında tutar; tek sistemde ACID, SQL `JOIN`/`WHERE` filtreleri ve işlemsel tutarlılık sağlar, ayrı bir altyapı işletme yükü getirmez. **Özel** vektör DB'ler (Milvus, Qdrant, Weaviate…) asıl değerini **devasa ölçek**, dağıtık ANN ve yüksek eşzamanlı yükte gösterir; ama ayrı bir sistemin işletilmesi, senkronizasyonu ve tutarlılık köprüsü maliyet getirir. "Özel her zaman üstün" (B), "fark yok" (C) ve "pgvector vektör aramayı desteklemez" (D) yanlıştır. İlke: ölçek özel DB'yi zorlayana kadar mevcut Postgres'te kal.

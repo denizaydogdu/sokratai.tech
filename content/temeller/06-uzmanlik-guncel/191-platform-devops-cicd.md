@@ -10,17 +10,17 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bilgisayarında çalışan kodun, dünyanın öbür ucundaki sunucuda kullanıcıya hizmet eder hâle gelmesine **dağıtım** (deployment) denir. Arada birçok adım vardır: kodu derle, testleri koştur, paketle, sunucuya taşı, ayarları ver, eskisini durdurup yenisini başlat. Bu adımların **otomatik ve hep aynı sırayla** koşan zincirine **boru hattı** (pipeline) denir — fabrikadaki yürüyen bant gibi: parça bir uçtan girer, her istasyon işini yapar, diğer uçtan hazır ürün çıkar.
+Bilgisayarında çalışan kodun, dünyanın öbür ucundaki sunucuda kullanıcıya hizmet eder hâle gelmesine **dağıtım** (deployment) denir. Arada birçok adım vardır: kodu derle, testleri koştur, paketle, sunucuya taşı, ayarları ver, eskisini durdurup yenisini başlat. Bu adımların **otomatik ve hep aynı sırayla** koşan zincirine **boru hattı** (pipeline) denir. Fabrikadaki yürüyen bant gibidir: parça bir uçtan girer, her istasyon işini yapar, diğer uçtan hazır ürün çıkar.
 
 Neden otomatik? Çünkü elle yapılan dağıtım her seferinde biraz farklı olur; biri bir adımı unutur, bir sunucuya yanlış ayar girer. Bu bölüm, yazılımın **hızlı, sık ve güvenli** biçimde kullanıcıya ulaşmasını sağlayan pratikleri anlatır.
 
 ### Temel kavramlar
 
 - **CI** (Continuous Integration, sürekli bütünleştirme): her `push`'ta kodu derleyip test ve statik analizden geçiren otomatik boru hattı. Amaç ana dalın (main) **her zaman yeşil** kalmasıdır.
-- **CD**: iki anlamı vardır — **Continuous Delivery** yeşil yapıyı her an dağıtıma hazır tutar (çıkış kararı insanındır); **Continuous Deployment** testleri geçen her commit'i otomatik üretime çıkarır.
-- **GitOps**: dağıtımın **istenen durumu** git deposunda **bildirimsel** (declarative, "ne olsun" — "nasıl yapılsın" değil) tutulur. Bir denetleyici (Argo CD/Flux) kümenin gerçek durumunu sürekli git'le karşılaştırıp ona **yakınsar** (reconcile). "Deploy et" demek, git'e commit/merge etmek demektir.
+- **CD**: iki anlamı vardır. **Continuous Delivery** yeşil yapıyı her an dağıtıma hazır tutar (çıkış kararı insanındır); **Continuous Deployment** testleri geçen her commit'i otomatik üretime çıkarır.
+- **GitOps**: dağıtımın **istenen durumu** git deposunda **bildirimsel** (declarative: "nasıl yapılsın" değil, "ne olsun") tutulur. Bir denetleyici (Argo CD/Flux) kümenin gerçek durumunu sürekli git'le karşılaştırıp ona **yakınsar** (reconcile). "Deploy et" demek, git'e commit/merge etmek demektir.
 - **Sapma** (drift): kümenin gerçek durumunun, depodaki tanımdan uzaklaşması. Kökeni, elle tek tek komut vererek (imperative) yapılan ve hiçbir yere kaydedilmeyen `kubectl apply` müdahaleleridir.
-- **IaC** (Infrastructure as Code — altyapının kod olarak yazılması): altyapı da (ağ, sunucu, veritabanı, kuyruk) Terraform/Pulumi ile kod olarak tanımlanır.
+- **IaC** (Infrastructure as Code: altyapının kod olarak yazılması): altyapı da (ağ, sunucu, veritabanı, kuyruk) Terraform/Pulumi ile kod olarak tanımlanır.
 - **Özellik bayrağı** (feature flag): kodu üretime çıkarıp **kapalı** tutan, çalışma zamanında açılıp kapanan anahtar.
 - **Kademeli yayın** (canary): yeni sürümü önce trafiğin %1'ine verip metriklere bakma, iyiyse payı adım adım büyütme.
 - **DORA metrikleri**: teslimat sağlığının dört ölçüsüdür. **Deployment Frequency** (ne sıklıkta dağıtıyoruz). **Lead Time for Changes** (bir değişiklik üretime kaç günde ulaşıyor). **Change Failure Rate** (dağıtımların yüzde kaçı olaya dönüşüyor). **Recovery Time / MTTR** (bozulunca ne kadar sürede toparlıyoruz). İlk ikisi **hızı**, son ikisi **kararlılığı** ölçer.
@@ -28,7 +28,7 @@ Neden otomatik? Çünkü elle yapılan dağıtım her seferinde biraz farklı ol
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DORA: hız ve kararlılık dört metrik">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">DORA — hız + kararlılık birlikte</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">DORA: hız + kararlılık birlikte</text>
   <rect x="30" y="46" width="270" height="128" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="165" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Hız</text>
   <text x="165" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Deployment Frequency</text>
@@ -54,7 +54,7 @@ Neden otomatik? Çünkü elle yapılan dağıtım her seferinde biraz farklı ol
 
 Bu güvenlik ağı olmadan hızlı otomatik dağıtım tehlikelidir. Testler her hatayı yakalayamaz; özellikle üretim verisine, gerçek yüke ve ortam ayarlarına bağlı hatalar testten kaçar. Kaçan kusur da **anında %100 kullanıcıya** ulaşır. Doğru yanıt hızı bırakmak değildir; hıza **kademeli açma + üretim izleme + otomatik geri alma** eklemektir.
 
-**Tedarik zinciri.** Bağımlılıklar ve yapı süreci de saldırı yüzeyidir. Kritik bir **CVE** (Common Vulnerabilities and Exposures — bilinen bir güvenlik açığının numaralı kaydı) açıklandığında ilk ve en pahalı soru şudur: "**biz nerede etkilendik?**" Yüzlerce servisi elle taramak günler alır; saklanan **SBOM**'lar ise saniyeler içinde sorgulanır.
+**Tedarik zinciri.** Bağımlılıklar ve yapı süreci de saldırı yüzeyidir. Kritik bir **CVE** (Common Vulnerabilities and Exposures: bilinen bir güvenlik açığının numaralı kaydı) açıklandığında ilk ve en pahalı soru şudur: "**biz nerede etkilendik?**" Yüzlerce servisi elle taramak günler alır; saklanan **SBOM**'lar ise saniyeler içinde sorgulanır.
 
 Üç tamamlayıcı pratik vardır. Birincisi, bağımlılık sürümlerini **sabitlemek** (pin); sabitlemeyi bırakmak aynı kodun her yapıda farklı çıkmasına yol açar. İkincisi, yapı çıktısını **imzalamak** (Sigstore/cosign). Üçüncüsü, bağımlılıkları düzenli taramaktır.
 
@@ -112,14 +112,16 @@ Pratik kural: küçük, sık, otomatik dağıt; sürümü **flag/canary** ile ka
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"'Seyrek dağıtmak daha güvenli' diyene ne dersin?"** Beklenen: DORA hız ile kararlılığın birlikte iyileştiğini gösterir; küçük değişiklik riski ve toparlanma süresini düşürür.
-- **"Kümede drift var, GitOps nasıl yardım eder?"** Beklenen: git bildirimsel tek doğru kaynak, denetleyici sürekli reconcile eder, elle değişikliği geri alır. Amacı CI'yi hızlandırmak değildir.
-- **"Deploy ile release farkı ne?"** Beklenen: deploy kodu üretime koyar, release kullanıcıya açar; ayırıcı teknik feature flag/canary, geri alma yeniden dağıtımsızdır.
-- **"CVE çıktı, hangi servisler etkilendi?"** Beklenen: SBOM envanterini sorgula. Elle tarama ölçeklenmez, yeniden başlatma zafiyeti gidermez, sürümü sabitlememek durumu kötüleştirir.
-- **"Konsoldan elle kurmak yerine neden IaC?"** Beklenen: sürümlenebilir, PR ile gözden geçirilebilir, tekrarlanabilir, geri alınabilir altyapı ve ortamlar arası tutarlılık.
-- **"Testler geçen her commit üretime gidiyor, riski ne?"** Beklenen: güvenlik ağı yok; kademeli açma, üretim izleme ve otomatik geri alma eklenmeli.
+Her maddede önce sık karşılaşılan bir durum, ardından ayırt edici nokta var.
+
+- **"'Seyrek dağıtmak daha güvenli' diyene ne dersin?"** Ayırt edici nokta: DORA hız ile kararlılığın birlikte iyileştiğini gösterir; küçük değişiklik riski ve toparlanma süresini düşürür.
+- **"Kümede drift var, GitOps nasıl yardım eder?"** Ayırt edici nokta: git bildirimsel tek doğru kaynak, denetleyici sürekli reconcile eder, elle değişikliği geri alır. Amacı CI'yi hızlandırmak değildir.
+- **"Deploy ile release farkı ne?"** Ayırt edici nokta: deploy kodu üretime koyar, release kullanıcıya açar; ayırıcı teknik feature flag/canary, geri alma yeniden dağıtımsızdır.
+- **"CVE çıktı, hangi servisler etkilendi?"** Ayırt edici nokta: SBOM envanterini sorgula. Elle tarama ölçeklenmez, yeniden başlatma zafiyeti gidermez, sürümü sabitlememek durumu kötüleştirir.
+- **"Konsoldan elle kurmak yerine neden IaC?"** Ayırt edici nokta: sürümlenebilir, PR ile gözden geçirilebilir, tekrarlanabilir, geri alınabilir altyapı ve ortamlar arası tutarlılık.
+- **"Testler geçen her commit üretime gidiyor, riski ne?"** Ayırt edici nokta: güvenlik ağı yok; kademeli açma, üretim izleme ve otomatik geri alma eklenmeli.
 
 ### Tek cümlede
 
@@ -143,7 +145,7 @@ Doğru yaklaşım dağıtımı tümüyle durdurup her sürümü elle test etmekt
 ## Doğru
 B
 ## Açıklama
-DORA araştırmasının merkezî bulgusu **hız ile kararlılığın ödünleşmediği** (trade-off olmadığı), aksine **birlikte** iyileştiğidir. Sık ve **küçük** dağıtımlar her seferinde daha az değişiklik taşır; bu, hem bir sorun çıkma olasılığını hem de çıktığında **kök nedeni bulup toparlanma** süresini düşürür. Ayda bir dev sürüm ise yüzlerce değişikliği bir arada taşır — bir şey bozulunca hangisi olduğunu bulmak zordur ve etki alanı büyüktür. Bu yüzden "seyrek = güvenli" sezgisi yanlıştır (A). Dört DORA metriği birlikte okunur; sıklık atılamaz (C) ve elle sürece dönmek (D) tüm metrikleri kötüleştirir.
+DORA araştırmasının merkezî bulgusu **hız ile kararlılığın ödünleşmediği** (trade-off olmadığı), aksine **birlikte** iyileştiğidir. Sık ve **küçük** dağıtımlar her seferinde daha az değişiklik taşır; bu, hem bir sorun çıkma olasılığını hem de çıktığında **kök nedeni bulup toparlanma** süresini düşürür. Ayda bir dev sürüm ise yüzlerce değişikliği bir arada taşır. Bir şey bozulunca hangisi olduğunu bulmak zordur ve etki alanı büyüktür. Bu yüzden "seyrek = güvenli" sezgisi yanlıştır (A). Dört DORA metriği birlikte okunur; sıklık atılamaz (C) ve elle sürece dönmek (D) tüm metrikleri kötüleştirir.
 
 # cicd-2 | İleri
 ## Soru
@@ -163,14 +165,14 @@ GitOps küme erişimini herkese açarak elle müdahaleyi ve düzeltmeyi kolayla�
 ## Doğru
 D
 ## Açıklama
-**Drift'in kök nedeni**, kümeyi elle (imperative) değiştirip bu değişiklikleri hiçbir yerde kaydetmemektir. **GitOps** istenen durumu **git'te bildirimsel** tutar ve bunu **tek doğru kaynak** (single source of truth) yapar; Argo CD/Flux gibi bir denetleyici küme durumunu sürekli git ile karşılaştırıp **yakınsar** (reconcile). Elle yapılan bir değişiklik git'te yoksa denetleyici onu geri alır — drift kendiliğinden kapanır. Ayrıca her değişiklik commit/PR üzerinden gözden geçirilir, denetlenebilir (audit) ve `git revert` ile **geri alınabilir** olur. GitOps bildirimseldir (A yanlış), amacı CI hızı (B) veya erişimi açmak (C) değildir.
+**Drift'in kök nedeni**, kümeyi elle (imperative) değiştirip bu değişiklikleri hiçbir yerde kaydetmemektir. **GitOps** istenen durumu **git'te bildirimsel** tutar ve bunu **tek doğru kaynak** (single source of truth) yapar; Argo CD/Flux gibi bir denetleyici küme durumunu sürekli git ile karşılaştırıp **yakınsar** (reconcile). Elle yapılan bir değişiklik git'te yoksa denetleyici onu geri alır; drift kendiliğinden kapanır. Ayrıca her değişiklik commit/PR üzerinden gözden geçirilir, denetlenebilir (audit) ve `git revert` ile **geri alınabilir** olur. GitOps bildirimseldir (A yanlış), amacı CI hızı (B) veya erişimi açmak (C) değildir.
 
 # cicd-3 | İleri
 ## Soru
 Bir ekip yeni "öneri motoru"nu üretime dağıtmak istiyor ama tüm kullanıcılara açmadan önce küçük bir kesimde davranışını görmek istiyor. Deploy'u release'ten ayıran hangi teknik bunu sağlar?
 ## A
 Feature flag ile kodu dağıtımdan ayırıp çalışma zamanında yüzde bazlı açmak
-🤖 Doğru: kod üretimde ama kapalı; bayrakla kademeli açılır, gerekirse anında kapatılır — deploy ≠ release.
+🤖 Doğru: kod üretimde ama kapalı; bayrakla kademeli açılır, gerekirse anında kapatılır. Deploy ≠ release.
 ## B
 Sürümü doğrudan tüm kullanıcılara açıp hata bildirimlerini yakından izlemek
 🤖 Bu big-bang release'tir; kademeli açmanın ve hızlı geri almanın sağladığı güvenlik ağı yoktur.
@@ -183,7 +185,7 @@ Kodu yalnız stage ortamında tutup üretime hiç çıkarmadan gözlemlemek
 ## Doğru
 A
 ## Açıklama
-**Feature flag** (özellik bayrağı), **dağıtımı (deploy) yayınlamadan (release) ayıran** temel tekniktir: kod üretime çıkar ama bayrak **kapalıdır**; sonra çalışma zamanında kullanıcıların %1'ine, %5'ine... **kademeli** açılır (progressive delivery). Metrikler kötüyse yeniden dağıtım yapmadan bayrak **anında kapatılır** — geri alma saniyeler sürer. Canary dağıtımlar da benzer amaca trafik yönlendirmeyle hizmet eder. Big-bang release (B) bu güvenlik ağından yoksundur; kullanıcı başına ortam (C) veya stage'de tutmak (D) gerçek üretim davranışını kademeli görme ihtiyacını karşılamaz.
+**Feature flag** (özellik bayrağı), **dağıtımı (deploy) yayınlamadan (release) ayıran** temel tekniktir: kod üretime çıkar ama bayrak **kapalıdır**; sonra çalışma zamanında kullanıcıların %1'ine, %5'ine... **kademeli** açılır (progressive delivery). Metrikler kötüyse yeniden dağıtım yapmadan bayrak **anında kapatılır**; geri alma saniyeler sürer. Canary dağıtımlar da benzer amaca trafik yönlendirmeyle hizmet eder. Big-bang release (B) bu güvenlik ağından yoksundur; kullanıcı başına ortam (C) veya stage'de tutmak (D) gerçek üretim davranışını kademeli görme ihtiyacını karşılamaz.
 
 # cicd-4 | İleri
 ## Soru
@@ -203,7 +205,7 @@ Bağımlılık sürümlerini sabitlemeyip her yapının en güncelini çekmesini
 ## Doğru
 C
 ## Açıklama
-Bir CVE çıktığında ilk ve en pahalı soru "**biz nerede etkilendik?**"tir. **SBOM** (Software Bill of Materials) her yapının içerdiği tüm bileşenleri ve **kesin sürümlerini** makine-okunur biçimde (CycloneDX/SPDX) listeler; bu envanter saklandığında, yeni bir CVE için tüm SBOM'lar saniyeler içinde sorgulanıp etkilenen servisler listelenir. Elle inceleme (A) yüzlerce serviste ölçeklenmez. Yeniden başlatma (B) zafiyeti gidermez. Bağımlılıkları **sabitlememek** (D) tam tersine yapıları tekrarlanamaz ve öngörülemez kılar — SBOM ile birlikte sürümler **sabitlenmeli** (pin) ve imzalanmalıdır. SBOM, tedarik zinciri güvenliğinin temel görünürlük aracıdır.
+Bir CVE çıktığında ilk ve en pahalı soru "**biz nerede etkilendik?**"tir. **SBOM** (Software Bill of Materials) her yapının içerdiği tüm bileşenleri ve **kesin sürümlerini** makine-okunur biçimde (CycloneDX/SPDX) listeler; bu envanter saklandığında, yeni bir CVE için tüm SBOM'lar saniyeler içinde sorgulanıp etkilenen servisler listelenir. Elle inceleme (A) yüzlerce serviste ölçeklenmez. Yeniden başlatma (B) zafiyeti gidermez. Bağımlılıkları **sabitlememek** (D) tam tersine yapıları tekrarlanamaz ve öngörülemez kılar. SBOM ile birlikte sürümler **sabitlenmeli** (pin) ve imzalanmalıdır. SBOM, tedarik zinciri güvenliğinin temel görünürlük aracıdır.
 
 # cicd-5 | İleri
 ## Soru
@@ -223,7 +225,7 @@ IaC uygulamanın çalışma zamanı performansını ve kaynak verimliliğini art
 ## Doğru
 B
 ## Açıklama
-**IaC**, altyapıyı (ağ, sunucu, veritabanı, kuyruk) **bildirimsel kod** olarak tanımlar; böylece yazılım geliştirmenin disiplinini altyapıya taşır: değişiklikler **sürümlenir** (git), **gözden geçirilir** (PR review), **tekrarlanabilir** biçimde uygulanır ve gerektiğinde **geri alınır**. Aynı tanımdan dev/stage/prod ortamları tutarlı kurulur — "elle kurduğumda farklı çıktı" sınıfı sorunlar kaybolur. Elle konsol işlemleri (A) kayıt dışıdır, tekrarlanamaz ve drift üretir. Lock-in (C) IaC'nin birincil amacı değildir ve tümüyle çözülmez; IaC bir provisioning aracıdır, çalışma zamanı performansı (D) onun kapsamı dışındadır.
+**IaC**, altyapıyı (ağ, sunucu, veritabanı, kuyruk) **bildirimsel kod** olarak tanımlar; böylece yazılım geliştirmenin disiplinini altyapıya taşır: değişiklikler **sürümlenir** (git), **gözden geçirilir** (PR review), **tekrarlanabilir** biçimde uygulanır ve gerektiğinde **geri alınır**. Aynı tanımdan dev/stage/prod ortamları tutarlı kurulur; "elle kurduğumda farklı çıktı" sınıfı sorunlar kaybolur. Elle konsol işlemleri (A) kayıt dışıdır, tekrarlanamaz ve drift üretir. Lock-in (C) IaC'nin birincil amacı değildir ve tümüyle çözülmez; IaC bir provisioning aracıdır, çalışma zamanı performansı (D) onun kapsamı dışındadır.
 
 # cicd-6 | İleri
 ## Soru
@@ -233,7 +235,7 @@ Risk yok; testler geçtiyse üretim güvendedir ve ek bir önlem gereksizdir
 🤖 Testler her regresyonu yakalayamaz; izleme ve kademeli açma olmadan hatalı sürüm tüm kullanıcıya anında ulaşır.
 ## B
 CI boru hattı zamanla çok yavaşlar ve bunun sonucunda dağıtım sıklığı düşer
-🤖 Sorun hız değil; eksik olan güvenlik ağı — kademeli açma, izleme ve hızlı geri alma.
+🤖 Sorun hız değil; eksik olan güvenlik ağı: kademeli açma, izleme ve hızlı geri alma.
 ## C
 Testlerin yakalayamadığı hata anında %100 kullanıcıya ulaşır; güvenlik ağı eksik
 🤖 Doğru: hızlı teslimat ancak gözlemleme ve kademeli yayınla güvenli olur; aksi halde her hata tam etkiyle çıkar.
@@ -243,4 +245,4 @@ Continuous deployment bırakılıp yılda bir kez büyük sürüme dönülmelidi
 ## Doğru
 C
 ## Açıklama
-Otomatik continuous deployment değerlidir ama **testler her hatayı yakalayamaz** — özellikle üretim verisi, yük ve yapılandırmaya bağlı sorunları. Kademeli açma (canary/feature flag), **üretim izleme** (hata oranı, gecikme, iş metrikleri) ve **otomatik geri alma** olmadan, testlerin kaçırdığı bir kusur **anında %100 kullanıcıya** ulaşır ve fark edilene kadar zarar birikir. Doğru yön hızı **bırakmak değil** (D yanlış), sürate bir **güvenlik ağı** eklemektir: önce %1'e ver, metrikleri izle, kötüyse otomatik geri al. "Testler geçti = güvenli" (A) yanlış bir güvendir; sorun CI hızı (B) değildir.
+Otomatik continuous deployment değerlidir ama **testler her hatayı yakalayamaz**, özellikle üretim verisi, yük ve yapılandırmaya bağlı sorunları. Kademeli açma (canary/feature flag), **üretim izleme** (hata oranı, gecikme, iş metrikleri) ve **otomatik geri alma** olmadan, testlerin kaçırdığı bir kusur **anında %100 kullanıcıya** ulaşır ve fark edilene kadar zarar birikir. Doğru yön hızı **bırakmak değil** (D yanlış), sürate bir **güvenlik ağı** eklemektir: önce %1'e ver, metrikleri izle, kötüyse otomatik geri al. "Testler geçti = güvenli" (A) yanlış bir güvendir; sorun CI hızı (B) değildir.

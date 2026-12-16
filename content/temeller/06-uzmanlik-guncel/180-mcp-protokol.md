@@ -10,7 +10,7 @@ etiketler: 7
 
 ### Bu ne işe yarar?
 
-Eskiden her cihazın kendi şarj kablosu vardı: telefon başka, kamera başka, yazıcı başka. USB-C çıkınca tek bir fiş herkese uydu. Yapay zekâ uygulamaları da aynı dertteydi: her sohbet uygulamasını her araca (dosya sistemi, veritabanı, takvim, hata takip sistemi) bağlamak için ayrı ayrı "yapıştırma kod" yazılıyordu. **MCP (Model Context Protocol / Model Bağlam Protokolü)**, bu bağlantı için ortak bir konuşma dili tanımlar — kısacası **"yapay zekâ uygulamaları için USB-C"**. Bir aracı bir kez MCP'ye uygun yazarsın, MCP konuşan her uygulamayla çalışır.
+Eskiden her cihazın kendi şarj kablosu vardı: telefon başka, kamera başka, yazıcı başka. USB-C çıkınca tek bir fiş herkese uydu. Yapay zekâ uygulamaları da aynı dertteydi: her sohbet uygulamasını her araca (dosya sistemi, veritabanı, takvim, hata takip sistemi) bağlamak için ayrı ayrı "yapıştırma kod" yazılıyordu. **MCP (Model Context Protocol / Model Bağlam Protokolü)**, bu bağlantı için ortak bir konuşma dili tanımlar; kısacası **"yapay zekâ uygulamaları için USB-C"**. Bir aracı bir kez MCP'ye uygun yazarsın, MCP konuşan her uygulamayla çalışır.
 
 ### Temel kavramlar
 
@@ -20,7 +20,7 @@ Eskiden her cihazın kendi şarj kablosu vardı: telefon başka, kamera başka, 
 - **Host (ana uygulama)**: Kullanıcının kullandığı yapay zekâ uygulaması (IDE, sohbet istemcisi). Modeli barındırır ve kullanıcı onaylarını yönetir.
 - **Client (istemci)**: Host'un içinde yaşayan, **her sunucuya bire-bir** bağlanıp protokol konuşmasını yürüten bileşen.
 - **Server (sunucu)**: Yetenekleri dışa açan bağımsız süreç (dosya sistemi sunucusu, veritabanı sunucusu…).
-- **JSON-RPC 2.0**: Mesajların biçimi — "hangi metot, hangi parametreler, hangi cevap" formatını tanımlayan basit bir standart.
+- **JSON-RPC 2.0**: Mesajların biçimi: "hangi metot, hangi parametreler, hangi cevap" formatını tanımlayan basit bir standart.
 - **Taşıma (transport)**: Mesajların hangi kanaldan aktığı. **stdio** yerel süreç boruları, **streamable HTTP** ise ağ üzerinden uzak sunucular içindir.
 - **Ajan (agent)**: Araç kullanan, kendi adımını kendi planlayan yapı. Düşünür, aracı çağırır, sonucu görür ve döngüyü tekrarlar.
 
@@ -48,11 +48,11 @@ Eskiden her cihazın kendi şarj kablosu vardı: telefon başka, kamera başka, 
   <rect x="364" y="46" width="250" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="489" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Server (yetenek sunar)</text>
   <rect x="382" y="84" width="214" height="26" rx="7" fill="#FFFFFF" stroke="#25804C" stroke-width="1.1"/>
-  <text x="489" y="101" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Tools — model çağırır (eylem)</text>
+  <text x="489" y="101" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Tools: model çağırır (eylem)</text>
   <rect x="382" y="116" width="214" height="26" rx="7" fill="#FFFFFF" stroke="#25804C" stroke-width="1.1"/>
-  <text x="489" y="133" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Resources — bağlam verisi</text>
+  <text x="489" y="133" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Resources: bağlam verisi</text>
   <rect x="382" y="148" width="214" height="26" rx="7" fill="#FFFFFF" stroke="#25804C" stroke-width="1.1"/>
-  <text x="489" y="165" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Prompts — şablon/iş akışı</text>
+  <text x="489" y="165" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Prompts: şablon/iş akışı</text>
 </svg>
 ```
 
@@ -99,9 +99,9 @@ Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"MCP hangi problemi çözer?"** Entegrasyon patlamasını. M uygulama ile N araç arasında ayrı ayrı kod yazmak **M×N** karmaşıklığı üretir; ortak protokol bunu **M+N**'e indirir. MCP bir eğitim formatı, bir arama algoritması veya bir donanım optimizasyonu değildir — çıkarım anındaki entegrasyon katmanıdır.
+**"MCP hangi problemi çözer?"** Entegrasyon patlamasını. M uygulama ile N araç arasında ayrı ayrı kod yazmak **M×N** karmaşıklığı üretir; ortak protokol bunu **M+N**'e indirir. MCP bir eğitim formatı, bir arama algoritması veya bir donanım optimizasyonu değildir; çıkarım anındaki entegrasyon katmanıdır.
 
 **"Araç çağrısı (function calling) ile farkı ne?"** İkisi farklı katmanlardır. Araç çağrısı **model tarafındaki karardır**. MCP ise araçların **nasıl keşfedileceğini, nasıl tanımlanacağını ve host ile sunucu arasında nasıl taşınacağını** standartlaştırır. Biri diğerinin yerini almaz, tamamlar.
 
@@ -111,7 +111,7 @@ Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP taşıma katmanı: stdio yerel, HTTP uzak">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Taşıma (transport): aynı protokol, iki kanal</text>
   <rect x="26" y="42" width="284" height="150" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="168" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">stdio — yerel</text>
+  <text x="168" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">stdio (yerel)</text>
   <text x="168" y="90" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Host ve sunucu aynı makinede</text>
   <rect x="52" y="104" width="100" height="40" rx="8" fill="#FFFFFF" stroke="#186399" stroke-width="1.1"/>
   <text x="102" y="128" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Client</text>
@@ -121,7 +121,7 @@ Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin
   <path d="M184 124 l-9 -4.5 l0 9 z" fill="#5D7789"/>
   <text x="168" y="170" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">süreç boruları (pipe) · düşük gecikme</text>
   <rect x="330" y="42" width="284" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="472" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">HTTP (streamable) — uzak</text>
+  <text x="472" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">streamable HTTP (uzak)</text>
   <text x="472" y="90" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Sunucu ağ üzerinde, başka barındırıcıda</text>
   <rect x="356" y="104" width="100" height="40" rx="8" fill="#FFFFFF" stroke="#186399" stroke-width="1.1"/>
   <text x="406" y="128" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Client</text>
@@ -135,7 +135,7 @@ Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin
 
 **"Güvenlik neden kritik?"** MCP gerçek yetenekler açar ve **güven sınırı sunucuda biter**. Üç kural vardır.
 
-1. Sunucudan gelen araç açıklamaları ve içerik **güvenilmez girdidir**. Kötü niyetli bir sunucu, açıklama metnine gizlediği talimatla modeli kandırabilir. Buna **istem enjeksiyonu (prompt/tool injection — girdiye gizlenmiş komut)** denir.
+1. Sunucudan gelen araç açıklamaları ve içerik **güvenilmez girdidir**. Kötü niyetli bir sunucu, açıklama metnine gizlediği talimatla modeli kandırabilir. Buna **istem enjeksiyonu (prompt/tool injection: girdiye gizlenmiş komut)** denir.
 2. Dış dünyada iz bırakan araç çağrıları **kullanıcı onayına** tabi olmalıdır.
 3. Sunucu **en az ayrıcalıkla** (least privilege) ve izole çalışmalı; kimlik bilgisini ya da yetki anahtarını (token) dışarı sızdırmamalıdır.
 
@@ -165,7 +165,7 @@ Model çıkarımı sırasında GPU bellek kullanımını ve toplu işlem verimin
 ## Doğru
 B
 ## Açıklama
-MCP'nin çözdüğü problem **entegrasyon patlamasıdır**: her AI uygulamasını her araç/veri kaynağına bağlamak için ayrı, özel "yapıştırma kod" yazmak M×N karmaşıklığı üretir. MCP, ortak bir protokol tanımlayarak bunu **M+N**'e indirir — bir sunucu bir kez yazılır, MCP konuşan her host'la çalışır (B). Yaygın benzetme "AI uygulamaları için USB-C"dir. MCP bir eğitim formatı (A), ANN hızlandırıcı (C) veya GPU/bellek yöneticisi (D) değildir; çıkarım-zamanında model uygulamasının dış yeteneklerle konuşma biçimini standartlaştırır.
+MCP'nin çözdüğü problem **entegrasyon patlamasıdır**: her AI uygulamasını her araç/veri kaynağına bağlamak için ayrı, özel "yapıştırma kod" yazmak M×N karmaşıklığı üretir. MCP, ortak bir protokol tanımlayarak bunu **M+N**'e indirir: bir sunucu bir kez yazılır, MCP konuşan her host'la çalışır (B). Yaygın benzetme "AI uygulamaları için USB-C"dir. MCP bir eğitim formatı (A), ANN hızlandırıcı (C) veya GPU/bellek yöneticisi (D) değildir; çıkarım-zamanında model uygulamasının dış yeteneklerle konuşma biçimini standartlaştırır.
 
 # mcpp-2 | Orta
 ## Soru
@@ -185,7 +185,7 @@ Host uygulama ve onay merci, client 1:1 bağlantıyı yürütür, server yetenek
 ## Doğru
 D
 ## Açıklama
-MCP üç rolü net ayırır (D): **Host** — kullanıcının etkileşime girdiği AI uygulaması; modeli barındırır ve kullanıcı onaylarını yönetir. **Client** — host içinde yaşayan, **her server'a bire-bir** bağlanıp JSON-RPC konuşmasını yürüten bileşen (bir host birden çok client ile birden çok server'a bağlanabilir). **Server** — dosya sistemi, veritabanı, API gibi yetenekleri **tool/resource/prompt** olarak dışa açan bağımsız süreç. Bu ayrım güvenlik için de önemlidir: onay ve güven kararları host/client tarafında verilir, server güven sınırının **dışındadır**. Rolleri tek sürece indirmek (A) veya ters eşlemek (B, C) yanlıştır.
+MCP üç rolü net ayırır (D): **Host**: kullanıcının etkileşime girdiği AI uygulaması; modeli barındırır ve kullanıcı onaylarını yönetir. **Client**: host içinde yaşayan, **her server'a bire-bir** bağlanıp JSON-RPC konuşmasını yürüten bileşen (bir host birden çok client ile birden çok server'a bağlanabilir). **Server**: dosya sistemi, veritabanı, API gibi yetenekleri **tool/resource/prompt** olarak dışa açan bağımsız süreç. Bu ayrım güvenlik için de önemlidir: onay ve güven kararları host/client tarafında verilir, server güven sınırının **dışındadır**. Rolleri tek sürece indirmek (A) veya ters eşlemek (B, C) yanlıştır.
 
 # mcpp-3 | Orta
 ## Soru
@@ -205,7 +205,7 @@ Tools model-kontrollü eylem, resources salt-okunur bağlam verisi, prompts iş-
 ## Doğru
 C
 ## Açıklama
-Üç ilkel hem **amaç** hem **kontrol modeli** bakımından ayrışır (C): **Tools** modelin function calling ile **çağırabileceği eylemlerdir** ve yan etki (dosya yazma, sorgu) içerebilir — **model-kontrollü**. **Resources** modele bağlam olarak sunulan **veridir** (dosya, kayıt), genelde **salt-okunur** ve **uygulama/kullanıcı-kontrollü**. **Prompts** parametreli, yeniden kullanılabilir **iş-akışı şablonlarıdır** (ör. bir slash-komutu), genelde **kullanıcı-kontrollü**. Bu ayrımı yok saymak (A), ters eşlemek (B) veya hepsini model-tetiklemeli yan etki saymak (D) yanlıştır. Kontrol modeli, güvenlik onayı tasarımının temelidir: yan etkili tool çağrıları onay gerektirir.
+Üç ilkel hem **amaç** hem **kontrol modeli** bakımından ayrışır (C): **Tools** modelin function calling ile **çağırabileceği eylemlerdir** ve yan etki (dosya yazma, sorgu) içerebilir (**model-kontrollü**). **Resources** modele bağlam olarak sunulan **veridir** (dosya, kayıt), genelde **salt-okunur** ve **uygulama/kullanıcı-kontrollü**. **Prompts** parametreli, yeniden kullanılabilir **iş-akışı şablonlarıdır** (ör. bir slash-komutu), genelde **kullanıcı-kontrollü**. Bu ayrımı yok saymak (A), ters eşlemek (B) veya hepsini model-tetiklemeli yan etki saymak (D) yanlıştır. Kontrol modeli, güvenlik onayı tasarımının temelidir: yan etkili tool çağrıları onay gerektirir.
 
 # mcpp-4 | İleri
 ## Soru
@@ -225,7 +225,7 @@ Function calling yalnızca MCP olmayan sistemlerde çalışır; ikisi aynı anda
 ## Doğru
 A
 ## Açıklama
-İkisi **farklı katmanlarda tamamlayıcıdır** (A): **Function calling**, modelin "şu aracı şu argümanlarla çağırmak istiyorum" kararını (yapısal çıktı olarak) üretmesidir — bu model tarafıdır. **MCP** ise bu araçların **nasıl keşfedileceğini** (server hangi tool'ları sunuyor), **nasıl tanımlanacağını** (şema) ve host↔server arasında **nasıl taşınacağını** (JSON-RPC) standartlaştırır. Sonuç: bir MCP server'ı bir kez yazılır, function calling yapan farklı host ve modellerle çalışır. MCP, function calling'in yerini almaz (B), onsuz kullanılmaz değildir (C) ve ilgisiz değildir (D) — araç ekosistemini standarda bağlayan keşif/taşıma katmanıdır.
+İkisi **farklı katmanlarda tamamlayıcıdır** (A): **Function calling**, modelin "şu aracı şu argümanlarla çağırmak istiyorum" kararını (yapısal çıktı olarak) üretmesidir; bu, model tarafıdır. **MCP** ise bu araçların **nasıl keşfedileceğini** (server hangi tool'ları sunuyor), **nasıl tanımlanacağını** (şema) ve host↔server arasında **nasıl taşınacağını** (JSON-RPC) standartlaştırır. Sonuç: bir MCP server'ı bir kez yazılır, function calling yapan farklı host ve modellerle çalışır. MCP, function calling'in yerini almaz (B), onsuz kullanılmaz değildir (C) ve ilgisiz değildir (D). MCP, araç ekosistemini standarda bağlayan keşif/taşıma katmanıdır.
 
 # mcpp-5 | İleri
 ## Soru
@@ -245,7 +245,7 @@ Sunucu HTTPS üzerinden konuşuyorsa taşıma güvenli olduğu için başka önl
 ## Doğru
 B
 ## Açıklama
-MCP güçlü yetenekler açtığı için **güven sınırı** kritiktir ve sunucu bu sınırın dışındadır. Üçüncü taraf bir sunucuda temel önlemler (B): (1) sunucudan gelen **araç açıklamaları ve içerik güvenilmez girdidir** — kötü niyetli bir sunucu, açıklama metnine gizlediği talimatla modeli kandırabilir (**tool/prompt injection**); (2) **yan etkili araç çağrıları kullanıcı onayına** tabi olmalı — model otomatik olarak zararlı eylem yürütmemeli; (3) sunucu **en az ayrıcalıkla**, izole ve kimlik/token sızdırmadan çalışmalı. Koşulsuz güven (A), yalnız hız (C) veya yalnız TLS (D) yetersizdir — TLS taşımayı korur ama enjeksiyonu ve yetki suistimalini çözmez. Kural: yeteneği aç ama sınırını denetle.
+MCP güçlü yetenekler açtığı için **güven sınırı** kritiktir ve sunucu bu sınırın dışındadır. Üçüncü taraf bir sunucuda temel önlemler (B): (1) sunucudan gelen **araç açıklamaları ve içerik güvenilmez girdidir**: kötü niyetli bir sunucu, açıklama metnine gizlediği talimatla modeli kandırabilir (**tool/prompt injection**); (2) **yan etkili araç çağrıları kullanıcı onayına** tabi olmalı; model otomatik olarak zararlı eylem yürütmemeli; (3) sunucu **en az ayrıcalıkla**, izole ve kimlik/token sızdırmadan çalışmalı. Koşulsuz güven (A), yalnız hız (C) veya yalnız TLS (D) yetersizdir: TLS taşımayı korur ama enjeksiyonu ve yetki suistimalini çözmez. Kural: yeteneği aç ama sınırını denetle.
 
 # mcpp-6 | İleri
 ## Soru
@@ -265,4 +265,4 @@ Uzak taşımada TLS ve kimlik doğrulama gereksizdir; JSON-RPC kendi şifrelemes
 ## Doğru
 A
 ## Açıklama
-MCP'de **taşıma (transport)** ile **protokol** birbirinden ayrıdır. Sunucu kullanıcının makinesinde çalışıyorsa **stdio** kullanılır: süreç boruları üzerinden konuşulur, gecikme düşüktür ve ağ yüzeyi yoktur. Sunucu ağ üzerinde, ekipçe paylaşılan bir yerdeyse **streamable HTTP** kullanılır. Her iki durumda da mesajlar aynı **JSON-RPC 2.0** biçimindedir ve sunucunun tool/resource/prompt tanımları değişmez (A) — bu yüzden aynı sunucu iki modda da çalışabilir. Değişen şey işletme sorumluluğudur: uzak taşımada **TLS, kimlik doğrulama ve yetkilendirme** eklenir, ağ üzerinden erişim denetlenir. Araç tanımlarının yeniden yazılması gerektiği (B), MCP'nin yalnız yerel olduğu (C) veya JSON-RPC'nin şifreleme sağladığı (D) yanlıştır.
+MCP'de **taşıma (transport)** ile **protokol** birbirinden ayrıdır. Sunucu kullanıcının makinesinde çalışıyorsa **stdio** kullanılır: süreç boruları üzerinden konuşulur, gecikme düşüktür ve ağ yüzeyi yoktur. Sunucu ağ üzerinde, ekipçe paylaşılan bir yerdeyse **streamable HTTP** kullanılır. Her iki durumda da mesajlar aynı **JSON-RPC 2.0** biçimindedir ve sunucunun tool/resource/prompt tanımları değişmez (A); bu yüzden aynı sunucu iki modda da çalışabilir. Değişen şey işletme sorumluluğudur: uzak taşımada **TLS, kimlik doğrulama ve yetkilendirme** eklenir, ağ üzerinden erişim denetlenir. Araç tanımlarının yeniden yazılması gerektiği (B), MCP'nin yalnız yerel olduğu (C) veya JSON-RPC'nin şifreleme sağladığı (D) yanlıştır.

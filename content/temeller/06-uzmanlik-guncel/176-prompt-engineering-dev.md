@@ -71,7 +71,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 **"İyi prompt'un parçaları nedir?"** Rol, bağlam, görev ve format. Belirsiz bırakılan her parçayı model kendi olasılık dağılımından doldurur; sonuç savrulur. "Bu metni özetle" ile "teknik editör rolüyle, en fazla 3 madde, yalnız `{"maddeler":[...]}` JSON'u" arasındaki fark budur.
 
@@ -110,7 +110,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 
 ### Tek cümlede
 
-İstemi bir API sözleşmesi gibi ele al: girdiyi yapılandır, çıktıyı şemayla zorla, örnekle netleştir, geriye gidiş testiyle koru — "hep aynı çıkar" varsayma, doğrula.
+İstemi bir API sözleşmesi gibi ele al: girdiyi yapılandır, çıktıyı şemayla zorla, örnekle netleştir, geriye gidiş testiyle koru. "Hep aynı çıkar" diye varsayma, doğrula.
 
 # prompteng-1 | Temel
 ## Soru
@@ -150,7 +150,7 @@ Bağlamda birkaç girdi→çıktı örneği göstererek istenen biçimi somutla�
 ## Doğru
 D
 ## Açıklama
-**Few-shot**, prompt'un içine birkaç **girdi→çıktı örneği** koyarak modele istenen biçim, tarz ve karar sınırlarını somut olarak gösterir; model bu deseni taklit ederek daha tutarlı üretir (D). Bu, bağlam-içi öğrenmedir (in-context learning) — ağırlıklar değişmez (B yanlış), yalnızca o çağrı için yönlendirme yapılır. Few-shot hızı artırmaz, aksine girdiyi uzatır (A yanlış) ve sıcaklıkla ilgisizdir (C yanlış). Zero-shot yeterince kararlıysa few-shot gereksiz token yakar; tutarsızlık varsa 2-5 iyi seçilmiş örnek çoğu zaman en ucuz çözümdür.
+**Few-shot**, prompt'un içine birkaç **girdi→çıktı örneği** koyarak modele istenen biçim, tarz ve karar sınırlarını somut olarak gösterir; model bu deseni taklit ederek daha tutarlı üretir (D). Bu, bağlam-içi öğrenmedir (in-context learning): ağırlıklar değişmez (B yanlış), yalnızca o çağrı için yönlendirme yapılır. Few-shot hızı artırmaz, aksine girdiyi uzatır (A yanlış) ve sıcaklıkla ilgisizdir (C yanlış). Zero-shot yeterince kararlıysa few-shot gereksiz token yakar; tutarsızlık varsa 2-5 iyi seçilmiş örnek çoğu zaman en ucuz çözümdür.
 
 # prompteng-3 | Orta
 ## Soru
@@ -170,7 +170,7 @@ Sıcaklık yalnızca görsel üreten modelleri etkiler; metin üretiminde hiçbi
 ## Doğru
 A
 ## Açıklama
-`temperature=0`, örnekleme dağılımını en olası tokene daraltarak çıktıyı **çok daha kararlı** yapar ama **mutlak/bit-düzeyi determinizm garanti etmez** (A): model sürümü değişiklikleri, sunucu tarafı toplu işlem (batching), kayan-nokta ve donanım farkları küçük sapmalar üretebilir. Bu yüzden "temperature=0 = birebir aynı" (B) tehlikeli bir varsayımdır — çıktıyı iş mantığına gömmeden önce doğrulama şarttır. Sıcaklık üretimi durdurmaz (C) ve metin örneklemesini doğrudan etkiler (D). Mühendislik dersi: kararlılık için sıcaklığı düşür, ama **doğruluğu determinizme değil, doğrulamaya** dayandır.
+`temperature=0`, örnekleme dağılımını en olası tokene daraltarak çıktıyı **çok daha kararlı** yapar ama **mutlak/bit-düzeyi determinizm garanti etmez** (A): model sürümü değişiklikleri, sunucu tarafı toplu işlem (batching), kayan-nokta ve donanım farkları küçük sapmalar üretebilir. Bu yüzden "temperature=0 = birebir aynı" (B) tehlikeli bir varsayımdır; çıktıyı iş mantığına gömmeden önce doğrulama şarttır. Sıcaklık üretimi durdurmaz (C) ve metin örneklemesini doğrudan etkiler (D). Mühendislik dersi: kararlılık için sıcaklığı düşür, ama **doğruluğu determinizme değil, doğrulamaya** dayandır.
 
 # prompteng-4 | Orta
 ## Soru
@@ -210,7 +210,7 @@ Sıcaklığı artırıp daha çeşitli çıktı üreterek sorunlu durumları gö
 ## Doğru
 B
 ## Açıklama
-**Prompt bir kod parçasıdır**: küçük bir değişiklik, görünmeyen uç durumlarda davranışı bozabilir (regresyon). Bunu yakalamanın yolu, temsili **girdi→beklenen-çıktı örneklerinden oluşan bir regresyon test paketidir**; her prompt değişikliğinde CI'da çalıştırılır ve sapma anında görülür (B). Prompt'u dondurmak (A) iyileştirmeyi engeller — sorun değişiklik değil, denetimsiz değişikliktir. Sıcaklığı artırmak (C) kararlılığı bozar; ara sıra gözle bakmak (D) ölçeklenmez. Özet: prompt'ları da kaynak kodu gibi sürümle, test et ve gözden geçir.
+**Prompt bir kod parçasıdır**: küçük bir değişiklik, görünmeyen uç durumlarda davranışı bozabilir (regresyon). Bunu yakalamanın yolu, temsili **girdi→beklenen-çıktı örneklerinden oluşan bir regresyon test paketidir**; her prompt değişikliğinde CI'da çalıştırılır ve sapma anında görülür (B). Prompt'u dondurmak (A) iyileştirmeyi engeller; sorun değişiklik değil, denetimsiz değişikliktir. Sıcaklığı artırmak (C) kararlılığı bozar; ara sıra gözle bakmak (D) ölçeklenmez. Özet: prompt'ları da kaynak kodu gibi sürümle, test et ve gözden geçir.
 
 # prompteng-6 | İleri
 ## Soru
@@ -230,4 +230,4 @@ Modeli bu görev için yeniden eğitir (fine-tune) ve adımları ağırlıklara 
 ## Doğru
 B
 ## Açıklama
-Tek bir prompt'a çok sayıda farklı görev yüklendiğinde model talimatların bir kısmını gölgede bırakır; alanlar eksilir, adımlar birbirine karışır. **Zincirleme (prompt chaining)**, görevi sırayla küçük adımlara böler — sınıflandır → önceliklendir → plan yaz — ve her adımın çıktısı doğrulanıp bir sonrakinin girdisi olur (B). Kazanç: her adımın kendi şeması, kendi few-shot örnekleri ve kendi regresyon testi olur; hata hangi adımda oluştuğu görülerek izole edilir. **Bedeli**: birden çok model çağrısı, yani daha yüksek token maliyeti ve gecikme; ayrıca adımlar arası hata birikme riski. Sıcaklığı yükseltmek (A) savrulmayı artırır, örnek eklemek (C) şişkin prompt'u daha da şişirir, fine-tune (D) bu tasarım sorununa gereksiz ağır bir cevaptır.
+Tek bir prompt'a çok sayıda farklı görev yüklendiğinde model talimatların bir kısmını gölgede bırakır; alanlar eksilir, adımlar birbirine karışır. **Zincirleme (prompt chaining)**, görevi sırayla küçük adımlara böler (sınıflandır → önceliklendir → plan yaz) ve her adımın çıktısı doğrulanıp bir sonrakinin girdisi olur (B). Kazanç: her adımın kendi şeması, kendi few-shot örnekleri ve kendi regresyon testi olur; hata hangi adımda oluştuğu görülerek izole edilir. **Bedeli**: birden çok model çağrısı, yani daha yüksek token maliyeti ve gecikme; ayrıca adımlar arası hata birikme riski. Sıcaklığı yükseltmek (A) savrulmayı artırır, örnek eklemek (C) şişkin prompt'u daha da şişirir, fine-tune (D) bu tasarım sorununa gereksiz ağır bir cevaptır.

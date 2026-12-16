@@ -10,13 +10,13 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Tech lead (teknik ekip lideri) mülakatının yarısı kod değildir. Sana "bir çatışmayı anlat", "zor bir teknik kararı nasıl verdin", "yeni bir mühendise nasıl yol gösterdin" diye sorulur. Bunlara **davranışsal** (behavioral) soru denir. Dayandıkları varsayım basittir: bir insanın geçmişte gerçekten ne yaptığı, gelecekte ne yapacağının en iyi habercisidir. Ölçülen şey teknik bilgi değil, **liderlik olgunluğudur**: karar verebilme, gerekçeni açıklayabilme, anlaşmazlığı yönetebilme, hatadan öğrenme.
+Tech lead (teknik ekip lideri) işinin yarısı kod değildir. Performans görüşmesinde, terfi değerlendirmesinde ya da bir retrospektifte sana "bir çatışmayı anlat", "zor bir teknik kararı nasıl verdin", "yeni bir mühendise nasıl yol gösterdin" diye sorulur. Bunlara **davranışsal** (behavioral) soru denir. Dayandıkları varsayım basittir: bir insanın geçmişte gerçekten ne yaptığı, gelecekte ne yapacağının en iyi habercisidir. Bu sorularda ölçülen şey teknik bilgi değil, **liderlik olgunluğudur**: karar verebilme, gerekçeni açıklayabilme, anlaşmazlığı yönetebilme, hatadan öğrenme.
 
 ### Temel kavramlar
 
 Hiç duymadığını varsayarak:
 
-- **STAR yöntemi:** cevabı dört parçaya bölen anlatım iskeleti. **S**ituation (durum: bağlam neydi), **T**ask (görev: senin sorumluluğun neydi), **A**ction (eylem: **sen** ne yaptın — "biz" değil, "ben"), **R**esult (sonuç: ölçülebilir çıktı ya da öğrenilen ders). Ağırlık Action ve Result'ta olur; Situation ve Task birer-iki cümle kalır.
+- **STAR yöntemi:** cevabı dört parçaya bölen anlatım iskeleti. **S**ituation (durum: bağlam neydi), **T**ask (görev: senin sorumluluğun neydi), **A**ction (eylem: **sen** ne yaptın; "biz" değil, "ben"), **R**esult (sonuç: ölçülebilir çıktı ya da öğrenilen ders). Ağırlık Action ve Result'ta olur; Situation ve Task birer-iki cümle kalır.
 - **ADR (Architecture Decision Record):** alınan bir mimari kararı yazıya döken kısa belge; bağlamı, seçilen seçeneği, **reddedilen alternatifleri** ve ödünleri içerir.
 - **Olay sonrası inceleme (postmortem):** bir kesinti bittikten sonra "ne oldu, neden oldu, tekrarı nasıl önlenir" sorularının yazıldığı belge. Adı tıptan gelir: ölüm sonrası inceleme.
 - **Suçsuz (blameless):** o incelemede kişiyi değil sistemi sorgulama ilkesi.
@@ -25,7 +25,7 @@ Hiç duymadığını varsayarak:
 
 ```svg
 <svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STAR yöntemi dört adım">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">STAR — davranışsal cevabın iskeleti</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">STAR: davranışsal cevabın iskeleti</text>
   <rect x="24" y="44" width="140" height="104" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="94" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#186399" font-family="system-ui">S</text>
   <text x="94" y="92" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Situation</text>
@@ -48,11 +48,11 @@ Hiç duymadığını varsayarak:
 
 ### Nasıl çalışır?
 
-**STAR'ı doğru kullanmak.** En sık hata, Action'ı "biz karar verdik, biz yaptık" diye anlatmaktır: mülakatçı ekibin değil senin ne yaptığını değerlendirir, "biz" katkını görünmez kılar. İkinci hata Situation'ı uzatıp sinyali boğmaktır. Üçüncüsü Result'ı hiç söylememektir — "gecikme %40 düştü", "kesinti sayısı yarıya indi" gibi bir çıktı olmadan hikâye eksik kalır. STAR yalnız başarı hikâyeleri için de değildir: başarısızlık sorularında Result'ın yerini **öğrenilen ders** alır.
+**STAR'ı doğru kullanmak.** En sık hata, Action'ı "biz karar verdik, biz yaptık" diye anlatmaktır: dinleyen kişi ekibin değil senin ne yaptığını değerlendirir, "biz" katkını görünmez kılar. İkinci hata Situation'ı uzatıp sinyali boğmaktır. Üçüncüsü Result'ı hiç söylememektir: "gecikme %40 düştü", "kesinti sayısı yarıya indi" gibi bir çıktı olmadan hikâye eksik kalır. STAR yalnız başarı hikâyeleri için de değildir: başarısızlık sorularında Result'ın yerini **öğrenilen ders** alır.
 
 **Karar liderliği.** Kararın kendisi kadar gerekçesi de kalıcı olmalıdır. Sözlü karar unutulur, gizli karar güveni düşürür, ertelenen karar (analiz felci) ekibi kilitler. Doğru refleks **ADR** yazmaktır: altı ay sonra "neden Postgres, neden Mongo değil" sorulduğunda cevap hazırdır ve tartışma yeniden açılmaz.
 
-**Çatışma yönetimi.** Sağlıklı çatışma fikir çatışmasıdır, kişi çatışması değil. Önce anlaşmazlığı nesnelleştir: iddiaları veriyle, küçük bir prototiple veya ölçütle test et. Ama her ayrılık veriyle bitmez; bir noktada karar verilmelidir. Olgun davranışın adı **"katılmasan da arkasında dur" (disagree and commit)**: kendi görüşün seçilmese bile kararı tam destekle, uygulamada sessiz direnç gösterme. Otoriteyle susturmak, sürekli geri çekilmek ve herkes %100 hemfikir olana dek beklemek — üçü de kaliteyi, hızı ya da güveni feda eder.
+**Çatışma yönetimi.** Sağlıklı çatışma fikir çatışmasıdır, kişi çatışması değil. Önce anlaşmazlığı nesnelleştir: iddiaları veriyle, küçük bir prototiple veya ölçütle test et. Ama her ayrılık veriyle bitmez; bir noktada karar verilmelidir. Olgun davranışın adı **"katılmasan da arkasında dur" (disagree and commit)**: kendi görüşün seçilmese bile kararı tam destekle, uygulamada sessiz direnç gösterme. Otoriteyle susturmak, sürekli geri çekilmek ve herkes %100 hemfikir olana dek beklemek; üçü de kaliteyi, hızı ya da güveni feda eder.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suçsuz postmortem: kişiyi değil sistemi sorgula">
@@ -72,9 +72,9 @@ Hiç duymadığını varsayarak:
 </svg>
 ```
 
-**Suçsuz postmortem.** Bir kesintiden sonra en kolay şey, yanlış komutu yazan kişiyi bulup dosyayı kapatmaktır. Modern **SRE** (Site Reliability Engineering — sistem güvenilirliği mühendisliği) kültürü bunu reddeder. Varsayım şudur: iyi niyetli ve yetkin bir mühendis bu hatayı yapabildiyse, asıl kırılgan olan **sistemdir**. Kişiyi suçlamak korku üretir, korku hatayı gizletir, gizlenen hata daha büyük patlar.
+**Suçsuz postmortem.** Bir kesintiden sonra en kolay şey, yanlış komutu yazan kişiyi bulup dosyayı kapatmaktır. Modern **SRE** (Site Reliability Engineering: sistem güvenilirliği mühendisliği) kültürü bunu reddeder. Varsayım şudur: iyi niyetli ve yetkin bir mühendis bu hatayı yapabildiyse, asıl kırılgan olan **sistemdir**. Kişiyi suçlamak korku üretir, korku hatayı gizletir, gizlenen hata daha büyük patlar.
 
-"Kök neden: insan hatası" demek de analizi tam başlaması gereken yerde durdurur. Doğru soru şudur: tek bir yanlış ayar (config) nasıl doğrulanmadan üretime gidebildi? Neden **kademeli yayın (canary)**, koruma bariyeri (guardrail) ya da otomatik geri alma (rollback) yoktu? İncelemeyi hiç yapmamak — "kesinti kısaydı, moral bozulmasın" — ise tekrarı davet eder.
+"Kök neden: insan hatası" demek de analizi tam başlaması gereken yerde durdurur. Doğru soru şudur: tek bir yanlış ayar (config) nasıl doğrulanmadan üretime gidebildi? Neden **kademeli yayın (canary)**, koruma bariyeri (guardrail) ya da otomatik geri alma (rollback) yoktu? İncelemeyi hiç yapmamak ("kesinti kısaydı, moral bozulmasın") ise tekrarı davet eder.
 
 Sağlam akış üç parçalıdır: nesnel bir **zaman çizelgesi**, tek bir kök neden yerine **katkıda bulunan faktörler** listesi, bir de sahibi ile tarihi yazılmış **aksiyon maddeleri**. Hesap verebilirlik sürecin sorumluluğudur, günah keçisinin değil.
 
@@ -103,9 +103,9 @@ Sağlam akış üç parçalıdır: nesnel bir **zaman çizelgesi**, tek bir kök
 
 Etkili yol **sorularla yönlendirmektir**: "Hatayı ilk nerede fark ettin? Hangi girdide oluyor? Kayıtlarda (log) ne görüyorsun? Nasıl izole ederdin?" Böylece sistematik hata ayıklamayı örnekleyerek öğretmiş olursun. Kod incelemesinde de "şunu değiştir" deme, **"neden"** olduğunu açıkla; zamanla desteğini kademeli azalt.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Altı klasik soru vardır:
+Bu becerilerin her biri tipik bir soruyla sınanır:
 
 - STAR ile anlatılan bir zorluk hikâyesi (en sık tuzak: "biz" dili ve eksik Result).
 - Zor bir teknik kararı nasıl verip nasıl belgelediğin.
@@ -114,20 +114,20 @@ Altı klasik soru vardır:
 - Takılan bir mühendise nasıl yol gösterdiğin.
 - Teknik borç için nasıl kapasite kopardığın.
 
-Her birinde aynı sinyal aranır: somut eylem, açık gerekçe, ölçülebilir sonuç.
+Her birinde ayırt edici nokta aynıdır: somut eylem, açık gerekçe, ölçülebilir sonuç.
 
 ### Tek cümlede
 
-Tech lead davranışsal mülakatı, kararı verip gerekçesini yazabildiğini, anlaşmazlığı kişiselleştirmeden kapatabildiğini, hatayı kişide değil sistemde arayabildiğini ve teknik borcu iş diline çevirebildiğini STAR iskeletiyle somut örnekler üzerinden kanıtlamaktır.
+Davranışsal bir soruya tech lead olarak cevap vermek, kararı verip gerekçesini yazabildiğini, anlaşmazlığı kişiselleştirmeden kapatabildiğini, hatayı kişide değil sistemde arayabildiğini ve teknik borcu iş diline çevirebildiğini STAR iskeletiyle somut örnekler üzerinden göstermektir.
 
 # techlead-1 | Orta
 ## Soru
-Davranışsal mülakatta "Zor bir sorunu nasıl çözdüğünü anlat" sorusuna **STAR yöntemiyle** cevap verirken en sık yapılan hata nedir?
+Yıl sonu performans görüşmesinde yöneticin "Zor bir sorunu nasıl çözdüğünü anlat" diye soruyor. **STAR yöntemiyle** cevap verirken en sık yapılan hata nedir?
 ## A
 Action kısmını "biz" diye anlatıp kişisel katkını belirsiz bırakmak; ağırlık Action ve Result'ta olmalıdır
 🤖 Doğru: "biz" tuzağı bireysel katkıyı gizler; STAR senin eylemini ve sonucunu ölçmek içindir.
 ## B
-Situation'ı olabildiğince uzun anlatıp teknik derinlik göstermek; bağlam ne kadar ayrıntılıysa mülakatçı o kadar iyi değerlendirir
+Situation'ı olabildiğince uzun anlatıp teknik derinlik göstermek; bağlam ne kadar ayrıntılıysa dinleyen o kadar iyi değerlendirir
 🤖 Aksine, uzun bağlam sinyali boğar; Situation ve Task kısa olmalı, ağırlık Action'da kalmalıdır.
 ## C
 Result'ı hiç söylememek; sonucu vurgulamak övünme sayılır, alçakgönüllülük daha olumlu bir izlenim bırakır
@@ -138,7 +138,7 @@ STAR yalnız başarı hikâyelerinde işe yarar; başarısızlık ve öğrenilen
 ## Doğru
 A
 ## Açıklama
-**STAR** (Situation, Task, Action, Result) davranışsal cevabı yapılandırır, ama işe yaramasının koşulu **Action**'ı birinci tekil şahısla anlatmaktır: mülakatçı ekibin değil, **senin** ne yaptığını değerlendirir. "Biz karar verdik, biz yaptık" ifadeleri katkıyı silikleştirir — kıdem sinyalini zayıflatır. Doğru denge: Situation ve Task birer-iki cümle (yalnız gerekli bağlam), ağırlık **Action** (aldığın kararlar, uzlaştırdığın taraflar) ve **Result** (metrik: gecikme %X düştü, incident yarıya indi, veya "şunu öğrendim") üzerinde. B (uzun bağlam), C (sonucu atlama), D (yalnız başarı) STAR'ın çalışma biçimini yanlış anlar; başarısızlık sorularında bile Result yerine "öğrenilen ders" konur.
+**STAR** (Situation, Task, Action, Result) davranışsal cevabı yapılandırır, ama işe yaramasının koşulu **Action**'ı birinci tekil şahısla anlatmaktır: dinleyen kişi ekibin değil, **senin** ne yaptığını değerlendirir. "Biz karar verdik, biz yaptık" ifadeleri katkıyı silikleştirir ve senin payını görünmez kılar. Doğru denge: Situation ve Task birer-iki cümle (yalnız gerekli bağlam), ağırlık **Action** (aldığın kararlar, uzlaştırdığın taraflar) ve **Result** (metrik: gecikme %X düştü, incident yarıya indi, veya "şunu öğrendim") üzerinde. B (uzun bağlam), C (sonucu atlama), D (yalnız başarı) STAR'ın çalışma biçimini yanlış anlar; başarısızlık sorularında bile Result yerine "öğrenilen ders" konur.
 
 # techlead-2 | Orta
 ## Soru
@@ -150,7 +150,7 @@ Kararı stand-up'ta sözlü söyleyip geçmek; yazıya dökmek bürokrasidir, ek
 Kararı paylaşmadan uygulamayı yönlendirmek; gerekçeyi açıklamak kararı tartışmaya açar ve otoriteyi zayıflatır
 🤖 Şeffaf gerekçe otoriteyi güçlendirir; gizli karar güveni ve sahiplenmeyi düşürür.
 ## C
-Kararı bir ADR ile yazmak: bağlam, seçilen seçenek, reddedilen alternatifler ve ödünler — böylece "neden" kalıcı olur
+Kararı bir ADR ile yazmak: bağlam, seçilen seçenek, reddedilen alternatifler ve ödünler; böylece "neden" kalıcı olur
 🤖 Doğru: ADR kararın gerekçesini ve reddedilen alternatifleri kalıcılaştırır, kurumsal hafıza olur.
 ## D
 Kararı ertelemek ve daha çok veri toplamayı sürdürmek; belirsizlik varken karar vermek sorumsuzluk sayılır, önce tam netlik gerekir
@@ -158,7 +158,7 @@ Kararı ertelemek ve daha çok veri toplamayı sürdürmek; belirsizlik varken k
 ## Doğru
 C
 ## Açıklama
-Teknik karar liderliğinin özü **kararın kendisi kadar gerekçesini de kalıcılaştırmaktır**. **ADR** (Architecture Decision Record) tam bunu yapar: kısa bir belge — bağlam, değerlendirilen seçenekler, **seçilen** seçenek ve kritik olarak **reddedilen alternatifler ve nedenleri** + trade-off'lar. Faydası: (1) "neden Postgres, neden Mongo değil" sorusu altı ay sonra tekrar açıldığında cevap hazırdır (karar churn'ü azalır); (2) yeni ekip üyesi bağlamı okuyarak öğrenir; (3) karar kişiye değil gerekçeye bağlanır, tartışma nesnelleşir. A (sözlü/uçucu), B (gizli karar), D (analiz felci) hem şeffaflığı hem zamanında kararlılığı ıskalar.
+Teknik karar liderliğinin özü **kararın kendisi kadar gerekçesini de kalıcılaştırmaktır**. **ADR** (Architecture Decision Record) tam bunu yapar: kısa bir belge: bağlam, değerlendirilen seçenekler, **seçilen** seçenek ve kritik olarak **reddedilen alternatifler ve nedenleri** + trade-off'lar. Faydası: (1) "neden Postgres, neden Mongo değil" sorusu altı ay sonra tekrar açıldığında cevap hazırdır (karar churn'ü azalır); (2) yeni ekip üyesi bağlamı okuyarak öğrenir; (3) karar kişiye değil gerekçeye bağlanır, tartışma nesnelleşir. A (sözlü/uçucu), B (gizli karar), D (analiz felci) hem şeffaflığı hem zamanında kararlılığı ıskalar.
 
 # techlead-3 | Orta
 ## Soru
@@ -178,7 +178,7 @@ Tartışmayı herkes %100 aynı fikirde olana dek sürdürmek; tam uzlaşma olma
 ## Doğru
 B
 ## Açıklama
-Sağlıklı teknik çatışma **fikir çatışmasıdır, kişi çatışması değil**. Önce anlaşmazlığı **nesnelleştir**: iddiaları veriyle, küçük bir prototiple veya ölçütle (benchmark) test et — böylece tartışma egodan bilgiye kayar. Ama her ayrılık veriyle çözülmez; bir noktada karar sahibinin (veya mutabık karar mekanizmasının) sonuca varması gerekir. Burada olgun davranış Amazon'un da ilkeselleştirdiği **"disagree and commit"**: kararı sen vermemiş/önerin seçilmemiş olsa bile, alınan kararı **tam destekle**, pasif-agresif direnç veya sessiz sabotaj gösterme. A (otoriter dayatma), C (sürekli teslim/kaçınma), D (tam-uzlaşma beklentisi) ya kaliteyi ya hızı ya da güveni feda eder.
+Sağlıklı teknik çatışma **fikir çatışmasıdır, kişi çatışması değil**. Önce anlaşmazlığı **nesnelleştir**: iddiaları veriyle, küçük bir prototiple veya ölçütle (benchmark) test et; böylece tartışma egodan bilgiye kayar. Ama her ayrılık veriyle çözülmez; bir noktada karar sahibinin (veya mutabık karar mekanizmasının) sonuca varması gerekir. Burada olgun davranış Amazon'un da ilkeselleştirdiği **"disagree and commit"**: kararı sen vermemiş/önerin seçilmemiş olsa bile, alınan kararı **tam destekle**, pasif-agresif direnç veya sessiz sabotaj gösterme. A (otoriter dayatma), C (sürekli teslim/kaçınma), D (tam-uzlaşma beklentisi) ya kaliteyi ya hızı ya da güveni feda eder.
 
 # techlead-4 | İleri
 ## Soru
@@ -198,7 +198,7 @@ Suçsuz (blameless) bir inceleme yürüt: kişiyi değil sistemi sorgula, sahipl
 ## Doğru
 D
 ## Açıklama
-**Blameless (suçsuz) postmortem** modern SRE kültürünün temelidir. Varsayım: iyi niyetli, yetkin bir mühendis bu hatayı yaptıysa, **sistem** o hataya izin verecek kadar kırılgandır — asıl düzeltilecek şey budur. Kişiyi suçlamak (A) korku üretir, korku hata gizlemeye yol açar, gizlenen hatalar daha büyük patlar; "insan hatası" demek (C) analizi tam da başlaması gereken yerde durdurur. Doğru akış: nesnel **zaman çizelgesi**, **katkıda bulunan faktörler** (contributing factors, tek "kök neden" değil), ve sahibi/tarihi olan **aksiyon maddeleri** (config değişikliğine review zorunluluğu, canary dağıtım, otomatik rollback, guardrail). Postmortem'i atlamak (B) tekrarı davet eder. Sonuç: hesap verebilirlik **sürecin**dir, günah keçisinin değil.
+**Blameless (suçsuz) postmortem** modern SRE kültürünün temelidir. Varsayım: iyi niyetli, yetkin bir mühendis bu hatayı yaptıysa, **sistem** o hataya izin verecek kadar kırılgandır ve asıl düzeltilecek şey budur. Kişiyi suçlamak (A) korku üretir, korku hata gizlemeye yol açar, gizlenen hatalar daha büyük patlar; "insan hatası" demek (C) analizi tam da başlaması gereken yerde durdurur. Doğru akış: nesnel **zaman çizelgesi**, **katkıda bulunan faktörler** (contributing factors, tek "kök neden" değil), ve sahibi/tarihi olan **aksiyon maddeleri** (config değişikliğine review zorunluluğu, canary dağıtım, otomatik rollback, guardrail). Postmortem'i atlamak (B) tekrarı davet eder. Sonuç: hesap verebilirlik **sürecin**dir, günah keçisinin değil.
 
 # techlead-5 | Orta
 ## Soru
@@ -218,7 +218,7 @@ Bug'ı sen çözüp commit etmek; junior bitmiş çözümü okuyarak doğru yakl
 ## Doğru
 C
 ## Açıklama
-Mentorluğun hedefi **özerklik** (autonomy) üretmektir: junior'ın gelecekte benzer sorunları **sensiz** çözebilmesi. Hazır cevap vermek (A) veya sen çözüp göstermek (D) kısa vadede hızlıdır ama bağımlılık yaratır ve muhakeme kasını çalıştırmaz; tümüyle yalnız bırakmak (B) ise hüsran ve güven erozyonudur. Etkili yol **Sokratik yönlendirmedir**: doğru sorularla junior'ın kendi düşünme sürecini yürütmesini sağla ("logda ne var, nasıl izole edersin, hangi hipotezi test ettin"), böylece **sistematik hata ayıklama** yöntemini modelle. PR review'da da "şunu değiştir" yerine **"neden"i** açıkla — kural değil, ilke öğret. Zamanla müdahaleni azalt (scaffolding'i geri çek). Bu, ölçeklenen bir ekip için "balık tutmayı öğretmek" ilkesidir.
+Mentorluğun hedefi **özerklik** (autonomy) üretmektir: junior'ın gelecekte benzer sorunları **sensiz** çözebilmesi. Hazır cevap vermek (A) veya sen çözüp göstermek (D) kısa vadede hızlıdır ama bağımlılık yaratır ve muhakeme kasını çalıştırmaz; tümüyle yalnız bırakmak (B) ise hüsran ve güven erozyonudur. Etkili yol **Sokratik yönlendirmedir**: doğru sorularla junior'ın kendi düşünme sürecini yürütmesini sağla ("logda ne var, nasıl izole edersin, hangi hipotezi test ettin"), böylece **sistematik hata ayıklama** yöntemini modelle. PR review'da da "şunu değiştir" yerine **"neden"i** açıkla: kural değil, ilke öğret. Zamanla müdahaleni azalt (scaffolding'i geri çek). Bu, ölçeklenen bir ekip için "balık tutmayı öğretmek" ilkesidir.
 
 # techlead-6 | İleri
 ## Soru
@@ -238,4 +238,4 @@ Teknik borcu yok sayıp yalnız yeni özelliğe odaklanmak; sistem büyüdükçe
 ## Doğru
 A
 ## Açıklama
-Teknik borç savunması bir **iletişim ve çerçeveleme** problemidir. Karar verici (PM/işletme) mühendislik estetiğiyle değil, **iş sonuçlarıyla** konuşur; bu yüzden borcu onun diline çevirmelisin: (1) **hız** — "bu borç teslim hızımızı (velocity) %X yavaşlatıyor, her özellik daha pahalı"; (2) **risk** — "üretim incident'lerinin Y'si bu kırılgan modülden çıktı"; (3) **maliyet** — "yeni mühendisin onboarding'i bu karmaşa yüzünden uzuyor". Sonra ödemeyi bir **yatırım** olarak sun: somut ölçüt, tahmini kazanç ve gerçekçi bir ödeme planı (her sprint'in %20'si, veya hedefli bir "borç sprint'i"). Mümkünse SLO/metrikle destekle. B (duygusal), C (gizli/şeffaf değil), D (yok sayma) ya ikna edemez ya güveni bozar ya da borcu bileşik biçimde büyütür. Kıdem, doğru olanı savunabilmek kadar onu **doğru dilde** savunabilmektir.
+Teknik borç savunması bir **iletişim ve çerçeveleme** problemidir. Karar verici (PM/işletme) mühendislik estetiğiyle değil, **iş sonuçlarıyla** konuşur; bu yüzden borcu onun diline çevirmelisin: (1) **hız**: "bu borç teslim hızımızı (velocity) %X yavaşlatıyor, her özellik daha pahalı"; (2) **risk**: "üretim incident'lerinin Y'si bu kırılgan modülden çıktı"; (3) **maliyet**: "yeni mühendisin onboarding'i bu karmaşa yüzünden uzuyor". Sonra ödemeyi bir **yatırım** olarak sun: somut ölçüt, tahmini kazanç ve gerçekçi bir ödeme planı (her sprint'in %20'si, veya hedefli bir "borç sprint'i"). Mümkünse SLO/metrikle destekle. B (duygusal), C (gizli/şeffaf değil), D (yok sayma) ya ikna edemez ya güveni bozar ya da borcu bileşik biçimde büyütür. Olgun bir tech lead doğru olanı savunmakla kalmaz, onu **doğru dilde** savunur.

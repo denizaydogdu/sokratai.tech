@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir **LLM** (Large Language Model — büyük dil modeli) tek başına yalnızca metin yazar. **Ajan (agent)**, o modele **araç (tool)** verip bir hedefe ulaşana kadar tekrar tekrar çalıştırdığın sistemdir. Araç, modelin çağırabildiği gerçek bir işlevdir: "web'de ara", "veritabanından çek", "e-posta gönder", "ödeme al". Model artık yalnız yazmaz, **yapar** — ve bu hem gücün hem riskin kaynağıdır.
+Bir **LLM** (Large Language Model: büyük dil modeli) tek başına yalnızca metin yazar. **Ajan (agent)**, o modele **araç (tool)** verip bir hedefe ulaşana kadar tekrar tekrar çalıştırdığın sistemdir. Araç, modelin çağırabildiği gerçek bir işlevdir: "web'de ara", "veritabanından çek", "e-posta gönder", "ödeme al". Model artık yalnız yazmaz, **yapar**. Bu da hem gücün hem riskin kaynağıdır.
 
 Örnek: "Geçen ayki faturalarımı özetle ve ödenmemişleri hatırlat." Ajan sırayla fatura API'sini çağırır, dönen sonucu okur, ödenmemişleri bulur, hatırlatma e-postası taslağı hazırlar ve göndermeden önce onay ister.
 
@@ -18,9 +18,9 @@ Bir **LLM** (Large Language Model — büyük dil modeli) tek başına yalnızca
 
 - **Araç çağrısı (tool call / function call)**: modele araçların adı, ne işe yaradığı ve **parametre şeması** (alanlar, tipler, zorunluluk) verilir. Model hangi aracı hangi argümanla çağıracağını seçer; uygulama aracı çalıştırıp sonucu modele geri besler.
 - **Ajan döngüsü (agent loop)**: plan → araç çağır → gözlem → yineleme. Model bağlamı okur, sonraki eylemi seçer, araç çalışır, sonuç bağlama eklenir, döngü baştan başlar; durma koşulu sağlanınca biter.
-- **Araç kullanan, kendi adımını kendi planlayan yapı (agentic)**: "agentic sistem" denince kastedilen budur — modele hedef verilir, ara adımları model seçer.
-- **ReAct (Reason + Act — düşün ve uygula)**: bu döngünün klasik desenidir. Model önce kısa bir akıl yürütme (düşünce) üretir, sonra bir eylem (araç çağrısı) seçer, gelen gözlemi okur ve tekrar düşünür. Bugünkü araç çağıran ajanlar bu şablonun türevleridir.
-- **Yan etki (side effect)**: bir aracın dış dünyada bıraktığı kalıcı iz — para tahsil etmek, kayıt silmek, e-posta göndermek. Yan etkisiz araçlar (arama, okuma) risksizdir.
+- **Araç kullanan, kendi adımını kendi planlayan yapı (agentic)**: "agentic sistem" denince kastedilen budur: modele hedef verilir, ara adımları model seçer.
+- **ReAct (Reason + Act: düşün ve uygula)**: bu döngünün klasik desenidir. Model önce kısa bir akıl yürütme (düşünce) üretir, sonra bir eylem (araç çağrısı) seçer, gelen gözlemi okur ve tekrar düşünür. Bugünkü araç çağıran ajanlar bu şablonun türevleridir.
+- **Yan etki (side effect)**: bir aracın dış dünyada bıraktığı kalıcı iz: para tahsil etmek, kayıt silmek, e-posta göndermek. Yan etkisiz araçlar (arama, okuma) risksizdir.
 - **Tekrar edilse de sonucu değişmeyen çağrı (idempotency)**: aynı isteği iki kez çalıştırmak tek etki üretir. Pratikte bir **idempotency anahtarı** ile sağlanır.
 - **İnsan-döngüde (human-in-the-loop)**: geri döndürülemez eylemde insan onayı kapısı.
 
@@ -47,9 +47,9 @@ Bir **LLM** (Large Language Model — büyük dil modeli) tek başına yalnızca
 
 Döngü yapısı gereği kendi kendine durmaz. Model aynı aramayı biraz farklı argümanlarla defalarca deneyip sonuç alamadan dönebilir. Her tur bir model çağrısı daha ve bir araç **gecikmesi (latency)** daha demektir. Üstelik bağlam her turda büyüdüğü için maliyet tur sayısından daha hızlı artar.
 
-Bu yüzden durma güvenceleri **mimari zorunluluktur**. Üç tanesi şart: en fazla kaç adım atılacağı, en fazla kaç **jeton (token — metnin model için sayılan birimi)** ve kaç para harcanacağı, bir de aynı ya da benzer çağrının tekrarını yakalayan **döngü tespiti**. Sınır aşılınca ajan durdurulur veya işi insana devreder.
+Bu yüzden durma güvenceleri **mimari zorunluluktur**. Üç tanesi şart: en fazla kaç adım atılacağı, en fazla kaç **jeton (token: metnin model için sayılan birimi)** ve kaç para harcanacağı, bir de aynı ya da benzer çağrının tekrarını yakalayan **döngü tespiti**. Sınır aşılınca ajan durdurulur veya işi insana devreder.
 
-Araç hataları (API 500, timeout) ajan yaşamının normal parçasıdır. Sağlam desen, hatayı **yapılandırılmış bir gözlem** olarak bağlama geri vermektir — hangi araç, hangi argüman, hangi hata — ki model yeniden denesin, alternatif araca geçsin veya insana devretsin. Hatayı yutup "başarılı" gibi devam etmek ajanı yanlış duruma sokar; ilk hatada çökmek ise geçici sorunlarda dayanıklılığı yok eder.
+Araç hataları (API 500, timeout) ajan yaşamının normal parçasıdır. Sağlam desen, hatayı **yapılandırılmış bir gözlem** olarak bağlama geri vermektir (hangi araç, hangi argüman, hangi hata); böylece model yeniden denesin, alternatif araca geçsin veya insana devretsin. Hatayı yutup "başarılı" gibi devam etmek ajanı yanlış duruma sokar; ilk hatada çökmek ise geçici sorunlarda dayanıklılığı yok eder.
 
 Yeniden deneme ise doğrudan **idempotency** sorununu doğurur. Ağ zaman aşımında istek sunucuya ulaşmış ama cevap kaybolmuş olabilir; ajan aynı çağrıyı tekrarlar. "Ödeme al" aracı idempotent değilse müşteri iki kez tahsil edilir. Çözüm, modelin iyi davranmasını ummak değil **aracın sözleşmesini** düzeltmektir: her mantıksal işleme benzersiz bir **idempotency anahtarı** verilir, sunucu o anahtarı daha önce gördüyse işlemi tekrar uygulamaz, ilk sonucu döner.
 
@@ -78,9 +78,9 @@ Yeniden deneme ise doğrudan **idempotency** sorununu doğurur. Ağ zaman aşım
 </svg>
 ```
 
-Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, dışarıya e-posta) son savunma hattı **insan onayıdır**: ajan eylemi ve gerekçesini önerir, insan onaylamadan uygulanmaz. Bu kapı iki tehlikeye karşı birden çalışır: modelin kendi hatasına ve bir **istem enjeksiyonuna (prompt injection — okunan bir metnin içine gizlenmiş, modeli kandıran komut)**. İkincisinde ajan, dışarıdan gelen bir belgedeki gizli talimatı kendi görevi sanıp kötü yöne sürüklenir.
+Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, dışarıya e-posta) son savunma hattı **insan onayıdır**: ajan eylemi ve gerekçesini önerir, insan onaylamadan uygulanmaz. Bu kapı iki tehlikeye karşı birden çalışır: modelin kendi hatasına ve bir **istem enjeksiyonuna (prompt injection: okunan bir metnin içine gizlenmiş, modeli kandıran komut)**. İkincisinde ajan, dışarıdan gelen bir belgedeki gizli talimatı kendi görevi sanıp kötü yöne sürüklenir.
 
-Son takas: **tek ajan mı, çok ajan mı?** Çoklu-ajan mimarisinde bir yönetici (orchestrator) alt-ajanlara görev dağıtır. Gerçekten ayrıştırılabilir, paralel işlerde güçlüdür. Bedeli ağırdır: koordinasyon karmaşıklığı, her ajanın ek model çağrılarından gelen jeton ve para artışı, birbirini bekleyen adımlardan doğan gecikme, bir de genişleyen hata yüzeyi. Basit veya iyi tanımlı bir işte tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir.
+Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu-ajan mimarisinde bir yönetici (orchestrator) alt-ajanlara görev dağıtır. Gerçekten ayrıştırılabilir, paralel işlerde güçlüdür. Bedeli ağırdır: koordinasyon karmaşıklığı, her ajanın ek model çağrılarından gelen jeton ve para artışı, birbirini bekleyen adımlardan doğan gecikme, bir de genişleyen hata yüzeyi. Basit veya iyi tanımlı bir işte tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir.
 
 ```svg
 <svg viewBox="0 0 640 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek ajan basit ve ucuz, çok-ajan güçlü ama koordinasyon maliyet latency yükü getirir">
@@ -111,11 +111,11 @@ Son takas: **tek ajan mı, çok ajan mı?** Çoklu-ajan mimarisinde bir yönetic
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Sık sorulanlar: "Ajan döngüsünü anlat." "ReAct nedir?" "Ajan sonsuz döngüye girdi, ne yaparsın?" "Araç yeniden denenirse ne olur?" (idempotency anahtarı). "Hangi eylemlerde insan onayı istersin?" "Araç tanımında en kritik şey nedir?" (net amaç, ne zaman kullanılacağı ve doğru parametre şeması). "Çok-ajanın bedeli nedir?"
+Bu konuyu çalıştıktan sonra şu sorulara cevap verebilmelisin: "Ajan döngüsü nasıl çalışır?" "ReAct nedir?" "Ajan sonsuz döngüye girdi, ne yaparsın?" "Araç yeniden denenirse ne olur?" (idempotency anahtarı). "Hangi eylemlerde insan onayı istersin?" "Araç tanımında en kritik şey nedir?" (net amaç, ne zaman kullanılacağı ve doğru parametre şeması). "Çok-ajanın bedeli nedir?"
 
-Yanlış cevap kalıpları: sıcaklığı oynatmak, sistem talimatına bir cümle yazıp bunu güvenlik sanmak, modeli büyütmek.
+En sık karıştırılan nokta, yapısal önlem yerine geçen kolay hamlelerdir: sıcaklığı oynatmak, sistem talimatına bir cümle yazıp bunu güvenlik sanmak, modeli büyütmek. Ayırt edici nokta şudur: güvenlik modelin uymasına değil, kodla zorlanan sınırlara dayanır.
 
 ### Tek cümlede
 
@@ -139,7 +139,7 @@ Maksimum adım/bütçe tavanı ve döngü tespiti koyup sınır aşılınca durd
 ## Doğru
 D
 ## Açıklama
-Agent loop yapısı gereği sonsuza dek dönebilir veya aynı verimsiz adımı tekrarlayabilir. Doğru koruma **açık durma güvenceleridir**: maksimum adım sayısı, maksimum token/$ bütçesi ve aynı ya da benzer araç çağrısının tekrarını yakalayan **döngü tespiti**; sınır aşılınca ajan durdurulur veya insana devredilir. Prompt'a talimat yazmak (A) bir kontrol değil temennidir — model buna uymak zorunda değildir. Model büyütmek (B) durma garantisi vermez. Araç sonuçlarını bağlama eklememek (C) ajanı kör bırakıp durumu kötüleştirir, çünkü model neyi denediğini bile göremez. "Her döngünün bir maliyeti var" kabulüyle bütçe ve tavan baştan konur; bunlar sonradan eklenen lüks değil mimari zorunluluktur.
+Agent loop yapısı gereği sonsuza dek dönebilir veya aynı verimsiz adımı tekrarlayabilir. Doğru koruma **açık durma güvenceleridir**: maksimum adım sayısı, maksimum token/$ bütçesi ve aynı ya da benzer araç çağrısının tekrarını yakalayan **döngü tespiti**; sınır aşılınca ajan durdurulur veya insana devredilir. Prompt'a talimat yazmak (A) bir kontrol değil temennidir; model buna uymak zorunda değildir. Model büyütmek (B) durma garantisi vermez. Araç sonuçlarını bağlama eklememek (C) ajanı kör bırakıp durumu kötüleştirir, çünkü model neyi denediğini bile göremez. "Her döngünün bir maliyeti var" kabulüyle bütçe ve tavan baştan konur; bunlar sonradan eklenen lüks değil mimari zorunluluktur.
 
 # agentic-2 | İleri
 ## Soru
@@ -159,7 +159,7 @@ Aracı yalnız bir kez çağırması için sistem prompt'una büyük harfle kesi
 ## Doğru
 B
 ## Açıklama
-Ajanlar araçları hata veya timeout sonrası yeniden deneyebilir; model de aynı çağrıyı iki kez üretebilir. Bu yüzden **yan etkili araçlar idempotent olmalıdır**. Standart çözüm **idempotency anahtarıdır**: her mantıksal işleme benzersiz bir anahtar atanır, sunucu bu anahtarı daha önce gördüyse işlemi tekrar uygulamak yerine ilk sonucu döner — böylece "ödeme al" iki kez çağrılsa bile **tek tahsilat** olur. Kritik ayrıntı şudur: timeout durumunda isteğin sunucuya ulaşıp ulaşmadığını istemci bilemez, dolayısıyla yeniden denemeyi yasaklamak (A) hem dayanıklılığı düşürür hem sorunu çözmez. İki kez alıp iade etmek (C) riskli ve gereksizdir; prompt'a talimat yazmak (D) bir güvenlik mekanizması değildir. Idempotency, modelin davranışına değil aracın sözleşmesine yaslanır.
+Ajanlar araçları hata veya timeout sonrası yeniden deneyebilir; model de aynı çağrıyı iki kez üretebilir. Bu yüzden **yan etkili araçlar idempotent olmalıdır**. Standart çözüm **idempotency anahtarıdır**: her mantıksal işleme benzersiz bir anahtar atanır, sunucu bu anahtarı daha önce gördüyse işlemi tekrar uygulamak yerine ilk sonucu döner. Böylece "ödeme al" iki kez çağrılsa bile **tek tahsilat** olur. Kritik ayrıntı şudur: timeout durumunda isteğin sunucuya ulaşıp ulaşmadığını istemci bilemez, dolayısıyla yeniden denemeyi yasaklamak (A) hem dayanıklılığı düşürür hem sorunu çözmez. İki kez alıp iade etmek (C) riskli ve gereksizdir; prompt'a talimat yazmak (D) bir güvenlik mekanizması değildir. Idempotency, modelin davranışına değil aracın sözleşmesine yaslanır.
 
 # agentic-3 | İleri
 ## Soru
@@ -179,7 +179,7 @@ Silme işlemini loglayıp gerekirse gecelik yedekten geri dönmek; önlem yerine
 ## Doğru
 C
 ## Açıklama
-Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, dışarıya e-posta) doğru desen **insan-döngüde (human-in-the-loop) onaydır**: ajan eylemi ve gerekçesini **önerir**, ama bir insan onaylayana kadar yürütmez. Bu, hem model hatasına hem de bir prompt injection'ın ajanı kötü yöne sürüklemesine karşı son savunma hattıdır. Tam özerklik (A) patlama yarıçapını maksimuma çıkarır. Silme aracını kaldırıp ham SQL ürettirmek (B) yaygın bir yanılgıdır: yetkiyi daraltmaz, aksine denetlenebilir dar bir araç yerine keyfî ve denetlenemez bir yol açar. Yedekten dönmeye güvenmek (D) bir kurtarma planıdır, önleme değil — veri kaybı ve kesinti maliyeti onay kapısından kat kat pahalıdır. Onay kapısı, en az yetki ve idempotency ile birlikte katmanlı güvenliği oluşturur.
+Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, dışarıya e-posta) doğru desen **insan-döngüde (human-in-the-loop) onaydır**: ajan eylemi ve gerekçesini **önerir**, ama bir insan onaylayana kadar yürütmez. Bu, hem model hatasına hem de bir prompt injection'ın ajanı kötü yöne sürüklemesine karşı son savunma hattıdır. Tam özerklik (A) patlama yarıçapını maksimuma çıkarır. Silme aracını kaldırıp ham SQL ürettirmek (B) yaygın bir yanılgıdır: yetkiyi daraltmaz, aksine denetlenebilir dar bir araç yerine keyfî ve denetlenemez bir yol açar. Yedekten dönmeye güvenmek (D) bir kurtarma planıdır, önleme değil; veri kaybı ve kesinti maliyeti onay kapısından kat kat pahalıdır. Onay kapısı, en az yetki ve idempotency ile birlikte katmanlı güvenliği oluşturur.
 
 # agentic-4 | Uzman
 ## Soru
@@ -239,4 +239,4 @@ Hata mesajını modele hiç göstermeden aynı çağrıyı sınırsız biçimde 
 ## Doğru
 B
 ## Açıklama
-Araç hataları ajan yaşamının normal parçasıdır. Sağlam desen, hatayı **yapılandırılmış bir gözlem** olarak bağlama geri vermektir (hangi araç, hangi argüman, hangi hata kodu) ve ajanın **toparlanmasına** izin vermektir: geçici hatada yeniden dene, kalıcı hatada alternatif araca geç veya insana devret. Toparlanmanın **bütçeyle çerçevelenmesi** şarttır, aksi hâlde hata döngüsü maliyeti patlatır. Hatayı yutmak (A) ajanı yanlış duruma sokar — sonraki adımlar var olmayan bir sonucu varsayar. İlk hatada çökmek (C) geçici sorunlarda dayanıklılığı yok eder. Hatayı modele göstermeden körlemesine tekrarlamak (D) en verimsiz seçenektir: model neyin yanlış gittiğini bilmediği için argümanını düzeltemez ve aynı çağrıyı sonsuza dek üretir.
+Araç hataları ajan yaşamının normal parçasıdır. Sağlam desen, hatayı **yapılandırılmış bir gözlem** olarak bağlama geri vermektir (hangi araç, hangi argüman, hangi hata kodu) ve ajanın **toparlanmasına** izin vermektir: geçici hatada yeniden dene, kalıcı hatada alternatif araca geç veya insana devret. Toparlanmanın **bütçeyle çerçevelenmesi** şarttır, aksi hâlde hata döngüsü maliyeti patlatır. Hatayı yutmak (A) ajanı yanlış duruma sokar, çünkü sonraki adımlar var olmayan bir sonucu varsayar. İlk hatada çökmek (C) geçici sorunlarda dayanıklılığı yok eder. Hatayı modele göstermeden körlemesine tekrarlamak (D) en verimsiz seçenektir: model neyin yanlış gittiğini bilmediği için argümanını düzeltemez ve aynı çağrıyı sonsuza dek üretir.

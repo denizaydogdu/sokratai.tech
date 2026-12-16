@@ -16,9 +16,9 @@ Liste önce yazılırsa iş tersine döner. Ne alacağın baştan bellidir. Sepe
 
 **Test odaklı geliştirme (Test-Driven Development, TDD)** tam olarak budur. Önce testi yazarsın. Test, kodun ne yapması gerektiğini söyleyen listedir. Kodu sonra, o listeyi karşılamak için yazarsın.
 
-Asıl fikir çoğu adayın kaçırdığı yerdedir. TDD bir test yazma tekniği değildir. Bir **tasarım yöntemidir**. Testler yan çıktıdır; asıl kazanç kodu yazarken aldığın geri bildirimdir.
+Asıl fikir en sık gözden kaçan yerdedir. TDD bir test yazma tekniği değildir. Bir **tasarım yöntemidir**. Testler yan çıktıdır; asıl kazanç kodu yazarken aldığın geri bildirimdir.
 
-Bu konu neden ayrı duruyor? Çünkü iş ilanları TDD'yi bir sorumluluk olarak yazıyor. Tipik cümle şudur: "Test odaklı geliştirme süreçlerini takip etmek ve test yazmak". Senden araç bilgisi değil, bir **çalışma düzeni** bekleniyor.
+Bu konu neden ayrı duruyor? Çünkü gerçek projelerde TDD, geliştiriciden beklenen bir sorumluluktur. Tipik beklenti şudur: "Test odaklı geliştirme süreçlerini takip etmek ve test yazmak". Senden araç bilgisi değil, bir **çalışma düzeni** bekleniyor.
 
 Sınırı baştan çizelim. Test piramidi, sahte nesne türleri ve sözleşme testi 187 numaralı konudadır. JUnit, Mockito, Testcontainers ve mutasyon testi 188 numaradadır. Spring dilim testleri 90 numaradadır. Test izolasyonu ve paralel koşum 203 numaradadır. Burada yalnız TDD'nin kendisi anlatılır.
 
@@ -43,7 +43,7 @@ Sınırı baştan çizelim. Test piramidi, sahte nesne türleri ve sözleşme te
 
 ### Döngü: kırmızı, yeşil, yeniden düzenle
 
-Döngünün kısa tanımı 187 numaralı konuda verildi. Burada her adımda **ne yapılmadığı** anlatılır. Mülakatta ayırt edici olan kısım orasıdır.
+Döngünün kısa tanımı 187 numaralı konuda verildi. Burada her adımda **ne yapılmadığı** anlatılır. Ayırt edici nokta orasıdır.
 
 **Birinci adım: kırmızı.** Tek bir davranış için başarısız bir test yazarsın. Sonra testi çalıştırır ve gerçekten kırmızı yandığını **görürsün**. Bu bakış boşuna değildir; hiç kırmızı olmamış bir test, aslında hiçbir şeyi ölçmüyor olabilir. Sınıf henüz yoksa derleme hatası da kırmızı sayılır.
 
@@ -98,7 +98,7 @@ Son bir ölçü: **adım büyüklüğü**. Bilindik bir işte adım büyük olab
   <text x="547" y="250" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">kodu kurtarmak için beklenti değiştirmek</text>
   <rect x="14" y="282" width="652" height="42" rx="9" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
   <text x="340" y="300" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B07D20" font-family="system-ui">En sık atlanan adım üçüncüsüdür: yeşil yanınca sıradaki karta geçilir.</text>
-  <text x="340" y="317" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Sonuç: test paketi birikir, tasarım bozulmaya devam eder — TDD değersizleşir.</text>
+  <text x="340" y="317" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Sonuç: test paketi birikir, tasarım bozulmaya devam eder: TDD değersizleşir.</text>
 </svg>
 ```
 
@@ -168,7 +168,7 @@ Döngü yavaşlıyorsa önce kök nedeni ara. Paralel koşum toplam süreyi kıs
 
 ### İki okul: klasik ve taklitçi
 
-TDD'nin tek bir uygulaması yoktur. İki okul vardır ve mülakatta bu ayrım kıdem göstergesidir.
+TDD'nin tek bir uygulaması yoktur. İki okul vardır ve hangisini ne zaman seçeceğini bilmek, iyi test yazmanın önemli bir parçasıdır.
 
 **Klasik okul** (classicist, Chicago) gerçek nesnelerle çalışır. Yalnız sınırdaki bağımlılıkları değiştirir: veritabanı, ağ çağrısı, saat, dosya sistemi. Doğrulama **durum** üzerindendir. Yani "sonuç ne oldu?" diye sorar. Bu okulda "birim" bir sınıf değil, bir davranıştır; bir davranış birkaç sınıfı birlikte kullanabilir.
 
@@ -231,7 +231,7 @@ Yaygın orta yol da nettir. **Sınırda taklit, çekirdekte gerçek nesne.** Bel
 
 ### TDD ne zaman zarar verir?
 
-"Her yerde TDD" cevabı mülakatta ezber izlenimi verir. Kıdemli aday sınırı da söyler.
+"Her yerde TDD" ezber bir kuraldır. Deneyimli bir geliştirici yöntemin sınırını da bilir.
 
 **Keşif kodu (spike).** Yeni bir kütüphaneyi veya dış servisi tanımıyorsun. Henüz doğru cevabın ne olduğunu bilmiyorsun. Burada test yazmak, bilmediğin bir varsayımı dondurmaktır. Doğrusu şudur: hızlıca dene, öğren, kodu **at**. Sonra öğrendiğinle TDD döngüsüne dön.
 
@@ -261,17 +261,17 @@ Dikiş açıldıktan sonra artık normal TDD döngüsüne girebilirsin. Yeni dav
 
 Eski kodda TDD'ye **en kolay giriş hata düzeltmedir**. Sıra şudur: önce hatayı gösteren kırmızı bir test yaz. Sonra hatayı düzelt ve testi yeşile al. Bu tek alışkanlık iki iş birden yapar. Hatayı belgeler ve aynı hatanın geri dönmesini engeller.
 
-### Mülakatta "TDD yapar mısınız?"
+### Kendi pratiğini anlatmak: "TDD yapıyor musun?"
 
-Bu soruya verilen cevap, teknik bilgiden çok olgunluk ölçer.
+Yeni katıldığın bir ekipte ya da bir tasarım toplantısında bu soru gelebilir. Verdiğin cevap, teknik bilgiden çok olgunluğu gösterir.
 
-Önce yanlış cevapları görelim. **"Her zaman, istisnasız TDD yaparım."** Bu cevabın iki riski var. Birincisi, tek bir alt soruyla çöker: "Son ne zaman yeniden düzenleme adımını atladınız?" İkincisi, çoğu ekipte TDD kısmen uygulanır ve mülakatçı bunu bilir. Ezber izlenimi doğar.
+Önce zayıf cevapları görelim. **"Her zaman, istisnasız TDD yaparım."** Bu cevabın iki sorunu var. Birincisi, tek bir alt soruyla çöker: "Son ne zaman yeniden düzenleme adımını atladın?" İkincisi, çoğu ekipte TDD kısmen uygulanır ve deneyimli herkes bunu bilir. Ezber izlenimi doğar.
 
 **"TDD'yi denedik, yavaşlattı, bıraktık."** Bu cevap deneyim anlatmaz. Yalnız bir sonucu bildirir.
 
 **"Ekibin süreci neyse onu uygularım."** Bu da sorumluluğu başkasına devreder.
 
-**Uydurmak ise en kötüsüdür.** "Evet, TDD ile geliştirdik" dersen alt soru gelir: "Peki hangi noktada test yazmayı bıraktınız?" Cevap yoksa tüm görüşmenin güveni gider.
+**Uydurmak ise en kötüsüdür.** "Evet, TDD ile geliştirdik" dersen alt soru gelir: "Peki hangi noktada test yazmayı bıraktınız?" Cevap yoksa söylediğin her şeyin güvenilirliği sarsılır.
 
 Güçlü cevabın üç parçası vardır.
 
@@ -283,23 +283,23 @@ Güçlü cevabın üç parçası vardır.
 
 Örnek bir cevap şöyle kurulabilir. "Hata düzeltmede istisnasız test-önce giderim; önce hatayı gösteren kırmızı testi yazarım. Yeni iş kuralında da genelde test-önce çalışırım. Tanımadığım bir kütüphaneyle uğraşırken önce keşif kodu yazar, sonra atıp döngüye dönerim. En çok zorlandığım yer üçüncü adım; onu atlamamak için kendime kural koydum."
 
-Bu cevap "her zaman yaparım" cümlesinden daha güçlüdür. Çünkü doğrulanabilir ve deneyim kokar.
+Bu cevap "her zaman yaparım" cümlesinden daha güçlüdür. Çünkü doğrulanabilir ve gerçek deneyime dayanır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"TDD döngüsünün üçüncü adımı neden atlanır ve bedeli nedir?"** Beklenen: yeşil yanınca sıradaki işe geçilir; test birikir ama tasarım bozulmaya devam eder.
-- **"Testi sonradan yazsam ne değişir?"** Beklenen: test-önce arayüzü çağıran gözünden tasarlatır ve gizli bağımlılıkları açığa çıkarır; test-sonra var olan tasarımı onaylar.
-- **"TDD döngüsünde hangi testleri koşarsın?"** Beklenen: iç döngüde milisaniyelik birim testleri; `@SpringBootTest` ve uçtan uca testler dış döngüde (90, 187).
-- **"Klasik ve taklitçi okul farkı nedir?"** Beklenen: klasik durumu doğrular ve gerçek nesne kullanır; taklitçi davranışı doğrular ve işbirlikçileri taklit eder.
-- **"Aşırı taklidin bedeli nedir?"** Beklenen: test üretim kodunun aynası olur; davranış değişmeden yapılan düzenleme testleri kırar ve ekip düzenlemeyi bırakır.
-- **"TDD'nin uygun olmadığı yer var mı?"** Beklenen: keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon. "Her yerde" cevabı ezber okunur.
-- **"Testsiz eski koda nasıl başlarsın?"** Beklenen: karakterizasyon testiyle mevcut davranışı dondur, dikiş aç, sonra TDD döngüsüne gir (132).
-- **"TDD yüksek kapsam garanti eder mi?"** Beklenen: kapsam yan çıktıdır, hedef değildir; testin gerçekten ölçtüğünü mutasyon testi gösterir (188).
-- **"TDD yapar mısınız?"** Beklenen: nerede yaptığını, nerede yapmadığını ve nedenini anlat. Uydurma.
+- **"TDD döngüsünün üçüncü adımı neden atlanır ve bedeli nedir?"** Doğrusu: yeşil yanınca sıradaki işe geçilir; test birikir ama tasarım bozulmaya devam eder.
+- **"Testi sonradan yazsam ne değişir?"** Doğrusu: test-önce arayüzü çağıran gözünden tasarlatır ve gizli bağımlılıkları açığa çıkarır; test-sonra var olan tasarımı onaylar.
+- **"TDD döngüsünde hangi testleri koşarsın?"** Doğrusu: iç döngüde milisaniyelik birim testleri; `@SpringBootTest` ve uçtan uca testler dış döngüde (90, 187).
+- **"Klasik ve taklitçi okul farkı nedir?"** Doğrusu: klasik durumu doğrular ve gerçek nesne kullanır; taklitçi davranışı doğrular ve işbirlikçileri taklit eder.
+- **"Aşırı taklidin bedeli nedir?"** Doğrusu: test üretim kodunun aynası olur; davranış değişmeden yapılan düzenleme testleri kırar ve ekip düzenlemeyi bırakır.
+- **"TDD'nin uygun olmadığı yer var mı?"** Doğrusu: keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon. "Her yerde" cevabı ezber okunur.
+- **"Testsiz eski koda nasıl başlarsın?"** Doğrusu: karakterizasyon testiyle mevcut davranışı dondur, dikiş aç, sonra TDD döngüsüne gir (132).
+- **"TDD yüksek kapsam garanti eder mi?"** Doğrusu: kapsam yan çıktıdır, hedef değildir; testin gerçekten ölçtüğünü mutasyon testi gösterir (188).
+- **"TDD yapıyor musun?"** Doğrusu: nerede yaptığını, nerede yapmadığını ve nedenini anlat. Uydurma.
 
 ### Tek cümlede
 
-TDD bir test tekniği değil, testi koddan önce yazarak tasarıma baskı uygulayan bir çalışma düzenidir. Döngü üç adımdır ve değeri en çok atlanan üçüncü adımdan gelir. İç döngü saniyeler sürmelidir; bu yüzden iş kuralı çerçeveden bağımsız ve hızlı test edilebilir olmalıdır. Doğrulamayı çekirdekte durum üzerinden, sınırda davranış üzerinden yaparsın; aşırı taklit testi prangaya çevirir. Eski kodda önce karakterizasyon testiyle davranışı dondurur, sonra dikiş açıp döngüye girersin. Mülakatta ise "her zaman yaparım" demek yerine nerede yaptığını ve nerede yapmadığını anlatmak daha güçlüdür.
+TDD bir test tekniği değil, testi koddan önce yazarak tasarıma baskı uygulayan bir çalışma düzenidir. Döngü üç adımdır ve değeri en çok atlanan üçüncü adımdan gelir. İç döngü saniyeler sürmelidir; bu yüzden iş kuralı çerçeveden bağımsız ve hızlı test edilebilir olmalıdır. Doğrulamayı çekirdekte durum üzerinden, sınırda davranış üzerinden yaparsın; aşırı taklit testi prangaya çevirir. Eski kodda önce karakterizasyon testiyle davranışı dondurur, sonra dikiş açıp döngüye girersin. Kendi pratiğini anlatırken de "her zaman yaparım" demek yerine nerede yaptığını ve nerede yapmadığını anlatmak daha güçlüdür.
 
 # tdd-1 | Temel
 ## Soru
@@ -319,11 +319,11 @@ Satır kapsamı düşer, çünkü yeni testler yalnız üçüncü adımda ekleni
 ## Doğru
 C
 ## Açıklama
-Üçüncü adım en sık atlanan adımdır ve sebebi insanidir. Test yeşil yanmıştır, iş bitmiş görünür, panoda sıradaki kart bekler. Kimse çalışan koda dokunmak istemez. Bedeli ise şudur: **test paketi birikir, tasarım bozulmaya devam eder**. Elinde bir güvenlik ağı olur, ama düzeltmesi giderek zorlaşan bir kod da olur. TDD'yi değersizleştiren şey tam olarak budur. Üçüncü adımda ne yapılır? Testler yeşilken tekrar kaldırılır, isimler düzeltilir, uzun metot bölünür (132). Ne yapılmaz? Yeni davranış eklenmez; davranış eklemek için önce kırmızı bir test gerekir. A şıkkı bu adımı isteğe bağlı sanır. B şıkkı testlerin kendiliğinden bozulacağını varsayar; oysa bozulan şey tasarımdır. D şıkkı adımları karıştırır — yeni test kırmızı adımda yazılır, üçüncü adımda değil. Not: yüksek kapsam TDD'nin hedefi değil, yan çıktısıdır (188).
+Üçüncü adım en sık atlanan adımdır ve sebebi insanidir. Test yeşil yanmıştır, iş bitmiş görünür, panoda sıradaki kart bekler. Kimse çalışan koda dokunmak istemez. Bedeli ise şudur: **test paketi birikir, tasarım bozulmaya devam eder**. Elinde bir güvenlik ağı olur, ama düzeltmesi giderek zorlaşan bir kod da olur. TDD'yi değersizleştiren şey tam olarak budur. Üçüncü adımda ne yapılır? Testler yeşilken tekrar kaldırılır, isimler düzeltilir, uzun metot bölünür (132). Ne yapılmaz? Yeni davranış eklenmez; davranış eklemek için önce kırmızı bir test gerekir. A şıkkı bu adımı isteğe bağlı sanır. B şıkkı testlerin kendiliğinden bozulacağını varsayar; oysa bozulan şey tasarımdır. D şıkkı adımları karıştırır: yeni test kırmızı adımda yazılır, üçüncü adımda değil. Not: yüksek kapsam TDD'nin hedefi değil, yan çıktısıdır (188).
 
 # tdd-2 | Orta
 ## Soru
-Bir aday şunu söylüyor: "Testi kod bittikten sonra da yazsam sonuç aynı olur; önemli olan sonunda testin var olmasıdır." Test-önce yaklaşımının bundan farkı en doğru nasıl anlatılır?
+Bir kod incelemesinde ekip arkadaşın şunu söylüyor: "Testi kod bittikten sonra da yazsam sonuç aynı olur; önemli olan sonunda testin var olmasıdır." Test-önce yaklaşımının bundan farkı en doğru nasıl anlatılır?
 ## A
 Test-önce daha yüksek satır kapsamı üretir; iki yaklaşım arasındaki tek gerçek fark kapsam yüzdesidir
 🤖 kapsam bir yan çıktıdır; asıl fark tasarıma uygulanan baskıdır.
@@ -339,7 +339,7 @@ Aralarında fark yoktur; ikisi de aynı testleri üretir, yalnız yazma sırası
 ## Doğru
 B
 ## Açıklama
-Fark, testin ne zaman yazıldığında değil, **neyi zorladığındadır**. Test-önce yazınca sınıfın ilk kullanıcısı sen olursun; testte yazdığın ilk satır, sınıfın nasıl çağrılacağıdır. Kurulum yedi satır sürüyorsa o arayüz zordur ve bunu **kodu yazmadan** öğrenirsin. İkinci kazanç gizli bağımlılıklardır: metot içinde `new VeritabaniBaglantisi()` ya da `LocalDate.now()` varsa test yazarken hemen çarparsın. Çözüm bağımlılığı dışarıdan vermektir; bu, DIP'in günlük karşılığıdır (131). Test-sonra yazarken tasarım artık sabittir. Test zorlaşınca kimse tasarımı değiştirmez, testi zorlar: her şeyi taklit etmek, yansıma ile özel alanlara uzanmak, `static` çağrıyı taklit eden eklenti kurmak. A şıkkı kapsamı ölçüt sanır; kapsam yan çıktıdır ve testin gerçekten ölçtüğünü ancak mutasyon testi gösterir (188). C şıkkı koşum hızını yazma sırasına bağlar; hız test seviyesinin sonucudur (187). D şıkkı adayın yanılgısını tekrarlar. Dürüst sınır da eklenmelidir: TDD iyi mimari garanti etmez, yalnız sınıf ve metot düzeyinde geri bildirim verir.
+Fark, testin ne zaman yazıldığında değil, **neyi zorladığındadır**. Test-önce yazınca sınıfın ilk kullanıcısı sen olursun; testte yazdığın ilk satır, sınıfın nasıl çağrılacağıdır. Kurulum yedi satır sürüyorsa o arayüz zordur ve bunu **kodu yazmadan** öğrenirsin. İkinci kazanç gizli bağımlılıklardır: metot içinde `new VeritabaniBaglantisi()` ya da `LocalDate.now()` varsa test yazarken hemen çarparsın. Çözüm bağımlılığı dışarıdan vermektir; bu, DIP'in günlük karşılığıdır (131). Test-sonra yazarken tasarım artık sabittir. Test zorlaşınca kimse tasarımı değiştirmez, testi zorlar: her şeyi taklit etmek, yansıma ile özel alanlara uzanmak, `static` çağrıyı taklit eden eklenti kurmak. A şıkkı kapsamı ölçüt sanır; kapsam yan çıktıdır ve testin gerçekten ölçtüğünü ancak mutasyon testi gösterir (188). C şıkkı koşum hızını yazma sırasına bağlar; hız test seviyesinin sonucudur (187). D şıkkı ekip arkadaşının yanılgısını tekrarlar. Dürüst sınır da eklenmelidir: TDD iyi mimari garanti etmez, yalnız sınıf ve metot düzeyinde geri bildirim verir.
 
 # tdd-3 | Orta
 ## Soru
@@ -379,7 +379,7 @@ Test sayısı fazladır; on beş birim testi yerine tek bir uçtan uca test yete
 ## Doğru
 A
 ## Açıklama
-Bu tablo **aşırı taklidin** klasik belirtisidir. Taklitçi okul (mockist, London) her işbirlikçiyi taklitle değiştirir ve **davranış doğrulaması** yapar: kim kaç kez, hangi argümanla çağrıldı. Bunun bedeli şudur: her `verify` bir gerçekleme ayrıntısını sabitler. Test artık "ne yapıyor" demez, "nasıl yapıyor" der. Sonuç senaryodaki gibidir — davranış değişmediği hâlde düzenleme testleri kırar. En kötü etkisi de budur: ekip bir süre sonra yeniden düzenlemeyi tümden bırakır. Pratik ölçüt şudur: "Bu testleri bozmadan sınıfın içini değiştirebiliyor muyum?" Cevap hayırsa test, kod hakkında fazla şey biliyordur. Orta yol nettir: **sınırda taklit, çekirdekte gerçek nesne**. Klasik okul (Chicago) gerçek nesnelerle çalışır ve **durumu** doğrular; yalnız veritabanı, ağ ve saat gibi sınırları değiştirir. Davranış doğrulaması ise yan etkili sınırda gerekir; e-posta göndermek veya mesaj yayınlamak gibi işlerde bakılacak dönüş değeri yoktur. Bellek içi basit bir sahte gerçekleme (fake) çoğu durumda taklit nesneden iyidir (187). B şıkkı senaryoyu yanlış okur. C şıkkı sorunu kütüphaneye yükler. D şıkkı ise doğrulamayı en yavaş seviyeye taşır (187).
+Bu tablo **aşırı taklidin** klasik belirtisidir. Taklitçi okul (mockist, London) her işbirlikçiyi taklitle değiştirir ve **davranış doğrulaması** yapar: kim kaç kez, hangi argümanla çağrıldı. Bunun bedeli şudur: her `verify` bir gerçekleme ayrıntısını sabitler. Test artık "ne yapıyor" demez, "nasıl yapıyor" der. Sonuç senaryodaki gibidir: davranış değişmediği hâlde düzenleme testleri kırar. En kötü etkisi de budur: ekip bir süre sonra yeniden düzenlemeyi tümden bırakır. Pratik ölçüt şudur: "Bu testleri bozmadan sınıfın içini değiştirebiliyor muyum?" Cevap hayırsa test, kod hakkında fazla şey biliyordur. Orta yol nettir: **sınırda taklit, çekirdekte gerçek nesne**. Klasik okul (Chicago) gerçek nesnelerle çalışır ve **durumu** doğrular; yalnız veritabanı, ağ ve saat gibi sınırları değiştirir. Davranış doğrulaması ise yan etkili sınırda gerekir; e-posta göndermek veya mesaj yayınlamak gibi işlerde bakılacak dönüş değeri yoktur. Bellek içi basit bir sahte gerçekleme (fake) çoğu durumda taklit nesneden iyidir (187). B şıkkı senaryoyu yanlış okur. C şıkkı sorunu kütüphaneye yükler. D şıkkı ise doğrulamayı en yavaş seviyeye taşır (187).
 
 # tdd-5 | İleri
 ## Soru
@@ -399,11 +399,11 @@ Yalnız yeni kural için birim testi yazmak; eski davranışı uçtan uca testle
 ## Doğru
 B
 ## Açıklama
-Michael Feathers'ın tanımı nettir: **testi olmayan kod eski koddur**. Ölçü yaş değil, güvenlik ağıdır. Burada bir kısır döngü vardır — değiştirmek için teste ihtiyaç duyarsın, test yazmak içinse kodu değiştirmen gerekir. Çıkış yolu **karakterizasyon testidir** (132): kodun bugün ne yaptığını olduğu gibi kaydedersin. "Doğru mu?" diye sormazsın; şaşırtıcı bir çıktıyı bile beklenen değer olarak yazarsın, çünkü birileri ona bağımlı olabilir. Pratik yolu şudur: beklenen değeri bilmiyorsan rastgele bir değer yaz, test kırmızı yansın ve gerçek çıktıyı sana söylesin. İkinci adım **dikiş açmaktır**: bağımlılığı yapıcı metoda parametre olarak çıkar, gizli çağrıyı korumalı metoda al ya da somut sınıfı arayüz arkasına koy. Ancak bundan sonra normal TDD döngüsüne girilir. A şıkkı sıfırdan yazmayı önerir; eski metodun içinde kimsenin hatırlamadığı kurallar vardır ve testsiz yazımda kaybolurlar (132). C şıkkı elle doğrulamaya güvenir; regresyon güvenliği üretmez. D şıkkı var olmayan bir güvenlik ağına yaslanır. Not: eski kodda TDD'ye en kolay giriş hata düzeltmedir — önce hatayı gösteren kırmızı testi yazarsın, sonra düzeltirsin.
+Michael Feathers'ın tanımı nettir: **testi olmayan kod eski koddur**. Ölçü yaş değil, güvenlik ağıdır. Burada bir kısır döngü vardır: değiştirmek için teste ihtiyaç duyarsın, test yazmak içinse kodu değiştirmen gerekir. Çıkış yolu **karakterizasyon testidir** (132): kodun bugün ne yaptığını olduğu gibi kaydedersin. "Doğru mu?" diye sormazsın; şaşırtıcı bir çıktıyı bile beklenen değer olarak yazarsın, çünkü birileri ona bağımlı olabilir. Pratik yolu şudur: beklenen değeri bilmiyorsan rastgele bir değer yaz, test kırmızı yansın ve gerçek çıktıyı sana söylesin. İkinci adım **dikiş açmaktır**: bağımlılığı yapıcı metoda parametre olarak çıkar, gizli çağrıyı korumalı metoda al ya da somut sınıfı arayüz arkasına koy. Ancak bundan sonra normal TDD döngüsüne girilir. A şıkkı sıfırdan yazmayı önerir; eski metodun içinde kimsenin hatırlamadığı kurallar vardır ve testsiz yazımda kaybolurlar (132). C şıkkı elle doğrulamaya güvenir; regresyon güvenliği üretmez. D şıkkı var olmayan bir güvenlik ağına yaslanır. Not: eski kodda TDD'ye en kolay giriş hata düzeltmedir: önce hatayı gösteren kırmızı testi yazarsın, sonra düzeltirsin.
 
 # tdd-6 | Uzman
 ## Soru
-Mülakatçı "TDD uygular mısınız?" diye soruyor. Gerçek durumun şu: hata düzeltmelerinde ve yeni iş kurallarında test-önce gidiyorsun, ama tanımadığın kütüphanelerle çalışırken önce keşif kodu yazıp atıyorsun. En güçlü cevap hangisidir?
+Yeni katıldığın ekipte takım lideri "TDD uyguluyor musun?" diye soruyor. Gerçek durumun şu: hata düzeltmelerinde ve yeni iş kurallarında test-önce gidiyorsun, ama tanımadığın kütüphanelerle çalışırken önce keşif kodu yazıp atıyorsun. En güçlü cevap hangisidir?
 ## A
 "Her zaman ve istisnasız TDD uygularım; test yazmadan tek satır kod yazmam"
 🤖 tek alt soruyla çöker ve ezber izlenimi verir; çoğu ekipte TDD kısmen uygulanır.
@@ -419,4 +419,4 @@ Mülakatçı "TDD uygular mısınız?" diye soruyor. Gerçek durumun şu: hata d
 ## Doğru
 C
 ## Açıklama
-Bu soru teknik bilgiden çok olgunluk ölçer. Güçlü cevabın üç parçası vardır. **Bir: nerede yaptığını söyle** — hata düzeltme, iş kuralları, sınır durumları, saf hesaplamalar. **İki: nerede yapmadığını ve nedenini söyle** — keşif kodu (spike), arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon. Bu dört yerde test-önce gitmemenin gerekçesi vardır: keşif kodunda doğru cevabı henüz bilmezsin, arayüz düzeni teste dökülmez, performans ölçümle çalışır, belirsiz şemada test yalnız tahminini dondurur. **Üç: neyi koruduğunu söyle** — döngüyü saniyeler içinde tutmak ve yeniden düzenleme adımını atlamamak. A şıkkı en riskli olanıdır; "son ne zaman üçüncü adımı atladınız?" sorusu onu tek hamlede yıkar. B şıkkı yalnız bir sonucu bildirir ve TDD'nin nerede işe yaradığını göstermez. D şıkkı sorumluluğu ekibe devreder. Uydurmak ise en kötüsüdür: "TDD ile geliştirdik" dendiğinde gelen alt soru cevapsız kalırsa tüm görüşmenin güveni gider. Kapanış şöyle kurulabilir: "En çok zorlandığım yer üçüncü adım; onu atlamamak için kendime kural koydum." Bu cümle TDD'yi tören olarak değil araç olarak gördüğünü gösterir.
+Bu soruya verilen cevap teknik bilgiden çok olgunluğu gösterir. Güçlü cevabın üç parçası vardır. **Bir: nerede yaptığını söyle** (hata düzeltme, iş kuralları, sınır durumları, saf hesaplamalar). **İki: nerede yapmadığını ve nedenini söyle** (keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon). Bu dört yerde test-önce gitmemenin gerekçesi vardır: keşif kodunda doğru cevabı henüz bilmezsin, arayüz düzeni teste dökülmez, performans ölçümle çalışır, belirsiz şemada test yalnız tahminini dondurur. **Üç: neyi koruduğunu söyle.** Döngüyü saniyeler içinde tutmak ve yeniden düzenleme adımını atlamamak. A şıkkı en riskli olanıdır; "son ne zaman üçüncü adımı atladınız?" sorusu onu tek hamlede yıkar. B şıkkı yalnız bir sonucu bildirir ve TDD'nin nerede işe yaradığını göstermez. D şıkkı sorumluluğu ekibe devreder. Uydurmak ise en kötüsüdür: "TDD ile geliştirdik" dendiğinde gelen alt soru cevapsız kalırsa söylediğin her şeyin güvenilirliği sarsılır. Kapanış şöyle kurulabilir: "En çok zorlandığım yer üçüncü adım; onu atlamamak için kendime kural koydum." Bu cümle TDD'yi tören olarak değil araç olarak gördüğünü gösterir.
