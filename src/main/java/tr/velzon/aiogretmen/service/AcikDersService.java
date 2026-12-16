@@ -11,12 +11,15 @@ import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
 import tr.velzon.aiogretmen.repo.SahneBicimi;
 import tr.velzon.aiogretmen.repo.SayfaRepo;
+import tr.velzon.aiogretmen.repo.TemellerRepo;
 import tr.velzon.aiogretmen.types.BilgiSayfasi;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
 import tr.velzon.aiogretmen.types.Kutuphane;
 import tr.velzon.aiogretmen.types.KutuphaneGrubu;
+import tr.velzon.aiogretmen.types.MulakatAlan;
+import tr.velzon.aiogretmen.types.MulakatKonu;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -27,7 +30,9 @@ import java.util.regex.Pattern;
 /**
  * Herkese açık, salt okunur ders içeriği (Faz 12, ADR-0020): JS çalıştırmayan arama motoru ve AI tarayıcıları için
  * sunucuda çizilen sayfaların verisi. Yalnız müfredat haftaları ({@code content/hafta-NN}) ve Türkçe kaynak metinleri
- * ({@code content/kaynaklar}); mülakat içeriği (ADR-0011) ve atölye bu servise HİÇ bağlanmaz.
+ * ({@code content/kaynaklar}); mülakat içeriği (ADR-0011) ve atölye bu servise HİÇ bağlanmaz. "Java ve Backend
+ * Temelleri" dersi (Faz 25, ADR-0026) yalnız {@code content/temeller}'den ({@link TemellerRepo}) gelir; sorular
+ * doğru cevap ve açıklamasıyla yayımlanır (cevap kaydı ve AI açıklaması yok).
  *
  * <p>Ziyaretçi/ilerleme bilgisi YOK: haftalık kilit, görev durumu, quiz puanı uygulanmaz — her şey okunur. Quiz
  * cevapları yayımlanmaz (yalnız ders metni + görev metni).
@@ -64,13 +69,46 @@ public class AcikDersService {
     /** Mimarın Kütüphanesi (Faz 16): {@code /kutuphane} dizini yalnız üyesi varsa yayımlanır. */
     private final KutuphaneService kutuphaneService;
 
+    /** Java ve Backend Temelleri (Faz 25, ADR-0026). */
+    private final TemellerRepo temellerRepo;
+    /** {@link #temelAlanlari()} açılışta bir kez süzülür (içerik çalışırken değişmez). */
+    private final List<MulakatAlan> temelAlanlari;
+
     public AcikDersService(ContentRepo contentRepo, KaynakRepo kaynakRepo, SayfaRepo sayfaRepo,
-                           KutuphaneService kutuphaneService) {
+                           KutuphaneService kutuphaneService, TemellerRepo temellerRepo) {
+        this.temellerRepo = temellerRepo;
         this.contentRepo = contentRepo;
         this.kaynakRepo = kaynakRepo;
         this.sayfaRepo = sayfaRepo;
         this.kutuphaneService = kutuphaneService;
         this.cizici = new MarkdownCizici(kaynakRepo);
+        this.temelAlanlari = temelAlanlariniDenetle(temellerRepo.alanlar());
+    }
+
+    /**
+     * Temeller içeriği açılışta denetlenir (fail-fast): sitede ve uygulamanın alt bilgisinde {@code /temeller}
+     * bağlantısı koşulsuz durur; içerik boşsa ya da bir slug URL'ye uygun değilse sessizce süzmek o bağlantıyı
+     * 404'e çevirirdi (Faz 25 inceleme bulgusu). Geçersiz slug bir içerik hatasıdır.
+     */
+    private static List<MulakatAlan> temelAlanlariniDenetle(List<MulakatAlan> alanlar) {
+        if (alanlar.isEmpty()) {
+            throw new IllegalStateException("content/temeller içinde hiç alan yok");
+        }
+        for (MulakatAlan a : alanlar) {
+            if (!slugMu(a.slug())) {
+                throw new IllegalStateException("Temeller alan slug'ı URL'ye uygun değil: '" + a.slug() + "'");
+            }
+            if (a.konular().isEmpty()) {
+                throw new IllegalStateException("Temeller alanında konu yok: '" + a.slug() + "'");
+            }
+            for (MulakatKonu k : a.konular()) {
+                if (!slugMu(k.slug())) {
+                    throw new IllegalStateException("Temeller konu slug'ı URL'ye uygun değil: '" + a.slug() + "/"
+                            + k.slug() + "'");
+                }
+            }
+        }
+        return List.copyOf(alanlar);
     }
 
     /** @return dosyası olan güven sayfaları, {@link #BILGI_SAYFALARI} sırasıyla. */
@@ -98,6 +136,44 @@ public class AcikDersService {
     /** @return metnin kütüphane grubu (kaynak sayfasındaki "Mimarın Kütüphanesi: grup" bağlantısı için); yoksa boş. */
     public Optional<KutuphaneGrubu> kutuphaneGrubu(Kaynak k) {
         return kutuphaneService.grup(k.kutuphane());
+    }
+
+    /** "Java ve Backend Temelleri" dizininin yolu (Faz 25): çerezsiz tarama yolu listesindekiyle aynı sabit. */
+    public static final String TEMELLER_YOLU = tr.velzon.aiogretmen.config.TaramaYolu.TEMELLER;
+
+    /**
+     * @return URL'ye uygun slug'lı alanlar, her birinde yalnız URL'ye uygun slug'lı konular; konusu kalmayan alan
+     *         listede yok (kaynak metinlerindeki slug kuralıyla aynı)
+     */
+    public List<MulakatAlan> temelAlanlari() {
+        return temelAlanlari;
+    }
+
+    /** @return slug biçimsizse ya da yoksa boş (dışarıdan gelen metin yalnız biçim denetiminden sonra aranır). */
+    public Optional<MulakatAlan> temelAlani(String alanSlug) {
+        if (!slugMu(alanSlug)) {
+            return Optional.empty();
+        }
+        return temelAlanlari().stream().filter(a -> a.slug().equals(alanSlug)).findFirst();
+    }
+
+    /** @return iki slug da biçimliyse ve konu varsa konu; değilse boş. */
+    public Optional<MulakatKonu> temelKonusu(String alanSlug, String konuSlug) {
+        if (!slugMu(alanSlug) || !slugMu(konuSlug)) {
+            return Optional.empty();
+        }
+        return temelAlani(alanSlug).flatMap(a -> a.konular().stream()
+                .filter(k -> k.slug().equals(konuSlug)).findFirst());
+    }
+
+    /** @return alanın içerik dizini ({@code content/temeller/<NN-alan>}): göreli bağlantılar buna göre çözülür. */
+    public String temelTabanDizini(String alanSlug) {
+        return "content/temeller" + temellerRepo.alanDizini(alanSlug).map(d -> "/" + d).orElse("");
+    }
+
+    /** @return herkese açık URL parçası olabilecek slug mı ({@code [a-z0-9][a-z0-9-]*}, en çok 100 karakter). */
+    public static boolean slugMu(String s) {
+        return s != null && SLUG.matcher(s).matches();
     }
 
     public List<Hafta> haftalar() {
@@ -132,6 +208,16 @@ public class AcikDersService {
     /** Markdown → güvenli HTML parçası; kural tek yerde: {@link MarkdownCizici#html}. */
     public String html(String md, String tabanDizin) {
         return cizici.html(md, tabanDizin);
+    }
+
+    /**
+     * Kısa metin (soru şıkkı, AI notu) için {@link #html}: tek paragrafsa dış {@code <p>} sarmalı atılır ({@code <li>}
+     * içine satır içi girer); değilse (kod bloğu, liste) blok HTML olduğu gibi döner.
+     */
+    public String satirIciHtml(String md, String tabanDizin) {
+        String h = cizici.html(md, tabanDizin);
+        String satir = MarkdownCizici.satirIci(h);
+        return satir == null ? h : satir;
     }
 
     /**
@@ -204,9 +290,17 @@ public class AcikDersService {
         return "/kaynak/" + slug;
     }
 
+    public static String temelAlanYolu(String alanSlug) {
+        return TEMELLER_YOLU + "/" + alanSlug;
+    }
+
+    public static String temelKonuYolu(String alanSlug, String konuSlug) {
+        return TEMELLER_YOLU + "/" + alanSlug + "/" + konuSlug;
+    }
+
     /**
      * @return {@code /dersler} + (üyesi varsa) {@code /kutuphane} (Faz 16) + her hafta + her gün + her kaynak sayfası +
-     *         güven sayfaları (Faz 17.3; ana sayfa
+     *         (konusu varsa) {@code /temeller}, her alanı ve her konusu (Faz 25) + güven sayfaları (Faz 17.3; ana sayfa
      *         HARİÇ — o SPA kabuğudur); mülakat/atölye hiçbir zaman. {@code lastmod} yalnız kaynak metinlerinde ve
      *         güven sayfalarında (frontmatter {@code tarih});
      *         ders dosyalarının zamanı dağıtımda (git checkout / Docker COPY) ilerlediğinden yanıltıcı olurdu.
@@ -225,6 +319,16 @@ public class AcikDersService {
         }
         for (Kaynak k : kaynaklar()) {
             yollar.add(new SayfaYolu(kaynakYolu(k.slug()), kaynakTarihi(k).orElse(null)));
+        }
+        List<MulakatAlan> temeller = temelAlanlari();
+        if (!temeller.isEmpty()) {
+            yollar.add(new SayfaYolu(TEMELLER_YOLU, null));
+        }
+        for (MulakatAlan a : temeller) {
+            yollar.add(new SayfaYolu(temelAlanYolu(a.slug()), null));
+            for (MulakatKonu k : a.konular()) {
+                yollar.add(new SayfaYolu(temelKonuYolu(a.slug(), k.slug()), null));
+            }
         }
         for (BilgiSayfasi b : bilgiSayfalari()) {
             yollar.add(new SayfaYolu(bilgiSayfasiYolu(b.ad()), isoTarih(b.tarih()).orElse(null)));

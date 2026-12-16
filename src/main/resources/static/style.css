@@ -835,6 +835,15 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .acik-kapi-ana a { font-weight: 700; font-size: 18px; }
 .acik-kapi-ana .eyebrow { display: block; color: var(--primary); }
 .acik-gezinme { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
+/* Java ve Backend Temelleri (Faz 25, ADR-0026): soru kartı, A-D şıkları, <details> içinde cevap */
+.temel-soru-liste { list-style: none; }
+.acik-icerik .temel-soru-liste { margin-left: 0; }
+.temel-soru { border: 1px solid var(--line); border-left: 4px solid var(--cyan); border-radius: var(--radius-sm);
+  padding: 10px 16px; margin: 16px 0; }
+.acik-icerik .temel-siklar { list-style: upper-alpha; }
+.temel-cevap { margin: 8px 0 4px; }
+.temel-cevap > summary { cursor: pointer; font-weight: 600; color: var(--cyan); }
+.temel-cevap[open] { border-top: 1px solid var(--line-soft); padding-top: 4px; }
 .acik-alt { max-width: 860px; margin: 0 auto; padding: 18px 16px 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .acik-alt p { margin: 4px 0; }
 

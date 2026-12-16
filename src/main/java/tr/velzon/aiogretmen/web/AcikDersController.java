@@ -21,6 +21,11 @@ import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
 import tr.velzon.aiogretmen.types.Kutuphane;
 import tr.velzon.aiogretmen.types.KutuphaneBolumu;
+import tr.velzon.aiogretmen.types.MulakatAlan;
+import tr.velzon.aiogretmen.types.MulakatKonu;
+import tr.velzon.aiogretmen.types.MulakatSik;
+import tr.velzon.aiogretmen.types.MulakatSoru;
+import tr.velzon.aiogretmen.types.MulakatZorluk;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -43,6 +48,9 @@ import java.util.regex.Pattern;
  *   <li>Güven sayfaları (Faz 17.3): {@code /hakkinda}, {@code /gizlilik} ({@code content/sayfalar/*.md})</li>
  *   <li>Mimarın Kütüphanesi dizini (Faz 16): {@code /kutuphane} (yalnız üyesi varsa); metinlerin kanonik adresi yine
  *       {@code /kaynak/<slug>}, {@code /kutuphane/<slug>} yok</li>
+ *   <li>Java ve Backend Temelleri (Faz 25, ADR-0026): {@code /temeller}, {@code /temeller/<alan>},
+ *       {@code /temeller/<alan>/<konu>} (yalnız {@code content/temeller}; sorular şık listesi + {@code <details>}
+ *       içinde doğru cevap ve açıklama, cevap kaydı yok)</li>
  * </ul>
  * İçerik çalışırken değişmediğinden TÜM sayfalar açılışta bir kez üretilir (istekte yalnız sözlükten sunulur; bozuk
  * içerik açılışı düşürür). {@code APP_SITE_GA_OLCUM_KIMLIGI} ayarlıysa sayfalar harici {@code /s.js} ile sayfa
@@ -67,6 +75,10 @@ public class AcikDersController {
     /** Uygulamada Mimarın Kütüphanesi görünümünü açan derin bağ (Faz 16; {@code app.js} {@code derinAlan}). */
     static final String KUTUPHANE_BAGI = "/?alan=kutuphane";
     static final String PROGRAM_ADI = "AI Çağı Yazılım Mimarlığı: 12 Haftalık Yapay Zekâ Mühendisliği Programı";
+    static final String TEMELLER_ADI = "Java ve Backend Temelleri";
+    static final String TEMELLER_OZETI = "Yapay zekâ mühendisliği programının önkoşulu olan backend temelleri: Java, "
+            + "Spring ve sunucu tarafı mimari. Her konu bir anlatımla başlar, dört şıklı sorularla biter; her sorunun "
+            + "doğru cevabını ve açıklamasını sorunun altında açabilirsin.";
     static final String PROGRAM_OZETI = "Ücretsiz, Türkçe, 12 haftalık yapay zekâ mühendisliği ve yazılım mimarlığı "
             + "programı: günlük dersler, görevler, Türkçe kaynak metinleri ve Sokratik AI öğretmen.";
 
@@ -125,6 +137,23 @@ public class AcikDersController {
         return sun(TaramaYolu.KUTUPHANE);
     }
 
+    @GetMapping(TaramaYolu.TEMELLER)
+    public ResponseEntity<String> temeller() {
+        return sun(TaramaYolu.TEMELLER);
+    }
+
+    /** Yol parçası önce slug biçimiyle denetlenir; biçimsizse sözlüğe hiç bakılmaz. */
+    @GetMapping(TaramaYolu.TEMELLER_ONEKI + "{alan}")
+    public ResponseEntity<String> temelAlani(@PathVariable String alan) {
+        return AcikDersService.slugMu(alan) ? sun(AcikDersService.temelAlanYolu(alan)) : yok();
+    }
+
+    @GetMapping(TaramaYolu.TEMELLER_ONEKI + "{alan}/{konu}")
+    public ResponseEntity<String> temelKonusu(@PathVariable String alan, @PathVariable String konu) {
+        return AcikDersService.slugMu(alan) && AcikDersService.slugMu(konu)
+                ? sun(AcikDersService.temelKonuYolu(alan, konu)) : yok();
+    }
+
     @GetMapping(TaramaYolu.HAKKINDA)
     public ResponseEntity<String> hakkinda() {
         return sun(TaramaYolu.HAKKINDA);
@@ -157,6 +186,22 @@ public class AcikDersController {
         }
         for (Kaynak k : icerik.kaynaklar()) {
             m.put(AcikDersService.kaynakYolu(k.slug()), kaynakCiz(k));
+        }
+        if (temellerVar()) {
+            m.put(TaramaYolu.TEMELLER, temellerCiz());
+            List<MulakatAlan> alanlar = icerik.temelAlanlari();
+            List<MulakatKonu> sira = alanlar.stream().flatMap(a -> a.konular().stream()).toList();
+            for (int ai = 0; ai < alanlar.size(); ai++) {
+                MulakatAlan a = alanlar.get(ai);
+                m.put(AcikDersService.temelAlanYolu(a.slug()), temelAlaniCiz(a,
+                        ai > 0 ? alanlar.get(ai - 1) : null, ai < alanlar.size() - 1 ? alanlar.get(ai + 1) : null));
+            }
+            for (int i = 0; i < sira.size(); i++) {
+                MulakatKonu k = sira.get(i);
+                MulakatAlan a = icerik.temelAlani(k.alanSlug()).orElseThrow();
+                m.put(AcikDersService.temelKonuYolu(a.slug(), k.slug()), temelKonusuCiz(a, k,
+                        i > 0 ? sira.get(i - 1) : null, i < sira.size() - 1 ? sira.get(i + 1) : null));
+            }
         }
         for (BilgiSayfasi b : icerik.bilgiSayfalari()) {
             m.put(AcikDersService.bilgiSayfasiYolu(b.ad()), bilgiSayfasiCiz(b));
@@ -194,6 +239,11 @@ public class AcikDersController {
             g.append("</li>\n");
         }
         g.append("</ul>\n");
+        if (temellerVar()) {
+            g.append("<h2>").append(AcikSayfa.kac(TEMELLER_ADI)).append("</h2>\n<p>")
+                    .append(AcikSayfa.kac(TEMELLER_OZETI)).append("</p>\n");
+            etkilesimliBag(g, TaramaYolu.TEMELLER, "Temellere git →");
+        }
         if (kutuphaneVar()) {
             g.append("<h2>").append(AcikSayfa.kac(icerik.kutuphane().baslik())).append("</h2>\n<p>")
                     .append(AcikSayfa.kac(kutuphaneAciklamasi())).append("</p>\n");
@@ -230,6 +280,10 @@ public class AcikDersController {
         if (kutuphaneVar()) {
             g.append("<li><a href=\"").append(TaramaYolu.KUTUPHANE).append("\">")
                     .append(AcikSayfa.kac(icerik.kutuphane().baslik())).append("</a></li>\n");
+        }
+        if (temellerVar()) {
+            g.append("<li><a href=\"").append(TaramaYolu.TEMELLER).append("\">").append(AcikSayfa.kac(TEMELLER_ADI))
+                    .append("</a> <span class=\"acik-soluk\">· Java, Spring ve backend önkoşulları</span></li>\n");
         }
         g.append("</ul>\n</section>\n");
     }
@@ -453,6 +507,210 @@ public class AcikDersController {
                 List.of(adim("SokratAI", "/"), adim(b.baslik(), yol)), govde));
     }
 
+    // ---------- Java ve Backend Temelleri (Faz 25, ADR-0026) ----------
+
+    private boolean temellerVar() {
+        return !icerik.temelAlanlari().isEmpty();
+    }
+
+    /** {@code /temeller}: alanlar ve konuları; schema.org {@code Course} (programdan ayrı ders). */
+    private String temellerCiz() {
+        String yol = TaramaYolu.TEMELLER;
+        StringBuilder g = new StringBuilder();
+        g.append("<article class=\"acik-icerik\">\n<h1>").append(AcikSayfa.kac(TEMELLER_ADI)).append("</h1>\n")
+                .append("<p class=\"acik-ozet\">").append(AcikSayfa.kac(TEMELLER_OZETI)).append("</p>\n");
+        List<Map<String, Object>> parcalar = new ArrayList<>();
+        for (MulakatAlan a : icerik.temelAlanlari()) {
+            String aYol = AcikDersService.temelAlanYolu(a.slug());
+            g.append("<section class=\"temel-alan\">\n<h2><a href=\"").append(AcikSayfa.kac(aYol)).append("\">")
+                    .append(AcikSayfa.kac(a.baslik())).append("</a></h2>\n");
+            if (!a.aciklama().isBlank()) {
+                g.append("<p class=\"acik-soluk\">").append(AcikSayfa.kac(a.aciklama())).append("</p>\n");
+            }
+            g.append("<ol class=\"acik-liste\">\n");
+            for (MulakatKonu k : a.konular()) {
+                konuSatiri(g, a, k, false);
+            }
+            g.append("</ol>\n</section>\n");
+            parcalar.add(parca("LearningResource", a.baslik(), aYol));
+        }
+        g.append("</article>\n");
+
+        Map<String, Object> ld = temellerKursu();
+        ld.put("@context", "https://schema.org");
+        ld.put("hasPart", parcalar);
+        return sayfa(new AcikSayfa.Bilgi(TEMELLER_ADI + " | SokratAI", TEMELLER_ADI,
+                AcikDersService.kirp(TEMELLER_OZETI, ACIKLAMA_SINIRI), yol, "website", ld,
+                List.of(adim("SokratAI", "/"), adim("Ders içeriği", TaramaYolu.DERSLER), adim(TEMELLER_ADI, yol)),
+                g.toString()));
+    }
+
+    /** {@code /temeller/<alan>}: alanın konuları (özetli) + alanlar arası gezinme. */
+    private String temelAlaniCiz(MulakatAlan a, MulakatAlan onceki, MulakatAlan sonraki) {
+        String yol = AcikDersService.temelAlanYolu(a.slug());
+        String aciklama = a.aciklama().isBlank() ? TEMELLER_OZETI : a.aciklama();
+        StringBuilder g = new StringBuilder();
+        g.append("<article class=\"acik-icerik\">\n<p class=\"eyebrow\">").append(AcikSayfa.kac(TEMELLER_ADI))
+                .append("</p>\n<h1>").append(AcikSayfa.kac(a.baslik())).append("</h1>\n");
+        if (!a.aciklama().isBlank()) {
+            g.append("<p class=\"acik-ozet\">").append(AcikSayfa.kac(a.aciklama())).append("</p>\n");
+        }
+        g.append("<h2>Konular</h2>\n<ol class=\"acik-liste\">\n");
+        List<Map<String, Object>> parcalar = new ArrayList<>();
+        for (MulakatKonu k : a.konular()) {
+            konuSatiri(g, a, k, true);
+            parcalar.add(parca("LearningResource", k.baslik(), AcikDersService.temelKonuYolu(a.slug(), k.slug())));
+        }
+        g.append("</ol>\n<nav class=\"acik-gezinme\" aria-label=\"Alanlar arası\">\n");
+        if (onceki != null) {
+            g.append("<a rel=\"prev\" href=\"").append(AcikSayfa.kac(AcikDersService.temelAlanYolu(onceki.slug())))
+                    .append("\">← ").append(AcikSayfa.kac(onceki.baslik())).append("</a>\n");
+        }
+        g.append("<a href=\"").append(TaramaYolu.TEMELLER).append("\">Tüm alanlar</a>\n");
+        if (sonraki != null) {
+            g.append("<a rel=\"next\" href=\"").append(AcikSayfa.kac(AcikDersService.temelAlanYolu(sonraki.slug())))
+                    .append("\">").append(AcikSayfa.kac(sonraki.baslik())).append(" →</a>\n");
+        }
+        g.append("</nav>\n</article>\n");
+
+        Map<String, Object> ld = temelNesnesi(a.baslik(), aciklama, yol);
+        ld.put("hasPart", parcalar);
+        return sayfa(new AcikSayfa.Bilgi(a.baslik() + " · " + TEMELLER_ADI + " | SokratAI",
+                a.baslik() + " · " + TEMELLER_ADI, AcikDersService.kirp(aciklama, ACIKLAMA_SINIRI), yol, "website", ld,
+                List.of(adim("SokratAI", "/"), adim("Ders içeriği", TaramaYolu.DERSLER),
+                        adim(TEMELLER_ADI, TaramaYolu.TEMELLER), adim(a.baslik(), yol)),
+                g.toString()));
+    }
+
+    /** Dizin ve alan sayfasındaki konu satırı: bağlantı, kademe, soru sayısı (ve istenirse kısa özet). */
+    private void konuSatiri(StringBuilder g, MulakatAlan a, MulakatKonu k, boolean ozetli) {
+        g.append("<li><a href=\"").append(AcikSayfa.kac(AcikDersService.temelKonuYolu(a.slug(), k.slug()))).append("\">")
+                .append(AcikSayfa.kac(k.baslik())).append("</a> <span class=\"acik-soluk\">· ")
+                .append(zorlukEtiketi(k.kademe())).append(" · ").append(k.sorular().size()).append(" soru");
+        if (ozetli) {
+            String ozet = icerik.ozet(k.konuAnlatimi(), 140);
+            if (!ozet.isBlank()) {
+                g.append(" · ").append(AcikSayfa.kac(ozet));
+            }
+        }
+        g.append("</span></li>\n");
+    }
+
+    /**
+     * {@code /temeller/<alan>/<konu>}: konu anlatımı (kaynak sayfalarıyla aynı markdown çizimi: ```svg, ```sahne,
+     * bağlantı çözümü, içindekiler) + sorular. Her soru: kök, A-D şıkları, {@code <details>} içinde doğru harf,
+     * açıklama ve şık notları (JS yok; cevap kaydı yok). Gezinme tüm konuların sırasıyla, alan sınırını aşar.
+     */
+    private String temelKonusuCiz(MulakatAlan a, MulakatKonu k, MulakatKonu onceki, MulakatKonu sonraki) {
+        String yol = AcikDersService.temelKonuYolu(a.slug(), k.slug());
+        String taban = icerik.temelTabanDizini(a.slug());
+        String aciklama = icerik.ozet(k.konuAnlatimi(), ACIKLAMA_SINIRI);
+        if (aciklama.isBlank()) {
+            aciklama = AcikDersService.kirp(k.baslik() + ": " + TEMELLER_OZETI, ACIKLAMA_SINIRI);
+        }
+        StringBuilder g = new StringBuilder();
+        g.append("<article class=\"acik-icerik\">\n<p class=\"eyebrow\">").append(AcikSayfa.kac(TEMELLER_ADI))
+                .append(" · ").append(AcikSayfa.kac(a.baslik())).append(" · ").append(zorlukEtiketi(k.kademe()))
+                .append("</p>\n<h1>").append(AcikSayfa.kac(k.baslik())).append("</h1>\n");
+        MarkdownCizici.Cizim cizim = icerik.okumaCizimi(k.konuAnlatimi(), taban);
+        okumaYardimi(g, OkumaYardimi.dakika(k.konuAnlatimi()), cizim.basliklar());
+        g.append("<div class=\"oku-metin\">\n").append(cizim.html()).append("</div>\n");
+        sorulariCiz(g, k, taban);
+        g.append("<nav class=\"acik-gezinme\" aria-label=\"Konular arası\">\n");
+        if (onceki != null) {
+            g.append("<a rel=\"prev\" href=\"")
+                    .append(AcikSayfa.kac(AcikDersService.temelKonuYolu(onceki.alanSlug(), onceki.slug())))
+                    .append("\">← ").append(AcikSayfa.kac(onceki.baslik())).append("</a>\n");
+        }
+        g.append("<a href=\"").append(AcikSayfa.kac(AcikDersService.temelAlanYolu(a.slug()))).append("\">")
+                .append(AcikSayfa.kac(a.baslik())).append(": tüm konular</a>\n");
+        if (sonraki != null) {
+            g.append("<a rel=\"next\" href=\"")
+                    .append(AcikSayfa.kac(AcikDersService.temelKonuYolu(sonraki.alanSlug(), sonraki.slug())))
+                    .append("\">").append(AcikSayfa.kac(sonraki.baslik())).append(" →</a>\n");
+        }
+        g.append("</nav>\n</article>\n");
+
+        Map<String, Object> ld = temelNesnesi(k.baslik(), aciklama, yol);
+        ld.put("educationalLevel", zorlukEtiketi(k.kademe()));
+        return sayfa(new AcikSayfa.Bilgi(k.baslik() + " | SokratAI", k.baslik(), aciklama, yol, "article", ld,
+                List.of(adim("SokratAI", "/"), adim("Ders içeriği", TaramaYolu.DERSLER),
+                        adim(TEMELLER_ADI, TaramaYolu.TEMELLER),
+                        adim(a.baslik(), AcikDersService.temelAlanYolu(a.slug())), adim(k.baslik(), yol)),
+                g.toString()));
+    }
+
+    private void sorulariCiz(StringBuilder g, MulakatKonu k, String taban) {
+        g.append("<section class=\"temel-sorular\" aria-labelledby=\"temel-sorular\">\n")
+                .append("<h2 id=\"temel-sorular\">Sorular</h2>\n")
+                .append("<p class=\"acik-soluk\">Önce kendin cevapla, sonra \"Cevabı göster\" ile doğru şıkkı ve ")
+                .append("açıklamasını aç.</p>\n<ol class=\"temel-soru-liste\">\n");
+        for (MulakatSoru s : k.sorular()) {
+            g.append("<li class=\"temel-soru\" id=\"soru-").append(AcikSayfa.kac(kimlik(s.id()))).append("\">\n")
+                    .append("<p class=\"acik-soluk\">Zorluk: ").append(zorlukEtiketi(s.zorluk())).append("</p>\n")
+                    .append("<div class=\"temel-soru-metni\">\n").append(icerik.html(s.soru(), taban)).append("</div>\n")
+                    .append("<ol class=\"temel-siklar\" type=\"A\">\n");
+            for (MulakatSik sik : s.siklar()) {
+                g.append("<li>").append(icerik.satirIciHtml(sik.metin(), taban)).append("</li>\n");
+            }
+            g.append("</ol>\n<details class=\"temel-cevap\"><summary>Cevabı göster</summary>\n")
+                    .append("<p><strong>Doğru cevap: ").append(HARFLER.charAt(s.dogruIndex())).append("</strong></p>\n")
+                    .append("<div class=\"temel-aciklama\">\n").append(icerik.html(s.aciklama(), taban)).append("</div>\n");
+            boolean notVar = s.siklar().stream().anyMatch(sik -> !sik.aiNot().isBlank());
+            if (notVar) {
+                g.append("<p class=\"acik-soluk\">Şıklar üzerine notlar:</p>\n<ul class=\"temel-notlar\">\n");
+                for (int i = 0; i < s.siklar().size(); i++) {
+                    String not = s.siklar().get(i).aiNot();
+                    if (!not.isBlank()) {
+                        g.append("<li><strong>").append(HARFLER.charAt(i)).append(":</strong> 🤖 ")
+                                .append(icerik.satirIciHtml(not, taban)).append("</li>\n");
+                    }
+                }
+                g.append("</ul>\n");
+            }
+            g.append("</details>\n</li>\n");
+        }
+        g.append("</ol>\n</section>\n");
+    }
+
+    private static final String HARFLER = "ABCD";
+
+    /** Soru kimliğinden HTML {@code id} (yalnız harf, rakam, tire, alt çizgi). */
+    private static String kimlik(String soruId) {
+        return soruId.replaceAll("[^A-Za-z0-9_-]", "-");
+    }
+
+    static String zorlukEtiketi(MulakatZorluk z) {
+        return switch (z) {
+            case TEMEL -> "Temel";
+            case ORTA -> "Orta";
+            case ILERI -> "İleri";
+            case UZMAN -> "Uzman";
+        };
+    }
+
+    /** Java ve Backend Temelleri dersi (schema.org {@code Course}). */
+    private Map<String, Object> temellerKursu() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("@type", "Course");
+        m.put("name", TEMELLER_ADI);
+        m.put("description", AcikDersService.kirp(TEMELLER_OZETI, ACIKLAMA_SINIRI));
+        m.put("inLanguage", "tr");
+        m.put("isAccessibleForFree", true);
+        if (!temelUrl.isEmpty()) {
+            m.put("url", temelUrl + TaramaYolu.TEMELLER);
+        }
+        m.put("provider", Map.of("@type", "Organization", "name", AcikSayfa.SITE_ADI));
+        return m;
+    }
+
+    /** Temeller alanı/konusu (schema.org {@code LearningResource}, Temeller dersinin parçası). */
+    private Map<String, Object> temelNesnesi(String ad, String aciklama, String yol) {
+        Map<String, Object> m = kaynakNesnesi(ad, aciklama, yol);
+        m.put("isPartOf", temellerKursu());
+        return m;
+    }
+
     // ---------- llms.txt ----------
 
     @GetMapping(TaramaYolu.LLMS)
@@ -481,6 +739,10 @@ public class AcikDersController {
                     .append(mutlak(TaramaYolu.KUTUPHANE)).append("): ").append(tekSatir(kutuphaneAciklamasi()))
                     .append('\n');
         }
+        if (temellerVar()) {
+            t.append("- [").append(TEMELLER_ADI).append("](").append(mutlak(TaramaYolu.TEMELLER)).append("): ")
+                    .append(TEMELLER_OZETI).append('\n');
+        }
         for (Hafta h : icerik.haftalar()) {
             t.append("- [Hafta ").append(h.no()).append(": ").append(mdBaglantiMetni(h.baslik())).append("](")
                     .append(mutlak(AcikDersService.haftaYolu(h.no()))).append("): ").append(tekSatir(h.hedef()))
@@ -494,6 +756,21 @@ public class AcikDersController {
                 t.append(": ").append(tekSatir(k.yazar()));
             }
             t.append('\n');
+        }
+        if (temellerVar()) {
+            t.append("\n## ").append(TEMELLER_ADI).append("\n\n");
+            for (MulakatAlan a : icerik.temelAlanlari()) {
+                t.append("- [").append(mdBaglantiMetni(a.baslik())).append("](")
+                        .append(mutlak(AcikDersService.temelAlanYolu(a.slug()))).append(')');
+                if (!a.aciklama().isBlank()) {
+                    t.append(": ").append(tekSatir(a.aciklama()));
+                }
+                t.append('\n');
+                for (MulakatKonu k : a.konular()) {
+                    t.append("  - [").append(mdBaglantiMetni(k.baslik())).append("](")
+                            .append(mutlak(AcikDersService.temelKonuYolu(a.slug(), k.slug()))).append(")\n");
+                }
+            }
         }
         t.append("\n## Hakkında\n\n")
                 .append("- [Etkileşimli uygulama](").append(mutlak("/")).append("): ücretsiz ve Türkçe; giriş/kayıt ")
@@ -544,6 +821,9 @@ public class AcikDersController {
             ozgunUrl(k).ifPresent(u -> t.append("Özgün kaynak: ").append(u).append('\n'));
             t.append('\n').append(AcikDersService.semasiz(k.govde())).append('\n');
         }
+        if (temellerVar()) {
+            temellerMetni(t);
+        }
         if (kutuphaneVar()) { // yalnız dizin: metinlerin gövdesi yukarıda, burada tekrarlanmaz
             Kutuphane kut = icerik.kutuphane();
             t.append("\n# ").append(tekSatir(kut.baslik())).append("\n\nURL: ").append(mutlak(TaramaYolu.KUTUPHANE))
@@ -560,6 +840,35 @@ public class AcikDersController {
             }
         }
         return t.toString();
+    }
+
+    /** llms-full.txt'nin Temeller bölümü: her konunun anlatımı (diyagramsız) + soruları, doğru cevap ve açıklamayla. */
+    private void temellerMetni(StringBuilder t) {
+        t.append("\n# ").append(TEMELLER_ADI).append("\n\nURL: ").append(mutlak(TaramaYolu.TEMELLER)).append("\n\n")
+                .append(TEMELLER_OZETI).append('\n');
+        for (MulakatAlan a : icerik.temelAlanlari()) {
+            t.append("\n## ").append(tekSatir(a.baslik())).append("\n\nURL: ")
+                    .append(mutlak(AcikDersService.temelAlanYolu(a.slug()))).append('\n');
+            if (!a.aciklama().isBlank()) {
+                t.append(tekSatir(a.aciklama())).append('\n');
+            }
+            for (MulakatKonu k : a.konular()) {
+                t.append("\n### ").append(tekSatir(k.baslik())).append("\n\nURL: ")
+                        .append(mutlak(AcikDersService.temelKonuYolu(a.slug(), k.slug()))).append("\n\n")
+                        .append(AcikDersService.semasiz(k.konuAnlatimi())).append("\n\n#### Sorular\n");
+                int no = 1;
+                for (MulakatSoru s : k.sorular()) {
+                    t.append('\n').append(no++).append(". (").append(zorlukEtiketi(s.zorluk())).append(") ")
+                            .append(s.soru().strip()).append('\n');
+                    for (int i = 0; i < s.siklar().size(); i++) {
+                        t.append("   ").append(HARFLER.charAt(i)).append(") ").append(tekSatir(s.siklar().get(i).metin()))
+                                .append('\n');
+                    }
+                    t.append("   Doğru cevap: ").append(HARFLER.charAt(s.dogruIndex())).append(". ")
+                            .append(s.aciklama().strip()).append('\n');
+                }
+            }
+        }
     }
 
     // ---------- yardımcılar ----------

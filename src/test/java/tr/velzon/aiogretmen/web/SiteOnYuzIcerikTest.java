@@ -237,6 +237,8 @@ class SiteOnYuzIcerikTest {
         assertThat(index).contains("AI Öğretmen bir yapay zekâdır, yanılabilir. Yalnız bu programın konularında yardım eder; borsa, haber gibi güncel bilgiye erişimi yoktur. Önemli bilgiyi ders metinleriyle doğrula.");
         assertThat(index).containsPattern("<footer class=\"uygulama-alt\" data-yalniz-site hidden>")
                 .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/hakkinda\".*href=\"/gizlilik\".*</footer>")
+                // Faz 25: alt bilgi (yalnız sitede açılır) JS'siz Temeller dizinine bağlanır
+                .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/temeller\">Java ve Backend Temelleri</a>.*</footer>")
                 .containsPattern("(?s)<noscript>.*href=\"/hakkinda\".*href=\"/gizlilik\".*</noscript>");
     }
 

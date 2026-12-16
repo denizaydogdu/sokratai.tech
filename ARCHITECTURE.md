@@ -51,8 +51,9 @@ types → config → repo → ai → service → web
   `0.0.0.0:8090`, host portu yayınlanmaz. Canlılık ucu `GET /api/saglik/canli` (Docker `HEALTHCHECK`, DB'siz), hazırlık/izleme
   `GET /api/saglik` (DB). Loopback dışı bind yalnız `site` profiliyle (`config/BindAdresiDenetimi`). Adımlar: `docs/kurulum-site.md` §10.
 - **Herkese açık sayfalar ve SEO (Faz 12, ADR-0019/0020, yalnız `site`):** JS'siz, çerezsiz, salt okunur `/dersler`,
-  `/hafta/N[/gun/G]`, `/kaynak/<slug>` (mülakat HARİÇ), `/hakkinda`, `/gizlilik` (Faz 17.3), `/kutuphane` (Faz 16), `/llms.txt`,
-  `/llms-full.txt`, `robots.txt`, `sitemap.xml` (130 adres, 2026-12-03); sayfalar açılışta üretilir, gzip'lenir. GA4 yalnız `APP_SITE_GA_OLCUM_KIMLIGI` verilirse yüklenir
+  `/hafta/N[/gun/G]`, `/kaynak/<slug>` (mülakat HARİÇ), `/hakkinda`, `/gizlilik` (Faz 17.3), `/kutuphane` (Faz 16), `/temeller[/<alan>[/<konu>]]` (Faz 25, ADR-0026; koşulsuz `repo.TemellerRepo`,
+  `content/temeller/`, ayrıştırıcı `MulakatRepo` ile ortak, `content/mulakat/` okunmaz), `/llms.txt`,
+  `/llms-full.txt`, `robots.txt`, `sitemap.xml` (her ders, gün, kaynak ve temeller sayfası; adres sayısını `SiteAcikDersSayfalariTest` içerikten hesaplar); sayfalar açılışta üretilir, gzip'lenir. GA4 yalnız `APP_SITE_GA_OLCUM_KIMLIGI` verilirse yüklenir
   (onay bandı yok); canonical/sitemap `APP_SITE_TEMEL_URL` ile; `/api/**` `X-Robots-Tag: noindex`.
 - **"OpenRouter ile bağlan" (Faz 13):** OAuth PKCE tamamen tarayıcıda (CSP `connect-src` + `openrouter.ai`); sunucu
   anahtarı görmez, yalnız sohbet isteğinin `X-OpenRouter-Anahtar` başlığında gelir.

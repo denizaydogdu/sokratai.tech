@@ -6,6 +6,7 @@ import tr.velzon.aiogretmen.repo.ContentRepo;
 import tr.velzon.aiogretmen.repo.KaynakRepo;
 import tr.velzon.aiogretmen.repo.KutuphaneRepo;
 import tr.velzon.aiogretmen.repo.SayfaRepo;
+import tr.velzon.aiogretmen.repo.TemellerRepo;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,7 +38,24 @@ class AcikDersServiceTest {
         Files.writeString(sayfalar.resolve("hakkinda.md"), "---\nbaslik: \"Hakkında\"\n---\nGövde.");
         Files.writeString(sayfalar.resolve("taslak.md"), "---\nbaslik: \"Rotası yok\"\n---\nGövde.");
         return new AcikDersService(new ContentRepo(kok), new KaynakRepo(kaynaklar), new SayfaRepo(sayfalar),
-                new KutuphaneService(new KaynakRepo(kaynaklar), new KutuphaneRepo(kok.resolve("kutuphane.md"))));
+                new KutuphaneService(new KaynakRepo(kaynaklar), new KutuphaneRepo(kok.resolve("kutuphane.md"))),
+                new TemellerRepo(TEMELLER));
+    }
+
+    /** Sabit Temeller fixture'ı: tek alan ({@code ornek-alan}), tek konu ({@code ornek-konu}). */
+    private static final Path TEMELLER = Path.of("src/test/resources/test-content/temeller");
+
+    /** Faz 25: Temeller dizini, alanı ve konusu site haritasında; dışarıdan gelen slug önce biçimle denetlenir. */
+    @Test
+    void temellerSayfalariSayfaYollarindaVeSlugDenetimli() throws IOException {
+        AcikDersService s = servis();
+        assertThat(s.sayfaYollari()).extracting(AcikDersService.SayfaYolu::yol)
+                .contains("/temeller", "/temeller/ornek-alan", "/temeller/ornek-alan/ornek-konu");
+        assertThat(s.temelKonusu("ornek-alan", "ornek-konu")).isPresent();
+        assertThat(s.temelKonusu("ornek-alan", "../ornek-konu")).isEmpty();
+        assertThat(s.temelKonusu("Ornek-Alan", "ornek-konu")).isEmpty();
+        assertThat(s.temelAlani(null)).isEmpty();
+        assertThat(s.temelTabanDizini("ornek-alan")).isEqualTo("content/temeller/01-ornek-alan");
     }
 
     /** Faz 16: kütüphanede üye varsa {@code /kutuphane} dizin sayfası /dersler'in hemen ardından site haritasına girer. */
@@ -91,11 +109,12 @@ class AcikDersServiceTest {
         List<AcikDersService.SayfaYolu> yollar = servis().sayfaYollari();
         assertThat(yollar).extracting(AcikDersService.SayfaYolu::yol)
                 .containsExactly("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/iyi-kaynak", "/kaynak/tarihsiz",
-                        "/hakkinda", "/gizlilik");
+                        "/temeller", "/temeller/ornek-alan", "/temeller/ornek-alan/ornek-konu", "/hakkinda", "/gizlilik");
         // lastmod yalnız frontmatter tarihli kaynakta/sayfada (ders dosya zamanı dağıtımda ilerler → yazılmaz);
         // rotası olmayan sayfa dosyası (taslak.md) site haritasına girmez (Faz 17.3)
         assertThat(yollar).extracting(AcikDersService.SayfaYolu::sonDegisiklik)
-                .containsExactly(null, null, null, LocalDate.of(2026, 7, 10), null, null, LocalDate.of(2026, 12, 2));
+                .containsExactly(null, null, null, LocalDate.of(2026, 7, 10), null, null, null, null, null,
+                        LocalDate.of(2026, 12, 2));
     }
 
     @Test

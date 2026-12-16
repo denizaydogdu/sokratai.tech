@@ -91,3 +91,10 @@ Uygulayıcı kararları:
   hiç yazılmaz. Uygulamada açmak için derin bağ: `/?alan=kutuphane`.
 - Katalogda olmayan grup kodu açılışı durdurur (fail-fast; `service/KutuphaneService`): yazım hatası canlıda boş
   ya da eksik bir dizin olarak sessizce kalmaz.
+
+## Ek (Faz 25, 2026-12-16): Java ve Backend Temelleri
+- `/temeller`, `/temeller/<alan>` ve `/temeller/<alan>/<konu>` aynı desenle (açılışta üretilir, çerezsiz,
+  `TaramaYolu.TEMELLER` ve `TEMELLER_ONEKI`, yalnız `site` profili) eklendi; karar ve kapsam: ADR-0026. İçerik yalnız
+  `content/temeller/`'den okunur, `content/mulakat/` kapalı kalır (ADR-0011). Sorular şık listesi ve `<details>` içinde
+  doğru cevap ile açıklama olarak çizilir. Site haritası, `llms.txt`, `llms-full.txt` (anlatım ve sorular) ve
+  `/dersler` ("Nereden başlamalı?" kapısı ve ayrı bölüm) bu sayfaları içerir.

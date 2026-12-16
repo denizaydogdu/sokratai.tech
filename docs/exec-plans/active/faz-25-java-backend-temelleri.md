@@ -31,10 +31,14 @@
       (71 `@Qualifier`/`@Primary` sırası tutarlı, 86 "şifrelenmiş" → "hash'lenmiş parola", 72 AOP terimi). Doğru şık,
       soru kimliği ve şık başlığı satırlarında değişiklik yok. Süre: 4 paralel ajan, ~4 dk; insan gözü okuması kullanıcıda.
       Bilinçli: 92, 93, 94 iki diyagramlı kalır (3 diyagram kuralı `content/kaynaklar/` içindir)
-- [ ] 25.2 Kod: koşulsuz `TemellerRepo` (MulakatRepo ayrıştırıcısıyla `content/temeller/`), JS'siz `/temeller`,
+- [x] 25.2 Kod: koşulsuz `TemellerRepo` (MulakatRepo ayrıştırıcısıyla `content/temeller/`), JS'siz `/temeller`,
       `/temeller/<alan>`, `/temeller/<alan>/<konu>` sayfaları (çerezsiz, açılışta üretilir), sitemap, `llms.txt`,
       `/dersler` ve uygulamadaki giriş bağlantısı, güvenlik yapılandırması; testler
-- [ ] 25.3 İnceleme: `qa-code-reviewer` + Codex (zorunlu: yeni herkese açık rota), bulgular kapanır; `./mvnw verify`
+- [x] 25.3 İnceleme (2026-12-16): Codex bulgu yok; `qa-code-reviewer` 2 küçük bulgu, ikisi de kapandı: (1) boş ya da
+      geçersiz slug'lı temeller içeriği artık açılışı durdurur (eskiden sessizce süzülüyordu, alt bilgideki `/temeller`
+      bağlantısı 404'e gidebilirdi), (2) belgelerdeki eski test ve sitemap sayıları. Önerilen test boşlukları da kapandı:
+      kötü niyetli işaretleme kaçışı ve alanlar arası gezinme (`TemellerSayfalariTest`). `./mvnw verify`: 790 test, 0 hata,
+      6 atlanan, 67 Playwright
 - [ ] 25.4 Pilot ölçümü (süre, düzeltme sayısı) → kalan bölümlerin planı (01, 02, 04-07; her bölüm ayrı commit)
 - [ ] 25.5 Kalan bölümler, sonra uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması (ayrı karar)
 

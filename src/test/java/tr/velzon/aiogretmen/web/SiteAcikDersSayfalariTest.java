@@ -18,6 +18,9 @@ import tr.velzon.aiogretmen.types.KutuphaneBolumu;
 import tr.velzon.aiogretmen.types.Gun;
 import tr.velzon.aiogretmen.types.Hafta;
 import tr.velzon.aiogretmen.types.Kaynak;
+import tr.velzon.aiogretmen.types.MulakatAlan;
+import tr.velzon.aiogretmen.types.MulakatKonu;
+import tr.velzon.aiogretmen.types.MulakatSoru;
 
 import java.util.HashSet;
 import java.util.List;
@@ -175,6 +178,21 @@ class SiteAcikDersSayfalariTest {
             h.gunler().forEach(g -> yollar.add("/hafta/" + h.no() + "/gun/" + g.gun()));
         }
         icerik.kaynaklar().forEach(k -> yollar.add("/kaynak/" + k.slug()));
+        yollar.addAll(temelYollari()); // Faz 25: başlık, göreli bağlantı, yol haritası, başlık düzeyi denetimleri
+        return yollar;
+    }
+
+    /** Faz 25: {@code /temeller}, her alan ve her konu. */
+    private List<String> temelYollari() {
+        List<String> yollar = new java.util.ArrayList<>();
+        if (icerik.temelAlanlari().isEmpty()) {
+            return yollar;
+        }
+        yollar.add("/temeller");
+        for (MulakatAlan a : icerik.temelAlanlari()) {
+            yollar.add("/temeller/" + a.slug());
+            a.konular().forEach(k -> yollar.add("/temeller/" + a.slug() + "/" + k.slug()));
+        }
         return yollar;
     }
 
@@ -213,7 +231,8 @@ class SiteAcikDersSayfalariTest {
     void acikSayfalarCerezYazmazZiyaretciSatiriAcmazOnbelleklenir() throws Exception {
         int once = jdbc.queryForObject("SELECT COUNT(*) FROM ziyaretci", Integer.class);
         for (String yol : List.of("/dersler", "/hafta/1", "/hafta/1/gun/1", "/kaynak/00-baslangic-kilavuzu",
-                "/hakkinda", "/gizlilik", "/kutuphane", "/llms.txt", "/llms-full.txt", "/style.css")) {
+                "/hakkinda", "/gizlilik", "/kutuphane", "/llms.txt", "/llms-full.txt", "/style.css", "/temeller",
+                "/temeller/spring-boot", "/temeller/spring-boot/spring-ioc-di")) {
             MvcResult r = mvc.perform(get(yol).cookie(new Cookie(ZiyaretciCerezi.AD_GUVENLI, CEREZ)))
                     .andExpect(status().isOk()).andReturn();
             assertThat(r.getResponse().getHeaders("Set-Cookie")).as(yol + " çerez yazmaz").isEmpty();
@@ -280,7 +299,9 @@ class SiteAcikDersSayfalariTest {
     @Test
     void bilinmeyenSayfaHtml404() throws Exception {
         for (String yol : List.of("/hafta/99", "/hafta/0", "/hafta/abc", "/hafta/1/gun/9", "/hafta/99/gun/1",
-                "/hafta/1/gun/x", "/kaynak/yok-boyle-kaynak", "/kaynak/ABC", "/hafta/-1")) {
+                "/hafta/1/gun/x", "/kaynak/yok-boyle-kaynak", "/kaynak/ABC", "/hafta/-1", "/temeller/yok",
+                "/temeller/ABC", "/temeller/spring-boot/yok", "/temeller/spring-boot/ABC", "/temeller/yok/spring-ioc-di",
+                "/temeller/-x", "/temeller/mulakat")) {
             MvcResult r = mvc.perform(get(yol)).andExpect(status().isNotFound()).andReturn();
             assertThat(r.getResponse().getContentType()).as(yol).startsWith("text/html");
             assertThat(r.getResponse().getContentAsString()).as(yol).contains("Sayfa bulunamadı")
@@ -292,7 +313,7 @@ class SiteAcikDersSayfalariTest {
     @Test
     void mulakatIcerigiHicbirYerdeYok() throws Exception {
         for (String yol : List.of("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/dersler", "/hakkinda",
-                "/gizlilik", "/kutuphane", "/api/kutuphane")) {
+                "/gizlilik", "/kutuphane", "/api/kutuphane", "/temeller")) {
             String govde = mvc.perform(get(yol)).andReturn().getResponse().getContentAsString();
             // mülakat sayfası/URL'si yok (kaynak metni düz yazıda repo yolunu anabilir — bağlantı değil)
             assertThat(govde).as(yol).doesNotContain(KOK + "/mulakat").doesNotContain("href=\"/mulakat")
@@ -311,7 +332,12 @@ class SiteAcikDersSayfalariTest {
         int gunSayisi = icerik.haftalar().stream().mapToInt(h -> h.gunler().size()).sum();
         // ana sayfa + /dersler + /kutuphane (Faz 16) + güven sayfaları (/hakkinda, /gizlilik; Faz 17.3) + haftalar
         // + günler + kaynaklar
-        int beklenen = 1 + 1 + 1 + 2 + icerik.haftalar().size() + gunSayisi + icerik.kaynaklar().size();
+        int beklenen = 1 + 1 + 1 + 2 + icerik.haftalar().size() + gunSayisi + icerik.kaynaklar().size()
+                + temelYollari().size(); // Faz 25: /temeller + alanlar + konular
+        assertThat(temelYollari()).isNotEmpty();
+        for (String yol : temelYollari()) {
+            assertThat(xml).contains("<loc>" + KOK + yol + "</loc></url>");
+        }
         assertThat(xml.split("<loc>", -1)).hasSize(beklenen + 1);
         assertThat(xml).contains("<loc>" + KOK + "/</loc>").contains("<loc>" + KOK + "/dersler</loc>")
                 .contains("<loc>" + KOK + "/hafta/12/gun/5</loc>")
@@ -651,5 +677,110 @@ class SiteAcikDersSayfalariTest {
             assertThat(b.path("kaynaklar").get(0).path("kutuphane").asText()).isEqualTo(bolumler.get(i).kod());
         }
         assertThat(json).doesNotContain("mulakat");
+    }
+
+    // ---------- Faz 25 (ADR-0026): Java ve Backend Temelleri ----------
+
+    /** Dizin: başlık, giriş, her alan ve her konu bağlantısı; /dersler'deki kapı ve bölüm /temeller'e bağlanır. */
+    @Test
+    void temellerDiziniAlanlariVeKonulariListeler() throws Exception {
+        String html = sayfa("/temeller").getResponse().getContentAsString();
+        assertThat(html).contains("<h1>Java ve Backend Temelleri</h1>").contains("<title>Java ve Backend Temelleri | SokratAI</title>")
+                .contains("<link rel=\"canonical\" href=\"" + KOK + "/temeller\">");
+        for (MulakatAlan a : icerik.temelAlanlari()) {
+            assertThat(html).contains("href=\"/temeller/" + a.slug() + "\"");
+            for (MulakatKonu k : a.konular()) {
+                assertThat(html).contains("href=\"/temeller/" + a.slug() + "/" + k.slug() + "\"");
+            }
+            String alan = sayfa("/temeller/" + a.slug()).getResponse().getContentAsString();
+            assertThat(alan).contains("<h1>" + AcikSayfa.kac(a.baslik()) + "</h1>");
+            a.konular().forEach(k -> assertThat(alan).contains(AcikSayfa.kac(k.baslik())));
+        }
+        assertThat(jsonLd(html).path("@type").asText()).isEqualTo("Course");
+        String dersler = sayfa("/dersler").getResponse().getContentAsString();
+        String kapilar = dersler.substring(dersler.indexOf("acik-kapilar"), dersler.indexOf("</section>"));
+        assertThat(kapilar).contains("<a href=\"/temeller\">Java ve Backend Temelleri</a>");
+        assertThat(dersler).contains("<h2>Java ve Backend Temelleri</h2>");
+    }
+
+    /**
+     * Konu sayfası: anlatım (diyagramlar canlı SVG) + her soru için A-D şık listesi ve {@code <details>} içinde doğru
+     * harf ve açıklama; sorular içerikteki sırayla. Doğru cevap {@code <details>} dışında hiç geçmez.
+     */
+    @Test
+    void temelKonuSayfasiSorulariVeCevaplariDetailsIcindeTasir() throws Exception {
+        Pattern dogru = Pattern.compile("<details class=\"temel-cevap\"><summary>Cevabı göster</summary>\n"
+                + "<p><strong>Doğru cevap: ([A-D])</strong></p>");
+        int svgli = 0;
+        for (MulakatAlan a : icerik.temelAlanlari()) {
+            for (MulakatKonu k : a.konular()) {
+                String yol = "/temeller/" + a.slug() + "/" + k.slug();
+                String html = sayfa(yol).getResponse().getContentAsString();
+                assertThat(html).as(yol).contains("<h1>" + AcikSayfa.kac(k.baslik()) + "</h1>")
+                        .contains("<h2 id=\"temel-sorular\">Sorular</h2>").doesNotContain("```")
+                        .doesNotContain("href=\"/mulakat").doesNotContain("/api/mulakat");
+                Matcher m = dogru.matcher(html);
+                List<String> harfler = new java.util.ArrayList<>();
+                while (m.find()) {
+                    harfler.add(m.group(1));
+                }
+                assertThat(harfler).as(yol).containsExactlyElementsOf(k.sorular().stream()
+                        .map(s -> String.valueOf("ABCD".charAt(s.dogruIndex()))).toList());
+                assertThat(html.split("<ol class=\"temel-siklar\" type=\"A\">", -1)).as(yol)
+                        .hasSize(k.sorular().size() + 1);
+                // cevap yalnız details içinde: details'ler çıkarılınca "Doğru cevap" kalmaz
+                assertThat(html.replaceAll("(?s)<details class=\"temel-cevap\">.*?</details>", "")).as(yol)
+                        .doesNotContain("Doğru cevap");
+                if (k.sorular().stream().anyMatch(s -> s.siklar().stream().anyMatch(x -> !x.aiNot().isBlank()))) {
+                    assertThat(html).as(yol).contains("<ul class=\"temel-notlar\">").contains("🤖");
+                }
+                if (k.konuAnlatimi().contains("```svg")) {
+                    assertThat(html).as(yol).contains("<svg").doesNotContain("&lt;svg");
+                    svgli++;
+                }
+            }
+        }
+        assertThat(svgli).as("diyagramlı konu var (test anlamlı)").isPositive();
+        MulakatAlan ilk = icerik.temelAlanlari().get(0);
+        String ilkKonu = sayfa("/temeller/" + ilk.slug() + "/" + ilk.konular().get(0).slug()).getResponse()
+                .getContentAsString();
+        MulakatKonu ikinci = ilk.konular().get(1);
+        assertThat(ilkKonu).doesNotContain("rel=\"prev\"")
+                .contains("<a rel=\"next\" href=\"/temeller/" + ilk.slug() + "/" + ikinci.slug() + "\">");
+        MulakatSoru s = ilk.konular().get(0).sorular().get(0);
+        assertThat(ilkKonu).contains("Doğru cevap: " + "ABCD".charAt(s.dogruIndex()));
+    }
+
+    /** Temeller salt okunur: yalnız GET/HEAD; POST (CSRF token'lı da olsa) sayfa döndürmez ve çerezsiz yol HEAD'de de çerezsiz. */
+    @Test
+    void temellerYalnizOkunur() throws Exception {
+        for (String yol : List.of("/temeller", "/temeller/spring-boot", "/temeller/spring-boot/spring-ioc-di")) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(yol))
+                    .andExpect(status().isForbidden());
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(yol)
+                            .with(tr.velzon.aiogretmen.config.SiteCsrfTestYardimcisi.xsrf()))
+                    .andExpect(status().isMethodNotAllowed());
+            MvcResult bas = mvc.perform(head(yol)).andExpect(status().isOk()).andReturn();
+            assertThat(bas.getResponse().getHeaders("Set-Cookie")).as(yol).isEmpty();
+        }
+    }
+
+    /** llms.txt dizin + her konu bağlantısı; llms-full.txt anlatım (diyagramsız) + sorular ve doğru cevaplar. */
+    @Test
+    void llmsTemelleriTasir() throws Exception {
+        String t = mvc.perform(get("/llms.txt")).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString();
+        String full = mvc.perform(get("/llms-full.txt")).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString();
+        assertThat(t).contains("- [Java ve Backend Temelleri](" + KOK + "/temeller): ")
+                .contains("\n## Java ve Backend Temelleri\n");
+        assertThat(full).contains("\n# Java ve Backend Temelleri\n\nURL: " + KOK + "/temeller\n");
+        for (MulakatAlan a : icerik.temelAlanlari()) {
+            for (MulakatKonu k : a.konular()) {
+                assertThat(t).contains("](" + KOK + "/temeller/" + a.slug() + "/" + k.slug() + ")");
+                assertThat(full).contains("URL: " + KOK + "/temeller/" + a.slug() + "/" + k.slug());
+            }
+        }
+        assertThat(full).contains("   Doğru cevap: ").doesNotContain("```svg");
     }
 }

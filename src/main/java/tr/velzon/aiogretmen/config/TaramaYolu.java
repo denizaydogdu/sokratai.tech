@@ -14,7 +14,8 @@ import java.util.Set;
  *
  * <p>Herkese açık, JS'siz ders sayfaları (ADR-0020) da aynı muafiyeti alır: {@value #DERSLER},
  * {@code /hafta/**}, {@code /kaynak/**}, {@value #LLMS}, {@value #LLMS_FULL}, güven sayfaları {@value #HAKKINDA} ve
- * {@value #GIZLILIK} (Faz 17.3), Mimarın Kütüphanesi dizini {@value #KUTUPHANE} (Faz 16)
+ * {@value #GIZLILIK} (Faz 17.3), Mimarın Kütüphanesi dizini {@value #KUTUPHANE} (Faz 16), Java ve Backend Temelleri
+ * {@value #TEMELLER} ve {@code /temeller/**} (Faz 25, ADR-0026)
  * ve sayfaların kullandığı {@value #STIL}, {@value #BETIK} — salt okunur içerik,
  * kişiye özel durum taşımaz.
  */
@@ -34,12 +35,18 @@ public final class TaramaYolu {
     public static final String GIZLILIK = "/gizlilik";
     /** Mimarın Kütüphanesi dizini (Faz 16); {@code service/AcikDersService.KUTUPHANE_YOLU} bunu kullanır. */
     public static final String KUTUPHANE = "/kutuphane";
-    /** Önek yollar: {@code /hafta/{n}}, {@code /hafta/{n}/gun/{g}}, {@code /kaynak/{slug}}. */
+    /** Java ve Backend Temelleri dizini (Faz 25); {@code service/AcikDersService.TEMELLER_YOLU} bunu kullanır. */
+    public static final String TEMELLER = "/temeller";
+    /**
+     * Önek yollar: {@code /hafta/{n}}, {@code /hafta/{n}/gun/{g}}, {@code /kaynak/{slug}}, {@code /temeller/{alan}},
+     * {@code /temeller/{alan}/{konu}}.
+     */
     public static final String HAFTA_ONEKI = "/hafta/";
     public static final String KAYNAK_ONEKI = "/kaynak/";
+    public static final String TEMELLER_ONEKI = TEMELLER + "/";
 
     private static final Set<String> YOLLAR = Set.of(ROBOTS, SITEMAP, FAVICON, STIL, BETIK, DERSLER, LLMS, LLMS_FULL,
-            HAKKINDA, GIZLILIK, KUTUPHANE);
+            HAKKINDA, GIZLILIK, KUTUPHANE, TEMELLER);
 
     private TaramaYolu() {
     }
@@ -51,6 +58,7 @@ public final class TaramaYolu {
             return false;
         }
         String yol = UrlPathHelper.defaultInstance.getLookupPathForRequest(istek);
-        return YOLLAR.contains(yol) || yol.startsWith(HAFTA_ONEKI) || yol.startsWith(KAYNAK_ONEKI);
+        return YOLLAR.contains(yol) || yol.startsWith(HAFTA_ONEKI) || yol.startsWith(KAYNAK_ONEKI)
+                || yol.startsWith(TEMELLER_ONEKI);
     }
 }
