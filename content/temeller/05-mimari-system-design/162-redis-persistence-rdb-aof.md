@@ -10,13 +10,13 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Redis veriyi **bellekte (RAM)** tutar; bu yüzden çok hızlıdır ama elektrik kesilir ya da süreç çökerse bellek boşalır. **Kalıcılık (persistence)**, bellekteki veriyi **diske** de yazıp yeniden başlatmadan sonra geri yükleyebilmektir. Redis bunu iki farklı yolla yapar ve mülakatta sorulan hep aynı takastır: **ne kadar veri kaybını göze alıyorsun, karşılığında ne kadar hız istiyorsun?**
+Redis veriyi **bellekte (RAM)** tutar; bu yüzden çok hızlıdır ama elektrik kesilir ya da süreç çökerse bellek boşalır. **Kalıcılık (persistence)**, bellekteki veriyi **diske** de yazıp yeniden başlatmadan sonra geri yükleyebilmektir. Redis bunu iki farklı yolla yapar. İkisi arasındaki seçim hep aynı ödünleşime (trade-off) dayanır: **ne kadar veri kaybını göze alıyorsun, karşılığında ne kadar hız istiyorsun?**
 
 ### Temel kavramlar
 
 - **Anlık görüntü (snapshot / RDB)**: Verinin belirli bir andaki fotoğrafı, yani **noktasal (point-in-time)** kopya. Redis bu fotoğrafı çekerken gelen yazmaları **durdurmaz**. İşi bir iş parçacığı (thread) değil, `fork()` ile yaratılan ayrı bir **çocuk süreç** yapar. Yeniden yükleme hızlıdır; ama iki fotoğraf **arasında** gelen yazılar çökmede kaybolur.
 - **fork() ve copy-on-write (COW / yazarken-kopyala)**: Çocuk süreç doğduğunda ana süreçle aynı bellek sayfalarını **paylaşır**. Ek bellek maliyeti başta sıfıra yakındır. Ama ana süreç bir sayfayı **değiştirince** işletim sistemi o sayfanın kopyasını çıkarır. Yazma yoğunsa çok sayıda sayfa kopyalanır. O anda fiziksel bellek, **tepe noktada veri setinin ~2 katına** yaklaşabilir. Bu şişme geçicidir ve yalnız fork süresi boyunca yaşanır; yine de kapasite planında hesaba katılmalıdır.
-- **AOF (Append-Only File — sona-ekli dosya)**: Her yazma komutu bir günlük dosyasının sonuna eklenir; yeniden başlarken bu komutlar sırayla tekrar oynatılıp veri kurulur.
+- **AOF (Append-Only File, sona-ekli dosya)**: Her yazma komutu bir günlük dosyasının sonuna eklenir; yeniden başlarken bu komutlar sırayla tekrar oynatılıp veri kurulur.
 - **fsync ve `appendfsync`**: `fsync`, işletim sisteminin tampondaki veriyi gerçekten diske bastırmasıdır. Üç ayar vardır. **`always`** her komutta fsync yapar: kayıp ~0, ama en yavaş seçenek. **`everysec`** saniyede bir yapar: çökmede en fazla ~1 saniyelik yazı kaybı olur; dengeli ve yaygın varsayılan budur. **`no`** ise kararı tümüyle işletim sistemine bırakır: en hızlı ama **en riskli** seçenek. "İşletim sistemi nasılsa optimize eder" diye bunu güvenli sanmak klasik hatadır.
 - **AOF yeniden yazımı (rewrite)**: Dosya sürekli büyüdüğü için, mevcut veriyi üretecek **en az komut kümesi** arka planda yeni bir dosyaya yazılır (bu iş de fork ile yapılır). Bu bir gzip sıkıştırması değil, **mantıksal sadeleştirmedir**. Kalıcılığı kapatmaz ve RDB'ye geçiş anlamına gelmez.
 
@@ -88,17 +88,19 @@ Bellek şişmesinin sebebi copy-on-write'ın işleyişidir. Fork anında ana ve 
 
 Üçüncü bir seçenek ikisini birleştirir: **hibrit kalıcılık** (`aof-use-rdb-preamble yes`). Burada AOF dosyasının **başına** veri setinin RDB biçiminde kompakt bir **tabanı (preamble)** yazılır. O noktadan **sonrasına** ise yeni yazma komutları AOF satırları olarak eklenir. Yeniden yüklemede verinin büyük kısmı hızlıca RDB olarak okunur; bu, komutları tek tek oynatmaktan çok daha hızlıdır. Son değişiklikler ise AOF sayesinde düşük kayıpla kurtarılır. Bu mod, saf RDB'nin hızıyla saf AOF'un dayanıklılığını birleştirir ve modern varsayılandır. İki sunucuya birden yazmakla (kopyalama / yüksek erişilebilirlik) karıştırılmamalıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-(1) "Anlık görüntünün tutarlılığı nasıl sağlanır?" — Yazmalar durdurulmaz. İşi `fork()` ile açılan ayrı bir **süreç** yapar; ayrı bir iş parçacığı değil.
+Kalıcılıkta en sık karıştırılan noktalar şunlardır:
 
-(2) "`everysec` ne vaat eder?" — Saniyede bir fsync yapar, yani çökmede en fazla ~1 saniyelik kayıp olur. Her komutta fsync `always`, hiç fsync yapmamak `no` demektir.
+(1) "Anlık görüntünün tutarlılığı nasıl sağlanır?" Yazmalar durdurulmaz. İşi `fork()` ile açılan ayrı bir **süreç** yapar; ayrı bir iş parçacığı değil.
 
-(3) "Yazma yoğunken bellek neden ikiye katlanıyor?" — COW kopyaları yüzünden, hem de yalnız geçici olarak.
+(2) "`everysec` ne vaat eder?" Saniyede bir fsync yapar, yani çökmede en fazla ~1 saniyelik kayıp olur. Her komutta fsync `always`, hiç fsync yapmamak `no` demektir.
 
-(4) "AOF yeniden yazımı ne yapar?" — Aynı son durumu üretecek en küçük komut kümesini yeniden yazar.
+(3) "Yazma yoğunken bellek neden ikiye katlanıyor?" COW kopyaları yüzünden ve yalnız geçici olarak.
 
-(5) "Birincil depoda hangi tutum doğru?" — AOF + kopyalama + yedek. `appendfsync no` "güvenli" değildir.
+(4) "AOF yeniden yazımı ne yapar?" Aynı son durumu üretecek en küçük komut kümesini yeniden yazar.
+
+(5) "Birincil depoda hangi tutum doğru?" AOF + kopyalama + yedek. `appendfsync no` "güvenli" değildir.
 
 ### Tek cümlede
 

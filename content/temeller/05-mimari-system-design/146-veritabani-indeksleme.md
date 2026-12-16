@@ -12,7 +12,7 @@ etiketler: 12
 
 Bir uygulamanın kalıcı bilgileri **veritabanı** (database) denen programda saklanır. İlişkisel bir veritabanında veri bir çizelge gibidir: her **sütun** bir alan (`ad`, `sehir`, `eposta`), her **satır** bir kayıttır (bir kullanıcı). Veritabanına "şehri Ankara olan kullanıcıları getir" dediğini düşün. Elinde başka bir yol yoksa yapabileceği tek şey tabloyu **baştan sona okumaktır**. Buna tam tarama (full scan / sequential scan) denir. Tabloda 20 kayıt varsa sorun yok; 20 milyon kayıt varsa her sorgu diski baştan sona süpürür.
 
-**İndeks** (index), tam da bunu önlemek için tutulan **ek bir veri yapısıdır** — kitabın arkasındaki dizin gibi. Dizin, "yük dengeleme" kelimesinin 143. sayfada geçtiğini söyler; kitabı baştan sona okumana gerek kalmaz. Ama bu kolaylık bedavaya gelmez: kitaba yeni bir sayfa eklediğinde dizini de güncellemen gerekir. İndeks de aynen böyledir: **okumayı hızlandırır, yazmayı yavaşlatır ve yer kaplar**. İndeks bir sihir değil, bilinçli bir **ödünleşimdir**.
+**İndeks** (index), tam da bunu önlemek için tutulan **ek bir veri yapısıdır**, kitabın arkasındaki dizin gibi. Dizin, "yük dengeleme" kelimesinin 143. sayfada geçtiğini söyler; kitabı baştan sona okumana gerek kalmaz. Ama bu kolaylık bedavaya gelmez: kitaba yeni bir sayfa eklediğinde dizini de güncellemen gerekir. İndeks de aynen böyledir: **okumayı hızlandırır, yazmayı yavaşlatır ve yer kaplar**. İndeks bir sihir değil, bilinçli bir **ödünleşimdir**.
 
 ### Temel kavramlar
 
@@ -54,7 +54,7 @@ Bir uygulamanın kalıcı bilgileri **veritabanı** (database) denen programda s
   <text x="250" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">sehir</text>
   <rect x="320" y="42" width="180" height="34" rx="7" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="410" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">dogum_tarihi</text>
-  <text x="340" y="96" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">indeks bu sırada sıralıdır — önce sol sütun</text>
+  <text x="340" y="96" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">indeks bu sırada sıralıdır: önce sol sütun</text>
   <text x="40" y="128" font-size="11" fill="#25804C" font-family="system-ui">✓</text>
   <text x="58" y="128" font-size="11" fill="#1C3247" font-family="system-ui">WHERE sehir = 'Ankara'</text>
   <text x="40" y="154" font-size="11" fill="#25804C" font-family="system-ui">✓</text>
@@ -95,7 +95,9 @@ Bunun karşılığında bir **yazma maliyeti** vardır. Tabloya her `INSERT`, `U
 
 Teşhiste ilk araç **`EXPLAIN (ANALYZE)`**'dır. Planlayıcının seçtiği erişim yolunu gösterir; `ANALYZE` eklediğinde **gerçek** satır sayısını ve süreyi de verir. Diyelim ki birkaç satır beklerken milyonlarca satırlık bir `Seq Scan` görüyorsun. Üç ihtimal var: uygun indeks yoktur, istatistikler bayattır ya da sorgunun kendisi indeksi devre dışı bırakıyordur. Sütun üzerinde fonksiyon veya tip dönüşümü kullanmak (`WHERE UPPER(ad) = ...`) indeksi kullanılamaz hâle getirir. Bu yüzden sorguyu indeks dostu (sargable) yazmak gerekir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+İndekslemede en sık karıştırılan noktalar şunlardır:
 
 - **Aralık sorgusunu hangi indeks hızlandırır?** B-tree; sıralı olduğu için aralığı tarayabilir. Hash yalnız `=` yapar.
 - **`(sehir, dogum_tarihi)` indeksi hangi sorguya yaramaz?** En-soldan önek atlanan sorguya: yalnız `dogum_tarihi` koşullu olan.
@@ -126,14 +128,14 @@ Yalnız covering indeks aralığı hızlandırır; alttaki indeks türü fark et
 ## Doğru
 A
 ## Açıklama
-Aralık (range) sorguları — `BETWEEN`, `<`, `>`, `LIKE 'abc%'` ve `ORDER BY` — **B-tree** indeksin güçlü alanıdır: B-tree değerleri **sıralı** tuttuğundan, aralığın başlangıcını logaritmik zamanda bulur ve oradan ardışık yaprak düğümleri boyunca ilerleyerek aralığı verimli tarar. **Hash** indeks değerleri hash fonksiyonuyla dağıttığından sıra bilgisi yoktur; yalnız `=` (nokta arama) yapabilir, aralık/sıralama yapamaz. Bu yüzden çoğu ilişkisel veritabanının varsayılan indeksi B-tree'dir; hash indeks yalnız katı eşitlik erişimi ve özel durumlar için kullanılır. Covering (index-only) ise ayrı bir konudur: aralık yeteneği katmaz, yalnız tabloya gitmeyi ortadan kaldırır.
+Aralık (range) sorguları (`BETWEEN`, `<`, `>`, `LIKE 'abc%'` ve `ORDER BY`) **B-tree** indeksin güçlü alanıdır: B-tree değerleri **sıralı** tuttuğundan, aralığın başlangıcını logaritmik zamanda bulur ve oradan ardışık yaprak düğümleri boyunca ilerleyerek aralığı verimli tarar. **Hash** indeks değerleri hash fonksiyonuyla dağıttığından sıra bilgisi yoktur; yalnız `=` (nokta arama) yapabilir, aralık/sıralama yapamaz. Bu yüzden çoğu ilişkisel veritabanının varsayılan indeksi B-tree'dir; hash indeks yalnız katı eşitlik erişimi ve özel durumlar için kullanılır. Covering (index-only) ise ayrı bir konudur: aralık yeteneği katmaz, yalnız tabloya gitmeyi ortadan kaldırır.
 
 # idx-2 | İleri
 ## Soru
 `(sehir, dogum_tarihi)` üzerinde composite (bileşik) bir B-tree indeks var. Aşağıdaki sorgulardan hangisi bu indeksten **verimli faydalanamaz**?
 ## A
 `WHERE sehir = 'Ankara' AND dogum_tarihi > '1990-01-01'` (iki sütun da koşulda)
-🤖 Bu indeksin ideal kullanımıdır; önce `sehir`, sonra `dogum_tarihi` — indeks tam devrede.
+🤖 Bu indeksin ideal kullanımıdır; önce `sehir`, sonra `dogum_tarihi`; indeks tam devrede.
 ## B
 `WHERE sehir = 'Ankara'` (yalnız birinci sütun koşulda)
 🤖 En-soldan önek (`sehir`) kullanıldığı için indeks verimli çalışır.
@@ -146,7 +148,7 @@ Aralık (range) sorguları — `BETWEEN`, `<`, `>`, `LIKE 'abc%'` ve `ORDER BY` 
 ## Doğru
 C
 ## Açıklama
-Bileşik indekste **en-soldan önek (leftmost prefix)** kuralı geçerlidir: `(sehir, dogum_tarihi)` indeksi, `sehir`'in **her zaman** koşulda bulunmasını gerektirir. İndeks önce `sehir`'e göre, `sehir` eşitken `dogum_tarihi`'ne göre sıralıdır. Bu yüzden `sehir = ...` ve `sehir = ... AND dogum_tarihi ...` sorguları verimlidir. Ancak `sehir` koşulu **yokken** yalnız `dogum_tarihi` sorgulanırsa, indeksin ilk düzeyi belirsiz kaldığından ağaç etkili biçimde daraltılamaz — planlayıcı çoğunlukla tam tarama seçer. Bu yüzden bileşik indekste **sütun sırası kritik bir tasarım kararıdır**: en sık ve tek başına sorgulanan sütunu başa koy.
+Bileşik indekste **en-soldan önek (leftmost prefix)** kuralı geçerlidir: `(sehir, dogum_tarihi)` indeksi, `sehir`'in **her zaman** koşulda bulunmasını gerektirir. İndeks önce `sehir`'e göre, `sehir` eşitken `dogum_tarihi`'ne göre sıralıdır. Bu yüzden `sehir = ...` ve `sehir = ... AND dogum_tarihi ...` sorguları verimlidir. Ancak `sehir` koşulu **yokken** yalnız `dogum_tarihi` sorgulanırsa, indeksin ilk düzeyi belirsiz kaldığından ağaç etkili biçimde daraltılamaz; planlayıcı çoğunlukla tam tarama seçer. Bu yüzden bileşik indekste **sütun sırası kritik bir tasarım kararıdır**: en sık ve tek başına sorgulanan sütunu başa koy.
 
 # idx-3 | İleri
 ## Soru
@@ -170,7 +172,7 @@ Hash indeks kurmak gerekir; index-only tarama yalnız hash ile desteklenir
 ## Doğru
 B
 ## Açıklama
-**Index-only scan (covering index)**, sorgunun ihtiyaç duyduğu **her sütunun** (hem `WHERE` filtresi hem `SELECT` çıktısı) indekste bulunmasıyla mümkün olur. Burada `sehir` ile filtreleyip `eposta` döndürüyoruz; indeks yalnız `(sehir)` içeriyorsa DB eşleşen her satır için asıl tabloya (heap) gidip `eposta`'yı okur — bu ek erişim maliyetlidir. Ama indeks `(sehir, eposta)` veya `(sehir) INCLUDE (eposta)` şeklinde **çıktı sütununu da kapsıyorsa**, yanıt tamamen indeksten üretilir, heap'e hiç gidilmez — çok daha hızlı ve daha az I/O. Bedeli: indeks daha geniş olur (daha fazla yer, biraz daha yavaş yazma). Bu, okuma-yoğun sıcak sorgular için klasik bir optimizasyondur.
+**Index-only scan (covering index)**, sorgunun ihtiyaç duyduğu **her sütunun** (hem `WHERE` filtresi hem `SELECT` çıktısı) indekste bulunmasıyla mümkün olur. Burada `sehir` ile filtreleyip `eposta` döndürüyoruz; indeks yalnız `(sehir)` içeriyorsa DB eşleşen her satır için asıl tabloya (heap) gidip `eposta`'yı okur. Bu ek erişim maliyetlidir. Ama indeks `(sehir, eposta)` veya `(sehir) INCLUDE (eposta)` şeklinde **çıktı sütununu da kapsıyorsa**, yanıt tamamen indeksten üretilir, heap'e hiç gidilmez: çok daha hızlı ve daha az I/O. Bedeli: indeks daha geniş olur (daha fazla yer, biraz daha yavaş yazma). Bu, okuma-yoğun sıcak sorgular için klasik bir optimizasyondur.
 
 # idx-4 | İleri
 ## Soru
@@ -210,7 +212,7 @@ Yalnız `SELECT`leri etkilerler; yazma maliyeti indeks sayısından bağımsızd
 ## Doğru
 B
 ## Açıklama
-İndeks **okuma-yazma ödünleşimidir**: okumayı hızlandırır ama **bedava değildir**. Tabloya her satır eklendiğinde/güncellendiğinde/silindiğinde, o tablonun **her bir indeksi de** senkron olarak güncellenmelidir (B-tree'ye ekleme/silme, olası düğüm bölünmeleri). Dolayısıyla 8 indeksli bir tabloya `INSERT`, indekssiz tabloya göre çok daha pahalıdır — yazma-yoğun tablolarda bu ciddi bir yavaşlamadır. Ayrıca her indeks ek **depolama** tüketir ve bellekte önbellek yeri kaplar. Bu yüzden "ne olur ne olmaz her sütuna indeks" anti-desendir; yalnız gerçekten sorgulanan erişim desenlerini, ölçüp doğrulayarak indeksle. Kullanılmayan indeksleri (`pg_stat_user_indexes` vb. ile tespit edip) kaldırmak da bir bakım işidir.
+İndeks **okuma-yazma ödünleşimidir**: okumayı hızlandırır ama **bedava değildir**. Tabloya her satır eklendiğinde/güncellendiğinde/silindiğinde, o tablonun **her bir indeksi de** senkron olarak güncellenmelidir (B-tree'ye ekleme/silme, olası düğüm bölünmeleri). Dolayısıyla 8 indeksli bir tabloya `INSERT`, indekssiz tabloya göre çok daha pahalıdır; yazma-yoğun tablolarda bu ciddi bir yavaşlamadır. Ayrıca her indeks ek **depolama** tüketir ve bellekte önbellek yeri kaplar. Bu yüzden "ne olur ne olmaz her sütuna indeks" anti-desendir; yalnız gerçekten sorgulanan erişim desenlerini, ölçüp doğrulayarak indeksle. Kullanılmayan indeksleri (`pg_stat_user_indexes` vb. ile tespit edip) kaldırmak da bir bakım işidir.
 
 # idx-6 | İleri
 ## Soru
@@ -230,4 +232,4 @@ Uygun indeks yok ya da kullanılamıyor; indeks, seçicilik ve sargability incel
 ## Doğru
 D
 ## Açıklama
-`EXPLAIN (ANALYZE)`, planlayıcının seçtiği **erişim yolunu** ve `ANALYZE` ile **gerçek** satır/süreyi gösterir. `Seq Scan` (sequential scan), DB'nin tabloyu **baştan sona** okuduğu anlamına gelir; küçük tablolarda veya çok satır dönen sorgularda normaldir, ama **birkaç satır beklerken milyonlarca satırlık bir Seq Scan** genelde bir sorun işaretidir. Olası nedenler ve ilk adımlar: (1) `WHERE` sütununda **indeks yok** → uygun indeks ekle; (2) indeks var ama **seçicilik düşük** ya da istatistikler bayat → istatistikleri güncelle; (3) sorgu indeksi **engelliyor** — sütun üzerinde fonksiyon/tip dönüşümü (`WHERE UPPER(ad)=...` veya `WHERE metin_sutun = 123`) indeksi devre dışı bırakır; sorguyu sargable (indeks-dostu) hâle getir. Kısaca: EXPLAIN oku, sonra indeks/sorgu kararını ver — tahminle değil, planla.
+`EXPLAIN (ANALYZE)`, planlayıcının seçtiği **erişim yolunu** ve `ANALYZE` ile **gerçek** satır/süreyi gösterir. `Seq Scan` (sequential scan), DB'nin tabloyu **baştan sona** okuduğu anlamına gelir; küçük tablolarda veya çok satır dönen sorgularda normaldir, ama **birkaç satır beklerken milyonlarca satırlık bir Seq Scan** genelde bir sorun işaretidir. Olası nedenler ve ilk adımlar: (1) `WHERE` sütununda **indeks yok** → uygun indeks ekle; (2) indeks var ama **seçicilik düşük** ya da istatistikler bayat → istatistikleri güncelle; (3) sorgu indeksi **engelliyor**: sütun üzerinde fonksiyon/tip dönüşümü (`WHERE UPPER(ad)=...` veya `WHERE metin_sutun = 123`) indeksi devre dışı bırakır; sorguyu sargable (indeks-dostu) hâle getir. Kısaca: EXPLAIN oku, sonra indeks/sorgu kararını ver; tahminle değil, planla.

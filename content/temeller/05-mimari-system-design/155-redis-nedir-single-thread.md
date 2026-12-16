@@ -12,9 +12,9 @@ etiketler: 12
 
 Bir web sitesi düşün: her sayfa açılışında veritabanı (database) diskteki dosyalardan veri okur. Disk yavaştır. Aynı soru binlerce kez sorulunca sistem tıkanır.
 
-**Bellek içi (in-memory)** demek, verinin bilgisayarın hızlı geçici belleğinde (RAM) tutulması demektir — diskte değil. RAM'den okumak diskten okumaya göre binlerce kat hızlıdır. **Redis**, veriyi RAM'de tutan bir depodur: sık sorulan soruların cevaplarını ona koyarsın, veritabanı rahatlar.
+**Bellek içi (in-memory)** demek, verinin bilgisayarın hızlı geçici belleğinde (RAM) tutulması demektir, diskte değil. RAM'den okumak diskten okumaya göre binlerce kat hızlıdır. **Redis**, veriyi RAM'de tutan bir depodur: sık sorulan soruların cevaplarını ona koyarsın, veritabanı rahatlar.
 
-**Anahtar-değer (key-value) deposu** ne demek? Bir sözlük gibi: her verinin bir **adı (anahtar/key)** vardır — `kullanici:42:ad` gibi; o adı verince **değerini (value)** geri alırsın — `"Ali"` gibi. Arada tablo, sütun, SQL yoktur; ad ver, değeri al.
+**Anahtar-değer (key-value) deposu** ne demek? Bir sözlük gibi: her verinin bir **adı (anahtar/key)** vardır, `kullanici:42:ad` gibi. O adı verince **değerini (value)** geri alırsın, `"Ali"` gibi. Arada tablo, sütun, SQL yoktur; ad ver, değeri al.
 
 Redis bundan biraz fazlasıdır: **veri yapısı sunucusu (data structure server)**. Yalnız düz metin değil, liste, küme, sıralı küme gibi hazır yapıları da doğrudan sunar. Tipik kullanım alanları: **önbellek (cache)**, oturum (session) deposu, hız sınırlama (rate limit), skor tablosu (leaderboard), pub/sub ve olay akışı.
 
@@ -24,13 +24,13 @@ Redis bundan biraz fazlasıdır: **veri yapısı sunucusu (data structure server
 - **Önbellek (cache)**: pahalı bir hesabın sonucunu bir kenara yazıp aynı soru gelince tekrar hesaplamadan oradan vermek.
 - **İş parçacığı (thread)**: bir programın aynı anda yürüyen "kolları". Çok iş parçacığı çok iş demektir; ama araya girme, yani yarış (race) riski getirir.
 - **Atomik**: bölünmez. Bir komut ya tamamen olur ya hiç olmaz; yarısı asla görünmez.
-- **O(1) / O(N)**: bir komutun süresinin veriyle nasıl büyüdüğü. O(1) veri ne kadar büyürse büyüsün sabit süre, O(N) ise veri kadar süre demektir — tehlikeli olan budur.
+- **O(1) / O(N)**: bir komutun süresinin veriyle nasıl büyüdüğü. O(1) veri ne kadar büyürse büyüsün sabit süre, O(N) ise veri kadar süre demektir. Tehlikeli olan O(N)'dir.
 
 ### Nasıl çalışır?
 
 Redis'in imza kararı: **komutlar tek bir iş parçacığında, sıra sıra işlenir.** Gelen komutlar kuyruğa girer, teker teker yürütülür.
 
-Bu bir kayıp gibi görünür ama büyük bir hediye verir: **her komut atomiktir.** İki komut asla iç içe geçmez, bu yüzden `INCR sayac` gibi bir sayaç artırmada kilit (lock) almana gerek kalmaz — yarış tasarımdan silinmiştir.
+Bu bir kayıp gibi görünür ama büyük bir hediye verir: **her komut atomiktir.** İki komut asla iç içe geçmez, bu yüzden `INCR sayac` gibi bir sayaç artırmada kilit (lock) almana gerek kalmaz; yarış durumu (race condition) tasarım gereği oluşamaz.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek thread komutları sırayla işler">
@@ -115,13 +115,13 @@ Peki tek kol binlerce kullanıcıya nasıl yetişir? Cevap **G/Ç çoğullamadı
 
 Bunun bedeli nettir: **yavaş bir komut herkesi bekletir.** Üretimde `KEYS *` çalıştırdığını düşün; bu, tüm anahtar uzayını tarayan O(N) bir komuttur. Tarama bitene kadar bütün istekler kuyrukta bekler. Milyonlarca anahtarda bu, saniyelerce donma ve bir zaman aşımı fırtınası demektir. Onun yerine imleçle (cursor) parça parça ilerleyen `SCAN` kullanılır.
 
-Aynı tehlike büyük koleksiyonlarda `HGETALL`, `SMEMBERS` ve `LRANGE 0 -1` komutlarında da vardır. Devasa bir anahtarı `DEL` ile silmek de aynı riski taşır; onun yerine `UNLINK` kullanılır. Buna karşılık **boru hattı (pipelining)** — komutları tek pakette toplamak — ağ turlarını (RTT) azalttığı için iş hacmini **artırır**.
+Aynı tehlike büyük koleksiyonlarda `HGETALL`, `SMEMBERS` ve `LRANGE 0 -1` komutlarında da vardır. Devasa bir anahtarı `DEL` ile silmek de aynı riski taşır; onun yerine `UNLINK` kullanılır. Buna karşılık **boru hattı (pipelining)**, yani komutları tek pakette toplamak, ağ turlarını (RTT) azalttığı için iş hacmini **artırır**.
 
 Tek komut iş parçacığı tek bir CPU çekirdeğini doyurur. Çok çekirdekli bir sunucuyu kullanmanın yolu "çok iş parçacığı düğmesi" değildir; böyle bir ayar zaten yoktur. Yol **yatay bölmedir (sharding)**: aynı makinede birden çok Redis örneği çalıştırmak ya da **Redis Cluster** ile veriyi yuvalara bölmek.
 
 2026 manzarası şöyle. Lisans dönüşünden sonra iki ürün yan yana duruyor: **Redis 8** (yeniden açık kaynak, AGPL) ve Linux Foundation çatısındaki BSD lisanslı çatal **Valkey 8**. API'leri büyük ölçüde uyumludur. Valkey, G/Ç tarafında daha ileri paralellik iddia ediyor; ama komutların mantıksal olarak sırayla işlenmesi ikisinde de esastır. Satıcı "X kat hızlı" iddialarını kendi yükünle ölçmeden kabul etme.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - "Redis nedir?" → bellek içi anahtar-değer deposu **ve** veri yapısı sunucusu; ilişkisel veritabanı değil, salt mesaj kuyruğu değil, ORM hiç değil.
 - "Tek iş parçacıklı mı?" → **Komut yürütme** tek iş parçacığındadır. G/Ç iş parçacıkları ve arka plan işleri ayrıca vardır. Sonuç: atomiklik bedavaya gelir.
@@ -152,7 +152,7 @@ Java nesnelerini veritabanı tablolarına eşleyen bir ORM kütüphanesidir
 ## Doğru
 C
 ## Açıklama
-Redis'in iki tanımlayıcı özelliği vardır: veri **bellek içinde (in-memory)** tutulur — bu yüzden çok hızlıdır — ve yalnız string değil **veri yapıları** (Hash, List, Set, Sorted Set, Stream…) sunar; bu yüzden ona "data structure server" denir. İlişkisel değildir, SQL ve tablo modeli yoktur (A); Pub/Sub ve Stream sunsa da salt bir kuyruk değildir (B); nesne-tablo eşlemesi yapan bir ORM ile hiç ilgisi yoktur (D). Kalıcılık için RDB/AOF seçenekleri vardır ama birincil çalışma yeri bellektir.
+Redis'in iki tanımlayıcı özelliği vardır: veri **bellek içinde (in-memory)** tutulur (bu yüzden çok hızlıdır) ve yalnız string değil **veri yapıları** (Hash, List, Set, Sorted Set, Stream…) sunar; bu yüzden ona "data structure server" denir. İlişkisel değildir, SQL ve tablo modeli yoktur (A); Pub/Sub ve Stream sunsa da salt bir kuyruk değildir (B); nesne-tablo eşlemesi yapan bir ORM ile hiç ilgisi yoktur (D). Kalıcılık için RDB/AOF seçenekleri vardır ama birincil çalışma yeri bellektir.
 
 # rnedir-2 | Temel
 ## Soru
@@ -192,7 +192,7 @@ Ağ soketi okuma/yazmayı ve protokol ayrıştırmayı; komut mantığı tek thr
 ## Doğru
 D
 ## Açıklama
-`io-threads` ayarı yalnız **ağ katmanını** — soket okuma/yazma ve RESP protokol ayrıştırma — birden çok thread'e dağıtır; böylece çok sayıda bağlantıda I/O darboğazı hafifler. Ancak **komut yürütme**, yani veri yapısına dokunan asıl mantık, tek thread'de kalır (A, B, C yanlış); Lua script'leri ve MULTI/EXEC de aynı tek sırada atomik çalışır. Böylece atomiklik garantisi korunur. 2026'da Valkey 8, I/O ve bazı yardımcı işleri daha ileri asenkron modele taşıyan iyileştirmeler getirdi; yine de komutların mantıksal sıralılığı esas alınmaya devam ediyor.
+`io-threads` ayarı yalnız **ağ katmanını** (soket okuma/yazma ve RESP protokol ayrıştırma) birden çok thread'e dağıtır; böylece çok sayıda bağlantıda I/O darboğazı hafifler. Ancak **komut yürütme**, yani veri yapısına dokunan asıl mantık, tek thread'de kalır (A, B, C yanlış); Lua script'leri ve MULTI/EXEC de aynı tek sırada atomik çalışır. Böylece atomiklik garantisi korunur. 2026'da Valkey 8, I/O ve bazı yardımcı işleri daha ileri asenkron modele taşıyan iyileştirmeler getirdi; yine de komutların mantıksal sıralılığı esas alınmaya devam ediyor.
 
 # rnedir-4 | Orta
 ## Soru
@@ -212,7 +212,7 @@ Bellek taşmasına (OOM) yol açar ama komutun kendisi çok hızlı tamamlanır
 ## Doğru
 B
 ## Açıklama
-`KEYS *` **O(N)**'dir: tüm anahtar uzayını gezer. Redis komutları tek sırada işlediği için tarama sürdükçe **başka hiçbir komut işlenemez** — milyonlarca anahtarda bu, saniyelerce süren bir donma ve zaman aşımı fırtınası demektir. Tek thread olması durumu hafifletmez, tam tersine kötüleştirir (C yanlış); sorun bellek taşması da değildir (D). Doğru yol, imleç (cursor) tabanlı ve bloke etmeyen **`SCAN`** komutudur. Aynı mantık büyük koleksiyonlarda `SMEMBERS`, `HGETALL` ve `FLUSHALL` gibi O(N) işlemler için de geçerlidir.
+`KEYS *` **O(N)**'dir: tüm anahtar uzayını gezer. Redis komutları tek sırada işlediği için tarama sürdükçe **başka hiçbir komut işlenemez**. Milyonlarca anahtarda bu, saniyelerce süren bir donma ve zaman aşımı fırtınası demektir. Tek thread olması durumu hafifletmez, tam tersine kötüleştirir (C yanlış); sorun bellek taşması da değildir (D). Doğru yol, imleç (cursor) tabanlı ve bloke etmeyen **`SCAN`** komutudur. Aynı mantık büyük koleksiyonlarda `SMEMBERS`, `HGETALL` ve `FLUSHALL` gibi O(N) işlemler için de geçerlidir.
 
 # rnedir-5 | İleri
 ## Soru

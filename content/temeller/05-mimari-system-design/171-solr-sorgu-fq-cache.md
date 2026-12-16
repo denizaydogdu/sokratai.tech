@@ -16,8 +16,8 @@ Solr'a aslında iki ayrı şey söylersin. Birincisi ne aradığındır. İkinci
 
 ### Temel kavramlar
 
-- **Belge (document)**: Solr'ın sakladığı tek bir kayıt — bir ürün, bir haber, bir CV. Kütüphane benzetmesinde bir kitap.
-- **Alan (field)**: Belgenin bir parçası — başlık, açıklama, fiyat, kategori. Kitabın adı, yazarı, rafı.
+- **Belge (document)**: Solr'ın sakladığı tek bir kayıt: bir ürün, bir haber, bir CV. Kütüphane benzetmesinde bir kitap.
+- **Alan (field)**: Belgenin bir parçası: başlık, açıklama, fiyat, kategori. Kitabın adı, yazarı, rafı.
 - **Terim (term)**: Metnin parçalanmasıyla çıkan tek tek kelimeler; "kablosuz kulaklık" iki terimdir.
 - **Ters indeks (inverted index)**: Kitabın arkasındaki dizin gibidir. Normalde "belge → içindeki kelimeler" bilinir; ters indeks tersini tutar: "kelime → o kelimenin geçtiği belgeler". Aramanın hızlı olmasının tek sebebi budur; hiçbir belge baştan sona okunmaz.
 - **Sorgu (query)**: Kullanıcının isteğinin, Solr'ın anlayacağı hale gelmiş biçimi.
@@ -49,7 +49,7 @@ Peki "kategori = elektronik" kısıtı neden `fq`'ya gider? İki sebep. Birincis
 </svg>
 ```
 
-Solr'da üç ayrı önbellek vardır; mülakatta en çok karıştırılan yer burasıdır. **filterCache** tek bir `fq`'nun belge kümesini tutar: skorsuz, sırasız bir bit kümesi. **queryResultCache** belirli bir `q` + `fq` + sıralama kombinasyonunun **sıralı kimlik listesini** tutar; yani ancak birebir aynı sorgu tekrar ederse isabet eder. **documentCache** ise belge başına saklanan (stored) alan değerlerini tutar ve sonuç ekranında ham veriyi verir.
+Solr'da üç ayrı önbellek vardır; en çok karıştırılan yer burasıdır. **filterCache** tek bir `fq`'nun belge kümesini tutar: skorsuz, sırasız bir bit kümesi. **queryResultCache** belirli bir `q` + `fq` + sıralama kombinasyonunun **sıralı kimlik listesini** tutar; yani ancak birebir aynı sorgu tekrar ederse isabet eder. **documentCache** ise belge başına saklanan (stored) alan değerlerini tutar ve sonuç ekranında ham veriyi verir.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Solr önbellek türleri: filterCache, queryResultCache, documentCache">
@@ -101,17 +101,17 @@ Son parça `q`'nun nasıl yorumlandığıdır. **eDisMax** bir **sorgu ayrışt�
   <polygon points="406,103 396,99 397,107" fill="#186399"/>
   <line x1="190" y1="93" x2="406" y2="147" stroke="#186399" stroke-width="1.2"/>
   <polygon points="406,147 397,143 396,151" fill="#186399"/>
-  <text x="300" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">qf=baslik^3 aciklama etiket — başlıktaki eşleşme 3 kat değerli</text>
+  <text x="300" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">qf=baslik^3 aciklama etiket (başlıktaki eşleşme 3 kat değerli)</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"`q` ile `fq` farkı nedir?"** Tek kelimeyle geçiştirme: hem skorlama (fq skorlamaz) hem önbellekleme (fq filterCache'lenir) tarafını söyle. Yarım cevap ("fq performans içindir") tuzaktır; `fq` aynı zamanda bir **doğruluk** aracıdır, çünkü skoru korur.
+- **"`q` ile `fq` farkı nedir?"** Fark iki boyutludur: skorlama (fq skorlamaz) ve önbellekleme (fq filterCache'lenir). Yarım açıklama ("fq performans içindir") tuzaktır; `fq` aynı zamanda bir **doğruluk** aracıdır, çünkü skoru korur.
 - **"Kategori filtresini nereye koyarsın, neden?"** `fq`'ya: alakayı bozmasın ve sürekli tekrar ettiği için önbellekten faydalansın.
-- **"filterCache tam olarak neyi saklar?"** "Sorguyu" değil; filtre başına bir bit kümesi saklar. Sorulmadan queryResultCache farkını da ekle: biri tek bir filtre parçasıdır, diğeri tam sonuç sayfasının sıralı kimlik listesidir.
+- **"filterCache tam olarak neyi saklar?"** "Sorguyu" değil; filtre başına bir bit kümesi saklar. queryResultCache ile en sık karıştırılan nokta da budur: biri tek bir filtre parçasıdır, diğeri tam sonuç sayfasının sıralı kimlik listesidir.
 - **"Aramamız zamanla yavaşladı, nereden başlarsın?"** Solr admin panelinden filterCache isabet oranına (hit ratio) ve eviction sayısına bak; yüksek kardinaliteli `fq` ara. Çözüm `{!cache=false}` veya aralık filtresi.
-- **"Üç kısıtı tek `fq`'da mı, ayrı ayrı mı verirsin?"** Ayrı — her biri yeniden kullanılabilir bir bitset olur. Bilerek tek `fq` yazacağın istisna, kısıtların daima birlikte geldiği ve kombinasyonun kendisinin tekrar ettiği durumdur.
+- **"Üç kısıtı tek `fq`'da mı, ayrı ayrı mı verirsin?"** Ayrı, çünkü her biri yeniden kullanılabilir bir bitset olur. Bilerek tek `fq` yazacağın istisna, kısıtların daima birlikte geldiği ve kombinasyonun kendisinin tekrar ettiği durumdur.
 - **"eDisMax ne işe yarar?"** Teknik olmayan kullanıcının sade girdisinden iyi alaka üretmek: çok alanlı arama, `qf` ile alan ağırlığı, `pf`/`bf` ile ek puan.
 
 ### Tek cümlede
@@ -123,7 +123,7 @@ Son parça `q`'nun nasıl yorumlandığıdır. **eDisMax** bir **sorgu ayrışt�
 "Kategori = elektronik" kısıtı `q` yerine `fq` ile verilmelidir. Neden?
 ## A
 `fq` skorlamaya hiç girmez, yalnız evet/hayır eler; sonucu filterCache'te bitset olarak saklanır ve sonraki sorgularda yeniden kullanılır
-🤖 Doğru: filtre skoru bozmamalı ve tekrar ettiği için önbelleklenmeli — tam olarak `fq`'nun işi.
+🤖 Doğru: filtre skoru bozmamalı ve tekrar ettiği için önbelleklenmeli; bu tam olarak `fq`'nun işi.
 ## B
 Aradaki tek fark sözdizimidir; Solr `fq`'yu iç planda `q`'ya ekleyip ikisini tek bir birleşik sorgu olarak yürütür
 🤖 Fark sözdizimi değil; skorlama ve önbellekleme davranışı temelden farklıdır, iki parça ayrı yürütülür.
@@ -136,7 +136,7 @@ Aradaki tek fark sözdizimidir; Solr `fq`'yu iç planda `q`'ya ekleyip ikisini t
 ## Doğru
 A
 ## Açıklama
-Kategori gibi bir kısıt bir **filtredir**: belgenin geçip geçmeyeceğine dair evet/hayır kararıdır ve **alaka skorunu etkilememelidir** (bir ürünün "elektronik" olması, sorguya ne kadar uyduğunu değiştirmez). `fq` tam bunu yapar: **skorlamaz**. Ayrıca her `fq` **filterCache**'de bir bitset olarak saklanır; `fq=kategori:elektronik` binlerce sorguda tekrar ettiği için **bir kez** hesaplanıp hep önbellekten okunur — büyük performans kazancı. Aynı kısıtı `q`'ya koymak hem skoru kirletir hem önbellek avantajını kaybettirir. (B) Fark sözdizimsel değil işlevseldir; `fq` `q`'ya eklenmez, ayrı bir belge kümesi olarak hesaplanıp kesişime girer. (C) En cezbedici şık budur ama `fq`'nun skora "düşük ağırlıklı" bir katkısı yoktur; katkısı sıfırdır — skor istiyorsan `bq`/`boost` kullanılır. (D) `fq` sıralamayı hiç belirlemez.
+Kategori gibi bir kısıt bir **filtredir**: belgenin geçip geçmeyeceğine dair evet/hayır kararıdır ve **alaka skorunu etkilememelidir** (bir ürünün "elektronik" olması, sorguya ne kadar uyduğunu değiştirmez). `fq` tam bunu yapar: **skorlamaz**. Ayrıca her `fq` **filterCache**'de bir bitset olarak saklanır; `fq=kategori:elektronik` binlerce sorguda tekrar ettiği için **bir kez** hesaplanıp hep önbellekten okunur. Bu büyük bir performans kazancıdır. Aynı kısıtı `q`'ya koymak hem skoru kirletir hem önbellek avantajını kaybettirir. (B) Fark sözdizimsel değil işlevseldir; `fq` `q`'ya eklenmez, ayrı bir belge kümesi olarak hesaplanıp kesişime girer. (C) En cezbedici şık budur ama `fq`'nun skora "düşük ağırlıklı" bir katkısı yoktur; katkısı sıfırdır. Skor istiyorsan `bq`/`boost` kullanılır. (D) `fq` sıralamayı hiç belirlemez.
 
 # fq-2 | İleri
 ## Soru
@@ -156,7 +156,7 @@ Her belge için `q`'dan gelen alaka skorunu, aynı sorgu tekrarlandığında sı
 ## Doğru
 C
 ## Açıklama
-**filterCache**, her benzersiz `fq` için o filtreyi **hangi belgelerin geçtiğini** bir **bit kümesi** (DocSet/bitset — her belge için 1 bit: geçti/geçmedi) olarak saklar. Bir sonraki sorgu aynı `fq`'yu kullanınca filtre yeniden **hesaplanmaz**; hazır bitset okunur ve `q` sonucuyla kesişim (intersection) alınır — çok hızlı. Bu yüzden tekrar eden, düşük-kardinaliteli filtreler (kategori, durum, stok) filterCache'ten muazzam fayda sağlar. (A) Ham stored alan değerleri **documentCache**'te tutulur. (B) Terim sözlüğü ve belge frekansları ters indeksin kendi yapılarıdır; onlar bir Solr önbelleği değil, indeks dosyalarıdır. (D) Skor kavramı `fq` için hiç yoktur; sıralı sonuç listesini saklayan önbellek ise queryResultCache'tir. Önbellek boyutu ve isabet oranı (hit ratio) Solr admin panelinden izlenir.
+**filterCache**, her benzersiz `fq` için o filtreyi **hangi belgelerin geçtiğini** bir **bit kümesi** (DocSet/bitset: her belge için 1 bit, geçti/geçmedi) olarak saklar. Bir sonraki sorgu aynı `fq`'yu kullanınca filtre yeniden **hesaplanmaz**; hazır bitset okunur ve `q` sonucuyla kesişim (intersection) alınır. Bu çok hızlıdır. Bu yüzden tekrar eden, düşük-kardinaliteli filtreler (kategori, durum, stok) filterCache'ten muazzam fayda sağlar. (A) Ham stored alan değerleri **documentCache**'te tutulur. (B) Terim sözlüğü ve belge frekansları ters indeksin kendi yapılarıdır; onlar bir Solr önbelleği değil, indeks dosyalarıdır. (D) Skor kavramı `fq` için hiç yoktur; sıralı sonuç listesini saklayan önbellek ise queryResultCache'tir. Önbellek boyutu ve isabet oranı (hit ratio) Solr admin panelinden izlenir.
 
 # fq-3 | Uzman
 ## Soru
@@ -176,7 +176,7 @@ Neredeyse her fiyat benzersiz (yüksek kardinalite) olduğundan her sorgu yeni b
 ## Doğru
 D
 ## Açıklama
-filterCache her **benzersiz** `fq` değeri için ayrı bir giriş tutar. `fiyat:499.99` gibi neredeyse **benzersiz** (high-cardinality) değerler filtre olunca her sorgu **yeni** bir önbellek girişi yaratır; önbellek hızla dolar, en faydalı (kategori/durum gibi tekrar eden) girişler **atılır** (eviction) ve isabet oranı çöker — buna **cache pollution / önbellek kirlenmesi** denir. (A) `fq` sayısal değer alır, tip sorunu yoktur. (B) Alan indekssiz olsaydı filtre hiç çalışmaz, "zamanla yavaşlama" değil baştan hata görülürdü. (C) `fq` genel olarak yavaş değildir; bitset kesişimi en ucuz adımlardan biridir. Çözümler: bu filtreyi `{!cache=false}` ile önbelleksiz çalıştırmak (bir kerelik hesap, önbelleği kirletmez) ya da **aralık** (range) filtresine dönüştürmek (`fq=fiyat:[* TO 500]`) — böylece az sayıda, tekrar eden kova (bucket) girişi oluşur.
+filterCache her **benzersiz** `fq` değeri için ayrı bir giriş tutar. `fiyat:499.99` gibi neredeyse **benzersiz** (high-cardinality) değerler filtre olunca her sorgu **yeni** bir önbellek girişi yaratır; önbellek hızla dolar, en faydalı (kategori/durum gibi tekrar eden) girişler **atılır** (eviction) ve isabet oranı çöker. Buna **cache pollution / önbellek kirlenmesi** denir. (A) `fq` sayısal değer alır, tip sorunu yoktur. (B) Alan indekssiz olsaydı filtre hiç çalışmaz, "zamanla yavaşlama" değil baştan hata görülürdü. (C) `fq` genel olarak yavaş değildir; bitset kesişimi en ucuz adımlardan biridir. Çözümler: bu filtreyi `{!cache=false}` ile önbelleksiz çalıştırmak (bir kerelik hesap, önbelleği kirletmez) ya da **aralık** (range) filtresine dönüştürmek (`fq=fiyat:[* TO 500]`). Böylece az sayıda, tekrar eden kova (bucket) girişi oluşur.
 
 # fq-4 | İleri
 ## Soru
@@ -196,7 +196,7 @@ Gelen belgelerden alan tiplerini tahmin edip schemaless modda şemaya yeni alanl
 ## Doğru
 B
 ## Açıklama
-**DisMax** (Maximum Disjunction) ve gelişmişi **eDisMax**, son-kullanıcı arama kutusu için tasarlanmış sorgu ayrıştırıcılarıdır. Kullanıcının sade girdisini (`kablosuz kulaklık`) **birden çok alanda** arar ve her alana **ağırlık** verir: `qf=baslik^3 aciklama` (başlıktaki eşleşme 3 kat değerli). eDisMax ek olarak **`pf`** (phrase boost — kelimeler yan yana geçince ekstra puan), **`bf`/`boost`** (fonksiyon tabanlı boost — ör. yeniliğe/popülerliğe göre), operatör güvenliği ve kısmi hata toleransı sunar. Amaç: teknik olmayan kullanıcı girdisinden **iyi alaka** üretmek. (A) SQL'e çevirmez — Parallel SQL bambaşka bir bileşendir. (C) İndeksleme ve analiz zinciri, belge yazılırken çalışır; eDisMax sorgu zamanındadır. (D) Alan tipi tahmini schemaless modun işidir. eDisMax yalnız sorguyu yorumlar ve skorlar.
+**DisMax** (Maximum Disjunction) ve gelişmişi **eDisMax**, son-kullanıcı arama kutusu için tasarlanmış sorgu ayrıştırıcılarıdır. Kullanıcının sade girdisini (`kablosuz kulaklık`) **birden çok alanda** arar ve her alana **ağırlık** verir: `qf=baslik^3 aciklama` (başlıktaki eşleşme 3 kat değerli). eDisMax ek olarak **`pf`** (phrase boost: kelimeler yan yana geçince ekstra puan), **`bf`/`boost`** (fonksiyon tabanlı boost, ör. yeniliğe/popülerliğe göre), operatör güvenliği ve kısmi hata toleransı sunar. Amaç: teknik olmayan kullanıcı girdisinden **iyi alaka** üretmek. (A) SQL'e çevirmez; Parallel SQL bambaşka bir bileşendir. (C) İndeksleme ve analiz zinciri, belge yazılırken çalışır; eDisMax sorgu zamanındadır. (D) Alan tipi tahmini schemaless modun işidir. eDisMax yalnız sorguyu yorumlar ve skorlar.
 
 # fq-5 | İleri
 ## Soru
@@ -216,7 +216,7 @@ filterCache yalnız SolrCloud'da bulunur; tek-node kurulumda filtreler queryResu
 ## Doğru
 A
 ## Açıklama
-**filterCache** granüler ve yeniden-kullanılabilirdir: **tek bir `fq`**'nun sonucunu (hangi belgeler geçti — skorsuz, sırasız bir **bitset**) saklar; farklı `q`'larla tekrar tekrar kesişimde kullanılır. **queryResultCache** ise **daha bütünseldir**: **belirli bir `q` + `fq` + sort** kombinasyonunun **sıralı sonuç kimlik listesini** (ilk N belgenin id'leri) saklar — yalnız birebir aynı sorgu tekrarında isabet eder. Yani filterCache "filtre parçalarını", queryResultCache "tam sonuç sayfasını" önbellekler. (B) Aynı şey değildirler, biri diğerinin yeni adı da değildir. (C) Stored alan değerlerini **documentCache** tutar; `fq` skorlanmadığı için filterCache'te skor yoktur. (D) filterCache tek-node kurulumda da çalışır, SolrCloud'a özel değildir.
+**filterCache** granüler ve yeniden-kullanılabilirdir: **tek bir `fq`**'nun sonucunu (hangi belgeler geçti: skorsuz, sırasız bir **bitset**) saklar; farklı `q`'larla tekrar tekrar kesişimde kullanılır. **queryResultCache** ise **daha bütünseldir**: **belirli bir `q` + `fq` + sort** kombinasyonunun **sıralı sonuç kimlik listesini** (ilk N belgenin id'leri) saklar; yalnız birebir aynı sorgu tekrarında isabet eder. Yani filterCache "filtre parçalarını", queryResultCache "tam sonuç sayfasını" önbellekler. (B) Aynı şey değildirler, biri diğerinin yeni adı da değildir. (C) Stored alan değerlerini **documentCache** tutar; `fq` skorlanmadığı için filterCache'te skor yoktur. (D) filterCache tek-node kurulumda da çalışır, SolrCloud'a özel değildir.
 
 # fq-6 | İleri
 ## Soru

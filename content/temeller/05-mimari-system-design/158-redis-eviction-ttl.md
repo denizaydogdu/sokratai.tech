@@ -21,9 +21,9 @@ Cevap, senin verdiğin iki karara bağlıdır. Birincisi **TTL**: bir anahtar ne
 ### Temel kavramlar
 
 - **`maxmemory`**: Redis'in kullanabileceği bellek tavanı. 0 verilirse sınırsızdır.
-- **`maxmemory-policy`**: tavana çarpınca ne yapılacağı — asıl karar budur.
-- **LRU (Least Recently Used)**: "en son ne zaman kullanıldı?" — en uzun süredir dokunulmayanı at.
-- **LFU (Least Frequently Used)**: "ne sıklıkla kullanılıyor?" — en az kullanılanı at.
+- **`maxmemory-policy`**: tavana çarpınca ne yapılacağı. Asıl karar budur.
+- **LRU (Least Recently Used)**: "en son ne zaman kullanıldı?" sorusuna bakar: en uzun süredir dokunulmayanı at.
+- **LFU (Least Frequently Used)**: "ne sıklıkla kullanılıyor?" sorusuna bakar: en az kullanılanı at.
 - **volatile**: "TTL'i olan" (uçucu) anahtar demektir. **allkeys**: bütün anahtarlar.
 - **Cache kirlenmesi (pollution)**: tek seferlik bir taramanın gerçek sıcak anahtarları önbellekten attırması.
 
@@ -31,10 +31,10 @@ Cevap, senin verdiğin iki karara bağlıdır. Birincisi **TTL**: bir anahtar ne
 
 **Politikalar** (`maxmemory-policy`):
 
-- **`noeviction`** — **varsayılan politikadır.** Hiçbir anahtar atılmaz. Bellek gerektiren **yazma** komutları `OOM command not allowed when used memory > 'maxmemory'` hatasıyla reddedilir. Buna karşılık **okumalar çalışmaya devam eder.** Süreç çökmez ve Redis kendi başına diske taşıma (swap) yapmaz. Bu, Redis'i birincil veri deposu olarak kullananın isteyeceği güvenli varsayılandır. Ama Redis'i **önbellek** olarak kullanıyorsan yanlış politikadır; yazmaların durur.
-- **`allkeys-lru` / `allkeys-lfu`** — **tüm** anahtarlar aday; LRU ya da LFU kuralıyla biri atılır. Önbellek için tipik seçim.
-- **`volatile-lru` / `volatile-lfu` / `volatile-ttl` / `volatile-random`** — yalnız **TTL'i olan** anahtarlar aday; TTL'siz anahtara dokunulmaz. Tuzak: anahtarların çoğuna TTL vermezsen atacak aday kalmaz ve yazmalar yine OOM verir.
-- **`allkeys-random`** — rastgele atar; ucuz ama kördür.
+- **`noeviction`**: **varsayılan politikadır.** Hiçbir anahtar atılmaz. Bellek gerektiren **yazma** komutları `OOM command not allowed when used memory > 'maxmemory'` hatasıyla reddedilir. Buna karşılık **okumalar çalışmaya devam eder.** Süreç çökmez ve Redis kendi başına diske taşıma (swap) yapmaz. Bu, Redis'i birincil veri deposu olarak kullananın isteyeceği güvenli varsayılandır. Ama Redis'i **önbellek** olarak kullanıyorsan yanlış politikadır; yazmaların durur.
+- **`allkeys-lru` / `allkeys-lfu`**: **tüm** anahtarlar aday; LRU ya da LFU kuralıyla biri atılır. Önbellek için tipik seçim.
+- **`volatile-lru` / `volatile-lfu` / `volatile-ttl` / `volatile-random`**: yalnız **TTL'i olan** anahtarlar aday; TTL'siz anahtara dokunulmaz. Tuzak: anahtarların çoğuna TTL vermezsen atacak aday kalmaz ve yazmalar yine OOM verir.
+- **`allkeys-random`**: rastgele atar; ucuz ama kördür.
 
 Politika adındaki önek **aday havuzunu** (`allkeys` mi `volatile` mi), son ek ise **seçim kuralını** (`lru`/`lfu`/`ttl`/`random`) belirler.
 
@@ -63,7 +63,7 @@ Politika adındaki önek **aday havuzunu** (`allkeys` mi `volatile` mi), son ek 
 
 **LRU mu LFU mu?** İkisi farklı soru sorar. LRU "en son ne zaman kullanıldı?" diye sorar (recency). LFU "ne sıklıkla kullanılıyor?" diye sorar (frequency).
 
-Fark, tek seferlik büyük bir taramada ortaya çıkar. Gece çalışan bir rapor işi milyonlarca anahtara birer kez dokunsun. LRU'ya göre bu anahtarlar "en taze" olur ve gerçek sıcak anahtarları attırır; buna **önbellek kirlenmesi** denir. LFU ise erişim sayısını izler — yaklaşık bir sayaçla; `lfu-log-factor` ve `lfu-decay-time` ile ayarlanır. Bu yüzden bir kez dokunulan anahtarı düşük frekanslı görür ve nadiren ama **düzenli** okunan sıcak anahtarı korur.
+Fark, tek seferlik büyük bir taramada ortaya çıkar. Gece çalışan bir rapor işi milyonlarca anahtara birer kez dokunsun. LRU'ya göre bu anahtarlar "en taze" olur ve gerçek sıcak anahtarları attırır; buna **önbellek kirlenmesi** denir. LFU ise erişim sayısını yaklaşık bir sayaçla izler; sayaç `lfu-log-factor` ve `lfu-decay-time` ile ayarlanır. Bu yüzden bir kez dokunulan anahtarı düşük frekanslı görür ve nadiren ama **düzenli** okunan sıcak anahtarı korur.
 
 Özetle: erişim frekansı çarpık (skewed) olan yüklerde LFU, düzgün recency yüklerinde LRU uygundur. LFU'nun ne yazma hızıyla ne de TTL ile ilgisi vardır; yalnız bir tahliye seçim kuralıdır.
 
@@ -89,11 +89,11 @@ Fark, tek seferlik büyük bir taramada ortaya çıkar. Gece çalışan bir rapo
 
 **Yaklaşık LRU.** Redis **tam** LRU uygulamaz. Tam LRU, her erişimde güncellenen tam sıralı bir yapı tutmayı gerektirir; yani tüm anahtarlar için bir bağlı liste. Milyonlarca anahtarda bunun bellek ve CPU maliyeti ciddidir.
 
-Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`maxmemory-samples`** kadar anahtar seçer (varsayılan 5) ve aralarından kuralına en uygun olanı atar. Sayıyı artırmak — örneğin 10 yapmak — sonucu tam LRU'ya yaklaştırır ama CPU kullanımını artırır. Bu **rastgele atmak değildir**: seçimini kullanım bilgisine göre yapar, yalnızca tüm evreni değil bir örneği görür. Aynı örnekleme LFU için de geçerlidir ve tekil node'da da Cluster'da da böyle çalışır. "Mükemmel değil ama pratikte yeterince iyi ve çok ucuz" tasarım tercihidir.
+Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`maxmemory-samples`** kadar anahtar seçer (varsayılan 5) ve aralarından kuralına en uygun olanı atar. Sayıyı artırmak (örneğin 10 yapmak) sonucu tam LRU'ya yaklaştırır ama CPU kullanımını artırır. Bu **rastgele atmak değildir**: seçimini kullanım bilgisine göre yapar, yalnızca tüm evreni değil bir örneği görür. Aynı örnekleme LFU için de geçerlidir ve tekil node'da da Cluster'da da böyle çalışır. "Mükemmel değil ama pratikte yeterince iyi ve çok ucuz" tasarım tercihidir.
 
 **TTL süre dolumu iki yolla yürür:**
 
-- **Pasif (lazy)**: anahtara erişildiğinde süresi dolmuşsa o an silinir. Tek başına yetmez — hiç erişilmeyen anahtar bellekte durmaya devam eder.
+- **Pasif (lazy)**: anahtara erişildiğinde süresi dolmuşsa o an silinir. Tek başına yetmez, çünkü hiç erişilmeyen anahtar bellekte durmaya devam eder.
 - **Aktif**: arka planda periyodik olarak TTL'li anahtarlardan rastgele örnek alınır, süresi dolmuş olanlar temizlenir; örnekte dolmuşların oranı yüksekse tur tekrarlanır.
 
 İkisi de yalnız **TTL verilmiş** anahtarlar için çalışır. Bu yüzden TTL vermeden önbellek anahtarı yazmanın klasik sonucu **anahtar sızıntısıdır**: eski anahtarlar birikir ve bellek dolar. Politika `noeviction` ise yazmalar OOM hatasıyla durur. `allkeys-lru` ya da `allkeys-lfu` ise sürekli tahliye baskısı ve gecikmede dalgalanma yaşanır.
@@ -124,7 +124,9 @@ Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`
 
 Önbellek olarak Redis'in tipik reçetesi: bir `maxmemory` tavanı koy, `allkeys-lru` ya da `allkeys-lfu` seç ve her anahtara mantıklı bir TTL ver.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Bellek tahliyesi ve TTL konusunda sık gelen sorular ve ayırt edici cevapları:
 
 - "Bellek dolunca ne olur?" → `maxmemory-policy`'ye bağlıdır; varsayılan `noeviction` yazmayı reddeder, okuma sürer.
 - "`allkeys-lru` ile `volatile-lru` farkı?" → aday havuzu: tüm anahtarlar mı, yalnız TTL'liler mi.
@@ -155,7 +157,7 @@ Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`
 ## Doğru
 A
 ## Açıklama
-`maxmemory` bir bellek tavanı koyar; **`maxmemory-policy`** ise tavana ulaşılınca ne olacağını belirler: `noeviction` (yazmalar hata döner), `allkeys-lru/lfu`, `volatile-*` vb. `appendonly` (B) AOF kalıcılığını, `timeout` (C) boşta bağlantı süresini, `databases` (D) mantıksal veritabanı sayısını ayarlar — hiçbiri tahliye kararını yönetmez. Önbellek kullanımında bu ikili (`maxmemory` + `maxmemory-policy`) mutlaka bilinçli ayarlanmalıdır; aksi hâlde varsayılan `noeviction` ile bellek dolunca yazmalar reddedilir.
+`maxmemory` bir bellek tavanı koyar; **`maxmemory-policy`** ise tavana ulaşılınca ne olacağını belirler: `noeviction` (yazmalar hata döner), `allkeys-lru/lfu`, `volatile-*` vb. `appendonly` (B) AOF kalıcılığını, `timeout` (C) boşta bağlantı süresini, `databases` (D) mantıksal veritabanı sayısını ayarlar; hiçbiri tahliye kararını yönetmez. Önbellek kullanımında bu ikili (`maxmemory` + `maxmemory-policy`) mutlaka bilinçli ayarlanmalıdır; aksi hâlde varsayılan `noeviction` ile bellek dolunca yazmalar reddedilir.
 
 # revict-2 | Temel
 ## Soru
@@ -175,7 +177,7 @@ Veriyi diske taşıyıp (swap) bellekte yer açar ve yazmaya devam eder
 ## Doğru
 B
 ## Açıklama
-**`noeviction`** politikası hiçbir anahtar atmaz. Bellek dolunca bellek gerektiren **yazma** komutları `OOM command not allowed when used memory > 'maxmemory'` hatasıyla reddedilir; **okuma** ve bellek gerektirmeyen komutlar çalışmaya devam eder. Süreç çökmez (C), otomatik disk swap yapmaz (D), anahtar silmez (A — o `allkeys-lru` olurdu). Bu, Redis'i **birincil veri deposu** olarak kullananların istediği güvenli varsayılandır; ama Redis'i **önbellek** olarak kullanıyorsan bu politika yanlıştır — yazmaların durur, `allkeys-lru`/`allkeys-lfu` seçmelisin.
+**`noeviction`** politikası hiçbir anahtar atmaz. Bellek dolunca bellek gerektiren **yazma** komutları `OOM command not allowed when used memory > 'maxmemory'` hatasıyla reddedilir; **okuma** ve bellek gerektirmeyen komutlar çalışmaya devam eder. Süreç çökmez (C), otomatik disk swap yapmaz (D), anahtar silmez (A: o `allkeys-lru` olurdu). Bu, Redis'i **birincil veri deposu** olarak kullananların istediği güvenli varsayılandır; ama Redis'i **önbellek** olarak kullanıyorsan bu politika yanlıştır: yazmaların durur, `allkeys-lru`/`allkeys-lfu` seçmelisin.
 
 # revict-3 | Orta
 ## Soru
@@ -215,7 +217,7 @@ Tek seferlik büyük taramaların sıcak anahtarları süpürmesini istemediğin
 ## Doğru
 D
 ## Açıklama
-**LRU** yalnız "en son ne zaman erişildi" (recency) sorusunu sorar; bu yüzden tek seferlik büyük bir **tarama**, yeni ama değersiz anahtarları "en taze" yapıp gerçek sıcak anahtarları attırabilir — buna **cache kirlenmesi (pollution)** denir. **LFU** ise "ne sıklıkla erişildi" (frequency) sayar (yaklaşık bir sayaçla; `lfu-log-factor`/`lfu-decay-time` ile ayarlanır) ve nadiren ama **düzenli** kullanılan sıcak anahtarları, bir kez taranan anahtarlara tercih eder. LFU yazma hızıyla (B) veya TTL ile (C) ilgili değildir ve LRU her koşulda üstün değildir (A). Genel öneri: erişim frekansı çarpık (skewed) yüklerde LFU, düzgün recency yüklerinde LRU.
+**LRU** yalnız "en son ne zaman erişildi" (recency) sorusunu sorar; bu yüzden tek seferlik büyük bir **tarama**, yeni ama değersiz anahtarları "en taze" yapıp gerçek sıcak anahtarları attırabilir. Buna **önbellek kirlenmesi (cache pollution)** denir. **LFU** ise "ne sıklıkla erişildi" (frequency) sayar (yaklaşık bir sayaçla; `lfu-log-factor`/`lfu-decay-time` ile ayarlanır) ve nadiren ama **düzenli** kullanılan sıcak anahtarları, bir kez taranan anahtarlara tercih eder. LFU yazma hızıyla (B) veya TTL ile (C) ilgili değildir ve LRU her koşulda üstün değildir (A). Genel öneri: erişim frekansı çarpık (skewed) yüklerde LFU, düzgün recency yüklerinde LRU.
 
 # revict-5 | İleri
 ## Soru
@@ -235,7 +237,7 @@ Yaklaşık LRU yalnız Redis Cluster modunda çalışır; tekil node'da tam LRU 
 ## Doğru
 A
 ## Açıklama
-Tam LRU, her erişimde güncellenen **tam sıralı bir yapı** (ör. tüm anahtarlar için bağlı liste) tutmayı gerektirir; bu, milyonlarca anahtarda ciddi bellek ve CPU maliyetidir. Redis bunun yerine **örnekleme (sampling)** yapar: tahliye anında rastgele **`maxmemory-samples`** (varsayılan 5) anahtar alır ve aralarından en uzun süredir dokunulmayanı atar. Sayıyı artırmak (ör. 10) tam LRU'ya yaklaştırır ama CPU'yu artırır. Bu rastgele atma değildir (C) — kullanım bilgisiyle seçer; Cluster'a özel de değildir (D), tekil node'da da böyle çalışır. Aynı örnekleme LFU için de geçerlidir.
+Tam LRU, her erişimde güncellenen **tam sıralı bir yapı** (ör. tüm anahtarlar için bağlı liste) tutmayı gerektirir; bu, milyonlarca anahtarda ciddi bellek ve CPU maliyetidir. Redis bunun yerine **örnekleme (sampling)** yapar: tahliye anında rastgele **`maxmemory-samples`** (varsayılan 5) anahtar alır ve aralarından en uzun süredir dokunulmayanı atar. Sayıyı artırmak (ör. 10) tam LRU'ya yaklaştırır ama CPU'yu artırır. Bu rastgele atma değildir (C), kullanım bilgisiyle seçer; Cluster'a özel de değildir (D), tekil node'da da böyle çalışır. Aynı örnekleme LFU için de geçerlidir.
 
 # revict-6 | İleri
 ## Soru
@@ -255,4 +257,4 @@ Redis TTL'siz yazmayı reddeder; her önbellek anahtarına TTL vermek zorunludur
 ## Doğru
 B
 ## Açıklama
-Redis'te bir anahtara **açıkça TTL verilmezse kalıcıdır** ve kendiliğinden silinmez (A, D yanlış). Önbellek olarak kullanırken TTL vermeyi unutmak **anahtar sızıntısına** yol açar: eski ve kullanılmayan anahtarlar birikir, bellek dolar. Politika `noeviction` ise yazmalar OOM hatasıyla durur; `allkeys-lru/lfu` ise sürekli tahliye baskısı ve gecikme dalgalanması olur. Süre dolumu iki mekanizmayla yürür — **pasif** (anahtara erişildiğinde dolmuşsa silinir) ve **aktif** (arka planda periyodik TTL örneklemesi) — ama ikisi de yalnız TTL **verilmiş** anahtarlar için çalışır. Kural: her önbellek anahtarına mantıklı bir TTL ata.
+Redis'te bir anahtara **açıkça TTL verilmezse kalıcıdır** ve kendiliğinden silinmez (A, D yanlış). Önbellek olarak kullanırken TTL vermeyi unutmak **anahtar sızıntısına** yol açar: eski ve kullanılmayan anahtarlar birikir, bellek dolar. Politika `noeviction` ise yazmalar OOM hatasıyla durur; `allkeys-lru/lfu` ise sürekli tahliye baskısı ve gecikme dalgalanması olur. Süre dolumu iki mekanizmayla yürür: **pasif** (anahtara erişildiğinde dolmuşsa silinir) ve **aktif** (arka planda periyodik TTL örneklemesi). Ama ikisi de yalnız TTL **verilmiş** anahtarlar için çalışır. Kural: her önbellek anahtarına mantıklı bir TTL ata.

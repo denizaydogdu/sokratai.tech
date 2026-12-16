@@ -115,19 +115,19 @@ Cluster'ın anahtar yerleşimi ise belirlenimcidir. Her anahtar `CRC16(key) mod 
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-(1) "Kopyadan okumanın riski nedir?" — Gecikme yüzünden bayat okuma. `MOVED` ile ilgisi yoktur; o bir Cluster yönlendirmesidir.
+(1) "Kopyadan okumanın riski nedir?" → Gecikme yüzünden bayat okuma. `MOVED` ile ilgisi yoktur; o bir Cluster yönlendirmesidir.
 
-(2) "Yeter sayı (quorum) ne işe yarar?" — Nöbet devri kararı için gereken en az Sentinel mutabakatıdır. Yuva dağıtımı (Cluster) veya `appendfsync` (fsync sıklığı) ile karıştırılmamalıdır.
+(2) "Yeter sayı (quorum) ne işe yarar?" → Nöbet devri kararı için gereken en az Sentinel mutabakatıdır. Yuva dağıtımı (Cluster) veya `appendfsync` (fsync sıklığı) ile karıştırılmamalıdır.
 
-(3) "Anahtar hangi düğüme gider?" — `CRC16(key) mod 16384` hesabıyla belirlenen düğüme.
+(3) "Anahtar hangi düğüme gider?" → `CRC16(key) mod 16384` hesabıyla belirlenen düğüme.
 
-(4) "`MGET` neden `CROSSSLOT` verdi?" — Anahtarlar farklı yuvalardadır; çözüm özet etiketi kullanmaktır.
+(4) "`MGET` neden `CROSSSLOT` verdi?" → Anahtarlar farklı yuvalardadır; çözüm özet etiketi kullanmaktır.
 
-(5) "MOVED mı ASK mı?" — MOVED kalıcı harita güncellemesidir; ASK taşıma sırasında tek istek için verilen geçici yönlendirmedir.
+(5) "MOVED mı ASK mı?" → MOVED kalıcı harita güncellemesidir; ASK taşıma sırasında tek istek için verilen geçici yönlendirmedir.
 
-(6) Klasik tuzak: "`OK` aldım, yazım güvende mi?" — Eşzamansız kopyalamada hayır.
+(6) Klasik tuzak: "`OK` aldım, yazım güvende mi?" → Eşzamansız kopyalamada hayır.
 
 ### Tek cümlede
 
@@ -251,4 +251,4 @@ Yazı `MOVED` yanıtı üzerinden yönlendirilen yeni node'da bulunur ve okunabi
 ## Doğru
 B
 ## Açıklama
-Bu klasik tuzağın özü: replikasyon **asenkron** olduğundan master, yazıyı replikaya **kopyalamadan** istemciye `OK` dönebilir. Master bu aralıkta çöker ve Sentinel bir replikayı terfi ettirirse, terfi eden replikada o yazı **yoktur** — yani **onay almış yazı kaybolur** (B). Dahası, eski master geri geldiğinde genellikle yeni master'ın **replikası** olur ve kendindeki fazladan yazıyı **üzerine yazılarak kaybeder** (C yanlış). `OK` almak dayanıklılık garantisi değildir (A yanlış); `MOVED` (D) yalnız slot konumunu bildirir. Risk, `WAIT numreplicas timeout` ile azaltılabilir (yazının belirli sayıda replikaya ulaşmasını beklemek) ama bu bile tam ACID dayanıklılığı sağlamaz.
+Bu klasik tuzağın özü: replikasyon **asenkron** olduğundan master, yazıyı replikaya **kopyalamadan** istemciye `OK` dönebilir. Master bu aralıkta çöker ve Sentinel bir replikayı terfi ettirirse, terfi eden replikada o yazı **yoktur**. Yani **onay almış yazı kaybolur** (B). Dahası, eski master geri geldiğinde genellikle yeni master'ın **replikası** olur ve kendindeki fazladan yazıyı **üzerine yazılarak kaybeder** (C yanlış). `OK` almak dayanıklılık garantisi değildir (A yanlış); `MOVED` (D) yalnız slot konumunu bildirir. Risk, `WAIT numreplicas timeout` ile azaltılabilir (yazının belirli sayıda replikaya ulaşmasını beklemek) ama bu bile tam ACID dayanıklılığı sağlamaz.

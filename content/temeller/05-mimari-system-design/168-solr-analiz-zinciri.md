@@ -14,7 +14,7 @@ Elinde on bin sayfalık bir yemek kitabı olduğunu düşün. "zeytinyağı" ge�
 
 Dört kelimeyi bilmen yeter:
 
-- **Belge** (document): aranabilir tek bir kayıt — bir haber yazısı, bir ürün sayfası, bir CV.
+- **Belge** (document): aranabilir tek bir kayıt: bir haber yazısı, bir ürün sayfası, bir CV.
 - **Terim** (term): indekste saklanan en küçük aranabilir parça; çoğunlukla bir kelime.
 - **İndeks** (index): "hangi terim hangi belgelerde geçiyor" listesi, yani kitabın sonundaki dizin.
 - **Sorgu** (query): kullanıcının arama kutusuna yazdığı metin.
@@ -31,7 +31,7 @@ Zincirin üç tür halkası vardır ve her biri farklı bir şeye dokunur:
 2. **Tokenizer** (belirteçleyici): akışı **token**'lara, yani parçalara böler. Bunu yaparken boşluk ve noktalama sınırlarını kullanır. Bir zincirde **tam olarak bir** tokenizer bulunur; doğrama kararını tek bir bileşen verir.
 3. **Token filter** (token süzgeci): artık elde kelimeler vardır; her token'ı tek tek dönüştürür ya da atar. Küçük harfe indirme (lowercase), durak kelime (stopword) atma, kök bulma (stemming), eşanlamlı (synonym) ekleme burada olur.
 
-İkinci ayrım zamanla ilgilidir: aynı zincir hem belge indekslenirken (**index-time**) hem sorgu geldiğinde (**query-time**) çalışır. Solr şemasında bu iki taraf ayrı ayrı tanımlanabilir — ve hataların çoğu tam buradan doğar.
+İkinci ayrım zamanla ilgilidir: aynı zincir hem belge indekslenirken (**index-time**) hem sorgu geldiğinde (**query-time**) çalışır. Solr şemasında bu iki taraf ayrı ayrı tanımlanabilir. Hataların çoğu tam buradan doğar.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Analiz zinciri: char filter, tokenizer, token filter">
@@ -137,14 +137,14 @@ Eşanlamlı (synonym) genişletmesi hangi tarafta yapılmalı? **İndeksleme an�
 
 İki tuzağı vardır. (1) İndeks ve sorgu tarafında tutarsız uygulanırsa yine eşleşme kaçar. (2) Bazı ifadeler tümüyle durak kelimelerden oluşur ("to be or not to be") ve hepsini silmek ifadeyi yok eder. Ayrıca modern skorlama (BM25) sık geçen terimleri zaten düşük ağırlıklandırır; bu yüzden durak kelime atmak birçok senaryoda gereksizdir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Analiz zincirindeki bileşenlerin sırası nedir, neden bu sıra?" — Sırayı ezberden saymak yetmez. Bağımlılığı da söyle: token yoksa token filter çalışamaz. Bir zincirde **tek** tokenizer olduğunu da ekle.
-- "Belgeler bulunmuyor ama indekste duruyorlar, nereye bakarsın?" — beklenen ilk cevap: index-time ve query-time analizini karşılaştırmak (Solr'ın Analysis ekranı). Klasik tuzak: cevabı sorgu sözdiziminde aramak.
-- "Türkçe alanda `İSTANBUL` neden `istanbul` ile eşleşmiyor?" — i/İ tuzağı. Tuzak, "Solr hata verir" ya da "kelime silinir" demek; gerçekte sessizce yanlış terim üretilir.
-- "Autocomplete'i nasıl kurarsın?" — edge n-gram'ı index tarafında üret, query tarafında ham öneği ara. "Her iki tarafta da uygularım" cevabı elenir.
-- "Eşanlamlıyı indeksleme anında mı, sorgu anında mı yaparsın?" — Aradaki takası anlat: bir yanda yeniden indeksleme maliyeti, öbür yanda çok kelimeli eşanlam ve skorlama zorluğu. Mutlak bir "şu her zaman daha doğru" cevabı beklenmiyor.
-- "Stopword kullanır mısın?" — ne olduğunu tanımla, iki tuzağı say, BM25 varken çoğu zaman gerekmediğini ekle.
+- **Analiz zincirindeki bileşenlerin sırası nedir, neden bu sıra?** Sırayı ezberlemek yetmez; asıl önemli olan bağımlılıktır: token yoksa token filter çalışamaz. Bir zincirde **tek** tokenizer bulunur.
+- **Belgeler bulunmuyor ama indekste duruyorlar; nereye bakılır?** İlk adım index-time ve query-time analizini karşılaştırmaktır (Solr'ın Analysis ekranı). Klasik tuzak: sorunu sorgu sözdiziminde aramak.
+- **Türkçe alanda `İSTANBUL` neden `istanbul` ile eşleşmiyor?** Sebep i/İ tuzağıdır. "Solr hata verir" ya da "kelime silinir" sanmak yanlıştır; gerçekte sessizce yanlış terim üretilir.
+- **Otomatik tamamlama (autocomplete) nasıl kurulur?** Edge n-gram index tarafında üretilir, query tarafında ham önek aranır. n-gram'ı her iki tarafta da uygulamak sık yapılan bir hatadır.
+- **Eşanlamlı genişletme indeksleme anında mı, sorgu anında mı yapılır?** Bu bir ödünleşimdir (trade-off): bir yanda yeniden indeksleme maliyeti, öbür yanda çok kelimeli eşanlam ve skorlama zorluğu. "Şu her zaman daha doğru" diye mutlak bir cevap yoktur.
+- **Stopword filtresi kullanılmalı mı?** Ne olduğunu bil, iki tuzağını tanı; BM25 varken çoğu zaman gerekmediğini de unutma.
 
 ### Tek cümlede
 
@@ -168,7 +168,7 @@ tokenizer → token filter → char filter
 ## Doğru
 A
 ## Açıklama
-Sıra mantığı akışı takip eder: **char filter** en başta **ham karakter akışını** düzeltir (HTML soyma, karakter eşleme) — henüz token yoktur. Ardından **tokenizer** akışı **token'lara böler** (bir zincirde tam olarak bir tokenizer). Son olarak **token filter'lar** her token'ı sırayla dönüştürür (küçültme, stopword, stemming, synonym). char filter token'ları değil karakterleri, token filter karakterleri değil token'ları işlediği için sıra zorunludur. (B/C/D) bu bağımlılığı bozar: token filter token olmadan, char filter token'lardan sonra çalışamaz.
+Sıra mantığı akışı takip eder: **char filter** en başta **ham karakter akışını** düzeltir (HTML soyma, karakter eşleme); bu aşamada henüz token yoktur. Ardından **tokenizer** akışı **token'lara böler** (bir zincirde tam olarak bir tokenizer). Son olarak **token filter'lar** her token'ı sırayla dönüştürür (küçültme, stopword, stemming, synonym). char filter token'ları değil karakterleri, token filter karakterleri değil token'ları işlediği için sıra zorunludur. (B/C/D) bu bağımlılığı bozar: token filter token olmadan, char filter token'lardan sonra çalışamaz.
 
 # analiz-2 | İleri
 ## Soru
@@ -188,7 +188,7 @@ Query-time analizi index-time'ı geçersiz kılar ve etkilenen belgeler arka pla
 ## Doğru
 C
 ## Açıklama
-Arama, **analiz edilmiş terimlerin birebir eşleşmesidir**. Belge index-time'da `Kredi` → `kredi` olarak saklanır. Query-time'da küçültme yoksa sorgu `Kredi` olarak aranır. İndekste `Kredi` terimi olmadığı için (yalnız `kredi` var) **eşleşme bulunamaz** ve hata da fırlamaz — sonuç sessizce boş döner. Bu, analiz zincirlerinin en klasik hatasıdır: **index-time ve query-time analizinin uyumlu olması** gerekir. (A) Solr'da eşleşme anında harf farkını gideren bir telafi katmanı yoktur. (B) Küçültme tokenizer'ın değil, ayrı bir token filter'ın işidir; tokenizer yalnızca akışı böler. (D) Sorgu analizi yeniden indeksleme tetiklemez, indeksteki belgelere dokunmaz. Çözüm: her iki tarafa da lowercase filter koymak.
+Arama, **analiz edilmiş terimlerin birebir eşleşmesidir**. Belge index-time'da `Kredi` → `kredi` olarak saklanır. Query-time'da küçültme yoksa sorgu `Kredi` olarak aranır. İndekste `Kredi` terimi olmadığı için (yalnız `kredi` var) **eşleşme bulunamaz** ve hata da fırlamaz: sonuç sessizce boş döner. Bu, analiz zincirlerinin en klasik hatasıdır: **index-time ve query-time analizinin uyumlu olması** gerekir. (A) Solr'da eşleşme anında harf farkını gideren bir telafi katmanı yoktur. (B) Küçültme tokenizer'ın değil, ayrı bir token filter'ın işidir; tokenizer yalnızca akışı böler. (D) Sorgu analizi yeniden indeksleme tetiklemez, indeksteki belgelere dokunmaz. Çözüm: her iki tarafa da lowercase filter koymak.
 
 # analiz-3 | İleri
 ## Soru
@@ -201,7 +201,7 @@ Kelime indeksten tümüyle düşer, çünkü noktalı büyük harfler tokenizer'
 🤖 Tokenizer noktalı harfleri sınır saymaz; kelime silinmez, yalnızca yanlış küçültülür.
 ## C
 Solr analiz sırasında yerel uyuşmazlığını algılar, belgeyi reddedip indeksleme hatası döndürür
-🤖 Böyle bir denetim yoktur; hata fırlamaz, sessizce bozuk terim üretilir — asıl sinsi olan budur.
+🤖 Böyle bir denetim yoktur; hata fırlamaz, sessizce bozuk terim üretilir. Asıl sinsi olan budur.
 ## D
 `İ` İngilizce kuralıyla bozuk küçültülür, `istanbul` sorgusu tutmaz; Türkçe'de `İ`→`i`, `I`→`ı` olmalıdır
 🤖 Doğru: yerele duyarlı küçültme (TurkishLowerCaseFilter) şarttır.
@@ -228,7 +228,7 @@ Hiçbir yerde; autocomplete `LIKE '%kre%'` benzeri desen taramasıyla indeks üz
 ## Doğru
 B
 ## Açıklama
-**Edge-n-gram** bir terimi baştan büyüyen öneklere açar: `kredi` → `k, kr, kre, kred, kredi`. Otomatik tamamlamada bu genellikle **yalnız index-time** yapılır: belge indekslenirken tüm önekler terim olarak saklanır; kullanıcı `kre` yazınca bu ham önek doğrudan `kre` gram'ıyla eşleşir. (A) yön terstir — gram'lar sorguda değil indekste bulunmalıdır, aksi halde eşleşecek terim yoktur. (C) İki tarafın simetrik olması gerekmez; sorgu da parçalanırsa `kre` → `k, kr, kre` olur ve `k` gibi kısa gram'lar alakasız belgelerle eşleşip sonucu kirletir, bu yüzden query analizinde ham önek aranır. (D) Desen taraması indeks büyüdükçe ölçeklenmez; n-gram tam da bu problemin çözümüdür.
+**Edge-n-gram** bir terimi baştan büyüyen öneklere açar: `kredi` → `k, kr, kre, kred, kredi`. Otomatik tamamlamada bu genellikle **yalnız index-time** yapılır: belge indekslenirken tüm önekler terim olarak saklanır; kullanıcı `kre` yazınca bu ham önek doğrudan `kre` gram'ıyla eşleşir. (A) yön terstir: gram'lar sorguda değil indekste bulunmalıdır, aksi halde eşleşecek terim yoktur. (C) İki tarafın simetrik olması gerekmez; sorgu da parçalanırsa `kre` → `k, kr, kre` olur ve `k` gibi kısa gram'lar alakasız belgelerle eşleşip sonucu kirletir, bu yüzden query analizinde ham önek aranır. (D) Desen taraması indeks büyüdükçe ölçeklenmez; n-gram tam da bu problemin çözümüdür.
 
 # analiz-5 | İleri
 ## Soru
@@ -248,7 +248,7 @@ Eşanlamlılar indekse kalıcı terim olarak yazılır; sözlükten çıkarsan d
 ## Doğru
 A
 ## Açıklama
-Eşanlamlıyı **query-time'da** genişletmenin temel kazancı **esnekliktir**: eşanlamlı sözlüğü değiştiğinde (yeni eşleme eklendi/çıkarıldı) tüm belgeleri **yeniden indekslemeye gerek yoktur**; değişiklik bir sonraki sorgudan itibaren geçerli olur. Index-time genişletme ise eşanlamlıları kalıcı olarak indekse yazar (indeksi büyütür) ve sözlük değişince **reindex** gerektirir. (B) İndeksi şişiren ve eşlemeyi peşinen çözen taraf index-time'dır; query-time indekse hiçbir şey yazmaz. (C) Aynı şekilde bu, sorgu tarafının değil index-time genişletmenin davranışıdır. (D) İddia terstir: çok kelimeli eşanlamlıların (multi-word synonym) konum/öbek yönetimi ve skorlamaya etkisi asıl olarak query-time tarafında zorlaşır — esnekliğin bedeli budur.
+Eşanlamlıyı **query-time'da** genişletmenin temel kazancı **esnekliktir**: eşanlamlı sözlüğü değiştiğinde (yeni eşleme eklendi/çıkarıldı) tüm belgeleri **yeniden indekslemeye gerek yoktur**; değişiklik bir sonraki sorgudan itibaren geçerli olur. Index-time genişletme ise eşanlamlıları kalıcı olarak indekse yazar (indeksi büyütür) ve sözlük değişince **reindex** gerektirir. (B) İndeksi şişiren ve eşlemeyi peşinen çözen taraf index-time'dır; query-time indekse hiçbir şey yazmaz. (C) Aynı şekilde bu, sorgu tarafının değil index-time genişletmenin davranışıdır. (D) İddia terstir: çok kelimeli eşanlamlıların (multi-word synonym) konum/öbek yönetimi ve skorlamaya etkisi asıl olarak query-time tarafında zorlaşır. Esnekliğin bedeli budur.
 
 # analiz-6 | Orta
 ## Soru
@@ -268,4 +268,4 @@ Belirli bir harf sayısının altındaki tüm kelimeleri uzunluk eşiğine göre
 ## Doğru
 C
 ## Açıklama
-**Stopword** filtresi, dilde çok sık geçip **ayırt ediciliği düşük** kelimeleri (`ve, ile, bir, the, is`) indeksten atar; bu, indeks boyutunu ve gürültüyü azaltır. İki tuzağı vardır: (1) index ve query tarafında **tutarsız** uygulanırsa eşleşme sessizce kaçar; (2) bazı bağlamlarda stopword'ler **anlam taşır** — "to be or not to be" tümüyle stopword'lerden oluşur ve hepsini silmek ifadeyi yok eder; marka ve kişi adlarında da risklidir. Modern skorlama (BM25) sık geçen terimleri zaten düşük ağırlıklandırdığından stopword atmak birçok senaryoda gereksizdir. (A) Yazım düzeltme ayrı bir bileşenin (spellcheck) işidir. (B) Köke indirgeme stemming'e aittir; tarif edilen karışma tuzağı da aşırı köktenleştirmenin sorunudur. (D) Ölçüt kelime **uzunluğu değil**, önceden tanımlı bir **listedir**.
+**Stopword** filtresi, dilde çok sık geçip **ayırt ediciliği düşük** kelimeleri (`ve, ile, bir, the, is`) indeksten atar; bu, indeks boyutunu ve gürültüyü azaltır. İki tuzağı vardır: (1) index ve query tarafında **tutarsız** uygulanırsa eşleşme sessizce kaçar; (2) bazı bağlamlarda stopword'ler **anlam taşır**: "to be or not to be" tümüyle stopword'lerden oluşur ve hepsini silmek ifadeyi yok eder; marka ve kişi adlarında da risklidir. Modern skorlama (BM25) sık geçen terimleri zaten düşük ağırlıklandırdığından stopword atmak birçok senaryoda gereksizdir. (A) Yazım düzeltme ayrı bir bileşenin (spellcheck) işidir. (B) Köke indirgeme stemming'e aittir; tarif edilen karışma tuzağı da aşırı köktenleştirmenin sorunudur. (D) Ölçüt kelime **uzunluğu değil**, önceden tanımlı bir **listedir**.

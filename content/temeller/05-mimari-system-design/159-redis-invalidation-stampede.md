@@ -19,7 +19,7 @@ Basit bir benzetme yapalım. Bir sinema gişesi düşün. Bilet fiyatı bir tabe
 - **Miss (ıskalama)**: aranan değer önbellekte yok; asıl kaynağa (DB) gitmek gerekir.
 - **Expire (süre dolumu)**: TTL bitti, anahtar silindi. O andan sonraki ilk istek zorunlu olarak miss'tir.
 - **Yeniden hesaplama (recompute)**: miss sonrası değeri DB'den ya da hesaptan yeniden üretmek. Pahalı olan budur.
-- **Jitter**: bir süreye eklenen küçük **rastgele sapma** — "hepsi aynı anda olmasın" hilesi.
+- **Jitter**: bir süreye eklenen küçük **rastgele sapma**: "hepsi aynı anda olmasın" hilesi.
 - **Bloom filtresi**: elemanları saklamadan "bu küme içinde var mı?" sorusuna kompakt cevap veren olasılıksal yapı.
 
 ### Nasıl çalışır?
@@ -29,7 +29,7 @@ Basit bir benzetme yapalım. Bir sinema gişesi düşün. Bilet fiyatı bir tabe
 Savunmalar:
 
 - **Karşılıklı dışlama / tek uçuş (mutex / single-flight)**: Iska anında istekler bir kilit anahtarı için yarışır: `SET lock:key <token> NX PX 5000`. **Yalnız kazanan** değeri hesaplar ve önbelleği doldurur. Diğerleri kısa süre bekleyip önbelleği tekrar okur; elde varsa **bayat** değeri döner. Böylece veritabanına N yerine **1** istek gider. İki inceliği vardır: kilide mutlaka TTL koy (sahibi çökerse diye) ve bekleyenleri sonsuza kadar bekletme.
-- **Olasılığa dayalı erken yenileme (PER / XFetch)**: Değerle birlikte iki bilgiyi sakla — hesaplama süresi (`delta`) ve son kullanma zamanı. Her okumada, süre dolumuna **yaklaştıkça artan** bir olasılıkla **tek bir** istek değeri arka planda yeniler; eşik `delta * beta * ln(rand())` biçiminde hesaplanır. Böylece anahtar "sıfır anını" hiç yaşamaz ve kitlesel eşzamanlı ıska oluşmaz. (Vattani ve arkadaşlarının "optimal probabilistic cache stampede prevention" çalışması.)
+- **Olasılığa dayalı erken yenileme (PER / XFetch)**: Değerle birlikte iki bilgiyi sakla: hesaplama süresi (`delta`) ve son kullanma zamanı. Her okumada, süre dolumuna **yaklaştıkça artan** bir olasılıkla **tek bir** istek değeri arka planda yeniler; eşik `delta * beta * ln(rand())` biçiminde hesaplanır. Böylece anahtar "sıfır anını" hiç yaşamaz ve kitlesel eşzamanlı ıska oluşmaz. (Vattani ve arkadaşlarının "optimal probabilistic cache stampede prevention" çalışması.)
 - **Jitter'lı TTL**: düşüşleri zamana yayarak aynı anı seyrekleştirmek.
 
 ```svg
@@ -126,7 +126,7 @@ En basit ve etkili ilk önlem **sapmalı (jitter'lı) TTL**'dir: TTL'e rastgele 
 
 Üçünü birbirine karıştırma. Sapmalı TTL çığı ve kısmen izdihamı hafifletir; ama delinmeye hiç dokunmaz. Bloom filtresi delinmeyi çözer; ama izdihamı çözmez. Her felaketin savunması ayrıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - "İzdiham (stampede) nedir?" → Popüler bir anahtarın süresi dolduğu anda N eşzamanlı isteğin aynı değeri N kez hesaplamasıdır.
 - "Nasıl önlersin?" → mutex/tek uçuş, PER ile erken yenileme, jitter'lı TTL.
@@ -157,7 +157,7 @@ Ağ bağlantısının kopması sonucu istemcilerin Redis sunucusuna hiç ulaşam
 ## Doğru
 C
 ## Açıklama
-**Stampede** (thundering herd / dogpile): yoğun okunan bir anahtarın TTL'i dolduğu **tam an**, o anahtarı isteyen tüm eşzamanlı istekler aynı anda **miss** alır ve hepsi değeri DB'den **yeniden hesaplar** — DB'ye ani ve katmerli bir yük biner, gecikme patlar, bazen sistem çöker. Bu ne kalıcılıktır (A), ne tahliyedir (B), ne de ağ arızasıdır (D). Sorunun özü, pahalı bir hesaplamanın tek bir anahtarın düşmesiyle **N kez** aynı anda yapılmasıdır. Savunmalar bunu "yalnız bir kez hesapla" veya "hiç aynı anda düşürme" fikrine indirger.
+**Stampede** (thundering herd / dogpile): yoğun okunan bir anahtarın TTL'i dolduğu **tam an**, o anahtarı isteyen tüm eşzamanlı istekler aynı anda **miss** alır ve hepsi değeri DB'den **yeniden hesaplar**. DB'ye ani ve katmerli bir yük biner, gecikme patlar, bazen sistem çöker. Bu ne kalıcılıktır (A), ne tahliyedir (B), ne de ağ arızasıdır (D). Sorunun özü, pahalı bir hesaplamanın tek bir anahtarın düşmesiyle **N kez** aynı anda yapılmasıdır. Savunmalar bunu "yalnız bir kez hesapla" veya "hiç aynı anda düşürme" fikrine indirger.
 
 # rinval-2 | Orta
 ## Soru
@@ -217,11 +217,11 @@ Tahliye politikasını `allkeys-lfu`'ya çevirip sıcak anahtarları korumaya al
 ## Doğru
 B
 ## Açıklama
-**Penetration**'da istekler **var olmayan** veriyi sorar (geçersiz veya rastgele id'ler); önbellek asla dolamaz çünkü DB de "yok" döner ve her istek DB'ye iner — bu bir saldırı vektörü de olabilir. İki savunma vardır: (1) **Null/tombstone önbelleği** — "bu id yok" sonucunu kısa TTL ile önbellekle ki tekrarlar DB'yi vurmasın. (2) **Bloom filtresi** — var olan id'lerin kümesini kompakt tutup, filtrede olmayan id'yi DB'ye **hiç göndermeden** ele. TTL artırmak (A), `maxmemory` düşürmek (C) veya LFU'ya geçmek (D) bu probleme dokunmaz. Redis 8 / Redis Stack'teki **Bloom filtresi** bunun için hazır bir araçtır.
+**Penetration**'da istekler **var olmayan** veriyi sorar (geçersiz veya rastgele id'ler); önbellek asla dolamaz çünkü DB de "yok" döner ve her istek DB'ye iner. Bu bir saldırı vektörü de olabilir. İki savunma vardır: (1) **Null/tombstone önbelleği**: "bu id yok" sonucunu kısa TTL ile önbellekle ki tekrarlar DB'yi vurmasın. (2) **Bloom filtresi**: var olan id'lerin kümesini kompakt tutup, filtrede olmayan id'yi DB'ye **hiç göndermeden** ele. TTL artırmak (A), `maxmemory` düşürmek (C) veya LFU'ya geçmek (D) bu probleme dokunmaz. Redis 8 / Redis Stack'teki **Bloom filtresi** bunun için hazır bir araçtır.
 
 # rinval-5 | Uzman
 ## Soru
-"Cache avalanche" (çığ) — çok sayıda anahtarın aynı anda expire olup DB'yi ezmesi — için en pratik ilk önlem hangisidir?
+"Cache avalanche" (çığ: çok sayıda anahtarın aynı anda expire olup DB'yi ezmesi) için en pratik ilk önlem hangisidir?
 ## A
 Tüm anahtarlara aynı sabit TTL vererek süre dolumunu öngörülebilir kılmak
 🤖 Bu tam olarak avalanche'ın sebebidir; hepsi aynı anda expire olur.
@@ -257,4 +257,4 @@ False positive mümkündür ama false negative asla; ayrıca standart Bloom'dan 
 ## Doğru
 D
 ## Açıklama
-**Bloom filtresi** olasılıksal bir üyelik yapısıdır: "bu eleman **kesinlikle kümede yok**" veya "**muhtemelen var**" der. Yani **false positive** mümkündür — var olmayana "olabilir" der, nadiren gereksiz bir DB sorgusu geçer — ama **false negative asla** olmaz; var olanı asla "yok" demez (B yanlış). Penetration savunmasında güvenli kılan budur: "yok" dediğinde kesindir, DB'ye hiç gitmezsin. Ödünleşmeler: (1) kompakttır ama olasılıksaldır ve üyeleri saklamaz (C yanlış), yanılmazlık iddiası da yoktur (A yanlış); (2) standart Bloom'dan **silme yapılamaz** — silme gerekiyorsa **Counting Bloom** veya **Cuckoo filtresi** kullanılır. Redis Stack / Redis 8 bunları modül olarak sunar.
+**Bloom filtresi** olasılıksal bir üyelik yapısıdır: "bu eleman **kesinlikle kümede yok**" veya "**muhtemelen var**" der. Yani **false positive** mümkündür (var olmayana "olabilir" der, nadiren gereksiz bir DB sorgusu geçer) ama **false negative asla** olmaz; var olanı asla "yok" demez (B yanlış). Penetration savunmasında güvenli kılan budur: "yok" dediğinde kesindir, DB'ye hiç gitmezsin. Ödünleşmeler: (1) kompakttır ama olasılıksaldır ve üyeleri saklamaz (C yanlış), yanılmazlık iddiası da yoktur (A yanlış); (2) standart Bloom'dan **silme yapılamaz**; silme gerekiyorsa **Counting Bloom** veya **Cuckoo filtresi** kullanılır. Redis Stack / Redis 8 bunları modül olarak sunar.

@@ -61,34 +61,34 @@ Peki iki aggregate'in birlikte güncellenmesi gerekiyorsa ne olur? Birinci aggre
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Kimlik mi, değer mi?</text>
   <rect x="40" y="42" width="250" height="142" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="165" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Entity: kimlikle</text>
-  <text x="165" y="90" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Musteri#42 — adı değişse de</text>
+  <text x="165" y="90" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Musteri#42: adı değişse de</text>
   <text x="165" y="108" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">aynı nesne kalır</text>
   <text x="165" y="140" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">eşitlik: id'ye göre</text>
   <text x="165" y="162" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">değişebilir (mutable)</text>
   <rect x="350" y="42" width="250" height="142" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="475" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Value Object: değerle</text>
-  <text x="475" y="90" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Para(10, TRY) — kimliksiz</text>
+  <text x="475" y="90" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Para(10, TRY): kimliksiz</text>
   <text x="475" y="108" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">alanları eşitse eşittir</text>
   <text x="475" y="140" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">eşitlik: alanlara göre</text>
   <text x="475" y="162" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">değişmez (immutable)</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Klasik sorular şunlardır.
+Taktiksel desenlerde en sık karıştırılan noktalar şunlardır.
 
-**Entity mi Value Object mi?** — Cevabı kimlik belirler; veritabanında ayrı tablo olması değil.
+**Entity mi Value Object mi?** Cevabı kimlik belirler; veritabanında ayrı tablo olması değil.
 
-**Aggregate root ne yapar?** — Değişmezleri korur ve tek erişim kapısıdır. Anemik bir veri torbası değildir.
+**Aggregate root ne yapar?** Değişmezleri korur ve tek erişim kapısıdır. Anemik bir veri torbası değildir.
 
-**Aggregate'ler arası referans nasıl kurulur?** — Kimlikle. Çünkü nesne referansı sınırları bulanıklaştırır, dev nesne grafikleri ve tembel yükleme (lazy loading) sorunları doğurur ve "tek işlem, tek aggregate" kuralını kırar.
+**Aggregate'ler arası referans nasıl kurulur?** Kimlikle. Çünkü nesne referansı sınırları bulanıklaştırır, dev nesne grafikleri ve tembel yükleme (lazy loading) sorunları doğurur ve "tek işlem, tek aggregate" kuralını kırar.
 
-**Repository ne kadar ince taneli olmalı?** — Tablo başına ya da sınıf başına değil, **aggregate root başına**. İç entity ve value object'lerin repository'si olmaz.
+**Repository ne kadar ince taneli olmalı?** Tablo başına ya da sınıf başına değil, **aggregate root başına**. İç entity ve value object'lerin repository'si olmaz.
 
-**Domain event nedir?** — Komut (command) değildir. Komut, gelecekte bir şeyin yapılmasını **emreder**; olay ise olmuş biteni **bildirir**. Teknik bir log kaydı ya da veritabanı commit'i de değildir.
+**Domain event nedir?** Komut (command) değildir. Komut, gelecekte bir şeyin yapılmasını **emreder**; olay ise olmuş biteni **bildirir**. Teknik bir log kaydı ya da veritabanı commit'i de değildir.
 
-**Domain service ile application service farkı nedir?** — Birincisi tek bir nesneye sığmayan alan kuralını taşır (para transferi gibi). İkincisi akışı yönetir: işlemi açar, repository'yi çağırır ve sonucu döner.
+**Domain service ile application service farkı nedir?** Birincisi tek bir nesneye sığmayan alan kuralını taşır (para transferi gibi). İkincisi akışı yönetir: işlemi açar, repository'yi çağırır ve sonucu döner.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek transaction tek aggregate ve commit sonrası domain event">
@@ -138,7 +138,7 @@ Domain event; hesaplar arasında olmuş bir para hareketini temsil eder
 ## Doğru
 C
 ## Açıklama
-**Value Object**, kimliği (id) olmayan, yalnız **değeriyle** tanımlanan tiptir: iki örnek bütün alanları eşitse **eşit** sayılır (`equals`/`hashCode` alanlara göre yazılır). **Değişmez** (immutable) olmalıdır — değiştirmek yerine yeni bir örnek üretilir; bu, nesneyi paylaşmayı güvenli, davranışı öngörülebilir kılar. `Para`, `Adres`, `TarihAraligi` klasik örneklerdir. Buna karşılık **Entity** kimliğiyle tanımlanır: alanları değişse bile aynı nesne kalır (adını değiştiren bir `Musteri` hâlâ aynı müşteridir). `Para`'yı Entity yapmak (A) gereksiz kimlik yükü getirir ve değer semantiğini bozar; aggregate root (B) olmak ise korunacak bir değişmez ve sınır gerektirir.
+**Value Object**, kimliği (id) olmayan, yalnız **değeriyle** tanımlanan tiptir: iki örnek bütün alanları eşitse **eşit** sayılır (`equals`/`hashCode` alanlara göre yazılır). **Değişmez** (immutable) olmalıdır: değiştirmek yerine yeni bir örnek üretilir. Bu da nesneyi paylaşmayı güvenli, davranışı öngörülebilir kılar. `Para`, `Adres`, `TarihAraligi` klasik örneklerdir. Buna karşılık **Entity** kimliğiyle tanımlanır: alanları değişse bile aynı nesne kalır (adını değiştiren bir `Musteri` hâlâ aynı müşteridir). `Para`'yı Entity yapmak (A) gereksiz kimlik yükü getirir ve değer semantiğini bozar; aggregate root (B) olmak ise korunacak bir değişmez ve sınır gerektirir.
 
 # ddt-2 | İleri
 ## Soru
@@ -158,7 +158,7 @@ Birden çok aggregate'i tek bir transaction içinde güncelleyen servis katmanı
 ## Doğru
 A
 ## Açıklama
-**Aggregate root**, aggregate'in kimliğini taşıyan ve **değişmezlerini koruyan** tek nesnedir. Dış dünya aggregate ile **yalnız kök üzerinden** etkileşir; iç entity ve value object'lere doğrudan referans verilmez (C yanlış). Kök, iç durumu değiştiren her işlemi kendi metotlarından geçirerek değişmezlerin hiçbir an ihlal edilmemesini sağlar — örneğin "sipariş toplamı satır kalemleri toplamına eşittir" kuralı, satır ekleme/çıkarma yalnız `siparis.satirEkle(...)` üzerinden yapıldığı için korunur. Bu yüzden kök anemik bir veri torbası değil (B), davranış içeren zengin bir nesnedir. Birden çok aggregate'i tek transaction'da güncellemek (D) kural gereği kaçınılan bir şeydir; ikinci aggregate ayrı transaction'da, domain event ile güncellenir.
+**Aggregate root**, aggregate'in kimliğini taşıyan ve **değişmezlerini koruyan** tek nesnedir. Dış dünya aggregate ile **yalnız kök üzerinden** etkileşir; iç entity ve value object'lere doğrudan referans verilmez (C yanlış). Kök, iç durumu değiştiren her işlemi kendi metotlarından geçirerek değişmezlerin hiçbir an ihlal edilmemesini sağlar. Örneğin "sipariş toplamı satır kalemleri toplamına eşittir" kuralı, satır ekleme/çıkarma yalnız `siparis.satirEkle(...)` üzerinden yapıldığı için korunur. Bu yüzden kök anemik bir veri torbası değil (B), davranış içeren zengin bir nesnedir. Birden çok aggregate'i tek transaction'da güncellemek (D) kural gereği kaçınılan bir şeydir; ikinci aggregate ayrı transaction'da, domain event ile güncellenir.
 
 # ddt-3 | İleri
 ## Soru
@@ -238,4 +238,4 @@ Bir value object'in içine; değişmez olduğu için en güvenli yer orasıdır
 ## Doğru
 C
 ## Açıklama
-**Domain service**, doğal olarak tek bir entity veya value object'e ait **olmayan**, genellikle birden fazla aggregate'i koordine eden alan mantığını taşır. Para transferi tipik örnektir: kural ne `Gonderen` ne de `Alici` hesabına tek başına aittir, ikisini birden ilgilendirir; bu yüzden bir `ParaTransferiServisi` (domain service) bu işi üstlenir. Domain service **alan dilinde** konuşur ve durumsuzdur (stateless). İş kuralını controller'a koymak (B) anemik model üretir, keyfi bir entity'ye tıkmak (A) veya value object'e koymak (D) modeli çarpıtır. Not: domain service, uygulama akışını yöneten **application service**'ten farklıdır — birincisi alan kuralını, ikincisi orkestrasyonu (transaction, repository çağrısı, yetki) taşır. İki hesap iki ayrı aggregate olduğundan, güncelleme çoğu tasarımda tek transaction yerine olayla, nihai tutarlılıkla yürütülür.
+**Domain service**, doğal olarak tek bir entity veya value object'e ait **olmayan**, genellikle birden fazla aggregate'i koordine eden alan mantığını taşır. Para transferi tipik örnektir: kural ne `Gonderen` ne de `Alici` hesabına tek başına aittir, ikisini birden ilgilendirir; bu yüzden bir `ParaTransferiServisi` (domain service) bu işi üstlenir. Domain service **alan dilinde** konuşur ve durumsuzdur (stateless). İş kuralını controller'a koymak (B) anemik model üretir, keyfi bir entity'ye tıkmak (A) veya value object'e koymak (D) modeli çarpıtır. Not: domain service, uygulama akışını yöneten **application service**'ten farklıdır: birincisi alan kuralını, ikincisi orkestrasyonu (transaction, repository çağrısı, yetki) taşır. İki hesap iki ayrı aggregate olduğundan, güncelleme çoğu tasarımda tek transaction yerine olayla, nihai tutarlılıkla yürütülür.

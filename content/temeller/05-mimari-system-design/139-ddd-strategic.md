@@ -43,11 +43,11 @@ DDD'nin **stratejik (strategic)** tasarımı bu sorunu ele alır ve iki soru sor
 
 ### Nasıl çalışır?
 
-Sınır bulmanın en pratik yolu **dili dinlemektir**. Aynı kelimenin anlamı değişiyorsa orada bir sınır vardır. Örnek: "müşteri" satışta potansiyel bir alıcıdır — fırsat, indirim, teklif kavramlarıyla anılır. Destekte ise kayıtlı bir kullanıcıdır — talep, SLA, geçmiş kavramlarıyla anılır. DDD, tek bir merkezî model dayatmak yerine her bağlamın **kendi** modelini tutmasını söyler. Her bounded context kendi dilini, kendi modelini ve tercihen kendi verisini sahiplenir; sınır genellikle takım ve servis sınırlarıyla hizalanır.
+Sınır bulmanın en pratik yolu **dili dinlemektir**. Aynı kelimenin anlamı değişiyorsa orada bir sınır vardır. Örnek: "müşteri" satışta potansiyel bir alıcıdır; fırsat, indirim, teklif kavramlarıyla anılır. Destekte ise kayıtlı bir kullanıcıdır; talep, SLA, geçmiş kavramlarıyla anılır. DDD, tek bir merkezî model dayatmak yerine her bağlamın **kendi** modelini tutmasını söyler. Her bounded context kendi dilini, kendi modelini ve tercihen kendi verisini sahiplenir; sınır genellikle takım ve servis sınırlarıyla hizalanır.
 
 Sınırlar arası entegrasyon **context map** desenleriyle yapılır.
 
-**ACL (Anti-Corruption Layer — bozulmayı önleyen katman)**, dış ya da eski bir sistemin kavramlarını kendi diline **çeviren** koruyucu katmandır. Maliyetlidir; ama modelini temiz tutar.
+**ACL (Anti-Corruption Layer: bozulmayı önleyen katman)**, dış ya da eski bir sistemin kavramlarını kendi diline **çeviren** koruyucu katmandır. Maliyetlidir; ama modelini temiz tutar.
 
 **Conformist (uyum sağlayan)**, aşağı akıştaki ekibin ilişkiyi etkileyemediği için yukarı akışın modeline **çeviri yapmadan uyum sağlamasıdır**. Ucuzdur; bedeli, yukarı akışın tuhaflıklarını da miras almaktır.
 
@@ -78,19 +78,19 @@ Sınırlar arası entegrasyon **context map** desenleriyle yapılır.
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Ubiquitous language nedir?"** — Ortak terim değil, ortak **anlam** demektir. Kodda da birebir yaşar; belirsizleşirse model çürür.
+**Ubiquitous language ortak sözlük değildir.** Ortak terim değil, ortak **anlam** demektir. Kodda da birebir yaşar; belirsizleşirse model çürür.
 
-**"Bounded context mikroservisle aynı şey mi?"** — Hayır. Bounded context kavramsal bir sınırdır; mikroservis bir dağıtım birimidir. İyi tasarımda hizalanırlar, ama bir bağlam birden çok servis içerebilir.
+**Bounded context ile mikroservis aynı şey değildir.** Bounded context kavramsal bir sınırdır; mikroservis bir dağıtım birimidir. İyi tasarımda hizalanırlar, ama bir bağlam birden çok servis içerebilir.
 
-**"Aynı kelime iki ekipte farklı anlamda; ne yaparsın?"** — Sınır çizerim ve her bağlama kendi modelini bırakırım. Aralarına da açık bir çeviri/entegrasyon katmanı koyarım.
+**Aynı kelime iki ekipte farklı anlamdaysa** tek bir ortak modele zorlanmaz. Orada bir sınır çizilir ve her bağlam kendi modelini tutar. Aralarına da açık bir çeviri/entegrasyon katmanı konur.
 
-**"ACL mi Conformist mi?"** — Güç dengesine ve çevirinin maliyetine bakarım.
+**ACL mi, Conformist mi?** Ayırt edici nokta güç dengesi ve çevirinin maliyetidir.
 
-**"Neye yatırım yaparsın?"** — Çekirdek alana. Genel olanı satın alırım.
+**Yatırım nereye gider?** Çekirdek alana (core domain). Herkeste ortak olan genel ihtiyaç satın alınır.
 
-**Event storming**'in amacı da sorulur: kod veya şema üretmek değil, alan uzmanlarıyla **ortak anlayış** kurmak ve sınırları keşfetmektir.
+**Event storming**'in amacı da sık karıştırılır: kod veya şema üretmek değil, alan uzmanlarıyla **ortak anlayış** kurmak ve sınırları keşfetmektir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Context map: upstream downstream ilişkisinde ACL ile conformist">
@@ -138,7 +138,7 @@ Kullanılacak programlama dilinin (Java, Python) tüm ekiplerce standartlaştır
 ## Doğru
 A
 ## Açıklama
-**Ubiquitous language**, alan uzmanları ile geliştiricilerin **aynı terimleri aynı anlamla** kullandığı; toplantıda, dokümanda ve **kodda** (sınıf ve metot adlarında) birebir yaşayan ortak dildir. Amacı "çeviri kaybını" ortadan kaldırmaktır: iş insanının "sipariş onaylama" dediği şey kodda `siparis.onayla()` olur, böylece kod alan uzmanına okunabilir hale gelir ve yanlış anlamalar erken yakalanır. Bu dil bir **bounded context içinde** geçerlidir; sınırın dışına çıkınca aynı kelimenin anlamı değişebilir. Konuşulan insan dili (B), programlama dili (D) veya salt dokümantasyon sözlüğü (C) ile karıştırılmamalıdır — dil belirsizleşirse model de çürür.
+**Ubiquitous language**, alan uzmanları ile geliştiricilerin **aynı terimleri aynı anlamla** kullandığı; toplantıda, dokümanda ve **kodda** (sınıf ve metot adlarında) birebir yaşayan ortak dildir. Amacı "çeviri kaybını" ortadan kaldırmaktır: iş insanının "sipariş onaylama" dediği şey kodda `siparis.onayla()` olur, böylece kod alan uzmanına okunabilir hale gelir ve yanlış anlamalar erken yakalanır. Bu dil bir **bounded context içinde** geçerlidir; sınırın dışına çıkınca aynı kelimenin anlamı değişebilir. Konuşulan insan dili (B), programlama dili (D) veya salt dokümantasyon sözlüğü (C) ile karıştırılmamalıdır. Dil belirsizleşirse model de çürür.
 
 # dds-2 | İleri
 ## Soru
@@ -178,7 +178,7 @@ Big Ball of Mud: sınırların olmadığı, her şeyin birbirine karıştığı 
 ## Doğru
 A
 ## Açıklama
-**Anti-Corruption Layer (ACL)**, bir context'in dış ya da eski bir sistemin modelini **çevirerek** kendi temiz modelini yabancı kavramlardan **koruyan** katmandır. Dışarıdan gelen veri ACL'de kendi ubiquitous language'inize **tercüme** edilir; legacy'nin garip yapısı sınırın içine geçemez, değişirse yalnız çeviri katmanı güncellenir. Bedeli ek kod ve bakım maliyetidir. Bu, **Conformist** deseninin (B) zıddıdır: conformist'te güç dış context'te olduğu ve çeviri maliyeti göze alınmadığı için onun modeline **aynen uyulur**. **Shared Kernel** (C) iki context'in bilinçli olarak ortak sahiplendiği model parçasıdır — koruma değil, ortaklık ve dolayısıyla karşılıklı bağımlılık kurar. **Big Ball of Mud** (D) sınırların çöktüğü bir anti-desendir.
+**Anti-Corruption Layer (ACL)**, bir context'in dış ya da eski bir sistemin modelini **çevirerek** kendi temiz modelini yabancı kavramlardan **koruyan** katmandır. Dışarıdan gelen veri ACL'de kendi ubiquitous language'inize **tercüme** edilir; legacy'nin garip yapısı sınırın içine geçemez, değişirse yalnız çeviri katmanı güncellenir. Bedeli ek kod ve bakım maliyetidir. Bu, **Conformist** deseninin (B) zıddıdır: conformist'te güç dış context'te olduğu ve çeviri maliyeti göze alınmadığı için onun modeline **aynen uyulur**. **Shared Kernel** (C) iki context'in bilinçli olarak ortak sahiplendiği model parçasıdır: koruma değil, ortaklık ve dolayısıyla karşılıklı bağımlılık kurar. **Big Ball of Mud** (D) sınırların çöktüğü bir anti-desendir.
 
 # dds-4 | İleri
 ## Soru
@@ -218,7 +218,7 @@ E-postaya daha çok yatır; altyapı işlevleri her zaman iş mantığından ön
 ## Doğru
 B
 ## Açıklama
-DDD alanı üç tür alt-alana ayırır. **Core domain** işletmeye **rekabet avantajı** kazandırır (fiyatlandırma motoru) — en iyi mühendisler, en çok zaman ve en özenli model **oraya** gider; şirketin farkı buradan doğduğu için dışarıdan satın alınamaz. **Supporting subdomain** gerekli ama ayırt edici değildir, makul bir çözüm yeter. **Generic subdomain** herkeste ortak standart ihtiyaçtır (e-posta gönderimi, kimlik doğrulama, ödeme altyapısı) — mümkünse **satın alınır** veya hazır kütüphane kullanılır, baştan yazmak avantaj getirmez, yalnız bakım yükü ekler. Eşit yatırım (A) kıt mühendislik kaynağını çarçur eder; her şeyi satın almak (D) ise rekabet avantajını dışarı devretmektir. Bu önceliklendirme stratejik tasarımın kalbidir.
+DDD alanı üç tür alt-alana ayırır. **Core domain** işletmeye **rekabet avantajı** kazandırır (fiyatlandırma motoru). En iyi mühendisler, en çok zaman ve en özenli model **oraya** gider; şirketin farkı buradan doğduğu için dışarıdan satın alınamaz. **Supporting subdomain** gerekli ama ayırt edici değildir, makul bir çözüm yeter. **Generic subdomain** herkeste ortak standart ihtiyaçtır (e-posta gönderimi, kimlik doğrulama, ödeme altyapısı); mümkünse **satın alınır** veya hazır kütüphane kullanılır, baştan yazmak avantaj getirmez, yalnız bakım yükü ekler. Eşit yatırım (A) kıt mühendislik kaynağını çarçur eder; her şeyi satın almak (D) ise rekabet avantajını dışarı devretmektir. Bu önceliklendirme stratejik tasarımın kalbidir.
 
 # dds-6 | İleri
 ## Soru
@@ -238,4 +238,4 @@ Alan uzmanı ve geliştiricilerin olayları duvara dizip akışı ve sınırlar�
 ## Doğru
 D
 ## Açıklama
-**Event storming**, Alberto Brandolini'nin geliştirdiği, alan uzmanları ile geliştiricileri aynı odada (veya sanal bir duvarda) toplayıp **domain event'leri** turuncu kağıtlarla zaman sırasına dizerek alanı **birlikte keşfetme** atölyesidir. Olaylardan komutlar, aktörler, politikalar ve **bounded context sınırları** ortaya çıkar; çelişkiler ve belirsizlikler ("hot spot") hızla görünür olur. Çıktısı kod ya da şema değil, **paylaşılan anlayış** ve ubiquitous language'in temelidir; girdisi ise insanların kafasındaki bilgidir. Üretim olay analizi (A), birim test (B) veya şema normalleştirme (C) ile karıştırılmamalıdır — bunların hiçbiri alan uzmanıyla ortak bir zihinsel model kurmayı hedeflemez.
+**Event storming**, Alberto Brandolini'nin geliştirdiği, alan uzmanları ile geliştiricileri aynı odada (veya sanal bir duvarda) toplayıp **domain event'leri** turuncu kağıtlarla zaman sırasına dizerek alanı **birlikte keşfetme** atölyesidir. Olaylardan komutlar, aktörler, politikalar ve **bounded context sınırları** ortaya çıkar; çelişkiler ve belirsizlikler ("hot spot") hızla görünür olur. Çıktısı kod ya da şema değil, **paylaşılan anlayış** ve ubiquitous language'in temelidir; girdisi ise insanların kafasındaki bilgidir. Üretim olay analizi (A), birim test (B) veya şema normalleştirme (C) ile karıştırılmamalıdır, çünkü bunların hiçbiri alan uzmanıyla ortak bir zihinsel model kurmayı hedeflemez.

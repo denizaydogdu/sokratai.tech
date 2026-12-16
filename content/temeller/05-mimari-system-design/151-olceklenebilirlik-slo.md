@@ -12,13 +12,13 @@ etiketler: 11
 
 Bir sistem 100 kullanıcıyla kusursuz çalışırken 10 milyon kullanıcıyla çökebilir. Kullanıcının sunucuya gönderdiği her not bir **istek (request)**, geri gelen cevap bir **yanıttır (response)**. Sistemin bir saniyede bitirebildiği istek sayısına ise **iş hacmi (throughput)** denir. **Ölçeklenebilirlik**, yük artınca bu kapasiteyi de artırabilme yeteneğidir.
 
-İkinci yarısı **güvenilirliktir**: sistem arıza anında bile hizmet verebiliyor mu? Bu ikisi mülakatta hep aynı cümlede geçer. Sebebi şu: kapasiteyi büyütmenin yolu makine eklemektir; makine eklemenin sonucu da "bir makine ölürse ne olur?" sorusudur. Ayrıca "sistemim güvenilir" cümlesi tek başına hiçbir şey ifade etmez; güvenilirlik **sayıyla** konuşulur. Bunun dili SLI/SLO/SLA üçlüsü ve **hata bütçesidir**.
+İkinci yarısı **güvenilirliktir**: sistem arıza anında bile hizmet verebiliyor mu? Bu ikisi hep aynı cümlede geçer. Sebebi şu: kapasiteyi büyütmenin yolu makine eklemektir; makine eklemenin sonucu da "bir makine ölürse ne olur?" sorusudur. Ayrıca "sistemim güvenilir" cümlesi tek başına hiçbir şey ifade etmez; güvenilirlik **sayıyla** konuşulur. Bunun dili SLI/SLO/SLA üçlüsü ve **hata bütçesidir**.
 
 ### Temel kavramlar
 
-- **Dikey ölçekleme (scale up)**: mevcut makineyi büyütmek — daha çok işlemci, daha çok bellek. Basittir; ama bir donanım tavanı vardır ve o tek makine **SPOF**'tur (tek arıza noktası).
+- **Dikey ölçekleme (scale up)**: mevcut makineyi büyütmek: daha çok işlemci, daha çok bellek. Basittir; ama bir donanım tavanı vardır ve o tek makine **SPOF**'tur (tek arıza noktası).
 - **Yatay ölçekleme (scale out)**: yan yana makine eklemektir. Teoride sınırsız kapasite ve **yedeklilik (redundancy)** verir. Karşılığında bir şey ister: düğümler birbirinin yerine geçebilsin diye **durumsuzluk (statelessness)** ve koordinasyon gerekir. Bu yüzden "her zaman daha ucuz ve daha basit" değildir.
-- **SLI (gösterge)**: fiilen **ölçülen** sayı — başarılı istek oranı, p99 gecikme.
+- **SLI (gösterge)**: fiilen **ölçülen** sayı: başarılı istek oranı, p99 gecikme.
 - **SLO (iç hedef)**: o göstergede tutulmak istenen hedef, ör. %99.9.
 - **SLA (sözleşme)**: müşteriyle yapılan, ihlalinde **cezası** olan dış anlaşma; pratikte SLO'dan daha **gevşek** tutulur ki iç hedef önce uyarı versin, sonra ceza gelsin.
 - **Hata bütçesi**: `1 − SLO`. %99.9 hedefte %0.1'lik arıza payı "harcanabilir bütçe"dir.
@@ -46,7 +46,7 @@ Bir sistem 100 kullanıcıyla kusursuz çalışırken 10 milyon kullanıcıyla �
 
 ### Nasıl çalışır?
 
-Kıdemli refleks şudur: **önce durumu kenara al, sonra yatay ölçekle**. Uygulama sunucuları oturum, dosya ve sayaç gibi durumları kendi içinde tutmazsa her düğüm ötekinin aynısı olur. O zaman yük dengeleyici isteği herhangi birine yollayabilir; ölen düğümün yerine de hemen yenisi konabilir. Durum, veritabanı / önbellek / nesne deposu gibi bunun için tasarlanmış katmanlara taşınır.
+Doğru refleks şudur: **önce durumu kenara al, sonra yatay ölçekle**. Uygulama sunucuları oturum, dosya ve sayaç gibi durumları kendi içinde tutmazsa her düğüm ötekinin aynısı olur. O zaman yük dengeleyici isteği herhangi birine yollayabilir; ölen düğümün yerine de hemen yenisi konabilir. Durum, veritabanı / önbellek / nesne deposu gibi bunun için tasarlanmış katmanlara taşınır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dikey ölçek makineyi büyütür, yatay ölçek makine ekler">
@@ -69,7 +69,7 @@ Kıdemli refleks şudur: **önce durumu kenara al, sonra yatay ölçekle**. Uygu
   <text x="509" y="116" text-anchor="middle" font-size="10.5" fill="#186399" font-family="system-ui">n3</text>
   <text x="573" y="116" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">+…</text>
   <text x="473" y="156" text-anchor="middle" font-size="10" fill="#25804C" font-family="system-ui">durumsuz + değiştirilebilir düğümler</text>
-  <text x="473" y="172" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">redundancy; ~sınırsız — koordinasyon ister</text>
+  <text x="473" y="172" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">redundancy; ~sınırsız (koordinasyon ister)</text>
 </svg>
 ```
 
@@ -111,7 +111,7 @@ Doğru desen şudur: başka bir erişilebilirlik bölgesinde (AZ) hazır bekleye
 
 Aşırı yük anında hedef "hiç bozulmamak" değildir; **zarif bozulmaktır (graceful degradation)**. Bunun üç aracı vardır: temel olmayan özellikleri kapatmak, bayat önbelleği sunmak ve fazla yükü bilinçli olarak atmak (load shedding). Amaç çekirdek işlevi ayakta tutmaktır. Tüm isteklere 500 dönmek zarif bozulma değil, sert arızadır. Başarısız isteği agresif biçimde yeniden denemek ise **yeniden deneme fırtınası** yaratır ve zincirleme arızayı (cascading failure) hızlandırır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - "Yatay mı dikey mi?" → Dikeyin donanım tavanı ve tek arıza noktası sorunu var; yatayın ise durumsuzluk ve koordinasyon bedeli var. "Yatay her zaman daha ucuz ve daha basit" tuzağına düşme.
 - "SLI/SLO/SLA farkı nedir?" → gösterge → iç hedef → cezalı dış sözleşme; SLA, SLO'dan gevşektir.
@@ -142,7 +142,7 @@ Yatay ve dikey ölçekleme pratikte aynı şeyi anlatan iki addır
 ## Doğru
 B
 ## Açıklama
-**Dikey** ölçekleme tek makineyi büyütür: basittir ama bir **donanım tavanı** vardır ve o tek makine **SPOF**'tur. **Yatay** ölçekleme makine ekler: teorik olarak sınırsız kapasite ve **redundancy** verir, ama düğümlerin değiştirilebilir olması için **durumsuzluk** (durumu kenara alma) ve koordinasyon (yük dağıtımı, tutarlılık) gerekir. Bu karmaşıklık nedeniyle yatay her zaman "daha basit/ucuz" (C) değildir; ikisi de aynı şey (D) değildir. Kıdemli tasarım genelde durumu dışarı alıp yatay ölçeklenebilirliği açar.
+**Dikey** ölçekleme tek makineyi büyütür: basittir ama bir **donanım tavanı** vardır ve o tek makine **SPOF**'tur. **Yatay** ölçekleme makine ekler: teorik olarak sınırsız kapasite ve **redundancy** verir, ama düğümlerin değiştirilebilir olması için **durumsuzluk** (durumu kenara alma) ve koordinasyon (yük dağıtımı, tutarlılık) gerekir. Bu karmaşıklık nedeniyle yatay her zaman "daha basit/ucuz" (C) değildir; ikisi de aynı şey (D) değildir. İyi bir tasarım genelde durumu dışarı alıp yatay ölçeklenebilirliği açar.
 
 # scale-2 | Orta
 ## Soru
@@ -182,7 +182,7 @@ Yılda ~5 dakika
 ## Doğru
 A
 ## Açıklama
-Bir yıl ≈ 8760 saattir. **%99.9** ("üç dokuz") kesinti payı %0.1'dir → 8760 × 0.001 ≈ **8.76 saat/yıl**. Referans için: %99 (iki dokuz) ≈ 3.65 gün; %99.99 (dört dokuz) ≈ 52.6 dakika; %99.999 (beş dokuz) ≈ 5.26 dakika. Her ek "dokuz" izin verilen kesintiyi ~10 kat azaltır ve maliyeti hızla artırır — bu yüzden hedef dokuz sayısı bir mühendislik/maliyet takasıdır, "ne kadar çok o kadar iyi" değildir.
+Bir yıl ≈ 8760 saattir. **%99.9** ("üç dokuz") kesinti payı %0.1'dir → 8760 × 0.001 ≈ **8.76 saat/yıl**. Referans için: %99 (iki dokuz) ≈ 3.65 gün; %99.99 (dört dokuz) ≈ 52.6 dakika; %99.999 (beş dokuz) ≈ 5.26 dakika. Her ek "dokuz" izin verilen kesintiyi ~10 kat azaltır ve maliyeti hızla artırır. Bu yüzden hedef dokuz sayısı bir mühendislik/maliyet takasıdır, "ne kadar çok o kadar iyi" değildir.
 
 # scale-4 | İleri
 ## Soru
@@ -202,14 +202,14 @@ Arıza anında ayağa kaldırılan soğuk yedek (cold standby)
 ## Doğru
 D
 ## Açıklama
-"Sıfıra yakın kesinti" ifadesi **otomatik** failover'ı zorunlu kılar. Sağlık kontrollü bir mimaride primary'nin senkron/yarı-senkron replikası (hot standby) başka bir AZ'de hazır bekler; primary düşünce sistem bunu tespit edip replikayı **otomatik terfi** eder — kesinti saniyeler mertebesinde kalır. Yedekli tek instance (A) restore süresi + SPOF demektir; elle failover (B) dakikalar ve insan gerektirir; soğuk yedek (C) boot/ısınma gecikmesi taşır. Yüksek erişilebilirlik = redundancy + **otomatik**, sağlık-kontrollü terfi.
+"Sıfıra yakın kesinti" ifadesi **otomatik** failover'ı zorunlu kılar. Sağlık kontrollü bir mimaride primary'nin senkron/yarı-senkron replikası (hot standby) başka bir AZ'de hazır bekler; primary düşünce sistem bunu tespit edip replikayı **otomatik terfi** eder; kesinti saniyeler mertebesinde kalır. Yedekli tek instance (A) restore süresi + SPOF demektir; elle failover (B) dakikalar ve insan gerektirir; soğuk yedek (C) boot/ısınma gecikmesi taşır. Yüksek erişilebilirlik = redundancy + **otomatik**, sağlık-kontrollü terfi.
 
 # scale-5 | İleri
 ## Soru
 Aşırı yük (overload) altında "graceful degradation" (zarif bozulma) ne demektir?
 ## A
 Temel olmayan özellikleri kapatıp fazla yükü atarak çekirdek işlevi ayakta tutmak
-🤖 Doğru: kısmi hizmet, tam çöküşten iyidir — çekirdek korunur.
+🤖 Doğru: kısmi hizmet, tam çöküşten iyidir; çekirdek korunur.
 ## B
 Veritabanını korumak için gelen tüm isteklere anında 500 dönmek
 🤖 Bu zarif bozulma değil, sert (hard) arızadır.

@@ -96,7 +96,9 @@ Son eksen **evrimdir**. Aynı sürüm içinde yalnız **ekleyici** değişiklikl
 
 Kırıcı bir değişiklik gerektiğinde doğru desen **sürümlemedir (versioning)**. Yeni davranış `/v2` altında ya da bir sürüm başlığıyla yayınlanır. `v1` ise bir **kullanımdan kaldırma penceresi** (deprecation window) boyunca çalışmaya devam eder. İstemciler kendi hızlarında geçer; eski sürüm önceden duyurulmuş bir tarihte kapatılır. Alanı silip "herhalde kimse kullanmıyordur" ummak bir strateji değildir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+API tasarımında sık gelen sorular ve ayırt edici cevapları:
 
 - "Richardson Seviye 3 ne ekler?" → HATEOAS; istemci sonraki adımı yanıttaki bağlantılardan keşfeder.
 - "Hangi metot idempotent değildir?" → `POST`; retry güvenliği için Idempotency-Key.
@@ -127,7 +129,7 @@ Her işlem için tek bir uç üzerinden RPC çağrısı yapmak
 ## Doğru
 C
 ## Açıklama
-Richardson merdiveni dört basamaktır: **Sv0** tek uç üzerinden RPC; **Sv1** kaynak URI'leri; **Sv2** HTTP fiilleri + durum kodlarının doğru kullanımı; **Sv3** ise **HATEOAS** — yanıtların içine sonraki eylemleri/ilişkili kaynakları gösteren **hypermedia bağlantıları** koymak, böylece istemci akışı URL'leri sabit-kodlamak yerine yanıttan keşfeder. Fiiller (A) Sv2, kaynaklar (B) Sv1, tek-uç RPC (D) Sv0'dır. Pek çok "REST" API pratikte Sv2'de kalır; Sv3 en olgun ama en az uygulanan seviyedir.
+Richardson merdiveni dört basamaktır: **Sv0** tek uç üzerinden RPC; **Sv1** kaynak URI'leri; **Sv2** HTTP fiilleri + durum kodlarının doğru kullanımı; **Sv3** ise **HATEOAS**: yanıtların içine sonraki eylemleri/ilişkili kaynakları gösteren **hypermedia bağlantıları** koymak, böylece istemci akışı URL'leri sabit-kodlamak yerine yanıttan keşfeder. Fiiller (A) Sv2, kaynaklar (B) Sv1, tek-uç RPC (D) Sv0'dır. Pek çok "REST" API pratikte Sv2'de kalır; Sv3 en olgun ama en az uygulanan seviyedir.
 
 # api-2 | Orta
 ## Soru
@@ -147,7 +149,7 @@ POST
 ## Doğru
 D
 ## Açıklama
-İdempotency: aynı isteğin tekrarı ek yan etki yaratmaz. **PUT** (kaynağı verilen hale getirir) ve **DELETE** (siler; ikinci silme yine "silinmiş" bırakır) tanımca idempotenttir; **GET** hem safe hem idempotenttir. **POST** ise her çağrıda yeni bir kaynak yaratma niyeti taşır — ağ retry'ı ile iki kez giderse **çift kayıt** oluşur. Bunu güvenli kılmak için istemci bir **Idempotency-Key** başlığı gönderir; sunucu bu anahtarı görüp aynı anahtarla gelen ikinci isteği tekrar işlemez, ilk sonucu döner. Fiil semantiği bu yüzden "kozmetik" değil, retry güvenliğinin temelidir.
+İdempotency: aynı isteğin tekrarı ek yan etki yaratmaz. **PUT** (kaynağı verilen hale getirir) ve **DELETE** (siler; ikinci silme yine "silinmiş" bırakır) tanımca idempotenttir; **GET** hem safe hem idempotenttir. **POST** ise her çağrıda yeni bir kaynak yaratma niyeti taşır. Ağ hatası yüzünden yeniden denenip (retry) iki kez giderse **çift kayıt** oluşur. Bunu güvenli kılmak için istemci bir **Idempotency-Key** başlığı gönderir; sunucu bu anahtarı görüp aynı anahtarla gelen ikinci isteği tekrar işlemez, ilk sonucu döner. Fiil semantiği bu yüzden "kozmetik" değil, retry güvenliğinin temelidir.
 
 # api-3 | İleri
 ## Soru
@@ -187,7 +189,7 @@ Tüm değişiklikleri aynı uçta, duyuru yapmadan bir gecede uygulamak
 ## Doğru
 B
 ## Açıklama
-Kırıcı (breaking) bir değişiklik — zorunlu alan eklemek, yanıt şeklini değiştirmek — mevcut istemcileri **yerinde** yapılırsa (A, D) anında bozar. Doğru desen **versiyonlamadır**: yeni davranışı `/v2` (ya da `Accept`/versiyon başlığı) altında yayınlar, `v1`'i bir **deprecation penceresi** boyunca çalışır tutarsın; istemciler kendi hızında geçer, eskiyi belli bir tarihte kaldırırsın. Alanı silip "kimse kullanmıyordur" ummak (C) bir strateji değildir. Versiyonlama, kırıcı evrimi **kontrollü bir göç yoluna** dönüştürür.
+Kırıcı (breaking) bir değişiklik (zorunlu alan eklemek, yanıt şeklini değiştirmek) mevcut istemcileri **yerinde** yapılırsa (A, D) anında bozar. Doğru desen **versiyonlamadır**: yeni davranışı `/v2` (ya da `Accept`/versiyon başlığı) altında yayınlar, `v1`'i bir **deprecation penceresi** boyunca çalışır tutarsın; istemciler kendi hızında geçer, eskiyi belli bir tarihte kaldırırsın. Alanı silip "kimse kullanmıyordur" ummak (C) bir strateji değildir. Versiyonlama, kırıcı evrimi **kontrollü bir göç yoluna** dönüştürür.
 
 # api-5 | İleri
 ## Soru
@@ -207,7 +209,7 @@ Yanıta yeni bir opsiyonel alan eklemek
 ## Doğru
 C
 ## Açıklama
-Geriye uyumluluğun altın kuralı **ekleyici (additive) değişikliktir**: yanıta **yeni opsiyonel bir alan** eklemek güvenlidir, çünkü hoşgörülü okuyucular (tolerant reader) bilmedikleri alanları yok sayar; eski istemciler hiç etkilenmez (C). Buna karşılık alan **kaldırmak** (A), **yeniden adlandırmak** (B — eski ad kaybolur) veya opsiyonel bir istek alanını **zorunlu** yapmak (D — o alanı göndermeyen istemciler kırılır) hepsi kırıcıdır ve versiyonlama gerektirir. Kural: **ekle, çıkarma/yeniden adlandırma/sıkılaştırma yapma** (aynı versiyon içinde).
+Geriye uyumluluğun altın kuralı **ekleyici (additive) değişikliktir**: yanıta **yeni opsiyonel bir alan** eklemek güvenlidir, çünkü hoşgörülü okuyucular (tolerant reader) bilmedikleri alanları yok sayar; eski istemciler hiç etkilenmez (C). Buna karşılık alan **kaldırmak** (A), **yeniden adlandırmak** (B: eski ad kaybolur) veya opsiyonel bir istek alanını **zorunlu** yapmak (D: o alanı göndermeyen istemciler kırılır) hepsi kırıcıdır ve versiyonlama gerektirir. Kural: **ekle, çıkarma/yeniden adlandırma/sıkılaştırma yapma** (aynı versiyon içinde).
 
 # api-6 | İleri
 ## Soru

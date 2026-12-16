@@ -17,15 +17,15 @@ Bir hediye paketi düşün: içindeki kitap değişmez, ama üstüne kâğıt sa
 - **Arayüz (interface)**: gövdesiz metot imzalarından oluşan **sözleşme**. "Bu tipi kullanan kod şu metotları çağırabilir" der.
 - **Sarmalama (wrapping) / kompozisyon**: bir nesnenin, başka bir nesneyi **alan olarak içinde tutup** çağrıları ona iletmesi. Kalıtımın (`extends`) aksine bu ilişki **çalışma zamanında** kurulur ve değiştirilebilir.
 - **Alt sistem (subsystem)**: birlikte bir işi yapan, ama tek tek çağrılması gereken sınıflar kümesi (stok, ödeme, kargo servisleri gibi).
-- **Kesişen ilgi (cross-cutting concern)**: iş mantığına ait olmayan ama her yerde lazım olan işler — kayıt tutma (log), güvenlik, **işlem sınırı (transaction)**, önbellek.
+- **Kesişen ilgi (cross-cutting concern)**: iş mantığına ait olmayan ama her yerde lazım olan işler: kayıt tutma (log), güvenlik, **işlem sınırı (transaction)**, önbellek.
 
 Beş kalıp, tek cümlelik niyetleriyle:
 
-- **Adapter (Adaptör)** — uyumsuz iki arayüzü birbirine **çevirir**. Tek kalıp budur ki **girişteki arayüz ile çıkıştaki arayüz farklıdır**; priz çeviricisi gibi.
-- **Facade (Cephe)** — karmaşık bir alt sistemin önüne **basit, tek bir giriş** koyar; sadeleştirir, çevirmez.
-- **Proxy (Vekil nesne)** — gerçek nesneye **erişimi kontrol eder**: yetkilendirme, **tembel yükleme (lazy loading — ihtiyaç olunca yükleme)**, önbellek, uzak çağrı.
-- **Decorator (Dekoratör)** — aynı arayüzü koruyarak nesneye **yeni davranış katmanları ekler**.
-- **Composite (Bileşen)** — ağaç yapısında **tek nesne ile nesne grubunu** aynı arayüzden ele almayı sağlar (dosya ve klasörün ikisi de "dosya sistemi öğesi"dir).
+- **Adapter (Adaptör)**: uyumsuz iki arayüzü birbirine **çevirir**. **Girişteki arayüz ile çıkıştaki arayüzün farklı olduğu** tek kalıp budur; priz çeviricisi gibi.
+- **Facade (Cephe)**: karmaşık bir alt sistemin önüne **basit, tek bir giriş** koyar; sadeleştirir, çevirmez.
+- **Proxy (Vekil nesne)**: gerçek nesneye **erişimi kontrol eder**: yetkilendirme, **tembel yükleme (lazy loading, yani ihtiyaç olunca yükleme)**, önbellek, uzak çağrı.
+- **Decorator (Dekoratör)**: aynı arayüzü koruyarak nesneye **yeni davranış katmanları ekler**.
+- **Composite (Bileşen)**: ağaç yapısında **tek nesne ile nesne grubunu** aynı arayüzden ele almayı sağlar (dosya ve klasörün ikisi de "dosya sistemi öğesi"dir).
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sarmalama: proxy ve decorator gerçek nesneyi aynı arayüzle sarar">
@@ -127,9 +127,9 @@ Katmanlar istenildiği kadar ve istenilen sırayla dizilir. Kombinasyon sayısı
 
 Çağrı önce vekile ulaşır. Vekil işlemi (transaction) açar, gerçek metodu çağırır, sonuca göre **kalıcı yazar (commit)** veya **geri alır (rollback)**. Bu iş derleyicinin bytecode'a kod gömmesiyle olmaz; o yöntem AspectJ'nin derleme zamanı **dokuma (weaving)** yaklaşımına özgüdür. JVM sihri ya da JDBC sürücüsünün marifeti de değildir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Decorator ile Proxy farkı.** Yapıları neredeyse aynıdır. İkisi de aynı arayüzü korur ve nesneyi sarar; ikisi de çalışma zamanında kurulur; ikisi de arayüz ya da alt sınıf üzerinden yazılabilir. Fark **niyettedir**. Decorator nesneye **yeni davranış ekler** ve katmanları istemci bilerek seçip dizer. Proxy ise aynı davranışın **erişimini yönetir**; istemci genellikle araya bir vekil girdiğinden habersizdir. Arayüzü değiştiren tek kalıp **Adapter**'dır.
+- **Decorator ile Proxy farkı (en sık karıştırılan nokta).** Yapıları neredeyse aynıdır. İkisi de aynı arayüzü korur ve nesneyi sarar; ikisi de çalışma zamanında kurulur; ikisi de arayüz ya da alt sınıf üzerinden yazılabilir. Fark **niyettedir**. Decorator nesneye **yeni davranış ekler** ve katmanları istemci bilerek seçip dizer. Proxy ise aynı davranışın **erişimini yönetir**; istemci genellikle araya bir vekil girdiğinden habersizdir. Arayüzü değiştiren tek kalıp **Adapter**'dır.
 - **Kendi kendini çağırma tuzağı (self-invocation).** Bu, nesnenin kendi metodunu kendi içinden çağırmasıdır. Vekil yalnız **kendi üzerinden geçen** çağrıları yakalar. Aynı sınıf içinden `this.kaydet()` demek vekili **atlar** ve `@Transactional` hiç devreye girmez. Üç çözüm var: metodu ayrı bir bean'e taşımak, sınıfın kendi vekilini enjekte edip çağrıyı onun üzerinden yapmak ya da `TransactionTemplate` ile işlem sınırını elle çizmek.
 - **"Hepsi aynı kod değil mi?"** Evet, iskeletleri benzer. Ama kalıbın kimliğini **niyeti** belirler. Adapter *uyumsuzluğu giderir*, Decorator *davranış ekler*, Proxy *erişimi kontrol eder*, Facade *basitleştirir*, Composite *tekil ile grubu eşitler*.
 
@@ -155,7 +155,7 @@ Adapter; eski API'yi saran ve beklenen arayüzü implemente eden sınıf yazıl�
 ## Doğru
 D
 ## Açıklama
-**Adapter (Adaptör)** kalıbı tam olarak **arayüz uyumsuzluğunu** çözmek içindir: mevcut bir sınıfın (`EskiOdemeApi`) sunduğu arayüzü, istemcinin **beklediği** arayüze (`OdemeGecidi`) çevirir — tıpkı bir priz çeviricinin fişi sokete uydurması gibi.
+**Adapter (Adaptör)** kalıbı tam olarak **arayüz uyumsuzluğunu** çözmek içindir: mevcut bir sınıfın (`EskiOdemeApi`) sunduğu arayüzü, istemcinin **beklediği** arayüze (`OdemeGecidi`) çevirir; tıpkı bir priz çeviricinin fişi sokete uydurması gibi.
 
 ```java
 class EskiApiAdaptoru implements OdemeGecidi {
@@ -186,7 +186,7 @@ Gerçek nesneye erişimi denetlemek; yetki, tembel yükleme ve önbellek eklemek
 ## Doğru
 B
 ## Açıklama
-**Facade**, çok sayıda sınıftan ve adımdan oluşan **karmaşık bir alt sistemin** önüne **basit, üst seviye tek bir arayüz** koyar. İstemci, alt sistemin iç bileşenlerini ve hangi sınıfın hangi sırada çağrılacağını bilmek zorunda kalmaz; tek bir `siparisiTamamla()` çağrısı arkada stok, ödeme ve kargo servislerini koordine eder. Amaç **bağımlılığı ve öğrenme yükünü azaltmaktır** — istemci alt sistemin ayrıntılarına kuplaj kurmaz, dolayısıyla alt sistemin içi değişince istemci kırılmaz. Diğer şıklar kardeş yapısal kalıpların doğru tanımlarıdır: Adapter (A) arayüz çevirir, Decorator (C) davranış ekler, Proxy (D) erişimi kontrol eder. Önemli bir nüans: Facade alt sistemi **gizlemez ya da yasaklamaz**; sadece kolay yolu sunar, ihtiyaç duyan ileri kullanıcı yine alt bileşenlere doğrudan erişebilir.
+**Facade**, çok sayıda sınıftan ve adımdan oluşan **karmaşık bir alt sistemin** önüne **basit, üst seviye tek bir arayüz** koyar. İstemci, alt sistemin iç bileşenlerini ve hangi sınıfın hangi sırada çağrılacağını bilmek zorunda kalmaz; tek bir `siparisiTamamla()` çağrısı arkada stok, ödeme ve kargo servislerini koordine eder. Amaç **bağımlılığı ve öğrenme yükünü azaltmaktır**: istemci alt sistemin ayrıntılarına bağımlı olmaz, dolayısıyla alt sistemin içi değişince istemci kırılmaz. Diğer şıklar kardeş yapısal kalıpların doğru tanımlarıdır: Adapter (A) arayüz çevirir, Decorator (C) davranış ekler, Proxy (D) erişimi kontrol eder. Önemli bir nüans: Facade alt sistemi **gizlemez ya da yasaklamaz**; sadece kolay yolu sunar, ihtiyaç duyan ileri kullanıcı yine alt bileşenlere doğrudan erişebilir.
 
 # dpstruct-3 | Orta
 ## Soru
@@ -213,7 +213,7 @@ Icecek icecek = new Krema(new Seker(new Sut(new Kahve())));
 icecek.fiyat();   // her katman kendi katkısını ekler
 ```
 
-Katmanlar **istenildiği kadar ve istenilen sırayla** üst üste konabilir; kombinasyon sayısı sınırsızken sınıf sayısı doğrusal kalır. Adapter (A) arayüz çevirir, Proxy (B) erişimi denetler, Template Method (D) ise sabit bir iskelette önceden belirlenmiş adımları doldurur — hiçbiri çalışma zamanında serbest kombinasyon üretmez. `java.io` akışları (`BufferedInputStream(new FileInputStream(...))`) bu kalıbın standart kütüphanedeki canlı örneğidir.
+Katmanlar **istenildiği kadar ve istenilen sırayla** üst üste konabilir; kombinasyon sayısı sınırsızken sınıf sayısı doğrusal kalır. Adapter (A) arayüz çevirir, Proxy (B) erişimi denetler, Template Method (D) ise sabit bir iskelette önceden belirlenmiş adımları doldurur. Hiçbiri çalışma zamanında serbest kombinasyon üretmez. `java.io` akışları (`BufferedInputStream(new FileInputStream(...))`) bu kalıbın standart kütüphanedeki canlı örneğidir.
 
 # dpstruct-4 | Orta
 ## Soru
@@ -233,7 +233,7 @@ JDBC sürücüsü anotasyonu okuyup transaction sınırını kendisi belirler
 ## Doğru
 A
 ## Açıklama
-Spring, `@Transactional`, `@Cacheable`, `@Async` gibi **kesişen ilgileri (cross-cutting concerns)** **proxy tabanlı AOP** ile ekler. Konteyner, hedef bean'in etrafına aynı arayüzü/tipi taşıyan bir **vekil (proxy)** koyar: arayüzü olan bean için **JDK dynamic proxy**, olmayan için **CGLIB** alt sınıf proxy'si üretilir. Çağrı önce proxy'ye ulaşır; proxy metot etrafında transaction'ı **açar**, gerçek metodu çağırır, sonuca göre **commit/rollback** yapar. Bu mekanizma bir derleyici hilesi değildir (B — bytecode'a derleme zamanında kod dokumak AspectJ'nin compile-time weaving yaklaşımıdır ve ayrı bir araç zinciri ister), JVM'in anotasyonlara bakıp kendiliğinden transaction açması da söz konusu değildir (C); JDBC sürücüsü ise Spring anotasyonlarından tamamen habersizdir (D) — sürücü yalnız kendisine söylenen `commit`/`rollback` çağrılarını uygular. Yani transaction sınırını **Spring'in ürettiği vekil** çizer.
+Spring, `@Transactional`, `@Cacheable`, `@Async` gibi **kesişen ilgileri (cross-cutting concerns)** **proxy tabanlı AOP** ile ekler. Konteyner, hedef bean'in etrafına aynı arayüzü/tipi taşıyan bir **vekil (proxy)** koyar: arayüzü olan bean için **JDK dynamic proxy**, olmayan için **CGLIB** alt sınıf proxy'si üretilir. Çağrı önce proxy'ye ulaşır; proxy metot etrafında transaction'ı **açar**, gerçek metodu çağırır, sonuca göre **commit/rollback** yapar. Bu mekanizma bir derleyici hilesi değildir (B: bytecode'a derleme zamanında kod dokumak AspectJ'nin compile-time weaving yaklaşımıdır ve ayrı bir araç zinciri ister), JVM'in anotasyonlara bakıp kendiliğinden transaction açması da söz konusu değildir (C); JDBC sürücüsü ise Spring anotasyonlarından tamamen habersizdir (D); sürücü yalnız kendisine söylenen `commit`/`rollback` çağrılarını uygular. Yani transaction sınırını **Spring'in ürettiği vekil** çizer.
 
 # dpstruct-5 | İleri
 ## Soru
@@ -253,7 +253,7 @@ Decorator yalnız arayüzle, Proxy ise yalnız kalıtımla (alt sınıfla) uygul
 ## Doğru
 B
 ## Açıklama
-Bu iki kalıbın **sınıf diyagramı** neredeyse aynıdır: her ikisi de hedefle aynı arayüzü implemente eder, hedefi bir alanda tutar ve çağrıları ona iletir. Ayıran şey **niyettir**. **Decorator**, sarmaladığı nesneye **yeni davranış/özellik ekler** (fiyata katkı, akışa tamponlama, çıktıya sıkıştırma) ve katmanları **istemci bilinçli olarak seçip dizer** — `new Krema(new Sut(new Kahve()))` yazan kişi kaç katman istediğini bilir. **Proxy** ise aynı davranışın **erişimini yönetir**: yetki kontrolü, tembel yükleme, önbellek, uzak çağrı, transaction. Vekil genellikle çerçeve tarafından üretilir ve istemci onun varlığından **habersizdir**; elindeki referansın gerçek nesne mi vekil mi olduğunu bilmez. Diğer şıklar teknik olarak yanlıştır: arayüzü değiştirmek (A) Adapter'ın işidir; ikisi de **çalışma zamanında** kurulur (C); ve her ikisi de arayüz üzerinden ya da alt sınıf türeterek yazılabilir (D) — Spring'in aynı işi hem JDK dynamic proxy hem CGLIB ile yapabilmesi bunun kanıtıdır. Pratik ayrım sorusu: "sarmalayıcı yeni bir yetenek mi katıyor, yoksa aynı yeteneğe geçiş mi denetliyor?"
+Bu iki kalıbın **sınıf diyagramı** neredeyse aynıdır: her ikisi de hedefle aynı arayüzü implemente eder, hedefi bir alanda tutar ve çağrıları ona iletir. Ayıran şey **niyettir**. **Decorator**, sarmaladığı nesneye **yeni davranış/özellik ekler** (fiyata katkı, akışa tamponlama, çıktıya sıkıştırma) ve katmanları **istemci bilinçli olarak seçip dizer**: `new Krema(new Sut(new Kahve()))` yazan kişi kaç katman istediğini bilir. **Proxy** ise aynı davranışın **erişimini yönetir**: yetki kontrolü, tembel yükleme, önbellek, uzak çağrı, transaction. Vekil genellikle çerçeve tarafından üretilir ve istemci onun varlığından **habersizdir**; elindeki referansın gerçek nesne mi vekil mi olduğunu bilmez. Diğer şıklar teknik olarak yanlıştır: arayüzü değiştirmek (A) Adapter'ın işidir; ikisi de **çalışma zamanında** kurulur (C); ve her ikisi de arayüz üzerinden ya da alt sınıf türeterek yazılabilir (D). Spring'in aynı işi hem JDK dynamic proxy hem CGLIB ile yapabilmesi bunun kanıtıdır. Pratik ayrım sorusu: "sarmalayıcı yeni bir yetenek mi katıyor, yoksa aynı yeteneğe geçiş mi denetliyor?"
 
 # dpstruct-6 | İleri
 ## Soru
@@ -273,4 +273,4 @@ Anotasyon metotta değil sınıf düzeyinde tanımlanmadığı için etkisizdir;
 ## Doğru
 D
 ## Açıklama
-Spring'in proxy tabanlı AOP'si yalnız **proxy üzerinden geçen** çağrıları yakalayabilir. `this.kaydet()` çağrısı **doğrudan hedef nesnenin** metodunu çalıştırır — vekili tamamen **atlar** — bu yüzden `@Transactional` (ya da `@Cacheable`, `@Async`) tavsiyesi hiç devreye girmez. Buna **self-invocation (kendi kendine çağrı) tuzağı** denir ve proxy mekanizmasının doğrudan bir sonucudur; anotasyonu sınıf düzeyine taşımak (C) da bunu değiştirmez, çünkü sorun anotasyonun yeri değil **çağrının yoludur**. Çözümler: (1) `@Transactional` metodu **başka bir bean'e** taşımak ve onu enjekte edip çağırmak — çağrı böylece o bean'in proxy'sinden geçer; (2) sınıfın **kendi proxy'sini** enjekte edip (`self` referansı veya `AopContext.currentProxy()`) onun üzerinden çağırmak; (3) programatik olarak `TransactionTemplate` kullanıp sınırı elle çizmek. Dönüş tipi (A) ya da bağlantı sayısı (B) ile ilgisi yoktur; kök neden **çağrının vekili baypas etmesidir.**
+Spring'in proxy tabanlı AOP'si yalnız **proxy üzerinden geçen** çağrıları yakalayabilir. `this.kaydet()` çağrısı **doğrudan hedef nesnenin** metodunu çalıştırır, vekili tamamen **atlar**. Bu yüzden `@Transactional` (ya da `@Cacheable`, `@Async`) tavsiyesi hiç devreye girmez. Buna **self-invocation (kendi kendine çağrı) tuzağı** denir ve proxy mekanizmasının doğrudan bir sonucudur; anotasyonu sınıf düzeyine taşımak (C) da bunu değiştirmez, çünkü sorun anotasyonun yeri değil **çağrının yoludur**. Çözümler: (1) `@Transactional` metodu **başka bir bean'e** taşımak ve onu enjekte edip çağırmak (çağrı böylece o bean'in proxy'sinden geçer); (2) sınıfın **kendi proxy'sini** enjekte edip (`self` referansı veya `AopContext.currentProxy()`) onun üzerinden çağırmak; (3) programatik olarak `TransactionTemplate` kullanıp sınırı elle çizmek. Dönüş tipi (A) ya da bağlantı sayısı (B) ile ilgisi yoktur; kök neden **çağrının vekili baypas etmesidir.**

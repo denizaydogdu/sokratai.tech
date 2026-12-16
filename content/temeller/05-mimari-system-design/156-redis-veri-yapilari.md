@@ -18,7 +18,7 @@ Bu yüzden doğru yapıyı seçmek bir performans ayarı değil, bir tasarım ka
 
 ### Temel kavramlar
 
-- **Anahtar (key)**: verinin adı — `kullanici:42`. **Üye (member)** / **alan (field)**: yapının içindeki tek tek parçalar.
+- **Anahtar (key)**: verinin adı, ör. `kullanici:42`. **Üye (member)** / **alan (field)**: yapının içindeki tek tek parçalar.
 - **O(1)**: veri büyüse de süre sabittir. **O(log N)**: süre çok yavaş büyür. **O(N)**: süre veri kadar büyür. Tehlikeli olan budur; çünkü tek iş parçacığını uzun süre meşgul eder.
 - **Kardinalite**: bir kümedeki **benzersiz** eleman sayısı ("kaç farklı ziyaretçi?").
 - **Encoding (iç gösterim)**: Redis'in aynı yapıyı bellekte tutmak için seçtiği fiziksel biçim.
@@ -93,7 +93,7 @@ Temel repertuar ve tipik işi:
 </svg>
 ```
 
-**Büyük anahtar (big key) tuzağı.** En sık görülen kıdemli hatası, tek bir anahtarda milyonlarca üye biriktirmektir. Üç bela getirir.
+**Büyük anahtar (big key) tuzağı.** Deneyimli ekiplerde bile en sık görülen hata, tek bir anahtarda milyonlarca üye biriktirmektir. Üç bela getirir.
 
 (1) Cluster'da bir anahtar **tek yuvaya ve tek düğüme** gider; otomatik bölünmez. O düğüm sıcak nokta (hot spot) olur ve yük dengesizleşir. (2) Üzerinde çalışan O(N) komutlar ve büyük bir `DEL` tek komut iş parçacığını uzun süre tıkar. (3) Kopyalamada ve bellek kullanımında dalgalanma yaratır.
 
@@ -118,14 +118,14 @@ Temel repertuar ve tipik işi:
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Skor tablosunu neyle tutarsın?" → Sorted Set. List sırayı, Hash alanı tutar; ikisi de skora göre sıralamaz, Set zaten sırasızdır.
-- "Nesnenin tek alanını güncelleyeceğim" → Hash. String'e JSON koymak her değişiklikte oku-yaz döngüsü demektir.
-- "100 milyon tekil ziyaretçiyi minik bellekte say" → HyperLogLog (yaklaşık, ~12 KB). Set kesin sayar ama gigabaytlarca yer ister.
-- "İki günün ortak aktif kullanıcısı?" → Bitmap + `BITOP AND`. HyperLogLog yalnız sayar, kesişim yapmaz.
-- "Encoding değişir mi?" → Evet; eşik aşılınca kompakt biçimden tam yapıya geçer ve bu geçiş tek yönlüdür.
-- "Büyük anahtar neden kötü?" → Tek yuvaya sıkışır; üzerindeki O(N) komutlar ve silme işlemi sunucuyu tıkar; yük dengesizleşir.
+- **Skor tablosu neyle tutulur?** Sorted Set. List sırayı, Hash alanı tutar; ikisi de skora göre sıralamaz, Set zaten sırasızdır.
+- **Nesnenin tek alanını güncellemek gerekiyorsa?** Hash. String'e JSON koymak her değişiklikte oku-yaz döngüsü demektir.
+- **100 milyon tekil ziyaretçiyi çok az bellekle saymak için?** HyperLogLog (yaklaşık, ~12 KB). Set kesin sayar ama gigabaytlarca yer ister.
+- **İki günün ortak aktif kullanıcıları nasıl bulunur?** Bitmap + `BITOP AND`. HyperLogLog yalnız sayar, kesişim yapmaz.
+- **Encoding değişir mi?** Evet; eşik aşılınca kompakt biçimden tam yapıya geçer ve bu geçiş tek yönlüdür.
+- **Büyük anahtar neden kötü?** Tek yuvaya sıkışır; üzerindeki O(N) komutlar ve silme işlemi sunucuyu tıkar; yük dengesizleşir.
 
 ### Tek cümlede
 
@@ -149,7 +149,7 @@ Set
 ## Doğru
 B
 ## Açıklama
-**Sorted Set (ZSet)** her üyeye bir **skor** bağlar ve üyeleri bu skora göre sıralı tutar. `ZADD board 1500 ali` ile ekleme O(log N), `ZREVRANGE board 0 9 WITHSCORES` ile ilk 10 O(log N + K)'dır — skor tablosunun doğal aracıdır. List (A) yalnız ekleme sırasını tutar, Hash (C) sıralama sunmaz, Set (D) sırasızdır. ZSet içte **hashtable + skiplist** birlikte tutar: hashtable üye→skor erişimini O(1), skiplist ise sıralı aralık sorgusunu sağlar.
+**Sorted Set (ZSet)** her üyeye bir **skor** bağlar ve üyeleri bu skora göre sıralı tutar. `ZADD board 1500 ali` ile ekleme O(log N), `ZREVRANGE board 0 9 WITHSCORES` ile ilk 10 O(log N + K)'dır; skor tablosunun doğal aracı budur. List (A) yalnız ekleme sırasını tutar, Hash (C) sıralama sunmaz, Set (D) sırasızdır. ZSet içte **hashtable + skiplist** birlikte tutar: hashtable üye→skor erişimini O(1), skiplist ise sıralı aralık sorgusunu sağlar.
 
 # rdata-2 | Temel
 ## Soru
@@ -209,7 +209,7 @@ Stream
 ## Doğru
 C
 ## Açıklama
-**Bitmap**, kullanıcı id'sini bit ofseti olarak kullanır: `SETBIT active:2026-07-24 1234 1`. Bir günün aktif sayısı `BITCOUNT`, iki günün kesişimi `BITOP AND dest gun1 gun2` ile alınır — kullanıcı başına yalnız 1 bit, yoğun id'lerde son derece verimli. HyperLogLog (A) sayar ama kesişim yapmaz, Hash (B) bit yoğunluğu sunmaz, Stream (D) olay akışıdır. Dikkat: id'ler seyrek veya çok büyükse bitmap devasa boşluk içerir; o durumda uygun değildir.
+**Bitmap**, kullanıcı id'sini bit ofseti olarak kullanır: `SETBIT active:2026-07-24 1234 1`. Bir günün aktif sayısı `BITCOUNT`, iki günün kesişimi `BITOP AND dest gun1 gun2` ile alınır. Kullanıcı başına yalnız 1 bit harcandığı için yoğun id'lerde son derece verimlidir. HyperLogLog (A) sayar ama kesişim yapmaz, Hash (B) bit yoğunluğu sunmaz, Stream (D) olay akışıdır. Dikkat: id'ler seyrek veya çok büyükse bitmap devasa boşluk içerir; o durumda uygun değildir.
 
 # rdata-5 | İleri
 ## Soru
@@ -229,7 +229,7 @@ Encoding yalnız String tipinde vardır, koleksiyon tiplerinde böyle bir kavram
 ## Doğru
 B
 ## Açıklama
-Redis her yapıyı boyutuna göre farklı **encoding**'de saklar: küçük hash/list/zset **listpack**, yalnız tamsayı içeren küçük set **intset**, kısa string **embstr** — hepsi bellek için optimize edilmiştir. `hash-max-listpack-entries`, `set-max-intset-entries`, `zset-max-listpack-entries` gibi eşikler aşılınca yapı otomatik olarak **hashtable/skiplist**'e dönüşür ki büyük boyutta O(1)/O(log N) korunsun (A yanlış: değişir). Encoding tüm tiplerde vardır (C yanlış) ve gerçek değeri `OBJECT ENCODING key` gösterir (D yanlış). Bu geçiş tek yönlüdür: koleksiyon küçülse bile genelde kompakt biçime geri dönmez.
+Redis her yapıyı boyutuna göre farklı **encoding**'de saklar: küçük hash/list/zset **listpack**, yalnız tamsayı içeren küçük set **intset**, kısa string **embstr**; hepsi bellek için optimize edilmiştir. `hash-max-listpack-entries`, `set-max-intset-entries`, `zset-max-listpack-entries` gibi eşikler aşılınca yapı otomatik olarak **hashtable/skiplist**'e dönüşür ki büyük boyutta O(1)/O(log N) korunsun (A yanlış: değişir). Encoding tüm tiplerde vardır (C yanlış) ve gerçek değeri `OBJECT ENCODING key` gösterir (D yanlış). Bu geçiş tek yönlüdür: koleksiyon küçülse bile genelde kompakt biçime geri dönmez.
 
 # rdata-6 | İleri
 ## Soru
@@ -249,4 +249,4 @@ Tek slot'a sıkışır; O(N) komutlar ve silme tek thread'i uzun süre bloke ede
 ## Doğru
 D
 ## Açıklama
-**Big key**, tek anahtarda çok sayıda üye barındıran yapıdır ve üç bela getirir: (1) Cluster'da bir anahtar tek **slot/node**'a gider, otomatik bölünmez (B yanlış) — o node **sıcak nokta** olur, yük dengesizleşir. (2) Üzerindeki O(N) komutlar (`HGETALL`, `SMEMBERS`) ve büyük bir `DEL` tek komut thread'ini uzun süre bloke eder (C yanlış). (3) Bellek ve replikasyon dalgalanması yaratır; sorun disk değildir (A yanlış). Çözüm: anahtarı alanlara göre parçalamak, silmeyi arka plana atan **`UNLINK`**/lazy-free kullanmak, `redis-cli --bigkeys` ile taramak.
+**Big key**, tek anahtarda çok sayıda üye barındıran yapıdır ve üç bela getirir: (1) Cluster'da bir anahtar tek **slot/node**'a gider, otomatik bölünmez (B yanlış); o node **sıcak nokta** olur, yük dengesizleşir. (2) Üzerindeki O(N) komutlar (`HGETALL`, `SMEMBERS`) ve büyük bir `DEL` tek komut thread'ini uzun süre bloke eder (C yanlış). (3) Bellek ve replikasyon dalgalanması yaratır; sorun disk değildir (A yanlış). Çözüm: anahtarı alanlara göre parçalamak, silmeyi arka plana atan **`UNLINK`**/lazy-free kullanmak, `redis-cli --bigkeys` ile taramak.

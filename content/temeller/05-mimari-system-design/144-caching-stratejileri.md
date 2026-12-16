@@ -27,7 +27,7 @@ Bir programın sakladığı bilgiler (kullanıcılar, siparişler, yorumlar) ele
 
 **Okuma tarafında** iki temel desen vardır.
 
-**Yanda önbellek (cache-aside / lazy loading)**: uygulama önce önbelleğe bakar. Veri yoksa (miss) veritabanından okur, dönen sonucu önbelleğe yazar — genelde bir TTL ile — ve çağırana döndürür. Doldurma sorumluluğu **uygulamadadır**. Bu yüzden önbellek tamamen çökse bile sistem yavaşlayarak da olsa çalışmaya devam eder.
+**Yanda önbellek (cache-aside / lazy loading)**: uygulama önce önbelleğe bakar. Veri yoksa (miss) veritabanından okur, dönen sonucu önbelleğe yazar (genelde bir TTL ile) ve çağırana döndürür. Doldurma sorumluluğu **uygulamadadır**. Bu yüzden önbellek tamamen çökse bile sistem yavaşlayarak da olsa çalışmaya devam eder.
 
 **Baştan geçen okuma (read-through)**: ıskayı uygulama değil, **önbellek katmanı** çözer. Veritabanını kendisi okuyup önbelleği doldurur; uygulama yalnız önbellekle konuşur.
 
@@ -67,7 +67,7 @@ Aşağıdaki akış, cache-aside'da bir miss'in adım adım nasıl çözüldüğ
   <text x="99" y="99" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Uygulama</text>
   <rect x="386" y="26" width="180" height="52" rx="10" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="476" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Cache</text>
-  <text x="476" y="68" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">(miss — yok)</text>
+  <text x="476" y="68" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">(miss: yok)</text>
   <rect x="386" y="112" width="180" height="52" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="476" y="143" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Veritabanı</text>
   <line x1="174" y1="86" x2="384" y2="55" stroke="#5D7789" stroke-width="1.6" marker-end="url(#csd144-arw)"/>
@@ -79,7 +79,7 @@ Aşağıdaki akış, cache-aside'da bir miss'in adım adım nasıl çözüldüğ
 </svg>
 ```
 
-Bellek sınırlıdır, o yüzden dolunca bir şeyler atılmalıdır. **LRU (Least Recently Used)** en uzun süredir kullanılmayanı atar. Yakın geçmişi (recency) iyi yakalar; ama **taramaya dirençli değildir**. Çok sayıda tek seferlik erişim — bir "tarama" — sıralamayı doldurur ve gerçekten popüler olan, ama son anda istenmemiş kayıtları dışarı atar. Buna önbellek kirlenmesi denir.
+Bellek sınırlıdır, o yüzden dolunca bir şeyler atılmalıdır. **LRU (Least Recently Used)** en uzun süredir kullanılmayanı atar. Yakın geçmişi (recency) iyi yakalar; ama **taramaya dirençli değildir**. Çok sayıda tek seferlik erişim (bir "tarama") sıralamayı doldurur ve gerçekten popüler olan, ama son anda istenmemiş kayıtları dışarı atar. Buna önbellek kirlenmesi denir.
 
 **LFU (Least Frequently Used)** erişim **sıklığını** sayar. Bu yüzden popüler kayıtları tarama selinde korur. Ama onun da bir zaafı vardır: eskiden popüler olup artık istenmeyen kayıtlar yüksek sayaçlarıyla önbelleğe "yapışır". Bunun için yaşlandırma (aging) ya da melez politikalar gerekir. **TTL** ayrı bir emniyet supabıdır: eski veriyi otomatik düşürür, ama çok kısa TTL isabet oranını düşürür.
 
@@ -116,13 +116,13 @@ Bir başka klasik tuzak **önbellek izdihamıdır (cache stampede / thundering h
 </svg>
 ```
 
-**CDN**, bu hiyerarşinin en dış halkasıdır. Statik ya da seyrek değişen içeriği — görsel, video, JS/CSS, yazı tipi — kullanıcıya en yakın kenar düğümünde tutar. Böylece hem gidiş-dönüş süresi (RTT) hem de merkez (origin) sunucunun yükü düşer. Kişiye özel dinamik sayfalar genelde önbelleklenmez.
+**CDN**, bu hiyerarşinin en dış halkasıdır. Statik ya da seyrek değişen içeriği (görsel, video, JS/CSS, yazı tipi) kullanıcıya en yakın kenar düğümünde tutar. Böylece hem gidiş-dönüş süresi (RTT) hem de merkez (origin) sunucunun yükü düşer. Kişiye özel dinamik sayfalar genelde önbelleklenmez.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Cache-aside'da miss akışı nedir?** Uygulama veritabanından okur, sonucu önbelleğe yazar, çağırana döndürür. Miss'i önbellek katmanının kendisinin çözmesi read-through'dur.
 - **Baştan geçen yazma mı, geriden yazma mı?** Kritik fark **dayanıklılıktır**. Baştan geçen yazma (write-through) veritabanına aynı anda yazdığı için kayıp olmaz. Geriden yazmada (write-back) ise bekleyen yazılar önbellekle birlikte yok olabilir.
-- **LRU mu LFU mu?** Araya tek-seferlik erişim seli giren senaryoda LRU popüler kayıtları atabilir; LFU frekansı saydığı için korur — ama LFU'da eski popülerlik yapışır.
+- **LRU mu LFU mu?** Araya tek-seferlik erişim seli giren senaryoda LRU popüler kayıtları atabilir; LFU frekansı saydığı için korur. Ama LFU'da da eski popülerlik yapışır.
 - **TTL dolunca binlerce istek veritabanına saldırıyor.** Bu **önbellek izdihamıdır (cache stampede)**. Çözüm tek doldurucu + kilit/bekletme ya da erken (olasılığa dayalı) yenilemedir; TTL'i kaldırmak değil.
 - **CDN ne yapar?** Statik içeriği coğrafi olarak yakın kenar düğümlerinde önbelleyip gecikmeyi ve origin yükünü düşürür.
 - **Geçersiz kılma neden zor?** İki ayrı sistem, bölünmez olmayan güncelleme, yarış durumları ve kısmi hatalar yüzünden. TTL yalnız bayatlığın süresini sınırlar; sorunu ortadan kaldırmaz.
@@ -169,7 +169,7 @@ Write-through DB'ye de eşzamanlı yazar; write-back'te bekleyen yazılar cache 
 ## Doğru
 D
 ## Açıklama
-**Write-through** yazmayı **senkron olarak hem cache'e hem DB'ye** uygular; işlem başarılıysa veri kalıcıdır, cache düğümü çökse bile DB'de mevcuttur — tutarlıdır ama yazma gecikmesi iki katmanın toplamıdır. **Write-back** yazmayı önce **yalnız cache'e** yapıp çağırana hemen döner, DB'ye yazmayı **asenkron** (kuyruk/batch) erteler — çok hızlıdır ama kuyruk boşalmadan cache çökerse o yazılar **kalıcı olarak kaybolur**. Bu yüzden write-back yalnız yazma hızının kritik ve az miktarda kayba tolerans gösterilebildiği durumlarda (örn. metrik/sayaç) tercih edilir; finansal işlemler gibi kayba tahammülsüz veride write-through veya doğrudan DB yazımı gerekir.
+**Write-through** yazmayı **senkron olarak hem cache'e hem DB'ye** uygular; işlem başarılıysa veri kalıcıdır, cache düğümü çökse bile DB'de mevcuttur. Tutarlıdır ama yazma gecikmesi iki katmanın toplamıdır. **Write-back** yazmayı önce **yalnız cache'e** yapıp çağırana hemen döner, DB'ye yazmayı **asenkron** (kuyruk/batch) erteler. Çok hızlıdır ama kuyruk boşalmadan cache çökerse o yazılar **kalıcı olarak kaybolur**. Bu yüzden write-back yalnız yazma hızının kritik ve az miktarda kayba tolerans gösterilebildiği durumlarda (örn. metrik/sayaç) tercih edilir; finansal işlemler gibi kayba tahammülsüz veride write-through veya doğrudan DB yazımı gerekir.
 
 # csd-3 | İleri
 ## Soru
@@ -189,7 +189,7 @@ Sorun tahliye politikasında değil, yalnız TTL süresinin yanlış ayarlanmas�
 ## Doğru
 A
 ## Açıklama
-**LRU (Least Recently Used)** en son kullanılmayanı atar; **zamansal yerelliği** (recency) yakalar ama **tarama direncine (scan resistance)** sahip değildir: çok sayıda tek-seferlik erişim (bir "scan") LRU sıralamasını doldurup gerçekten popüler ama son anda erişilmemiş girdileri tahliye eder — buna önbellek kirlenmesi (pollution) denir. **LFU (Least Frequently Used)** erişim **sıklığını** saydığından bu popüler girdileri korur. Ancak LFU'nun kendi zaafı vardır: eskiden popüler olup artık istenmeyen girdiler yüksek sayaçları yüzünden "yapışır"; bunu çözmek için yaşlandırma (aging) veya LRU-LFU melezleri (örn. Redis'in LFU'su, W-TinyLFU) kullanılır.
+**LRU (Least Recently Used)** en son kullanılmayanı atar; **zamansal yerelliği** (recency) yakalar ama **tarama direncine (scan resistance)** sahip değildir: çok sayıda tek-seferlik erişim (bir "scan") LRU sıralamasını doldurup gerçekten popüler ama son anda erişilmemiş girdileri tahliye eder. Buna önbellek kirlenmesi (pollution) denir. **LFU (Least Frequently Used)** erişim **sıklığını** saydığından bu popüler girdileri korur. Ancak LFU'nun kendi zaafı vardır: eskiden popüler olup artık istenmeyen girdiler yüksek sayaçları yüzünden "yapışır"; bunu çözmek için yaşlandırma (aging) veya LRU-LFU melezleri (örn. Redis'in LFU'su, W-TinyLFU) kullanılır.
 
 # csd-4 | İleri
 ## Soru
@@ -209,7 +209,7 @@ Bu normaldir ve önlenemez; tek çözüm veritabanını dikey ölçekleyip donan
 ## Doğru
 B
 ## Açıklama
-Bu klasik soruna **cache stampede** (veya thundering herd / dogpile) denir: sıcak bir anahtarın TTL'i dolar dolmaz eşzamanlı isteklerin hepsi miss alır ve aynı anda DB'yi yeniden doldurmaya kalkar, arka ucu ezer. Tipik çözümler: (1) **single-flight / mutex** — yalnız bir isteğin yeniden doldurmasına izin ver, diğerleri o dolana kadar beklesin veya eski değeri (stale-while-revalidate) alsın; (2) **erken/olasılıksal yenileme (probabilistic early expiration)** — TTL dolmadan biraz önce rastgele bir istek arka planda yeniler; (3) **istek birleştirme (request coalescing)**. TTL'i kaldırmak eskimeyi bozar, çözüm değildir.
+Bu klasik soruna **cache stampede** (veya thundering herd / dogpile) denir: sıcak bir anahtarın TTL'i dolar dolmaz eşzamanlı isteklerin hepsi miss alır ve aynı anda DB'yi yeniden doldurmaya kalkar, arka ucu ezer. Tipik çözümler: (1) **single-flight / mutex**: yalnız bir isteğin yeniden doldurmasına izin ver, diğerleri o dolana kadar beklesin veya eski değeri (stale-while-revalidate) alsın; (2) **erken/olasılıksal yenileme (probabilistic early expiration)**: TTL dolmadan biraz önce rastgele bir istek arka planda yeniler; (3) **istek birleştirme (request coalescing)**. TTL'i kaldırmak eskimeyi bozar, çözüm değildir.
 
 # csd-5 | Orta
 ## Soru
@@ -249,4 +249,4 @@ Sorun Redis'e özgüdür; `DEL` komutu atomik olmadığı için silmede yarış 
 ## Doğru
 B
 ## Açıklama
-Invalidation zordur çünkü cache ve DB **iki ayrı sistemdir** ve güncellemeleri **atomik değildir**: "DB'yi yaz, sonra cache'i sil" ile "cache'i sil, sonra DB'yi yaz" arasında yarış durumları (race conditions) vardır — araya giren bir okuma cache'i eski değerle yeniden doldurabilir ve bu değer TTL'e kadar yapışır. Dağıtık ortamda kısmi hatalar (cache silindi ama DB yazımı başarısız, veya tersi) de tutarsızlık bırakır. Yaklaşımlar: TTL ile nihai tutarlılığı kabul etmek; yazınca cache'i **güncellemek yerine silmek** (sonraki okuma taze doldurur); değişiklik akışını (CDC / binlog) dinleyip cache'i asenkron geçersiz kılmak. Hiçbiri bedelsiz değildir; bu yüzden invalidation "zor" olarak anılır.
+Invalidation zordur çünkü cache ve DB **iki ayrı sistemdir** ve güncellemeleri **atomik değildir**: "DB'yi yaz, sonra cache'i sil" ile "cache'i sil, sonra DB'yi yaz" arasında yarış durumları (race conditions) vardır: araya giren bir okuma cache'i eski değerle yeniden doldurabilir ve bu değer TTL'e kadar yapışır. Dağıtık ortamda kısmi hatalar (cache silindi ama DB yazımı başarısız, veya tersi) de tutarsızlık bırakır. Yaklaşımlar: TTL ile nihai tutarlılığı kabul etmek; yazınca cache'i **güncellemek yerine silmek** (sonraki okuma taze doldurur); değişiklik akışını (CDC / binlog) dinleyip cache'i asenkron geçersiz kılmak. Hiçbiri bedelsiz değildir; bu yüzden invalidation "zor" olarak anılır.

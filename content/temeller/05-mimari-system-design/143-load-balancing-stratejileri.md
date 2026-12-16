@@ -33,13 +33,13 @@ L7 ise mektubu okur. HTTP ya da gRPC'yi ayrıştırır, TLS'i sonlandırabilir (
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="L4 ve L7 yük dengeleyici karşılaştırması">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı iki soru, iki katman</text>
   <rect x="28" y="44" width="272" height="140" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="164" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#186399" font-family="system-ui">L4 — Transport</text>
+  <text x="164" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#186399" font-family="system-ui">L4: Transport</text>
   <text x="164" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">IP + port'a bakar</text>
   <text x="164" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">TCP/UDP yönlendirir, içeriği açmaz</text>
   <text x="164" y="140" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">çok hızlı, ucuz</text>
   <text x="164" y="162" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">URL/header'a göre karar veremez</text>
   <rect x="340" y="44" width="272" height="140" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="476" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#25804C" font-family="system-ui">L7 — Uygulama</text>
+  <text x="476" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#25804C" font-family="system-ui">L7: Uygulama</text>
   <text x="476" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">HTTP/gRPC'yi anlar</text>
   <text x="476" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">URL/header/cookie'ye göre yönlendirir</text>
   <text x="476" y="140" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">TLS sonlandırma, retry, sıkıştırma</text>
@@ -51,7 +51,7 @@ Sunucu seçimini bir **algoritma** yapar. **Sırayla dağıtma (round robin)** i
 
 **En az bağlantı (least connections)** o an **en az açık bağlantısı** olan sunucuyu seçer. Uzun süren işler o sunucunun sayacını yüksek tuttuğu için yeni istekler daha boş sunuculara kayar. Süreler değişkense en adil seçenek budur.
 
-**Özet (hash) tabanlı** yönlendirme ise bir anahtarı — kullanıcının IP'si ya da bir veri anahtarı — matematiksel bir fonksiyondan geçirip hep aynı düğüme eşler. Böylece aynı anahtar hep aynı yere gider ve o düğümdeki **önbellek** işe yarar; buna önbellek yerelliği (locality) denir. Düz `hash % düğüm_sayısı` kullanırsan bir düğüm eklenince neredeyse tüm eşlemeler bozulur. Bu yüzden **tutarlı özetleme (consistent hashing)** tercih edilir: düğüm sayısı değişince yalnız komşu anahtarlar yer değiştirir.
+**Özet (hash) tabanlı** yönlendirme ise bir anahtarı (kullanıcının IP'si ya da bir veri anahtarı) matematiksel bir fonksiyondan geçirip hep aynı düğüme eşler. Böylece aynı anahtar hep aynı yere gider ve o düğümdeki **önbellek** işe yarar; buna önbellek yerelliği (locality) denir. Düz `hash % düğüm_sayısı` kullanırsan bir düğüm eklenince neredeyse tüm eşlemeler bozulur. Bu yüzden **tutarlı özetleme (consistent hashing)** tercih edilir: düğüm sayısı değişince yalnız komşu anahtarlar yer değiştirir.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üç yük dengeleme algoritması: round robin, least connections, hash">
@@ -103,7 +103,7 @@ Doğru çözüm durumu dışarı taşımaktır. Oturumu Redis gibi paylaşılan 
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"`/api/v2/` ile başlayan istekleri yeni servise yolla" isteniyor; hangi katman?** L7. Yol bilgisi HTTP'nin içindedir; L4 yalnız IP+port gördüğü için aynı 443 portuna gelen iki yolu ayıramaz.
 - **İstek süreleri çok değişkense hangi algoritma?** Least connections. Round robin sayıyı eşitler, yükü değil; rastgele dağıtım anlık yığılmayı göremez; IP hash yük dengeleme için değil, affinity içindir.
@@ -134,7 +134,7 @@ Yalnız L7; karar isteğin HTTP yoluna (path) göre veriliyor
 ## Doğru
 D
 ## Açıklama
-URL yoluna (`/api/v2/`) göre yönlendirme, isteğin **HTTP içeriğini** okumayı gerektirir. Bu bilgi taşıma katmanında (L4 — yalnız IP/port) görünmez; yalnız **L7 (uygulama katmanı)** LB, HTTP'yi ayrıştırıp yola/başlığa/çereze göre farklı upstream havuzlarına dağıtabilir. Bu, mavi-yeşil (blue-green) ve kanarya (canary) dağıtımların temel mekanizmasıdır. L4 ancak port bazında ayrım yapabilir; aynı 443 portuna gelen iki farklı yolu ayıramaz. Uygulama kodunu değiştirmek de gerekmez — ayrım LB yapılandırmasında yapılır.
+URL yoluna (`/api/v2/`) göre yönlendirme, isteğin **HTTP içeriğini** okumayı gerektirir. Bu bilgi taşıma katmanında (L4: yalnız IP/port) görünmez; yalnız **L7 (uygulama katmanı)** LB, HTTP'yi ayrıştırıp yola/başlığa/çereze göre farklı upstream havuzlarına dağıtabilir. Bu, mavi-yeşil (blue-green) ve kanarya (canary) dağıtımların temel mekanizmasıdır. L4 ancak port bazında ayrım yapabilir; aynı 443 portuna gelen iki farklı yolu ayıramaz. Uygulama kodunu değiştirmek de gerekmez; ayrım LB yapılandırmasında yapılır.
 
 # lb-2 | Orta
 ## Soru
@@ -174,7 +174,7 @@ Her sunucunun belleğinde tüm kullanıcıların oturumunu tutmayı zorunlu kıl
 ## Doğru
 C
 ## Açıklama
-Sticky session, bir client'ı hep aynı backend'e bağlayarak bellekteki oturumu kullanılabilir kılar; ama durumu (state) **o sunucuya çakılar**. Sunucu çökerse ona bağlı tüm kullanıcıların oturumu kaybolur (login düşer). Ayrıca yeni sunucu ekleyince trafik hemen dengelenmez — mevcut affinity'ler eski sunuculara kilitli kalır — bu da otomatik ölçekleme ve kademeli dağıtımı (rolling deploy) zorlaştırır. Doğru çözüm durumu **dışarı taşımaktır**: oturumu Redis/Memcached gibi paylaşılan bir depoda tut, böylece backend'ler durumsuz (stateless) olur, herhangi bir sunucu her isteği karşılayabilir ve sticky session'a gerek kalmaz.
+Sticky session, bir client'ı hep aynı backend'e bağlayarak bellekteki oturumu kullanılabilir kılar; ama durumu (state) **o sunucuya çakılar**. Sunucu çökerse ona bağlı tüm kullanıcıların oturumu kaybolur (login düşer). Ayrıca yeni sunucu ekleyince trafik hemen dengelenmez, çünkü mevcut affinity'ler eski sunuculara kilitli kalır. Bu da otomatik ölçekleme ve kademeli dağıtımı (rolling deploy) zorlaştırır. Doğru çözüm durumu **dışarı taşımaktır**: oturumu Redis/Memcached gibi paylaşılan bir depoda tut, böylece backend'ler durumsuz (stateless) olur, herhangi bir sunucu her isteği karşılayabilir ve sticky session'a gerek kalmaz.
 
 # lb-4 | İleri
 ## Soru
@@ -194,7 +194,7 @@ Aktif kontrol sunucunun ayakta olmasına, pasif kontrol CPU/bellek metriklerine 
 ## Doğru
 A
 ## Açıklama
-**Aktif** sağlık kontrolü, LB'nin backend'e **düzenli aralıklarla** ayrı bir prob (örn. `GET /health`) göndermesidir; başarısız olursa sunucu havuzdan çıkarılır — sorun, gerçek kullanıcı etkilenmeden önce yakalanabilir. **Pasif** kontrol ayrı prob atmaz; **gerçek trafikteki** hataları (bağlantı reddi, 5xx, zaman aşımı) sayar ve eşik aşılınca sunucuyu çıkarır — ek yük yaratmaz ama sorunu ancak bazı kullanıcılar etkilendikten sonra fark eder. İkisi de hem L4 hem L7'de uygulanabilir ve ikisi de CPU/bellek metriğine değil isteğin sonucuna bakar. Pratikte birlikte kullanılırlar: pasif hızlı tepki için, aktif ise sunucunun tekrar sağlıklı olduğunu doğrulayıp havuza geri almak için.
+**Aktif** sağlık kontrolü, LB'nin backend'e **düzenli aralıklarla** ayrı bir prob (örn. `GET /health`) göndermesidir; başarısız olursa sunucu havuzdan çıkarılır. Böylece sorun, gerçek kullanıcı etkilenmeden önce yakalanabilir. **Pasif** kontrol ayrı prob atmaz; **gerçek trafikteki** hataları (bağlantı reddi, 5xx, zaman aşımı) sayar ve eşik aşılınca sunucuyu çıkarır. Ek yük yaratmaz ama sorunu ancak bazı kullanıcılar etkilendikten sonra fark eder. İkisi de hem L4 hem L7'de uygulanabilir ve ikisi de CPU/bellek metriğine değil isteğin sonucuna bakar. Pratikte birlikte kullanılırlar: pasif hızlı tepki için, aktif ise sunucunun tekrar sağlıklı olduğunu doğrulayıp havuza geri almak için.
 
 # lb-5 | İleri
 ## Soru
@@ -214,7 +214,7 @@ Round-robin DNS; her sorguya sırayla farklı bir bölgenin IP'si döndürülür
 ## Doğru
 B
 ## Açıklama
-Tek bir veri merkezi içindeki dağıtım (RR, Least Connections) ile **bölgeler-arası** dağıtım farklı katmanlardır. **GSLB (Global Server Load Balancing)** kullanıcının coğrafi konumuna ve bölgelerin sağlığına göre yönlendirir; iki yaygın mekanizması vardır: (1) **coğrafi DNS** — aynı isme farklı bölgelerden gelen sorgulara en yakın bölgenin IP'sini döndürür; (2) **BGP anycast** — aynı IP birden çok bölgeden duyurulur, ağ kullanıcıyı en yakın noktaya taşır. Klasik round-robin DNS ise IP'leri sırayla dağıtır, coğrafyayı hesaba katmaz. Bölge içi LB'ler bu üst katmanın altında çalışır; bir bölge tamamen düşerse GSLB trafiği sağlıklı bölgelere kaydırır (failover).
+Tek bir veri merkezi içindeki dağıtım (RR, Least Connections) ile **bölgeler-arası** dağıtım farklı katmanlardır. **GSLB (Global Server Load Balancing)** kullanıcının coğrafi konumuna ve bölgelerin sağlığına göre yönlendirir; iki yaygın mekanizması vardır: (1) **coğrafi DNS**: aynı isme farklı bölgelerden gelen sorgulara en yakın bölgenin IP'sini döndürür; (2) **BGP anycast**: aynı IP birden çok bölgeden duyurulur, ağ kullanıcıyı en yakın noktaya taşır. Klasik round-robin DNS ise IP'leri sırayla dağıtır, coğrafyayı hesaba katmaz. Bölge içi LB'ler bu üst katmanın altında çalışır; bir bölge tamamen düşerse GSLB trafiği sağlıklı bölgelere kaydırır (failover).
 
 # lb-6 | Orta
 ## Soru

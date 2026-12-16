@@ -10,12 +10,12 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-İki kişi aynı anda aynı bakiyeden para çekmeye kalkarsa ne olur? Programlarda bu tür "aynı anda aynı veriye dokunma" durumuna **yarış koşulu (race condition)** denir. **Atomiklik** ise bir işin **bölünmeden**, ortasına başkası giremeden yapılmasıdır. Redis'te atomikliğin dört ayrı aracı vardır. Mülakatta en çok karıştırılan konu da hangisinin neyi garanti ettiğidir.
+İki kişi aynı anda aynı bakiyeden para çekmeye kalkarsa ne olur? Programlarda bu tür "aynı anda aynı veriye dokunma" durumuna **yarış koşulu (race condition)** denir. **Atomiklik** ise bir işin **bölünmeden**, ortasına başkası giremeden yapılmasıdır. Redis'te atomikliğin dört ayrı aracı vardır. En sık karıştırılan nokta da hangisinin neyi garanti ettiğidir.
 
 ### Temel kavramlar
 
 - **Tek iş parçacıklı yürütme**: Redis komutları **tek bir olay döngüsünde** sırayla işler. Bir komut çalışırken araya başka istemcinin komutu **giremez**. Bu yüzden `INCR`, `SETNX` ve `LPUSH` gibi **tek komutlar** hiçbir sarmalayıcıya gerek olmadan atomiktir. Redis komut başına **kilit almaz**; atomiklik de Lua'ya özgü değildir.
-- **MULTI/EXEC**: Komutlar `MULTI` ile kuyruğa alınır ve `EXEC` ile **kesintisiz** yürütülür. Ama burada **geri alma (rollback) YOKTUR**. Kuyruğa doğru alınmış bir komut çalışma anında hata verse bile — örneğin bir metne `INCR` uygulamak — yalnız o komut hata döner. Öncekiler ve sonrakiler **yine uygulanır**; yürütme durmaz, süreç de çökmez. Yani Redis'in "transaction" dediği şey **ACID değildir**. (Yalnızca kuyruğa alma anındaki bir sözdizimi hatası tüm bloğu iptal ettirir.)
+- **MULTI/EXEC**: Komutlar `MULTI` ile kuyruğa alınır ve `EXEC` ile **kesintisiz** yürütülür. Ama burada **geri alma (rollback) YOKTUR**. Kuyruğa doğru alınmış bir komut çalışma anında hata verse bile (örneğin bir metne `INCR` uygulamak) yalnız o komut hata döner. Öncekiler ve sonrakiler **yine uygulanır**; yürütme durmaz, süreç de çökmez. Yani Redis'in "transaction" dediği şey **ACID değildir**. (Yalnızca kuyruğa alma anındaki bir sözdizimi hatası tüm bloğu iptal ettirir.)
 - **WATCH (iyimser kilit / CAS)**: `WATCH anahtar` kimseyi bekletmez; yalnız izler. İzlenen anahtar `WATCH` ile `EXEC` **arasında** başka bir istemci tarafından değiştirilmişse `EXEC` çalışmaz ve `nil` döner. İstemci de işlemi baştan dener. Bu bir **kötümser kilit değildir**: anahtarı silmez, ona TTL de eklemez.
 - **Lua betiği (`EVAL`)**: Betik baştan sona bölünmeden çalışır; ortasına başka komut giremez. Asıl farkı şudur: betik **önceki komutun sonucunu görüp ona göre dallanabilir**. `MULTI` kuyruğundaki komutlar bunu yapamaz. Bu yüzden koşullu **oku-değiştir-yaz (read-modify-write)** işinin en sağlam yolu Lua'dır. Lua da **geri alma sağlamaz**.
 - **Boru hattı (pipeline)**: Birden çok komutu tek seferde gönderip yanıtları toplu almaktır. Amacı ağdaki **gidiş-dönüş (round-trip)** sayısını azaltmaktır. **Atomik değildir**: boru hattındaki komutların arasında başka istemcilerin komutları çalışabilir. Her Redis kurulumunda kullanılır; Cluster'a özgü değildir.
@@ -38,7 +38,7 @@ etiketler: 11
   <rect x="326" y="130" width="290" height="72" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="471" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">WATCH = optimistic</text>
   <text x="471" y="176" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">izlenen anahtar değişirse</text>
-  <text x="471" y="192" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">EXEC iptal (nil) — CAS</text>
+  <text x="471" y="192" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">EXEC iptal (nil): CAS</text>
 </svg>
 ```
 
@@ -46,7 +46,7 @@ etiketler: 11
 
 Pratik seçim şöyle yapılır. Basit bir sayaç ya da bayrak için **tek komut** yeter. Çakışan güncellemeleri kilitsiz yönetmek için **WATCH + MULTI** (CAS) uygundur. Okuduğun değere göre karar verip yazacaksan **Lua** en temiz yoldur. **Boru hattını** ise atomiklik aracı değil, gecikme iyileştirmesi olarak düşün. Ayrı ayrı `GET` ve `SET` göndermek ise tam da yarış koşuluna açık olan yoldur.
 
-"Geri alma yok" ilkesi somut olarak şudur. `MULTI` ile kuyruğa alınan komutlar `EXEC` anında sırayla yürür. Ortadaki bir komut **çalışma anında** hata verse bile — örneğin metne `INCR` uygulamak — yalnız o komut hata döner. Öncekiler ve sonrakiler **yine uygulanır**:
+"Geri alma yok" ilkesi somut olarak şudur. `MULTI` ile kuyruğa alınan komutlar `EXEC` anında sırayla yürür. Ortadaki bir komut **çalışma anında** hata verse bile (örneğin metne `INCR` uygulamak) yalnız o komut hata döner. Öncekiler ve sonrakiler **yine uygulanır**:
 
 ```svg
 <svg viewBox="0 0 640 188" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MULTI EXEC rollback yok: hatalı komut kalanları durdurmaz">
@@ -103,17 +103,17 @@ Pratik seçim şöyle yapılır. Basit bir sayaç ya da bayrak için **tek komut
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-(1) "`INCR` neden atomik?" — Tek iş parçacıklı yürütme sayesinde. `MULTI` ile sarmak gerekmez; Lua'ya da ihtiyaç yoktur.
+(1) **`INCR` neden atomik?** Tek iş parçacıklı yürütme sayesinde. `MULTI` ile sarmak gerekmez; Lua'ya da ihtiyaç yoktur.
 
-(2) "`MULTI/EXEC` bloğunda ortadaki komut patlarsa ne olur?" — Kalanlar yine uygulanır. Geri alma yoktur ve blok iptal olmaz.
+(2) **`MULTI/EXEC` bloğunda ortadaki komut hata verirse ne olur?** Kalanlar yine uygulanır. Geri alma yoktur ve blok iptal olmaz.
 
-(3) "`WATCH` ne tür bir kilittir?" — İyimser kilittir (CAS). Kimseyi bekletmez; yalnız `EXEC`'i bir koşula bağlar.
+(3) **`WATCH` ne tür bir kilittir?** İyimser kilittir (CAS). Kimseyi bekletmez; yalnız `EXEC`'i bir koşula bağlar.
 
-(4) "Oku-değiştir-yaz işini yarışsız nasıl yaparım?" — Lua ile tek bölünmez adımda. Ayrı `GET` + `SET` yarışa açıktır, boru hattı atomiklik vermez, Pub/Sub ise bambaşka bir konudur.
+(4) **Oku-değiştir-yaz işi yarışsız nasıl yapılır?** Lua ile tek bölünmez adımda. Ayrı `GET` + `SET` yarışa açıktır, boru hattı atomiklik vermez, Pub/Sub ise bambaşka bir konudur.
 
-(5) "Neden `MULTI` yerine Lua?" — Hız ya da atomiklik farkı için değil; **koşullu dallanma** için.
+(5) **Neden `MULTI` yerine Lua?** Hız ya da atomiklik farkı için değil; **koşullu dallanma** için.
 
 ### Tek cümlede
 
@@ -157,7 +157,7 @@ Yürütme o noktada durur; hatadan sonraki komutlar kuyrukta kalıp hiç çalı�
 ## Doğru
 C
 ## Açıklama
-Redis'in `MULTI/EXEC`'i komutları **izole ve kesintisiz yürütür** ama **ACID değildir**: **rollback yoktur**. Kuyruğa alınırken sözdizimi hatası olan komut (queue-time error) tüm bloğu iptal ettirebilir; ancak komut **kuyruğa doğru alınıp çalışma-zamanında** hata verirse (ör. string'e `INCR`), o komut hata döndürür, **diğer komutlar yine de uygulanır** (C). Bu, ilişkisel veritabanı transaction'ından temel farktır. A'nın anlattığı rollback Redis'te yoktur; B'nin anlattığı blok iptali yalnız kuyruk-anı hatalarına aittir; D'nin iddia ettiği gibi yürütme de durmaz — hatalı komuttan sonraki komutlar sırasıyla uygulanmaya devam eder.
+Redis'in `MULTI/EXEC`'i komutları **izole ve kesintisiz yürütür** ama **ACID değildir**: **rollback yoktur**. Kuyruğa alınırken sözdizimi hatası olan komut (queue-time error) tüm bloğu iptal ettirebilir; ancak komut **kuyruğa doğru alınıp çalışma-zamanında** hata verirse (ör. string'e `INCR`), o komut hata döndürür, **diğer komutlar yine de uygulanır** (C). Bu, ilişkisel veritabanı transaction'ından temel farktır. A'nın anlattığı rollback Redis'te yoktur; B'nin anlattığı blok iptali yalnız kuyruk-anı hatalarına aittir; D'nin iddia ettiği gibi yürütme de durmaz; hatalı komuttan sonraki komutlar sırasıyla uygulanmaya devam eder.
 
 # ratomik-3 | İleri
 ## Soru
@@ -177,7 +177,7 @@ Redis'in `MULTI/EXEC`'i komutları **izole ve kesintisiz yürütür** ama **ACID
 ## Doğru
 B
 ## Açıklama
-`WATCH anahtar`, bir **iyimser eşzamanlılık kontrolü** (optimistic concurrency / CAS) kurar: istemci anahtarı okur, `MULTI` ile komutları kuyruğa alır, `EXEC` çağırır. Eğer izlenen anahtar `WATCH` ile `EXEC` **arasında** başka bir istemci tarafından **değiştirildiyse**, `EXEC` çalışmaz ve `nil` döner; istemci işlemi yeniden dener (B). Bu bir **kötümser kilit değildir** — kimse bloklanmaz (A yanlış). `WATCH` anahtarı silmez (C) veya TTL eklemez (D); yalnız değişimi gözleyip `EXEC`'i koşula bağlar.
+`WATCH anahtar`, bir **iyimser eşzamanlılık kontrolü** (optimistic concurrency / CAS) kurar: istemci anahtarı okur, `MULTI` ile komutları kuyruğa alır, `EXEC` çağırır. Eğer izlenen anahtar `WATCH` ile `EXEC` **arasında** başka bir istemci tarafından **değiştirildiyse**, `EXEC` çalışmaz ve `nil` döner; istemci işlemi yeniden dener (B). Bu bir **kötümser kilit değildir**: kimse bloklanmaz (A yanlış). `WATCH` anahtarı silmez (C) veya TTL eklemez (D); yalnız değişimi gözleyip `EXEC`'i koşula bağlar.
 
 # ratomik-4 | İleri
 ## Soru
@@ -237,4 +237,4 @@ Lua, hata durumunda otomatik rollback sağlayıp yapılan değişiklikleri geri 
 ## Doğru
 C
 ## Açıklama
-Hem `MULTI/EXEC` hem Lua atomik/kesintisiz yürütür; aralarındaki asıl fark **koşullu mantık**tır. `MULTI/EXEC`'te komutlar önceden **kuyruğa alınır** ve `EXEC` anında yürütülür; kuyruktaki bir komut **önceki komutun sonucunu göremez**, dolayısıyla "değer X ise şunu yap, değilse bunu" gibi **dallanma** yapılamaz. **Lua** ise gerçek bir betik dilidir: bir değeri okur, ona göre **dallanır** ve yazar — hepsi tek atomik adımda (C). Bu yüzden koşullu oku-değiştir-yaz senaryolarında Lua tercih edilir. Neden hız (A) veya atomiklik farkı (B) değildir; Lua da **rollback sağlamaz** (D yanlış).
+Hem `MULTI/EXEC` hem Lua atomik/kesintisiz yürütür; aralarındaki asıl fark **koşullu mantık**tır. `MULTI/EXEC`'te komutlar önceden **kuyruğa alınır** ve `EXEC` anında yürütülür; kuyruktaki bir komut **önceki komutun sonucunu göremez**, dolayısıyla "değer X ise şunu yap, değilse bunu" gibi **dallanma** yapılamaz. **Lua** ise gerçek bir betik dilidir: bir değeri okur, ona göre **dallanır** ve yazar; hepsi tek atomik adımda olur (C). Bu yüzden koşullu oku-değiştir-yaz senaryolarında Lua tercih edilir. Neden hız (A) veya atomiklik farkı (B) değildir; Lua da **rollback sağlamaz** (D yanlış).

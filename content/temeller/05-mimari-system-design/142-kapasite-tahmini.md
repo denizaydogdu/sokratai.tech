@@ -12,11 +12,11 @@ etiketler: 12
 
 Bir tasarımın en başında cevaplanması gereken soru şudur: "bu sistem tek bir sunucuyla döner mi, yoksa yüzlerce makine mi gerekir?" Bu sorunun cevabı mimarinin tamamını değiştirir. Ama cevabı bulmak için sistemi yazmaya gerek yoktur; kâğıt kalemle iki dakikada yapılan kaba bir hesap yeter. Buna **kapasite tahmini** (back-of-the-envelope estimation) denir.
 
-**Kapasite**, bir sistemin birim zamanda taşıyabildiği iş miktarıdır; buna **iş hacmi (throughput)** de denir. Tahminin amacı ondalık kesinlik değil, **doğru büyüklük mertebesini** (order of magnitude) bulmaktır. Mimariyi belirleyen soru "günde milyonlar mı milyarlar mı?" sorusudur; "42 mi 47 mi?" değil. Bir mertebe (10 kat) hata bütün kararı yanlış yöne çevirir; %20 hata ise hiçbir şeyi değiştirmez. Bu yüzden iyi bir aday yuvarlak sayılarla, açık varsayımlarla ve hızlı çalışır.
+**Kapasite**, bir sistemin birim zamanda taşıyabildiği iş miktarıdır; buna **iş hacmi (throughput)** de denir. Tahminin amacı ondalık kesinlik değil, **doğru büyüklük mertebesini** (order of magnitude) bulmaktır. Mimariyi belirleyen soru "günde milyonlar mı milyarlar mı?" sorusudur; "42 mi 47 mi?" değil. Bir mertebe (10 kat) hata bütün kararı yanlış yöne çevirir; %20 hata ise hiçbir şeyi değiştirmez. Bu yüzden iyi bir tahmin yuvarlak sayılarla, açık varsayımlarla ve hızlı yapılır.
 
 ### Temel kavramlar
 
-- **QPS (queries per second — saniyedeki istek sayısı):** sistemin anlık yük ölçüsüdür.
+- **QPS (queries per second, saniyedeki istek sayısı):** sistemin anlık yük ölçüsüdür.
 - **Gövde / veri yükü (payload):** bir istek veya yanıtın taşıdığı veri boyutu.
 - **Okuma/yazma oranı (read/write ratio):** okuma isteklerinin yazma isteklerine oranı; hangi yolun optimize edileceğini söyler.
 - **Tepe (peak) ve ortalama:** ortalama, günün tamamına yayılmış hız; tepe, en yoğun andaki hızdır.
@@ -75,9 +75,9 @@ Hesaplar birbirini besleyen dört adımdır.
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-Dört hesap doğrudan istenir: QPS, depolama, bant genişliği ve tepe yük. Beklenen davranış, sayıyı bulmak kadar onu **yorumlamaktır**: "~100 bin QPS tek sunucuyla dönmez; yük dengeleme, yatay ölçekleme ve önbellek gerekir." Varsayımlar sesli söylenir ("kayıt başına 1 KB varsayıyorum"). Yuvarlamalar gerekçelendirilir. Sonucun ham mı, yoksa kopyalar dahil mi olduğu ayrıca belirtilir. En sık iki hata şudur: **mertebe kaçırmak** (bir sıfır fazla ya da eksik) ve **tepeyi unutup ortalamaya göre plan yapmak**. Ayrıca "neden yuvarlıyorsun?" sorusunun cevabı da beklenir: hedef kesinlik değil, kararı belirleyen mertebedir.
+Kapasite tahmininde dört hesap öne çıkar: QPS, depolama, bant genişliği ve tepe yük. Sayıyı bulmak kadar onu **yorumlamak** da önemlidir: "~100 bin QPS tek sunucuyla dönmez; yük dengeleme, yatay ölçekleme ve önbellek gerekir." Varsayımlar açıkça söylenir ("kayıt başına 1 KB varsayıyorum"). Yuvarlamalar gerekçelendirilir. Sonucun ham mı, yoksa kopyalar dahil mi olduğu ayrıca belirtilir. En sık yapılan iki hata şudur: **mertebe kaçırmak** (bir sıfır fazla ya da eksik) ve **tepeyi unutup ortalamaya göre plan yapmak**. "Neden yuvarlıyorsun?" sorusunun cevabı da net olmalı: hedef kesinlik değil, kararı belirleyen mertebedir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trafik eğrisi: tepe ortalamanın 2-3 katı, kapasite tepeye göre">
@@ -158,7 +158,7 @@ Bir video-önizleme servisi ~10.000 QPS ile istek başına ortalama 200 KB yanı
 ## Doğru
 A
 ## Açıklama
-Bant genişliği = QPS × ortalama yük (payload) boyutu. 10.000 QPS × 200 KB = 2×10^6 KB/s = **2×10^3 MB/s = ~2 GB/s**. Ağ genellikle bit cinsinden konuşulduğundan 2 GB/s ≈ **16 Gbps** eder (×8). Bu ölçekte tek bir sunucunun ağ kartı (tipik 10-25 Gbps) sınıra dayanır; **CDN**, kenar önbellekleme (edge caching) ve içerik dağıtımı devreye girer — yani bant genişliği tahmini doğrudan bir mimari karar doğurur. Gelen (ingress) ve giden (egress) ayrı hesaplanır; medya servislerinde egress baskındır. B bir, C iki mertebe düşük, D iki mertebe yüksektir; hepsi mertebe hatasıdır ve yanlış altyapı kararına götürür.
+Bant genişliği = QPS × ortalama yük (payload) boyutu. 10.000 QPS × 200 KB = 2×10^6 KB/s = **2×10^3 MB/s = ~2 GB/s**. Ağ genellikle bit cinsinden konuşulduğundan 2 GB/s ≈ **16 Gbps** eder (×8). Bu ölçekte tek bir sunucunun ağ kartı (tipik 10-25 Gbps) sınıra dayanır; **CDN**, kenar önbellekleme (edge caching) ve içerik dağıtımı devreye girer. Yani bant genişliği tahmini doğrudan bir mimari karar doğurur. Gelen (ingress) ve giden (egress) ayrı hesaplanır; medya servislerinde egress baskındır. B bir, C iki mertebe düşük, D iki mertebe yüksektir; hepsi mertebe hatasıdır ve yanlış altyapı kararına götürür.
 
 # kapasite-4 | İleri
 ## Soru
@@ -178,7 +178,7 @@ Güçlü tutarlılık için bütün okumaları doğrudan ana veritabanına (prim
 ## Doğru
 B
 ## Açıklama
-**Okuma/yazma oranı** mimariyi büyük ölçüde belirler. 100:1 okuma-ağırlıklı bir sistemde (bir URL bir kez yazılır, milyonlarca kez yönlendirilir) asıl yük **okuma yolundadır**; bu yol **önbellek** (sık erişilen URL'ler için çok yüksek isabet oranı), **okuma replikaları** ve CDN ile optimize edilir, yazma yolu ise nispeten sade kalabilir. Yazmayı ağır optimize etmek (A) yanlış yere yatırımdır; oranın mimariyi etkilemediğini söylemek (C) temelden yanlıştır; her okumayı primary'ye yöneltmek (D) primary'yi darboğaza sokar ve ölçeklenmeyi tıkar. Tersi durumda — yazma ağırlıklı metrik/log toplamada — sharding, kuyruk ve LSM tabanlı depo öne çıkar. Yani oran, doğru optimizasyon ekseninin pusulasıdır.
+**Okuma/yazma oranı** mimariyi büyük ölçüde belirler. 100:1 okuma-ağırlıklı bir sistemde (bir URL bir kez yazılır, milyonlarca kez yönlendirilir) asıl yük **okuma yolundadır**; bu yol **önbellek** (sık erişilen URL'ler için çok yüksek isabet oranı), **okuma replikaları** ve CDN ile optimize edilir, yazma yolu ise nispeten sade kalabilir. Yazmayı ağır optimize etmek (A) yanlış yere yatırımdır; oranın mimariyi etkilemediğini söylemek (C) temelden yanlıştır; her okumayı primary'ye yöneltmek (D) primary'yi darboğaza sokar ve ölçeklenmeyi tıkar. Tersi durumda (yazma ağırlıklı metrik/log toplamada) sharding, kuyruk ve LSM tabanlı depo öne çıkar. Yani oran, doğru optimizasyon ekseninin pusulasıdır.
 
 # kapasite-5 | İleri
 ## Soru
@@ -187,7 +187,7 @@ Kapasite tahmininde `86.400` yerine `10^5`, `1 GB` için `10^9 bayt` gibi yuvarl
 Çünkü kesin sayılar yanıltıcıdır; yalnızca yuvarlak sayılar doğru sonucu verir
 🤖 Kesin sayılar yanlış değil, yalnızca bu bağlamda gereksiz; iddia abartılıdır.
 ## B
-Çünkü mülakatçı aritmetik beceriyi değil, yalnızca ezberlenmiş sayıları ölçer
+Çünkü kapasite tahmini aritmetik beceriyi değil, yalnızca ezberlenmiş sayıları sınar
 🤖 Aksine muhakeme ölçülür; yuvarlama muhakemeyi hızlandırmak içindir, ezber için değil.
 ## C
 Çünkü yuvarlama sonucu her zaman iki katına çıkarır ve böylece güvenlik payı sağlar
@@ -198,7 +198,7 @@ Kapasite tahmininde `86.400` yerine `10^5`, `1 GB` için `10^9 bayt` gibi yuvarl
 ## Doğru
 D
 ## Açıklama
-Kapasite tahmininin amacı **ondalık kesinlik değil, doğru büyüklük mertebesidir** (order of magnitude): mimari kararı "milyon mu milyar mı?" belirler, "43 mü 47 mi?" değil. `86.400 ≈ 10^5`, `2^10 ≈ 10^3`, `1 GB ≈ 10^9 bayt` gibi yuvarlamalar zihinsel aritmetiği hızlandırır ve sonucu doğru mertebe içinde tutar — mülakatçı hızlı ve gerekçeli **muhakeme** görmek ister, hatasız uzun bölme değil. Yuvarlamanın kesin sayıları "yanlış" kıldığı (A), yalnızca ezberin ölçüldüğü (B) veya sonucun hep ikiye katlandığı (C) iddiaları yanlıştır. Doğru pratik: yuvarlak sayılarla hızlı ilerle, varsayımları açıkça söyle, gerekirse sonucu sonradan hassaslaştır.
+Kapasite tahmininin amacı **ondalık kesinlik değil, doğru büyüklük mertebesidir** (order of magnitude): mimari kararı "milyon mu milyar mı?" belirler, "43 mü 47 mi?" değil. `86.400 ≈ 10^5`, `2^10 ≈ 10^3`, `1 GB ≈ 10^9 bayt` gibi yuvarlamalar zihinsel aritmetiği hızlandırır ve sonucu doğru mertebe içinde tutar. Bir tasarım tartışmasında beklenen, hızlı ve gerekçeli **muhakemedir**; hatasız uzun bölme değil. Yuvarlamanın kesin sayıları "yanlış" kıldığı (A), yalnızca ezberin ölçüldüğü (B) veya sonucun hep ikiye katlandığı (C) iddiaları yanlıştır. Doğru pratik: yuvarlak sayılarla hızlı ilerle, varsayımları açıkça söyle, gerekirse sonucu sonradan hassaslaştır.
 
 # kapasite-6 | İleri
 ## Soru
@@ -218,4 +218,4 @@ Yıllık toplam istek sayısına göre; en kapsayıcı ve en güvenli sayı odur
 ## Doğru
 A
 ## Açıklama
-Kapasite **ortalamaya değil tepe (peak) yüke** göre planlanır, çünkü sistem tam da tepe anında yıkılma riski taşır. Trafik gün içinde (akşam yoğunluğu) ve mevsimsel/etkinlik bazlı dalgalanır; yaygın kaba kural **tepe ≈ ortalamanın 2-3 katıdır**, bir başka pratik yaklaşım da 80/20 kuralıdır (trafiğin ~%80'i günün ~%20'sinde, yani ~4 kat). Ölçüm varsa gerçek oran kullanılır. 20.000 ortalama QPS için ~40.000-60.000 tepe QPS'e göre boyutlandırmak gerekir; ayrıca ani sıçramalara karşı **otomatik ölçekleme** ve güvenlik payı (headroom) eklenir. Ortalamaya (B) veya en düşük trafiğe (C) göre planlamak tepe saatte çöküş demektir; yıllık toplam (D) anlık eşzamanlı yükü hiç ölçmez. Maliyet optimizasyonu tepeyi karşılamanın *içinde*, elastik ölçeklemeyle yapılır — tepeyi görmezden gelerek değil.
+Kapasite **ortalamaya değil tepe (peak) yüke** göre planlanır, çünkü sistem tam da tepe anında yıkılma riski taşır. Trafik gün içinde (akşam yoğunluğu) ve mevsimsel/etkinlik bazlı dalgalanır; yaygın kaba kural **tepe ≈ ortalamanın 2-3 katıdır**, bir başka pratik yaklaşım da 80/20 kuralıdır (trafiğin ~%80'i günün ~%20'sinde, yani ~4 kat). Ölçüm varsa gerçek oran kullanılır. 20.000 ortalama QPS için ~40.000-60.000 tepe QPS'e göre boyutlandırmak gerekir; ayrıca ani sıçramalara karşı **otomatik ölçekleme** ve güvenlik payı (headroom) eklenir. Ortalamaya (B) veya en düşük trafiğe (C) göre planlamak tepe saatte çöküş demektir; yıllık toplam (D) anlık eşzamanlı yükü hiç ölçmez. Maliyet optimizasyonu tepeyi karşılamanın *içinde*, elastik ölçeklemeyle yapılır, tepeyi görmezden gelerek değil.

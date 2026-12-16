@@ -17,7 +17,7 @@ Bir uygulamayı kullanırken telefonun sunucuya küçük bir not gönderir: "şu
 ### Temel kavramlar
 
 - **Ekleme günlüğü (append-only log / WAL)**: veriyi defterin ortasına sıkıştırmak yerine yalnız sonuna satır eklemek. Disk için en ucuz ve maliyeti sabit yazma budur.
-- **Eşzamansız (asenkron) iş**: "şimdi değil, arkada yap" demektir. Kullanıcı hemen yanıt alır, ağır iş arka planda tamamlanır. Bedeli şudur: veri bir süre her yerde aynı olmaz. Buna **nihai tutarlılık (eventual consistency)** denir — kopyalar bir süre sonra eşitlenir, ama o ana kadar farklı cevaplar dönebilir.
+- **Eşzamansız (asenkron) iş**: "şimdi değil, arkada yap" demektir. Kullanıcı hemen yanıt alır, ağır iş arka planda tamamlanır. Bedeli şudur: veri bir süre her yerde aynı olmaz. Buna **nihai tutarlılık (eventual consistency)** denir: kopyalar bir süre sonra eşitlenir, ama o ana kadar farklı cevaplar dönebilir.
 - **Fanout (dağıtım)**: tek bir olayı çok sayıda alıcıya ulaştırmak.
 - **Yazma çoğullanması (write amplification)**: kullanıcı için tek olan bir yazmanın diske birden çok kez düşmesi.
 - **Tekrar edilse de sonucu değişmezlik (idempotentlik)**: aynı isteği ikinci kez işlemenin sonucu birincisiyle aynıdır. İkinci bir kayıt oluşmaz.
@@ -84,13 +84,13 @@ Bir uygulamayı kullanırken telefonun sunucuya küçük bir not gönderir: "şu
   <text x="526" y="99" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B26B00" font-family="system-ui">async: indeksleme / fanout</text>
   <text x="526" y="128" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ağır iş kritik yoldan çıkar</text>
   <text x="320" y="180" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Kritik yol = ekleme + ack; çoğaltma/fanout arkada (kesikli ok)</text>
-  <text x="320" y="198" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">gecikme düşer, throughput artar — tutarlılık nihai (eventual) olur</text>
+  <text x="320" y="198" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">gecikme düşer, throughput artar; tutarlılık nihai (eventual) olur</text>
 </svg>
 ```
 
 Üçüncü karar **kimlik (ID) üretimidir**. URL kısaltıcıda her bağlantıya kısa ve benzersiz bir anahtar gerekir. Anahtarı içeriğin özetinden (MD5/SHA) kırpmak çakışma riski taşır. Ayrıca her yazmada "bu anahtar zaten var mı?" diye **ek bir okuma** gerektirir. Rastgele UUID benzersizdir; ama 122 bitlik değeri 22 karakterden uzun yazılır, yani "kısa" sayılmaz. Tek bir merkezî sayaç ise her yazmada koordinasyon ister; darboğaz ve tek arıza noktası olur.
 
-Ölçekte tercih edilen desen **KGS**'tir (Key Generation Service — anahtar üretim servisi). Her düğüm önceden bir ID **bloğu** çeker. Blok içindeki sayıları yerelde base62 ile kısa koda çevirir. Blok tükenince yenisini alır. Böylece koordinasyon yazma başına değil, blok başına yapılır.
+Ölçekte tercih edilen desen **KGS**'tir (Key Generation Service: anahtar üretim servisi). Her düğüm önceden bir ID **bloğu** çeker. Blok içindeki sayıları yerelde base62 ile kısa koda çevirir. Blok tükenince yenisini alır. Böylece koordinasyon yazma başına değil, blok başına yapılır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Merkezî sayaç darboğazı vs KGS blok dağıtımı">
@@ -137,14 +137,14 @@ Yazmayı ucuzlatmanın üç tamamlayıcı refleksi vardır.
 
 Son olarak **yazma çoğullanması** depolama motorunun içinde de karşına çıkar. LSM ağaçlarında veri önce belleğe (memtable), sonra disk katmanlarına yazılır. Katmanlar birleştirilirken (**compaction / sıkıştırma-birleştirme**) aynı kayıt defalarca yeniden yazılır. Yani tek mantıksal yazma, diskte N fiziksel yazmaya dönüşür. Bu, ağ üzerindeki kopyalamadan da istemcinin isteği tekrar göndermesinden de farklıdır; motorun kendi iç davranışıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Yüksek hızda kısa ve benzersiz anahtarı nasıl üretirsin?" → Merkezî sayacın darboğaz olduğunu söyle ve KGS bloklarını anlat. Özet kırpmanın ek okuma getirdiğini, UUID'nin ise uzunluk sorunu yarattığını ekle.
-- "Ünlü bir hesap 50 milyon takipçiye gönderi atıyor, ne kırılır?" → Tek gönderi 50 milyon akış yazmasına dönüşür; yazma çoğullanması yaşanır. Çözüm hibrit dağıtımdır.
-- "Aynı bildirim iki kez gitti, ne yaparsın?" → "En az bir kez teslim" gerçeğini kabul et ve idempotency anahtarıyla tekilleştir.
-- "Sınırlı bellekle benzersiz ziyaretçi sayısı?" → HyperLogLog; Bloom filtresiyle farkını mutlaka belirt.
-- "Rate limiter sayacını nerede tutarsın?" → bellek-içi atomik `INCR` + TTL.
-- "LSM'de yazma çoğullanması nedir?" → Birleştirme (compaction) yüzünden aynı kaydın defalarca yeniden yazılmasıdır.
+- **Yüksek hızda kısa ve benzersiz anahtar üretmek:** merkezî sayaç darboğaz olur; çözüm KGS bloklarıdır. Özet kırpmak her yazmaya ek okuma getirir, UUID ise kısa olmadığı için kısaltıcının amacını bozar.
+- **Ünlü bir hesabın 50 milyon takipçiye gönderi atması:** tek gönderi 50 milyon akış yazmasına dönüşür, yani yazma çoğullanması yaşanır. Çözüm hibrit dağıtımdır.
+- **Aynı bildirimin iki kez gitmesi:** "en az bir kez teslim" gerçeği kabul edilir ve idempotency anahtarıyla tekilleştirilir.
+- **Sınırlı bellekle benzersiz ziyaretçi sayısı:** HyperLogLog. En sık karıştırıldığı yapı Bloom filtresidir; ayırt edici nokta, Bloom filtresinin "kaç tane?" değil "gördüm mü?" sorusuna cevap vermesidir.
+- **Rate limiter sayacının yeri:** bellek-içi atomik `INCR` + TTL.
+- **LSM'de yazma çoğullanması:** birleştirme (compaction) yüzünden aynı kaydın defalarca yeniden yazılmasıdır; ağ üzerindeki kopyalamayla karıştırılmamalıdır.
 
 ### Tek cümlede
 
@@ -155,7 +155,7 @@ Yazma-ağır tasarımda kazanan yaklaşım şudur: yazmayı tek bir sıralı ekl
 Bir URL kısaltıcı, yüksek yazma hızında kısa ve benzersiz anahtarlar üretmeli. Ölçekte koordinasyonu ve çakışmayı en aza indiren yaklaşım hangisidir?
 ## A
 URL'nin MD5/SHA özetini alıp ilk 7 karakterini kısa anahtar olarak kullanmak
-🤖 Özet kısaltması çakışabilir; her yazmada "bu anahtar var mı?" diye EK okuma gerektirir — gizli maliyet ve yarış.
+🤖 Özet kısaltması çakışabilir; her yazmada "bu anahtar var mı?" diye EK okuma gerektirir; bu da gizli maliyet ve yarış durumu demektir.
 ## B
 Tek bir global otomatik-artan sayacı her yazmada okuyup base62 ile kodlamak
 🤖 Çalışır ama tek sayaç her yazmada koordinasyon isteyen bir darboğaz/SPOF olur; ölçekte tıkanır.
@@ -164,7 +164,7 @@ Bir Key Generation Service'ten (KGS) düğüm başına önceden ID bloğu alıp 
 🤖 Doğru: her düğüm bir ID bloğu kapar, yerelde kodlar; ne yazma başına koordinasyon ne de çakışma kontrolü gerekir.
 ## D
 Her URL için rastgele bir UUID üretip onu doğrudan kısa kod olarak kullanmak
-🤖 UUID 122 bit / 22+ karakterdir — "kısa" değildir; kısaltıcının amacını bozar.
+🤖 UUID 122 bit / 22+ karakterdir, yani "kısa" değildir; kısaltıcının amacını bozar.
 ## Doğru
 C
 ## Açıklama
@@ -175,7 +175,7 @@ Yazma-ağır bir kısaltıcıda amaç, **yazma başına koordinasyonu ve çakı�
 Dağıtık bir rate limiter, her istekte kullanıcı başına bir sayacı artırıyor (çok yazma-ağır). Bu sayaç için en uygun birincil depo hangisidir?
 ## A
 Bellek-içi depo (Redis) ile atomik `INCR` + TTL
-🤖 Doğru: bellek-içi tek adımlık atomik artırma; TTL pencereyi otomatik sıfırlar — tam bu iş için tasarlanmıştır.
+🤖 Doğru: bellek-içi tek adımlık atomik artırma; TTL pencereyi otomatik sıfırlar. Tam bu iş için tasarlanmıştır.
 ## B
 İlişkisel DB satırında her istekte `UPDATE SET count=count+1`
 🤖 Satır kilidi çekişmesi + istek başına disk yazması; yük altında erir.
@@ -188,7 +188,7 @@ Her kullanıcı için ayrı bir Kafka topic'i açıp sayımı tüketicide yapmak
 ## Doğru
 A
 ## Açıklama
-Rate limiter sayacı **çok sık yazılan, kısa ömürlü** bir değerdir. Redis `INCR` tek atomik işlemde hem okur hem artırır (yarış yok), TTL ise pencere sonunda değeri otomatik düşürür — temizlik işi gerekmez. İlişkisel satır güncellemesi (B) kilit çekişmesi ve disk yükü yüzünden bu hızda çöker; log tarama (C) okumayı O(n) yapar; kullanıcı-başına-topic (D) ölçeklenmeyen bir ek yüktür. Yazma-ağır sayaçların doğal yeri bellek-içi atomik operasyonlardır.
+Rate limiter sayacı **çok sık yazılan, kısa ömürlü** bir değerdir. Redis `INCR` tek atomik işlemde hem okur hem artırır (yarış yok), TTL ise pencere sonunda değeri otomatik düşürür; temizlik işi gerekmez. İlişkisel satır güncellemesi (B) kilit çekişmesi ve disk yükü yüzünden bu hızda çöker; log tarama (C) okumayı O(n) yapar; kullanıcı-başına-topic (D) ölçeklenmeyen bir ek yüktür. Yazma-ağır sayaçların doğal yeri bellek-içi atomik operasyonlardır.
 
 # wcase-3 | İleri
 ## Soru
@@ -215,7 +215,7 @@ Fanout-on-write okumayı ucuzlatır ama yazmayı takipçi sayısıyla çarpar: 5
 Bir bildirim servisi, yeniden denemeler (retry) yüzünden aynı olayı iki kez teslim edebiliyor. Çift bildirimi önlemek için en sağlam yaklaşım nedir?
 ## A
 Yeniden denemeleri tamamen kapatıp at-most-once teslimata güvenmek
-🤖 Geçici hatada bildirimi düşürür; güvenilmez — kaybı çift teslimatla takas etmiş olursun.
+🤖 Geçici hatada bildirimi düşürür, yani güvenilmez: çift teslimattan kurtulurken kaybı kabul etmiş olursun.
 ## B
 Daha büyük ve daha hızlı bir mesaj aracısı (broker) kümesine geçmek
 🤖 Broker boyutu ilgisiz; at-least-once teslimat yine yeniden gönderir.
@@ -248,7 +248,7 @@ HyperLogLog
 ## Doğru
 D
 ## Açıklama
-Soru **kardinalite tahmini** (kaç benzersiz) istiyor; üyelik değil. **HyperLogLog** tam bunun için tasarlanmıştır: birkaç KB bellekle milyarlarca farklı öğeyi ~%2 hatayla sayar ve en güzeli, farklı shard'ların HLL'leri **birleştirilebilir** — dağıtık toplama doğaldır. `HashSet` (A) kesin ama belleği kardinaliteyle patlar; Bloom filtresi (B) "gördüm mü?" der, "kaç tane?" demez; `COUNT(DISTINCT)` (C) doğru ama her sorguda tam tarama yapar. Sınırlı bellek + kabul edilebilir hata = olasılıksal veri yapısı.
+Soru **kardinalite tahmini** (kaç benzersiz) istiyor; üyelik değil. **HyperLogLog** tam bunun için tasarlanmıştır: birkaç KB bellekle milyarlarca farklı öğeyi ~%2 hatayla sayar ve en güzeli, farklı shard'ların HLL'leri **birleştirilebilir**, bu yüzden dağıtık toplama doğaldır. `HashSet` (A) kesin ama belleği kardinaliteyle patlar; Bloom filtresi (B) "gördüm mü?" der, "kaç tane?" demez; `COUNT(DISTINCT)` (C) doğru ama her sorguda tam tarama yapar. Sınırlı bellek + kabul edilebilir hata = olasılıksal veri yapısı.
 
 # wcase-6 | Orta
 ## Soru
@@ -268,4 +268,4 @@ Yazma işleminin okuma işleminden belirgin biçimde daha yavaş olması
 ## Doğru
 A
 ## Açıklama
-**Write amplification**, bir depolama motorunda tek bir mantıksal yazmanın diske birden çok kez fiziksel olarak yazılmasıdır. LSM-tree'lerde bunun kaynağı **compaction**'dır: veri önce belleğe (memtable), sonra diskteki katmanlara yazılır ve katmanlar birleştirilirken aynı kayıt tekrar tekrar yeniden yazılır. Bu, yazma-ağır sistemlerde disk I/O bütçesini doğrudan etkileyen kritik bir metriktir. Replikasyon (B) ağ tarafıdır, retry (D) istemci tarafıdır, "yavaşlık" (C) ise sonuçtur — tanım değil.
+**Write amplification**, bir depolama motorunda tek bir mantıksal yazmanın diske birden çok kez fiziksel olarak yazılmasıdır. LSM-tree'lerde bunun kaynağı **compaction**'dır: veri önce belleğe (memtable), sonra diskteki katmanlara yazılır ve katmanlar birleştirilirken aynı kayıt tekrar tekrar yeniden yazılır. Bu, yazma-ağır sistemlerde disk I/O bütçesini doğrudan etkileyen kritik bir metriktir. Replikasyon (B) ağ tarafıdır, retry (D) istemci tarafıdır, "yavaşlık" (C) ise tanım değil, sonuçtur.

@@ -63,15 +63,15 @@ Bölmenin ekseni de üç türlüdür.
 <svg viewBox="0 0 640 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yatay (satır) ve dikey (sütun) bölümleme karşılaştırması">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Yatay (satır) vs Dikey (sütun) bölme</text>
   <rect x="20" y="40" width="290" height="172" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="165" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Yatay / Sharding — satırları böl</text>
+  <text x="165" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Yatay / Sharding: satırları böl</text>
   <rect x="48" y="80" width="234" height="52" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
   <text x="165" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Shard A</text>
-  <text x="165" y="121" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kullanıcı 1 – 1M</text>
+  <text x="165" y="121" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kullanıcı 1–1M</text>
   <rect x="48" y="142" width="234" height="52" rx="8" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.3"/>
   <text x="165" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#6B3FA0" font-family="system-ui">Shard B</text>
-  <text x="165" y="183" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kullanıcı 1M – 2M</text>
+  <text x="165" y="183" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kullanıcı 1M–2M</text>
   <rect x="330" y="40" width="290" height="172" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="475" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Dikey — sütunları böl</text>
+  <text x="475" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Dikey: sütunları böl</text>
   <rect x="352" y="80" width="122" height="114" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
   <text x="413" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#186399" font-family="system-ui">Sık sütunlar</text>
   <text x="413" y="126" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">id, ad, email</text>
@@ -112,7 +112,7 @@ Son olarak **yeniden bölümleme (resharding)** zor bir iştir. Üç sebebi vard
 
 Bölüm sayısı arttığında anahtar-bölüm eşlemesi değişir; bu yüzden bölüm anahtarı aynı kalsa bile veri taşınır. Tutarlı özetleme bu maliyeti çok azaltır ama sıfırlamaz. Bu nedenle işe bol sayıda sanal düğüm ya da bölümle başlamak tercih edilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Yatay ve dikey bölümleme farkı?** Yatay satırları düğümlere dağıtır, dikey sütun gruplarını ayrı depolara ayırır. İkisi de hem SQL hem NoSQL'de mümkündür.
 - **Mesajlaşmada bölüm anahtarı ne olmalı?** `sohbet_id` gibi yüksek kardinaliteli bir anahtar. Bu anahtar bir sohbetin bütün mesajlarını tek bölümde toplar. İki değerli bir durum alanı, sürekli artan bir id ya da `ulke` kötü seçimlerdir.
@@ -143,7 +143,7 @@ Yatay satırları düğümlere dağıtır; dikey sütun gruplarını ayrı depol
 ## Doğru
 D
 ## Açıklama
-**Yatay bölümleme (horizontal / sharding)** tabloyu **satır ekseninde** böler: aynı şemaya sahip satır kümeleri farklı düğümlere dağıtılır (örn. kullanıcı id 1–1M shard A'da, 1M–2M shard B'de). Amaç, tek düğüme sığmayan hacmi ve yükü yatay ölçeklemektir. **Dikey bölümleme (vertical)** ise **sütun ekseninde** böler: sık erişilen dar sütunlar bir depoda, büyük/nadir kullanılan sütunlar (örn. `profil_foto_blob`, uzun metin) ayrı bir depoda tutulur — böylece sıcak sorgular küçük satırlarla hızlanır. Üçüncü bir yaklaşım **fonksiyonel bölümlemedir**: veriyi varlığa/özelliğe göre ayrı veritabanlarına koymak (siparişler ↔ kullanıcılar), mikroservislerin "her servise kendi veritabanı" ilkesinin temeli. Hiçbiri belirli bir veritabanı ailesine özgü değildir.
+**Yatay bölümleme (horizontal / sharding)** tabloyu **satır ekseninde** böler: aynı şemaya sahip satır kümeleri farklı düğümlere dağıtılır (örn. kullanıcı id 1–1M shard A'da, 1M–2M shard B'de). Amaç, tek düğüme sığmayan hacmi ve yükü yatay ölçeklemektir. **Dikey bölümleme (vertical)** ise **sütun ekseninde** böler: sık erişilen dar sütunlar bir depoda, büyük/nadir kullanılan sütunlar (örn. `profil_foto_blob`, uzun metin) ayrı bir depoda tutulur. Böylece sıcak sorgular küçük satırlarla hızlanır. Üçüncü bir yaklaşım **fonksiyonel bölümlemedir**: veriyi varlığa/özelliğe göre ayrı veritabanlarına koymak (siparişler ↔ kullanıcılar), mikroservislerin "her servise kendi veritabanı" ilkesinin temeli. Hiçbiri belirli bir veritabanı ailesine özgü değildir.
 
 # part-2 | İleri
 ## Soru
@@ -163,7 +163,7 @@ Monoton artan `mesaj_id`; sıralı olması dağıtımı öngörülebilir ve düz
 ## Doğru
 A
 ## Açıklama
-İyi bir shard key iki niteliği birlikte taşır: (1) **eşit dağılım** — yükü shard'lara dengeli yayar (yüksek kardinalite, dengeli değer dağılımı); (2) **sorgu yerelliği** — en yaygın sorguyu **tek shard içinde** tutar ki pahalı çapraz-shard (scatter-gather) sorgusu gerekmesin. Mesajlaşmada `sohbet_id` iyi bir adaydır: bir sohbetin tüm mesajları aynı shard'a düşer (o sohbeti okumak tek shard'a gider) ve çok sayıda sohbet olduğundan yük dağılır. `mesaj_durumu` (2 değer) düşük kardinaliteyle dengesizdir; monoton `mesaj_id` tüm yeni yazmaları **son shard'a** yığarak yazma hotspot'u yaratır; `ulke` hem az değerli hem dengesiz nüfusludur. Shard key'i sonradan değiştirmek çok pahalıdır, bu yüzden erken ve dikkatli verilen bir karardır.
+İyi bir shard key iki niteliği birlikte taşır: (1) **eşit dağılım**: yükü shard'lara dengeli yayar (yüksek kardinalite, dengeli değer dağılımı); (2) **sorgu yerelliği**: en yaygın sorguyu **tek shard içinde** tutar ki pahalı çapraz-shard (scatter-gather) sorgusu gerekmesin. Mesajlaşmada `sohbet_id` iyi bir adaydır: bir sohbetin tüm mesajları aynı shard'a düşer (o sohbeti okumak tek shard'a gider) ve çok sayıda sohbet olduğundan yük dağılır. `mesaj_durumu` (2 değer) düşük kardinaliteyle dengesizdir; monoton `mesaj_id` tüm yeni yazmaları **son shard'a** yığarak yazma hotspot'u yaratır; `ulke` hem az değerli hem dengesiz nüfusludur. Shard key'i sonradan değiştirmek çok pahalıdır, bu yüzden erken ve dikkatli verilen bir karardır.
 
 # part-3 | İleri
 ## Soru
@@ -183,7 +183,7 @@ Her shard'ın tam olarak aynı miktarda veri tutmasını matematiksel olarak gar
 ## Doğru
 C
 ## Açıklama
-`hash(key) % N` basittir ama **kırılgandır**: bir düğüm eklenip çıkınca `N` değişir, modül aritmetiği neredeyse **tüm anahtarların** düğüm eşlemesini değiştirir — dağıtık cache'te bu tüm önbelleğin ıskalanması (mass miss), shard'da ise devasa bir veri taşıma dalgası demektir. **Consistent hashing**, hem anahtarları hem düğümleri aynı hash halkasına (0..2^m) yerleştirir; bir anahtar, halkada saat yönünde rastladığı ilk düğüme aittir. Düğüm eklenince/çıkınca yalnız o düğümün halkadaki komşu yayındaki anahtarlar (~toplamın 1/N'i, yani ~K/N) taşınır, geri kalanı yerinde kalır. Bu yüzden dinamik olarak büyüyen/küçülen dağıtık sistemlerin (Cassandra, DynamoDB, dağıtık cache'ler) temel tekniğidir. Mükemmel eşit dağılımı garanti etmez — bunun için sanal düğüm kullanılır.
+`hash(key) % N` basittir ama **kırılgandır**: bir düğüm eklenip çıkınca `N` değişir, modül aritmetiği neredeyse **tüm anahtarların** düğüm eşlemesini değiştirir. Dağıtık cache'te bu tüm önbelleğin ıskalanması (mass miss), shard'da ise devasa bir veri taşıma dalgası demektir. **Consistent hashing**, hem anahtarları hem düğümleri aynı hash halkasına (0..2^m) yerleştirir; bir anahtar, halkada saat yönünde rastladığı ilk düğüme aittir. Düğüm eklenince/çıkınca yalnız o düğümün halkadaki komşu yayındaki anahtarlar (~toplamın 1/N'i, yani ~K/N) taşınır, geri kalanı yerinde kalır. Bu yüzden dinamik olarak büyüyen/küçülen dağıtık sistemlerin (Cassandra, DynamoDB, dağıtık cache'ler) temel tekniğidir. Mükemmel eşit dağılımı garanti etmez; bunun için sanal düğüm kullanılır.
 
 # part-4 | İleri
 ## Soru
@@ -203,7 +203,7 @@ Halka üzerinde aralık (range) sorgularını mümkün kılmak ve tarama açmak
 ## Doğru
 B
 ## Açıklama
-Az sayıda fiziksel düğüm halkaya birer noktayla konursa dağılım **çarpık** olur: bazı düğümlere halkanın büyük bir yayı, bazılarına küçük bir yayı düşer — yük dengesiz olur. Ayrıca bir düğüm çökünce onun **tüm** yükü tek bir komşuya biner. **Sanal düğüm (vnode)** çözümü: her fiziksel düğümü halkada **birçok** noktaya (örn. 128–256 sanal nokta) yerleştirmek. Böylece (1) yay parçaları çok sayıda küçük dilime bölünür, dağılım istatistiksel olarak düzgünleşir; (2) bir düğüm eklenince/çıkınca yükü **tek bir komşu değil, tüm düğümler** dengeli olarak devralır; (3) **heterojen kapasite** kolay yönetilir — güçlü sunucuya daha çok vnode vererek orantılı yük verilir. Cassandra ve benzeri sistemler tam da bu yüzden vnode kullanır.
+Az sayıda fiziksel düğüm halkaya birer noktayla konursa dağılım **çarpık** olur: bazı düğümlere halkanın büyük bir yayı, bazılarına küçük bir yayı düşer ve yük dengesiz olur. Ayrıca bir düğüm çökünce onun **tüm** yükü tek bir komşuya biner. **Sanal düğüm (vnode)** çözümü: her fiziksel düğümü halkada **birçok** noktaya (örn. 128–256 sanal nokta) yerleştirmek. Böylece (1) yay parçaları çok sayıda küçük dilime bölünür, dağılım istatistiksel olarak düzgünleşir; (2) bir düğüm eklenince/çıkınca yükü **tek bir komşu değil, tüm düğümler** dengeli olarak devralır; (3) **heterojen kapasite** kolay yönetilir: güçlü sunucuya daha çok vnode vererek orantılı yük verilir. Cassandra ve benzeri sistemler tam da bu yüzden vnode kullanır.
 
 # part-5 | İleri
 ## Soru
@@ -216,14 +216,14 @@ Tüm shard'ların eşit ve düşük yük alması; sistemin gereğinden fazla so�
 🤖 "Sıcak nokta" tam tersidir; sorun eşitlik değil, *dengesiz* ve aşırı yüklü bir shard'dır.
 ## C
 Her sorgunun tüm shard'lara dağılması (scatter-gather) ve gecikmenin artması
-🤖 Bu ayrı bir sorun — çapraz-shard sorgu maliyeti; hotspot yük dağılımı dengesizliğidir.
+🤖 Bu ayrı bir sorun: çapraz-shard sorgu maliyeti; hotspot yük dağılımı dengesizliğidir.
 ## D
 İndekslerin bellekte fazla yer kaplaması; shard başına belleğin yetmez hâle gelmesi
 🤖 Bu bir indeks/bellek sorunudur; hotspot ise erişim ve veri dağılımı sorunudur.
 ## Doğru
 A
 ## Açıklama
-**Hotspot (sıcak nokta)**, yükün veya verinin shard'lara **dengesiz** dağılıp belirli bir shard'da yığılmasıdır. Tipik sebepler: (1) **çarpık erişim** — bir "ünlü kullanıcı" (celebrity problem) veya viral içerik, kendi shard'ına orantısız trafik çeker; (2) **monoton artan shard key** — auto-increment id veya zaman damgası, tüm yeni yazmaları hep "son" shard'a yığar (write hotspot); (3) düşük kardinaliteli anahtar. Etkisi: bir shard %100 doygunlukta boğulurken diğerleri boşta kalır — yatay ölçeklemenin tüm avantajı kaybolur, o shard tüm sistemin darboğazı olur. Consistent hashing genel dağılımı düzeltir ama **tek bir sıcak anahtarı** çözmez; bunun için anahtarı yapay olarak dağıtma (salting / key splitting), sıcak varlığı ayrı ele alma veya önbellekleme gibi ek teknikler gerekir. Doğru shard key seçimi hotspot'ı baştan azaltmanın en etkili yoludur.
+**Hotspot (sıcak nokta)**, yükün veya verinin shard'lara **dengesiz** dağılıp belirli bir shard'da yığılmasıdır. Tipik sebepler: (1) **çarpık erişim**: bir "ünlü kullanıcı" (celebrity problem) veya viral içerik, kendi shard'ına orantısız trafik çeker; (2) **monoton artan shard key**: auto-increment id veya zaman damgası, tüm yeni yazmaları hep "son" shard'a yığar (write hotspot); (3) düşük kardinaliteli anahtar. Etkisi: bir shard %100 doygunlukta boğulurken diğerleri boşta kalır. Yatay ölçeklemenin tüm avantajı kaybolur, o shard tüm sistemin darboğazı olur. Consistent hashing genel dağılımı düzeltir ama **tek bir sıcak anahtarı** çözmez; bunun için anahtarı yapay olarak dağıtma (salting / key splitting), sıcak varlığı ayrı ele alma veya önbellekleme gibi ek teknikler gerekir. Doğru shard key seçimi hotspot'ı baştan azaltmanın en etkili yoludur.
 
 # part-6 | İleri
 ## Soru
@@ -243,4 +243,4 @@ Canlı veriyi taşırken tutarlılık, kesintisizlik ve I/O dalgası birlikte y�
 ## Doğru
 D
 ## Açıklama
-Resharding (yeniden dengeleme), çalışan bir sistemde veriyi düğümler arasında **fiziksel olarak taşımayı** gerektirir ve bu birkaç sebeple zordur: (1) **Tutarlılık** — taşıma sürerken anahtar hem eski hem yeni shard'da geçici olarak bulunabilir; okuma/yazma doğru yere gitmeli, çoğu zaman bir **çift-yazma (dual-write) / geçiş (cutover)** dönemi yönetilir. (2) **Kesintisizlik** — taşıma canlı trafik altında, kullanıcıya kesinti vermeden yapılmalı. (3) **I/O ve trafik dalgası** — büyük veri kopyalamak disk/ağı doyurur, aynı anda üretim yükünü de karşılamak gerekir. **Consistent hashing** taşınacak veri miktarını `hash % N`'e göre çok azaltır (yalnız ~K/N anahtar), böylece bu operasyonu **çok daha ucuz** kılar ama **sıfırlamaz** — yine planlı, kademeli ve izlenen bir süreç gerekir. Bu yüzden shard sayısını ve stratejisini baştan büyümeye göre tasarlamak (örn. bol vnode / yeterince partition ile başlamak) tercih edilir.
+Resharding (yeniden dengeleme), çalışan bir sistemde veriyi düğümler arasında **fiziksel olarak taşımayı** gerektirir ve bu birkaç sebeple zordur: (1) **Tutarlılık**: taşıma sürerken anahtar hem eski hem yeni shard'da geçici olarak bulunabilir; okuma/yazma doğru yere gitmeli, çoğu zaman bir **çift-yazma (dual-write) / geçiş (cutover)** dönemi yönetilir. (2) **Kesintisizlik**: taşıma canlı trafik altında, kullanıcıya kesinti vermeden yapılmalı. (3) **I/O ve trafik dalgası**: büyük veri kopyalamak disk/ağı doyurur, aynı anda üretim yükünü de karşılamak gerekir. **Consistent hashing** taşınacak veri miktarını `hash % N`'e göre çok azaltır (yalnız ~K/N anahtar), böylece bu operasyonu **çok daha ucuz** kılar ama **sıfırlamaz**; yine planlı, kademeli ve izlenen bir süreç gerekir. Bu yüzden shard sayısını ve stratejisini baştan büyümeye göre tasarlamak (örn. bol vnode / yeterince partition ile başlamak) tercih edilir.

@@ -81,19 +81,19 @@ ADR'ler **eklemeli bir defterdir**: bir ADR **accepted** olduktan sonra metni de
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Nitelikleri nasıl sınıflandırırsın?"** — Operasyonel, yapısal ve kesişen diye. Test edilebilirlik, dağıtılabilirlik ve bakım kolaylığı yapısal öbektedir.
+**Nitelikler nasıl sınıflandırılır?** Operasyonel, yapısal ve kesişen diye üç öbeğe ayrılır. Test edilebilirlik, dağıtılabilirlik ve bakım kolaylığı yapısal öbektedir.
 
-**"Bütün nitelikleri en üst düzeye çıkaralım"** cümlesinin sorunu sorulur. Cevap: nitelikler çatıştığı için bu imkânsızdır; önceliklendirme şarttır.
+**"Bütün nitelikleri en üst düzeye çıkaralım"** cümlesi sık düşülen bir tuzaktır: nitelikler çatıştığı için bu imkânsızdır; önceliklendirme şarttır.
 
-**"ADR'de en kritik kısım hangisi?"** — Bağlam, gerekçe ve elenen alternatifler. Yazarın unvanı, kod satırı ya da şablonun estetiği değil.
+**ADR'de en kritik kısım hangisi?** Bağlam, gerekçe ve elenen alternatifler. Yazarın unvanı, kod satırı ya da şablonun estetiği değil.
 
-**"Kabul edilmiş bir ADR yanlış çıktı, ne yaparsın?"** — Metnini düzeltmem. Kaydı superseded işaretler ve yenisini yazarım.
+**Kabul edilmiş bir ADR yanlış çıkarsa ne yapılır?** Metni düzeltilmez. Kayıt superseded (yerine yenisi geçti) olarak işaretlenir ve yeni bir ADR yazılır.
 
-**"Mimari erozyonu nasıl engellersin?"** — Fitness function ile. Örnekleri: ArchUnit katman kuralı testi, gecikme eşiği testi, döngüsel bağımlılık taraması. Her derlemede çalışır ve mimariyi yürütülebilir bir sözleşmeye çevirir.
+**Mimari erozyon nasıl engellenir?** Fitness function ile. Örnekleri: ArchUnit katman kuralı testi, gecikme eşiği testi, döngüsel bağımlılık taraması. Her derlemede çalışır ve mimariyi yürütülebilir bir sözleşmeye çevirir.
 
-**Connascence** sorulduğunda ilke tektir: güçlü türleri (position, value, timing) **yakın** tut. Modül ve servis sınırları arasında ise **zayıf** türlere çevir. Örneğin sıraya bağlı parametreleri isimli alanlara (connascence of name) dönüştür.
+**Connascence** konusunda ilke tektir: güçlü türleri (position, value, timing) **yakın** tut. Modül ve servis sınırları arasında ise **zayıf** türlere çevir. Örneğin sıraya bağlı parametreleri isimli alanlara (connascence of name) dönüştür.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Güçlü connascence yakın tutulur, sınır ötesinde zayıflatılır">
@@ -170,7 +170,7 @@ Kararın uygulanacağı sınıf, dosya ve kod satırı numaralarının eksiksiz 
 🤖 ADR kod düzeyi talimat değil; mimari kararın gerekçesini ve sonuçlarını kaydeder.
 ## D
 Belgeyi biçimlendiren Markdown şablonunun görsel stili ve başlık düzeni
-🤖 Biçim ikincil; asıl değer içerikte — bağlam, karar, gerekçe ve sonuçlar.
+🤖 Biçim ikincil; asıl değer içerikte: bağlam, karar, gerekçe ve sonuçlar.
 ## Doğru
 B
 ## Açıklama
@@ -194,7 +194,7 @@ Anti-corruption layer: dış sistemin modelini kendi modeline çeviren koruyucu 
 ## Doğru
 A
 ## Açıklama
-**Fitness function**, bir mimari niteliği veya kuralı **otomatik, tekrarlanabilir ve sürekli** ölçen nesnel testtir; ihlal olduğunda derlemeyi veya pipeline'ı kırarak **mimari erozyonu** önler. ArchUnit ile "types → config → repo → service → ai → web bağımlılık yönü" gibi bir katman kuralını doğrulamak klasik örnektir; gecikme eşiği testleri, döngüsel bağımlılık taraması ve kapsam eşikleri de fitness function sayılır. Bunlar mimariyi "yaz ve unut" olmaktan çıkarıp **yürütülebilir ve korunan** bir sözleşmeye dönüştürür — çünkü yazılı bir kural, otomatik olarak denetlenmiyorsa zamanla mutlaka aşınır. ADR (B) kararı *belgeler* ama denetlemez; domain event (C) ve ACL (D) tamamen farklı kavramlardır.
+**Fitness function**, bir mimari niteliği veya kuralı **otomatik, tekrarlanabilir ve sürekli** ölçen nesnel testtir; ihlal olduğunda derlemeyi veya pipeline'ı kırarak **mimari erozyonu** önler. ArchUnit ile "types → config → repo → service → ai → web bağımlılık yönü" gibi bir katman kuralını doğrulamak klasik örnektir; gecikme eşiği testleri, döngüsel bağımlılık taraması ve kapsam eşikleri de fitness function sayılır. Bunlar mimariyi "yaz ve unut" olmaktan çıkarıp **yürütülebilir ve korunan** bir sözleşmeye dönüştürür, çünkü yazılı bir kural, otomatik olarak denetlenmiyorsa zamanla mutlaka aşınır. ADR (B) kararı *belgeler* ama denetlemez; domain event (C) ve ACL (D) tamamen farklı kavramlardır.
 
 # nfr-5 | İleri
 ## Soru
@@ -214,7 +214,7 @@ Connascence of position; güçlü bir bağlılık türüdür, sınırlar arasın
 ## Doğru
 D
 ## Açıklama
-**Connascence**, iki kod öğesinin **birlikte değişmek zorunda** olma derecesini ölçen bir coupling metriğidir. Öğelerin belirli bir **sıraya** bağlı olması **connascence of position**'dır: parametre sırası veya dizi eleman sırası değiştiğinde her iki taraf da bozulur ve hata çoğu zaman derleyiciden kaçıp çalışma zamanında ortaya çıkar. Genel ilke şudur: güçlü connascence türlerini (position, algorithm, timing, value) **yakın** tut — aynı sınıf ya da fonksiyon içinde, çünkü orada birlikte değiştirmek ucuzdur; modül ve servis **sınırları arasında** ise daha **zayıf** türlere çevir. Sıraya bağlı parametreleri isimli alanlara (connascence of name) dönüştürmek klasik çözümdür. Connascence'ın var olmadığını söylemek (C) veya sıraya bağlılığı ideal saymak (A) yanlıştır.
+**Connascence**, iki kod öğesinin **birlikte değişmek zorunda** olma derecesini ölçen bir coupling metriğidir. Öğelerin belirli bir **sıraya** bağlı olması **connascence of position**'dır: parametre sırası veya dizi eleman sırası değiştiğinde her iki taraf da bozulur ve hata çoğu zaman derleyiciden kaçıp çalışma zamanında ortaya çıkar. Genel ilke şudur: güçlü connascence türlerini (position, algorithm, timing, value) **yakın** tut (aynı sınıf ya da fonksiyon içinde), çünkü orada birlikte değiştirmek ucuzdur; modül ve servis **sınırları arasında** ise daha **zayıf** türlere çevir. Sıraya bağlı parametreleri isimli alanlara (connascence of name) dönüştürmek klasik çözümdür. Connascence'ın var olmadığını söylemek (C) veya sıraya bağlılığı ideal saymak (A) yanlıştır.
 
 # nfr-6 | İleri
 ## Soru

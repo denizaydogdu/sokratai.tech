@@ -12,15 +12,15 @@ etiketler: 11
 
 Bir programın bir parçası bir şey yapar (sipariş alındı), başka bir parçası bunu duymak ister (fatura kes, bildirim gönder). İki parçanın birbirini beklemeden konuşmasına **mesajlaşma** denir. Mesajı yazan tarafa **yayıncı (publisher)**, dinleyen tarafa **abone (subscriber)** denir. Bu düzenin adı **yayın/abone (publish/subscribe)** modelidir.
 
-Redis bu işi iki ayrı yolla yapar ve mülakatta en sık karıştırılan şey ikisinin farkıdır: biri mesajı **hiç saklamaz**, diğeri **saklar**.
+Redis bu işi iki ayrı yolla yapar ve en sık karıştırılan şey ikisinin farkıdır: biri mesajı **hiç saklamaz**, diğeri **saklar**.
 
 ### Temel kavramlar
 
 - **Kalıcılık (persistence)**: Verinin, onu üreten bağlantı kapansa ya da sunucu yeniden başlasa bile durmaya devam etmesi.
 - **Pub/Sub (yayın/abone)**: `PUBLISH` komutu mesajı yalnız **o an bağlı olan** abonelere anında iletir, sonra unutur. Buna **ateşle-unut (fire-and-forget)** denir. Mesaj hiçbir yere yazılmaz. Abone o an bağlı değilse mesaj **kaybolur** ve geri istenemez. Teslim garantisi bu yüzden "**en fazla bir kez**" (at-most-once) düzeyindedir. `PUBLISH` bu durumda hata da vermez; yalnız mesajı kaç aboneye ulaştırdığını döndürür, abone yoksa `0` döner.
-- **Streams**: **Sona-ekli günlük (append-only log)** — deftere sırayla yazılan, silinmeyen satırlar. `XADD` ile eklenen her satır bir kimlik (ID) alır ve Redis'te **durur**; `XREAD` ile geçmiş satırlar sonradan da okunabilir.
+- **Streams**: **Sona-ekli günlük (append-only log)**: deftere sırayla yazılan, silinmeyen satırlar gibidir. `XADD` ile eklenen her satır bir kimlik (ID) alır ve Redis'te **durur**; `XREAD` ile geçmiş satırlar sonradan da okunabilir.
 - **Tüketici grubu (consumer group)**: Aynı işi paylaşan işçiler takımı. `XREADGROUP` ile bir mesajı takımdan **yalnız bir** işçi alır.
-- **PEL (Pending Entries List — bekleyen girdiler listesi)**: Teslim edilmiş ama henüz "işledim" denmemiş mesajların tutulduğu listedir. İşçi `XACK` ile onaylayınca mesaj PEL'den düşer. Onaylamadan çökerse mesaj PEL'de kalır. Bu yüzden garanti "**en az bir kez**" (at-least-once) düzeyindedir.
+- **PEL (Pending Entries List: bekleyen girdiler listesi)**: Teslim edilmiş ama henüz "işledim" denmemiş mesajların tutulduğu listedir. İşçi `XACK` ile onaylayınca mesaj PEL'den düşer. Onaylamadan çökerse mesaj PEL'de kalır. Bu yüzden garanti "**en az bir kez**" (at-least-once) düzeyindedir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pub/Sub fire-and-forget, Streams kalıcı log">
@@ -112,15 +112,15 @@ Tüketici grubunda iki ayrı davranışı karıştırmamak gerekir. Aynı akış
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-En sık gelen üç soru şunlardır.
+En sık karıştırılan üç nokta şunlardır.
 
-(1) "Abone yokken `PUBLISH` yaparsan ne olur?" — Mesaj hiçbir yere yazılmadan düşer. Komut hata vermez, `0` döner.
+(1) "Abone yokken `PUBLISH` yaparsan ne olur?" Mesaj hiçbir yere yazılmadan düşer. Komut hata vermez, `0` döner.
 
-(2) "En az bir kez teslimi hangi komutlar kurar?" — `XADD` → `XREADGROUP` → `XACK` üçlüsü. `SUBSCRIBE` ve `PUBLISH` Pub/Sub'a aittir; `XRANGE` ve `XTRIM` ise grup semantiği taşımaz.
+(2) "En az bir kez teslimi hangi komutlar kurar?" `XADD` → `XREADGROUP` → `XACK` üçlüsü. `SUBSCRIBE` ve `PUBLISH` Pub/Sub'a aittir; `XRANGE` ve `XTRIM` ise grup semantiği taşımaz.
 
-(3) "Tüketici `XACK` yapmadan çökerse ne olur?" — Mesaj silinmez, PEL'de bekler. `XPENDING` ile görülür; `XCLAIM` ya da `XAUTOCLAIM` ile devredilip yeniden işlenir.
+(3) "Tüketici `XACK` yapmadan çökerse ne olur?" Mesaj silinmez, PEL'de bekler. `XPENDING` ile görülür; `XCLAIM` ya da `XAUTOCLAIM` ile devredilip yeniden işlenir.
 
 Bir de klasik tuzak vardır: "Pub/Sub'a RDB/AOF eklesek kaçan mesaj kurtulur mu?" Cevap hayır. RDB ve AOF anahtar/değer verisini kaydeder; uçup giden Pub/Sub mesajını değil. Keyspace bildirimleri (keyspace notifications) de Pub/Sub üzerinden gittiği için tam olarak aynı kayba tabidir.
 
@@ -246,4 +246,4 @@ Mesaj bir daha asla işlenemez; günlükten silinerek kalıcı olarak kaybolur
 ## Doğru
 C
 ## Açıklama
-`XREADGROUP` ile teslim edilen ama `XACK`'lenmeyen mesaj, grubun **Pending Entries List (PEL)**'inde bekler; bu, at-least-once garantisinin temelidir. Operatör `XPENDING` ile bekleyen girdileri (hangi tüketicide, ne kadar süredir beklediğini) görür ve `XCLAIM` (belirli girdileri) veya `XAUTOCLAIM` (belirli süreden uzun bekleyenleri) ile mesajı **sağlıklı bir tüketiciye devreder**; böylece yeniden işlenir (C). Mesaj ne silinir (A), ne otomatik devredilir (B), ne de kalıcı kaybolur (D) — kurtarma açık claim komutlarıyla yapılır.
+`XREADGROUP` ile teslim edilen ama `XACK`'lenmeyen mesaj, grubun **Pending Entries List (PEL)**'inde bekler; bu, at-least-once garantisinin temelidir. Operatör `XPENDING` ile bekleyen girdileri (hangi tüketicide, ne kadar süredir beklediğini) görür ve `XCLAIM` (belirli girdileri) veya `XAUTOCLAIM` (belirli süreden uzun bekleyenleri) ile mesajı **sağlıklı bir tüketiciye devreder**; böylece yeniden işlenir (C). Mesaj ne silinir (A), ne otomatik devredilir (B), ne de kalıcı kaybolur (D). Kurtarma açık claim komutlarıyla yapılır.

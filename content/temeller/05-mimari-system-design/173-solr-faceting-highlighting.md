@@ -16,9 +16,9 @@ Bir alışveriş sitesinde arama kutusuna "ayakkabı" yazdığınızı düşün�
 
 Önce sözlük.
 
-**Belge (document)**: aramanın tek bir kaydı — burada bir ürün. Kütüphanedeki tek bir fiş gibi. **Alan (field)**: belgenin adlandırılmış parçası. Ürünün `marka`, `fiyat`, `renk` ve `aciklama` alanları vardır; bunlar fişteki satırlardır. **Terim (term)**: metin alanının parçalanmış hâli. "Kırmızı Spor Ayakkabı" başlığı "kırmızı", "spor" ve "ayakkabı" terimlerine ayrılır. **İndeks (index)**: kitabın arkasındaki dizin gibi, hangi terimin hangi belgelerde geçtiğini tutan defter. **Sorgu (query)**: kullanıcının isteği. **Alaka (relevance)**: bir sonucun sorguya ne kadar uyduğunu söyleyen puan; sıralamayı o belirler.
+**Belge (document)**: aramanın tek bir kaydı; burada bir ürün. Kütüphanedeki tek bir fiş gibi. **Alan (field)**: belgenin adlandırılmış parçası. Ürünün `marka`, `fiyat`, `renk` ve `aciklama` alanları vardır; bunlar fişteki satırlardır. **Terim (term)**: metin alanının parçalanmış hâli. "Kırmızı Spor Ayakkabı" başlığı "kırmızı", "spor" ve "ayakkabı" terimlerine ayrılır. **İndeks (index)**: kitabın arkasındaki dizin gibi, hangi terimin hangi belgelerde geçtiğini tutan defter. **Sorgu (query)**: kullanıcının isteği. **Alaka (relevance)**: bir sonucun sorguya ne kadar uyduğunu söyleyen puan; sıralamayı o belirler.
 
-Facet dört türlüdür ve mülakatta ayrımları sorulur. **Field facet (alan kırılımı)** bir alanın ayrık değerlerini sayar; kenar çubuğunun kendisi budur. **Range facet (aralık kırılımı)** sayısal ya da tarih alanını `start`, `end` ve `gap` (adım) parametreleriyle otomatik kovalara böler. **Query facet (sorgu kırılımı)** ise elle yazdığınız her sorgu için bir sayaç döndürür; kovaları siz yazarsınız, Solr sizin yerinize bölmez. **Pivot facet (çapraz kırılım)** iki alanı çaprazlar — "Apple içinde Siyah 12, Beyaz 8" gibi. Ama yalnızca *sayar*; sonuç listesine dokunmaz.
+Facet dört türlüdür ve en sık karıştırılan şey bu türlerin farkıdır. **Field facet (alan kırılımı)** bir alanın ayrık değerlerini sayar; kenar çubuğunun kendisi budur. **Range facet (aralık kırılımı)** sayısal ya da tarih alanını `start`, `end` ve `gap` (adım) parametreleriyle otomatik kovalara böler. **Query facet (sorgu kırılımı)** ise elle yazdığınız her sorgu için bir sayaç döndürür; kovaları siz yazarsınız, Solr sizin yerinize bölmez. **Pivot facet (çapraz kırılım)** iki alanı çaprazlar: "Apple içinde Siyah 12, Beyaz 8" gibi. Ama yalnızca *sayar*; sonuç listesine dokunmaz.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Facet türleri: field, range, pivot">
@@ -59,7 +59,7 @@ Highlighting ayrı bir yoldan gider: eşleşen terimin belge metnindeki yerini b
   <line x1="190" y1="64" x2="238" y2="64" stroke="#1C3247" stroke-width="1.5"/>
   <polygon points="238,64 229,60 229,68" fill="#1C3247"/>
   <rect x="240" y="40" width="374" height="90" rx="10" fill="#ffffff" stroke="#25804C" stroke-width="1.4"/>
-  <text x="427" y="62" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sonuç kartı — snippet</text>
+  <text x="427" y="62" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sonuç kartı: snippet</text>
   <text x="258" y="90" font-size="11.5" fill="#1C3247" font-family="system-ui">"…düşük faizli konut</text>
   <rect x="415" y="78" width="52" height="18" rx="4" fill="#E9F4EE" stroke="#25804C" stroke-width="1.2"/>
   <text x="441" y="91" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">kredi</text>
@@ -68,18 +68,18 @@ Highlighting ayrı bir yoldan gider: eşleşen terimin belge metnindeki yerini b
 </svg>
 ```
 
-Yinelenen varyantlar için iki seçenek vardır. Klasik `group` parametresi grupları ayrı listeler hâlinde döndürür. Daha ucuz olanı **CollapsingQParser**'dır. `fq={!collapse field=urun_id}` yazdığında aynı `urun_id` değerine sahip belgeler tek bir temsilciye katlanır; temsilci en yüksek skorlu ya da en ucuz olan olabilir. `expand` bileşeni istenirse katlanan diğerlerini ek bir blokta verir. Büyük indekste katlama, `group`'a göre belirgin biçimde daha az bellek ve CPU harcar. Dikkat: pivot facet de "gruplar" ama yalnız sayaç üretir — sonuç listesindeki yinelenen kartları teke indirmez.
+Yinelenen varyantlar için iki seçenek vardır. Klasik `group` parametresi grupları ayrı listeler hâlinde döndürür. Daha ucuz olanı **CollapsingQParser**'dır. `fq={!collapse field=urun_id}` yazdığında aynı `urun_id` değerine sahip belgeler tek bir temsilciye katlanır; temsilci en yüksek skorlu ya da en ucuz olan olabilir. `expand` bileşeni istenirse katlanan diğerlerini ek bir blokta verir. Büyük indekste katlama, `group`'a göre belirgin biçimde daha az bellek ve CPU harcar. Dikkat: pivot facet de "gruplar" ama yalnız sayaç üretir; sonuç listesindeki yinelenen kartları teke indirmez.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Collapsing: aynı ürünün varyantları tek temsilciye katlanır">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Collapsing: varyantları teke indir</text>
   <text x="110" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">önce (yinelenen)</text>
   <rect x="40" y="60" width="140" height="26" rx="5" fill="#EAF1F7" stroke="#5D7789" stroke-width="1"/>
-  <text x="110" y="78" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">ayakkabı — 40</text>
+  <text x="110" y="78" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">ayakkabı (40)</text>
   <rect x="40" y="90" width="140" height="26" rx="5" fill="#EAF1F7" stroke="#5D7789" stroke-width="1"/>
-  <text x="110" y="108" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">ayakkabı — 41</text>
+  <text x="110" y="108" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">ayakkabı (41)</text>
   <rect x="40" y="120" width="140" height="26" rx="5" fill="#EAF1F7" stroke="#5D7789" stroke-width="1"/>
-  <text x="110" y="138" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">ayakkabı — 42</text>
+  <text x="110" y="138" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">ayakkabı (42)</text>
   <line x1="200" y1="103" x2="270" y2="103" stroke="#25804C" stroke-width="1.8"/>
   <polygon points="270,103 260,98 260,108" fill="#25804C"/>
   <text x="235" y="94" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="monospace">collapse</text>
@@ -93,23 +93,23 @@ Yinelenen varyantlar için iki seçenek vardır. Klasik `group` parametresi grup
 </svg>
 ```
 
-Arama kutusunun iki yardımcısı da farklı yapılardır. Spellcheck, yazılan terimi indeksteki terimlere düzenleme uzaklığıyla (edit distance) ya da ayrı bir sözlükle karşılaştırıp düzeltme önerir. Suggester ise her tuş vuruşunda hızlı yanıt vermek için öneriye özel bir yapı kullanır. İki seçenek vardır: **edge-n-gram** (kelimenin önek parçaları) ya da **FST** (finite state transducer — aynı öneki paylaşan kelimeleri sıkışık bir otomat olarak tutar).
+Arama kutusunun iki yardımcısı da farklı yapılardır. Spellcheck, yazılan terimi indeksteki terimlere düzenleme uzaklığıyla (edit distance) ya da ayrı bir sözlükle karşılaştırıp düzeltme önerir. Suggester ise her tuş vuruşunda hızlı yanıt vermek için öneriye özel bir yapı kullanır. İki seçenek vardır: **edge-n-gram** (kelimenin önek parçaları) ya da **FST** (finite state transducer: aynı öneki paylaşan kelimeleri sıkışık bir otomat olarak tutar).
 
 Son olarak facet'i yazma biçimine bakalım. Eski, düz parametre listesi (`facet.field`, `facet.range`, `facet.pivot`) yerine modern Solr'da **JSON Facet API** kullanılır. Üstünlüğü hız ya da önbellek değildir; **ifade gücüdür**. Bir facet kovasının içine alt facet yerleştirebilir ve metrikleri (avg, sum, unique, percentile, min/max) aynı yapıda hesaplayabilirsin. Örneğin "her marka için ortalama fiyat ve renk dağılımı" tek bir JSON ile kurulur. Tek düğümlü kurulumda da çalışır; SolrCloud şartı yoktur.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-En sık gelen kalıplar şunlardır.
+En sık karıştırılan noktalar şunlardır.
 
-"Kenar çubuğundaki filtreleri nasıl üretirsin?" — Beklenen cevap: field facet; tıklanınca da `fq` ile daraltma.
+"Kenar çubuğundaki filtreleri nasıl üretirsin?" Cevap: field facet; tıklanınca da `fq` ile daraltma.
 
-"Fiyat aralıklarını kim üretir?" — Buradaki tuzak query facet'tir. Query facet gerçek bir türdür, ama kovaları sana elle yazdırır. Otomatik bölen tür range facet'tir.
+"Fiyat aralıklarını kim üretir?" Buradaki tuzak query facet'tir. Query facet gerçek bir türdür, ama kovaları sana elle yazdırır. Otomatik bölen tür range facet'tir.
 
-"Aynı ürün üç kez çıkıyor." — Pivot facet demek, sayım ile katlamayı karıştırdığını ele verir. Doğru cevap collapse ya da group'tur.
+"Aynı ürün üç kez çıkıyor." Burada pivot facet'e uzanmak, sayım ile katlamayı karıştırmaktır. Doğru çözüm collapse ya da group'tur.
 
-"Facet neden yavaş?" — docValues kapalıysa fieldcache kurulur ve bellek baskısı artar; bu söylenmelidir.
+"Facet neden yavaş?" docValues kapalıysa fieldcache kurulur ve bellek baskısı artar.
 
-"JSON Facet neden?" — "Daha hızlı" demek zayıf bir cevaptır. İç içe facet ve metrik hesabı denmelidir.
+"JSON Facet neden?" Asıl kazanç hız değildir; iç içe facet ve metrik hesabıdır.
 
 Sık tuzaklar: highlighting ile faceting'i karıştırmak, suggester'ı spellcheck sanmak ve `group` ile `collapse` arasındaki maliyet farkını bilmemek.
 
@@ -134,7 +134,7 @@ Grouping: aynı gruptan gelen belgeleri teke indirip tek temsilci gösterir
 ## Doğru
 C
 ## Açıklama
-Kenar çubuğundaki "Marka (Apple 42, Samsung 31)" tarzı filtreler **field faceting** ile üretilir (C): Solr `marka` alanının **ayrık değerlerini** gruplar ve her değerin o anki sonuç kümesinde **kaç belgede** geçtiğini sayar. Kullanıcı bir değere tıklayınca uygulama genelde bir `fq` (filtre sorgusu) ekler ve sonuç daralır — facet ile `fq` birlikte çalışır. Highlighting (A) eşleşen metni işaretler, spellcheck (B) yazımı düzeltir, grouping (D) yinelenen belgeleri teke indirir; üçü de **değer-sayı dağılımı** üretmez. Performansın temeli alanda `docValues=true` olmasıdır: sütun-yönlü saklama sayım taramasını ucuzlatır.
+Kenar çubuğundaki "Marka (Apple 42, Samsung 31)" tarzı filtreler **field faceting** ile üretilir (C): Solr `marka` alanının **ayrık değerlerini** gruplar ve her değerin o anki sonuç kümesinde **kaç belgede** geçtiğini sayar. Kullanıcı bir değere tıklayınca uygulama genelde bir `fq` (filtre sorgusu) ekler ve sonuç daralır; facet ile `fq` birlikte çalışır. Highlighting (A) eşleşen metni işaretler, spellcheck (B) yazımı düzeltir, grouping (D) yinelenen belgeleri teke indirir; üçü de **değer-sayı dağılımı** üretmez. Performansın temeli alanda `docValues=true` olmasıdır: sütun-yönlü saklama sayım taramasını ucuzlatır.
 
 # facet-2 | Orta
 ## Soru
@@ -154,7 +154,7 @@ Range facet: sayısal alanı start-end-gap ile otomatik kovalara böler
 ## Doğru
 D
 ## Açıklama
-Fiyat gibi **sürekli/sayısal** bir alanı sabit aralıklara bölmek **range facet**'in işidir (D): `start`, `end` ve `gap` (adım) verilir, Solr `[0 TO 100)`, `[100 TO 200)`… kovalarını kendisi üretip her birinin belge sayısını döndürür; tarih alanlarında da çalışır ("son 7 gün"). **Field facet** (A) her **benzersiz** fiyatı ayrı sayardı — yüksek kardinalitede kullanışsız bir liste çıkar. **Pivot facet** (B) marka×renk gibi çapraz kırılım içindir, sayısal ekseni bölmez. **Query facet** (C) gerçek bir türdür ve `fiyat:[0 TO 100]` gibi **elle yazdığınız** her sorgu için sayaç verir; aralıkları siz yazdığınız için "otomatik bölme" yoktur — kova sayısı arttıkça sorgu da şişer. Aynı iş JSON Facet API'de `type: range` ile daha esnek ifade edilir.
+Fiyat gibi **sürekli/sayısal** bir alanı sabit aralıklara bölmek **range facet**'in işidir (D): `start`, `end` ve `gap` (adım) verilir, Solr `[0 TO 100)`, `[100 TO 200)`… kovalarını kendisi üretip her birinin belge sayısını döndürür; tarih alanlarında da çalışır ("son 7 gün"). **Field facet** (A) her **benzersiz** fiyatı ayrı sayardı; yüksek kardinalitede kullanışsız bir liste çıkar. **Pivot facet** (B) marka×renk gibi çapraz kırılım içindir, sayısal ekseni bölmez. **Query facet** (C) gerçek bir türdür ve `fiyat:[0 TO 100]` gibi **elle yazdığınız** her sorgu için sayaç verir; aralıkları siz yazdığınız için "otomatik bölme" yoktur. Kova sayısı arttıkça sorgu da şişer. Aynı iş JSON Facet API'de `type: range` ile daha esnek ifade edilir.
 
 # facet-3 | Orta
 ## Soru
@@ -174,7 +174,7 @@ Pivot facet: alanları çaprazlayıp her grup için ayrı belge sayacı üretir
 ## Doğru
 A
 ## Açıklama
-Aynı mantıksal ürünün varyantlarını sonuçta **tek temsilciyle** göstermek için grouping ya da daha performanslı **collapsing** kullanılır (A). **CollapsingQParser** (`fq={!collapse field=urun_id}`) aynı `urun_id` değerine sahip belgeleri tek temsilciye — en yüksek skorlu ya da en ucuz olana — **katlar**; `expand` bileşeni istenirse katlananları ayrı bir blokta döndürür. Büyük indekste collapse, klasik `group` parametresinden az bellek ve CPU harcar. Range facet (B) aralık sayar, highlighting (C) metni işaretler; ikisi de listeyi değiştirmez. En cezbedici yanlış **pivot facet**'tir (D): gerçekten gruplama yapar ve "her ürün için kaç varyant var" bilgisini verir, ama çıktısı bir **sayaç tablosudur** — sonuç listesindeki yinelenen kartlar aynen kalır. Sayım ile katlama farklı işlerdir.
+Aynı mantıksal ürünün varyantlarını sonuçta **tek temsilciyle** göstermek için grouping ya da daha performanslı **collapsing** kullanılır (A). **CollapsingQParser** (`fq={!collapse field=urun_id}`) aynı `urun_id` değerine sahip belgeleri tek temsilciye (en yüksek skorlu ya da en ucuz olana) **katlar**; `expand` bileşeni istenirse katlananları ayrı bir blokta döndürür. Büyük indekste collapse, klasik `group` parametresinden az bellek ve CPU harcar. Range facet (B) aralık sayar, highlighting (C) metni işaretler; ikisi de listeyi değiştirmez. En cezbedici yanlış **pivot facet**'tir (D): gerçekten gruplama yapar ve "her ürün için kaç varyant var" bilgisini verir, ama çıktısı bir **sayaç tablosudur**; sonuç listesindeki yinelenen kartlar aynen kalır. Sayım ile katlama farklı işlerdir.
 
 # facet-4 | Orta
 ## Soru
@@ -194,7 +194,7 @@ Collapsing ve grouping: yinelenen belgeleri tek temsilciye katlayıp gösterir
 ## Doğru
 B
 ## Açıklama
-İki ayrı bileşen iş birliği yapar (B). **Spellcheck** yanlış yazımı yakalayıp düzeltme önerir ("kredii" → "kredi mi demek istediniz?"); indeksteki terimlere düzenleme uzaklığıyla (edit distance) ya da ayrı bir sözlükle bakar. **Suggester** ise kullanıcı yazarken **otomatik tamamlama** (autocomplete) sunar; her tuş vuruşunda hızlı yanıt için öneriye-optimize bir yapı kullanır — **edge-n-gram** (önek parçaları) ya da **FST** (finite state transducer). Faceting ve highlighting (A) sayım ile vurgulamadır, range/pivot facet (C) yalnız sayaç üretir, collapsing/grouping (D) sonuç listesini katlar; hiçbiri sorgu metnine dokunmaz. İkisi birlikte "yaz–öner–düzelt" deneyimini tamamlar.
+İki ayrı bileşen iş birliği yapar (B). **Spellcheck** yanlış yazımı yakalayıp düzeltme önerir ("kredii" → "kredi mi demek istediniz?"); indeksteki terimlere düzenleme uzaklığıyla (edit distance) ya da ayrı bir sözlükle bakar. **Suggester** ise kullanıcı yazarken **otomatik tamamlama** (autocomplete) sunar; her tuş vuruşunda hızlı yanıt için öneriye-optimize bir yapı kullanır: **edge-n-gram** (önek parçaları) ya da **FST** (finite state transducer). Faceting ve highlighting (A) sayım ile vurgulamadır, range/pivot facet (C) yalnız sayaç üretir, collapsing/grouping (D) sonuç listesini katlar; hiçbiri sorgu metnine dokunmaz. İkisi birlikte "yaz, öner, düzelt" deneyimini tamamlar.
 
 # facet-5 | İleri
 ## Soru
@@ -214,7 +214,7 @@ Facet sonuçlarını otomatik önbellekler; eski API önbellek kullanmaz
 ## Doğru
 C
 ## Açıklama
-**JSON Facet API**'nin temel üstünlüğü **ifade gücüdür** (C): facet'leri **iç içe** (bir kovanın içinde alt-facet) ve **metriklerle** (avg, sum, unique, percentile, min/max) tek, okunur bir JSON yapısında tanımlar. "Her marka için ortalama fiyat ve renk dağılımı" gibi bir istek eski düz parametre listesiyle (`facet.field`, `facet.pivot`…) hantal ve sınırlıyken burada doğal ifade edilir; arama sayfası hafif bir analitik araca dönüşür. (A) yanlıştır, yetenek daralmaz genişler; (B) yanlıştır, tek düğümlü kurulumda da çalışır — SolrCloud şartı yoktur; (D) yanlıştır, iki API'nin önbellek davranışı arasında böyle bir uçurum yoktur, kazanç **yapısal esneklikten** gelir. Modern Solr projeleri yeni facet işlerini JSON Facet ile kurar.
+**JSON Facet API**'nin temel üstünlüğü **ifade gücüdür** (C): facet'leri **iç içe** (bir kovanın içinde alt-facet) ve **metriklerle** (avg, sum, unique, percentile, min/max) tek, okunur bir JSON yapısında tanımlar. "Her marka için ortalama fiyat ve renk dağılımı" gibi bir istek eski düz parametre listesiyle (`facet.field`, `facet.pivot`…) hantal ve sınırlıyken burada doğal ifade edilir; arama sayfası hafif bir analitik araca dönüşür. (A) yanlıştır, yetenek daralmaz genişler; (B) yanlıştır, tek düğümlü kurulumda da çalışır, SolrCloud şartı yoktur; (D) yanlıştır, iki API'nin önbellek davranışı arasında böyle bir uçurum yoktur, kazanç **yapısal esneklikten** gelir. Modern Solr projeleri yeni facet işlerini JSON Facet ile kurar.
 
 # facet-6 | Orta
 ## Soru
@@ -234,4 +234,4 @@ docValues=true: alanı sütun-yönlü saklayıp facet ve sıralamayı hızlandı
 ## Doğru
 D
 ## Açıklama
-Faceting "bir alanın tüm değerlerini tara ve say" işidir; bu, satır değil **sütun-yönlü** (columnar) erişim gerektirir. **docValues=true** (D) alanın değerlerini ardışık, sıkıştırılmış sütun düzeninde diske yazar ve faceting/sıralama/toplama işlemlerini çok hızlandırır. docValues **olmadan** Solr aynı sütunu çalışma-zamanında bellekte **fieldcache** olarak kurmak zorunda kalır: yavaş ilk-yükleme, yüksek heap baskısı ve büyük indekste OOM riski. `stored=true` (A) yalnız gösterim için ham değeri saklar, `termVectors=true` (B) highlighting ve MoreLikeThis içindir, `multiValued=true` (C) bir alanın kaç değer taşıyabileceğini söyler — çok değerli alan facet edilebilir ama hızın belirleyicisi bu değildir. Kural: facet/sort/aggregation yapılacak her alanda docValues aç.
+Faceting "bir alanın tüm değerlerini tara ve say" işidir; bu, satır değil **sütun-yönlü** (columnar) erişim gerektirir. **docValues=true** (D) alanın değerlerini ardışık, sıkıştırılmış sütun düzeninde diske yazar ve faceting/sıralama/toplama işlemlerini çok hızlandırır. docValues **olmadan** Solr aynı sütunu çalışma-zamanında bellekte **fieldcache** olarak kurmak zorunda kalır: yavaş ilk-yükleme, yüksek heap baskısı ve büyük indekste OOM riski. `stored=true` (A) yalnız gösterim için ham değeri saklar, `termVectors=true` (B) highlighting ve MoreLikeThis içindir, `multiValued=true` (C) bir alanın kaç değer taşıyabileceğini söyler. Çok değerli alan facet edilebilir ama hızın belirleyicisi bu değildir. Kural: facet/sort/aggregation yapılacak her alanda docValues aç.

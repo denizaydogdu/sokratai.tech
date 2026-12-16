@@ -18,11 +18,11 @@ Bir lokantayı düşün. Garson müşteriyle konuşur, mutfak yemeği pişirir, 
 
 ### Temel kavramlar
 
-- **Katman (layer):** aynı türden sorumluluğu taşıyan kod parçalarının toplandığı bölmedir. Klasik dizilim şudur: **sunum** (presentation — dış dünyayla, örneğin HTTP ile konuşur) → **iş** (business — kararları verir) → **kalıcılık** (persistence — veriyi yazar ve okur) → **veritabanı**.
+- **Katman (layer):** aynı türden sorumluluğu taşıyan kod parçalarının toplandığı bölmedir. Klasik dizilim şudur: **sunum** (presentation: dış dünyayla, örneğin HTTP ile konuşur) → **iş** (business: kararları verir) → **kalıcılık** (persistence: veriyi yazar ve okur) → **veritabanı**.
 - **İş kuralı (business rule):** işin doğasından gelen, bilgisayar hiç olmasa da geçerli olan zorunluluk: "sipariş toplamı satır kalemlerinin toplamına eşittir", "bakiye eksiye düşemez". Teknik bir ayrıntı değil, işin kendisidir.
 - **Alan modeli (domain model):** işin kavramlarını (`Siparis`, `Musteri`, `Para`) kodda temsil eden sınıflar kümesi. "Alan" (domain), yazılımın çözdüğü iş dünyasıdır.
 - **Bağımlılık (dependency):** A sınıfı B'yi çağırıyorsa A, B'ye bağımlıdır ve B değişince A kırılabilir. Katmanlı mimarinin tanımlayıcı kuralı, bağımlılığın **tek yönlü ve aşağı doğru** olmasıdır. Yani üst katman alttakini tanır; alt katman üsttekini **tanımaz**.
-- **Kapalı katman (closed layer):** bir istek katmanları sırayla geçer, atlamak yasaktır. Atlanması **katman kaçağıdır** (layer leakage) — sunum katmanının doğrudan SQL yazması gibi. Kaçak, katmanın sağladığı izolasyonu iptal eder.
+- **Kapalı katman (closed layer):** bir istek katmanları sırayla geçer, atlamak yasaktır. Atlanmasına **katman kaçağı** (layer leakage) denir; sunum katmanının doğrudan SQL yazması buna örnektir. Kaçak, katmanın sağladığı izolasyonu iptal eder.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Katmanlı mimaride bağımlılık aşağı akar">
@@ -66,19 +66,19 @@ Katmanlı mimarinin klasik tuzağı şudur: iş kuralları alan nesnelerinden s�
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-En sık üç şey sorulur. Birincisi **bağımlılık yönü**: "katmanlı mimaride kim kimi çağırabilir?" — cevap yalnızca aşağı doğru. İkincisi **anemik model belirtisi**: "bütün mantık `@Service` sınıflarında, alan nesneleri boş; sorun ne?" Üçüncüsü **alternatif stiller** ve her birinin optimize ettiği kuvvet:
+En sık karıştırılan üç nokta var. Birincisi **bağımlılık yönü**: katmanlı mimaride kim kimi çağırabilir? Cevap: yalnızca üstteki alttakini, yani aşağı doğru. İkincisi **anemik model belirtisi**: bütün mantık `@Service` sınıflarında toplanmış, alan nesneleri boş kalmışsa sorun anemik modeldir. Üçüncüsü **alternatif stiller** ve her birinin öne çıkardığı nitelik:
 
-- **Borular ve süzgeçler (pipes and filters):** veri, her biri tek bir dönüşüm yapan bağımsız süzgeçlerden sırayla akar. Süzgeçler birbirini tanımaz; yalnız giriş/çıkış sözleşmesini paylaşır. Örnekleri: ETL işleri, derleyici aşamaları, akış işleme. Kuvveti **birleştirilebilirliktir**.
-- **Microkernel / plugin**: en temel işi yapan **minimal bir çekirdek** ve çekirdeğin tanımladığı **genişleme noktalarına** takılan bağımsız eklentiler. IDE'ler, tarayıcılar. Kuvvet: **özelleştirilebilirlik**.
-- **Olay tabanlı (event-driven):** bileşenler doğrudan çağrı yapmaz; **olay** yayınlar ve dinler, birbirini tanımazlar. Yayıncı, tüketicinin işini bitirmesini beklemez. Kuvveti **ölçeklenebilirlik ve bağımsız dağıtımdır**. Bedeli ise **gözlemlenebilirliktir**: iş akışı olaylara dağıldığı için uçtan uca izleme ve hata ayıklama zorlaşır. Ayrıca sıralama ve nihai tutarlılık yeni sorunlar doğurur.
+- **Borular ve süzgeçler (pipes and filters):** veri, her biri tek bir dönüşüm yapan bağımsız süzgeçlerden sırayla akar. Süzgeçler birbirini tanımaz; yalnız giriş/çıkış sözleşmesini paylaşır. Örnekleri: ETL işleri, derleyici aşamaları, akış işleme. Güçlü yanı **birleştirilebilirliktir**.
+- **Microkernel / plugin**: en temel işi yapan **minimal bir çekirdek** ve çekirdeğin tanımladığı **genişleme noktalarına** takılan bağımsız eklentiler. IDE'ler, tarayıcılar. Güçlü yanı **özelleştirilebilirliktir**.
+- **Olay tabanlı (event-driven):** bileşenler doğrudan çağrı yapmaz; **olay** yayınlar ve dinler, birbirini tanımazlar. Yayıncı, tüketicinin işini bitirmesini beklemez. Güçlü yanı **ölçeklenebilirlik ve bağımsız dağıtımdır**. Bedeli ise **gözlemlenebilirliktir**: iş akışı olaylara dağıldığı için uçtan uca izleme ve hata ayıklama zorlaşır. Ayrıca sıralama ve nihai tutarlılık yeni sorunlar doğurur.
 
-Seçim kuralı şudur: stil moda ya da alışkanlıkla seçilmez. Sistemin **öncelikli mimari niteliklerine** göre seçilir; bunlar ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans ve maliyettir. Hiçbir stil hepsini birden veremez; her biri bir kuvveti alıp başkasından ödün verir.
+Seçim kuralı şudur: stil moda ya da alışkanlıkla seçilmez. Sistemin **öncelikli mimari niteliklerine** göre seçilir; bunlar ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans ve maliyettir. Hiçbir stil hepsini birden veremez; her biri bir niteliği güçlendirirken başka bir nitelikten ödün verir.
 
 ```svg
-<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alternatif mimari stiller ve optimize ettikleri kuvvetler">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Alternatif stiller: her biri farklı kuvvet</text>
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alternatif mimari stiller ve öne çıkardıkları nitelikler">
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Alternatif stiller: her birinin güçlü yanı farklı</text>
   <rect x="24" y="44" width="188" height="140" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="118" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Pipes &amp; filters</text>
   <text x="118" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">bağımsız süzgeç</text>
@@ -140,7 +140,7 @@ Döngüsel bağımlılık: iki katman birbirini karşılıklı olarak çağırı
 ## Doğru
 A
 ## Açıklama
-**Anemik alan modeli**, alan nesnelerinin veri taşıyıp davranış taşımadığı, iş kurallarının servis katmanına yığıldığı durumdur. Martin Fowler bunu bir **anti-desen** sayar, çünkü nesne yönelimin özünü — veri ile onu değiştiren davranışın birlikte durmasını — ihlal eder; sistem "sınıfları olan ama prosedürel" hale gelir ve aynı kural farklı servislerde tekrarlanıp tutarsızlaşır. Katmanlı mimaride sık görülür, çünkü servis katmanı iş mantığını kendine çekmeye eğilimlidir. Çözüm, değişmezleri (invariant) ve kuralları ilgili alan nesnesine geri taşımaktır: `siparis.onayla()`. God object (B) ve döngüsel bağımlılık (D) başka sorunlardır.
+**Anemik alan modeli**, alan nesnelerinin veri taşıyıp davranış taşımadığı, iş kurallarının servis katmanına yığıldığı durumdur. Martin Fowler bunu bir **anti-desen** sayar, çünkü nesne yönelimin özünü (veri ile onu değiştiren davranışın birlikte durmasını) ihlal eder; sistem "sınıfları olan ama prosedürel" hale gelir ve aynı kural farklı servislerde tekrarlanıp tutarsızlaşır. Katmanlı mimaride sık görülür, çünkü servis katmanı iş mantığını kendine çekmeye eğilimlidir. Çözüm, değişmezleri (invariant) ve kuralları ilgili alan nesnesine geri taşımaktır: `siparis.onayla()`. God object (B) ve döngüsel bağımlılık (D) başka sorunlardır.
 
 # layer-3 | Orta
 ## Soru
@@ -160,7 +160,7 @@ Log dosyalarını okuyup ayrıştıran, zenginleştiren ve depoya yazan ETL boru
 ## Doğru
 D
 ## Açıklama
-**Pipes and filters**, veriyi birbirine **borularla** (pipe) bağlı, her biri tek bir dönüşüm yapan bağımsız **süzgeçlerden** (filter) geçiren stildir. Süzgeçler birbirini tanımaz, yalnız giriş/çıkış sözleşmesini paylaşır; bu da **birleştirilebilirlik** ve **yeniden kullanım** sağlar — adımların sırası değiştirilebilir, araya yeni adım eklenebilir. ETL (oku → ayrıştır → zenginleştir → yaz), derleyici aşamaları ve akış işleme klasik örneklerdir. Anlık etkileşim (A), zengin iş mantığı (B) veya tek adımlık okuma (C) çok aşamalı bir dönüşüm zinciri barındırmadığı için bu stilden fayda görmez.
+**Pipes and filters**, veriyi birbirine **borularla** (pipe) bağlı, her biri tek bir dönüşüm yapan bağımsız **süzgeçlerden** (filter) geçiren stildir. Süzgeçler birbirini tanımaz, yalnız giriş/çıkış sözleşmesini paylaşır; bu da **birleştirilebilirlik** ve **yeniden kullanım** sağlar: adımların sırası değiştirilebilir, araya yeni adım eklenebilir. ETL (oku → ayrıştır → zenginleştir → yaz), derleyici aşamaları ve akış işleme klasik örneklerdir. Anlık etkileşim (A), zengin iş mantığı (B) veya tek adımlık okuma (C) çok aşamalı bir dönüşüm zinciri barındırmadığı için bu stilden fayda görmez.
 
 # layer-4 | Orta
 ## Soru
@@ -200,7 +200,7 @@ Bileşenler tek bir dağıtım biriminde toplanmak zorundadır, ayrı dağıtıl
 ## Doğru
 C
 ## Açıklama
-Event-driven mimari, bileşenleri **olaylar** üzerinden **gevşek bağlı** haberleştirir; bu, **ölçeklenebilirlik**, **bağımsız dağıtım** ve esneklik kazandırır. Bedeli **gözlemlenebilirliktir**: bir iş akışı çok sayıda bağımsız yayınlama/tüketme adımına dağıldığından uçtan uca izleme, hata ayıklama ve akışın bütününü anlamak zorlaşır; olay sırası ve **nihai tutarlılık** (eventual consistency) yeni sorunlar doğurur. Bu yüzden dağıtık izleme (distributed tracing) ve korelasyon kimlikleri gerekir. A ve D, event-driven'ın güçlü yönlerini tersine çevirip zayıflık gibi sunar; B ise yayınla/abone ol modelini senkron çağrı sanmaktır — yayıncı tüketicinin işini bitirmesini beklemez.
+Event-driven mimari, bileşenleri **olaylar** üzerinden **gevşek bağlı** haberleştirir; bu, **ölçeklenebilirlik**, **bağımsız dağıtım** ve esneklik kazandırır. Bedeli **gözlemlenebilirliktir**: bir iş akışı çok sayıda bağımsız yayınlama/tüketme adımına dağıldığından uçtan uca izleme, hata ayıklama ve akışın bütününü anlamak zorlaşır; olay sırası ve **nihai tutarlılık** (eventual consistency) yeni sorunlar doğurur. Bu yüzden dağıtık izleme (distributed tracing) ve korelasyon kimlikleri gerekir. A ve D, event-driven'ın güçlü yönlerini tersine çevirip zayıflık gibi sunar; B ise yayınla/abone ol modelini senkron çağrı sanmaktır; oysa yayıncı tüketicinin işini bitirmesini beklemez.
 
 # layer-6 | İleri
 ## Soru
@@ -220,4 +220,4 @@ Sektörde en popüler olan modern stili seç; yaygın tercih en güvenli terciht
 ## Doğru
 A
 ## Açıklama
-Mimari seçimi bir **ödünleşme (trade-off) analizidir**: hiçbir stil bütün nitelikleri birden maksimize edemez. Doğru yöntem, sistemin **öncelikli mimari niteliklerini** (-ility: ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans, maliyet) bağlama göre belirlemek, sonra aday stillerin bu niteliklerdeki güçlü ve zayıf yönlerini karşılaştırmaktır. Katmanlı stil basitlik ve test edilebilirlik verir ama dağıtık ölçeklenmede zayıftır; event-driven ölçek verir ama gözlemlenebilirlikten ödün verir; microkernel özelleştirilebilirlik verir. "Her zaman katmanlı" (B), "yalnız performans" (C) veya "en popüler" (D) bağlamı görmezden gelen kör kurallardır — mimaride bağlamsız, mutlak bir "en iyi" yoktur.
+Mimari seçimi bir **ödünleşme (trade-off) analizidir**: hiçbir stil bütün nitelikleri birden maksimize edemez. Doğru yöntem, sistemin **öncelikli mimari niteliklerini** (-ility: ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans, maliyet) bağlama göre belirlemek, sonra aday stillerin bu niteliklerdeki güçlü ve zayıf yönlerini karşılaştırmaktır. Katmanlı stil basitlik ve test edilebilirlik verir ama dağıtık ölçeklenmede zayıftır; event-driven ölçek verir ama gözlemlenebilirlikten ödün verir; microkernel özelleştirilebilirlik verir. "Her zaman katmanlı" (B), "yalnız performans" (C) veya "en popüler" (D) bağlamı görmezden gelen kör kurallardır. Mimaride bağlamsız, mutlak bir "en iyi" yoktur.

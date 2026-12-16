@@ -16,18 +16,18 @@ Asıl mesele iki sorudur. Mağazaya yeni bir ürün eklendiğinde o ürün arama
 
 ### Temel kavramlar
 
-- **Belge (document)**: Arama motorunun sakladığı tek bir kayıt — bir ürün, bir haber, bir CV. Üstünde kutucuklar olan bir fiş gibi düşün.
+- **Belge (document)**: Arama motorunun sakladığı tek bir kayıt: bir ürün, bir haber, bir CV. Üstünde kutucuklar olan bir fiş gibi düşün.
 - **Alan (field)**: Belgenin üstündeki tek bir kutucuk: başlık, fiyat, açıklama.
 - **Terim (term)**: Metin parçalara ayrıldığında ortaya çıkan tek tek kelimeler. "kırmızı koşu ayakkabısı" → kırmızı, koşu, ayakkabı.
 - **İndeks (index)**: Kitabın arkasındaki dizin gibidir. Dizin "kırmızı → sayfa 12, 40, 91" der; arama motoru da "kırmızı → belge 12, 40, 91" listesini tutar. Arama bu yüzden tüm belgeleri baştan sona okumadan yapılır.
 - **Sorgu (query)**: Kullanıcının yazdığı arama. Motor sorguyu terimlere böler, dizinden listeleri alır, kesiştirir ve sıralar.
 - **Segment**: İndeks tek bir dosya değil, **değişmez** (immutable) parçalardan oluşur. Yeni belgeler yeni parçalara yazılır, eski parça hiç değiştirilmez.
 - **Searcher**: İndeksin belli bir andaki fotoğrafı. Sorgular searcher'a sorulur; searcher açıldıktan sonra eklenen belgeleri göremez.
-- **Commit**: "Şu ana kadar yazdıklarımı işle" komutu. İki farklı türü ve iki farklı garantisi vardır — mülakatın kalbi burasıdır.
+- **Commit**: "Şu ana kadar yazdıklarımı işle" komutu. İki farklı türü ve iki farklı garantisi vardır. Konunun kalbi burasıdır.
 
 ### Nasıl çalışır?
 
-Belge Solr'a gönderildiğinde önce **transaction log**'a (tlog — yazma günlüğü) ve belleğe alınır; henüz aranabilir değildir, çünkü açık searcher onu görmez.
+Belge Solr'a gönderildiğinde önce **transaction log**'a (tlog, yazma günlüğü) ve belleğe alınır; henüz aranabilir değildir, çünkü açık searcher onu görmez.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hard commit dayanıklılık, soft commit görünürlük">
@@ -49,7 +49,7 @@ Belge Solr'a gönderildiğinde önce **transaction log**'a (tlog — yazma günl
 </svg>
 ```
 
-- **Soft commit** = **görünürlük**. Yeni bir searcher açar ve yeni belgeler aranabilir hâle gelir. Buna **NRT (Near Real-Time — neredeyse gerçek zamanlı)** denir. Ucuzdur; ama diske kalıcılığı garanti etmez. Çökme sonrası kurtarma tlog'a bağlıdır.
+- **Soft commit** = **görünürlük**. Yeni bir searcher açar ve yeni belgeler aranabilir hâle gelir. Buna **NRT (Near Real-Time, neredeyse gerçek zamanlı)** denir. Ucuzdur; ama diske kalıcılığı garanti etmez. Çökme sonrası kurtarma tlog'a bağlıdır.
 - **Hard commit** = **dayanıklılık** (durability). Segmentleri diske **fsync**'ler ve tlog'u kırpar. Çökme sonrası veri kaybı olmaz. Disk maliyeti yüksektir.
 
 Doğru üretim deseni ikisini **ayırmaktır**. Görünürlük için sık `autoSoftCommit` kullanırsın (~1 sn). Dayanıklılık için seyrek `autoCommit` kullanırsın (15-60 sn) ve yanına **`openSearcher=false`** koyarsın.
@@ -59,7 +59,7 @@ Doğru üretim deseni ikisini **ayırmaktır**. Görünürlük için sık `autoS
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sık soft commit görünürlük, seyrek hard commit dayanıklılık zaman çizelgesi">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Doğru üretim: soft (sık) + hard (seyrek), ayrı ayrı</text>
-  <text x="40" y="58" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">autoSoftCommit ~1 sn — GÖRÜNÜRLÜK (NRT)</text>
+  <text x="40" y="58" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">autoSoftCommit ~1 sn: GÖRÜNÜRLÜK (NRT)</text>
   <line x1="40" y1="78" x2="600" y2="78" stroke="#5D7789" stroke-width="1.3"/>
   <line x1="70" y1="70" x2="70" y2="86" stroke="#25804C" stroke-width="2.5"/>
   <line x1="115" y1="70" x2="115" y2="86" stroke="#25804C" stroke-width="2.5"/>
@@ -74,7 +74,7 @@ Doğru üretim deseni ikisini **ayırmaktır**. Görünürlük için sık `autoS
   <line x1="520" y1="70" x2="520" y2="86" stroke="#25804C" stroke-width="2.5"/>
   <line x1="565" y1="70" x2="565" y2="86" stroke="#25804C" stroke-width="2.5"/>
   <text x="320" y="104" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">yeni belgeler ~1 sn'de aranabilir (searcher açılır, diske garanti yok)</text>
-  <text x="40" y="140" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">autoCommit ~30 sn, openSearcher=false — DAYANIKLILIK</text>
+  <text x="40" y="140" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">autoCommit ~30 sn, openSearcher=false: DAYANIKLILIK</text>
   <line x1="40" y1="160" x2="600" y2="160" stroke="#5D7789" stroke-width="1.3"/>
   <line x1="150" y1="150" x2="150" y2="170" stroke="#186399" stroke-width="3"/>
   <line x1="370" y1="150" x2="370" y2="170" stroke="#186399" stroke-width="3"/>
@@ -122,14 +122,16 @@ Isıtma, yeni searcher'ı **trafiğe almadan önce** iki şey çalıştırır: y
 
 **Birleştirme politikası (merge policy)**: Segmentler biriktikçe arama yavaşlar. Silinen belgeler de "silindi" işaretiyle segmentin içinde durmaya devam eder. **TieredMergePolicy** gibi bir birleştirme politikası, küçük segmentlerin **ne zaman ve nasıl** büyük segmentlerde birleştirileceğini yönetir. Birleştirme sırasında silinmiş belgeler **fiziksel olarak** atılır. Bu politikanın bölme (shard) yönlendirmesiyle, şema kararlarıyla ya da önbellek ısıtmasıyla ilgisi yoktur. Elle `optimize` veya `forceMerge` çağırmak tüm indeksi yeniden yazdığı için çok pahalıdır; rutin bakımda önerilmez.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Soft ile hard commit farkı nedir?" Beklenen tek cümle: görünürlük mü, dayanıklılık mı. İkisini ters söylemek en sık elenme sebebidir.
-- "Üretimde commit ayarların ne?" Beklenen cevap üç maddedir: sık `autoSoftCommit`, seyrek `autoCommit` + `openSearcher=false` ve uygulamadan hiç elle commit göndermemek.
-- "`openSearcher=false` ne kazandırır?" Tuzak: "commit'i iptal eder" demek. Hayır — commit olur, tlog kırpılır, sadece searcher açılmaz.
+Commit ve indeksleme konusunda en sık karıştırılan noktalar şunlardır:
+
+- "Soft ile hard commit farkı nedir?" Ayırt edici nokta tek cümledir: görünürlük mü, dayanıklılık mı. İkisini ters anlamak en sık yapılan hatadır.
+- "Üretimde commit ayarların ne olmalı?" Doğru ayar üç maddedir: sık `autoSoftCommit`, seyrek `autoCommit` + `openSearcher=false` ve uygulamadan hiç elle commit göndermemek.
+- "`openSearcher=false` ne kazandırır?" Tuzak: "commit'i iptal eder" demek. Hayır, commit olur, tlog kırpılır, sadece searcher açılmaz.
 - "Logda `maxWarmingSearchers aşıldı` uyarısı görüyorsun, ne yaparsın?" Doğru refleks şudur: commit sıklığına ve uygulamadan gelen elle commit'lere bakmak. Sınırı büyütmek çözüm değildir; yalnız belirtiyi gizler.
 - "İki servis aynı belgeyi güncelliyor, ne kullanırsın?" `_version_` + HTTP 409 + oku-tekrar dene.
-- "İndekste segment sayısı şişti, ne yaparsın?" Merge policy ayarı; ilk refleks olarak `optimize` demek kırmızı bayraktır.
+- "İndekste segment sayısı şişti, ne yaparsın?" Merge policy ayarı; ilk refleks olarak `optimize` çağırmak yanlış yoldur.
 
 ### Tek cümlede
 
@@ -173,7 +175,7 @@ Segmentleri diske fsync'ler ve tlog'u kırpar ama yeni searcher açmaz; görün�
 ## Doğru
 D
 ## Açıklama
-`openSearcher=false`, hard commit'in **dayanıklılık** işini eksiksiz yapmasını ama **görünürlük** işine hiç karışmamasını sağlar: yeni segmentler diske fsync'lenir, transaction log kırpılır — yani çökme sonrası veri kaybı olmaz — fakat yeni bir **searcher açılmaz**. Görünürlük tamamen `autoSoftCommit`'e kalır. Kazanç şudur: searcher açmak beraberinde **warming** (önbellek ısıtma) getirir; hard commit de searcher açsaydı, sık soft commit'in yanında bir de seyrek hard commit warming tetikler, aynı iş iki ayrı kaynaktan yapılır ve `maxWarmingSearchers` baskısı artardı. (A) yanlış, çünkü commit iptal edilmez; hard commit her hâlükârda diske yazar. (B) yanlış, çünkü tlog kırpma hard commit'e bağlıdır, `openSearcher` değerine değil. (C) yanlış, çünkü ayar bir searcher'ı "arka planda ısıtmaz" — hiç açmaz; `maxWarmingSearchers` da yerinde durur.
+`openSearcher=false`, hard commit'in **dayanıklılık** işini eksiksiz yapmasını ama **görünürlük** işine hiç karışmamasını sağlar: yeni segmentler diske fsync'lenir, transaction log kırpılır (yani çökme sonrası veri kaybı olmaz), fakat yeni bir **searcher açılmaz**. Görünürlük tamamen `autoSoftCommit`'e kalır. Kazanç şudur: searcher açmak beraberinde **warming** (önbellek ısıtma) getirir; hard commit de searcher açsaydı, sık soft commit'in yanında bir de seyrek hard commit warming tetikler, aynı iş iki ayrı kaynaktan yapılır ve `maxWarmingSearchers` baskısı artardı. (A) yanlış, çünkü commit iptal edilmez; hard commit her hâlükârda diske yazar. (B) yanlış, çünkü tlog kırpma hard commit'e bağlıdır, `openSearcher` değerine değil. (C) yanlış, çünkü ayar bir searcher'ı "arka planda ısıtmaz", hiç açmaz; `maxWarmingSearchers` da yerinde durur.
 
 # nrt-3 | İleri
 ## Soru
@@ -193,7 +195,7 @@ Transaction log kapasitesi dolduğu için belgeler reddedilir; istemci HTTP 409 
 ## Doğru
 A
 ## Açıklama
-Her yazımda explicit `commit=true` göndermek **commit storm**'a yol açar: her commit yeni bir **searcher** açar, her searcher **warming** ister (statik warming sorguları ve autowarm ile filterCache/queryResultCache yeniden doldurulur). Yüksek frekansta eski searcher kapanmadan yenisi açılmaya çalışılır, `maxWarmingSearchers` sınırı aşılır, log uyarılarla dolar, CPU tükenir ve arama gecikmesi patlar — (A) budur. (B) yanlış: Solr explicit commit'i istendiği an uygular, sihirli bir tamponlama yapmaz; toplu davranışı istiyorsan `autoCommit`/`autoSoftCommit` kullanırsın. (C) yanlış: commit segment birleştirmez (o merge policy'nin işidir) ve yeni searcher açıldığı için önbellekler korunmaz, sıfırdan ısıtılır. (D) yanlış: belgeler reddedilmez, indekslenir; HTTP 409 optimistic concurrency çakışmasının kodudur, commit sıklığıyla ilgisi yoktur.
+Her yazımda explicit `commit=true` göndermek **commit storm**'a yol açar: her commit yeni bir **searcher** açar, her searcher **warming** ister (statik warming sorguları ve autowarm ile filterCache/queryResultCache yeniden doldurulur). Yüksek frekansta eski searcher kapanmadan yenisi açılmaya çalışılır, `maxWarmingSearchers` sınırı aşılır, log uyarılarla dolar, CPU tükenir ve arama gecikmesi patlar. (A) budur. (B) yanlış: Solr explicit commit'i istendiği an uygular, sihirli bir tamponlama yapmaz; toplu davranışı istiyorsan `autoCommit`/`autoSoftCommit` kullanırsın. (C) yanlış: commit segment birleştirmez (o merge policy'nin işidir) ve yeni searcher açıldığı için önbellekler korunmaz, sıfırdan ısıtılır. (D) yanlış: belgeler reddedilmez, indekslenir; HTTP 409 optimistic concurrency çakışmasının kodudur, commit sıklığıyla ilgisi yoktur.
 
 # nrt-4 | Uzman
 ## Soru
@@ -213,7 +215,7 @@ Belge üzerinde pesimist satır kilidi (row lock) alınır; ikinci istemci kilit
 ## Doğru
 B
 ## Açıklama
-Her Solr belgesinin bir `_version_` alanı vardır ve **optimistic concurrency** (iyimser eşzamanlılık) bunu kullanır: güncellemeyi gönderirken beklenen `_version_` değerini de gönderirsin — "yalnız hâlâ bu sürümdeyse yaz". Başka bir istemci araya girip belgeyi değiştirmişse sürüm artmıştır, Solr yazımı reddeder ve **HTTP 409 (conflict)** döner; uygulama belgeyi yeniden okuyup işlemi tekrarlar. Böylece iki istemcinin birbirinin yazımını ezmesi (**lost update**) önlenir — (B) budur. (A) yanlış: Solr güncellemeleri id bazlı bir kuyruğa dizip çakışmayı yok saymaz; korumasız eşzamanlı yazımda son yazan kazanır. (C) yanlış: Solr pesimist satır kilidi kullanmaz, istemciyi bloklamaz. (D) yanlış: **atomic update** (kısmi güncelleme, `set`/`inc`) alanları tek tek güncellemeye yarar; kendi başına çakışma çözmez, o da aynı `_version_` mekanizmasıyla korunur.
+Her Solr belgesinin bir `_version_` alanı vardır ve **optimistic concurrency** (iyimser eşzamanlılık) bunu kullanır: güncellemeyi gönderirken beklenen `_version_` değerini de gönderirsin: "yalnız hâlâ bu sürümdeyse yaz". Başka bir istemci araya girip belgeyi değiştirmişse sürüm artmıştır, Solr yazımı reddeder ve **HTTP 409 (conflict)** döner; uygulama belgeyi yeniden okuyup işlemi tekrarlar. Böylece iki istemcinin birbirinin yazımını ezmesi (**lost update**) önlenir. (B) budur. (A) yanlış: Solr güncellemeleri id bazlı bir kuyruğa dizip çakışmayı yok saymaz; korumasız eşzamanlı yazımda son yazan kazanır. (C) yanlış: Solr pesimist satır kilidi kullanmaz, istemciyi bloklamaz. (D) yanlış: **atomic update** (kısmi güncelleme, `set`/`inc`) alanları tek tek güncellemeye yarar; kendi başına çakışma çözmez, o da aynı `_version_` mekanizmasıyla korunur.
 
 # nrt-5 | Uzman
 ## Soru
@@ -233,7 +235,7 @@ Eski searcher'ı hemen kapatıp önbelleklerini boşaltır; yeni searcher'a JVM 
 ## Doğru
 C
 ## Açıklama
-Bir soft ya da hard commit yeni bir **searcher** açtığında o searcher'ın önbellekleri **boştur**, çünkü segment kümesi değişmiştir ve eski önbellek girdileri olduğu gibi devredilemez. **Warming** (ısıtma), yeni searcher'ı **trafiğe almadan önce** önbelleklerini doldurur: yapılandırılmış statik warming sorguları çalıştırılır ve/veya eski searcher'ın en sık kullanılan girdileri **autowarm** ile yeniden üretilir; böylece filterCache ve queryResultCache hazır olur — (C) budur. Isıtılmamış bir searcher'a düşen ilk sorgular soğuk önbellekle yavaştır; warming bu cezayı kullanıcıdan gizler. (A) yanlış: warming belge indekslemez, analiz zincirini yeniden çalıştırmaz. (B) yanlış: segment birleştirme ve silinenlerin fiziksel temizliği merge policy'nin sorumluluğudur. (D) yanlış: eski searcher hemen kapatılmaz; yenisi hazır olana kadar sorguları o karşılar. Ancak sık commit ile ağır warming birleşirse (commit storm) warming'in kendisi darboğaza dönüşür.
+Bir soft ya da hard commit yeni bir **searcher** açtığında o searcher'ın önbellekleri **boştur**, çünkü segment kümesi değişmiştir ve eski önbellek girdileri olduğu gibi devredilemez. **Warming** (ısıtma), yeni searcher'ı **trafiğe almadan önce** önbelleklerini doldurur: yapılandırılmış statik warming sorguları çalıştırılır ve/veya eski searcher'ın en sık kullanılan girdileri **autowarm** ile yeniden üretilir; böylece filterCache ve queryResultCache hazır olur. (C) budur. Isıtılmamış bir searcher'a düşen ilk sorgular soğuk önbellekle yavaştır; warming bu cezayı kullanıcıdan gizler. (A) yanlış: warming belge indekslemez, analiz zincirini yeniden çalıştırmaz. (B) yanlış: segment birleştirme ve silinenlerin fiziksel temizliği merge policy'nin sorumluluğudur. (D) yanlış: eski searcher hemen kapatılmaz; yenisi hazır olana kadar sorguları o karşılar. Ancak sık commit ile ağır warming birleşirse (commit storm) warming'in kendisi darboğaza dönüşür.
 
 # nrt-6 | İleri
 ## Soru
@@ -253,4 +255,4 @@ Yeni searcher açıldığında hangi önbelleklerin autowarm ile ısıtılacağ�
 ## Doğru
 D
 ## Açıklama
-Lucene indeksi çok sayıda **değişmez segment**ten oluşur; her hard commit yeni segmentler ekler ve silinen belgeler "silindi" işaretiyle segmentin içinde birikir. **Merge policy** (ör. **TieredMergePolicy**), bu küçük segmentlerin **ne zaman ve nasıl** daha büyük segmentlerde birleştirileceğini yönetir — (D) budur. Birleştirme sırasında silinmiş belgeler **fiziksel olarak** atılır, segment sayısı düşer ve arama hızlanır; az sayıda büyük segment taramak, çok sayıda küçük segment taramaktan verimlidir. Yanlış ayarlanmış merge ya çok agresif olup I/O harcar ya da segment sayısını şişirip aramayı yavaşlatır; elle `optimize`/`forceMerge` çağırmak ise indeksi baştan yazdığı için rutin bakımda önerilmez. (A) shard yönlendirme/replika dengeleme SolrCloud'un işidir. (B) alanın indexed/stored/docValues davranışı şemada tanımlanır. (C) autowarm ve önbellek boyutları `solrconfig.xml`'deki cache yapılandırmasıdır. Merge policy yalnız segment yaşam döngüsüyle ilgilenir.
+Lucene indeksi çok sayıda **değişmez segment**ten oluşur; her hard commit yeni segmentler ekler ve silinen belgeler "silindi" işaretiyle segmentin içinde birikir. **Merge policy** (ör. **TieredMergePolicy**), bu küçük segmentlerin **ne zaman ve nasıl** daha büyük segmentlerde birleştirileceğini yönetir. (D) budur. Birleştirme sırasında silinmiş belgeler **fiziksel olarak** atılır, segment sayısı düşer ve arama hızlanır; az sayıda büyük segment taramak, çok sayıda küçük segment taramaktan verimlidir. Yanlış ayarlanmış merge ya çok agresif olup I/O harcar ya da segment sayısını şişirip aramayı yavaşlatır; elle `optimize`/`forceMerge` çağırmak ise indeksi baştan yazdığı için rutin bakımda önerilmez. (A) shard yönlendirme/replika dengeleme SolrCloud'un işidir. (B) alanın indexed/stored/docValues davranışı şemada tanımlanır. (C) autowarm ve önbellek boyutları `solrconfig.xml`'deki cache yapılandırmasıdır. Merge policy yalnız segment yaşam döngüsüyle ilgilenir.

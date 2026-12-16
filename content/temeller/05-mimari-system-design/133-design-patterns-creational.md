@@ -22,11 +22,11 @@ Bir restoranı düşün: müşteri mutfağa girip tencereyi karıştırmaz, gars
 
 Beş temel kalıp:
 
-- **Singleton** — bir sınıftan **tek örnek** bulunmasını garanti eder.
-- **Factory Method** — hangi **somut sınıfın** yaratılacağı kararını bir metodun/alt sınıfın arkasına gizler; çağıran yalnız arayüzü görür.
-- **Abstract Factory** — **birlikte kullanılan uyumlu ürün ailelerini** (ör. `WindowsButon` + `WindowsKutucuk`) tek elden üretir. Factory Method tek ürünün tipini seçer; Abstract Factory bir **aileyi** tutarlı tutar.
-- **Builder** — çok parametreli, opsiyonel alanlı nesneyi **adı belli adımlarla** kurar; `build()` içinde doğrulama yapılıp değişmez (immutable) nesne döndürülebilir.
-- **Prototype** — yeni nesneyi sıfırdan kurmak yerine hazır bir örneği **klonlayarak** üretir; kurulum pahalıysa bu maliyeti bir kez ödersin.
+- **Singleton**: bir sınıftan **tek örnek** bulunmasını garanti eder.
+- **Factory Method**: hangi **somut sınıfın** yaratılacağı kararını bir metodun/alt sınıfın arkasına gizler; çağıran yalnız arayüzü görür.
+- **Abstract Factory**: **birlikte kullanılan uyumlu ürün ailelerini** (ör. `WindowsButon` + `WindowsKutucuk`) tek elden üretir. Factory Method tek ürünün tipini seçer; Abstract Factory bir **aileyi** tutarlı tutar.
+- **Builder**: çok parametreli, opsiyonel alanlı nesneyi **adı belli adımlarla** kurar; `build()` içinde doğrulama yapılıp değişmez (immutable) nesne döndürülebilir.
+- **Prototype**: yeni nesneyi sıfırdan kurmak yerine hazır bir örneği **klonlayarak** üretir; kurulum pahalıysa bu maliyeti bir kez ödersin.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fabrika, yaratım kararını çağırandan gizler">
@@ -56,7 +56,7 @@ Beş temel kalıp:
 public enum Yapilandirma { INSTANCE; public String getDeger() { /* ... */ } }
 ```
 
-`enum` üç korumayı tek başına verir. Birincisi, JVM bir sınıfı yalnız bir kez yüklediği için başlatma **iş parçacığı güvenlidir (thread-safe)**; iki iş parçacığı aynı anda girse bile ikinci örnek doğmaz. İkincisi, nesne diske veya ağa yazılıp geri okunsa bile (**serileştirme**) aynı örnek geri gelir; `readResolve` yazmana gerek kalmaz. Üçüncüsü, **yansıma (reflection)** — programın kendi sınıflarını çalışma anında inceleyip `newInstance` ile nesne üretmesi — `enum` üzerinde çalışmaz.
+`enum` üç korumayı tek başına verir. Birincisi, JVM bir sınıfı yalnız bir kez yüklediği için başlatma **iş parçacığı güvenlidir (thread-safe)**; iki iş parçacığı aynı anda girse bile ikinci örnek doğmaz. İkincisi, nesne diske veya ağa yazılıp geri okunsa bile (**serileştirme**) aynı örnek geri gelir; `readResolve` yazmana gerek kalmaz. Üçüncüsü, **yansıma (reflection)** (programın kendi sınıflarını çalışma anında inceleyip `newInstance` ile nesne üretmesi) `enum` üzerinde çalışmaz.
 
 Elle yazılan alternatifler eksik kalır. `public static final` bir alan tekliği sağlar; ama nesne serileştirmede kopyalanabilir, yansımayla ikinci kez üretilebilir. `getInstance()` metodunu `synchronized` yapmak doğru sonuç verir; ama her okumada gereksiz kilit maliyeti getirir. **Çift kontrollü kilitleme (double-checked locking)** ise alan `volatile` değilse **bozuktur**: başka bir iş parçacığı yarım kurulmuş nesneyi görebilir.
 
@@ -76,7 +76,7 @@ Asıl bedel mimaridir. Statik singleton **gizli, global bir bağımlılıktır**
   <text x="160" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">null, 30, null, true, ...)</text>
   <text x="160" y="134" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">okunmaz, sıra hatası kolay</text>
   <rect x="354" y="50" width="252" height="96" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="480" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Builder — adlı adımlar</text>
+  <text x="480" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Builder: adlı adımlar</text>
   <text x="372" y="96" text-anchor="start" font-size="10.5" fill="#5D7789" font-family="system-ui">.url("/api").zamanAsimi(30)</text>
   <text x="372" y="112" text-anchor="start" font-size="10.5" fill="#5D7789" font-family="system-ui">.yenidenDene(true).build()</text>
   <text x="480" y="134" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">okunur + doğrulama + değişmez</text>
@@ -110,12 +110,12 @@ HttpIstek istek = HttpIstek.builder()
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Singleton neden koku sayılır?"** Global durum + gizli bağımlılık + test edilemezlik. Modern Spring kodunda elle yazılmış statik singleton bir tasarım sorunudur.
-- **"Factory Method ile Abstract Factory farkı?"** İlki **tek bir ürünün** somut tipini seçer; ikincisi **birbiriyle uyumlu ürün ailelerini** üretir ve karışık aile kullanılmasını engeller.
-- **"Prototype ne zaman?"** Kurulumu pahalı bir nesneden çok sayıda benzer kopya gerektiğinde. Java'da `Cloneable`/`clone()` kullanılabilir ama sığ/derin kopya ayrımı tehlikelidir; çoğu ekip **kopya kurucusu (copy constructor)** tercih eder.
-- **"Kalıp bedava mı?"** Değil. Her kalıp bir **dolaylılık (indirection)** ve okuyana bilişsel yük ekler. Ancak somut bir esneklik ihtiyacını karşıladığında değere döner. Ortalıkta tek somut tip varken her sınıfa fabrika + arayüz sarmak **aşırı mühendisliktir (over-engineering)**. Bunun asıl maliyeti çalışma hızı değil, kodu **anlama ve değiştirme** maliyetidir. Kural **YAGNI** (You Aren't Gonna Need It — "buna ihtiyacın olmayacak"): kalıbı ihtiyaç gerçekten doğduğunda ekle.
+- **Singleton neden koku (code smell) sayılır?** Global durum, gizli bağımlılık ve test edilemezlik getirir. Modern Spring kodunda elle yazılmış statik singleton bir tasarım sorunudur.
+- **Factory Method ile Abstract Factory en sık karıştırılan çifttir.** Ayırt edici nokta: ilki **tek bir ürünün** somut tipini seçer; ikincisi **birbiriyle uyumlu ürün ailelerini** üretir ve karışık aile kullanılmasını engeller.
+- **Prototype ne zaman seçilir?** Kurulumu pahalı bir nesneden çok sayıda benzer kopya gerektiğinde. Java'da `Cloneable`/`clone()` kullanılabilir ama sığ/derin kopya ayrımı tehlikelidir; çoğu ekip **kopya kurucusu (copy constructor)** tercih eder.
+- **Kalıp bedava değildir.** Her kalıp bir **dolaylılık (indirection)** ve okuyana bilişsel yük ekler. Ancak somut bir esneklik ihtiyacını karşıladığında değere döner. Ortalıkta tek somut tip varken her sınıfa fabrika + arayüz sarmak **aşırı mühendisliktir (over-engineering)**. Bunun asıl maliyeti çalışma hızı değil, kodu **anlama ve değiştirme** maliyetidir. Kural **YAGNI** (You Aren't Gonna Need It: "buna ihtiyacın olmayacak"): kalıbı ihtiyaç gerçekten doğduğunda ekle.
 
 ### Tek cümlede
 
@@ -148,7 +148,7 @@ public enum Yapilandirma {
 }
 ```
 
-`enum`, JVM'in **sınıf yükleme tekliği** sayesinde thread-safe başlatmayı, `readResolve` gerektirmeden **serileştirme güvenliğini** ve `newInstance` ile ikinci örnek üretilmesini engelleyen **reflection korumasını** kutudan çıktığı gibi verir. Alan tabanlı singleton (B) tekliği sağlar ama iki saldırı vektörüne de açıktır ve kapatmak için ek kod ister. `synchronized getInstance()` (C) doğru çalışır fakat her okumada kilit alır ve yine serileştirme/reflection korumasız kalır — soru "en sağlam ve en az kodla" dediği için elenir. `volatile` olmayan çift kontrollü kilitleme (D) ise klasik bir hatadır: yeniden sıralama (reordering) nedeniyle başka bir iş parçacığı **henüz kurucusu bitmemiş** nesneyi görebilir. Not: modern uygulamalarda singleton ihtiyacı çoğunlukla **DI konteynerinin `singleton` scope**'u ile karşılanır.
+`enum`, JVM'in **sınıf yükleme tekliği** sayesinde thread-safe başlatmayı, `readResolve` gerektirmeden **serileştirme güvenliğini** ve `newInstance` ile ikinci örnek üretilmesini engelleyen **reflection korumasını** kutudan çıktığı gibi verir. Alan tabanlı singleton (B) tekliği sağlar ama iki saldırı vektörüne de açıktır ve kapatmak için ek kod ister. `synchronized getInstance()` (C) doğru çalışır fakat her okumada kilit alır ve yine serileştirme/reflection korumasız kalır. Soru "en sağlam ve en az kodla" dediği için elenir. `volatile` olmayan çift kontrollü kilitleme (D) ise klasik bir hatadır: yeniden sıralama (reordering) nedeniyle başka bir iş parçacığı **henüz kurucusu bitmemiş** nesneyi görebilir. Not: modern uygulamalarda singleton ihtiyacı çoğunlukla **DI konteynerinin `singleton` scope**'u ile karşılanır.
 
 # crea-2 | Temel
 ## Soru
@@ -188,7 +188,7 @@ Builder; nesne, adı belli adımlarla okunur biçimde ve doğrulanarak kurulur
 ## Doğru
 D
 ## Açıklama
-Çok sayıda parametreli — özellikle **opsiyonel** alanları olan — nesneler için **Builder** doğru seçimdir. Teleskopik kurucu yaklaşımı `new HttpIstek(url, null, null, 30, null, true, ...)` gibi okunmaz, sıra hatasına açık çağrılar üretir; üstelik aynı tipte iki parametrenin yeri değişirse derleyici bunu yakalamaz. Builder her alanı **isimlendirilmiş bir adımla** verir:
+Çok sayıda parametreli (özellikle **opsiyonel** alanları olan) nesneler için **Builder** doğru seçimdir. Teleskopik kurucu yaklaşımı `new HttpIstek(url, null, null, 30, null, true, ...)` gibi okunmaz, sıra hatasına açık çağrılar üretir; üstelik aynı tipte iki parametrenin yeri değişirse derleyici bunu yakalamaz. Builder her alanı **isimlendirilmiş bir adımla** verir:
 
 ```java
 HttpIstek istek = HttpIstek.builder()
@@ -218,7 +218,7 @@ Builder; nesne adım adım kurulduğu için ağır hazırlık adımlara yayılı
 ## Doğru
 B
 ## Açıklama
-**Prototype** kalıbı, yeni nesneyi **sıfırdan kurmak yerine** hazır bir örneği (prototip) **klonlayarak** üretir. Kurulumu pahalı olan (uzun başlatma, ağır konfigürasyon yükleme, dış kaynaktan besleme) nesnelerden çok sayıda benzer kopya gerektiğinde bu ağır hazırlığı **bir kez** yapıp ucuz klonlarla çoğaltmak maliyeti amorti eder. Factory Method (A) ve Builder (D) her örneği yeniden kurar; Builder'da işi adımlara bölmek toplam maliyeti değiştirmez, yalnız okunabilirliği artırır. Singleton (C) ilk bakışta cazip görünür — pahalı nesne bir kez kurulur — ama senaryo "çok sayıda **bağımsız** benzer örnek" ister; tek paylaşılan örnek üzerinde herkesin değişiklik yapması ayrıca yarış koşulu üretir. Java'da klonlama `Cloneable`/`clone()` ile yapılabilir ama **sığ/derin kopya** ayrımına dikkat gerekir; pratikte çoğu ekip `clone()` yerine bir **kopya kurucusu (copy constructor)** ya da kopya fabrika metodu tercih eder.
+**Prototype** kalıbı, yeni nesneyi **sıfırdan kurmak yerine** hazır bir örneği (prototip) **klonlayarak** üretir. Kurulumu pahalı olan (uzun başlatma, ağır konfigürasyon yükleme, dış kaynaktan besleme) nesnelerden çok sayıda benzer kopya gerektiğinde bu ağır hazırlığı **bir kez** yapıp ucuz klonlarla çoğaltmak maliyeti amorti eder. Factory Method (A) ve Builder (D) her örneği yeniden kurar; Builder'da işi adımlara bölmek toplam maliyeti değiştirmez, yalnız okunabilirliği artırır. Singleton (C) ilk bakışta cazip görünür, çünkü pahalı nesne bir kez kurulur; ama senaryo "çok sayıda **bağımsız** benzer örnek" ister; tek paylaşılan örnek üzerinde herkesin değişiklik yapması ayrıca yarış koşulu üretir. Java'da klonlama `Cloneable`/`clone()` ile yapılabilir ama **sığ/derin kopya** ayrımına dikkat gerekir; pratikte çoğu ekip `clone()` yerine bir **kopya kurucusu (copy constructor)** ya da kopya fabrika metodu tercih eder.
 
 # crea-5 | İleri
 ## Soru
@@ -238,11 +238,11 @@ Statik singleton daha hızlı çalıştığı için Spring onu arka planda zaten
 ## Doğru
 C
 ## Açıklama
-Bir DI konteyneri özünde bir **nesne fabrikasıdır** ve bean yaşam döngüsünü yönetir. Spring'de varsayılan `singleton` scope, konteynerin **uygulama başına tek örnek** tuttuğu anlamına gelir — tekliği konteyner sağlar (B'nin iddiasının tersi). Klasik statik singleton'a göre kritik fark **test edilebilirliktir**: statik `getInstance()` bir **gizli, global bağımlılıktır**; onu kullanan sınıfı izole test etmek zordur ve testler arası durum sızıntısı yaratır. DI ile aynı tek örnek **constructor'dan enjekte** edilir; testte yerine bir sahte (mock/fake) geçirebilirsin. Yani teklik korunur ama global statik durumun zararları (gizli bağımlılık, test kirliliği, sıkı kuplaj) ortadan kalkar. Spring singleton'ı yasaklamaz (A) ve tercih gerekçesi hız değildir (D) — asıl kazanç, yaşam döngüsünün yönetilmesi ve bağımlılığın görünür hâle gelmesidir. Bu yüzden modern Spring kodunda elle yazılmış statik singleton bir **koku** sayılır.
+Bir DI konteyneri özünde bir **nesne fabrikasıdır** ve bean yaşam döngüsünü yönetir. Spring'de varsayılan `singleton` scope, konteynerin **uygulama başına tek örnek** tuttuğu anlamına gelir. Yani tekliği konteyner sağlar (B'nin iddiasının tersi). Klasik statik singleton'a göre kritik fark **test edilebilirliktir**: statik `getInstance()` bir **gizli, global bağımlılıktır**; onu kullanan sınıfı izole test etmek zordur ve testler arası durum sızıntısı yaratır. DI ile aynı tek örnek **constructor'dan enjekte** edilir; testte yerine bir sahte (mock/fake) geçirebilirsin. Yani teklik korunur ama global statik durumun zararları (gizli bağımlılık, test kirliliği, sıkı kuplaj) ortadan kalkar. Spring singleton'ı yasaklamaz (A) ve tercih gerekçesi hız değildir (D). Asıl kazanç, yaşam döngüsünün yönetilmesi ve bağımlılığın görünür hâle gelmesidir. Bu yüzden modern Spring kodunda elle yazılmış statik singleton bir **koku** sayılır.
 
 # crea-6 | İleri
 ## Soru
-Bir projede her basit veri sınıfı için fabrika, her fabrika için de arayüz açılmış; tek somut tip olmasına rağmen katmanlar dolaylılıkla (indirection) dolu. Senior bir gözle bu durumun asıl sorunu nedir?
+Bir projede her basit veri sınıfı için fabrika, her fabrika için de arayüz açılmış; tek somut tip olmasına rağmen katmanlar dolaylılıkla (indirection) dolu. Deneyimli bir gözle bakınca bu durumun asıl sorunu nedir?
 ## A
 Kalıpların gereksiz kullanımı; esneklik ihtiyacı yokken eklenen dolaylılık maliyet üretir
 🤖 Doğru: tek somut tip varken fabrika/arayüz katmanı esneklik getirmeden bilişsel yük ekler.
@@ -258,4 +258,4 @@ Sorun performans; her fabrika çağrısı fazladan nesne yaratıp sistemi belirg
 ## Doğru
 A
 ## Açıklama
-Tasarım kalıpları **bedava değildir**: her kalıp bir **dolaylılık (indirection)** ve bilişsel yük ekler; bu maliyet ancak somut bir esneklik ihtiyacını (birden çok somut tip, değişen yaratım kuralı, test için yer değiştirme) karşıladığında değere dönüşür. **Tek somut tip** varken her sınıfa fabrika + arayüz sarmak, hiçbir esneklik kazandırmadan yalnızca gezinilecek katman sayısını artırır — bu **over-engineering / gereksiz soyutlama** kokusudur. "Ne kadar çok kalıp o kadar iyi" (B) ve "daha fazla soyutlama ekle" (C) yanlış içgüdülerdir; ikincisi mevcut hastalığı ilaç sanır. Performans savunması (D) ise yanlış ekseni tartışır: birkaç ek nesne yaratımı modern JVM'de ölçülebilir bir yük değildir, asıl fatura **anlama ve değiştirme** maliyetidir — yeni gelen geliştirici, tek bir alanı görmek için beş dosya açar. Kural: **YAGNI** (You Aren't Gonna Need It) — kalıbı ihtiyaç gerçekten ortaya çıktığında ekle; erken soyutlama, yanlış soyutlamaya dönüşme riski taşır ve yanlış soyutlamayı sökmek, hiç soyutlamamaktan pahalıdır.
+Tasarım kalıpları **bedava değildir**: her kalıp bir **dolaylılık (indirection)** ve bilişsel yük ekler; bu maliyet ancak somut bir esneklik ihtiyacını (birden çok somut tip, değişen yaratım kuralı, test için yer değiştirme) karşıladığında değere dönüşür. **Tek somut tip** varken her sınıfa fabrika + arayüz sarmak, hiçbir esneklik kazandırmadan yalnızca gezinilecek katman sayısını artırır. Bu, **over-engineering / gereksiz soyutlama** kokusudur. "Ne kadar çok kalıp o kadar iyi" (B) ve "daha fazla soyutlama ekle" (C) yanlış içgüdülerdir; ikincisi mevcut hastalığı ilaç sanır. Performans savunması (D) ise yanlış ekseni tartışır: birkaç ek nesne yaratımı modern JVM'de ölçülebilir bir yük değildir, asıl fatura **anlama ve değiştirme** maliyetidir: yeni gelen geliştirici, tek bir alanı görmek için beş dosya açar. Kural **YAGNI** (You Aren't Gonna Need It): kalıbı ihtiyaç gerçekten ortaya çıktığında ekle; erken soyutlama, yanlış soyutlamaya dönüşme riski taşır ve yanlış soyutlamayı sökmek, hiç soyutlamamaktan pahalıdır.

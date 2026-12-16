@@ -122,7 +122,9 @@ Geçici (**ephemeral**) durumlarda ise başka bir yol izlenir. Örneğin "kim ç
 
 Son olarak kalıcı bağlantılara bakalım. Bir WebSocket **tam olarak tek bir sunucuda** yaşar. Milyonlarca bağlantı çok sayıda sunucuya yayıldığında iki soru çıkar. "X'in soketi hangi sunucuda?" sorusunu bir **bağlantı kayıt defteri** (kullanıcı → sunucu eşlemesi) çözer. "Mesajı oraya nasıl taşırım?" sorusunu ise bir **yayın-abone omurgası (backplane)** çözer. Yük dengeleyici bu yönlendirmeyi yapmaz; onun işi gelen bağlantıyı bir sunucuya dağıtmaktır, uygulama seviyesinde soket adresi tutmak değil.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Okuma-ağır tasarımlarda sık gelen sorular ve ayırt edici cevapları:
 
 - "Otomatik tamamlamayı 50ms altında nasıl verirsin?" → önceden hesaplanmış trie + düğüm başına top-k, bellekten servis.
 - "Mesajları nasıl bölümlersin?" → okuma desenine göre `conversation_id` + zaman sıralaması.
@@ -130,7 +132,7 @@ Son olarak kalıcı bağlantılara bakalım. Bir WebSocket **tam olarak tek bir 
 - "Dosya baytları nerede durur?" → nesne deposu + CDN; üstveri ayrı bir DB'de.
 - "Presence nasıl tutulur?" → TTL'li geçici anahtar, heartbeat ile tazeleme.
 - "Milyonlarca WebSocket nasıl yönlendirilir?" → kayıt defteri + backplane.
-- Tuzak soru: "kullanıcı kopyadan okuyunca kendi yazdığını görmedi" → Sebep kopyalama gecikmesidir; çözüm kendi yazdığını okuma (read-your-writes) kuralıdır.
+- Tuzak: "kullanıcı kopyadan okuyunca kendi yazdığını görmedi" → Sebep kopyalama gecikmesidir; çözüm kendi yazdığını okuma (read-your-writes) kuralıdır.
 
 ### Tek cümlede
 
@@ -147,7 +149,7 @@ Her tuş vuruşunda bulanık (fuzzy) tam-metin arama motoruna sorgu göndermek
 🤖 Gerekenden ağır; tuş başına gecikme yükselir, <50ms hedefini zorlar.
 ## C
 Önceden hesaplanmış bir trie (önek ağacı), her düğümde top-k saklı, bellekten/önbellekten servis edilir
-🤖 Doğru: önek gezinmesi O(önek uzunluğu), öneriler hazır — bu tam da düşük gecikmeli okuma için tasarlanmış yapıdır.
+🤖 Doğru: önek gezinmesi O(önek uzunluğu), öneriler hazır; bu tam da düşük gecikmeli okuma için tasarlanmış yapıdır.
 ## D
 Tüm terim sözlüğünü istemciye indirip filtrelemeyi tarayıcıda yapmak
 🤖 Veri kümesi çok büyük; milyonlarca terimi istemciye göndermek olanaksız.
@@ -234,7 +236,7 @@ Her durum değişikliğini tüm kullanıcılara yayınlayıp istemcide listeyi t
 ## Doğru
 C
 ## Açıklama
-Presence **geçici** (ephemeral) bir durumdur — kalıcılaştırmaya değmez, doğal olarak "eskir". En temiz gösterim, Redis'te **kısa TTL'li anahtarlar**dır: kullanıcı her heartbeat'te anahtarı tazeler; heartbeat kesilince TTL anahtarı otomatik siler ve kullanıcı "çevrimdışı" olur. Kontrol O(1) "anahtar var mı?"dır, ayrı temizlik işi (cleanup job) gerekmez. Boolean sütunu güncellemek (A) sürekli yazma + JOIN maliyetidir; heartbeat'leri kalıcı yazmak (B) sınırsız büyür; herkese yayın (D) O(n²) olur. Geçici durum için geçici, kendi-kendini-temizleyen yapı seçilir.
+Presence **geçici** (ephemeral) bir durumdur: kalıcılaştırmaya değmez, doğal olarak "eskir". En temiz gösterim, Redis'te **kısa TTL'li anahtarlar**dır: kullanıcı her heartbeat'te anahtarı tazeler; heartbeat kesilince TTL anahtarı otomatik siler ve kullanıcı "çevrimdışı" olur. Kontrol O(1) "anahtar var mı?"dır, ayrı temizlik işi (cleanup job) gerekmez. Boolean sütunu güncellemek (A) sürekli yazma + JOIN maliyetidir; heartbeat'leri kalıcı yazmak (B) sınırsız büyür; herkese yayın (D) O(n²) olur. Geçici durum için geçici, kendi-kendini-temizleyen yapı seçilir.
 
 # rcase-6 | Orta
 ## Soru

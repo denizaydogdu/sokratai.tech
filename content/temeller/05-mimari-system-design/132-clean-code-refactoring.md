@@ -45,7 +45,7 @@ Bir yemek tarifi düşün: malzemeler "x", "y", "z" diye yazılmışsa ve adıml
 </svg>
 ```
 
-**2) İsimler.** Bir ismin birincil işi **niyeti iletmektir**. `int d;` yerine `int gecenGunSayisi;` yazmak yorumu gereksiz kılar. Aşırı kısalık niyeti gizler. Tipi ada gömmek (`strKullaniciAdi` — Macar notasyonu) statik tipli ve IDE destekli Java'da yalnız gürültü üretir. Veritabanı kısaltmalarını (`usr_nm`) koda taşımak da okuyucuya değil, şemaya hizmet eder.
+**2) İsimler.** Bir ismin birincil işi **niyeti iletmektir**. `int d;` yerine `int gecenGunSayisi;` yazmak yorumu gereksiz kılar. Aşırı kısalık niyeti gizler. Tipi ada gömmek (`strKullaniciAdi`, Macar notasyonu) statik tipli ve IDE destekli Java'da yalnız gürültü üretir. Veritabanı kısaltmalarını (`usr_nm`) koda taşımak da okuyucuya değil, şemaya hizmet eder.
 
 ```svg
 <svg viewBox="0 0 640 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İsimlendirme: belirsiz ad yerine niyeti açıklayan ad">
@@ -69,7 +69,7 @@ Bir yemek tarifi düşün: malzemeler "x", "y", "z" diye yazılmışsa ve adıml
 </svg>
 ```
 
-**3) Fonksiyonlar.** "Küçük olsun" kuralının ölçütü **satır sayısı değildir** — 3, 20 ya da 100 gibi rakamlar keyfîdir. Ölçüt ikilidir: fonksiyon **tek bir iş** yapsın ve **tek bir soyutlama seviyesinde** kalsın. Üst seviye iş akışını (`siparisiOnayla`) düşük seviye ayrıntıyla (bayt kaydırma, metin biçimleme) aynı gövdede karıştıran fonksiyon, kısa olsa bile okunmaz. İki satırlık bir fonksiyon iki iş yapıyorsa kötüdür. Otuz satırlık bir fonksiyon tek işi net anlatıyorsa iyi olabilir.
+**3) Fonksiyonlar.** "Küçük olsun" kuralının ölçütü **satır sayısı değildir**: 3, 20 ya da 100 gibi rakamlar keyfîdir. Ölçüt ikilidir: fonksiyon **tek bir iş** yapsın ve **tek bir soyutlama seviyesinde** kalsın. Üst seviye iş akışını (`siparisiOnayla`) düşük seviye ayrıntıyla (bayt kaydırma, metin biçimleme) aynı gövdede karıştıran fonksiyon, kısa olsa bile okunmaz. İki satırlık bir fonksiyon iki iş yapıyorsa kötüdür. Otuz satırlık bir fonksiyon tek işi net anlatıyorsa iyi olabilir.
 
 **4) Yorumlar.** Yorum, kokunun kokusu olabilir. Kodun **ne yaptığını** tekrarlayan yorum (`i++; // i'yi artır`) çoğunlukla kötü isimlendirmenin özrüdür. Üstelik kod değişince güncellenmediği için zamanla **yalan söylemeye** başlar. Kodun **neden** öyle yazıldığını anlatan yorum ise korunur; çünkü koddan çıkarılamayan bilgi taşır. Örnekleri: bir iş kararının gerekçesi, dış kütüphanenin tuhaf davranışına karşı alınan önlem, bilinçli bir performans ödünü, `// HACK` uyarısı.
 
@@ -77,23 +77,23 @@ Bir yemek tarifi düşün: malzemeler "x", "y", "z" diye yazılmışsa ve adıml
 <svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yorumlar: ne yorumu silinir, neden yorumu korunur">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">"Ne"yi kod söyler, "neden"i yorum korur</text>
   <rect x="34" y="48" width="264" height="104" rx="10" fill="#EAF1F7" stroke="#8A2E2E" stroke-width="1.5"/>
-  <text x="166" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">"NE" yorumu — SİL</text>
+  <text x="166" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">"NE" yorumu: SİL</text>
   <text x="52" y="98" text-anchor="start" font-size="11" fill="#5D7789" font-family="system-ui">i++; // i'yi bir artır</text>
   <text x="52" y="120" text-anchor="start" font-size="10.5" fill="#5D7789" font-family="system-ui">kodu tekrarlar, gürültü;</text>
   <text x="52" y="136" text-anchor="start" font-size="10.5" fill="#5D7789" font-family="system-ui">değişince yalan söyler</text>
   <rect x="342" y="48" width="264" height="104" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="474" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">"NEDEN" yorumu — KORU</text>
+  <text x="474" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">"NEDEN" yorumu: KORU</text>
   <text x="360" y="98" text-anchor="start" font-size="11" fill="#5D7789" font-family="system-ui">// API 0 döndüğünde</text>
   <text x="360" y="118" text-anchor="start" font-size="11" fill="#5D7789" font-family="system-ui">// yeniden dene (bilinen bug)</text>
   <text x="360" y="138" text-anchor="start" font-size="10.5" fill="#25804C" font-family="system-ui">koddan çıkarılamayan bilgi</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Yinelenen kod neden en zararlı kokudur?"** Çünkü iş kuralı değişince **her kopyayı** bulup aynı biçimde güncellemen gerekir. Biri unutulursa sistem tutarsız davranır ve bu tür hatalar sinsidir. Karşı denge şudur: **tesadüfi benzerlik** — aynı görünen ama farklı nedenlerle değişen kod — DRY adına birleştirilmemelidir. Yanlış soyutlama, yinelemeden daha pahalıya patlar.
-- **"Refactoring'e nereden başlarsın?"** Beklenen cevap "testten". Sıfırdan yeniden yazmak refactoring değildir ve mevcut davranıştaki gizli iş kurallarını kaybetme riski taşır.
-- **"İyi kod kendini belgeler, yorum gereksizdir" iddiası.** Olgun cevap ikisini de reddetmez: **"ne" yorumunu sil, "neden" yorumunu koru.**
+- **Yinelenen kod neden en zararlı kokudur?** Çünkü iş kuralı değişince **her kopyayı** bulup aynı biçimde güncellemen gerekir. Biri unutulursa sistem tutarsız davranır ve bu tür hatalar sinsidir. En sık karıştırılan nokta **tesadüfi benzerliktir**: aynı görünen ama farklı nedenlerle değişen kod DRY adına birleştirilmemelidir. Yanlış soyutlama, yinelemeden daha pahalıya patlar.
+- **Refactoring'e nereden başlanır?** Testten. Sıfırdan yeniden yazmak refactoring değildir ve mevcut davranıştaki gizli iş kurallarını kaybetme riski taşır.
+- **"İyi kod kendini belgeler, yorum gereksizdir" iddiası.** Dengeli yaklaşım yorumu ne topyekûn över ne de reddeder: **"ne" yorumunu sil, "neden" yorumunu koru.**
 - **İzci Kuralı (Boy Scout Rule) ve sınırı.** "Kampı bulduğundan biraz daha temiz bırak" der: dokunduğun dosyayı ufak bir iyileştirmeyle geride bırak. Ama iyileştirme **küçük, güvenli ve gözden geçirilebilir** kalmalıdır. Hata düzeltmesiyle karışan devasa bir değişiklik yığını kod incelemesini zorlaştırır ve riski artırır. Büyük temizlik **kendi PR'ında** yapılır.
 - **Ölçü.** Temiz kod bir ahlak dersi değil **ekonomidir**; ama "temizlik" adına erken soyutlama da tuzaktır. Önce çalışsın, sonra netleşsin.
 
@@ -119,7 +119,7 @@ Veritabanı sütun adıyla birebir aynı kalmak; alan adı usr_nm ise kodda da �
 ## Doğru
 B
 ## Açıklama
-Bir ismin **birincil işi niyeti iletmektir**: "bu değişken neyi temsil ediyor, bu metot ne yapıyor?" sorusuna ismin kendisi yanıt vermeli. `int d;` yerine `int gecenGunSayisi;` yazmak, yorum satırına olan ihtiyacı ortadan kaldırır — "isim yorum gerektiriyorsa, isim niyeti açıklamıyor demektir." Aşırı kısalık (A) hızlı yazdırır ama okumayı yavaşlatır; kod bir kez yazılıp defalarca okunduğu için bu kötü bir takas. Macar notasyonu (C) statik tipli bir dilde tekrar üretir ve tip değişince yalan söyler. Veritabanı kısaltmalarını koda taşımak (D) ise ismi şemanın diline hapseder; kalıcı kural şudur: **ad, kodu okuyan insana hitap eder.** İyi isim ayrıca arama-değiştir dostu, telaffuz edilebilir ve yanıltmayan olmalıdır.
+Bir ismin **birincil işi niyeti iletmektir**: "bu değişken neyi temsil ediyor, bu metot ne yapıyor?" sorusuna ismin kendisi yanıt vermeli. `int d;` yerine `int gecenGunSayisi;` yazmak, yorum satırına olan ihtiyacı ortadan kaldırır: "isim yorum gerektiriyorsa, isim niyeti açıklamıyor demektir." Aşırı kısalık (A) hızlı yazdırır ama okumayı yavaşlatır; kod bir kez yazılıp defalarca okunduğu için bu kötü bir takas. Macar notasyonu (C) statik tipli bir dilde tekrar üretir ve tip değişince yalan söyler. Veritabanı kısaltmalarını koda taşımak (D) ise ismi şemanın diline hapseder; kalıcı kural şudur: **ad, kodu okuyan insana hitap eder.** İyi isim ayrıca arama-değiştir dostu, telaffuz edilebilir ve yanıltmayan olmalıdır.
 
 # clean-2 | Temel
 ## Soru
@@ -139,7 +139,7 @@ Fonksiyon tek bir iş yapmalı ve tek bir soyutlama seviyesinde kalmalıdır
 ## Doğru
 D
 ## Açıklama
-"Küçük fonksiyon" ilkesinin ölçütü **satır sayısı değil**, **tek bir şey yapmak** ve **tek bir soyutlama seviyesinde** kalmaktır. Bir fonksiyon hem üst seviye iş akışını (`siparisiOnayla`) hem de düşük seviye ayrıntıyı (byte kaydırma, string biçimleme) karıştırıyorsa, farklı seviyeler iç içe geçtiği için okuması zorlaşır — bu "tek seviye" kuralının ihlalidir. Sabit rakamlar (A: 3, B: 100) keyfîdir ve yanlış güven verir; 2 satırlık bir fonksiyon iki farklı iş yapıyorsa kötü, 30 satırlık bir tanesi tek işi net yapıyorsa iyi olabilir. Döngü yasağı (C) ise ölçütü tamamen yanlış yere koyar; bir döngü tek işin doğal parçası olabilir. Pratik test: fonksiyonu anlamlı biçimde **daha küçük parçalara ayıramıyorsan** (extract method yapacak doğal bir sınır yoksa), muhtemelen zaten tek iş yapıyordur.
+"Küçük fonksiyon" ilkesinin ölçütü **satır sayısı değil**, **tek bir şey yapmak** ve **tek bir soyutlama seviyesinde** kalmaktır. Bir fonksiyon hem üst seviye iş akışını (`siparisiOnayla`) hem de düşük seviye ayrıntıyı (byte kaydırma, string biçimleme) karıştırıyorsa, farklı seviyeler iç içe geçtiği için okuması zorlaşır. Bu, "tek seviye" kuralının ihlalidir. Sabit rakamlar (A: 3, B: 100) keyfîdir ve yanlış güven verir; 2 satırlık bir fonksiyon iki farklı iş yapıyorsa kötü, 30 satırlık bir tanesi tek işi net yapıyorsa iyi olabilir. Döngü yasağı (C) ise ölçütü tamamen yanlış yere koyar; bir döngü tek işin doğal parçası olabilir. Pratik test: fonksiyonu anlamlı biçimde **daha küçük parçalara ayıramıyorsan** (extract method yapacak doğal bir sınır yoksa), muhtemelen zaten tek iş yapıyordur.
 
 # clean-3 | Orta
 ## Soru
@@ -159,7 +159,7 @@ Kıskanç özellik; metot kendi verisinden çok başka bir sınıfın verisiyle 
 ## Doğru
 A
 ## Açıklama
-Aynı mantığın birden çok yerde kopyalanması **yinelenen kod (duplication)** kokusudur ve genellikle "en zararlı koku" sayılır. Tehlikesi şudur: iş kuralı değiştiğinde (örneğin KDV oranı ya da bir doğrulama koşulu) kuralın **her kopyasını** bulup aynı şekilde güncellemen gerekir; **biri unutulursa** sistem tutarsız davranır ve bu tür hatalar sinsidir — bir yerde düzelir, diğerinde kalır. DRY (Don't Repeat Yourself) ilkesi tam da bunu hedefler: her bilgi parçasının **tek, yetkili bir temsili** olsun. Çözüm ortak mantığı paylaşılan bir metoda, sınıfa ya da domain nesnesine çıkarmaktır. Diğer şıklar gerçek kokuların doğru tanımlarıdır ama bu senaryoya ait değildir: uzun parametre listesi (B) argüman şişkinliği, feature envy (C) sorumluluğun yanlış sınıfta olması, ilkel takıntısı (D) iş kavramlarının `String`/`int` ile temsil edilmesidir. Dikkat: **tesadüfi benzerlik** (aynı görünen ama farklı nedenlerle değişen kod) DRY adına birleştirilmemeli — yanlış soyutlama duplication'dan da pahalıya patlar.
+Aynı mantığın birden çok yerde kopyalanması **yinelenen kod (duplication)** kokusudur ve genellikle "en zararlı koku" sayılır. Tehlikesi şudur: iş kuralı değiştiğinde (örneğin KDV oranı ya da bir doğrulama koşulu) kuralın **her kopyasını** bulup aynı şekilde güncellemen gerekir; **biri unutulursa** sistem tutarsız davranır ve bu tür hatalar sinsidir: bir yerde düzelir, diğerinde kalır. DRY (Don't Repeat Yourself) ilkesi tam da bunu hedefler: her bilgi parçasının **tek, yetkili bir temsili** olsun. Çözüm ortak mantığı paylaşılan bir metoda, sınıfa ya da domain nesnesine çıkarmaktır. Diğer şıklar gerçek kokuların doğru tanımlarıdır ama bu senaryoya ait değildir: uzun parametre listesi (B) argüman şişkinliği, feature envy (C) sorumluluğun yanlış sınıfta olması, ilkel takıntısı (D) iş kavramlarının `String`/`int` ile temsil edilmesidir. Dikkat: **tesadüfi benzerlik** (aynı görünen ama farklı nedenlerle değişen kod) DRY adına birleştirilmemeli, çünkü yanlış soyutlama duplication'dan da pahalıya patlar.
 
 # clean-4 | Orta
 ## Soru
@@ -179,11 +179,11 @@ Mevcut davranışı kilitleyen karakterizasyon testlerini yazıp yeşile almak
 ## Doğru
 C
 ## Açıklama
-Refactoring'in tanımı **"davranışı değiştirmeden iç yapıyı iyileştirmek"** olduğuna göre, davranışın **korunduğunu kanıtlayacak** bir güvenlik ağına ihtiyaç vardır — bu da **testtir**. Legacy (test edilmemiş) kod için önce mevcut davranışı olduğu gibi yakalayan **karakterizasyon testleri (characterization / golden master)** yazılır ve yeşile alınır; ancak o zaman küçük adımlarla yeniden yapılandırma güvenli olur. Testler olmadan yapılan "iyileştirme" aslında **doğrulanmamış bir davranış değişikliğidir** ve sessizce hata getirebilir. Sıfırdan yeniden yazmak (A) refactoring değildir; eski metodun içinde yıllar içinde birikmiş, kimsenin hatırlamadığı iş kuralları vardır ve testsiz yeniden yazımda bunlar kaybolur. Değişkenleri sınıf düzeyine taşımak (B) paylaşılan durumu artırıp işi zorlaştırır; ölü kod/yorum temizliği (D) faydalı olabilir ama davranışın korunduğuna dair hiçbir kanıt üretmez. Sıra nettir: **testle sabitle → küçük adımla değiştir → yeşil kaldığını doğrula → commit.**
+Refactoring'in tanımı **"davranışı değiştirmeden iç yapıyı iyileştirmek"** olduğuna göre, davranışın **korunduğunu kanıtlayacak** bir güvenlik ağına ihtiyaç vardır: bu ağ **testtir**. Legacy (test edilmemiş) kod için önce mevcut davranışı olduğu gibi yakalayan **karakterizasyon testleri (characterization / golden master)** yazılır ve yeşile alınır; ancak o zaman küçük adımlarla yeniden yapılandırma güvenli olur. Testler olmadan yapılan "iyileştirme" aslında **doğrulanmamış bir davranış değişikliğidir** ve sessizce hata getirebilir. Sıfırdan yeniden yazmak (A) refactoring değildir; eski metodun içinde yıllar içinde birikmiş, kimsenin hatırlamadığı iş kuralları vardır ve testsiz yeniden yazımda bunlar kaybolur. Değişkenleri sınıf düzeyine taşımak (B) paylaşılan durumu artırıp işi zorlaştırır; ölü kod/yorum temizliği (D) faydalı olabilir ama davranışın korunduğuna dair hiçbir kanıt üretmez. Sıra nettir: **testle sabitle → küçük adımla değiştir → yeşil kaldığını doğrula → commit.**
 
 # clean-5 | İleri
 ## Soru
-"İyi kod kendini belgeler, yorum gereksizdir" iddiasına en dengeli senior yaklaşımı hangisidir?
+"İyi kod kendini belgeler, yorum gereksizdir" iddiasına en dengeli yaklaşım hangisidir?
 ## A
 Kesinlikle doğru; her yorum bir başarısızlıktır ve kod tabanındaki tüm yorumlar silinmelidir
 🤖 Aşırı uç: "neden" yorumları, dış API tuhaflıkları ve bilinçli ödün notları koddan çıkarılamaz.
@@ -199,7 +199,7 @@ Yorum yalnız kıdemsiz geliştiriciler içindir; deneyimli ekipler tamamen yoru
 ## Doğru
 D
 ## Açıklama
-Olgun görüş, yorumları topyekûn övmek ya da reddetmek değil, **"ne" yorumu ile "neden" yorumunu ayırmaktır**. Kodun **ne yaptığını** tekrarlayan yorumlar (`i++; // i'yi artır`) genellikle kötü isimlendirmenin ya da karmaşık bir ifadenin özrüdür; bunları **kodu netleştirerek** (iyi isim, extract method) ortadan kaldırmak gerekir. Ayrıca bu yorumlar kod değişip yorum güncellenmediğinde **yalan söylemeye** başlar ki yanlış yorum, hiç yorum olmamasından kötüdür. Ama kodun **neden** öyle yazıldığını anlatan yorumlar — bir iş kararının gerekçesi, bir dış kütüphanenin tuhaf davranışına karşı önlem, bilinçli bir performans ödünü, `// TODO`/`// HACK` uyarıları — koddan **çıkarılamayan** bilgi taşır ve çok değerlidir. Her iki uç (A ve B) tek bir kurala indirgeyerek bu ayrımı kaybeder; yorumu kıdeme bağlamak (C) ise konuyu tümden ıskalar. Kısaca: **"neden"i yaz, "ne"yi kodun kendisi söylesin.**
+Olgun görüş, yorumları topyekûn övmek ya da reddetmek değil, **"ne" yorumu ile "neden" yorumunu ayırmaktır**. Kodun **ne yaptığını** tekrarlayan yorumlar (`i++; // i'yi artır`) genellikle kötü isimlendirmenin ya da karmaşık bir ifadenin özrüdür; bunları **kodu netleştirerek** (iyi isim, extract method) ortadan kaldırmak gerekir. Ayrıca bu yorumlar kod değişip yorum güncellenmediğinde **yalan söylemeye** başlar ki yanlış yorum, hiç yorum olmamasından kötüdür. Ama kodun **neden** öyle yazıldığını anlatan yorumlar (bir iş kararının gerekçesi, bir dış kütüphanenin tuhaf davranışına karşı önlem, bilinçli bir performans ödünü, `// TODO`/`// HACK` uyarıları) koddan **çıkarılamayan** bilgi taşır ve çok değerlidir. Her iki uç (A ve B) tek bir kurala indirgeyerek bu ayrımı kaybeder; yorumu kıdeme bağlamak (C) ise konuyu tümden ıskalar. Kısaca: **"neden"i yaz, "ne"yi kodun kendisi söylesin.**
 
 # clean-6 | İleri
 ## Soru
@@ -219,4 +219,4 @@ Düzeltmeyi backlog'a yaz; temizlik işleri ayrı bir sprint'te toplu hâlde yap
 ## Doğru
 B
 ## Açıklama
-Boy Scout Kuralı — "kampı bulduğundan **biraz daha temiz** bırak" — kod çürümesine (rot) karşı **sürekli ve küçük** bir bakım disiplinidir: her dokunduğun dosyayı ufak bir iyileştirmeyle (bir ismi düzelt, bir sihirli sayıyı sabite çıkar, küçük bir metot ayıkla) geride bırakırsın. Ama kuralın **sınırı da vardır**: iyileştirme **küçük, güvenli ve gözden geçirilebilir** kalmalı. Tüm dosyayı yeniden yazmak (A) hata düzeltmesiyle karışan devasa bir diff üretir, code review'ı imkânsızlaştırır ve riski artırır — bu artık "boy scout" değil, ayrı bir refactoring işidir ve **kendi PR'ında** yapılmalıdır. Hiç dokunmamak (C) çürümeyi besler; her temizliği toplu bir sprint'e ertelemek (D) ise pratikte hiç yapılmayan bir "büyük temizlik" hayaline dönüşür ve teknik borcun faizini biriktirir. Denge: **konuyla ilgili ve küçük** olanı hemen yap, büyük olanı ayır.
+Boy Scout Kuralı ("kampı bulduğundan **biraz daha temiz** bırak") kod çürümesine (rot) karşı **sürekli ve küçük** bir bakım disiplinidir: her dokunduğun dosyayı ufak bir iyileştirmeyle (bir ismi düzelt, bir sihirli sayıyı sabite çıkar, küçük bir metot ayıkla) geride bırakırsın. Ama kuralın **sınırı da vardır**: iyileştirme **küçük, güvenli ve gözden geçirilebilir** kalmalı. Tüm dosyayı yeniden yazmak (A) hata düzeltmesiyle karışan devasa bir diff üretir, code review'ı imkânsızlaştırır ve riski artırır. Bu artık "boy scout" değil, ayrı bir refactoring işidir ve **kendi PR'ında** yapılmalıdır. Hiç dokunmamak (C) çürümeyi besler; her temizliği toplu bir sprint'e ertelemek (D) ise pratikte hiç yapılmayan bir "büyük temizlik" hayaline dönüşür ve teknik borcun faizini biriktirir. Denge: **konuyla ilgili ve küçük** olanı hemen yap, büyük olanı ayır.

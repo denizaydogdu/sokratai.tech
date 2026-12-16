@@ -10,15 +10,15 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Arama motoru, elindeki kayıtları saklayan ve "içinde şu kelime geçenleri bana getir" diyebildiğin bir sistemdir. Solr'da her kayda **belge** (document) denir: bir ürün, bir haber, bir öğrenci kaydı. Belge doldurulmuş bir forma benzer; formdaki her kutu bir **alan** (field) olur — "başlık", "açıklama", "fiyat", "kategori". Kullanıcının yazıp gönderdiği arama isteğine **sorgu** (query) denir.
+Arama motoru, elindeki kayıtları saklayan ve "içinde şu kelime geçenleri bana getir" diyebildiğin bir sistemdir. Solr'da her kayda **belge** (document) denir: bir ürün, bir haber, bir öğrenci kaydı. Belge doldurulmuş bir forma benzer; formdaki her kutu bir **alan** (field) olur: "başlık", "açıklama", "fiyat", "kategori". Kullanıcının yazıp gönderdiği arama isteğine **sorgu** (query) denir.
 
 Peki Solr iki şeyi nereden bilecek? "Fiyat" kutusuna yazılanın sayı mı yazı mı olduğunu, "açıklama" kutusunun kelimelere bölünüp bölünmeyeceğini... Bunları **şema (schema)** söyler. Şema, formun hangi kutusuna ne yazılacağını ve o kutuyla neler yapılabileceğini bildiren kural listesidir. Şema yanlışsa arama da yanlış çalışır; üstelik çoğu zaman hata vermeden, sessizce.
 
 ### Temel kavramlar
 
 - **Terim** (term): bir metin aramaya hazırlanırken parçalara ayrılır; bu parçaların her birine terim denir. "Ev Aletleri" metni `ev` ve `aletleri` diye iki terime ayrılır.
-- **İndeks** (index): kitabın arkasındaki dizin gibi düşün — hangi terimin hangi belgelerde geçtiğini tutan liste. Arama, bütün metinleri baştan okumaz; bu dizine bakar, bu yüzden hızlıdır.
-- **fieldType**: alan tipi tanımıdır. Metnin parçalara ayrılıp ayrılmayacağı — buna **analiz (analysis)** denir — ve küçük harfe çevrilip çevrilmeyeceği burada belirlenir. `string` analiz **yapmaz**; değeri tek parça hâlinde tutar. `text_general` analiz **yapar**; metni kelimelere böler. `pint` ve `pdate` ise sayı ve tarih içindir.
+- **İndeks** (index): kitabın arkasındaki dizin gibi düşün: hangi terimin hangi belgelerde geçtiğini tutan liste. Arama, bütün metinleri baştan okumaz; bu dizine bakar, bu yüzden hızlıdır.
+- **fieldType**: alan tipi tanımıdır. Metnin parçalara ayrılıp ayrılmayacağı ve küçük harfe çevrilip çevrilmeyeceği burada belirlenir; bu işleme **analiz (analysis)** denir. `string` analiz **yapmaz**; değeri tek parça hâlinde tutar. `text_general` analiz **yapar**; metni kelimelere böler. `pint` ve `pdate` ise sayı ve tarih içindir.
 - **field**: adı ve tipi olan somut kutu (`baslik: text_general`).
 - **dynamicField**: alan adının **kalıbına** göre tip verme yöntemidir (`*_i` → tam sayı, `*_txt` → metin, `*_dt` → tarih). Böylece `stok_i`, `adet_i` gibi onlarca alanı tek tek yazmadan tiplersin. Kalıp sayıya özel değildir; herhangi bir önek ya da sonek olabilir. Tipi yine **sen** önceden belirlersin. Bu yönüyle tahmine dayalı schemaless kipinden ayrılır ve klasik şemada da kullanılabilir.
 - **copyField**: bir alanın içeriğini, indeksleme sırasında ikinci bir alana **kopyalar**. Belgeyi silmez, çoğaltmaz, çekirdekler (core) arasında veri taşımaz.
@@ -64,7 +64,7 @@ copyField'ın iki klasik amacı vardır. Birincisi **catch-all**: `baslik`, `aci
 
 İkincisi neden gerekli? Çünkü arama ile facet birbiriyle çelişen analiz ister. Serbest metin araması alanın parçalara ayrılmasını gerektirir. Ama analizli bir `text` alanını facet edersen Solr terimleri sayar. "Ev Aletleri" değeri `ev` ve `aletleri` diye iki ayrı facet satırına bölünür. Kullanıcı listede hiç var olmayan kategoriler görür ve sayımlar anlamını yitirir. `string` alanda ise değer bölünmez; docValues ile tam değer tek satır olarak sayılır. Yani tek alan iki işi birden yapamaz. Alanı `multiValued` yapmak da bunu çözmez; çünkü sorun çok değerlilik değil, analizdir. Çözüm, copyField ile iki ayrı alan tutmaktır.
 
-Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımadığı bir alanın tipini **ilk gelen belgeden tahmin eder ve o tipi kilitler**. İlk belgede `fiyat: "42"` gelirse — tırnaklı, yani metin — alan `string` olur. Sonra `fiyat: 42` (sayı) gelen belge ya `string`'e zorlanır ya reddedilir. Her hâlükârda sayısal sıralama ve aralık sorgusu (`fiyat:[10 TO 50]`) bozulur. Sebebi şudur: `string` alanda değerler sözlük sırasına göre karşılaştırılır ve "100" değeri "9" değerinden **önce** gelir. Solr her belgede tipi yeniden tahmin etmez, iki tipi birleştirip alanı hem sayı hem metin yapmaz.
+Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımadığı bir alanın tipini **ilk gelen belgeden tahmin eder ve o tipi kilitler**. İlk belgede `fiyat: "42"` gelirse (tırnaklı, yani metin) alan `string` olur. Sonra `fiyat: 42` (sayı) gelen belge ya `string`'e zorlanır ya reddedilir. Her hâlükârda sayısal sıralama ve aralık sorgusu (`fiyat:[10 TO 50]`) bozulur. Sebebi şudur: `string` alanda değerler sözlük sırasına göre karşılaştırılır ve "100" değeri "9" değerinden **önce** gelir. Solr her belgede tipi yeniden tahmin etmez, iki tipi birleştirip alanı hem sayı hem metin yapmaz.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schemaless tuzağı: ilk belge alan tipini kilitler">
@@ -114,14 +114,14 @@ Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımad�
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "copyField ne işe yarar?" — beklenen cevap iki amaçtır: catch-all ve çift analiz. Tuzak, copyField'ı yedekleme ya da çekirdekler arası kopyalama sanmaktır.
-- "dynamicField ile schemaless farkı nedir?" — dynamicField'da tipi kalıpla **sen** belirlersin (öngörülebilir); schemaless gelen veriden **tahmin eder** (öngörülemez).
-- "indexed, stored, docValues arasındaki fark nedir?" — Üçü birbirinden bağımsız yeteneklerdir. Yalnız gösterilecek bir alan `stored` olup `indexed` olmayabilir. Yalnız facet edilecek bir alan `docValues` alıp `stored` olmayabilir.
-- "termVectors ne zaman açılır?" — highlighting/MoreLikeThis ihtiyacı varsa; maliyeti indeks boyutudur. Tuzak, bunu kNN/anlamsal aramayla karıştırmaktır.
-- "Şu alan hem aranacak hem facet edilecek, ne yaparsın?" — analizli `text` + `string` ile docValues, arada copyField. "Tek alan yeter" cevabı elenmenin klasik yoludur.
-- "Üretimde schemaless kullanır mısın?" — hayır: ilk-belge tip kilidi ve sözlüksel sıralama bozulması. Keşifte evet, üretimde açık şema.
+- "copyField ne işe yarar?" İki amacı vardır: catch-all ve çift analiz. En sık yapılan hata, copyField'ı yedekleme ya da çekirdekler arası kopyalama sanmaktır.
+- "dynamicField ile schemaless farkı nedir?" dynamicField'da tipi kalıpla **sen** belirlersin (öngörülebilir); schemaless gelen veriden **tahmin eder** (öngörülemez).
+- "indexed, stored, docValues arasındaki fark nedir?" Üçü birbirinden bağımsız yeteneklerdir. Yalnız gösterilecek bir alan `stored` olup `indexed` olmayabilir. Yalnız facet edilecek bir alan `docValues` alıp `stored` olmayabilir.
+- "termVectors ne zaman açılır?" Highlighting/MoreLikeThis ihtiyacı varsa; maliyeti indeks boyutudur. Tuzak, bunu kNN/anlamsal aramayla karıştırmaktır.
+- "Şu alan hem aranacak hem facet edilecek, ne yaparsın?" Analizli `text` + `string` ile docValues, arada copyField. "Tek alan yeter" düşüncesi en klasik hatadır.
+- "Üretimde schemaless kullanır mısın?" Hayır: ilk-belge tip kilidi ve sözlüksel sıralama bozulması. Keşifte evet, üretimde açık şema.
 
 ### Tek cümlede
 
@@ -145,7 +145,7 @@ Bir alanın içeriğini catch-all alanında toplar ya da ikinci kez farklı anal
 ## Doğru
 D
 ## Açıklama
-**copyField**, indeksleme sırasında bir kaynak (source) alanın içeriğini bir hedef (dest) alana **kopyalar**. İki tipik amacı vardır: (1) **catch-all** — `baslik`, `aciklama`, `etiket` gibi alanları tek bir `_text_` alanında toplayıp kullanıcının tek sorguyla hepsinde arayabilmesini sağlamak; (2) **çift analiz** — aynı içeriği bir kez arama için (analizli `text`), bir kez faceting/sıralama için (analizsiz `string` + docValues) indekslemek. copyField kaynak veriyi silmez (A), çekirdekler arası kopyalama yapmaz (B), yedekleme aracı değildir (C) — yedekleme replikasyon ve backup'ın işidir. Şema tasarımında catch-all + copyField, DisMax/eDisMax sorgularının temel taşıdır.
+**copyField**, indeksleme sırasında bir kaynak (source) alanın içeriğini bir hedef (dest) alana **kopyalar**. İki tipik amacı vardır: (1) **catch-all**: `baslik`, `aciklama`, `etiket` gibi alanları tek bir `_text_` alanında toplayıp kullanıcının tek sorguyla hepsinde arayabilmesini sağlamak; (2) **çift analiz**: aynı içeriği bir kez arama için (analizli `text`), bir kez faceting/sıralama için (analizsiz `string` + docValues) indekslemek. copyField kaynak veriyi silmez (A), çekirdekler arası kopyalama yapmaz (B), yedekleme aracı değildir (C); yedekleme replikasyon ve backup'ın işidir. Şema tasarımında catch-all + copyField, DisMax/eDisMax sorgularının temel taşıdır.
 
 # schema-2 | Orta
 ## Soru
@@ -165,7 +165,7 @@ Yalnız sayısal alan kalıplarında çalışır; metin ve tarih sonekleri için
 ## Doğru
 A
 ## Açıklama
-**dynamicField** bir **ad kalıbı** ile tip eşler: `*_i` → int, `*_txt` → text, `*_dt` → date gibi. Böylece `stok_i`, `adet_i` gibi onlarca alanı tek tek tanımlamadan, sonekine göre otomatik doğru tiplersin — şemayı elle şişirmeden esneklik sağlar. Bu **değer** değiştirmez (B), yalnızca alan **tanımını** kalıpla eşler. Schemaless'tan farkıdır (C): dynamicField'da tipi sen kalıpla önceden belirlersin (öngörülebilir); schemaless ise gelen veriden tip **tahmin eder** (öngörülemez). Kalıp herhangi bir sonek/önek olabilir, yalnız sayı değil (D). Klasik ve managed şemanın ikisinde de kullanılır.
+**dynamicField** bir **ad kalıbı** ile tip eşler: `*_i` → int, `*_txt` → text, `*_dt` → date gibi. Böylece `stok_i`, `adet_i` gibi onlarca alanı tek tek tanımlamadan, sonekine göre otomatik doğru tiplersin. Bu, şemayı elle şişirmeden esneklik sağlar. Bu **değer** değiştirmez (B), yalnızca alan **tanımını** kalıpla eşler. Schemaless'tan farkıdır (C): dynamicField'da tipi sen kalıpla önceden belirlersin (öngörülebilir); schemaless ise gelen veriden tip **tahmin eder** (öngörülemez). Kalıp herhangi bir sonek/önek olabilir, yalnız sayı değil (D). Klasik ve managed şemanın ikisinde de kullanılır.
 
 # schema-3 | İleri
 ## Soru
@@ -225,7 +225,7 @@ Değer bütün kalır ama her belge iki kez sayılır; docValues'ı kapatmak say
 ## Doğru
 D
 ## Açıklama
-Faceting, alandaki **indekslenmiş değerleri** sayar. Analizli bir `text_general` alanda indekse giren şey bütün değer değil **terimlerdir**: "Ev Aletleri" analiz zincirinden `ev` ve `aletleri` diye iki terim olarak çıkar, dolayısıyla facet sonucunda hiç var olmayan iki ayrı satır belirir ve sayımlar anlamsızlaşır (A yanlış). Solr bunu hata olarak bildirmez, sessizce yapar; `multiValued` ise çok-değerlilik içindir, analiz farkını çözmez (B yanlış). Sorun çift sayım da değildir, bölünmedir; `docValues`'ı kapatmak facet'i düzeltmez, yalnızca daha pahalı bir yola (alan önbelleği) düşürür (C yanlış). Doğru çözüm, değeri **analizsiz** tutan bir `string` alanı `docValues` ile facet/sıralamada kullanmaktır (D). Arama hâlâ analizli alandan yapılacağı için iki alan birden gerekir; bu yüzden aynı içerik `copyField` ile `kategori` (text, indexed) ve `kategori_str` (string, docValues) alanlarına yazılır. Kural: arama analiz ister, facet ise bölünmemiş tam değer — tek alan ikisini birden karşılayamaz.
+Faceting, alandaki **indekslenmiş değerleri** sayar. Analizli bir `text_general` alanda indekse giren şey bütün değer değil **terimlerdir**: "Ev Aletleri" analiz zincirinden `ev` ve `aletleri` diye iki terim olarak çıkar, dolayısıyla facet sonucunda hiç var olmayan iki ayrı satır belirir ve sayımlar anlamsızlaşır (A yanlış). Solr bunu hata olarak bildirmez, sessizce yapar; `multiValued` ise çok-değerlilik içindir, analiz farkını çözmez (B yanlış). Sorun çift sayım da değildir, bölünmedir; `docValues`'ı kapatmak facet'i düzeltmez, yalnızca daha pahalı bir yola (alan önbelleği) düşürür (C yanlış). Doğru çözüm, değeri **analizsiz** tutan bir `string` alanı `docValues` ile facet/sıralamada kullanmaktır (D). Arama hâlâ analizli alandan yapılacağı için iki alan birden gerekir; bu yüzden aynı içerik `copyField` ile `kategori` (text, indexed) ve `kategori_str` (string, docValues) alanlarına yazılır. Kural: arama analiz ister, facet ise bölünmemiş tam değer; tek alan ikisini birden karşılayamaz.
 
 # schema-6 | Orta
 ## Soru
@@ -245,4 +245,4 @@ Classic şema alan sayısı sınırını kaldırır; managed şemada alan sayıs
 ## Doğru
 A
 ## Açıklama
-Üretimde **classic schema.xml** (ya da managed şemayı elle, açık tanımlarla kullanmak) tercih edilir çünkü alan tipleri **açıkça** bildirilir: tip tahmininin sürprizleri, yani schemaless'ın ilk-belge tuzağı yaşanmaz; şema dosyası **git'e girer** ve versiyonlanır; ekip değişiklikleri kod incelemesinden (review) geçer. Bu **öngörülebilirlik** ve **kontrol**, üretim güvenilirliğinin temelidir. Hız (B) esas ayrım değildir; indeksleme ve sorgu başarımını belirleyen şey şemanın yönetim biçimi değil, alan tipleri ile analiz zinciridir. Managed şema Solr 9'da kaldırılmamıştır (C) — her iki biçim de mevcuttur ve schemaless keşif/prototip aşamasında hâlâ kullanışlıdır, sadece üretim için risklidir. Alan sayısına dair böyle bir sınır farkı da yoktur (D). İlke: keşifte esneklik, üretimde açık şema.
+Üretimde **classic schema.xml** (ya da managed şemayı elle, açık tanımlarla kullanmak) tercih edilir çünkü alan tipleri **açıkça** bildirilir: tip tahmininin sürprizleri, yani schemaless'ın ilk-belge tuzağı yaşanmaz; şema dosyası **git'e girer** ve versiyonlanır; ekip değişiklikleri kod incelemesinden (review) geçer. Bu **öngörülebilirlik** ve **kontrol**, üretim güvenilirliğinin temelidir. Hız (B) esas ayrım değildir; indeksleme ve sorgu başarımını belirleyen şey şemanın yönetim biçimi değil, alan tipleri ile analiz zinciridir. Managed şema Solr 9'da kaldırılmamıştır (C). Her iki biçim de mevcuttur ve schemaless keşif/prototip aşamasında hâlâ kullanışlıdır, sadece üretim için risklidir. Alan sayısına dair böyle bir sınır farkı da yoktur (D). İlke: keşifte esneklik, üretimde açık şema.

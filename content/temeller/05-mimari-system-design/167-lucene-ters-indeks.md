@@ -10,21 +10,21 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Elinde 500 sayfalık bir kitap var ve "enflasyon" kelimesinin nerede geçtiğini bulmak istiyorsun. İki yol var. Birincisi: ilk sayfadan başlayıp son sayfaya kadar her satırı okumak. İkincisi: kitabın arkasındaki **dizin**e bakmak — orada "enflasyon → 47, 112, 350" yazar, doğrudan o sayfalara gidersin. Arama motorlarının tamamı, ikinci yolun makineleşmiş halidir.
+Elinde 500 sayfalık bir kitap var ve "enflasyon" kelimesinin nerede geçtiğini bulmak istiyorsun. İki yol var. Birincisi: ilk sayfadan başlayıp son sayfaya kadar her satırı okumak. İkincisi: kitabın arkasındaki **dizin**e bakmak. Orada "enflasyon → 47, 112, 350" yazar, doğrudan o sayfalara gidersin. Arama motorlarının tamamı, ikinci yolun makineleşmiş halidir.
 
-Önce dört kelime. **Belge (document)**: sistemin sakladığı tek bir kayıt — bir haber metni, bir ürün açıklaması, bir CV. **Alan (field)**: belgenin parçaları; başlık, gövde, fiyat. **Terim (term)**: belgeden ayıklanmış tek bir arama birimi, kabaca bir kelime. **Sorgu (query)**: kullanıcının yazdığı arama. **İndeks (index)**: kitabın arkasındaki dizinin makinedeki karşılığı.
+Önce dört kelime. **Belge (document)**: sistemin sakladığı tek bir kayıt: bir haber metni, bir ürün açıklaması, bir CV. **Alan (field)**: belgenin parçaları; başlık, gövde, fiyat. **Terim (term)**: belgeden ayıklanmış tek bir arama birimi, kabaca bir kelime. **Sorgu (query)**: kullanıcının yazdığı arama. **İndeks (index)**: kitabın arkasındaki dizinin makinedeki karşılığı.
 
 İlişkisel veritabanı birinci yolu izler; satırları "belge 1 → şu metin" biçiminde saklar. `WHERE aciklama LIKE '%kredi%'` yazdığında motor her satırın metnini tek tek kontrol eder. Bu bir **tam tablo taramasıdır (full table scan)** ve maliyet satır sayısıyla **doğrusal** büyür (O(n)).
 
 Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu yüzden `'kredi%'` gibi bir önek aramasını hızlandırır. Ama baştaki `%` işareti "her şeyle başlayabilir" demektir; sıralamadan yararlanılamaz ve indeks devre dışı kalır. Sorun ne diskin yavaşlığıdır ne de `LIKE`'ın yasak oluşu. Sorun, kullanılabilir bir indeksin olmamasıdır.
 
-**Apache Lucene** tam olarak bu problemi çözen kütüphanedir. Solr, Elasticsearch ve OpenSearch ayrı ürünler gibi görünür; ama üçünün de indeksleme ve arama çekirdeği aynı Lucene'dir. Farkları üst katmanlardadır: dağıtım ve küme modeli, sorgu API'si, işletim araçları. OpenSearch ayrıca Elasticsearch'ten çatallanmıştır (fork) — yine Lucene tabanlıdır.
+**Apache Lucene** tam olarak bu problemi çözen kütüphanedir. Solr, Elasticsearch ve OpenSearch ayrı ürünler gibi görünür; ama üçünün de indeksleme ve arama çekirdeği aynı Lucene'dir. Farkları üst katmanlardadır: dağıtım ve küme modeli, sorgu API'si, işletim araçları. OpenSearch ayrıca Elasticsearch'ten çatallanmıştır (fork); o da Lucene tabanlıdır.
 
 ### Temel kavramlar
 
 **Ters indeks** (inverted index) ilişkiyi tersine çevirir: "belge → kelimeler" yerine "kelime → belgeler". Kitabın arkasındaki dizin de tam olarak budur.
 
-**Term dictionary** (terim sözlüğü): indekste geçen tüm farklı terimlerin sıralı listesi — dizindeki alfabetik kelime sütunu.
+**Term dictionary** (terim sözlüğü): indekste geçen tüm farklı terimlerin sıralı listesi: dizindeki alfabetik kelime sütunu.
 
 **Posting list** (gönderi listesi): bir terimin karşısında duran liste. O terimin geçtiği belgeleri, belge kimliğine göre **sıralı** biçimde tutar; dizindeki sayfa numaraları sütunu gibi. Zenginleştirilmiş biçimi her belge için iki bilgi daha taşır: **sıklık** (term frequency; skorlamada kullanılır) ve **konum** (position; tırnak içinde ifade araması için). Posting list ham belge metni saklamaz ve bir sorgu sonucu önbelleği de değildir; indeksin kendi çekirdek yapısıdır.
 
@@ -68,11 +68,11 @@ Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu
   <rect x="26" y="42" width="276" height="150" rx="12" fill="#ffffff" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="164" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="monospace">LIKE '%kredi%' → tam tarama</text>
   <rect x="48" y="76" width="232" height="17" rx="3" fill="#EAF1F7" stroke="#5D7789" stroke-width="0.8"/>
-  <text x="60" y="89" font-size="10.5" fill="#5D7789" font-family="system-ui">belge 1 — tara</text>
+  <text x="60" y="89" font-size="10.5" fill="#5D7789" font-family="system-ui">belge 1: tara</text>
   <rect x="48" y="97" width="232" height="17" rx="3" fill="#EAF1F7" stroke="#5D7789" stroke-width="0.8"/>
-  <text x="60" y="110" font-size="10.5" fill="#5D7789" font-family="system-ui">belge 2 — tara</text>
+  <text x="60" y="110" font-size="10.5" fill="#5D7789" font-family="system-ui">belge 2: tara</text>
   <rect x="48" y="118" width="232" height="17" rx="3" fill="#EAF1F7" stroke="#5D7789" stroke-width="0.8"/>
-  <text x="60" y="131" font-size="10.5" fill="#5D7789" font-family="system-ui">belge 3 — tara</text>
+  <text x="60" y="131" font-size="10.5" fill="#5D7789" font-family="system-ui">belge 3: tara</text>
   <text x="164" y="152" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">… her satır tek tek …</text>
   <text x="164" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">O(n): belge sayısıyla büyür</text>
   <text x="320" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1C3247" font-family="system-ui">vs</text>
@@ -117,9 +117,9 @@ Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Neden `LIKE '%x%'` yerine arama motoru?" Beklenen cevap: baştaki joker indeksi kullanılamaz kılar, maliyet O(n) olur. "Disk yavaş" ya da "`LIKE` yasak" cevapları elenir.
+- "Neden `LIKE '%x%'` yerine arama motoru?" Ayırt edici nokta: baştaki joker indeksi kullanılamaz kılar, maliyet O(n) olur. "Disk yavaş" ya da "`LIKE` yasak" açıklamaları yanlıştır.
 - "Posting list'te ne durur?" Belge kimlikleri, isteğe bağlı sıklık ve konum. Tuzak: "ham belge metni" ya da "sorgu önbelleği" demek.
 - "Segment neden değişmez, silinen belge ne zaman gider?" Değişmezlik kilitsiz okuma ve güvenli önbellek sağlar; silinen belge fiziksel olarak merge sırasında atılır.
 - "Bu alanı gösteriyorum ama aramıyorum, ne yaparsın?" stored açık, indexed kapalı. Üç yeteneğin hepsini açmak indeks boyutunu boşuna büyütür.
@@ -148,7 +148,7 @@ Motor `LIKE` için arka planda otomatik ters indeks kurar; bu indeksin güncelle
 ## Doğru
 B
 ## Açıklama
-`LIKE '%kredi%'` metnin **herhangi bir yerinde** geçen kalıbı arar. B-tree indeksi değerleri baştan sıralar; baştaki `%` "her şeyle başlayabilir" dediği için bu sıralamadan yararlanılamaz ve indeks kullanılamaz hale gelir. Motor her satırın metnini teker teker kontrol eder — bu bir **tam tablo taramasıdır** (full table scan) ve maliyet satır sayısıyla **doğrusal** (O(n)) artar. Ters indeks tam da bunu çözer: "kredi" terimini bir kez **term dictionary**'de bulur ve doğrudan o terimin **posting list**'ine gider; hiçbir belgeyi taramaz, süre belge sayısından bağımsızdır. (A) `LIKE` yasak değildir; (C) sorun disk/tampon değil indekssizliktir; (D) ilişkisel motorlar `LIKE` için ters indeks üretmez.
+`LIKE '%kredi%'` metnin **herhangi bir yerinde** geçen kalıbı arar. B-tree indeksi değerleri baştan sıralar; baştaki `%` "her şeyle başlayabilir" dediği için bu sıralamadan yararlanılamaz ve indeks kullanılamaz hale gelir. Motor her satırın metnini teker teker kontrol eder. Bu bir **tam tablo taramasıdır** (full table scan) ve maliyet satır sayısıyla **doğrusal** (O(n)) artar. Ters indeks tam da bunu çözer: "kredi" terimini bir kez **term dictionary**'de bulur ve doğrudan o terimin **posting list**'ine gider; hiçbir belgeyi taramaz, süre belge sayısından bağımsızdır. (A) `LIKE` yasak değildir; (C) sorun disk/tampon değil indekssizliktir; (D) ilişkisel motorlar `LIKE` için ters indeks üretmez.
 
 # lucene-2 | Orta
 ## Soru
@@ -168,7 +168,7 @@ Sık çalışan sorguların önbelleğe alınmış sonuç kümelerini, terim ba�
 ## Doğru
 C
 ## Açıklama
-**Posting list**, bir terimin hangi belgelerde geçtiğini tutan, belge kimliğine göre **sıralı** bir listedir. Temel biçimi yalnız belge kimliklerinden oluşur; zenginleştirilmiş biçimi her belge için **sıklığı** (term frequency — skorlama için) ve **konumları** (positions — ifade/phrase sorguları için) da içerir. Sıralı olması, çok terimli sorgularda listelerin kesişimini tek geçişte almayı mümkün kılar. Sözlük (term dictionary) terimden bu listeye O(log n) ya da daha iyi erişim verir; böylece arama "belgeleri tara" değil, "terimi bul, hazır listeyi oku" işine dönüşür. (A) ham satır kopyası saklamak ters indeksin işi değildir; (B) belge başına tam metin, posting list değil metin deposudur; (D) sorgu önbelleği indeksin kendisi değil, üstüne konan bir katmandır.
+**Posting list**, bir terimin hangi belgelerde geçtiğini tutan, belge kimliğine göre **sıralı** bir listedir. Temel biçimi yalnız belge kimliklerinden oluşur; zenginleştirilmiş biçimi her belge için **sıklığı** (term frequency: skorlama için) ve **konumları** (positions: ifade/phrase sorguları için) da içerir. Sıralı olması, çok terimli sorgularda listelerin kesişimini tek geçişte almayı mümkün kılar. Sözlük (term dictionary) terimden bu listeye O(log n) ya da daha iyi erişim verir; böylece arama "belgeleri tara" değil, "terimi bul, hazır listeyi oku" işine dönüşür. (A) ham satır kopyası saklamak ters indeksin işi değildir; (B) belge başına tam metin, posting list değil metin deposudur; (D) sorgu önbelleği indeksin kendisi değil, üstüne konan bir katmandır.
 
 # lucene-3 | İleri
 ## Soru
@@ -241,7 +241,7 @@ docValues satır-yönlü, stored sütun-yönlü saklamadır; roller birbirinin t
 🤖 Yönler ters verilmiş: docValues sütun-yönlü, stored belge (satır) yönlüdür.
 ## C
 docValues sütun-yönlü saklamadır; stored belge-yönlü ham değer saklamasıdır
-🤖 Doğru: erişim deseni farkı — toplu sütun taraması vs. tekil belge okuma.
+🤖 Doğru: erişim deseni farkı, yani toplu sütun taraması vs. tekil belge okuma.
 ## D
 docValues yalnız metin, stored yalnız sayısal alanlar için kullanılabilir
 🤖 İkisi de çeşitli tipleri saklar; ayrım tipte değil, fiziksel düzendedir.

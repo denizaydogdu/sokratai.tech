@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-İş ilanlarında sık geçen bir madde vardır: "RDBMS (Oracle, MSSQL) ve NoSQL (Couchbase, MongoDB) deneyimi". Bu madde aslında tek bir ürün sormaz. Sorduğu şey şudur: veriyi nereye koyacağına neye bakarak karar veriyorsun?
+Gerçek projelerde çoğu zaman iki dünya yan yana yaşar: ilişkisel veritabanları (Oracle, MSSQL) ve NoSQL depoları (Couchbase, MongoDB). Burada asıl beceri tek bir ürünü bilmek değildir. Asıl beceri şudur: veriyi nereye koyacağına neye bakarak karar veriyorsun?
 
 İlişkisel veritabanını zaten biliyorsun: veri tablolara bölünür, buna **normalizasyon (normalization)** denir. Sorgu anında tablolar JOIN ile birleştirilir. Para, muhasebe ve sipariş işlerinde bu model hâlâ en sağlam seçenektir.
 
@@ -18,7 +18,7 @@ Ama bazı ekranların **erişim deseni (access pattern)** bambaşkadır. Bir tar
 
 **Couchbase** tam bu ihtiyaca oturan bir **belge veritabanıdır (document database)**. Veriyi JSON belgeler hâlinde tutar, belleği önceler ve hem önbellek (cache) hem kalıcı depo olarak çalışabilir.
 
-Bu konu bir ürün reklamı değildir. Amaç şu refleksi kurmandır: mülakatta "hangisi daha iyi" diye cevap verilmez, "erişim desenin ne" diye sorulur (`145`, `141`).
+Bu konu bir ürün reklamı değildir. Amaç şu refleksi kurmandır: "hangisi daha iyi" sorusuna ürün adıyla cevap verilmez, önce "erişim desenin ne" diye sorulur (`145`, `141`).
 
 ### Temel kavramlar
 
@@ -81,7 +81,7 @@ Yukarıdaki belgede `surum` alanına dikkat et. Belge biçimi zamanla mutlaka de
 
 ### Couchbase'in karakteri
 
-Couchbase'i mülakatta beş başlıkla anlatabilirsin.
+Couchbase'i beş başlıkta tanıyabilirsin.
 
 **Bellek öncelikli mimari.** Yazma önce bellekteki katmana alınır ve istemciye onay oradan dönebilir; diske yazma ile kopyaya gönderme arkada devam eder. Gecikmenin bu kadar düşük olmasının sebebi budur.
 
@@ -139,9 +139,9 @@ Bunlara **XDCR** eklenir: veri merkezleri arasında sürekli kopyalama sağlar. 
 </svg>
 ```
 
-### Ne zaman hangisi? — karar matrisi
+### Ne zaman hangisi? Karar matrisi
 
-Bu bölüm konunun kalbidir. Mülakatta genelde "Couchbase mi MongoDB mi?" diye sorulur, ama doğru cevap bir ürün adı değildir. Doğru cevap, erişim desenini tarif etmektir.
+Bu bölüm konunun kalbidir. Bir tasarım toplantısında genelde "Couchbase mi MongoDB mi?" diye sorulur, ama doğru cevap bir ürün adı değildir. Doğru cevap, erişim desenini tarif etmektir.
 
 **İlişkisel (Oracle, MSSQL).** Çok tablolu birleştirme var ve önceden bilinmeyen sorgular geliyor. Para ve muhasebe kuralları katı, işlem (transaction) ile ACID garantisi şart; cevap ilişkiseldir (`227`).
 
@@ -183,7 +183,7 @@ Bu bölüm konunun kalbidir. Mülakatta genelde "Couchbase mi MongoDB mi?" diye 
 </svg>
 ```
 
-Cevap kalıbını ezberle: önce erişim desenini sor, sonra tutarlılık ihtiyacını sor, en son ürün adını söyle. Bu sıra kıdemli cevabın imzasıdır (`141`).
+Karar sırasını akılda tut: önce erişim desenini sor, sonra tutarlılık ihtiyacını sor, en son ürün adını söyle. İyi bir veri deposu kararını ayırt eden bu sıradır (`141`).
 
 Peki her iş için ayrı depo tutmak serbest mi? **Poliglot kalıcılık (polyglot persistence)** kâğıtta çok akıllıca görünür (`145`), ama sahada ciddi bir faturası vardır.
 
@@ -201,7 +201,7 @@ Her yeni depo şunları beraberinde getirir: ayrı işletme, ayrı yedekleme, ay
 
 **Çift yazma (dual-write).** Hem veritabanına yazıp hem olay yayınlamak risklidir, çünkü biri olup diğeri olmayabilir. Çözüm **giden kutusu (outbox)** desenidir: olayı veriyle aynı atomik yazmada sakla, ayrı bir süreç yayınlasın (`130`, `116`).
 
-Şimdi Java tarafına gelelim. İlanlarda "farklı ORM'ler" (object-relational mapping, nesne-ilişkisel eşleme) maddesi geçer ve doğru cevap bir ayrım içerir.
+Şimdi Java tarafına gelelim. Gerçek projelerde birden çok ORM (object-relational mapping, nesne-ilişkisel eşleme) ile karşılaşırsın ve aralarındaki ayrımı bilmek gerekir.
 
 JPA ile Hibernate ilişkisel dünya içindir: nesneyi tabloya eşler, ilişkileri, tembel yüklemeyi ve birinci seviye önbelleği yönetir (`80`).
 
@@ -209,11 +209,11 @@ Belge deposunda bu iş daha basittir: nesnen zaten JSON'a çok yakındır, eşle
 
 Spring tarafında ortak bir yüz vardır: **Spring Data Couchbase** ve **Spring Data MongoDB**. İkisi de `Repository` soyutlamasını sunar ve metot adından sorgu türetme burada da çalışır (`80`). Yani arayüz tanıdıktır, ama altındaki model bambaşkadır.
 
-Bunu mülakatta tek cümleyle özetle: "ORM ilişkisel bir eşleme sorunudur; belge deposunda eşleme sorunu küçülür, yerine modelleme sorunu büyür."
+Tek cümlelik özet şudur: "ORM ilişkisel bir eşleme sorunudur; belge deposunda eşleme sorunu küçülür, yerine modelleme sorunu büyür."
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Couchbase'i neden seçersin?** Erişim deseni tek-okumalı, belge esnek ve önbellek ile kalıcı depo tek üründe isteniyorsa. Gerekçeyi ürünle değil desenle kur.
+- **Couchbase ne zaman seçilir?** Erişim deseni tek-okumalı, belge esnek ve önbellek ile kalıcı depo tek üründe isteniyorsa. Gerekçeyi ürünle değil desenle kur.
 - **Belge modelinin bedeli nedir?** Veri tekrarı ve güncelleme dağılmasıdır: birlikte okunan veriyi birlikte saklarsın, karşılığında tek noktadan güncelleme kolaylığını kaybedersin.
 - **"Yazma onaylandı" ne demek?** Varsayılanda veri belleğe alınmıştır; diskte veya kopyada olduğunu istiyorsan dayanıklılık seviyesini açıkça talep edersin.
 - **Şemasız olmak avantaj mı?** Kısa vadede evet, uzun vadede disiplin ister. Şema koda taşınır; sürüm alanı ve okuma anında dönüşüm gerekir.
@@ -222,7 +222,7 @@ Bunu mülakatta tek cümleyle özetle: "ORM ilişkisel bir eşleme sorunudur; be
 
 ### Tek cümlede
 
-Couchbase, belgeyi bellek öncelikli tutup hem önbellek hem kalıcı depo olabilen bir NoSQL'dir; ama mülakatta değerli olan ürün bilgisi değil, erişim deseninden ürüne giden karar zinciridir.
+Couchbase, belgeyi bellek öncelikli tutup hem önbellek hem kalıcı depo olabilen bir NoSQL'dir; ama asıl değerli olan ürün bilgisi değil, erişim deseninden ürüne giden karar zinciridir.
 
 # cbase-1 | Temel
 ## Soru
@@ -242,7 +242,7 @@ Yalnız önbellek görevi görür; kalıcı depo olarak kullanılamaz
 ## Doğru
 B
 ## Açıklama
-İlişkisel modelde veri **normalize** edilir: bir müşteri; müşteri, adres ve tercih tablolarına dağılır. Ekranda hepsi lazım olduğu için her istekte JOIN yapılır. Belge modelinde ise aynı müşteri **tek bir JSON belgesidir** ve adres ile tercih o belgenin içindedir. Tek anahtarla tek okuma yaparsın, birleştirme olmaz, gecikme düşer. Kural şudur: **birlikte okunan veri birlikte saklanır**. Bedeli veri tekrarıdır — bir şehir adı değişince birçok belge güncellenebilir. Şema da esnektir: her belge aynı alanlara sahip olmak zorunda değildir. Ama "esnek şema" ile "şema yok" aynı şey değildir; şema yalnızca veritabanından uygulama koduna taşınır.
+İlişkisel modelde veri **normalize** edilir: bir müşteri; müşteri, adres ve tercih tablolarına dağılır. Ekranda hepsi lazım olduğu için her istekte JOIN yapılır. Belge modelinde ise aynı müşteri **tek bir JSON belgesidir** ve adres ile tercih o belgenin içindedir. Tek anahtarla tek okuma yaparsın, birleştirme olmaz, gecikme düşer. Kural şudur: **birlikte okunan veri birlikte saklanır**. Bedeli veri tekrarıdır: bir şehir adı değişince birçok belge güncellenebilir. Şema da esnektir: her belge aynı alanlara sahip olmak zorunda değildir. Ama "esnek şema" ile "şema yok" aynı şey değildir; şema yalnızca veritabanından uygulama koduna taşınır.
 
 # cbase-2 | Orta
 ## Soru
@@ -262,7 +262,7 @@ Yazmanın belleğe alındığını; disk ve kopya garantisi ayrıca istenir
 ## Doğru
 D
 ## Açıklama
-Couchbase **bellek öncelikli (memory-first)** çalışır. Yazma önce bellekteki katmana alınır ve istemciye onay oradan dönebilir. Diske yazma ile kopyaya (replica) gönderme arkada devam eder. Düşük gecikmenin kaynağı budur. Daha güçlü garanti istiyorsan **dayanıklılık seviyesi (durability level)** belirtirsin: yazma kopyanın belleğine ulaşsın, ya da diske insin. Güvenlik arttıkça gecikme de artar; bu bilinçli bir ödünleşimdir. Doğru mühendislik kararı iş kuralına bakar. Para hareketi güçlü seviyeyi hak eder, bir görüntülenme sayacı hak etmez. Mülakatta ayırt edici cümle şudur: "onay aldım" demek her zaman "veri diskte" demek değildir.
+Couchbase **bellek öncelikli (memory-first)** çalışır. Yazma önce bellekteki katmana alınır ve istemciye onay oradan dönebilir. Diske yazma ile kopyaya (replica) gönderme arkada devam eder. Düşük gecikmenin kaynağı budur. Daha güçlü garanti istiyorsan **dayanıklılık seviyesi (durability level)** belirtirsin: yazma kopyanın belleğine ulaşsın, ya da diske insin. Güvenlik arttıkça gecikme de artar; bu bilinçli bir ödünleşimdir. Doğru mühendislik kararı iş kuralına bakar. Para hareketi güçlü seviyeyi hak eder, bir görüntülenme sayacı hak etmez. Ayırt edici nokta şudur: "onay aldım" demek her zaman "veri diskte" demek değildir.
 
 # cbase-3 | Orta
 ## Soru
@@ -302,7 +302,7 @@ Oracle; ACID garantisi ve olgun optimizasyon her erişim desenine yeter
 ## Doğru
 C
 ## Açıklama
-Senaryodaki dört sinyali oku: okuma ağırlıklı yük, esnek belge, düşük gecikme ve "ayrı önbellek katmanı istemiyoruz". Bu dördü birlikte **Couchbase**'i işaret eder. Bellek öncelikli mimari düşük gecikmeyi verir, memcached mirası hızlı anahtar erişimini sağlar ve veri aynı üründe kalıcıdır. **Redis** de çok hızlıdır, ama kalıcılık orada ikincil bir özelliktir; genelde arkasında ayrı bir kalıcı depo bulunur (`155`). **Cassandra** çok yüksek yazma hacmi ve zaman serisi için tasarlanmıştır; burada yük okuma tarafındadır (`147`). **Oracle** ise çok tablolu birleştirme, katı ACID ve önceden bilinmeyen sorgular olduğunda öne çıkar (`227`). Mülakatta kritik olan cevabın sırasıdır: önce erişim desenini tarif et, sonra ürünü söyle (`141`).
+Senaryodaki dört sinyali oku: okuma ağırlıklı yük, esnek belge, düşük gecikme ve "ayrı önbellek katmanı istemiyoruz". Bu dördü birlikte **Couchbase**'i işaret eder. Bellek öncelikli mimari düşük gecikmeyi verir, memcached mirası hızlı anahtar erişimini sağlar ve veri aynı üründe kalıcıdır. **Redis** de çok hızlıdır, ama kalıcılık orada ikincil bir özelliktir; genelde arkasında ayrı bir kalıcı depo bulunur (`155`). **Cassandra** çok yüksek yazma hacmi ve zaman serisi için tasarlanmıştır; burada yük okuma tarafındadır (`147`). **Oracle** ise çok tablolu birleştirme, katı ACID ve önceden bilinmeyen sorgular olduğunda öne çıkar (`227`). Kritik olan kararın sırasıdır: önce erişim desenini tarif et, sonra ürünü söyle (`141`).
 
 # cbase-5 | İleri
 ## Soru

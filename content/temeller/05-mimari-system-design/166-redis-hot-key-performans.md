@@ -105,19 +105,21 @@ Tıkayan komutlarda ise ayrım nettir. `KEYS pattern` tüm anahtar uzayını **t
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-(1) "6 düğüm var, darboğaz neden tek düğümde?" — Anahtar bölünemez: tek yuva, tek ana düğüm.
+Sıcak anahtar ve performans konusunda en sık karıştırılan noktalar şunlardır:
 
-(2) "Sıcak anahtarı nasıl hafifletirsin?" — Yerel önbellek, kopyadan okuma ve anahtar parçalama ile. TTL'i sonsuz yapmak veya düğüm eklemek işe yaramaz.
+(1) "6 düğüm var, darboğaz neden tek düğümde?" Anahtar bölünemez: tek yuva, tek ana düğüm.
 
-(3) "Büyük anahtarı nasıl teşhis edersin?" — `--bigkeys` taraması ve `MEMORY USAGE` ile; yanında `SLOWLOG` ve `LATENCY`.
+(2) "Sıcak anahtarı nasıl hafifletirsin?" Yerel önbellek, kopyadan okuma ve anahtar parçalama ile. TTL'i sonsuz yapmak veya düğüm eklemek işe yaramaz.
 
-(4) "Üretimde `KEYS *` neden yasak?" — Tek iş parçacığını tıkar; yerine `SCAN` kullanılır.
+(3) "Büyük anahtarı nasıl teşhis edersin?" `--bigkeys` taraması ve `MEMORY USAGE` ile; yanında `SLOWLOG` ve `LATENCY`.
 
-(5) "Devasa bir Set'te `SMEMBERS` neden tehlikeli?" — O(N) tıkama ve devasa yanıt yüzünden; yerine `SSCAN` kullanılır.
+(4) "Üretimde `KEYS *` neden yasak?" Tek iş parçacığını tıkar; yerine `SCAN` kullanılır.
 
-(6) "Her istekte yeni bağlantı açmanın maliyeti nedir?" — TCP ve kimlik doğrulama maliyeti ile tükenen bağlantı bütçesi. Havuz ya da paylaşılan bağlantı gerekir.
+(5) "Devasa bir Set'te `SMEMBERS` neden tehlikeli?" O(N) tıkama ve devasa yanıt yüzünden; yerine `SSCAN` kullanılır.
+
+(6) "Her istekte yeni bağlantı açmanın maliyeti nedir?" TCP ve kimlik doğrulama maliyeti ile tükenen bağlantı bütçesi. Havuz ya da paylaşılan bağlantı gerekir.
 
 ### Tek cümlede
 
@@ -141,7 +143,7 @@ Redis Cluster aslında tek node'dan ibarettir; gerçek bir veri dağıtımı sö
 ## Doğru
 C
 ## Açıklama
-Redis Cluster **veriyi** 16384 hash slot üzerinden node'lara böler; ama **tek bir anahtar** deterministik olarak **tek bir slota**, o slot da **tek bir master node'a** düşer. Anahtar birden çok node'a **bölünemediği** için, o anahtara gelen tüm okuma/yazma yükü **tek node'da** toplanır — cluster'da kaç node olduğu fark etmez (C). Cluster yükü otomatik dengelemez (A), anahtar tüm master'lara kopyalanmaz (B) ve cluster tek node değildir (D). Bu, "node ekleyerek çözülmez" tipi bir hot key sorunudur.
+Redis Cluster **veriyi** 16384 hash slot üzerinden node'lara böler; ama **tek bir anahtar** deterministik olarak **tek bir slota**, o slot da **tek bir master node'a** düşer. Anahtar birden çok node'a **bölünemediği** için, o anahtara gelen tüm okuma/yazma yükü **tek node'da** toplanır; cluster'da kaç node olduğu fark etmez (C). Cluster yükü otomatik dengelemez (A), anahtar tüm master'lara kopyalanmaz (B) ve cluster tek node değildir (D). Bu, "node ekleyerek çözülmez" tipi bir hot key sorunudur.
 
 # rhot-2 | İleri
 ## Soru
@@ -241,4 +243,4 @@ Bağlantı açmak bedavadır; Redis'te asıl darboğaz her zaman disk giriş/ç�
 ## Doğru
 A
 ## Açıklama
-Her istekte bağlantı açıp kapatmak (**connection churn**), her seferinde **TCP el sıkışması**, varsa **`AUTH`/handshake** ve soket kurulum maliyeti ödetir; yüksek eşzamanlılıkta bu **gecikmeyi** artırır, sunucunun sınırlı bağlantı bütçesini ve dosya tanıtıcılarını tüketir. Doğru yaklaşım bağlantıyı **yeniden kullanmak**tır: klasik istemcilerde (Jedis) bir **bağlantı havuzu**, Lettuce'ta ise **paylaşılan asenkron/thread-safe bağlantı** (A). Bağlantı açmak bedelsiz değildir (B, D); yeni bağlantı açmak Redis'i paralelleştirmez de (C) — komutlar yine tek thread'de sırayla işlenir.
+Her istekte bağlantı açıp kapatmak (**connection churn**), her seferinde **TCP el sıkışması**, varsa **`AUTH`/handshake** ve soket kurulum maliyeti ödetir; yüksek eşzamanlılıkta bu **gecikmeyi** artırır, sunucunun sınırlı bağlantı bütçesini ve dosya tanıtıcılarını tüketir. Doğru yaklaşım bağlantıyı **yeniden kullanmak**tır: klasik istemcilerde (Jedis) bir **bağlantı havuzu**, Lettuce'ta ise **paylaşılan asenkron/thread-safe bağlantı** (A). Bağlantı açmak bedelsiz değildir (B, D); yeni bağlantı açmak Redis'i paralelleştirmez de (C), çünkü komutlar yine tek thread'de sırayla işlenir.

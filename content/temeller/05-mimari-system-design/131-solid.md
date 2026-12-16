@@ -1,6 +1,6 @@
 ---
 slug: solid
-baslik: "SOLID: Beş Prensip, SRP Sınırı, LSP İhlali ve DIP–DI İlişkisi"
+baslik: "SOLID: Beş Prensip, SRP Sınırı, LSP İhlali ve DIP ile DI İlişkisi"
 kademe: Orta
 sira: 131
 etiketler: 5
@@ -25,11 +25,11 @@ Bir apartman düşün: mutfaktaki musluğu değiştirmek için salonun duvarın�
 
 Beş prensip:
 
-- **SRP (Single Responsibility)** — bir sınıfın **değişmesi için tek bir nedeni** olmalı. Buradaki "neden" bir paydaş/değişim eksenidir; metot sayısı, alan sayısı ya da implemente edilen arayüz adedi değildir.
-- **OCP (Open/Closed)** — davranış **genişletmeye açık**, çalışan kod **değiştirmeye kapalı** olmalı: yeni bir tür eklerken mevcut sınıfı açıp bozmazsın.
-- **LSP (Liskov Substitution)** — alt tip, üst tipin **davranışsal beklentilerini** bozmadan onun yerine geçebilmeli.
-- **ISP (Interface Segregation)** — istemciyi **kullanmadığı** metotlara bağımlı bırakma; şişman arayüzü küçük rollere böl.
-- **DIP (Dependency Inversion)** — üst seviye politika alt seviye ayrıntıya değil, **ikisi de soyutlamaya** bağlansın; ok yönü tersine döner.
+- **SRP (Single Responsibility):** bir sınıfın **değişmesi için tek bir nedeni** olmalı. Buradaki "neden" bir paydaş/değişim eksenidir; metot sayısı, alan sayısı ya da implemente edilen arayüz adedi değildir.
+- **OCP (Open/Closed):** davranış **genişletmeye açık**, çalışan kod **değiştirmeye kapalı** olmalı: yeni bir tür eklerken mevcut sınıfı açıp bozmazsın.
+- **LSP (Liskov Substitution):** alt tip, üst tipin **davranışsal beklentilerini** bozmadan onun yerine geçebilmeli.
+- **ISP (Interface Segregation):** istemciyi **kullanmadığı** metotlara bağımlı bırakma; şişman arayüzü küçük rollere böl.
+- **DIP (Dependency Inversion):** üst seviye politika alt seviye ayrıntıya değil, **ikisi de soyutlamaya** bağlansın; ok yönü tersine döner.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DIP: üst ve alt seviye ikisi de soyutlamaya bağlanır">
@@ -89,7 +89,7 @@ Beşi tek bir cümlede toplanabilir: **birlikte değişenler bir arada dursun, a
 
 ### Nasıl çalışır?
 
-**OCP pratikte**: `if (tür == ÖĞRENCİ) ... else if (tür == EMEKLİ) ...` zinciri her yeni türde açılıp değiştirilir — yani genişlemeye kapalı, değişikliğe açıktır; tam tersi olmalıydı. Davranışı bir arayüzün arkasına alırsın:
+**OCP pratikte**: `if (tür == ÖĞRENCİ) ... else if (tür == EMEKLİ) ...` zinciri her yeni türde açılıp değiştirilir. Yani genişlemeye kapalı, değişikliğe açıktır; tam tersi olmalıydı. Davranışı bir arayüzün arkasına alırsın:
 
 ```java
 public interface IndirimStratejisi { BigDecimal uygula(BigDecimal tutar); }
@@ -105,13 +105,13 @@ public final class OgrenciIndirimi implements IndirimStratejisi { /* ... */ }
     </marker>
   </defs>
   <text x="320" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">OCP: yeni tür = yeni sınıf, çalışan kod dokunulmaz</text>
-  <text x="160" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">İhlal — if/else zinciri</text>
+  <text x="160" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">İhlal: if/else zinciri</text>
   <rect x="34" y="58" width="252" height="104" rx="10" fill="#EAF1F7" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="52" y="84" text-anchor="start" font-size="11" fill="#5D7789" font-family="system-ui">if tür==ogrenci ...</text>
   <text x="52" y="106" text-anchor="start" font-size="11" fill="#5D7789" font-family="system-ui">else if tür==emekli ...</text>
   <text x="52" y="128" text-anchor="start" font-size="11" fill="#8A2E2E" font-family="system-ui">else if tür==YENI ...  (ekle)</text>
   <text x="160" y="152" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">her türde bu bloğu değiştir</text>
-  <text x="482" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Çözüm — strateji arayüzü</text>
+  <text x="482" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Çözüm: strateji arayüzü</text>
   <rect x="356" y="58" width="250" height="36" rx="9" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="481" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#B26B00" font-family="system-ui">«arayüz» IndirimStratejisi</text>
   <rect x="356" y="110" width="120" height="32" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
@@ -126,11 +126,11 @@ public final class OgrenciIndirimi implements IndirimStratejisi { /* ... */ }
 
 **DIP pratikte**: `SiparisServisi` içinde `new StripeIstemcisi()` yazarsan üst seviye politika, alt seviye ayrıntıya bağlanmış olur. Bunun yerine `OdemeGecidi` arayüzü tanımlanır, `StripeAdaptoru` onu implemente eder. Kritik incelik **arayüzün kime ait olduğudur**. Soyutlama, onu **kullanan** üst seviye katmana aittir; ayrıntı ona uyar. Arayüzü adaptörün paketine koyarsan politika yine ayrıntının paketine bağlanır. O zaman tersine çevirme (inversion) iptal olur.
 
-**DIP ile DI aynı şey değildir.** DIP bir **prensiptir**: bağımlılığı somut sınıftan soyutlamaya çevir. DI (Dependency Injection), yani **bağımlılığın dışarıdan verilmesi**, o prensibi hayata geçiren bir **tekniktir**. Bağımlılığı sınıfın içinde `new` ile üretmek yerine **yapıcı metottan (constructor)** dışarıdan alırsın. DI kullanmak tek başına DIP garantisi vermez: yapıcı metottan **somut** bir sınıf enjekte edersen bağımlılık hâlâ ayrıntıya bakar. Tersi de mümkündür — DI olmadan, bir fabrika üzerinden de DIP'e uyulabilir.
+**DIP ile DI aynı şey değildir.** DIP bir **prensiptir**: bağımlılığı somut sınıftan soyutlamaya çevir. DI (Dependency Injection), yani **bağımlılığın dışarıdan verilmesi**, o prensibi hayata geçiren bir **tekniktir**. Bağımlılığı sınıfın içinde `new` ile üretmek yerine **yapıcı metottan (constructor)** dışarıdan alırsın. DI kullanmak tek başına DIP garantisi vermez: yapıcı metottan **somut** bir sınıf enjekte edersen bağımlılık hâlâ ayrıntıya bakar. Tersi de mümkündür: DI olmadan, bir fabrika üzerinden de DIP'e uyulabilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **SRP'nin tanımı.** "Sınıf tek iş yapsın" yüzeysel cevaptır; doğrusu "tek **değişme nedeni**". Bir `Rapor` sınıfı hem hesabı hem PDF biçimini içeriyorsa, muhasebe ve tasarım ekipleri onu **farklı nedenlerle** değiştirir — iki eksen ayrılmalıdır. SRP bir **birleşiklik (cohesion)** ölçüsüdür.
+- **SRP'nin tanımı.** En sık karıştırılan nokta: "Sınıf tek iş yapsın" yüzeysel bir tanımdır; doğrusu "tek **değişme nedeni**". Bir `Rapor` sınıfı hem hesabı hem PDF biçimini içeriyorsa, muhasebe ve tasarım ekipleri onu **farklı nedenlerle** değiştirir, bu yüzden iki eksen ayrılmalıdır. SRP bir **uyum (cohesion)** ölçüsüdür.
 - **LSP ihlali örneği.** Klasik örnek `Kare extends Dikdortgen`'dir. `Dikdortgen`'in davranışsal sözleşmesi, iki kenarın **bağımsız** değişebilmesidir. `Kare` ise bir kenarı değiştirince diğerini de eşitler ve bu beklentiyi bozar (alan 20 yerine 16 çıkar). Kalıtım "is-a" (bir türüdür) sözcüğüne değil, **davranışsal olarak yerine geçebilmeye** dayanmalı. Alt tipte istisna atmak veya sözleşmeyi daraltmak da LSP ihlalidir.
 - **ISP kokusu.** Şişman bir `Calisan` arayüzü `RobotCalisan`'a `yemekYe()` implemente ettirir; boş gövde ya da `UnsupportedOperationException` çıkar. Bu aynı zamanda LSP kokusu üretir ama **kök neden arayüzün fazla yüklenmiş olmasıdır**; çözüm rol arayüzlerine bölmektir (`Calisabilir`, `Beslenebilir`, `Ucretlendirilebilir`).
 - **Ölçü sorusu.** SOLID bir din değil, **koku tespit aracıdır**. Her sınıfa beş prensibi zorla dayatmak aşırı mühendisliğe (over-engineering) götürür. Prensipleri **değişimin gerçekten acıttığı** yerlerde uygula.
@@ -157,7 +157,7 @@ Bir sınıf yalnız tek bir arayüzü implemente etmeli, çoklu arayüzden kaç�
 ## Doğru
 C
 ## Açıklama
-Robert Martin'in tanımıyla SRP, "bir modülün **değişmesi için tek bir nedeni** olmalıdır" der; buradaki "neden" bir **paydaş grubu / değişim eksenidir**. Örneğin bir `Rapor` sınıfı hem veriyi hesaplıyor hem de PDF'e biçimliyorsa, muhasebe (hesap kuralı) ve tasarım (biçim) ekipleri onu **farklı nedenlerle** değiştirir; bu iki eksen ayrılmalıdır. Metot sayısı (A), alan sayısı (B) veya implemente edilen arayüz sayısı (D) sorumlulukla doğrudan ilgili değildir — bunlar ölçülmesi kolay ama yanlış ölçütlerdir. SRP bir **birleşiklik (cohesion)** ölçüsüdür: birlikte değişenler bir arada dursun. Pratik test: "bu sınıfı değiştirmemi kim isteyebilir?" sorusuna birden fazla ekip adı veriyorsan sınıf bölünmelidir.
+Robert Martin'in tanımıyla SRP, "bir modülün **değişmesi için tek bir nedeni** olmalıdır" der; buradaki "neden" bir **paydaş grubu / değişim eksenidir**. Örneğin bir `Rapor` sınıfı hem veriyi hesaplıyor hem de PDF'e biçimliyorsa, muhasebe (hesap kuralı) ve tasarım (biçim) ekipleri onu **farklı nedenlerle** değiştirir; bu iki eksen ayrılmalıdır. Metot sayısı (A), alan sayısı (B) veya implemente edilen arayüz sayısı (D) sorumlulukla doğrudan ilgili değildir. Bunlar ölçülmesi kolay ama yanlış ölçütlerdir. SRP bir **uyum (cohesion)** ölçüsüdür: birlikte değişenler bir arada dursun. Pratik test: "bu sınıfı değiştirmemi kim isteyebilir?" sorusuna birden fazla ekip adı veriyorsan sınıf bölünmelidir.
 
 # solid-2 | Temel
 ## Soru
@@ -197,7 +197,7 @@ Hiçbir prensibi ihlal etmez; if/else zinciri en hızlı ve en okunur çözümd�
 ## Doğru
 B
 ## Açıklama
-Her yeni indirim türünde mevcut `if/else` bloğunu **açıp değiştirmek** OCP'yi (Open/Closed) ihlal eder: kod genişlemeye kapalı, değişikliğe açık hâldedir — oysa tersi olmalı. Doğru çözüm davranışı bir **soyutlamanın arkasına** almaktır:
+Her yeni indirim türünde mevcut `if/else` bloğunu **açıp değiştirmek** OCP'yi (Open/Closed) ihlal eder: kod genişlemeye kapalı, değişikliğe açık hâldedir; oysa tersi olmalı. Doğru çözüm davranışı bir **soyutlamanın arkasına** almaktır:
 
 ```java
 public interface IndirimStratejisi {
@@ -207,7 +207,7 @@ public interface IndirimStratejisi {
 public final class OgrenciIndirimi implements IndirimStratejisi { /* ... */ }
 ```
 
-Böylece yeni bir türü **yeni bir sınıf ekleyerek** (genişleme) getirir, çalışan sınıfları hiç değiştirmezsin. Bu, OCP'nin polimorfizmle klasik uygulamasıdır; seçim çalışma zamanında bir `Map<Tür, IndirimStratejisi>` ya da Spring'in enjekte ettiği bir liste ile yapılabilir. Alt sınıfta istisna atmak (A) LSP'yi de kırar; kuralları tek sınıfta yığmak (C) SRP'yi bozar; "en hızlı çözüm" savunması (D) ise yanlış ekseni tartışır — buradaki maliyet çalışma hızı değil, **her değişiklikte çalışan koda dokunma riskidir**.
+Böylece yeni bir türü **yeni bir sınıf ekleyerek** (genişleme) getirir, çalışan sınıfları hiç değiştirmezsin. Bu, OCP'nin polimorfizmle klasik uygulamasıdır; seçim çalışma zamanında bir `Map<Tür, IndirimStratejisi>` ya da Spring'in enjekte ettiği bir liste ile yapılabilir. Alt sınıfta istisna atmak (A) LSP'yi de kırar; kuralları tek sınıfta yığmak (C) SRP'yi bozar; "en hızlı çözüm" savunması (D) ise yanlış ekseni tartışır, çünkü buradaki maliyet çalışma hızı değil, **her değişiklikte çalışan koda dokunma riskidir**.
 
 # solid-4 | Orta
 ## Soru
@@ -232,7 +232,7 @@ LSP; Kare, üst tipin "kenarlar bağımsız değişir" beklentisini bozuyor
 ## Doğru
 D
 ## Açıklama
-Bu, LSP'nin (Liskov Substitution) klasik "Kare–Dikdörtgen" karşı örneğidir. `Dikdortgen`'in **davranışsal sözleşmesi** genişlik ve yüksekliğin **bağımsız** değiştirilebilmesidir. `Kare` bir kenarı değiştirince diğerini de zorla eşitleyerek bu beklentiyi bozar; dolayısıyla `Dikdortgen` bekleyen bir kod `Kare` aldığında **sürpriz sonuç** üretir (16 ≠ 20). Alt tip, üst tipin yerine **güvenle geçemiyorsa** LSP ihlal edilmiştir. Ders: kalıtım "is-a" (bir tür) sözcüğüne değil, **davranışsal ikame edilebilirliğe** dayanmalı. Matematikte kare bir dikdörtgendir ama **davranışsal olarak** bu kalıtım hiyerarşisi yanlıştır; iki tipi ayırmak ya da nesneyi değişmez (immutable) yapmak sorunu çözer. Burada genişleme (A), arayüz şişkinliği (B) veya sorumluluk çokluğu (C) yoktur; ihlal edilen tek şey **davranışsal sözleşmedir**.
+Bu, LSP'nin (Liskov Substitution) klasik "Kare/Dikdörtgen" karşı örneğidir. `Dikdortgen`'in **davranışsal sözleşmesi** genişlik ve yüksekliğin **bağımsız** değiştirilebilmesidir. `Kare` bir kenarı değiştirince diğerini de zorla eşitleyerek bu beklentiyi bozar; dolayısıyla `Dikdortgen` bekleyen bir kod `Kare` aldığında **sürpriz sonuç** üretir (16 ≠ 20). Alt tip, üst tipin yerine **güvenle geçemiyorsa** LSP ihlal edilmiştir. Ders: kalıtım "is-a" (bir tür) sözcüğüne değil, **davranışsal ikame edilebilirliğe** dayanmalı. Matematikte kare bir dikdörtgendir ama **davranışsal olarak** bu kalıtım hiyerarşisi yanlıştır; iki tipi ayırmak ya da nesneyi değişmez (immutable) yapmak sorunu çözer. Burada genişleme (A), arayüz şişkinliği (B) veya sorumluluk çokluğu (C) yoktur; ihlal edilen tek şey **davranışsal sözleşmedir**.
 
 # solid-5 | İleri
 ## Soru
@@ -252,7 +252,7 @@ OCP'yi ihlal eder; çözüm eksik davranışları arayüze yeni metotlar ekleyer
 ## Doğru
 A
 ## Açıklama
-`RobotCalisan`'ı `yemekYe()` metoduna **bağımlı** bırakan şişman arayüz ISP'yi (Interface Segregation) ihlal eder: istemci **kullanmadığı** bir davranışı implemente etmek (genelde boş gövde ya da `UnsupportedOperationException`) zorunda kalır. Bu boş/istisna atan implementasyonlar aynı zamanda bir LSP kokusu üretir (C'nin kısmen doğru gördüğü yer budur) ama **kök neden** arayüzün fazla iş yüklenmiş olmasıdır ve C'nin önerdiği çözüm — sessizce hiçbir şey yapmamak — sorunu gizler, çözmez. Doğru çözüm arayüzü **kullanıma göre küçük rollere** ayırmaktır:
+`RobotCalisan`'ı `yemekYe()` metoduna **bağımlı** bırakan şişman arayüz ISP'yi (Interface Segregation) ihlal eder: istemci **kullanmadığı** bir davranışı implemente etmek (genelde boş gövde ya da `UnsupportedOperationException`) zorunda kalır. Bu boş/istisna atan implementasyonlar aynı zamanda bir LSP kokusu üretir (C'nin kısmen doğru gördüğü yer budur) ama **kök neden** arayüzün fazla iş yüklenmiş olmasıdır ve C'nin önerdiği çözüm (sessizce hiçbir şey yapmamak) sorunu gizler, çözmez. Doğru çözüm arayüzü **kullanıma göre küçük rollere** ayırmaktır:
 
 ```java
 interface Calisabilir { void calis(); }
@@ -280,4 +280,4 @@ Hiçbir yere; arayüz yerine somut sınıfı doğrudan enjekte etmek daha sade b
 ## Doğru
 C
 ## Açıklama
-DIP'in en sık atlanan inceliği **arayüzün mülkiyetidir** (ownership). Bağımlılığı gerçekten tersine çevirmek için soyutlama, onu **kullanan** üst seviye politikaya ait olmalıdır; implementasyon (ayrıntı) bu soyutlamaya **uyar**. Yani `OdemeGecidi` arayüzü `SiparisServisi`'nin katmanında/paketinde tanımlanır, `StripeAdaptoru` onu **dışarıdan implemente eder**. Böylece derleme-zamanı bağımlılık oku ayrıntıdan (Stripe) soyutlamaya (arayüz) doğru akar — "inversion" tam da budur. Arayüzü adaptörün yanına koymak (A) politikanın yine ayrıntı paketine bağlanmasına yol açar ve tersine çevirmeyi **iptal eder**; nötr bir `utils` paketi (B) sahipliği belirsizleştirir ve genelde çöp kutusuna dönüşür; somut sınıfı enjekte etmek (D) ise DI yapıp DIP'i atlamanın klasik örneğidir. Bu mülkiyet kuralı, hexagonal (port-adapter) mimarinin de temelidir: **port'lar (arayüzler) çekirdeğe aittir.**
+DIP'in en sık atlanan inceliği **arayüzün mülkiyetidir** (ownership). Bağımlılığı gerçekten tersine çevirmek için soyutlama, onu **kullanan** üst seviye politikaya ait olmalıdır; implementasyon (ayrıntı) bu soyutlamaya **uyar**. Yani `OdemeGecidi` arayüzü `SiparisServisi`'nin katmanında/paketinde tanımlanır, `StripeAdaptoru` onu **dışarıdan implemente eder**. Böylece derleme-zamanı bağımlılık oku ayrıntıdan (Stripe) soyutlamaya (arayüz) doğru akar. "Tersine çevirme" (inversion) tam da budur. Arayüzü adaptörün yanına koymak (A) politikanın yine ayrıntı paketine bağlanmasına yol açar ve tersine çevirmeyi **iptal eder**; nötr bir `utils` paketi (B) sahipliği belirsizleştirir ve genelde çöp kutusuna dönüşür; somut sınıfı enjekte etmek (D) ise DI yapıp DIP'i atlamanın klasik örneğidir. Bu mülkiyet kuralı, hexagonal (port-adapter) mimarinin de temelidir: **port'lar (arayüzler) çekirdeğe aittir.**

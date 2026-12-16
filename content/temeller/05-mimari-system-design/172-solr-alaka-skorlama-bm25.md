@@ -12,22 +12,22 @@ etiketler: 11
 
 Bir kütüphaneye girip görevliye "kredi kartı borcu" dediğini düşün. Görevli sana raftaki bütün kitapları değil, birkaç kitabı **sırayla** uzatır: önce en çok işine yarayacağını düşündüğünü. Arama motoru da tam olarak bunu yapar.
 
-Zor kısım "hangi kayıtlar eşleşiyor" değildir; gerçek sistemlerde zaten binlerce kayıt eşleşir. Zor kısım **sıralamadır**: hangisi en üste çıkacak? Bu işi yapan mekanizmaya **alaka skorlaması (relevance scoring)** denir. Bu konunun tek sorusu şudur: "Neden bu sonuç en üstte?" — ve cevabı tahmin değil, hesaplanabilir bir sayıdır.
+Zor kısım "hangi kayıtlar eşleşiyor" değildir; gerçek sistemlerde zaten binlerce kayıt eşleşir. Zor kısım **sıralamadır**: hangisi en üste çıkacak? Bu işi yapan mekanizmaya **alaka skorlaması (relevance scoring)** denir. Bu konunun tek sorusu şudur: "Neden bu sonuç en üstte?" Cevabı tahmin değil, hesaplanabilir bir sayıdır.
 
 ### Temel kavramlar
 
-- **Belge** (document): aramaya konu olan tek kayıt — bir haber yazısı, bir ürün, bir CV.
+- **Belge** (document): aramaya konu olan tek kayıt: bir haber yazısı, bir ürün, bir CV.
 - **Terim** (term): metnin bölündüğü en küçük arama birimi. "kırmızı koltuk" metni "kırmızı" ve "koltuk" terimlerine ayrılır.
 - **İndeks** (index): kitabın arkasındaki dizin gibidir. Her terimin karşısında, o terimin geçtiği belgelerin listesi durur; motor belgeleri tek tek okumaz, dizine bakar.
 - **Sorgu** (query): kullanıcının arama kutusuna yazdığı şey.
 - **Alaka** (relevance): belgenin kullanıcının derdine gerçekten cevap verip vermediği. Bu bir insan yargısıdır; makine onu doğrudan bilemez, yalnızca **tahmin eder**.
 - **Skor** (score): makinenin bu tahmini çevirdiği sayı. Sonuçlar skora göre büyükten küçüğe dizilir. Yani skor, alakanın ölçülebilir vekilidir.
 
-Skorun iki klasik hammaddesi vardır. **TF (term frequency — terim sıklığı)**: terim o belgede kaç kez geçiyor? Çok geçiyorsa belge muhtemelen o konuyla ilgilidir. **IDF (inverse document frequency — ters belge sıklığı)**: terim **koleksiyonun genelinde** ne kadar nadir? "ve" hemen her belgede geçer, hiçbir şeyi ayırt etmez; IDF'i düşüktür. "Kuantum" yalnız birkaç belgede geçer; IDF'i yüksektir. Dikkat: IDF belge içindeki tekrara bakmaz (o TF'nin işi), belgenin uzunluğuna veya tarihine ise hiç bakmaz.
+Skorun iki klasik hammaddesi vardır. **TF (term frequency: terim sıklığı)**: terim o belgede kaç kez geçiyor? Çok geçiyorsa belge muhtemelen o konuyla ilgilidir. **IDF (inverse document frequency: ters belge sıklığı)**: terim **koleksiyonun genelinde** ne kadar nadir? "ve" hemen her belgede geçer, hiçbir şeyi ayırt etmez; IDF'i düşüktür. "Kuantum" yalnız birkaç belgede geçer; IDF'i yüksektir. Dikkat: IDF belge içindeki tekrara bakmaz (o TF'nin işi), belgenin uzunluğuna veya tarihine ise hiç bakmaz.
 
 ### Nasıl çalışır?
 
-Klasik **TF-IDF** modeli TF ile IDF'i çarpar. Sorunu şudur: TF'nin katkısı **doğrusaldır**. Terimi 100 kez tekrarlayan sayfa, 1 kez geçen sayfadan 100 kata yakın puan alır — "terim tıkıştırma" (keyword stuffing) bu modeli sömürür.
+Klasik **TF-IDF** modeli TF ile IDF'i çarpar. Sorunu şudur: TF'nin katkısı **doğrusaldır**. Terimi 100 kez tekrarlayan sayfa, 1 kez geçen sayfadan 100 kata yakın puan alır. "Terim tıkıştırma" (keyword stuffing) bu modeli sömürür.
 
 **BM25**, Lucene ve Solr 6+ sürümlerinin **varsayılan** skorlamasıdır ve TF-IDF'i iki noktada düzeltir:
 
@@ -107,14 +107,14 @@ Nihai skor tek bir sayı gibi görünür; ama katmanlıdır. Altta BM25 alakası
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "BM25 ile TF-IDF farkı nedir?" — İki maddeyi say: TF doygunluğu (`k1`) ve belge uzunluğu normalizasyonu (`b`). "IDF'i kaldırır" demek klasik tuzaktır; BM25 IDF'i korur, yalnız TF davranışını değiştirir.
-- "IDF tam olarak neyi ölçer?" — Koleksiyon genelinde **nadirliği** ölçer. Belge içi tekrar TF'nin işidir; uzunluk `b`'nin işidir; tazelik ise öne çıkarmanın işidir. Hepsini IDF'e yıkmak en sık yapılan hatadır.
-- "`k1` ile `b` ne yapar?" — Sürekli karıştırılırlar: `k1` doyum eğrisinin dikliği, `b` uzunluk normalizasyonunun gücüdür. Ne biri ne öteki IDF'i ölçekler ya da önbellekle ilgilidir.
-- "Bu belge neden 3. sırada?" — Cevap tek satırdır: `debugQuery=true` → explain ağacı. "Loglara bakarım" demek pratikte eleyici bir cevaptır.
-- "Yeni içerik öne çıksın ama alaka bozulmasın" — Fonksiyon boost (`bf`/`boost`, `recip(ms(NOW,tarih),...)`). Sorunu `sort` ile çözmeye kalkmak alakayı tümden yok eder.
-- "Eşanlam sorununu nasıl çözersin?" — `synonyms.txt` ve stemming yardımcıdır ama ölçeklenmez; ölçekli cevap hibrit BM25 + kNN ve RRF, gerekirse üstüne LTR'dir.
+- **BM25 ile TF-IDF farkı nedir?** İki madde: TF doygunluğu (`k1`) ve belge uzunluğu normalizasyonu (`b`). "IDF'i kaldırır" demek klasik tuzaktır; BM25 IDF'i korur, yalnız TF davranışını değiştirir.
+- **IDF tam olarak neyi ölçer?** Koleksiyon genelinde **nadirliği** ölçer. Belge içi tekrar TF'nin işidir; uzunluk `b`'nin işidir; tazelik ise öne çıkarmanın işidir. Hepsini IDF'e yıkmak en sık yapılan hatadır.
+- **`k1` ile `b` ne yapar?** Sürekli karıştırılırlar: `k1` doyum eğrisinin dikliği, `b` uzunluk normalizasyonunun gücüdür. Ne biri ne öteki IDF'i ölçekler ya da önbellekle ilgilidir.
+- **Bu belge neden 3. sırada?** Cevap tek satırdır: `debugQuery=true` → explain ağacı. Loglara bakmak skoru açıklamaz; ayırt edici araç explain ağacıdır.
+- **Yeni içerik öne çıksın ama alaka bozulmasın.** Çözüm fonksiyon boost'tur (`bf`/`boost`, `recip(ms(NOW,tarih),...)`). Sorunu `sort` ile çözmeye kalkmak alakayı tümden yok eder.
+- **Eşanlam sorunu nasıl çözülür?** `synonyms.txt` ve stemming yardımcıdır ama ölçeklenmez; ölçekli cevap hibrit BM25 + kNN ve RRF, gerekirse üstüne LTR'dir.
 
 ### Tek cümlede
 
@@ -138,7 +138,7 @@ Terim sıklığının katkısını doyum eğrisiyle sınırlar (`k1`) ve belge u
 ## Doğru
 D
 ## Açıklama
-Klasik **TF-IDF**'te terim sıklığının katkısı **doğrusaldır**: bir terimi 100 kez tekrarlamak skoru orantılı şişirir; bu, sayfaya terim tıkıştıran (keyword stuffing) içeriği haksızca öne çıkarır. **BM25** bunu bir **doyum eğrisiyle** (saturation) düzeltir: ilk birkaç tekrar değerlidir, sonraki tekrarların katkısı hızla azalır — eğrinin dikliğini **`k1`** ayarlar. Ayrıca BM25 belge uzunluğunu **`b`** parametresiyle normalize eder (tipik ~0.75): uzun belgede terimin sık geçmesi doğaldır, BM25 kısa-öz belgeleri cezalandırmaz. Böylece hem stuffing sömürüsü hem uzun belge yanlılığı kırılır. BM25 IDF'i **korur**, kaldırmaz (A yanlış). Büyük/küçük harf ve ek işleme skorlama modelinin değil, analiz zincirinin konusudur (B). Terimin belge içindeki **konumu** BM25 formülünde yer almaz; konum yalnız öbek (phrase) sorgularında kullanılır (C). Bu iki iyileştirme sayesinde BM25, Solr 6+ ve modern Lucene'de **varsayılan** skorlamadır.
+Klasik **TF-IDF**'te terim sıklığının katkısı **doğrusaldır**: bir terimi 100 kez tekrarlamak skoru orantılı şişirir; bu, sayfaya terim tıkıştıran (keyword stuffing) içeriği haksızca öne çıkarır. **BM25** bunu bir **doyum eğrisiyle** (saturation) düzeltir: ilk birkaç tekrar değerlidir, sonraki tekrarların katkısı hızla azalır. Eğrinin dikliğini **`k1`** ayarlar. Ayrıca BM25 belge uzunluğunu **`b`** parametresiyle normalize eder (tipik ~0.75): uzun belgede terimin sık geçmesi doğaldır, BM25 kısa-öz belgeleri cezalandırmaz. Böylece hem stuffing sömürüsü hem uzun belge yanlılığı kırılır. BM25 IDF'i **korur**, kaldırmaz (A yanlış). Büyük/küçük harf ve ek işleme skorlama modelinin değil, analiz zincirinin konusudur (B). Terimin belge içindeki **konumu** BM25 formülünde yer almaz; konum yalnız öbek (phrase) sorgularında kullanılır (C). Bu iki iyileştirme sayesinde BM25, Solr 6+ ve modern Lucene'de **varsayılan** skorlamadır.
 
 # bm25-2 | Orta
 ## Soru
@@ -158,7 +158,7 @@ Uzun belgeleri; daha fazla terim barındırdıkları için sorguyu karşılama o
 ## Doğru
 A
 ## Açıklama
-**IDF** (ters belge sıklığı), bir terimin **tüm koleksiyondaki nadirliğini** ölçer: her belgede geçen "ve", "bir" gibi terimler düşük IDF (düşük ayırt edicilik) alırken, yalnız birkaç belgede geçen "kuantum" gibi terimler yüksek IDF alır. Mantık şudur: nadir terim, bir belgeyi diğerlerinden **ayırt etmede** daha bilgilendiricidir, dolayısıyla eşleşmesi daha değerlidir. IDF belge-içi tekrara bakmaz — o **TF**'nin işidir (B). Belge uzunluğu da IDF'in konusu değildir; onu BM25'te ayrı bir parametre, **`b`**, normalize eder (C). Belgenin tarihi/tazeliği ise skora ancak bir **fonksiyon boost** ile katılır, IDF formülünde tarih diye bir terim yoktur (D). TF (belgede ne kadar sık) ile IDF (koleksiyonda ne kadar nadir) birlikte çarpılarak temel alaka sinyalini üretir.
+**IDF** (ters belge sıklığı), bir terimin **tüm koleksiyondaki nadirliğini** ölçer: her belgede geçen "ve", "bir" gibi terimler düşük IDF (düşük ayırt edicilik) alırken, yalnız birkaç belgede geçen "kuantum" gibi terimler yüksek IDF alır. Mantık şudur: nadir terim, bir belgeyi diğerlerinden **ayırt etmede** daha bilgilendiricidir, dolayısıyla eşleşmesi daha değerlidir. IDF belge-içi tekrara bakmaz; o **TF**'nin işidir (B). Belge uzunluğu da IDF'in konusu değildir; onu BM25'te ayrı bir parametre, **`b`**, normalize eder (C). Belgenin tarihi/tazeliği ise skora ancak bir **fonksiyon boost** ile katılır, IDF formülünde tarih diye bir terim yoktur (D). TF (belgede ne kadar sık) ile IDF (koleksiyonda ne kadar nadir) birlikte çarpılarak temel alaka sinyalini üretir.
 
 # bm25-3 | İleri
 ## Soru
@@ -178,7 +178,7 @@ Koleksiyonu yeniden indekslemek; skor belgeye indeksleme anında yazıldığı i
 ## Doğru
 C
 ## Açıklama
-**`debugQuery=true`** parametresi, sonuçtaki her belge için skorun **explain** ağacını döndürür: hangi terimin TF katkısı, IDF katkısı, alan/sorgu boost'u ne kadardı, uzunluk normalizasyonu skoru nasıl etkiledi — skorun tüm matematiği adım adım açılır. Bu, "neden A belgesi B'den yukarıda?" sorusunun **tek güvenilir cevabıdır**. Genel DEBUG log (A) sorgu akışını gösterir, belge başına skor bileşenlerini dökmez. Skor **indekste saklanmaz**, sorgu anında hesaplanır; bu yüzden yeniden indeksleme (B) skoru açıklamaz. `filterCache` (D) filtre sonuçlarının bit kümelerini tutar, skor tutmaz — temizlemek teşhis üretmez. eDisMax ile birlikte `debugQuery`, hangi alanın eşleştiğini ve boost'ların skora nasıl bindiğini de gösterir.
+**`debugQuery=true`** parametresi, sonuçtaki her belge için skorun **explain** ağacını döndürür: hangi terimin TF katkısı, IDF katkısı, alan/sorgu boost'u ne kadardı, uzunluk normalizasyonu skoru nasıl etkiledi. Skorun tüm matematiği adım adım açılır. Bu, "neden A belgesi B'den yukarıda?" sorusunun **tek güvenilir cevabıdır**. Genel DEBUG log (A) sorgu akışını gösterir, belge başına skor bileşenlerini dökmez. Skor **indekste saklanmaz**, sorgu anında hesaplanır; bu yüzden yeniden indeksleme (B) skoru açıklamaz. `filterCache` (D) filtre sonuçlarının bit kümelerini tutar, skor tutmaz; temizlemek teşhis üretmez. eDisMax ile birlikte `debugQuery`, hangi alanın eşleştiğini ve boost'ların skora nasıl bindiğini de gösterir.
 
 # bm25-4 | İleri
 ## Soru
@@ -198,7 +198,7 @@ Skorlama modelini TF-IDF'ten BM25'e çevirmek; BM25 belge tazeliğini normalizas
 ## Doğru
 B
 ## Açıklama
-Amaç iki sinyali **birleştirmektir**: metin **alakası** (BM25 skoru) ve **yenilik**. Doğru araç **fonksiyon sorgusu boost**'udur — eDisMax'te `boost` ya da `bf` ile bir fonksiyon skoru katılır, ör. `recip(ms(NOW,tarih), 3.16e-11, 1, 1)` yeni belgeye daha yüksek çarpan verir. Böylece alaka skoru **korunur**, yenilik onun üzerine ek ağırlık bindirir; alakasız ama yeni belge yine de yukarı fırlamaz. `sort=tarih desc` (A) skoru sıralamadan tamamen çıkarır ve "eşleşmeyi de koru" gereksinimini karşılamaz. Eski belgeleri silmek (C) bir sıralama çözümü değil, geri alınamaz veri kaybıdır. Skorlama modelini değiştirmek (D) de işe yaramaz: BM25 formülü TF, IDF ve belge uzunluğundan oluşur, içinde tarih/tazelik bileşeni yoktur. Fonksiyon boost, "alaka + iş sinyali" (popülerlik, stok, marj) harmanlamanın standart yoludur.
+Amaç iki sinyali **birleştirmektir**: metin **alakası** (BM25 skoru) ve **yenilik**. Doğru araç **fonksiyon sorgusu boost**'udur: eDisMax'te `boost` ya da `bf` ile bir fonksiyon skoru katılır, ör. `recip(ms(NOW,tarih), 3.16e-11, 1, 1)` yeni belgeye daha yüksek çarpan verir. Böylece alaka skoru **korunur**, yenilik onun üzerine ek ağırlık bindirir; alakasız ama yeni belge yine de yukarı fırlamaz. `sort=tarih desc` (A) skoru sıralamadan tamamen çıkarır ve "eşleşmeyi de koru" gereksinimini karşılamaz. Eski belgeleri silmek (C) bir sıralama çözümü değil, geri alınamaz veri kaybıdır. Skorlama modelini değiştirmek (D) de işe yaramaz: BM25 formülü TF, IDF ve belge uzunluğundan oluşur, içinde tarih/tazelik bileşeni yoktur. Fonksiyon boost, "alaka + iş sinyali" (popülerlik, stok, marj) harmanlamanın standart yoludur.
 
 # bm25-5 | Uzman
 ## Soru
@@ -218,7 +218,7 @@ Hibrit arama: BM25 ile dense retrieval/kNN sonuçlarını RRF ile birleştirmek 
 ## Doğru
 D
 ## Açıklama
-BM25 **sözcük eşleşmesine** dayanır: "otomobil" ile "araba" farklı token'lardır, eşleşmezler. **Dense retrieval** bunu çözer: metin bir **embedding vektörüne** çevrilir ve **kNN** (en yakın komşu) araması anlamca yakın belgeleri bulur — "otomobil" ve "araba" vektör uzayında yakındır. Elle eşanlam sözlüğü (A) işe yarar ama bakımı ölçeklenmez; her yeni ürün, argo ya da yazım varyantı için satır eklemek gerekir. Yalnız kNN'e geçmek (B) de risklidir: kesin sözcük, ürün kodu, ID, nadir özel ad eşleşmelerini kaçırır. Stemming'i agresifleştirmek (C) yalnız **aynı kökün** çekimlerini birleştirir ("arabalar" → "araba"); "otomobil" ile "araba" farklı köklerdir, ayrıca aşırı kök bulma alakasız sözcükleri de çakıştırıp hassasiyeti düşürür. Bu yüzden 2026 üretim standardı **hibrit**: BM25 ve kNN sonuç listelerini **RRF** (Reciprocal Rank Fusion) ile birleştirmek. Solr 9 `DenseVectorField` ve kNN sorgusunu yerel destekler; üstüne isteğe bağlı **LTR** yeniden sıralama en güçlü kombinasyondur.
+BM25 **sözcük eşleşmesine** dayanır: "otomobil" ile "araba" farklı token'lardır, eşleşmezler. **Dense retrieval** bunu çözer: metin bir **embedding vektörüne** çevrilir ve **kNN** (en yakın komşu) araması anlamca yakın belgeleri bulur; "otomobil" ve "araba" vektör uzayında yakındır. Elle eşanlam sözlüğü (A) işe yarar ama bakımı ölçeklenmez; her yeni ürün, argo ya da yazım varyantı için satır eklemek gerekir. Yalnız kNN'e geçmek (B) de risklidir: kesin sözcük, ürün kodu, ID, nadir özel ad eşleşmelerini kaçırır. Stemming'i agresifleştirmek (C) yalnız **aynı kökün** çekimlerini birleştirir ("arabalar" → "araba"); "otomobil" ile "araba" farklı köklerdir, ayrıca aşırı kök bulma alakasız sözcükleri de çakıştırıp hassasiyeti düşürür. Bu yüzden 2026 üretim standardı **hibrit**: BM25 ve kNN sonuç listelerini **RRF** (Reciprocal Rank Fusion) ile birleştirmek. Solr 9 `DenseVectorField` ve kNN sorgusunu yerel destekler; üstüne isteğe bağlı **LTR** yeniden sıralama en güçlü kombinasyondur.
 
 # bm25-6 | İleri
 ## Soru
@@ -238,4 +238,4 @@ Sorgu başına taranacak belge tamponunun boyutunu; büyütmek skoru kararlı am
 ## Doğru
 A
 ## Açıklama
-BM25'in iki ayar parametresi vardır: **`k1`** ve **`b`**. **`b`**, **belge uzunluğu normalizasyonunun gücünü** kontrol eder (0 ile 1 arası): `b=1` uzunluğu tam olarak hesaba katar, yani uzun belgelerdeki yüksek TF'yi güçlü şekilde kırpar; `b=0` uzunluğu tamamen yok sayar; tipik varsayılan ~0.75'tir. **`k1`** ise bambaşka bir işi yapar — TF **doyum eğrisinin dikliğini**, yani terim tekrarının ne kadar hızlı doyacağını ayarlar; B şıkkı tam olarak `k1`'i tarif eder. `b` IDF'i ölçeklemez (C); BM25'te IDF için ayrı bir ağırlık katsayısı zaten yoktur, IDF terimin koleksiyondaki nadirliğinden doğrudan hesaplanır. `b` bir performans/kapasite ayarı da değildir: tampon veya önbellek boyutuyla ilgisi yoktur (D). Bu iki parametre, koleksiyonun karakterine göre (kısa ürün başlıkları mı, uzun makaleler mi) ince ayarlanarak alaka kalitesi optimize edilir.
+BM25'in iki ayar parametresi vardır: **`k1`** ve **`b`**. **`b`**, **belge uzunluğu normalizasyonunun gücünü** kontrol eder (0 ile 1 arası): `b=1` uzunluğu tam olarak hesaba katar, yani uzun belgelerdeki yüksek TF'yi güçlü şekilde kırpar; `b=0` uzunluğu tamamen yok sayar; tipik varsayılan ~0.75'tir. **`k1`** ise bambaşka bir işi yapar: TF **doyum eğrisinin dikliğini**, yani terim tekrarının ne kadar hızlı doyacağını ayarlar; B şıkkı tam olarak `k1`'i tarif eder. `b` IDF'i ölçeklemez (C); BM25'te IDF için ayrı bir ağırlık katsayısı zaten yoktur, IDF terimin koleksiyondaki nadirliğinden doğrudan hesaplanır. `b` bir performans/kapasite ayarı da değildir: tampon veya önbellek boyutuyla ilgisi yoktur (D). Bu iki parametre, koleksiyonun karakterine göre (kısa ürün başlıkları mı, uzun makaleler mi) ince ayarlanarak alaka kalitesi optimize edilir.

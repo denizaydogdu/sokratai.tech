@@ -12,7 +12,7 @@ etiketler: 11
 
 Bir programın başka bir programa gönderdiği "bana şunu ver / şunu kaydet" notuna **istek** (request), geri gelen cevaba **yanıt** (response) denir. Herkes istediği kadar istek gönderebilseydi ne olurdu? Tek bir hatalı döngü ya da tek bir kötü niyetli istemci sunucuyu doldururdu; diğer bütün kullanıcılar hizmet alamazdı. Bu yüzden servisler **kota** koyar. Kota, belirli bir zaman diliminde bir istemciye tanınan izinli istek sayısıdır; örneğin "dakikada 100 istek". Bu kotayı kapıda uygulayan bileşene **rate limiter** (hız sınırlayıcı) denir.
 
-Hız sınırlayıcı üç işi birden yapar: kapasiteyi korur, maliyeti öngörülebilir kılar ve kullanıcılar arasında adaleti sağlar. Mülakatta bu konu neredeyse her zaman iki katmanda sorulur. Birincisi hangi algoritmayı seçtiğin. İkincisi, o algoritmayı **birden çok sunucuya** yaydığında neyin bozulduğu.
+Hız sınırlayıcı üç işi birden yapar: kapasiteyi korur, maliyeti öngörülebilir kılar ve kullanıcılar arasında adaleti sağlar. Bu konuyu iki katmanda düşünmek gerekir. Birincisi hangi algoritmayı seçtiğin. İkincisi, o algoritmayı **birden çok sunucuya** yaydığında neyin bozulduğu.
 
 ### Temel kavramlar
 
@@ -71,7 +71,7 @@ Fixed window ise basitliğiyle cezbeder ama gizli bir kusuru vardır. Diyelim li
 </svg>
 ```
 
-Asıl mülakat tuzağı **dağıtıklıktır**. Rate limiter tek sunucuda değil, 20 uygulama sunucusunda çalışır ve hepsi aynı sayacı paylaşır. Naif uygulama şudur: `GET` ile sayacı oku, limitle karşılaştır, `SET` ile bir artırıp yaz. İki sunucu aynı anda `GET` yaparsa ikisi de aynı değeri okur. İkisi de bir artırıp yazar ve **bir artış kaybolur**. Buna okuma-değiştirme-yazma yarışı (race condition) denir.
+Asıl tuzak **dağıtıklıktır**. Rate limiter tek sunucuda değil, 20 uygulama sunucusunda çalışır ve hepsi aynı sayacı paylaşır. Naif uygulama şudur: `GET` ile sayacı oku, limitle karşılaştır, `SET` ile bir artırıp yaz. İki sunucu aynı anda `GET` yaparsa ikisi de aynı değeri okur. İkisi de bir artırıp yazar ve **bir artış kaybolur**. Buna okuma-değiştirme-yazma yarışı (race condition) denir.
 
 Çözüm, işlemi tek bir **bölünmez (atomik)** adıma indirmek ve bu bölünmezliği depoya bırakmaktır. Redis'in `INCR` komutu okuma ile artırmayı sunucu tarafında tek adımda yapar. Daha karmaşık bir mantık gerekiyorsa tek bir **Lua betiği** aynı garantiyi verir. Alternatifler işe yaramaz: sunucu içi (yerel) kilit 20 makineyi koordine etmez, kopyadan okumak bayat veriyle sorunu büyütür, araya beklemeler koymak ise yarışı yalnız seyrekleştirir; ortadan kaldırmaz.
 
@@ -116,7 +116,9 @@ Son parça **ret sözleşmesidir**. Limiti aşan istek `429 Too Many Requests` i
 
 Diğer kodlar yanlış anlam taşır. `403` bir yetkilendirme reddidir. `200 OK` dönüp isteği sessizce yok saymak istemciye başarı yalanı söyler. `503` ise servis genelinde bir arızayı ima eder; istemciye özel kota aşımını anlatmaz.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
+
+Senaryo ile doğru araç en sık şu eşleşmelerde karıştırılır:
 
 - "Patlamaya izin ver ama ortalamayı sınırla" → token bucket; kova boyutu kadar burst, doldurma hızı kadar ortalama.
 - "Kırılgan downstream sabit 100/sn istiyor" → leaky bucket; kuyruktan sabit hızlı çıkış.
@@ -137,7 +139,7 @@ Leaky bucket, çünkü sabit hıza düzleştirir ve patlamayı yasaklar
 🤖 Leaky bucket patlamayı KALDIRIR; istenen bu değil.
 ## B
 Token bucket, çünkü jetonlar ortalama hızda dolar ve dolu kova patlamaya izin verir
-🤖 Doğru: tam bunun için tasarlandı — burst + ortalama sınırı bir arada.
+🤖 Doğru: tam bunun için tasarlandı: burst + ortalama sınırı bir arada.
 ## C
 Fixed window sayacı, çünkü uygulaması en basit ve en ucuz olanı
 🤖 Sınırlarda 2× patlama sızdırır ama bu kontrollü değildir; amaç bu değil.
@@ -167,7 +169,7 @@ Limit çok yüksek ayarlanmış; dakikalık kotayı düşürmek sorunu çözer
 ## Doğru
 C
 ## Açıklama
-**Fixed window** sayacı her pencerede (ör. her dakika) sıfırlanır. İstemci ilk pencerenin **son** anında 100, hemen ardından ikinci pencerenin **ilk** anında 100 istek gönderirse, ~2 saniyelik bir aralıkta 200 isteği sınır çevresinde kümeleyebilir — bu **boundary spike**'tır ve limit değeriyle (D) ya da depo tutarlılığıyla (B) ilgili değildir. Çözüm **sliding window**'dur: kayan bir günlük (log) ya da iki komşu pencereyi ağırlıklı harmanlayan bir sayaç, geçmiş son 60 saniyeyi gerçek anlamda kayan bir aralık olarak sayar ve sınır kümelenmesini ortadan kaldırır.
+**Fixed window** sayacı her pencerede (ör. her dakika) sıfırlanır. İstemci ilk pencerenin **son** anında 100, hemen ardından ikinci pencerenin **ilk** anında 100 istek gönderirse, ~2 saniyelik bir aralıkta 200 isteği sınır çevresinde kümeleyebilir. Buna **boundary spike** (sınır patlaması) denir ve bu sorun limit değeriyle (D) ya da depo tutarlılığıyla (B) ilgili değildir. Çözüm **sliding window**'dur: kayan bir günlük (log) ya da iki komşu pencereyi ağırlıklı harmanlayan bir sayaç, geçmiş son 60 saniyeyi gerçek anlamda kayan bir aralık olarak sayar ve sınır kümelenmesini ortadan kaldırır.
 
 # rate-3 | İleri
 ## Soru
@@ -247,4 +249,4 @@ Limiti yüksek tutulmuş basit bir fixed window sayacı
 ## Doğru
 A
 ## Açıklama
-Kırılgan downstream **patlama tolere etmiyor**, sabit bir akış istiyor. **Leaky bucket** tam bunu yapar: gelen istekler bir kuyruğa alınır ve kuyruktan **sabit hızda** (ör. 100/sn) çıkar; giriş ne kadar dalgalı olursa olsun çıkış pürüzsüz bir akıştır. **Token bucket** (B) tasarımı gereği burst'e izin verir — bu senaryonun tam istemediği şey; **limiter'sız** (C) downstream ezilir; **fixed window** (D) sınır patlaması sızdırıp yine sıçrama üretir. Kural: **burst dostu ise token bucket, smoothing gerekiyorsa leaky bucket** — ikisi zıt amaçlar için vardır.
+Kırılgan downstream **patlama tolere etmiyor**, sabit bir akış istiyor. **Leaky bucket** tam bunu yapar: gelen istekler bir kuyruğa alınır ve kuyruktan **sabit hızda** (ör. 100/sn) çıkar; giriş ne kadar dalgalı olursa olsun çıkış pürüzsüz bir akıştır. **Token bucket** (B) tasarımı gereği burst'e izin verir, oysa bu senaryo tam da bunu istemiyor; **limiter'sız** (C) downstream ezilir; **fixed window** (D) sınır patlaması sızdırıp yine sıçrama üretir. Kural: **burst dostu ise token bucket, smoothing gerekiyorsa leaky bucket**. İkisi zıt amaçlar için vardır.

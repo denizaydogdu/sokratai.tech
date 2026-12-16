@@ -16,9 +16,9 @@ etiketler: 11
 
 - **`RedisTemplate`**: Redis komutlarına doğrudan erişim sağlar. Buradaki kritik seçim **serileştiricidir (serializer)**: nesnenin baytlara nasıl çevrileceği. Varsayılan olan **JDK serileştirmesi** insanın okuyamayacağı ikili bayt üretir, sınıftan `Serializable` ister ve veriyi **Java sınıf yapısına sıkıca bağlar**; sınıf değişince eski veri okunamayabilir. **JSON serileştirici** (`GenericJackson2JsonRedisSerializer`) ise `redis-cli` ile okunabilen değer üretir. Bu değer **diller arası taşınabilirdir** ve şema değişimine toleranslıdır. Boyut avantajı garanti değildir; JDK de teknik olarak çalışır, hatta varsayılandır.
 - **`@Cacheable`**: Metot ilk çağrıldığında sonucu önbelleğe yazar; aynı **anahtarla** sonraki çağrılarda metodu **hiç çalıştırmadan** önbellekteki değeri döndürür. Anahtar varsayılan olarak metot parametrelerinden üretilir, `key = "#id"` gibi bir ifadeyle özelleştirilebilir.
-- **`@CacheEvict`**: İlgili önbellek girdisini **siler**. Genelde güncelleme/silme metoduna konur ki bir sonraki okuma taze veriyi yeniden yüklesin — önbellek geçersizleştirmenin (cache invalidation) temel aracıdır.
+- **`@CacheEvict`**: İlgili önbellek girdisini **siler**. Genelde güncelleme/silme metoduna konur ki bir sonraki okuma taze veriyi yeniden yüklesin. Önbellek geçersizleştirmenin (cache invalidation) temel aracıdır.
 - **`@CachePut`**: Metodu **her zaman çalıştırır** ve dönen sonucu önbelleğe yazar/günceller.
-- **TTL (Time To Live — yaşam süresi)**: Girdinin ne kadar sonra kendiliğinden silineceğidir. Spring'de TTL **anotasyonda değil**, `RedisCacheManager` yapılandırmasında verilir. `RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10))` bir varsayılan kurar. `withCacheConfiguration("urunler", ...)` ile **önbellek adı bazında** ayrı TTL'ler tanımlanır. `@Cacheable`'ın `ttl` özniteliği **yoktur**.
+- **TTL (Time To Live: yaşam süresi)**: Girdinin ne kadar sonra kendiliğinden silineceğidir. Spring'de TTL **anotasyonda değil**, `RedisCacheManager` yapılandırmasında verilir. `RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10))` bir varsayılan kurar. `withCacheConfiguration("urunler", ...)` ile **önbellek adı bazında** ayrı TTL'ler tanımlanır. `@Cacheable`'ın `ttl` özniteliği **yoktur**.
 - **İstemci**: Spring Boot'un varsayılanı **Lettuce**'tır. Netty tabanlıdır, eşzamansız çalışır ve bağlantısı **iş parçacığı güvenlidir**; bu yüzden tek bir paylaşılan bağlantı çok sayıda iş parçacığına yetebilir. **Jedis** ise tıkayan (blocking) bir istemcidir ve bağlantısı iş parçacığı güvenli değildir; bu yüzden tipik olarak bir **bağlantı havuzu** ile kullanılır. İkisi de tek düğüm dahil her modda çalışır.
 
 ```svg
@@ -114,17 +114,17 @@ Birincisi **önbellek delinmesidir (cache penetration)**. Veritabanında **karş
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-(1) "Neden JSON serileştirici?" — Okunabilirlik, diller arası taşınabilirlik ve sınıf bağımlılığının azalması için. "Her zaman daha küçük" olduğu için değil.
+(1) "Neden JSON serileştirici?" Okunabilirlik, diller arası taşınabilirlik ve sınıf bağımlılığının azalması için. "Her zaman daha küçük" olduğu için değil.
 
-(2) "`@Cacheable` ile `@CacheEvict` farkı nedir?" — Biri sonucu önbelleğe yazıp çağrıyı atlatır; diğeri girdiyi geçersiz kılar.
+(2) "`@Cacheable` ile `@CacheEvict` farkı nedir?" Biri sonucu önbelleğe yazıp çağrıyı atlatır; diğeri girdiyi geçersiz kılar.
 
-(3) "TTL nereye yazılır?" — `entryTtl` ile önbellek yöneticisinin yapılandırmasına. Hem genel varsayılan hem önbellek adı bazlı olabilir.
+(3) "TTL nereye yazılır?" `entryTtl` ile önbellek yöneticisinin yapılandırmasına. Hem genel varsayılan hem önbellek adı bazlı olabilir.
 
-(4) "Lettuce mı Jedis mi?" — Lettuce eşzamansız ve iş parçacığı güvenlidir; Jedis tıkayan bir istemcidir ve havuzla kullanılır.
+(4) "Lettuce mı Jedis mi?" Lettuce eşzamansız ve iş parçacığı güvenlidir; Jedis tıkayan bir istemcidir ve havuzla kullanılır.
 
-(5) Delinme ile izdiham senaryoları — Sırasıyla null önbellekleme ve `sync = true`. Not: `sync = true` yalnız **tek uygulama örneği içinde** etkilidir; çok örnekli dağıtımda dağıtık kilit gerekebilir.
+(5) Delinme ve izdiham senaryolarının çözümleri sırasıyla null önbellekleme ve `sync = true`'dur. Not: `sync = true` yalnız **tek uygulama örneği içinde** etkilidir; çok örnekli dağıtımda dağıtık kilit gerekebilir.
 
 ### Tek cümlede
 
@@ -168,7 +168,7 @@ Spring Cache soyutlamasında `@Cacheable` ile `@CacheEvict`'in rolleri nedir?
 ## Doğru
 D
 ## Açıklama
-`@Cacheable`: metod ilk çağrıldığında sonucu **önbelleğe yazar**; aynı anahtarla sonraki çağrılarda metodu **çalıştırmadan** önbellekteki değeri döndürür (D). `@CacheEvict`: genellikle bir güncelleme/silme metoduna konur ve ilgili önbellek **girdisini siler**, böylece bir sonraki okuma taze veriyi yeniden yükler — bu, önbellek ile kaynak arasındaki tutarlılığın (cache invalidation) temel aracıdır. (`@CachePut` ise metodu çalıştırır ve sonucu önbelleğe **yazar/günceller**.) A, B ve C rolleri karıştırır.
+`@Cacheable`: metod ilk çağrıldığında sonucu **önbelleğe yazar**; aynı anahtarla sonraki çağrılarda metodu **çalıştırmadan** önbellekteki değeri döndürür (D). `@CacheEvict`: genellikle bir güncelleme/silme metoduna konur ve ilgili önbellek **girdisini siler**, böylece bir sonraki okuma taze veriyi yeniden yükler. Bu, önbellek ile kaynak arasındaki tutarlılığın (cache invalidation) temel aracıdır. (`@CachePut` ise metodu çalıştırır ve sonucu önbelleğe **yazar/günceller**.) A, B ve C rolleri karıştırır.
 
 # rspring-3 | Orta
 ## Soru
@@ -228,7 +228,7 @@ Her okuma metoduna `@CacheEvict` ekleyip önbelleği sürekli tazelemeye zorlama
 ## Doğru
 B
 ## Açıklama
-**Cache penetration**: sonucu **var olmayan** (DB'de karşılığı olmayan) anahtarlar önbelleğe hiç yazılmadığından her istek önbelleği baypas edip **DB'ye** vurur — kötü niyetli veya rastgele anahtarlarla DB ezilir. Pratik önlem **null/boş sonucu da önbelleklemek**tir: Spring'de `RedisCacheConfiguration` null değer önbelleklemeye izin verir (Spring varsayılanı boş değeri sarmalayarak önbellekler); genelde bu "yok" kayıtlarına **kısa bir TTL** verilir ki veri sonradan eklenince önbellek kısa sürede tazelensin (B). Sonsuz TTL (A) yalnız var olan girdileri tutar; her okumada `@CacheEvict` (C) önbelleği boşaltır; anahtarı kısaltmak (D) ise isabet oranını hiç değiştirmez — hiçbiri bu sorunu çözmez.
+**Cache penetration**: sonucu **var olmayan** (DB'de karşılığı olmayan) anahtarlar önbelleğe hiç yazılmadığından her istek önbelleği baypas edip **DB'ye** gider; kötü niyetli veya rastgele anahtarlarla DB ezilir. Pratik önlem **null/boş sonucu da önbelleklemek**tir: Spring'de `RedisCacheConfiguration` null değer önbelleklemeye izin verir (Spring varsayılanı boş değeri sarmalayarak önbellekler); genelde bu "yok" kayıtlarına **kısa bir TTL** verilir ki veri sonradan eklenince önbellek kısa sürede tazelensin (B). Sonsuz TTL (A) yalnız var olan girdileri tutar; her okumada `@CacheEvict` (C) önbelleği boşaltır; anahtarı kısaltmak (D) ise isabet oranını hiç değiştirmez. Hiçbiri bu sorunu çözmez.
 
 # rspring-6 | Orta
 ## Soru

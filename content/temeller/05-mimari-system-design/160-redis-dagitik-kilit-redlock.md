@@ -21,13 +21,13 @@ Tek bir programın içinde bunu dilin kendisi sağlar; Java'da `synchronized` an
 - **Kritik bölge**: aynı anda yalnız bir kişinin girmesi gereken kod parçası.
 - **Atomik**: bölünmez tek adım; araya başka bir komut giremez.
 - **TTL**: kilide verilen ömür. Kilidi alan çökerse kilit sonsuza kadar kalmasın diye şarttır.
-- **Token**: kilidi alan istemcinin ürettiği benzersiz değer — "bu kilit gerçekten benim mi?" sorusunun cevabı.
+- **Token**: kilidi alan istemcinin ürettiği benzersiz değer; "bu kilit gerçekten benim mi?" sorusunun cevabı odur.
 - **Çöp toplama duraklaması (GC pause)**: Java gibi ortamlarda çöp toplayıcının programı saniyelerce durdurabilmesidir. Süreç uyandığında aradan zaman geçtiğini fark etmez.
 - **Saat kayması (clock skew)**: farklı makinelerin saatlerinin birbirinden sapması.
 
 ### Nasıl çalışır?
 
-**1) Kilidi al — tek atomik komutla.**
+**1) Kilidi al: tek atomik komutla.**
 
 ```java
 // yoksa-yaz (NX) + TTL (PX), tek atomik komut; token benzersiz
@@ -36,13 +36,13 @@ String ok = jedis.set("lock:siparis:42", token, SetParams.setParams().nx().px(30
 if ("OK".equals(ok)) { /* kilit bizde */ }
 ```
 
-`NX` "yalnızca yoksa yaz" (kilit alımı), `PX` ise milisaniye cinsinden TTL demektir — ikisi de **aynı komutta** kurulur. `token` benzersiz olmalıdır; serbest bırakırken sahipliği onunla doğrulayacağız.
+`NX` "yalnızca yoksa yaz" (kilit alımı), `PX` ise milisaniye cinsinden TTL demektir; ikisi de **aynı komutta** kurulur. `token` benzersiz olmalıdır; serbest bırakırken sahipliği onunla doğrulayacağız.
 
 Eski ve **yanlış** desen `SETNX` + ayrı `EXPIRE` kullanmaktır; bunlar iki bağımsız komuttur. Diyelim `SETNX` başarılı oldu ve kilit alındı. Hemen ardından, `EXPIRE` çalışmadan istemci çökerse kilit **TTL'siz** kalır. Artık kimse serbest bırakamaz ve kalıcı bir **ölümcül kilitlenme (deadlock)** oluşur. Tehlike komutların kendisinde değil, **aralarındaki boşluktadır**. `SET NX PX` o boşluğu tasarımdan siler. Aynı sebeple `GET` ile boş mu diye bakıp sonra `SET` yazmak da yarış içerir. `INCR` ile sayaç tutmak ise hiç TTL kurmaz.
 
-**2) İşi yap — ama işin TTL'den uzun sürmemesine dikkat et.** Uzarsa TTL dolar, kilit başkasına geçer ve sen hâlâ kilidin sende olduğunu sanırsın.
+**2) İşi yap, ama işin TTL'den uzun sürmemesine dikkat et.** Uzarsa TTL dolar, kilit başkasına geçer ve sen hâlâ kilidin sende olduğunu sanırsın.
 
-**3) Kilidi bırak — sahiplik kontrolüyle ve atomik.**
+**3) Kilidi bırak: sahiplik kontrolüyle ve atomik.**
 
 Düz `DEL lock:...` tehlikelidir. Senaryo şöyledir. A kilidi alır, işi uzar ve TTL dolar. Kilit serbest kalır, B onu alır. Sonra A gecikmeli olarak `DEL` çağırır ve **B'nin kilidini** siler. Artık iki istemci korumasız çalışır.
 
@@ -134,14 +134,14 @@ Eleştirinin özü şudur: Redlock, kilit süresinin anlamlı olması için sist
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- "Kilidi nasıl alırsın?" → `SET key <token> NX PX <ttl>`; yoksa-yaz ve TTL tek atomik komutta.
-- "`SETNX` + `EXPIRE` nesi kötü?" → arada çökme, TTL'siz kilit, kalıcı deadlock.
-- "Neden düz `DEL` değil?" → TTL dolmuşsa başkasının kilidini silersin; sahiplik doğrulanmalı.
-- "Neden Lua?" → `GET` ile `DEL` arasını tek bölünmez adıma çevirmek için. Ağ tasarrufu yalnız yan faydadır.
-- "Kleppmann ne diyor?" → Zamanlama varsayımları (çöp toplama duraklaması, saat kayması) doğruluk garantisini bozar.
-- "Ne eklersin?" → Kilit jetonu (fencing token). Kaynak yalnız gördüğü en yüksek jetondan büyük olanı kabul eder.
+- **Kilit nasıl alınır?** `SET key <token> NX PX <ttl>`; yoksa-yaz ve TTL tek atomik komutta.
+- **`SETNX` + `EXPIRE` neden kötü?** Arada çökme, TTL'siz kilit, kalıcı deadlock.
+- **Neden düz `DEL` değil?** TTL dolmuşsa başkasının kilidini silersin; sahiplik doğrulanmalı.
+- **Neden Lua?** `GET` ile `DEL` arasını tek bölünmez adıma çevirmek için. Ağ tasarrufu yalnız yan faydadır.
+- **Kleppmann'ın itirazı ne?** Zamanlama varsayımları (çöp toplama duraklaması, saat kayması) doğruluk garantisini bozar.
+- **Doğruluk için ne eklenir?** Kilit jetonu (fencing token). Kaynak yalnız gördüğü en yüksek jetondan büyük olanı kabul eder.
 
 ### Tek cümlede
 
@@ -185,7 +185,7 @@ Eski `SETNX key` + ayrı `EXPIRE key 30` deseninin temel kusuru nedir?
 ## Doğru
 A
 ## Açıklama
-`SETNX` + `EXPIRE` iki bağımsız komuttur. `SETNX` başarılı olup kilit alındıktan **hemen sonra**, `EXPIRE` çalışmadan istemci çöker (ya da ağ kopar) ise kilit **TTL'siz** kalır — kimse serbest bırakamaz, sonsuza dek tutulur; bu **kalıcı deadlock**'tur. Komutların tek tek atomik olması deseni güvenli yapmaz (C yanlış), çünkü tehlike **aralarındaki** boşluktadır. `EXPIRE`'ın saniye, `PX`'in milisaniye alması gerçek ama zararsız bir ayrıntıdır (B); sorun performans da değildir (D). Bu tam olarak `SET NX PX`'in tek atomik komutla çözdüğü problemdir.
+`SETNX` + `EXPIRE` iki bağımsız komuttur. `SETNX` başarılı olup kilit alındıktan **hemen sonra**, `EXPIRE` çalışmadan istemci çöker (ya da ağ kopar) ise kilit **TTL'siz** kalır: kimse serbest bırakamaz, sonsuza dek tutulur; bu **kalıcı deadlock**'tur. Komutların tek tek atomik olması deseni güvenli yapmaz (C yanlış), çünkü tehlike **aralarındaki** boşluktadır. `EXPIRE`'ın saniye, `PX`'in milisaniye alması gerçek ama zararsız bir ayrıntıdır (B); sorun performans da değildir (D). Bu tam olarak `SET NX PX`'in tek atomik komutla çözdüğü problemdir.
 
 # rlock-3 | Orta
 ## Soru
@@ -205,7 +205,7 @@ TTL'in dolup kilit başkasına geçmişse, düz `DEL` onun kilidini siler
 ## Doğru
 D
 ## Açıklama
-Kilidi düz `DEL` ile bırakmak sahipliği **doğrulamaz**. Senaryo: A kilidi alır, işi uzar, **TTL dolar**, kilit otomatik serbest kalır ve B onu alır; sonra A gecikmeli biçimde `DEL` çağırır ve **B'nin** kilidini siler — artık iki istemci koruma olmadan kaynağa girebilir. Bu yüzden serbest bırakırken önce "kilitteki token benim token'ım mı?" kontrolü yapılmalı, ancak öyleyse silinmelidir. `DEL` anahtarı gerçekten siler (B yanlış), sorun hız değildir (A) ve bu yol standart kabul edilmez (C). Kontrol ile silme adımının kendisi de atomik olmalıdır — bir sonraki soru bunu ele alıyor.
+Kilidi düz `DEL` ile bırakmak sahipliği **doğrulamaz**. Senaryo: A kilidi alır, işi uzar, **TTL dolar**, kilit otomatik serbest kalır ve B onu alır; sonra A gecikmeli biçimde `DEL` çağırır ve **B'nin** kilidini siler. Artık iki istemci koruma olmadan kaynağa girebilir. Bu yüzden serbest bırakırken önce "kilitteki token benim token'ım mı?" kontrolü yapılmalı, ancak öyleyse silinmelidir. `DEL` anahtarı gerçekten siler (B yanlış), sorun hız değildir (A) ve bu yol standart kabul edilmez (C). Kontrol ile silme adımının kendisi de atomik olmalıdır; bir sonraki soru bunu ele alıyor.
 
 # rlock-4 | İleri
 ## Soru
@@ -225,7 +225,7 @@ Redis bu işlem için Lua'yı zorunlu kılar; başka hiçbir yöntem kabul edilm
 ## Doğru
 C
 ## Açıklama
-"Token'ı kontrol et, eşleşiyorsa sil" iki adımdır: `GET` ile sahipliği doğrula, sonra `DEL`. Bunları ayrı komutlar olarak yaparsan **tam aralarında** TTL dolabilir ve kilit başkasına geçebilir; sonra senin `DEL`'in yeni sahibin kilidini siler — aynı tehlike geri gelir. **Lua script** bu iki adımı Redis'in tek komut thread'inde **bölünmez (atomik)** tek işlem olarak çalıştırır; araya başka komut giremez. Okunabilirlik (A) veya ağ tasarrufu (B) yalnız yan etkidir; Lua zorunlu değildir ama en pratik atomik yoldur (D yanlış). Redisson gibi kütüphaneler bunu perde arkasında Lua ile yapar.
+"Token'ı kontrol et, eşleşiyorsa sil" iki adımdır: `GET` ile sahipliği doğrula, sonra `DEL`. Bunları ayrı komutlar olarak yaparsan **tam aralarında** TTL dolabilir ve kilit başkasına geçebilir; sonra senin `DEL`'in yeni sahibin kilidini siler ve aynı tehlike geri gelir. **Lua script** bu iki adımı Redis'in tek komut thread'inde **bölünmez (atomik)** tek işlem olarak çalıştırır; araya başka komut giremez. Okunabilirlik (A) veya ağ tasarrufu (B) yalnız yan etkidir; Lua zorunlu değildir ama en pratik atomik yoldur (D yanlış). Redisson gibi kütüphaneler bunu perde arkasında Lua ile yapar.
 
 # rlock-5 | Uzman
 ## Soru
@@ -245,7 +245,7 @@ Redlock Lua script'e bağımlı olduğu için istemciler arasında taşınabilir
 ## Doğru
 B
 ## Açıklama
-Kleppmann'ın "How to do distributed locking" eleştirisi **doğruluk (correctness)** üzerinedir, performans üzerine değil (A). Redlock, kilit süresinin anlamlı olması için sistemin **zamanlama varsayımlarına** güvenir. Ama gerçek sistemlerde **GC pause**, sürecin askıya alınması (STW), disk/ağ gecikmesi veya **saat kayması (clock skew)** olabilir: A kilidi alır, uzun bir duraklamaya girer, bu sırada TTL dolar ve B kilidi alır — A uyanınca hâlâ "kilit bende" sanır ve **iki istemci aynı anda** kritik bölgede olur. Redis tek node'da da kilit sunar (C yanlış); itiraz Lua ile ilgili değildir (D). Kleppmann'ın çözümü bir sonraki sorudadır: **fencing token**.
+Kleppmann'ın "How to do distributed locking" eleştirisi **doğruluk (correctness)** üzerinedir, performans üzerine değil (A). Redlock, kilit süresinin anlamlı olması için sistemin **zamanlama varsayımlarına** güvenir. Ama gerçek sistemlerde **GC pause**, sürecin askıya alınması (STW), disk/ağ gecikmesi veya **saat kayması (clock skew)** olabilir: A kilidi alır, uzun bir duraklamaya girer, bu sırada TTL dolar ve B kilidi alır. A uyanınca hâlâ "kilit bende" sanır ve **iki istemci aynı anda** kritik bölgede olur. Redis tek node'da da kilit sunar (C yanlış); itiraz Lua ile ilgili değildir (D). Kleppmann'ın çözümü bir sonraki sorudadır: **fencing token**.
 
 # rlock-6 | Uzman
 ## Soru
@@ -265,4 +265,4 @@ Serbest bırakmada `DEL` yerine `UNLINK` kullanıp silme işini arka plana almak
 ## Doğru
 A
 ## Açıklama
-**[TUZAK]** Redis kilidi tek başına bir **verimlilik (efficiency)** aracıdır: çoğu zaman işin iki kez yapılmasını önler, ama nadir zamanlama arızalarında (GC pause, clock skew) iki istemcinin **aynı anda** kilidi elinde sanması mümkündür. **Doğruluk (correctness)** — yani kaynağa asla iki eşzamanlı yazarın dokunmaması — için **fencing token** şarttır: kilit her verildiğinde **monoton artan** bir sayı üretilir (ör. Redis `INCR` veya ZooKeeper `zxid`); istemci kaynağa yazarken token'ı taşır ve **korunan kaynak** (DB, dosya deposu) yalnız gördüğü **en yüksek** token'dan büyük yazmayı kabul eder. Böylece gecikmiş eski sahibin düşük token'lı yazması **reddedilir**. Uzun TTL (B) riski büyütür; daha çok node (C) zamanlama sorununu çözmez; `UNLINK` (D) yalnız bir silme detayıdır. Kural: kilidi verimlilik için kullan, doğruluğu fencing token'a yaptır.
+**[TUZAK]** Redis kilidi tek başına bir **verimlilik (efficiency)** aracıdır: çoğu zaman işin iki kez yapılmasını önler, ama nadir zamanlama arızalarında (GC pause, clock skew) iki istemcinin **aynı anda** kilidi elinde sanması mümkündür. **Doğruluk (correctness)**, yani kaynağa asla iki eşzamanlı yazarın dokunmaması için **fencing token** şarttır: kilit her verildiğinde **monoton artan** bir sayı üretilir (ör. Redis `INCR` veya ZooKeeper `zxid`); istemci kaynağa yazarken token'ı taşır ve **korunan kaynak** (DB, dosya deposu) yalnız gördüğü **en yüksek** token'dan büyük yazmayı kabul eder. Böylece gecikmiş eski sahibin düşük token'lı yazması **reddedilir**. Uzun TTL (B) riski büyütür; daha çok node (C) zamanlama sorununu çözmez; `UNLINK` (D) yalnız bir silme detayıdır. Kural: kilidi verimlilik için kullan, doğruluğu fencing token'a yaptır.

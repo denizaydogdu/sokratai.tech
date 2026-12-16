@@ -20,7 +20,7 @@ Yazılımda "pahalı iş" genelde bir **veritabanı (DB) sorgusudur**; "kenar" i
 
 - **Hit (isabet)**: istenen veri önbellekte bulundu. **Miss (ıskalama)**: bulunamadı, asıl kaynağa gitmek gerekir.
 - **Bayat (stale) veri**: DB değişti ama önbellekte hâlâ eski değer duruyor.
-- **Geçersiz kılma (invalidation)**: önbellekteki girdiyi **silmek** — "bu artık güvenilmez".
+- **Geçersiz kılma (invalidation)**: önbellekteki girdiyi **silmek**, yani "bu artık güvenilmez" demek.
 - **TTL (time to live)**: anahtara verilen ömür; süre dolunca anahtar kendiliğinden silinir.
 - **Tutarlılık (consistency)**: önbelleğin DB ile ne kadar uyumlu olduğu. Önbellek kullanmak, bir miktar tutarlılığı hıza takas etmektir.
 - **Desen (pattern)**: okuma ve yazmanın hangi sırayla, kimin sorumluluğunda yapıldığını tarif eden hazır reçete.
@@ -29,8 +29,8 @@ Yazılımda "pahalı iş" genelde bir **veritabanı (DB) sorgusudur**; "kenar" i
 
 **Okuma desenleri**
 
-- **Yanda önbellek (cache-aside / lazy loading)** — en yaygın olanıdır. Uygulama önce Redis'e bakar. İsabet varsa değeri döner. Iska varsa veritabanından okur, sonucu önbelleğe yazar (genelde bir TTL ile) ve çağırana döner. Yükleme mantığı **uygulamadadır**; önbellek burada "aptal" bir depodur. Artısı sadelik ve yalnız istenen verinin yüklenmesidir. Eksisi ilk isteğin daima ıska olmasıdır; buna soğuk başlangıç denir.
-- **Baştan geçen okuma (read-through)** — uygulama yalnız önbellekle konuşur. Iskayı **önbellek katmanı ya da kütüphanesi** fark eder ve veritabanını kendisi okur. Akış aynıdır; değişen tek şey **sorumluluğun yeridir**. Mantık tek yerde toplanır, ama bir önbellek soyutlaması (loader) gerekir.
+- **Yanda önbellek (cache-aside / lazy loading)**: en yaygın olanıdır. Uygulama önce Redis'e bakar. İsabet varsa değeri döner. Iska varsa veritabanından okur, sonucu önbelleğe yazar (genelde bir TTL ile) ve çağırana döner. Yükleme mantığı **uygulamadadır**; önbellek burada "aptal" bir depodur. Artısı sadelik ve yalnız istenen verinin yüklenmesidir. Eksisi ilk isteğin daima ıska olmasıdır; buna soğuk başlangıç denir.
+- **Baştan geçen okuma (read-through)**: uygulama yalnız önbellekle konuşur. Iskayı **önbellek katmanı ya da kütüphanesi** fark eder ve veritabanını kendisi okur. Akış aynıdır; değişen tek şey **sorumluluğun yeridir**. Mantık tek yerde toplanır, ama bir önbellek soyutlaması (loader) gerekir.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cache-aside okuma akışı">
@@ -62,8 +62,8 @@ Yazılımda "pahalı iş" genelde bir **veritabanı (DB) sorgusudur**; "kenar" i
 
 **Yazma desenleri**
 
-- **Baştan geçen yazma (write-through)** — yazma hem önbelleğe hem veritabanına **eşzamanlı** gider. Önbellek veritabanıyla tutarlı kalır. Bedeli, her yazmanın iki yere gitmesi ve gecikmenin artmasıdır.
-- **Geriden yazma (write-behind / write-back)** — önce önbelleğe yazılır; veritabanına **eşzamansız ve toplu** aktarılır. Çok hızlıdır. Riski şudur: Redis çökerse veritabanına henüz aktarılmamış yazmalar kaybolur. Bu yüzden yalnız metrik toplama gibi kayba toleranslı yerlerde anlamlıdır.
+- **Baştan geçen yazma (write-through)**: yazma hem önbelleğe hem veritabanına **eşzamanlı** gider. Önbellek veritabanıyla tutarlı kalır. Bedeli, her yazmanın iki yere gitmesi ve gecikmenin artmasıdır.
+- **Geriden yazma (write-behind / write-back)**: önce önbelleğe yazılır; veritabanına **eşzamansız ve toplu** aktarılır. Çok hızlıdır. Riski şudur: Redis çökerse veritabanına henüz aktarılmamış yazmalar kaybolur. Bu yüzden yalnız metrik toplama gibi kayba toleranslı yerlerde anlamlıdır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Write-through senkron iki yere yazar, write-behind önce cache sonra asenkron DB">
@@ -99,7 +99,7 @@ Yazılımda "pahalı iş" genelde bir **veritabanı (DB) sorgusudur**; "kenar" i
 </svg>
 ```
 
-**Kıdemli ilke: güncelleme, geçersiz kıl (invalidate over update).** Yazmadan sonra önbelleğe yeni değeri yazmak cazip görünür; ama bir yarış (race) doğurur. İki yazar, hesapladıkları değerleri farklı sırada yazarsa önbellekte **bayat** bir değer kalır ve orada takılı durur. Silmek bu yarışı büyük ölçüde kapatır: önbellek boşalır ve ilk okuma veritabanından **taze** değeri yükler. Yan fayda: nadiren okunan veri boşuna hesaplanmaz.
+**Temel ilke: güncelleme yerine geçersiz kıl (invalidate over update).** Yazmadan sonra önbelleğe yeni değeri yazmak cazip görünür; ama bir yarış (race) doğurur. İki yazar, hesapladıkları değerleri farklı sırada yazarsa önbellekte **bayat** bir değer kalır ve orada takılı durur. Silmek bu yarışı büyük ölçüde kapatır: önbellek boşalır ve ilk okuma veritabanından **taze** değeri yükler. Yan fayda: nadiren okunan veri boşuna hesaplanmaz.
 
 Sıra da önemlidir: **önce DB'ye yaz, sonra önbelleği sil.** Yine de dar bir pencere kalır. Şöyle işler: bir okuyucu ıska alır ve veritabanından eski değeri okur. Tam o sırada yazar veritabanını günceller ve önbelleği siler. Ardından gecikmiş okuyucu **eski** değeri önbelleğe yazar. Bu yüzden geçersiz kılmaya **her zaman bir TTL** eşlik eder; TTL, tutarsızlığın ömrüne üst sınır koyar. (Facebook'un "Scaling Memcache" makalesindeki delete + TTL yaklaşımı.) Hiçbir desen bu pencereyi sıfırlamaz; kabul edip sınırlarsın.
 
@@ -131,10 +131,10 @@ Sıra da önemlidir: **önce DB'ye yaz, sonra önbelleği sil.** Yine de dar bir
 
 Çoğu web yükü için pratik varsayılan şudur: **cache-aside + önce DB sonra sil + jitter'lı TTL.**
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - "Cache-aside nasıl çalışır?" → önce önbellek; miss'te DB'den oku, önbelleğe yaz, sonucu dön.
-- "Cache-aside ile read-through farkı?" → miss'te DB'yi **kim** yükler: uygulama mı, önbellek katmanı mı.
+- Cache-aside ile read-through en sık karıştırılan çifttir. Ayırt edici nokta: miss'te DB'yi **kim** yükler: uygulama mı, önbellek katmanı mı.
 - "Write-through vs write-behind?" → senkron ve tutarlı, karşısında asenkron ve hızlı ama çökmede kayıp riskli.
 - "Neden güncelleme değil silme?" → ters sıralı yazmaların bıraktığı bayatlık; silme sonraki okumaya taze değer yükletir.
 - "Önce DB sonra sil yaparsam yarış biter mi?" → hayır, dar bir pencere kalır; TTL güvenlik ağıdır.
@@ -162,7 +162,7 @@ Uygulama önce önbelleğe bakar; miss olursa DB'den okur, önbelleğe yazar ve 
 ## Doğru
 D
 ## Açıklama
-**Cache-aside** deseninde okuma mantığı uygulamadadır: önce Redis'e bak → **hit** ise döndür → **miss** ise DB'den oku, önbelleğe yaz (genelde TTL ile), sonucu döndür. Önbelleği uygulama "yanında" (aside) yönetir. Bu, read-through'dan (B — yüklemeyi önbellek katmanı yapar) ve write-behind'dan (A) farklıdır; her okumayı DB'ye göndermek (C) ise önbelleği anlamsızlaştırır. Cache-aside'ın avantajı sadeliği ve yalnız istenen veriyi yüklemesidir; dezavantajı ilk isteğin daima miss olmasıdır (soğuk başlangıç).
+**Cache-aside** deseninde okuma mantığı uygulamadadır: önce Redis'e bak → **hit** ise döndür → **miss** ise DB'den oku, önbelleğe yaz (genelde TTL ile), sonucu döndür. Önbelleği uygulama "yanında" (aside) yönetir. Bu, read-through'dan (B: yüklemeyi önbellek katmanı yapar) ve write-behind'dan (A) farklıdır; her okumayı DB'ye göndermek (C) ise önbelleği anlamsızlaştırır. Cache-aside'ın avantajı sadeliği ve yalnız istenen veriyi yüklemesidir; dezavantajı ilk isteğin daima miss olmasıdır (soğuk başlangıç).
 
 # rcache-2 | Orta
 ## Soru
@@ -202,7 +202,7 @@ Write-behind her yazmayı DB'ye anında iletir, write-through ise yalnız önbel
 ## Doğru
 B
 ## Açıklama
-**Write-through**: her yazma **hem önbelleğe hem DB'ye** eşzamanlı (senkron) gider — önbellek DB ile tutarlı kalır ama her yazma iki yere gittiği için gecikme artar. **Write-behind (write-back)**: yazma önce önbelleğe, DB'ye ise **asenkron/toplu (batched)** gider — çok hızlıdır ama Redis çökerse DB'ye aktarılmamış veriler kaybolur; yani daha az dayanıklıdır (C yanlış). Tanımların yer değiştirmesi de yaygın bir karışıklıktır (D yanlış). Write-behind yüksek yazma hacimli ve kayıp toleransı olan (metrik toplama gibi) senaryolarda, write-through ise tutarlılığın kritik olduğu yerlerde tercih edilir.
+**Write-through**: her yazma **hem önbelleğe hem DB'ye** eşzamanlı (senkron) gider. Önbellek DB ile tutarlı kalır ama her yazma iki yere gittiği için gecikme artar. **Write-behind (write-back)**: yazma önce önbelleğe, DB'ye ise **asenkron/toplu (batched)** gider. Çok hızlıdır ama Redis çökerse DB'ye aktarılmamış veriler kaybolur; yani daha az dayanıklıdır (C yanlış). Tanımların yer değiştirmesi de yaygın bir karışıklıktır (D yanlış). Write-behind yüksek yazma hacimli ve kayıp toleransı olan (metrik toplama gibi) senaryolarda, write-through ise tutarlılığın kritik olduğu yerlerde tercih edilir.
 
 # rcache-4 | İleri
 ## Soru
@@ -222,7 +222,7 @@ Geçersiz kılma, önbellek girdisiyle birlikte DB'deki asıl kaydı da silip ye
 ## Doğru
 A
 ## Açıklama
-**Invalidate-over-update** ilkesi: yazınca önbelleğe yeni değeri yazmak yerine **sil**. Nedeni bir yarıştır: iki yazar (W1 eski, W2 yeni değeri hesaplar) önbelleğe ters sırada yazarsa — W2 önce, W1 sonra — önbellekte **bayat** değer kalır ve orada durur. Silme bu riski büyük ölçüde kapatır: önbellek boşalır, ilk okuma DB'den **taze** değeri yükler. Ayrıca nadiren okunan veri boşuna hesaplanmaz. Silme belleği azaltır (B yanlış), güncelleme tazelik garantisi vermez (C yanlış) ve geçersiz kılma yalnız önbelleği etkiler, DB'yi değil (D yanlış).
+**Invalidate-over-update** ilkesi: yazınca önbelleğe yeni değeri yazmak yerine **sil**. Nedeni bir yarıştır: iki yazar (W1 eski, W2 yeni değeri hesaplar) önbelleğe ters sırada yazarsa (W2 önce, W1 sonra) önbellekte **bayat** değer kalır ve orada durur. Silme bu riski büyük ölçüde kapatır: önbellek boşalır, ilk okuma DB'den **taze** değeri yükler. Ayrıca nadiren okunan veri boşuna hesaplanmaz. Silme belleği azaltır (B yanlış), güncelleme tazelik garantisi vermez (C yanlış) ve geçersiz kılma yalnız önbelleği etkiler, DB'yi değil (D yanlış).
 
 # rcache-5 | İleri
 ## Soru
@@ -262,4 +262,4 @@ TTL'siz kalıcı olarak önbelleklemek ki her ihtimale karşı değer elde hazı
 ## Doğru
 C
 ## Açıklama
-Önbelleğin faydası **okuma/yazma oranına** bağlıdır: önbellek, tekrar tekrar okunan veriyi hızlandırmak içindir. **Yazma ağırlıklı ama okuma nadir** bir alanda önbelleklemek net zarardır — her yazma önbelleği günceller ya da geçersiz kılar (ek yük ve tutarlılık maliyeti) ama o değer nadiren okunduğu için hız kazancı doğmaz. Doğrusu ya hiç önbelleklememek ya da çok kısa TTL vermektir. Write-through (A) ve write-behind (B) yazma yükünü artırır; TTL'siz kalıcı önbellek (D) bellek sızıntısı ve tahliye baskısı yaratır. Önce erişim desenini ölç, sonra önbelleğe al.
+Önbelleğin faydası **okuma/yazma oranına** bağlıdır: önbellek, tekrar tekrar okunan veriyi hızlandırmak içindir. **Yazma ağırlıklı ama okuma nadir** bir alanda önbelleklemek net zarardır: her yazma önbelleği günceller ya da geçersiz kılar (ek yük ve tutarlılık maliyeti) ama o değer nadiren okunduğu için hız kazancı doğmaz. Doğrusu ya hiç önbelleklememek ya da çok kısa TTL vermektir. Write-through (A) ve write-behind (B) yazma yükünü artırır; TTL'siz kalıcı önbellek (D) bellek sızıntısı ve tahliye baskısı yaratır. Önce erişim desenini ölç, sonra önbelleğe al.
