@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir lokanta düşünün: her müşteriye bir garson atanıyor ve garson, müşterinin yemeğini beklerken mutfağın önünde boş boş dikiliyor. Garson tutmak pahalı olduğundan lokanta ancak birkaç yüz kişiye hizmet verebiliyor. Sanal iplikler tam bu israfı bitirir — beklemeye geçen müşteriyi bırakan garson hemen başka masaya koşar. Yazılımda "müşteri" bir istek, "garson" ise işletim sisteminin verdiği pahalı bir iş parçacığıdır. Böylece sade ve okunaklı kodla aynı anda milyonlarca işi yürütebilirsiniz.
+Bir lokanta düşünün: her müşteriye bir garson atanıyor ve garson, müşterinin yemeğini beklerken mutfağın önünde boş boş dikiliyor. Garson tutmak pahalı olduğundan lokanta ancak birkaç yüz kişiye hizmet verebiliyor. Sanal iplikler tam bu israfı bitirir: beklemeye geçen müşteriyi bırakan garson hemen başka masaya koşar. Yazılımda "müşteri" bir istek, "garson" ise işletim sisteminin verdiği pahalı bir iş parçacığıdır. Böylece sade ve okunaklı kodla aynı anda milyonlarca işi yürütebilirsiniz.
 
 ### Temel kavramlar
 
@@ -48,9 +48,9 @@ Thread t = Thread.ofVirtual().name("isci").start(() -> islemYap());   // sanal i
 Thread p = Thread.ofPlatform().name("agir").start(() -> islemYap());  // platform iplik
 ```
 
-`Executors.newVirtualThreadPerTaskExecutor()` sabit boyutlu bir havuz **değildir**; gönderilen **her görev için yeni bir sanal iplik** açar. 10.000 görev gönderirseniz 10.000 sanal iplik doğar — 10.000 OS ipliği değil — ve bunlar birkaç taşıyıcı üzerinde mount/unmount ile çoğullanır. Sabit havuzlu bir executor'daki gibi "çekirdek sayısı kadarı başlar, kalanı kuyrukta bekler" davranışı yoktur; görevler tek bir iplikte sırayla da çalışmaz.
+`Executors.newVirtualThreadPerTaskExecutor()` sabit boyutlu bir havuz **değildir**; gönderilen **her görev için yeni bir sanal iplik** açar. 10.000 görev gönderirseniz 10.000 sanal iplik doğar (10.000 OS ipliği değil) ve bunlar birkaç taşıyıcı üzerinde mount/unmount ile çoğullanır. Sabit havuzlu bir executor'daki gibi "çekirdek sayısı kadarı başlar, kalanı kuyrukta bekler" davranışı yoktur; görevler tek bir iplikte sırayla da çalışmaz.
 
-Kritik ilke: sanal iplikleri **havuzlamayın (don't pool)**. Havuzun amacı pahalı bir kaynağı paylaştırmaktır; sanal iplik pahalı değildir, ucuz ve tek-kullanımlıktır. Sayılarını çekirdek sayısına sabitlemek de gereksizdir — o, platform ipliği mantığıdır.
+Kritik ilke: sanal iplikleri **havuzlamayın (don't pool)**. Havuzun amacı pahalı bir kaynağı paylaştırmaktır; sanal iplik pahalı değildir, ucuz ve tek-kullanımlıktır. Sayılarını çekirdek sayısına sabitlemek de gereksizdir; o, platform ipliği mantığıdır.
 
 Bir sanal ipliğin ömrü, "bekleme neden ucuz" sorusunun cevabıdır. İplik taşıyıcıya **mount** olup (binip) çalışır. Engelleyici bir I/O'da **unmount** olur, yani taşıyıcıdan iner ve onu serbest bırakır. Taşıyıcı bu boşlukta başka bir sanal ipliğe hizmet eder; I/O bitince iplik **yeniden mount** edilir.
 
@@ -73,7 +73,7 @@ Bir sanal ipliğin ömrü, "bekleme neden ucuz" sorusunun cevabıdır. İplik ta
   <line x1="144" y1="97" x2="174" y2="97" stroke="#5D7789" stroke-width="1.5" marker-end="url(#vt-arw)"/>
   <line x1="304" y1="97" x2="334" y2="97" stroke="#5D7789" stroke-width="1.5" marker-end="url(#vt-arw)"/>
   <line x1="464" y1="97" x2="494" y2="97" stroke="#5D7789" stroke-width="1.5" marker-end="url(#vt-arw)"/>
-  <text x="320" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="#1C3247" font-family="system-ui">Bekleme süresi taşıyıcıyı işgal etmez — ölçeğin sırrı budur.</text>
+  <text x="320" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="#1C3247" font-family="system-ui">Bekleme süresi taşıyıcıyı işgal etmez (ölçeğin sırrı budur).</text>
 </svg>
 ```
 
@@ -91,7 +91,7 @@ Bir sanal ipliğin ömrü, "bekleme neden ucuz" sorusunun cevabıdır. İplik ta
   <text x="172" y="192" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">havuzlanır (pahalı kaynak)</text>
   <rect x="324" y="42" width="288" height="176" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="468" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Sanal iplik</text>
-  <text x="468" y="92" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">M:N — taşıyıcıya mount</text>
+  <text x="468" y="92" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">M:N (taşıyıcıya mount)</text>
   <text x="468" y="116" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">birkaç yüz bayt (ucuz)</text>
   <text x="468" y="140" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">milyonlarca olabilir</text>
   <text x="468" y="164" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">JVM zamanlar</text>
@@ -99,9 +99,9 @@ Bir sanal ipliğin ömrü, "bekleme neden ucuz" sorusunun cevabıdır. İplik ta
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Temel fark.** Sanal iplik JVM-zamanlıdır ve bir OS ipliğine kalıcı bağlı değildir; çalışırken taşıyıcıya mount, bloklarken unmount olur. "Daha hızlı bir OS ipliği" değildir — bire bir OS eşlemesi platform ipliğin özelliğidir.
+- **Temel fark.** Sanal iplik JVM-zamanlıdır ve bir OS ipliğine kalıcı bağlı değildir; çalışırken taşıyıcıya mount, bloklarken unmount olur. "Daha hızlı bir OS ipliği" değildir; bire bir OS eşlemesi platform ipliğin özelliğidir.
 - **Havuzlama.** Sanal iplik **havuzlanmaz**. Doğru kalıp görev başına bir ipliktir: `Executors.newVirtualThreadPerTaskExecutor()` ya da `Thread.ofVirtual().start(...)`. Bir `ThreadPoolExecutor` içinde 200 sanal iplik tutmak anti-kalıptır; havuzlama ucuzluk avantajını boşa çıkarır.
 - **Hangi iş yükü?** Kazanç **I/O-bağımlı (I/O-bound)** işlerdedir: çok sayıda ağ/veritabanı çağrısında iplik beklerken taşıyıcı boşalır ve "istek başına bir iplik" gibi yalın senkron kod milyonlarca bağlantıya ölçeklenir. **CPU-bağımlı (CPU-bound)** işte (matris çarpımı, bellek içi sıralama) iplikler hiç beklemediğinden unmount fırsatı doğmaz; darboğaz çekirdek sayısıdır, iplik türü değil. Beklemesi olmayan tek-iplikli toplu iş (batch) de eşzamanlılık modelinden etkilenmez.
 - **`synchronized` ve pinning.** Sanal iplikler `synchronized` içinde de çalışır. JDK 21–23'te `synchronized` içinde bloklamak taşıyıcıya **pinlerdi**; **JEP 491 ile JDK 24'ten itibaren pinlemez**. Native/JNI çağrıları ve FFM downcall'ları ise **hâlâ pinler**.
@@ -129,7 +129,7 @@ Sanal iplik `synchronized` bloklarında çalışamaz, platform iplik çalışabi
 ## Doğru
 A
 ## Açıklama
-Sanal iplik, işletim sistemi ipliğinin ince bir sarmalayıcısı OLAN platform ipliğinin aksine, tamamen **JVM tarafından yönetilen** hafif bir ipliktir. Çalışabilmek için bir **taşıyıcı ipliğe (carrier thread)** — ForkJoinPool içindeki bir platform ipliğine — **mount** edilir; engelleyici bir işlemde (ör. soket okuması) **unmount** olarak taşıyıcıyı serbest bırakır ve iş bekleyen başka bir sanal iplik o taşıyıcıya binebilir. Bu M:N eşleme sayesinde milyonlarca sanal iplik, çekirdek sayısı kadar taşıyıcıyla taşınır. B yanlış çünkü bire bir OS eşlemesi platform ipliğin özelliğidir; C ve D kavram hatasıdır.
+Sanal iplik, işletim sistemi ipliğinin ince bir sarmalayıcısı OLAN platform ipliğinin aksine, tamamen **JVM tarafından yönetilen** hafif bir ipliktir. Çalışabilmek için bir **taşıyıcı ipliğe (carrier thread)** (ForkJoinPool içindeki bir platform ipliğine) **mount** edilir; engelleyici bir işlemde (ör. soket okuması) **unmount** olarak taşıyıcıyı serbest bırakır ve iş bekleyen başka bir sanal iplik o taşıyıcıya binebilir. Bu M:N eşleme sayesinde milyonlarca sanal iplik, çekirdek sayısı kadar taşıyıcıyla taşınır. B yanlış çünkü bire bir OS eşlemesi platform ipliğin özelliğidir; C ve D kavram hatasıdır.
 
 # vthread-2 | İleri
 ## Soru
@@ -149,7 +149,7 @@ Sanal iplik sayısını çekirdek sayısıyla sınırlamak
 ## Doğru
 B
 ## Açıklama
-Sanal ipliklerin tüm cazibesi **ucuz ve bol** olmalarıdır; oluşturmak neredeyse bedavadır ve engellendiklerinde taşıyıcıyı bırakırlar. Bu yüzden onları bir havuzda "yeniden kullanmak" (A) anti-kalıptır — havuzun amacı pahalı kaynağı paylaşmaktır, oysa sanal iplik pahalı değildir. Doğru kalıp **görev başına bir sanal iplik**tir: `Executors.newVirtualThreadPerTaskExecutor()` veya doğrudan `Thread.ofVirtual().start(...)`. Sayıyı çekirdeğe sabitlemek (D) de gereksizdir; asıl fayda I/O beklerken binlerce ipliğin ucuza var olabilmesidir. CPU-bağımlı iş (C) darboğazı çekirdek olduğundan iplik türünden bağımsız kalır.
+Sanal ipliklerin tüm cazibesi **ucuz ve bol** olmalarıdır; oluşturmak neredeyse bedavadır ve engellendiklerinde taşıyıcıyı bırakırlar. Bu yüzden onları bir havuzda "yeniden kullanmak" (A) anti-kalıptır, çünkü havuzun amacı pahalı kaynağı paylaşmaktır, oysa sanal iplik pahalı değildir. Doğru kalıp **görev başına bir sanal iplik**tir: `Executors.newVirtualThreadPerTaskExecutor()` veya doğrudan `Thread.ofVirtual().start(...)`. Sayıyı çekirdeğe sabitlemek (D) de gereksizdir; asıl fayda I/O beklerken binlerce ipliğin ucuza var olabilmesidir. CPU-bağımlı iş (C) darboğazı çekirdek olduğundan iplik türünden bağımsız kalır.
 
 # vthread-3 | İleri
 ## Soru
@@ -169,7 +169,7 @@ Bellek içi sıralama (in-memory sort) yapan saf hesap yükünde
 ## Doğru
 C
 ## Açıklama
-Sanal ipliklerin kilit kazancı, iş **engelleyici I/O**'da beklerken taşıyıcıyı serbest bırakabilmeleridir. Binlerce eşzamanlı ağ/veritabanı çağrısı yapan bir sunucuda, her istek kendi sanal ipliğinde bloklarken taşıyıcı platform iplikleri başka isteklere hizmet eder — böylece "iplik başına bir istek" gibi yalın, senkron kod milyonlarca eşzamanlı bağlantıya ölçeklenir (I/O-bound). CPU-bağımlı işlerde (A, D) iplikler hiç beklemediğinden unmount fırsatı doğmaz; darboğaz çekirdek sayısıdır ve sanal iplik ek fayda getirmez. Beklemesiz tek-iplik iş (B) zaten eşzamanlılıktan etkilenmez.
+Sanal ipliklerin kilit kazancı, iş **engelleyici I/O**'da beklerken taşıyıcıyı serbest bırakabilmeleridir. Binlerce eşzamanlı ağ/veritabanı çağrısı yapan bir sunucuda, her istek kendi sanal ipliğinde bloklarken taşıyıcı platform iplikleri başka isteklere hizmet eder. Böylece "iplik başına bir istek" gibi yalın, senkron kod milyonlarca eşzamanlı bağlantıya ölçeklenir (I/O-bound). CPU-bağımlı işlerde (A, D) iplikler hiç beklemediğinden unmount fırsatı doğmaz; darboğaz çekirdek sayısıdır ve sanal iplik ek fayda getirmez. Beklemesiz tek-iplik iş (B) zaten eşzamanlılıktan etkilenmez.
 
 # vthread-4 | Uzman
 ## Soru
@@ -209,7 +209,7 @@ Görevler tek bir platform ipliğinde sırayla, tek tek çalışır
 ## Doğru
 A
 ## Açıklama
-`newVirtualThreadPerTaskExecutor()`, gönderilen **her görev için yeni bir sanal iplik** açar — sabit boyutlu bir havuz değildir. 10.000 görev → 10.000 sanal iplik; bunlar ForkJoinPool tabanlı küçük bir **taşıyıcı** kümesi (tipik olarak çekirdek sayısı kadar platform ipliği) üzerinde mount/unmount edilerek çoğullanır. I/O'da bloklayan görevler taşıyıcılarını bırakır, böylece 10.000 iş birkaç OS ipliğiyle eşzamanlı ilerler. B sabit-havuz davranışını (yanlışlıkla) tarif eder; C sanal ipliği OS ipliğiyle karıştırır; D seri yürütme varsayar — hiçbiri doğru değildir.
+`newVirtualThreadPerTaskExecutor()`, gönderilen **her görev için yeni bir sanal iplik** açar; sabit boyutlu bir havuz değildir. 10.000 görev → 10.000 sanal iplik; bunlar ForkJoinPool tabanlı küçük bir **taşıyıcı** kümesi (tipik olarak çekirdek sayısı kadar platform ipliği) üzerinde mount/unmount edilerek çoğullanır. I/O'da bloklayan görevler taşıyıcılarını bırakır, böylece 10.000 iş birkaç OS ipliğiyle eşzamanlı ilerler. B sabit-havuz davranışını (yanlışlıkla) tarif eder; C sanal ipliği OS ipliğiyle karıştırır; D seri yürütme varsayar. Hiçbiri doğru değildir.
 
 # vthread-6 | Orta
 ## Soru

@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir mutfakta tek aşçı varken sıra karışmaz; ama sipariş çoğalınca ikinci, üçüncü aşçıyı alırsın. İşler hızlanır — ta ki ikisi aynı tencereye aynı anda tuz atana kadar. Eşzamanlılık (concurrency) tam olarak budur: bir programın birden çok işi aynı dönemde ilerletmesi. Kazanç hız ve yanıt verebilirliktir; bedel, paylaşılan şeylere aynı anda dokunulunca çıkan öngörülemez hatalardır — bu konu o çarpışmaları önlemenin kurallarıdır.
+Bir mutfakta tek aşçı varken sıra karışmaz; ama sipariş çoğalınca ikinci, üçüncü aşçıyı alırsın. İşler hızlanır; ta ki ikisi aynı tencereye aynı anda tuz atana kadar. Eşzamanlılık (concurrency) tam olarak budur: bir programın birden çok işi aynı dönemde ilerletmesi. Kazanç hız ve yanıt verebilirliktir; bedel, paylaşılan şeylere aynı anda dokunulunca çıkan öngörülemez hatalardır. Bu konu, o çarpışmaları önlemenin kurallarını anlatır.
 
 ### Temel kavramlar
 
@@ -18,7 +18,7 @@ Bir mutfakta tek aşçı varken sıra karışmaz; ama sipariş çoğalınca ikin
 - **Eşzamanlılık ve paralellik**: eşzamanlılık işlerin iç içe ilerlemesi, paralellik gerçekten farklı çekirdeklerde aynı anda çalışmasıdır.
 - **Paylaşılan durum (shared state)**: birden çok iş parçacığının okuyup yazdığı değişken ya da nesne.
 - **Araya girme (interleaving)**: iş parçacıklarının adımlarının birbirinin arasına karışması. Sıra her koşuda değişebilir; kimse garanti vermez.
-- **Yarış durumu (race condition)**: programın doğruluğunun bu araya girme sırasına bağlı ve öngörülemez hâle gelmesi. Klasik örnek `sayac++`: iki iş parçacığı da 7 okur, ikisi de 8 yazar — bir artış kaybolur (kayıp güncelleme).
+- **Yarış durumu (race condition)**: programın doğruluğunun bu araya girme sırasına bağlı ve öngörülemez hâle gelmesi. Klasik örnek `sayac++`: iki iş parçacığı da 7 okur, ikisi de 8 yazar; bir artış kaybolur (kayıp güncelleme).
 - **Kritik bölge (critical section)**: paylaşılan duruma dokunan, aynı anda tek iş parçacığına açık olması gereken kod parçası.
 - **Kilit (lock) ve monitör (monitor)**: her Java nesnesinin içinde gizli bir "anahtar" vardır; buna örtük kilit (intrinsic lock) ya da monitör denir. Anahtarı alan içeri girer, işi bitince bırakır.
 - **Karşılıklı dışlama (mutual exclusion)**: aynı kilit üzerinde aynı anda yalnız bir iş parçacığının çalışabilmesi.
@@ -33,7 +33,7 @@ int sayac = 0;   // iki iş parçacığı 100_000'er kez sayac++ yapsın
 
 ### Nasıl çalışır?
 
-Bir iş parçacığı şu durumlardan geçer: `NEW` → `RUNNABLE` → `BLOCKED` / `WAITING` / `TIMED_WAITING` → `TERMINATED`. Anlamları sırasıyla şudur: nesne oluştu ama henüz başlamadı; çalışıyor ya da çalışmaya hazır; kilit bekliyor; bir olayı ya da süreyi bekliyor; bitti. Geçişi `start()` başlatır: işletim sisteminden yeni bir iş parçacığı ister ve `run()`'ı ONUN içinde çalıştırır. `run()`'ı doğrudan çağırmak ise sıradan bir metot çağrısıdır — `run()` herkese açık bir metottur, kod sorunsuz derlenir, hiçbir istisna fırlamaz; ama yeni iş parçacığı açılmaz ve gövde mevcut (çağıran) iş parçacığında senkron çalışır. Beklenen paralellik olmaz — klasik bir başlangıç hatası. Ayrıca aynı `Thread` nesnesinde `start()` yalnızca BİR kez çağrılabilir; ikinci çağrı `IllegalThreadStateException` fırlatır.
+Bir iş parçacığı şu durumlardan geçer: `NEW` → `RUNNABLE` → `BLOCKED` / `WAITING` / `TIMED_WAITING` → `TERMINATED`. Anlamları sırasıyla şudur: nesne oluştu ama henüz başlamadı; çalışıyor ya da çalışmaya hazır; kilit bekliyor; bir olayı ya da süreyi bekliyor; bitti. Geçişi `start()` başlatır: işletim sisteminden yeni bir iş parçacığı ister ve `run()`'ı ONUN içinde çalıştırır. `run()`'ı doğrudan çağırmak ise sıradan bir metot çağrısıdır: `run()` herkese açık bir metottur, kod sorunsuz derlenir, hiçbir istisna fırlamaz; ama yeni iş parçacığı açılmaz ve gövde mevcut (çağıran) iş parçacığında senkron çalışır. Beklenen paralellik olmaz. Bu, klasik bir başlangıç hatasıdır. Ayrıca aynı `Thread` nesnesinde `start()` yalnızca BİR kez çağrılabilir; ikinci çağrı `IllegalThreadStateException` fırlatır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İş parçacığı yaşam döngüsü durumları">
@@ -63,7 +63,7 @@ Bir iş parçacığı şu durumlardan geçer: `NEW` → `RUNNABLE` → `BLOCKED`
 
 Kritik bölgeyi korumanın en yalın yolu `synchronized`'dır: bir nesnenin monitörünü alır, blok normal ya da istisnayla bittiğinde JVM kilidi otomatik bırakır. Peki kilit **hangi nesnenin**? Örnek (instance) metodunda `this`; statik metotta sınıfın `Class` nesnesi (`Sinif.class`); `synchronized (x) { ... }` bloğunda `x`. Bu ayrım pratikte kritiktir: aynı nesnenin iki `synchronized` örnek metodu aynı anda çalışamaz, ama farklı örnekler birbirini bekletmez; statik ve örnek metotlar FARKLI kilitler kullandığından birbirini dışlamaz. JVM'e ait global tek bir kilit yoktur, kilidi metodun parametreleri belirlemez ve her çağrıda yeni monitör üretilmez. Yanlış nesne üzerinden kilitlemek (her seferinde `new Object()`, ya da kutulanmış/paylaşılan `Integer`) sessiz eşzamanlılık hatalarının kaynağıdır; bu yüzden genelde `private final Object kilit = new Object();` tercih edilir.
 
-`synchronized` iki sorunu birden çözer: karşılıklı dışlama (yarış durumunu keser) ve görünürlük — kilidi BIRAKAN iş parçacığının tüm yazmaları, aynı kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Dikkat: bu garanti yalnız aynı kilidi alanlar arasındadır; kilit dışındaki senkronizasyonsuz okumalar için hiçbir söz verilmez, metot içinde okunan alanlar `volatile` olmaz. Metodu gizlemez ya da bir iş parçacığına sahiplendirmez — erişimi sıraya sokar, sırayla herkes girer. Bedeli de vardır: çekişme (contention) altında iş parçacıkları birbirini bekler, yani hızlanma değil yavaşlama olur. Bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
+`synchronized` iki sorunu birden çözer: karşılıklı dışlama (yarış durumunu keser) ve görünürlük: kilidi BIRAKAN iş parçacığının tüm yazmaları, aynı kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Dikkat: bu garanti yalnız aynı kilidi alanlar arasındadır; kilit dışındaki senkronizasyonsuz okumalar için hiçbir söz verilmez, metot içinde okunan alanlar `volatile` olmaz. Metodu gizlemez ya da bir iş parçacığına sahiplendirmez; erişimi sıraya sokar, sırayla herkes girer. Bedeli de vardır: çekişme (contention) altında iş parçacıkları birbirini bekler, yani hızlanma değil yavaşlama olur. Bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sayac++ yarış durumu ve kayıp güncelleme">
@@ -82,7 +82,7 @@ Kritik bölgeyi korumanın en yalın yolu `synchronized`'dır: bir nesnenin moni
 </svg>
 ```
 
-Görevi iş parçacığından ayırmak için iki arayüz kullanılır. `Runnable`'ın `void run()` metodu değer döndürmez ve kontrollü istisna (checked exception) fırlatamaz; `Callable<V>`'nin `V call() throws Exception` metodu bir **değer döndürür** ve istisna fırlatabilir — sonucu `ExecutorService.submit(...)`'in verdiği `Future<V>` üzerinden `get()` ile okursun. İkisi de arayüzdür (üstelik fonksiyonel arayüzdür, lambda ile yazılabilir), ikisi de tek başına iş parçacığı açmaz — onu `Thread` ya da havuz açar — ve ikisi de çok iş parçacıklı havuzlarda paralel çalışabilir. Sadece yan etki içinse (log yazmak, kuyruk işlemek) `Runnable` yeterlidir.
+Görevi iş parçacığından ayırmak için iki arayüz kullanılır. `Runnable`'ın `void run()` metodu değer döndürmez ve kontrollü istisna (checked exception) fırlatamaz; `Callable<V>`'nin `V call() throws Exception` metodu bir **değer döndürür** ve istisna fırlatabilir. Sonucu `ExecutorService.submit(...)`'in verdiği `Future<V>` üzerinden `get()` ile okursun. İkisi de arayüzdür (üstelik fonksiyonel arayüzdür, lambda ile yazılabilir), ikisi de tek başına iş parçacığı açmaz (onu `Thread` ya da havuz açar) ve ikisi de çok iş parçacıklı havuzlarda paralel çalışabilir. Sadece yan etki içinse (log yazmak, kuyruk işlemek) `Runnable` yeterlidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Runnable ile Callable farkı">
@@ -102,7 +102,7 @@ Görevi iş parçacığından ayırmak için iki arayüz kullanılır. `Runnable
 </svg>
 ```
 
-İş parçacıklarının birbirini beklemesi için `Object` monitörünün üç metodu vardır. `wait()` iş parçacığını uyutur ve **kilidi BIRAKIR** (bırakmasaydı kimse durumu değiştirip haber veremezdi); `notify()` bekleyenlerden yalnız BİRİNİ, `notifyAll()` hepsini uyandırır. Üçü de yalnızca o nesnenin monitörü elde tutulurken — yani `synchronized` metot/blok içinden — çağrılabilir; dışarıdan çağrılırsa `IllegalMonitorStateException` fırlar. Ve `wait()` daima bir `while` koşuluyla kullanılır:
+İş parçacıklarının birbirini beklemesi için `Object` monitörünün üç metodu vardır. `wait()` iş parçacığını uyutur ve **kilidi BIRAKIR** (bırakmasaydı kimse durumu değiştirip haber veremezdi); `notify()` bekleyenlerden yalnız BİRİNİ, `notifyAll()` hepsini uyandırır. Üçü de yalnızca o nesnenin monitörü elde tutulurken (yani `synchronized` metot/blok içinden) çağrılabilir; dışarıdan çağrılırsa `IllegalMonitorStateException` fırlar. Ve `wait()` daima bir `while` koşuluyla kullanılır:
 
 ```java
 synchronized (kilit) {
@@ -115,7 +115,7 @@ synchronized (kilit) {
 
 Sebep: yanlış/erken uyanma (spurious wakeup) mümkündür ve uyandıktan sonra kilidi geri alana kadar başka bir iş parçacığı koşulu tekrar bozmuş olabilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`start()` mi `run()` mu?** Eşzamanlılığı başlatan `start()`'tır; `run()` doğrudan çağrılırsa yeni iş parçacığı açılmaz (daemon ayarının da bununla ilgisi yoktur).
 - **Yarış durumu nedir?** İki iş parçacığının aynı anda başlatılması ya da birinin daha hızlı bitmesi değil; paylaşılan duruma senkronizasyonsuz erişimdir. Öngörülemez yanlış sonuç bir hatadır, "normal" değildir; nadiren ve yük altında çıktığı, yeniden üretilmesi zor olduğu için en sinsisidir. Çözüm: kritik bölgeyi senkronize etmek ya da atomik/değişmez yapılar kullanmak.
@@ -146,7 +146,7 @@ Yeni iş parçacığı AÇILMAZ; `run()` gövdesi MEVCUT (çağıran) iş parça
 ## Doğru
 D
 ## Açıklama
-`start()`, işletim sistemine yeni bir iş parçacığı oluşturmasını söyler ve o yeni iş parçacığı içinde `run()`'ı çalıştırır — asıl eşzamanlılık buradan gelir. `run()`'ı DOĞRUDAN çağırmak ise onu sıradan bir metot çağrısına indirger: kod, çağrıyı yapan MEVCUT iş parçacığında, senkron biçimde çalışır; hiç yeni iş parçacığı açılmaz. Bu, yeni başlayanların en klasik hatasıdır — program hatasız derlenir ve çalışır ama beklenen paralellik olmaz. Ayrıca bir `Thread` üzerinde `start()` yalnızca BİR kez çağrılabilir; ikinci çağrı `IllegalThreadStateException` fırlatır.
+`start()`, işletim sistemine yeni bir iş parçacığı oluşturmasını söyler ve o yeni iş parçacığı içinde `run()`'ı çalıştırır. Asıl eşzamanlılık buradan gelir. `run()`'ı DOĞRUDAN çağırmak ise onu sıradan bir metot çağrısına indirger: kod, çağrıyı yapan MEVCUT iş parçacığında, senkron biçimde çalışır; hiç yeni iş parçacığı açılmaz. Bu, yeni başlayanların en klasik hatasıdır: program hatasız derlenir ve çalışır ama beklenen paralellik olmaz. Ayrıca bir `Thread` üzerinde `start()` yalnızca BİR kez çağrılabilir; ikinci çağrı `IllegalThreadStateException` fırlatır.
 
 # conc-2 | Temel
 ## Soru
@@ -206,7 +206,7 @@ Metot içinde okunan tüm alanları otomatik `volatile` yapar, dolayısıyla kil
 ## Doğru
 A
 ## Açıklama
-`synchronized`, bir nesnenin **monitörünü** (intrinsic lock) kullanır. Örnek (instance) metodu için kilit `this`, statik metot için sınıf nesnesidir. Aynı kilit üzerinde aynı anda yalnızca bir iş parçacığı çalışabilir — bu **karşılıklı dışlamadır** (mutual exclusion) ve kritik bölgeyi korur. Ek olarak, bir iş parçacığı kilidi BIRAKTIĞINDA yaptığı tüm yazmalar, kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Yani `synchronized` iki sorunu birden çözer: yarış durumu (atomik kritik bölge) ve görünürlük. Karşılığında maliyeti vardır: kilit çekişmesi (contention) altında iş parçacıkları birbirini bekleyeceğinden ölçeklenirlik düşebilir; bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
+`synchronized`, bir nesnenin **monitörünü** (intrinsic lock) kullanır. Örnek (instance) metodu için kilit `this`, statik metot için sınıf nesnesidir. Aynı kilit üzerinde aynı anda yalnızca bir iş parçacığı çalışabilir. Buna **karşılıklı dışlama** (mutual exclusion) denir ve kritik bölgeyi bu korur. Ek olarak, bir iş parçacığı kilidi BIRAKTIĞINDA yaptığı tüm yazmalar, kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Yani `synchronized` iki sorunu birden çözer: yarış durumu (atomik kritik bölge) ve görünürlük. Karşılığında maliyeti vardır: kilit çekişmesi (contention) altında iş parçacıkları birbirini bekleyeceğinden ölçeklenirlik düşebilir; bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
 
 # conc-5 | İleri
 ## Soru
@@ -226,7 +226,7 @@ Her çağrıda JVM'in ayırdığı yeni bir monitör üzerinden
 ## Doğru
 D
 ## Açıklama
-`synchronized`'ın kilidi daima belirli bir **monitör nesnesine** bağlıdır: (1) `synchronized` örnek metodu → `this` nesnesinin monitörü; (2) `synchronized` statik metot → sınıfın `Class` nesnesinin (`Sinif.class`) monitörü; (3) `synchronized (kilitNesnesi) { ... }` bloğu → verilen nesnenin monitörü. Bu ayrım pratikte kritiktir: örnek metotları `this` üzerinden kilitlenir, bu yüzden aynı nesnenin iki `synchronized` örnek metodu aynı anda çalışamaz — ama farklı örnekler bağımsızdır. Statik ve örnek `synchronized` metotları FARKLI kilitler kullandığından birbirini dışlamaz. Yanlış nesne üzerinden kilitlemek (ör. her seferinde yeni bir nesne, veya kutulanmış/paylaşılan `Integer`) sessiz eşzamanlılık hatalarının kaynağıdır; genelde özel `private final Object kilit = new Object();` alanı tercih edilir.
+`synchronized`'ın kilidi daima belirli bir **monitör nesnesine** bağlıdır: (1) `synchronized` örnek metodu → `this` nesnesinin monitörü; (2) `synchronized` statik metot → sınıfın `Class` nesnesinin (`Sinif.class`) monitörü; (3) `synchronized (kilitNesnesi) { ... }` bloğu → verilen nesnenin monitörü. Bu ayrım pratikte kritiktir: örnek metotları `this` üzerinden kilitlenir, bu yüzden aynı nesnenin iki `synchronized` örnek metodu aynı anda çalışamaz, ama farklı örnekler bağımsızdır. Statik ve örnek `synchronized` metotları FARKLI kilitler kullandığından birbirini dışlamaz. Yanlış nesne üzerinden kilitlemek (ör. her seferinde yeni bir nesne, veya kutulanmış/paylaşılan `Integer`) sessiz eşzamanlılık hatalarının kaynağıdır; genelde özel `private final Object kilit = new Object();` alanı tercih edilir.
 
 # conc-6 | İleri
 ## Soru
@@ -246,7 +246,7 @@ Yalnızca ilgili nesnenin `synchronized` bloğu içinden (monitör elde tutulurk
 ## Doğru
 B
 ## Açıklama
-`wait`/`notify`/`notifyAll`, `Object` monitör mekanizmasının koordinasyon araçlarıdır ve **yalnız o nesnenin monitörü elde tutulurken** (yani `synchronized` bloğu/metodu içinden) çağrılabilir; aksi hâlde `IllegalMonitorStateException` fırlar. `wait()`, iş parçacığını uyutur ve kilidi BIRAKIR (D yanlış) — böylece başka bir iş parçacığı kritik bölgeye girip durumu değiştirebilir ve `notify()` çağırabilir. `notify()` bekleyenlerden yalnız BİRİNİ, `notifyAll()` hepsini uyandırır (C yanlış); hangi iş parçacığının uyanacağı garanti olmadığından genellikle `notifyAll()` daha güvenlidir. Kritik kural: `wait()` mutlaka bir `while (koşulSağlanmadı) wait();` döngüsünde kullanılmalıdır — çünkü yanlış/erken uyanma (spurious wakeup) veya koşulun başka iş parçacığınca tekrar bozulması mümkündür. Modern kodda bu düşük seviyeli mekanizma yerine `BlockingQueue`, `Semaphore`, `CountDownLatch` gibi `java.util.concurrent` araçları tercih edilir.
+`wait`/`notify`/`notifyAll`, `Object` monitör mekanizmasının koordinasyon araçlarıdır ve **yalnız o nesnenin monitörü elde tutulurken** (yani `synchronized` bloğu/metodu içinden) çağrılabilir; aksi hâlde `IllegalMonitorStateException` fırlar. `wait()`, iş parçacığını uyutur ve kilidi BIRAKIR (D yanlış). Böylece başka bir iş parçacığı kritik bölgeye girip durumu değiştirebilir ve `notify()` çağırabilir. `notify()` bekleyenlerden yalnız BİRİNİ, `notifyAll()` hepsini uyandırır (C yanlış); hangi iş parçacığının uyanacağı garanti olmadığından genellikle `notifyAll()` daha güvenlidir. Kritik kural: `wait()` mutlaka bir `while (koşulSağlanmadı) wait();` döngüsünde kullanılmalıdır, çünkü yanlış/erken uyanma (spurious wakeup) veya koşulun başka iş parçacığınca tekrar bozulması mümkündür. Modern kodda bu düşük seviyeli mekanizma yerine `BlockingQueue`, `Semaphore`, `CountDownLatch` gibi `java.util.concurrent` araçları tercih edilir.
 
 ```java
 synchronized (kilit) {

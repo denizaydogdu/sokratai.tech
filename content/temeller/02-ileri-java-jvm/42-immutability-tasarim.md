@@ -16,7 +16,7 @@ Bir kitabın basılı sayfasını düşün: bir kez basıldıktan sonra kimse ü
 
 - **Durum (state):** nesnenin alanlarında tuttuğu değerlerin bütünü.
 - **Değişmezlik (immutability):** nesne kurulduktan sonra durumunun bir daha değişmemesi.
-- **`final` alan:** yalnız **referansın yeniden atanmasını** engeller. İşaret ettiği nesnenin İÇİ değişebilir — bu ayrımı kaçırmak en sık yapılan hatadır.
+- **`final` alan:** yalnız **referansın yeniden atanmasını** engeller. İşaret ettiği nesnenin İÇİ değişebilir. Bu ayrımı kaçırmak en sık yapılan hatadır.
 - **Sığ (shallow) değişmezlik:** referans kilitli, içerik serbest. `private final List liste` alanına yeniden atama derleme hatasıdır ama `liste.add(x)` hâlâ mümkündür. Record'un varsayılanı budur.
 - **Derin (deep) değişmezlik:** içerik de kilitli. `List.copyOf(liste)` ile saklanan listeye `add` denenirse `UnsupportedOperationException` gelir.
 - **Savunmacı kopya (defensive copy):** dışarıdan gelen ya da dışarıya verilen değiştirilebilir (mutable) nesnenin aslı yerine bir kopyasının kullanılması.
@@ -30,7 +30,7 @@ Değişmez sınıfın klasik reçetesi beş maddedir:
 4. Kurucuda (constructor), dışarıdan gelen **değiştirilebilir** referansları (dizi, `List`, `Date`) **defensive copy** ile kopyala.
 5. Getter'larda da değiştirilebilir alanların **kopyasını** ya da salt-okunur görünümünü döndür (iç referansı sızdırma).
 
-Not: sınıfı `abstract` yapmak değişmezliği sağlamaz — tam tersine değişmez sınıflar tipik olarak `final`'dır.
+Not: sınıfı `abstract` yapmak değişmezliği sağlamaz; tam tersine değişmez sınıflar tipik olarak `final`'dır.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="değişmez sınıf reçetesi beş kural">
@@ -50,7 +50,7 @@ Not: sınıfı `abstract` yapmak değişmezliği sağlamaz — tam tersine deği
 
 ### Nasıl çalışır?
 
-Kritik nokta 4. ve 5. maddedir, çünkü `final` yalnız referansı kilitler. Kurucuya gelen mutable bir `Date`/`List` doğrudan alana atanırsa, **çağıran taraf da hâlâ aynı nesneye referans tutar** ve onu sonradan değiştirebilir (`date.setTime(...)`, `list.add(...)`). Böylece "değişmez" sanılan nesnenin durumu dışarıdan değişir. Bu bir derleme hatası değildir — sessizce olur. Java **otomatik derin kopya yapmaz**; kopyalamayı sen açıkça yapmalısın: `new ArrayList<>(list)`, `List.copyOf(list)`, `new Date(d.getTime())`.
+Kritik nokta 4. ve 5. maddedir, çünkü `final` yalnız referansı kilitler. Kurucuya gelen mutable bir `Date`/`List` doğrudan alana atanırsa, **çağıran taraf da hâlâ aynı nesneye referans tutar** ve onu sonradan değiştirebilir (`date.setTime(...)`, `list.add(...)`). Böylece "değişmez" sanılan nesnenin durumu dışarıdan değişir. Bu bir derleme hatası değildir, sessizce olur. Java **otomatik derin kopya yapmaz**; kopyalamayı sen açıkça yapmalısın: `new ArrayList<>(list)`, `List.copyOf(list)`, `new Date(d.getTime())`.
 
 Aynı sızıntı çıkış tarafında da olur: getter içteki mutable `List` referansını doğrudan döndürürse, çağıran `list.add(...)` / `list.clear()` ile iç durumu değiştirir. Çözüm ya bir **kopya** döndürmek (`new ArrayList<>(ic)`) ya bir **değiştirilemez görünüm** vermek (`Collections.unmodifiableList(ic)`) ya da alanı en baştan `List.copyOf` ile değişmez tutmaktır. Getter'ı `synchronized` yapmak (bu bir görünürlük/kilit meselesidir) ya da alanı `static` yapmak bu sızıntıyı **çözmez**.
 
@@ -86,7 +86,7 @@ public final class Rezervasyon {
 </svg>
 ```
 
-`record` bu tabloda özel bir yerdedir: bileşenlerini `private final` yaptığı için **sığ** değişmezlik verir. Bileşen mutable bir nesneyse (`List`, `byte[]`) içi hâlâ değişebilir; record gelen bileşeni **kopyalamaz**, erişimci de her çağrıda kopya döndürmez — iç referansı doğrudan verir. Yani `new Kayit(list)` sonrası dışarıdan `list.add(...)` record'un görünen durumunu değiştirir. Mutable bileşen tutmak derleme hatası değildir; derin değişmezlik istiyorsan compact constructor'da defensive copy yapmalısın (`Kayit { veri = List.copyOf(veri); }`) ve gerekiyorsa erişimciyi override edip kopya döndürmelisin.
+`record` bu tabloda özel bir yerdedir: bileşenlerini `private final` yaptığı için **sığ** değişmezlik verir. Bileşen mutable bir nesneyse (`List`, `byte[]`) içi hâlâ değişebilir; record gelen bileşeni **kopyalamaz**, erişimci de her çağrıda kopya döndürmez, iç referansı doğrudan verir. Yani `new Kayit(list)` sonrası dışarıdan `list.add(...)` record'un görünen durumunu değiştirir. Mutable bileşen tutmak derleme hatası değildir; derin değişmezlik istiyorsan compact constructor'da defensive copy yapmalısın (`Kayit { veri = List.copyOf(veri); }`) ve gerekiyorsa erişimciyi override edip kopya döndürmelisin.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sığ ve derin değişmezlik farkı">
@@ -110,19 +110,19 @@ Değişmezliğin en büyük kazancı **thread-safety**'dir: durum hiç değişme
 
 Alan sayısı arttığında ve bazıları isteğe bağlı (optional) olduğunda kurulum okunmaz hale gelir. Her kombinasyon için ayrı kurucu yazmak (**telescoping constructor**) bir çözüm değildir. `new X(a, null, null, 0, false)` gibi çağrılar da hangi argümanın ne olduğunu gizler. Bu durumda **builder deseni** kullanılır. Değerler akıcı (fluent) metotlarla (`.ad("...").yas(30)`) bir builder nesnesinde toplanır. Doğrulama `build()` içinde tek noktada yapılır ve `build()` çağrısı değişmez nesneyi **tek seferde** üretir. Böylece hedef nesne hiçbir zaman yarı kurulmuş, tutarsız bir durumda görünmez. Alternatifler kötüdür: argümansız kurucu + setter'larla doldurmak değişmezliği bozar ve nesneyi bir süre tutarsız bırakır; alanları `public` yapmak hem kapsüllemeyi hem değişmezliği yıkar.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Bir sınıfı değişmez yapmak için ne gerekir?"** — `private final` alanlar + setter yokluğu + `final` sınıf; üstüne mutable alanlar için defensive copy.
+**"Bir sınıfı değişmez yapmak için ne gerekir?"** `private final` alanlar + setter yokluğu + `final` sınıf; üstüne mutable alanlar için defensive copy.
 
-**"`final` yeter mi?"** — Hayır. `final` referansı kilitler, içeriği değil. Sığ/derin değişmezlik ayrımını söyleyebilmek beklenir.
+**"`final` yeter mi?"** Hayır. `final` referansı kilitler, içeriği değil. Ayırt edici nokta sığ ve derin değişmezlik arasındaki farktır.
 
-**"Defensive copy'yi nerede yaparsın?"** — İki uçta: kurucuda (giriş) ve getter'da (çıkış). `synchronized` ya da `static` bu sorunu çözmez.
+**"Defensive copy'yi nerede yaparsın?"** İki uçta: kurucuda (giriş) ve getter'da (çıkış). `synchronized` ya da `static` bu sorunu çözmez.
 
-**"Record değişmez değil mi?"** — Sığ olarak evet; mutable bileşende derin değişmezlik için compact constructor'da kopya şart.
+**"Record değişmez değil mi?"** Sığ olarak evet; mutable bileşende derin değişmezlik için compact constructor'da kopya şart.
 
-**"Eşzamanlılıkta ne kazandırır?"** — Doğal thread-safety: yarış koşulu, görünürlük sorunu ve kilit gereği ortadan kalkar. Ek olarak JMM'nin `final` alan güvencesi: kurucu düzgün bittiyse diğer thread'ler doğru değerleri `volatile` olmadan görür.
+**"Eşzamanlılıkta ne kazandırır?"** Doğal thread-safety: yarış koşulu, görünürlük sorunu ve kilit gereği ortadan kalkar. Ek olarak JMM'nin `final` alan güvencesi: kurucu düzgün bittiyse diğer thread'ler doğru değerleri `volatile` olmadan görür.
 
-**"Çok alanlı, opsiyonelli değişmez nesneyi nasıl kurarsın?"** — Builder deseni; telescoping constructor değil.
+**"Çok alanlı, opsiyonelli değişmez nesneyi nasıl kurarsın?"** Builder deseni; telescoping constructor değil.
 
 ### Tek cümlede
 
@@ -146,7 +146,7 @@ Tüm alanları `private final` yapmak, setter koymamak ve sınıfı `final` yapm
 ## Doğru
 D
 ## Açıklama
-Değişmez sınıfın klasik kuralları (D doğru): (1) tüm alanlar **`private final`** — dışarıdan erişilemez ve kurulumdan sonra yeniden atanamaz; (2) durumu değiştiren HİÇBİR metot (setter dahil) yok; (3) sınıf **`final`** — bir alt sınıf metotları geçersiz kılıp değişmezlik yanılsaması yaratamaz. Setter eklemek (A) doğrudan değişmezliği bozar; alanları `public` yapmak (B) kapsüllemeyi kırar ve alan mutable bir tipse (`List`, `Date`) içeriğini dış müdahaleye açar; `abstract` (C) ise değişmezliği sağlamaz (değişmez sınıflar tipik olarak `final`'dır, `abstract` değil). Bu kurallara ek olarak, mutable tipte alanlar için defensive copy de gerekir — ama sorunun sorduğu temel iskelet private final alanlar + setter yokluğu + final sınıftır. Değişmezlik, hataların büyük kısmını daha tasarım aşamasında eler.
+Değişmez sınıfın klasik kuralları (D doğru): (1) tüm alanlar **`private final`**: dışarıdan erişilemez ve kurulumdan sonra yeniden atanamaz; (2) durumu değiştiren HİÇBİR metot (setter dahil) yok; (3) sınıf **`final`**, böylece bir alt sınıf metotları geçersiz kılıp değişmezlik yanılsaması yaratamaz. Setter eklemek (A) doğrudan değişmezliği bozar; alanları `public` yapmak (B) kapsüllemeyi kırar ve alan mutable bir tipse (`List`, `Date`) içeriğini dış müdahaleye açar; `abstract` (C) ise değişmezliği sağlamaz (değişmez sınıflar tipik olarak `final`'dır, `abstract` değil). Bu kurallara ek olarak, mutable tipte alanlar için defensive copy de gerekir; ama sorunun sorduğu temel iskelet private final alanlar + setter yokluğu + final sınıftır. Değişmezlik, hataların büyük kısmını daha tasarım aşamasında eler.
 
 # imm-2 | Orta
 ## Soru
@@ -166,7 +166,7 @@ Nesne kurucuda otomatik olarak derin kopyalanır (deep copy), bu yüzden dışar
 ## Doğru
 C
 ## Açıklama
-`final` bir alan yalnız **referansın yeniden atanmasını** engeller; işaret ettiği nesnenin İÇ durumunu korumaz. Kurucuya gelen mutable bir `Date`/`List` doğrudan alana atanırsa, ÇAĞIRAN taraf da hâlâ aynı nesneye referans tutar ve onu sonradan değiştirebilir (`date.setTime(...)`, `list.add(...)`) — böylece değişmez sanılan nesnenin durumu dışarıdan DEĞİŞİR (C doğru). Bu bir derleme hatası değildir (A yanlış), `final` bunu engellemez (B yanlış) ve Java otomatik derin kopya yapmaz (D yanlış). Çözüm **defensive copy**: kurucuda gelen nesnenin bir kopyasını al (`new ArrayList<>(list)`, `List.copyOf(list)`, `new Date(d.getTime())`) ve o kopyayı sakla. Böylece dış referansla iç durum arasındaki bağ kesilir ve değişmezlik korunur.
+`final` bir alan yalnız **referansın yeniden atanmasını** engeller; işaret ettiği nesnenin İÇ durumunu korumaz. Kurucuya gelen mutable bir `Date`/`List` doğrudan alana atanırsa, ÇAĞIRAN taraf da hâlâ aynı nesneye referans tutar ve onu sonradan değiştirebilir (`date.setTime(...)`, `list.add(...)`). Böylece değişmez sanılan nesnenin durumu dışarıdan DEĞİŞİR (C doğru). Bu bir derleme hatası değildir (A yanlış), `final` bunu engellemez (B yanlış) ve Java otomatik derin kopya yapmaz (D yanlış). Çözüm **defensive copy**: kurucuda gelen nesnenin bir kopyasını al (`new ArrayList<>(list)`, `List.copyOf(list)`, `new Date(d.getTime())`) ve o kopyayı sakla. Böylece dış referansla iç durum arasındaki bağ kesilir ve değişmezlik korunur.
 
 # imm-3 | Orta
 ## Soru
@@ -186,7 +186,7 @@ Listeyi `static` yapmak
 ## Doğru
 A
 ## Açıklama
-Değişmezlik iki uçta da korunmalıdır: kurucuda (giriş) VE getter'da (çıkış). Bir getter, içteki mutable `List` referansını DOĞRUDAN döndürürse, çağıran taraf `list.add(...)`/`list.clear()` ile nesnenin iç durumunu dışarıdan değiştirebilir — değişmezlik yine bozulur. Çözüm: getter'da ya bir **kopya** döndür (`new ArrayList<>(ic)`) ya da bir **değiştirilemez görünüm** ver (`Collections.unmodifiableList(ic)` veya alanı en baştan `List.copyOf` ile değişmez tutmak) (A doğru). `final` alan iç içeriği korumaz (B yanlış); `synchronized` (C) görünürlük/kilit meselesidir, sızıntıyı engellemez; `static` (D) tamamen alakasızdır. Bu "getter'dan referans sızdırma" hatası, defensive copy'nin çıkış tarafıdır ve mülakatta sık sorulur.
+Değişmezlik iki uçta da korunmalıdır: kurucuda (giriş) VE getter'da (çıkış). Bir getter, içteki mutable `List` referansını DOĞRUDAN döndürürse, çağıran taraf `list.add(...)`/`list.clear()` ile nesnenin iç durumunu dışarıdan değiştirebilir; değişmezlik yine bozulur. Çözüm: getter'da ya bir **kopya** döndür (`new ArrayList<>(ic)`) ya da bir **değiştirilemez görünüm** ver (`Collections.unmodifiableList(ic)` veya alanı en baştan `List.copyOf` ile değişmez tutmak) (A doğru). `final` alan iç içeriği korumaz (B yanlış); `synchronized` (C) görünürlük/kilit meselesidir, sızıntıyı engellemez; `static` (D) tamamen alakasızdır. Bu "getter'dan referans sızdırma" hatası, defensive copy'nin çıkış tarafıdır ve sık gözden kaçırılır.
 
 # imm-4 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Record içinde mutable bir bileşen tutmak derleme hatasıdır; record yalnız i
 ## Doğru
 B
 ## Açıklama
-Record, bileşenlerini `private final` yapar; yani bileşen **referansı** yeniden atanamaz — bu **sığ (shallow) değişmezliktir**. Ancak bileşen mutable bir nesneyse (ör. `List`, `byte[]`), işaret edilen nesnenin İÇİ hâlâ değişebilir: record bunu KOPYALAMAZ (A yanlış), erişimci de her çağrıda kopya döndürmez, iç referansı verir (D yanlış). Yani `new Kayit(list)` sonrası dışarıdan `list.add(...)` record'un görünen durumunu değiştirir. **Derin (deep) değişmezlik** istiyorsan compact constructor'da defensive copy yapmalısın: `Kayit { veri = List.copyOf(veri); }` ve gerekiyorsa erişimciyi override edip kopya döndürmelisin (B doğru). Mutable bileşen tutmak derleme hatası değildir (C yanlış). Özet: record değişmezliği bileşen referansı düzeyinde verir; tam güvenlik için mutable bileşenlerde defensive copy şarttır.
+Record, bileşenlerini `private final` yapar; yani bileşen **referansı** yeniden atanamaz. Buna **sığ (shallow) değişmezlik** denir. Ancak bileşen mutable bir nesneyse (ör. `List`, `byte[]`), işaret edilen nesnenin İÇİ hâlâ değişebilir: record bunu KOPYALAMAZ (A yanlış), erişimci de her çağrıda kopya döndürmez, iç referansı verir (D yanlış). Yani `new Kayit(list)` sonrası dışarıdan `list.add(...)` record'un görünen durumunu değiştirir. **Derin (deep) değişmezlik** istiyorsan compact constructor'da defensive copy yapmalısın: `Kayit { veri = List.copyOf(veri); }` ve gerekiyorsa erişimciyi override edip kopya döndürmelisin (B doğru). Mutable bileşen tutmak derleme hatası değildir (C yanlış). Özet: record değişmezliği bileşen referansı düzeyinde verir; tam güvenlik için mutable bileşenlerde defensive copy şarttır.
 
 # imm-5 | İleri
 ## Soru
@@ -226,7 +226,7 @@ Değişmez nesneler `volatile` olmadan bile her yazmayı diğer thread'lere anı
 ## Doğru
 C
 ## Açıklama
-Değişmezliğin eşzamanlılıktaki büyük kazancı: **doğal thread-safety** (C doğru). Bir nesnenin durumu oluşturulduktan sonra HİÇ değişmiyorsa, birden çok iş parçacığı onu aynı anda okurken yarış koşulu (race condition), kayıp güncelleme ya da görünürlük sorunu OLUŞAMAZ — çünkü değiştirilecek/görünürlüğü bozulacak bir yazma yoktur. Bu yüzden değişmez nesneler kilit (lock) ya da senkronizasyon GEREKTİRMEDEN güvenle paylaşılır. Ek olarak, `final` alanlar için Java Bellek Modeli özel bir garanti verir: kurucu düzgün tamamlandıysa, diğer thread'ler `final` alanların doğru kurulmuş değerlerini `volatile` olmadan bile görür. Değişmezlik GC'yi durdurmaz (A), paralel yürütme başlatmaz (B) ve "her yazmayı yansıtma" (D) yanlıştır çünkü yazma zaten yoktur. Bu nedenle değişmezlik, eşzamanlı tasarımın en yalın güvenlik stratejisidir.
+Değişmezliğin eşzamanlılıktaki büyük kazancı: **doğal thread-safety** (C doğru). Bir nesnenin durumu oluşturulduktan sonra HİÇ değişmiyorsa, birden çok iş parçacığı onu aynı anda okurken yarış koşulu (race condition), kayıp güncelleme ya da görünürlük sorunu OLUŞAMAZ, çünkü değiştirilecek/görünürlüğü bozulacak bir yazma yoktur. Bu yüzden değişmez nesneler kilit (lock) ya da senkronizasyon GEREKTİRMEDEN güvenle paylaşılır. Ek olarak, `final` alanlar için Java Bellek Modeli özel bir garanti verir: kurucu düzgün tamamlandıysa, diğer thread'ler `final` alanların doğru kurulmuş değerlerini `volatile` olmadan bile görür. Değişmezlik GC'yi durdurmaz (A), paralel yürütme başlatmaz (B) ve "her yazmayı yansıtma" (D) yanlıştır çünkü yazma zaten yoktur. Bu nedenle değişmezlik, eşzamanlı tasarımın en yalın güvenlik stratejisidir.
 
 # imm-6 | İleri
 ## Soru
@@ -246,4 +246,4 @@ Builder deseni: değerler bir kurucu (builder) nesnesinde toplanıp `build()` il
 ## Doğru
 D
 ## Açıklama
-Alan sayısı arttıkça ve bazıları opsiyonel olunca, tek bir dev kurucu (ya da her kombinasyon için ayrı **telescoping constructor**) hem okunmaz hem hataya açık olur (A yanlış): `new X(a, null, null, b, 0, false)` gibi çağrılar hangi argümanın ne olduğunu gizler. **Builder deseni** bunu çözer (D doğru): akıcı (fluent) metotlarla (`.ad("...").yas(30)`) değerler bir builder nesnesinde toplanır, sonra `build()` çağrısı **tek seferde** değişmez nesneyi üretir — böylece hedef nesne hiçbir zaman yarı-kurulmuş, tutarsız bir durumda görünmez. Builder, opsiyonel alanları atlamayı ve doğrulamayı `build()` içinde tek noktada yapmayı da kolaylaştırır. Setter'larla doldurmak (B) değişmezliği bozar; alanları `public` yapmak (C) hem kapsüllemeyi hem değişmezliği yıkar. Değişmezlik + builder, hem güvenli hem okunur nesne kurulumunun standart birleşimidir.
+Alan sayısı arttıkça ve bazıları opsiyonel olunca, tek bir dev kurucu (ya da her kombinasyon için ayrı **telescoping constructor**) hem okunmaz hem hataya açık olur (A yanlış): `new X(a, null, null, b, 0, false)` gibi çağrılar hangi argümanın ne olduğunu gizler. **Builder deseni** bunu çözer (D doğru): akıcı (fluent) metotlarla (`.ad("...").yas(30)`) değerler bir builder nesnesinde toplanır, sonra `build()` çağrısı **tek seferde** değişmez nesneyi üretir. Böylece hedef nesne hiçbir zaman yarı-kurulmuş, tutarsız bir durumda görünmez. Builder, opsiyonel alanları atlamayı ve doğrulamayı `build()` içinde tek noktada yapmayı da kolaylaştırır. Setter'larla doldurmak (B) değişmezliği bozar; alanları `public` yapmak (C) hem kapsüllemeyi hem değişmezliği yıkar. Değişmezlik + builder, hem güvenli hem okunur nesne kurulumunun standart birleşimidir.

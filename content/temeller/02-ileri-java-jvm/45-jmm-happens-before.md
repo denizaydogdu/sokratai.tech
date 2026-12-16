@@ -14,34 +14,34 @@ Aynı ofiste iki kişi çalışıyor ve ortak bir panoya not bırakıyorlar. Ama
 
 ### Temel kavramlar
 
-- **İş parçacığı (thread)**: aynı program içinde bağımsız ilerleyen yürütme hattı. İş parçacıkları aynı belleği paylaşır — güç de tehlike de buradan gelir.
+- **İş parçacığı (thread)**: aynı program içinde bağımsız ilerleyen yürütme hattı. İş parçacıkları aynı belleği paylaşır; güç de tehlike de buradan gelir.
 - **Paylaşılan durum (shared state)**: birden çok iş parçacığının eriştiği alan ya da nesne.
 - **Çekirdek (core) ve önbellek (cache)**: işlemci her okuma için yavaş ana belleğe gitmez; sık kullandığı veriyi kendi küçük ve hızlı önbelleğinde tutar, yazmaları bir yazma tamponunda (store buffer) biriktirebilir. Bu yüzden bir yazma, yapıldığı anda herkese görünmez.
 - **Görünürlük (visibility)**: bir iş parçacığının yazdığı değerin, başka bir iş parçacığınca güncel hâliyle görülebilmesi. Hiçbir tipte otomatik değildir.
 - **Atomiklik (atomicity)**: bir işlemin bölünmez olması, ortasına başka iş parçacığının girememesi. `sayac++` tek adım gibi görünür ama üç adımdır: oku → 1 ekle → geri yaz (bileşik oku-değiştir-yaz işlemi).
 - **Yeniden sıralama (reordering)**: derleyicinin (JIT) ve işlemcinin (sıra-dışı yürütme, yazma tamponu) işlem sırasını değiştirmesi. Kural: **tek bir iş parçacığında** sonucu değiştirmeyen her sıralama serbesttir; amaç yavaşlatmak değil hızlandırmaktır.
 - **Veri yarışı (data race)**: iki iş parçacığının aynı alanı senkronizasyon olmadan kullanması ve en az birinin yazması. Sonuç JMM'ce tanımsızdır.
-- **`volatile`**: bir alanı "değerini önbellekte saklama, çevresine **bellek bariyeri** (memory barrier — derleyici ve işlemcinin işlemleri öte tarafa taşımasını yasaklayan sınır) koy" diye işaretler. Görünürlük ve sıralama verir; atomiklik vermez.
+- **`volatile`**: bir alanı "değerini önbellekte saklama, çevresine **bellek bariyeri** (memory barrier: derleyici ve işlemcinin işlemleri öte tarafa taşımasını yasaklayan sınır) koy" diye işaretler. Görünürlük ve sıralama verir; atomiklik vermez.
 - **happens-before**: JMM'nin temel ilişkisi. A işlemi B ile bu ilişkideyse, A'nın bellek etkileri B çalışırken **kesin görünür**dür ve arada bu görünürlüğü bozacak yeniden sıralama yapılamaz.
 
 ```java
 int sayac = 0;      // iki iş parçacığı 100_000'er kez sayac++ yapsın
-// beklenen 200000 — gerçek çıktı çoğu koşuda daha küçük, ör. 143728
+// beklenen 200000; gerçek çıktı çoğu koşuda daha küçük, ör. 143728
 ```
 
 ### Nasıl çalışır?
 
 happens-before bir zaman ölçüsü değildir. "A duvar saatine göre önce çalıştı" ya da "A ile B aynı anda yürür" demez. İş parçacıklarının nasıl dağıtılacağı hakkında da bir söz vermez ve **atomiklik sağlamaz**. Yalnızca "hangi yazmalar hangi okumalara görünür" sorusunu belirlenimci biçimde yanıtlar. İlişkiyi kuran kurallar şunlardır:
 
-1. **Program sırası** — tek bir iş parçacığı içinde önce gelen işlem, sonrakine happens-before'dur (yani ilişki aynı iş parçacığında da kurulur).
-2. **`volatile`** — bir `volatile` alana yazma, aynı alanın sonraki okumasına.
-3. **Kilit (monitor)** — kilidi bırakma, aynı kilidi sonradan alma işlemine.
-4. **`Thread.start()`** — start çağrısından önceki her şey, başlatılan iş parçacığının tüm işlemlerine.
-5. **`Thread.join()`** — biten iş parçacığının tüm işlemleri, onu bekleyen `join()`'in dönüşüne.
+1. **Program sırası:** tek bir iş parçacığı içinde önce gelen işlem, sonrakine happens-before'dur (yani ilişki aynı iş parçacığında da kurulur).
+2. **`volatile`:** bir `volatile` alana yazma, aynı alanın sonraki okumasına.
+3. **Kilit (monitor):** kilidi bırakma, aynı kilidi sonradan alma işlemine.
+4. **`Thread.start()`:** start çağrısından önceki her şey, başlatılan iş parçacığının tüm işlemlerine.
+5. **`Thread.join()`:** biten iş parçacığının tüm işlemleri, onu bekleyen `join()`'in dönüşüne.
 
 İlişki **geçişlidir** (transitive): A→B ve B→C ise A→C de geçerlidir; uzun zincirler böyle kurulur. İki işlem arasında happens-before YOKSA, birinin diğerinin yazdığını görüp görmeyeceği tanımsızdır.
 
-En sık örnek bayrak (flag) desenidir: bir tarafta `veri = 42; hazir = true;`, diğer tarafta `while (!hazir) {} System.out.println(veri);`. `hazir` `volatile` değilse iki ayrı hata birden çıkar. (1) **Görünürlük** — okuyan iş parçacığı `hazir`'ı kendi önbelleğinde hep `false` görüp sonsuza dek dönebilir. (2) **Sıralama** — `hazir`'ı `true` görse bile `veri = 42` yazması reordering yüzünden henüz görünür olmayabilir; `veri` hâlâ `0` okunur. `hazir` `volatile` yapılınca yazma→okuma bir happens-before kurar ve **`hazir = true`'dan ÖNCEKİ tüm normal yazmalar** okuyana görünür olur. `volatile`'in asıl gücü budur: yalnız kendi alanını değil, kendinden öncekileri de taşır.
+En sık örnek bayrak (flag) desenidir: bir tarafta `veri = 42; hazir = true;`, diğer tarafta `while (!hazir) {} System.out.println(veri);`. `hazir` `volatile` değilse iki ayrı hata birden çıkar. (1) **Görünürlük:** okuyan iş parçacığı `hazir`'ı kendi önbelleğinde hep `false` görüp sonsuza dek dönebilir. (2) **Sıralama:** `hazir`'ı `true` görse bile `veri = 42` yazması reordering yüzünden henüz görünür olmayabilir; `veri` hâlâ `0` okunur. `hazir` `volatile` yapılınca yazma→okuma bir happens-before kurar ve **`hazir = true`'dan ÖNCEKİ tüm normal yazmalar** okuyana görünür olur. `volatile`'in asıl gücü budur: yalnız kendi alanını değil, kendinden öncekileri de taşır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="happens-before ile iki iş parçacığı arasında görünürlük">
@@ -88,12 +88,12 @@ Yeniden sıralamanın klasik tuzağı `nesne = new Nesne();` satırıdır. Bu sa
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Görünürlük ≠ atomiklik.** `volatile` "en son değeri görürsün" der, "arada kimse giremez" demez; ikisi ayrı ve bağımsız garantidir, biri diğerini kapsamaz. Bir dur bayrağı (stop flag) için `volatile` yeter — tek yazma, tek okuma. `sayac++` için `AtomicInteger` ya da kilit gerekir. "volatile kullandım ama sayacım hâlâ yanlış" tuzağı buradan doğar. Ek ayrıntı: `volatile` olmayan 64 bitlik `long`/`double` yazması iki yarıya bölünebilir — ama bileşik işlem sorunu her tipte vardır ve görünürlük de hiçbir tipte kendiliğinden gelmez.
+- **Görünürlük ≠ atomiklik.** `volatile` "en son değeri görürsün" der, "arada kimse giremez" demez; ikisi ayrı ve bağımsız garantidir, biri diğerini kapsamaz. Bir dur bayrağı (stop flag) için `volatile` yeter: tek yazma, tek okuma. `sayac++` için `AtomicInteger` ya da kilit gerekir. "volatile kullandım ama sayacım hâlâ yanlış" tuzağı buradan doğar. Ek ayrıntı: `volatile` olmayan 64 bitlik `long`/`double` yazması iki yarıya bölünebilir. Ama bileşik işlem sorunu her tipte vardır ve görünürlük de hiçbir tipte kendiliğinden gelmez.
 - **Yeniden sıralamayı kim yapar?** Hem JIT derleyicisi hem işlemci (yazma tamponu, sıra-dışı yürütme); tek iş parçacıklı programda yanlış sonuç üretmez.
-- **False sharing (yanlış paylaşım)**: işlemci belleği tek tek baytlarla değil, ~64 baytlık **önbellek satırları** (cache line) hâlinde alır. Mantıken bağımsız iki değişken (ör. dizide yan yana iki sayaç) aynı satıra düşerse, bir çekirdek yazdığında diğer çekirdeğin kopyası bütünüyle geçersiz kılınır. Veri yarışı YOKTUR, sonuç doğrudur, veri de kaybolmaz — ama satır çekirdekler arasında sürekli seğirttiği için performans çöker. Çözüm: dolgu (padding) ile ayrı satırlara yaymak, `@Contended` (JDK dahili) ya da çekirdek başına sayaç (`LongAdder`).
-- **`final` alan güvenliği (safe publication)**: yapıcı `final` alanları ayarlayıp **düzgün biterse**, nesne referansını gören her iş parçacığı o alanların başlangıç değerlerini de doğru görür. Koşul, referansın yapıcı içinde dışarı sızmamasıdır; bu sağlanınca ek `volatile` ya da kilit gerekmez. Garanti, yapıcı sonundaki tek seferlik "dondurma"dan (freeze) gelir — her erişimde bariyer konmaz, alanlar önbelleğe alınabilir ve `final` örnek alanları statik bir bölgede değil nesnenin içinde durur. `this` yapıcı bitmeden bir listeye ya da iş parçacığına verilirse garanti bozulur. Bu kural, `String`/`Integer` gibi değişmez (immutable) nesnelerin neden senkronizasyonsuz paylaşılabildiğinin temelidir.
+- **False sharing (yanlış paylaşım)**: işlemci belleği tek tek baytlarla değil, ~64 baytlık **önbellek satırları** (cache line) hâlinde alır. Mantıken bağımsız iki değişken (ör. dizide yan yana iki sayaç) aynı satıra düşerse, bir çekirdek yazdığında diğer çekirdeğin kopyası bütünüyle geçersiz kılınır. Veri yarışı YOKTUR, sonuç doğrudur, veri de kaybolmaz. Ama satır çekirdekler arasında sürekli gidip geldiği için performans çöker. Çözüm: dolgu (padding) ile ayrı satırlara yaymak, `@Contended` (JDK dahili) ya da çekirdek başına sayaç (`LongAdder`).
+- **`final` alan güvenliği (safe publication)**: yapıcı `final` alanları ayarlayıp **düzgün biterse**, nesne referansını gören her iş parçacığı o alanların başlangıç değerlerini de doğru görür. Koşul, referansın yapıcı içinde dışarı sızmamasıdır; bu sağlanınca ek `volatile` ya da kilit gerekmez. Garanti, yapıcı sonundaki tek seferlik "dondurma"dan (freeze) gelir: her erişimde bariyer konmaz, alanlar önbelleğe alınabilir ve `final` örnek alanları statik bir bölgede değil nesnenin içinde durur. `this` yapıcı bitmeden bir listeye ya da iş parçacığına verilirse garanti bozulur. Bu kural, `String`/`Integer` gibi değişmez (immutable) nesnelerin neden senkronizasyonsuz paylaşılabildiğinin temelidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Görünürlük ile atomiklik farkı">
@@ -115,7 +115,7 @@ Yeniden sıralamanın klasik tuzağı `nesne = new Nesne();` satırıdır. Bu sa
 
 ### Tek cümlede
 
-JMM, iş parçacıkları arasında "kim neyi ne zaman görür"ü happens-before ile tanımlar: ilişki kurulmadıkça gördüğün her şey rastlantıdır, kurulduğunda görünürlük garanti olur — ama atomiklik hâlâ ayrı bir iştir.
+JMM, iş parçacıkları arasında "kim neyi ne zaman görür"ü happens-before ile tanımlar: ilişki kurulmadıkça gördüğün her şey rastlantıdır, kurulduğunda görünürlük garanti olur. Ama atomiklik hâlâ ayrı bir iştir.
 
 # jmm-1 | Orta
 ## Soru
@@ -135,7 +135,7 @@ A ile B arasındaki tüm işlemleri atomik yaparak araya başka iş parçacığ�
 ## Doğru
 A
 ## Açıklama
-happens-before, JMM'nin temel ilişkisidir: A işlemi B ile bu ilişkideyse, **A'nın belleğe yazdıkları B çalışırken kesin görünür** ve derleyici/CPU A ile B'yi bu görünürlüğü bozacak biçimde yeniden sıralayamaz. Bu ilişkiyi kuran kurallar vardır — tek iş parçacığında program sırası, `volatile` yaz→oku, kilit bırak→al, `Thread.start`, `join` vb. happens-before **eşzamanlılık** (B) ya da **iş parçacığı dağılımı** (C) hakkında bir şey söylemez; ayrıca **atomiklik de vermez** (D) — sadece "hangi yazmalar hangi okumalara görünür" sorusunu belirlenimci biçimde yanıtlar. İki işlem arasında happens-before YOKSA, bir iş parçacığının diğerinin yazdığını görüp görmeyeceği tanımsızdır (veri yarışı).
+happens-before, JMM'nin temel ilişkisidir: A işlemi B ile bu ilişkideyse, **A'nın belleğe yazdıkları B çalışırken kesin görünür** ve derleyici/CPU A ile B'yi bu görünürlüğü bozacak biçimde yeniden sıralayamaz. Bu ilişkiyi kuran kurallar vardır: tek iş parçacığında program sırası, `volatile` yaz→oku, kilit bırak→al, `Thread.start`, `join` vb. Happens-before **eşzamanlılık** (B) ya da **iş parçacığı dağılımı** (C) hakkında bir şey söylemez; ayrıca **atomiklik de vermez** (D); sadece "hangi yazmalar hangi okumalara görünür" sorusunu belirlenimci biçimde yanıtlar. İki işlem arasında happens-before YOKSA, bir iş parçacığının diğerinin yazdığını görüp görmeyeceği tanımsızdır (veri yarışı).
 
 # jmm-2 | Orta
 ## Soru
@@ -155,7 +155,7 @@ Görünürlük her tip için otomatiktir; atomiklik ise yalnızca 64 bitlik `lon
 ## Doğru
 C
 ## Açıklama
-Bu ayrım eşzamanlılığın kalbidir. **Görünürlük**: bir iş parçacığının yazdığı değerin, başka bir iş parçacığınca güncel haliyle GÖRÜLEBİLMESİ — CPU önbellekleri ve derleyici optimizasyonları yüzünden bu otomatik değildir. **Atomiklik**: bir işlemin BÖLÜNMEZ olması, yani ortasında başka bir iş parçacığının araya girememesi. `volatile` yalnızca görünürlüğü (ve sıralamayı) verir; `sayac++` gibi oku-değiştir-yaz'ı atomik yapmaz. Bir "dur bayrağı" (stop flag) için görünürlük yeterlidir (`volatile`); bir sayaç için atomiklik gerekir (`AtomicInteger` veya kilit). İki garantiyi karıştırmak, "volatile kullandım ama sayacım hâlâ yanlış" tuzağının kaynağıdır.
+Bu ayrım eşzamanlılığın kalbidir. **Görünürlük**: bir iş parçacığının yazdığı değerin, başka bir iş parçacığınca güncel haliyle GÖRÜLEBİLMESİ. CPU önbellekleri ve derleyici optimizasyonları yüzünden bu otomatik değildir. **Atomiklik**: bir işlemin BÖLÜNMEZ olması, yani ortasında başka bir iş parçacığının araya girememesi. `volatile` yalnızca görünürlüğü (ve sıralamayı) verir; `sayac++` gibi oku-değiştir-yaz'ı atomik yapmaz. Bir "dur bayrağı" (stop flag) için görünürlük yeterlidir (`volatile`); bir sayaç için atomiklik gerekir (`AtomicInteger` veya kilit). İki garantiyi karıştırmak, "volatile kullandım ama sayacım hâlâ yanlış" tuzağının kaynağıdır.
 
 # jmm-3 | İleri
 ## Soru
@@ -175,7 +175,7 @@ Yeniden sıralama, tek iş parçacıklı programlarda bile ifade sırasını boz
 ## Doğru
 B
 ## Açıklama
-Derleyici ve işlemci, performans için işlemleri yeniden sıralar veya yazmaları önbellekte geciktirir; kural şudur: **tek bir iş parçacığında** sonucu değiştirmeyecek her sıralama serbesttir. Sorun, paylaşımlı durumu senkronizasyonsuz okuyan İKİNCİ bir iş parçacığında ortaya çıkar. Klasik örnek: `nesne = new Nesne();` üç adıma ayrılır — bellek ayır, yapıcıyı çalıştır, referansı ata. Reordering, referans atamasını yapıcıdan ÖNCE görünür kılarsa, başka bir iş parçacığı henüz TAM kurulmamış bir nesneyi görebilir. happens-before ilişkisi (volatile, kilit, final) bu sıralamalara bariyer koyarak sorunu ortadan kaldırır. Bu yüzden çift kontrollü kilitlemede alan `volatile` olmalıdır.
+Derleyici ve işlemci, performans için işlemleri yeniden sıralar veya yazmaları önbellekte geciktirir; kural şudur: **tek bir iş parçacığında** sonucu değiştirmeyecek her sıralama serbesttir. Sorun, paylaşımlı durumu senkronizasyonsuz okuyan İKİNCİ bir iş parçacığında ortaya çıkar. Klasik örnek: `nesne = new Nesne();` üç adıma ayrılır: bellek ayır, yapıcıyı çalıştır, referansı ata. Reordering, referans atamasını yapıcıdan ÖNCE görünür kılarsa, başka bir iş parçacığı henüz TAM kurulmamış bir nesneyi görebilir. happens-before ilişkisi (volatile, kilit, final) bu sıralamalara bariyer koyarak sorunu ortadan kaldırır. Bu yüzden çift kontrollü kilitlemede alan `volatile` olmalıdır.
 
 # jmm-4 | İleri
 ## Soru
@@ -202,7 +202,7 @@ int veri = 0;
 ## Doğru
 D
 ## Açıklama
-Bu kodda İş parçacığı 1 ile 2 arasında **hiçbir happens-before ilişkisi** kurulmamıştır, çünkü `hazir` `volatile` değil ve kilit yok. İki bağımsız hata çıkar: (1) **Görünürlük** — İş parçacığı 2, `hazir`'ı kendi önbelleğinde `false` görüp değişikliği hiç fark etmeyebilir ve sonsuza dek döner. (2) **Sıralama** — İş parçacığı 2 `hazir`'ı `true` görse bile, `veri = 42` yazması reordering yüzünden henüz görünür olmayabilir; `veri` hâlâ `0` okunabilir. Çözüm `hazir`'ı `volatile` yapmaktır: `volatile` yazma → okuma bir happens-before kurar ve `hazir=true`'dan ÖNCEKİ tüm yazmalar (yani `veri=42`) okuyan iş parçacığına görünür olur. Bu, `volatile`'in yalnızca kendi alanını değil, ondan önceki normal yazmaları da "taşıması" özelliğidir.
+Bu kodda İş parçacığı 1 ile 2 arasında **hiçbir happens-before ilişkisi** kurulmamıştır, çünkü `hazir` `volatile` değil ve kilit yok. İki bağımsız hata çıkar: (1) **Görünürlük:** İş parçacığı 2, `hazir`'ı kendi önbelleğinde `false` görüp değişikliği hiç fark etmeyebilir ve sonsuza dek döner. (2) **Sıralama:** İş parçacığı 2 `hazir`'ı `true` görse bile, `veri = 42` yazması reordering yüzünden henüz görünür olmayabilir; `veri` hâlâ `0` okunabilir. Çözüm `hazir`'ı `volatile` yapmaktır: `volatile` yazma → okuma bir happens-before kurar ve `hazir=true`'dan ÖNCEKİ tüm yazmalar (yani `veri=42`) okuyan iş parçacığına görünür olur. Bu, `volatile`'in yalnızca kendi alanını değil, ondan önceki normal yazmaları da "taşıması" özelliğidir.
 
 # jmm-5 | Uzman
 ## Soru
@@ -242,4 +242,4 @@ JMM, yapıcı düzgün tamamlanıp referans yayınlandığında `final` alanlar�
 ## Doğru
 B
 ## Açıklama
-JMM'nin özel bir kuralı vardır: bir nesnenin yapıcısı `final` alanları ayarlar ve yapıcı **düzgün biterse** (referans yapıcı içinde dışarı sızmazsa), o `final` alanların yazımları, nesne referansının yayınlanmasıyla arasında bir görünürlük garantisi taşır. Yani başka bir iş parçacığı nesne referansını görüyorsa, `final` alanların yapıcıdaki başlangıç değerlerini de doğru görür — ek `volatile`/kilit gerekmez. Bu, **güvenli yayınlama** (safe publication) mekanizmasıdır ve değişmez (immutable) nesnelerin (tüm alanlar `final`, yapıcıdan sonra değişmez) neden iş parçacıkları arasında senkronizasyonsuz paylaşılabildiğinin temelidir — `String`, `Integer` gibi. Uyarı: garanti yalnız `final` alanlar ve **yapıcıdan referans kaçmadığı** sürece geçerlidir; `this` yapıcı bitmeden bir listeye/iş parçacığına verilirse garanti bozulur. Bu yüzden değişmezlik, hem tasarımı basitleştirir hem de eşzamanlılığı ücretsiz güvenli kılar.
+JMM'nin özel bir kuralı vardır: bir nesnenin yapıcısı `final` alanları ayarlar ve yapıcı **düzgün biterse** (referans yapıcı içinde dışarı sızmazsa), o `final` alanların yazımları, nesne referansının yayınlanmasıyla arasında bir görünürlük garantisi taşır. Yani başka bir iş parçacığı nesne referansını görüyorsa, `final` alanların yapıcıdaki başlangıç değerlerini de doğru görür; ek `volatile`/kilit gerekmez. Bu, **güvenli yayınlama** (safe publication) mekanizmasıdır ve değişmez (immutable) nesnelerin (tüm alanlar `final`, yapıcıdan sonra değişmez) neden iş parçacıkları arasında senkronizasyonsuz paylaşılabildiğinin temelidir (`String`, `Integer` gibi). Uyarı: garanti yalnız `final` alanlar ve **yapıcıdan referans kaçmadığı** sürece geçerlidir; `this` yapıcı bitmeden bir listeye/iş parçacığına verilirse garanti bozulur. Bu yüzden değişmezlik, hem tasarımı basitleştirir hem de eşzamanlılığı ücretsiz güvenli kılar.

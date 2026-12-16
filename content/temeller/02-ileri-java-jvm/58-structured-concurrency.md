@@ -22,8 +22,8 @@ Markete üç kişi gönderdiğinizi düşünün: biri ekmek, biri süt, biri yum
 
 İki klasik kalıp vardır:
 
-- **ShutdownOnFailure**: alt görevlerden **biri başarısız olursa** diğerleri iptal edilir (hepsi gerekli — "all-or-nothing").
-- **ShutdownOnSuccess**: alt görevlerden **biri başarılı olur olmaz** kalanlar iptal edilir (ilk kazanan yeter — "invoke-any").
+- **ShutdownOnFailure**: alt görevlerden **biri başarısız olursa** diğerleri iptal edilir (hepsi gerekli: "all-or-nothing").
+- **ShutdownOnSuccess**: alt görevlerden **biri başarılı olur olmaz** kalanlar iptal edilir (ilk kazanan yeter: "invoke-any").
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yapısal eşzamanlılıkta alt görevler ana kapsamda doğar ve birlikte toplanır, iptal aşağı yayılır">
@@ -58,7 +58,7 @@ try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
 }
 ```
 
-`fork(...)` her alt görevi **kendi sanal ipliğinde** başlatır ve bir tutamaç (handle) döndürür. `scope.join()`, tüm alt görevlerin bitmesini — ya da kapsamın iptalle erken sonlanmasını — bekleyen **senkron bariyerdir**; yeni bir iplik havuzu kurmaz, kendisi iptal etmez, hiçbir şeyi veritabanına yazmaz. Alt görev sonuçları ancak `join()` döndükten sonra güvenle okunur. Ardından `ShutdownOnFailure`'da `throwIfFailed()` ilk hatayı yukarı fırlatır, `ShutdownOnSuccess`'te `result()` ilk başarılı sonucu verir.
+`fork(...)` her alt görevi **kendi sanal ipliğinde** başlatır ve bir tutamaç (handle) döndürür. `scope.join()`, tüm alt görevlerin bitmesini (ya da kapsamın iptalle erken sonlanmasını) bekleyen **senkron bariyerdir**; yeni bir iplik havuzu kurmaz, kendisi iptal etmez, hiçbir şeyi veritabanına yazmaz. Alt görev sonuçları ancak `join()` döndükten sonra güvenle okunur. Ardından `ShutdownOnFailure`'da `throwIfFailed()` ilk hatayı yukarı fırlatır, `ShutdownOnSuccess`'te `result()` ilk başarılı sonucu verir.
 
 İki kalıp arasındaki fark, iptalin **ne zaman** tetiklendiğidir: `ShutdownOnFailure` ilk **hatada**, `ShutdownOnSuccess` ilk **başarıda** kalan alt görevleri iptal eder. Hiçbiri otomatik yeniden deneme yapmaz ve hiçbiri hatayı yok saymaz.
 
@@ -104,17 +104,17 @@ Alt görevlere bağlam taşırken **`ScopedValue`** kullanılır: `ScopedValue.w
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Hangi sorunu çözer?** Amacı, alt görevleri başlatan kodun kapsamına bağlayarak **sızan iplikleri ve dağınık iptali** önlemektir. Amaç ham hız (komutları yeniden sıralayarak hızlanma) **değildir**. Çöp toplamayı hızlandırmak ya da SQL'leri paralel çalıştıran bir veritabanı sürücüsü sağlamak da değildir.
 - **`ShutdownOnFailure`.** "Hepsi gerekli" (all-or-nothing): biri başarısız olur olmaz kalanlar **iptal edilir** ve hata `throwIfFailed()` ile yukarı taşınır. Otomatik yeniden deneme yoktur; hata yok sayılıp herkesin bitmesi beklenmez.
 - **`ShutdownOnSuccess`.** "İlk yanıt veren kazanır" (invoke-any): birden çok kaynaktan aynı veriyi çekip ilk başarılı sonucu `result()` ile almak, kalanları iptal etmek. Kaynakları tek tek sırayla çağırmak paralellik avantajını yok eder; en yavaş kaynak sırayı tıkar.
 - **`join()`'in rolü.** Forklanan tüm alt görevlerin tamamlanmasını (veya kapsamın iptalle sonlanmasını) bekleyen bariyerdir; `a.get()`/`b.get()` ancak ondan sonra güvenlidir.
-- **SÜRÜM GERÇEĞİ.** Yapısal eşzamanlılık **JDK 21'den beri önizleme (preview)** JEP'leriyle gelir ve **Java 25'te HÂLÂ preview'dur**: `--enable-preview` gerektirir, API sürümler arasında değişebilir, kararlı/nihai sayılmaz. Java 21'de **final olmadı**, kaldırılmadı ve üçüncü-parti bir kütüphane değildir — JDK'nin `java.util.concurrent` parçasıdır. Yeni biçimde `StructuredTaskScope.open(...)` ve `Joiner` kullanılır; kavramlar aynıdır. Aynı Loom şemsiyesinde kalıcılaşan, yapısal eşzamanlılığın kendisi değil **`ScopedValue`**'dur (Java 25).
+- **SÜRÜM GERÇEĞİ.** Yapısal eşzamanlılık **JDK 21'den beri önizleme (preview)** JEP'leriyle gelir ve **Java 25'te HÂLÂ preview'dur**: `--enable-preview` gerektirir, API sürümler arasında değişebilir, kararlı/nihai sayılmaz. Java 21'de **final olmadı**, kaldırılmadı ve üçüncü-parti bir kütüphane değildir; JDK'nin `java.util.concurrent` parçasıdır. Yeni biçimde `StructuredTaskScope.open(...)` ve `Joiner` kullanılır; kavramlar aynıdır. Aynı Loom şemsiyesinde kalıcılaşan, yapısal eşzamanlılığın kendisi değil **`ScopedValue`**'dur (Java 25).
 
 ### Tek cümlede
 
-Yapısal eşzamanlılık, alt görevleri başlatan kodun kapsamına bağlayıp birlikte doğmalarını, bitmelerini ve gerektiğinde birlikte iptal edilmelerini garanti eden — Java 25'te hâlâ önizleme aşamasındaki — bir eşzamanlılık modelidir.
+Yapısal eşzamanlılık, alt görevleri başlatan kodun kapsamına bağlayıp birlikte doğmalarını, bitmelerini ve gerektiğinde birlikte iptal edilmelerini garanti eden bir eşzamanlılık modelidir. Java 25'te hâlâ önizleme aşamasındadır.
 
 # struct-1 | İleri
 ## Soru
@@ -154,7 +154,7 @@ Hataları yok sayıp tüm görevlerin bitmesini bekler, hata yukarı taşınmaz
 ## Doğru
 A
 ## Açıklama
-`ShutdownOnFailure`, "**hepsi gerekli**" (all-or-nothing) senaryosu içindir: alt görevlerden biri başarısız olur olmaz kapsam kalan alt görevleri **iptal eder** ve `throwIfFailed()` ile ilk hata çağırana yukarı taşınır. Böylece bir parça başarısızsa gereksiz iş yapılmaz. B tam tersini — ilk **başarıda** durmayı — anlatır ki bu `ShutdownOnSuccess`'tir. Otomatik yeniden deneme (C) bu kalıbın işi değildir. Hatayı yok saymak (D) da yanlıştır; kalıbın amacı tam olarak ilk hatada erken ve düzenli sonlanmaktır. (Not: Java 25 preview API'sinde bu kalıplar `Joiner` tabanlı biçimlere evrilmektedir.)
+`ShutdownOnFailure`, "**hepsi gerekli**" (all-or-nothing) senaryosu içindir: alt görevlerden biri başarısız olur olmaz kapsam kalan alt görevleri **iptal eder** ve `throwIfFailed()` ile ilk hata çağırana yukarı taşınır. Böylece bir parça başarısızsa gereksiz iş yapılmaz. B tam tersini, yani ilk **başarıda** durmayı anlatır; bu `ShutdownOnSuccess`'tir. Otomatik yeniden deneme (C) bu kalıbın işi değildir. Hatayı yok saymak (D) da yanlıştır; kalıbın amacı tam olarak ilk hatada erken ve düzenli sonlanmaktır. (Not: Java 25 preview API'sinde bu kalıplar `Joiner` tabanlı biçimlere evrilmektedir.)
 
 # struct-3 | İleri
 ## Soru
@@ -174,7 +174,7 @@ Kaynakları tek tek, sırayla çağırıp ilk yanıt gelince durmak
 ## Doğru
 D
 ## Açıklama
-"**İlk yanıt veren kazanır**" (invoke-any) senaryosu `ShutdownOnSuccess` kalıbıdır: birden çok alt görev paralel başlatılır, **ilki başarıyla dönünce** sonucu `result()` ile alınır ve kalan alt görevler **iptal** edilir — böylece gereksiz beklemeyen, hızlı bir "ilk kazanan" davranışı elde edilir. `ShutdownOnFailure` (A) tam tersine hepsinin başarılı olmasını bekleyip ilk **hatada** durur. Görevleri seri çalıştırmak (C) paralellik avantajını yok eder. "Yapılamaz" (B) yanlıştır; bu tam da yapısal eşzamanlılığın sunduğu iki temel kalıptan biridir.
+"**İlk yanıt veren kazanır**" (invoke-any) senaryosu `ShutdownOnSuccess` kalıbıdır: birden çok alt görev paralel başlatılır, **ilki başarıyla dönünce** sonucu `result()` ile alınır ve kalan alt görevler **iptal** edilir. Böylece gereksiz beklemeyen, hızlı bir "ilk kazanan" davranışı elde edilir. `ShutdownOnFailure` (A) tam tersine hepsinin başarılı olmasını bekleyip ilk **hatada** durur. Görevleri seri çalıştırmak (C) paralellik avantajını yok eder. "Yapılamaz" (B) yanlıştır; bu tam da yapısal eşzamanlılığın sunduğu iki temel kalıptan biridir.
 
 # struct-4 | İleri
 ## Soru
@@ -214,7 +214,7 @@ Yalnız bir üçüncü-parti kütüphanedir; JDK ile birlikte gelmez, ayrıca ba
 ## Doğru
 B
 ## Açıklama
-Yapısal eşzamanlılık, birkaç JEP turu boyunca olgunlaşmakta olan bir özelliktir ve **Java 25'te hâlâ preview (önizleme)** statüsündedir — yani `--enable-preview` gerektirir, API'si sürümler arasında **değişebilir** ve kararlı/nihai kabul edilmez. Bu yüzden A ("Java 21'de final oldu") yanlıştır; kalıcılaşan, aynı Loom şemsiyesindeki `ScopedValue`'dur, yapısal eşzamanlılığın kendisi değil. C ("kaldırıldı") ve D ("üçüncü-parti") de yanlıştır: özellik JDK'nin bir parçası olarak önizlemede gelişmeyi sürdürmektedir. Üretimde kullanırken API'nin değişebileceği bilinmelidir.
+Yapısal eşzamanlılık, birkaç JEP turu boyunca olgunlaşmakta olan bir özelliktir ve **Java 25'te hâlâ preview (önizleme)** statüsündedir: `--enable-preview` gerektirir, API'si sürümler arasında **değişebilir** ve kararlı/nihai kabul edilmez. Bu yüzden A ("Java 21'de final oldu") yanlıştır; kalıcılaşan, aynı Loom şemsiyesindeki `ScopedValue`'dur, yapısal eşzamanlılığın kendisi değil. C ("kaldırıldı") ve D ("üçüncü-parti") de yanlıştır: özellik JDK'nin bir parçası olarak önizlemede gelişmeyi sürdürmektedir. Üretimde kullanırken API'nin değişebileceği bilinmelidir.
 
 # struct-6 | İleri
 ## Soru
@@ -243,4 +243,4 @@ Alt görev sonuçlarını veritabanına yazıp kalıcılaştırır
 ## Doğru
 B
 ## Açıklama
-`fork(...)` alt görevleri başlatır ama sonuçları hemen hazır değildir. `scope.join()`, kapsamdaki **tüm alt görevlerin tamamlanmasını** (ya da `ShutdownOnFailure` altında bir hata olursa kapsamın erken sonlanmasını) bekleyen **senkron bariyerdir**; bu yüzden `a.get()`/`b.get()` ancak `join()`'den sonra güvenle okunur. `join()` yeni bir havuz kurmaz (A), doğrudan iptal etmez (C — iptal, hata durumunda kapsamın kendisi tarafından yayılır) ve hiçbir kalıcılaştırma yapmaz (D). `throwIfFailed()` ise varsa ilk hatayı yukarı fırlatır. (Java 25 preview API'sinde bu akış `Joiner` ve `scope.open(...)` biçimine doğru evrilmektedir; kavram aynıdır.)
+`fork(...)` alt görevleri başlatır ama sonuçları hemen hazır değildir. `scope.join()`, kapsamdaki **tüm alt görevlerin tamamlanmasını** (ya da `ShutdownOnFailure` altında bir hata olursa kapsamın erken sonlanmasını) bekleyen **senkron bariyerdir**; bu yüzden `a.get()`/`b.get()` ancak `join()`'den sonra güvenle okunur. `join()` yeni bir havuz kurmaz (A), doğrudan iptal etmez (C: iptal, hata durumunda kapsamın kendisi tarafından yayılır) ve hiçbir kalıcılaştırma yapmaz (D). `throwIfFailed()` ise varsa ilk hatayı yukarı fırlatır. (Java 25 preview API'sinde bu akış `Joiner` ve `scope.open(...)` biçimine doğru evrilmektedir; kavram aynıdır.)

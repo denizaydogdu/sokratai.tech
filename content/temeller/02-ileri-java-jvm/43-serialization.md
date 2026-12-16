@@ -10,14 +10,14 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir program çalışırken nesneleri bellekte (RAM) yaşar; program kapanınca hepsi silinir. Peki bir nesneyi yarın aynı hâliyle geri istiyorsan ya da başka bir bilgisayara göndermek istiyorsan? Nesneyi, sökülüp kutuya konabilen bir mobilya gibi düşün: parçalarını belli bir sırayla kutuya koyar, kargoya verirsin; karşı taraf aynı sırayla açıp yeniden monte eder. Serileştirme (serialization) budur — nesnenin o anki durumunu diske yazılabilir, ağdan gönderilebilir bir bayt dizisine çevirmek. Ters yön, yani kutudan mobilyayı yeniden kurmak, seri-çözmedir (deserialization). Java bunu kutudan çıkma biçimde sunar; ama bu kolaylığın ağır bir bedeli vardır.
+Bir program çalışırken nesneleri bellekte (RAM) yaşar; program kapanınca hepsi silinir. Peki bir nesneyi yarın aynı hâliyle geri istiyorsan ya da başka bir bilgisayara göndermek istiyorsan? Nesneyi, sökülüp kutuya konabilen bir mobilya gibi düşün: parçalarını belli bir sırayla kutuya koyar, kargoya verirsin; karşı taraf aynı sırayla açıp yeniden monte eder. Serileştirme (serialization) budur: nesnenin o anki durumunu diske yazılabilir, ağdan gönderilebilir bir bayt dizisine çevirmek. Ters yön, yani kutudan mobilyayı yeniden kurmak, seri-çözmedir (deserialization). Java bu özelliği hazır olarak, ek bir kütüphane gerekmeden sunar; ama bu kolaylığın ağır bir bedeli vardır.
 
 ### Temel kavramlar
 
 - **Nesne durumu (state)**: nesnenin alanlarında o an duran değerler (`ad = "Ada"`, `yas = 20`). Serileştirme davranışı değil, bu değerleri taşır.
 - **Bayt (byte)**: 8 bitlik en küçük saklama birimi. Diskte ve ağda her şey bayt dizisidir.
 - **Bayt akışı (byte stream)**: baytların sırayla aktığı boru; yazma ucu `OutputStream`, okuma ucu `InputStream`.
-- **İşaretçi arayüzü (marker interface)**: içinde hiç metot olmayan arayüz. `java.io.Serializable` böyledir — "bu sınıfın nesneleri yerel serileştirmeye uygundur" iznini işaretler, kendisi hiçbir iş yapmaz. İşaretlenmemiş bir nesneyi yazmaya kalkarsan `NotSerializableException` alırsın.
+- **İşaretçi arayüzü (marker interface)**: içinde hiç metot olmayan arayüz. `java.io.Serializable` böyledir: "bu sınıfın nesneleri yerel serileştirmeye uygundur" iznini işaretler, kendisi hiçbir iş yapmaz. İşaretlenmemiş bir nesneyi yazmaya kalkarsan `NotSerializableException` alırsın.
 - **`ObjectOutputStream` / `ObjectInputStream`**: asıl işi yapan sınıflar; `writeObject(nesne)` yazar, `readObject()` okur. Mantık sınıfın içinde değil, bu akış altyapısındadır.
 - **`serialVersionUID`**: sınıfın sürüm kimliği; `long` bir sayıdır ve baytların içine de yazılır.
 - **`transient`**: "bu alanı akışa yazma" diyen alan işaretçisi.
@@ -63,21 +63,21 @@ class Kullanici implements Serializable {      // metotsuz işaret
 
 ### Nasıl çalışır?
 
-`writeObject` çağrıldığında akışa sırayla şunlar gider: sınıfın adı, `serialVersionUID` değeri, alan tanımları ve `transient` olmayan alanların değerleri. Bir alan başka bir nesneyse o da aynı yöntemle özyinelemeli (recursive) yazılır; böylece iç içe bütün nesne grafiği taşınır. Java'nın yerel biçimi, aynı nesneye giden birden çok referansı ve döngüleri (A → B → A) bir referans tablosuyla kayıpsız korur — JSON/protobuf'ta bu iş elle çözülmek zorundadır.
+`writeObject` çağrıldığında akışa sırayla şunlar gider: sınıfın adı, `serialVersionUID` değeri, alan tanımları ve `transient` olmayan alanların değerleri. Bir alan başka bir nesneyse o da aynı yöntemle özyinelemeli (recursive) yazılır; böylece iç içe bütün nesne grafiği taşınır. Java'nın yerel biçimi, aynı nesneye giden birden çok referansı ve döngüleri (A → B → A) bir referans tablosuyla kayıpsız korur; JSON/protobuf'ta bu iş elle çözülmek zorundadır.
 
-Okuma tarafı daha ilginçtir. `readObject` önce sınıf tanımını ve UID'yi okur; akıştaki UID ile sınıftaki UID uyuşmazsa `InvalidClassException` fırlatır. Uyuşuyorsa nesneye bellek ayrılır, ama **serileştirilebilir sınıfın kendi yapıcısı çalışmaz**: JVM yalnızca en yakın serileştirilemeyen üst sınıfın parametresiz yapıcısını çağırır, sonra alanları doğrudan baytlardan doldurur. `transient` alanlar için akışta veri yoktur; onlar tipin varsayılanında kalır — nesne `null`, `int` `0`, `boolean` `false`. Yapıcıda verdiğin başlangıç değerleri bu yüzden geçerli olmaz; gerekirse `readObject` içinde elle doldurursun.
+Okuma tarafı daha ilginçtir. `readObject` önce sınıf tanımını ve UID'yi okur; akıştaki UID ile sınıftaki UID uyuşmazsa `InvalidClassException` fırlatır. Uyuşuyorsa nesneye bellek ayrılır, ama **serileştirilebilir sınıfın kendi yapıcısı çalışmaz**: JVM yalnızca en yakın serileştirilemeyen üst sınıfın parametresiz yapıcısını çağırır, sonra alanları doğrudan baytlardan doldurur. `transient` alanlar için akışta veri yoktur; onlar tipin varsayılanında kalır: nesne `null`, `int` `0`, `boolean` `false`. Yapıcıda verdiğin başlangıç değerleri bu yüzden geçerli olmaz; gerekirse `readObject` içinde elle doldurursun.
 
-UID'yi elle yazmazsan derleyici onu alan, metot ve arayüz yapısından **belirlenimci** (deterministic — rastgele değil) biçimde türetir. Sorun, bu değerin sınıf yapısına aşırı duyarlı olmasıdır: tek bir alan eklemek bile UID'yi değiştirir ve eski baytlar okunamaz olur. Bu yüzden serileştirilebilir her sınıfa açık ve sabit bir `private static final long serialVersionUID` vermek standarttır — sürüm kararını derleyici değil geliştirici verir.
+UID'yi elle yazmazsan derleyici onu alan, metot ve arayüz yapısından **belirlenimci** (deterministic, yani rastgele değil) biçimde türetir. Sorun, bu değerin sınıf yapısına aşırı duyarlı olmasıdır: tek bir alan eklemek bile UID'yi değiştirir ve eski baytlar okunamaz olur. Bu yüzden serileştirilebilir her sınıfa açık ve sabit bir `private static final long serialVersionUID` vermek standarttır. Böylece sürüm kararını derleyici değil geliştirici verir.
 
 Varsayılan alan-alan davranışını beğenmezsen iki kanca (hook) vardır. Birincisi, sınıfa özel `private void writeObject/readObject` metotlarıdır; bunlar varsayılanı özelleştirir. İkincisi `Externalizable` arayüzüdür: `writeExternal(ObjectOutput)`/`readExternal(ObjectInput)` uygulamayı **zorunlu** kılar. Böylece her alanı elle yazma sorumluluğu tümüyle sana geçer; seri-çözmede de sınıfın **açık parametresiz yapıcısı çağrılır**.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`serialVersionUID` vermezsem ne olur?** Kod sorunsuz derlenir (zorunlu değil, önerilir); UID türetilir, sınıf değişince sessizce değişir ve eski veriyle `InvalidClassException` çıkar. Sürüm kontrolü devre dışı kalmaz, değer `0` da kabul edilmez.
 - **Asıl güvenlik açığı**: `readObject` yalnız veri okumaz; akışta adı geçen sınıfların **kodunu** (özel `readObject`, alan atamaları, yapıcı yan etkileri) çalıştırır. Saldırgan, sınıf yolundaki (classpath) zararsız görünen sınıfları zincirleyerek (**gadget zinciri**) uzaktan kod çalıştırabilir (RCE). "Ben sadece `Kullanici` bekliyorum" korumaz: çözme, tip kontrolünden ÖNCE olur. Risk gizlilik ya da disk doluluğu değil, kod yürütmedir. Kural: güvenilmeyen baytı yerel serileştirmeyle asla çözme. Zorunluysa Java 9'la gelen `ObjectInputFilter` (JEP 290) ile izin listesi (allowlist) tanımla. Bu filtre kabul edilen sınıf adlarını, en büyük dizi boyutunu ve referans derinliğini sınırlar; listede olmayan sınıf çözülmeden reddedilir.
 - **`Externalizable` farkı**: `writeExternal`/`readExternal` zorunludur. Yalnız ilkel (primitive) alan kısıtı yoktur. Disk mi ağ mı ayrımıyla da ilgisi yoktur; ikisi de aynı `ObjectOutput`/`ObjectInput` üzerinde çalışır. `serialVersionUID` ihtiyacını da kaldırmaz; tersine sürüm sorumluluğunu tümüyle sana yükler. Alan eklenip çıkarıldığında metotları elle güncellemezsen veri bozulur.
 - **`transient` ne için?** Parola, oturum belirteci (token), önbellek ve kolayca yeniden hesaplanan türetilmiş alanlar.
-- **Neden JSON/protobuf?** (1) birlikte çalışabilirlik: Java baytını bir Go/Python servisi okuyamaz; (2) kırılganlık: biçim sınıf yapısına bağlıdır; (3) güvenlik: `readObject` bir RCE yüzeyidir. protobuf/Avro **ikilidir** ve aynı veri için genelde JSON'dan çok daha kompakttır; alan numaralarıyla geriye/ileriye uyumlu şema evrimi sağlar. Java serileştirmesi Java 9 modül sisteminde kaldırılmadı, hâlâ çalışır — sorun destek değil, tasarımdır.
+- **Neden JSON/protobuf?** (1) birlikte çalışabilirlik: Java baytını bir Go/Python servisi okuyamaz; (2) kırılganlık: biçim sınıf yapısına bağlıdır; (3) güvenlik: `readObject` bir RCE yüzeyidir. protobuf/Avro **ikilidir** ve aynı veri için genelde JSON'dan çok daha kompakttır; alan numaralarıyla geriye/ileriye uyumlu şema evrimi sağlar. Java serileştirmesi Java 9 modül sisteminde kaldırılmadı, hâlâ çalışır. Sorun destek değil, tasarımdır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="serialVersionUID uyuşmazlığı InvalidClassException hatası">
@@ -126,7 +126,7 @@ Varsayılan alan-alan davranışını beğenmezsen iki kanca (hook) vardır. Bir
 
 ### Tek cümlede
 
-Serileştirme nesneyi bayta çevirir; `serialVersionUID` sürümü, `transient` neyin dışarıda kalacağını yönetir, `readObject` ise güvenilmeyen veriyle kod çalıştırma kapısıdır — bu yüzden modern sistemler veri değişiminde JSON/protobuf'u tercih eder.
+Serileştirme nesneyi bayta çevirir; `serialVersionUID` sürümü, `transient` neyin dışarıda kalacağını yönetir, `readObject` ise güvenilmeyen veriyle kod çalıştırma kapısıdır. Bu yüzden modern sistemler veri değişiminde JSON/protobuf'u tercih eder.
 
 # ser-1 | Temel
 ## Soru
@@ -166,7 +166,7 @@ Derleyici sınıf yapısından bir UID türetir; sınıf değişince bu değer s
 ## Doğru
 D
 ## Açıklama
-`serialVersionUID` elle verilmezse, derleyici sınıfın alanları, metotları ve arayüzlerinden **belirlenimci bir değer türetir**. Sorun şu: bu türetilmiş değer sınıfın yapısına aşırı duyarlıdır — yeni bir alan eklemek, bir metodun imzasını değiştirmek bile UID'yi değiştirir. Eski baytlarla yeni sınıf uyuşmazsa seri-çözme `InvalidClassException` ile başarısız olur. Bu yüzden serileştirilebilir her sınıfa **açık ve sabit** bir `private static final long serialVersionUID` vermek en iyi pratiktir; böylece sürüm uyumluluğunu geliştirici kontrol eder.
+`serialVersionUID` elle verilmezse, derleyici sınıfın alanları, metotları ve arayüzlerinden **belirlenimci bir değer türetir**. Sorun şu: bu türetilmiş değer sınıfın yapısına aşırı duyarlıdır: yeni bir alan eklemek, bir metodun imzasını değiştirmek bile UID'yi değiştirir. Eski baytlarla yeni sınıf uyuşmazsa seri-çözme `InvalidClassException` ile başarısız olur. Bu yüzden serileştirilebilir her sınıfa **açık ve sabit** bir `private static final long serialVersionUID` vermek en iyi pratiktir; böylece sürüm uyumluluğunu geliştirici kontrol eder.
 
 ```java
 public class Kullanici implements Serializable {
@@ -193,7 +193,7 @@ Rastgele bir değer alır
 ## Doğru
 A
 ## Açıklama
-`transient`, alanın serileştirme dışında tutulmasını söyler: `writeObject` o alanı akışa yazmaz. Seri-çözmede (`readObject`) alan için akışta veri olmadığından JVM alanı **tipin varsayılan değerine** bırakır — referanslar `null`, `int` `0`, `boolean` `false`. Önemli bir ince nokta: yerel seri-çözme sırasında serileştirilebilir sınıfın **kendi yapıcısı çalışmaz** — JVM yalnızca en yakın serileştirilemeyen üst sınıfın parametresiz yapıcısını çağırır — bu yüzden yapıcıdaki atamalar geçerli olmaz (C yanlış). Parola, oturum belirteci (token), önbellek veya kolayca yeniden hesaplanan türetilmiş alanlar `transient` yapılır; gerekirse `readObject` içinde elle yeniden doldurulur.
+`transient`, alanın serileştirme dışında tutulmasını söyler: `writeObject` o alanı akışa yazmaz. Seri-çözmede (`readObject`) alan için akışta veri olmadığından JVM alanı **tipin varsayılan değerine** bırakır: referanslar `null`, `int` `0`, `boolean` `false`. Önemli bir ince nokta: yerel seri-çözme sırasında serileştirilebilir sınıfın **kendi yapıcısı çalışmaz** (JVM yalnızca en yakın serileştirilemeyen üst sınıfın parametresiz yapıcısını çağırır), bu yüzden yapıcıdaki atamalar geçerli olmaz (C yanlış). Parola, oturum belirteci (token), önbellek veya kolayca yeniden hesaplanan türetilmiş alanlar `transient` yapılır; gerekirse `readObject` içinde elle yeniden doldurulur.
 
 # ser-4 | İleri
 ## Soru
@@ -213,7 +213,7 @@ Seri-çözme her zaman `null` döndürdüğü için veri kaybolur
 ## Doğru
 C
 ## Açıklama
-`ObjectInputStream.readObject()` yalnızca veri okumaz; akışta belirtilen sınıfların **kodunu** (özel `readObject`, alan atamaları, yapıcı yan etkileri) çalıştırır. Saldırgan, sınıf yolunda (classpath) bulunan zararsız görünen sınıfları zincirleyerek (**gadget chain**) seri-çözme sırasında istediği kodu tetikleyebilir — sonuç uzaktan kod çalıştırma (RCE). "Ben sadece `Kullanici` bekliyorum" demek korumaz; çözme, tip kontrolünden ÖNCE olur. Savunma: güvenilmeyen kaynaktan yerel serileştirme kullanmamak; zorunluysa `ObjectInputFilter` ile izin listesi (allowlist) uygulamak. En sağlam çözüm, veri değişimi için Java serileştirmesi yerine JSON/protobuf gibi **veri-odaklı** formatlar kullanmaktır.
+`ObjectInputStream.readObject()` yalnızca veri okumaz; akışta belirtilen sınıfların **kodunu** (özel `readObject`, alan atamaları, yapıcı yan etkileri) çalıştırır. Saldırgan, sınıf yolunda (classpath) bulunan zararsız görünen sınıfları zincirleyerek (**gadget chain**) seri-çözme sırasında istediği kodu tetikleyebilir. Sonuç: uzaktan kod çalıştırma (RCE). "Ben sadece `Kullanici` bekliyorum" demek korumaz; çözme, tip kontrolünden ÖNCE olur. Savunma: güvenilmeyen kaynaktan yerel serileştirme kullanmamak; zorunluysa `ObjectInputFilter` ile izin listesi (allowlist) uygulamak. En sağlam çözüm, veri değişimi için Java serileştirmesi yerine JSON/protobuf gibi **veri-odaklı** formatlar kullanmaktır.
 
 # ser-5 | İleri
 ## Soru
@@ -233,7 +233,7 @@ C
 ## Doğru
 B
 ## Açıklama
-`Externalizable`, `Serializable`'ı genişletir ama iki metodu — `writeExternal(ObjectOutput)` ve `readExternal(ObjectInput)` — uygulamanı **zorunlu** kılar. Varsayılan alan-alan otomatik serileştirmenin aksine, hangi alanın hangi sırayla yazılıp okunacağına tamamen SEN karar verirsin. Avantajı: daha kompakt/hızlı biçim ve tam kontrol. Bedeli: alan eklendiğinde/çıkarıldığında `read`/`write` metotlarını elle güncellemek gerekir; unutulursa veri bozulur. Ayrıca seri-çözmede **açık no-arg yapıcı** çağrılır (Serializable'da çağrılmaz). Pratikte bu bakım yükü nedeniyle çoğu ekip ya varsayılan Serializable'ı ya da tümüyle harici formatları (JSON/protobuf) seçer.
+`Externalizable`, `Serializable`'ı genişletir ama iki metodu (`writeExternal(ObjectOutput)` ve `readExternal(ObjectInput)`) uygulamanı **zorunlu** kılar. Varsayılan alan-alan otomatik serileştirmenin aksine, hangi alanın hangi sırayla yazılıp okunacağına tamamen SEN karar verirsin. Avantajı: daha kompakt/hızlı biçim ve tam kontrol. Bedeli: alan eklendiğinde/çıkarıldığında `read`/`write` metotlarını elle güncellemek gerekir; unutulursa veri bozulur. Ayrıca seri-çözmede **açık no-arg yapıcı** çağrılır (Serializable'da çağrılmaz). Pratikte bu bakım yükü nedeniyle çoğu ekip ya varsayılan Serializable'ı ya da tümüyle harici formatları (JSON/protobuf) seçer.
 
 # ser-6 | Uzman
 ## Soru
@@ -253,4 +253,4 @@ JSON ve protobuf, nesne referans döngülerini (cyclic references) ve paylaşıl
 ## Doğru
 A
 ## Açıklama
-Java yerel serileştirmesinin üç yapısal sorunu vardır: (1) **birlikte çalışabilirlik yok** — baytları yalnız JVM okur, bir Go/Python servisi çözemez; (2) **kırılganlık** — biçim sınıf yapısına bağlı, `serialVersionUID` ve alan değişiklikleri sürüm uyumluluğunu bozar; (3) **güvenlik** — `readObject` gadget zincirleriyle RCE yüzeyidir. JSON dilden bağımsız ve okunurdur; protobuf/Avro ise **şema tabanlıdır**: alan numaralarıyla geriye/ileriye uyumlu evrim sağlar, kompakt ikili biçim ve yüksek hız sunar. Bu yüzden mikroservis iletişiminde ve kalıcı veri formatlarında yerel serileştirme neredeyse hiç kullanılmaz; tercih veri-odaklı, şema-yönetimli formatlardan yana yapılır.
+Java yerel serileştirmesinin üç yapısal sorunu vardır: (1) **birlikte çalışabilirlik yok**: baytları yalnız JVM okur, bir Go/Python servisi çözemez; (2) **kırılganlık**: biçim sınıf yapısına bağlı, `serialVersionUID` ve alan değişiklikleri sürüm uyumluluğunu bozar; (3) **güvenlik**: `readObject` gadget zincirleriyle RCE yüzeyidir. JSON dilden bağımsız ve okunurdur; protobuf/Avro ise **şema tabanlıdır**: alan numaralarıyla geriye/ileriye uyumlu evrim sağlar, kompakt ikili biçim ve yüksek hız sunar. Bu yüzden mikroservis iletişiminde ve kalıcı veri formatlarında yerel serileştirme neredeyse hiç kullanılmaz; tercih veri-odaklı, şema-yönetimli formatlardan yana yapılır.

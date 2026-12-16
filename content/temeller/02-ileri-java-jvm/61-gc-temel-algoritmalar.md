@@ -10,16 +10,16 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir odada çalışıyorsunuz; kâğıtlar, bardaklar, kutular birikiyor. Bazı dillerde her nesneyi çöpe atmak sizin işinizdir: unutursanız oda dolar (bellek sızıntısı), erken atarsanız hâlâ kullandığınız şeyi kaybedersiniz. Java'da bu işi sizin yerinize bir görevli yapar — odayı dolaşır, **artık hiç kimsenin ulaşamadığı** eşyaları toplar, kalanları düzgünce yan yana dizer. Bu görevliye **çöp toplayıcı (garbage collector, GC)** denir. GC'yi anlamak, uygulamanın neden ara ara duraksadığını ve bu duraksamanın nasıl kısaltılacağını anlamaktır.
+Bir odada çalışıyorsunuz; kâğıtlar, bardaklar, kutular birikiyor. Bazı dillerde her nesneyi çöpe atmak sizin işinizdir: unutursanız oda dolar (bellek sızıntısı), erken atarsanız hâlâ kullandığınız şeyi kaybedersiniz. Java'da bu işi sizin yerinize bir görevli yapar: odayı dolaşır, **artık hiç kimsenin ulaşamadığı** eşyaları toplar, kalanları düzgünce yan yana dizer. Bu görevliye **çöp toplayıcı (garbage collector, GC)** denir. GC'yi anlamak, uygulamanın neden ara ara duraksadığını ve bu duraksamanın nasıl kısaltılacağını anlamaktır.
 
 ### Temel kavramlar
 
 - **Çöp toplama (GC)**: **erişilemez (unreachable)** nesnelerin belleğini otomatik geri kazanmak. Java'da bellek `free()` benzeri çağrılarla elle boşaltılmaz.
-- **GC kökleri (GC roots)**: erişilebilirliğin başladığı noktalar — yerel değişkenler, statik alanlar, aktif iplik yığıtları vb. Köklerden zincirle ulaşılabilen nesne **canlıdır**.
+- **GC kökleri (GC roots)**: erişilebilirliğin başladığı noktalar: yerel değişkenler, statik alanlar, aktif iplik yığıtları vb. Köklerden zincirle ulaşılabilen nesne **canlıdır**.
 - **Mark (işaretle)**: köklerden gezerek canlı nesneleri işaretlemek.
 - **Sweep (süpür)**: işaretlenmemiş, yani erişilemez nesnelerin belleğini geri almak.
 - **Compact (sıkıştır)**: hayatta kalanları belleğin bir ucuna yan yana taşımak; böylece boş alan tek büyük blok olur, **parçalanma (fragmentation)** giderilir ve sonraki ayırmalar hızlanır. Her toplayıcı her turda sıkıştırma yapmaz.
-- **Nesil hipotezi (generational hypothesis)**: ampirik bir gözlem — *çoğu nesne genç ölür* ("infant mortality"). Bu yüzden yığın (heap) **genç nesil (young)** ve **yaşlı nesil (old/tenured)** olarak ayrılır; genç nesil sık ve ucuz, yaşlı nesil seyrek toplanır.
+- **Nesil hipotezi (generational hypothesis)**: ampirik bir gözlem: *çoğu nesne genç ölür* ("infant mortality"). Bu yüzden yığın (heap) **genç nesil (young)** ve **yaşlı nesil (old/tenured)** olarak ayrılır; genç nesil sık ve ucuz, yaşlı nesil seyrek toplanır.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mark-sweep-compact adımları ve genç/yaşlı nesil ayrımı; G1 heap'i eşit bölgelere ayırır">
@@ -50,9 +50,9 @@ Bir odada çalışıyorsunuz; kâğıtlar, bardaklar, kutular birikiyor. Bazı d
 
 Genç nesil kendi içinde bir **Eden** ve iki **survivor (S0/S1)** alanına bölünür. Yeni nesneler Eden'de doğar ve çoğu daha ilk toplamayı göremeden ölür. Bir **minor GC**'de sağ kalanlar survivor alanları arasında kopyalanır (S0 ↔ S1) ve her turda **yaşları bir artar**. Belirli bir yaş eşiğini (`-XX:MaxTenuringThreshold`) geçen nesneler yaşlı nesle **terfi eder (promotion)**.
 
-Toplama türlerinin adları buradan gelir: **minor GC** genç nesli, **major GC** yaşlı nesli toplar; **full GC** ise genç + yaşlı nesli birlikte kapsayan bütünsel toplamadır. Major ve full toplamalar minor'a kıyasla çok daha pahalı ve seyrektir — toplayıcı, işinin çoğunu küçük ve ucuz genç toplamalarla halleder.
+Toplama türlerinin adları buradan gelir: **minor GC** genç nesli, **major GC** yaşlı nesli toplar; **full GC** ise genç + yaşlı nesli birlikte kapsayan bütünsel toplamadır. Major ve full toplamalar minor'a kıyasla çok daha pahalı ve seyrektir; toplayıcı, işinin çoğunu küçük ve ucuz genç toplamalarla halleder.
 
-Toplamanın bazı aşamaları (kökleri taramak, nesneleri taşımak) nesne grafiğinin **tutarlı** olmasını gerektirir; hareket hâlindeki bir kalabalığı saymaya benzer. Bu yüzden JVM uygulama (mutator) ipliklerini bir **güvenli noktada (safepoint)** kısa süre duraklatır — buna **dünyayı durdur (stop-the-world, STW)** denir. Bu sırada yalnız GC iplikleri çalışır. STW bir çökme (crash) ya da kalıcı donma değildir, ağ bağlantılarının kesilmesiyle de ilgisi yoktur: iş bitince iplikler kaldığı yerden devam eder. Duraklamanın uzaması, gecikmeye duyarlı sistemlerde asıl derttir.
+Toplamanın bazı aşamaları (kökleri taramak, nesneleri taşımak) nesne grafiğinin **tutarlı** olmasını gerektirir; hareket hâlindeki bir kalabalığı saymaya benzer. Bu yüzden JVM uygulama (mutator) ipliklerini bir **güvenli noktada (safepoint)** kısa süre duraklatır. Buna **dünyayı durdur (stop-the-world, STW)** denir. Bu sırada yalnız GC iplikleri çalışır. STW bir çökme (crash) ya da kalıcı donma değildir, ağ bağlantılarının kesilmesiyle de ilgisi yoktur: iş bitince iplikler kaldığı yerden devam eder. Duraklamanın uzaması, gecikmeye duyarlı sistemlerde asıl derttir.
 
 ```svg
 <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kuşaklı yığında nesne yaşlanması Eden survivor old">
@@ -86,9 +86,9 @@ Toplamanın bazı aşamaları (kökleri taramak, nesneleri taşımak) nesne graf
 </svg>
 ```
 
-Toplayıcı seçimi bir denge (trade-off) işidir: verim mi, düşük gecikme mi? **Parallel GC** tüm çekirdekleri toplamaya vererek **verimi (throughput)** en üst düzeye çıkarır, ama duraklamaları uzayabilir — batch/analitik gibi gecikmeye duyarsız yükler için iyidir. **G1 (Garbage-First)** yığını çok sayıda **eşit boyutlu bölgeye (region)** böler; her bölge duruma göre eden, survivor veya old rolü üstlenir. Adının ima ettiği gibi **en çok çöp içeren bölgeleri önce** toplar. Bir yandan da kullanıcının verdiği **duraklama hedefini** (`-XX:MaxGCPauseMillis`) tutturmaya çalışır. Genç toplamaların yanı sıra **karma (mixed) toplamalarla** yaşlı nesil bölgelerini de artımlı toplar; yani ne tek parça bir yığında hep full GC yapar ne de yaşlı nesli büyümeye bırakır. **JDK 9'dan beri varsayılandır.** Gecikmenin kritik olduğu yerlerde ise **ZGC** kullanılır: duraklamaları çoğunlukla **milisaltı** tutar ve **nesilli (generational) ZGC JDK 23'ten beri varsayılan moddur** (nesilsiz mod kullanımdan kaldırılmaktadır).
+Toplayıcı seçimi bir denge (trade-off) işidir: verim mi, düşük gecikme mi? **Parallel GC** tüm çekirdekleri toplamaya vererek **verimi (throughput)** en üst düzeye çıkarır, ama duraklamaları uzayabilir; batch/analitik gibi gecikmeye duyarsız yükler için iyidir. **G1 (Garbage-First)** yığını çok sayıda **eşit boyutlu bölgeye (region)** böler; her bölge duruma göre eden, survivor veya old rolü üstlenir. Adının ima ettiği gibi **en çok çöp içeren bölgeleri önce** toplar. Bir yandan da kullanıcının verdiği **duraklama hedefini** (`-XX:MaxGCPauseMillis`) tutturmaya çalışır. Genç toplamaların yanı sıra **karma (mixed) toplamalarla** yaşlı nesil bölgelerini de artımlı toplar; yani ne tek parça bir yığında hep full GC yapar ne de yaşlı nesli büyümeye bırakır. **JDK 9'dan beri varsayılandır.** Gecikmenin kritik olduğu yerlerde ise **ZGC** kullanılır: duraklamaları çoğunlukla **milisaltı** tutar ve **nesilli (generational) ZGC JDK 23'ten beri varsayılan moddur** (nesilsiz mod kullanımdan kaldırılmaktadır).
 
-Ayırmanın kendisini azaltan bir yol daha vardır: **kaçış analizi (escape analysis)**. JIT derleyicisi bazen bir nesnenin **referansının** oluşturulduğu metodun (ya da iş parçacığının) dışına "kaçmadığını" kanıtlar. Bu durumda nesneyi heap yerine **yığıta (stack) ayırabilir**. Ya da nesneyi tümden ortadan kaldırıp alanlarını doğrudan yerel değişkenlere/yazmaçlara açar; buna **skaler değişim (scalar replacement)** denir. Sonuç: daha az heap ayırması, daha az çöp, daha az GC duraklaması; ayrıca kilit elemesi (lock elision) gibi kazanımlar. Nesneleri diske taşımaz, GC'yi devre dışı bırakmaz, hata da yakalamaz — bir **ayırma/GC optimizasyonudur**.
+Ayırmanın kendisini azaltan bir yol daha vardır: **kaçış analizi (escape analysis)**. JIT derleyicisi bazen bir nesnenin **referansının** oluşturulduğu metodun (ya da iş parçacığının) dışına "kaçmadığını" kanıtlar. Bu durumda nesneyi heap yerine **yığıta (stack) ayırabilir**. Ya da nesneyi tümden ortadan kaldırıp alanlarını doğrudan yerel değişkenlere/yazmaçlara açar; buna **skaler değişim (scalar replacement)** denir. Sonuç: daha az heap ayırması, daha az çöp, daha az GC duraklaması; ayrıca kilit elemesi (lock elision) gibi kazanımlar. Nesneleri diske taşımaz, GC'yi devre dışı bırakmaz, hata da yakalamaz; bir **ayırma/GC optimizasyonudur**.
 
 ```svg
 <svg viewBox="0 0 640 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GC toplayıcı seçimi verim ve gecikme dengesi">
@@ -117,7 +117,7 @@ Ayırmanın kendisini azaltan bir yol daha vardır: **kaçış analizi (escape a
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Mark-sweep-compact.** İşaretle (köklerden erişilebilen canlıları), süpür (işaretlenmeyenlerin belleğini geri al), sıkıştır (canlıları yan yana taşı, parçalanmayı gider). Diskle, CPU önbelleğiyle ya da "önce hepsini sil" mantığıyla ilgisi yoktur.
 - **Nesil hipotezi.** *Çoğu nesne genç ölür*; bu yüzden sık ve ucuz toplanan **genç** nesildir. "Eski nesneler daha hızlı ölür", "nesneler hiç ölmez" ya da "canlı sayısı sabittir" ifadeleri hipotezi ters çevirir.
@@ -170,7 +170,7 @@ Canlı nesne sayısı zamanla sabit kalır; bu yüzden nesil ayrımının bir fa
 ## Doğru
 D
 ## Açıklama
-**Nesil hipotezi**, ampirik bir gözlemdir: *çoğu nesne oluşturulduktan kısa süre sonra erişilemez hâle gelir* ("infant mortality" — çoğu nesne genç ölür). Bunu istismar etmek için heap **genç nesil (young: eden + iki survivor)** ve **yaşlı nesil (old/tenured)** olarak ayrılır. Genç nesil küçük ve çabuk dolduğundan **sık ama ucuz** (minor GC) toplanır; genç toplamalardan sağ çıkan (belli sayıda tur yaşayan) nesneler yaşlı nesle **terfi eder (promotion)** ve yaşlı nesil çok daha **seyrek** toplanır (major/full GC). Böylece toplayıcı işinin çoğunu küçük ve ucuz genç toplamalarla halleder. A, B ve C hipotezi ters ya da yanlış ifade eder.
+**Nesil hipotezi**, ampirik bir gözlemdir: *çoğu nesne oluşturulduktan kısa süre sonra erişilemez hâle gelir* ("infant mortality", yani bebek ölümü: çoğu nesne genç ölür). Bunu istismar etmek için heap **genç nesil (young: eden + iki survivor)** ve **yaşlı nesil (old/tenured)** olarak ayrılır. Genç nesil küçük ve çabuk dolduğundan **sık ama ucuz** (minor GC) toplanır; genç toplamalardan sağ çıkan (belli sayıda tur yaşayan) nesneler yaşlı nesle **terfi eder (promotion)** ve yaşlı nesil çok daha **seyrek** toplanır (major/full GC). Böylece toplayıcı işinin çoğunu küçük ve ucuz genç toplamalarla halleder. A, B ve C hipotezi ters ya da yanlış ifade eder.
 
 # gcalg-3 | İleri
 ## Soru
@@ -210,7 +210,7 @@ Uygulamanın kilitlenip sonsuza dek donması; kurtulmanın tek yolu süreci öld
 ## Doğru
 C
 ## Açıklama
-Çöp toplamanın bazı aşamaları (ör. kökleri taramak, nesneleri taşımak) nesne grafiğinin tutarlı olmasını gerektirir; bu yüzden JVM, uygulama (mutator) ipliklerini bir **güvenli noktada (safepoint)** kısa süreliğine **duraklatır** — buna **stop-the-world (STW)** denir. Bu sırada yalnız GC iplikleri çalışır, iş bitince uygulama kaldığı yerden devam eder. Duraklama uzun olursa gecikmeye duyarlı sistemlerde sorun olur; bu yüzden G1 duraklama hedefi koyar, ZGC ise duraklamaları **milisaltı** düzeyde tutmaya çalışır. A (ağ), B (crash) ve D (kalıcı donma) STW'yi yanlış tanımlar; STW **kısa ve planlı** bir duraklamadır.
+Çöp toplamanın bazı aşamaları (ör. kökleri taramak, nesneleri taşımak) nesne grafiğinin tutarlı olmasını gerektirir; bu yüzden JVM, uygulama (mutator) ipliklerini bir **güvenli noktada (safepoint)** kısa süreliğine **duraklatır**. Buna **stop-the-world (STW)** denir. Bu sırada yalnız GC iplikleri çalışır, iş bitince uygulama kaldığı yerden devam eder. Duraklama uzun olursa gecikmeye duyarlı sistemlerde sorun olur; bu yüzden G1 duraklama hedefi koyar, ZGC ise duraklamaları **milisaltı** düzeyde tutmaya çalışır. A (ağ), B (crash) ve D (kalıcı donma) STW'yi yanlış tanımlar; STW **kısa ve planlı** bir duraklamadır.
 
 # gcalg-5 | Uzman
 ## Soru
@@ -230,7 +230,7 @@ GC seçimi performansı hiç etkilemez; toplayıcıların hepsi aynı duraklama 
 ## Doğru
 B
 ## Açıklama
-GC seçimi bir **trade-off**'tur: **Parallel GC** tüm çekirdekleri toplamaya vererek **verimi (throughput)** en üst düzeye çıkarır, ama duraklamaları uzun olabilir — batch/analitik işler gibi gecikmeye duyarsız yüklerde iyidir. **G1** dengeli ve öngörülebilir duraklamalar sunar ve genel amaçlı varsayılandır. Gecikmenin kritik olduğu (düşük ve tutarlı duraklama gereken) sistemlerde **ZGC** kullanılır; ZGC duraklamaları çoğunlukla milisaltı tutar ve **nesilli (generational) ZGC JDK 23'ten beri varsayılan moddur** (nesilsiz mod kullanımdan kaldırılmaktadır). A ve D seçimin önemini yadsır; C, ZGC ile Parallel'in rollerini ters çevirir. Doğru eşleme: **verim→Parallel, düşük gecikme→G1/ZGC**.
+GC seçimi bir **trade-off**'tur: **Parallel GC** tüm çekirdekleri toplamaya vererek **verimi (throughput)** en üst düzeye çıkarır, ama duraklamaları uzun olabilir; batch/analitik işler gibi gecikmeye duyarsız yüklerde iyidir. **G1** dengeli ve öngörülebilir duraklamalar sunar ve genel amaçlı varsayılandır. Gecikmenin kritik olduğu (düşük ve tutarlı duraklama gereken) sistemlerde **ZGC** kullanılır; ZGC duraklamaları çoğunlukla milisaltı tutar ve **nesilli (generational) ZGC JDK 23'ten beri varsayılan moddur** (nesilsiz mod kullanımdan kaldırılmaktadır). A ve D seçimin önemini yadsır; C, ZGC ile Parallel'in rollerini ters çevirir. Doğru eşleme: **verim→Parallel, düşük gecikme→G1/ZGC**.
 
 # gcalg-6 | Uzman
 ## Soru
@@ -250,4 +250,4 @@ Nesnenin oluşturulduğu metodun dışına "kaçmadığını" kanıtlarsa onu he
 ## Doğru
 D
 ## Açıklama
-**Kaçış analizi**, JIT derleyicisinin bir nesnenin **referansının**, oluşturulduğu metodun (ya da ipliğin) dışına "kaçıp kaçmadığını" (escape) analiz etmesidir. Nesne dışarı **kaçmıyorsa** (başka metoda/alana/iplige sızmıyorsa), derleyici onu heap'e ayırmak yerine **yığıta (stack) ayırabilir** ya da nesneyi tümden ortadan kaldırıp alanlarını doğrudan yerel değişkenlere/yazmaçlara açabilir — buna **skaler değişim (scalar replacement)** denir. Sonuç: daha az heap ayırması, dolayısıyla daha az çöp ve daha az GC duraklaması; ayrıca kilit elemesi (lock elision) gibi ek kazanımlar. A (disk), B (GC kapatma) ve C (hata yakalama) tamamen ilgisizdir; kaçış analizi bir **ayırma/GC optimizasyonudur**.
+**Kaçış analizi**, JIT derleyicisinin bir nesnenin **referansının**, oluşturulduğu metodun (ya da ipliğin) dışına "kaçıp kaçmadığını" (escape) analiz etmesidir. Nesne dışarı **kaçmıyorsa** (başka metoda/alana/iplige sızmıyorsa), derleyici onu heap'e ayırmak yerine **yığıta (stack) ayırabilir** ya da nesneyi tümden ortadan kaldırıp alanlarını doğrudan yerel değişkenlere/yazmaçlara açabilir. Buna **skaler değişim (scalar replacement)** denir. Sonuç: daha az heap ayırması, dolayısıyla daha az çöp ve daha az GC duraklaması; ayrıca kilit elemesi (lock elision) gibi ek kazanımlar. A (disk), B (GC kapatma) ve C (hata yakalama) tamamen ilgisizdir; kaçış analizi bir **ayırma/GC optimizasyonudur**.

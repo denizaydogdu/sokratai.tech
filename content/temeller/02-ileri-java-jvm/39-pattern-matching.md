@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Postacı elindeki gönderiye bakar: "Bu bir mektup mu? Öyleyse zarfı posta kutusuna at. Koli mi? Öyleyse boyunu ölç, kapıya bırak." İki iş birlikte yapılır: **ne olduğunu anlamak** ve **içindekini kullanmak**. Eski Java'da bu iki iş ayrı yazılırdı: önce `instanceof` ile tip sorulur, sonra elle döküm (cast) yapılırdı — tekrarlı ve hataya açık. **Pattern matching (desen eşleştirme)**, tip testini ve değeri kullanılabilir hâle getirmeyi tek adımda birleştiren dil özelliğidir.
+Postacı elindeki gönderiye bakar: "Bu bir mektup mu? Öyleyse zarfı posta kutusuna at. Koli mi? Öyleyse boyunu ölç, kapıya bırak." İki iş birlikte yapılır: **ne olduğunu anlamak** ve **içindekini kullanmak**. Eski Java'da bu iki iş ayrı yazılırdı: önce `instanceof` ile tip sorulur, sonra elle döküm (cast) yapılırdı. Bu yol hem tekrarlı hem hataya açıktı. **Pattern matching (desen eşleştirme)**, tip testini ve değeri kullanılabilir hâle getirmeyi tek adımda birleştiren dil özelliğidir.
 
 ### Temel kavramlar
 
@@ -23,7 +23,7 @@ Postacı elindeki gönderiye bakar: "Bu bir mektup mu? Öyleyse zarfı posta kut
 
 Java'da pattern matching üç aşamada olgunlaştı:
 
-- **`instanceof` pattern** (Java 16): `if (o instanceof String s)` — test başarılıysa `s` otomatik olarak `String` tipinde bağlanır; ayrı döküm gerekmez.
+- **`instanceof` pattern** (Java 16): `if (o instanceof String s)`. Test başarılıysa `s` otomatik olarak `String` tipinde bağlanır; ayrı döküm gerekmez.
 - **`switch` pattern** (Java 21): `case String s ->` ile tür üzerinden dallanma; guard ile ek koşul: `case Integer i when i > 100 ->`.
 - **Record deconstruction** (Java 21): `case Nokta(int x, int y) ->` ile bileşenleri doğrudan değişkenlere yıkımlama; iç içe de geçer.
 
@@ -51,9 +51,9 @@ Java'da pattern matching üç aşamada olgunlaştı:
 
 ### Nasıl çalışır?
 
-Eski kalıp üç adımdı: `if (o instanceof String) { String s = (String) o; ... }` — test, açık döküm, atama. Yeni hâli tek ifadedir. Desen değişkeni bir **kopya değildir**; aynı nesneye `String` tipiyle bakan bir referanstır.
+Eski kalıp üç adımdı: `if (o instanceof String) { String s = (String) o; ... }`: test, açık döküm, atama. Yeni hâli tek ifadedir. Desen değişkeni bir **kopya değildir**; aynı nesneye `String` tipiyle bakan bir referanstır.
 
-Desen değişkeninin **kapsamı (scope) akışa duyarlıdır (flow-sensitive)**: `s`, yalnız `o instanceof String` koşulunun kesinlikle DOĞRU olduğu kod yollarında görünür. Test başarısızsa `s` `null` olmaz — hiç var olmaz, kapsam dışıdır; bu yüzden `else` dalında da erişemezsin. Buna karşılık `if (!(o instanceof String s)) return;` yazarsan, o satırdan sonraki yolda `s` **görünür** — çünkü derleyici oraya ulaşıldıysa testin geçmiş olması gerektiğini ispatlar. `s` ne sınıf boyunca ne de metodun tamamında koşulsuz erişilebilirdir.
+Desen değişkeninin **kapsamı (scope) akışa duyarlıdır (flow-sensitive)**: `s`, yalnız `o instanceof String` koşulunun kesinlikle DOĞRU olduğu kod yollarında görünür. Test başarısızsa `s` `null` olmaz; hiç var olmaz, kapsam dışıdır; bu yüzden `else` dalında da erişemezsin. Buna karşılık `if (!(o instanceof String s)) return;` yazarsan, o satırdan sonraki yolda `s` **görünür**, çünkü derleyici oraya ulaşıldıysa testin geçmiş olması gerektiğini ispatlar. `s` ne sınıf boyunca ne de metodun tamamında koşulsuz erişilebilirdir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="instanceof pattern açık dökümü ortadan kaldırır">
@@ -93,7 +93,7 @@ Guard'ın alternatifi dal içine `if` yazmaktır; çalışır, ama koşulu `case
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="switch desen sırası: null ve guard önce genel dal sonra">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">switch pattern: sıra önemli — dar dal önce</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">switch pattern: sıra önemli (dar dal önce)</text>
   <line x1="95" y1="48" x2="95" y2="198" stroke="#5D7789" stroke-width="1.5"/>
   <path d="M89,196 L101,196 L95,210 Z" fill="#5D7789"/>
   <rect x="125" y="44" width="400" height="34" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
@@ -112,17 +112,17 @@ Guard'ın alternatifi dal içine `if` yazmaktır; çalışır, ama koşulu `case
 
 Son parça `sealed` ile birleşir: bir `switch`, `sealed` bir tipin tüm izinli alt türlerini kapsıyorsa **exhaustive** sayılır, `default` dalına gerek kalmaz ve derleyici eksiksizliği doğrular. İleride `permits` listesine yeni bir alt tür eklenip `switch` güncellenmezse derleme hatası oluşur. Ok (`->`) sözdizimli switch'te fall-through (dallar arası düşme) yoktur; dal seçimi eşleşen desene göre belirlenir, rastgele değildir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"`if (o instanceof String s)` içindeki `s` nedir?"** — Testi geçen `o`'nun `String` tipine bağlanmış hâli. Kopya değil, aynı nesne. Test başarısızsa kapsam dışıdır (`null` değil). Sıradan bir değişken adıdır, anahtar kelime değil.
+**"`if (o instanceof String s)` içindeki `s` nedir?"** Testi geçen `o`'nun `String` tipine bağlanmış hâli. Kopya değil, aynı nesne. Test başarısızsa kapsam dışıdır (`null` değil). Sıradan bir değişken adıdır, anahtar kelime değil.
 
-**"Hangi boilerplate kalktı?"** — Tip testinden sonra elle yazılan **açık döküm satırı**. `try-catch`, `import` ya da `equals`/`hashCode` ile ilgisi yoktur.
+**"Hangi boilerplate kalktı?"** Tip testinden sonra elle yazılan **açık döküm satırı**. `try-catch`, `import` ya da `equals`/`hashCode` ile ilgisi yoktur.
 
-**"Guard nedir?"** — `case Integer i when i > 100 ->`. Desen tuttuktan sonra değerlendirilir; tutmazsa dal atlanır. Guard'lı (dar) dallar guard'sız (genel) dallardan önce gelmelidir; yoksa dominance nedeniyle derleme hatası.
+**"Guard nedir?"** `case Integer i when i > 100 ->`. Desen tuttuktan sonra değerlendirilir; tutmazsa dal atlanır. Guard'lı (dar) dallar guard'sız (genel) dallardan önce gelmelidir; yoksa dominance nedeniyle derleme hatası.
 
-**"`case null` ne sağlar?"** — `null` girdiyi ayrı bir dalda ele almayı; klasik switch'in null'da NPE fırlatmasını önler. `case null, default ->` birleşimi de mümkündür. Diğer tip desenleri null ile eşleşmez.
+**"`case null` ne sağlar?"** `null` girdiyi ayrı bir dalda ele almayı; klasik switch'in null'da NPE fırlatmasını önler. `case null, default ->` birleşimi de mümkündür. Diğer tip desenleri null ile eşleşmez.
 
-**"Record pattern ne yapar?"** — Tip testi + bileşen yıkımı. Reflection gerekmez, `toString` ayrıştırmak gibi kırılgan hilelere hiç gerek yoktur; erişimciyle elle okumak çalışır ama daha az okunurdur.
+**"Record pattern ne yapar?"** Tip testi + bileşen yıkımı. Reflection gerekmez, `toString` ayrıştırmak gibi kırılgan hilelere hiç gerek yoktur; erişimciyle elle okumak çalışır ama daha az okunurdur.
 
 ### Tek cümlede
 
@@ -146,7 +146,7 @@ Yalnız `switch` içinde geçerli olan, derleyicinin tanıdığı özel bir anah
 ## Doğru
 B
 ## Açıklama
-`instanceof` pattern, klasik "önce `instanceof` ile test et, sonra elle `(String) o` döküm yap" iki adımını **tek adıma** indirger. `o instanceof String s` testi başarılıysa `s`, `o`'nun `String` olarak bağlanmış hâlidir ve blok içinde doğrudan `s.length()` gibi kullanılabilir — ayrı cast gerekmez (B doğru). `s` bir kopya değil (C yanlış), aynı nesneye tip bilgisiyle bir bağlamadır. Test başarısızsa `s` kapsam dışıdır (`null` değil — A yanlış). `s` sıradan bir değişken adıdır, anahtar kelime değil (D yanlış) ve `if` içinde de çalışır. Pattern değişkeninin **kapsamı (scope)** akışa duyarlıdır: yalnız testin doğru olduğu kod yollarında görünür.
+`instanceof` pattern, klasik "önce `instanceof` ile test et, sonra elle `(String) o` döküm yap" iki adımını **tek adıma** indirger. `o instanceof String s` testi başarılıysa `s`, `o`'nun `String` olarak bağlanmış hâlidir ve blok içinde doğrudan `s.length()` gibi kullanılabilir; ayrı cast gerekmez (B doğru). `s` bir kopya değil (C yanlış), aynı nesneye tip bilgisiyle bir bağlamadır. Test başarısızsa `s` kapsam dışıdır (`null` değil, A yanlış). `s` sıradan bir değişken adıdır, anahtar kelime değil (D yanlış) ve `if` içinde de çalışır. Pattern değişkeninin **kapsamı (scope)** akışa duyarlıdır: yalnız testin doğru olduğu kod yollarında görünür.
 
 # pat-2 | Orta
 ## Soru
@@ -166,13 +166,13 @@ Tip testinden sonra elle yapılan açık döküm (explicit cast) satırı
 ## Doğru
 A
 ## Açıklama
-Pattern öncesi klasik kalıp şuydu: `if (o instanceof String) { String s = (String) o; ... }` — yani test, sonra **açık döküm (explicit cast)**, sonra atama. Bu üç adım hem tekrarlı hem de hataya açıktı (yanlış tipe cast → `ClassCastException`). `instanceof` pattern bunu `if (o instanceof String s)` ile tek ifadeye indirger; cast tamamen ortadan kalkar (A doğru). Bu, hem daha kısa hem de daha güvenlidir: derleyici bağlamanın tip güvenliğini garanti eder. `try-catch` (B), `import` (C) ve `equals`/`hashCode` (D) tamamen farklı konulardır ve pattern matching ile ilgileri yoktur. Kaldırılan boilerplate spesifik olarak **döküm satırıdır**.
+Pattern öncesi klasik kalıp şuydu: `if (o instanceof String) { String s = (String) o; ... }`, yani test, sonra **açık döküm (explicit cast)**, sonra atama. Bu üç adım hem tekrarlı hem de hataya açıktı (yanlış tipe cast → `ClassCastException`). `instanceof` pattern bunu `if (o instanceof String s)` ile tek ifadeye indirger; cast tamamen ortadan kalkar (A doğru). Bu, hem daha kısa hem de daha güvenlidir: derleyici bağlamanın tip güvenliğini garanti eder. `try-catch` (B), `import` (C) ve `equals`/`hashCode` (D) tamamen farklı konulardır ve pattern matching ile ilgileri yoktur. Kaldırılan boilerplate spesifik olarak **döküm satırıdır**.
 
 # pat-3 | İleri
 ## Soru
 `switch` pattern'de bir dala ek bir çalışma zamanı koşulu eklemek için ne kullanılır?
 ## A
-Dalın içine `if` yazıp koşulu orada kontrol etmek — tek yol budur
+Dalın içine `if` yazıp koşulu orada kontrol etmek: tek yol budur
 🤖 Mümkün ama pattern'in guard (`when`) yapısı bu koşulu doğrudan case üzerinde ifade eder.
 ## B
 `case` ifadesine `&&` operatörü eklemek
@@ -206,7 +206,7 @@ Eşleşen `Nokta` nesnesinin bileşenlerini varsayılan değerlerine (`0`) sıf�
 ## Doğru
 C
 ## Açıklama
-**Record pattern**, bir record'u eşleştirirken bileşenlerini tek adımda yerel değişkenlere **yıkımlar (deconstruct)**. `case Nokta(int x, int y) ->` şu üç işi birlikte yapar: (1) değerin `Nokta` olup olmadığını test eder, (2) eşleşirse `x`'e `nokta.x()`, `y`'ye `nokta.y()` değerlerini bağlar, (3) dal gövdesinde `x` ve `y` doğrudan kullanılabilir (C doğru). Yeni nesne oluşturmaz (A yanlış), record'u sayıya dönüştürmez (B yanlış) ve bileşenleri sıfırlamaz/değiştirmez — record zaten değişmezdir (D yanlış). Pattern'ler **iç içe** de geçebilir: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))` bir bileşik yapıyı tek desende çözer. Bu, veri odaklı kodda karmaşık nesne yapılarını okumak için son derece güçlü bir araçtır ve `var` ile tip çıkarımına da izin verir.
+**Record pattern**, bir record'u eşleştirirken bileşenlerini tek adımda yerel değişkenlere **yıkımlar (deconstruct)**. `case Nokta(int x, int y) ->` şu üç işi birlikte yapar: (1) değerin `Nokta` olup olmadığını test eder, (2) eşleşirse `x`'e `nokta.x()`, `y`'ye `nokta.y()` değerlerini bağlar, (3) dal gövdesinde `x` ve `y` doğrudan kullanılabilir (C doğru). Yeni nesne oluşturmaz (A yanlış), record'u sayıya dönüştürmez (B yanlış) ve bileşenleri sıfırlamaz/değiştirmez, çünkü record zaten değişmezdir (D yanlış). Pattern'ler **iç içe** de geçebilir: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))` bir bileşik yapıyı tek desende çözer. Bu, veri odaklı kodda karmaşık nesne yapılarını okumak için son derece güçlü bir araçtır ve `var` ile tip çıkarımına da izin verir.
 
 # pat-5 | İleri
 ## Soru
@@ -226,7 +226,7 @@ Tüm dallar sırayla çalışır (fall-through)
 ## Doğru
 A
 ## Açıklama
-`sealed` bir tipin tüm izinli alt türleri bir `switch`'te kapsandığında, derleyici olası tüm hallerin ele alındığını **ispatlayabilir** — çünkü hiyerarşi kapalıdır ve alt tür kümesi sonludur. Bu durumda `switch` **exhaustive** sayılır ve `default` dalına GEREK KALMAZ (A doğru, B yanlış). Bunun büyük pratik değeri: ileride `permits` listesine yeni bir alt tür eklenip `switch` güncellenmezse derleme HATASI oluşur — böylece "yeni hal eklendi ama işlenmedi" hatası derleme zamanında yakalanır. Ok sözdizimli (`->`) pattern switch'te fall-through yoktur (D yanlış) ve dal seçimi desene göre belirlenir, rastgele değildir (C yanlış). Bu "sealed + exhaustive switch" birleşimi, güvenli ADT işlemenin temelidir.
+`sealed` bir tipin tüm izinli alt türleri bir `switch`'te kapsandığında, derleyici olası tüm hallerin ele alındığını **ispatlayabilir**, çünkü hiyerarşi kapalıdır ve alt tür kümesi sonludur. Bu durumda `switch` **exhaustive** sayılır ve `default` dalına GEREK KALMAZ (A doğru, B yanlış). Bunun büyük pratik değeri: ileride `permits` listesine yeni bir alt tür eklenip `switch` güncellenmezse derleme HATASI oluşur; böylece "yeni hal eklendi ama işlenmedi" hatası derleme zamanında yakalanır. Ok sözdizimli (`->`) pattern switch'te fall-through yoktur (D yanlış) ve dal seçimi desene göre belirlenir, rastgele değildir (C yanlış). Bu "sealed + exhaustive switch" birleşimi, güvenli ADT işlemenin temelidir.
 
 # pat-6 | Uzman
 ## Soru

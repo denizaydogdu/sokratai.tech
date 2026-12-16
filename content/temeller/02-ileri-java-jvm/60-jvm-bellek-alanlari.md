@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir mutfağı düşünün. Ortada büyük bir **ortak tezgâh** var: yemekler orada duruyor, herkes oradan alıp oraya koyuyor ve zaman zaman biri gelip artıkları topluyor. Bir de her aşçının önünde kendi **küçük kesme tahtası** var: yalnız o kullanıyor, iş bitince siliniyor. Duvarda ise tarif defterleri asılı — yemeğin kendisi değil, "nasıl yapılacağı" bilgisi. JVM belleği de böyle bölünür; hangi şeyin nerede durduğunu bilmek, "bu hatayı neden aldım" sorusunun cevabıdır.
+Bir mutfağı düşünün. Ortada büyük bir **ortak tezgâh** var: yemekler orada duruyor, herkes oradan alıp oraya koyuyor ve zaman zaman biri gelip artıkları topluyor. Bir de her aşçının önünde kendi **küçük kesme tahtası** var: yalnız o kullanıyor, iş bitince siliniyor. Duvarda ise tarif defterleri asılı: yemeğin kendisi değil, "nasıl yapılacağı" bilgisi. JVM belleği de böyle bölünür; hangi şeyin nerede durduğunu bilmek, "bu hatayı neden aldım" sorusunun cevabıdır.
 
 ### Temel kavramlar
 
@@ -19,7 +19,7 @@ Bir mutfağı düşünün. Ortada büyük bir **ortak tezgâh** var: yemekler or
 - **Yığıt (stack)**: her iş parçacığına **özeldir**. Metot çağrıldıkça üst üste **çerçeveler (frame)** yığılır; çerçeve yerel değişkenleri, referansları ve çağrı bağlamını tutar, metot bitince atılır. Boyutu `-Xss` ile ayarlanır.
 - **PC register (program sayacı)**: yine **iplik-özeldir**; o ipliğin yürüttüğü sıradaki JVM komutunun adresini tutar.
 - **Native method stack**: yerel (native) metot çağrılarının çerçeveleri için ayrılan, **iplik-özel** alandır.
-- **Metaspace**: duvardaki tarif defterleri — sınıf üstverisini (class metadata) tutar; **yerel bellekte (native memory)** yer alır ve Java 8'de **PermGen'in yerini** almıştır.
+- **Metaspace**: duvardaki tarif defterleri. Sınıf üstverisini (class metadata) tutar; **yerel bellekte (native memory)** yer alır ve Java 8'de **PermGen'in yerini** almıştır.
 - **Direct memory (off-heap)**: `ByteBuffer.allocateDirect` gibi yollarla ayrılan, Java yığınının **dışındaki** yerel bellektir.
 
 ```svg
@@ -52,7 +52,7 @@ En temel ayrım, bir alanın her iplik için ayrı mı yoksa tüm iplikler aras�
 
 Bundan çıkan altın kural: **nesne heap'te, referans stack'te.** `Kullanici k = new Kullanici();` yazdığınızda nesnenin gövdesi heap'te ayrılır; `k` yerel değişkeni yalnızca ona işaret eden bir **referanstır** ve ipliğin yığıtında durur. Nesne gövdesi ne CPU yazmaçlarında (register) ne de Metaspace'te tutulur. (Tek ince istisna: JIT'in **kaçış analiziyle** skaler değişime uğrattığı bazı nesneler yığıta ayrılabilir; bu bir optimizasyondur, kavramsal kural yine "nesne heap'te"dir.)
 
-**PermGen → Metaspace.** Java 8'de kalıcı nesil (**PermGen**) tamamen **kaldırıldı**, yerini **Metaspace** aldı. Metaspace de sınıf üstverisini tutar, ama artık JVM yığınının sabit boyutlu bir bölgesi değil, **yerel bellektedir** ve varsayılan olarak ihtiyaca göre **otomatik büyür** (üst sınır `-XX:MaxMetaspaceSize`). Bu değişiklik klasik `OutOfMemoryError: PermGen space` derdini ve elle boyutlandırma zahmetini bitirdi. Üstveri hâlâ gereklidir; yalnız durduğu yer değişti — iplik-özel stack'te değil, Metaspace'te.
+**PermGen → Metaspace.** Java 8'de kalıcı nesil (**PermGen**) tamamen **kaldırıldı**, yerini **Metaspace** aldı. Metaspace de sınıf üstverisini tutar, ama artık JVM yığınının sabit boyutlu bir bölgesi değil, **yerel bellektedir** ve varsayılan olarak ihtiyaca göre **otomatik büyür** (üst sınır `-XX:MaxMetaspaceSize`). Bu değişiklik klasik `OutOfMemoryError: PermGen space` derdini ve elle boyutlandırma zahmetini bitirdi. Üstveri hâlâ gereklidir; yalnız durduğu yer değişti: iplik-özel stack'te değil, Metaspace'te.
 
 **String havuzu (string pool)**, aynı içerikli string sabitlerinin (literal) tek bir örneği paylaşmasını sağlayan intern tablosudur. Java 6 ve öncesinde **PermGen**'deydi ve aşırı `intern()` kullanımı `OutOfMemoryError`'a yol açabiliyordu; **Java 7 ile heap'e taşındı**, normal çöp toplamaya tabi oldu ve boyutu esnedi. Paylaşılan **tek** bir yapıdır: iplik başına ayrı tutulmaz, diskte saklanmaz, JVM kapanınca kaybolur.
 
@@ -63,16 +63,16 @@ Bundan çıkan altın kural: **nesne heap'te, referans stack'te.** `Kullanici k 
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Her iplik için AYRI mı, PAYLAŞILAN mı?</text>
   <rect x="22" y="42" width="292" height="150" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="168" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">İplik-özel (thread-private)</text>
-  <text x="42" y="90" font-size="11" fill="#1C3247" font-family="system-ui">• PC register — sıradaki komut adresi</text>
-  <text x="42" y="116" font-size="11" fill="#1C3247" font-family="system-ui">• JVM Stack — metot çerçeveleri,</text>
+  <text x="42" y="90" font-size="11" fill="#1C3247" font-family="system-ui">• PC register: sıradaki komut adresi</text>
+  <text x="42" y="116" font-size="11" fill="#1C3247" font-family="system-ui">• JVM Stack: metot çerçeveleri,</text>
   <text x="52" y="132" font-size="10.5" fill="#5D7789" font-family="system-ui">yerel değişkenler, referanslar</text>
   <text x="42" y="158" font-size="11" fill="#1C3247" font-family="system-ui">• Native method stack</text>
   <text x="168" y="182" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">her thread doğunca oluşur, ölünce gider</text>
   <rect x="326" y="42" width="292" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="472" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Paylaşılan (tüm iplikler)</text>
-  <text x="346" y="90" font-size="11" fill="#1C3247" font-family="system-ui">• Heap — tüm nesneler + diziler</text>
+  <text x="346" y="90" font-size="11" fill="#1C3247" font-family="system-ui">• Heap: tüm nesneler + diziler</text>
   <text x="356" y="106" font-size="10.5" fill="#5D7789" font-family="system-ui">(genç/yaşlı nesil, String pool)</text>
-  <text x="346" y="132" font-size="11" fill="#1C3247" font-family="system-ui">• Metaspace — sınıf üstverisi</text>
+  <text x="346" y="132" font-size="11" fill="#1C3247" font-family="system-ui">• Metaspace: sınıf üstverisi</text>
   <text x="356" y="148" font-size="10.5" fill="#5D7789" font-family="system-ui">(native bellek)</text>
   <text x="472" y="182" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">GC ve senkronizasyon burada anlamlı</text>
 </svg>
@@ -98,18 +98,18 @@ Hangi alanın tükendiği, hangi hatayı göreceğinizi belirler. **`StackOverfl
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Nesne nerede?** `new` ile üretilen nesne ve dizi **heap'tedir**; yerel değişken yalnız ona bir **referans** tutar ve o referans **stack'tedir**. Nesne gövdesi ne stack'te, ne Metaspace'te, ne de CPU yazmaçlarında saklanır.
 - **PermGen.** Java 8'de **kaldırıldı**, yerine **Metaspace** geldi; Metaspace **yerel bellektedir (native memory)** ve otomatik büyür. "Değişmedi", "stack'e taşındı" veya "üstveri artık tutulmuyor" yanlıştır.
 - **String pool.** Java 7'den beri **heap'tedir** (Java 6 ve öncesinde PermGen'deydi); paylaşılan tek yapıdır, diskte tutulmaz.
 - **Direct memory.** `allocateDirect` off-heap yerel bellek ayırır; I/O için verimlidir, Java heap'ini şişirmez, heap ile birlikte sıkıştırılmaz ve kendi sınırında `OutOfMemoryError: Direct buffer memory` verir.
-- **`StackOverflowError` vs `OutOfMemoryError`.** Biri bir ipliğin **yığıt derinliğinin** aşılması (tipik neden: sonsuz özyineleme; iplik-özel, `-Xss`), diğeri bir **bellek alanına yer ayrılamaması**. `OutOfMemoryError` yalnız Metaspace'e özgü değildir — heap dâhil birçok alan için atılır. İkisi de derleme zamanı hatası değildir.
+- **`StackOverflowError` vs `OutOfMemoryError`.** Biri bir ipliğin **yığıt derinliğinin** aşılması (tipik neden: sonsuz özyineleme; iplik-özel, `-Xss`), diğeri bir **bellek alanına yer ayrılamaması**. `OutOfMemoryError` yalnız Metaspace'e özgü değildir; heap dâhil birçok alan için atılır. İkisi de derleme zamanı hatası değildir.
 - **İplik-özel mi, paylaşılan mı?** İplik-özel: PC register, JVM stack, native method stack. Paylaşılan: heap (String pool dâhil), Metaspace.
 
 ### Tek cümlede
 
-JVM belleği; paylaşılan ve çöp toplanan **heap** (nesneler), iplik başına ayrı **stack** (çerçeveler ve referanslar), yerel bellekteki **Metaspace** (sınıf üstverisi) ve yığın dışı **direct memory** olarak bölünür — hangi alanın tükendiği hangi hatayı alacağınızı belirler.
+JVM belleği; paylaşılan ve çöp toplanan **heap** (nesneler), iplik başına ayrı **stack** (çerçeveler ve referanslar), yerel bellekteki **Metaspace** (sınıf üstverisi) ve yığın dışı **direct memory** olarak bölünür. Hangi alanın tükendiği hangi hatayı alacağınızı belirler.
 
 # jvmmem-1 | İleri
 ## Soru
@@ -209,7 +209,7 @@ Hiçbir hata; JVM belli bir derinlikten sonra özyinelemeyi kendiliğinden durdu
 ## Doğru
 A
 ## Açıklama
-Her metot çağrısı, iş parçacığının **yığıtına (stack)** yeni bir **çerçeve (frame)** ekler; çerçeve yerel değişkenleri ve dönüş bağlamını tutar. Sonsuz (ya da çok derin) özyineleme çerçeveleri biriktirir ve yığıt sınırı (`-Xss` ile ayarlanabilir) aşılınca JVM **`StackOverflowError`** atar. Bu hata **stack** kaynaklıdır, heap değil; bu yüzden B (heap OOM) yanlıştır. C (`NullPointerException`) tamamen ilgisizdir; D ise JVM'in özyinelemeyi sessizce durdurduğunu varsayar — böyle bir otomatik durdurma yoktur. Heap'in dolması ise ayrı bir senaryodur ve `OutOfMemoryError: Java heap space` üretir.
+Her metot çağrısı, iş parçacığının **yığıtına (stack)** yeni bir **çerçeve (frame)** ekler; çerçeve yerel değişkenleri ve dönüş bağlamını tutar. Sonsuz (ya da çok derin) özyineleme çerçeveleri biriktirir ve yığıt sınırı (`-Xss` ile ayarlanabilir) aşılınca JVM **`StackOverflowError`** atar. Bu hata **stack** kaynaklıdır, heap değil; bu yüzden B (heap OOM) yanlıştır. C (`NullPointerException`) tamamen ilgisizdir; D ise JVM'in özyinelemeyi sessizce durdurduğunu varsayar; böyle bir otomatik durdurma yoktur. Heap'in dolması ise ayrı bir senaryodur ve `OutOfMemoryError: Java heap space` üretir.
 
 # jvmmem-6 | İleri
 ## Soru
@@ -229,4 +229,4 @@ Her metot çağrısı, iş parçacığının **yığıtına (stack)** yeni bir *
 ## Doğru
 B
 ## Açıklama
-İkisi de `Error`'dur ama **farklı kaynakların** tükendiğini bildirir. **`StackOverflowError`**, bir iş parçacığının **yığıt (stack) derinliği** aşıldığında atılır — tipik nedeni çok derin/sonsuz özyinelemedir; her iplik kendi stack'ine sahip olduğundan bu iplik-özeldir. **`OutOfMemoryError`** ise bir **bellek alanı** için yeni yer ayrılamadığında atılır ve alt mesajı hangi alanın tükendiğini söyler: `Java heap space` (heap), `Metaspace`, `Direct buffer memory` (off-heap), `unable to create new native thread` vb. A (aynı/rastgele), C (derleme zamanı) ve D (yalnız Metaspace) yanlıştır; doğru özet **stack derinliği vs. bellek alanı ayırma başarısızlığı** ayrımıdır.
+İkisi de `Error`'dur ama **farklı kaynakların** tükendiğini bildirir. **`StackOverflowError`**, bir iş parçacığının **yığıt (stack) derinliği** aşıldığında atılır. Tipik nedeni çok derin/sonsuz özyinelemedir; her iplik kendi stack'ine sahip olduğundan bu iplik-özeldir. **`OutOfMemoryError`** ise bir **bellek alanı** için yeni yer ayrılamadığında atılır ve alt mesajı hangi alanın tükendiğini söyler: `Java heap space` (heap), `Metaspace`, `Direct buffer memory` (off-heap), `unable to create new native thread` vb. A (aynı/rastgele), C (derleme zamanı) ve D (yalnız Metaspace) yanlıştır; doğru özet **stack derinliği vs. bellek alanı ayırma başarısızlığı** ayrımıdır.

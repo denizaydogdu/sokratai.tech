@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Kargodan bir zarf geldi. Zarfın üstünde "içinde belge OLABİLİR, olmayabilir" yazıyor. Bu ilk bakışta can sıkıcı görünür ama aslında iyilik: zarfı açmadan önce boş olma ihtimalini düşünmek zorunda kalırsın. Oysa üzerinde hiçbir uyarı olmayan bir zarfı güvenle açar, boş çıkınca şaşırırsın — Java'da bu şaşkınlığın adı `NullPointerException`'dır (NPE) ve programı çalışırken durdurur. `Optional<T>`, "değer olabilir ya da olmayabilir" durumunu tip düzeyinde yazan bir sarmalayıcıdır (wrapper); metodun imzasına bakan herkes riski görür ve derleyici de değeri almadan önce bir karar vermeye zorlar.
+Kargodan bir zarf geldi. Zarfın üstünde "içinde belge OLABİLİR, olmayabilir" yazıyor. Bu ilk bakışta can sıkıcı görünür ama aslında iyilik: zarfı açmadan önce boş olma ihtimalini düşünmek zorunda kalırsın. Oysa üzerinde hiçbir uyarı olmayan bir zarfı güvenle açar, boş çıkınca şaşırırsın. Java'da bu şaşkınlığın adı `NullPointerException`'dır (NPE) ve programı çalışırken durdurur. `Optional<T>`, "değer olabilir ya da olmayabilir" durumunu tip düzeyinde yazan bir sarmalayıcıdır (wrapper); metodun imzasına bakan herkes riski görür ve derleyici de değeri almadan önce bir karar vermeye zorlar.
 
 ### Temel kavramlar
 
@@ -18,7 +18,7 @@ Kargodan bir zarf geldi. Zarfın üstünde "içinde belge OLABİLİR, olmayabili
 
 **Sarmalayıcı (wrapper):** Başka bir değeri içinde taşıyan nesne. `Optional<T>` ya bir değer taşır (dolu) ya da hiçbir şey taşımaz (boş).
 
-**Oluşturma:** `Optional.of(x)` — `x`'in `null` OLMADIĞINDAN eminsen; `null` verirsen hemen NPE atar. `Optional.ofNullable(x)` — `x` `null` olabilir, boş `Optional` üretilir. `Optional.empty()` — bilerek boş.
+**Oluşturma:** `Optional.of(x)`: `x`'in `null` OLMADIĞINDAN eminsen; `null` verirsen hemen NPE atar. `Optional.ofNullable(x)`: `x` `null` olabilir, o durumda boş `Optional` üretilir. `Optional.empty()`: bilerek boş.
 
 **Dönüştürme:** `map(fn)` değer varsa fonksiyonu uygular ve sonucu yine `Optional` içinde döndürür, yoksa boş kalır. `filter(p)` koşulu sağlamayan değeri boşa çevirir. `flatMap(fn)` ise YALNIZ fonksiyonun kendisi `Optional` döndürdüğünde kullanılır; iç içe kalacak `Optional<Optional<X>>`'i düzleştirir.
 
@@ -68,11 +68,11 @@ String sehir = adresOpt
 
 Burada `flatMap` kullanmak DERLENMEZ, çünkü `getSehir()` bir `Optional` değil düz `String` döndürür. `flatMap`'in yeri, fonksiyonun kendisinin `Optional` döndürdüğü durumdur. `opt.isPresent() ? opt.get().getSehir() : null` gibi bir üçlü işleç kalıbı ise çalışır ama `null` üreterek `Optional`'ın kazandırdığı güvenliği geri verir.
 
-**`orElse` vs `orElseGet` — değerlendirme zamanı.** `orElse(X)` bir METOT ARGÜMANI alır ve Java'da argümanlar çağrıdan ÖNCE değerlendirilir (eager). Yani `orElse(pahaliUret())`, `Optional` DOLU olsa bile `pahaliUret()`'i HER ZAMAN çalıştırır — sonucu atılacak olsa da. Değer varsa bu boşuna yapılmış pahalı bir iştir (DB sorgusu, ağ çağrısı) ve yan etkisi varsa (loglama, sayaç) hata bile doğurur. `orElseGet(Supplier)` supplier'ı YALNIZ değer yokken çağırır (lazy); dolu `Optional`'da hiç çalıştırmaz — ve istisna fırlatmaz, değeri üretir. Kural: varsayılan sabit veya ucuzsa `orElse` yeterlidir; PAHALI ya da YAN ETKİLİYSE `orElseGet`. Aynı tembellik farkı `orElseThrow(supplier)` için de geçerlidir. Bu farkın tiplerle ilgisi yoktur — her tiple aynı biçimde çalışır.
+**`orElse` ile `orElseGet`: değerlendirme zamanı.** `orElse(X)` bir METOT ARGÜMANI alır ve Java'da argümanlar çağrıdan ÖNCE değerlendirilir (eager). Yani `orElse(pahaliUret())`, `Optional` DOLU olsa bile `pahaliUret()`'i HER ZAMAN çalıştırır, sonucu atılacak olsa da. Değer varsa bu boşuna yapılmış pahalı bir iştir (DB sorgusu, ağ çağrısı) ve yan etkisi varsa (loglama, sayaç) hata bile doğurur. `orElseGet(Supplier)` supplier'ı YALNIZ değer yokken çağırır (lazy); dolu `Optional`'da hiç çalıştırmaz. İstisna da fırlatmaz, değeri üretir. Kural: varsayılan sabit veya ucuzsa `orElse` yeterlidir; PAHALI ya da YAN ETKİLİYSE `orElseGet`. Aynı tembellik farkı `orElseThrow(supplier)` için de geçerlidir. Bu farkın tiplerle ilgisi yoktur: her tiple aynı biçimde çalışır.
 
 ```svg
 <svg viewBox="0 0 660 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="orElse argümanı her zaman hesaplanır, orElseGet supplier yalnız değer yokken çağrılır">
-  <text x="330" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">orElse vs orElseGet — Optional DOLU iken</text>
+  <text x="330" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">orElse ve orElseGet: Optional DOLU iken</text>
   <rect x="24" y="46" width="288" height="140" rx="10" fill="#F7E9E9" stroke="#8A2E2E" stroke-width="2"/>
   <text x="168" y="72" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#8A2E2E">orElse(pahali())</text>
   <text x="168" y="98" text-anchor="middle" font-family="system-ui" font-size="12" fill="#1C3247">argüman ÖNCEDEN hesaplanır</text>
@@ -88,7 +88,7 @@ Burada `flatMap` kullanmak DERLENMEZ, çünkü `getSehir()` bir `Optional` deği
 </svg>
 ```
 
-**En büyük tehlike — `get()`.** `Optional.get()` sarmalanan DEĞERİ döndürür; değer yoksa `NoSuchElementException: No value present` fırlatır. `null` döndürmez, boş `Optional` döndürmez, sessizce geçmez — patlar. Varlığı kontrol etmeden `get()` çağırmak bir anti-pattern'dir: `Optional`'ın tüm amacı yokluk durumunu güvenle ele almaktır, kontrolsüz `get()` ise kaçınılmak istenen çalışma-zamanı patlamasını yalnızca başka bir isimle geri getirir.
+**En büyük tehlike: `get()`.** `Optional.get()` sarmalanan DEĞERİ döndürür; değer yoksa `NoSuchElementException: No value present` fırlatır. `null` döndürmez, boş `Optional` döndürmez, sessizce geçmez; doğrudan istisna fırlatır. Varlığı kontrol etmeden `get()` çağırmak bir anti-pattern'dir: `Optional`'ın tüm amacı yokluk durumunu güvenle ele almaktır, kontrolsüz `get()` ise kaçınılmak istenen çalışma-zamanı patlamasını yalnızca başka bir isimle geri getirir.
 
 ```svg
 <svg viewBox="0 0 680 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="get anti-pattern boş Optional'da NoSuchElementException fırlatır, güvenli metotlar tercih edilir">
@@ -116,14 +116,14 @@ Burada `flatMap` kullanmak DERLENMEZ, çünkü `getSehir()` bir `Optional` deği
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Asıl tasarım amacı.** `Optional` öncelikle bir DÖNÜŞ TİPİ aracıdır: `Optional<Kullanici> findById(...)` imzası "sonuç bulunamayabilir" der ve çağıranı bu durumu ele almaya zorlar. Programdaki TÜM `null` kontrollerini kaldırmaz; serileştirme (serialization) için değildir — `Optional` `Serializable` bile değildir; bellek kullanımını da azaltmaz, aksine ek bir sarmalama nesnesi getirir.
+- **Asıl tasarım amacı.** `Optional` öncelikle bir DÖNÜŞ TİPİ aracıdır: `Optional<Kullanici> findById(...)` imzası "sonuç bulunamayabilir" der ve çağıranı bu durumu ele almaya zorlar. Programdaki TÜM `null` kontrollerini kaldırmaz; serileştirme (serialization) için değildir (`Optional` `Serializable` bile değildir); bellek kullanımını da azaltmaz, aksine ek bir sarmalama nesnesi getirir.
 - **`get()`'in tehlikesi.** Boş `Optional`'da `NoSuchElementException`. `if (opt.isPresent()) opt.get()` kalıbı bile genelde `ifPresent`/`map` ile daha temiz yazılır; modern JDK'da niyeti belli etmek için `get()` yerine argümansız `orElseThrow()` tercih edilir.
 - **`map` mı `flatMap` mı?** Fonksiyon düz değer döndürüyorsa `map`, `Optional` döndürüyorsa `flatMap`.
-- **`orElse` / `orElseGet` tuzağı.** Eager vs lazy. Mülakatın klasik sorusudur.
-- **Değer varsa yap, yoksa hiçbir şey yapma.** Doğru araç `ifPresent(consumer)`'dır. `orElse(null)` + `if` değeri tekrar `null`'a çevirir; koşulsuz `get()` patlar; `map`'i yan etki için kullanmak teknik olarak çalışır ama yanlış araçtır — `map` DÖNÜŞTÜRME içindir ve burada kimsenin kullanmadığı bir `Optional` üretilerek niyet okuyucudan gizlenir. Java 9+ ayrıca `ifPresentOrElse(consumer, runnable)` sunar.
-- **Anti-pattern'ler.** `Optional`'ı **alan** (field) yapmak önerilmez — `Serializable` değildir ve her nesneye sarmalama yükü bindirir. **Metot parametresi** yapmak çağıranı gereksiz `Optional.of(...)` sarmaya zorlar; aşırı yükleme (overload) veya varsayılan değer daha temizdir. **Koleksiyon elemanı** yapmak (`List<Optional<String>>`) gereksizdir; boş değerleri hiç eklememek veya filtrelemek daha sadedir. Boş koleksiyon için `Optional<List>` yerine BOŞ liste döndür. Bir `Optional` değişkenini `null` yapmak ise en büyük çelişkidir. Josh Bloch ve JDK mimarlarının açık tavsiyesi: `Optional`'ı yalnız dönüş değeri olarak kullan.
+- **`orElse` / `orElseGet` tuzağı.** Eager (hemen) ile lazy (tembel) değerlendirme farkı. En sık karıştırılan noktadır.
+- **Değer varsa yap, yoksa hiçbir şey yapma.** Doğru araç `ifPresent(consumer)`'dır. `orElse(null)` + `if` değeri tekrar `null`'a çevirir; koşulsuz `get()` patlar; `map`'i yan etki için kullanmak teknik olarak çalışır ama yanlış araçtır: `map` DÖNÜŞTÜRME içindir ve burada kimsenin kullanmadığı bir `Optional` üretilerek niyet okuyucudan gizlenir. Java 9+ ayrıca `ifPresentOrElse(consumer, runnable)` sunar.
+- **Anti-pattern'ler.** `Optional`'ı **alan** (field) yapmak önerilmez, çünkü `Serializable` değildir ve her nesneye sarmalama yükü bindirir. **Metot parametresi** yapmak çağıranı gereksiz `Optional.of(...)` sarmaya zorlar; aşırı yükleme (overload) veya varsayılan değer daha temizdir. **Koleksiyon elemanı** yapmak (`List<Optional<String>>`) gereksizdir; boş değerleri hiç eklememek veya filtrelemek daha sadedir. Boş koleksiyon için `Optional<List>` yerine BOŞ liste döndür. Bir `Optional` değişkenini `null` yapmak ise en büyük çelişkidir. Josh Bloch ve JDK mimarlarının açık tavsiyesi: `Optional`'ı yalnız dönüş değeri olarak kullan.
 
 ### Tek cümlede
 
@@ -147,7 +147,7 @@ Sarmalanan nesnelerin bellek kullanımını azaltmak
 ## Doğru
 A
 ## Açıklama
-`Optional` öncelikle bir **dönüş tipi** aracıdır: bir metodun "sonuç olmayabilir" olasılığını imzasında AÇIKÇA belirtir (`Optional<Kullanici> findById(...)`). Böylece çağıran, `null` gelip gelmediğini tahmin etmek yerine değeri kullanmadan önce varlığını ele almak zorunda kalır — bu, sessiz `NullPointerException`'ları derleme-zamanı görünür bir tasarıma dönüştürür. `Optional` TÜM null'ları kaldırmaz (B) — yerel değişkenler, alanlar ve parametreler için değil, "değer üretmeyebilen dönüşler" için tasarlanmıştır. Serileştirme (C) amacı değildir; `Optional` `Serializable` bile DEĞILDIR, bu yüzden alan olarak kullanımı sakıncalıdır. Bellek (D) ile ilgisi yoktur, aksine ek sarmalama nesnesi getirir.
+`Optional` öncelikle bir **dönüş tipi** aracıdır: bir metodun "sonuç olmayabilir" olasılığını imzasında AÇIKÇA belirtir (`Optional<Kullanici> findById(...)`). Böylece çağıran, `null` gelip gelmediğini tahmin etmek yerine değeri kullanmadan önce varlığını ele almak zorunda kalır. Bu, sessiz `NullPointerException`'ları derleme-zamanı görünür bir tasarıma dönüştürür. `Optional` TÜM null'ları kaldırmaz (B); yerel değişkenler, alanlar ve parametreler için değil, "değer üretmeyebilen dönüşler" için tasarlanmıştır. Serileştirme (C) amacı değildir; `Optional` `Serializable` bile DEĞİLDİR, bu yüzden alan olarak kullanımı sakıncalıdır. Bellek (D) ile ilgisi yoktur, aksine ek sarmalama nesnesi getirir.
 
 # opt-2 | Orta
 ## Soru
@@ -167,7 +167,7 @@ Değer YOKSA `NoSuchElementException` fırlatarak programı patlatır
 ## Doğru
 D
 ## Açıklama
-`Optional.get()`, sarmalanan değer YOKSA `NoSuchElementException: No value present` fırlatır. Varlığı (`isPresent()`) kontrol etmeden `get()` çağırmak bir **anti-pattern**'dir: `Optional`'ın tüm amacı "değer yok" durumunu güvenle ele almaktır, oysa kontrolsüz `get()` tam da kaçınılmak istenen çalışma-zamanı patlamasını geri getirir — yalnız NPE yerine `NoSuchElementException` adıyla. Doğru alternatifler: `orElse(varsayilan)`, `orElseGet(supplier)`, `orElseThrow(() -> new ...)`, ya da değeri dönüştürmek/kullanmak için `map`/`ifPresent`. `if (opt.isPresent()) opt.get()` kalıbı bile genelde `ifPresent`/`map` ile daha temiz yazılır. Modern JDK'da niyeti belli etmek için `get()` yerine `orElseThrow()` (argümansız) tercih edilir.
+`Optional.get()`, sarmalanan değer YOKSA `NoSuchElementException: No value present` fırlatır. Varlığı (`isPresent()`) kontrol etmeden `get()` çağırmak bir **anti-pattern**'dir: `Optional`'ın tüm amacı "değer yok" durumunu güvenle ele almaktır, oysa kontrolsüz `get()` tam da kaçınılmak istenen çalışma-zamanı patlamasını geri getirir, yalnız NPE yerine `NoSuchElementException` adıyla. Doğru alternatifler: `orElse(varsayilan)`, `orElseGet(supplier)`, `orElseThrow(() -> new ...)`, ya da değeri dönüştürmek/kullanmak için `map`/`ifPresent`. `if (opt.isPresent()) opt.get()` kalıbı bile genelde `ifPresent`/`map` ile daha temiz yazılır. Modern JDK'da niyeti belli etmek için `get()` yerine `orElseThrow()` (argümansız) tercih edilir.
 
 # opt-3 | Orta
 ## Soru
@@ -187,7 +187,7 @@ Bir metot `Optional<Adres>` döndürüyor ve `Adres.getSehir()` bir `String` ver
 ## Doğru
 B
 ## Açıklama
-`map`, `Optional` üzerinde güvenli dönüşümün doğru aracıdır: değer VARSA fonksiyonu uygular ve sonucu yine `Optional` içinde döndürür; YOKSA hiçbir şey yapmadan boş `Optional` döndürür — NPE riski olmadan zincirlenebilir. `opt.map(Adres::getSehir).map(String::toUpperCase).orElse("BILINMIYOR")` değer yoksa güvenle varsayılana düşer. `flatMap` (C) YALNIZ fonksiyonun kendisi `Optional` döndürdüğünde kullanılır; `getSehir()` düz `String` döndürdüğü için burada `map` doğrudur, `flatMap` derlenmez. Kontrolsüz `get()` (A) boş değerde patlar. `isPresent()`+ternary+`null` (D) hem `null` üreterek Optional felsefesini bozar hem de istenen dönüşümü yapmaz. Bu soru `map`/`flatMap` ayrımını ve güvenli zincirlemeyi sınar.
+`map`, `Optional` üzerinde güvenli dönüşümün doğru aracıdır: değer VARSA fonksiyonu uygular ve sonucu yine `Optional` içinde döndürür; YOKSA hiçbir şey yapmadan boş `Optional` döndürür. Böylece NPE riski olmadan zincirlenebilir. `opt.map(Adres::getSehir).map(String::toUpperCase).orElse("BILINMIYOR")` değer yoksa güvenle varsayılana düşer. `flatMap` (C) YALNIZ fonksiyonun kendisi `Optional` döndürdüğünde kullanılır; `getSehir()` düz `String` döndürdüğü için burada `map` doğrudur, `flatMap` derlenmez. Kontrolsüz `get()` (A) boş değerde patlar. `isPresent()`+ternary+`null` (D) hem `null` üreterek Optional felsefesini bozar hem de istenen dönüşümü yapmaz. Bu soru `map`/`flatMap` ayrımını ve güvenli zincirlemeyi sınar.
 
 # opt-4 | İleri
 ## Soru
@@ -207,7 +207,7 @@ B
 ## Doğru
 C
 ## Açıklama
-Bu, mülakatta sık sorulan ince bir tuzaktır. `orElse(X)` bir METOT ARGÜMANI alır; Java'da argümanlar çağrıdan ÖNCE değerlendirilir (eager). Yani `orElse(pahaliVarsayilanUret())`, `Optional` DOLU olsa bile `pahaliVarsayilanUret()`'i HER ZAMAN çalıştırır — sonucu kullanılmasa bile. Değer varsa bu boşa yapılan pahalı bir iştir (DB sorgusu, ağ çağrısı vb.); yan etkisi varsa (loglama, sayaç) hata bile doğurabilir. `orElseGet(Supplier)` ise supplier'ı YALNIZ değer yokken çağırır (lazy) — dolu `Optional`'da hiç çalıştırmaz. Kural: varsayılan sabit/ucuzsa `orElse` yeterli; varsayılan PAHALI veya YAN ETKILIYSE `orElseGet` kullan. Aynı tembellik farkı `orElseThrow(supplier)` için de geçerlidir.
+Bu, sık karıştırılan ince bir tuzaktır. `orElse(X)` bir METOT ARGÜMANI alır; Java'da argümanlar çağrıdan ÖNCE değerlendirilir (eager). Yani `orElse(pahaliVarsayilanUret())`, `Optional` DOLU olsa bile `pahaliVarsayilanUret()`'i HER ZAMAN çalıştırır, sonucu kullanılmasa bile. Değer varsa bu boşa yapılan pahalı bir iştir (DB sorgusu, ağ çağrısı vb.); yan etkisi varsa (loglama, sayaç) hata bile doğurabilir. `orElseGet(Supplier)` ise supplier'ı YALNIZ değer yokken çağırır (lazy); dolu `Optional`'da hiç çalıştırmaz. Kural: varsayılan sabit/ucuzsa `orElse` yeterli; varsayılan PAHALI veya YAN ETKİLİYSE `orElseGet` kullan. Aynı tembellik farkı `orElseThrow(supplier)` için de geçerlidir.
 
 # opt-5 | İleri
 ## Soru
@@ -227,7 +227,7 @@ Bir koleksiyon elemanı olarak (`List<Optional<String>>`), eksik değerleri işa
 ## Doğru
 A
 ## Açıklama
-`Optional`'ın ONAYLANMIŞ kullanımı, "değer üretmeyebilen" bir metodun DÖNÜŞ tipidir (örn. `findByEmail` → `Optional<Kullanici>`) — böylece çağıran yokluk durumunu tip düzeyinde ele almak zorunda kalır. Diğer üç seçenek yaygın anti-pattern'lerdir: (B) **alan** olarak — `Optional` `Serializable` değildir, her nesneye ek sarmalama ve bellek yükü bindirir; alan `null` olabiliyorsa bunu tasarımla çözmek gerekir. (C) **parametre** olarak — çağıranı gereksiz `Optional.of(...)` sarmaya zorlar; bunun yerine metot aşırı yüklemesi veya varsayılan değer daha temizdir. (D) **koleksiyon elemanı** olarak — `List<Optional<String>>` yerine boş değerleri hiç eklememek ya da filtrelemek daha sadedir. Josh Bloch ve JDK mimarlarının açık tavsiyesi: `Optional`'ı yalnız dönüş değeri olarak kullan.
+`Optional`'ın ONAYLANMIŞ kullanımı, "değer üretmeyebilen" bir metodun DÖNÜŞ tipidir (örn. `findByEmail` → `Optional<Kullanici>`). Böylece çağıran yokluk durumunu tip düzeyinde ele almak zorunda kalır. Diğer üç seçenek yaygın anti-pattern'lerdir: (B) **alan** olarak: `Optional` `Serializable` değildir, her nesneye ek sarmalama ve bellek yükü bindirir; alan `null` olabiliyorsa bunu tasarımla çözmek gerekir. (C) **parametre** olarak: çağıranı gereksiz `Optional.of(...)` sarmaya zorlar; bunun yerine metot aşırı yüklemesi veya varsayılan değer daha temizdir. (D) **koleksiyon elemanı** olarak: `List<Optional<String>>` yerine boş değerleri hiç eklememek ya da filtrelemek daha sadedir. Josh Bloch ve JDK mimarlarının açık tavsiyesi: `Optional`'ı yalnız dönüş değeri olarak kullan.
 
 # opt-6 | Orta
 ## Soru
@@ -242,9 +242,9 @@ Doğrudan `get()` çağırıp dönen değeri kullanmak
 `map(deger -> { islem(deger); return deger; })` ile işlemi `map` içinde yapmak
 🤖 `map` dönüştürmek içindir; yan etki için kullanmak niyeti gizler ve sonucu atılan bir `Optional` üretir.
 ## D
-`ifPresent(deger -> ...)` — değer varsa consumer'ı çalıştırır, yoksa hiçbir şey yapmaz
+`ifPresent(deger -> ...)`: değer varsa consumer'ı çalıştırır, yoksa hiçbir şey yapmaz
 🤖 Doğru: `ifPresent` tam bu senaryo için tasarlanmıştır, güvenli ve deyimseldir.
 ## Doğru
 D
 ## Açıklama
-`ifPresent(Consumer)` tam bu senaryo içindir: `Optional` doluysa verilen consumer'ı değerle çalıştırır, boşsa HIÇBIR şey yapmaz — `isPresent()` kontrolü + `get()` ikilisinin güvenli ve deyimsel (idiomatic) karşılığıdır. `if (opt.isPresent()) { kullan(opt.get()); }` kalıbı hem daha uzundur hem de kontrolsüz `get()` alışkanlığını besler. `orElse(null)` + `if` (A) değeri tekrar `null`'a çevirerek `Optional`'ın kazandırdığı güvenliği geri verir. Kontrolsüz `get()` (B) boş değerde `NoSuchElementException` fırlatır. `map`'i yan etki için kullanmak (C) teknik olarak çalışır ama yanlış araçtır: `map` DÖNÜŞTÜRME içindir; burada sonucu kimsenin kullanmadığı bir `Optional` üretilir ve niyet okuyucudan gizlenir. Java 9+ ayrıca "değer varsa şunu, yoksa bunu yap" için `ifPresentOrElse(consumer, runnable)` sunar. Genel ilke: `Optional`'ı `if/get` ile değil, `map`/`filter`/`ifPresent`/`orElse*` gibi fonksiyonel metotlarla ele almak.
+`ifPresent(Consumer)` tam bu senaryo içindir: `Optional` doluysa verilen consumer'ı değerle çalıştırır, boşsa HİÇBİR şey yapmaz. `isPresent()` kontrolü + `get()` ikilisinin güvenli ve deyimsel (idiomatic) karşılığıdır. `if (opt.isPresent()) { kullan(opt.get()); }` kalıbı hem daha uzundur hem de kontrolsüz `get()` alışkanlığını besler. `orElse(null)` + `if` (A) değeri tekrar `null`'a çevirerek `Optional`'ın kazandırdığı güvenliği geri verir. Kontrolsüz `get()` (B) boş değerde `NoSuchElementException` fırlatır. `map`'i yan etki için kullanmak (C) teknik olarak çalışır ama yanlış araçtır: `map` DÖNÜŞTÜRME içindir; burada sonucu kimsenin kullanmadığı bir `Optional` üretilir ve niyet okuyucudan gizlenir. Java 9+ ayrıca "değer varsa şunu, yoksa bunu yap" için `ifPresentOrElse(consumer, runnable)` sunar. Genel ilke: `Optional`'ı `if/get` ile değil, `map`/`filter`/`ifPresent`/`orElse*` gibi fonksiyonel metotlarla ele almak.

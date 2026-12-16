@@ -10,20 +10,20 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-İki kişi ortak bir not defterine bakıyor diyelim. Birincisi deftere yazıyor, ama ikincisi hızlı olsun diye defterin kendi çektiği fotokopisine bakıyor. Yazı deftere geçse bile fotokopiye geçmez — ikinci kişi eski değeri okumaya devam eder. Bilgisayarda da her işlemci çekirdeğinin kendi önbelleği vardır ve derleyici, hızlansın diye değerleri yerel kopyada tutabilir. `volatile`, "bu değeri fotokopiden okuma, hep asıl deftere bak" demenin yoludur. Ama dikkat: aynı deftere iki kişinin AYNI ANDA yazmasını engellemez.
+İki kişi ortak bir not defterine bakıyor diyelim. Birincisi deftere yazıyor, ama ikincisi hızlı olsun diye defterin kendi çektiği fotokopisine bakıyor. Yazı deftere geçse bile fotokopiye geçmez; ikinci kişi eski değeri okumaya devam eder. Bilgisayarda da her işlemci çekirdeğinin kendi önbelleği vardır ve derleyici, hızlansın diye değerleri yerel kopyada tutabilir. `volatile`, "bu değeri fotokopiden okuma, hep asıl deftere bak" demenin yoludur. Ama dikkat: aynı deftere iki kişinin AYNI ANDA yazmasını engellemez.
 
 ### Temel kavramlar
 
 - **İş parçacığı (thread)**: aynı program içinde eşzamanlı ilerleyen yürütme akışı. Aynı belleği paylaşırlar.
 - **Görünürlük (visibility)**: bir iş parçacığının YAZDIĞI değeri başka bir iş parçacığının GÖREBİLMESİ. CPU önbellekleri ve derleyici optimizasyonları yüzünden bu otomatik değildir.
-- **Atomiklik (atomicity)**: bir işlemin **bölünmez** olması — arada başka bir iş parçacığı araya giremez.
+- **Atomiklik (atomicity)**: bir işlemin **bölünmez** olması: arada başka bir iş parçacığı araya giremez.
 - **Bileşik işlem (compound operation)**: tek satır gibi görünse de birden çok adımdan oluşan işlem. `sayac++` aslında üç adımdır: oku, +1, geri yaz.
 - **Kayıp güncelleme (lost update)**: iki iş parçacığı aynı eski değeri okuyup aynı yeni değeri yazınca bir artışın yok olması.
 - **Yeniden sıralama (reordering)**: derleyicinin ve işlemcinin, tek iş parçacığı açısından sonucu değiştirmediği sürece komutların sırasını değiştirmesi. Tek başına çalışan koda zarar vermez, paylaşılan veride felaket olur.
 - **Önce gerçekleşir (happens-before)**: Java Bellek Modeli'nin "A'nın etkileri B'ye görünür" kuralı.
 - **CAS (compare-and-swap, karşılaştır-ve-değiştir)**: donanım destekli "değer hâlâ X ise Y yap, değilse başarısız ol" komutu. Atomik oku-değiştir-yaz'ın temelidir.
 
-`volatile` yalnız **görünürlüğü** ve **sıralamayı** garanti eder; **atomikliği vermez**. Bu ayrım mülakatın kalbidir.
+`volatile` yalnız **görünürlüğü** ve **sıralamayı** garanti eder; **atomikliği vermez**. Bu ayrım konunun kalbidir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="volatile görünürlük verir, atomiklik vermez">
@@ -46,9 +46,9 @@ etiketler: 8
 
 **Görünürlük tarafı:** `volatile` bir alan yazmaçta ya da yerel kopyada saklanamaz; derleyici okumaları eleyemez. Yazılan son değer diğer iş parçacıklarına görünür olur.
 
-**Sıralama tarafı:** bir `volatile` alana yazma, o alanı sonradan okuyan iş parçacığı için **önce gerçekleşmiş sayılır (happens-before)** — yazmadan ÖNCE yapılmış tüm diğer yazmalar da okuyana görünür olur. Derleyici ve işlemci bu erişimin etrafındaki bellek işlemlerini serbestçe yeniden sıralayamaz.
+**Sıralama tarafı:** bir `volatile` alana yazma, o alanı sonradan okuyan iş parçacığı için **önce gerçekleşmiş sayılır (happens-before)**: yazmadan ÖNCE yapılmış tüm diğer yazmalar da okuyana görünür olur. Derleyici ve işlemci bu erişimin etrafındaki bellek işlemlerini serbestçe yeniden sıralayamaz.
 
-**Atomiklik tarafı — yok.** `sayac++` üç ayrı adımdır. `volatile` her adımın görünürlüğünü sağlar ama üçünü bölünmez yapmaz. İki iş parçacığı aynı değeri (ör. 5) okur, ikisi de 6 yazar → beklenen 7, gerçek 6; bir artış kaybolmuştur.
+**Atomiklik tarafı: yok.** `sayac++` üç ayrı adımdır. `volatile` her adımın görünürlüğünü sağlar ama üçünü bölünmez yapmaz. İki iş parçacığı aynı değeri (ör. 5) okur, ikisi de 6 yazar → beklenen 7, gerçek 6; bir artış kaybolmuştur.
 
 ```svg
 <svg viewBox="0 0 640 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İki thread sayac++ araya girer, bir artış kaybolur">
@@ -114,27 +114,27 @@ void artirDogru() { sayacAtomik.incrementAndGet(); }
 İki özel durum daha bilinmelidir:
 
 - **64-bit ilkeller**: `volatile` OLMAYAN bir `long`/`double` yazması iki ayrı 32-bit yazmaya bölünebilir. Buna spesifikasyon izin verir (JLS §17.7, "`double` ve `long`'un atomik olmayan işlenmesi"). O sırada başka bir iş parçacığı, üst 32 biti yeni alt 32 biti eski değerden olan **yırtık (torn) bir ara değer** okuyabilir; yani hiç yazılmamış bir sayı görürsünüz. `volatile` bu tek okuma/yazmayı atomik yapar. `int` ve daha küçük tipler ile referanslar zaten atomiktir; yırtılma yalnız 64-bit ilkellere özgüdür. (Bu, komşu alanların birbirini bozması anlamına gelen **"word tearing" DEĞİLDİR**; JLS word tearing'i açıkça yasaklar.) Modern 64-bit JVM'lerde pratikte nadir görülse de spesifikasyon garantisi ancak `volatile` ile gelir; JVM böyle alanları kendiliğinden kilitlemez ve otomatik `volatile` yapmaz.
-- **Güvenli yayımlama ve çift kontrollü kilitleme (double-checked locking)**: tembel başlatmada alan `null` mı diye kilit DIŞINDA okunur, kilit yalnız ilk kurulumda alınır. Alan `volatile` DEĞİLSE, yapıcıdaki (constructor) yazmalar ile referans ataması yeniden sıralanabilir ve başka bir iş parçacığı **yarı-inşa edilmiş** bir nesne görebilir. `volatile`, referans görünür olmadan önce yapıcının tüm yazmalarının tamamlanmasını garanti eder. `static` bu sıralama garantisini vermez; yalnız `synchronized` da yetmez (içteki atama kilit dışında okunuyor); `final` ise tembel atamayla bağdaşmaz — alan sonradan atanacaktır. Statik alanlar için modern pratikte daha yalın olan "holder idiom" (statik iç sınıf) sıkça tercih edilir.
+- **Güvenli yayımlama ve çift kontrollü kilitleme (double-checked locking)**: tembel başlatmada alan `null` mı diye kilit DIŞINDA okunur, kilit yalnız ilk kurulumda alınır. Alan `volatile` DEĞİLSE, yapıcıdaki (constructor) yazmalar ile referans ataması yeniden sıralanabilir ve başka bir iş parçacığı **yarı-inşa edilmiş** bir nesne görebilir. `volatile`, referans görünür olmadan önce yapıcının tüm yazmalarının tamamlanmasını garanti eder. `static` bu sıralama garantisini vermez; yalnız `synchronized` da yetmez (içteki atama kilit dışında okunuyor); `final` ise tembel atamayla bağdaşmaz, çünkü alan sonradan atanacaktır. Statik alanlar için modern pratikte daha yalın olan "holder idiom" (statik iç sınıf) sıkça tercih edilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 **`volatile` ne SAĞLAR?** Görünürlük + sıralama (happens-before). Ne SAĞLAMAZ: atomiklik (`i++` yine bölünebilir), karşılıklı dışlama (kilit değildir), değişmezlik (alanı salt-okunur yapmaz).
 
-**Dur bayrağı (stop flag).** Bir iş parçacığı `boolean calisiyor` bayrağını yazıyor, diğeri döngüde okuyorsa — bileşik işlem yok, yalnız görünürlük gerekli — en yalın doğru çözüm bayrağı `volatile` yapmaktır. `static` yapmak alanı yalnız PAYLAŞILIR kılar, görünürlüğü GARANTİ ETMEZ; derleyici/JIT okumayı döngü dışına taşıyabilir ya da okuyan iş parçacığı değeri yerel kopyada tutup sonsuza dek dönebilir. "JVM er geç kendiliğinden görür" diye bir garanti yoktur; `System.gc()` çağırmak ise tamamen ilgisiz ve pahalıdır.
+**Dur bayrağı (stop flag).** Bir iş parçacığı `boolean calisiyor` bayrağını yazıyor, diğeri döngüde okuyorsa (bileşik işlem yok, yalnız görünürlük gerekli) en yalın doğru çözüm bayrağı `volatile` yapmaktır. `static` yapmak alanı yalnız PAYLAŞILIR kılar, görünürlüğü GARANTİ ETMEZ; derleyici/JIT okumayı döngü dışına taşıyabilir ya da okuyan iş parçacığı değeri yerel kopyada tutup sonsuza dek dönebilir. "JVM er geç kendiliğinden görür" diye bir garanti yoktur; `System.gc()` çağırmak ise tamamen ilgisiz ve pahalıdır.
 
-**Sayaç için ne kullanmalı?** `AtomicInteger.incrementAndGet()` — CAS ile tek, bölünmez adım. Çok yüksek çekişmeli (contended) durumlarda `LongAdder` daha iyi ölçeklenir: sayımı hücrelere böler, her hücreyi CAS ile atomik günceller, toplamı okurken birleştirir. Yanlış alternatifler üç tanedir. `volatile long`'a geçmek işe yaramaz; tip büyütmek atomiklik vermez, `long++` yine oku-değiştir-yaz'dır. `transient` yalnız serileştirmeyi ilgilendirir, eşzamanlılıkla ilgisi yoktur. Sayacı iki `volatile int` alana bölüp rastgele birini artırmak çekişmeyi dağıtır ama her alan hâlâ atomik olmayan `++` ile artırılır, yani kayıp güncelleme sürer; bu fikrin DOĞRU uygulaması zaten `LongAdder`'dır. Artışı `synchronized` bloğa almak da geçerlidir; ama tek bir sayaç için `AtomicInteger` en yalın ve en performanslı çözümdür.
+**Sayaç için ne kullanmalı?** `AtomicInteger.incrementAndGet()`: CAS ile tek, bölünmez adım. Çok yüksek çekişmeli (contended) durumlarda `LongAdder` daha iyi ölçeklenir: sayımı hücrelere böler, her hücreyi CAS ile atomik günceller, toplamı okurken birleştirir. Yanlış alternatifler üç tanedir. `volatile long`'a geçmek işe yaramaz; tip büyütmek atomiklik vermez, `long++` yine oku-değiştir-yaz'dır. `transient` yalnız serileştirmeyi ilgilendirir, eşzamanlılıkla ilgisi yoktur. Sayacı iki `volatile int` alana bölüp rastgele birini artırmak çekişmeyi dağıtır ama her alan hâlâ atomik olmayan `++` ile artırılır, yani kayıp güncelleme sürer; bu fikrin DOĞRU uygulaması zaten `LongAdder`'dır. Artışı `synchronized` bloğa almak da geçerlidir; ama tek bir sayaç için `AtomicInteger` en yalın ve en performanslı çözümdür.
 
-**`volatile int sayac; sayac++` neden bozuk?** Kod derlenir (yazma yasak değildir), sorun performans da değildir — SONUÇ yanlıştır: eşzamanlı artışlar kaybolur. "Sayaç sıfırlanır" gibi bir davranış yoktur.
+**`volatile int sayac; sayac++` neden bozuk?** Kod derlenir (yazma yasak değildir), sorun performans da değildir; SONUÇ yanlıştır: eşzamanlı artışlar kaybolur. "Sayaç sıfırlanır" gibi bir davranış yoktur.
 
 ### Tek cümlede
 
-`volatile` bir alanın son değerinin diğer iş parçacıklarına görünmesini ve etrafındaki işlemlerin yeniden sıralanmamasını garanti eder, ama `i++` gibi oku-değiştir-yaz işlemlerini atomik yapmaz — onun için `AtomicInteger`/`LongAdder` (CAS) ya da kilit gerekir.
+`volatile` bir alanın son değerinin diğer iş parçacıklarına görünmesini ve etrafındaki işlemlerin yeniden sıralanmamasını garanti eder, ama `i++` gibi oku-değiştir-yaz işlemlerini atomik yapmaz. Onun için `AtomicInteger`/`LongAdder` (CAS) ya da kilit gerekir.
 
 # vol-1 | İleri
 ## Soru
 `volatile` bir alan (field) tek başına hangi garantiyi SAĞLAR?
 ## A
-Alan üzerindeki tüm işlemleri — `i++` dahil — bölünmez (atomik) hale getirir
+Alan üzerindeki tüm işlemleri (`i++` dahil) bölünmez (atomik) hale getirir
 🤖 Atomiklik `volatile`'in işi değil; `i++` gibi bileşik işlemler yine bölünebilir.
 ## B
 Yazılan en son değerin diğer iş parçacıklarınca görülmesini ve sıralamayı (happens-before) garanti eder
@@ -148,7 +148,7 @@ Alanı salt-okunur yapıp ilk atamadan sonra değiştirilmesini engeller
 ## Doğru
 B
 ## Açıklama
-`volatile` iki şey verir: (1) **görünürlük** — yazılan değer diğer iş parçacıklarına anında görünür olur; derleyici onu yazmaçta/yerel kopyada saklayıp okumaları eleyemez; (2) **sıralama** — `volatile` erişiminin etrafındaki bellek erişimleri serbestçe yeniden-sıralanamaz; volatile yazma, sonraki volatile okumadan **önce gerçekleşmiş sayılır (happens-before)**, dolayısıyla yazmadan önceki diğer yazmalar da okuyana görünür. Ama **atomiklik VERMEZ**: `i++` gibi oku-değiştir-yaz işlemleri hâlâ bölünebilir (A yanlış). Kilit de değildir (C yanlış) ve değişkenliği etkilemez (D yanlış). Bu ayrımı bilmek, `volatile`'i nerede kullanıp nerede kullanmamak gerektiğini belirler.
+`volatile` iki şey verir: (1) **görünürlük**: yazılan değer diğer iş parçacıklarına anında görünür olur; derleyici onu yazmaçta/yerel kopyada saklayıp okumaları eleyemez; (2) **sıralama**: `volatile` erişiminin etrafındaki bellek erişimleri serbestçe yeniden-sıralanamaz; volatile yazma, sonraki volatile okumadan **önce gerçekleşmiş sayılır (happens-before)**, dolayısıyla yazmadan önceki diğer yazmalar da okuyana görünür. Ama **atomiklik VERMEZ**: `i++` gibi oku-değiştir-yaz işlemleri hâlâ bölünebilir (A yanlış). Kilit de değildir (C yanlış) ve değişkenliği etkilemez (D yanlış). Bu ayrımı bilmek, `volatile`'i nerede kullanıp nerede kullanmamak gerektiğini belirler.
 
 # vol-2 | İleri
 ## Soru
@@ -188,7 +188,7 @@ Döngünün her turunda `System.gc()` çağırıp belleğin tazelenmesini sağla
 ## Doğru
 C
 ## Açıklama
-Klasik "dur bayrağı" (stop flag) senaryosu tam olarak `volatile`'in çözdüğü sorundur: bir iş parçacığı bayrağı YAZAR, diğeri OKUR ve bileşik bir işlem yoktur — yani yalnız **görünürlük** gerekir, atomiklik değil. `volatile` olmadan, derleyici/JIT bayrağın okunmasını döngü dışına taşıyabilir ya da okuyan iş parçacığı değeri yerel kopyada tutup değişikliği hiç görmeyebilir; sonuç sonsuz döngüdür (B yanlış). `static` (A) alanı paylaşılır kılar ama görünürlüğü GARANTİ ETMEZ; `System.gc()` (D) ise tamamen ilgisizdir. Bu yüzden en yalın ve doğru çözüm bayrağı `volatile` yapmaktır.
+Klasik "dur bayrağı" (stop flag) senaryosu tam olarak `volatile`'in çözdüğü sorundur: bir iş parçacığı bayrağı YAZAR, diğeri OKUR ve bileşik bir işlem yoktur, yani yalnız **görünürlük** gerekir, atomiklik değil. `volatile` olmadan, derleyici/JIT bayrağın okunmasını döngü dışına taşıyabilir ya da okuyan iş parçacığı değeri yerel kopyada tutup değişikliği hiç görmeyebilir; sonuç sonsuz döngüdür (B yanlış). `static` (A) alanı paylaşılır kılar ama görünürlüğü GARANTİ ETMEZ; `System.gc()` (D) ise tamamen ilgisizdir. Bu yüzden en yalın ve doğru çözüm bayrağı `volatile` yapmaktır.
 
 # vol-4 | Uzman
 ## Soru
@@ -208,7 +208,7 @@ Derleyici, birden çok iş parçacığından erişilen böyle alanları otomatik
 ## Doğru
 B
 ## Açıklama
-Java Bellek Modeli (JLS §17.7, "`double` ve `long`'un atomik olmayan işlenmesi"), `volatile` OLMAYAN bir `long`/`double` yazmasının JVM tarafından **iki ayrı 32-bit yazmaya** bölünmesine izin verir. Bu durumda başka bir iş parçacığı, üst 32 biti yeni değerden alt 32 biti eski değerden olan **yırtık (torn) bir ara değer** okuyabilir — hiç yazılmamış bir sayı görürsünüz. `volatile` işaretlenirse 64-bit okuma/yazma **atomik** olur ve bu risk ortadan kalkar. Not: `int` ve daha küçük tipler ile referans yazmaları zaten atomiktir; bu yırtılma yalnız 64-bit ilkellere özgüdür. Modern 64-bit JVM'lerde pratikte nadir görülse de spesifikasyon garantisi ancak `volatile` ile gelir. JVM böyle alanları kendiliğinden kilitlemez (C) ve otomatik `volatile` yapmaz (D).
+Java Bellek Modeli (JLS §17.7, "`double` ve `long`'un atomik olmayan işlenmesi"), `volatile` OLMAYAN bir `long`/`double` yazmasının JVM tarafından **iki ayrı 32-bit yazmaya** bölünmesine izin verir. Bu durumda başka bir iş parçacığı, üst 32 biti yeni değerden alt 32 biti eski değerden olan **yırtık (torn) bir ara değer** okuyabilir, yani hiç yazılmamış bir sayı görürsünüz. `volatile` işaretlenirse 64-bit okuma/yazma **atomik** olur ve bu risk ortadan kalkar. Not: `int` ve daha küçük tipler ile referans yazmaları zaten atomiktir; bu yırtılma yalnız 64-bit ilkellere özgüdür. Modern 64-bit JVM'lerde pratikte nadir görülse de spesifikasyon garantisi ancak `volatile` ile gelir. JVM böyle alanları kendiliğinden kilitlemez (C) ve otomatik `volatile` yapmaz (D).
 
 # vol-5 | Uzman
 ## Soru
@@ -234,10 +234,10 @@ A
 ## Soru
 Birden çok iş parçacığının GÜVENLE artırdığı bir sayaç için `volatile int` yerine ne kullanılmalıdır?
 ## A
-Daha geniş bir tip: `volatile long` — 64 bit olduğu için artış bölünmez olur
+Daha geniş bir tip: `volatile long`: 64 bit olduğu için artış bölünmez olur
 🤖 Tip büyütmek atomikliği vermez; `long++` da oku-değiştir-yaz'dır, yarış sürer.
 ## B
-`transient int` — alan kalıcılaştırılmadığı için iş parçacıkları arasında bozulmaz
+`transient int`: alan kalıcılaştırılmadığı için iş parçacıkları arasında bozulmaz
 🤖 `transient` yalnız serileştirmeyi (serialization) etkiler; eşzamanlılıkla ilgisi yoktur.
 ## C
 Sayacı iki `volatile int` alana bölüp her artışta rastgele birini artırmak, okurken toplamak
@@ -248,4 +248,4 @@ Sayacı iki `volatile int` alana bölüp her artışta rastgele birini artırmak
 ## Doğru
 D
 ## Açıklama
-Sayaç, oku-değiştir-yaz (compound) bir işlem gerektirir; bu yüzden görünürlük tek başına (yani `volatile`) yetmez — **atomiklik** gerekir. `AtomicInteger.incrementAndGet()` donanım destekli **CAS (compare-and-swap)** ile artışı tek, bölünmez adımda yapar ve kayıp güncellemeyi (lost update) önler; çok yüksek çekişmede `LongAdder` daha iyi ölçeklenir. `volatile long` (A) tipi büyütür ama işlemi atomik yapmaz. `transient` (B) yalnız serileştirmeyi ilgilendirir. Sayacı iki `volatile int` alana bölmek (C) çekişmeyi dağıtır ama her alan hâlâ atomik olmayan `++` ile artırıldığından kayıp güncelleme sürer — sorun bölünür, çözülmez. (Aynı fikrin DOĞRU uygulaması `LongAdder`'dır: hücreleri CAS ile atomik günceller.) Alternatif olarak artış `synchronized`/kilit içine de alınabilir; ama tek bir sayaç için `AtomicInteger` en yalın ve en performanslı çözümdür.
+Sayaç, oku-değiştir-yaz (compound) bir işlem gerektirir; bu yüzden görünürlük tek başına (yani `volatile`) yetmez; **atomiklik** gerekir. `AtomicInteger.incrementAndGet()` donanım destekli **CAS (compare-and-swap)** ile artışı tek, bölünmez adımda yapar ve kayıp güncellemeyi (lost update) önler; çok yüksek çekişmede `LongAdder` daha iyi ölçeklenir. `volatile long` (A) tipi büyütür ama işlemi atomik yapmaz. `transient` (B) yalnız serileştirmeyi ilgilendirir. Sayacı iki `volatile int` alana bölmek (C) çekişmeyi dağıtır ama her alan hâlâ atomik olmayan `++` ile artırıldığından kayıp güncelleme sürer. Sorun bölünür, çözülmez. (Aynı fikrin DOĞRU uygulaması `LongAdder`'dır: hücreleri CAS ile atomik günceller.) Alternatif olarak artış `synchronized`/kilit içine de alınabilir; ama tek bir sayaç için `AtomicInteger` en yalın ve en performanslı çözümdür.

@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir depoda etiketli kutular düşün. Kutunun üstünde "yalnız kitap" yazıyorsa, içine ayakkabı koymaya çalışan kişiyi daha kapıda durdurursun. Etiketsiz kutuda ise her şey karışır; içinden çıkanı elinle yoklayıp tahmin etmen gerekir ve yanlış tahmin ettiğin an kaza olur. Generics, koleksiyonlara ve sınıflara bu etiketi takar: yanlış tipi koyan kodu derleyici sen daha yazarken reddeder. Ama işin can alıcı yanı şu — bu etiket yalnız depoya girişte okunur, kutu rafa yerleştikten sonra etiket sökülüp atılır. İleri seviye generics sorularının neredeyse tamamı bu tek cümleden doğar.
+Bir depoda etiketli kutular düşün. Kutunun üstünde "yalnız kitap" yazıyorsa, içine ayakkabı koymaya çalışan kişiyi daha kapıda durdurursun. Etiketsiz kutuda ise her şey karışır; içinden çıkanı elinle yoklayıp tahmin etmen gerekir ve yanlış tahmin ettiğin an kaza olur. Generics, koleksiyonlara ve sınıflara bu etiketi takar: yanlış tipi koyan kodu derleyici sen daha yazarken reddeder. Ama işin can alıcı yanı şu: bu etiket yalnız depoya girişte okunur, kutu rafa yerleştikten sonra etiket sökülüp atılır. İleri seviye generics sorularının neredeyse tamamı bu tek cümleden doğar.
 
 ### Temel kavramlar
 
@@ -18,7 +18,7 @@ Bir depoda etiketli kutular düşün. Kutunun üstünde "yalnız kitap" yazıyor
 
 **Çalışma zamanı (runtime):** JVM'in `.class` dosyasını yürüttüğü an. Hata burada çıkarsa program kullanıcının elinde patlar.
 
-**Tip parametresi (type parameter):** `class Kutu<T>` yazımındaki `T`. Gerçek bir tip değil, yer tutucudur — "buraya sonra bir tip yazılacak" demektir.
+**Tip parametresi (type parameter):** `class Kutu<T>` yazımındaki `T`. Gerçek bir tip değil, yer tutucudur: "buraya sonra bir tip yazılacak" demektir.
 
 **Tip argümanı (type argument):** `Kutu<String>` yazdığında `T`'nin yerine geçen gerçek tip, yani `String`.
 
@@ -26,9 +26,9 @@ Bir depoda etiketli kutular düşün. Kutunun üstünde "yalnız kitap" yazıyor
 
 **Sınırlı tip parametresi (bounded type parameter):** `<T extends Number>` yazarsan `T`, `Number` ve alt tipleriyle sınırlanır. Kazancı şudur: artık `T` üzerinde `Number`'ın metotlarını (`doubleValue()` gibi) çağırabilirsin. Buna ÜST sınır (upper bound) denir; `T` derleme sırasında `Number`'a silinir.
 
-**Joker karakter (wildcard):** `?` işareti — "belirli ama benim bilmediğim bir tip" demektir. Üç biçimi vardır: `? extends X` (üst sınırlı), `? super X` (alt sınırlı), `?` (sınırsız).
+**Joker karakter (wildcard):** `?` işareti: "belirli ama benim bilmediğim bir tip" demektir. Üç biçimi vardır: `? extends X` (üst sınırlı), `? super X` (alt sınırlı), `?` (sınırsız).
 
-**Üretici (producer) / tüketici (consumer):** Bir koleksiyondan veri OKUYORSAN o koleksiyon senin için üreticidir; içine veri YAZIYORSAN tüketicidir. Josh Bloch'un kuralı buradan gelir: **PECS — Producer Extends, Consumer Super**. `? extends X` bir üreticidir: ondan `X` okursun, ama içine `null` dışında hiçbir şey yazamazsın. `? super X` bir tüketicidir: içine `X` yazarsın, ama okuduğunda elinde yalnız `Object` kalır. JDK'nın `Collections.copy` imzası bu kuralın ders kitabı örneğidir:
+**Üretici (producer) / tüketici (consumer):** Bir koleksiyondan veri OKUYORSAN o koleksiyon senin için üreticidir; içine veri YAZIYORSAN tüketicidir. Josh Bloch'un kuralı buradan gelir: **PECS: Producer Extends, Consumer Super** (üretici `extends`, tüketici `super`). `? extends X` bir üreticidir: ondan `X` okursun, ama içine `null` dışında hiçbir şey yazamazsın. `? super X` bir tüketicidir: içine `X` yazarsın, ama okuduğunda elinde yalnız `Object` kalır. JDK'nın `Collections.copy` imzası bu kuralın ders kitabı örneğidir:
 
 ```java
 static <T> void copy(List<? super T> dest, List<? extends T> src)
@@ -41,7 +41,7 @@ static <T> void copy(List<? super T> dest, List<? extends T> src)
     <marker id="generics-ar-g" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#25804C"/></marker>
     <marker id="generics-ar-o" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#B26B00"/></marker>
   </defs>
-  <text x="330" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">PECS — Producer Extends, Consumer Super</text>
+  <text x="330" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">PECS: Producer Extends, Consumer Super</text>
   <rect x="24" y="48" width="188" height="98" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="2"/>
   <text x="118" y="72" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#25804C">ÜRETİCİ · producer</text>
   <text x="118" y="96" text-anchor="middle" font-family="system-ui" font-size="13" fill="#1C3247">List&lt;? extends T&gt;</text>
@@ -70,7 +70,7 @@ static <T> void copy(List<? super T> dest, List<? extends T> src)
 
 Derleyici üç adım uygular:
 
-1. Tip argümanlarına bakarak tüm tip denetimini YAPAR — `List<String>` üzerinde `add(5)` tam burada reddedilir.
+1. Tip argümanlarına bakarak tüm tip denetimini YAPAR: `List<String>` üzerinde `add(5)` tam burada reddedilir.
 2. Denetim bitince tip argümanlarını **siler** (tip silme / type erasure): `List<String>` → ham `List`, sınırsız `T` → `Object`, `<T extends Number>` içindeki `T` → `Number`.
 3. Silme yüzünden kaybolan bilgiyi telafi etmek için gereken yerlere **cast** ekler.
 
@@ -115,7 +115,7 @@ String s = (String) l.get(0);   // cast'ı derleyici koydu
 Bunun doğrudan sonuçları:
 
 - `List<String>` ile `List<Integer>` çalışma zamanında AYNI sınıftır; `new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass()` ifadesi `true` döner.
-- `instanceof List<String>` yasaktır — JVM'de sınanacak bir tip argümanı yoktur.
+- `instanceof List<String>` yasaktır, çünkü JVM'de sınanacak bir tip argümanı yoktur.
 - `new T()` ve `T.class` yazılamaz; `T` çalışma zamanında hiçbir tip bilgisi taşımaz.
 - `new T[n]` ya da `new List<String>[10]` gibi generic dizi oluşturmak yasaktır. Nedeni bellek modelidir: diziler eleman tipini çalışma zamanında TAŞIR ve yanlış tip yazılınca `ArrayStoreException` fırlatır; generics ise silinir. `new T[]` yaratılabilseydi JVM diziye hangi gerçek tipi gömeceğini bilemezdi. Sınır koymak da kurtarmaz: silme metodun İMZASINDA `T`'yi `Comparable`'a indirir, ama `new T[...]` İFADESİ dil düzeyinde her koşulda yasaktır. Bilinen geçici çözümler: `(T[]) new Object[n]` (denetimsiz/unchecked uyarısıyla) veya `Class<T>` taşıyıp `Array.newInstance(clazz, n)` çağırmak.
 
@@ -141,13 +141,13 @@ Bunun doğrudan sonuçları:
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`getClass()` sınavı.** Farklı tip argümanlı iki koleksiyon aynı `Class` nesnesini döndürür (ör. `ArrayList.class`); `getClass()` elemanların değil koleksiyonun sınıfını verir ve hata da vermez. Bu, generics'in reified OLMADIĞININ en doğrudan kanıtıdır.
-- **`List<? extends Number>` referansına neden `add(1)` yapılamaz?** Liste gerçekte `List<Double>` olabilir; derleyici gerçek eleman tipini bilemediği için `null` dışında hiçbir değere izin vermez. Sorun tip hiyerarşisi değildir (`Integer` elbette `Number`'ın alt tipidir) ve `add` metodunun yokluğu da değildir; sorun jokerin bilinmezliğidir. Liste sihirli biçimde salt-okunur bir kopyaya da dönüşmez — kısıt tamamen derleme-zamanı tip garantisidir. Yazmak istiyorsan `? super Number` kullan.
+- **`List<? extends Number>` referansına neden `add(1)` yapılamaz?** Liste gerçekte `List<Double>` olabilir; derleyici gerçek eleman tipini bilemediği için `null` dışında hiçbir değere izin vermez. Sorun tip hiyerarşisi değildir (`Integer` elbette `Number`'ın alt tipidir) ve `add` metodunun yokluğu da değildir; sorun jokerin bilinmezliğidir. Liste sihirli biçimde salt-okunur bir kopyaya da dönüşmez. Kısıt tamamen derleme-zamanı tip garantisidir. Yazmak istiyorsan `? super Number` kullan.
 - **PECS imzası.** `copy(List<? super T> dest, List<? extends T> src)`. Ters yazılırsa imza tek başına derlenir ama gövde çalışmaz: `? extends T` bir hedefe yazmaya izin vermez. `List<T>, List<T>` çalışır fakat `List<Object>` hedefine `List<Integer>` kopyalamayı engelleyecek kadar katıdır; sınırsız `List<?>` hedefine ise hiç yazılamaz.
-- **Silinmiş imza çakışması (erasure clash).** `void f(List<String>)` ile `void f(List<Integer>)` aynı sınıfta birlikte tanımlanamaz; ikisi de `f(List)`'e iner, imzalar ÖZDEŞLEŞİR ve derleyici "same erasure" hatası verir. İki tuzağa dikkat: dönüş tipi Java'da zaten aşırı yükleme (overloading) ayrımı sağlamaz; ve generic parametreli aşırı yükleme genel olarak yasak değildir — `f(List<String>)` ile `f(Set<String>)` sorunsuz birlikte yaşar. Çözüm metot adını değiştirmektir.
-- **Tip token (type token).** Çalışma zamanında `T`'nin gerçek tipi gerekiyorsa onu AÇIKÇA taşımalısın: `<T> T oku(Class<T> tip, ...)`. `T.class` derlenmez, reflection erasure'ı geri getirmez (somut argüman bayt koda hiç yazılmaz) ve `getClass()` elindeki NESNE üzerinde çalışır — `T`'nin kendisini vermez, üstelik koleksiyon boşsa elinde nesne bile yoktur. Bu deseni JDK'da `Collections.checkedList`, Jackson'da `readValue(json, Kisi.class)` kullanır; karmaşık generic tipler için `TypeReference`/`TypeToken` alt-sınıflama numarası silinen bilgiyi kısmen kurtarır.
+- **Silinmiş imza çakışması (erasure clash).** `void f(List<String>)` ile `void f(List<Integer>)` aynı sınıfta birlikte tanımlanamaz; ikisi de `f(List)`'e iner, imzalar ÖZDEŞLEŞİR ve derleyici "same erasure" hatası verir. İki tuzağa dikkat: dönüş tipi Java'da zaten aşırı yükleme (overloading) ayrımı sağlamaz; ve generic parametreli aşırı yükleme genel olarak yasak değildir: `f(List<String>)` ile `f(Set<String>)` sorunsuz birlikte yaşar. Çözüm metot adını değiştirmektir.
+- **Tip token (type token).** Çalışma zamanında `T`'nin gerçek tipi gerekiyorsa onu AÇIKÇA taşımalısın: `<T> T oku(Class<T> tip, ...)`. `T.class` derlenmez, reflection erasure'ı geri getirmez (somut argüman bayt koda hiç yazılmaz) ve `getClass()` elindeki NESNE üzerinde çalışır; `T`'nin kendisini vermez, üstelik koleksiyon boşsa elinde nesne bile yoktur. Bu deseni JDK'da `Collections.checkedList`, Jackson'da `readValue(json, Kisi.class)` kullanır; karmaşık generic tipler için `TypeReference`/`TypeToken` alt-sınıflama numarası silinen bilgiyi kısmen kurtarır.
 
 ### Tek cümlede
 
@@ -181,7 +181,7 @@ C
 🤖 Ters çevrilmiş: hedefe yazılır (super), kaynaktan okunur (extends); bu imza tam tersini söylüyor.
 ## B
 `copy(List<? super T> dest, List<? extends T> src)`
-🤖 Doğru: tüketici hedef `super`, üretici kaynak `extends` — Producer Extends, Consumer Super.
+🤖 Doğru: tüketici hedef `super`, üretici kaynak `extends` (kural: Producer Extends, Consumer Super).
 ## C
 `copy(List<T> dest, List<T> src)`
 🤖 Çalışır ama gereksiz katıdır; `Object` hedefe `Number` kopyalanmasını engeller, esneklik kaybolur.
@@ -191,7 +191,7 @@ C
 ## Doğru
 B
 ## Açıklama
-**PECS: Producer Extends, Consumer Super.** Kaynak (`src`) veri ÜRETIR — ondan okuruz — bu yüzden `? extends T`. Hedef (`dest`) veri TÜKETIR — ona yazarız — bu yüzden `? super T`. Böylece `List<Object>` hedefine `List<Integer>` kaynağından kopyalama gibi esnek çağrılar mümkün olur. A şıkkı jokerleri ters kullanır: imzası tek başına derlenir ama gövdesi işe yaramaz — ters yönde `dest.add(src.get(0))` yazmak derleme hatası verir, çünkü `? extends T` bir hedefe yazmaya izin vermez. `List<T>` (C) çalışır ama esnekliği yok eder. Sınırsız `List<?>` (D) hedefe yazmayı imkânsızlaştırır çünkü derleyici hangi tipin güvenli olduğunu bilemez. Bu imza `Collections.copy`'nin gerçek JDK imzasıdır.
+**PECS: Producer Extends, Consumer Super.** Kaynak (`src`) veri ÜRETIR (ondan okuruz), bu yüzden `? extends T`. Hedef (`dest`) veri TÜKETIR (ona yazarız), bu yüzden `? super T`. Böylece `List<Object>` hedefine `List<Integer>` kaynağından kopyalama gibi esnek çağrılar mümkün olur. A şıkkı jokerleri ters kullanır: imzası tek başına derlenir ama gövdesi işe yaramaz: ters yönde `dest.add(src.get(0))` yazmak derleme hatası verir, çünkü `? extends T` bir hedefe yazmaya izin vermez. `List<T>` (C) çalışır ama esnekliği yok eder. Sınırsız `List<?>` (D) hedefe yazmayı imkânsızlaştırır çünkü derleyici hangi tipin güvenli olduğunu bilemez. Bu imza `Collections.copy`'nin gerçek JDK imzasıdır.
 
 # gen-ileri-3 | İleri
 ## Soru
@@ -211,7 +211,7 @@ Sınır (`extends Comparable<T>`) sayesinde derleyici ifadeyi `new Comparable[si
 ## Doğru
 A
 ## Açıklama
-`new T[size]` her zaman **derleme hatasıdır** (generic array creation). Nedeni diziler ile generics'in bellek modelidir: diziler **reified**'dir — çalışma-zamanında eleman tipini taşırlar ve yanlış tip yazılınca `ArrayStoreException` fırlatırlar. Generics ise **silinir** (erasure). `new T[]` yaratılabilseydi, JVM diziye hangi gerçek tipi gömeceğini bilemezdi. Sınırlı bir tip parametresi de kurtarmaz (D yanlış): silme, metodun İMZASINDA `T`'yi `Comparable`'a indirir ama `new T[...]` İFADESI dil düzeyinde her koşulda yasaktır. Standart geçici çözüm `(T[]) new Object[size]` (denetimsiz/unchecked uyarıyla) ya da `Array.newInstance(clazz, size)` ile `Class<T>` token'ı geçmektir. Bu, generics ile dizilerin neden "kötü karıştığının" temel örneğidir.
+`new T[size]` her zaman **derleme hatasıdır** (generic array creation). Nedeni diziler ile generics'in bellek modelidir: diziler **reified**'dir: çalışma zamanında eleman tipini taşırlar ve yanlış tip yazılınca `ArrayStoreException` fırlatırlar. Generics ise **silinir** (erasure). `new T[]` yaratılabilseydi, JVM diziye hangi gerçek tipi gömeceğini bilemezdi. Sınırlı bir tip parametresi de kurtarmaz (D yanlış): silme, metodun İMZASINDA `T`'yi `Comparable`'a indirir ama `new T[...]` İFADESI dil düzeyinde her koşulda yasaktır. Standart geçici çözüm `(T[]) new Object[size]` (denetimsiz/unchecked uyarıyla) ya da `Array.newInstance(clazz, size)` ile `Class<T>` token'ı geçmektir. Bu, generics ile dizilerin neden "kötü karıştığının" temel örneğidir.
 
 # gen-ileri-4 | Orta
 ## Soru
@@ -231,7 +231,7 @@ Derleyici gerçek eleman tipini bilemez (liste `List<Double>` de olabilir), güv
 ## Doğru
 D
 ## Açıklama
-`List<? extends Number>` "eleman tipi `Number` VEYA bir alt tipi olan, ama HANGISI olduğu bilinmeyen bir liste" demektir. Liste gerçekte `List<Double>` olabilir; buna `Integer` eklemek bozulmaya yol açardı. Derleyici bu belirsizlik yüzünden `null` dışında hiçbir değerin `add`'ine izin vermez — bu bilinçli bir tip güvenliği kararıdır. `? extends` bir ÜRETICIDIR: ondan güvenle `Number` OKUYABILIRSIN ama içine güvenle YAZAMAZSIN. Yazmak istiyorsan `? super Number` (tüketici) kullanmalısın. Bu, PECS kuralının pratikte neden gerekli olduğunu gösterir.
+`List<? extends Number>` "eleman tipi `Number` VEYA bir alt tipi olan, ama HANGISI olduğu bilinmeyen bir liste" demektir. Liste gerçekte `List<Double>` olabilir; buna `Integer` eklemek bozulmaya yol açardı. Derleyici bu belirsizlik yüzünden `null` dışında hiçbir değerin `add`'ine izin vermez. Bu bilinçli bir tip güvenliği kararıdır. `? extends` bir ÜRETICIDIR: ondan güvenle `Number` OKUYABILIRSIN ama içine güvenle YAZAMAZSIN. Yazmak istiyorsan `? super Number` (tüketici) kullanmalısın. Bu, PECS kuralının pratikte neden gerekli olduğunu gösterir.
 
 # gen-ileri-5 | İleri
 ## Soru
@@ -251,7 +251,7 @@ Java, parametresi generic olan metotlarda aşırı yüklemeye (overloading) hiç
 ## Doğru
 C
 ## Açıklama
-Aşırı yükleme (overloading) için iki metodun imzaları FARKLI olmalıdır. Ancak **type erasure** sonrası `f(List<String>)` ve `f(List<Integer>)` ikisi de `f(List)` imzasına iner — birebir çakışırlar (name clash / erasure clash). JVM bayt kodunda iki farklı metot üretilemeyeceği için derleyici bunu reddeder. Bu, "generics çalışma-zamanında yoktur" ilkesinin doğrudan bir sonucudur: derleyici için farklı görünen imzalar, JVM için özdeştir. Çözüm metot adlarını farklılaştırmaktır (örn. `fStrings`, `fInts`).
+Aşırı yükleme (overloading) için iki metodun imzaları FARKLI olmalıdır. Ancak **type erasure** sonrası `f(List<String>)` ve `f(List<Integer>)` ikisi de `f(List)` imzasına iner, yani birebir çakışırlar (name clash / erasure clash). JVM bayt kodunda iki farklı metot üretilemeyeceği için derleyici bunu reddeder. Bu, "generics çalışma-zamanında yoktur" ilkesinin doğrudan bir sonucudur: derleyici için farklı görünen imzalar, JVM için özdeştir. Çözüm metot adlarını farklılaştırmaktır (örn. `fStrings`, `fInts`).
 
 # gen-ileri-6 | İleri
 ## Soru

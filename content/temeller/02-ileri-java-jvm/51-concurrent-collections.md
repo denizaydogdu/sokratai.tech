@@ -24,7 +24,7 @@ Bir markette tek kasa varsa herkes o kasanın önünde tek sıra olur: biri öde
 
 - **`ConcurrentHashMap`**: Okumalar genellikle KİLİTSİZDİR; yazmalar tüm map'i değil, yalnız ilgili kova/düğümü (bin) CAS ve dar kilitle günceller. Yüksek eşzamanlı okuma/yazma için standart seçimdir. Eski `Hashtable`/`Collections.synchronizedMap` ise TEK global kilit kullanır (darboğaz).
 - **`CopyOnWriteArrayList`**: Her YAZMADA altındaki diziyi kopyalar. Okuma bol, yazma çok nadirken (ör. dinleyici/listener listeleri) idealdir; yazma-ağırlıklıysa felakettir.
-- **`BlockingQueue`** (ör. `ArrayBlockingQueue`, `LinkedBlockingQueue`): `put`/`take` bloklar — kuyruk doluysa üretici, boşsa tüketici bekler; üretici-tüketici deseninde manuel `wait/notify` ihtiyacını ortadan kaldırır.
+- **`BlockingQueue`** (ör. `ArrayBlockingQueue`, `LinkedBlockingQueue`): `put`/`take` bloklar: kuyruk doluysa üretici, boşsa tüketici bekler; üretici-tüketici deseninde manuel `wait/notify` ihtiyacını ortadan kaldırır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eşzamanlı koleksiyonların kilit modelleri">
@@ -45,27 +45,27 @@ Bir markette tek kasa varsa herkes o kasanın önünde tek sıra olur: biri öde
 
 ### Nasıl çalışır?
 
-`Hashtable` ve `Collections.synchronizedMap` tüm yapıyı TEK kilitle korur: bir thread yazarken diğer herkes bekler. `ConcurrentHashMap` ise okumaları çoğunlukla KİLİTSİZ yapar (değerler `volatile` görünürlükle okunur) ve yazmayı yalnız ilgili KOVAYA yöneltir: önce CAS denenir, çekişme olursa o kovanın ilk düğümüne dar bir `synchronized` alınır. Böylece farklı kovalara yazan thread'ler birbirini hiç engellemez. Hız, "kilit hiç kullanılmamasından" değil bu dar taneli (fine-grained) modelden gelir — sınıf tabii ki thread-safe'tir.
+`Hashtable` ve `Collections.synchronizedMap` tüm yapıyı TEK kilitle korur: bir thread yazarken diğer herkes bekler. `ConcurrentHashMap` ise okumaları çoğunlukla KİLİTSİZ yapar (değerler `volatile` görünürlükle okunur) ve yazmayı yalnız ilgili KOVAYA yöneltir: önce CAS denenir, çekişme olursa o kovanın ilk düğümüne dar bir `synchronized` alınır. Böylece farklı kovalara yazan thread'ler birbirini hiç engellemez. Hız, "kilit hiç kullanılmamasından" değil bu dar taneli (fine-grained) modelden gelir. Sınıf elbette thread-safe'tir.
 
 Sık sorulan üç ayrıntı:
 
 - **Segment yok**: Java 7'de map, sabit sayıda `Segment` nesnesine bölünürdü ve kilit segment başınaydı. Java 8'den itibaren bu yapı KALDIRILDI; artık eşzamanlılık, kova (bin) başına CAS ve çekişme olursa o kovanın ilk düğümüne alınan dar `synchronized` kilitle sağlanır. "Segment kilitleme" cevabı bugün eskimiştir.
-- **`null` yasak**: Anahtar da değer de `null` OLAMAZ (`NullPointerException` atılır) — oysa `HashMap` ikisine de izin verir. Sebep: eşzamanlı bir map'te `get(k) == null` sonucu "anahtar yok" ile "değeri null" arasında ayrılamaz; bu belirsizlik yarış koşullarında çözülemeyeceği için tasarım gereği yasaklanmıştır.
+- **`null` yasak**: Anahtar da değer de `null` OLAMAZ (`NullPointerException` atılır); oysa `HashMap` ikisine de izin verir. Sebep: eşzamanlı bir map'te `get(k) == null` sonucu "anahtar yok" ile "değeri null" arasında ayrılamaz; bu belirsizlik yarış koşullarında çözülemeyeceği için tasarım gereği yasaklanmıştır.
 - **`size()` yaklaşıktır**: Sayım, eşzamanlı yazmalar sürerken kilit almadan hesaplanır; dönen değer o an anlık-doğru olmayabilir (yaklaşık/tahmini). Kesin sayıma iş mantığı bağlanmamalıdır; `isEmpty()` de aynı zayıflığı taşır.
 
-Kritik tuzak — **atomiklik illüzyonu**: `ConcurrentHashMap` her BİR metodunu (put, get, remove) atomik yapar; ama İKİ metodun birleşimi atomik DEĞİLDİR.
+Kritik tuzak, **atomiklik yanılsaması**: `ConcurrentHashMap` her BİR metodunu (put, get, remove) atomik yapar; ama İKİ metodun birleşimi atomik DEĞİLDİR.
 
 ```java
-// YANLIŞ — kontrol-sonra-hareket (check-then-act): iki thread de false görüp ikisi de yazar
+// YANLIŞ (kontrol-sonra-hareket, check-then-act): iki thread de false görüp ikisi de yazar
 if (!map.containsKey(k)) map.put(k, v);
 
-// DOĞRU — işlemi tek atomik metoda indir
+// DOĞRU: işlemi tek atomik metoda indir
 map.putIfAbsent(k, v);
 map.computeIfAbsent(k, anahtar -> pahaliUret(anahtar));
 map.merge(k, 1, Integer::sum);   // birikimli güncelleme
 ```
 
-Dıştan kilit eklemek çözüm değildir: TEK bir `put`'u ayrıca `synchronized`'a almak zaten atomik olanı yavaşlatıp ölçeklenmeyi öldürür; `Collections.synchronizedMap` ile sarmalamak da yalnız tek tek çağrıları kilitler — aradaki boşluk yine açıktır. `compute`/`merge`/`computeIfAbsent`'e verdiğin yeniden-eşleme (remapping) fonksiyonu ise o anahtarın düğümü KİLİTLİ tutulurken çalışır; atomikliğin bedeli budur. Bu yüzden fonksiyon KISA, hızlı ve yan etkisiz olmalıdır ve içinden AYNI map'e yazmak — farklı kovaya düşse bile — yasaktır: yeniden giriş kilitlenmeye ya da tanımsız davranışa yol açar. Atomiklik metodun kendisinde sağlandığı için dış kilit de gerekmez.
+Dıştan kilit eklemek çözüm değildir: TEK bir `put`'u ayrıca `synchronized`'a almak zaten atomik olanı yavaşlatıp ölçeklenmeyi öldürür; `Collections.synchronizedMap` ile sarmalamak da yalnız tek tek çağrıları kilitler; aradaki boşluk yine açıktır. `compute`/`merge`/`computeIfAbsent`'e verdiğin yeniden-eşleme (remapping) fonksiyonu ise o anahtarın düğümü KİLİTLİ tutulurken çalışır; atomikliğin bedeli budur. Bu yüzden fonksiyon KISA, hızlı ve yan etkisiz olmalıdır ve içinden AYNI map'e yazmak (farklı kovaya düşse bile) yasaktır: yeniden giriş kilitlenmeye ya da tanımsız davranışa yol açar. Atomiklik metodun kendisinde sağlandığı için dış kilit de gerekmez.
 
 `CopyOnWriteArrayList` bambaşka bir modeldir: kilit yerine her yazmada tüm diziyi kopyalar.
 
@@ -101,7 +101,7 @@ Dıştan kilit eklemek çözüm değildir: TEK bir `put`'u ayrıca `synchronized
 </svg>
 ```
 
-Yazma maliyeti O(n) olduğundan liste büyükse veya yazma sıksa felakettir; buna karşılık okumalar tamamen kilitsizdir ve iteratör, iterasyonun başladığı andaki dizinin anlık görüntüsü (snapshot) üzerinde gezer. Bu yüzden iterasyon sırasında liste değişse bile `ConcurrentModificationException` (CME) ATMAZ. Klasik `ArrayList`/`HashMap` iteratörleri ise FAIL-FAST'tir: yapısal değişiklikte bir `modCount` uyuşmazlığı yakalanır ve CME — bir ÇALIŞMA-ZAMANI istisnası, derleme hatası değil — atılır. `ConcurrentHashMap`'in iteratörü ZAYIF-TUTARLIDIR (weakly consistent); o da CME atmaz, yalnız değişikliği görme garantisi farklıdır. Sıradan bir listeyi `synchronized`'a almak görünürlüğü ayarlar ama fail-fast davranışını tek başına değiştirmez; iterasyon içinde silmek için `Iterator.remove()` gerekir.
+Yazma maliyeti O(n) olduğundan liste büyükse veya yazma sıksa felakettir; buna karşılık okumalar tamamen kilitsizdir ve iteratör, iterasyonun başladığı andaki dizinin anlık görüntüsü (snapshot) üzerinde gezer. Bu yüzden iterasyon sırasında liste değişse bile `ConcurrentModificationException` (CME) ATMAZ. Klasik `ArrayList`/`HashMap` iteratörleri ise FAIL-FAST'tir: yapısal değişiklikte bir `modCount` uyuşmazlığı yakalanır ve CME (bir ÇALIŞMA ZAMANI istisnası, derleme hatası değil) atılır. `ConcurrentHashMap`'in iteratörü ZAYIF-TUTARLIDIR (weakly consistent); o da CME atmaz, yalnız değişikliği görme garantisi farklıdır. Sıradan bir listeyi `synchronized`'a almak görünürlüğü ayarlar ama fail-fast davranışını tek başına değiştirmez; iterasyon içinde silmek için `Iterator.remove()` gerekir.
 
 `BlockingQueue` ise üretici-tüketici koordinasyonunu kuyruğun içine gömer: `put(x)` kuyruk DOLUYSA üreticiyi, `take()` kuyruk BOŞSA tüketiciyi bekletir. Böylece "tampon dolu mu, boş mu" kontrolünü ve `wait/notify` dansını elle yazmaktan kurtulursun. `ArrayBlockingQueue` sınırlı kapasitesiyle geri-basınç (backpressure) sağlar, `LinkedBlockingQueue` isteğe bağlı sınırla çalışır; bloklamadan denemek istersen `offer`/`poll` (isteğe bağlı zaman aşımıyla) varyantları vardır. Tüm bu implementasyonlar thread-safe'tir, elle senkronizasyon gerektirmez.
 
@@ -131,9 +131,9 @@ Yazma maliyeti O(n) olduğundan liste büyükse veya yazma sıksa felakettir; bu
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **CHM'de segment YOK** (Java 8+): kova başına CAS + çekişmede ilk düğüme dar `synchronized`. Java 7'nin `Segment` cevabı eskimiştir. Kazanç tek kilidin hızlı alınmasından değil, dar kilitten gelir.
+- **CHM'de segment YOK** (Java 8+): kova başına CAS + çekişmede ilk düğüme dar `synchronized`. Java 7'deki `Segment` anlatımı eskimiştir. Kazanç tek kilidin hızlı alınmasından değil, dar kilitten gelir.
 - **`null` yasak**: anahtar da değer de `null` olamaz → NPE. Sebebi `get(k) == null` belirsizliğidir. `HashMap` ikisine de izin verir.
 - **`size()` yaklaşıktır**, `isEmpty()` de öyle: kilitsiz sayılır, iş mantığı buna bağlanmaz.
 - **Bileşik işlem atomik değildir**: `containsKey` + `put` bölünebilir. Doğrusu `putIfAbsent` / `computeIfAbsent` / `merge`. Tek `put`'u dıştan kilitlemek gereksiz, `synchronizedMap` ile sarmak yetersizdir.
@@ -142,7 +142,7 @@ Yazma maliyeti O(n) olduğundan liste büyükse veya yazma sıksa felakettir; bu
 
 ### Tek cümlede
 
-Eşzamanlı koleksiyonlar tek global kilidi kaldırıp eşzamanlılığı yapının içine gömer; ama garanti ettikleri şey tek metodun atomikliğidir — bileşik işlemi atomik yapmak hâlâ senin işindir.
+Eşzamanlı koleksiyonlar tek global kilidi kaldırıp eşzamanlılığı yapının içine gömer; ama garanti ettikleri şey tek metodun atomikliğidir; bileşik işlemi atomik yapmak hâlâ senin işindir.
 
 # cc-1 | Temel
 ## Soru
@@ -162,7 +162,7 @@ Aslında thread-safe değildir; kilit hiç kullanmadığı için yalnızca daha 
 ## Doğru
 C
 ## Açıklama
-`Hashtable` ve `Collections.synchronizedMap` TEK bir kilitle tüm yapıyı korur: bir thread yazarken diğer herkes bekler (darboğaz). `ConcurrentHashMap` ise okumaları çoğunlukla KİLİTSİZ yapar (değerler `volatile` görünürlükle okunur) ve yazmalarda tüm map'i değil yalnız ilgili KOVAYI (bin) hedefler — genelde CAS, çekişme olursa o düğüme dar bir kilit. Böylece farklı kovalara yazan thread'ler birbirini engellemez. Bu dar taneli model, çok çekirdekli ortamda yüksek eşzamanlılık sağlar. `CopyOnWrite` (B) ayrı bir tekniktir ve map'te değil listede kullanılır.
+`Hashtable` ve `Collections.synchronizedMap` TEK bir kilitle tüm yapıyı korur: bir thread yazarken diğer herkes bekler (darboğaz). `ConcurrentHashMap` ise okumaları çoğunlukla KİLİTSİZ yapar (değerler `volatile` görünürlükle okunur) ve yazmalarda tüm map'i değil yalnız ilgili KOVAYI (bin) hedefler: genelde CAS, çekişme olursa o düğüme dar bir kilit. Böylece farklı kovalara yazan thread'ler birbirini engellemez. Bu dar taneli model, çok çekirdekli ortamda yüksek eşzamanlılık sağlar. `CopyOnWrite` (B) ayrı bir tekniktir ve map'te değil listede kullanılır.
 
 # cc-2 | Orta
 ## Soru
@@ -182,7 +182,7 @@ Okumanın çok, yazmanın çok nadir olduğu listeler (ör. dinleyici/listener l
 ## Doğru
 D
 ## Açıklama
-`CopyOnWriteArrayList`, HER değişiklikte (add/set/remove) altındaki diziyi baştan KOPYALAR ve referansı atomik olarak değiştirir. Bu yüzden yazma maliyeti O(n)'dir — yazma sık veya liste büyükse felakettir (A, B, C). Buna karşılık okumalar tamamen kilitsizdir ve iteratör, iterasyonun başladığı andaki dizinin anlık görüntüsü (snapshot) üzerinde gezer; bu yüzden iterasyon sırasında liste değişse bile `ConcurrentModificationException` ATMAZ. İdeal senaryo: nadiren güncellenen ama çok sık okunan/iterasyona sokulan olay dinleyicisi (listener) listeleri gibi yapılardır.
+`CopyOnWriteArrayList`, HER değişiklikte (add/set/remove) altındaki diziyi baştan KOPYALAR ve referansı atomik olarak değiştirir. Bu yüzden yazma maliyeti O(n)'dir; yazma sık veya liste büyükse felakettir (A, B, C). Buna karşılık okumalar tamamen kilitsizdir ve iteratör, iterasyonun başladığı andaki dizinin anlık görüntüsü (snapshot) üzerinde gezer; bu yüzden iterasyon sırasında liste değişse bile `ConcurrentModificationException` ATMAZ. İdeal senaryo: nadiren güncellenen ama çok sık okunan/iterasyona sokulan olay dinleyicisi (listener) listeleri gibi yapılardır.
 
 # cc-3 | Orta
 ## Soru
@@ -202,7 +202,7 @@ Aynı anda yalnızca tek eleman tutabilir; sıra (FIFO) kavramı yoktur
 ## Doğru
 A
 ## Açıklama
-`BlockingQueue`, üretici-tüketici koordinasyonunu KUYRUĞUN İÇİNE gömer: `put(x)` kuyruk DOLUYSA üreticiyi bekletir, `take()` kuyruk BOŞSA tüketiciyi bekletir. Böylece "tampon dolu mu, boş mu" kontrolünü ve `wait/notify` dansını elle yazmaktan kurtulursun — hem daha az hata hem daha okunur kod. `ArrayBlockingQueue` sınırlı kapasiteyle geri-basınç (backpressure) sağlarken, `LinkedBlockingQueue` isteğe bağlı sınırla çalışır. Bloklamadan denemek istersen `offer`/`poll` (isteğe bağlı zaman aşımıyla) varyantları vardır.
+`BlockingQueue`, üretici-tüketici koordinasyonunu KUYRUĞUN İÇİNE gömer: `put(x)` kuyruk DOLUYSA üreticiyi bekletir, `take()` kuyruk BOŞSA tüketiciyi bekletir. Böylece "tampon dolu mu, boş mu" kontrolünü ve `wait/notify` dansını elle yazmaktan kurtulursun: hem daha az hata hem daha okunur kod. `ArrayBlockingQueue` sınırlı kapasiteyle geri-basınç (backpressure) sağlarken, `LinkedBlockingQueue` isteğe bağlı sınırla çalışır. Bloklamadan denemek istersen `offer`/`poll` (isteğe bağlı zaman aşımıyla) varyantları vardır.
 
 # cc-4 | İleri
 ## Soru
@@ -242,7 +242,7 @@ Tek bir `put(k, v)` çağrısının bile atomik olmadığını sanıp onu ayrıc
 ## Doğru
 C
 ## Açıklama
-`ConcurrentHashMap` her BİR metodu atomik yapar; fakat İKİ ayrı metodu peş peşe çağırmak (kontrol-sonra-hareket: check-then-act) atomik DEĞİLDİR. `if (!map.containsKey(k)) map.put(k, v)` dizisinde iki thread aynı anda `containsKey`'i false görüp ikisi de `put` yapabilir — biri diğerini ezer. Doğru yol, işlemi tek atomik metoda indirgemektir: `putIfAbsent(k, v)`, `computeIfAbsent(k, fn)`, veya birikimli güncelleme için `merge(k, v, remap)`. Bu metodlar anahtar bazında atomik yürütülür. Diğer şıklar da gerçek yanılgılardır ama sorulan hata değildir: tek bir `put`'u ayrıca `synchronized`'a almak (A) ters yönde bir yanılgıdır — tek metod zaten atomiktir, dış kilit yalnızca ölçeklenmeyi öldürür. `Collections.synchronizedMap` ile sarmalamak (B) da bileşik işlemi kurtarmaz: her çağrı ayrı ayrı kilitlenir, aralarındaki boşluk yine açıktır. `size()` (D) ise eşzamanlı bir map'te yaklaşıktır — ama bu bir sayım kesinliği sorunudur, bileşik işlem atomikliği değil.
+`ConcurrentHashMap` her BİR metodu atomik yapar; fakat İKİ ayrı metodu peş peşe çağırmak (kontrol-sonra-hareket: check-then-act) atomik DEĞİLDİR. `if (!map.containsKey(k)) map.put(k, v)` dizisinde iki thread aynı anda `containsKey`'i false görüp ikisi de `put` yapabilir ve biri diğerini ezer. Doğru yol, işlemi tek atomik metoda indirgemektir: `putIfAbsent(k, v)`, `computeIfAbsent(k, fn)`, veya birikimli güncelleme için `merge(k, v, remap)`. Bu metodlar anahtar bazında atomik yürütülür. Diğer şıklar da gerçek yanılgılardır ama sorulan hata değildir: tek bir `put`'u ayrıca `synchronized`'a almak (A) ters yönde bir yanılgıdır: tek metod zaten atomiktir, dış kilit yalnızca ölçeklenmeyi öldürür. `Collections.synchronizedMap` ile sarmalamak (B) da bileşik işlemi kurtarmaz: her çağrı ayrı ayrı kilitlenir, aralarındaki boşluk yine açıktır. `size()` (D) ise eşzamanlı bir map'te yaklaşıktır, ama bu bir sayım kesinliği sorunudur, bileşik işlem atomikliği değil.
 
 # cc-6 | Uzman
 ## Soru
@@ -262,4 +262,4 @@ Fonksiyon KISA, hızlı ve yan etkisiz olmalı; içinden AYNI map'i değiştirme
 ## Doğru
 D
 ## Açıklama
-`compute`, `merge`, `computeIfAbsent` verdiğin fonksiyonu ilgili anahtar üzerinde ATOMİK olarak (o düğümün kilidi altında) çalıştırır — bu atomikliğin bedeli, fonksiyon çalışırken o kova/düğümün kilitli tutulmasıdır. Bu yüzden fonksiyon KISA, HIZLI ve yan etkisiz olmalıdır (A yanlış). Java dokümanı açıkça uyarır: bu fonksiyonun İÇİNDEN AYNI map üzerinde başka güncelleme yapmaya çalışmak (yeniden giriş) yasaktır — kilitlenmeye veya tanımsız davranışa yol açabilir (B yanlış). Atomiklik zaten metodun kendisinde sağlandığı için dıştan `synchronized`'a da gerek yoktur (C yanlış).
+`compute`, `merge`, `computeIfAbsent` verdiğin fonksiyonu ilgili anahtar üzerinde ATOMİK olarak (o düğümün kilidi altında) çalıştırır. Bu atomikliğin bedeli, fonksiyon çalışırken o kova/düğümün kilitli tutulmasıdır. Bu yüzden fonksiyon KISA, HIZLI ve yan etkisiz olmalıdır (A yanlış). Java dokümanı açıkça uyarır: bu fonksiyonun İÇİNDEN AYNI map üzerinde başka güncelleme yapmaya çalışmak (yeniden giriş) yasaktır, çünkü kilitlenmeye veya tanımsız davranışa yol açabilir (B yanlış). Atomiklik zaten metodun kendisinde sağlandığı için dıştan `synchronized`'a da gerek yoktur (C yanlış).

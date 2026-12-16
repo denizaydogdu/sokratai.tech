@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir restoranda her gelen müşteri için yeni bir garson işe alıp akşam işten çıkarmazsın: sabit bir garson kadrosu ve bir sipariş kuyruğu tutarsın. Siparişler kadroya dağıtılır; kadro dolduğunda kuyruk uzar, kuyruk da dolarsa "şu an alamıyoruz" dersin. Java'da her görev için `new Thread()` açmak, her müşteriye yeni garson almaya benzer: pahalıdır ve sınırsızdır. `java.util.concurrent` bunu **görev ile yürütücüyü ayırarak** çözer — sen ne yapılacağını (görev) verirsin, `ExecutorService` bunu kimin yapacağına (havuzdaki iş parçacıkları) karar verir.
+Bir restoranda her gelen müşteri için yeni bir garson işe alıp akşam işten çıkarmazsın: sabit bir garson kadrosu ve bir sipariş kuyruğu tutarsın. Siparişler kadroya dağıtılır; kadro dolduğunda kuyruk uzar, kuyruk da dolarsa "şu an alamıyoruz" dersin. Java'da her görev için `new Thread()` açmak, her müşteriye yeni garson almaya benzer: pahalıdır ve sınırsızdır. `java.util.concurrent` bunu **görev ile yürütücüyü ayırarak** çözer: sen ne yapılacağını (görev) verirsin, `ExecutorService` bunu kimin yapacağına (havuzdaki iş parçacıkları) karar verir.
 
 ### Temel kavramlar
 
@@ -22,7 +22,7 @@ Bir restoranda her gelen müşteri için yeni bir garson işe alıp akşam işte
 - **`Future<V>`**: "ileride dolacak sonuç kutusu". `get()` sonucu ister, `isDone()` durumu sorar, `cancel(boolean)` iptal ister.
 - **Bloklama (blocking)**: `get()` gibi bir çağrının, sonuç hazır olana kadar çağıran iş parçacığını bekletmesi.
 - **Reddedilme (rejection)** ve **geri-basınç (backpressure)**: havuz ve kuyruk dolduğunda yeni görevin geri çevrilmesi; geri-basınç, üretenin hızını tüketenin hızına indirme fikridir.
-- **Kesme (interrupt)**: iş parçacığına "işini bırak" isteği göndermek — zorla durdurmak değil.
+- **Kesme (interrupt)**: iş parçacığına "işini bırak" isteği göndermek; zorla durdurmak değil.
 - **Kullanıcı (non-daemon) iş parçacığı**: JVM, kullanıcı iş parçacıkları bitene kadar kapanmaz. Havuz iş parçacıkları varsayılanda böyledir.
 
 ### Nasıl çalışır?
@@ -54,9 +54,9 @@ Hazır havuz tipleri `Executors` sınıfındadır. `newFixedThreadPool(n)` sabit
 </svg>
 ```
 
-Görev göndermenin iki yolu vardır ve aralarındaki fark mülakatın favorisidir. `execute(Runnable)` eski ve yalın `Executor` arayüzünden gelir, `void` döner ve yalnız `Runnable` alır. `submit(...)` hem `Runnable` hem `Callable` alır ve bir `Future` döndürür. `invokeAll(görevler)` ise bir görev listesini gönderip **hepsi bitene kadar** bekler, `List<Future>` döner. İkisi de aynı kuyruk/havuz yolunu kullanır; hemen çalıştırma ya da gecikmeli çalıştırma farkı yoktur (gecikme `ScheduledExecutorService`'in işidir).
+Görev göndermenin iki yolu vardır ve aralarındaki fark en sık karıştırılan konulardandır. `execute(Runnable)` eski ve yalın `Executor` arayüzünden gelir, `void` döner ve yalnız `Runnable` alır. `submit(...)` hem `Runnable` hem `Callable` alır ve bir `Future` döndürür. `invokeAll(görevler)` ise bir görev listesini gönderip **hepsi bitene kadar** bekler, `List<Future>` döner. İkisi de aynı kuyruk/havuz yolunu kullanır; hemen çalıştırma ya da gecikmeli çalıştırma farkı yoktur (gecikme `ScheduledExecutorService`'in işidir).
 
-Kritik ayrıntı istisnalarda saklıdır: `submit` ile gönderilen görev istisna fırlatırsa konsola hiçbir şey basılmaz — istisna **yutulur** ve `Future`'a sarılır; ancak `Future.get()` çağrıldığında `ExecutionException` olarak ortaya çıkar. `execute` ile gönderilende ise istisna iş parçacığının `UncaughtExceptionHandler`'ına gider ve kolayca gözden kaçar. Sonuç ya da hata izlemesi gerekiyorsa `submit` + `Future`; sadece "ateşle ve unut" bir yan etki içinse `execute` yeterlidir.
+Kritik ayrıntı istisnalarda saklıdır: `submit` ile gönderilen görev istisna fırlatırsa konsola hiçbir şey basılmaz: istisna **yutulur** ve `Future`'a sarılır; ancak `Future.get()` çağrıldığında `ExecutionException` olarak ortaya çıkar. `execute` ile gönderilende ise istisna iş parçacığının `UncaughtExceptionHandler`'ına gider ve kolayca gözden kaçar. Sonuç ya da hata izlemesi gerekiyorsa `submit` + `Future`; sadece "ateşle ve unut" bir yan etki içinse `execute` yeterlidir.
 
 Havuz kendi başına doğruluk sağlamaz: görevler paralel çalıştığı için paylaşılan durumu korumak yine senin işindir, `synchronized` ihtiyacı ortadan kalkmaz. Havuzun verdiği şey **kaynak yönetimidir**: yeniden kullanım (oluşturma/yıkma maliyetini amortize eder) ve sınırlama (aynı anda kaç görevin çalışacağını havuz boyutu belirler).
 
@@ -94,17 +94,17 @@ Doğrudan `shutdownNow()` çağırmak işi yarıda keser ve veri tutarsızlığ�
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Doluluk anında ne olur?** Sınırlı bir `ThreadPoolExecutor`'da hem iş parçacıkları meşgul hem kuyruk doluysa görev reddedilir; bunu `RejectedExecutionHandler` yönetir. `AbortPolicy` (varsayılan) `RejectedExecutionException` fırlatır, yani görev sessizce kaybolmaz. `CallerRunsPolicy` görevi gönderen iş parçacığında senkron çalıştırır. Böylece gönderen yavaşlar ve sisteme doğal **geri-basınç** (backpressure) uygulanır; genelde en sağlıklı seçenek budur. `DiscardPolicy` görevi sessizce atar. `DiscardOldestPolicy` ise kuyruktaki en eskiyi atıp yenisini ekler. JVM havuzu kendiliğinden sınırsız büyütmez; `maximumPoolSize` bağlayıcıdır.
-- **`newCachedThreadPool()`'un tehlikesi**: üst sınırı `Integer.MAX_VALUE`'dur ve doğrudan devir (`SynchronousQueue`) kullanır — görev kuyrukta beklemez, boşta iş parçacığı yoksa YENİSİ açılır. Görevler tüketilebildiğinden hızlı geldiğinde (trafik zirvesi, yavaşlayan bağımlı servis) on binlerce iş parçacığı açılır; bellek ve bağlam değişimi patlar, sonuç `OutOfMemoryError: unable to create new native thread` ya da yanıt veremeyen sistemdir. Sorun boşta kalanları temizlememesi değil (60 saniyede temizler), üst sınırın olmamasıdır. Aynı gerekçeyle **sınırsız kuyruklu** `newFixedThreadPool` da dikkat ister: orada reddedilme hiç olmaz, ama kuyruk büyüyüp belleği tüketir.
+- **`newCachedThreadPool()`'un tehlikesi**: üst sınırı `Integer.MAX_VALUE`'dur ve doğrudan devir (`SynchronousQueue`) kullanır: görev kuyrukta beklemez, boşta iş parçacığı yoksa YENİSİ açılır. Görevler tüketilebildiğinden hızlı geldiğinde (trafik zirvesi, yavaşlayan bağımlı servis) on binlerce iş parçacığı açılır; bellek ve bağlam değişimi patlar, sonuç `OutOfMemoryError: unable to create new native thread` ya da yanıt veremeyen sistemdir. Sorun boşta kalanları temizlememesi değil (60 saniyede temizler), üst sınırın olmamasıdır. Aynı gerekçeyle **sınırsız kuyruklu** `newFixedThreadPool` da dikkat ister: orada reddedilme hiç olmaz, ama kuyruk büyüyüp belleği tüketir.
 - **`submit` vs `execute`**: `Future`, sonuç + durum + iptal + `ExecutionException` ile hata görünürlüğü demektir.
 - **Zarif kapatma**: iste (`shutdown`) → bekle (`awaitTermination`) → gerekirse zorla (`shutdownNow`).
-- **`Future`'ın sınırları**: `get()` bloklar (asıl asenkronluğu kırar), görevler zincirlenemez ve sonuçlar birleştirilemez; iptal ise `Future`'da da vardır (`cancel(boolean)`) ve `Future<V>` zaten `Callable<V>`'nin sonucunu taşır. `CompletableFuture` eksik olanı verir: `thenApply`/`thenAccept` (sonucu dönüştür), `thenCompose` (asenkron görevleri zincirle), `thenCombine`/`allOf`/`anyOf` (birleştir/bekle), `exceptionally`/`handle` (hata akışı). Kazanç hızda değil — görevin süresi değişmez — **bloklamayan kompozisyondadır**.
+- **`Future`'ın sınırları**: `get()` bloklar (asıl asenkronluğu kırar), görevler zincirlenemez ve sonuçlar birleştirilemez; iptal ise `Future`'da da vardır (`cancel(boolean)`) ve `Future<V>` zaten `Callable<V>`'nin sonucunu taşır. `CompletableFuture` eksik olanı verir: `thenApply`/`thenAccept` (sonucu dönüştür), `thenCompose` (asenkron görevleri zincirle), `thenCombine`/`allOf`/`anyOf` (birleştir/bekle), `exceptionally`/`handle` (hata akışı). Kazanç hızda değil (görevin süresi değişmez), **bloklamayan kompozisyondadır**.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Future.get bloklama ile CompletableFuture zincirleme">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Future.get() bloklar — CompletableFuture zincirler</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Future.get() bloklar, CompletableFuture zincirler</text>
   <rect x="30" y="48" width="270" height="140" rx="12" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="165" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Future</text>
   <text x="165" y="98" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">get() → BLOKLAR</text>
@@ -142,7 +142,7 @@ Havuz, paylaşılan duruma erişimi kendisi senkronize ettiği için `synchroniz
 ## Doğru
 C
 ## Açıklama
-İş parçacığı oluşturmak pahalıdır (yığın belleği ayrılır, işletim sistemi kaydı yapılır) ve sınırsız iş parçacığı açmak, yük altında belleği tüketip sistemi çökertir. İş parçacığı havuzu iki sorunu birden çözer: (1) **yeniden kullanım** — bir havuz iş parçacığı bir görevi bitirince yok olmaz, sıradaki görevi alır; böylece oluşturma/yıkma maliyeti amortize edilir. (2) **sınırlama** — havuz boyutu, aynı anda kaç görevin çalışacağını sınırlar; bu, CPU ve belleği öngörülebilir tutar ve aşırı yükte sistemi korur. Havuz kendi başına doğruluk sağlamaz (A yanlış; doğruluk kilit/senkronizasyondan gelir) ve `synchronized` ihtiyacını da kaldırmaz (D yanlış) — paylaşılan durum hâlâ korunmalıdır. Yani havuz bir **kaynak yönetimi** aracıdır: görevi iş parçacığından ayırır, eşzamanlılığı ölçeklenebilir kılar.
+İş parçacığı oluşturmak pahalıdır (yığın belleği ayrılır, işletim sistemi kaydı yapılır) ve sınırsız iş parçacığı açmak, yük altında belleği tüketip sistemi çökertir. İş parçacığı havuzu iki sorunu birden çözer: (1) **yeniden kullanım**: bir havuz iş parçacığı bir görevi bitirince yok olmaz, sıradaki görevi alır; böylece oluşturma/yıkma maliyeti amortize edilir. (2) **sınırlama**: havuz boyutu, aynı anda kaç görevin çalışacağını sınırlar; bu, CPU ve belleği öngörülebilir tutar ve aşırı yükte sistemi korur. Havuz kendi başına doğruluk sağlamaz (A yanlış; doğruluk kilit/senkronizasyondan gelir) ve `synchronized` ihtiyacını da kaldırmaz (D yanlış); paylaşılan durum hâlâ korunmalıdır. Yani havuz bir **kaynak yönetimi** aracıdır: görevi iş parçacığından ayırır, eşzamanlılığı ölçeklenebilir kılar.
 
 # exec-2 | Orta
 ## Soru
@@ -182,7 +182,7 @@ Hiç kapatmamak; JVM kapanınca havuz da kendiliğinden kapanır, havuz iş par�
 ## Doğru
 D
 ## Açıklama
-Zarif kapatma üç adımlıdır: (1) `shutdown()` — havuz yeni görev KABUL ETMEYİ durdurur ama kuyrukta bekleyen ve çalışan görevlerin tamamlanmasına izin verir (bloklamaz, hemen döner). (2) `awaitTermination(süre, birim)` — tüm görevler bitene ya da süre dolana kadar BLOKLAYARAK bekler. (3) Süre içinde bitmezse `shutdownNow()` — çalışan iş parçacıklarını `interrupt` ile kesmeye çalışır ve henüz başlamamış görevleri liste olarak döndürür. Sadece `shutdownNow` (A) devam eden işi yarıda bırakır ve veri tutarsızlığına yol açabilir; hiç kapatmamak (B) ise havuz iş parçacıkları varsayılanda **kullanıcı (non-daemon) iş parçacığı** olduğundan JVM'in kapanmasını bile engelleyebilir (sızıntı). Bu üç adımlı desen, işi kaybetmeden ama sonsuza dek de beklemeden temiz kapanmayı sağlar.
+Zarif kapatma üç adımlıdır: (1) `shutdown()`: havuz yeni görev KABUL ETMEYİ durdurur ama kuyrukta bekleyen ve çalışan görevlerin tamamlanmasına izin verir (bloklamaz, hemen döner). (2) `awaitTermination(süre, birim)`: tüm görevler bitene ya da süre dolana kadar BLOKLAYARAK bekler. (3) Süre içinde bitmezse `shutdownNow()`: çalışan iş parçacıklarını `interrupt` ile kesmeye çalışır ve henüz başlamamış görevleri liste olarak döndürür. Sadece `shutdownNow` (A) devam eden işi yarıda bırakır ve veri tutarsızlığına yol açabilir; hiç kapatmamak (B) ise havuz iş parçacıkları varsayılanda **kullanıcı (non-daemon) iş parçacığı** olduğundan JVM'in kapanmasını bile engelleyebilir (sızıntı). Bu üç adımlı desen, işi kaybetmeden ama sonsuza dek de beklemeden temiz kapanmayı sağlar.
 
 ```java
 pool.shutdown();
@@ -209,7 +209,7 @@ Görevler sessizce kaybolur; ne istisna ne de günlük kaydı ile bildirim olur
 ## Doğru
 B
 ## Açıklama
-Sınırlı bir `ThreadPoolExecutor`'da (sınırlı kuyruk + `maximumPoolSize`), hem tüm iş parçacıkları meşgul hem de kuyruk doluysa yeni görev **reddedilir** ve bunu `RejectedExecutionHandler` yönetir. Yerleşik politikalar: `AbortPolicy` (varsayılan) — `RejectedExecutionException` fırlatır, çağıran hatayı görür; `CallerRunsPolicy` — görevi, gönderen iş parçacığında SENKRON çalıştırır, böylece gönderen yavaşlar ve sisteme doğal **geri-basınç** (backpressure) uygulanır (üretim hızı tüketim hızına iner, bu genelde en sağlıklı seçenektir); `DiscardPolicy` — görevi sessizce atar; `DiscardOldestPolicy` — kuyruktaki en eskiyi atıp yenisini ekler. Doğru politika seçimi, aşırı yük altında sistemin nasıl davranacağını (hata mı ver, yavaşla mı, veri mi at) belirleyen bir tasarım kararıdır. Sınırsız kuyruklu `newFixedThreadPool` gibi havuzlarda reddedilme hiç olmaz — ama bu sefer kuyruk sınırsız büyüyüp belleği tüketebilir.
+Sınırlı bir `ThreadPoolExecutor`'da (sınırlı kuyruk + `maximumPoolSize`), hem tüm iş parçacıkları meşgul hem de kuyruk doluysa yeni görev **reddedilir** ve bunu `RejectedExecutionHandler` yönetir. Yerleşik politikalar: `AbortPolicy` (varsayılan): `RejectedExecutionException` fırlatır, çağıran hatayı görür; `CallerRunsPolicy`: görevi, gönderen iş parçacığında SENKRON çalıştırır, böylece gönderen yavaşlar ve sisteme doğal **geri-basınç** (backpressure) uygulanır (üretim hızı tüketim hızına iner, bu genelde en sağlıklı seçenektir); `DiscardPolicy`: görevi sessizce atar; `DiscardOldestPolicy`: kuyruktaki en eskiyi atıp yenisini ekler. Doğru politika seçimi, aşırı yük altında sistemin nasıl davranacağını (hata mı ver, yavaşla mı, veri mi at) belirleyen bir tasarım kararıdır. Sınırsız kuyruklu `newFixedThreadPool` gibi havuzlarda reddedilme hiç olmaz, ama bu sefer kuyruk sınırsız büyüyüp belleği tüketebilir.
 
 # exec-5 | Uzman
 ## Soru
@@ -249,4 +249,4 @@ C
 ## Doğru
 A
 ## Açıklama
-`Future` sonuç almak için yeterli ama kısıtlıdır: `get()` sonuç hazır olana kadar çağıran iş parçacığını **bloklar** (asıl asenkronluğu kırar); bir görevin sonucunu başka bir göreve akıtmak (zincirleme) ya da birden çok görevin sonucunu birleştirmek için dilde doğrudan destek yoktur — elle `get` + yeni `submit` yazarsın, bu da bloklamaya ve karmaşaya döner. `CompletableFuture` bu boşlukları doldurur: `thenApply`/`thenAccept` (sonucu dönüştür), `thenCompose` (bir asenkron görevi diğerine zincirle), `thenCombine`/`allOf`/`anyOf` (birden çok sonucu birleştir/bekle) ve `exceptionally`/`handle` (hata akışını yönet) ile **bloklamadan** asenkron işlem grafikleri kurabilirsin. Böylece "A'yı çağır, sonucunu B'ye ver, C ile birleştir, hata olursa yedek değer dön" gibi akışlar geri çağrım (callback) zinciriyle, iş parçacığını meşgul etmeden ifade edilir. Kısaca: tekil sonuç için `Future` yeter; asenkron kompozisyon gerektiğinde `CompletableFuture`.
+`Future` sonuç almak için yeterli ama kısıtlıdır: `get()` sonuç hazır olana kadar çağıran iş parçacığını **bloklar** (asıl asenkronluğu kırar); bir görevin sonucunu başka bir göreve akıtmak (zincirleme) ya da birden çok görevin sonucunu birleştirmek için dilde doğrudan destek yoktur. Elle `get` + yeni `submit` yazarsın, bu da bloklamaya ve karmaşaya döner. `CompletableFuture` bu boşlukları doldurur: `thenApply`/`thenAccept` (sonucu dönüştür), `thenCompose` (bir asenkron görevi diğerine zincirle), `thenCombine`/`allOf`/`anyOf` (birden çok sonucu birleştir/bekle) ve `exceptionally`/`handle` (hata akışını yönet) ile **bloklamadan** asenkron işlem grafikleri kurabilirsin. Böylece "A'yı çağır, sonucunu B'ye ver, C ile birleştir, hata olursa yedek değer dön" gibi akışlar geri çağrım (callback) zinciriyle, iş parçacığını meşgul etmeden ifade edilir. Kısaca: tekil sonuç için `Future` yeter; asenkron kompozisyon gerektiğinde `CompletableFuture`.

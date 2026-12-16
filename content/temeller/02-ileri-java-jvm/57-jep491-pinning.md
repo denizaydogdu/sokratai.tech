@@ -16,7 +16,7 @@ Lokanta benzetmesine dönelim: sanal ipliğin bütün marifeti, beklemeye geçti
 
 - **Pinning (sabitlenme)**: bir sanal ipliğin engelleyici bir işlemde beklerken taşıyıcı platform ipliğinden **unmount olamaması**, yani onu **işgal etmeye devam etmesidir**. Nesnenin bellekte sabit bir adrese çakılması (GC), ipliğin belirli bir çekirdeğe bağlanması (CPU affinity) ya da önceliğinin (priority) sabitlenmesi **değildir**.
 - **Monitör (monitor)**: `synchronized` blok/metodun arkasındaki JVM kilididir. Her nesnenin bir monitörü vardır; bloğa giren iplik onu sahiplenir, çıkarken bırakır.
-- **`ReentrantLock`**: `java.util.concurrent` içindeki, sıradan Java kodu olarak yazılmış kilit. Sanal-iplik dostudur — beklerken unmount'a izin verir, **pinlemez**.
+- **`ReentrantLock`**: `java.util.concurrent` içindeki, sıradan Java kodu olarak yazılmış kilit. Sanal-iplik dostudur: beklerken unmount'a izin verir, **pinlemez**.
 - **Native/JNI çağrısı**: JVM'in dışına, C/C++ gibi yerel (native) koda yapılan çağrı. **FFM (Foreign Function & Memory) downcall'ı** ise aynı işin modern, JNI'siz yoludur.
 - **Açlık (starvation) / kilitlenme (deadlock)**: taşıyıcılar tükendiği için kuyruktaki sanal ipliklerin hiç sıra alamaması.
 
@@ -45,7 +45,7 @@ JDK 21–23'te en yaygın pinning kaynağı **`synchronized`** içinde engellenm
 
 **JEP 491 (JDK 24, Mart 2025)** monitör sahipliğini unmount ile uyumlu hâle getirdi: sanal iplik `synchronized` içindeyken bile taşıyıcıdan normal biçimde ayrılabiliyor, yani **artık pinlemiyor**. `synchronized` kaldırılmadı, yasaklanmadı; yalnız bu davranış düzeltildi ve `ReentrantLock`'a çevirme zorunluluğu **ortadan kalktı**.
 
-Ama pinning tümüyle bitmedi: **native/JNI çağrıları ve FFM downcall'ları** sırasında sanal iplik **hâlâ** pinlenir. Nedeni yapısaldır — iplik yabancı (Java olmayan) bir yığın çerçevesinin (native frame) üzerindeyken JVM onu güvenle askıya alıp sonra devam ettiremez.
+Ama pinning tümüyle bitmedi: **native/JNI çağrıları ve FFM downcall'ları** sırasında sanal iplik **hâlâ** pinlenir. Nedeni yapısaldır: iplik yabancı (Java olmayan) bir yığın çerçevesinin (native frame) üzerindeyken JVM onu güvenle askıya alıp sonra devam ettiremez.
 
 Pinning'in neden bu kadar tehlikeli olduğu taşıyıcı sayısının azlığından gelir (tipik olarak çekirdek kadar): pinlenmiş iplikler taşıyıcıları işgal edince kuyrukta bekleyen sanal iplikler aç kalır (starvation), hatta kilitlenme görülebilir.
 
@@ -53,10 +53,10 @@ Pinning'in neden bu kadar tehlikeli olduğu taşıyıcı sayısının azlığın
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinlenmiş sanal iplikler taşıyıcıları işgal eder, kuyrukta bekleyen sanal iplikler taşıyıcı bulamayıp aç kalır">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Pinning neden ölçeği çökertir</text>
   <rect x="40" y="44" width="220" height="60" rx="10" fill="#F5DADA" stroke="#8A2E2E" stroke-width="1.5"/>
-  <text x="150" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Taşıyıcı 1 — PİNLİ</text>
+  <text x="150" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Taşıyıcı 1: PİNLİ</text>
   <text x="150" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">bloklu iplik bırakamıyor</text>
   <rect x="40" y="118" width="220" height="60" rx="10" fill="#F5DADA" stroke="#8A2E2E" stroke-width="1.5"/>
-  <text x="150" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Taşıyıcı 2 — PİNLİ</text>
+  <text x="150" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Taşıyıcı 2: PİNLİ</text>
   <text x="150" y="164" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">taşıyıcı boşalmıyor</text>
   <rect x="300" y="44" width="300" height="134" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="450" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Kuyrukta bekleyen sanal iplikler</text>
@@ -65,7 +65,7 @@ Pinning'in neden bu kadar tehlikeli olduğu taşıyıcı sayısının azlığın
 </svg>
 ```
 
-Peki pinning'i pratikte nasıl yakalarsınız? Salt CPU grafiğine bakmak yanıltıcıdır: pinlenmiş iplikler beklerken CPU %100 olmayabilir — asıl sorun taşıyıcıların tükenmesidir. Tek seferlik bir `jstack` dökümü de pinlenen yolu güvenilir biçimde göstermez. Doğru araç **JDK Flight Recorder (JFR)** olay akışıdır: yük altında kayıt açılır ve `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği andaki **çağrı yığınını (stack trace)** kaydeder; böylece pinleyen native/FFM çağrısını doğrudan görürsünüz. Eski JDK'lerdeki `-Djdk.tracePinnedThreads=full` bayrağı yerine bugün bu JFR olayı tercih edilir. `-Xmx` gibi bellek ayarlarını büyütmek hiçbir işe yaramaz; bu bir eşzamanlılık sorunudur, bellek sorunu değil.
+Peki pinning'i pratikte nasıl yakalarsınız? Salt CPU grafiğine bakmak yanıltıcıdır: pinlenmiş iplikler beklerken CPU %100 olmayabilir; asıl sorun taşıyıcıların tükenmesidir. Tek seferlik bir `jstack` dökümü de pinlenen yolu güvenilir biçimde göstermez. Doğru araç **JDK Flight Recorder (JFR)** olay akışıdır: yük altında kayıt açılır ve `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği andaki **çağrı yığınını (stack trace)** kaydeder; böylece pinleyen native/FFM çağrısını doğrudan görürsünüz. Eski JDK'lerdeki `-Djdk.tracePinnedThreads=full` bayrağı yerine bugün bu JFR olayı tercih edilir. `-Xmx` gibi bellek ayarlarını büyütmek hiçbir işe yaramaz; bu bir eşzamanlılık sorunudur, bellek sorunu değil.
 
 ```svg
 <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinning teşhisi: JFR kaydı jdk.VirtualThreadPinned olayını yakalar, çağrı yığını pinleyen native veya FFM çağrısını gösterir">
@@ -86,13 +86,13 @@ Peki pinning'i pratikte nasıl yakalarsınız? Salt CPU grafiğine bakmak yanıl
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Tanım.** Pinning = engelleyici işlemde taşıyıcıdan unmount olamamak. GC'nin nesneyi bellekte sabitlemesi, CPU affinity ve iplik önceliği farklı kavramlardır.
 - **JEP 491 ne değiştirdi?** JDK 24'ten itibaren `synchronized` içinde bloklamak **pinlemez**; iplik taşıyıcıdan normal biçimde unmount olur. "Hiçbir şey değişmedi", "`synchronized` kaldırıldı" ya da "daha çok pinlediği için yasaklandı" cevapları yanlıştır.
-- **Hâlâ ne pinler?** Yalnız **native/JNI** çağrıları ve **FFM downcall'ları**. `ReentrantLock.lock()` pinlemez; `synchronized` metot içindeki `sleep` de JDK 24'ten sonra pinlemez; engelleyici soket okuması (blocking socket read) ise zaten sanal-iplik farkındalıklıdır — orası tam olarak unmount'un gerçekleştiği yerdir.
-- **Sürüm farkı sorusu.** `synchronized (kilit) { httpClient.send(...); }` kodu JDK 23'te de JDK 24'te de **derlenir** ve **istisna fırlatmaz**; fark tamamen çalışma zamanındadır: JDK 23 pinler, JDK 24 pinlemez.
-- **Göç gerekli mi?** JDK 24'e geçen bir ekip için **yalnızca pinning'den kaçınmak amacıyla** yapılacak `synchronized → ReentrantLock` göçü artık **şart değildir**; mevcut kod olduğu gibi kalabilir. (`tryLock`, zaman aşımı, adillik/fairness gibi özellikler için `ReentrantLock` hâlâ değerli olabilir — ama bunlar pinning'den bağımsız gerekçelerdir. "Her durumda 10 kat hız" iddiası mesnetsizdir; `ReentrantLock` pinlediği için geri `synchronized`'a dönmek de gerekmez.)
+- **Hâlâ ne pinler?** Yalnız **native/JNI** çağrıları ve **FFM downcall'ları**. `ReentrantLock.lock()` pinlemez; `synchronized` metot içindeki `sleep` de JDK 24'ten sonra pinlemez; engelleyici soket okuması (blocking socket read) ise zaten sanal-iplik farkındalıklıdır; orası tam olarak unmount'un gerçekleştiği yerdir.
+- **Sürüm farkı.** `synchronized (kilit) { httpClient.send(...); }` kodu JDK 23'te de JDK 24'te de **derlenir** ve **istisna fırlatmaz**; fark tamamen çalışma zamanındadır: JDK 23 pinler, JDK 24 pinlemez.
+- **Göç gerekli mi?** JDK 24'e geçen bir ekip için **yalnızca pinning'den kaçınmak amacıyla** yapılacak `synchronized → ReentrantLock` göçü artık **şart değildir**; mevcut kod olduğu gibi kalabilir. (`tryLock`, zaman aşımı, adillik/fairness gibi özellikler için `ReentrantLock` hâlâ değerli olabilir, ama bunlar pinning'den bağımsız gerekçelerdir. "Her durumda 10 kat hız" iddiası mesnetsizdir; `ReentrantLock` pinlediği için geri `synchronized`'a dönmek de gerekmez.)
 - **Teşhis.** JFR'nin `jdk.VirtualThreadPinned` olayı. CPU grafiğine bakmak, `-Xmx` artırmak ve tek seferlik `jstack` almak yanlış yollardır.
 
 ### Tek cümlede
@@ -137,7 +137,7 @@ Sanal iplik `synchronized` içinde I/O'da bloklarsa artık pinlemiyor; taşıyı
 ## Doğru
 D
 ## Açıklama
-JDK 21–23'te bir sanal iplik `synchronized` blok/metot içindeyken I/O'da bloklarsa taşıyıcıya **pinlenirdi**; bu, `synchronized`'ı ağır I/O yollarında `ReentrantLock`'a çevirmenin başlıca gerekçesiydi. **JEP 491 (JDK 24)** JVM'in monitör (monitor) sahipliğini sanal iplik unmount olurken doğru yönetmesini sağladı; artık `synchronized` içinde bloklamak **pinlemiyor** ve iplik taşıyıcıdan normal biçimde ayrılabiliyor. `synchronized` kaldırılmadı (A) ve yasaklanmadı (B); "hiçbir şey değişmedi" (C) de yanlıştır — değişiklik tam olarak bu pinlemenin ortadan kalkmasıdır.
+JDK 21–23'te bir sanal iplik `synchronized` blok/metot içindeyken I/O'da bloklarsa taşıyıcıya **pinlenirdi**; bu, `synchronized`'ı ağır I/O yollarında `ReentrantLock`'a çevirmenin başlıca gerekçesiydi. **JEP 491 (JDK 24)** JVM'in monitör (monitor) sahipliğini sanal iplik unmount olurken doğru yönetmesini sağladı; artık `synchronized` içinde bloklamak **pinlemiyor** ve iplik taşıyıcıdan normal biçimde ayrılabiliyor. `synchronized` kaldırılmadı (A) ve yasaklanmadı (B); "hiçbir şey değişmedi" (C) de yanlıştır: değişiklik tam olarak bu pinlemenin ortadan kalkmasıdır.
 
 # pin-3 | Uzman
 ## Soru
@@ -177,7 +177,7 @@ Yalnız `jstack` ile tek seferlik bir iplik dökümü almak; pinning orada net g
 ## Doğru
 B
 ## Açıklama
-Pinning'in doğru teşhisi **JDK Flight Recorder (JFR)** üzerindendir: `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği yerdeki çağrı yığınını (stack trace) yakalar; böylece hangi `synchronized`/native/FFM çağrısının pinlediğini görürsünüz. (Eski JDK'lerde `-Djdk.tracePinnedThreads=full` bayrağı da vardı ama artık JFR olayı tercih edilir.) Salt CPU kullanımı (A) yanıltıcıdır çünkü pinlenmiş iplikler beklerken CPU %100 olmayabilir — sorun taşıyıcıların tükenmesidir. Yığın boyutunu artırmak (C) bir eşzamanlılık sorununu çözmez. Tek seferlik `jstack` (D) pinlenen yolu güvenilir yakalamaz; sürekli JFR kaydı gerekir.
+Pinning'in doğru teşhisi **JDK Flight Recorder (JFR)** üzerindendir: `jdk.VirtualThreadPinned` olayı, bir sanal ipliğin pinlendiği yerdeki çağrı yığınını (stack trace) yakalar; böylece hangi `synchronized`/native/FFM çağrısının pinlediğini görürsünüz. (Eski JDK'lerde `-Djdk.tracePinnedThreads=full` bayrağı da vardı ama artık JFR olayı tercih edilir.) Salt CPU kullanımı (A) yanıltıcıdır çünkü pinlenmiş iplikler beklerken CPU %100 olmayabilir; sorun taşıyıcıların tükenmesidir. Yığın boyutunu artırmak (C) bir eşzamanlılık sorununu çözmez. Tek seferlik `jstack` (D) pinlenen yolu güvenilir yakalamaz; sürekli JFR kaydı gerekir.
 
 # pin-5 | Uzman
 ## Soru
@@ -197,7 +197,7 @@ Göç her durumda performansı 10 kat artırır, bu yüzden şarttır
 ## Doğru
 C
 ## Açıklama
-JDK 21–23'te `synchronized` I/O'da pinlediği için, sıcak yollarda `synchronized`'ı sanal-iplik-dostu `ReentrantLock`'a çevirmek yaygın bir öneriydi. **JEP 491 (JDK 24)** bu pinlemeyi ortadan kaldırdığından, **yalnızca pinning'i önlemek amacıyla** yapılan `ReentrantLock` göçü artık **şart değildir** — mevcut `synchronized` kodu olduğu gibi bırakılabilir. (`ReentrantLock`'un tryLock/timeout/fairness gibi başka özellikleri hâlâ değerli olabilir; ama bunlar pinning'den bağımsız gerekçelerdir.) A ("hiç çalışmaz") ve D ("ReentrantLock pinler") kavram hatasıdır; B ise mesnetsiz bir performans iddiasıdır.
+JDK 21–23'te `synchronized` I/O'da pinlediği için, sıcak yollarda `synchronized`'ı sanal-iplik-dostu `ReentrantLock`'a çevirmek yaygın bir öneriydi. **JEP 491 (JDK 24)** bu pinlemeyi ortadan kaldırdığından, **yalnızca pinning'i önlemek amacıyla** yapılan `ReentrantLock` göçü artık **şart değildir**; mevcut `synchronized` kodu olduğu gibi bırakılabilir. (`ReentrantLock`'un tryLock/timeout/fairness gibi başka özellikleri hâlâ değerli olabilir; ama bunlar pinning'den bağımsız gerekçelerdir.) A ("hiç çalışmaz") ve D ("ReentrantLock pinler") kavram hatasıdır; B ise mesnetsiz bir performans iddiasıdır.
 
 # pin-6 | Uzman
 ## Soru
@@ -222,4 +222,4 @@ JDK 23'te `send` I/O'da bloklarken taşıyıcı platform ipliğine pinlenir; JDK
 ## Doğru
 D
 ## Açıklama
-Kod her iki sürümde de **derlenir ve istisna fırlatmaz** (A, B yanlış). Fark tamamen **çalışma-zamanı pinleme davranışındadır**: JDK 23'te sanal iplik `synchronized` blok içinde `httpClient.send` ile I/O'da bloklarken taşıyıcı platform ipliğine **pinlenir** ve o taşıyıcı meşgul kalır. **JDK 24**'te JEP 491 sayesinde aynı iplik `synchronized` içinde olmasına rağmen taşıyıcıdan **unmount** olabilir, yani **pinlemez** ve taşıyıcı başka işlere hizmet eder. Bu yüzden "hiçbir fark yok" (C) yanlıştır — davranış farkı tam olarak pinlemenin kalkmasıdır.
+Kod her iki sürümde de **derlenir ve istisna fırlatmaz** (A, B yanlış). Fark tamamen **çalışma-zamanı pinleme davranışındadır**: JDK 23'te sanal iplik `synchronized` blok içinde `httpClient.send` ile I/O'da bloklarken taşıyıcı platform ipliğine **pinlenir** ve o taşıyıcı meşgul kalır. **JDK 24**'te JEP 491 sayesinde aynı iplik `synchronized` içinde olmasına rağmen taşıyıcıdan **unmount** olabilir, yani **pinlemez** ve taşıyıcı başka işlere hizmet eder. Bu yüzden "hiçbir fark yok" (C) yanlıştır: davranış farkı tam olarak pinlemenin kalkmasıdır.

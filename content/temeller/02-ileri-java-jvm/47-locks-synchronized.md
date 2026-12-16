@@ -10,13 +10,13 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Ortak bir deponun kapısında tek anahtar olduğunu düşün. `synchronized` bu basit anahtardır: alırsın, içeri girersin, çıkınca anahtar otomatik olarak yerine asılır. Yalın ve güvenlidir. Ama şunları diyemezsin: "beş dakika bekler, anahtar boşalmazsa başka işe geçerim", "sırada en uzun bekleyen önce girsin", "yalnızca bakacaklar aynı anda onar kişi girebilsin", "beklerken vazgeçebileyim". `java.util.concurrent.locks` paketindeki **açık kilitler** (explicit locks) tam olarak bu eksik yetenekleri getirir — karşılığında anahtarı geri asma sorumluluğunu da sana yükleyerek.
+Ortak bir deponun kapısında tek anahtar olduğunu düşün. `synchronized` bu basit anahtardır: alırsın, içeri girersin, çıkınca anahtar otomatik olarak yerine asılır. Yalın ve güvenlidir. Ama şunları diyemezsin: "beş dakika bekler, anahtar boşalmazsa başka işe geçerim", "sırada en uzun bekleyen önce girsin", "yalnızca bakacaklar aynı anda onar kişi girebilsin", "beklerken vazgeçebileyim". `java.util.concurrent.locks` paketindeki **açık kilitler** (explicit locks) tam olarak bu eksik yetenekleri getirir. Karşılığında anahtarı geri asma sorumluluğu sana geçer.
 
 ### Temel kavramlar
 
 - **Kritik bölge (critical section)**: paylaşılan veriye dokunan, aynı anda tek iş parçacığına açık olması gereken kod parçası.
 - **Kilit (lock) ve karşılıklı dışlama (mutual exclusion)**: kritik bölgeye tek girişi sağlayan mekanizma ve verdiği garanti.
-- **Örtük kilit (intrinsic lock)**: `synchronized`'ın kullandığı, her nesnenin içindeki monitör. Blok bitince — istisnada bile — JVM **otomatik bırakır**.
+- **Örtük kilit (intrinsic lock)**: `synchronized`'ın kullandığı, her nesnenin içindeki monitör. Blok bitince (istisnada bile) JVM **otomatik bırakır**.
 - **Açık kilit (explicit lock)**: `lock()` ile alınan, `unlock()` ile SENİN bıraktığın nesne (`ReentrantLock` vb.).
 - **Yeniden girişlilik (reentrancy)**: kilidi elinde tutan iş parçacığının aynı kilidi tekrar alabilmesi (bir `synchronized` metot diğerini çağırdığında gerekir). `ReentrantLock` her modda yeniden girişlidir; yeniden girişli olmayan bir kilitte aynı iş parçacığı kendini kilitler.
 - **Bloklama (blocking)**: kilit boşalana kadar iş parçacığının durup beklemesi.
@@ -25,7 +25,7 @@ Ortak bir deponun kapısında tek anahtar olduğunu düşün. `synchronized` bu 
 - **Kilitlenme (deadlock)**: iki iş parçacığının birbirinin tuttuğu kilidi beklemesi; kimse ilerleyemez.
 - **Koşul değişkeni (Condition)**: "kuyruk doldu" / "kuyruk boşaldı" gibi ayrı bekleme kuyrukları; `await()` ile beklenir, `signal()` ile uyandırılır.
 - **Damga (stamp)**: `StampedLock`'un verdiği sürüm fişi; "okumaya başladığımdan beri bir şey değişti mi" sorusunu yanıtlamak için kullanılır.
-- **`ReadWriteLock`**: kilidi ikiye ayırır — **okuma kilidi paylaşımlıdır** (birden çok okuyucu aynı anda okur), **yazma kilidi tekildir**.
+- **`ReadWriteLock`**: kilidi ikiye ayırır: **okuma kilidi paylaşımlıdır** (birden çok okuyucu aynı anda okur), **yazma kilidi tekildir**.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ReadWriteLock: çok okuyucu, tek yazıcı">
@@ -58,7 +58,7 @@ try {
 
 `lock()` çağrısının `try`'ın DIŞINDA, hemen öncesinde olması da bilinçli bir tercihtir: `lock()` fırlatırsa (nadir) `finally` çalışıp hiç alınmamış kilidi bırakmaya kalkmamalıdır. Derleyici kilitleri izlemez; `finally` yazmamak derleme hatası değil, çalışma zamanında kilit sızıntısıdır.
 
-İkinci yetenek beklemeyi yönetmektir. `lock()` kilit alınana kadar süresiz bloklar. `tryLock()` hemen dener, alamazsa bloklanmadan `false` döner. `tryLock(süre, birim)` verilen süre boyunca dener, süre dolunca vazgeçer. Böylece iş parçacığı "kilidi iki saniyede alamazsam hata döneyim / yeniden deneyeyim / başka yol izleyeyim" diyebilir; sistem donmak yerine zarifçe ilerler. `lockInterruptibly()` ise beklerken iş parçacığının kesilebilmesini (interrupt) sağlar — `synchronized`'da kilit beklemesi kesilemez.
+İkinci yetenek beklemeyi yönetmektir. `lock()` kilit alınana kadar süresiz bloklar. `tryLock()` hemen dener, alamazsa bloklanmadan `false` döner. `tryLock(süre, birim)` verilen süre boyunca dener, süre dolunca vazgeçer. Böylece iş parçacığı "kilidi iki saniyede alamazsam hata döneyim / yeniden deneyeyim / başka yol izleyeyim" diyebilir; sistem donmak yerine zarifçe ilerler. `lockInterruptibly()` ise beklerken iş parçacığının kesilebilmesini (interrupt) sağlar; `synchronized`'da kilit beklemesi kesilemez.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="lock, tryLock ve zaman aşımlı tryLock davranışı">
@@ -83,7 +83,7 @@ try {
 
 `lock.newCondition()` tek bir kilide birden çok bekleme kuyruğu bağlar; `synchronized`'ın tek `wait`/`notify` kuyruğunun aksine "dolu" ve "boş" koşullarını ayırıp yalnız ilgili tarafı uyandırabilirsin.
 
-`ReadWriteLock`'un kazancı okumaların birbirini beklememesidir. `synchronized` ve düz `ReentrantLock`, okuma da olsa yazma da olsa aynı anda TEK iş parçacığına izin verir; okumalar birbirini gereksiz yere dışlar. Okuma kilidi paylaşımlı olduğunda — durum değişmediği için bu güvenlidir — çoğunlukla okunan bir önbellek ya da yapılandırmada üretim (throughput) belirgin artar. Kilit yine de alınır; kilitsiz (lock-free) değildir.
+`ReadWriteLock`'un kazancı okumaların birbirini beklememesidir. `synchronized` ve düz `ReentrantLock`, okuma da olsa yazma da olsa aynı anda TEK iş parçacığına izin verir; okumalar birbirini gereksiz yere dışlar. Okuma kilidi paylaşımlı olduğunda (durum değişmediği için bu güvenlidir) çoğunlukla okunan bir önbellek ya da yapılandırmada üretim (throughput) belirgin artar. Kilit yine de alınır; kilitsiz (lock-free) değildir.
 
 `StampedLock` bir adım öteye gider ve **iyimser okuma** (optimistic read) sunar:
 
@@ -96,7 +96,7 @@ if (!lock.validate(stamp)) {             // arada yazma oldu mu?
 }
 ```
 
-`validate` `true` dönerse okuma tutarlıydı ve hiç kilit çekişmesi yaşanmadı — çakışması nadir, okuma ağırlıklı yükte bu `ReadWriteLock`'tan bile hızlıdır.
+`validate` `true` dönerse okuma tutarlıydı ve hiç kilit çekişmesi yaşanmadı. Çakışması nadir, okuma ağırlıklı yükte bu `ReadWriteLock`'tan bile hızlıdır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StampedLock iyimser okuma doğrulama akışı">
@@ -127,14 +127,14 @@ if (!lock.validate(stamp)) {             // arada yazma oldu mu?
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Neden `try/finally`?** Açık kilidi JVM bırakmaz; istisnada bile bırakılması garanti olmalıdır. Amaç performans değil, doğruluktur.
 - **`tryLock`'un avantajı** alma hızı değil, **alamayınca ne yapıldığıdır**: bloklamayı bırakıp alternatif yola geçmek. Adaleti değiştirmez.
-- **Adalet (fairness)**: `new ReentrantLock(true)` kilidi FIFO ile en uzun bekleyene verir, açlığı önler; maliyeti kuyruk yönetimi ve artan bağlam değişimi yüzünden düşen üretim ve artan gecikmedir. Varsayılan adil olmayan mod, kilit boşaldığında o an talep edeni kuyruğun önüne alabilir (barging) — hızlıdır ama sistematik açlık riski taşır. Adalet önceliğe (thread priority) göre değil gelme sırasına bakar ve yeniden girişlilikle ilgisi yoktur.
+- **Adalet (fairness)**: `new ReentrantLock(true)` kilidi FIFO ile en uzun bekleyene verir, açlığı önler; maliyeti kuyruk yönetimi ve artan bağlam değişimi yüzünden düşen üretim ve artan gecikmedir. Varsayılan adil olmayan mod, kilit boşaldığında o an talep edeni kuyruğun önüne alabilir (barging). Bu mod hızlıdır ama sistematik açlık riski taşır. Adalet önceliğe (thread priority) göre değil gelme sırasına bakar ve yeniden girişlilikle ilgisi yoktur.
 - **`ReadWriteLock` ne zaman?** Yalnız "okuma çok, yazma az" kalıbında. Yazma sıklaşınca avantaj kaybolur, ek karmaşıklık zarara döner; sürekli okuyucu varken yazan aç kalabilir (writer starvation).
 - **`StampedLock` incelikleri**: iyimser okumada değerler tutarsız olabilir, bu yüzden önce yerel kopyaya al, SONRA `validate` et. Yazma her zaman özel (exclusive) kilit alır. **Yeniden girişli DEĞİLDİR**; aynı iş parçacığı kilidi tekrar almaya kalkarsa kendini kilitler. `Condition` da desteklemez. Güçlü ama keskin bir araçtır; ancak ölçülmüş bir okuma darboğazı varsa kullanılır.
-- **Seçim ilkesi**: önce `synchronized` — en yalın, otomatik bırakma, en az hata yüzeyi ve modern JVM'de yoğun biçimde optimize. Açık kilide yalnız `synchronized`'ın VEREMEDİĞİ bir yetenek gerektiğinde geç: zaman aşımı/`tryLock`, `lockInterruptibly` ile iptal, adalet, birden çok `Condition`, okuma/yazma ayrımı, iyimser okuma ya da kilidi bir metotta alıp başkasında bırakma (hand-over-hand). Karar "hangisi modern" değil, "hangi ek yeteneğe gerçekten ihtiyacım var" sorusuyla verilir.
+- **Seçim ilkesi**: önce `synchronized`: en yalın, otomatik bırakma, en az hata yüzeyi ve modern JVM'de yoğun biçimde optimize. Açık kilide yalnız `synchronized`'ın VEREMEDİĞİ bir yetenek gerektiğinde geç: zaman aşımı/`tryLock`, `lockInterruptibly` ile iptal, adalet, birden çok `Condition`, okuma/yazma ayrımı, iyimser okuma ya da kilidi bir metotta alıp başkasında bırakma (hand-over-hand). Karar "hangisi modern" değil, "hangi ek yeteneğe gerçekten ihtiyacım var" sorusuyla verilir.
 
 ### Tek cümlede
 
@@ -189,7 +189,7 @@ Kilidi verilen süre içinde alamazsa bloklanmayı bırakıp `false` döner; iş
 ## Doğru
 D
 ## Açıklama
-`lock()` kilit alınana kadar iş parçacığını süresiz bloklar; kilit hiç serbest kalmazsa iş parçacığı sonsuza dek bekler. `tryLock()` ise kilidi hemen almaya çalışır, alamazsa BLOKLANMADAN `false` döner; `tryLock(süre, birim)` verilen süre boyunca dener, süre dolunca vazgeçip `false` döner. Bu, `synchronized`'ın veremediği kritik bir yetenektir: iş parçacığı "kilidi X saniyede alamazsam başka bir şey yapayım / hata döneyim / yeniden deneyeyim" diyebilir. Böylece kaynak kilitlenmelerinde (deadlock) sistem sonsuz bekleyip tümüyle donmak yerine zarif biçimde ilerler. Ayrıca `lockInterruptibly()`, beklerken iş parçacığının kesilebilmesini (interrupt) sağlar — uzun süren bir kilit beklemesini iptal etmek için.
+`lock()` kilit alınana kadar iş parçacığını süresiz bloklar; kilit hiç serbest kalmazsa iş parçacığı sonsuza dek bekler. `tryLock()` ise kilidi hemen almaya çalışır, alamazsa BLOKLANMADAN `false` döner; `tryLock(süre, birim)` verilen süre boyunca dener, süre dolunca vazgeçip `false` döner. Bu, `synchronized`'ın veremediği kritik bir yetenektir: iş parçacığı "kilidi X saniyede alamazsam başka bir şey yapayım / hata döneyim / yeniden deneyeyim" diyebilir. Böylece kaynak kilitlenmelerinde (deadlock) sistem sonsuz bekleyip tümüyle donmak yerine zarif biçimde ilerler. Ayrıca `lockInterruptibly()`, beklerken iş parçacığının kesilebilmesini (interrupt) sağlar. Böylece uzun süren bir kilit beklemesi iptal edilebilir.
 
 # lock-3 | İleri
 ## Soru
@@ -209,7 +209,7 @@ Kilidin yeniden-girişli (reentrant) olmasını sağlar; `false` verilirse aynı
 ## Doğru
 B
 ## Açıklama
-Varsayılan `ReentrantLock` (adil değil) kilidi serbest kaldığında, o an talep eden herhangi bir iş parçacığına verebilir — kuyrukta uzun süredir bekleyen birini atlayabilir (barging). Bu, üretim (throughput) açısından hızlıdır çünkü bağlam değişimi (context switch) azalır, ama bir iş parçacığı sürekli atlanırsa **açlık** (starvation) yaşayabilir. Adil mod (`true`), kilidi **FIFO** sırasıyla, en uzun bekleyene verir; açlığı önler. Maliyeti: her devir teslimde kuyruk yönetimi ve daha fazla bağlam değişimi gerektiğinden genel üretim düşer, gecikme (latency) artar. Pratikte adalet çoğu zaman GEREKMEZ; yalnız belirli bir iş parçacığının sistematik olarak aç kalma riski varsa açılır. Bu, "hız mı, adalet mi" tasarım dengesinin somut bir örneğidir.
+Varsayılan `ReentrantLock` (adil değil) kilidi serbest kaldığında, o an talep eden herhangi bir iş parçacığına verebilir; kuyrukta uzun süredir bekleyen birini atlayabilir (barging). Bu, üretim (throughput) açısından hızlıdır çünkü bağlam değişimi (context switch) azalır, ama bir iş parçacığı sürekli atlanırsa **açlık** (starvation) yaşayabilir. Adil mod (`true`), kilidi **FIFO** sırasıyla, en uzun bekleyene verir; açlığı önler. Maliyeti: her devir teslimde kuyruk yönetimi ve daha fazla bağlam değişimi gerektiğinden genel üretim düşer, gecikme (latency) artar. Pratikte adalet çoğu zaman GEREKMEZ; yalnız belirli bir iş parçacığının sistematik olarak aç kalma riski varsa açılır. Bu, "hız mı, adalet mi" tasarım dengesinin somut bir örneğidir.
 
 # lock-4 | İleri
 ## Soru
@@ -229,7 +229,7 @@ Kilit almayı tümüyle ortadan kaldırıp kilitsiz (lock-free) çalıştığı 
 ## Doğru
 C
 ## Açıklama
-`synchronized` ve düz `ReentrantLock`, okuma da olsa yazma da olsa aynı anda TEK iş parçacığına izin verir; okumalar birbirini gereksiz yere dışlar. `ReadWriteLock` kilidi ikiye ayırır: **okuma kilidi paylaşımlıdır** — durum değişmediği için birden çok okuyucu aynı anda güvenle okuyabilir; **yazma kilidi tekildir** — yazan varken ne başka yazan ne okuyan girebilir. Okumaların yazmalardan çok baskın olduğu (ör. çoğunlukla okunan bir önbellek/yapılandırma) yüklerde bu, üretimi belirgin artırır çünkü okuyucular artık sıraya girmez. Uyarı: yazma sık ise avantaj kaybolur, hatta ek karmaşıklık yüzünden zarar edebilir; ayrıca okuyucular sürekliyse yazan aç kalabilir (writer starvation). Yani `ReadWriteLock` bir "okuma çok, yazma az" kalıbına özel araçtır, genel amaçlı bir hızlandırıcı değil.
+`synchronized` ve düz `ReentrantLock`, okuma da olsa yazma da olsa aynı anda TEK iş parçacığına izin verir; okumalar birbirini gereksiz yere dışlar. `ReadWriteLock` kilidi ikiye ayırır: **okuma kilidi paylaşımlıdır**: durum değişmediği için birden çok okuyucu aynı anda güvenle okuyabilir; **yazma kilidi tekildir**: yazan varken ne başka yazan ne okuyan girebilir. Okumaların yazmalardan çok baskın olduğu (ör. çoğunlukla okunan bir önbellek/yapılandırma) yüklerde bu, üretimi belirgin artırır çünkü okuyucular artık sıraya girmez. Uyarı: yazma sık ise avantaj kaybolur, hatta ek karmaşıklık yüzünden zarar edebilir; ayrıca okuyucular sürekliyse yazan aç kalabilir (writer starvation). Yani `ReadWriteLock` bir "okuma çok, yazma az" kalıbına özel araçtır, genel amaçlı bir hızlandırıcı değil.
 
 # lock-5 | Uzman
 ## Soru
@@ -249,7 +249,7 @@ Yazmaları da kilitsiz ve iyimser yapar; çakışan yazmalar otomatik olarak yen
 ## Doğru
 A
 ## Açıklama
-`StampedLock`, iyimser okumayı şöyle sunar: `long stamp = lock.tryOptimisticRead()` HİÇBİR kilit almaz, sadece bir sürüm damgası verir. Kod paylaşılan alanları yerel değişkenlere okur, sonra `lock.validate(stamp)` ile o damgadan bu yana bir YAZMA olup olmadığını sorar. `validate` `true` dönerse okuma tutarlıydı ve **hiç kilit çekişmesi yaşanmadı** — bu, okuma-ağırlıklı ve çakışması nadir yüklerde `ReadWriteLock`'tan bile hızlıdır. `false` dönerse (araya yazma girmiş) kod, gerçek okuma kilidine (`readLock`) düşüp yeniden okur. Önemli uyarılar: iyimser okuma sırasında okunan değerler tutarsız olabileceğinden önce yerel kopyaya alıp SONRA `validate` etmek gerekir; `StampedLock` **yeniden-girişli değildir** (aynı iş parçacığı tekrar alırsa deadlock), `Condition` desteklemez ve yanlış kullanımı kolaydır. Yani güçlü ama keskin bir araçtır; ancak ölçülmüş bir okuma darboğazı varsa tercih edilir.
+`StampedLock`, iyimser okumayı şöyle sunar: `long stamp = lock.tryOptimisticRead()` HİÇBİR kilit almaz, sadece bir sürüm damgası verir. Kod paylaşılan alanları yerel değişkenlere okur, sonra `lock.validate(stamp)` ile o damgadan bu yana bir YAZMA olup olmadığını sorar. `validate` `true` dönerse okuma tutarlıydı ve **hiç kilit çekişmesi yaşanmadı**. Bu, okuma-ağırlıklı ve çakışması nadir yüklerde `ReadWriteLock`'tan bile hızlıdır. `false` dönerse (araya yazma girmiş) kod, gerçek okuma kilidine (`readLock`) düşüp yeniden okur. Önemli uyarılar: iyimser okuma sırasında okunan değerler tutarsız olabileceğinden önce yerel kopyaya alıp SONRA `validate` etmek gerekir; `StampedLock` **yeniden-girişli değildir** (aynı iş parçacığı tekrar alırsa deadlock), `Condition` desteklemez ve yanlış kullanımı kolaydır. Yani güçlü ama keskin bir araçtır; ancak ölçülmüş bir okuma darboğazı varsa tercih edilir.
 
 # lock-6 | İleri
 ## Soru

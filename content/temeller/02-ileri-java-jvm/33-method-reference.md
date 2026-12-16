@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Birine yolu tarif ederken "şu köşeden sağa, sonra düz, sonra..." demek yerine bazen parmağınla göstermek yeter. Metot referansı da budur: zaten VAR OLAN bir işi baştan anlatmak yerine ona doğrudan işaret etmek. `x -> System.out.println(x)` yazmak, "al bu değeri, sonra ekrana bas" diye tarif etmektir; `System.out::println` ise aynı işi parmakla göstermektir. Yeni bir yetenek kazandırmaz — lambdanın kısaltmasıdır — ama okuyanın gözünde gürültüyü siler.
+Birine yolu tarif ederken "şu köşeden sağa, sonra düz, sonra..." demek yerine bazen parmağınla göstermek yeter. Metot referansı da budur: zaten VAR OLAN bir işi baştan anlatmak yerine ona doğrudan işaret etmek. `x -> System.out.println(x)` yazmak, "al bu değeri, sonra ekrana bas" diye tarif etmektir; `System.out::println` ise aynı işi parmakla göstermektir. Yeni bir yetenek kazandırmaz (lambdanın kısaltmasıdır) ama okuyanın gözünde gürültüyü siler.
 
 ### Temel kavramlar
 
@@ -29,7 +29,7 @@ Birine yolu tarif ederken "şu köşeden sağa, sonra düz, sonra..." demek yeri
 
 ```svg
 <svg viewBox="0 0 700 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Metot referansının dört türü ve lambda karşılıkları tablosu">
-  <text x="350" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">Metot referansı — dört tür</text>
+  <text x="350" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">Metot referansı: dört tür</text>
   <text x="113" y="50" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="700" fill="#5D7789">Tür</text>
   <text x="345" y="50" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="700" fill="#5D7789">Örnek</text>
   <text x="562" y="50" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="700" fill="#5D7789">Lambda karşılığı</text>
@@ -111,12 +111,12 @@ Yani tek parametreli bir örnek metodu, unbound referans olarak İKİ argümanl�
 </svg>
 ```
 
-Yapıcı referansları da hedef arayüzün imzasına göre eşleşir. `Supplier<List<String>> t = ArrayList::new;` parametresiz `ArrayList()` yapıcısına bağlanır ve her `t.get()` çağrısı YENİ ve boş bir liste döndürür — tek bir paylaşılan örneğe bağlanma söz konusu değildir. Hedef parametreliyse (örn. `Function<Integer,List<String>>`) aynı `ArrayList::new` bu kez `new ArrayList<>(kapasite)` yapıcısına bağlanır. `Collectors.toCollection(ArrayList::new)` bu desenin en yaygın kullanımıdır. Dikkat: `new` bir metot değil, nesne yaratma operatörüdür — yapıcı referansı bir statik metot referansı DEĞİLDİR.
+Yapıcı referansları da hedef arayüzün imzasına göre eşleşir. `Supplier<List<String>> t = ArrayList::new;` parametresiz `ArrayList()` yapıcısına bağlanır ve her `t.get()` çağrısı YENİ ve boş bir liste döndürür; tek bir paylaşılan örneğe bağlanma söz konusu değildir. Hedef parametreliyse (örn. `Function<Integer,List<String>>`) aynı `ArrayList::new` bu kez `new ArrayList<>(kapasite)` yapıcısına bağlanır. `Collectors.toCollection(ArrayList::new)` bu desenin en yaygın kullanımıdır. Dikkat: `new` bir metot değil, nesne yaratma operatörüdür. Yapıcı referansı bir statik metot referansı DEĞİLDİR.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`String::toUpperCase` hangi lambdadır?** `s -> s.toUpperCase()` (unbound). `() -> String.toUpperCase()` olamaz, çünkü metot statik değildir ve bir alıcı ister; `s -> String.toUpperCase(s)` de olamaz, çünkü `String` sınıfında böyle bir statik metot yoktur. `toUpperCase` argüman almadığı için iki parametreli bir imzaya da uymaz. Karşılaştır: `"sabit"::toUpperCase` bound olurdu ve HEP aynı metin üzerinde çalışırdı; unbound biçimde ise `stream.map(String::toUpperCase)` her elemanı kendi üzerinde işler.
-- **`list.forEach(System.out::println)` hangi türdendir?** Bound. `System.out` zaten var olan belirli bir `PrintStream` nesnesidir ve `println` hep onun üzerinde çalışır. `System` sınıfının statik olması yanıltmasın — çağrılan şey, statik ALAN olan `out` nesnesinin ÖRNEK metodudur. Unbound olsaydı `PrintStream::println` yazılır ve alıcı argümandan gelirdi.
+- **`list.forEach(System.out::println)` hangi türdendir?** Bound. `System.out` zaten var olan belirli bir `PrintStream` nesnesidir ve `println` hep onun üzerinde çalışır. `System` sınıfının statik olması yanıltmasın: çağrılan şey, statik ALAN olan `out` nesnesinin ÖRNEK metodudur. Unbound olsaydı `PrintStream::println` yazılır ve alıcı argümandan gelirdi.
 - **`map` içinde doğru referansı seçmek.** `String`'i uzunluğuna çevirmek için `String::length` (unbound, `Function<String,Integer>`; `int` otomatik kutulanır). `Integer::parseInt` metnin SAYISAL içeriğini ayrıştırır (`"12" → 12`), uzunluğu vermez ve `"abc"` için `NumberFormatException` atar. `String::valueOf` tersine bir şeyi metne çevirir. `String::isEmpty` `boolean` üretir; `Stream<Integer>` beklenen yere konursa derleme hatası verir.
 - **Ne zaman metot referansına çevirmelisin?** Yalnız lambda gövdesi var olan bir metodu, argümanları AYNEN ve SIRASINI bozmadan, ek işlem yapmadan çağırıyorsa. Argüman sırasını değiştiren, sonuca bir şey ekleyen (`x -> f(x) + 1`) veya birden çok ifade içeren blok gövdeli lambdalar çevrilemez. Ayrıca metot referansı HER ZAMAN daha okunabilir değildir: bağlam belirsizse (`this::islem` neyi çağırıyor?) açık lambda niyeti daha net gösterir. Kural: dönüşüm mümkün VE anlam kaybı yoksa metot referansını tercih et.
 
@@ -142,7 +142,7 @@ Metot referansı, gövdesi yalnız var olan bir metodu çağıran lambdanın `::
 ## Doğru
 B
 ## Açıklama
-`String::toUpperCase`, "rastgele bir nesnenin örnek metodu" (unbound / arbitrary object) türüdür. Burada `String` bir NESNE değil, bir TIP'tir; metodun çağrılacağı gerçek nesne, fonksiyonel arayüzün İLK parametresi olarak gelir. Yani `s -> s.toUpperCase()` demektir ve bir `Function<String,String>` (veya `UnaryOperator<String>`) beklentisine uyar. Bu türü, `nesne::metot` (bound) türüyle karıştırmamak gerekir: `"sabit"::toUpperCase` her seferinde AYNI `"sabit"` üzerinde çalışırdı. Unbound biçimde ise alıcı her çağrıda değişir — `stream.map(String::toUpperCase)` her elemanı kendi üzerinde işler.
+`String::toUpperCase`, "rastgele bir nesnenin örnek metodu" (unbound / arbitrary object) türüdür. Burada `String` bir NESNE değil, bir TIP'tir; metodun çağrılacağı gerçek nesne, fonksiyonel arayüzün İLK parametresi olarak gelir. Yani `s -> s.toUpperCase()` demektir ve bir `Function<String,String>` (veya `UnaryOperator<String>`) beklentisine uyar. Bu türü, `nesne::metot` (bound) türüyle karıştırmamak gerekir: `"sabit"::toUpperCase` her seferinde AYNI `"sabit"` üzerinde çalışırdı. Unbound biçimde ise alıcı her çağrıda değişir: `stream.map(String::toUpperCase)` her elemanı kendi üzerinde işler.
 
 # mref-2 | Orta
 ## Soru
@@ -162,7 +162,7 @@ Yapıcı (constructor) referansı (`Tip::new`)
 ## Doğru
 C
 ## Açıklama
-`System.out::println` **belirli bir nesnenin örnek metodu** (bound instance) türüdür: `System.out` ZATEN var olan belirli bir `PrintStream` nesnesidir ve `println`, her çağrıda HEP bu nesne üzerinde çalışır. Lambda karşılığı `x -> System.out.println(x)`'tir. Bunu unbound türden (`PrintStream::println`) ayıran şey, alıcının sabit olmasıdır: unbound'da alıcı her çağrıda ilk argümandan gelirdi. `System` sınıfının statik olması yanıltmasın — çağrılan metot statik alan olan `out` NESNESININ örnek metodudur, bu yüzden statik metot referansı DEĞILDIR.
+`System.out::println` **belirli bir nesnenin örnek metodu** (bound instance) türüdür: `System.out` ZATEN var olan belirli bir `PrintStream` nesnesidir ve `println`, her çağrıda HEP bu nesne üzerinde çalışır. Lambda karşılığı `x -> System.out.println(x)`'tir. Bunu unbound türden (`PrintStream::println`) ayıran şey, alıcının sabit olmasıdır: unbound'da alıcı her çağrıda ilk argümandan gelirdi. `System` sınıfının statik olması yanıltmasın: çağrılan metot statik alan olan `out` NESNESININ örnek metodudur, bu yüzden statik metot referansı DEĞILDIR.
 
 # mref-3 | Orta
 ## Soru
@@ -182,7 +182,7 @@ C
 ## Doğru
 D
 ## Açıklama
-`String::length`, unbound örnek metot referansıdır ve `s -> s.length()`'e eşdeğerdir. `map` her `String` elemanı alıcı yapar, `length()` çağrılır ve `int` (otomatik kutulanarak `Integer`) üretilir — tam olarak `Function<String,Integer>` beklentisine uyar. `Integer::parseInt` (B) metnin SAYISAL içeriğini ayrıştırır (`"12" → 12`), uzunluğu değil; sayısal olmayan metinde `NumberFormatException` atar. `String::valueOf` (A) tersine bir şeyi metne çevirir. `String::isEmpty` (C) ise `boolean` üretir; `Stream<Integer>` beklenen yere konursa derleme hatası verir. Bu soru, "hangi metot referansı hangi dönüşümü yapar" ayrımını ve unbound biçimin `map` içindeki tipik kullanımını sınar.
+`String::length`, unbound örnek metot referansıdır ve `s -> s.length()`'e eşdeğerdir. `map` her `String` elemanı alıcı yapar, `length()` çağrılır ve `int` (otomatik kutulanarak `Integer`) üretilir. Bu, tam olarak `Function<String,Integer>` beklentisine uyar. `Integer::parseInt` (B) metnin SAYISAL içeriğini ayrıştırır (`"12" → 12`), uzunluğu değil; sayısal olmayan metinde `NumberFormatException` atar. `String::valueOf` (A) tersine bir şeyi metne çevirir. `String::isEmpty` (C) ise `boolean` üretir; `Stream<Integer>` beklenen yere konursa derleme hatası verir. Bu soru, "hangi metot referansı hangi dönüşümü yapar" ayrımını ve unbound biçimin `map` içindeki tipik kullanımını sınar.
 
 # mref-4 | İleri
 ## Soru
@@ -202,7 +202,7 @@ Derleme hatası verir: `Supplier` yapıcı referansı kabul etmez, yalnız lambd
 ## Doğru
 A
 ## Açıklama
-`ArrayList::new` bir **yapıcı referansıdır** (constructor reference) ve `() -> new ArrayList<>()` lambdasına eşdeğerdir. `Supplier<List<String>>` parametresiz bir üretici olduğundan, parametresiz `ArrayList()` yapıcısına birebir uyar; her `tedarikci.get()` çağrısı YENI ve boş bir `ArrayList` döndürür — tek bir paylaşılan örnek değil (B yanlış). Yapıcı referansları, hedef fonksiyonel arayüzün imzasına göre uygun yapıcıyı seçer: parametreli bir arayüz (örn. `Function<Integer,List<String>>`) `new ArrayList<>(kapasite)` gibi parametreli yapıcıya bağlanabilir. Bu desen, `Collectors.toCollection(ArrayList::new)` ve nesne fabrikalarında yaygındır.
+`ArrayList::new` bir **yapıcı referansıdır** (constructor reference) ve `() -> new ArrayList<>()` lambdasına eşdeğerdir. `Supplier<List<String>>` parametresiz bir üretici olduğundan, parametresiz `ArrayList()` yapıcısına birebir uyar; her `tedarikci.get()` çağrısı YENI ve boş bir `ArrayList` döndürür, tek bir paylaşılan örnek değil (B yanlış). Yapıcı referansları, hedef fonksiyonel arayüzün imzasına göre uygun yapıcıyı seçer: parametreli bir arayüz (örn. `Function<Integer,List<String>>`) `new ArrayList<>(kapasite)` gibi parametreli yapıcıya bağlanabilir. Bu desen, `Collectors.toCollection(ArrayList::new)` ve nesne fabrikalarında yaygındır.
 
 # mref-5 | Orta
 ## Soru
@@ -222,7 +222,7 @@ Lambda, çağrının sonucuna sabit bir değer ekliyorsa (`x -> f(x) + 1`)
 ## Doğru
 A
 ## Açıklama
-Metot referansı, lambda gövdesi SADECE var olan bir metodu — argümanları aynen, sırasını bozmadan, ek işlem yapmadan — çağırıyorsa uygundur ve okunabilirliği artırır: `x -> foo(x)` → `Foo::foo`. Argüman sırasını değiştiren (B), ek hesaplama yapan (`x -> f(x)+1`, D) veya birden çok ifade içeren (C) lambdalar metot referansına ÇEVRILEMEZ; bunlarda lambda daha açık ve zaten zorunludur. Önemli bir uyarı: metot referansı HER ZAMAN daha okunabilir değildir — bağlam belirsizse (`this::islem` neyi çağırıyor?) açık bir lambda niyeti daha net gösterebilir. Kural: dönüşüm mümkün VE anlam kaybı yoksa metot referansını tercih et.
+Metot referansı, lambda gövdesi SADECE var olan bir metodu argümanları aynen, sırasını bozmadan ve ek işlem yapmadan çağırıyorsa uygundur ve okunabilirliği artırır: `x -> foo(x)` → `Foo::foo`. Argüman sırasını değiştiren (B), ek hesaplama yapan (`x -> f(x)+1`, D) veya birden çok ifade içeren (C) lambdalar metot referansına ÇEVRILEMEZ; bunlarda lambda daha açık ve zaten zorunludur. Önemli bir uyarı: metot referansı HER ZAMAN daha okunabilir değildir: bağlam belirsizse (`this::islem` neyi çağırıyor?) açık bir lambda niyeti daha net gösterebilir. Kural: dönüşüm mümkün VE anlam kaybı yoksa metot referansını tercih et.
 
 # mref-6 | İleri
 ## Soru
@@ -242,4 +242,4 @@ Unbound referanstır: ilk argüman alıcı, ikincisi metodun parametresi olur
 ## Doğru
 C
 ## Açıklama
-Bu, unbound (rastgele nesne) metot referanslarının en zarif ve en çok karıştırılan kullanımıdır. `String::compareToIgnoreCase` biçiminde `String` bir TIP'tir; unbound kuralı gereği İLK argüman alıcı (receiver) olur, KALAN argümanlar metodun parametresi olur. `compareToIgnoreCase(String other)` tek parametrelidir; ilk argüman alıcı + ikinci argüman parametre = toplam İKI argüman → `int` döner. Bu tam olarak `Comparator<String>.compare(a, b)` imzasıdır: `(a, b) -> a.compareToIgnoreCase(b)`. Yani tek parametreli bir örnek metodu, unbound referans olarak İKI argümanlı bir fonksiyonel arayüze uyabilir — çünkü alıcı da bir "argüman" sayılır. Bu prensip `Comparator.comparing`, `sorted` ve benzeri API'lerin sade yazımını mümkün kılar.
+Bu, unbound (rastgele nesne) metot referanslarının en zarif ve en çok karıştırılan kullanımıdır. `String::compareToIgnoreCase` biçiminde `String` bir TIP'tir; unbound kuralı gereği İLK argüman alıcı (receiver) olur, KALAN argümanlar metodun parametresi olur. `compareToIgnoreCase(String other)` tek parametrelidir; ilk argüman alıcı + ikinci argüman parametre = toplam İKI argüman → `int` döner. Bu tam olarak `Comparator<String>.compare(a, b)` imzasıdır: `(a, b) -> a.compareToIgnoreCase(b)`. Yani tek parametreli bir örnek metodu, unbound referans olarak İKI argümanlı bir fonksiyonel arayüze uyabilir, çünkü alıcı da bir "argüman" sayılır. Bu prensip `Comparator.comparing`, `sorted` ve benzeri API'lerin sade yazımını mümkün kılar.

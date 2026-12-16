@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir restoranda garson siparişi mutfağa iletir ve tepsinin başında bekleyip durmaz; başka masalara bakar, yemek hazır olunca gelip alır. `CompletableFuture` programda tam olarak bu garsonu tarif eder: uzun süren bir işi başlatır, sonucu beklemek yerine "sonuç gelince şunu yap" talimatını bırakır. Çözdüğü problem israftır — bir akış hattının ağdan cevap gelmesini boş boş beklemesi, o hattın o süre boyunca hiçbir iş yapmaması demektir. Talimat bırakma yöntemiyle aynı sürede çok daha fazla iş biter.
+Bir restoranda garson siparişi mutfağa iletir ve tepsinin başında bekleyip durmaz; başka masalara bakar, yemek hazır olunca gelip alır. `CompletableFuture` programda tam olarak bu garsonu tarif eder: uzun süren bir işi başlatır, sonucu beklemek yerine "sonuç gelince şunu yap" talimatını bırakır. Çözdüğü problem israftır: bir akış hattının ağdan cevap gelmesini boş boş beklemesi, o hattın o süre boyunca hiçbir iş yapmaması demektir. Talimat bırakma yöntemiyle aynı sürede çok daha fazla iş biter.
 
 ### Temel kavramlar
 
@@ -58,9 +58,9 @@ f.thenCombine(digerF, (a, b) -> a + b);  // BAĞIMSIZ iki iş, ikisi bitince bir
 
 ### Nasıl çalışır?
 
-`thenApply`, verdiğin fonksiyonun döndürdüğü değeri OLDUĞU GİBİ sarar. Fonksiyon zaten bir `CompletableFuture<U>` döndürüyorsa elinde iç içe `CompletableFuture<CompletableFuture<U>>` kalır; JVM bunu kendiliğinden düzleştirmez. `thenCompose` tam olarak bunu, `Stream.flatMap` gibi düzleştirir — "önce kullanıcıyı çek, SONRA onun siparişlerini çek" gibi bağımlı adımların doğru birleştiricisidir. Bağımsız işleri `thenCompose` ile zincirlemek ise onları gereksiz yere SIRAYA sokar; orada `thenCombine` (ya da `allOf`) gerekir.
+`thenApply`, verdiğin fonksiyonun döndürdüğü değeri OLDUĞU GİBİ sarar. Fonksiyon zaten bir `CompletableFuture<U>` döndürüyorsa elinde iç içe `CompletableFuture<CompletableFuture<U>>` kalır; JVM bunu kendiliğinden düzleştirmez. `thenCompose` tam olarak bunu, `Stream.flatMap` gibi düzleştirir. "Önce kullanıcıyı çek, SONRA onun siparişlerini çek" gibi bağımlı adımların doğru birleştiricisidir. Bağımsız işleri `thenCompose` ile zincirlemek ise onları gereksiz yere SIRAYA sokar; orada `thenCombine` (ya da `allOf`) gerekir.
 
-Peki dönüşüm hangi thread'de çalışır? `thenApply` gibi async-olmayan varyantlar işi genelde önceki aşamayı TAMAMLAYAN thread'de yürütür (aşama zaten bitmişse çağıran thread'de) ve yeni thread AÇMAZ; bloklamaz da — bloklama `get()`/`join()` işidir. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Fark önemlidir: async-olmayan varyantta ağır veya bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri-çağırma thread'ini) meşgul edip zincirin ilerisini yavaşlatır.
+Peki dönüşüm hangi thread'de çalışır? `thenApply` gibi async-olmayan varyantlar işi genelde önceki aşamayı TAMAMLAYAN thread'de yürütür (aşama zaten bitmişse çağıran thread'de) ve yeni thread AÇMAZ; bloklamaz da; bloklama `get()`/`join()` işidir. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Fark önemlidir: async-olmayan varyantta ağır veya bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri-çağırma thread'ini) meşgul edip zincirin ilerisini yavaşlatır.
 
 `commonPool` JVM genelinde PAYLAŞILIR ve boyutu genelde `çekirdek sayısı - 1` kadardır; CPU-yoğun ve KISA görevler için tasarlanmıştır, ihtiyaç oldukça sınırsız işçi AÇMAZ. İçine ağ/DB gibi BLOKLAYAN iş koyarsan birkaç görev tüm işçileri tutar ve parallel stream'ler dâhil uygulamanın bütün asenkron işleri aç kalır (thread starvation). Bu bir test kolaylığı değil, üretim gereğidir: bloklayan işlere iş yüküne göre boyutlandırılmış **özel bir executor** verip `commonPool`'u temiz tutmak şarttır.
 
@@ -91,9 +91,9 @@ Hata yolunda üç kanca (hook) vardır. `exceptionally` YALNIZ hata olduğunda d
 </svg>
 ```
 
-Sonucu okumanın iki yolu vardır ve istisna davranışları farklıdır: `get()`, kontrol edilen (checked) `InterruptedException` ve `ExecutionException` fırlatır — bu yüzden `try/catch` zorunludur. `join()` ise kontrol edilmeyen (unchecked) `CompletionException` fırlatır; bu nedenle lambda ve zincir içinde `join()` çok daha kullanışlıdır. İkisi de asıl istisnayı SARMALAR (wrap); gerçek sebebe `getCause()` ile ulaşılır.
+Sonucu okumanın iki yolu vardır ve istisna davranışları farklıdır: `get()`, kontrol edilen (checked) `InterruptedException` ve `ExecutionException` fırlatır, bu yüzden `try/catch` zorunludur. `join()` ise kontrol edilmeyen (unchecked) `CompletionException` fırlatır; bu nedenle lambda ve zincir içinde `join()` çok daha kullanışlıdır. İkisi de asıl istisnayı SARMALAR (wrap); gerçek sebebe `getCause()` ile ulaşılır.
 
-Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçünü de başlat, hepsinin bitmesini bekle, sonra sonuçları oku. Dikkat: `allOf(...)` bir `CompletableFuture<Void>` döndürür — sonuçları TAŞIMAZ, yalnız "hepsi bitti" sinyali verir; değerleri, `allOf` tamamlandıktan SONRA her future'ın `join()`'ini okuyarak (artık bloklamadan) toplarsın. Kardeşi `anyOf` ise ilk tamamlananın sonucunu `CompletableFuture<Object>` olarak verir. Zincirin ORTASINDA `join()`/`get()` çağırmak ise işleri sinsice SERİ hâle getirir — toplam süre "en yavaş iş" olmaktan çıkıp "işlerin toplamı" olur:
+Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçünü de başlat, hepsinin bitmesini bekle, sonra sonuçları oku. Dikkat: `allOf(...)` bir `CompletableFuture<Void>` döndürür: sonuçları TAŞIMAZ, yalnız "hepsi bitti" sinyali verir; değerleri, `allOf` tamamlandıktan SONRA her future'ın `join()`'ini okuyarak (artık bloklamadan) toplarsın. Kardeşi `anyOf` ise ilk tamamlananın sonucunu `CompletableFuture<Object>` olarak verir. Zincirin ORTASINDA `join()`/`get()` çağırmak ise işleri sinsice SERİ hâle getirir: toplam süre "en yavaş iş" olmaktan çıkıp "işlerin toplamı" olur:
 
 ```svg
 <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="allOf ile paralel toplama; ortada join anti-pattern">
@@ -103,7 +103,7 @@ Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçü
   </defs>
   <text x="320" y="24" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">Bağımsız 3 iş: paralel topla, ortada join'leme</text>
   <rect x="20" y="40" width="290" height="184" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="165" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">DOĞRU — allOf ile topla</text>
+  <text x="165" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">DOĞRU: allOf ile topla</text>
   <rect x="38" y="76" width="80" height="26" rx="6" fill="#FFFFFF" stroke="#25804C" stroke-width="1"/>
   <text x="78" y="93" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">f1</text>
   <rect x="38" y="110" width="80" height="26" rx="6" fill="#FFFFFF" stroke="#25804C" stroke-width="1"/>
@@ -118,7 +118,7 @@ Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçü
   <text x="165" y="196" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">üçü PARALEL akar, bitince topla</text>
   <text x="165" y="213" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">süre ≈ en yavaş iş</text>
   <rect x="330" y="40" width="290" height="184" rx="12" fill="#F7EDED" stroke="#8A2E2E" stroke-width="1.5"/>
-  <text x="475" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">YANLIŞ — ortada join()</text>
+  <text x="475" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">YANLIŞ: ortada join()</text>
   <rect x="348" y="86" width="78" height="30" rx="6" fill="#FFFFFF" stroke="#8A2E2E" stroke-width="1"/>
   <text x="387" y="105" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">f1.join()</text>
   <rect x="436" y="86" width="78" height="30" rx="6" fill="#FFFFFF" stroke="#8A2E2E" stroke-width="1"/>
@@ -133,7 +133,7 @@ Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçü
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`thenApply` / `thenCompose` / `thenCombine`**: senkron dönüşüm · bağımlı asenkron adımı düzleştirme (flatMap benzeri) · BAĞIMSIZ iki işi birleştirme. `thenApply` otomatik düzleştirme yapmaz; "`thenCompose` yalnız senkron fonksiyonlarla kullanılır" cümlesi terstir.
 - **`...Async` havuzu**: executor verilmezse `commonPool`. Bu havuz sınırlıdır (~çekirdek-1), sınırsız büyümez, üretimde de etkindir; bloklayan iş orada starvation üretir. Çözüm: ayrı, doğru boyutlu executor.
@@ -164,22 +164,22 @@ Zincirde bir istisna oluştuğunda devreye girip akışı kurtaran alternatif de
 ## Doğru
 B
 ## Açıklama
-`thenApply`, tamamlanmış bir aşamanın sonucunu SENKRON bir fonksiyonla (`Function<T,U>`) dönüştürür ve sonucu yeni bir `CompletableFuture<U>` olarak sarar. Fonksiyon düz bir değer döndürür — asenkron bir `CompletableFuture` değil. Bloklamaz (C yanlış), iki future birleştirmez (A → `thenCombine`) ve hata yolunu ele almaz (D → `exceptionally`/`handle`). Kısaca: "sonucu al, dönüştür, akışta ilerle."
+`thenApply`, tamamlanmış bir aşamanın sonucunu SENKRON bir fonksiyonla (`Function<T,U>`) dönüştürür ve sonucu yeni bir `CompletableFuture<U>` olarak sarar. Fonksiyon düz bir değer döndürür, asenkron bir `CompletableFuture` değil. Bloklamaz (C yanlış), iki future birleştirmez (A → `thenCombine`) ve hata yolunu ele almaz (D → `exceptionally`/`handle`). Kısaca: "sonucu al, dönüştür, akışta ilerle."
 
 # cf-2 | Orta
 ## Soru
 Çağırdığın fonksiyonun KENDİSİ bir `CompletableFuture` döndürüyorsa (ör. ilk çağrının sonucuyla ikinci bir asenkron çağrı yapacaksın), hangisini kullanmalısın?
 ## A
-`thenCompose` — iç içe `CompletableFuture<CompletableFuture<T>>` yapısını düzleştirir
+`thenCompose`: iç içe `CompletableFuture<CompletableFuture<T>>` yapısını düzleştirir
 🤖 Doğru: bağlı asenkron adımlar için `thenCompose` (flatMap benzeri).
 ## B
-`thenApply` — döndürülen future'ı JVM otomatik düzleştirdiği için sonuç aynı olur
+`thenApply`: döndürülen future'ı JVM otomatik düzleştirdiği için sonuç aynı olur
 🤖 Otomatik düzleştirme yoktur: `thenApply` iç içe `CF<CF<U>>` üretir.
 ## C
-`thenApply` — çünkü `thenCompose` yalnızca senkron fonksiyonlarla birlikte kullanılabilir
+`thenApply`: çünkü `thenCompose` yalnızca senkron fonksiyonlarla birlikte kullanılabilir
 🤖 Tam tersi: `thenCompose` zaten asenkron (future döndüren) adım içindir.
 ## D
-`thenCombine` — ortada iki ayrı future olduğundan ikisinin sonucunu birleştirmek gerekir
+`thenCombine`: ortada iki ayrı future olduğundan ikisinin sonucunu birleştirmek gerekir
 🤖 `thenCombine` BAĞIMSIZ iki iş içindir; burada ikinci iş birincinin sonucuna bağlı.
 ## Doğru
 A
@@ -204,7 +204,7 @@ A
 ## Doğru
 C
 ## Açıklama
-`thenApply` gibi async-olmayan varyantlar, dönüşümü genellikle önceki aşamayı TAMAMLAYAN thread'de (aşama zaten bitmişse çağıran thread'de) çalıştırır — ayrı bir thread'e sıçrama yoktur. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Bu ayrım önemlidir çünkü async-olmayan varyantta ağır/bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri-çağırma thread'i) meşgul edip zincirin ilerisini yavaşlatabilir.
+`thenApply` gibi async-olmayan varyantlar, dönüşümü genellikle önceki aşamayı TAMAMLAYAN thread'de (aşama zaten bitmişse çağıran thread'de) çalıştırır; ayrı bir thread'e sıçrama yoktur. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Bu ayrım önemlidir çünkü async-olmayan varyantta ağır/bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri-çağırma thread'i) meşgul edip zincirin ilerisini yavaşlatabilir.
 
 # cf-4 | İleri
 ## Soru
@@ -224,7 +224,7 @@ C
 ## Doğru
 D
 ## Açıklama
-`exceptionally(fn)`, zincirde bir istisna oluştuğunda devreye girer ve `fn` alternatif bir değer üreterek akışı KURTARIR; başarı durumunda hiç çağrılmaz. `handle(bifn)` ise HER İKİ durumda da çalışır: parametre olarak `(sonuç, throwable)` alır — biri null'dır — ve tek noktada hem başarıyı hem hatayı işleyip bir değer döndürür. Yalnız hatayı yakalamak istiyorsan `exceptionally`; başarı/başarısızlık ayrımına göre tek yerde karar verecek ve dönüşüm yapacaksan `handle` (veya yan etki için `whenComplete`) uygundur.
+`exceptionally(fn)`, zincirde bir istisna oluştuğunda devreye girer ve `fn` alternatif bir değer üreterek akışı KURTARIR; başarı durumunda hiç çağrılmaz. `handle(bifn)` ise HER İKİ durumda da çalışır: parametre olarak `(sonuç, throwable)` alır (biri null'dır) ve tek noktada hem başarıyı hem hatayı işleyip bir değer döndürür. Yalnız hatayı yakalamak istiyorsan `exceptionally`; başarı/başarısızlık ayrımına göre tek yerde karar verecek ve dönüşüm yapacaksan `handle` (veya yan etki için `whenComplete`) uygundur.
 
 # cf-5 | İleri
 ## Soru
@@ -264,4 +264,4 @@ Her future'ı başlattıktan hemen sonra `get()` çağırıp sonucu alıp bir so
 ## Doğru
 A
 ## Açıklama
-Bağımsız işlerde amaç, üçünü de AYNI ANDA başlatıp toplam süreyi en yavaş çağrıya indirmektir. Üç `CompletableFuture`'ı başlatıp `CompletableFuture.allOf(...)` ile hepsinin tamamlanmasını bekler, sonra `join()`'leri (artık hepsi bittiği için bloklamadan) okuyup birleştirirsin. Dikkat: `allOf` bir `CompletableFuture<Void>` döndürür — sonuçları taşımaz, yalnız "hepsi bitti" sinyali verir; değerleri tek tek okumak sana kalır. Kritik anti-pattern: zincirin ORTASINDA `f1.join()` deyip sonra f2'yi başlatmak — bu, işleri istemeden SERİ hale getirir ve paralelliği öldürür (B, D). `thenCompose` (C) ise bağımlı adımlar içindir; bağımsız işleri zincirlemek onları gereksizce sıralı yapar. Doğru desen: önce hepsini başlat, sonra `allOf` ile topla.
+Bağımsız işlerde amaç, üçünü de AYNI ANDA başlatıp toplam süreyi en yavaş çağrıya indirmektir. Üç `CompletableFuture`'ı başlatıp `CompletableFuture.allOf(...)` ile hepsinin tamamlanmasını bekler, sonra `join()`'leri (artık hepsi bittiği için bloklamadan) okuyup birleştirirsin. Dikkat: `allOf` bir `CompletableFuture<Void>` döndürür: sonuçları taşımaz, yalnız "hepsi bitti" sinyali verir; değerleri tek tek okumak sana kalır. Kritik anti-pattern: zincirin ORTASINDA `f1.join()` deyip sonra f2'yi başlatmak. Bu, işleri istemeden SERİ hale getirir ve paralelliği öldürür (B, D). `thenCompose` (C) ise bağımlı adımlar içindir; bağımsız işleri zincirlemek onları gereksizce sıralı yapar. Doğru desen: önce hepsini başlat, sonra `allOf` ile topla.

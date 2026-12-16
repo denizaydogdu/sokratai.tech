@@ -10,13 +10,13 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Arabanız garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça değiştirmez; önce ölçer, dinler, arıza kodunu okur. Üretimdeki bir Java uygulaması yavaşladığında, takıldığında ya da belleği şiştiğinde de aynısı geçerlidir. JVM, içinde ne olup bittiğini anlatan hazır ölçü aletleriyle gelir. İş, doğru aracı doğru soruya bağlamaktır — "sanırım GC sorunu" demek yerine logu açıp bakmaktır.
+Arabanız garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça değiştirmez; önce ölçer, dinler, arıza kodunu okur. Üretimdeki bir Java uygulaması yavaşladığında, takıldığında ya da belleği şiştiğinde de aynısı geçerlidir. JVM, içinde ne olup bittiğini anlatan hazır ölçü aletleriyle gelir. İş, doğru aracı doğru soruya bağlamaktır: "sanırım GC sorunu" demek yerine logu açıp bakmaktır.
 
 ### Temel kavramlar
 
 - **Bayrak (flag)**: JVM'i başlatırken verilen ayar seçeneği (`-Xmx4g` gibi). Kod değişmeden davranışı değiştirir.
 - **Yığın (heap)**: nesnelerin yaşadığı bellek; `-Xms` başlangıç boyutu, `-Xmx` maksimum boyuttur.
-- **Duraklama (pause / stop-the-world)**: GC'nin uygulamanın tüm iş parçacıklarını dondurduğu an — kullanıcı bunu takılma olarak görür.
+- **Duraklama (pause / stop-the-world)**: GC'nin uygulamanın tüm iş parçacıklarını dondurduğu an. Kullanıcı bunu takılma olarak görür.
 - **Canlı taban (live set)**: bir toplama BİTTİKTEN sonra hâlâ hayatta olan nesnelerin toplam boyutu. Sağlıklı uygulamada yatay seyreder.
 - **Profil (profiling)**: programın zamanı/belleği NEREDE harcadığını ölçmek. Modern profilciler **örnekleme (sampling)** yapar: belirli aralıklarla "şu an hangi metottasın?" diye bakar, sonucu istatistiğe döker.
 - **Ek yük (overhead)**: ölçüm aracının uygulamaya bindirdiği ek maliyet. Bir aracın üretimde açık bırakılıp bırakılamayacağını bu belirler.
@@ -29,15 +29,15 @@ Arabanız garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça de
 
 Her araç FARKLI bir soruyu yanıtlar:
 
-- **Yığın bayrakları**: `-Xms` başlangıç, `-Xmx` maksimum yığın boyutu. İkisini **eşit** vermek (ör. `-Xms4g -Xmx4g`), çalışma sırasında yığın yeniden boyutlandırmasını ve buna bağlı duraklamaları önler — konteyner/servis dünyasında yaygın pratik.
-- **GC logları**: `-Xlog:gc*` ile açılır; duraklama süreleri, toplama sıklığı ve yığın doluluk eğilimini gösterir. "Sızıntı var mı?" sorusunun ilk durağıdır — her toplama sonrası **live set** sürekli yükseliyorsa sızıntı sinyalidir.
-- **`jstack`**: iş parçacığı yığın izlerini (thread dump) döker — kilitlenme (deadlock), takılan iş parçacığı, sıcak döngü teşhisi.
+- **Yığın bayrakları**: `-Xms` başlangıç, `-Xmx` maksimum yığın boyutu. İkisini **eşit** vermek (ör. `-Xms4g -Xmx4g`), çalışma sırasında yığın yeniden boyutlandırmasını ve buna bağlı duraklamaları önler. Konteyner/servis dünyasında yaygın bir pratiktir.
+- **GC logları**: `-Xlog:gc*` ile açılır; duraklama süreleri, toplama sıklığı ve yığın doluluk eğilimini gösterir. "Sızıntı var mı?" sorusunun ilk durağıdır: her toplama sonrası **live set** sürekli yükseliyorsa sızıntı sinyalidir.
+- **`jstack`**: iş parçacığı yığın izlerini (thread dump) döker. Kilitlenme (deadlock), takılan iş parçacığı ve sıcak döngü teşhisinde kullanılır.
 - **`jmap`**: heap özeti, sınıf histogramı ve **heap dump** üretimi. (Kaza anını yakalamak için `-XX:+HeapDumpOnOutOfMemoryError` bayrağı da eklenir: OOM anında otomatik dump alınır.)
-- **`jstat`**: çalışan JVM'in GC ve sınıf yükleme sayaçlarını periyodik basar (ör. `jstat -gcutil <pid> 1s`) — eğilim izlemek için ucuzdur, ama dump alamaz.
+- **`jstat`**: çalışan JVM'in GC ve sınıf yükleme sayaçlarını periyodik basar (ör. `jstat -gcutil <pid> 1s`). Eğilim izlemek için ucuzdur, ama dump alamaz.
 - **`jcmd`**: tek kapıdan çok komut (thread dump, heap dump, GC tetikleme, sınıf histogramı, JFR başlat/durdur). Modern pratikte `jstack`/`jmap` yerine sıkça tercih edilir.
-- **JFR (Java Flight Recorder)**: JVM'e gömülü, **çok düşük ek yükle** sürekli çalışabilen olay kaydedicisi — ayırma (allocation), GC, kilit çekişmesi, CPU örnekleme, IO. Üretimde açık bırakılabilecek kadar ucuzdur; `.jfr` dosyası JDK Mission Control ile incelenir.
+- **JFR (Java Flight Recorder)**: JVM'e gömülü, **çok düşük ek yükle** sürekli çalışabilen olay kaydedicisi: ayırma (allocation), GC, kilit çekişmesi, CPU örnekleme, IO. Üretimde açık bırakılabilecek kadar ucuzdur; `.jfr` dosyası JDK Mission Control ile incelenir.
 - **async-profiler**: örnekleme temelli CPU ve ayırma profilcisi; **alev grafiği** üretir. Düşük ek yüklüdür ve safepoint yanlılığından kaçınır.
-- **Heap dump analizi (MAT)**: Eclipse Memory Analyzer'da **hâkim ağacı (dominator tree)** — bir nesne serbest bırakılırsa ne kadar bellek geri gelir? Sızıntının KÖKÜNÜ bulmanın en hızlı yolu.
+- **Heap dump analizi (MAT)**: Eclipse Memory Analyzer'da **hâkim ağacı (dominator tree)**: bir nesne serbest bırakılırsa ne kadar bellek geri gelir? Sızıntının KÖKÜNÜ bulmanın en hızlı yolu.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teşhis araçlarını sorulara eşleme">
@@ -74,17 +74,17 @@ Pratik akış: önce **çıktıya bak** (GC logu, JFR kaydı), soruyu daralt, AN
   <text x="490" y="118" font-size="10.5" fill="#5D7789" font-family="system-ui">öngörülemez</text>
   <text x="60" y="158" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">-Xms4g -Xmx4g (eşit): baştan tam ayrılır</text>
   <rect x="60" y="172" width="350" height="40" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
-  <text x="235" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">sabit 4g — resize YOK</text>
+  <text x="235" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">sabit 4g: resize YOK</text>
   <text x="490" y="190" font-size="10.5" fill="#25804C" font-family="system-ui">tek ayırma,</text>
   <text x="490" y="208" font-size="10.5" fill="#25804C" font-family="system-ui">öngörülebilir</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**`-Xms` = `-Xmx` neden?** İkisi farklıysa JVM yığını çalışırken büyütür/küçültür; bu, işletim sistemiyle konuşma ve ek GC işi getirir, gecikmeyi öngörülemez kılar. Eşit vermek yığını baştan tam ayırır ve davranışı öngörülebilir yapar. Bu bayrak GC'yi KAPATMAZ, iş parçacığı sayısıyla hiçbir ilgisi yoktur (`-Xmx4g` "4 thread" demek değildir) ve uygulamanın çöp üretmesini değiştirmez — o uygulamanın işidir.
+**`-Xms` = `-Xmx` neden?** İkisi farklıysa JVM yığını çalışırken büyütür/küçültür; bu, işletim sistemiyle konuşma ve ek GC işi getirir, gecikmeyi öngörülemez kılar. Eşit vermek yığını baştan tam ayırır ve davranışı öngörülebilir yapar. Bu bayrak GC'yi KAPATMAZ, iş parçacığı sayısıyla hiçbir ilgisi yoktur (`-Xmx4g` "4 thread" demek değildir) ve uygulamanın çöp üretmesini değiştirmez; o uygulamanın işidir.
 
-**Sızıntının GC logundaki imzası.** Belirleyici sinyal, her toplama SONRASI **canlı tabanın sürekli ve kalıcı yükselmesidir**; testere dişi grafiğin alt zarfı tırmanır ve sonunda OOM gelir. Toplamaların sıklaşması tek başına kanıt değildir — yüksek ayırma hızı da aynı görüntüyü verir ama tabanı yükseltmez. Duraklama sürelerinin sabit kalması sağlık işaretidir, sızıntı sinyali değil; log dosyasının hızla büyümesi ise yalnızca ayrıntı düzeyini gösterir.
+**Sızıntının GC logundaki imzası.** Belirleyici sinyal, her toplama SONRASI **canlı tabanın sürekli ve kalıcı yükselmesidir**; testere dişi grafiğin alt zarfı tırmanır ve sonunda OOM gelir. Toplamaların sıklaşması tek başına kanıt değildir: yüksek ayırma hızı da aynı görüntüyü verir ama tabanı yükseltmez. Duraklama sürelerinin sabit kalması sağlık işaretidir, sızıntı sinyali değil; log dosyasının hızla büyümesi ise yalnızca ayrıntı düzeyini gösterir.
 
 ```svg
 <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GC log: sağlıklı sabit taban vs sızıntıda tırmanan taban">
@@ -107,11 +107,11 @@ Pratik akış: önce **çıktıya bak** (GC logu, JFR kaydı), soruyu daralt, AN
 
 **Üretimde CPU nerede yanıyor?** Yanıt **örnekleme temelli profillemedir**: JFR veya async-profiler. İkisi de üretimde açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Hata ayıklayıcıda her satırda durup adım adım izlemek uygulamayı felç eder; her metoda elle `System.out.println` serpiştirmek ölçeklemez ve ölçümü çarpıtır. Heap dump + MAT doğru araçtır ama **bellek** sorunu için, CPU sıcak noktası için değil.
 
-**"Tek araç" denince beklenen yanıt `jcmd`.** `jcmd <pid> Thread.print` (thread dump), `GC.heap_dump` (heap dump), `GC.run` (GC tetikleme), `GC.class_histogram` (sınıf histogramı), `JFR.start`/`JFR.stop` (Flight Recorder kontrolü) — hepsi tek araçtan. Diğerleri gerçek tanılama araçlarıdır ama her biri TEK iş görür: `jstack` sadece thread dump; `jmap` sadece heap dump/histogram, thread dump alamaz ve JFR başlatamaz; `jstat` sadece GC/sınıf yükleme sayaçlarının periyodik raporu.
+**Tek araçla hepsi: `jcmd`.** `jcmd <pid> Thread.print` (thread dump), `GC.heap_dump` (heap dump), `GC.run` (GC tetikleme), `GC.class_histogram` (sınıf histogramı), `JFR.start`/`JFR.stop` (Flight Recorder kontrolü): hepsi tek araçtan. Diğerleri gerçek tanılama araçlarıdır ama her biri TEK iş görür: `jstack` sadece thread dump; `jmap` sadece heap dump/histogram, thread dump alamaz ve JFR başlatamaz; `jstat` sadece GC/sınıf yükleme sayaçlarının periyodik raporu.
 
-**JFR neden üretimde açık bırakılabilir?** Çünkü JVM'e **gömülüdür** ve **çok düşük ek yükle** olay toplar — tipik ayarlarda etkisi yüzde birkaçın altındadır. Kod derlemez (o JIT'in işi), uygulamayı olay başına durdurup senkronize etmez (tam zıddı) ve mimariden bağımsızdır; "yalnız 32-bit JVM'lerde çalışır" iddiası yanlıştır.
+**JFR neden üretimde açık bırakılabilir?** Çünkü JVM'e **gömülüdür** ve **çok düşük ek yükle** olay toplar; tipik ayarlarda etkisi yüzde birkaçın altındadır. Kod derlemez (o JIT'in işi), uygulamayı olay başına durdurup senkronize etmez (tam zıddı) ve mimariden bağımsızdır; "yalnız 32-bit JVM'lerde çalışır" iddiası yanlıştır.
 
-**Dominator tree neyi yanıtlar?** Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiden her nesnenin **tuttuğu boyutunu (retained size)** hesaplar: "bunu serbest bıraksam GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan sızıntı kökleri tepede belirir. Deadlock (thread dump), CPU sıcak noktası (flame graph) ya da başlangıç süresi soruları değildir — dominator tree tamamen **bellek tutulumu (retention)** hakkındadır.
+**Dominator tree neyi yanıtlar?** Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiden her nesnenin **tuttuğu boyutunu (retained size)** hesaplar: "bunu serbest bıraksam GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan sızıntı kökleri tepede belirir. Deadlock (thread dump), CPU sıcak noktası (flame graph) ya da başlangıç süresi soruları değildir; dominator tree tamamen **bellek tutulumu (retention)** hakkındadır.
 
 ### Tek cümlede
 
@@ -135,7 +135,7 @@ Uygulamanın çöp üretmesini engelleyip GC duraklamalarını sıfıra indirmek
 ## Doğru
 D
 ## Açıklama
-`-Xms` başlangıç, `-Xmx` maksimum yığın boyutudur. İkisi FARKLI olursa JVM, ihtiyaca göre yığını çalışma sırasında büyütür/küçültür; bu yeniden boyutlandırma işletim sistemiyle konuşma ve ek GC işi getirir, gecikmeyi öngörülemez kılar. **İkisini eşit** vermek yığını baştan tam ayırır, dinamik boyutlandırmayı ortadan kaldırır ve davranışı **öngörülebilir** yapar — konteyner/servis dünyasında yaygın bir pratiktir. GC'yi kapatmaz (A), iş parçacığı sayısıyla ilgisi yoktur (B) ve çöp üretimini değiştirmez (C — o uygulamanın işidir).
+`-Xms` başlangıç, `-Xmx` maksimum yığın boyutudur. İkisi FARKLI olursa JVM, ihtiyaca göre yığını çalışma sırasında büyütür/küçültür; bu yeniden boyutlandırma işletim sistemiyle konuşma ve ek GC işi getirir, gecikmeyi öngörülemez kılar. **İkisini eşit** vermek yığını baştan tam ayırır, dinamik boyutlandırmayı ortadan kaldırır ve davranışı **öngörülebilir** yapar. Bu, konteyner/servis dünyasında yaygın bir pratiktir. GC'yi kapatmaz (A), iş parçacığı sayısıyla ilgisi yoktur (B) ve çöp üretimini değiştirmez (C; çöp üretimi uygulamanın işidir).
 
 # tune-2 | İleri
 ## Soru
@@ -155,13 +155,13 @@ GC logunun çok satır içermesi ve dosyanın hızla büyümesi
 ## Doğru
 C
 ## Açıklama
-Bellek sızıntısının GC logundaki imzası, **toplama sonrası canlı taban (live set) eğilimidir**. Sağlıklı bir uygulamada her (özellikle full) GC'den sonra kullanılan yığın belli bir tabana geri döner; bu taban zaman içinde yatay seyreder. Sızıntıda ise, GC ne kadar çalışırsa çalışsın **serbest bırakılamayan** nesneler biriktiği için bu taban **sürekli ve geri dönüşsüz yükselir** — testere dişi grafiğin alt zarfı tırmanır. Bu, en sonunda OutOfMemoryError ile biter. Toplamaların sıklaşması (A) tek başına yeterli kanıt değildir — yüksek ayırma hızı da aynı görüntüyü verir ama tabanı yükseltmez; sabit duraklama (B) veya log satır sayısı (D) ise sızıntı hakkında hiçbir şey söylemez. Belirleyici olan **artan live set**'tir.
+Bellek sızıntısının GC logundaki imzası, **toplama sonrası canlı taban (live set) eğilimidir**. Sağlıklı bir uygulamada her (özellikle full) GC'den sonra kullanılan yığın belli bir tabana geri döner; bu taban zaman içinde yatay seyreder. Sızıntıda ise, GC ne kadar çalışırsa çalışsın **serbest bırakılamayan** nesneler biriktiği için bu taban **sürekli ve geri dönüşsüz yükselir**: testere dişi grafiğin alt zarfı tırmanır. Bu, en sonunda OutOfMemoryError ile biter. Toplamaların sıklaşması (A) tek başına yeterli kanıt değildir: yüksek ayırma hızı da aynı görüntüyü verir ama tabanı yükseltmez; sabit duraklama (B) veya log satır sayısı (D) ise sızıntı hakkında hiçbir şey söylemez. Belirleyici olan **artan live set**'tir.
 
 # tune-3 | İleri
 ## Soru
 Çalışan bir üretim JVM'inde CPU'nun nerede yandığını **düşük ek yükle** bulmak için en uygun araç hangisidir?
 ## A
-JFR (Java Flight Recorder) veya async-profiler — örnekleme temelli profilciler
+JFR (Java Flight Recorder) veya async-profiler: örnekleme temelli profilciler
 🤖 Doğru: ikisi de üretimde açık bırakılabilecek kadar ucuz ve CPU sıcak noktasını gösterir.
 ## B
 Uygulamayı hata ayıklayıcıda (debugger) her satırda durdurup adım adım izlemek
@@ -175,27 +175,27 @@ Heap dump alıp MAT'ta en çok bellek tutan nesneleri incelemek
 ## Doğru
 A
 ## Açıklama
-"CPU nerede harcanıyor?" sorusunun üretim-güvenli yanıtı **örnekleme temelli profillemedir**. **JFR**, JVM'e gömülü, çok düşük ek yükle sürekli çalışabilen bir kaydedicidir; **async-profiler** ise safepoint yanlılığından kaçınan, CPU ve ayırma için **alev grafiği** üreten harici bir profilcidir. İkisi de üretimde açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Adım-adım debug (B) uygulamayı durdurur, elle `println` (C) hem ölçeklemez hem ölçümü çarpıtır. Heap dump + MAT (D) doğru araçtır ama **bellek** sorunu için — CPU sıcak noktası için değil. Araç-soru eşlemesi teşhisin özüdür.
+"CPU nerede harcanıyor?" sorusunun üretim-güvenli yanıtı **örnekleme temelli profillemedir**. **JFR**, JVM'e gömülü, çok düşük ek yükle sürekli çalışabilen bir kaydedicidir; **async-profiler** ise safepoint yanlılığından kaçınan, CPU ve ayırma için **alev grafiği** üreten harici bir profilcidir. İkisi de üretimde açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Adım-adım debug (B) uygulamayı durdurur, elle `println` (C) hem ölçeklemez hem ölçümü çarpıtır. Heap dump + MAT (D) doğru araçtır ama **bellek** sorunu için; CPU sıcak noktası için değil. Araç-soru eşlemesi teşhisin özüdür.
 
 # tune-4 | İleri
 ## Soru
 Modern JDK'de tek bir araçla thread dump, heap dump, GC tetikleme ve JFR başlatmayı yapabilen komut hangisidir?
 ## A
-`jstack` — çalışan JVM'e bağlanıp tanılama çıktısı üretir
+`jstack`: çalışan JVM'e bağlanıp tanılama çıktısı üretir
 🤖 `jstack` yalnız thread dump verir; heap dump, GC tetikleme ve JFR onun kapsamında değil.
 ## B
-`jcmd` — çalışan JVM'e tek kapıdan çok sayıda tanılama komutu gönderir
+`jcmd`: çalışan JVM'e tek kapıdan çok sayıda tanılama komutu gönderir
 🤖 Doğru: jcmd thread/heap dump, GC, sınıf histogramı ve JFR kontrolünü tek araçta toplar.
 ## C
-`jmap` — çalışan JVM'in bellek durumunu inceler
+`jmap`: çalışan JVM'in bellek durumunu inceler
 🤖 `jmap` heap dump/histogram verir ama thread dump alamaz, JFR başlatamaz.
 ## D
-`jstat` — çalışan JVM'in sayaçlarını periyodik olarak raporlar
+`jstat`: çalışan JVM'in sayaçlarını periyodik olarak raporlar
 🤖 `jstat` yalnız GC/sınıf yükleme istatistiği basar; dump veya JFR üretmez.
 ## Doğru
 B
 ## Açıklama
-**`jcmd`**, modern JDK'nin "İsviçre çakısı" tanılama aracıdır: çalışan bir JVM sürecine PID üzerinden komut gönderir. `jcmd <pid> Thread.print` (thread dump), `GC.heap_dump` (heap dump), `GC.run` (GC tetikleme), `GC.class_histogram` (sınıf histogramı) ve `JFR.start`/`JFR.stop` (Flight Recorder kontrolü) hepsi tek araçtan yapılır. Diğer seçenekler gerçek tanılama araçlarıdır ama her biri TEK bir işi görür: `jstack` (A) sadece thread dump, `jmap` (C) sadece heap dump/histogram, `jstat` (D) sadece GC ve sınıf yükleme sayaçlarının periyodik raporu. Hiçbiri dördünü birden yapamaz. Bu yüzden modern pratikte `jstack`/`jmap` yerine `jcmd` tercih edilir; mülakatta "tek araç" denince beklenen yanıt `jcmd`'dir.
+**`jcmd`**, modern JDK'nin "İsviçre çakısı" tanılama aracıdır: çalışan bir JVM sürecine PID üzerinden komut gönderir. `jcmd <pid> Thread.print` (thread dump), `GC.heap_dump` (heap dump), `GC.run` (GC tetikleme), `GC.class_histogram` (sınıf histogramı) ve `JFR.start`/`JFR.stop` (Flight Recorder kontrolü) hepsi tek araçtan yapılır. Diğer seçenekler gerçek tanılama araçlarıdır ama her biri TEK bir işi görür: `jstack` (A) sadece thread dump, `jmap` (C) sadece heap dump/histogram, `jstat` (D) sadece GC ve sınıf yükleme sayaçlarının periyodik raporu. Hiçbiri dördünü birden yapamaz. Bu yüzden modern pratikte `jstack`/`jmap` yerine `jcmd` tercih edilir; tanılama için tek bir araç arıyorsan cevap `jcmd`'dir.
 
 # tune-5 | İleri
 ## Soru
@@ -207,7 +207,7 @@ Hangi iş parçacıkları kilit bekliyor, aralarında bir deadlock var mı?
 Kod hangi satırda en çok CPU harcıyor, sıcak çağrı yolu hangisi?
 🤖 CPU profili flame graph işidir; dominator tree belleği ölçer.
 ## C
-Bir nesne serbest bırakılırsa ne kadar bellek geri gelir — "tuttuğu boyut (retained size)" nedir?
+Bir nesne serbest bırakılırsa ne kadar bellek geri gelir, yani "tuttuğu boyut (retained size)" nedir?
 🤖 Doğru: dominator tree, hangi kökün ne kadar belleği canlı tuttuğunu gösterir.
 ## D
 Uygulamanın başlangıç süresi ne kadar, hangi ilklendirme adımı yavaş?
@@ -215,7 +215,7 @@ Uygulamanın başlangıç süresi ne kadar, hangi ilklendirme adımı yavaş?
 ## Doğru
 C
 ## Açıklama
-**Hâkim ağacı (dominator tree)**, heap dump analizinde sızıntının KÖKÜNÜ bulmanın en hızlı yoludur. Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiyi kullanıp her nesnenin **tuttuğu boyutu (retained size)** hesaplar: "bu nesneyi serbest bıraksam, GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan "sızıntı kökleri" tepede belirir. Bu bir CPU (B), deadlock (A) veya başlangıç süresi (D) sorusu değildir — dominator tree tamamen **bellek tutulumu (retention)** hakkındadır ve leak avının merkezidir.
+**Hâkim ağacı (dominator tree)**, heap dump analizinde sızıntının KÖKÜNÜ bulmanın en hızlı yoludur. Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiyi kullanıp her nesnenin **tuttuğu boyutu (retained size)** hesaplar: "bu nesneyi serbest bıraksam, GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan "sızıntı kökleri" tepede belirir. Bu bir CPU (B), deadlock (A) veya başlangıç süresi (D) sorusu değildir; dominator tree tamamen **bellek tutulumu (retention)** hakkındadır ve leak avının merkezidir.
 
 # tune-6 | İleri
 ## Soru
@@ -235,4 +235,4 @@ JVM'e gömülü olması ve çok düşük ek yükle sürekli olay toplayabilmesi
 ## Doğru
 D
 ## Açıklama
-**JFR**, JVM'in içine gömülü bir olay kaydedicisidir (ayırma, GC, kilit çekişmesi, CPU örnekleme, IO ...). Ayırt edici özelliği **çok düşük ek yüküdür (low overhead)** — tipik ayarlarla performansa etkisi yüzde birkaçın altında kalır. Bu sayede, sorun çıktığında "acaba profilci açsam mı" telaşı yerine, JFR üretimde **sürekli açık** bırakılabilir; olay çıktığında geriye dönük kayıt (`.jfr` dosyası) JDK Mission Control ile incelenir. Kod derlemez (A), uygulamayı durdurmaz (B — bu onun tam zıddı) ve mimariden bağımsızdır (C). Düşük ek yük + gömülü olması, JFR'yi üretim teşhisinin bel kemiği yapar.
+**JFR**, JVM'in içine gömülü bir olay kaydedicisidir (ayırma, GC, kilit çekişmesi, CPU örnekleme, IO ...). Ayırt edici özelliği **çok düşük ek yüküdür (low overhead)**: tipik ayarlarla performansa etkisi yüzde birkaçın altında kalır. Bu sayede, sorun çıktığında "acaba profilci açsam mı" telaşı yerine, JFR üretimde **sürekli açık** bırakılabilir; olay çıktığında geriye dönük kayıt (`.jfr` dosyası) JDK Mission Control ile incelenir. Kod derlemez (A), uygulamayı durdurmaz (B; bu onun tam zıddı) ve mimariden bağımsızdır (C). Düşük ek yük + gömülü olması, JFR'yi üretim teşhisinin bel kemiği yapar.

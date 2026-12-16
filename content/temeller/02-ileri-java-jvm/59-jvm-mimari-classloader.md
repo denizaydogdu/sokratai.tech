@@ -41,15 +41,15 @@ Yazdığınız `.java` dosyası derlenince `.class` dosyasına dönüşür; içi
 
 Hiyerarşinin her katmanının işi bellidir. **Bootstrap**, `java.base` gibi çekirdek modülleri yükler; çoğunlukla yerel (native) koddur ve Java tarafında `null` olarak görünür. **Platform** yükleyici, Java 9 (JPMS) öncesinde **Extension** yükleyici adını taşıyordu; JDK'nin çekirdek dışı platform sınıflarını yükler. Java 9 hiyerarşiyi **kaldırmadı**, yalnız Extension'ın yerine Platform'u koydu (eski `ext` uzantı dizini mekanizması ise kaldırıldı). **Application (System)** yükleyici, sınıf yolundaki uygulama sınıflarını yükler ve tipik olarak `getClass().getClassLoader()`'ın döndürdüğüdür.
 
-Devretmenin amacı güvenlik ve tutarlılıktır: istek **yukarı** çıkar, yükleme **aşağı** iner. `java.lang.String` gibi çekirdek sınıflar her zaman Bootstrap'tan geldiği için kötü niyetli bir uygulama aynı adla sahte bir çekirdek sınıf enjekte edemez. (Bazı uygulama sunucuları bilinçli olarak tersini — "önce kendisi dener" yani child-first modelini — kullanır; standart JDK modeli parent-first'tür.)
+Devretmenin amacı güvenlik ve tutarlılıktır: istek **yukarı** çıkar, yükleme **aşağı** iner. `java.lang.String` gibi çekirdek sınıflar her zaman Bootstrap'tan geldiği için kötü niyetli bir uygulama aynı adla sahte bir çekirdek sınıf enjekte edemez. (Bazı uygulama sunucuları bilinçli olarak tersini, yani "önce kendisi dener" diyen child-first modelini kullanır; standart JDK modeli parent-first'tür.)
 
 Kendi **özel sınıf yükleyicinizi (custom ClassLoader)** de yazabilirsiniz. `java.lang.ClassLoader`'dan türetilir; ebeveyne devretme bozulmadan genelde **`findClass(String)`** metodu geçersiz kılınır (override). Sınıf baytları istenen kaynaktan okunur: şifreli bir dosya, ağ, veritabanı ya da üretilmiş bayt kodu. Okunan baytlar **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürülür. Bu kalıp eklenti (plugin) sistemlerinde, sıcak yeniden yüklemede (hot reload) ve uygulama sunucularındaki sınıf izolasyonunda kullanılır. Bunun için bir ek açıklama (annotation) ya da `-Xloader` gibi bir JVM bayrağı yoktur; özel yükleyici yalnızca kodla yazılır.
 
 Bir `.class`, kullanılabilir hâle gelene dek **üç aşamadan** geçer ve bu sıra sabittir:
 
 - **Yükleme (loading)**: sınıf baytları bulunur, okunur; JVM içinde bir `Class` nesnesi üretilir.
-- **Bağlama (linking)**: kendi içinde üçe bölünür — **doğrulama (verify)**: bayt kodu güvenli mi; **hazırlık (prepare)**: statik alanlara varsayılan değer verilir; **çözümleme (resolve)**: sembolik referanslar bağlanır.
-- **İlklendirme (initialization)**: `static {}` blokları ve statik alan atamaları çalışır — ama yalnız **ilk aktif kullanımda**.
+- **Bağlama (linking)**: kendi içinde üçe bölünür. **Doğrulama (verify)**: bayt kodu güvenli mi; **hazırlık (prepare)**: statik alanlara varsayılan değer verilir; **çözümleme (resolve)**: sembolik referanslar bağlanır.
+- **İlklendirme (initialization)**: `static {}` blokları ve statik alan atamaları çalışır, ama yalnız **ilk aktif kullanımda**.
 
 İlklendirme **tembeldir (lazy)**. Tetikleyiciler: `new` ile örnekleme, statik metot çağrısı, statik alana erişim, `Class.forName(...)`. Sınıfın yalnızca sınıf yolunda (classpath) bulunması ya da `Ayar a;` gibi bir tip bildirimi ilklendirmeyi **tetiklemez**; tip bildirimi sınıfı olsa olsa yükletir.
 
@@ -76,7 +76,7 @@ Bir `.class`, kullanılabilir hâle gelene dek **üç aşamadan** geçer ve bu s
 </svg>
 ```
 
-Yükleme başarısız olduğunda karşılaşılan iki hata mülakatlarda sık karıştırılır; ayrım **ne zaman** ve **nasıl** aranıp bulunamadığındadır. **`ClassNotFoundException`** bir **kontrol edilen istisnadır (checked exception)**: sınıf çalışma zamanında **dinamik olarak** aranırken (`Class.forName("...")`, `ClassLoader.loadClass`, reflection) bulunamamıştır — "adını verdim, yoktu". **`NoClassDefFoundError`** ise bir **`Error`**'dur: sınıf **derleme zamanında vardı** (kod ona doğrudan başvuruyordu) ama çalışma zamanında sınıf yolunda yoktu ya da sınıfın **statik ilklendirmesi patladı** — "derlerken vardı, kayboldu". Bu bir derleme hatası değildir; arayüz (interface) ile sınıf ayrımıyla da ilgisi yoktur.
+Yükleme başarısız olduğunda karşılaşılan iki hata sık karıştırılır; ayrım **ne zaman** ve **nasıl** aranıp bulunamadığındadır. **`ClassNotFoundException`** bir **kontrol edilen istisnadır (checked exception)**: sınıf çalışma zamanında **dinamik olarak** aranırken (`Class.forName("...")`, `ClassLoader.loadClass`, reflection) bulunamamıştır: "adını verdim, yoktu". **`NoClassDefFoundError`** ise bir **`Error`**'dur: sınıf **derleme zamanında vardı** (kod ona doğrudan başvuruyordu) ama çalışma zamanında sınıf yolunda yoktu ya da sınıfın **statik ilklendirmesi patladı**: "derlerken vardı, kayboldu". Bu bir derleme hatası değildir; arayüz (interface) ile sınıf ayrımıyla da ilgisi yoktur.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ClassNotFoundException dinamik aramada atılan checked exception, NoClassDefFoundError derlemede var çalışmada yok bir Error">
@@ -96,7 +96,7 @@ Yükleme başarısız olduğunda karşılaşılan iki hata mülakatlarda sık ka
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Aşama sırası.** **Yükleme → Bağlama → İlklendirme**; bu sıra sabittir, çünkü bir sınıf ilklendirilmeden önce mutlaka yüklenmiş ve bağlanmış olmalıdır. Bağlamanın alt adımları: doğrula → hazırla (statik alanlara varsayılan değer) → çözümle (sembolik referanslar).
 - **Tembel ilklendirme.** `Ayar.YOL` gibi bir statik alana **ilk erişim** aktif kullanımdır: sınıf tam o anda ilklendirilir ve `static {}` bloğu **bir kez** çalışır. Sınıf yolunda bulunmak veya `Ayar a;` diye tip bildirmek yetmez; "hiç ilklendirilmez, statik bloklar hiç çalışmaz" da yanlıştır. (İnce nokta: değeri derleme zamanında sabitlenen bir `static final` sabite erişim, sabit katlaması nedeniyle ilklendirmeyi tetiklemeyebilir; değer çalışma zamanında hesaplanıyorsa tetikler.)
@@ -126,7 +126,7 @@ Yükleme (loading) → Bağlama (linking) → İlklendirme (initialization)
 ## Doğru
 D
 ## Açıklama
-JVM bir sınıfı üç aşamada hazırlar: (1) **Yükleme (loading)** — sınıf baytları bulunur ve bir `Class` nesnesi oluşturulur; (2) **Bağlama (linking)** — kendi içinde **doğrulama (verify)**, **hazırlık (prepare, statik alanlara varsayılan/default değer)** ve **çözümleme (resolve, sembolik referansların bağlanması)** adımlarını içerir; (3) **İlklendirme (initialization)** — statik bloklar ve statik atamalar sınıfın **ilk aktif kullanımında** çalışır. Bu sıra sabittir: bir sınıf ilklendirilmeden önce mutlaka yüklenmiş ve bağlanmış olmalıdır. A, B, C sırayı bozduğu için yanlıştır.
+JVM bir sınıfı üç aşamada hazırlar: (1) **Yükleme (loading)**: sınıf baytları bulunur ve bir `Class` nesnesi oluşturulur; (2) **Bağlama (linking)**: kendi içinde **doğrulama (verify)**, **hazırlık (prepare, statik alanlara varsayılan/default değer)** ve **çözümleme (resolve, sembolik referansların bağlanması)** adımlarını içerir; (3) **İlklendirme (initialization)**: statik bloklar ve statik atamalar sınıfın **ilk aktif kullanımında** çalışır. Bu sıra sabittir: bir sınıf ilklendirilmeden önce mutlaka yüklenmiş ve bağlanmış olmalıdır. A, B, C sırayı bozduğu için yanlıştır.
 
 # clsload-2 | İleri
 ## Soru
@@ -166,7 +166,7 @@ Tek bir yükleyici vardır; hiyerarşi Java 9 ile kaldırıldı
 ## Doğru
 C
 ## Açıklama
-Hiyerarşi kökten yaprağa doğru **Bootstrap → Platform → Application** biçimindedir. **Bootstrap**, `java.base` gibi çekirdek modülleri yükler (çoğunlukla yerel/native koddur, `null` olarak görünür). **Platform** yükleyici, Java 9 öncesinde **Extension** yükleyici olarak adlandırılıyordu; JDK'nin çekirdek dışı platform sınıflarını yükler. **Application (System)** yükleyici, sınıf yolundaki (classpath) uygulama sınıflarını yükler ve tipik olarak `getClass().getClassLoader()`'ın döndürdüğüdür. A ters sırayı verir; B Bootstrap'ı köke koymaz; D ise hiyerarşinin kaldırıldığını iddia eder — oysa Java 9 (JPMS) hiyerarşiyi korudu, yalnızca eski **Extension** yükleyicinin yerini **Platform** yükleyici aldı (eski `ext` uzantı dizini mekanizması ise kaldırıldı).
+Hiyerarşi kökten yaprağa doğru **Bootstrap → Platform → Application** biçimindedir. **Bootstrap**, `java.base` gibi çekirdek modülleri yükler (çoğunlukla yerel/native koddur, `null` olarak görünür). **Platform** yükleyici, Java 9 öncesinde **Extension** yükleyici olarak adlandırılıyordu; JDK'nin çekirdek dışı platform sınıflarını yükler. **Application (System)** yükleyici, sınıf yolundaki (classpath) uygulama sınıflarını yükler ve tipik olarak `getClass().getClassLoader()`'ın döndürdüğüdür. A ters sırayı verir; B Bootstrap'ı köke koymaz; D ise hiyerarşinin kaldırıldığını iddia eder; oysa Java 9 (JPMS) hiyerarşiyi korudu, yalnızca eski **Extension** yükleyicinin yerini **Platform** yükleyici aldı (eski `ext` uzantı dizini mekanizması ise kaldırıldı).
 
 # clsload-4 | Uzman
 ## Soru
@@ -186,7 +186,7 @@ Hiyerarşi kökten yaprağa doğru **Bootstrap → Platform → Application** bi
 ## Doğru
 B
 ## Açıklama
-İkisi de "sınıf bulunamadı" der ama **farklı senaryolara** işaret eder. **`ClassNotFoundException`** bir **checked exception**'dır ve sınıf **açıkça, dinamik olarak** aranırken (`Class.forName("...")`, `ClassLoader.loadClass`, reflection) bulunamadığında atılır — yani "adını verip yüklemeye çalıştım, yoktu". **`NoClassDefFoundError`** ise bir **`Error`**'dur: sınıf **derleme zamanında mevcuttu** (kod ona doğrudan başvuruyordu) ama çalışma zamanında sınıf yolunda yoktu ya da sınıfın **statik ilklendirmesi başarısız oldu** — yani "derlerken vardı, çalışırken kayboldu/patladı". A (aynı), C (derleme hatası) ve D (interface/class ayrımı) yanlıştır; asıl ayrım **checked exception (dinamik arama)** ile **Error (derleme-var/çalışma-yok)** arasındadır.
+İkisi de "sınıf bulunamadı" der ama **farklı senaryolara** işaret eder. **`ClassNotFoundException`** bir **checked exception**'dır ve sınıf **açıkça, dinamik olarak** aranırken (`Class.forName("...")`, `ClassLoader.loadClass`, reflection) bulunamadığında atılır; yani "adını verip yüklemeye çalıştım, yoktu". **`NoClassDefFoundError`** ise bir **`Error`**'dur: sınıf **derleme zamanında mevcuttu** (kod ona doğrudan başvuruyordu) ama çalışma zamanında sınıf yolunda yoktu ya da sınıfın **statik ilklendirmesi başarısız oldu**; yani "derlerken vardı, çalışırken kayboldu/patladı". A (aynı), C (derleme hatası) ve D (interface/class ayrımı) yanlıştır; asıl ayrım **checked exception (dinamik arama)** ile **Error (derleme-var/çalışma-yok)** arasındadır.
 
 # clsload-5 | İleri
 ## Soru
@@ -234,4 +234,4 @@ Sınıf hiçbir zaman ilklendirilmez; `static` bloklar hiç çalışmaz
 ## Doğru
 C
 ## Açıklama
-JVM sınıf ilklendirmesini **tembel (lazy)** yapar: bir sınıf, **ilk aktif kullanımına** kadar ilklendirilmez. Bu koddaki `Ayar.YOL` erişimi böyle bir aktif kullanımdır ve tam o anda `static {}` bloğu **bir kez** çalışır (`"init"` yazdırılır, `YOL` hesaplanır). Yalnızca sınıfın sınıf yolunda bulunması (A) ya da `Ayar` tipinde bir değişken bildirmek (B) ilklendirmeyi tetiklemez — tip bildirimi sınıfı yalnız yükletebilir, ilklendirmez. D yanlıştır çünkü ilk aktif kullanımda statik blok kesinlikle çalışır. (Diğer tetikleyiciler: `new` ile örnekleme, statik metot çağrısı, `Class.forName` varsayılan biçimi. Not: derleme-zamanı sabiti olan `static final` bir sabite erişim ise ilklendirmeyi tetiklemeyebilir; burada değer çalışma zamanında `hesapla()` ile üretildiğinden sabit katlaması olmaz ve ilklendirme tetiklenir.)
+JVM sınıf ilklendirmesini **tembel (lazy)** yapar: bir sınıf, **ilk aktif kullanımına** kadar ilklendirilmez. Bu koddaki `Ayar.YOL` erişimi böyle bir aktif kullanımdır ve tam o anda `static {}` bloğu **bir kez** çalışır (`"init"` yazdırılır, `YOL` hesaplanır). Yalnızca sınıfın sınıf yolunda bulunması (A) ya da `Ayar` tipinde bir değişken bildirmek (B) ilklendirmeyi tetiklemez; tip bildirimi sınıfı yalnız yükletebilir, ilklendirmez. D yanlıştır çünkü ilk aktif kullanımda statik blok kesinlikle çalışır. (Diğer tetikleyiciler: `new` ile örnekleme, statik metot çağrısı, `Class.forName` varsayılan biçimi. Not: derleme-zamanı sabiti olan `static final` bir sabite erişim ise ilklendirmeyi tetiklemeyebilir; burada değer çalışma zamanında `hesapla()` ile üretildiğinden sabit katlaması olmaz ve ilklendirme tetiklenir.)

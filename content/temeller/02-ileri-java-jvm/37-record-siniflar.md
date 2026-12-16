@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir kargo etiketi düşün: üzerinde alıcı adı, adres ve ağırlık yazar. Etiket kendi başına bir iş yapmaz, yalnızca bilgi taşır; bir kez basıldıktan sonra üzerindeki yazı da değişmez. Programlarda da çoğu zaman tam olarak böyle "yalnızca veri tutan" nesnelere ihtiyaç duyarız. Klasik yolda bunun için alanları, kurucuyu, okuma metotlarını, karşılaştırma ve yazdırma metotlarını elle yazmak gerekir: dört bilgi taşımak için altmış satır tekrar. `record` bu tekrarı ortadan kaldırmak için vardır — sen hangi bilgilerin taşınacağını söylersin, kalan her şeyi derleyici yazar.
+Bir kargo etiketi düşün: üzerinde alıcı adı, adres ve ağırlık yazar. Etiket kendi başına bir iş yapmaz, yalnızca bilgi taşır; bir kez basıldıktan sonra üzerindeki yazı da değişmez. Programlarda da çoğu zaman tam olarak böyle "yalnızca veri tutan" nesnelere ihtiyaç duyarız. Klasik yolda bunun için alanları, kurucuyu, okuma metotlarını, karşılaştırma ve yazdırma metotlarını elle yazmak gerekir: dört bilgi taşımak için altmış satır tekrar. `record` bu tekrarı ortadan kaldırmak için vardır: sen hangi bilgilerin taşınacağını söylersin, kalan her şeyi derleyici yazar.
 
 ### Temel kavramlar
 
@@ -35,7 +35,7 @@ System.out.println(a.equals(new Nokta(1, 2)));  // true
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="record derleyicinin ürettikleri">
-  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">record Nokta(int x, int y) — derleyici ne üretir?</text>
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">record Nokta(int x, int y): derleyici ne üretir?</text>
   <rect x="30" y="46" width="270" height="170" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="165" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#25804C" font-family="system-ui">OTOMATİK üretilir</text>
   <text x="165" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">canonical constructor</text>
@@ -57,7 +57,7 @@ System.out.println(a.equals(new Nokta(1, 2)));  // true
 
 Derleyici bileşen listesini görür görmez dört şey üretir: (1) tüm bileşenleri alan **canonical constructor**, (2) her bileşen için bir **erişimci**, (3) değere dayalı **`equals` ve `hashCode`**, (4) okunur bir **`toString`**. Alanlar örtük `private final`'dır; setter **üretilmez**, çünkü record'un amacı durumun kurulumdan sonra sabit kalmasıdır.
 
-Üretilen `equals` iki koşul arar: iki nesne **aynı record türünden** olacak VE **tüm bileşenleri karşılıklı eşit** olacak (nesne bileşenlerinde `Objects.equals`, ilkellerde `==`). Bu yüzden `new Nokta(1,2)` ile `new Nokta(1,2)` bellekte ayrı iki nesne olsa da (`==` false) `equals` ile eşittir. `hashCode` da bileşenlerden türetilir; aynı değerli iki record aynı kovaya (bucket) düşer. Record'ları güvenli `HashMap` anahtarı yapan tam olarak budur. Dikkat: eşit `hashCode` eşitliğin **gerek** şartıdır, **yeter** şartı değildir — çakışma (collision) olabileceği için `equals` yine de bileşenleri tek tek karşılaştırır.
+Üretilen `equals` iki koşul arar: iki nesne **aynı record türünden** olacak VE **tüm bileşenleri karşılıklı eşit** olacak (nesne bileşenlerinde `Objects.equals`, ilkellerde `==`). Bu yüzden `new Nokta(1,2)` ile `new Nokta(1,2)` bellekte ayrı iki nesne olsa da (`==` false) `equals` ile eşittir. `hashCode` da bileşenlerden türetilir; aynı değerli iki record aynı kovaya (bucket) düşer. Record'ları güvenli `HashMap` anahtarı yapan tam olarak budur. Dikkat: eşit `hashCode` eşitliğin **gerek** şartıdır, **yeter** şartı değildir. Çakışma (collision) olabileceği için `equals` yine de bileşenleri tek tek karşılaştırır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="record değere dayalı eşitlik ve HashMap anahtarı">
@@ -112,17 +112,17 @@ Record'un asıl sınırı **kalıtımdır**: her record örtük olarak `java.lan
 
 Java 21'den itibaren record'lar **record pattern** ile parçalarına ayrılabilir (deconstruction). `if (o instanceof Nokta(int x, int y))` ya da `case Nokta(int x, int y) ->` yazıldığında bileşenler doğrudan yerel değişkenlere bağlanır. Erişimciyi ayrıca çağırmaya gerek kalmaz; reflection gibi dolaylı yollara ise hiç gerek yoktur. Desenler iç içe de geçer: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))`.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Derleyici tam olarak ne üretir?"** — Canonical constructor, bileşen başına erişimci, `equals`, `hashCode`, `toString`. Alanlar `private final`; setter yok.
+**Derleyici tam olarak ne üretir?** Canonical constructor, bileşen başına erişimci, `equals`, `hashCode`, `toString`. Alanlar `private final`; setter yok.
 
-**"Doğrulamayı nereye yazarsın?"** — Compact constructor'a: parametre listesi yazılmaz, atamalar sona otomatik eklenir. `static` blok örnek doğrulaması yapamaz, `volatile` ise tamamen ayrı bir konudur (eşzamanlılıkta görünürlük).
+**Doğrulamayı nereye yazarsın?** Compact constructor'a: parametre listesi yazılmaz, atamalar sona otomatik eklenir. `static` blok örnek doğrulaması yapamaz, `volatile` ise tamamen ayrı bir konudur (eşzamanlılıkta görünürlük).
 
-**"İki record ne zaman eşittir?"** — Aynı tür + tüm bileşenler eşit. Sadece tür eşitliği yetmez; `==` (referans kimliği) ise başka bir şeydir; eşit `hashCode` tek başına eşitliği kanıtlamaz.
+**İki record ne zaman eşittir?** Aynı tür + tüm bileşenler eşit. Sadece tür eşitliği yetmez; `==` (referans kimliği) ise başka bir şeydir; eşit `hashCode` tek başına eşitliği kanıtlamaz.
 
-**"Record gerçekten değişmez mi?"** — Değişmezlik **sığdır (shallow)**. Bileşen referansı yeniden atanamaz, ama bileşen `List`, `Date` ya da dizi (`byte[]`) gibi değiştirilebilir bir tipse o nesnenin içi dışarıdan değiştirilebilir; çünkü record gelen referansı **kopyalamaz**. Derin değişmezlik için compact constructor'da **savunmacı kopya (defensive copy)** alınır: `Kayit { veri = List.copyOf(veri); }` ya da dizide `icerik = icerik.clone();`.
+**Record gerçekten değişmez mi?** Değişmezlik **sığdır (shallow)**. Bileşen referansı yeniden atanamaz, ama bileşen `List`, `Date` ya da dizi (`byte[]`) gibi değiştirilebilir bir tipse o nesnenin içi dışarıdan değiştirilebilir; çünkü record gelen referansı **kopyalamaz**. Derin değişmezlik için compact constructor'da **savunmacı kopya (defensive copy)** alınır: `Kayit { veri = List.copyOf(veri); }` ya da dizide `icerik = icerik.clone();`.
 
-**"`record VeriKutusu(byte[] icerik)` neden tuzaktır?"** — Derleme hatası değildir; record her tipte bileşen alabilir. Ama üretilen `equals`/`hashCode` diziyi `Objects.equals` üzerinden karşılaştırır ve dizinin varsayılan `equals`'i **referans** temellidir: aynı içerikli iki `byte[]` **eşit sayılmaz** (içerik karşılaştırması için `Arrays.equals` gerekir). `toString` de `[B@1a2b3c` gibi anlamsız bir çıktı verir. Çözüm: defensive copy + `equals`/`hashCode`/`toString`'i elle geçersiz kılmak (override).
+**`record VeriKutusu(byte[] icerik)` neden tuzaktır?** Derleme hatası değildir; record her tipte bileşen alabilir. Ama üretilen `equals`/`hashCode` diziyi `Objects.equals` üzerinden karşılaştırır ve dizinin varsayılan `equals`'i **referans** temellidir: aynı içerikli iki `byte[]` **eşit sayılmaz** (içerik karşılaştırması için `Arrays.equals` gerekir). `toString` de `[B@1a2b3c` gibi anlamsız bir çıktı verir. Çözüm: defensive copy + `equals`/`hashCode`/`toString`'i elle geçersiz kılmak (override).
 
 ### Tek cümlede
 
@@ -146,7 +146,7 @@ Hiçbir şey; `record` yalnız `class` yerine kullanılan bir söz dizimsel kıs
 ## Doğru
 A
 ## Açıklama
-`record`, "sadece veri tutan sınıf" için tasarlanmış özel bir sınıf türüdür. Bileşen listesinden (`record Nokta(int x, int y)`) derleyici şunları **otomatik üretir**: (1) tüm bileşenleri alan **canonical constructor**, (2) her bileşen için bir **erişimci** (`x()`, `y()` — `getX` değil, bileşen adının kendisi), (3) değere dayalı **`equals`/`hashCode`**, (4) okunabilir **`toString`**. Alanlar örtük `private final`'dır (C yanlış: setter yok). B ve D, record'un ürettiği bu üyeleri yok saydığı için yanlıştır. Bu üretim, mülakatta "record neden var?" sorusunun özüdür: boilerplate azaltma + değişmezlik.
+`record`, "sadece veri tutan sınıf" için tasarlanmış özel bir sınıf türüdür. Bileşen listesinden (`record Nokta(int x, int y)`) derleyici şunları **otomatik üretir**: (1) tüm bileşenleri alan **canonical constructor**, (2) her bileşen için bir **erişimci** (`x()`, `y()`: `getX` değil, bileşen adının kendisi), (3) değere dayalı **`equals`/`hashCode`**, (4) okunabilir **`toString`**. Alanlar örtük `private final`'dır (C yanlış: setter yok). B ve D, record'un ürettiği bu üyeleri yok saydığı için yanlıştır. Bu üretim, "record neden var?" sorusunun özüdür: boilerplate (tekrar eden kalıp kod) azaltma + değişmezlik.
 
 # rec-2 | Temel
 ## Soru
@@ -186,7 +186,7 @@ Aynı tür olup TÜM bileşenlerinin karşılıklı eşit olması
 ## Doğru
 C
 ## Açıklama
-Record'un otomatik ürettiği `equals`, **değere dayalı (value-based)** eşitlik tanımlar: iki örnek ancak (1) aynı record türündense VE (2) tüm bileşenleri karşılıklı eşitse (`Objects.equals` ile, ilkellerde `==`) eşit sayılır. Bu, `==` referans karşılaştırmasından (A) farklıdır. Sadece tür eşitliği (B) yetmez; bileşen değerleri de eşleşmelidir. Eşit `hashCode` (D) eşitliğin GEREK şartıdır ama YETER şartı değildir — çakışma (collision) olabilir. Bu davranış record'ları güvenli `HashMap` anahtarı yapar: aynı değerli iki record aynı kovaya (bucket) düşer ve eşit bulunur.
+Record'un otomatik ürettiği `equals`, **değere dayalı (value-based)** eşitlik tanımlar: iki örnek ancak (1) aynı record türündense VE (2) tüm bileşenleri karşılıklı eşitse (`Objects.equals` ile, ilkellerde `==`) eşit sayılır. Bu, `==` referans karşılaştırmasından (A) farklıdır. Sadece tür eşitliği (B) yetmez; bileşen değerleri de eşleşmelidir. Eşit `hashCode` (D) eşitliğin GEREK şartıdır ama YETER şartı değildir, çünkü çakışma (collision) olabilir. Bu davranış record'ları güvenli `HashMap` anahtarı yapar: aynı değerli iki record aynı kovaya (bucket) düşer ve eşit bulunur.
 
 # rec-4 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Başka bir sınıftan `extends` ile kalıtım alamazlar ve örtük olarak `final
 ## Doğru
 D
 ## Açıklama
-Record'un temel sınırı **kalıtımdır**: her record örtük olarak `java.lang.Record`'u genişletir, bu yüzden başka bir sınıftan `extends` YAPAMAZ (Java tekil kalıtım). Ayrıca record'lar örtük `final`'dır — alt sınıfları olamaz. Bu, değişmezlik ve değere dayalı eşitlik garantilerini korur. Ancak record'lar arayüz **implement edebilir** (A yanlış), `static`/örnek metot içerebilir (B yanlış) ve jenerik olabilir (C yanlış). Yani record "veri + davranış" taşıyabilir; yalnız sınıf hiyerarşisine giremez. Bu sınırı bilmek, record'u ne zaman kullanıp ne zaman normal sınıfa döneceğini belirler.
+Record'un temel sınırı **kalıtımdır**: her record örtük olarak `java.lang.Record`'u genişletir, bu yüzden başka bir sınıftan `extends` YAPAMAZ (Java tekil kalıtım). Ayrıca record'lar örtük `final`'dır, yani alt sınıfları olamaz. Bu, değişmezlik ve değere dayalı eşitlik garantilerini korur. Ancak record'lar arayüz **implement edebilir** (A yanlış), `static`/örnek metot içerebilir (B yanlış) ve jenerik olabilir (C yanlış). Yani record "veri + davranış" taşıyabilir; yalnız sınıf hiyerarşisine giremez. Bu sınırı bilmek, record'u ne zaman kullanıp ne zaman normal sınıfa döneceğini belirler.
 
 # rec-5 | İleri
 ## Soru
@@ -218,7 +218,7 @@ Refleksiyon (reflection) ile bileşen alanlarını tek tek okumak
 Record pattern: `case Nokta(int x, int y)` ile bileşenler doğrudan değişkenlere bağlanır
 🤖 Doğru: record pattern bileşenleri yıkımlayıp (destructure) yerel değişkenlere bağlar.
 ## C
-Her bileşen için ayrı `if` ve erişimci (`p.x()`, `p.y()`) çağrısı — başka yol yoktur
+Her bileşen için ayrı `if` ve erişimci (`p.x()`, `p.y()`) çağrısı: başka yol yoktur
 🤖 Erişimci çağrısı hâlâ mümkün ama record pattern bunu tek adımda ve tip kontrollü yapar.
 ## D
 `record` bileşenleri yalnız `toString` çıktısını ayrıştırarak elde edilir
@@ -246,4 +246,4 @@ Derleyici dizi bileşenini canonical constructor'da otomatik klonlar, bu yüzden
 ## Doğru
 A
 ## Açıklama
-Dizi bileşenleri record'un iki üstü kapalı garantisini bozar. Birincisi **eşitlik**: üretilen `equals`, dizi bileşenini `Objects.equals(a, b)` ile karşılaştırır — bu da dizinin varsayılan `equals`'ini (referans kimliği) kullanır. Sonuç: aynı içerikli iki `byte[]` EŞİT SAYILMAZ (A doğru); içerik karşılaştırması için `Arrays.equals` gerekir. `toString` de diziyi anlamsız `[B@...` biçiminde yazar (D bu yüzden yanlış). İkincisi **değişmezlik sızıntısı**: record bileşeni kopyalamaz, aynı dizi referansını tutar; çağıran dizinin içeriğini sonradan değiştirebilir (C yanlış). Dizi bileşeni tanımlamak derleme hatası DEĞİLDİR — record her tipte bileşen alabilir (B yanlış). Çözüm: canonical/compact constructor'da defensive copy (`icerik.clone()`) yapmak ve gerekiyorsa `equals`/`hashCode`/`toString`'i elle geçersiz kılmak (override). Bu, "record ile dizi" mülakat tuzağının tam cevabıdır.
+Dizi bileşenleri record'un iki üstü kapalı garantisini bozar. Birincisi **eşitlik**: üretilen `equals`, dizi bileşenini `Objects.equals(a, b)` ile karşılaştırır. Bu da dizinin varsayılan `equals`'ini (referans kimliği) kullanır. Sonuç: aynı içerikli iki `byte[]` EŞİT SAYILMAZ (A doğru); içerik karşılaştırması için `Arrays.equals` gerekir. `toString` de diziyi anlamsız `[B@...` biçiminde yazar (D bu yüzden yanlış). İkincisi **değişmezlik sızıntısı**: record bileşeni kopyalamaz, aynı dizi referansını tutar; çağıran dizinin içeriğini sonradan değiştirebilir (C yanlış). Dizi bileşeni tanımlamak derleme hatası DEĞİLDİR; record her tipte bileşen alabilir (B yanlış). Çözüm: canonical/compact constructor'da defensive copy (`icerik.clone()`) yapmak ve gerekiyorsa `equals`/`hashCode`/`toString`'i elle geçersiz kılmak (override). Bu, "record ile dizi" tuzağının tam cevabıdır.

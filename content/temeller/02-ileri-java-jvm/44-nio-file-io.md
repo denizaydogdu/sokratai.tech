@@ -10,18 +10,18 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir dosyayı okumak "aç ve oku" kadar basit görünür; ama veri diskte, program bellektedir ve arada işletim sistemi durur. Her gidiş-geliş pahalıdır. Suyu kuyudan taşımayı düşün: tek bardakla yüz kez gitmek yerine bir kova doldurup bir kez taşırsın. Java'nın G/Ç (I/O — girdi/çıktı) dünyası da bunu yapar: veriyi bardak bardak değil, **tampon** (kova) dolusu taşır. Bu işin Java'da iki nesli vardır: eski `java.io` (akış tabanlı, `File`) ve modern `java.nio` ("New I/O" — tampon/kanal tabanlı, `Path`/`Files`).
+Bir dosyayı okumak "aç ve oku" kadar basit görünür; ama veri diskte, program bellektedir ve arada işletim sistemi durur. Her gidiş-geliş pahalıdır. Suyu kuyudan taşımayı düşün: tek bardakla yüz kez gitmek yerine bir kova doldurup bir kez taşırsın. Java'nın G/Ç (I/O: girdi/çıktı) dünyası da bunu yapar: veriyi bardak bardak değil, **tampon** (kova) dolusu taşır. Bu işin Java'da iki nesli vardır: eski `java.io` (akış tabanlı, `File`) ve modern `java.nio` ("New I/O", yani yeni G/Ç: tampon/kanal tabanlı, `Path`/`Files`).
 
 ### Temel kavramlar
 
-- **G/Ç (I/O)**: programın dışıyla — dosya, ağ, klavye — veri alışverişi.
+- **G/Ç (I/O)**: programın dışıyla (dosya, ağ, klavye) veri alışverişi.
 - **Akış (stream)**: baytların sırayla aktığı boru; okundukça ilerler, kendiliğinden geri sarılmaz.
-- **Bayt akışı ve karakter akışı**: `InputStream`/`OutputStream` ham 8 bitlik baytlarla çalışır (resim, ses, ikili dosya). `Reader`/`Writer` ise bir **karakter kümesiyle** (charset, ör. UTF-8 — baytları harflere eşleyen tablo) çözülmüş metinle çalışır (metin dosyası, JSON, log). İkisi ayrı katmandır; aralarında `InputStreamReader` köprü kurar.
-- **Yol (path) ve `Path`**: bir dosya/dizinin konumunu anlatan bilgi. `Path` bunun soyut, işletim sisteminden bağımsız temsilidir — içerik tutmaz, dosya var olmasa bile üretilebilir, kaynak açmaz ve kapatılmaz; göreli (relative) ve mutlak (absolute) yolların ikisini de temsil eder, `resolve` ile birleştirir.
+- **Bayt akışı ve karakter akışı**: `InputStream`/`OutputStream` ham 8 bitlik baytlarla çalışır (resim, ses, ikili dosya). `Reader`/`Writer` ise bir **karakter kümesiyle** (charset, ör. UTF-8: baytları harflere eşleyen tablo) çözülmüş metinle çalışır (metin dosyası, JSON, log). İkisi ayrı katmandır; aralarında `InputStreamReader` köprü kurar.
+- **Yol (path) ve `Path`**: bir dosya/dizinin konumunu anlatan bilgi. `Path` bunun soyut, işletim sisteminden bağımsız temsilidir: içerik tutmaz, dosya var olmasa bile üretilebilir, kaynak açmaz ve kapatılmaz; göreli (relative) ve mutlak (absolute) yolların ikisini de temsil eder, `resolve` ile birleştirir.
 - **`Files`**: okuma/yazma/kopyalama/silme işlerini statik metotlarla yapan yardımcı sınıf. `Path` yolu tanımlar, `Files` işi yürütür.
 - **Dosya tanıtıcısı (file handle)**: işletim sisteminin açık her dosya için verdiği numara. Sayısı sınırlıdır; kapatılmayanlar birikirse "too many open files" hatası gelir.
 - **Kanal (channel)**: bir dosya ya da sokete (ağ bağlantısı) açılan iki yönlü veri yolu.
-- **Tampon (buffer)**: sabit kapasiteli bir bayt kabı. Üç göstergesi vardır: `capacity` (kapasite — sabittir, hiçbir metot büyütmez), `position` (imleç: sıradaki bayt), `limit` (geçerlilik sınırı).
+- **Tampon (buffer)**: sabit kapasiteli bir bayt kabı. Üç göstergesi vardır: `capacity` (kapasite; sabittir, hiçbir metot büyütmez), `position` (imleç: sıradaki bayt), `limit` (geçerlilik sınırı).
 - **İş parçacığı (thread)**: program içinde bağımsız ilerleyen yürütme hattı.
 - **Bloklama (blocking)**: bir çağrının, veri gelene kadar iş parçacığını bekletmesi; o iş parçacığı bu sırada başka hiçbir iş yapamaz. Bloklamayan (non-blocking) kipte çağrı, hazır veri yoksa hemen `0` ile döner.
 
@@ -61,22 +61,22 @@ ByteBuffer buf = ByteBuffer.allocate(1024); // position=0, limit=capacity=1024
 kanal.read(buf);        // YAZMA modu: position okunan bayt kadar ilerler
 buf.flip();             // limit = position, position = 0  → OKUMA modu
 while (buf.hasRemaining()) System.out.print((char) buf.get());
-buf.clear();            // position=0, limit=capacity — veri silinmez, üzerine yazılır
+buf.clear();            // position=0, limit=capacity; veri silinmez, üzerine yazılır
 ```
 
-`flip()` hiçbir veriyi silmez, kapasiteyi büyütmez ve bayt sırasını (byte order) değiştirmez — o iş `order(ByteOrder...)` metodunundur. Tamponu yeniden yazmaya hazırlamak için `clear()`, henüz okunmamış baytları başa taşıyıp yazmaya devam etmek için `compact()` kullanılır.
+`flip()` hiçbir veriyi silmez, kapasiteyi büyütmez ve bayt sırasını (byte order) değiştirmez; o iş `order(ByteOrder...)` metodunundur. Tamponu yeniden yazmaya hazırlamak için `clear()`, henüz okunmamış baytları başa taşıyıp yazmaya devam etmek için `compact()` kullanılır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ByteBuffer flip göstergeleri: yazma modundan okuma moduna">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">flip(): limit=position, position=0</text>
-  <text x="40" y="58" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">flip öncesi — yazma modu</text>
+  <text x="40" y="58" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">flip öncesi: yazma modu</text>
   <rect x="40" y="66" width="560" height="30" rx="5" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
   <rect x="40" y="66" width="224" height="30" rx="5" fill="#186399" opacity="0.20"/>
   <path d="M264 96 L264 110" stroke="#25804C" stroke-width="2"/>
   <text x="264" y="124" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">position=5</text>
   <path d="M600 96 L600 110" stroke="#8A2E2E" stroke-width="2"/>
   <text x="592" y="124" text-anchor="end" font-size="10.5" fill="#8A2E2E" font-family="system-ui">limit=capacity=10</text>
-  <text x="40" y="158" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">flip sonrası — okuma modu</text>
+  <text x="40" y="158" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">flip sonrası: okuma modu</text>
   <rect x="40" y="166" width="560" height="30" rx="5" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
   <rect x="40" y="166" width="224" height="30" rx="5" fill="#25804C" opacity="0.20"/>
   <path d="M40 196 L40 210" stroke="#186399" stroke-width="2"/>
@@ -88,7 +88,7 @@ buf.clear();            // position=0, limit=capacity — veri silinmez, üzerin
 
 Tamponun nerede durduğu da bir karardır. `ByteBuffer.allocate` tamponu **JVM yığınında** (heap) üretir: bellek çöp toplayıcının (GC) yönetimindedir, tahsisi ucuzdur, ama veri çekirdeğe (kernel) geçerken JVM içinde ara kopya gerekebilir. `allocateDirect` ise tamponu **yığın dışında** (off-heap, native bellek) üretir; işletim sistemi bu belleğe doğrudan erişebildiği için dosya ve soket G/Ç'sinde ara kopya adımı atlanır. Bedeli: tahsis pahalıdır ve GC ile hemen boşalmaz (temizleyici/Cleaner beklenir). Direct tampon dosya kanallarında da çalışır; ikisi de sıfırla başlar. Kural: uzun ömürlü, tekrar kullanılan ve G/Ç ağırlıklı tamponlar direct, kısa ömürlü küçükler heap olsun.
 
-Çok büyük dosyalarda iki güçlü araç var. `FileChannel.map(...)` dosyanın bir bölgesini `MappedByteBuffer` üzerinden **doğrudan sanal belleğe eşler** (memory-mapped file): erişim sıradan bellek erişimi gibidir, işletim sistemi gerekli sayfaları talep üzerine (demand paging) getirir; rastgele erişim için idealdir. `Files.readAllBytes` ise dosyayı bütünüyle yığına yükler — gigabaytlık dosyada `OutOfMemoryError` demektir. `Files.lines(path)` satırları **tembel** (lazy) bir `Stream<String>` olarak verir: dosyayı belleğe almadan, işlenen satır kadar okur; ama altta açık bir dosya tanıtıcısı vardır ve akış `AutoCloseable`'dır.
+Çok büyük dosyalarda iki güçlü araç var. `FileChannel.map(...)` dosyanın bir bölgesini `MappedByteBuffer` üzerinden **doğrudan sanal belleğe eşler** (memory-mapped file): erişim sıradan bellek erişimi gibidir, işletim sistemi gerekli sayfaları talep üzerine (demand paging) getirir; rastgele erişim için idealdir. `Files.readAllBytes` ise dosyayı bütünüyle yığına yükler; gigabaytlık dosyada bu `OutOfMemoryError` demektir. `Files.lines(path)` satırları **tembel** (lazy) bir `Stream<String>` olarak verir: dosyayı belleğe almadan, işlenen satır kadar okur; ama altta açık bir dosya tanıtıcısı vardır ve akış `AutoCloseable`'dır.
 
 ```java
 try (Stream<String> satirlar = Files.lines(path)) {
@@ -115,7 +115,7 @@ try (Stream<String> satirlar = Files.lines(path)) {
 
 Son bir ayrım: klasik bloklayan G/Ç'de `read` veri gelene kadar iş parçacığını bekletir, yani bağlantı başına bir iş parçacığı gerekir. NIO kanalları bloklamayan kipe alınabilir; hazır veri yoksa `read` hemen `0` döner ve tek bir iş parçacığı `Selector` üzerinden binlerce kanalı izleyebilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`flip()` tam olarak ne yapar?** `limit = position`, `position = 0`. Veriyi silmez (`clear()` de silmez, sadece göstergeleri sıfırlar), kapasiteyi büyütmez, endian dönüşümü yapmaz.
 - **`allocate` vs `allocateDirect`**: heap/GC + ucuz tahsis, karşısında off-heap + ara kopyasız G/Ç ama pahalı tahsis ve gecikmeli boşalma.
@@ -145,7 +145,7 @@ Açılmış bir dosyanın işletim sistemi tanıtıcısıdır (file handle); kul
 ## Doğru
 C
 ## Açıklama
-`Path`, bir dosya veya dizin yolunun **soyut, platformdan bağımsız** temsilidir — içeriği değil, konumu tanımlar. Kendisi dosyayı okumaz/yazmaz; asıl işlemleri statik `Files` yardımcı sınıfı yürütür (`Files.readAllLines`, `Files.copy`, `Files.delete` vb.). Bu ayrım eski `File`'dan önemli bir ilerlemedir: `File` hem yolu temsil eder hem de bazı işlemleri yapardı ama hata bildirimi zayıf (metotlar `boolean` döndürürdü), symlink desteği eksikti. NIO'da `Path` + `Files` ikilisi net roller, zengin işlemler ve anlamlı `IOException` alt türleri sunar.
+`Path`, bir dosya veya dizin yolunun **soyut, platformdan bağımsız** temsilidir: içeriği değil, konumu tanımlar. Kendisi dosyayı okumaz/yazmaz; asıl işlemleri statik `Files` yardımcı sınıfı yürütür (`Files.readAllLines`, `Files.copy`, `Files.delete` vb.). Bu ayrım eski `File`'dan önemli bir ilerlemedir: `File` hem yolu temsil eder hem de bazı işlemleri yapardı ama hata bildirimi zayıf (metotlar `boolean` döndürürdü), symlink desteği eksikti. NIO'da `Path` + `Files` ikilisi net roller, zengin işlemler ve anlamlı `IOException` alt türleri sunar.
 
 # nio-2 | Temel
 ## Soru
@@ -165,7 +165,7 @@ Dosyayı `Serializable` yapıp `readObject` çağırmak
 ## Doğru
 A
 ## Açıklama
-NIO, sık G/Ç senaryoları için `Files` üzerinde yüksek seviyeli kısayollar sunar: `Files.readString(path)` dosyanın tamamını tek bir `String` olarak, `Files.readAllLines(path)` ise `List<String>` olarak döndürür (küçük/orta dosyalar için idealdir). `FileChannel` + `ByteBuffer` yaklaşımı (B) doğrudur ama düşük seviyelidir; büyük veya akışsal işlemler için anlamlıdır, küçük bir dosyayı okumak için gereksiz ayrıntı ve hata yüzeyi ekler. Kural: en yalın doğru aracı seç — küçük dosya için `Files` kısayolları, çok büyük/akışsal veri için kanal veya `Files.lines`.
+NIO, sık G/Ç senaryoları için `Files` üzerinde yüksek seviyeli kısayollar sunar: `Files.readString(path)` dosyanın tamamını tek bir `String` olarak, `Files.readAllLines(path)` ise `List<String>` olarak döndürür (küçük/orta dosyalar için idealdir). `FileChannel` + `ByteBuffer` yaklaşımı (B) doğrudur ama düşük seviyelidir; büyük veya akışsal işlemler için anlamlıdır, küçük bir dosyayı okumak için gereksiz ayrıntı ve hata yüzeyi ekler. Kural: en yalın doğru aracı seç: küçük dosya için `Files` kısayolları, çok büyük/akışsal veri için kanal veya `Files.lines`.
 
 # nio-3 | Orta
 ## Soru
@@ -252,7 +252,7 @@ Akış otomatik kapandığı için `try-with-resources` gereksizdir
 ## Doğru
 A
 ## Açıklama
-`Files.lines(path)`, satırları **tembel** (lazy) bir `Stream<String>` olarak verir: dosyanın tamamını belleğe almadan, işlenen satır kadar okur — bu yüzden büyük dosyalar için idealdir (B yanlış). Ancak bu akış, altta **açık bir dosya tanıtıcısına** (file handle) bağlıdır ve `AutoCloseable`'dır. Terminal işlem bittiğinde akış otomatik kapanmaz; kapatılmazsa dosya tanıtıcısı sızar ve zamanla "too many open files" hatasına yol açabilir. Doğru kullanım akışı `try-with-resources` içine almaktır. Bu, `List.stream()` gibi bellek-içi akışlardan farklı olarak kaynağa-bağlı akışların ayırt edici kuralıdır.
+`Files.lines(path)`, satırları **tembel** (lazy) bir `Stream<String>` olarak verir: dosyanın tamamını belleğe almadan, işlenen satır kadar okur. Bu yüzden büyük dosyalar için idealdir (B yanlış). Ancak bu akış, altta **açık bir dosya tanıtıcısına** (file handle) bağlıdır ve `AutoCloseable`'dır. Terminal işlem bittiğinde akış otomatik kapanmaz; kapatılmazsa dosya tanıtıcısı sızar ve zamanla "too many open files" hatasına yol açabilir. Doğru kullanım akışı `try-with-resources` içine almaktır. Bu, `List.stream()` gibi bellek-içi akışlardan farklı olarak kaynağa-bağlı akışların ayırt edici kuralıdır.
 
 ```java
 try (Stream<String> satirlar = Files.lines(path)) {

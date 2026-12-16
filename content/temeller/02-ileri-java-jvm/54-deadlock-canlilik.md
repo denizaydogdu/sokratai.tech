@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Dar iki sokağın kavşağında iki araba burun buruna gelir; ikisi de "önce sen geç" diye bekler ve kimse geçemez — trafik durur. Başka bir sahnede ikisi de aynı anda sağa kırar, yine karşılaşır, yine sağa kırar: hareket vardır ama ilerleme yoktur. Üçüncü sahnede bir sürücü sıraya girer ama kimse yol vermediği için hiç geçemez. Bu üç durum programlarda sırasıyla deadlock, livelock ve starvation'dır. Konunun amacı, çok iş parçacıklı (thread) bir sistemin neden "çalışıyor ama ilerlemiyor" hâline düştüğünü anlamaktır. İkinci amacı da bunu nasıl önleyeceğini göstermektir.
+Dar iki sokağın kavşağında iki araba burun buruna gelir; ikisi de "önce sen geç" diye bekler ve kimse geçemez, trafik durur. Başka bir sahnede ikisi de aynı anda sağa kırar, yine karşılaşır, yine sağa kırar: hareket vardır ama ilerleme yoktur. Üçüncü sahnede bir sürücü sıraya girer ama kimse yol vermediği için hiç geçemez. Bu üç durum programlarda sırasıyla deadlock, livelock ve starvation'dır. Konunun amacı, çok iş parçacıklı (thread) bir sistemin neden "çalışıyor ama ilerlemiyor" hâline düştüğünü anlamaktır. İkinci amacı da bunu nasıl önleyeceğini göstermektir.
 
 ### Temel kavramlar
 
@@ -22,7 +22,7 @@ Dar iki sokağın kavşağında iki araba burun buruna gelir; ikisi de "önce se
 
 Deadlock'u benzerlerinden ayır: sonsuz döngü CPU yakar, deadlock CPU tüketmez; starvation'da kilit döngüsü yoktur, adaletsiz sıralama vardır; istisnayla ölen bir thread ise çökmedir, deadlock değildir.
 
-Deadlock, **Coffman'ın 4 koşulu** aynı anda sağlanınca oluşur: karşılıklı dışlama (mutual exclusion), tut-ve-bekle (hold and wait), ön alımsızlık (no preemption), döngüsel bekleme (circular wait). Herhangi BİRİNİ kırmak deadlock'u önler — en pratik yol, tüm thread'lerin kilitleri AYNI GLOBAL SIRADA almasıdır (döngüsel beklemeyi kırar).
+Deadlock, **Coffman'ın 4 koşulu** aynı anda sağlanınca oluşur: karşılıklı dışlama (mutual exclusion), tut-ve-bekle (hold and wait), ön alımsızlık (no preemption), döngüsel bekleme (circular wait). Herhangi BİRİNİ kırmak deadlock'u önler. En pratik yol, tüm thread'lerin kilitleri AYNI GLOBAL SIRADA almasıdır (döngüsel beklemeyi kırar).
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Döngüsel bekleme ve lock ordering">
@@ -48,10 +48,10 @@ Deadlock, **Coffman'ın 4 koşulu** aynı anda sağlanınca oluşur: karşılık
 Coffman koşullarını tek tek okuyalım. (1) **Karşılıklı dışlama**: kaynak bir anda tek sahiplidir. (2) **Tut-ve-bekle**: thread elindekini bırakmadan yeni kaynak bekler. (3) **Ön alımsızlık**: kaynak zorla elinden alınamaz, gönüllü bırakılmalıdır. (4) **Döngüsel bekleme**: thread'ler arasında dairesel bir bekleme zinciri vardır. Dördü AYNI ANDA gerekir; bu yüzden birini kırmak yeter.
 
 ```java
-// YANLIŞ — kilit sırası çağrıya göre değişir → döngüsel bekleme mümkün
+// YANLIŞ: kilit sırası çağrıya göre değişir → döngüsel bekleme mümkün
 void aktar(Hesap a, Hesap b) { synchronized (a) { synchronized (b) { /* ... */ } } }
 
-// DOĞRU — herkes AYNI global sırada kilitler (ör. id'ye göre)
+// DOĞRU: herkes AYNI global sırada kilitler (ör. id'ye göre)
 Hesap once  = a.id() < b.id() ? a : b;
 Hesap sonra = (once == a) ? b : a;
 synchronized (once) { synchronized (sonra) { /* ... */ } }
@@ -117,13 +117,13 @@ Starvation'da ise thread çalışabilir durumdadır ama sırası hiç gelmez. Ti
 </svg>
 ```
 
-Teşhis ve kurtarma: deadlock bir istisna DEĞİLDİR, sessizdir — `try/catch` ile yakalanmaz, derleyici kilit sırasını analiz edip uyarmaz, uygulama özel loglamadıkça kendiliğinden loglanmaz. Standart yol, çalışan JVM'den thread dump almaktır: `jstack <pid>`, `kill -3 <pid>` ya da JMX/profiler. JVM'in deadlock dedektörü dump'ta "Found one Java-level deadlock" başlığıyla döngüyü açıkça raporlar. `BLOCKED` thread'lerin "waiting to lock" / "locked" satırlarından bekleme zinciri çıkarılır; böylece kilit sıralaması hatası bulunur.
+Teşhis ve kurtarma: deadlock bir istisna DEĞİLDİR, sessizdir: `try/catch` ile yakalanmaz, derleyici kilit sırasını analiz edip uyarmaz, uygulama özel loglamadıkça kendiliğinden loglanmaz. Standart yol, çalışan JVM'den thread dump almaktır: `jstack <pid>`, `kill -3 <pid>` ya da JMX/profiler. JVM'in deadlock dedektörü dump'ta "Found one Java-level deadlock" başlığıyla döngüyü açıkça raporlar. `BLOCKED` thread'lerin "waiting to lock" / "locked" satırlarından bekleme zinciri çıkarılır; böylece kilit sıralaması hatası bulunur.
 
-Kurtarma stratejisi olarak `ReentrantLock.tryLock(timeout, unit)` kilidi belirli bir süre içinde almayı dener, alamazsa `false` döner; thread ELİNDEKİLERİ DE bırakıp bir süre bekleyip yeniden dener — bu, tut-ve-bekle koşulunu kırar. Ama kesin çözüm değildir. Geri çekilenler sürekli aynı anda yeniden denerse LIVELOCK doğar; bazıları hep geç kalırsa STARVATION doğar. Bu yüzden rastgele ya da artan bekleme (backoff) eklenir. `synchronized` zaman aşımını desteklemez; doğru ayarlı timeout ise sonsuza dek kilitli kalmaya karşı bir güvenlik supabıdır.
+Kurtarma stratejisi olarak `ReentrantLock.tryLock(timeout, unit)` kilidi belirli bir süre içinde almayı dener, alamazsa `false` döner; thread ELİNDEKİLERİ DE bırakıp bir süre bekleyip yeniden dener. Bu, tut-ve-bekle koşulunu kırar. Ama kesin çözüm değildir. Geri çekilenler sürekli aynı anda yeniden denerse LIVELOCK doğar; bazıları hep geç kalırsa STARVATION doğar. Bu yüzden rastgele ya da artan bekleme (backoff) eklenir. `synchronized` zaman aşımını desteklemez; doğru ayarlı timeout ise sonsuza dek kilitli kalmaya karşı bir güvenlik supabıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Coffman'ın 4 koşulu**: karşılıklı dışlama, tut-ve-bekle, ön alımsızlık, döngüsel bekleme — dördü AYNI ANDA. Herhangi birini kırmak yeter.
+- **Coffman'ın 4 koşulu**: karşılıklı dışlama, tut-ve-bekle, ön alımsızlık, döngüsel bekleme; dördü AYNI ANDA. Herhangi birini kırmak yeter.
 - **Hangi koşulu ne kırar**: ortak kilit sırası → döngüsel bekleme (4); `tryLock` + geri çekilme → tut-ve-bekle (2).
 - **Deadlock vs livelock**: pasif/`BLOCKED`/CPU tüketmez vs aktif/`RUNNABLE`/CPU harcar ama ilerlemez. Rolleri ters söylemek klasik hatadır.
 - **Starvation**: adaletsizlikten doğar (öncelik, adil olmayan kilit); çaresi adil kilit/FIFO, bedeli iş hacmidir (throughput).
@@ -152,13 +152,13 @@ Bir thread'in yakalanmayan bir istisnayla sonlanıp görevini yarım bırakması
 ## Doğru
 B
 ## Açıklama
-Deadlock, iki+ thread'in birbirinin elindeki kaynağı (genelde kilidi) beklemesiyle oluşan karşılıklı ve KALICI bir tıkanmadır: Thread 1 A kilidini tutup B'yi bekler, Thread 2 B'yi tutup A'yı bekler — ikisi de asla ilerleyemez. Thread'ler CPU tüketmeden BLOCKED durumda sonsuza dek asılı kalır. Bu, sonsuz döngüden (A — CPU yakar), starvation'dan (C — kaynağa hiç sıra gelmemesi) ve çökmeden (D — istisnayla ölüm) farklıdır. Deadlock'ta kimse ölmez, kimse ilerlemez.
+Deadlock, iki+ thread'in birbirinin elindeki kaynağı (genelde kilidi) beklemesiyle oluşan karşılıklı ve KALICI bir tıkanmadır: Thread 1 A kilidini tutup B'yi bekler, Thread 2 B'yi tutup A'yı bekler; ikisi de asla ilerleyemez. Thread'ler CPU tüketmeden BLOCKED durumda sonsuza dek asılı kalır. Bu, sonsuz döngüden (A: CPU yakar), starvation'dan (C: kaynağa hiç sıra gelmemesi) ve çökmeden (D: istisnayla ölüm) farklıdır. Deadlock'ta kimse ölmez, kimse ilerlemez.
 
 # dl-2 | Orta
 ## Soru
 Deadlock'un oluşması için gereken dört koşul (Coffman koşulları) hangileridir?
 ## A
-Karşılıklı dışlama, tut-ve-bekle, ön alımsızlık ve döngüsel bekleme — dördü AYNI ANDA
+Karşılıklı dışlama, tut-ve-bekle, ön alımsızlık ve döngüsel bekleme; dördü AYNI ANDA
 🤖 Doğru: klasik dört Coffman koşulu.
 ## B
 İkiden fazla thread'in aynı kilidi kullanması; thread sayısı arttıkça deadlock kaçınılmaz olur
@@ -172,7 +172,7 @@ Uzun bir GC (çöp toplama) duraklamasının kilit tutan bir thread'i durdurmas�
 ## Doğru
 A
 ## Açıklama
-Deadlock ancak DÖRT koşul aynı anda sağlanınca oluşur (Coffman, 1971): (1) Karşılıklı dışlama — kaynak bir anda tek thread'e ait olabilir; (2) Tut-ve-bekle — thread elindeki kaynağı bırakmadan yeni kaynak bekler; (3) Ön alımsızlık — kaynak zorla elinden alınamaz, gönüllü bırakılmalıdır; (4) Döngüsel bekleme — thread'ler arasında dairesel bir bekleme zinciri vardır. Önemli sonuç: bu koşullardan HERHANGİ BİRİNİ kırmak deadlock'u önler — en pratiği döngüsel beklemeyi kilit sıralamasıyla kırmaktır. Thread sayısı (B), CPU/bellek (C) veya GC (D) bu koşulların yerine geçmez.
+Deadlock ancak DÖRT koşul aynı anda sağlanınca oluşur (Coffman, 1971): (1) Karşılıklı dışlama: kaynak bir anda tek thread'e ait olabilir; (2) Tut-ve-bekle: thread elindeki kaynağı bırakmadan yeni kaynak bekler; (3) Ön alımsızlık: kaynak zorla elinden alınamaz, gönüllü bırakılmalıdır; (4) Döngüsel bekleme: thread'ler arasında dairesel bir bekleme zinciri vardır. Önemli sonuç: bu koşullardan HERHANGİ BİRİNİ kırmak deadlock'u önler; en pratiği döngüsel beklemeyi kilit sıralamasıyla kırmaktır. Thread sayısı (B), CPU/bellek (C) veya GC (D) bu koşulların yerine geçmez.
 
 # dl-3 | Orta
 ## Soru
@@ -212,7 +212,7 @@ Ek işlem gerekmez; JVM deadlock'u algıladığı anda uygulama loguna otomatik 
 ## Doğru
 C
 ## Açıklama
-Deadlock bir istisna DEĞİLDİR — thread'ler sessizce BLOCKED durumda asılı kalır; bu yüzden `try-catch` (A) veya derleyici uyarısı (B) işe yaramaz, otomatik da loglanmaz (D). Standart teşhis: çalışan JVM'den thread dump almak — `jstack <pid>`, `kill -3 <pid>` ya da JMX/profiler. JVM'in deadlock dedektörü dump'ta "Found one Java-level deadlock" başlığıyla döngüyü açıkça raporlar: hangi thread hangi kilidi TUTUYOR ve hangisini BEKLİYOR. BLOCKED thread'lerin "waiting to lock" / "locked" satırlarından bekleme zinciri çıkarılır ve kilit sıralaması hatası tespit edilir.
+Deadlock bir istisna DEĞİLDİR: thread'ler sessizce BLOCKED durumda asılı kalır; bu yüzden `try-catch` (A) veya derleyici uyarısı (B) işe yaramaz, otomatik da loglanmaz (D). Standart teşhis, çalışan JVM'den thread dump almaktır (`jstack <pid>`, `kill -3 <pid>` ya da JMX/profiler). JVM'in deadlock dedektörü dump'ta "Found one Java-level deadlock" başlığıyla döngüyü açıkça raporlar: hangi thread hangi kilidi TUTUYOR ve hangisini BEKLİYOR. BLOCKED thread'lerin "waiting to lock" / "locked" satırlarından bekleme zinciri çıkarılır ve kilit sıralaması hatası tespit edilir.
 
 # dl-5 | İleri
 ## Soru
@@ -232,7 +232,7 @@ Livelock, JVM'in kilitlenmeyi algılayıp ilgili thread'leri zorla sonlandırmas
 ## Doğru
 B
 ## Açıklama
-Deadlock'ta thread'ler PASİFTİR: BLOCKED durumda, CPU tüketmeden birbirini bekler. Livelock'ta ise thread'ler AKTİFTİR ve CPU harcar (C yanlış) — ama sürekli birbirlerine tepki vererek durumlarını değiştirdikleri için hiçbir gerçek İŞ ilerlemez. Klasik örnek: dar bir koridorda karşılaşan iki kişinin ikisinin de aynı yöne kaçıp durması gibi, çakışmadan kaçınmak için ikisi de kilidi bırakıp yeniden denerken hep aynı çakışmayı üretmesidir. Livelock genelde "nazik" geri-çekilme (backoff) mantığının senkronize olmasından doğar; rastgele bekleme (randomized backoff) sık kullanılan çözümdür. Çökme (D) veya bloklanma (A) livelock değildir.
+Deadlock'ta thread'ler PASİFTİR: BLOCKED durumda, CPU tüketmeden birbirini bekler. Livelock'ta ise thread'ler AKTİFTİR ve CPU harcar (C yanlış) ama sürekli birbirlerine tepki vererek durumlarını değiştirdikleri için hiçbir gerçek İŞ ilerlemez. Klasik örnek: dar bir koridorda karşılaşan iki kişinin ikisinin de aynı yöne kaçıp durması gibi, çakışmadan kaçınmak için ikisi de kilidi bırakıp yeniden denerken hep aynı çakışmayı üretmesidir. Livelock genelde "nazik" geri-çekilme (backoff) mantığının senkronize olmasından doğar; rastgele bekleme (randomized backoff) sık kullanılan çözümdür. Çökme (D) veya bloklanma (A) livelock değildir.
 
 # dl-6 | Uzman
 ## Soru
@@ -252,4 +252,4 @@ Zaman aşımı her koşulda gecikme ekleyip verimi düşürdüğü için pratikt
 ## Doğru
 A
 ## Açıklama
-`ReentrantLock.tryLock(timeout, unit)`, kilidi belirli bir süre içinde almayı dener; alamazsa `false` döner. Strateji: bir thread ihtiyaç duyduğu kilitleri süreli almaya çalışır, biri alınamazsa ELİNDEKİLERİ DE bırakıp bir süre bekleyip yeniden dener. Böylece "tut-ve-bekle" koşulu kırılır — thread sonsuza dek beklemez, deadlock'tan kurtulur. Ancak bu kesin bir çözüm değildir (C yanlış): geri çekilen thread'ler sürekli aynı anda yeniden denerse LIVELOCK, bazı thread'ler hep geç kalırsa STARVATION oluşabilir; bu yüzden rastgele/artan bekleme (backoff) eklenir. `synchronized` bu yeteneği sunmaz (B); timeout doğru ayarlanınca faydasız değil, kilitli kalmaya karşı bir güvenlik supabıdır (D).
+`ReentrantLock.tryLock(timeout, unit)`, kilidi belirli bir süre içinde almayı dener; alamazsa `false` döner. Strateji: bir thread ihtiyaç duyduğu kilitleri süreli almaya çalışır, biri alınamazsa ELİNDEKİLERİ DE bırakıp bir süre bekleyip yeniden dener. Böylece "tut-ve-bekle" koşulu kırılır: thread sonsuza dek beklemez, deadlock'tan kurtulur. Ancak bu kesin bir çözüm değildir (C yanlış): geri çekilen thread'ler sürekli aynı anda yeniden denerse LIVELOCK, bazı thread'ler hep geç kalırsa STARVATION oluşabilir; bu yüzden rastgele/artan bekleme (backoff) eklenir. `synchronized` bu yeteneği sunmaz (B); timeout doğru ayarlanınca faydasız değil, kilitli kalmaya karşı bir güvenlik supabıdır (D).

@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir trafik lambası düşün: yeşil, sarı, kırmızı. Dördüncü bir renk yoktur ve olmayacağını herkes bilir. Bu "kapalı liste" bilgisi çok değerlidir: lambayı yorumlayan biri üç ihtimali de ele aldıysa işini **eksiksiz** bitirmiştir. Java'da klasik kalıtımda böyle bir güvence yoktur — bir arayüzü dünyanın herhangi bir yerindeki herhangi bir sınıf implement edebilir, dolayısıyla "kaç ihtimal var?" sorusunun cevabı hiçbir zaman kesin değildir. `sealed`, "bu tip yalnız şu türlerden biri olabilir" demeni ve **derleyicinin bunu bilmesini** sağlar.
+Bir trafik lambası düşün: yeşil, sarı, kırmızı. Dördüncü bir renk yoktur ve olmayacağını herkes bilir. Bu "kapalı liste" bilgisi çok değerlidir: lambayı yorumlayan biri üç ihtimali de ele aldıysa işini **eksiksiz** bitirmiştir. Java'da klasik kalıtımda böyle bir güvence yoktur: bir arayüzü dünyanın herhangi bir yerindeki herhangi bir sınıf implement edebilir, dolayısıyla "kaç ihtimal var?" sorusunun cevabı hiçbir zaman kesin değildir. `sealed`, "bu tip yalnız şu türlerden biri olabilir" demeni ve **derleyicinin bunu bilmesini** sağlar.
 
 ### Temel kavramlar
 
@@ -19,7 +19,7 @@ Bir trafik lambası düşün: yeşil, sarı, kırmızı. Dördüncü bir renk yo
 - **Kapalı hiyerarşi (closed hierarchy):** izin verilen alt türler önceden sayılmıştır, listeye dışarıdan ekleme yapılamaz. `sealed`'in verdiği şey budur.
 - **`permits`:** izin verilen **doğrudan alt türleri** tek tek sayan yan tümce. Paketle ya da "kim çağırabilir" iznine ilgisi yoktur; yalnız **kimin genişletebileceğini** belirler.
 - **Eksiksizlik / exhaustiveness:** bir `switch`'in olası tüm halleri kapsadığının **derleme zamanında ispatlanması**.
-- **Toplam tip (sum type / ADT — algebraic data type):** fonksiyonel dillerden gelen kavram: "bir değer sonlu, kapalı bir alternatif kümesinden **tam olarak biridir**." Örneğin bir `Sonuc` ya `Basari(deger)`'dir ya `Hata(mesaj)`; üçüncü ihtimal yoktur.
+- **Toplam tip (sum type / ADT, algebraic data type):** fonksiyonel dillerden gelen bir kavram. Anlamı şu: "Bir değer sonlu, kapalı bir alternatif kümesinden **tam olarak biridir**." Örneğin bir `Sonuc` ya `Basari(deger)`'dir ya `Hata(mesaj)`; üçüncü ihtimal yoktur.
 
 `sealed` Java 17'de kalıcılaştı. `final` ile karıştırma: **`final` hiçbir** alt türe izin vermez; **`sealed` seçili** bir kümeye izin verir.
 
@@ -53,9 +53,9 @@ Derleyici `permits` listesini bir sözleşme gibi uygular. Listede olmayan bir s
 
 Bu bilginin ayakta kalması için izin verilen **her alt tür**, kendi dalının ne kadar açık olduğunu beyan etmek zorundadır; üç seçenekten biri şarttır:
 
-1. **`final`** — kendi altına hiç türetmeye izin vermez, dal burada kapanır.
-2. **`sealed`** — kendi altını da sınırlı bir `permits` listesine kilitler, kapalılık sürer.
-3. **`non-sealed`** — "buradan itibaren hiyerarşi yeniden AÇIK" der; bilinçli bir çıkış kapısıdır.
+1. **`final`**: kendi altına hiç türetmeye izin vermez, dal burada kapanır.
+2. **`sealed`**: kendi altını da sınırlı bir `permits` listesine kilitler, kapalılık sürer.
+3. **`non-sealed`**: "buradan itibaren hiyerarşi yeniden AÇIK" der; bilinçli bir çıkış kapısıdır.
 
 Bu zorunluluk olmasaydı bir alt türün altından habersizce yeni türler türeyebilir ve eksiksizlik ispatı çökerdi. Erişim değiştiricileri (`public`, `protected`) ve `abstract` bu kuralla ilgisizdir; izin verilen alt türlerin soyut olma zorunluluğu yoktur.
 
@@ -80,9 +80,9 @@ Bu zorunluluk olmasaydı bir alt türün altından habersizce yeni türler türe
 </svg>
 ```
 
-İzinli alt türlerin **nerede durabileceği** de kısıtlıdır: sealed tip isimlendirilmiş bir modüldeyse (named module) alt türler **aynı modülde**, isimsiz modüldeyse (unnamed module — klasik classpath) **aynı pakette** bulunmalıdır. Amaç basittir: derleyici tüm alt türleri görebilmelidir. Alt türlerin hepsi sealed tiple **aynı kaynak dosyadaysa** `permits` yan tümcesini yazmak bile gerekmez; derleyici listeyi kendisi çıkarır.
+İzinli alt türlerin **nerede durabileceği** de kısıtlıdır: sealed tip isimlendirilmiş bir modüldeyse (named module) alt türler **aynı modülde**, isimsiz modüldeyse (unnamed module, yani klasik classpath) **aynı pakette** bulunmalıdır. Amaç basittir: derleyici tüm alt türleri görebilmelidir. Alt türlerin hepsi sealed tiple **aynı kaynak dosyadaysa** `permits` yan tümcesini yazmak bile gerekmez; derleyici listeyi kendisi çıkarır.
 
-Kapalılığın en somut karşılığı `switch`'te ortaya çıkar. Bir `switch` sealed tipin tüm izinli alt türlerini kapsıyorsa **exhaustive** sayılır ve `default` dalına **gerek kalmaz** — derleyici zaten başka ihtimal olmadığını ispatlamıştır. Asıl kazanç ise ileride görülür: `permits` listesine yeni bir tür eklenip `switch` güncellenmezse **derleme hatası** alırsın. Yani "yeni bir hal eklendi ama işlenmedi" hatası, üretime çıkmadan derleme anında yakalanır. `default` yazmak bu güvenlik ağını ortadan kaldırır, çünkü unutulan hal sessizce `default`'a düşer.
+Kapalılığın en somut karşılığı `switch`'te ortaya çıkar. Bir `switch` sealed tipin tüm izinli alt türlerini kapsıyorsa **exhaustive** sayılır ve `default` dalına **gerek kalmaz**, çünkü derleyici zaten başka ihtimal olmadığını ispatlamıştır. Asıl kazanç ise ileride görülür: `permits` listesine yeni bir tür eklenip `switch` güncellenmezse **derleme hatası** alırsın. Yani "yeni bir hal eklendi ama işlenmedi" hatası, üretime çıkmadan derleme anında yakalanır. `default` yazmak bu güvenlik ağını ortadan kaldırır, çünkü unutulan hal sessizce `default`'a düşer.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="permits listesine yeni tür eklenince switch derleme hatası verir">
@@ -103,25 +103,25 @@ Kapalılığın en somut karşılığı `switch`'te ortaya çıkar. Bir `switch`
 </svg>
 ```
 
-Not: ok (`->`) sözdizimli `switch`'te yalnız eşleşen dalın çalışması ve `break` gerekmemesi **sealed'e özgü değildir**; bu, ok sözdizimli her `switch`'in davranışıdır. Sealed'in kattığı şey performans da değildir — kattığı şey derleme zamanı ispatıdır.
+Not: ok (`->`) sözdizimli `switch`'te yalnız eşleşen dalın çalışması ve `break` gerekmemesi **sealed'e özgü değildir**; bu, ok sözdizimli her `switch`'in davranışıdır. Sealed'in kattığı şey performans da değildir; kattığı şey derleme zamanı ispatıdır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"`sealed` tam olarak neyi kısıtlar?"** — Kimin genişletebileceğini/implement edebileceğini. Paket erişimini, metot override'ını ya da alan değişmezliğini değil; bunlar sırasıyla erişim değiştiricileri, `final` metot ve `final` alanların işidir.
+**"`sealed` tam olarak neyi kısıtlar?"** Kimin genişletebileceğini/implement edebileceğini. Paket erişimini, metot override'ını ya da alan değişmezliğini değil; bunlar sırasıyla erişim değiştiricileri, `final` metot ve `final` alanların işidir.
 
-**"`permits` ne demektir?"** — "Bu tipi yalnız şu türler implement/extend edebilir." Alt türlerin `abstract` olması gerekmez; `final`, `sealed` ya da `non-sealed` olmaları gerekir.
+**"`permits` ne demektir?"** "Bu tipi yalnız şu türler implement/extend edebilir." Alt türlerin `abstract` olması gerekmez; `final`, `sealed` ya da `non-sealed` olmaları gerekir.
 
-**"Alt tür kuralları nelerdir?"** — Üçünden biri zorunlu: `final` / `sealed` / `non-sealed`. Ayrıca aynı modül (named module) ya da aynı paket (classpath) kuralı; aynı dosyadaysa `permits` isteğe bağlı.
+**"Alt tür kuralları nelerdir?"** Üçünden biri zorunlu: `final` / `sealed` / `non-sealed`. Ayrıca aynı modül (named module) ya da aynı paket (classpath) kuralı; aynı dosyadaysa `permits` isteğe bağlı.
 
-**"Ne kazandırır?"** — Exhaustiveness: `default` gerekmez, eksik hal derleme hatasıdır. Bu, ADT modellemesinin kalbidir.
+**"Ne kazandırır?"** Exhaustiveness: `default` gerekmez, eksik hal derleme hatasıdır. Bu, ADT modellemesinin kalbidir.
 
-**"Hangi fonksiyonel kavramın Java karşılığıdır?"** — Toplam tip (sum type / ADT). Yüksek dereceli fonksiyonlar (lambda), tembel değerlendirme (`Supplier`/stream) ve kuyruk özyinelemesi başka kavramlardır; sealed ile ilgileri yoktur.
+**"Hangi fonksiyonel kavramın Java karşılığıdır?"** Toplam tip (sum type / ADT). Yüksek dereceli fonksiyonlar (lambda), tembel değerlendirme (`Supplier`/stream) ve kuyruk özyinelemesi başka kavramlardır; sealed ile ilgileri yoktur.
 
-**"`sealed` + `record` + pattern matching birlikte ne verir?"** — `sealed` olası tür kümesini kapatır, `record` her alternatifi değişmez ve yıkımlanabilir (deconstructable) yapar, `switch` pattern matching her alternatifi bileşenlerine ayırarak işler. Sonuç: `default`'suz, tip güvenli, **derleyici-denetimli davranış dağıtımı (dispatch)** — `instanceof` zincirlerine ve visitor desenine modern alternatif. Bu üçlü serileştirmeyi (serialization) otomatikleştirmez, hiyerarşiyi genişletilebilir yapmaz (tam tersini yapar) ve çöp toplayıcı (GC) davranışını değiştirmez.
+**"`sealed` + `record` + pattern matching birlikte ne verir?"** `sealed` olası tür kümesini kapatır, `record` her alternatifi değişmez ve yıkımlanabilir (deconstructable) yapar, `switch` pattern matching her alternatifi bileşenlerine ayırarak işler. Sonuç: `default`'suz, tip güvenli, **derleyici-denetimli davranış dağıtımı (dispatch)**. Bu, `instanceof` zincirlerine ve visitor desenine modern bir alternatiftir. Bu üçlü serileştirmeyi (serialization) otomatikleştirmez, hiyerarşiyi genişletilebilir yapmaz (tam tersini yapar) ve çöp toplayıcı (GC) davranışını değiştirmez.
 
 ### Tek cümlede
 
-`sealed`, bir tipin alt tür kümesini `permits` ile kapatarak — her alt türün `final`/`sealed`/`non-sealed` olması ve aynı modül/pakette bulunması şartıyla — derleyicinin `switch`'in eksiksizliğini ispatlamasını sağlar; yani Java'ya toplam tipi (sum type) kazandırır.
+`sealed`, bir tipin alt tür kümesini `permits` ile kapatarak (her alt türün `final`/`sealed`/`non-sealed` olması ve aynı modül/pakette bulunması şartıyla) derleyicinin `switch`'in eksiksizliğini ispatlamasını sağlar; yani Java'ya toplam tipi (sum type) kazandırır.
 
 # seal-1 | Orta
 ## Soru
@@ -181,7 +181,7 @@ Yalnız `final`; başka seçenek yoktur
 ## Doğru
 A
 ## Açıklama
-Sealed hiyerarşinin kapalılığı, alt türlerin de "ne kadar açık olduklarını" beyan etmesiyle korunur. İzin verilen her alt tür üç seçenekten birini almak zorundadır: (1) **`final`** — kendi altına hiç türetmeye izin vermez; (2) **`sealed`** — kendi altını da sınırlı bir `permits` listesine kilitler; (3) **`non-sealed`** — "buradan itibaren hiyerarşi yeniden AÇIK" der ve herkesin genişletmesine izin verir. Bu zorunluluk, derleyicinin tüm olası alt türleri bilmesini garanti eder; aksi halde exhaustiveness ispatlanamazdı. Erişim değiştiricileri (C) ve `abstract` (D) bu kuralla ilgisizdir. `non-sealed` seçeneği, kapalılıktan bilinçli çıkış kapısıdır.
+Sealed hiyerarşinin kapalılığı, alt türlerin de "ne kadar açık olduklarını" beyan etmesiyle korunur. İzin verilen her alt tür üç seçenekten birini almak zorundadır: (1) **`final`**: kendi altına hiç türetmeye izin vermez; (2) **`sealed`**: kendi altını da sınırlı bir `permits` listesine kilitler; (3) **`non-sealed`**: "buradan itibaren hiyerarşi yeniden AÇIK" der ve herkesin genişletmesine izin verir. Bu zorunluluk, derleyicinin tüm olası alt türleri bilmesini garanti eder; aksi halde exhaustiveness ispatlanamazdı. Erişim değiştiricileri (C) ve `abstract` (D) bu kuralla ilgisizdir. `non-sealed` seçeneği, kapalılıktan bilinçli çıkış kapısıdır.
 
 # seal-4 | İleri
 ## Soru
@@ -201,7 +201,7 @@ Alt türler otomatik olarak `Comparable` implement eder
 ## Doğru
 B
 ## Açıklama
-Sealed tipin en güçlü faydası **exhaustiveness (eksiksizlik) denetimidir**. Hiyerarşi kapalı olduğu için derleyici tüm olası alt türleri bilir; `switch` bu türlerin HEPSİNİ kapsıyorsa `default` dalı GEREKMEZ (B doğru). Dahası, ileride `permits` listesine yeni bir tür eklersen ve `switch`'i güncellemezsen **derleme hatası** alırsın — bu, "yeni bir hal eklendi ama işlenmedi" hatasını derleme zamanında yakalar. Bu, `default` ile sessizce yutulan hatalara karşı büyük bir güvenlik ağıdır. Performans (A) veya "yalnız eşleşen dal çalışır" davranışı (C — bu, ok sözdizimli her switch'te vardır) sealed'e özgü değildir; `Comparable` (D) tamamen alakasızdır. "sealed + exhaustive switch" kombinasyonu, ADT modellemesinin kalbidir.
+Sealed tipin en güçlü faydası **exhaustiveness (eksiksizlik) denetimidir**. Hiyerarşi kapalı olduğu için derleyici tüm olası alt türleri bilir; `switch` bu türlerin HEPSİNİ kapsıyorsa `default` dalı GEREKMEZ (B doğru). Dahası, ileride `permits` listesine yeni bir tür eklersen ve `switch`'i güncellemezsen **derleme hatası** alırsın. Böylece "yeni bir hal eklendi ama işlenmedi" hatası derleme zamanında yakalanır. Bu, `default` ile sessizce yutulan hatalara karşı büyük bir güvenlik ağıdır. Performans (A) veya "yalnız eşleşen dal çalışır" davranışı (C; bu, ok sözdizimli her switch'te vardır) sealed'e özgü değildir; `Comparable` (D) tamamen alakasızdır. "sealed + exhaustive switch" kombinasyonu, ADT modellemesinin kalbidir.
 
 # seal-5 | İleri
 ## Soru
@@ -221,7 +221,7 @@ Toplam tipi (sum type / ADT): "bir değer sonlu, kapalı bir olasılık kümesin
 ## Doğru
 D
 ## Açıklama
-Sealed tipler, fonksiyonel dillerdeki **toplam tip (sum type)** veya **cebirsel veri tipini (ADT)** Java'ya taşır. Bir sum type, "bir değer şu kapalı alternatiflerden TAM OLARAK biridir" der: örneğin bir `Sonuc`, ya `Basari(deger)` ya da `Hata(mesaj)`'dır — üçüncü ihtimal yoktur. sealed + record kombinasyonu bunu doğrudan ifade eder: `sealed interface Sonuc permits Basari, Hata`. Kapalılık, `switch` ile her alternatifi eksiksiz işlemeyi (exhaustive matching) mümkün kılar. Yüksek dereceli fonksiyonlar (A), tembellik (B) ve kuyruk özyineleme (C) farklı fonksiyonel kavramlardır ve sealed ile modellenmezler. "Kapalı alternatif kümesi = sum type" eşleştirmesi, sealed'in var oluş amacını özetler.
+Sealed tipler, fonksiyonel dillerdeki **toplam tip (sum type)** veya **cebirsel veri tipini (ADT)** Java'ya taşır. Bir sum type, "bir değer şu kapalı alternatiflerden TAM OLARAK biridir" der: örneğin bir `Sonuc`, ya `Basari(deger)` ya da `Hata(mesaj)`'dır; üçüncü ihtimal yoktur. sealed + record kombinasyonu bunu doğrudan ifade eder: `sealed interface Sonuc permits Basari, Hata`. Kapalılık, `switch` ile her alternatifi eksiksiz işlemeyi (exhaustive matching) mümkün kılar. Yüksek dereceli fonksiyonlar (A), tembellik (B) ve kuyruk özyineleme (C) farklı fonksiyonel kavramlardır ve sealed ile modellenmezler. "Kapalı alternatif kümesi = sum type" eşleştirmesi, sealed'in var oluş amacını özetler.
 
 # seal-6 | Uzman
 ## Soru
@@ -241,4 +241,4 @@ Kapalı hiyerarşideki nesnelerin çöp toplayıcı (garbage collector) tarafın
 ## Doğru
 C
 ## Açıklama
-Bu üçlü, nesne yönelimli `instanceof` zincirlerine ve `visitor` desenine güçlü bir alternatiftir. **sealed** olası tür kümesini kapatır; **record** her alternatifi değişmez ve yıkımlanabilir (deconstructable) yapar; **switch pattern matching** ise `case Basari(var d) -> ...`, `case Hata(var m) -> ...` ile her alternatifi bileşenlerine ayırarak işler. Kapalılık sayesinde derleyici `switch`'in **exhaustive** olduğunu ispatlar — yeni bir alt tür eklenip switch güncellenmezse derleme kırılır. Sonuç: `default` dalı olmadan, tip güvenli, derleyici-denetimli bir davranış **dağıtımı (dispatch)** elde edilir (C doğru). Otomatik serileştirme (A), sınırsız genişletilebilirlik (B — sealed tam tersini yapar) ve GC davranışı (D) bu avantajla ilgisizdir. Bu desen, modern Java'da veri odaklı programlamanın (data-oriented programming) temel taşıdır.
+Bu üçlü, nesne yönelimli `instanceof` zincirlerine ve `visitor` desenine güçlü bir alternatiftir. **sealed** olası tür kümesini kapatır; **record** her alternatifi değişmez ve yıkımlanabilir (deconstructable) yapar; **switch pattern matching** ise `case Basari(var d) -> ...`, `case Hata(var m) -> ...` ile her alternatifi bileşenlerine ayırarak işler. Kapalılık sayesinde derleyici `switch`'in **exhaustive** olduğunu ispatlar: yeni bir alt tür eklenip switch güncellenmezse derleme kırılır. Sonuç: `default` dalı olmadan, tip güvenli, derleyici-denetimli bir davranış **dağıtımı (dispatch)** elde edilir (C doğru). Otomatik serileştirme (A), sınırsız genişletilebilirlik (B; sealed tam tersini yapar) ve GC davranışı (D) bu avantajla ilgisizdir. Bu desen, modern Java'da veri odaklı programlamanın (data-oriented programming) temel taşıdır.

@@ -15,7 +15,7 @@ etiketler: 8
 ### Temel kavramlar
 
 - **Bayt kodu (bytecode)**: `javac`'ın ürettiği ara dil; makine kodu değildir.
-- **Yorumlama (interpretation)**: bayt kodunu adım adım yürütmek — hemen başlar, yavaştır.
+- **Yorumlama (interpretation)**: bayt kodunu adım adım yürütmek: hemen başlar, yavaştır.
 - **Derleme (compilation)**: kodu işlemcinin doğrudan çalıştıracağı yerel (native) komutlara çevirmek.
 - **JIT (Just-In-Time)**: bu çeviriyi program ÇALIŞIRKEN yapmak. Esnektir, çalışma-zamanı profiline uyarlanır, ama **ısınma (warm-up)** gerektirir.
 - **AOT (Ahead-Of-Time)**: çeviriyi ÖNCEDEN, build (derleme) zamanında yapmak. Isınma yoktur, ama çalışma-zamanı profiline uyarlanamaz.
@@ -26,15 +26,15 @@ etiketler: 8
 
 ### Nasıl çalışır?
 
-**GraalVM Native Image**, uygulamayı tüm bağımlılıkları ve gerekli çalışma-zamanı parçalarıyla birlikte build zamanında TEK bir yerel çalıştırılabilir ikiliye derler. Çalışırken JIT derleyici yoktur, ısınma yoktur — ikili doğrudan başlar. Bu, kaynağı yorumlamak ya da yalnızca bir sözdizimi denetimi yapmak değildir; gerçekten çalıştırılabilir kod üretilir.
+**GraalVM Native Image**, uygulamayı tüm bağımlılıkları ve gerekli çalışma-zamanı parçalarıyla birlikte build zamanında TEK bir yerel çalıştırılabilir ikiliye derler. Çalışırken JIT derleyici yoktur, ısınma yoktur; ikili doğrudan başlar. Bu, kaynağı yorumlamak ya da yalnızca bir sözdizimi denetimi yapmak değildir; gerçekten çalıştırılabilir kod üretilir.
 
 **İki bayrak kazanım:** **milisaniye düzeyinde başlangıç** ve **düşük bellek ayak izi**. Çünkü JIT altyapısı, profil verisi ve fazladan meta veri taşınmaz. Sunucusuz (serverless) işlevler, CLI araçları ve hızlı ölçeklenen konteynerler için idealdir.
 
 Ama bedeli vardır: **kapalı-dünya varsayımı (closed-world assumption)**. Derleyici, ikiliye neyin gireceğine build zamanında karar verir; statik erişilebilirlik analiziyle ulaşılan her şey dahil edilir, ulaşılamayan atılır. Java'nın dinamik özellikleri bunu zorlaştırır:
 
-- **Yansıma (reflection), dinamik vekil nesne (dynamic proxy), JNI, kaynak (resource) yükleme**: build zamanında statik olarak görünmez, dolayısıyla varsayılan olarak DIŞLANIR. Çözüm, hangi sınıf/metodun yansımayla kullanılacağını **erişilebilirlik meta verisi (reachability metadata)** ile önceden bildirmektir — yapılandırma dosyalarıyla ya da uygulamayı JVM'de çalıştırıp erişimleri kaydeden **izleme aracıyla (tracing agent)**.
-- **Build-zamanı ilklendirme (build-time initialization)**: bazı sınıflar başlangıç yerine derleme anında ilklendirilebilir; bu, çalışma-zamanı işini image'e taşıyıp başlangıcı daha da hızlandırır. Ama dikkatli kullanılmalıdır — build anındaki DURUM (o an okunmuş bir zaman damgası, ortam değeri, açılmış bir kaynak) image'e **donar** ve her çalıştırmada aynı kalır.
-- **Build maliyeti**: native image üretimi tüm kapalı-dünya analizini yaptığı için normal `javac` derlemesinin yanında çok pahalıdır — tipik olarak dakikalar süren ve gigabaytlarca RAM isteyen bir adım. Ayrıca her hedef işletim sistemi/mimari için ayrı build gerekir ve CI süreleri uzar. Bu yüzden pratikte JVM üzerinde geliştirilip test edilir, native image yalnız yayın (release) hattında üretilir.
+- **Yansıma (reflection), dinamik vekil nesne (dynamic proxy), JNI, kaynak (resource) yükleme**: build zamanında statik olarak görünmez, dolayısıyla varsayılan olarak DIŞLANIR. Çözüm, hangi sınıf/metodun yansımayla kullanılacağını **erişilebilirlik meta verisi (reachability metadata)** ile önceden bildirmektir: yapılandırma dosyalarıyla ya da uygulamayı JVM'de çalıştırıp erişimleri kaydeden **izleme aracıyla (tracing agent)**.
+- **Build-zamanı ilklendirme (build-time initialization)**: bazı sınıflar başlangıç yerine derleme anında ilklendirilebilir; bu, çalışma-zamanı işini image'e taşıyıp başlangıcı daha da hızlandırır. Ama dikkatli kullanılmalıdır: build anındaki DURUM (o an okunmuş bir zaman damgası, ortam değeri, açılmış bir kaynak) image'e **donar** ve her çalıştırmada aynı kalır.
+- **Build maliyeti**: native image üretimi tüm kapalı-dünya analizini yaptığı için normal `javac` derlemesinin yanında çok pahalıdır: tipik olarak dakikalar süren ve gigabaytlarca RAM isteyen bir adım. Ayrıca her hedef işletim sistemi/mimari için ayrı build gerekir ve CI süreleri uzar. Bu yüzden pratikte JVM üzerinde geliştirilip test edilir, native image yalnız yayın (release) hattında üretilir.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AOT native image vs JIT: takas">
@@ -85,11 +85,11 @@ Ama bedeli vardır: **kapalı-dünya varsayımı (closed-world assumption)**. De
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 **Kapalı-dünya ne DEĞİLDİR?** Uygulamanın ağa/dış dünyaya erişiminin kapatılması değildir; tek iş parçacığında çalışma zorunluluğu değildir (native image çok iş parçacıklıdır); kaynak kodun kapalı olması ya da lisans/dağıtım biçimi hiç değildir. Tamamen teknik bir **statik analiz** kısıtıdır: derleyici tüm erişilebilir kodu build zamanında görebilmelidir.
 
-**Reflection sorunu ve çözümü.** Yansımayla erişilen sınıf/metot/alanlar bildirilmezse ikiliye girmez ve çalışma zamanında `ClassNotFoundException`/`NoSuchMethodException` gibi hatalar alınır — kod JVM'de sorunsuz çalışıyor olsa bile. Bu bir DERLEME hatası değildir ve çözüm reflection'ı silmek değildir; çözüm **metadata bildirmektir**. Reflection ne otomatik-sınırsız çalışır ne de ikiliyi kendiliğinden iki katına çıkarır; mesele **görünürlüktür**. Modern çerçeveler (Spring Boot, Quarkus, Micronaut) bu metadata'yı büyük ölçüde otomatik üretir.
+**Reflection sorunu ve çözümü.** Yansımayla erişilen sınıf/metot/alanlar bildirilmezse ikiliye girmez ve çalışma zamanında `ClassNotFoundException`/`NoSuchMethodException` gibi hatalar alınır, kod JVM'de sorunsuz çalışıyor olsa bile. Bu bir DERLEME hatası değildir ve çözüm reflection'ı silmek değildir; çözüm **metadata bildirmektir**. Reflection ne otomatik-sınırsız çalışır ne de ikiliyi kendiliğinden iki katına çıkarır; mesele **görünürlüktür**. Modern çerçeveler (Spring Boot, Quarkus, Micronaut) bu metadata'yı büyük ölçüde otomatik üretir.
 
 **GC kalkmaz.** Native image de bir çöp toplayıcı kullanır; "GC tümden kalkar, duraklamalar sıfırlanır" iddiası yanlıştır.
 
@@ -133,11 +133,11 @@ Kaynağı yorumlar ve hiç derlemez
 🤖 Yorumlama değil; native image tam tersine önceden (AOT) derler.
 ## D
 Yalnız bir sözdizimi denetleyicisidir, kod üretmez
-🤖 Kod üretir — çalıştırılabilir bir native ikili; denetleyici değildir.
+🤖 Kod üretir (çalıştırılabilir bir native ikili); denetleyici değildir.
 ## Doğru
 B
 ## Açıklama
-Klasik JVM bayt kodunu çalışma zamanında **JIT** ile makine koduna çevirir; native image ise **AOT (Ahead-Of-Time)** yaklaşımını benimser: uygulamayı, tüm bağımlılıkları ve gerekli çalışma-zamanı parçalarıyla birlikte **build zamanında** tek bir yerel çalıştırılabilir ikiliye derler. Sonuçta çalışırken JIT derleyici yoktur, ısınma yoktur — ikili doğrudan başlar. Bu; çalışma-zamanı JIT (A → klasik JVM), yorumlama (C) veya sözdizimi denetimi (D) değildir. AOT'a geçmek hızlı başlangıç ve düşük bellek getirir ama dinamik esneklikte ödün ister — bu takas native image'in tüm karakterini belirler.
+Klasik JVM bayt kodunu çalışma zamanında **JIT** ile makine koduna çevirir; native image ise **AOT (Ahead-Of-Time)** yaklaşımını benimser: uygulamayı, tüm bağımlılıkları ve gerekli çalışma-zamanı parçalarıyla birlikte **build zamanında** tek bir yerel çalıştırılabilir ikiliye derler. Sonuçta çalışırken JIT derleyici yoktur, ısınma yoktur; ikili doğrudan başlar. Bu; çalışma-zamanı JIT (A → klasik JVM), yorumlama (C) veya sözdizimi denetimi (D) değildir. AOT'a geçmek hızlı başlangıç ve düşük bellek getirir ama dinamik esneklikte ödün ister. Bu takas native image'in tüm karakterini belirler.
 
 # graal-2 | İleri
 ## Soru
@@ -157,7 +157,7 @@ Uzun ömürlü servislerde ulaşılan en yüksek tepe throughput
 ## Doğru
 A
 ## Açıklama
-Native image'in iki bayrak kazanımı **hızlı başlangıç** ve **düşük bellek** ayak izidir. Çünkü JIT yoktur: ısınma maliyeti ödenmez, ikili milisaniyeler içinde tepe (kendi) hızında başlar; ayrıca JIT altyapısı, profil verisi ve fazladan meta veri taşınmadığı için bellek ayak izi belirgin küçülür. Bu, **sunucusuz işlevler ve CLI** için idealdir. Buna karşılık native image, sınırsız reflection (B) sunmaz — tersine kapalı-dünya kısıtı vardır; uzun ömürlü servislerde tepe throughput (C) genelde JIT'in üstünlüğüdür; ve GC ortadan kalkmaz (D). Kazanımları doğru bilmek, "ne zaman native" kararının temelidir.
+Native image'in iki bayrak kazanımı **hızlı başlangıç** ve **düşük bellek** ayak izidir. Çünkü JIT yoktur: ısınma maliyeti ödenmez, ikili milisaniyeler içinde tepe (kendi) hızında başlar; ayrıca JIT altyapısı, profil verisi ve fazladan meta veri taşınmadığı için bellek ayak izi belirgin küçülür. Bu, **sunucusuz işlevler ve CLI** için idealdir. Buna karşılık native image, sınırsız reflection (B) sunmaz, tersine kapalı-dünya kısıtı vardır; uzun ömürlü servislerde tepe throughput (C) genelde JIT'in üstünlüğüdür; ve GC ortadan kalkmaz (D). Kazanımları doğru bilmek, "ne zaman native" kararının temelidir.
 
 # graal-3 | İleri
 ## Soru
@@ -177,7 +177,7 @@ Uygulamanın kapalı kaynak olması, bağımlılıkların ikili biçimde gömül
 ## Doğru
 C
 ## Açıklama
-**Kapalı-dünya varsayımı**, native image derleyicisinin ikiliye neyin gireceğine build zamanında karar vermesidir: statik **erişilebilirlik (reachability) analizi** ile ulaşılabilen tüm sınıf/metot dahil edilir, ulaşılamayan atılır (dead code elimination). Sorun, Java'nın **çalışma zamanında** keşfedilen dinamik yollarıdır — **reflection, dinamik proxy, JNI, kaynak yükleme** — bunlar statik analize "görünmez" olduğundan varsayılan olarak dahil edilMEZ. Çözüm: hangi dinamik öğelerin gerekli olduğunu **reachability metadata** ile önceden bildirmek. Bu; ağ erişimi (A), iş parçacığı sayısı (B) veya kaynak kodun kapalılığı (D) ile ilgili değildir — tamamen derleyicinin tüm kodu önceden görme gereğidir ve native image'in en önemli pratik kısıtıdır.
+**Kapalı-dünya varsayımı**, native image derleyicisinin ikiliye neyin gireceğine build zamanında karar vermesidir: statik **erişilebilirlik (reachability) analizi** ile ulaşılabilen tüm sınıf/metot dahil edilir, ulaşılamayan atılır (dead code elimination). Sorun, Java'nın **çalışma zamanında** keşfedilen dinamik yollarıdır (**reflection, dinamik proxy, JNI, kaynak yükleme**). Bunlar statik analize "görünmez" olduğundan varsayılan olarak dahil edilMEZ. Çözüm: hangi dinamik öğelerin gerekli olduğunu **reachability metadata** ile önceden bildirmek. Bu; ağ erişimi (A), iş parçacığı sayısı (B) veya kaynak kodun kapalılığı (D) ile ilgili değildir; tamamen derleyicinin tüm kodu önceden görme gereğidir ve native image'in en önemli pratik kısıtıdır.
 
 # graal-4 | İleri
 ## Soru
@@ -197,7 +197,7 @@ Yansımayla erişilen öğeler statik analize görünmediğinden ikiliye girmeye
 ## Doğru
 D
 ## Açıklama
-Native image'in kapalı-dünya analizi, reflection ile erişilen sınıf/metot/alanları statik olarak **göremez**. Bildirilmezlerse ikiliye dahil edilmez ve çalışma zamanında `ClassNotFoundException`/`NoSuchMethodException` gibi hatalarla karşılaşılır — kod JVM'de sorunsuz çalışıyor olsa bile. Çözüm reflection'ı silmek (B) değil, **erişilebilirlik meta verisi (reachability metadata)** sağlamaktır: hangi öğelerin yansımayla kullanılacağını yapılandırma dosyalarıyla ya da JVM'de çalıştırıp erişimleri kaydeden **izleme aracıyla (tracing agent)** bildirmek. Modern çerçeveler (Spring Boot, Quarkus, Micronaut) bu metadata'yı büyük ölçüde otomatik üretir. Reflection ne otomatik-sınırsızdır (A) ne de ikiliyi kendiliğinden büyütür (C); mesele **görünürlük** ve onu metadata ile sağlamaktır.
+Native image'in kapalı-dünya analizi, reflection ile erişilen sınıf/metot/alanları statik olarak **göremez**. Bildirilmezlerse ikiliye dahil edilmez ve çalışma zamanında `ClassNotFoundException`/`NoSuchMethodException` gibi hatalarla karşılaşılır, kod JVM'de sorunsuz çalışıyor olsa bile. Çözüm reflection'ı silmek (B) değil, **erişilebilirlik meta verisi (reachability metadata)** sağlamaktır: hangi öğelerin yansımayla kullanılacağını yapılandırma dosyalarıyla ya da JVM'de çalıştırıp erişimleri kaydeden **izleme aracıyla (tracing agent)** bildirmek. Modern çerçeveler (Spring Boot, Quarkus, Micronaut) bu metadata'yı büyük ölçüde otomatik üretir. Reflection ne otomatik-sınırsızdır (A) ne de ikiliyi kendiliğinden büyütür (C); mesele **görünürlük** ve onu metadata ile sağlamaktır.
 
 # graal-5 | İleri
 ## Soru
@@ -217,7 +217,7 @@ Tepe performansa ulaşmak için uzun ısınma süresine ihtiyaç duyan yüksek-f
 ## Doğru
 B
 ## Açıklama
-Native image, **başlangıç süresi ve bellek** kritik olduğunda parlar; **sunucusuz işlevler** tam bu profildir (B): sık soğuk başlatma, milisaniye başlangıç beklentisi, düşük bellekle yoğun ölçek. Buna karşılık, uzun ömürlü yüksek-verim batch (A) ve uzun ısınmadan fayda gören işlem motoru (D), **JIT'in profil-uyarlamalı tepe optimizasyonundan** yararlanır — native'in ısınmasız ama uyarlanamayan modeli burada daha zayıftır. Yoğun reflection/dinamik sınıf üreten eski uygulama (C) ise kapalı-dünya kısıtı yüzünden native'e taşınması **en zahmetli** adaydır. Doğru karar iş yükünün ömrüne ve dinamiklik ihtiyacına bakmaktır: kısa ömürlü/hızlı ölçek → native; uzun ömürlü/yüksek verim/dinamik → JVM.
+Native image, **başlangıç süresi ve bellek** kritik olduğunda parlar; **sunucusuz işlevler** tam bu profildir (B): sık soğuk başlatma, milisaniye başlangıç beklentisi, düşük bellekle yoğun ölçek. Buna karşılık, uzun ömürlü yüksek-verim batch (A) ve uzun ısınmadan fayda gören işlem motoru (D), **JIT'in profil-uyarlamalı tepe optimizasyonundan** yararlanır. Native'in ısınmasız ama uyarlanamayan modeli burada daha zayıftır. Yoğun reflection/dinamik sınıf üreten eski uygulama (C) ise kapalı-dünya kısıtı yüzünden native'e taşınması **en zahmetli** adaydır. Doğru karar iş yükünün ömrüne ve dinamiklik ihtiyacına bakmaktır: kısa ömürlü/hızlı ölçek → native; uzun ömürlü/yüksek verim/dinamik → JVM.
 
 # graal-6 | İleri
 ## Soru
@@ -237,4 +237,4 @@ Başlangıcı hızlandırır ve ayrıca native image'i tepe throughput'ta JIT'in
 ## Doğru
 A
 ## Açıklama
-**Build-zamanı ilklendirme**, normalde başlangıçta yapılacak bazı sınıf ilklendirmelerini **derleme anına** kaydırır; böylece bu iş image'e gömülür ve çalışma-zamanı başlangıcı daha da hızlanır (D yanlış — hızlandırır, yavaşlatmaz). Ancak bir tuzağı vardır: build anındaki **durum** (o an açılmış bir kaynak, okunmuş bir zaman damgası, ortam değeri) image'e **donar** ve her çalıştırmada aynı kalır — bu yüzden her sınıf için güvenli değildir (B yanlış). Genel takasta da native image, uzun ömürlü iş yüklerinde **tepe throughput** açısından JIT'in gerisinde kalabilir (C yanlış), çünkü çalışma-zamanı profiline uyarlanamaz. Doğru bakış: native, başlangıç ve bellekte kazanır, tepe verim ve dinamiklikte ödün verir — build-time init bu dengede güçlü ama dikkatli kullanılması gereken bir araçtır.
+**Build-zamanı ilklendirme**, normalde başlangıçta yapılacak bazı sınıf ilklendirmelerini **derleme anına** kaydırır; böylece bu iş image'e gömülür ve çalışma-zamanı başlangıcı daha da hızlanır (D yanlış: hızlandırır, yavaşlatmaz). Ancak bir tuzağı vardır: build anındaki **durum** (o an açılmış bir kaynak, okunmuş bir zaman damgası, ortam değeri) image'e **donar** ve her çalıştırmada aynı kalır. Bu yüzden her sınıf için güvenli değildir (B yanlış). Genel takasta da native image, uzun ömürlü iş yüklerinde **tepe throughput** açısından JIT'in gerisinde kalabilir (C yanlış), çünkü çalışma-zamanı profiline uyarlanamaz. Doğru bakış: native, başlangıç ve bellekte kazanır, tepe verim ve dinamiklikte ödün verir; build-time init bu dengede güçlü ama dikkatli kullanılması gereken bir araçtır.

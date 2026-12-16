@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Yabancı dilde bir kitabı okumanın iki yolu vardır. Ya yanınızda simultane tercüman olur — cümle cümle çevirir, hemen başlarsınız ama her okuyuşta baştan çevrilir. Ya da kitabı önceden bastırırsınız — hazırlığı zaman alır, sonra okuma çok hızlıdır. Java ikisini birden yapar: programı "tercümanla" anında başlatır, hangi sayfaların defalarca okunduğunu not eder ve yalnız o sayfaları basılı, hızlı sürüme çevirir. Böylece hem çabuk başlar hem uzun vadede hızlanır.
+Yabancı dilde bir kitabı okumanın iki yolu vardır. Ya yanında anında çeviri yapan bir tercüman olur: cümle cümle çevirir, hemen başlarsın ama her okuyuşta baştan çevrilir. Ya da kitabın çevirisini önceden bastırırsın: hazırlığı zaman alır, sonra okuma çok hızlıdır. Java ikisini birden yapar: programı "tercümanla" anında başlatır, hangi sayfaların defalarca okunduğunu not eder ve yalnız o sayfaları basılı, hızlı sürüme çevirir. Böylece hem çabuk başlar hem uzun vadede hızlanır.
 
 ### Temel kavramlar
 
@@ -18,11 +18,11 @@ Yabancı dilde bir kitabı okumanın iki yolu vardır. Ya yanınızda simultane 
 - **Yorumlama (interpretation)**: bayt kodunu komut komut, adım adım yürütmek. Anında başlar, derleme beklemesi yoktur, ama yavaştır.
 - **Derleme (compilation)**: kodu, işlemcinin doğrudan çalıştırabileceği yerel (native) komutlara çevirmek. Çevirmenin bir maliyeti vardır, ama çalıştırma çok hızlıdır.
 - **JIT (Just-In-Time, tam-zamanında derleme)**: bu çeviriyi önceden değil, program ÇALIŞIRKEN yapmak.
-- **Profil (profile)**: çalışma sırasında toplanan istatistik — hangi metot kaç kez çağrıldı, döngü kaç tur döndü, bir dal ne sıklıkla alındı, bir sanal çağrı hangi tipe gitti. JIT kararlarının hammaddesidir.
+- **Profil (profile)**: çalışma sırasında toplanan istatistik: hangi metot kaç kez çağrıldı, döngü kaç tur döndü, bir dal ne sıklıkla alındı, bir sanal çağrı hangi tipe gitti. JIT kararlarının hammaddesidir.
 - **Sıcak nokta (hot spot)**: çok sık çalışan, dolayısıyla derlenmeye değen kod. HotSpot JVM adını buradan alır.
 - **Isınma (warm-up)**: sürecin ilk saniyelerinde kodun henüz tepe hıza ulaşmamış olması.
 - **Sayaçlar**: her metodun bir **çağrı sayacı**, her döngünün bir **geri-dal (back-edge) sayacı** vardır; eşik aşılınca kod "sıcak" sayılır.
-- **Kaçış (escape)**: bir nesnenin, oluşturulduğu metodun dışına sızması — döndürülmesi, bir alana atanması, senkronize edilmesi.
+- **Kaçış (escape)**: bir nesnenin, oluşturulduğu metodun dışına sızması: döndürülmesi, bir alana atanması, senkronize edilmesi.
 
 ### Nasıl çalışır?
 
@@ -32,7 +32,7 @@ Java kaynağı önce bayt koduna derlenir; bayt kodu ise çalışma zamanında y
 - **C1 (client derleyici)**: hızlı derler, hafif optimizasyon yapar; erken hızlanma sağlar.
 - **C2 (server derleyici)**: yavaş derler ama **agresif** optimize eder; sıcak kod için en yüksek performans.
 
-Terfi sayaçlarla yönetilir: eşik aşılınca metot yorumlayıcıdan C1'e, oradan C2'ye yükselir. İşte bu yüzden JVM'de **ısınma** vardır — ilk saniyelerde kod yavaştır, profil biriktikçe tepe performansa ulaşılır.
+Terfi sayaçlarla yönetilir: eşik aşılınca metot yorumlayıcıdan C1'e, oradan C2'ye yükselir. İşte bu yüzden JVM'de **ısınma** vardır: ilk saniyelerde kod yavaştır, profil biriktikçe tepe performansa ulaşılır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Katmanlı derleme: yorumlayıcıdan C1 ve C2'ye terfi">
@@ -64,9 +64,9 @@ Terfi sayaçlarla yönetilir: eşik aşılınca metot yorumlayıcıdan C1'e, ora
 
 C2'nin güçlü optimizasyonları:
 
-- **Satır içine alma (inlining)**: küçük bir metodun gövdesini çağıranın içine kopyalar. İki kazanç verir: çağrının doğrudan maliyeti (yığın çerçevesi kurma, atlama) silinir; daha da önemlisi metot SINIRI kalkar, böylece sabit katlama (constant folding), ölü kod eleme ve kaçış analizi sınırı aşarak uygulanabilir. Bu yüzden "diğer optimizasyonları açan kapı" sayılır. Kod silip ikiliyi küçültmez — derlenmiş kod aksine büyür; metot sınırlarını korumaz, kaldırır; sanal çağrı da üretmez, tersine sanal çağrıyı çözüp (devirtualization) doğrudan gömerek ondan kurtarır.
-- **Kaçış analizi (escape analysis) + skaler değiştirme (scalar replacement)**: nesne metottan kaçmıyorsa yığında (heap) ayrılmaz; alanları doğrudan yazmaçlara/çağrı yığıtına (stack) konur. Ayırma TÜMDEN yok olabilir, GC baskısı düşer. Bu, "GC'ye ipucu verip nesneyi daha ucuza toplatmak" değildir — ayırma hiç olmaz. Nesnenin kopyasını çıkarmakla ya da `volatile` işaretlemekle de ilgisi yoktur. Nesne herhangi bir yolla kaçarsa (döndürülür, alana atanır, senkronize edilir) optimizasyon uygulanamaz.
-- **Deoptimizasyon (deoptimization)**: C2, profile dayanarak **iyimser varsayımlar** yapar ("bu sanal çağrı hep `ArrayList`'e gidiyor", "bu dal hiç alınmıyor", "bu sınıf hiç yüklenmedi") ve çok agresif kod üretir. Varsayım çalışma zamanında bozulursa derlenmiş kod geçersizleşir; yürütme güvenle **yorumlayıcıya** geri düşer, metot daha sonra güncellenmiş profille yeniden derlenebilir. Bu bir GC olayı, kapanış temizliği ya da periyodik tazeleme DEĞİLDİR — istisnai, varsayım-ihlali tetiklemeli bir güvenlik ağıdır.
+- **Satır içine alma (inlining)**: küçük bir metodun gövdesini çağıranın içine kopyalar. İki kazanç verir: çağrının doğrudan maliyeti (yığın çerçevesi kurma, atlama) silinir; daha da önemlisi metot SINIRI kalkar, böylece sabit katlama (constant folding), ölü kod eleme ve kaçış analizi sınırı aşarak uygulanabilir. Bu yüzden "diğer optimizasyonları açan kapı" sayılır. Kod silip ikiliyi küçültmez, derlenmiş kod aksine büyür; metot sınırlarını korumaz, kaldırır; sanal çağrı da üretmez, tersine sanal çağrıyı çözüp (devirtualization) doğrudan gömerek ondan kurtarır.
+- **Kaçış analizi (escape analysis) + skaler değiştirme (scalar replacement)**: nesne metottan kaçmıyorsa yığında (heap) ayrılmaz; alanları doğrudan yazmaçlara/çağrı yığıtına (stack) konur. Ayırma TÜMDEN yok olabilir, GC baskısı düşer. Bu, "GC'ye ipucu verip nesneyi daha ucuza toplatmak" değildir; ayırma hiç olmaz. Nesnenin kopyasını çıkarmakla ya da `volatile` işaretlemekle de ilgisi yoktur. Nesne herhangi bir yolla kaçarsa (döndürülür, alana atanır, senkronize edilir) optimizasyon uygulanamaz.
+- **Deoptimizasyon (deoptimization)**: C2, profile dayanarak **iyimser varsayımlar** yapar ("bu sanal çağrı hep `ArrayList`'e gidiyor", "bu dal hiç alınmıyor", "bu sınıf hiç yüklenmedi") ve çok agresif kod üretir. Varsayım çalışma zamanında bozulursa derlenmiş kod geçersizleşir; yürütme güvenle **yorumlayıcıya** geri düşer, metot daha sonra güncellenmiş profille yeniden derlenebilir. Bu bir GC olayı, kapanış temizliği ya da periyodik tazeleme DEĞİLDİR; istisnai, varsayım-ihlali tetiklemeli bir güvenlik ağıdır.
 
 ```java
 // KAÇMAZ → heap ayırması tümden kalkabilir
@@ -104,9 +104,9 @@ Nokta olustur(int x, int y) {
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**Isınma kimi vurur?** Isınma bir GC olgusu değildir, yok sayılamaz ("JVM ilk komuttan itibaren tepe hızındadır" yanlıştır) ve 32/64-bit mimariyle ilgisi yoktur — katmanlı derlemenin doğal sonucudur, her JVM'de vardır. En çok **kısa ömürlü süreçlerde** acıtır: CLI araçları, sunucusuz (serverless) işlevler ve kısa batch işleri, kod tepe hıza ulaşamadan sonlanır. Uzun ömürlü servislerde ısınma bir kez ödenir ve önemsizleşir. Bu maliyet, AOT/GraalVM native ilgisini besleyen ana motivasyonlardandır.
+**Isınma kimi vurur?** Isınma bir GC olgusu değildir, yok sayılamaz ("JVM ilk komuttan itibaren tepe hızındadır" yanlıştır) ve 32/64-bit mimariyle ilgisi yoktur; katmanlı derlemenin doğal sonucudur, her JVM'de vardır. En çok **kısa ömürlü süreçlerde** acıtır: CLI araçları, sunucusuz (serverless) işlevler ve kısa batch işleri, kod tepe hıza ulaşamadan sonlanır. Uzun ömürlü servislerde ısınma bir kez ödenir ve önemsizleşir. Bu maliyet, AOT/GraalVM native ilgisini besleyen ana motivasyonlardandır.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isınma eğrisi: performans yorumlayıcıdan C1 ve C2 platosuna kademeli yükselir">
@@ -130,7 +130,7 @@ Nokta olustur(int x, int y) {
 </svg>
 ```
 
-**Graal JIT nerede durur?** GraalVM iki ayrı şey sunar. JIT tarafı, HotSpot'un katmanlı derlemesinde tepe (top-tier) derleyici olan **C2'nin yerine geçebilen alternatif bir tepe derleyicidir**. Java ile yazılmıştır ve JVMCI arayüzü üzerinden takılır. Farklı optimizasyon geçişlerine sahiptir; bazı iş yüklerinde, özellikle yoğun soyutlama ve fonksiyonel kodda, daha iyi kod üretebilir. Çöp toplayıcı değildir; yorumlayıcının yerini almaz (profil yine toplanır); `javac` da değildir — `javac` derleme-zamanı aracıdır, Graal JIT ise çalışma-zamanı derleyicisi. **Sürüm gerçeği: bu derleyici bugün GraalVM dağıtımıyla gelir; OpenJDK'ye gömülü deneysel sürümü JDK 17'de kaldırılmıştır.** GraalVM'in DİĞER yüzü olan **native image (AOT)** ise ayrı bir konudur.
+**Graal JIT nerede durur?** GraalVM iki ayrı şey sunar. JIT tarafı, HotSpot'un katmanlı derlemesinde tepe (top-tier) derleyici olan **C2'nin yerine geçebilen alternatif bir tepe derleyicidir**. Java ile yazılmıştır ve JVMCI arayüzü üzerinden takılır. Farklı optimizasyon geçişlerine sahiptir; bazı iş yüklerinde, özellikle yoğun soyutlama ve fonksiyonel kodda, daha iyi kod üretebilir. Çöp toplayıcı değildir; yorumlayıcının yerini almaz (profil yine toplanır); `javac` da değildir: `javac` derleme-zamanı aracıdır, Graal JIT ise çalışma-zamanı derleyicisi. **Sürüm gerçeği: bu derleyici bugün GraalVM dağıtımıyla gelir; OpenJDK'ye gömülü deneysel sürümü JDK 17'de kaldırılmıştır.** GraalVM'in DİĞER yüzü olan **native image (AOT)** ise ayrı bir konudur.
 
 ### Tek cümlede
 
@@ -154,7 +154,7 @@ C1 ve C2'nin ürettiği kodu doğrulamak, hatalıysa o derleyiciyi devre dışı
 ## Doğru
 C
 ## Açıklama
-Yorumlayıcı yalnız "yavaş ama anında başlayan" bir yürütücü değildir; aynı zamanda **profilleyicidir**. Çağrı sayaçları, döngü tekrar sayıları ve dal/tip istatistikleri toplar. Bu profil iki işe yarar: (1) hangi metotların "sıcak" olup derlenmeye değer olduğunu belirlemek, (2) JIT'in **iyimser varsayımlar** (bu çağrı hep şu tipe gidiyor, bu dal hep alınıyor) ile agresif optimize etmesini beslemek. Yorumlayıcı yerel kod üretip diske yazmaz (A), derleyicilerin çıktısını doğrulayıp kapatmaz (B — tam tersine onları besler) ve GC/kod önbelleği yönetiminden sorumlu değildir (D). Profil toplama, katmanlı derlemenin çalışmasının önkoşuludur.
+Yorumlayıcı yalnız "yavaş ama anında başlayan" bir yürütücü değildir; aynı zamanda **profilleyicidir**. Çağrı sayaçları, döngü tekrar sayıları ve dal/tip istatistikleri toplar. Bu profil iki işe yarar: (1) hangi metotların "sıcak" olup derlenmeye değer olduğunu belirlemek, (2) JIT'in **iyimser varsayımlar** (bu çağrı hep şu tipe gidiyor, bu dal hep alınıyor) ile agresif optimize etmesini beslemek. Yorumlayıcı yerel kod üretip diske yazmaz (A), derleyicilerin çıktısını doğrulayıp kapatmaz (B; tam tersine onları besler) ve GC/kod önbelleği yönetiminden sorumlu değildir (D). Profil toplama, katmanlı derlemenin çalışmasının önkoşuludur.
 
 # jit-2 | İleri
 ## Soru
@@ -174,7 +174,7 @@ Metot çağrılarını sanal (virtual) çağrıya çevirip her çağrıda tip de
 ## Doğru
 B
 ## Açıklama
-Inlining, çağrılan (genelde küçük) bir metodun gövdesini **çağıranın içine kopyalar**. İki kazanç sağlar: (1) metot çağrısının doğrudan maliyeti (yığın çerçevesi kurma, atlama) yok olur; (2) daha da önemlisi, gömülen kod artık çağıranın bağlamında görülür — böylece **kaçış analizi, sabit katlama (constant folding), ölü kod eleme** gibi optimizasyonlar sınırları aşarak uygulanabilir. Bu yüzden inlining "diğer optimizasyonları açan kapı" sayılır. Kod silip ikiliyi küçültmez (A — aksine derlenmiş kod büyür), metot sınırlarını korumaz (C — tam tersine kaldırır) ve sanal çağrı üretmez; tersine sanal çağrıyı çözüp (devirtualization) doğrudan gömerek ondan kurtarır (D).
+Inlining, çağrılan (genelde küçük) bir metodun gövdesini **çağıranın içine kopyalar**. İki kazanç sağlar: (1) metot çağrısının doğrudan maliyeti (yığın çerçevesi kurma, atlama) yok olur; (2) daha da önemlisi, gömülen kod artık çağıranın bağlamında görülür. Böylece **kaçış analizi, sabit katlama (constant folding), ölü kod eleme** gibi optimizasyonlar sınırları aşarak uygulanabilir. Bu yüzden inlining "diğer optimizasyonları açan kapı" sayılır. Kod silip ikiliyi küçültmez (A; aksine derlenmiş kod büyür), metot sınırlarını korumaz (C; tam tersine kaldırır) ve sanal çağrı üretmez; tersine sanal çağrıyı çözüp (devirtualization) doğrudan gömerek ondan kurtarır (D).
 
 # jit-3 | İleri
 ## Soru
@@ -194,7 +194,7 @@ Heap ayırması tümden atlanabilir; alanlar doğrudan yazmaçlara/yığıta (st
 ## Doğru
 D
 ## Açıklama
-**Kaçış analizi**, bir nesnenin ömrünün oluşturulduğu metotla sınırlı olup olmadığını (yani başka iş parçacığına/döndürülen değere/statik alana "kaçıp kaçmadığını") belirler. Kaçmıyorsa, JIT **skaler değiştirme** uygular: nesneyi heap'te ayırmak yerine alanlarını doğrudan **yazmaçlara veya yığıta (stack)** koyar. Sonuç: heap ayırması tümden ortadan kalkabilir, dolayısıyla GC baskısı da azalır — ölçülebilir bir performans kazancı. Nesne "daha ucuz toplanmaz" (A); ayırma hiç olmaz. Bu optimizasyonun `volatile` işaretlemeyle (B) veya nesneyi kopyalamayla (C) da ilgisi yoktur. Not: nesne herhangi bir yolla kaçarsa (döndürülür, alana atanır, senkronize edilir) bu optimizasyon uygulanamaz.
+**Kaçış analizi**, bir nesnenin ömrünün oluşturulduğu metotla sınırlı olup olmadığını (yani başka iş parçacığına/döndürülen değere/statik alana "kaçıp kaçmadığını") belirler. Kaçmıyorsa, JIT **skaler değiştirme** uygular: nesneyi heap'te ayırmak yerine alanlarını doğrudan **yazmaçlara veya yığıta (stack)** koyar. Sonuç: heap ayırması tümden ortadan kalkabilir, dolayısıyla GC baskısı da azalır. Bu, ölçülebilir bir performans kazancıdır. Nesne "daha ucuz toplanmaz" (A); ayırma hiç olmaz. Bu optimizasyonun `volatile` işaretlemeyle (B) veya nesneyi kopyalamayla (C) da ilgisi yoktur. Not: nesne herhangi bir yolla kaçarsa (döndürülür, alana atanır, senkronize edilir) bu optimizasyon uygulanamaz.
 
 # jit-4 | İleri
 ## Soru
@@ -214,7 +214,7 @@ Derlenmiş kod bayatlamasın diye JVM'in belirli aralıklarla yaptığı düzenl
 ## Doğru
 A
 ## Açıklama
-C2, yorumlayıcının topladığı profile dayanarak **iyimser varsayımlar** yapar: "bu sanal çağrı hep `ArrayList` tipine gidiyor", "bu dal hiç alınmıyor", "bu sınıf hiç yüklenmedi". Bu varsayımlarla çok agresif (ve hızlı) kod üretir. Ama varsayım çalışma zamanında **bozulursa** (beklenmedik tip gelir, o dal ilk kez alınır, yeni sınıf yüklenir), derlenmiş kod artık yanlış olur. **Deoptimizasyon**, bu noktada derlenmiş koddan güvenle geri çekilip yürütmeyi **yorumlayıcıya** aktarır; metot daha sonra güncellenmiş profille yeniden derlenebilir. Bu bir GC olayı (B), kapanış temizliği (C) veya periyodik tazeleme (D) değildir — istisnai, varsayım-ihlali tetiklemeli bir güvenlik ağıdır.
+C2, yorumlayıcının topladığı profile dayanarak **iyimser varsayımlar** yapar: "bu sanal çağrı hep `ArrayList` tipine gidiyor", "bu dal hiç alınmıyor", "bu sınıf hiç yüklenmedi". Bu varsayımlarla çok agresif (ve hızlı) kod üretir. Ama varsayım çalışma zamanında **bozulursa** (beklenmedik tip gelir, o dal ilk kez alınır, yeni sınıf yüklenir), derlenmiş kod artık yanlış olur. **Deoptimizasyon**, bu noktada derlenmiş koddan güvenle geri çekilip yürütmeyi **yorumlayıcıya** aktarır; metot daha sonra güncellenmiş profille yeniden derlenebilir. Bu bir GC olayı (B), kapanış temizliği (C) veya periyodik tazeleme (D) değildir; istisnai, varsayım-ihlali tetiklemeli bir güvenlik ağıdır.
 
 # jit-5 | İleri
 ## Soru
@@ -234,7 +234,7 @@ Isınma yalnız 32-bit JVM'lerde görülür; 64-bit JVM'ler ilk komuttan itibare
 ## Doğru
 C
 ## Açıklama
-JVM koda **kademeli** hız kazandırır: önce yorumlayıcı (yavaş, profil toplar), sonra C1, en sonunda sıcak metotlar için C2 (tepe performans). Bu terfi için **yeterli profil birikmesi** gerektiğinden, sürecin ilk saniyeleri görece yavaştır — buna **ısınma (warm-up)** denir. Isınma özellikle **kısa ömürlü süreçlerde** (CLI araçları, sunucusuz/serverless işlevler, kısa batch işleri) acı verir: süreç, kod tepe hıza ulaşamadan sonlanır. Uzun ömürlü servislerde ise ısınma bir kez ödenir ve önemsizleşir. Isınma bir GC olgusu değildir (A), yok sayılamaz (B) ve mimariden bağımsızdır (D). Bu maliyet, AOT/GraalVM native ilgisini besleyen ana motivasyonlardandır.
+JVM koda **kademeli** hız kazandırır: önce yorumlayıcı (yavaş, profil toplar), sonra C1, en sonunda sıcak metotlar için C2 (tepe performans). Bu terfi için **yeterli profil birikmesi** gerektiğinden, sürecin ilk saniyeleri görece yavaştır. Buna **ısınma (warm-up)** denir. Isınma özellikle **kısa ömürlü süreçlerde** (CLI araçları, sunucusuz/serverless işlevler, kısa batch işleri) acı verir: süreç, kod tepe hıza ulaşamadan sonlanır. Uzun ömürlü servislerde ise ısınma bir kez ödenir ve önemsizleşir. Isınma bir GC olgusu değildir (A), yok sayılamaz (B) ve mimariden bağımsızdır (D). Bu maliyet, AOT/GraalVM native ilgisini besleyen ana motivasyonlardandır.
 
 # jit-6 | İleri
 ## Soru
@@ -254,4 +254,4 @@ Java kaynağını bayt koduna derleyen `javac`'ın yerine geçer
 ## Doğru
 B
 ## Açıklama
-GraalVM iki ayrı şey sunar; burada kastedilen **Graal JIT derleyicisidir**. HotSpot'un çalışma-zamanı katmanlı derlemesinde tepe derleyici geleneksel olarak **C2**'dir. Graal JIT, C2'nin **yerine geçebilen** alternatif bir tepe derleyicidir (Java ile yazılmış, JVMCI arayüzü üzerinden takılır, farklı optimizasyon geçişlerine sahip) ve bazı iş yüklerinde (özellikle yoğun soyutlama/fonksiyonel kod) daha iyi kod üretebilir. Pratik not: bu derleyici bugün **GraalVM dağıtımıyla** gelir; OpenJDK'ye gömülü deneysel sürümü JDK 17'de kaldırılmıştır. Bu bir GC (A), yorumlayıcı (C) veya `javac` (D) değildir — hepsi ayrı katmanlardır. Not: GraalVM'in DİĞER yüzü olan **native image (AOT)** ise ayrı bir konudur; bu soru JIT rolüyle ilgilidir.
+GraalVM iki ayrı şey sunar; burada kastedilen **Graal JIT derleyicisidir**. HotSpot'un çalışma-zamanı katmanlı derlemesinde tepe derleyici geleneksel olarak **C2**'dir. Graal JIT, C2'nin **yerine geçebilen** alternatif bir tepe derleyicidir (Java ile yazılmış, JVMCI arayüzü üzerinden takılır, farklı optimizasyon geçişlerine sahip) ve bazı iş yüklerinde (özellikle yoğun soyutlama/fonksiyonel kod) daha iyi kod üretebilir. Pratik not: bu derleyici bugün **GraalVM dağıtımıyla** gelir; OpenJDK'ye gömülü deneysel sürümü JDK 17'de kaldırılmıştır. Bu bir GC (A), yorumlayıcı (C) veya `javac` (D) değildir; hepsi ayrı katmanlardır. Not: GraalVM'in DİĞER yüzü olan **native image (AOT)** ise ayrı bir konudur; bu soru JIT rolüyle ilgilidir.

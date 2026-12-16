@@ -10,15 +10,15 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Evdeki dolabı düşünün. Temizlikçi, "artık kimsenin işine yaramayan" eşyaları atıyor. Ama siz her eski kutunun üstüne "belki lazım olur" etiketi yapıştırırsanız, temizlikçi hiçbirini atamaz — dolap dolar taşar. Java'da da öyle: çöp toplayıcı, hâlâ bir yerden ERİŞİLEBİLEN hiçbir nesneyi toplayamaz. Bellek sızıntısı, tam olarak bu istemsiz etiketlerin birikmesidir; sonu `OutOfMemoryError`'dur.
+Evdeki dolabı düşünün. Temizlikçi, "artık kimsenin işine yaramayan" eşyaları atıyor. Ama siz her eski kutunun üstüne "belki lazım olur" etiketi yapıştırırsanız, temizlikçi hiçbirini atamaz ve dolap dolup taşar. Java'da da öyle: çöp toplayıcı, hâlâ bir yerden ERİŞİLEBİLEN hiçbir nesneyi toplayamaz. Bellek sızıntısı, tam olarak bu istemsiz etiketlerin birikmesidir; sonu `OutOfMemoryError`'dur.
 
 ### Temel kavramlar
 
-- **Erişilebilirlik (reachability)**: bir nesneye, program başlangıcından (GC köklerinden — statik alanlar, çalışan iş parçacıklarının yığıtları) referans zinciriyle ulaşılabiliyor mu? Ulaşılabiliyorsa nesne "canlı" sayılır ve toplanamaz.
-- **Bellek sızıntısı (memory leak)**: C'de "serbest bırakmayı unutmak"tır. **Java'da ise, artık gerekmeyen nesnelere hâlâ erişilebilir bir referansın kalmasıdır** — GC bozuk olduğu için değil, kod nesneyi elde tuttuğu için. Java'da elle `free()` yoktur; "mantıken ölü ama teknik olarak canlı" nesneler birikir.
+- **Erişilebilirlik (reachability)**: bir nesneye, program başlangıcından (GC köklerinden: statik alanlar, çalışan iş parçacıklarının yığıtları) referans zinciriyle ulaşılabiliyor mu? Ulaşılabiliyorsa nesne "canlı" sayılır ve toplanamaz.
+- **Bellek sızıntısı (memory leak)**: C'de "serbest bırakmayı unutmak"tır. **Java'da ise, artık gerekmeyen nesnelere hâlâ erişilebilir bir referansın kalmasıdır.** Bunun sebebi GC'nin bozuk olması değil, kodun nesneyi elde tutmasıdır. Java'da elle `free()` yoktur; "mantıken ölü ama teknik olarak canlı" nesneler birikir.
 - **GC kökü (GC root)**: erişilebilirlik zincirinin başladığı yer. `static` alanlar tipik köklerdir; uygulama boyunca yaşarlar, dolayısıyla içindekiler de yaşar.
 - **Güçlü / zayıf referans (strong / weak reference)**: güçlü referans nesneyi canlı tutar; zayıf referans tutmaz, GC gerektiğinde toplayabilir.
-- **OOM (`OutOfMemoryError`)**: JVM'in "istediğin belleği veremiyorum" hatası. Tek çeşit değildir — mesajın SONEKİ hangi bellek alanının tükendiğini söyler.
+- **OOM (`OutOfMemoryError`)**: JVM'in "istediğin belleği veremiyorum" hatası. Tek çeşit değildir: mesajın SONEKİ hangi bellek alanının tükendiğini söyler.
 - **Yığın (heap) ve heap DIŞI bellek**: `-Xmx` yalnız nesne yığınını sınırlar. Sınıf meta verisi, doğrudan tamponlar ve iş parçacığı yığıtları bu sınırın DIŞINDADIR.
 
 Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANLA biriken erişilebilir çöptür.
@@ -28,7 +28,7 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Java sızıntısı = gereksiz ama erişilebilir referans</text>
   <rect x="40" y="48" width="150" height="60" rx="10" fill="#EAF0F6" stroke="#2C5A82" stroke-width="1.5"/>
   <text x="115" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#2C5A82" font-family="system-ui">static Map</text>
-  <text x="115" y="94" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">GC kökü — hep canlı</text>
+  <text x="115" y="94" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">GC kökü: hep canlı</text>
   <rect x="40" y="140" width="150" height="56" rx="10" fill="#FBEAEA" stroke="#B4322B" stroke-width="1.5"/>
   <text x="115" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B4322B" font-family="system-ui">eski girdiler</text>
   <text x="115" y="183" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">mantıken ölü</text>
@@ -49,11 +49,11 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 
 ### Nasıl çalışır?
 
-Üç klasik sızıntı kalıbı vardır ve üçü de aynı sebebe iner — istenmeyen erişilebilirlik:
+Üç klasik sızıntı kalıbı vardır ve üçü de aynı sebebe iner: istenmeyen erişilebilirlik.
 
 - **Statik koleksiyon (static collection)**: `static Map`/`List` içine sürekli ekleyip hiç temizlememek. Statik alan uygulama boyunca yaşar, içindekiler de yaşar.
 - **Kaydı silinmeyen dinleyici (listener/callback)**: bir nesneyi olay kaynağına dinleyici olarak eklemek ama iş bitince `removeListener` çağırmamak. Kaynak, olayları iletebilmek için dinleyiciye REFERANS tutar; dinleyicinin kendisi kapsam dışına çıksa bile bu referans onu erişilebilir kılar. Dolayısıyla dinleyici ve onun dolaylı tuttuğu tüm nesne grafiği toplanamaz. Uzun ömürlü bir kaynak (singleton event bus gibi) varsa bu birikir. Çözüm: simetrik ekleme/çıkarma disiplini ya da zayıf referanslı dinleyici kaydı. Dinleyicinin anonim/iç sınıf olması sızıntıyı yalnızca BÜYÜTÜR (dış nesneyi de tutar), sebebi değildir; dinleyici kaydı iş parçacığı da açmaz.
-- **ThreadLocal**: iş parçacığı havuzunda (thread pool) `ThreadLocal.set` yapıp `remove` etmemek. Kendi başına yaratılıp ölen bir iş parçacığında değer, iş parçacığıyla birlikte gider; ama HAVUZ iş parçacıkları görevden göreve yeniden kullanılır ve havuz kapanana dek yaşar. `remove()` çağrılmazsa değer o iş parçacığında kalıcılaşır, hatta sonraki alakasız görev eski değeri görebilir. Sık duyulan "`ThreadLocalMap` anahtarları zayıf referans, kendiliğinden temizlenir" savunması yanıltıcıdır: zayıf olan **ANAHTAR**tır; **DEĞER güçlü referansla** tutulur ve ancak o iş parçacığı map'e tekrar dokunduğunda temizlenebilir — havuzda bu hiç olmayabilir. Doğru pratik: `try { tl.set(...) ... } finally { tl.remove(); }`.
+- **ThreadLocal**: iş parçacığı havuzunda (thread pool) `ThreadLocal.set` yapıp `remove` etmemek. Kendi başına yaratılıp ölen bir iş parçacığında değer, iş parçacığıyla birlikte gider; ama HAVUZ iş parçacıkları görevden göreve yeniden kullanılır ve havuz kapanana dek yaşar. `remove()` çağrılmazsa değer o iş parçacığında kalıcılaşır, hatta sonraki alakasız görev eski değeri görebilir. Sık duyulan "`ThreadLocalMap` anahtarları zayıf referans, kendiliğinden temizlenir" savunması yanıltıcıdır: zayıf olan **ANAHTAR**tır; **DEĞER güçlü referansla** tutulur ve ancak o iş parçacığı map'e tekrar dokunduğunda temizlenebilir; havuzda bu hiç olmayabilir. Doğru pratik: `try { tl.set(...) ... } finally { tl.remove(); }`.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üç klasik sızıntı kaynağı: statik koleksiyon, ThreadLocal, dinleyici">
@@ -74,11 +74,11 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 </svg>
 ```
 
-**OOM türleri — hepsi "heap doldu" değildir:**
+**OOM türleri: hepsi "heap doldu" değildir.**
 
 - **Java heap space**: nesne yığını doldu (klasik sızıntı ya da yetersiz `-Xmx`).
 - **GC overhead limit exceeded**: yığın teknik olarak henüz dolmadı ama GC toplam zamanın ~%98'ini harcayıp her seferinde çok az bellek geri kazanıyor. Sızıntının "OOM'dan hemen önceki" tipik habercisidir. Bu kontrol paralel/G1 gibi toplayıcılarda vardır; ZGC gibi eşzamanlı toplayıcılar bunun yerine ayırma bekletmesiyle kendini gösterir.
-- **Metaspace**: sınıf meta verisi alanı doldu. Heap DIŞIDIR ve yüklenen sınıfların yapı bilgisini tutar. Tipik sebep kontrolsüz sınıf yüklemedir: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak** — özellikle uygulama sunucularında yeniden dağıtımda).
+- **Metaspace**: sınıf meta verisi alanı doldu. Heap DIŞIDIR ve yüklenen sınıfların yapı bilgisini tutar. Tipik sebep kontrolsüz sınıf yüklemedir: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak**; özellikle uygulama sunucularında yeniden dağıtımda).
 - **Direct buffer / off-heap**: `DirectByteBuffer`/native bellek tükendi. Heap dışıdır, `-Xmx` kapsamaz.
 - **Unable to create native thread**: işletim sisteminin iş parçacığı ya da native bellek sınırına takılındı.
 
@@ -101,7 +101,7 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 **"Java'da GC var, sızıntı olmaz" tuzağı.** Olur. Tanım: gerekmeyen nesnelere kalan erişilebilir referans. Bu, `free()` unutmak (Java'da yok), GC'nin bozuk olması ya da nesnelerin büyük olması DEĞİLDİR.
 
@@ -109,7 +109,7 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 
 **OOM türlerini karıştırmayın.** Şişen koleksiyon → "Java heap space"; kontrolsüz sınıf yükleme → "Metaspace"; heap dışı tampon tükenmesi → "direct buffer memory"; iş parçacığı taşması → "unable to create native thread". Hata mesajını okumak doğru teşhisin ilk adımıdır.
 
-**Leak avı iş akışı (sorulan sıra budur):** (1) GC logunda (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak; ilk kanıt budur. (2) Şüphe kesinleşince **heap dump** al. (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle. (4) O köke giden **referans zincirini (GC root path)** izle ve "bu neden hâlâ erişilebilir?" sorusunu yanıtla. `-Xmx`'i iki katına çıkarmak yalnızca OOM'u erteler; körlemesine tüm statikleri/önbellekleri temizlemek davranışı bozar; gece yarısı yeniden başlatan cron işi ise semptomu maskeler ve borcu büyütür.
+**Leak avı iş akışı (doğru sıra budur):** (1) GC logunda (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak; ilk kanıt budur. (2) Şüphe kesinleşince **heap dump** al. (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle. (4) O köke giden **referans zincirini (GC root path)** izle ve "bu neden hâlâ erişilebilir?" sorusunu yanıtla. `-Xmx`'i iki katına çıkarmak yalnızca OOM'u erteler; körlemesine tüm statikleri/önbellekleri temizlemek davranışı bozar; gece yarısı yeniden başlatan cron işi ise semptomu maskeler ve borcu büyütür.
 
 ### Tek cümlede
 
@@ -133,7 +133,7 @@ Uygulamanın çok büyük nesneler ayırıp yığını hızla doldurması
 ## Doğru
 A
 ## Açıklama
-Java'da GC, **erişilemez (unreachable)** hale gelen her nesneyi eninde sonunda toplar. Dolayısıyla sızıntı, C/C++'taki "serbest bırakmayı unutma" değildir (B — Java'da elle `free` yoktur). Java sızıntısı, **artık mantıken gerekmeyen ama bir GC kökünden hâlâ erişilebilir** kalan nesnelerdir: static bir koleksiyon, kaydı silinmeyen bir dinleyici veya temizlenmeyen bir ThreadLocal onları canlı tutar. GC "canlı" gördüğü için toplayamaz, bellek birikir ve sonunda OOM gelir. Sorun GC'nin bozukluğu (C) veya nesne boyutu (D) değil, **istemsiz erişilebilirliktir**. Bu tanım, leak avının neden "referans zinciri izleme" işine dönüştüğünü açıklar.
+Java'da GC, **erişilemez (unreachable)** hale gelen her nesneyi eninde sonunda toplar. Dolayısıyla sızıntı, C/C++'taki "serbest bırakmayı unutma" değildir (B; Java'da elle `free` yoktur). Java sızıntısı, **artık mantıken gerekmeyen ama bir GC kökünden hâlâ erişilebilir** kalan nesnelerdir: static bir koleksiyon, kaydı silinmeyen bir dinleyici veya temizlenmeyen bir ThreadLocal onları canlı tutar. GC "canlı" gördüğü için toplayamaz, bellek birikir ve sonunda OOM gelir. Sorun GC'nin bozukluğu (C) veya nesne boyutu (D) değil, **istemsiz erişilebilirliktir**. Bu tanım, leak avının neden "referans zinciri izleme" işine dönüştüğünü açıklar.
 
 # leak-2 | İleri
 ## Soru
@@ -153,7 +153,7 @@ Havuz iş parçacığı görevden göreve yaşamaya devam eder; `remove` edilmey
 ## Doğru
 D
 ## Açıklama
-`ThreadLocal`, değeri **o iş parçacığına** bağlar. Kendi başına yaratılıp ölen bir iş parçacığında değer, iş parçacığıyla birlikte gider. Ama **iş parçacığı havuzunda** iş parçacıkları görevden göreve **yeniden kullanılır** — havuz kapanana dek yaşarlar. Bir görev `threadLocal.set(...)` yapıp iş bitince `remove()` çağırmazsa, değer o havuz iş parçacığında **kalıcı** olur; hatta bir sonraki, alakasız görev eski değeri görebilir ve zamanla büyük nesneler birikip sızıntıya döner. Doğru pratik: `try { set(...) ... } finally { threadLocal.remove(); }`. Sık duyulan "ama `ThreadLocalMap` anahtarları zayıf referans (WeakReference), o yüzden kendiliğinden temizlenir" savunması (B) yanıltıcıdır: zayıf olan **anahtar**tır; **değer güçlü referansla** tutulur ve ancak o iş parçacığı map'e tekrar dokunduğunda temizlenebilir — havuzda bu hiç olmayabilir. Havuz iş parçacığı görev bitince sonlanmaz (A) ve ThreadLocal değeri iş parçacıkları arasında paylaşılmaz (C) — sorun, havuz iş parçacığının ömrüyle değerin ömrünün istemeden eşleşmesidir.
+`ThreadLocal`, değeri **o iş parçacığına** bağlar. Kendi başına yaratılıp ölen bir iş parçacığında değer, iş parçacığıyla birlikte gider. Ama **iş parçacığı havuzunda** iş parçacıkları görevden göreve **yeniden kullanılır**; havuz kapanana dek yaşarlar. Bir görev `threadLocal.set(...)` yapıp iş bitince `remove()` çağırmazsa, değer o havuz iş parçacığında **kalıcı** olur; hatta bir sonraki, alakasız görev eski değeri görebilir ve zamanla büyük nesneler birikip sızıntıya döner. Doğru pratik: `try { set(...) ... } finally { threadLocal.remove(); }`. Sık duyulan "ama `ThreadLocalMap` anahtarları zayıf referans (WeakReference), o yüzden kendiliğinden temizlenir" savunması (B) yanıltıcıdır: zayıf olan **anahtar**tır; **değer güçlü referansla** tutulur ve ancak o iş parçacığı map'e tekrar dokunduğunda temizlenebilir; havuzda bu hiç olmayabilir. Havuz iş parçacığı görev bitince sonlanmaz (A) ve ThreadLocal değeri iş parçacıkları arasında paylaşılmaz (C). Sorun, havuz iş parçacığının ömrüyle değerin ömrünün istemeden eşleşmesidir.
 
 # leak-3 | İleri
 ## Soru
@@ -162,7 +162,7 @@ D
 Yığındaki (heap) nesnelerin çok büyüdüğünü; koleksiyonların sınırsız dolduğunu
 🤖 Metaspace heap değildir; büyüyen koleksiyon "Java heap space" hatası verir.
 ## B
-Sınıf meta verisi alanının dolduğunu — kontrolsüz sınıf yükleme veya classloader sızıntısı
+Sınıf meta verisi alanının dolduğunu: kontrolsüz sınıf yükleme veya classloader sızıntısı
 🤖 Doğru: Metaspace sınıf meta verisini tutar; şişmesi sınıf yükleme sorununu işaret eder.
 ## C
 Direct ByteBuffer'ların tükendiğini; heap dışı tampon belleğinin sızdığını
@@ -173,7 +173,7 @@ Direct ByteBuffer'ların tükendiğini; heap dışı tampon belleğinin sızdı�
 ## Doğru
 B
 ## Açıklama
-JVM'de OOM tek çeşit değildir; hata mesajının **soneki** kaynağı söyler. **Metaspace**, yüklenen sınıfların meta verisini (bytecode değil, yapı bilgisi) tutan, heap DIŞI bir alandır. `OutOfMemoryError: Metaspace`, tipik olarak **kontrolsüz sınıf yüklemeyi** işaret eder: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler, ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak** — özellikle uygulama sunucularında yeniden dağıtımda). Bu; büyük heap nesnesi (A → "Java heap space"), direct buffer tükenmesi (C) veya iş parçacığı taşması (D → "unable to create native thread") ile karıştırılmamalıdır. Doğru teşhis, doğru OOM türünü tanımaktan geçer.
+JVM'de OOM tek çeşit değildir; hata mesajının **soneki** kaynağı söyler. **Metaspace**, yüklenen sınıfların meta verisini (bytecode değil, yapı bilgisi) tutan, heap DIŞI bir alandır. `OutOfMemoryError: Metaspace`, tipik olarak **kontrolsüz sınıf yüklemeyi** işaret eder: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler, ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak**; özellikle uygulama sunucularında yeniden dağıtımda). Bu; büyük heap nesnesi (A → "Java heap space"), direct buffer tükenmesi (C) veya iş parçacığı taşması (D → "unable to create native thread") ile karıştırılmamalıdır. Doğru teşhis, doğru OOM türünü tanımaktan geçer.
 
 # leak-4 | İleri
 ## Soru
@@ -193,7 +193,7 @@ Her dinleyici kendi iş parçacığını açtığı için bellek tükenir
 ## Doğru
 C
 ## Açıklama
-Bir nesneyi olay kaynağına dinleyici olarak eklediğinizde, kaynak o dinleyiciye bir **referans** tutar (olayları ona iletebilmek için). Dinleyici artık gerekmediğinde (ör. kapatılan bir ekran bileşeni) `source.removeListener(x)` çağrılmazsa, kaynak yaşadığı sürece dinleyici — ve dinleyicinin dolaylı tuttuğu tüm nesne grafiği — **erişilebilir** kalır, dolayısıyla toplanamaz. Uzun ömürlü bir kaynak (singleton event bus gibi) varsa bu birikir ve sızar. Çözüm: simetrik ekleme/çıkarma disiplini ya da zayıf referanslı (weak) dinleyici kaydı. Dinleyiciyi tutan nesnenin kapsam dışına çıkması yetmez (A) — kaynaktan gelen referans onu hâlâ erişilebilir kılar. İç sınıf olup olmaması da belirleyici değildir (B): anonim/iç sınıf dinleyici, dış nesneyi de birlikte tuttuğu için sızıntıyı yalnızca BÜYÜTÜR, sebebi değildir. Dinleyici kaydı iş parçacığı da açmaz (D). Bu, klasik **istenmeyen erişilebilirlik** kalıbıdır.
+Bir nesneyi olay kaynağına dinleyici olarak eklediğinizde, kaynak o dinleyiciye bir **referans** tutar (olayları ona iletebilmek için). Dinleyici artık gerekmediğinde (ör. kapatılan bir ekran bileşeni) `source.removeListener(x)` çağrılmazsa, kaynak yaşadığı sürece dinleyici (ve dinleyicinin dolaylı tuttuğu tüm nesne grafiği) **erişilebilir** kalır, dolayısıyla toplanamaz. Uzun ömürlü bir kaynak (singleton event bus gibi) varsa bu birikir ve sızar. Çözüm: simetrik ekleme/çıkarma disiplini ya da zayıf referanslı (weak) dinleyici kaydı. Dinleyiciyi tutan nesnenin kapsam dışına çıkması yetmez (A); kaynaktan gelen referans onu hâlâ erişilebilir kılar. İç sınıf olup olmaması da belirleyici değildir (B): anonim/iç sınıf dinleyici, dış nesneyi de birlikte tuttuğu için sızıntıyı yalnızca BÜYÜTÜR, sebebi değildir. Dinleyici kaydı iş parçacığı da açmaz (D). Bu, klasik **istenmeyen erişilebilirlik** kalıbıdır.
 
 # leak-5 | İleri
 ## Soru
@@ -213,7 +213,7 @@ Uygulamayı gece yarısı yeniden başlatan bir cron işi kurup belleği sıfır
 ## Doğru
 A
 ## Açıklama
-Leak avı bir **gözlem** disiplinidir, tahmin değil. Doğru sıra: (1) **GC logunda** (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak — sızıntının ilk kanıtı budur; (2) şüphe kesinleşince **heap dump** al; (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle; (4) o köke giden **referans zincirini (GC root path)** izleyip "bu neden hâlâ erişilebilir?" sorusunu yanıtla — kök neden orada çıkar. `-Xmx` büyütmek (B) sadece erteler; körü körüne static silmek (C) davranışı bozar; periyodik restart (D) semptomu maskeler, borcu büyütür. Kanıttan köke giden akış tek sürdürülebilir yoldur.
+Leak avı bir **gözlem** disiplinidir, tahmin değil. Doğru sıra: (1) **GC logunda** (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak, sızıntının ilk kanıtı budur; (2) şüphe kesinleşince **heap dump** al; (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle; (4) o köke giden **referans zincirini (GC root path)** izleyip "bu neden hâlâ erişilebilir?" sorusunu yanıtla. Kök neden orada ortaya çıkar. `-Xmx` büyütmek (B) sadece erteler; körü körüne static silmek (C) davranışı bozar; periyodik restart (D) semptomu maskeler, borcu büyütür. Kanıttan köke giden akış tek sürdürülebilir yoldur.
 
 # leak-6 | İleri
 ## Soru
@@ -233,4 +233,4 @@ Direct ByteBuffer havuzunun tükendiğini; heap dışı tampon sızıntısını
 ## Doğru
 D
 ## Açıklama
-Bu OOM türü heap'le İLGİLİ DEĞİLDİR. Her Java iş parçacığı, işletim sisteminde bir yerel (native) iş parçacığına eşlenir ve kendi **çağrı yığını (stack)** için native bellek ister (`-Xss` ile ayarlanır). Uygulama sınırsız/çok fazla iş parçacığı açarsa (ör. her istek için yeni thread, sınırsız havuz, thread sızıntısı), OS'in iş parçacığı sayısı ya da native bellek sınırına takılınır ve **`unable to create native thread`** gelir. İlginç bir sonuç: heap'i büyütmek (`-Xmx`) bunu KÖTÜLEŞTİREBİLİR, çünkü native bellek daralır. Çözüm: iş parçacığı sayısını sınırla (sınırlı havuzlar), sanal iş parçacıklarını (virtual threads) düşün. Bu; heap (A), Metaspace (B) veya direct buffer (C) tükenmesiyle karıştırılmamalıdır — hata mesajını okumak doğru teşhisin ilk adımıdır.
+Bu OOM türü heap'le İLGİLİ DEĞİLDİR. Her Java iş parçacığı, işletim sisteminde bir yerel (native) iş parçacığına eşlenir ve kendi **çağrı yığını (stack)** için native bellek ister (`-Xss` ile ayarlanır). Uygulama sınırsız/çok fazla iş parçacığı açarsa (ör. her istek için yeni thread, sınırsız havuz, thread sızıntısı), OS'in iş parçacığı sayısı ya da native bellek sınırına takılınır ve **`unable to create native thread`** gelir. İlginç bir sonuç: heap'i büyütmek (`-Xmx`) bunu KÖTÜLEŞTİREBİLİR, çünkü native bellek daralır. Çözüm: iş parçacığı sayısını sınırla (sınırlı havuzlar), sanal iş parçacıklarını (virtual threads) düşün. Bu; heap (A), Metaspace (B) veya direct buffer (C) tükenmesiyle karıştırılmamalıdır. Hata mesajını okumak doğru teşhisin ilk adımıdır.

@@ -27,12 +27,12 @@ Bir koşucunun hızını kronometreyle ölçmek istiyorsunuz. Ama pist yokuş a�
 
 **JMH (Java Microbenchmark Harness)**, OpenJDK ekibinin bu tuzakları etkisizleştirmek için yazdığı standart araçtır. Çözdüğü başlıca sorunlar:
 
-- **Isınma (warm-up) yinelemeleri**: JMH önce, sonuç KAYDETMEDEN çok sayıda tur çalıştırır; JIT tepe koda ulaşsın diye. Warm-up turlarının süreleri ortalamaya düşük ağırlıkla bile katılmaz — **tümüyle atılır**; böylece yorumlayıcı/C1 gürültüsü ölçüme karışmaz. Bu, disk/IO önbelleği ısıtmak ya da GC'yi kapatmak değildir (GC kapatılamaz da).
-- **Ölçüm (measurement) yinelemeleri**: ısınma bittikten sonra çalışan ve raporlanan turlar. Tek tur yerine çok sayıda tur alınır, çünkü hedef tek bir sayı değil **dağılımdır** — JMH ortalamayla birlikte hata payını/yüzdelikleri de verir.
+- **Isınma (warm-up) yinelemeleri**: JMH önce, sonuç KAYDETMEDEN çok sayıda tur çalıştırır; JIT tepe koda ulaşsın diye. Warm-up turlarının süreleri ortalamaya düşük ağırlıkla bile katılmaz, **tümüyle atılır**; böylece yorumlayıcı/C1 gürültüsü ölçüme karışmaz. Bu, disk/IO önbelleği ısıtmak ya da GC'yi kapatmak değildir (GC kapatılamaz da).
+- **Ölçüm (measurement) yinelemeleri**: ısınma bittikten sonra çalışan ve raporlanan turlar. Tek tur yerine çok sayıda tur alınır, çünkü hedef tek bir sayı değil **dağılımdır**: JMH ortalamayla birlikte hata payını/yüzdelikleri de verir.
 - **Fork**: her benchmark'ı **ayrı bir JVM sürecinde** çalıştırır. Tek JVM'de arka arkaya koşan benchmark'lar birbirini kirletir: birincisi JIT'e belli bir profil (tip dağılımı, dal istatistiği) yükler, ikincisi kendine ait olmayan bu profille derlenmiş kodu miras alır ve ölçüm sıraya göre sapar. Birden çok fork, JVM örnekleri arasındaki sapmayı da görünür kılar.
-- **Ölü kod eleme**: bir hesabın sonucunu kullanmazsan JIT o hesabı tümden siler — "sıfır nanosaniye" gibi sahte sonuçlar çıkar. Çözüm: sonucu **döndürmek** ya da `Blackhole.consume(...)` ile tüketmek.
+- **Ölü kod eleme**: bir hesabın sonucunu kullanmazsan JIT o hesabı tümden siler ve "sıfır nanosaniye" gibi sahte sonuçlar çıkar. Çözüm: sonucu **döndürmek** ya da `Blackhole.consume(...)` ile tüketmek.
 - **Sabit katlama**: girdi sabitse JIT sonucu derleme anında hesaplayıp döngüyü siler. Çözüm: girdileri `@State` nesnesinden okumak, sabit yazmamak.
-- **Blackhole**: JMH'nin, üretilen değerlerin "kullanılıyor" numarası yaptığı yardımcı. Bir benchmark döndüremeyeceği BİRDEN ÇOK değer üretiyorsa (tek `return` yetmez) bunları JIT'in silmesini engeller — ve bunu ölçümü bozacak gözle görülür bir maliyet eklemeden yapar.
+- **Blackhole**: JMH'nin, üretilen değerlerin "kullanılıyor" numarası yaptığı yardımcı. Bir benchmark döndüremeyeceği BİRDEN ÇOK değer üretiyorsa (tek `return` yetmez) bunları JIT'in silmesini engeller. Bunu da ölçümü bozacak gözle görülür bir maliyet eklemeden yapar.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JMH: warm-up, fork ve dead-code elimination tuzakları">
@@ -106,13 +106,13 @@ public class ToplamaBench {
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Fork paralellik midir?" — HAYIR.** `@Fork` bir hızlandırma mekanizması değildir; benchmark'lar sırayla, ama TAZE JVM'lerde çalışır ve her yeni JVM ile onun warm-up'ı toplam koşu süresini UZATIR. Isınma ihtiyacını da ortadan kaldırmaz: taze JVM ısınmayı sıfırladığı için her fork kendi warm-up turlarını baştan çalıştırır. Paylaşılan bellek/veri bozulmasını önlemek de derdi değildir — amaç **JIT profil izolasyonudur**.
+**"Fork paralellik midir?" HAYIR.** `@Fork` bir hızlandırma mekanizması değildir; benchmark'lar sırayla, ama TAZE JVM'lerde çalışır ve her yeni JVM ile onun warm-up'ı toplam koşu süresini UZATIR. Isınma ihtiyacını da ortadan kaldırmaz: taze JVM ısınmayı sıfırladığı için her fork kendi warm-up turlarını baştan çalıştırır. Paylaşılan bellek/veri bozulmasını önlemek de derdi değildir; amaç **JIT profil izolasyonudur**.
 
 **Sonucu tüketmezsen ölçüm yalan söyler.** `int x = pahaliHesap(40, 2);` yazıp `x`'i hiç kullanmayan bir benchmark'ta JIT `pahaliHesap` çağrısını bile silebilir; sonuç "neredeyse sıfır ns" olur. `void` dönen bir benchmark metodu geçerlidir, derleme hatası vermez; yerel bir `int` değişkenin yığıt maliyeti ihmal edilebilir. Sabit argümanlar (`40, 2`) ayrı bir risktir ama oradaki ASIL ve kesin tuzak ölü kod elemesidir.
 
-**`@State` neden?** Amaç okunabilirlik değildir ve `@State` zorunlu bir açıklama (annotation) da değildir. Değerleri bir `@State` nesnesinin alanlarından okumak, JIT'e "bunlar çalışma zamanında değişebilir" izlenimi verir ve **sabit katlamayı** engeller; `40 + 2` derleme anında `42`'ye çevrilemez. `@State` nesnesi her yinelemede yeniden yaratılmaz — kapsamına göre (`Scope.Thread` / `Scope.Benchmark`) bir kez kurulur; ölçümü "gerçekçi biçimde yavaşlatmak" gibi bir amacı yoktur.
+**`@State` neden?** Amaç okunabilirlik değildir ve `@State` zorunlu bir açıklama (annotation) da değildir. Değerleri bir `@State` nesnesinin alanlarından okumak, JIT'e "bunlar çalışma zamanında değişebilir" izlenimi verir ve **sabit katlamayı** engeller; `40 + 2` derleme anında `42`'ye çevrilemez. `@State` nesnesi her yinelemede yeniden yaratılmaz; kapsamına göre (`Scope.Thread` / `Scope.Benchmark`) bir kez kurulur; ölçümü "gerçekçi biçimde yavaşlatmak" gibi bir amacı yoktur.
 
 **Blackhole ne DEĞİLDİR?** Loglama/raporlama yapmaz, çöpü serbest bırakıp GC etkisini ölçümden çıkarmaz, benchmark'ı paralel çalıştırmaz (o `@Threads` işidir). Tek işi değerleri güvenle tüketmektir.
 
@@ -124,7 +124,7 @@ public class ToplamaBench {
   <path d="M165 84 L165 108" stroke="#5D7789" stroke-width="2" fill="none" marker-end="url(#jmh-dce-ok)"/>
   <rect x="30" y="110" width="270" height="34" rx="8" fill="#EAF1F7" stroke="#5D7789" stroke-width="1.2"/>
   <text x="165" y="132" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">JIT: ölü kod olarak eler</text>
-  <text x="165" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">≈ 0 ns — sahte sonuç</text>
+  <text x="165" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">≈ 0 ns: sahte sonuç</text>
   <rect x="340" y="44" width="270" height="40" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
   <text x="475" y="69" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">return x / bh.consume(x)</text>
   <path d="M475 84 L475 108" stroke="#5D7789" stroke-width="2" fill="none" marker-end="url(#jmh-dce-ok)"/>
@@ -163,7 +163,7 @@ JIT tepe (optimize) koda ulaşana dek sonuç KAYDETMEDEN çalıştırmak; ölç�
 ## Doğru
 C
 ## Açıklama
-JVM'de kod **kademeli** hızlanır: önce yorumlanır, sonra C1, en sonunda sıcak metotlar C2/Graal ile tepe optimizasyona ulaşır (warm-up). Ölçümü ısınmadan almak, yorumlayıcı/C1 döneminin yavaş sonuçlarını gerçek performansmış gibi kaydeder — yanıltıcıdır. **Warm-up yinelemeleri**, JMH'nin benchmark'ı **sonuç kaydetmeden** defalarca çalıştırıp JIT'in tepe koda ulaşmasını beklemesidir; gerçek ölçüm ancak bundan sonra alınır. Warm-up turları ortalamaya düşük ağırlıkla da olsa KATILMAZ, tamamen atılır (A); amaç disk/IO önbelleği ısıtmak (B) veya GC'yi kapatmak (D) değildir — tamamen **JIT ısınmasını ölçümden ayıklamakla** ilgilidir ve güvenilir mikrobenchmark'ın ilk şartıdır.
+JVM'de kod **kademeli** hızlanır: önce yorumlanır, sonra C1, en sonunda sıcak metotlar C2/Graal ile tepe optimizasyona ulaşır (warm-up). Ölçümü ısınmadan almak, yorumlayıcı/C1 döneminin yavaş sonuçlarını gerçek performansmış gibi kaydeder; bu yanıltıcıdır. **Warm-up yinelemeleri**, JMH'nin benchmark'ı **sonuç kaydetmeden** defalarca çalıştırıp JIT'in tepe koda ulaşmasını beklemesidir; gerçek ölçüm ancak bundan sonra alınır. Warm-up turları ortalamaya düşük ağırlıkla da olsa KATILMAZ, tamamen atılır (A); amaç disk/IO önbelleği ısıtmak (B) veya GC'yi kapatmak (D) değildir; tamamen **JIT ısınmasını ölçümden ayıklamakla** ilgilidir ve güvenilir mikrobenchmark'ın ilk şartıdır.
 
 # jmh-2 | Orta
 ## Soru
@@ -183,7 +183,7 @@ Bir önceki benchmark'ın topladığı JIT profilinin sonrakini kirletmesini (pr
 ## Doğru
 D
 ## Açıklama
-Tek bir JVM'de arka arkaya çalışan benchmark'lar birbirini **kirletebilir**: birincisi JIT'e belli bir profil (tip dağılımı, dal istatistiği) yükler; ikincisi, aslında kendisine ait olmayan bu profille derlenmiş kodu miras alır. Sonuç: ölçüm, sıraya ve önceki yüke bağlı olarak sapar (run-to-run kararsızlık). **`@Fork`**, her benchmark'ı **taze, ayrı bir JVM sürecinde** çalıştırarak bu profil taşınmasını keser; birden çok fork ise sonuçların JVM-örneği varyansını da görünür kılar. Fork bir hızlandırma/paralellik mekanizması değildir (A) — aksine her yeni JVM ve onun warm-up'ı toplam koşu süresini uzatır. Isınma ihtiyacını da ortadan kaldırmaz (B): taze JVM ısınmayı sıfırladığı için her fork kendi warm-up turlarını baştan çalıştırır. Paylaşılan bellek/veri bozulması da konu değildir (C) — amaç **JIT profil izolasyonudur**.
+Tek bir JVM'de arka arkaya çalışan benchmark'lar birbirini **kirletebilir**: birincisi JIT'e belli bir profil (tip dağılımı, dal istatistiği) yükler; ikincisi, aslında kendisine ait olmayan bu profille derlenmiş kodu miras alır. Sonuç: ölçüm, sıraya ve önceki yüke bağlı olarak sapar (run-to-run kararsızlık). **`@Fork`**, her benchmark'ı **taze, ayrı bir JVM sürecinde** çalıştırarak bu profil taşınmasını keser; birden çok fork ise sonuçların JVM-örneği varyansını da görünür kılar. Fork bir hızlandırma/paralellik mekanizması değildir (A); aksine her yeni JVM ve onun warm-up'ı toplam koşu süresini uzatır. Isınma ihtiyacını da ortadan kaldırmaz (B): taze JVM ısınmayı sıfırladığı için her fork kendi warm-up turlarını baştan çalıştırır. Paylaşılan bellek/veri bozulması da konu değildir (C); amaç **JIT profil izolasyonudur**.
 
 # jmh-3 | Orta
 ## Soru
@@ -209,7 +209,7 @@ Sabit argümanlar (`40, 2`) yüzünden yalnızca sabit katlama olur, başka soru
 ## Doğru
 A
 ## Açıklama
-Bu benchmark'ın sonucu (`x`) hiçbir yerde kullanılmıyor. JIT, gözlemlenebilir etkisi olmayan hesapları **ölü kod (dead code)** sayıp tümden **eler**; `pahaliHesap` çağrısı bile silinebilir. Sonuç: benchmark, gerçekte pahalı olan işi "neredeyse sıfır nanosaniye" olarak ölçer — tamamen yanıltıcı. Çözüm, sonucu **döndürmek** (`return pahaliHesap(...)`) ya da bir **`Blackhole.consume(x)`** ile tüketerek JIT'e "bu değer kullanılıyor" demektir. `void` dönen benchmark metodu geçerlidir, derleme hatası vermez (B); yerel bir `int` değişkenin maliyeti ihmal edilebilir (C). Sabit argümanlar da ayrı bir risktir ama "tek sorun sabit katlama" demek (D) yanlıştır: burada asıl ve kesin tuzak, sonucun hiç tüketilmemesiyle oluşan klasik **dead-code elimination**'dır ve JMH'nin var oluş nedenlerinden biridir.
+Bu benchmark'ın sonucu (`x`) hiçbir yerde kullanılmıyor. JIT, gözlemlenebilir etkisi olmayan hesapları **ölü kod (dead code)** sayıp tümden **eler**; `pahaliHesap` çağrısı bile silinebilir. Sonuç: benchmark, gerçekte pahalı olan işi "neredeyse sıfır nanosaniye" olarak ölçer. Bu tamamen yanıltıcıdır. Çözüm, sonucu **döndürmek** (`return pahaliHesap(...)`) ya da bir **`Blackhole.consume(x)`** ile tüketerek JIT'e "bu değer kullanılıyor" demektir. `void` dönen benchmark metodu geçerlidir, derleme hatası vermez (B); yerel bir `int` değişkenin maliyeti ihmal edilebilir (C). Sabit argümanlar da ayrı bir risktir ama "tek sorun sabit katlama" demek (D) yanlıştır: burada asıl ve kesin tuzak, sonucun hiç tüketilmemesiyle oluşan klasik **dead-code elimination**'dır ve JMH'nin var oluş nedenlerinden biridir.
 
 # jmh-4 | Orta
 ## Soru
@@ -229,14 +229,14 @@ Benchmark metodunu birden çok iş parçacığında otomatik paralel çalıştı
 ## Doğru
 B
 ## Açıklama
-Bir benchmark, döndüremeyeceği **birden çok** değer üretiyorsa (tek `return` yetmez), bunları JIT'in silmesini engellemek için bir yola gerek vardır. **`Blackhole`**, JMH'nin sağladığı yardımcıdır: `blackhole.consume(deger)` çağrısı, o değerin "kullanılıyor" olduğunu JIT'e inandırır ve **ölü kod elemesini** (ve bazı sabit katlama durumlarını) engeller — ama değeri tüketirken ölçümü bozacak gözle görülür bir maliyet eklemeyecek şekilde tasarlanmıştır. Böylece hesap gerçekten yapılır ve dürüstçe ölçülür. Blackhole loglamaz (A), GC'yi hızlandırmaz (C) ve paralelleştirme yapmaz (D); tek işi **değerleri güvenle tüketip** JIT optimizasyonlarının ölçümü sahtelemesini durdurmaktır.
+Bir benchmark, döndüremeyeceği **birden çok** değer üretiyorsa (tek `return` yetmez), bunları JIT'in silmesini engellemek için bir yola gerek vardır. **`Blackhole`**, JMH'nin sağladığı yardımcıdır: `blackhole.consume(deger)` çağrısı, o değerin "kullanılıyor" olduğunu JIT'e inandırır ve **ölü kod elemesini** (ve bazı sabit katlama durumlarını) engeller; ama değeri tüketirken ölçümü bozacak gözle görülür bir maliyet eklemeyecek şekilde tasarlanmıştır. Böylece hesap gerçekten yapılır ve dürüstçe ölçülür. Blackhole loglamaz (A), GC'yi hızlandırmaz (C) ve paralelleştirme yapmaz (D); tek işi **değerleri güvenle tüketip** JIT optimizasyonlarının ölçümü sahtelemesini durdurmaktır.
 
 # jmh-5 | Orta
 ## Soru
 Bir benchmark'ta girdi olarak sabit `topla(40, 2)` yazmak yerine değerleri bir `@State` nesnesinden okumak neden önemlidir?
 ## A
 Benchmark kodunu kısaltıp okunabilirliği artırmak; ölçüme etkisi yoktur
-🤖 Amaç okunabilirlik değil; ölçüme etkisi büyüktür — sabit katlamayı (constant folding) engeller.
+🤖 Amaç okunabilirlik değil; ölçüme etkisi büyüktür: sabit katlamayı (constant folding) engeller.
 ## B
 `@State` olmadan JMH benchmark'ı hiç çalıştırmaz; zorunlu bir açıklamadır (annotation)
 🤖 Zorunlu değildir; `@State` sabit katlamayı önlemeye ve durum paylaşımına yarayan bir desendir.
@@ -249,7 +249,7 @@ Her yinelemede yeni nesne ayırarak ölçümü gerçekçi biçimde yavaşlatmak
 ## Doğru
 C
 ## Açıklama
-JIT çok agresiftir: girdiler **derleme anında sabitse**, `40 + 2` gibi bir ifadeyi çalıştırmak yerine sonucu (`42`) doğrudan gömer — buna **sabit katlama (constant folding)** denir; hesap hiç yapılmaz, benchmark yalan söyler. Değerleri bir **`@State`** nesnesinin alanlarından okumak, JIT'e "bunlar çalışma zamanında değişebilir" izlenimi verir; böylece sabit katlama devreye girmez ve hesap gerçekten ölçülür. Bu, okunabilirlik (A) veya JMH'nin zorunlu kıldığı bir kural (B) meselesi değildir; `@State` nesnesi her yinelemede yeniden yaratılıp benchmark'ı yavaşlatmaz da (D) — kapsamına göre (`Scope.Thread`/`Scope.Benchmark`) bir kez kurulur — amaç, JIT'in **girdiyi sabitleyerek** ölçümü çarpıtmasını engelleyip gerçekçi bir sonuç almaktır. Dead-code elimination ile birlikte, sabit katlama JMH'nin sürekli savaştığı iki temel tuzaktan biridir.
+JIT çok agresiftir: girdiler **derleme anında sabitse**, `40 + 2` gibi bir ifadeyi çalıştırmak yerine sonucu (`42`) doğrudan gömer. Buna **sabit katlama (constant folding)** denir; hesap hiç yapılmaz, benchmark yalan söyler. Değerleri bir **`@State`** nesnesinin alanlarından okumak, JIT'e "bunlar çalışma zamanında değişebilir" izlenimi verir; böylece sabit katlama devreye girmez ve hesap gerçekten ölçülür. Bu, okunabilirlik (A) veya JMH'nin zorunlu kıldığı bir kural (B) meselesi değildir; `@State` nesnesi her yinelemede yeniden yaratılıp benchmark'ı yavaşlatmaz da (D), kapsamına göre (`Scope.Thread`/`Scope.Benchmark`) bir kez kurulur. Amaç, JIT'in **girdiyi sabitleyerek** ölçümü çarpıtmasını engelleyip gerçekçi bir sonuç almaktır. Dead-code elimination ile birlikte, sabit katlama JMH'nin sürekli savaştığı iki temel tuzaktan biridir.
 
 # jmh-6 | Orta
 ## Soru

@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir mektubu daktiloyla yazdığını düşün: her satır sonunda kolu çekmek, her tırnak işaretini özel bir tuş kombinasyonuyla basmak zorundasın. Sonra bilgisayar geliyor ve yazdığın şey ekranda göründüğü gibi kaydediliyor. Modern Java'nın (11–21) getirdiği söz dizimi yenilikleri de böyle: **anlamı değiştirmez, yazma ve okuma zahmetini azaltır.** Çok satırlı metni olduğu gibi yazmak, değişkenin tipini iki kez tekrarlamamak, `switch`'ten doğrudan bir değer almak — hepsi aynı amaca hizmet eder: koddaki gürültüyü azaltıp niyeti öne çıkarmak.
+Bir mektubu daktiloyla yazdığını düşün: her satır sonunda kolu çekmek, her tırnak işaretini özel bir tuş kombinasyonuyla basmak zorundasın. Sonra bilgisayar geliyor ve yazdığın şey ekranda göründüğü gibi kaydediliyor. Modern Java'nın (11–21) getirdiği söz dizimi yenilikleri de böyle: **anlamı değiştirmez, yazma ve okuma zahmetini azaltır.** Çok satırlı metni olduğu gibi yazmak, değişkenin tipini iki kez tekrarlamamak, `switch`'ten doğrudan bir değer almak. Hepsi aynı amaca hizmet eder: koddaki gürültüyü azaltıp niyeti öne çıkarmak.
 
 ### Temel kavramlar
 
@@ -43,7 +43,7 @@ Bir mektubu daktiloyla yazdığını düşün: her satır sonunda kolu çekmek, 
 
 ### Nasıl çalışır?
 
-**Text block** bir **derleme zamanı** özelliğidir: sonuçta sıradan, değişmez bir `String` üretir. Şifreleme yapmaz, çalışma zamanında hız kazandırmaz ve String'e yeni bir değişmezlik katmaz — Java'da tüm String'ler zaten değişmezdir. Kazanç tamamen okunabilirliktir: gömülü JSON, SQL ya da HTML'de `\n` ve `\"` kalabalığı ortadan kalkar. Girinti (indentation) otomatik ayarlanır: kapanış `"""` işaretinin konumuna göre gereksiz baştaki boşluklar (incidental whitespace) çıkarılır.
+**Text block** bir **derleme zamanı** özelliğidir: sonuçta sıradan, değişmez bir `String` üretir. Şifreleme yapmaz, çalışma zamanında hız kazandırmaz ve String'e yeni bir değişmezlik katmaz (Java'da tüm String'ler zaten değişmezdir). Kazanç tamamen okunabilirliktir: gömülü JSON, SQL ya da HTML'de `\n` ve `\"` kalabalığı ortadan kalkar. Girinti (indentation) otomatik ayarlanır: kapanış `"""` işaretinin konumuna göre gereksiz baştaki boşluklar (incidental whitespace) çıkarılır.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="text block kaçış cehennemini ortadan kaldırır">
@@ -62,9 +62,9 @@ Bir mektubu daktiloyla yazdığını düşün: her satır sonunda kolu çekmek, 
 </svg>
 ```
 
-**`var`**, değişkenin tipini sağ taraftaki başlatıcı ifadeden çıkarır ve **derleme anında sabitler**. `var liste = new ArrayList<String>();` satırında `liste`'nin tipi tam olarak `ArrayList<String>`'tir — `Object` değildir (döküm gerekmez), dinamik tip de değildir: Java statik tipli bir dil olmaya devam eder ve `liste`'ye sonradan `int` atayamazsın. `var` otomatik `final` de **değildir**; değişken yeniden atanabilir, `final` istiyorsan `final var` yazarsın.
+**`var`**, değişkenin tipini sağ taraftaki başlatıcı ifadeden çıkarır ve **derleme anında sabitler**. `var liste = new ArrayList<String>();` satırında `liste`'nin tipi tam olarak `ArrayList<String>`'tir. `Object` değildir (döküm gerekmez), dinamik tip de değildir: Java statik tipli bir dil olmaya devam eder ve `liste`'ye sonradan `int` atayamazsın. `var` otomatik `final` de **değildir**; değişken yeniden atanabilir, `final` istiyorsan `final var` yazarsın.
 
-Kullanım sınırları nettir: `var` **yalnız yerel değişkenlerde** geçerlidir — alanlarda (field), metot parametrelerinde ve dönüş tiplerinde kullanılamaz. Başlatıcı **zorunludur** (`var x;` geçersiz) ve tipin çıkarılamadığı durumlar geçersizdir (`var x = null;`).
+Kullanım sınırları nettir: `var` **yalnız yerel değişkenlerde** geçerlidir: alanlarda (field), metot parametrelerinde ve dönüş tiplerinde kullanılamaz. Başlatıcı **zorunludur** (`var x;` geçersiz) ve tipin çıkarılamadığı durumlar geçersizdir (`var x = null;`).
 
 `var`'ın altın kuralı okunurluktur: **tip sağ taraftan açıkça anlaşılıyorsa kullan, anlaşılmıyorsa kullanma.** `var m = new HashMap<String, Integer>()`, `var s = new TreeSet<String>()` ve `for (var e : liste)` güvenlidir; tip zaten gözle görülür, `var` yalnız tekrarı kaldırır. Ama `var x = servis.getir();` gibi dönüş tipi isminden anlaşılmayan çağrılarda tip bilgisi okuyucudan gizlenir ve bakım zorlaşır; orada açık tip bildirimi yeğdir. Ayrı bir tuzak: `var`'ı elmas operatörüyle (diamond) birleştirmek. `var m = new HashMap<>();` **derlenir** ama tip `HashMap<Object, Object>` olarak çıkarılır; burada tip argümanlarını açıkça yazmak gerekir.
 
@@ -103,19 +103,19 @@ Blok gövdede "son ifade örtük olarak döner" diye bir davranış **yoktur**; 
 
 **Enhanced `instanceof`** ise tip testi ile bağlamayı tek adımda yapar: `if (o instanceof String s)`. Buradaki `s`'nin kapsamı **akışa duyarlıdır (flow-sensitive)**: yalnız `o instanceof String` koşulunun kesinlikle DOĞRU olduğu kod yollarında görünür. `if (o instanceof String s) { /* s burada var */ }` içinde kullanılabilir. Ayrıca `if (!(o instanceof String s)) return; /* buradan sonra s var */` gibi erken dönüşlerde, negatif testten sonraki yolda da görünür. Çünkü derleyici o noktada testin geçmiş olması gerektiğini ispatlayabilir. `s` sınıf boyunca ya da metodun tamamında koşulsuz erişilebilir değildir ve `else` dalında (testin başarısız olduğu yol) görünmez.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"Text block hangi sorunu çözer?"** — Çok satırlı metni kaçış karakterleri ve `+` olmadan okunur yazmayı. Şifreleme, hız ya da yeni bir değişmezlik değil.
+**Text block hangi sorunu çözer?** Çok satırlı metni kaçış karakterleri ve `+` olmadan okunur biçimde yazmayı sağlar. Şifreleme, hız ya da yeni bir değişmezlik getirmez.
 
-**"`var` dinamik tip mi?"** — Hayır. Statik tip, derleme anında çıkarılıp sabitlenir; `Object` değildir; `final` anlamına gelmez; başlatıcı zorunludur.
+**`var` dinamik tip mi?** Hayır. Statik tip, derleme anında çıkarılıp sabitlenir; `Object` değildir; `final` anlamına gelmez; başlatıcı zorunludur.
 
-**"`var`'ı ne zaman kullanmazsın?"** — Sağ taraf tipi belirsizken (`var x = servis.getir();`) ve elmas operatörüyle (`var m = new HashMap<>();` → `HashMap<Object,Object>`).
+**`var`'ı ne zaman kullanmazsın?** Sağ taraf tipi belirsizken (`var x = servis.getir();`) ve elmas operatörüyle (`var m = new HashMap<>();` → `HashMap<Object,Object>`).
 
-**"Ok sözdizimli switch'in farkı?"** — DEĞER üretir, fall-through yoktur, `break` gerekmez. Klasik deyimde `break` unutulunca bir sonraki `case`'e düşülür; ok sözdiziminde böyle bir risk kalmaz.
+**Ok sözdizimli switch'in farkı ne?** DEĞER üretir, fall-through yoktur, `break` gerekmez. Klasik deyimde `break` unutulunca bir sonraki `case`'e düşülür; ok sözdiziminde böyle bir risk kalmaz.
 
-**"Blok gövdeden değer nasıl döner?"** — Yalnız `yield` ile. `return` metottan çıkar, `break deger;` terk edilmiştir, örtük dönüş yoktur.
+**Blok gövdeden değer nasıl döner?** Yalnız `yield` ile. `return` metottan çıkar, `break deger;` terk edilmiştir, örtük dönüş yoktur.
 
-**"Pattern değişkeninin kapsamı?"** — Akışa duyarlı; yalnız testin garantili geçtiği yollarda görünür.
+**Pattern değişkeninin kapsamı ne?** Akışa duyarlı; yalnız testin garantili geçtiği yollarda görünür.
 
 ### Tek cümlede
 
@@ -139,7 +139,7 @@ String'i değişmez (immutable) yapar, böylece içeriği sonradan değiştirile
 ## Doğru
 D
 ## Açıklama
-**Text block**, üç tırnakla (`"""`) açılan çok satırlı bir String değişmezidir (literal). Temel faydası, çok satırlı metinleri **kaçış karakterleri ve `+` birleştirmesi olmadan** doğrudan, okunur biçimde yazmaktır (D doğru): gömülü JSON, SQL, HTML gibi metinlerde `\n` ve `\"` kalabalığı ortadan kalkar. Girinti (indentation), kapanış `"""`'nin konumuna göre otomatik ayarlanır (incidental whitespace çıkarılır). Text block bir **derleme zamanı** özelliğidir; sonuçta sıradan, değişmez bir `String` üretir — şifreleme (A), çalışma zamanı hız kazancı (B) ya da yeni bir değişmezlik (C — String zaten değişmez) sağlamaz. Yani kazanım tamamen okunabilirliktir.
+**Text block**, üç tırnakla (`"""`) açılan çok satırlı bir String değişmezidir (literal). Temel faydası, çok satırlı metinleri **kaçış karakterleri ve `+` birleştirmesi olmadan** doğrudan, okunur biçimde yazmaktır (D doğru): gömülü JSON, SQL, HTML gibi metinlerde `\n` ve `\"` kalabalığı ortadan kalkar. Girinti (indentation), kapanış `"""`'nin konumuna göre otomatik ayarlanır (incidental whitespace çıkarılır). Text block bir **derleme zamanı** özelliğidir; sonuçta sıradan, değişmez bir `String` üretir. Şifreleme (A), çalışma zamanı hız kazancı (B) ya da yeni bir değişmezlik (C; String zaten değişmez) sağlamaz. Yani kazanım tamamen okunabilirliktir.
 
 # mdl-2 | Temel
 ## Soru
@@ -159,7 +159,7 @@ Değişkeni örtük olarak değişmez (final) yapar; `liste`'ye ikinci kez atama
 ## Doğru
 C
 ## Açıklama
-`var`, **yerel değişken tip çıkarımıdır (local variable type inference)**: derleyici, değişkenin tipini SAĞ taraftaki başlatıcı ifadeden çıkarır ve sabitler. `var liste = new ArrayList<String>()` satırında `liste`'nin tipi tam olarak `ArrayList<String>` olur — dinamik tip (A) değil, `Object` (B) değil (C doğru). Java statik tipli bir dil olmaya devam eder; `var` yalnız yazımı kısaltır, çalışma zamanı davranışını değiştirmez. `var` otomatik `final` DEĞİLDİR (D yanlış); değişken yeniden atanabilir. `var`'ın çalışması için başlatıcı ZORUNLUDUR (`var x;` geçersiz) ve `var x = null;` gibi tipin çıkarılamadığı durumlar da geçersizdir. Okunurluk için `var` en iyi, sağ taraf tipi açıkça belli olduğunda kullanılır.
+`var`, **yerel değişken tip çıkarımıdır (local variable type inference)**: derleyici, değişkenin tipini SAĞ taraftaki başlatıcı ifadeden çıkarır ve sabitler. `var liste = new ArrayList<String>()` satırında `liste`'nin tipi tam olarak `ArrayList<String>` olur: dinamik tip (A) değil, `Object` (B) değil (C doğru). Java statik tipli bir dil olmaya devam eder; `var` yalnız yazımı kısaltır, çalışma zamanı davranışını değiştirmez. `var` otomatik `final` DEĞİLDİR (D yanlış); değişken yeniden atanabilir. `var`'ın çalışması için başlatıcı ZORUNLUDUR (`var x;` geçersiz) ve `var x = null;` gibi tipin çıkarılamadığı durumlar da geçersizdir. Okunurluk için `var` en iyi, sağ taraf tipi açıkça belli olduğunda kullanılır.
 
 # mdl-3 | Orta
 ## Soru
@@ -168,7 +168,7 @@ C
 Sağ taraf açık bir constructor çağrısıyken (`var m = new HashMap<String, Integer>()`)
 🤖 Burada tip zaten sağda görünür; var okunurluğu düşürmez, iyi bir kullanımdır.
 ## B
-Sağ taraf tipi belirsiz bir metot çağrısıyken (`var x = servis.getir();`) — okuyan kişi `x`'in tipini göremez
+Sağ taraf tipi belirsiz bir metot çağrısıyken (`var x = servis.getir();`): okuyan kişi `x`'in tipini göremez
 🤖 Doğru: dönüş tipi isimden anlaşılmıyorsa var okunurluğu düşürür, açık tip yeğdir.
 ## C
 `for-each` döngüsünde koleksiyon elemanı üzerinde (`for (var e : liste)`)
@@ -179,7 +179,7 @@ Tip argümanları sağda açıkça yazılıyken (`var s = new TreeSet<String>()`
 ## Doğru
 B
 ## Açıklama
-`var`'ın altın kuralı: **tip sağ taraftan açıkça anlaşılıyorsa kullan, anlaşılmıyorsa kullanma.** `var x = servis.getir();` gibi bir satırda `getir()`'in dönüş tipi isminden belli değilse, okuyan kişi `x`'in ne olduğunu göremez; bu okunurluğu DÜŞÜRÜR (B doğru) ve burada açık tip bildirimi tercih edilmelidir. Buna karşılık `var m = new HashMap<String, Integer>()` (A), `for (var e : liste)` (C) ve `var s = new TreeSet<String>()` (D) durumlarında tip zaten gözle görülür; `var` yalnız tekrarı kaldırır ve güvenlidir. Yani `var` bir "her yerde kullan" özelliği değil, okuyucunun tipi kolayca çıkarabildiği yerlerde tekrarı azaltan bir araçtır. Kötü kullanımı, koddaki tip bilgisini gizleyerek bakımı zorlaştırır. Ayrı bir tuzak: `var m = new HashMap<>();` gibi elmas operatörüyle (diamond) yazıldığında tip `HashMap<Object, Object>` olarak çıkarılır — burada tip argümanlarını açıkça yazmak gerekir.
+`var`'ın altın kuralı: **tip sağ taraftan açıkça anlaşılıyorsa kullan, anlaşılmıyorsa kullanma.** `var x = servis.getir();` gibi bir satırda `getir()`'in dönüş tipi isminden belli değilse, okuyan kişi `x`'in ne olduğunu göremez; bu okunurluğu DÜŞÜRÜR (B doğru) ve burada açık tip bildirimi tercih edilmelidir. Buna karşılık `var m = new HashMap<String, Integer>()` (A), `for (var e : liste)` (C) ve `var s = new TreeSet<String>()` (D) durumlarında tip zaten gözle görülür; `var` yalnız tekrarı kaldırır ve güvenlidir. Yani `var` bir "her yerde kullan" özelliği değil, okuyucunun tipi kolayca çıkarabildiği yerlerde tekrarı azaltan bir araçtır. Kötü kullanımı, koddaki tip bilgisini gizleyerek bakımı zorlaştırır. Ayrı bir tuzak: `var m = new HashMap<>();` gibi elmas operatörüyle (diamond) yazıldığında tip `HashMap<Object, Object>` olarak çıkarılır; burada tip argümanlarını açıkça yazmak gerekir.
 
 # mdl-4 | Orta
 ## Soru
@@ -219,7 +219,7 @@ Sadece dalın son satırına değeri yazmak yeterlidir
 ## Doğru
 C
 ## Açıklama
-switch expression'da tek ifadelik dallar `case X -> ifade` biçiminde doğrudan değer verir. Ancak dal gövdesi bir **blok** (`{ ... }`) ise — örneğin ara hesaplama gerektiğinde — değeri döndürmek için **`yield`** kullanılır: `yield hesaplananDeger;` (C doğru). `return` (A) switch'ten değil METOTTAN çıkar ve switch expression içinde bu amaçla kullanılamaz. Değer taşıyan `break deger;` (B) Java 12–13 önizlemelerinde denenmiş ama terk edilmiştir; bugün geçersizdir ve yerini tam olarak `yield` almıştır. Blok gövdede örtük "son ifade döner" davranışı YOKTUR (D yanlış); değeri açıkça `yield` etmelisin. Kural nettir: tek ifadelik dal `->` ile doğrudan, blok gövdeli dal ise yalnız `yield` ile değer üretir.
+switch expression'da tek ifadelik dallar `case X -> ifade` biçiminde doğrudan değer verir. Ancak dal gövdesi bir **blok** (`{ ... }`) ise (örneğin ara hesaplama gerektiğinde) değeri döndürmek için **`yield`** kullanılır: `yield hesaplananDeger;` (C doğru). `return` (A) switch'ten değil METOTTAN çıkar ve switch expression içinde bu amaçla kullanılamaz. Değer taşıyan `break deger;` (B) Java 12–13 önizlemelerinde denenmiş ama terk edilmiştir; bugün geçersizdir ve yerini tam olarak `yield` almıştır. Blok gövdede örtük "son ifade döner" davranışı YOKTUR (D yanlış); değeri açıkça `yield` etmelisin. Kural nettir: tek ifadelik dal `->` ile doğrudan, blok gövdeli dal ise yalnız `yield` ile değer üretir.
 
 # mdl-6 | İleri
 ## Soru
@@ -239,4 +239,4 @@ Enhanced `instanceof` (`if (o instanceof String s)`) ile bağlanan `s` değişke
 ## Doğru
 D
 ## Açıklama
-Enhanced `instanceof` pattern değişkeninin kapsamı **akışa duyarlıdır (flow-sensitive)**: `s`, yalnız `o instanceof String` koşulunun kesinlikle DOĞRU olduğu kod yollarında görünür (D doğru). Örneğin `if (o instanceof String s) { /* s burada var */ }` içinde kullanılabilir; ayrıca `if (!(o instanceof String s)) return; /* buradan sonra s var */` gibi erken dönüşlerde, negatif testten sonraki yolda da görünür — çünkü derleyici o noktada testin geçmiş olması gerektiğini ispatlar. `s` sınıf boyunca (A) veya metodun tamamında koşulsuz (C) görünmez; ayrıca `else` dalında (test başarısız) da erişilemez (B yanlış). Bu akış duyarlı kapsam, pattern değişkenlerini hem güvenli hem de doğal kılar: yalnız tipin garantili olduğu yerlerde erişilebilirler.
+Enhanced `instanceof` pattern değişkeninin kapsamı **akışa duyarlıdır (flow-sensitive)**: `s`, yalnız `o instanceof String` koşulunun kesinlikle DOĞRU olduğu kod yollarında görünür (D doğru). Örneğin `if (o instanceof String s) { /* s burada var */ }` içinde kullanılabilir; ayrıca `if (!(o instanceof String s)) return; /* buradan sonra s var */` gibi erken dönüşlerde, negatif testten sonraki yolda da görünür, çünkü derleyici o noktada testin geçmiş olması gerektiğini ispatlar. `s` sınıf boyunca (A) veya metodun tamamında koşulsuz (C) görünmez; ayrıca `else` dalında (test başarısız) da erişilemez (B yanlış). Bu akış duyarlı kapsam, pattern değişkenlerini hem güvenli hem de doğal kılar: yalnız tipin garantili olduğu yerlerde erişilebilirler.
