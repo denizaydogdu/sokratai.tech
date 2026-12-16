@@ -45,6 +45,7 @@ public class KitapService {
     private static final int ANLAM_TOPK = 6;
     /** OCR: yoğun bir kitap sayfası 2000 token'a sığmayıp kesilebiliyordu (inceleme bulgusu E). */
     private static final int GORUNTU_MAX_TOKENS = 4000;
+    private static final String SISTEM = "Sen bir eğitim içeriği düzenleyicisisin. Yalnızca geçerli JSON döndürürsün.";
 
     private final Path kitapDir;
     private final OgretmenAiClient aiClient;
@@ -97,17 +98,21 @@ public class KitapService {
                       @JsonProperty("anahtar_kavramlar") List<String> anahtarKavramlar) {
     }
 
+    /** Etiket düzeltme cevabı: yalnız ilk çağrıda boş gelen alanları doldurmak için. */
+    record AiEtiketDuzeltme(List<Integer> etiketler,
+                            @JsonProperty("anahtar_kavramlar") List<String> anahtarKavramlar) {
+    }
+
     /** Ham metin notu işler ve kitap dosyasına ekler. */
     public IslenmisNot notEkle(String kitap, String hamNot) {
+        String basliklar = programBasliklari();
         String prompt = promptFactory.doldur("kitap-notu-isle", Map.of(
                 "kitap", kitap,
-                "program_basliklari", programBasliklari(),
+                "program_basliklari", basliklar,
                 "not", hamNot));
 
         var yanit = aiClient.cagir(AiIstek.tekSeferlik(
-                Islem.KITAP, ModelTuru.HIZLI,
-                "Sen bir eğitim içeriği düzenleyicisisin. Yalnızca geçerli JSON döndürürsün.",
-                prompt, 2000));
+                Islem.KITAP, ModelTuru.HIZLI, SISTEM, prompt, 2000));
 
         AiNotIslem islem = parser.parse(yanit.metin(), AiNotIslem.class)
                 .orElseThrow(() -> {
@@ -117,10 +122,48 @@ public class KitapService {
                     return new AiCiktisiBozukException("Kitap notu işlenemedi. Tekrar dene.");
                 });
 
-        dosyayaEkle(kitap, islem);
+        List<Integer> etiketler = KitapDosyaFormati.etiketleriSinirla(islem.etiketler());
+        List<String> kavramlar = kavramlariTemizle(islem.anahtarKavramlar());
+        if (etiketler.isEmpty() || kavramlar.isEmpty()) {
+            // Borç #7: hızlı model bazen bu alanları boş döndürür (özet sağlam). TEK düzeltme çağrısı,
+            // yalnız boş alanlar doldurulur (dolu alanın üzerine yazılmaz).
+            AiEtiketDuzeltme duzeltme = etiketDuzelt(kitap, islem.ozet(), basliklar);
+            if (etiketler.isEmpty() && duzeltme != null) {
+                etiketler = KitapDosyaFormati.etiketleriSinirla(duzeltme.etiketler());
+            }
+            if (kavramlar.isEmpty() && duzeltme != null) {
+                kavramlar = kavramlariTemizle(duzeltme.anahtarKavramlar());
+            }
+            if (etiketler.isEmpty()) {
+                // Varsayılan hafta (eskiden 1) YAZILMAZ: yanlış etiket notu yanlış haftanın bağlamına sokar.
+                // Not etiketsiz kalır; hafta eşleşmesine girmez, anlam aramasıyla (ADR-0005) yine bulunur.
+                log.warn("Kitap notu düzeltmeden sonra da etiketsiz; hiçbir haftaya enjekte edilmeyecek");
+            }
+        }
+
+        dosyayaEkle(kitap, islem.ozet(), kavramlar, etiketler);
         yeniBlogunuIndeksle(kitap); // index-at-creation: yeni blok oluşturulduğu an embed+add+persist
-        return new IslenmisNot(kitap, islem.ozet(), KitapDosyaFormati.etiketleriSinirla(islem.etiketler()),
-                islem.anahtarKavramlar() == null ? List.of() : islem.anahtarKavramlar(), null);
+        return new IslenmisNot(kitap, islem.ozet(), etiketler, kavramlar, null);
+    }
+
+    /** Düzeltme çağrısı; cevap bozuksa null (best effort: not yine kaydedilir). */
+    private AiEtiketDuzeltme etiketDuzelt(String kitap, String ozet, String basliklar) {
+        String prompt = promptFactory.doldur("kitap-notu-etiketle", Map.of(
+                "kitap", kitap,
+                "program_basliklari", basliklar,
+                "ozet", ozet == null ? "" : ozet));
+        var yanit = aiClient.cagir(AiIstek.tekSeferlik(Islem.KITAP, ModelTuru.HIZLI, SISTEM, prompt, 500));
+        return parser.parse(yanit.metin(), AiEtiketDuzeltme.class).orElseGet(() -> {
+            log.warn("Kitap notu etiket düzeltmesi parse edilemedi");
+            return null;
+        });
+    }
+
+    private static List<String> kavramlariTemizle(List<String> ham) {
+        if (ham == null) {
+            return List.of();
+        }
+        return ham.stream().filter(k -> k != null && !k.isBlank()).map(String::strip).toList();
     }
 
     /** Kitap sayfası fotoğrafı: önce vision ile metin çıkar, sonra normal not hattına ver. */
@@ -218,12 +261,11 @@ public class KitapService {
         }
     }
 
-    private void dosyayaEkle(String kitap, AiNotIslem islem) {
+    private void dosyayaEkle(String kitap, String ozet, List<String> kavramlar, List<Integer> etiketler) {
         try {
             Files.createDirectories(kitapDir);
             Path dosya = kitapDir.resolve(KitapDosyaFormati.slugla(kitap) + ".md");
-            String blok = KitapDosyaFormati.blokMetni(islem.ozet(), islem.anahtarKavramlar(),
-                    KitapDosyaFormati.etiketleriSinirla(islem.etiketler()), java.time.LocalDate.now());
+            String blok = KitapDosyaFormati.blokMetni(ozet, kavramlar, etiketler, java.time.LocalDate.now());
 
             if (Files.isRegularFile(dosya)) {
                 Files.writeString(dosya, KitapDosyaFormati.oku(dosya) + blok);

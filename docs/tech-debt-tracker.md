@@ -9,13 +9,13 @@ Küçük, sürekli ödemeler ilkesi: borç birikmeden hafta kapanışlarında 1 
 | 3 | Haiku'nun quiz üretim kalitesi izlenmedi | Faz 3'te ölçülecek | Orta — kötü quiz öğrenmeyi bozar | Faz 3'te 2 hafta örneklem karşılaştır (ADR-0003) |
 | 4 | content/ hot-reload yok (restart gerekir) | Basitlik (ADR-0002) | Düşük | İhtiyaç doğarsa dosya izleyici ekle |
 | 6 | Rapor cache'i el ile yenileniyor (hafta verisi değişince otomatik düşmez) | Basitlik | Düşük — "Yenile" düğmesi var | Gerekirse gonderim/quiz yazımlarında cache dosyasını sil |
-| 7 | Kitap notu işlemede haiku bazen etiket/kavram alanlarını boş dönüyor (özet sağlam) | Nadir; elle düzeltilebilir | Düşük-Orta — yanlış etiket = yanlış haftaya enjeksiyon | Tekrarlarsa: etiketler boşsa 1 düzeltme çağrısı ekle (FoSA Bölüm 6 vakası, 2026-07-03) |
 
 
 ## Kapanan borçlar
 | # | Borç | Nasıl kapandı |
 |---|---|---|
 | 5 | KitapService/KaynakService'te kopya, blok ortasından kesen bağlam kırpma | Ortak `service/BaglamKirpici` (per-parça + toplam sınır, blok sınırında kesme); iki servis de onu kullanır — `39db3d9`. İki sınıftaki `BAGLAM_KARAKTER_SINIRI` artık bilinçli olarak farklı bütçelerdir (kitap 6000, kaynak 14000), kopya mantık değil. |
+| 7 | Kitap notu işlemede hızlı model bazen etiket/kavram alanlarını boş dönüyordu; boş etiket varsayılan Hafta 1'e düşüp notu yanlış haftanın bağlamına sokuyordu | `KitapService.notEkle`: geçerli etiket (1-12) ya da kavram yoksa TEK düzeltme çağrısı (`prompts/kitap-notu-etiketle.st`), yalnız boş alanları doldurur. Düzeltme de boş/bozuksa varsayılan hafta YAZILMAZ: not `etiketler:` satırıyla etiketsiz kaydedilir, hiçbir haftanın bağlamına girmez, anlam aramasıyla (ADR-0005) yine bulunur. `KitapDosyaFormati.etiketleriSinirla` artık boş liste döndürür. Testler: `KitapServiceTest` (4 yeni) (2026-12-16) |
 | 8 | `SpringAiAnlamArama` SimpleVectorStore'un iç `store` alanına reflection ile erişiyordu | Kendi id kümesi + `.idler` yan dosyası; reflection kaldırıldı — `c984271` |
 | 9 | `gorev_isaretle` / `POST /api/gorev/toggle` toggle semantiği: zaman aşımı + retry işareti geri alıyor, eşzamanlı çağrıda güncelleme kayboluyordu | İdempotent hedef-durum: `IlerlemeService.gorevDurumuAyarla`, `POST /api/gorev/durum` (`tamamlandi` zorunlu), MCP `hedef_durum` (varsayılan `true`); toggle kaldırıldı. Yan bulgu: Spring Data JDBC tekil indeks çakışmasını `DbActionExecutionException`'a sardığı için eski "yakala, yeniden oku" gerçek DB'de hiç tetiklenmiyordu — neden zinciri taranıyor (`IlerlemeServiceEszamanliTest`) — 2026-10-26 |
 | 10 | Hata nesnesinde stale-anahtar mesajı ayrılmış DOM düğümüne yazılıyordu (Faz 10) | `app.js` "anahtar nesli": `anahtarDegisti` sayacı artırır, `gonder` gönderim anındaki nesli yakalar; değiştiyse geç cevap/hata yeni panele basılmaz, tek satır "Önceki anahtarla gönderilen mesajın cevabı gösterilmedi." eklenir; karşılaştır-ve-sil (401) aynen — `5a0966d` |

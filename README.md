@@ -840,6 +840,7 @@ Her şablonun ilk satırı sürüm notudur.
 | `haftalik-rapor.st` | Kişisel haftalık rapor (Markdown) |
 | `hafiza-guncelle.st` | Öğrenci hafızasının güncellenmesi |
 | `kitap-notu-isle.st` | Ham kitap notunu öğretim malzemesine dönüştürme |
+| `kitap-notu-etiketle.st` | Kitap notunun hafta etiketi ya da kavramları boş gelirse tek düzeltme çağrısı |
 | `goruntu-metin.st` | Kitap sayfası fotoğrafından metin çıkarma |
 | `prompt-degerlendirme.st` | Prompt Atölyesi rubrikli değerlendirmesi |
 | `mulakat-acikla.st` | Mülakat modülü sonuç açıklaması (modül kapalıyken kullanılmaz) |

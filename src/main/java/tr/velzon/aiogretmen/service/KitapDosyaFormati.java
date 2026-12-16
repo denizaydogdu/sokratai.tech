@@ -76,11 +76,15 @@ final class KitapDosyaFormati {
         return new ArrayList<>(sonuc);
     }
 
+    /**
+     * Geçerli hafta etiketleri (1-12, tekrarsız, en çok 4). Geçerli etiket yoksa BOŞ liste: eskiden
+     * varsayılan 1 dönüyordu ve etiketsiz not yanlışlıkla Hafta 1 bağlamına giriyordu (borç #7).
+     */
     static List<Integer> etiketleriSinirla(List<Integer> ham) {
-        if (ham == null || ham.isEmpty()) {
-            return List.of(1);
+        if (ham == null) {
+            return List.of();
         }
-        return ham.stream().filter(e -> e >= 1 && e <= 12).distinct().limit(4).toList();
+        return ham.stream().filter(e -> e != null && e >= 1 && e <= 12).distinct().limit(4).toList();
     }
 
     static String frontmatterDeger(String icerik, String anahtar, String varsayilan) {
@@ -103,8 +107,10 @@ final class KitapDosyaFormati {
 
     /** Yeni bir not bloğunun markdown metni ("## Not — TARİH" + etiketler + özet + kavramlar). */
     static String blokMetni(String ozet, List<String> kavramlar, List<Integer> etiketler, LocalDate tarih) {
-        return "\n## Not — " + tarih + "\netiketler: "
-                + etiketler.stream().map(String::valueOf).collect(Collectors.joining(","))
+        // Etiketsiz not "etiketler:" (boşluksuz) yazılır: ETIKET_SATIRI onu eşlemez, hiçbir haftaya girmez.
+        return "\n## Not — " + tarih + "\netiketler:"
+                + (etiketler.isEmpty() ? "" : " " + etiketler.stream().map(String::valueOf)
+                        .collect(Collectors.joining(",")))
                 + "\n\n" + ozet
                 + (kavramlar == null || kavramlar.isEmpty() ? ""
                         : "\n\nAnahtar kavramlar: " + String.join(", ", kavramlar))

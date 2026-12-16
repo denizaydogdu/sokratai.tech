@@ -6,7 +6,9 @@ import org.junit.jupiter.api.io.TempDir;
 import tr.velzon.aiogretmen.ai.AnlamArama;
 import tr.velzon.aiogretmen.ai.JsonCevapParser;
 import tr.velzon.aiogretmen.ai.OgretmenAiClient;
+import tr.velzon.aiogretmen.ai.OgretmenAiClient.AiIstek;
 import tr.velzon.aiogretmen.ai.OgretmenAiClient.AiYanit;
+import org.mockito.ArgumentCaptor;
 import tr.velzon.aiogretmen.ai.PromptFactory;
 import tr.velzon.aiogretmen.config.AppProperties;
 import tr.velzon.aiogretmen.repo.ContentRepo;
@@ -23,6 +25,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class KitapServiceTest {
@@ -146,6 +150,75 @@ class KitapServiceTest {
         String baglam = servis.baglamIcinAnlam("alakasız sorgu", 1);
 
         assertThat(baglam).contains("Harness modelin dışındaki"); // hafta-1 etiketli not (baglamIcin fallback)
+    }
+
+    // --- Borç #7: hızlı model etiket/kavram alanını bazen boş döndürüyordu ---
+
+    static final String ETIKETSIZ_JSON = """
+            {"ozet": "- Harness modelin dışındaki her şeydir",
+             "etiketler": [],
+             "anahtar_kavramlar": []}""";
+
+    @Test
+    void etiketsizCevaptaTekDuzeltmeCagrisiYapilirVeEksikAlanlarOndanDolar() throws Exception {
+        when(aiClient.cagir(any())).thenReturn(
+                new AiYanit(ETIKETSIZ_JSON, 10, 5, "m"),
+                new AiYanit("{\"etiketler\": [4], \"anahtar_kavramlar\": [\"harness\"]}", 10, 5, "m"));
+
+        var not = servis.notEkle("AI Engineering", "ham not");
+
+        assertThat(not.etiketler()).containsExactly(4);
+        assertThat(not.anahtarKavramlar()).containsExactly("harness");
+        ArgumentCaptor<AiIstek> istekler = ArgumentCaptor.forClass(AiIstek.class);
+        verify(aiClient, times(2)).cagir(istekler.capture());
+        assertThat(istekler.getAllValues().get(1).kullaniciMesaji()).contains("Harness modelin dışındaki her şeydir");
+        String icerik = Files.readString(tempDir.resolve("kitaplar/ai-engineering.md"));
+        assertThat(icerik).contains("etiketler: 4").contains("Anahtar kavramlar: harness");
+        assertThat(servis.baglamIcin(4)).contains("Harness modelin dışındaki");
+        assertThat(servis.baglamIcin(1)).contains("eşleşen kitap notu yok");
+    }
+
+    @Test
+    void araligDisiEtiketlerBosSayilirVeDuzeltilir() {
+        when(aiClient.cagir(any())).thenReturn(
+                new AiYanit("{\"ozet\": \"- özet\", \"etiketler\": [0, 13], \"anahtar_kavramlar\": [\"x\"]}",
+                        10, 5, "m"),
+                new AiYanit("{\"etiketler\": [7], \"anahtar_kavramlar\": []}", 10, 5, "m"));
+
+        var not = servis.notEkle("AI Engineering", "ham not");
+
+        assertThat(not.etiketler()).containsExactly(7);
+        assertThat(not.anahtarKavramlar()).containsExactly("x"); // dolu alan korunur, yalnız eksik doldurulur
+        verify(aiClient, times(2)).cagir(any());
+    }
+
+    @Test
+    void duzeltmeDeBossaNotEtiketsizKaydedilirVeHicbirHaftayaEnjekteEdilmez() throws Exception {
+        when(aiClient.cagir(any())).thenReturn(
+                new AiYanit(ETIKETSIZ_JSON, 10, 5, "m"),
+                new AiYanit("bozuk cevap", 10, 5, "m"));
+
+        var not = servis.notEkle("AI Engineering", "ham not");
+
+        assertThat(not.etiketler()).isEmpty();
+        verify(aiClient, times(2)).cagir(any());
+        String icerik = Files.readString(tempDir.resolve("kitaplar/ai-engineering.md"));
+        assertThat(icerik).contains("Harness modelin dışındaki").doesNotContain("etiketler: 1");
+        for (int hafta = 1; hafta <= 12; hafta++) {
+            assertThat(servis.baglamIcin(hafta)).contains("eşleşen kitap notu yok");
+        }
+        assertThat(servis.kitaplar().get(0).get("etiketler")).isEqualTo(List.of());
+        assertThat(anlam.indekslenen).hasSize(1); // anlam aramasıyla yine bulunur
+        assertThat(anlam.indekslenen.get(0).metin()).doesNotContain("etiketler");
+    }
+
+    @Test
+    void etiketVeKavramDoluysaDuzeltmeCagrisiYapilmaz() {
+        when(aiClient.cagir(any())).thenReturn(new AiYanit(ISLEM_JSON, 10, 5, "m"));
+
+        servis.notEkle("AI Engineering", "ham not");
+
+        verify(aiClient, times(1)).cagir(any());
     }
 
     /** Yapılandırılabilir sahte AnlamArama (Spring AI'siz — bu sınıf ai/ dışında). */
