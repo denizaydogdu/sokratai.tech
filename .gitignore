@@ -9,6 +9,10 @@ data/
 *.iml
 .idea/
 .vscode/
+# Eclipse/VS Code Java eklentisinin proje dosyaları
+.classpath
+.project
+.settings/
 .playwright-mcp/
 *.png
 .claude/tsc-cache/
