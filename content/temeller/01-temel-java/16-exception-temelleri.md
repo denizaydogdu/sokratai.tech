@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir yemek tarifi uyguluyorsun ve ortada bir aksilik çıkıyor: un bitti. İki seçeneğin var — ya orada durup "yapamıyorum" diye bağırırsın, ya da baştan "un biterse markete giderim" planını hazırlarsın. Program da böyledir: dosya bulunamaz, ağ kopar, bölme sıfıra denk gelir. **İstisna (exception)** mekanizması, bu aksilikleri normal akıştan ayırıp özel bir yoldan yukarıya bildirmenin standart yoludur. Böylece hata kodlarını her satırda elle kontrol etmek zorunda kalmazsın.
+Bir yemek tarifi uyguluyorsun ve ortada bir aksilik çıkıyor: un bitti. İki seçeneğin var: ya orada durup "yapamıyorum" diye bağırırsın, ya da baştan "un biterse markete giderim" planını hazırlarsın. Program da böyledir: dosya bulunamaz, ağ kopar, bölme sıfıra denk gelir. **İstisna (exception)** mekanizması, bu aksilikleri normal akıştan ayırıp özel bir yoldan yukarıya bildirmenin standart yoludur. Böylece hata kodlarını her satırda elle kontrol etmek zorunda kalmazsın.
 
 ### Temel kavramlar
 
@@ -18,12 +18,12 @@ Bir yemek tarifi uyguluyorsun ve ortada bir aksilik çıkıyor: un bitti. İki s
 
 Java'da fırlatılabilen her şeyin atası `Throwable`'dır ve iki ana kola ayrılır:
 
-- **`Error`**: JVM düzeyinde, genelde kurtarılamaz durumlar (`OutOfMemoryError`, `StackOverflowError`) — yakalamaya çalışılmaz.
+- **`Error`**: JVM düzeyinde, genelde kurtarılamaz durumlar (`OutOfMemoryError`, `StackOverflowError`); bunlar yakalanmaya çalışılmaz.
 - **`Exception`**: uygulama düzeyinde hatalar. Altında iki grup vardır:
   - **checked** (denetlenen) istisnalar: `Exception`'ın `RuntimeException` DIŞINDAKİ alt türleri (`IOException`, `SQLException`). Derleyici bunları ya `catch` ile yakalamanı ya da `throws` ile bildirmeni **zorlar**.
   - **unchecked** (denetlenmeyen): `RuntimeException` ve altları (`NullPointerException`, `IllegalArgumentException`). Derleyici zorlamaz; genelde programlama hatasıdır ve her yerde `try-catch` yazmak pratik olmayacağı için serbest bırakılır.
 
-Dikkat: checked de unchecked de **`Exception` altındadır**; `Error` bunlardan tamamen ayrı bir koldur. unchecked istisnalar da `catch` ile yakalanabilir — sadece zorunlu değildir.
+Dikkat: checked de unchecked de **`Exception` altındadır**; `Error` bunlardan tamamen ayrı bir koldur. unchecked istisnalar da `catch` ile yakalanabilir; yalnız bu zorunlu değildir.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Throwable hiyerarşisi: Error ve Exception, checked ve unchecked">
@@ -51,7 +51,7 @@ Dikkat: checked de unchecked de **`Exception` altındadır**; `Error` bunlardan 
 </svg>
 ```
 
-Birbirine sık karıştırılan iki anahtar sözcük vardır. **`throw`** bir *deyimdir* (statement) ve çalışma anında bir istisna nesnesini fiilen fırlatır — `throw new IllegalArgumentException("...")`. **`throws`** ise metot *imzasının* parçasıdır ve metodun hangi istisnaları çağırana yayabileceğini **bildirir** — `void oku() throws IOException`. Kısaca: `throw` eylemi yapar, `throws` sözleşmeyi ilan eder. İkisi de hem checked hem unchecked istisnalarla kullanılabilir; ama bir metot checked bir istisnayı `throw` ediyor ve içeride yakalamıyorsa, onu imzasında `throws` ile bildirmek **zorundadır**.
+Birbirine sık karıştırılan iki anahtar sözcük vardır. **`throw`** bir *deyimdir* (statement) ve çalışma anında bir istisna nesnesini fiilen fırlatır: `throw new IllegalArgumentException("...")`. **`throws`** ise metot *imzasının* parçasıdır ve metodun hangi istisnaları çağırana yayabileceğini **bildirir**: `void oku() throws IOException`. Kısaca: `throw` eylemi yapar, `throws` sözleşmeyi ilan eder. İkisi de hem checked hem unchecked istisnalarla kullanılabilir; ama bir metot checked bir istisnayı `throw` ediyor ve içeride yakalamıyorsa, onu imzasında `throws` ile bildirmek **zorundadır**.
 
 ### Nasıl çalışır?
 
@@ -75,14 +75,14 @@ Bir `try` bloğuna birden çok `catch` yazılabilir; bloklar **yukarıdan aşağ
 
 ```java
 try { riskli(); }
-catch (Exception e)   { }   // genel — her IOException'ı da yakalar
+catch (Exception e)   { }   // genel: her IOException'ı da yakalar
 catch (IOException e) { }   // ULAŞILAMAZ → derleme hatası
 // "exception IOException has already been caught"
 ```
 
-Doğrusu `IOException` önce, `Exception` en sonda olacak şekilde sıralamaktır. Not: bu bir sıralama hatasıdır — çoklu `catch` yasaktır ya da `Exception` soyut (abstract) olduğu için yakalanamaz gibi bir durum söz konusu değildir.
+Doğrusu `IOException` önce, `Exception` en sonda olacak şekilde sıralamaktır. Not: bu bir sıralama hatasıdır; çoklu `catch` yasaktır ya da `Exception` soyut (abstract) olduğu için yakalanamaz gibi bir durum söz konusu değildir.
 
-`finally` bloğu, istisna olsun olmasın — hatta `try` içinde `return` yapılsa bile — **hemen hemen her zaman** çalışır; bu yüzden kaynak kapatmanın (dosya, bağlantı) doğal yeridir. Ama içine `return` (ya da `throw`) yazmak tehlikeli bir tuzaktır:
+`finally` bloğu, istisna olsun olmasın (hatta `try` içinde `return` yapılsa bile) **hemen hemen her zaman** çalışır; bu yüzden kaynak kapatmanın (dosya, bağlantı) doğal yeridir. Ama içine `return` (ya da `throw`) yazmak tehlikeli bir tuzaktır:
 
 ```java
 static int f() {
@@ -91,7 +91,7 @@ static int f() {
 }
 ```
 
-`finally`, `try` içindeki `return 1` değerlendirildikten SONRA ama metot geri dönmeden ÖNCE çalışır; oradaki `return`, `try`'ın döndüreceği değeri **ezer**. Daha kötüsü: `try` bir istisna fırlatmış olsaydı `finally`'deki `return` onu **yutar** ve metot sessizce normal dönüş yapardı. Kod geçerli derlenir — yani derleyici seni uyarmaz. Kural: `finally` içinde ASLA `return` veya `throw` yazma; `finally` yalnız temizlik içindir.
+`finally`, `try` içindeki `return 1` değerlendirildikten SONRA ama metot geri dönmeden ÖNCE çalışır; oradaki `return`, `try`'ın döndüreceği değeri **ezer**. Daha kötüsü: `try` bir istisna fırlatmış olsaydı `finally`'deki `return` onu **yutar** ve metot sessizce normal dönüş yapardı. Kod sorunsuz derlenir, yani derleyici seni uyarmaz. Kural: `finally` içinde ASLA `return` veya `throw` yazma; `finally` yalnız temizlik içindir.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="try-catch-finally akışı: finally her yolda çalışır">
@@ -110,7 +110,7 @@ static int f() {
   <path d="M395 70 L450 70" stroke="#25804C" stroke-width="1.5" marker-end="url(#exc16a)"/>
   <path d="M115 94 C115 148, 525 148, 525 94" stroke="#5D7789" stroke-width="1.5" fill="none" marker-end="url(#exc16a)"/>
   <text x="320" y="140" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">hata YOKSA: try → doğrudan finally (catch atlanır)</text>
-  <text x="320" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">finally içinde return YAPMA — catch'teki istisnayı yutar</text>
+  <text x="320" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">finally içinde return YAPMA: catch'teki istisnayı yutar</text>
   <defs>
     <marker id="exc16a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
       <path d="M0 0 L8 4 L0 8 z" fill="#5D7789"/>
@@ -119,17 +119,17 @@ static int f() {
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**checked / unchecked ayrımının özü derleme-zamanı zorlamasıdır** — performans farkı değildir. checked istisnada derleyici çağıranı `try-catch` ya da `throws` yapmaya mecbur bırakır; unchecked'te bırakmaz.
+**checked / unchecked ayrımının özü derleme-zamanı zorlamasıdır**; performans farkı değildir. checked istisnada derleyici çağıranı `try-catch` ya da `throws` yapmaya mecbur bırakır; unchecked'te bırakmaz.
 
-**`catch (Throwable t)` neredeyse her zaman bir anti-patterndir.** `Throwable` hiyerarşinin tepesidir: hem `Exception`'ları hem `Error`'ları yakalar, hiçbirini atlamaz. `Error` teknik olarak yakalanabilir (derleme hatası vermez) — sorun teknik değil, tasarımsaldır: `OutOfMemoryError`, `StackOverflowError` gibi kurtarılamaz durumları yutup "devam etmek" uygulamayı tutarsız bir durumda çalıştırır ve gerçek arızayı maskeler. Genel kural: yalnızca **anlamlı şekilde ele alabileceğin en özel** istisna tipini yakala, `Error`'ları yayılmaya bırak.
+**`catch (Throwable t)` neredeyse her zaman bir anti-patterndir.** `Throwable` hiyerarşinin tepesidir: hem `Exception`'ları hem `Error`'ları yakalar, hiçbirini atlamaz. `Error` teknik olarak yakalanabilir (derleme hatası vermez); sorun teknik değil, tasarımsaldır: `OutOfMemoryError`, `StackOverflowError` gibi kurtarılamaz durumları yutup "devam etmek" uygulamayı tutarsız bir durumda çalıştırır ve gerçek arızayı maskeler. Genel kural: yalnızca **anlamlı şekilde ele alabileceğin en özel** istisna tipini yakala, `Error`'ları yayılmaya bırak.
 
-Sık çıkan diğer noktalar: `finally` `catch` çalışmasa bile koşar (hata yoksa `try` → doğrudan `finally`); `Exception` soyut bir sınıf değildir; bir metotta birden çok `catch` yazmak serbesttir, kısıt yalnızca sıralamadadır.
+Sık karıştırılan diğer noktalar: `finally` `catch` çalışmasa bile koşar (hata yoksa `try` → doğrudan `finally`); `Exception` soyut bir sınıf değildir; bir metotta birden çok `catch` yazmak serbesttir, kısıt yalnızca sıralamadadır.
 
 ### Tek cümlede
 
-İstisna, hatayı normal akıştan ayırıp yukarı taşır; checked'i derleyici zorlar, `catch` en özelden en genele sıralanır ve `finally` her yolda çalışır — ama içine asla `return` yazılmaz.
+İstisna, hatayı normal akıştan ayırıp yukarı taşır; checked'i derleyici zorlar, `catch` en özelden en genele sıralanır ve `finally` her yolda çalışır, ama içine asla `return` yazılmaz.
 
 # exc-1 | Temel
 ## Soru
@@ -200,7 +200,7 @@ Akış şöyle ilerler: `try` içinde `T` yazdırılır, sonra `RuntimeException
 ## Doğru
 B
 ## Açıklama
-`throw` bir **deyimdir** (statement): çalışma anında bir istisna nesnesini fiilen fırlatır — `throw new IllegalArgumentException("...")`. `throws` ise metot **imzasının** parçasıdır: metodun hangi (özellikle checked) istisnaları çağırana yayabileceğini **bildirir** — `void oku() throws IOException`. Yani `throw` eylemi yapar, `throws` sözleşmeyi ilan eder. Bir metot bir checked istisnayı `throw` ediyor ve içeride yakalamıyorsa, bunu imzasında `throws` ile bildirmek zorundadır.
+`throw` bir **deyimdir** (statement): çalışma anında bir istisna nesnesini fiilen fırlatır (`throw new IllegalArgumentException("...")`). `throws` ise metot **imzasının** parçasıdır: metodun hangi (özellikle checked) istisnaları çağırana yayabileceğini **bildirir** (`void oku() throws IOException`). Yani `throw` eylemi yapar, `throws` sözleşmeyi ilan eder. Bir metot bir checked istisnayı `throw` ediyor ve içeride yakalamıyorsa, bunu imzasında `throws` ile bildirmek zorundadır.
 
 # exc-4 | Orta
 ## Soru
@@ -230,7 +230,7 @@ Derleme hatası; iki `return` çelişir
 ## Doğru
 C
 ## Açıklama
-`finally` bloğu, `try` içindeki `return 1` değerlendirildikten SONRA ama metot geri dönmeden ÖNCE çalışır. `finally` içinde de bir `return 2` varsa, bu **try'ın döndüreceği değeri tamamen ezer** ve metot `2` döndürür. Daha da kötüsü: `try` bir istisna fırlatıyor olsaydı bile, `finally`'deki `return` o istisnayı **yutar** ve normal dönüş yapar — bu, hataların sessizce kaybolmasına yol açan tehlikeli bir tuzaktır. Kural: `finally` içinde ASLA `return` (veya `throw`) yazma; `finally` yalnız temizlik içindir.
+`finally` bloğu, `try` içindeki `return 1` değerlendirildikten SONRA ama metot geri dönmeden ÖNCE çalışır. `finally` içinde de bir `return 2` varsa, bu **try'ın döndüreceği değeri tamamen ezer** ve metot `2` döndürür. Daha da kötüsü: `try` bir istisna fırlatıyor olsaydı bile, `finally`'deki `return` o istisnayı **yutar** ve normal dönüş yapar. Bu, hataların sessizce kaybolmasına yol açan tehlikeli bir tuzaktır. Kural: `finally` içinde ASLA `return` (veya `throw`) yazma; `finally` yalnız temizlik içindir.
 
 # exc-5 | Orta
 ## Soru

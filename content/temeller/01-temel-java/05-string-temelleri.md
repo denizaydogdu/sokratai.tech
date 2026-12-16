@@ -10,13 +10,13 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Şöyle düşün: bir kâğıda adını yazdın ve yüz kişiye dağıttın. Kâğıt **silinemez** cinstense herkes gönül rahatlığıyla aynı kâğıdı paylaşabilir; kimse başkasının kopyasını bozamaz. Silinebilir olsaydı ya herkese ayrı kopya çıkarman ya da sürekli kontrol etmen gerekirdi. Java'da `String` işte o silinemez kâğıttır. Bu tek karar — **değişmezlik** — güvenliği, paylaşımı ve hızı beraberinde getirir; bedelini ise metin birleştirirken ödersin.
+Şöyle düşün: bir kâğıda adını yazdın ve yüz kişiye dağıttın. Kâğıt **silinemez** cinstense herkes gönül rahatlığıyla aynı kâğıdı paylaşabilir; kimse başkasının kopyasını bozamaz. Silinebilir olsaydı ya herkese ayrı kopya çıkarman ya da sürekli kontrol etmen gerekirdi. Java'da `String` işte o silinemez kâğıttır. Bu tek karar (**değişmezlik**) güvenliği, paylaşımı ve hızı beraberinde getirir; bedelini ise metin birleştirirken ödersin.
 
 ### Temel kavramlar
 
 - **Değişmez (immutable)**: yaratıldıktan sonra içeriği **asla değişmeyen** nesne. `String` böyledir; hiçbir metodu mevcut nesnenin içeriğini değiştiremez.
 - **Metot yenisini döndürür**: `s.toUpperCase()` var olanı değiştirmez, **yeni** bir `String` üretip döndürür.
-- **Literal**: kaynak kodda tırnak içinde doğrudan yazılan sabit metin — `"abc"`.
+- **Literal**: kaynak kodda tırnak içinde doğrudan yazılan sabit metin: `"abc"`.
 - **String havuzu (string pool / interning)**: JVM'in aynı içerikli string literallerini tek nesnede paylaştırdığı özel alan.
 - **Sabit katlama (constant folding)**: derleyicinin, derleme anında hesaplanabilen ifadeleri (`"ab" + "cd"`) tek bir sabite indirmesi.
 - **`==` ve `equals`**: `==` "aynı nesne mi?", `equals` "aynı içerik mi?" diye sorar. (Ayrıntısı ayrı derste; burada `String`'in kendine özgü davranışına odaklan.)
@@ -44,7 +44,7 @@ etiketler: 2
 ```java
 String s = "merhaba";
 s.toUpperCase();          // yeni bir "MERHABA" üretilir ama...
-System.out.println(s);    // merhaba — dönen değer atanmadığı için kayboldu
+System.out.println(s);    // merhaba: dönen değer atanmadığı için kayboldu
 ```
 
 Kod geçerlidir, `toUpperCase` var olan bir metottur; hata yoktur. İstediğin sonuç için `s = s.toUpperCase();` yazman gerekir. "String metotları nesneyi değiştirmez, yenisini döndürür" kuralı bu dersin en sık test edilen sonucudur.
@@ -55,7 +55,7 @@ Kod geçerlidir, `toUpperCase` var olan bir metottur; hata yoktur. İstediğin s
 
 1. **Güvenlik**: dosya yolu, ağ bağlantısı gibi hassas değerler elden ele geçerken değiştirilemez.
 2. **Havuz paylaşımı**: aynı literali herkes paylaşabilir, çünkü kimse bozamaz.
-3. **`hashCode` önbelleklenebilir**: içerik değişmediği için hash bir kez hesaplanır ve saklanır; bu da `String`'i hızlı ve güvenli bir `HashMap` anahtarı yapar — anahtar sonradan değişemeyeceği için kova (bucket) tutarlı kalır.
+3. **`hashCode` önbelleklenebilir**: içerik değişmediği için hash bir kez hesaplanır ve saklanır; bu da `String`'i hızlı ve güvenli bir `HashMap` anahtarı yapar, çünkü anahtar sonradan değişemeyeceği için kova (bucket) tutarlı kalır.
 4. **Thread-safe**: değişmez nesne doğası gereği paylaşılabilir; çok iş parçacıklı (multi-thread) ortamda kilitsiz kullanılır.
 
 Dikkat: değişmezlik `String`'i **ilkel yapmaz**. `String` bir sınıftır, yani referans tipidir; ilkeller `int`, `char` gibi 8 tiptir.
@@ -94,7 +94,7 @@ System.out.println(a2 == "abcd");   // false (.intern() çağrılmadıkça)
 
 Yani `+`'nın havuz davranışı, işlenenlerin derleme-zamanı sabiti olup olmamasına bağlıdır. (İki literali `+` ile birleştirmek geçerli ve çok yaygındır; `+` string bağlamında birleştirmedir, istisna fırlatmaz.)
 
-`new String("abc")` havuza **girmez**; heap'te taze bir nesne üretir. `.intern()` ise şunu yapar: havuzda aynı içerikli (`equals`) bir string varsa **onun referansını** döndürür; yoksa bu içeriği havuza **ekler** ve eklenen referansı döndürür. Bu yüzden `new String("java").intern() == "java"` **true**'dur. `intern` içeriği değiştirmez, nesne silmez, çöp toplama (garbage collection) tetiklemez. Aynı içerikli çok sayıda string varsa bellek tasarrufu sağlayabilir, ama havuz sınırlı bir kaynaktır — dikkatli kullanılmalıdır.
+`new String("abc")` havuza **girmez**; heap'te taze bir nesne üretir. `.intern()` ise şunu yapar: havuzda aynı içerikli (`equals`) bir string varsa **onun referansını** döndürür; yoksa bu içeriği havuza **ekler** ve eklenen referansı döndürür. Bu yüzden `new String("java").intern() == "java"` **true**'dur. `intern` içeriği değiştirmez, nesne silmez, çöp toplama (garbage collection) tetiklemez. Aynı içerikli çok sayıda string varsa bellek tasarrufu sağlayabilir, ama havuz sınırlı bir kaynaktır, dikkatli kullanılmalıdır.
 
 **3) Değişmezliğin bedeli: birleştirme.** Her `+` yeni bir `String` üretip birikmiş içeriğin **tamamını kopyalar**.
 
@@ -105,24 +105,24 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-i'inci adımda kopyalanan uzunluk yaklaşık i olduğundan toplam iş 1+2+…+n ≈ **O(n²)**'dir; `+=` sabit zamanlı (O(1)) DEĞİLDİR. Üstelik çok sayıda ara nesne üretip çöp toplayıcıyı (GC) zorlar. Doğru araç, değiştirilebilir (mutable) bir tampon olan **`StringBuilder`**'dır: `append` amortize **O(1)** çalışır, toplam maliyet **O(n)** olur; içeride büyüyen bir dizi tutar ve sonunda tek `toString()` ile sonucu üretir. `char[]`'i elle yönetmek de mümkündür ama zahmetli ve hataya açıktır — `StringBuilder` bunu güvenli biçimde kapsar. (Thread-safe gerekiyorsa `StringBuffer` — ayrı derste.)
+i'inci adımda kopyalanan uzunluk yaklaşık i olduğundan toplam iş 1+2+…+n ≈ **O(n²)**'dir; `+=` sabit zamanlı (O(1)) DEĞİLDİR. Üstelik çok sayıda ara nesne üretip çöp toplayıcıyı (GC) zorlar. Doğru araç, değiştirilebilir (mutable) bir tampon olan **`StringBuilder`**'dır: `append` amortize **O(1)** çalışır, toplam maliyet **O(n)** olur; içeride büyüyen bir dizi tutar ve sonunda tek `toString()` ile sonucu üretir. `char[]`'i elle yönetmek de mümkündür ama zahmetli ve hataya açıktır; `StringBuilder` bunu güvenli biçimde kapsar. (Thread-safe gerekiyorsa `StringBuffer`: ayrı derste.)
 
 İnce nokta: derleyici **tek satırlık** `a + b + c` ifadelerini kendisi verimli biçimde derler. Bunu Java 9+ sürümlerinde `invokedynamic`/`StringConcatFactory` ile, öncesinde `StringBuilder` ile yapar. Ama **döngü içindeki** `+=`'yi tek birleştirmeye indiremez; çünkü her tur sıfırdan yeni bir birleştirme başlar. Bu yüzden döngüde açıkça `StringBuilder` kullanmak gerekir.
 
 **4) Dahili depolama.** `String` **mantıksal olarak UTF-16 kod birimleri** (`char`, 16 bit) dizisidir; `length()`, `charAt()` bu model üzerinden çalışır. Java 9+ ile gelen **compact strings** optimizasyonu, içeriği tamamen **Latin-1** (ISO-8859-1) aralığına sığan string'leri dahili olarak **1 bayt/karakter** saklar (bir bayrakla işaretlenir); sığmayanlar (çoğu emoji, bazı alfabeler) 2 bayt/karakter (UTF-16) kalır. Çoğu tipik metinde ~%50 bellek tasarrufu sağlanır, üstelik API davranışı hiç değişmeden. Bu tamamen içeride olan bir iştir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **`s.toUpperCase();` tek başına hiçbir şey yapmaz.** Dönen değer atanmalıdır.
 - **Değişmezliğin gerekçeleri:** havuz paylaşımı, `hashCode` önbelleği/güvenli `HashMap` anahtarı, thread-safety, güvenlik. "String'i ilkel yapar" bir gerekçe DEĞİLDİR ve zaten yanlıştır.
-- **`"ab" + "cd" == "abcd"` → true**, ama değişkenli birleştirmede **false**. Ayrımı sabit katlamayla açıklayabilmek beklenir.
+- **`"ab" + "cd" == "abcd"` → true**, ama değişkenli birleştirmede **false**. Ayırt edici nokta sabit katlamadır.
 - **`.intern()` ne yapar?** Havuzdakini döndürür ya da havuza ekler. İçerik değiştirmez, nesne silmez, `new String`'in kendi havuz-dışı referansını da döndürmez.
-- **Döngüde `+=` O(n²)'dir**, `StringBuilder` ile O(n). Sorun sınır (`ArrayIndexOutOfBoundsException`) ya da "döngü hiç çalışmaz" değildir — tamamen karmaşıklık meselesidir.
-- **Kodlama gerçekleri (İleri):** Java **UTF-32 kullanmaz**; ASCII ile sınırlı değildir, Türkçe dahil Unicode'u destekler; dahili temsil **platform kodlamasından bağımsızdır**. Platform kodlaması yalnız `getBytes()` / `new String(byte[])` gibi **bayt dönüşümlerinde** devreye girer — orada daima açık bir `Charset` (örn. UTF-8) belirtmek gerekir.
+- **Döngüde `+=` O(n²)'dir**, `StringBuilder` ile O(n). Sorun sınır (`ArrayIndexOutOfBoundsException`) ya da "döngü hiç çalışmaz" değildir; tamamen karmaşıklık meselesidir.
+- **Kodlama gerçekleri (İleri):** Java **UTF-32 kullanmaz**; ASCII ile sınırlı değildir, Türkçe dahil Unicode'u destekler; dahili temsil **platform kodlamasından bağımsızdır**. Platform kodlaması yalnız `getBytes()` / `new String(byte[])` gibi **bayt dönüşümlerinde** devreye girer. Orada daima açık bir `Charset` (örn. UTF-8) belirtmek gerekir.
 
 ### Tek cümlede
 
-`String` değişmezdir: metotları yeni nesne döndürür, literaller havuzda paylaşılır ve bu güvenliğin bedeli döngüde `+` ile birleştirmenin O(n²) olmasıdır — orada `StringBuilder` kullanılır.
+`String` değişmezdir: metotları yeni nesne döndürür, literaller havuzda paylaşılır ve bu güvenliğin bedeli döngüde `+` ile birleştirmenin O(n²) olmasıdır; orada `StringBuilder` kullanılır.
 
 # str-1 | Temel
 ## Soru
@@ -148,7 +148,7 @@ Boş satır yazar
 ## Doğru
 A
 ## Açıklama
-`String` **değişmezdir** (immutable): hiçbir metot mevcut nesnenin içeriğini değiştiremez. `s.toUpperCase()` yeni bir `String` (`"MERHABA"`) **üretir ve döndürür**, ama bu dönen değer bir değişkene **atanmadığı** için kaybolur; `s` orijinal `"merhaba"` değerini korur. Sonuç: **"merhaba"**. `MERHABA` istenseydi `s = s.toUpperCase();` yazılmalıydı. Bu, değişmezliğin en sık test edilen sonucudur — "String metotları nesneyi değiştirmez, yenisini döndürür" kuralını içselleştirmek gerekir.
+`String` **değişmezdir** (immutable): hiçbir metot mevcut nesnenin içeriğini değiştiremez. `s.toUpperCase()` yeni bir `String` (`"MERHABA"`) **üretir ve döndürür**, ama bu dönen değer bir değişkene **atanmadığı** için kaybolur; `s` orijinal `"merhaba"` değerini korur. Sonuç: **"merhaba"**. `MERHABA` istenseydi `s = s.toUpperCase();` yazılmalıydı. Bu, değişmezliğin en sık karşılaşılan sonucudur: "String metotları nesneyi değiştirmez, yenisini döndürür" kuralını içselleştirmek gerekir.
 
 # str-2 | Temel
 ## Soru
@@ -168,7 +168,7 @@ String'lerin ilkel (primitive) tip olmasını sağlar
 ## Doğru
 C
 ## Açıklama
-Değişmezliğin gerçek gerekçeleri: **havuz paylaşımı güvenliği** (A), **hashCode önbelleklenmesi ve güvenli HashMap anahtarı** (B) — anahtar sonradan değişemeyeceği için kova (bucket) tutarlı kalır — ve **thread-safety** (D) — değişmez nesne doğası gereği paylaşılabilir, kilit gerekmez. Ayrıca güvenlik (hassas parametrelerin değiştirilememesi) de bir nedendir. **String'in ilkel tip olması (C)** bir gerekçe değildir ve zaten yanlıştır: `String` bir **sınıftır** (nesnedir), değişmezlik onu ilkel yapmaz. İlkeller `int`, `char` gibi 8 tiptir; `String` referans tipidir. Bu yüzden aranan "gerekçe olmayan" seçenek C'dir.
+Değişmezliğin gerçek gerekçeleri: **havuz paylaşımı güvenliği** (A), **hashCode önbelleklenmesi ve güvenli HashMap anahtarı** (B; anahtar sonradan değişemeyeceği için kova (bucket) tutarlı kalır) ve **thread-safety** (D; değişmez nesne doğası gereği paylaşılabilir, kilit gerekmez). Ayrıca güvenlik (hassas parametrelerin değiştirilememesi) de bir nedendir. **String'in ilkel tip olması (C)** bir gerekçe değildir ve zaten yanlıştır: `String` bir **sınıftır** (nesnedir), değişmezlik onu ilkel yapmaz. İlkeller `int`, `char` gibi 8 tiptir; `String` referans tipidir. Bu yüzden aranan "gerekçe olmayan" seçenek C'dir.
 
 # str-3 | Temel
 ## Soru
@@ -188,7 +188,7 @@ Değişmezliğin gerçek gerekçeleri: **havuz paylaşımı güvenliği** (A), *
 ## Doğru
 D
 ## Açıklama
-`String` değişmez olduğu için her `+` birleştirme **yeni bir nesne** üretir; bir döngüde bu, çok sayıda ara nesne ve O(n²) kopyalama maliyeti yaratır (A yanlış). Bunun için **değiştirilebilir (mutable)** bir tampon olan **`StringBuilder`** kullanılır: içeride büyüyen bir `char[]` tutar, `append` ile her seferinde yeni `String` yaratmadan ekleme yapar, sonunda tek `toString()` ile sonucu üretir. `Integer` (C) sayısaldır, konuyla ilgisizdir. `char[]`'i elle yönetmek (B) mümkün ama zahmetli ve hataya açıktır — `StringBuilder` bunu güvenli biçimde kapsar. (Thread-safe gerekiyorsa `StringBuffer` — ayrı derste.)
+`String` değişmez olduğu için her `+` birleştirme **yeni bir nesne** üretir; bir döngüde bu, çok sayıda ara nesne ve O(n²) kopyalama maliyeti yaratır (A yanlış). Bunun için **değiştirilebilir (mutable)** bir tampon olan **`StringBuilder`** kullanılır: içeride büyüyen bir `char[]` tutar, `append` ile her seferinde yeni `String` yaratmadan ekleme yapar, sonunda tek `toString()` ile sonucu üretir. `Integer` (C) sayısaldır, konuyla ilgisizdir. `char[]`'i elle yönetmek (B) mümkün ama zahmetli ve hataya açıktır; `StringBuilder` bunu güvenli biçimde kapsar. (Thread-safe gerekiyorsa `StringBuffer`: ayrı derste.)
 
 # str-4 | Orta
 ## Soru
@@ -234,7 +234,7 @@ Her zaman `new String` ile yaratılan nesnenin kendi (havuz dışı) referansın
 ## Doğru
 A
 ## Açıklama
-`.intern()`, bir string'i **string havuzuna** kaydeder: havuzda aynı içerikte (`equals`) bir string zaten varsa **onun referansını** döndürür; yoksa bu içeriği havuza **ekler** ve eklenen referansı döndürür. Yani `new String("java").intern() == "java"` **true**'dur — intern edilen değer, havuzdaki literalle aynı referansa gelir. `intern` içeriği değiştirmez (B), nesne silmez (C), ve `new String`'in kendi (havuz-dışı) referansını döndürmez (D) — tam tersine havuzdaki paylaşılan referansı verir. Kullanım: aynı içerikli çok sayıda string varsa bellek tasarrufu sağlayabilir, ama havuz sınırlı bir kaynaktır, dikkatli kullanılmalıdır.
+`.intern()`, bir string'i **string havuzuna** kaydeder: havuzda aynı içerikte (`equals`) bir string zaten varsa **onun referansını** döndürür; yoksa bu içeriği havuza **ekler** ve eklenen referansı döndürür. Yani `new String("java").intern() == "java"` **true**'dur: intern edilen değer, havuzdaki literalle aynı referansa gelir. `intern` içeriği değiştirmez (B), nesne silmez (C), ve `new String`'in kendi (havuz-dışı) referansını döndürmez (D); tam tersine havuzdaki paylaşılan referansı verir. Kullanım: aynı içerikli çok sayıda string varsa bellek tasarrufu sağlayabilir, ama havuz sınırlı bir kaynaktır, dikkatli kullanılmalıdır.
 
 # str-6 | İleri
 ## Soru
@@ -254,7 +254,7 @@ Mantıksal olarak UTF-16 kod birimi dizisidir; Java 9+ "compact strings" ile Lat
 ## Doğru
 D
 ## Açıklama
-`String` **mantıksal olarak UTF-16 kod birimleri** (`char`, 16 bit) dizisidir; `charAt`, `length` gibi API'ler bu model üzerinden çalışır. Java 9+ ile gelen **compact strings** optimizasyonu, içeriği tamamen **Latin-1** (ISO-8859-1) aralığına sığan string'leri dahili olarak **1 bayt/karakter** ile saklar (bir bayrakla işaretlenir); sığmayan (örn. çoğu emoji, bazı alfabeler) string'ler ise 2 bayt/karakter (UTF-16) kalır. Böylece çoğu tipik metin için ~%50 bellek tasarrufu sağlanır — API davranışı değişmeden. Java UTF-32 kullanmaz (A), ASCII ile sınırlı değildir Unicode destekler (C), ve dahili temsil platform kodlamasından bağımsızdır (B) — platform kodlaması yalnız `getBytes()`/`new String(byte[])` gibi **bayt dönüşümlerinde** devreye girer ki bu yüzden orada daima açık `Charset` (UTF-8 gibi) belirtmek önerilir.
+`String` **mantıksal olarak UTF-16 kod birimleri** (`char`, 16 bit) dizisidir; `charAt`, `length` gibi API'ler bu model üzerinden çalışır. Java 9+ ile gelen **compact strings** optimizasyonu, içeriği tamamen **Latin-1** (ISO-8859-1) aralığına sığan string'leri dahili olarak **1 bayt/karakter** ile saklar (bir bayrakla işaretlenir); sığmayan (örn. çoğu emoji, bazı alfabeler) string'ler ise 2 bayt/karakter (UTF-16) kalır. Böylece çoğu tipik metin için ~%50 bellek tasarrufu sağlanır, üstelik API davranışı değişmeden. Java UTF-32 kullanmaz (A), ASCII ile sınırlı değildir Unicode destekler (C), ve dahili temsil platform kodlamasından bağımsızdır (B). Platform kodlaması yalnız `getBytes()`/`new String(byte[])` gibi **bayt dönüşümlerinde** devreye girer; bu yüzden orada daima açık `Charset` (UTF-8 gibi) belirtmek önerilir.
 
 # str-7 | İleri
 ## Soru
@@ -281,4 +281,4 @@ Döngü hiç çalışmaz çünkü `sonuc` boş başlar
 ## Doğru
 C
 ## Açıklama
-`String` değişmez olduğu için `sonuc += veri[i]` her iterasyonda **yeni bir String** yaratır ve o ana kadar birikmiş **tüm içeriği yeni nesneye kopyalar**. i'inci adımda kopyalanan uzunluk ~i olduğundan toplam iş 1+2+...+n ≈ **O(n²)** olur — büyük `n` için ciddi yavaşlar ve çok sayıda ara nesne üretip GC'yi zorlar. Doğru çözüm `StringBuilder` kullanmaktır: `append` amortize O(1)'dir, toplam **O(n)**. `+=` sabit zamanlı değildir (A yanlış); sınır doğruysa istisna yoktur (B); boş başlaması döngüyü engellemez (D). Not: derleyici **tek satırlık** `a + b + c` ifadelerini tek seferde verimli biçimde birleştirir (Java 9+ `invokedynamic`/`StringConcatFactory`, öncesinde `StringBuilder` ile), ama **döngü içindeki** `+=`'yi tek birleştirmeye indiremez — her tur sıfırdan yeni bir birleştirme yapılır — bu yüzden döngüde açıkça `StringBuilder` kullanmak gerekir.
+`String` değişmez olduğu için `sonuc += veri[i]` her iterasyonda **yeni bir String** yaratır ve o ana kadar birikmiş **tüm içeriği yeni nesneye kopyalar**. i'inci adımda kopyalanan uzunluk ~i olduğundan toplam iş 1+2+...+n ≈ **O(n²)** olur. Büyük `n` için ciddi yavaşlar ve çok sayıda ara nesne üretip GC'yi zorlar. Doğru çözüm `StringBuilder` kullanmaktır: `append` amortize O(1)'dir, toplam **O(n)**. `+=` sabit zamanlı değildir (A yanlış); sınır doğruysa istisna yoktur (B); boş başlaması döngüyü engellemez (D). Not: derleyici **tek satırlık** `a + b + c` ifadelerini tek seferde verimli biçimde birleştirir (Java 9+ `invokedynamic`/`StringConcatFactory`, öncesinde `StringBuilder` ile), ama **döngü içindeki** `+=`'yi tek birleştirmeye indiremez (her tur sıfırdan yeni bir birleştirme yapılır). Bu yüzden döngüde açıkça `StringBuilder` kullanmak gerekir.

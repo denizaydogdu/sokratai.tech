@@ -10,12 +10,12 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-İki belge düşün. Birincisi yarım bırakılmış bir ev planı: temel ve duvarlar çizilmiş, çatı ise "buraya kendi çatını koy" diye boş bırakılmış — sana hazır bir iskelet verir. İkincisi bir ehliyet: "bu kişi araç kullanabilir" der, kişinin kim olduğuna hiç karışmaz. **Soyut sınıf** birinci belgedir, **arayüz** ikincisidir. İkisinin de çözdüğü problem aynıdır: kodun geri kalanı, karşısındaki nesnenin tam olarak ne olduğunu bilmeden onunla çalışabilsin. İkisi de doğrudan `new` ile örneklenemez ve alt tiplere bir sözleşme dayatır.
+İki belge düşün. Birincisi yarım bırakılmış bir ev planı: temel ve duvarlar çizilmiş, çatı ise "buraya kendi çatını koy" diye boş bırakılmış. Bu belge sana hazır bir iskelet verir. İkincisi bir ehliyet: "bu kişi araç kullanabilir" der, kişinin kim olduğuna hiç karışmaz. **Soyut sınıf** birinci belgedir, **arayüz** ikincisidir. İkisinin de çözdüğü problem aynıdır: kodun geri kalanı, karşısındaki nesnenin tam olarak ne olduğunu bilmeden onunla çalışabilsin. İkisi de doğrudan `new` ile örneklenemez ve alt tiplere bir sözleşme dayatır.
 
 ### Temel kavramlar
 
 - **Soyut sınıf (abstract class)**: `abstract` ile işaretlenmiş, örneklenemeyen sınıf. İçinde gövdesiz (`abstract`) metotlar olabilir; ama **constructor'ı, örnek alanları (durum/state) ve her erişim düzeyinde gövdeli metotları** da olabilir. Bir sınıf **yalnız bir** soyut sınıftan türeyebilir. Yeri: alt sınıfların paylaşacağı ortak **durum** ve **kısmi uygulama**, güçlü bir "**is-a**" hiyerarşisi, `protected` yardımcılarla iskelet sunmak (örn. `AbstractList`).
-- **Arayüz (interface)**: bir **yeteneği / sözleşmeyi** tanımlar — "bunu yapabilir": `Comparable`, `Runnable`. Aralarında hiçbir akrabalık olmayan sınıflara bile aynı yetenek dayatılabilir. Bir sınıf **birden çok** arayüzü `implements` edebilir; Java'da **çoklu tip kalıtımının** yolu budur. Arayüzler **örnek alanı tutamaz** (yalnız örtük `public static final` sabitler) ve **constructor'ları yoktur**.
+- **Arayüz (interface)**: bir **yeteneği / sözleşmeyi** tanımlar, yani "bunu yapabilir" der: `Comparable`, `Runnable`. Aralarında hiçbir akrabalık olmayan sınıflara bile aynı yetenek dayatılabilir. Bir sınıf **birden çok** arayüzü `implements` edebilir; Java'da **çoklu tip kalıtımının** yolu budur. Arayüzler **örnek alanı tutamaz** (yalnız örtük `public static final` sabitler) ve **constructor'ları yoktur**.
 
 Sayıya dökersek: bir sınıf en fazla **1** sınıftan (abstract olsun olmasın) `extends` eder, ama **istediği kadar** arayüzü `implements` eder. Bu, "çoklu **tip** kalıtımı ama tekli **uygulama/durum** kalıtımı" tasarımıdır: arayüzler geleneksel olarak durum taşımadığı için elmas problemi durum düzeyinde hiç oluşmaz. Tipik desen bir abstract temel sınıf + birden çok yetenek arayüzüdür: `class Ordek extends Kus implements Yuzebilir, Ucabilir`.
 
@@ -42,8 +42,8 @@ Sayıya dökersek: bir sınıf en fazla **1** sınıftan (abstract olsun olması
 Java 8 ile arayüzlere üç ek metot türü geldi:
 
 - **`default` metot (Java 8)**: Arayüzde **gövdeli** varsayılan uygulama. Asıl motivasyonu **geriye dönük uyumluluktur (backward compatibility)**: Java 8, `Collection` gibi yaygın arayüzlere `stream()`, `forEach()` eklemek istedi; bunları gövdesiz (soyut) eklemek, o arayüzü implemente eden **milyonlarca mevcut sınıfı** derlenemez hale getirirdi. `default` sayesinde yeni metot bir varsayılan davranışla gelir, eski sınıflar hiç değişmeden çalışır, isteyen sınıf ezer. Dikkat: `default` metot arayüze gövde ekler ama arayüzü **örneklenebilir yapmaz**, **örnek alan tutturmaz** ve **constructor kazandırmaz**.
-- **`static` metot (Java 8)**: Tipe bağlı **yardımcı (utility) işlev**; `Arayuz.metot()` ile çağrılır — `List.of(...)`, `Comparator.comparing(...)` gibi. İmplemente eden sınıfa **devralınmaz**; bu yüzden ne ezilebilir ne gizlenebilir.
-- **`private` metot (Java 9)**: Birden çok `default`/`static` metodun paylaştığı **ortak iç mantığı** kapsülleyip tekrarı önler. Yalnız arayüzün **kendi içinde** görünür — implemente eden sınıfa bile kapalıdır, dışarıya sözleşme olarak sızmaz.
+- **`static` metot (Java 8)**: Tipe bağlı **yardımcı (utility) işlev**; `Arayuz.metot()` ile çağrılır: `List.of(...)`, `Comparator.comparing(...)` gibi. İmplemente eden sınıfa **devralınmaz**; bu yüzden ne ezilebilir ne gizlenebilir.
+- **`private` metot (Java 9)**: Birden çok `default`/`static` metodun paylaştığı **ortak iç mantığı** kapsülleyip tekrarı önler. Yalnız arayüzün **kendi içinde** görünür; implemente eden sınıfa bile kapalıdır, dışarıya sözleşme olarak sızmaz.
 
 Böylece arayüz üç görünürlük katmanına sahip olur: public soyut/default = sözleşme, `static` = tip yardımcısı, `private` = iç detay.
 
@@ -71,7 +71,7 @@ class C implements A, B {
 }                                  // DERLEME HATASI
 ```
 
-Sorun çoklu `implements` değildir (o serbesttir); aynı imzalı **iki gövdenin çakışmasıdır**. Java "listedeki ilk arayüzü seç" gibi bir öncelik kuralı uygulamaz; belirsizliği **reddeder**. Arayüzlerden birinde metodu `abstract` (gövdesiz) yapmak da tek başına çözmez — `C` yine somut bir uygulama vermek zorunda kalır. Çözüm, `C`'nin metodu **açıkça ezip** niyetini belirtmesidir:
+Sorun çoklu `implements` değildir (o serbesttir); aynı imzalı **iki gövdenin çakışmasıdır**. Java "listedeki ilk arayüzü seç" gibi bir öncelik kuralı uygulamaz; belirsizliği **reddeder**. Arayüzlerden birinde metodu `abstract` (gövdesiz) yapmak da tek başına çözmez, çünkü `C` yine somut bir uygulama vermek zorunda kalır. Çözüm, `C`'nin metodu **açıkça ezip** niyetini belirtmesidir:
 
 ```java
 class C implements A, B {
@@ -105,12 +105,12 @@ class C implements A, B {
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"Hangisini seçerim?"** Alt sınıfların paylaşacağı ortak **durum** + kısmi uygulama + güçlü "is-a" hiyerarşisi → **abstract sınıf**. İlgisiz birçok sınıfa tek bir **yetenek** dayatmak ya da bir sınıfa **çoklu tip** kazandırmak → **interface**. Yalnız bir sabit grubunu paylaştırmak → **ikisi de değil**.
-- **Constant interface anti-pattern.** Yalnız sabit (constant) tutmak için arayüz tanımlayıp sınıfların sabitlere kısa adla erişmek için onu `implements` etmesi kötü pratiktir. Teknik olarak mümkündür — arayüz alanları örtük `public static final`'dır, yani yeniden atanamazlar — sorun teknik değil **tasarımsaldır**: (1) arayüz bir **sözleşmedir**, "ne yapabilir" der; sabitler ise **uygulama detayıdır**. (2) `implements` eden sınıf bu sabitleri **kendi public API'sine kalıtımla taşır** ve alt sınıflara da yayar; nereden geldikleri kaybolur, isim çakışması riski doğar. Performansla ilgisi yoktur; derleyici sabitin değerini zaten kullanım yerine gömer. Doğrusu: sabitleri bir `enum`'da, ilgili sınıfın kendi `static final` alanlarında ya da yapıcısı gizli bir `final` yardımcı sınıfta tutmak, gerekirse `static import` ile kısaltmak.
+- **Constant interface anti-pattern.** Yalnız sabit (constant) tutmak için arayüz tanımlayıp sınıfların sabitlere kısa adla erişmek için onu `implements` etmesi kötü pratiktir. Teknik olarak mümkündür (arayüz alanları örtük `public static final`'dır, yani yeniden atanamazlar). Sorun teknik değil **tasarımsaldır**: (1) arayüz bir **sözleşmedir**, "ne yapabilir" der; sabitler ise **uygulama detayıdır**. (2) `implements` eden sınıf bu sabitleri **kendi public API'sine kalıtımla taşır** ve alt sınıflara da yayar; nereden geldikleri kaybolur, isim çakışması riski doğar. Performansla ilgisi yoktur; derleyici sabitin değerini zaten kullanım yerine gömer. Doğrusu: sabitleri bir `enum`'da, ilgili sınıfın kendi `static final` alanlarında ya da yapıcısı gizli bir `final` yardımcı sınıfta tutmak, gerekirse `static import` ile kısaltmak.
 - **Kaç tanesinden türenir?** En fazla 1 (abstract) sınıf + sınırsız arayüz. "Birden çok abstract sınıf" ya da "en fazla 1 interface" seçenekleri yanlıştır.
-- **Sık yanlışlar.** "Default metotlar arayüze örnek alan kazandırır" — hayır, kazandırmaz. "Default metotla arayüz `new` ile örneklenir" — hayır; arayüz yalnız somut sınıf ya da lambda üzerinden kullanılır. "Arayüzde constructor tanımlanabilir" ve "`static` arayüz metodu devralınıp ezilebilir" — ikisi de yanlıştır. "`private` arayüz metoduna implemente eden sınıf erişebilir" — bu da yanlıştır.
+- **Sık yanlışlar.** "Default metotlar arayüze örnek alan kazandırır": hayır, kazandırmaz. "Default metotla arayüz `new` ile örneklenir": hayır; arayüz yalnız somut sınıf ya da lambda üzerinden kullanılır. "Arayüzde constructor tanımlanabilir" ve "`static` arayüz metodu devralınıp ezilebilir": ikisi de yanlıştır. "`private` arayüz metoduna implemente eden sınıf erişebilir": bu da yanlıştır.
 
 ### Tek cümlede
 
@@ -134,7 +134,7 @@ Yalnızca bir sabit (constant) grubunu tanımlayıp birçok sınıfa paylaştır
 ## Doğru
 A
 ## Açıklama
-**Abstract sınıf** şu durumlarda doğrudur: alt sınıfların **ortak durumu (örnek alanları)** ve **kısmi uygulamayı** paylaşması gerekiyorsa, aralarında güçlü bir "**is-a**" ilişkisi varsa ve constructor/korumalı (protected) yardımcı metotlarla bir iskelet sağlamak istiyorsan (örn. `AbstractList`). **Interface** ise bir **yeteneği** ilgisiz sınıflara dayatmak (B) ve **çoklu tip** kazandırmak (C) için uygundur; bir sınıf tek abstract sınıftan ama birçok arayüzden türeyebilir. Yalnız sabit tutmak (D) ikisinin de işi değildir — bu, "constant interface" anti-pattern'ına düşmektir; sabitler `enum` ya da `final` bir yardımcı sınıfta durmalıdır.
+**Abstract sınıf** şu durumlarda doğrudur: alt sınıfların **ortak durumu (örnek alanları)** ve **kısmi uygulamayı** paylaşması gerekiyorsa, aralarında güçlü bir "**is-a**" ilişkisi varsa ve constructor/korumalı (protected) yardımcı metotlarla bir iskelet sağlamak istiyorsan (örn. `AbstractList`). **Interface** ise bir **yeteneği** ilgisiz sınıflara dayatmak (B) ve **çoklu tip** kazandırmak (C) için uygundur; bir sınıf tek abstract sınıftan ama birçok arayüzden türeyebilir. Yalnız sabit tutmak (D) ikisinin de işi değildir; bu, "constant interface" anti-pattern'ına düşmektir; sabitler `enum` ya da `final` bir yardımcı sınıfta durmalıdır.
 
 # abs-2 | Temel
 ## Soru
@@ -167,7 +167,7 @@ Arayüzlerin doğrudan `new` ile örneklenebilmesini sağlamak
 🤖 Arayüzler default metotla da örneklenemez; yalnız somut sınıf/lambda üzerinden kullanılır.
 ## C
 Mevcut bir arayüze, onu implemente eden sınıfları bozmadan yeni metot ekleyebilmek
-🤖 Doğru: geriye dönük uyumluluk — eski sınıflar yeni metodu ezmek zorunda kalmaz.
+🤖 Doğru: geriye dönük uyumluluk; eski sınıflar yeni metodu ezmek zorunda kalmaz.
 ## D
 Arayüzlerde constructor tanımlayıp alanları başlangıç değerleriyle donatabilmek
 🤖 Arayüzlerin constructor'ı yoktur; default metot bunu değiştirmez.
@@ -202,7 +202,7 @@ Sorun yoktur; derleyici `implements` listesindeki ilk arayüzün (`A`) uygulamas
 ## Doğru
 D
 ## Açıklama
-Bu, default metotların yol açtığı **elmas problemidir (diamond problem)**: `C` hem `A` hem `B`'den **aynı imzalı** (`selam()`) default metot devralır ve Java hangisinin geçerli olacağını **kendiliğinden seçmez** — belirsizliği reddedip derleme hatası verir. Çözüm: `C` metodu **açıkça ezer** ve niyetini belirtir:
+Bu, default metotların yol açtığı **elmas problemidir (diamond problem)**: `C` hem `A` hem `B`'den **aynı imzalı** (`selam()`) default metot devralır ve Java hangisinin geçerli olacağını **kendiliğinden seçmez**; belirsizliği reddedip derleme hatası verir. Çözüm: `C` metodu **açıkça ezer** ve niyetini belirtir:
 
 ```java
 class C implements A, B {
@@ -230,7 +230,7 @@ Arayüzde tanımlanan sabitler `final` olamaz; implemente eden sınıflar onlar�
 ## Doğru
 B
 ## Açıklama
-Bir arayüzü **yalnız sabit (constant) grubu tutmak** için tanımlayıp sınıfların onu `implements` etmesi (sabitlere kısa adla erişmek için) **anti-pattern'dır**. Nedenleri: (1) Bir arayüz bir **sözleşmedir (contract)** — "ne yapabilir" der; sabitler ise **uygulama detayıdır**, sözleşme değil. (2) `implements` eden sınıf, bu sabitleri **kendi public API'sine kalıtımla taşır** ve alt sınıflara da yayar; nereden geldikleri kaybolur, isim çakışması riski doğar. (3) Sabitlerin nereden geldiği bir **uygulama detayı olmalıyken** tipe sızar. Doğru yaklaşımlar: sabitleri bir `enum`'da, ilgili sınıfın kendi `static final` alanlarında ya da yapıcısı gizli bir `final` yardımcı sınıfta tutmak; kullanırken `static import` ile kısaltmak.
+Bir arayüzü **yalnız sabit (constant) grubu tutmak** için tanımlayıp sınıfların onu `implements` etmesi (sabitlere kısa adla erişmek için) **anti-pattern'dır**. Nedenleri: (1) Bir arayüz bir **sözleşmedir (contract)**, "ne yapabilir" der; sabitler ise **uygulama detayıdır**, sözleşme değil. (2) `implements` eden sınıf, bu sabitleri **kendi public API'sine kalıtımla taşır** ve alt sınıflara da yayar; nereden geldikleri kaybolur, isim çakışması riski doğar. (3) Sabitlerin nereden geldiği bir **uygulama detayı olmalıyken** tipe sızar. Doğru yaklaşımlar: sabitleri bir `enum`'da, ilgili sınıfın kendi `static final` alanlarında ya da yapıcısı gizli bir `final` yardımcı sınıfta tutmak; kullanırken `static import` ile kısaltmak.
 
 # abs-6 | Orta
 ## Soru
@@ -250,4 +250,4 @@ Java 8+ arayüzlerinde `static` ve `private` metotların rolü için aşağıdak
 ## Doğru
 D
 ## Açıklama
-Java 8 arayüzlere **`static` metot** getirdi: tipe bağlı **yardımcı (utility) işlevler** — `Arayuz.metot()` ile çağrılır, implemente eden sınıflar bunları devralmaz veya ezemez (B yanlış); örn. `List.of(...)`, `Comparator.comparing(...)`. Java 9 ise **`private` (ve `private static`) metotları** ekledi: bunlar arayüzün **yalnız kendi içinde** görünür (C yanlış) ve amacı, birden çok `default`/`static` metodun paylaştığı **ortak iç mantığı kapsülleyip tekrarı önlemektir** — dışarıya sözleşme olarak sızmadan. Yani arayüz artık üç görünürlük katmanına sahiptir: public soyut/default (sözleşme), static (tip yardımcıları), private (iç detay).
+Java 8 arayüzlere **`static` metot** getirdi: tipe bağlı **yardımcı (utility) işlevler**. Bunlar `Arayuz.metot()` ile çağrılır, implemente eden sınıflar bunları devralmaz veya ezemez (B yanlış); örn. `List.of(...)`, `Comparator.comparing(...)`. Java 9 ise **`private` (ve `private static`) metotları** ekledi: bunlar arayüzün **yalnız kendi içinde** görünür (C yanlış) ve amacı, birden çok `default`/`static` metodun paylaştığı **ortak iç mantığı kapsülleyip tekrarı önlemektir**, hem de dışarıya sözleşme olarak sızmadan. Yani arayüz artık üç görünürlük katmanına sahiptir: public soyut/default (sözleşme), static (tip yardımcıları), private (iç detay).

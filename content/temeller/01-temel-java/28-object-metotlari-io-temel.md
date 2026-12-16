@@ -12,7 +12,7 @@ etiketler: 2
 
 Bu konu iki şeyi birleştirir: her nesnenin doğuştan taşıdığı ortak yetenekler, ve programın dış dünyayla (dosya, ağ) veri alışverişi.
 
-Birincisi için bir fabrikayı düşün: bantta ne üretilirse üretilsin, her parçanın üstünde aynı standart bilgiler bulunur — okunur bir ad, seri numarası, "bu parça şununla aynı mı?" karşılaştırması, bir de "kopyasını çıkar" düğmesi. Java'da her sınıf `Object`'ten türediği için her nesne bu standart yeteneklerle doğar.
+Birincisi için bir fabrikayı düşün: bantta ne üretilirse üretilsin, her parçanın üstünde aynı standart bilgiler bulunur: okunur bir ad, seri numarası, "bu parça şununla aynı mı?" karşılaştırması, bir de "kopyasını çıkar" düğmesi. Java'da her sınıf `Object`'ten türediği için her nesne bu standart yeteneklerle doğar.
 
 İkincisi için bir kuyu düşün. Suyu bardak bardak çekersen her seferinde kuyuya inip çıkarsın, iş korkunç yavaşlar; kovayla çekip bardakları kovadan doldurursan iş katlanarak hızlanır. Ayrıca kuyudan çektiğin şeyin su mu kum mu olduğu, hangi kapla taşıyacağını belirler.
 
@@ -23,14 +23,14 @@ Birincisi için bir fabrikayı düşün: bantta ne üretilirse üretilsin, her p
 - **Akış (stream)**: veriyi bir uçtan diğerine parça parça taşıyan kanal. (Java 8'in `Stream` API'siyle karıştırma; buradaki I/O akışıdır.)
 - **Karakter kodlaması (charset)**: harfleri sayılara çeviren kural tablosu, ör. UTF-8. "ş" harfinin hangi baytlarla yazılacağını bu belirler.
 - **Sistem çağrısı (system call)**: programın işletim sisteminden bir iş istemesi (ör. "diskten oku"). Pahalı bir işlemdir.
-- **Tampon (buffer)**: bellekte tutulan geçici toplama alanı — kuyu benzetmesindeki kova.
+- **Tampon (buffer)**: bellekte tutulan geçici toplama alanı (kuyu benzetmesindeki kova).
 
 `Object`'ten miras alınan çekirdek metotlar:
 
-- `toString()` — nesnenin okunur metin gösterimi. Override edilmezse varsayılan olarak `getClass().getName() + "@" + Integer.toHexString(hashCode())` döner, ör. `Kisi@1b6d3586`. `System.out.println(nesne)` içeride `String.valueOf(nesne)` → `nesne.toString()` çağırır. Alanları otomatik döken bir davranış YOKTUR (ne boş string basar, ne derleme hatası verir); anlamlı çıktıyı ya elle yazarsın ya IDE/Lombok üretir.
-- `equals(Object)` / `hashCode()` — mantıksal eşitlik ve hash değeri. **Birlikte ve tutarlı** override edilmelidir (kontrat): `a.equals(b)` doğruysa `a.hashCode() == b.hashCode()` de olmalıdır.
-- `getClass()` — nesnenin çalışma zamanı (runtime) sınıfı. `final`'dır, override edilemez.
-- `clone()` — nesnenin kopyasını üretir; iki ayrı tuzağı vardır.
+- `toString()`: nesnenin okunur metin gösterimi. Override edilmezse varsayılan olarak `getClass().getName() + "@" + Integer.toHexString(hashCode())` döner, ör. `Kisi@1b6d3586`. `System.out.println(nesne)` içeride `String.valueOf(nesne)` → `nesne.toString()` çağırır. Alanları otomatik döken bir davranış YOKTUR (ne boş string basar, ne derleme hatası verir); anlamlı çıktıyı ya elle yazarsın ya IDE/Lombok üretir.
+- `equals(Object)` / `hashCode()`: mantıksal eşitlik ve hash değeri. **Birlikte ve tutarlı** override edilmelidir (kontrat): `a.equals(b)` doğruysa `a.hashCode() == b.hashCode()` de olmalıdır.
+- `getClass()`: nesnenin çalışma zamanı (runtime) sınıfı. `final`'dır, override edilemez.
+- `clone()`: nesnenin kopyasını üretir; iki ayrı tuzağı vardır.
 
 ```svg
 <svg viewBox="0 0 660 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Object'ten miras alınan çekirdek metotlar tablosu">
@@ -60,7 +60,7 @@ Birincisi için bir fabrikayı düşün: bantta ne üretilirse üretilsin, her p
 
 ### Nasıl çalışır?
 
-**clone'un birinci tuzağı**: `Cloneable` metotsuz bir **işaretleyici arayüzdür** (marker interface). Sınıf onu uygulamazsa `Object.clone()` `CloneNotSupportedException` fırlatır. Sınıfın `final` olması, hiç alanı olmaması ya da `equals` yazmamış olması bu istisnayla ilgisizdir — tek koşul `Cloneable`'dır. Metot `Object`'te bulunmasına rağmen davranışının ayrı bir arayüzün varlığına bağlı olması, clone API'sinin tuhaf tasarımının parçasıdır.
+**clone'un birinci tuzağı**: `Cloneable` metotsuz bir **işaretleyici arayüzdür** (marker interface). Sınıf onu uygulamazsa `Object.clone()` `CloneNotSupportedException` fırlatır. Sınıfın `final` olması, hiç alanı olmaması ya da `equals` yazmamış olması bu istisnayla ilgisizdir; tek koşul `Cloneable`'dır. Metot `Object`'te bulunmasına rağmen davranışının ayrı bir arayüzün varlığına bağlı olması, clone API'sinin tuhaf tasarımının parçasıdır.
 
 **İkinci tuzağı**: `Object.clone()` **sığ kopya** (shallow copy) üretir.
 
@@ -73,25 +73,25 @@ class Takim implements Cloneable {
 }
 ```
 
-`b = a.clone()` sonrası `b.oyuncular.add("X")` çağırırsan `a.oyuncular` DA değişir. Sebep: ilkel alanlar kopyalanır, ama referans alanları (liste, dizi, iç nesne) kopyalanmaz — iki nesne AYNI listeyi paylaşır. Burada ne derleme hatası ne istisna vardır; sinsi bir çalışma zamanı hatasıdır. Derin kopya (deep copy) için referans alanları elle klonlanır: `kopya.oyuncular = new ArrayList<>(oyuncular);`. Bu tuzaklar yüzünden clone genelde kötü tasarlanmış bir API sayılır; yerine kopyalama constructor'ı (copy constructor) veya factory tercih edilir.
+`b = a.clone()` sonrası `b.oyuncular.add("X")` çağırırsan `a.oyuncular` DA değişir. Sebep: ilkel alanlar kopyalanır, ama referans alanları (liste, dizi, iç nesne) kopyalanmaz. İki nesne AYNI listeyi paylaşır. Burada ne derleme hatası ne istisna vardır; sinsi bir çalışma zamanı hatasıdır. Derin kopya (deep copy) için referans alanları elle klonlanır: `kopya.oyuncular = new ArrayList<>(oyuncular);`. Bu tuzaklar yüzünden clone genelde kötü tasarlanmış bir API sayılır; yerine kopyalama constructor'ı (copy constructor) veya factory tercih edilir.
 
 **`equals`'te tür kontrolü**: iki yol vardır ve seçim davranışı değiştirir.
 
-- `o instanceof Nokta` — alt sınıf örneklerini de kabul eder (esnek). Argüman null ise sessizce `false` döner, yani null-güvenlidir. Dikkatsiz mirasta simetri kuralını (`a.equals(b) == b.equals(a)`) bozabilir.
-- `getClass() != o.getClass()` — **tam tür eşitliği** ister; `Nokta` ile alt sınıfı `RenkliNokta` asla eşit sayılmaz. Katıdır, ama simetriyi garantiler. Argüman null olabileceğinden önce null kontrolü gerekir.
+- `o instanceof Nokta`: alt sınıf örneklerini de kabul eder (esnek). Argüman null ise sessizce `false` döner, yani null-güvenlidir. Dikkatsiz mirasta simetri kuralını (`a.equals(b) == b.equals(a)`) bozabilir.
+- `getClass() != o.getClass()`: **tam tür eşitliği** ister; `Nokta` ile alt sınıfı `RenkliNokta` asla eşit sayılmaz. Katıdır, ama simetriyi garantiler. Argüman null olabileceğinden önce null kontrolü gerekir.
 
 İkisi de çalışma zamanı kontrolüdür; fark alt sınıf davranışındadır. Effective Java bu ayrımı klasik bir tasarım tartışması olarak ele alır.
 
 **I/O'da iki eksen**:
 
-- **Byte akışı (byte stream)**: `InputStream`/`OutputStream` — ikili (binary) veri: resim, PDF, ses, ağ. Birim bayttır; charset UYGULANMAZ, baytlar olduğu gibi taşınır.
-- **Karakter akışı (char stream)**: `Reader`/`Writer` — metin. Araya bir charset koyup baytları karaktere çevirir. Birim karakterdir.
+- **Byte akışı (byte stream)**: `InputStream`/`OutputStream`, ikili (binary) veri için: resim, PDF, ses, ağ. Birim bayttır; charset UYGULANMAZ, baytlar olduğu gibi taşınır.
+- **Karakter akışı (char stream)**: `Reader`/`Writer`, metin için. Araya bir charset koyup baytları karaktere çevirir. Birim karakterdir.
 
 Kural: metin → Reader/Writer, ikili → InputStream/OutputStream. Bir JPEG'i `Reader` ile okursan charset dönüşümü baytları sessizce bozar; "ikisi de aynı sonucu verir" doğru değildir. Köprü sınıfları `InputStreamReader`/`OutputStreamWriter` bayt↔karakter dönüşümünü, verdiğin charset ile yapar.
 
-**Buffered I/O**: tamponsuz `fis.read()` her çağrıda bir sistem çağrısı yapar; bayt bayt okumada bu milyonlarca kez tekrarlanır. `BufferedInputStream`/`BufferedReader` araya bir bellek tamponu koyar: bir seferde büyük bir blok okunur, sonraki `read()`'ler o tampondan karşılanır — sistem çağrısı sayısı, dolayısıyla süre dramatik düşer. Burada ne sıkıştırma (compression) ne paralellik vardır; tampon RAM'dedir ve diske gidiş sayısını azaltır. Aynı mantık `BufferedWriter` için de geçerlidir.
+**Buffered I/O**: tamponsuz `fis.read()` her çağrıda bir sistem çağrısı yapar; bayt bayt okumada bu milyonlarca kez tekrarlanır. `BufferedInputStream`/`BufferedReader` araya bir bellek tamponu koyar: bir seferde büyük bir blok okunur, sonraki `read()`'ler o tampondan karşılanır; sistem çağrısı sayısı, dolayısıyla süre dramatik düşer. Burada ne sıkıştırma (compression) ne paralellik vardır; tampon RAM'dedir ve diske gidiş sayısını azaltır. Aynı mantık `BufferedWriter` için de geçerlidir.
 
-`File` sınıfı yalnız dosyanın yolunu, varlığını, izin gibi meta bilgisini temsil eder — içeriği değil; okumak için yine bir akış gerekir. Modern kodda `java.nio.file.Path`/`Files` tercih edilir.
+`File` sınıfı yalnız dosyanın yolunu, varlığını, izin gibi meta bilgisini temsil eder, içeriği değil; okumak için yine bir akış gerekir. Modern kodda `java.nio.file.Path`/`Files` tercih edilir.
 
 ```svg
 <svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Byte akışı ikili veri, karakter akışı metin; buffered system call azaltır">
@@ -113,18 +113,18 @@ Kural: metin → Reader/Writer, ikili → InputStream/OutputStream. Bir JPEG'i `
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"`toString` ezilmezse `println(nesne)` ne basar?"** → `SinifAdi@onaltılıkHash`; otomatik alan dökümü yoktur.
-- **"JPEG'i hangi akışla okursun?"** → Byte akışı; karakter akışı charset uygulayıp ikili veriyi bozar. `File` tek başına içerik okuyamaz.
-- **"Buffered neden hızlı?"** → Sistem çağrısı sayısını azaltır; sıkıştırma veya paralellik değil.
-- **"`clone` neden tehlikeli?"** → `Cloneable` yoksa `CloneNotSupportedException`; olsa bile sığ kopya referans alanlarını paylaştırır. Çözüm: derin kopya ya da copy constructor.
-- **"`equals`'te `instanceof` mı `getClass()` mü?"** → `getClass()` tam tür eşitliği ve simetri garantisi; `instanceof` esneklik ve null güvenliği. Tersini söylemek (`getClass()` NPE'yi önler) klasik yanlıştır.
-- **"`equals`/`hashCode` neden birlikte?"** → Kontrat; kırılırsa hash tabanlı koleksiyonlar sessizce yanlış çalışır.
+- **`toString` ezilmezse `println(nesne)` ne basar?** `SinifAdi@onaltılıkHash`; otomatik alan dökümü yoktur.
+- **JPEG hangi akışla okunur?** Byte akışıyla; karakter akışı charset uygulayıp ikili veriyi bozar. `File` tek başına içerik okuyamaz.
+- **Buffered neden hızlı?** Sistem çağrısı sayısını azalttığı için; sıkıştırma ya da paralellik yüzünden değil.
+- **`clone` neden tehlikeli?** `Cloneable` yoksa `CloneNotSupportedException`; olsa bile sığ kopya referans alanlarını paylaştırır. Çözüm: derin kopya ya da copy constructor.
+- **`equals`'te `instanceof` mı `getClass()` mü?** `getClass()` tam tür eşitliği ve simetri garantisi verir; `instanceof` esneklik ve null güvenliği. Tersini düşünmek (`getClass()` NPE'yi önler) sık yapılan bir hatadır.
+- **`equals`/`hashCode` neden birlikte?** Kontrat gereği; kırılırsa hash tabanlı koleksiyonlar sessizce yanlış çalışır.
 
 ### Tek cümlede
 
-Her nesne `Object`'ten dört kritik metot miras alır — `toString` okunurluk, `equals`/`hashCode` eşitlik kontratı, `getClass` gerçek tür, `clone` ise iki tuzaklı sığ kopya — ve I/O tarafında kural nettir: metin Reader/Writer, ikili InputStream/OutputStream, hepsi tamponlu.
+Her nesne `Object`'ten dört kritik metot miras alır: `toString` okunurluk, `equals`/`hashCode` eşitlik kontratı, `getClass` gerçek tür, `clone` ise iki tuzaklı sığ kopya. I/O tarafında da kural nettir: metin Reader/Writer, ikili InputStream/OutputStream, hepsi tamponlu.
 
 # obj-1 | Temel
 ## Soru
@@ -144,7 +144,7 @@ Derleme hatası verir çünkü `toString` tanımlı değildir
 ## Doğru
 C
 ## Açıklama
-`Object.toString()` varsayılan olarak `getClass().getName() + "@" + Integer.toHexString(hashCode())` döndürür — ör. `Kisi@1b6d3586` (C). Bu insan için anlamsızdır; anlamlı çıktı için sınıf `toString`'i override etmelidir. `println(nesne)` içeride `String.valueOf(nesne)` → `nesne.toString()` çağırır. Alanların otomatik dökümü (A) yoktur; bunu Lombok/IDE ile üretir ya da elle yazarsın.
+`Object.toString()` varsayılan olarak `getClass().getName() + "@" + Integer.toHexString(hashCode())` döndürür, ör. `Kisi@1b6d3586` (C). Bu insan için anlamsızdır; anlamlı çıktı için sınıf `toString`'i override etmelidir. `println(nesne)` içeride `String.valueOf(nesne)` → `nesne.toString()` çağırır. Alanların otomatik dökümü (A) yoktur; bunu Lombok/IDE ile üretir ya da elle yazarsın.
 
 # obj-2 | Temel
 ## Soru
@@ -164,7 +164,7 @@ Yalnız `File` sınıfı; akış açmadan doğrudan dosya kopyalanır
 ## Doğru
 A
 ## Açıklama
-İkili veri (resim, PDF, ses) **byte akışıyla** (`InputStream`/`OutputStream`) işlenir; baytlar olduğu gibi, kodlama uygulanmadan taşınır (A). `Reader`/`Writer` (karakter akışı) araya bir charset (ör. UTF-8) koyup baytları karaktere çevirir — metin için doğru, ama ikili veride bu dönüşüm baytları sessizce bozar (C yanlış). Kural: metin → Reader/Writer, ikili → InputStream/OutputStream. `File` (D) yalnız yol/meta bilgidir, içerik okumaz.
+İkili veri (resim, PDF, ses) **byte akışıyla** (`InputStream`/`OutputStream`) işlenir; baytlar olduğu gibi, kodlama uygulanmadan taşınır (A). `Reader`/`Writer` (karakter akışı) araya bir charset (ör. UTF-8) koyup baytları karaktere çevirir. Bu metin için doğru, ama ikili veride bu dönüşüm baytları sessizce bozar (C yanlış). Kural: metin → Reader/Writer, ikili → InputStream/OutputStream. `File` (D) yalnız yol/meta bilgidir, içerik okumaz.
 
 # obj-3 | Orta
 ## Soru
@@ -184,7 +184,7 @@ Tampon (buffer) sayesinde veri toplu okunur; sistem çağrısı (system call) sa
 ## Doğru
 D
 ## Açıklama
-Tamponsuz `read()` her çağrıda bir işletim sistemi çağrısı yapar; bunlar pahalıdır ve bayt bayt okumada milyonlarca kez tekrarlanır. `BufferedInputStream` araya bir bellek tamponu koyar: bir seferde büyük bir blok okur, sonraki `read()`'ler bu tampondan karşılanır — system call sayısı ve dolayısıyla süre dramatik düşer (D). Sıkıştırma (A) ya da paralellik (C) söz konusu değildir. Aynı mantık `BufferedReader`/`BufferedWriter` için de geçerlidir.
+Tamponsuz `read()` her çağrıda bir işletim sistemi çağrısı yapar; bunlar pahalıdır ve bayt bayt okumada milyonlarca kez tekrarlanır. `BufferedInputStream` araya bir bellek tamponu koyar: bir seferde büyük bir blok okur, sonraki `read()`'ler bu tampondan karşılanır; sistem çağrısı (system call) sayısı ve dolayısıyla süre dramatik düşer (D). Sıkıştırma (A) ya da paralellik (C) söz konusu değildir. Aynı mantık `BufferedReader`/`BufferedWriter` için de geçerlidir.
 
 # obj-4 | Orta
 ## Soru
@@ -213,7 +213,7 @@ Derleme hatası; `List` gibi generic alanlar klonlanamadığından kod derlenmez
 ## Doğru
 B
 ## Açıklama
-`Object.clone()` **sığ kopya** (shallow copy) üretir: ilkel alanları kopyalar ama referans alanlarını (buradaki `oyuncular` listesi) KOPYALAMAZ, aynı nesneyi paylaştırır (B). Sonuç: `b.oyuncular` ile `a.oyuncular` aynı listedir; birine ekleme diğerinde de görünür — sinsi bir hata. Derin kopya (deep copy) için referans alanları elle klonlanmalıdır (ör. `clone.oyuncular = new ArrayList<>(oyuncular)`). clone'un bu tuzakları yüzünden birçok uzman onun yerine kopyalama constructor'ı / factory önerir.
+`Object.clone()` **sığ kopya** (shallow copy) üretir: ilkel alanları kopyalar ama referans alanlarını (buradaki `oyuncular` listesi) KOPYALAMAZ, aynı nesneyi paylaştırır (B). Sonuç: `b.oyuncular` ile `a.oyuncular` aynı listedir; birine ekleme diğerinde de görünür. Bu sinsi bir hatadır. Derin kopya (deep copy) için referans alanları elle klonlanmalıdır (ör. `clone.oyuncular = new ArrayList<>(oyuncular)`). clone'un bu tuzakları yüzünden birçok uzman onun yerine kopyalama constructor'ı / factory önerir.
 
 # obj-5 | Orta
 ## Soru
@@ -233,7 +233,7 @@ Nesnenin hiç alanı yok
 ## Doğru
 A
 ## Açıklama
-`Cloneable` metotsuz bir **işaretleyici arayüzdür** (marker interface): bir sınıf onu uygulamazsa `Object.clone()` `CloneNotSupportedException` fırlatır (A). Bu, clone API'sinin garip tasarımının bir parçasıdır — `clone` metodu `Object`'te bulunmasına rağmen davranışı ayrı bir arayüzün varlığına bağlıdır. `equals` (B), `final` (C) ya da alan sayısı (D) ile ilgisi yoktur. Bu tuhaflıklar, clone yerine kopyalama constructor'ı tercih edilmesinin bir başka nedenidir.
+`Cloneable` metotsuz bir **işaretleyici arayüzdür** (marker interface): bir sınıf onu uygulamazsa `Object.clone()` `CloneNotSupportedException` fırlatır (A). Bu, clone API'sinin garip tasarımının bir parçasıdır: `clone` metodu `Object`'te bulunmasına rağmen davranışı ayrı bir arayüzün varlığına bağlıdır. `equals` (B), `final` (C) ya da alan sayısı (D) ile ilgisi yoktur. Bu tuhaflıklar, clone yerine kopyalama constructor'ı tercih edilmesinin bir başka nedenidir.
 
 # obj-6 | İleri
 ## Soru
@@ -253,4 +253,4 @@ Hiçbir fark yoktur; ikisi de aynı tür kontrolünü yapar, yalnız yazımları
 ## Doğru
 C
 ## Açıklama
-`getClass() != o.getClass()` **tam tür eşitliği** ister: `Nokta` ile onun alt sınıfı `RenkliNokta` asla eşit olamaz. Bu, `equals`'in simetri kuralını (`a.equals(b) == b.equals(a)`) alt sınıflar arasında bozmadan korur ama katıdır (C). `instanceof` ise alt sınıfı da kabul eder — daha esnek, ama dikkatsiz miras kullanımında simetri ihlali doğurabilir. Ayrıca `o instanceof T` null için sessizce `false` döner (null-güvenli); `getClass()` yaklaşımında argüman null olabileceğinden önce null kontrolü gerekir (B tersine yanlış). Effective Java bu ayrımı klasik bir tasarım tartışması olarak ele alır.
+`getClass() != o.getClass()` **tam tür eşitliği** ister: `Nokta` ile onun alt sınıfı `RenkliNokta` asla eşit olamaz. Bu, `equals`'in simetri kuralını (`a.equals(b) == b.equals(a)`) alt sınıflar arasında bozmadan korur ama katıdır (C). `instanceof` ise alt sınıfı da kabul eder; daha esnektir ama dikkatsiz miras kullanımında simetri ihlali doğurabilir. Ayrıca `o instanceof T` null için sessizce `false` döner (null-güvenli); `getClass()` yaklaşımında argüman null olabileceğinden önce null kontrolü gerekir (B tersine yanlış). Effective Java bu ayrımı klasik bir tasarım tartışması olarak ele alır.

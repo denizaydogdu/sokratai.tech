@@ -12,16 +12,16 @@ etiketler: 2
 
 Elinde iki kimlik kartı var ve şunu soruyorsun: "aynı mı?" Sorunun iki farklı anlamı vardır. Birincisi: bu ikisi *fiziksel olarak tek bir kart* mı, yoksa iki ayrı kart mı? İkincisi: üstlerinde *aynı bilgiler* mi yazıyor? İki ayrı kart, aynı bilgileri taşıyor olabilir.
 
-Java'da `==` birinci soruyu sorar (aynı nesne mi?), `equals` ikinci soruyu (aynı içerik mi?). Mülakatta en sık düşülen tuzak bu ikisini karıştırmaktır — çünkü Java bazen aynı içeriği tek nesnede paylaştırır ve `==` "yanlışlıkla" doğru sonuç verir.
+Java'da `==` birinci soruyu sorar (aynı nesne mi?), `equals` ikinci soruyu (aynı içerik mi?). En sık düşülen tuzak bu ikisini karıştırmaktır, çünkü Java bazen aynı içeriği tek nesnede paylaştırır ve `==` "yanlışlıkla" doğru sonuç verir.
 
 ### Temel kavramlar
 
 - **Nesne (object)**: bellekte yer kaplayan gerçek veri.
 - **Referans**: o nesnenin bellekteki adresini tutan değişken. Java'da nesne değişkenleri hep referanstır.
-- **İlkel tip (primitive)**: `int`, `boolean`, `char`… — referans değil, doğrudan değer tutarlar.
-- **`==`**: nesneler için **referans kimliği** (identity) — iki değişken aynı nesneyi mi gösteriyor? İlkel tiplerde ise düz değer karşılaştırmasıdır.
-- **`equals`**: **mantıksal değer eşitliği** — iki nesnenin içeriği aynı mı? Varsayılan `Object.equals` yine referansa bakar; anlamlı olması için sınıfın onu **ezmesi** (override) gerekir.
-- **Sarmalayıcı (wrapper)**: ilkel tipin nesne hali — `int` → `Integer`. `Integer a = 5;` yazımına **otomatik kutulama** (autoboxing) denir.
+- **İlkel tip (primitive)**: `int`, `boolean`, `char`…; referans değil, doğrudan değer tutarlar.
+- **`==`**: nesneler için **referans kimliği** (identity): iki değişken aynı nesneyi mi gösteriyor? İlkel tiplerde ise düz değer karşılaştırmasıdır.
+- **`equals`**: **mantıksal değer eşitliği**: iki nesnenin içeriği aynı mı? Varsayılan `Object.equals` yine referansa bakar; anlamlı olması için sınıfın onu **ezmesi** (override) gerekir.
+- **Sarmalayıcı (wrapper)**: ilkel tipin nesne hali: `int` → `Integer`. `Integer a = 5;` yazımına **otomatik kutulama** (autoboxing) denir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="== referansa, equals içeriğe bakar">
@@ -50,7 +50,7 @@ Pratik kural: **nesneleri karşılaştırırken `equals` kullan** (özellikle `S
 ```java
 String a = "merhaba";
 String b = "merhaba";
-System.out.println(a == b);        // true — aynı havuz nesnesi
+System.out.println(a == b);        // true: aynı havuz nesnesi
 ```
 
 Ama `new String(...)` havuzu bilerek atlar; heap'te taze, kimseyle paylaşılmayan bir nesne yaratır:
@@ -58,19 +58,19 @@ Ama `new String(...)` havuzu bilerek atlar; heap'te taze, kimseyle paylaşılmay
 ```java
 String a = new String("merhaba");
 String b = new String("merhaba");
-System.out.println(a == b);        // false — iki ayrı nesne
-System.out.println(a.equals(b));   // true  — içerik aynı
+System.out.println(a == b);        // false: iki ayrı nesne
+System.out.println(a.equals(b));   // true:  içerik aynı
 ```
 
-Yani `"x" == new String("x")` → `false`. `new String(...)` pratikte gereksizdir; fazladan nesne yaratıp bellek ve zaman harcar, hız avantajı yoktur. Havuza katmak istersen `.intern()` çağrılır. Dikkat: havuz davranışı literaller içindir — çalışma zamanında birleştirilmiş (concatenated) stringler havuza girmez. Bu yüzden `==` ile string karşılaştırmak KIRILGANDIR.
+Yani `"x" == new String("x")` → `false`. `new String(...)` pratikte gereksizdir; fazladan nesne yaratıp bellek ve zaman harcar, hız avantajı yoktur. Havuza katmak istersen `.intern()` çağrılır. Dikkat: havuz davranışı literaller içindir; çalışma zamanında birleştirilmiş (concatenated) stringler havuza girmez. Bu yüzden `==` ile string karşılaştırmak KIRILGANDIR.
 
 **Integer önbelleği (cache).** Otomatik kutulama sırasında `-128..127` arasındaki değerler bir önbellekten (`IntegerCache`) paylaştırılır; aralık dışı her değer ayrı nesne olur:
 
 ```java
 Integer a = 127, b = 127;
 Integer c = 128, d = 128;
-System.out.println(a == b);   // true  — önbellekten paylaşılır
-System.out.println(c == d);   // false — aralık dışı, ayrı nesneler
+System.out.println(a == b);   // true:  önbellekten paylaşılır
+System.out.println(c == d);   // false: aralık dışı, ayrı nesneler
 ```
 
 Yani `==` sonucu **değere göre değişir**: bazen doğru, bazen yanlış. Sarmalayıcıları her zaman `equals` ya da `intValue()` ile karşılaştır.
@@ -111,7 +111,7 @@ Yani `==` sonucu **değere göre değişir**: bazen doğru, bazen yanlış. Sarm
 
 **`equals` / `hashCode` kontratı.** `equals`'i ezersen `hashCode`'u da ezmen gerekir. Kural: `a.equals(b)` doğruysa `a.hashCode() == b.hashCode()` OLMALIDIR.
 
-Neden? `HashMap`/`HashSet` bir anahtarı ararken iki adım işletir: önce `hashCode` ile hangi kovaya (bucket) bakacağını seçer, sonra o kovanın içinde `equals` ile doğrular. `equals` ezilip `hashCode` ezilmezse, mantıken eşit iki nesne `Object.hashCode`'un kimlik tabanlı farklı değerlerini üretir; `put` ile konan anahtar `get` sırasında BAŞKA bir kovada aranır ve bulunamaz. `HashMap`'in "otomatik referans kimliğine dönüp tutarlı çalışması" diye bir davranış yoktur, "yalnız `equals` kullanır" da yanlıştır. Derleyici bu kontratı zorlamaz — sessiz bir mantık hatasıdır.
+Neden? `HashMap`/`HashSet` bir anahtarı ararken iki adım işletir: önce `hashCode` ile hangi kovaya (bucket) bakacağını seçer, sonra o kovanın içinde `equals` ile doğrular. `equals` ezilip `hashCode` ezilmezse, mantıken eşit iki nesne `Object.hashCode`'un kimlik tabanlı farklı değerlerini üretir; `put` ile konan anahtar `get` sırasında BAŞKA bir kovada aranır ve bulunamaz. `HashMap`'in "otomatik referans kimliğine dönüp tutarlı çalışması" diye bir davranış yoktur, "yalnız `equals` kullanır" da yanlıştır. Derleyici bu kontratı zorlamaz; bu sessiz bir mantık hatasıdır.
 
 **Null güvenliği.** `equals`'i **null olamayacak tarafta** çağır:
 
@@ -150,17 +150,17 @@ kullaniciGirdisi.toString()...      // toString de null üzerinde NPE fırlatır
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"`new String("x")` ile `"x"` farkı?"** → İlki havuz dışında taze nesne, ikincisi havuzda paylaşılan nesne; `==` sonucu değişir, `equals` ikisinde de içeriğe bakar.
-- **"`Integer a=127,b=127` ve `c=128,d=128`; `==` ne döner?"** → `true` ve `false`; sebep `-128..127` önbelleği.
-- **"`equals` ezildi, `hashCode` ezilmedi — ne olur?"** → Eşit nesneler farklı kovalara düşer, `map.get` konan değeri bulamaz. Derleme hatası değil, sessiz mantık hatası.
-- **"Null olabilecek girdiyi nasıl karşılaştırırsın?"** → `"admin".equals(girdi)` ya da `Objects.equals(a, b)`.
-- **"`==` ne zaman doğru araçtır?"** → İlkel tiplerde ve bilerek "aynı nesne mi?" sorulduğunda (ör. enum karşılaştırması).
+- **`new String("x")` ile `"x"` farkı:** İlki havuz dışında taze nesne, ikincisi havuzda paylaşılan nesne; `==` sonucu değişir, `equals` ikisinde de içeriğe bakar.
+- **`Integer a=127,b=127` ve `c=128,d=128` için `==`:** `true` ve `false`; sebep `-128..127` önbelleği.
+- **`equals` ezildi, `hashCode` ezilmedi:** Eşit nesneler farklı kovalara düşer, `map.get` konan değeri bulamaz. Derleme hatası değil, sessiz mantık hatası.
+- **Null olabilecek girdi şöyle karşılaştırılır:** `"admin".equals(girdi)` ya da `Objects.equals(a, b)`.
+- **`==` ne zaman doğru araçtır?** İlkel tiplerde ve bilerek "aynı nesne mi?" sorulduğunda (ör. enum karşılaştırması).
 
 ### Tek cümlede
 
-`==` "aynı nesne mi?", `equals` "aynı içerik mi?" diye sorar; String havuzu ve Integer önbelleği `==`'yi bazen kazara doğru gösterdiği için nesnelerde daima `equals` kullanılır — ve `equals` ezilince `hashCode` da ezilmelidir.
+`==` "aynı nesne mi?", `equals` "aynı içerik mi?" diye sorar; String havuzu ve Integer önbelleği `==`'yi bazen kazara doğru gösterdiği için nesnelerde daima `equals` kullanılır; `equals` ezilince `hashCode` da ezilmelidir.
 
 # eq-1 | Temel
 ## Soru
@@ -213,7 +213,7 @@ Derleme hatası verir
 ## Doğru
 A
 ## Açıklama
-Aynı derleme-zamanı `String` literali **string havuzunda** (string pool / interning) tek bir nesnede saklanır ve tüm kullanımlar bu tek nesneyi paylaşır. Bu yüzden `a` ve `b` aynı referanstır → `a == b` **true**. Dikkat: bu davranış literaller için geçerlidir; `new String(...)` veya çalışma-zamanında birleştirilmiş (concatenated) stringler havuza girmez. Bu yüzden `==` ile string karşılaştırmak KIRILGANDIR — her zaman `equals` kullanılmalıdır.
+Aynı derleme-zamanı `String` literali **string havuzunda** (string pool / interning) tek bir nesnede saklanır ve tüm kullanımlar bu tek nesneyi paylaşır. Bu yüzden `a` ve `b` aynı referanstır → `a == b` **true**. Dikkat: bu davranış literaller için geçerlidir; `new String(...)` veya çalışma-zamanında birleştirilmiş (concatenated) stringler havuza girmez. Bu yüzden `==` ile string karşılaştırmak KIRILGANDIR; her zaman `equals` kullanılmalıdır.
 
 # eq-3 | Orta
 ## Soru
@@ -229,11 +229,11 @@ Aynı derleme-zamanı `String` literali **string havuzunda** (string pool / inte
 🤖 Aksine; gereksiz nesne yaratıp bellek ve zaman harcar, hız avantajı yoktur.
 ## D
 İkisi arasında hiçbir fark yoktur, derleyici ikisini de aynı bytecode'a çevirir
-🤖 Fark davranışsaldır: biri paylaşılan havuz nesnesi, biri taze nesne — `==` sonucu değişir.
+🤖 Fark davranışsaldır: biri paylaşılan havuz nesnesi, biri taze nesne; `==` sonucu değişir.
 ## Doğru
 B
 ## Açıklama
-`"x"` literali **string havuzundaki** paylaşılan nesneyi verir; aynı literali kullanan herkes aynı referansı alır. `new String("x")` ise `x` içeriğiyle **heap'te taze bir nesne** yaratır — havuza girmez, kimseyle paylaşılmaz. Bu yüzden `"x" == new String("x")` **false** olur. `new String(...)` pratikte gereksizdir (fazladan nesne yaratır); istisnai olarak bir referansın havuzdan kesin bağımsız olmasını istediğin nadir durumlar dışında kullanılmaz. Havuza katmak istersen `.intern()` çağrılır.
+`"x"` literali **string havuzundaki** paylaşılan nesneyi verir; aynı literali kullanan herkes aynı referansı alır. `new String("x")` ise `x` içeriğiyle **heap'te taze bir nesne** yaratır; havuza girmez, kimseyle paylaşılmaz. Bu yüzden `"x" == new String("x")` **false** olur. `new String(...)` pratikte gereksizdir (fazladan nesne yaratır); istisnai olarak bir referansın havuzdan kesin bağımsız olmasını istediğin nadir durumlar dışında kullanılmaz. Havuza katmak istersen `.intern()` çağrılır.
 
 # eq-4 | Orta
 ## Soru
@@ -287,7 +287,7 @@ D
 `kullaniciGirdisi` `null` olabilir. Aşağıdakilerden hangisi `"admin"` ile karşılaştırmayı `NullPointerException` riski olmadan yapar?
 ## A
 `kullaniciGirdisi.equals("admin")`
-🤖 `kullaniciGirdisi` null ise burada NPE fırlar — sol taraf null olamaz.
+🤖 `kullaniciGirdisi` null ise burada NPE fırlar; sol taraf null olamaz.
 ## B
 `"admin".equals(kullaniciGirdisi)`
 🤖 Doğru: sabit literal üzerinde çağrı; argüman null olsa bile `equals` false döner, NPE olmaz.
@@ -300,4 +300,4 @@ D
 ## Doğru
 B
 ## Açıklama
-`equals`'i **null olamayacak tarafta** çağırmak en sağlam desendir: `"admin".equals(kullaniciGirdisi)` — literal asla null değildir ve `equals` argümanı null ise sessizce `false` döner, NPE olmaz. `kullaniciGirdisi.equals(...)` (A) ve `kullaniciGirdisi.toString()...` (D) null referans üzerinde çağrı yaptığı için NPE riski taşır. `==` (C) NPE atmaz ama referans kimliğine baktığından içerik karşılaştırması için yanlıştır. Alternatif olarak `java.util.Objects.equals(a, b)` her iki tarafı da null-güvenli karşılaştırır.
+`equals`'i **null olamayacak tarafta** çağırmak en sağlam desendir: `"admin".equals(kullaniciGirdisi)`. Literal asla null değildir ve `equals` argümanı null ise sessizce `false` döner, NPE olmaz. `kullaniciGirdisi.equals(...)` (A) ve `kullaniciGirdisi.toString()...` (D) null referans üzerinde çağrı yaptığı için NPE riski taşır. `==` (C) NPE atmaz ama referans kimliğine baktığından içerik karşılaştırması için yanlıştır. Alternatif olarak `java.util.Objects.equals(a, b)` her iki tarafı da null-güvenli karşılaştırır.

@@ -16,8 +16,8 @@ Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanlar�
 
 ### Temel kavramlar
 
-- **FIFO (First-In-First-Out)**: ilk giren ilk çıkar — **kuyruk** (Queue), bankadaki sıra gibi.
-- **LIFO (Last-In-First-Out)**: son giren ilk çıkar — **yığın** (Stack), üst üste konmuş tabaklar gibi.
+- **FIFO (First-In-First-Out)**: ilk giren ilk çıkar. **Kuyruk** (Queue) böyle çalışır, bankadaki sıra gibi.
+- **LIFO (Last-In-First-Out)**: son giren ilk çıkar. **Yığın** (Stack) böyle çalışır, üst üste konmuş tabaklar gibi.
 - **Baş (head) / son (tail)**: kuyruğun çıkış ve giriş uçları.
 - **`Deque` (çift uçlu kuyruk, double-ended queue)**: iki uçtan da ekleyip çıkarabildiğin yapı; hem FIFO hem LIFO olarak kullanılabilir.
 - **Öncelik kuyruğu (PriorityQueue)**: ne FIFO ne LIFO; elemanları **önceliğe** göre verir.
@@ -48,13 +48,13 @@ Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanlar�
 
 ### Nasıl çalışır?
 
-**`ArrayDeque`** dizi tabanlı, modern ve hızlı bir `Deque` uygulamasıdır. Yığın API'si **baş** uca eşlenir: `push` = `addFirst`, `pop` = `removeFirst`, `peek` = `peekFirst`. Aynı yapıyı `offer`/`poll` ile kullanırsan FIFO kuyruk olur. Önemli kısıt: `ArrayDeque` **`null` eleman kabul etmez** — çünkü `null`, `poll`/`peek` metotlarında "kuyruk boş" işareti olarak ayrılmıştır; içeride gerçek bir `null` olsa bu işaret anlamını yitirirdi.
+**`ArrayDeque`** dizi tabanlı, modern ve hızlı bir `Deque` uygulamasıdır. Yığın API'si **baş** uca eşlenir: `push` = `addFirst`, `pop` = `removeFirst`, `peek` = `peekFirst`. Aynı yapıyı `offer`/`poll` ile kullanırsan FIFO kuyruk olur. Önemli kısıt: `ArrayDeque` **`null` eleman kabul etmez**, çünkü `null`, `poll`/`peek` metotlarında "kuyruk boş" işareti olarak ayrılmıştır; içeride gerçek bir `null` olsa bu işaret anlamını yitirirdi.
 
-**`java.util.Stack`** Java 1.0'dan kalma bir **legacy** sınıftır ve `Vector`'dan türer. Bu miras iki bedel getirir: her işlem **senkronizedir** (synchronized) — tek kanallı kodda gereksiz kilit maliyeti — ve `Vector`'dan indeksli erişim gibi bir yığında olmaması gereken metotlar sızar (zayıf kapsülleme). `push`/`pop` metotları vardır; sorun API eksikliği değil, mirastır. Modern kodda yığın için **`ArrayDeque`** kullanılır. Not: `ArrayDeque` **thread-safe değildir**; avantajı güvenli olması değil, gereksiz kilit taşımamasıdır. Eşzamanlılık gerekirse `ConcurrentLinkedDeque` veya `BlockingDeque` kullanılır.
+**`java.util.Stack`** Java 1.0'dan kalma bir **legacy** sınıftır ve `Vector`'dan türer. Bu miras iki bedel getirir: her işlem **senkronizedir** (synchronized), bu da tek iş parçacıklı (single-threaded) kodda gereksiz kilit maliyeti demektir; ayrıca `Vector`'dan indeksli erişim gibi bir yığında olmaması gereken metotlar sızar (zayıf kapsülleme). `push`/`pop` metotları vardır; sorun API eksikliği değil, mirastır. Modern kodda yığın için **`ArrayDeque`** kullanılır. Not: `ArrayDeque` **thread-safe değildir**; avantajı güvenli olması değil, gereksiz kilit taşımamasıdır. Eşzamanlılık gerekirse `ConcurrentLinkedDeque` veya `BlockingDeque` kullanılır.
 
-**`PriorityQueue`** bir **ikili yığın** üzerine kuruludur. `offer` ve `poll` **O(log n)**, tepeye bakma (`peek`) **O(1)**'dir. `poll` her zaman **en yüksek öncelikli** — varsayılan doğal sırada **en küçük** — elemanı verir. Örneğin 30, 10, 20 eklenmiş bir `PriorityQueue<Integer>`'da ilk `poll` **10** döner; ne ilk eklenen ne son eklenen gelir, sonuç belirsiz de değildir. Öncelik ölçütü elemanın `Comparable`'ından ya da yapıcıya verilen `Comparator`'dan gelir; ikisi de yoksa kod **derlenir** ama ilk karşılaştırmada **`ClassCastException`** alırsın.
+**`PriorityQueue`** bir **ikili yığın** üzerine kuruludur. `offer` ve `poll` **O(log n)**, tepeye bakma (`peek`) **O(1)**'dir. `poll` her zaman **en yüksek öncelikli** (varsayılan doğal sırada **en küçük**) elemanı verir. Örneğin 30, 10, 20 eklenmiş bir `PriorityQueue<Integer>`'da ilk `poll` **10** döner; ne ilk eklenen ne son eklenen gelir, sonuç belirsiz de değildir. Öncelik ölçütü elemanın `Comparable`'ından ya da yapıcıya verilen `Comparator`'dan gelir; ikisi de yoksa kod **derlenir** ama ilk karşılaştırmada **`ClassCastException`** alırsın.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 ```svg
 <svg viewBox="0 0 640 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Queue metot aileleri: istisna fırlatan ve özel değer dönen">
@@ -82,7 +82,7 @@ Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanlar�
 ```
 
 - **İki metot ailesi.** **İstisna fırlatanlar**: `add` (kapasite dolu ise `IllegalStateException`), `remove` / `element` (boş ise `NoSuchElementException`). **Özel değer dönenler**: `offer` (dolu ise `false`), `poll` (boş ise `null`, elemanı çıkarır), `peek` (boş ise `null`, çıkarmadan bakar). İkisi de aynı yapıya erişir; fark hız değil **hata-ele-alma** stilidir. Kapasite sınırlı kuyruklarda (`BlockingQueue`) ve boşluk normal bir durumsa `offer`/`poll`/`peek`; boşluk bir **hata** sayılıyorsa fırlatan aile uygundur. İki aile de `Queue`/`Deque` arayüzünde birlikte tanımlıdır, yapıya göre ayrılmazlar.
-- **`pop` ile `poll` farkı.** `ArrayDeque`'te ikisi de **baş** uçtan çıkarır — uç aynıdır. Fark yalnız boş durumdadır: `pop()` = `removeFirst()` **`NoSuchElementException`** atar, `poll()` = `pollFirst()` **`null`** döner. `push` sona değil **başa** ekler. Tutarlılık için tek bir modele sadık kal: yığın için `push`/`pop`, kuyruk için `offer`/`poll`.
+- **`pop` ile `poll` farkı.** `ArrayDeque`'te ikisi de **baş** uçtan çıkarır; uç aynıdır. Fark yalnız boş durumdadır: `pop()` = `removeFirst()` **`NoSuchElementException`** atar, `poll()` = `pollFirst()` **`null`** döner. `push` sona değil **başa** ekler. Tutarlılık için tek bir modele sadık kal: yığın için `push`/`pop`, kuyruk için `offer`/`poll`.
 - **`PriorityQueue` iterasyonu sıralı değildir.** Öbek yalnız tepe değişmezini korur; `for`/`toString`/`iterator` heap'in iç dizilişini gösterir. Öncelikli sırayla tüm elemanları almak için elemanlar tükenene dek **`poll()`** etmelisin. `Comparator` vermek de onu `TreeSet` gibi **tam sıralı** yapmaz; tam sıralı yapı istiyorsan `TreeSet`/`TreeMap` düşünülür.
 - **`PriorityQueue` ne FIFO ne LIFO'dur**; FIFO/LIFO kuyruk ve yığın kavramlarıdır.
 
@@ -108,7 +108,7 @@ FIFO ve LIFO yalnızca `PriorityQueue` için tanımlıdır
 ## Doğru
 C
 ## Açıklama
-**FIFO** (ilk giren ilk çıkar) **kuyruk** (Queue) davranışıdır — bir bankada sıra gibi. **LIFO** (son giren ilk çıkar) **yığın** (Stack) davranışıdır — üst üste konmuş tabaklar gibi; en son konan ilk alınır. `PriorityQueue` (D) bunların hiçbiri değildir; elemanları giriş sırasına değil **önceliğe** göre verir.
+**FIFO** (ilk giren ilk çıkar) **kuyruk** (Queue) davranışıdır, bir bankadaki sıra gibi. **LIFO** (son giren ilk çıkar) **yığın** (Stack) davranışıdır, üst üste konmuş tabaklar gibi; en son konan ilk alınır. `PriorityQueue` (D) bunların hiçbiri değildir; elemanları giriş sırasına değil **önceliğe** göre verir.
 
 # qds-2 | Temel
 ## Soru
@@ -128,7 +128,7 @@ Modern Java'da bir **yığın** (stack) davranışı gerektiğinde neden `java.u
 ## Doğru
 D
 ## Açıklama
-`java.util.Stack`, 1.0 döneminden kalma bir **legacy** sınıftır ve `Vector`'dan türer; bu yüzden her işlemi **senkronize** (synchronized) yapar — tek kanallı kodda gereksiz kilit maliyeti demektir. Ayrıca `Vector`'dan indeksli erişim gibi bir yığında olmaması gereken metotları da miras alır (kapsülleme zayıf). **`ArrayDeque`**, dizi tabanlı, senkronize olmayan, hızlı bir çift uçlu kuyruktur; `push`/`pop`/`peek` ile temiz bir yığın API'si sunar. Not: `ArrayDeque` **thread-safe değildir** (B yanlış); eşzamanlılık gerekirse `ConcurrentLinkedDeque` veya `BlockingDeque` kullanılır.
+`java.util.Stack`, 1.0 döneminden kalma bir **legacy** sınıftır ve `Vector`'dan türer; bu yüzden her işlemi **senkronize** (synchronized) yapar; bu da tek iş parçacıklı kodda gereksiz kilit maliyeti demektir. Ayrıca `Vector`'dan indeksli erişim gibi bir yığında olmaması gereken metotları da miras alır (kapsülleme zayıf). **`ArrayDeque`**, dizi tabanlı, senkronize olmayan, hızlı bir çift uçlu kuyruktur; `push`/`pop`/`peek` ile temiz bir yığın API'si sunar. Not: `ArrayDeque` **thread-safe değildir** (B yanlış); eşzamanlılık gerekirse `ConcurrentLinkedDeque` veya `BlockingDeque` kullanılır.
 
 # qds-3 | Orta
 ## Soru
@@ -148,7 +148,7 @@ D
 ## Doğru
 C
 ## Açıklama
-`Queue`/`Deque` iki paralel metot ailesi sunar. **İstisna fırlatanlar**: `add` (kapasite dolu ise `IllegalStateException`), `remove` / `element` (boş ise `NoSuchElementException`). **Özel değer dönenler**: `offer` (dolu ise `false`), `poll` (boş ise `null`, elemanı çıkarır), `peek` (boş ise `null`, çıkarmadan bakar). Kapasite sınırlı kuyruklarda (`BlockingQueue`) ve boşluk normalse `offer`/`poll`/`peek` tercih edilir — istisna kontrol akışını kirletmez. Boşluk bir **hata** sayılıyorsa istisna atan aile uygundur.
+`Queue`/`Deque` iki paralel metot ailesi sunar. **İstisna fırlatanlar**: `add` (kapasite dolu ise `IllegalStateException`), `remove` / `element` (boş ise `NoSuchElementException`). **Özel değer dönenler**: `offer` (dolu ise `false`), `poll` (boş ise `null`, elemanı çıkarır), `peek` (boş ise `null`, çıkarmadan bakar). Kapasite sınırlı kuyruklarda (`BlockingQueue`) ve boşluk normalse `offer`/`poll`/`peek` tercih edilir, çünkü istisna kontrol akışını kirletmez. Boşluk bir **hata** sayılıyorsa istisna atan aile uygundur.
 
 # qds-4 | Orta
 ## Soru
@@ -176,7 +176,7 @@ Ekleme sırası korunmadığı için sonuç belirsizdir
 ## Doğru
 B
 ## Açıklama
-`PriorityQueue` bir **ikili yığın** (binary heap) üzerine kuruludur ve FIFO değildir: `poll` her zaman **en yüksek öncelikli** (varsayılan doğal sırada **en küçük**) elemanı verir. Burada elemanlar 30, 10, 20 eklenmiş olsa da `poll` **10**'u döndürür. Ekleme/çıkarma **O(log n)**, tepeye bakma (`peek`) **O(1)**'dir. Önemli tuzak: `PriorityQueue` üzerinde **iterasyon** (ör. `for`/`toString`) sıralı **değildir** — yalnız `poll` sırası önceliklidir; tamamen sıralı çıktı için tekrar tekrar `poll` etmelisin.
+`PriorityQueue` bir **ikili yığın** (binary heap) üzerine kuruludur ve FIFO değildir: `poll` her zaman **en yüksek öncelikli** (varsayılan doğal sırada **en küçük**) elemanı verir. Burada elemanlar 30, 10, 20 eklenmiş olsa da `poll` **10**'u döndürür. Ekleme/çıkarma **O(log n)**, tepeye bakma (`peek`) **O(1)**'dir. Önemli tuzak: `PriorityQueue` üzerinde **iterasyon** (ör. `for`/`toString`) sıralı **değildir**; yalnız `poll` sırası önceliklidir, tamamen sıralı çıktı için tekrar tekrar `poll` etmelisin.
 
 # qds-5 | Orta
 ## Soru
@@ -196,7 +196,7 @@ B
 ## Doğru
 A
 ## Açıklama
-`ArrayDeque`'te yığın API'si baş uca eşlenir: `push(x)` = `addFirst(x)` (başa ekler), `pop()` = `removeFirst()` (baştan çıkarır, boşsa `NoSuchElementException`). `poll()` = `pollFirst()` de **baştan** çıkarır ama boşta **`null`** döner. Yani `pop` ile `poll` **aynı uçta** (baş) iş görür; fark yalnız boş durumdaki davranıştır (istisna vs null). Bu tutarlılık sayesinde `ArrayDeque` hem LIFO yığın hem FIFO kuyruk olarak güvenle kullanılabilir — yeter ki tek bir kullanım modeline sadık kal (yığın için `push`/`pop`, kuyruk için `offer`/`poll`).
+`ArrayDeque`'te yığın API'si baş uca eşlenir: `push(x)` = `addFirst(x)` (başa ekler), `pop()` = `removeFirst()` (baştan çıkarır, boşsa `NoSuchElementException`). `poll()` = `pollFirst()` de **baştan** çıkarır ama boşta **`null`** döner. Yani `pop` ile `poll` **aynı uçta** (baş) iş görür; fark yalnız boş durumdaki davranıştır (istisna vs null). Bu tutarlılık sayesinde `ArrayDeque` hem LIFO yığın hem FIFO kuyruk olarak güvenle kullanılabilir; yeter ki tek bir kullanım modeline sadık kal (yığın için `push`/`pop`, kuyruk için `offer`/`poll`).
 
 # qds-6 | İleri
 ## Soru

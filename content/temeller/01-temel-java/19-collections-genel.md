@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Evdeki eşyaları düşün. Alışveriş listesi sıralıdır ve aynı ürünü iki kez yazabilirsin. Anahtarlık ise farklıdır: aynı anahtarın iki kopyasını taşımanın anlamı yoktur. Telefon rehberin ise bambaşka çalışır — bir **isimden** numaraya gidersin. Java Collections Framework, veri gruplarını tutmanın bu farklı biçimlerini standart arayüzler ve hazır gerçekleştirimler (implementation) olarak sunar. Böylece her projede kendi liste/küme yapını yazmak zorunda kalmazsın; doğru olanı **seçersin**.
+Evdeki eşyaları düşün. Alışveriş listesi sıralıdır ve aynı ürünü iki kez yazabilirsin. Anahtarlık ise farklıdır: aynı anahtarın iki kopyasını taşımanın anlamı yoktur. Telefon rehberin ise bambaşka çalışır: bir **isimden** numaraya gidersin. Java Collections Framework, veri gruplarını tutmanın bu farklı biçimlerini standart arayüzler ve hazır gerçekleştirimler (implementation) olarak sunar. Böylece her projede kendi liste/küme yapını yazmak zorunda kalmazsın; doğru olanı **seçersin**.
 
 ### Temel kavramlar
 
@@ -20,9 +20,9 @@ Framework'ün **iki ayrı kökü** vardır:
 
 - **`Collection`**: tek tek öğelerin topluluğu. Başlıca alt arayüzler:
   - **`List`**: **sıralı** (ekleme sırası korunur), **indeksli** (`get(i)` ile konuma erişilir), **tekrar (duplicate) kabul eden** dizi (`ArrayList`, `LinkedList`).
-  - **`Set`**: küme semantiği — **tekrar KABUL ETMEZ**, aynı eleman en fazla bir kez bulunur (`HashSet` sırasız, `LinkedHashSet` ekleme sıralı, `TreeSet` doğal sıraya göre sıralı).
+  - **`Set`**: küme semantiği: **tekrar KABUL ETMEZ**, aynı eleman en fazla bir kez bulunur (`HashSet` sırasız, `LinkedHashSet` ekleme sıralı, `TreeSet` doğal sıraya göre sıralı).
   - **`Queue` / `Deque`**: uçlardan işlem gören sıra/kuyruk (`ArrayDeque`, `LinkedList`); FIFO/LIFO.
-- **`Map`**: **`Collection` DEĞİLDİR** — onu genişletmez (`extends` etmez), ayrı bir hiyerarşidir. Çünkü tek tek eleman değil, **anahtar → değer** çiftleri tutar (`HashMap`, `LinkedHashMap`, `TreeMap`). Anahtarlar **benzersizdir**; aynı anahtara tekrar `put` yapmak yeni eleman eklemez, eski değeri **günceller**. Erişim indeksle değil anahtarla olur: `get(anahtar)`.
+- **`Map`**: **`Collection` DEĞİLDİR**: onu genişletmez (`extends` etmez), ayrı bir hiyerarşidir. Çünkü tek tek eleman değil, **anahtar → değer** çiftleri tutar (`HashMap`, `LinkedHashMap`, `TreeMap`). Anahtarlar **benzersizdir**; aynı anahtara tekrar `put` yapmak yeni eleman eklemez, eski değeri **günceller**. Erişim indeksle değil anahtarla olur: `get(anahtar)`.
 
 Hepsi generic'tir, yani her nesne tipini tutabilir; "biri ilkel (primitive) tip, diğeri nesne tutar" gibi bir ayrım yoktur.
 
@@ -45,7 +45,7 @@ Hepsi generic'tir, yani her nesne tipini tutabilir; "biri ilkel (primitive) tip,
   <path d="M120 56 L85 120" stroke="#5D7789" stroke-width="1.5" marker-end="url(#colArrow)"/>
   <path d="M160 56 L230 120" stroke="#5D7789" stroke-width="1.5" marker-end="url(#colArrow)"/>
   <path d="M210 56 L375 120" stroke="#5D7789" stroke-width="1.5" marker-end="url(#colArrow)"/>
-  <text x="320" y="200" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Map, Collection'ı GENİŞLETMEZ — ayrı hiyerarşi</text>
+  <text x="320" y="200" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Map, Collection'ı GENİŞLETMEZ (ayrı hiyerarşi)</text>
   <defs>
     <marker id="colArrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
       <path d="M0 0 L8 4 L0 8 z" fill="#5D7789"/>
@@ -58,17 +58,17 @@ Hepsi generic'tir, yani her nesne tipini tutabilir; "biri ilkel (primitive) tip,
 
 Seçim iki eksende yapılır. Birincisi **semantik**: sıra + indeks + tekrar → `List`; benzersizlik → `Set`; anahtar-değer → `Map`; FIFO/LIFO uç işlemleri → `Deque`. Varsayılan tercihler genelde `ArrayList`, `HashSet`, `HashMap`, `ArrayDeque`'tir.
 
-İkinci eksen **maliyettir (big-O)** — bir işlemin, eleman sayısı `n` büyüdükçe nasıl yavaşladığını anlatan gösterim. `O(1)` "eleman sayısından bağımsız sabit", `O(n)` "eleman sayısıyla orantılı", `O(log n)` ise ikisinin arasıdır.
+İkinci eksen **maliyettir (big-O)**: bir işlemin, eleman sayısı `n` büyüdükçe nasıl yavaşladığını anlatan gösterim. `O(1)` "eleman sayısından bağımsız sabit", `O(n)` "eleman sayısıyla orantılı", `O(log n)` ise ikisinin arasıdır.
 
 `ArrayList` bir **dinamik dizi** üzerine kuruludur:
 
 - `get(i)` doğrudan dizi indekslemesidir → **O(1)**.
-- Sona ekleme (`add(e)`) genelde sabittir; yalnızca iç dizi dolduğunda daha büyük bir diziye kopyalama (yeniden boyutlandırma, O(n)) gerekir. Bu seyrek olduğu için ortalamada **amortize O(1)**'dir — "her zaman O(n)" değildir.
+- Sona ekleme (`add(e)`) genelde sabittir; yalnızca iç dizi dolduğunda daha büyük bir diziye kopyalama (yeniden boyutlandırma, O(n)) gerekir. Bu seyrek olduğu için ortalamada **amortize O(1)**'dir, "her zaman O(n)" değildir.
 - Başa veya ortaya ekleme-silme, sonraki tüm elemanları kaydırmayı gerektirdiği için **O(n)**'dir.
 
 `LinkedList`'te tam tersi geçerlidir: uçlara ekleme-silme O(1), indeksle erişim O(n). Bu yüzden sık konumsal erişimde `ArrayList`, sık baş/orta ekleme-silmede `LinkedList` düşünülür.
 
-`HashMap` / `HashSet` ortalama **O(1)** `get`/`put`/`contains` sunar ama sıralama tutmaz: `hashCode` ile doğrudan kovaya (bucket) gider. (Çok kötü bir hash dağılımı ya da yoğun çakışma bunu nadiren bozabilir.) `TreeMap` / `TreeSet` anahtarları **sıralı** tutar, buna karşılık kırmızı-siyah ağaç yapısı yüzünden erişim **O(log n)**'dir — sıralama gerekmiyorsa gereksiz maliyettir.
+`HashMap` / `HashSet` ortalama **O(1)** `get`/`put`/`contains` sunar ama sıralama tutmaz: `hashCode` ile doğrudan kovaya (bucket) gider. (Çok kötü bir hash dağılımı ya da yoğun çakışma bunu nadiren bozabilir.) `TreeMap` / `TreeSet` anahtarları **sıralı** tutar, buna karşılık kırmızı-siyah ağaç yapısı yüzünden erişim **O(log n)**'dir; sıralama gerekmiyorsa gereksiz maliyettir.
 
 Hash tabanlı yapılar hem benzersizliği hem kova yerleşimini `hashCode()` ve `equals()` ile belirler; bu yüzden bu yapılara konan tipler ikisini de **tutarlı biçimde** ezmelidir. Var olan bir elemanı `Set`'e ikinci kez eklemek istisna fırlatmaz:
 
@@ -82,7 +82,7 @@ s.add("a");        // sessizce false döner, eleman katılmaz
 
 ```svg
 <svg viewBox="0 0 620 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="List Set Queue Map hızlı karşılaştırma tablosu">
-  <text x="310" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">Hangi koleksiyon? — sıra / tekrar / tipik seçim</text>
+  <text x="310" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">Hangi koleksiyon? (sıra / tekrar / tipik seçim)</text>
   <rect x="20" y="36" width="580" height="30" rx="6" fill="#EAF1F7" stroke="#186399" stroke-width="1.2"/>
   <text x="95" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Tür</text>
   <text x="255" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Sıralı?</text>
@@ -110,13 +110,13 @@ s.add("a");        // sessizce false döner, eleman katılmaz
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**"`Map`, `Collection`'ı genişletir mi?"** Hayır — en sık sorulan tuzak budur. `Map` ayrı köktür, `List` de değildir, indeksle erişilmez. Yine de koleksiyon **görünümleri** sunar: `keySet()` anahtarları `Set` olarak, `values()` değerleri `Collection` olarak, `entrySet()` ise anahtar-değer çiftlerini verir.
+**"`Map`, `Collection`'ı genişletir mi?"** Hayır. En sık karıştırılan nokta budur. `Map` ayrı köktür, `List` de değildir, indeksle erişilmez. Yine de koleksiyon **görünümleri** sunar: `keySet()` anahtarları `Set` olarak, `values()` değerleri `Collection` olarak, `entrySet()` ise anahtar-değer çiftlerini verir.
 
-**Senaryodan yapıya geçiş** klasik sorudur. "Ekleme sırası korunsun + indeksle erişeyim + tekrar olabilir" → üç şartı birden yalnızca bir `List`, pratikte `ArrayList` karşılar; `HashSet`/`TreeSet` tekrar tutmaz ve indekslenmez, `HashMap` ise konumsal indeks sunmaz. "Anahtardan değere ortalama O(1) erişim, sıralama önemsiz" → `HashMap`; `TreeMap` sıralı tutar ama O(log n) maliyet getirir, `ArrayList`/`LinkedList` ise anahtar-değer eşlemesi sunmaz (arama O(n) lineer tarama olur). Ekleme sırasını da korumak gerekiyorsa `LinkedHashMap` iyi bir orta yoldur.
+**Senaryodan yapıya geçiş** günlük işte en sık yapılan seçimdir. "Ekleme sırası korunsun + indeksle erişeyim + tekrar olabilir" → üç şartı birden yalnızca bir `List`, pratikte `ArrayList` karşılar; `HashSet`/`TreeSet` tekrar tutmaz ve indekslenmez, `HashMap` ise konumsal indeks sunmaz. "Anahtardan değere ortalama O(1) erişim, sıralama önemsiz" → `HashMap`; `TreeMap` sıralı tutar ama O(log n) maliyet getirir, `ArrayList`/`LinkedList` ise anahtar-değer eşlemesi sunmaz (arama O(n) lineer tarama olur). Ekleme sırasını da korumak gerekiyorsa `LinkedHashMap` iyi bir orta yoldur.
 
-**İnce ayrımlar:** `HashSet` sırasızdır, `TreeSet` **ekleme sırasını değil doğal sırayı** tutar; `LinkedHashSet` ekleme sırasını korur. `Set`'e tekrar eklemek istisna atmaz, `add` `false` döner. `List`'in tekrar kabul etmesi bir kusur değil, tanımının parçasıdır — `Set`, `List`'in yeni sürümdeki adı değildir; ikisi farklı semantik taşır.
+**İnce ayrımlar:** `HashSet` sırasızdır, `TreeSet` **ekleme sırasını değil doğal sırayı** tutar; `LinkedHashSet` ekleme sırasını korur. `Set`'e tekrar eklemek istisna atmaz, `add` `false` döner. `List`'in tekrar kabul etmesi bir kusur değil, tanımının parçasıdır. `Set`, `List`'in yeni sürümdeki adı değildir; ikisi farklı semantik taşır.
 
 ### Tek cümlede
 
@@ -140,7 +140,7 @@ s.add("a");        // sessizce false döner, eleman katılmaz
 ## Doğru
 A
 ## Açıklama
-`List` **sıralı** (elemanların ekleme sırası korunur), **indekslidir** (`get(i)` ile konuma erişilir) ve **tekrar (duplicate) elemanlara izin verir** — aynı değer birden çok kez bulunabilir (`ArrayList`, `LinkedList`). `Set` ise bir **küme** semantiği taşır: **tekrar kabul etmez**, aynı eleman en fazla bir kez bulunur (`HashSet`, `TreeSet`). "Bu değer zaten var mı?" veya "benzersiz olsun" gerektiğinde `Set`, "sıralı liste, indeksli erişim, tekrar olabilir" gerektiğinde `List` seçilir.
+`List` **sıralı** (elemanların ekleme sırası korunur), **indekslidir** (`get(i)` ile konuma erişilir) ve **tekrar (duplicate) elemanlara izin verir**: aynı değer birden çok kez bulunabilir (`ArrayList`, `LinkedList`). `Set` ise bir **küme** semantiği taşır: **tekrar kabul etmez**, aynı eleman en fazla bir kez bulunur (`HashSet`, `TreeSet`). "Bu değer zaten var mı?" veya "benzersiz olsun" gerektiğinde `Set`, "sıralı liste, indeksli erişim, tekrar olabilir" gerektiğinde `List` seçilir.
 
 # coll-2 | Temel
 ## Soru
@@ -187,7 +187,7 @@ A
 ## Doğru
 C
 ## Açıklama
-`Map`, Collections Framework'ün **ayrı bir köküdür** — `Collection` arayüzünü GENİŞLETMEZ (A yanlış). Bunun nedeni yapısının farklı olmasıdır: tek tek eleman değil, **anahtar → değer** çiftleri tutar. Anahtarlar **benzersizdir**; aynı anahtara tekrar `put` yapmak yeni eleman eklemez, eski değeri **günceller** (D yanlış). İndeksle değil anahtarla erişilir (`get(anahtar)`). Yine de `Map`, koleksiyon görünümleri sunar: `keySet()` (anahtarlar `Set` olarak), `values()` (değerler `Collection`), `entrySet()` (çiftler). Bir şeyi başka bir şeye eşlemek (isim→telefon, id→nesne) gerektiğinde `Map` seçilir.
+`Map`, Collections Framework'ün **ayrı bir köküdür**: `Collection` arayüzünü GENİŞLETMEZ (A yanlış). Bunun nedeni yapısının farklı olmasıdır: tek tek eleman değil, **anahtar → değer** çiftleri tutar. Anahtarlar **benzersizdir**; aynı anahtara tekrar `put` yapmak yeni eleman eklemez, eski değeri **günceller** (D yanlış). İndeksle değil anahtarla erişilir (`get(anahtar)`). Yine de `Map`, koleksiyon görünümleri sunar: `keySet()` (anahtarlar `Set` olarak), `values()` (değerler `Collection`), `entrySet()` (çiftler). Bir şeyi başka bir şeye eşlemek (isim→telefon, id→nesne) gerektiğinde `Map` seçilir.
 
 # coll-4 | Orta
 ## Soru
@@ -227,7 +227,7 @@ Gereksinimler: **ekleme sırası korunmalı**, **indeksle konumsal erişim** olm
 ## Doğru
 B
 ## Açıklama
-`ArrayList` bir **dinamik dizi** üzerine kuruludur. `get(i)` doğrudan dizi indekslemesidir → **O(1)** (sabit). Sona ekleme (`add(e)`) genelde sabit zamanlıdır; yalnızca iç dizi dolduğunda daha büyük bir diziye kopyalama (yeniden boyutlandırma, O(n)) gerekir. Bu maliyet seyrek olduğundan ortalamada **amortize O(1)**'dir. Buna karşılık başa/ortaya ekleme-silme, sonraki tüm elemanları kaydırmayı gerektirdiği için O(n)'dir. Karşılaştırma: `LinkedList`'te uçlara ekleme O(1) ama indeksle erişim O(n)'dir — bu yüzden sık konumsal erişimde `ArrayList` tercih edilir.
+`ArrayList` bir **dinamik dizi** üzerine kuruludur. `get(i)` doğrudan dizi indekslemesidir → **O(1)** (sabit). Sona ekleme (`add(e)`) genelde sabit zamanlıdır; yalnızca iç dizi dolduğunda daha büyük bir diziye kopyalama (yeniden boyutlandırma, O(n)) gerekir. Bu maliyet seyrek olduğundan ortalamada **amortize O(1)**'dir. Buna karşılık başa/ortaya ekleme-silme, sonraki tüm elemanları kaydırmayı gerektirdiği için O(n)'dir. Karşılaştırma: `LinkedList`'te uçlara ekleme O(1) ama indeksle erişim O(n)'dir; bu yüzden sık konumsal erişimde `ArrayList` tercih edilir.
 
 # coll-6 | Orta
 ## Soru
@@ -247,4 +247,4 @@ Bir arama (lookup) için "verilen anahtardan değere ortalama O(1) erişim" gere
 ## Doğru
 B
 ## Açıklama
-"Anahtardan değere hızlı erişim" bir `Map` işidir; sıralama önemsizse ve ortalama **O(1)** erişim isteniyorsa doğru seçim **`HashMap`**'tir: `hashCode` ile kovaya (bucket) doğrudan gider, ortalama sabit zamanda `get`/`put` yapar (kötü hash dağılımı veya çok çakışma nadiren bunu bozar). `TreeMap` (C) anahtarları **sıralı** tutar ama bu kırmızı-siyah ağaç yapısı yüzünden erişim **O(log n)**'dir — sıralama gerekmiyorsa gereksiz maliyettir. `ArrayList`/`LinkedList` (A, D) anahtar-değer eşlemesi sunmaz; bir değeri aramak lineer tarama (O(n)) gerektirir. Ekleme sırasını da korumak istersen `LinkedHashMap` uygun bir orta yoldur.
+"Anahtardan değere hızlı erişim" bir `Map` işidir; sıralama önemsizse ve ortalama **O(1)** erişim isteniyorsa doğru seçim **`HashMap`**'tir: `hashCode` ile kovaya (bucket) doğrudan gider, ortalama sabit zamanda `get`/`put` yapar (kötü hash dağılımı veya çok çakışma nadiren bunu bozar). `TreeMap` (C) anahtarları **sıralı** tutar ama bu kırmızı-siyah ağaç yapısı yüzünden erişim **O(log n)**'dir; sıralama gerekmiyorsa gereksiz maliyettir. `ArrayList`/`LinkedList` (A, D) anahtar-değer eşlemesi sunmaz; bir değeri aramak lineer tarama (O(n)) gerektirir. Ekleme sırasını da korumak istersen `LinkedHashMap` uygun bir orta yoldur.

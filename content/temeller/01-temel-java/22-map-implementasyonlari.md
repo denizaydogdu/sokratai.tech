@@ -26,11 +26,11 @@ Anahtar tekildir (aynı anahtar bir kez bulunur), değer tekrarlanabilir. Üç a
 
 ### Nasıl çalışır?
 
-**`HashMap`'e bir giriş koymak**: anahtarın `hashCode`'u alınır, dağılımı iyileştirmek için bir **karıştırma** (spread/perturbation) uygulanır ve sonuç kova dizisinin boyutuna indirgenir (`hash & (n-1)`). Giriş bu **kovaya** yerleşir; arama da aynı hesapla doğrudan doğru kovaya gider. Kova seçiminde ne ekleme sırası, ne doğal sıra, ne de **değerin** hash'i rol oynar — yalnız anahtarın hash'i.
+**`HashMap`'e bir giriş koymak**: anahtarın `hashCode`'u alınır, dağılımı iyileştirmek için bir **karıştırma** (spread/perturbation) uygulanır ve sonuç kova dizisinin boyutuna indirgenir (`hash & (n-1)`). Giriş bu **kovaya** yerleşir; arama da aynı hesapla doğrudan doğru kovaya gider. Kova seçiminde ne ekleme sırası, ne doğal sıra, ne de **değerin** hash'i rol oynar; yalnız anahtarın hash'i belirler.
 
-Aynı kovaya düşen girişler önce bir **bağlı liste** olarak zincirlenir; arama kova içinde `equals` ile doğru anahtarı bulur. Çakışma ne anahtarı reddeder ne de değeri ezer — **ezme yalnız aynı anahtar** (`equals` eşit) için olur. Bir kovadaki düğüm sayısı **8** eşiğini (`TREEIFY_THRESHOLD`) aşarsa **ve** kova dizisinin kapasitesi en az **64** ise, o kova bir **kırmızı-siyah ağaca** dönüştürülür (**treeify**): en kötü durumda arama O(n) yerine **O(log n)** olur. Kapasite 64'ten küçükken eşik aşılırsa ağaçlaştırma yerine önce tablo büyütülür, çünkü küçük tabloda çakışmanın sebebi genelde darlıktır. Kovadaki düğüm sayısı sonradan **6 veya altına** inerse kova tekrar bağlı listeye döner. Dönüşen yalnız **o kovadır**; harita bir bütün olarak `HashMap` kalır.
+Aynı kovaya düşen girişler önce bir **bağlı liste** olarak zincirlenir; arama kova içinde `equals` ile doğru anahtarı bulur. Çakışma ne anahtarı reddeder ne de değeri ezer; **ezme yalnız aynı anahtar** (`equals` eşit) için olur. Bir kovadaki düğüm sayısı **8** eşiğini (`TREEIFY_THRESHOLD`) aşarsa **ve** kova dizisinin kapasitesi en az **64** ise, o kova bir **kırmızı-siyah ağaca** dönüştürülür (**treeify**): en kötü durumda arama O(n) yerine **O(log n)** olur. Kapasite 64'ten küçükken eşik aşılırsa ağaçlaştırma yerine önce tablo büyütülür, çünkü küçük tabloda çakışmanın sebebi genelde darlıktır. Kovadaki düğüm sayısı sonradan **6 veya altına** inerse kova tekrar bağlı listeye döner. Dönüşen yalnız **o kovadır**; harita bir bütün olarak `HashMap` kalır.
 
-Eleman sayısı `kapasite × yükFaktörü` eşiğini (varsayılan **0.75**) aşınca kova sayısı **iki katına** çıkarılır ve tüm elemanlar yeniden dağıtılır (**resize/rehash**) — bu O(n)'dir ama seyrek olur. Ortalama erişim **O(1)**.
+Eleman sayısı `kapasite × yükFaktörü` eşiğini (varsayılan **0.75**) aşınca kova sayısı **iki katına** çıkarılır ve tüm elemanlar yeniden dağıtılır (**resize/rehash**). Bu O(n)'dir ama seyrek olur. Ortalama erişim **O(1)**.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashMap kovaları, çakışma, treeify ve resize">
@@ -60,7 +60,7 @@ Eleman sayısı `kapasite × yükFaktörü` eşiğini (varsayılan **0.75**) aş
 
 **`LinkedHashMap`** = `HashMap` + girişleri birbirine bağlayan bir liste; varsayılanda **ekleme sırasını** korur. **`TreeMap`** ise hash kullanmaz; anahtarları bir **kırmızı-siyah ağaçta** sıralı tutar, `get`/`put`/`remove` **O(log n)**'dir ve `Comparable`/`Comparator` gerektirir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashMap, LinkedHashMap ve TreeMap karşılaştırma tablosu">
@@ -99,7 +99,7 @@ Eleman sayısı `kapasite × yükFaktörü` eşiğini (varsayılan **0.75**) aş
 
 - **Yük faktörü ne demek değildir**: "en fazla 75 eleman" değil, "belleğin %75'i boş" değil, "aramaların %75'i O(1)" değil. Doluluk oranı 0.75'i geçince **büyüme** tetiklenir; düşük yük faktörü az çakışma çok bellek, yüksek yük faktörü tersi demektir. Beklenen boyutu biliyorsan başlangıç kapasitesi vermek resize'ları azaltır.
 - **`null` kuralları**: `HashMap` ve `LinkedHashMap` **tek bir `null` anahtara** (özel olarak 0. kovaya konur) ve **birçok `null` değere** izin verir; anahtarlar tekil olduğundan birden fazla `null` anahtar olamaz. Doğal sıralı `TreeMap` `null` anahtarı karşılaştıramaz → **`NullPointerException`** (null'ı ele alan özel bir `Comparator` verilmedikçe). Ayrı tuzak: eski `Hashtable` ve `ConcurrentHashMap` ne `null` anahtar ne `null` değer kabul eder.
-- **LRU önbelleği tarifi**: `LinkedHashMap`'i `accessOrder=true` ile kurarsan her `get`/`put` ilgili girişi listenin **sonuna** taşır; **baştaki** giriş her zaman "en az yakın zamanda kullanılan"dır. `removeEldestEntry(...)` metodunu ezip kapasite aşıldığında `true` döndürürsen en eski giriş otomatik atılır — birkaç satırda çalışan bir **LRU cache**. `HashMap` sıra tutmadığı için, `TreeMap` ise kullanım değil **anahtar** sırası tuttuğu için bu iş için uygun değildir; `ArrayList` zaten eşleme bile değildir.
+- **LRU önbelleği tarifi**: `LinkedHashMap`'i `accessOrder=true` ile kurarsan her `get`/`put` ilgili girişi listenin **sonuna** taşır; **baştaki** giriş her zaman "en az yakın zamanda kullanılan"dır. `removeEldestEntry(...)` metodunu ezip kapasite aşıldığında `true` döndürürsen en eski giriş otomatik atılır. Böylece birkaç satırda çalışan bir **LRU cache** elde edersin. `HashMap` sıra tutmadığı için, `TreeMap` ise kullanım değil **anahtar** sırası tuttuğu için bu iş için uygun değildir; `ArrayList` zaten eşleme bile değildir.
 - **`NavigableMap` navigasyonu** (`TreeMap` bunu uygular); aşağıdaki işlemlerin hepsi **O(log n)**'dir. `floorKey(k)` = k'ye eşit ya da ondan **küçük en büyük** anahtar. `ceilingKey(k)` = k'ye eşit ya da ondan **büyük en küçük** anahtar. `lowerKey`/`higherKey` = kesin küçük/büyük komşu. Kalanlar: `firstKey`/`lastKey` uçları, `headMap`/`tailMap`/`subMap` ise aralık görünümlerini verir. Aynı işi `HashMap` anahtarlarını her sorguda listeye alıp sıralayarak yapmak O(n log n)'dir ve `TreeMap`'in amacını boşa çıkarır.
 - **Kötü `hashCode` = tek kovada yığılma** = O(1) yerine O(n)/O(log n). Anahtar sınıfının iyi dağılan bir `hashCode`'u performans için kritiktir.
 - **Seçim kuralı**: sıra gerekmiyorsa `HashMap`; ekleme/erişim sırası veya LRU için `LinkedHashMap`; sıralı anahtar veya aralık sorgusu için `TreeMap`.
@@ -146,7 +146,7 @@ Aynı kovada zincirlenirler (bağlı liste); kova çok büyürse ağaca dönüş
 ## Doğru
 D
 ## Açıklama
-**Çakışma** (collision), farklı `hashCode`/anahtarların aynı kova indeksine düşmesidir — kaçınılmazdır. `HashMap` bunları o kovada bir **bağlı liste** olarak zincirler; arama kova içinde `equals` ile doğru anahtarı bulur. Java 8+ ile bir kovadaki düğüm sayısı **8** eşiğini aşarsa (ve tablo yeterince büyükse) o kova **kırmızı-siyah ağaca** dönüştürülür (**treeify**), böylece kötü durumda arama O(n) yerine **O(log n)** olur. Çakışma ne anahtarı reddeder (A), ne değeri ezer (C) — ezme yalnız **aynı** anahtar için geçerlidir.
+**Çakışma** (collision), farklı `hashCode`/anahtarların aynı kova indeksine düşmesidir ve kaçınılmazdır. `HashMap` bunları o kovada bir **bağlı liste** olarak zincirler; arama kova içinde `equals` ile doğru anahtarı bulur. Java 8+ ile bir kovadaki düğüm sayısı **8** eşiğini aşarsa (ve tablo yeterince büyükse) o kova **kırmızı-siyah ağaca** dönüştürülür (**treeify**), böylece kötü durumda arama O(n) yerine **O(log n)** olur. Çakışma ne anahtarı reddeder (A), ne değeri ezer (C); ezme yalnız **aynı** anahtar için geçerlidir.
 
 # map-3 | Orta
 ## Soru
@@ -166,19 +166,19 @@ Aramaların %75'i O(1), %25'i O(n)'dir
 ## Doğru
 B
 ## Açıklama
-**Yük faktörü**, kova dizisinin ne kadar dolunca **büyütüleceğini** (resize) belirleyen eşiktir: `eşik = kapasite × loadFactor`. Varsayılan **0.75**, zaman ve bellek arasında dengeli bir seçimdir. Eleman sayısı bu eşiği aşınca `HashMap` kova sayısını (genelde) **iki katına** çıkarır ve tüm elemanları yeni kovalara **yeniden dağıtır** (rehash) — bu O(n) bir işlemdir ama seyrek olur. Düşük yük faktörü daha az çakışma ama daha çok bellek; yüksek yük faktörü tersi demektir. Beklenen boyutu bilirsen başlangıç kapasitesi vermek resize'ları azaltır.
+**Yük faktörü**, kova dizisinin ne kadar dolunca **büyütüleceğini** (resize) belirleyen eşiktir: `eşik = kapasite × loadFactor`. Varsayılan **0.75**, zaman ve bellek arasında dengeli bir seçimdir. Eleman sayısı bu eşiği aşınca `HashMap` kova sayısını (genelde) **iki katına** çıkarır ve tüm elemanları yeni kovalara **yeniden dağıtır** (rehash). Bu O(n) bir işlemdir ama seyrek olur. Düşük yük faktörü daha az çakışma ama daha çok bellek; yüksek yük faktörü tersi demektir. Beklenen boyutu bilirsen başlangıç kapasitesi vermek resize'ları azaltır.
 
 # map-4 | Orta
 ## Soru
 En son **erişilen** girişleri sonda tutan basit bir **LRU önbelleği** (Least Recently Used cache) kurmak için hangi yapı en uygundur?
 ## A
-`ArrayList` — girişleri listeye ekleyip aramayı baştan sona tarayarak yapmak
+`ArrayList`: girişleri listeye ekleyip aramayı baştan sona tarayarak yapmak
 🤖 `ArrayList` anahtar-değer eşlemesi değildir; O(n) arama LRU önbelleği için verimsizdir.
 ## B
-`HashMap` — girişleri anahtarla saklayıp O(1) aramanın yeterli olmasına güvenmek
+`HashMap`: girişleri anahtarla saklayıp O(1) aramanın yeterli olmasına güvenmek
 🤖 `HashMap` hiçbir sıra tutmaz; hangi girişin "en eski" olduğunu bilemezsin.
 ## C
-`TreeMap` — girişleri anahtar sırasına göre tutup baştaki anahtarı atmak
+`TreeMap`: girişleri anahtar sırasına göre tutup baştaki anahtarı atmak
 🤖 `TreeMap` anahtarları sıralar, erişim/kullanım sırasını değil; LRU için uygun değildir.
 ## D
 `accessOrder=true` ile kurulmuş `LinkedHashMap` + `removeEldestEntry` eziminin (override) birlikte kullanımı
@@ -186,7 +186,7 @@ En son **erişilen** girişleri sonda tutan basit bir **LRU önbelleği** (Least
 ## Doğru
 D
 ## Açıklama
-`LinkedHashMap`, `accessOrder=true` ile kurulduğunda girişleri **son erişilme sırasına** göre örer: her `get`/`put`, ilgili girişi listenin **sonuna** taşır; böylece **baştaki** giriş her zaman "en az yakın zamanda kullanılan"dır. `removeEldestEntry(...)` metodunu ezip kapasite aşıldığında `true` döndürerek en eski girişin otomatik atılmasını sağlarsın — birkaç satırda çalışan bir **LRU önbelleği**. `HashMap` (B) sıra tutmaz, `TreeMap` (C) kullanım değil anahtar sırası tutar, `ArrayList` (A) eşleme bile değildir.
+`LinkedHashMap`, `accessOrder=true` ile kurulduğunda girişleri **son erişilme sırasına** göre örer: her `get`/`put`, ilgili girişi listenin **sonuna** taşır; böylece **baştaki** giriş her zaman "en az yakın zamanda kullanılan"dır. `removeEldestEntry(...)` metodunu ezip kapasite aşıldığında `true` döndürerek en eski girişin otomatik atılmasını sağlarsın; böylece birkaç satırda çalışan bir **LRU önbelleği** kurulur. `HashMap` (B) sıra tutmaz, `TreeMap` (C) kullanım değil anahtar sırası tutar, `ArrayList` (A) eşleme bile değildir.
 
 # map-5 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Hiçbir `Map` `null` değer (value) kabul etmez
 ## Doğru
 A
 ## Açıklama
-`HashMap` (ve `LinkedHashMap`) **tek bir `null` anahtara** izin verir — onu özel olarak 0. kovaya yerleştirir — ve **birçok `null` değere** izin verir. `TreeMap` ise anahtarları **karşılaştırarak** sıralar; `null` karşılaştırılamayacağı için doğal sıralı bir `TreeMap`'e `null` anahtar koymak **`NullPointerException`** fırlatır (null'ı ele alan özel bir `Comparator` vermedikçe). Ayrı bir tuzak: eski `Hashtable` ve `ConcurrentHashMap` ne `null` anahtar ne `null` değer kabul eder. Anahtarlar tanımı gereği tekil olduğundan (D) birden fazla `null` anahtar olamaz.
+`HashMap` (ve `LinkedHashMap`) **tek bir `null` anahtara** izin verir (onu özel olarak 0. kovaya yerleştirir) ve **birçok `null` değere** izin verir. `TreeMap` ise anahtarları **karşılaştırarak** sıralar; `null` karşılaştırılamayacağı için doğal sıralı bir `TreeMap`'e `null` anahtar koymak **`NullPointerException`** fırlatır (null'ı ele alan özel bir `Comparator` vermedikçe). Ayrı bir tuzak: eski `Hashtable` ve `ConcurrentHashMap` ne `null` anahtar ne `null` değer kabul eder. Anahtarlar tanımı gereği tekil olduğundan (D) birden fazla `null` anahtar olamaz.
 
 # map-6 | Orta
 ## Soru

@@ -18,8 +18,8 @@ Bir kargo şirketini düşün. Paketin kayboldu; müşteri hizmetleri sana "işl
 
 Üç mekanizma bilinir:
 
-- **Zincirleme (chaining / cause)**: düşük seviye bir istisnayı sarıp (wrap) üst seviye bir istisna fırlatırken orijinali `cause` olarak korursun — `throw new ServisHatasi("...", e)`. Böylece kök neden yığın izinde kaybolmaz; `Throwable(String, Throwable)` constructor'ı ya da `initCause()` bunun içindir. Zincirleme bir tip dönüşümü değildir (checked'i unchecked yapmaz), aynı anda iki istisna fırlatmaz ve loglamayı kapatmaz — yalnızca nedeni ilişkilendirir.
-- **multi-catch**: birden çok istisna tipini tek blokta yakalarsın — `catch (IOException | SQLException e)`. Değişkenin statik tipi listelenen tiplerin **ortak üst tipidir** ve değişken **örtük olarak `final`'dır** (implicitly final): blok içinde yeniden atanamaz, cast etmek de zorunlu değildir. Birleştirilen tipler birbirinin alt/üst türü OLMAMALIDIR (`IOException | Exception` derlenmez); listelenen tiplerin hepsi gerçekten yakalanır.
+- **Zincirleme (chaining / cause)**: düşük seviye bir istisnayı sarıp (wrap) üst seviye bir istisna fırlatırken orijinali `cause` olarak korursun: `throw new ServisHatasi("...", e)`. Böylece kök neden yığın izinde kaybolmaz; `Throwable(String, Throwable)` constructor'ı ya da `initCause()` bunun içindir. Zincirleme bir tip dönüşümü değildir (checked'i unchecked yapmaz), aynı anda iki istisna fırlatmaz ve loglamayı kapatmaz; yalnızca nedeni ilişkilendirir.
+- **multi-catch**: birden çok istisna tipini tek blokta yakalarsın: `catch (IOException | SQLException e)`. Değişkenin statik tipi listelenen tiplerin **ortak üst tipidir** ve değişken **örtük olarak `final`'dır** (implicitly final): blok içinde yeniden atanamaz, cast etmek de zorunlu değildir. Birleştirilen tipler birbirinin alt/üst türü OLMAMALIDIR (`IOException | Exception` derlenmez); listelenen tiplerin hepsi gerçekten yakalanır.
 - **suppressed (bastırılmış) istisna**: try-with-resources'ta kapatma sırasında oluşan istisna, asıl istisnayı gölgelemesin diye "bastırılmış" olarak asıl istisnaya eklenir; `getSuppressed()` ile okunur.
 
 ```svg
@@ -65,23 +65,23 @@ Bu desenin adı **sar ve yeniden fırlat** (wrap and rethrow) ve bir katmanlama 
   <rect x="30" y="44" width="275" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="167" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">DOĞRU (derlenir)</text>
   <text x="167" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">catch (IOException e)</text>
-  <text x="167" y="116" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">özel — önce</text>
+  <text x="167" y="116" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">özel: önce</text>
   <text x="167" y="146" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">catch (Exception e)</text>
-  <text x="167" y="164" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">genel — sonra · ikisi de ulaşılır</text>
+  <text x="167" y="164" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">genel: sonra (ikisi de ulaşılır)</text>
   <rect x="335" y="44" width="275" height="150" rx="12" fill="#FBE9E9" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="472" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">HATA (derlenmez)</text>
   <text x="472" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">catch (Exception e)</text>
-  <text x="472" y="116" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">genel — önce</text>
+  <text x="472" y="116" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">genel: önce</text>
   <text x="472" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">catch (IOException e)</text>
-  <text x="472" y="164" text-anchor="middle" font-size="10" fill="#8A2E2E" font-family="system-ui">ULAŞILAMAZ — "already caught"</text>
+  <text x="472" y="164" text-anchor="middle" font-size="10" fill="#8A2E2E" font-family="system-ui">ULAŞILAMAZ ("already caught")</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**İstisnayı yutmak (swallowing)** en yaygın anti-patterndir: `catch (Exception e) { }` yasal olarak **derlenir** — sorun teknik değil, sonuçlarıdır. Hata hiçbir iz bırakmadan kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar. Ek olarak `catch (Exception e)` fazla geniştir; hem checked hem unchecked (`RuntimeException`) yakalar, yani ele almayı hiç düşünmediğin hataları da toplar. Asıl sorun performans değildir. Doğrusu: en özel tipi yakala ve en azından logla ya da sar-ve-yeniden-fırlat. Aynı şekilde `printStackTrace()` yazıp `null` döndürmek de hatayı gizler ve çağırana yanıltıcı bir değer verir.
+**İstisnayı yutmak (swallowing)** en yaygın anti-patterndir: `catch (Exception e) { }` yasal olarak **derlenir**; sorun teknik değil, sonuçlarıdır. Hata hiçbir iz bırakmadan kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar. Ek olarak `catch (Exception e)` fazla geniştir; hem checked hem unchecked (`RuntimeException`) yakalar, yani ele almayı hiç düşünmediğin hataları da toplar. Asıl sorun performans değildir. Doğrusu: en özel tipi yakala ve en azından logla ya da sar-ve-yeniden-fırlat. Aynı şekilde `printStackTrace()` yazıp `null` döndürmek de hatayı gizler ve çağırana yanıltıcı bir değer verir.
 
-**Özel (custom) istisna tasarımı**: uygulama hataları için `Exception`'dan türet; unchecked isteniyorsa `RuntimeException`'dan. `Error`'dan türetmek yanlıştır — o JVM düzeyi kurtarılamaz durumlar içindir, "daha ciddi görünsün" diye kullanılmaz. Doğrudan `Throwable`'dan türetmek de alışılmadık ve kafa karıştırıcıdır. İyi tasarlanmış bir istisna sınıfı üst sınıfın constructor'larını yansıtır: en azından `(String mesaj)` ve **`(String mesaj, Throwable cause)`**. İkinci constructor olmadan zincirleme yapılamaz ve kök neden kaybolur; "sınıfı `final` yapıp hiç constructor tanımlamamak" bu yüzden hatalıdır.
+**Özel (custom) istisna tasarımı**: uygulama hataları için `Exception`'dan türet; unchecked isteniyorsa `RuntimeException`'dan. `Error`'dan türetmek yanlıştır, çünkü o JVM düzeyi kurtarılamaz durumlar içindir, "daha ciddi görünsün" diye kullanılmaz. Doğrudan `Throwable`'dan türetmek de alışılmadık ve kafa karıştırıcıdır. İyi tasarlanmış bir istisna sınıfı üst sınıfın constructor'larını yansıtır: en azından `(String mesaj)` ve **`(String mesaj, Throwable cause)`**. İkinci constructor olmadan zincirleme yapılamaz ve kök neden kaybolur; "sınıfı `final` yapıp hiç constructor tanımlamamak" bu yüzden hatalıdır.
 
 **suppressed istisna**: try-with-resources'ta hem gövde hem `close()` istisna fırlatırsa, **gövdedeki asıl istisna yayılır**; `close()`'unki ona suppressed olarak eklenir ve `getSuppressed()` ile okunur, yığın izinde "Suppressed:" satırıyla görünür. İki istisna birleşip tek nesneye dönüşmez, hiçbiri yutulmaz. Bu, eski `finally` desenindeki "close istisnası gerçek hatayı eziyor" tuzağının çözümüdür.
 
@@ -135,7 +135,7 @@ Tek blokta birden çok istisna tipini yakalar; `e` ortak üst tiptedir ve örtü
 ## Doğru
 C
 ## Açıklama
-multi-catch (`catch (A | B e)`), birden çok istisna tipini **tek blokta** ele alarak kod tekrarını önler. Yakalanan `e` değişkeninin statik tipi, listelenen tiplerin **ortak üst tipidir** (burada `Exception`) ve değişken **örtük olarak `final`'dır** (implicitly final) — bloğun içinde yeniden atanamaz. Önemli kısıt: birleştirilen tipler birbirinin **alt/üst türü OLMAMALIDIR** (örn. `IOException | Exception` derlenmez), çünkü bu durumda biri diğerini gereksiz kılar. Burada `IOException` ve `SQLException` kardeş tiplerdir, sorun yoktur ve ikisi de yakalanır.
+multi-catch (`catch (A | B e)`), birden çok istisna tipini **tek blokta** ele alarak kod tekrarını önler. Yakalanan `e` değişkeninin statik tipi, listelenen tiplerin **ortak üst tipidir** (burada `Exception`) ve değişken **örtük olarak `final`'dır** (implicitly final): bloğun içinde yeniden atanamaz. Önemli kısıt: birleştirilen tipler birbirinin **alt/üst türü OLMAMALIDIR** (örn. `IOException | Exception` derlenmez), çünkü bu durumda biri diğerini gereksiz kılar. Burada `IOException` ve `SQLException` kardeş tiplerdir, sorun yoktur ve ikisi de yakalanır.
 
 # exc-ileri-3 | Orta
 ## Soru
@@ -155,7 +155,7 @@ Performansı ciddi biçimde düşürür
 ## Doğru
 B
 ## Açıklama
-Boş `catch` bloğu (**istisnayı yutma / swallowing**) yasal olarak derlenir ama tehlikelidir: oluşan hata **hiçbir iz bırakmadan** kaybolur — loglanmaz, yeniden fırlatılmaz, ele alınmaz. Sonuç olarak program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar; kök nedeni bulmak neredeyse imkânsızlaşır. Ek olarak `catch (Exception e)` fazla geniştir: ele almayı düşünmediğin `RuntimeException`'ları da yakalar. Doğru yaklaşım: en özel tipi yakala, ve en azından logla veya sar-ve-yeniden-fırlat (wrap and rethrow).
+Boş `catch` bloğu (**istisnayı yutma / swallowing**) yasal olarak derlenir ama tehlikelidir: oluşan hata **hiçbir iz bırakmadan** kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Sonuç olarak program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar; kök nedeni bulmak neredeyse imkânsızlaşır. Ek olarak `catch (Exception e)` fazla geniştir: ele almayı düşünmediğin `RuntimeException`'ları da yakalar. Doğru yaklaşım: en özel tipi yakala, ve en azından logla veya sar-ve-yeniden-fırlat (wrap and rethrow).
 
 # exc-ileri-4 | İleri
 ## Soru
@@ -175,7 +175,7 @@ Boş `catch` bloğu (**istisnayı yutma / swallowing**) yasal olarak derlenir am
 ## Doğru
 C
 ## Açıklama
-Özel bir **checked** istisna için `Exception`'dan türetmek doğru yerdir (unchecked isteniyorsa `RuntimeException`'dan türetilir); `Error` (A) JVM düzeyi kurtarılamaz durumlar içindir, uygulama hataları için uygun değildir. İyi tasarlanmış bir istisna sınıfı, üst sınıfın constructor'larını yansıtır: en azından `(String mesaj)` ve **`(String mesaj, Throwable cause)`** — ikincisi, düşük seviye bir hatayı sarıp kök nedeni koruyarak yeniden fırlatmanı (chaining) sağlar. Böylece hem anlamlı bir üst seviye mesaj verir hem de "Caused by:" ile orijinal hatayı izlenebilir kılarsın.
+Özel bir **checked** istisna için `Exception`'dan türetmek doğru yerdir (unchecked isteniyorsa `RuntimeException`'dan türetilir); `Error` (A) JVM düzeyi kurtarılamaz durumlar içindir, uygulama hataları için uygun değildir. İyi tasarlanmış bir istisna sınıfı, üst sınıfın constructor'larını yansıtır: en azından `(String mesaj)` ve **`(String mesaj, Throwable cause)`**. İkincisi, düşük seviye bir hatayı sarıp kök nedeni koruyarak yeniden fırlatmanı (chaining) sağlar. Böylece hem anlamlı bir üst seviye mesaj verir hem de "Caused by:" ile orijinal hatayı izlenebilir kılarsın.
 
 # exc-ileri-5 | İleri
 ## Soru

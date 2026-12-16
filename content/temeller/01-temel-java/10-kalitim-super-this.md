@@ -18,7 +18,7 @@ Bir aile düşün: çocuk, anne babadan bazı özellikleri hazır alır ve üst�
 - **`extends`**: kalıtım anahtar kelimesi. `class Kopek extends Hayvan` → `Kopek`, `Hayvan`'ın alan ve metotlarını devralır.
 - **Tekli kalıtım (single inheritance)**: Java'da bir sınıf `extends` ile **yalnız bir** sınıftan türeyebilir. Virgülle birden çok sınıf yazılamaz; "biri veri biri davranış için iki sınıf" diye bir kural yoktur. (Java'da sınıf kalıtımı elbette vardır; "yalnız arayüzler var" da yanlıştır.)
 - **`super`**: üst sınıfa erişim anahtarı, iki biçimde kullanılır. (1) `super(...)` üst sınıfın belirli bir constructor'ını çağırır ve alt sınıf constructor'ının **ilk ifadesi** olmalıdır. (2) `super.uye` üst sınıfın alanına ya da alt sınıfta ezilmiş (override) metoduna erişir; örn. `super.hesapla()` alt sınıf `hesapla`'yı ezmiş olsa bile üst sınıfınkini çalıştırır.
-- **`this`**: mevcut nesneyi işaret eder. `this.alan` ile aynı adlı parametre tarafından gölgelenen (shadowed) alanı seçersin; `this(...)` ile **aynı** sınıfın başka constructor'ını çağırırsın. Karıştırma: `this(...)` aynı sınıf, `super(...)` **üst** sınıf içindir. `super`'ın bellekle ilgisi yoktur — Java'da bellek çöp toplayıcıyla (garbage collector, GC) yönetilir ve yıkıcı (destructor) yoktur; statik metot çağırmanın da yolu `super` değil, sınıf adıdır.
+- **`this`**: mevcut nesneyi işaret eder. `this.alan` ile aynı adlı parametre tarafından gölgelenen (shadowed) alanı seçersin; `this(...)` ile **aynı** sınıfın başka constructor'ını çağırırsın. Karıştırma: `this(...)` aynı sınıf, `super(...)` **üst** sınıf içindir. `super`'ın bellekle ilgisi yoktur: Java'da bellek çöp toplayıcıyla (garbage collector, GC) yönetilir ve yıkıcı (destructor) yoktur; statik metot çağırmanın da yolu `super` değil, sınıf adıdır.
 - **`final`**: `final class` türetilemez (`extends` edilemez); `final` metot **override edilemez** ama normal devralınır ve **çağrılabilir**; `final` alan/değişken bir kez atanınca değiştirilemez. Bunlar birbirinden bağımsızdır: final sınıf, alanlarını otomatik final **yapmaz** ve final sınıftan **sınırsız** nesne yaratılabilir (singleton ile karıştırma).
 
 Neden tek üst sınıf? Çoklu sınıf kalıtımı **elmas problemine (diamond problem)** yol açar: `D` sınıfı hem `B`'den hem `C`'den türese ve bu ikisi ortak üst sınıf `A`'nın `uye()` metodunu farklı biçimde ezmiş olsa, `D`'nin hangisini devralacağı belirsiz kalır. Java bu belirsizliği baştan keser. Birden çok kaynaktan **tip** almak gerekiyorsa `interface` kullanılır: bir sınıf birden çok arayüz `implements` edebilir, çünkü arayüzler geleneksel olarak durum/uygulama taşımaz. (Java 8 `default` metotlarındaki elmas çakışması ise açıkça çözülmek zorundadır.)
@@ -101,9 +101,9 @@ System.out.println(h.hesapla(10));    // 21
 
 `h`'nin bildirilen tipi `Hesaplayici` olsa da nesnenin **gerçek tipi** `LoglayanHesaplayici`'dir; metotlar çalışma-zamanı tipine göre çözüldüğünden alt sınıfın ezen sürümü çalışır. O da `super.hesapla(10)` ile üst sınıfın **orijinal** metodunu çağırır (`10 * 2 = 20`), üstüne `+ 1` ekler → **21**. `super.metot()` bir override içinde tamamen geçerlidir; üst davranışı **tümüyle atmadan genişletmenin** standart yoludur. `@Override` anotasyonu ise derleyiciye "bu bir ezmedir" diyerek imza uyuşmazlığı gibi hataları erken yakalatır.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Alan gizleme (field hiding)** — en sevilen tuzak:
+- **Alan gizleme (field hiding)**: en sık karıştırılan tuzak.
 
 ```java
 class Ust { int x = 1; }
@@ -136,8 +136,8 @@ Alanlar **override edilmez, gizlenir**. `Alt` içindeki `x`, `Ust`'un `x`'ini ez
 
 - **`final` incelikleri.** `String`, `Integer`, `LocalDate` gibi sınıflar `final`'dir; genelde güvenlik ve değişmezlik (immutability) garantisini korumak için. `final` metot alt sınıfta **çağrılabilir**, yalnızca ezilemez. `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan: `final` çağrının tek olası hedefi olduğunu garanti eder, ama modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yapar.
 - **`super` ne değildir?** Aynı sınıfın constructor'ını çağırmaz (o `this(...)`'tir ve ilk ifade olmalıdır); bellek serbest bırakma/yıkıcı çalıştırma aracı değildir; statik metot çağırma kısayolu değildir.
-- **Neden tekli kalıtım?** Cevap "elmas problemi belirsizliği"dir; çoklu **tip** ihtiyacı arayüzlerle karşılanır.
-- **Zincir sırası** sorularında cevap her zaman "en tepeden aşağıya tamamlanır"dır.
+- **Neden tekli kalıtım?** Sebep elmas problemindeki belirsizliktir; çoklu **tip** ihtiyacı arayüzlerle karşılanır.
+- **Zincir sırası:** constructor zinciri her zaman en tepedeki üst sınıftan başlayıp aşağıya doğru tamamlanır.
 
 ### Tek cümlede
 
@@ -161,7 +161,7 @@ Hiç; Java'da kalıtım yoktur, yalnız arayüzler vardır
 ## Doğru
 A
 ## Açıklama
-Java **tekli kalıtımı (single inheritance)** benimser: bir sınıf `extends` ile yalnız **bir** sınıftan türeyebilir. Neden? Çoklu sınıf kalıtımı **elmas problemine (diamond problem)** yol açar: `D` sınıfı hem `B`'den hem `C`'den türese ve bu ikisi ortak üst sınıf `A`'nın `uye()` metodunu farklı biçimde ezmiş olsa, `D`'nin hangisini devralacağı belirsiz kalır. Java bu belirsizlikten kaçınmak için sınıf kalıtımını teke indirir; birden çok kaynaktan davranış almak gerekiyorsa `interface` kullanılır (bir sınıf birden çok arayüz `implements` edebilir, çünkü arayüzler geleneksel olarak durum/uygulama taşımaz — Java 8 default metotlarında elmas çakışması ise açıkça çözülmek zorundadır).
+Java **tekli kalıtımı (single inheritance)** benimser: bir sınıf `extends` ile yalnız **bir** sınıftan türeyebilir. Neden? Çoklu sınıf kalıtımı **elmas problemine (diamond problem)** yol açar: `D` sınıfı hem `B`'den hem `C`'den türese ve bu ikisi ortak üst sınıf `A`'nın `uye()` metodunu farklı biçimde ezmiş olsa, `D`'nin hangisini devralacağı belirsiz kalır. Java bu belirsizlikten kaçınmak için sınıf kalıtımını teke indirir; birden çok kaynaktan davranış almak gerekiyorsa `interface` kullanılır (bir sınıf birden çok arayüz `implements` edebilir, çünkü arayüzler geleneksel olarak durum/uygulama taşımaz; Java 8 default metotlarında elmas çakışması ise açıkça çözülmek zorundadır).
 
 # inh-2 | Temel
 ## Soru
@@ -174,14 +174,14 @@ Nesnenin belleğini elle serbest bırakmak (deallocate) ve yıkıcıyı (destruc
 🤖 Java'da bellek çöp toplayıcıyla (GC) yönetilir, yıkıcı da yoktur; super'ın bellekle ilgisi bulunmaz.
 ## C
 Üst sınıfın constructor'ını (`super(...)`) veya gizlenmiş/override edilmiş üyesini (`super.uye`) çağırmak
-🤖 Doğru: super üst sınıfa erişim sağlar — hem constructor hem üye düzeyinde.
+🤖 Doğru: super üst sınıfa erişim sağlar: hem constructor hem üye düzeyinde.
 ## D
 Statik (static) bir metodu sınıf adı olmadan çağırmak
 🤖 super örnek (instance) düzeyinde çalışır; statik çağrı için sınıf adı kullanılır.
 ## Doğru
 C
 ## Açıklama
-`super`, alt sınıftan **üst sınıfa** erişim anahtarıdır ve iki biçimde kullanılır: (1) `super(...)` — üst sınıfın belirli bir constructor'ını çağırır ve alt sınıf constructor'ının **ilk ifadesi** olmalıdır; (2) `super.uye` — üst sınıfın alanına veya (alt sınıfta override edilmiş) metoduna erişir, örn. `super.hesapla()` alt sınıf `hesapla`'yı ezmiş olsa bile üst sınıfınkini çalıştırır. `this(...)` ile karışır (A): `this(...)` **aynı** sınıfın başka constructor'ını, `super(...)` **üst** sınıfın constructor'ını çağırır.
+`super`, alt sınıftan **üst sınıfa** erişim anahtarıdır ve iki biçimde kullanılır: (1) `super(...)`: üst sınıfın belirli bir constructor'ını çağırır ve alt sınıf constructor'ının **ilk ifadesi** olmalıdır; (2) `super.uye`: üst sınıfın alanına veya (alt sınıfta override edilmiş) metoduna erişir, örn. `super.hesapla()` alt sınıf `hesapla`'yı ezmiş olsa bile üst sınıfınkini çalıştırır. `this(...)` ile karışır (A): `this(...)` **aynı** sınıfın başka constructor'ını, `super(...)` **üst** sınıfın constructor'ını çağırır.
 
 # inh-3 | Temel
 ## Soru
@@ -233,7 +233,7 @@ System.out.println(u.x + " " + a.x);
 🤖 a'nın tipi Alt olduğundan a.x, Alt'ın gizleyen alanını (2) verir; ikisi de 1 olmaz.
 ## D
 `1 2`
-🤖 Doğru: alan erişimi referansın derleme-zamanı tipine göre çözülür — u tipi Ust, a tipi Alt.
+🤖 Doğru: alan erişimi referansın derleme-zamanı tipine göre çözülür: u tipi Ust, a tipi Alt.
 ## Doğru
 D
 ## Açıklama
@@ -257,7 +257,7 @@ Alanlar **override edilmez, gizlenir (field hiding)**. `Alt` içindeki `int x = 
 ## Doğru
 A
 ## Açıklama
-`final` üç bağlamda farklı anlam taşır. **`final class`**: sınıf türetilemez, yani `extends` edilemez — `String`, `Integer`, `LocalDate` bu şekildedir; genelde güvenlik ve değişmezlik (immutability) garantisini korumak için. **`final` metot**: alt sınıflarda **override edilemez**, ama normal devralınır ve çağrılabilir (C yanlış). **`final` alan/değişken**: bir kez atanınca değiştirilemez. Bunlar bağımsızdır: final sınıf, alanlarını otomatik final yapmaz (D yanlış) ve final sınıftan sınırsız nesne yaratılabilir (B yanlış). `final` sınıf/metot çağrının tek olası hedefi olduğunu garanti eder; modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yaptığı için `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan.
+`final` üç bağlamda farklı anlam taşır. **`final class`**: sınıf türetilemez, yani `extends` edilemez. `String`, `Integer`, `LocalDate` bu şekildedir; genelde güvenlik ve değişmezlik (immutability) garantisini korumak için. **`final` metot**: alt sınıflarda **override edilemez**, ama normal devralınır ve çağrılabilir (C yanlış). **`final` alan/değişken**: bir kez atanınca değiştirilemez. Bunlar bağımsızdır: final sınıf, alanlarını otomatik final yapmaz (D yanlış) ve final sınıftan sınırsız nesne yaratılabilir (B yanlış). `final` sınıf/metot çağrının tek olası hedefi olduğunu garanti eder; modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yaptığı için `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan.
 
 # inh-6 | Orta
 ## Soru
@@ -291,4 +291,4 @@ Derleme hatası; override edilen metot içinde `super` kullanılamaz
 ## Doğru
 B
 ## Açıklama
-`h`'nin bildirilen tipi `Hesaplayici` olsa da nesnenin **gerçek tipi** `LoglayanHesaplayici`'dir; metotlar runtime tipine göre çözüldüğünden `h.hesapla(10)` alt sınıfın override eden sürümünü çalıştırır. O da `super.hesapla(n)` ile **üst sınıfın orijinal** metodunu çağırır: `10 * 2 = 20`, üstüne `+ 1` → **21**. Çıktı: `21`. Bu, `super.metot()`'un tipik ve doğru kullanımıdır: alt sınıf, üst davranışı **tümüyle atmadan genişletir** (extend) — üst sonucu alıp üzerine ekler. `@Override` anotasyonu ise derleyiciye "bu bir ezmedir" diyerek imza uyuşmazlığı gibi hataları erken yakalatır.
+`h`'nin bildirilen tipi `Hesaplayici` olsa da nesnenin **gerçek tipi** `LoglayanHesaplayici`'dir; metotlar runtime tipine göre çözüldüğünden `h.hesapla(10)` alt sınıfın override eden sürümünü çalıştırır. O da `super.hesapla(n)` ile **üst sınıfın orijinal** metodunu çağırır: `10 * 2 = 20`, üstüne `+ 1` → **21**. Çıktı: `21`. Bu, `super.metot()`'un tipik ve doğru kullanımıdır: alt sınıf, üst davranışı **tümüyle atmadan genişletir** (extend): üst sonucu alıp üzerine ekler. `@Override` anotasyonu ise derleyiciye "bu bir ezmedir" diyerek imza uyuşmazlığı gibi hataları erken yakalatır.

@@ -10,14 +10,14 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Şöyle düşün: kapıdaki görevli önce kimlik ister. Kimlik yoksa listeye bakmasına hiç gerek kalmaz — ikinci kontrolü **yapmaz bile**. Programlar da böyle karar verir: bazı kontroller gereksizse hiç çalıştırılmaz, bazı yollardan biri seçilir, bazı döngüler ortasında kesilir. Operatörler ve kontrol akışı (control flow), "hangi kod ne zaman çalışır" sorusunun cevabıdır. Buradaki ince kurallar bilinmezse kod hata vermeden **sessizce yanlış** çalışır — mülakatın en sevdiği alan tam da bu.
+Şöyle düşün: kapıdaki görevli önce kimlik ister. Kimlik yoksa listeye bakmasına hiç gerek kalmaz; ikinci kontrolü **yapmaz bile**. Programlar da böyle karar verir: bazı kontroller gereksizse hiç çalıştırılmaz, bazı yollardan biri seçilir, bazı döngüler ortasında kesilir. Operatörler ve kontrol akışı (control flow), "hangi kod ne zaman çalışır" sorusunun cevabıdır. Buradaki ince kurallar bilinmezse kod hata vermeden **sessizce yanlış** çalışır. En çok hata da tam bu alanda yapılır.
 
 ### Temel kavramlar
 
 - **İşlenen (operand)**: operatörün üzerinde çalıştığı değer. `a && b` içinde `a` sol, `b` sağ işlenendir.
-- **Yan etki (side effect)**: bir metodun döndürdüğü değerin dışında yaptığı iş — log yazmak, sayaç artırmak, veritabanı okumak. Bir metot çağrılmazsa yan etkisi de gerçekleşmez; aşağıdaki farkın önemi buradan gelir.
+- **Yan etki (side effect)**: bir metodun döndürdüğü değerin dışında yaptığı iş: log yazmak, sayaç artırmak, veritabanı okumak. Bir metot çağrılmazsa yan etkisi de gerçekleşmez; aşağıdaki farkın önemi buradan gelir.
 - **Kısa devre (short-circuit)**: sol taraf sonucu tek başına belirliyorsa **sağ tarafın hiç değerlendirilmemesi**. `&&`: sol `false` ise sağa bakılmaz. `||`: sol `true` ise sağa bakılmaz.
-- **`&` ve `|`**: boolean işlenenlerle de **geçerlidir** (derleme hatası değildir) ama **kısa devre yapmazlar** — her iki tarafı da her zaman değerlendirirler. Tam sayı işlenenlerle ise mantıksal değil **bit düzeyinde** çalışırlar.
+- **`&` ve `|`**: boolean işlenenlerle de **geçerlidir** (derleme hatası değildir) ama **kısa devre yapmazlar**; her iki tarafı da her zaman değerlendirirler. Tam sayı işlenenlerle ise mantıksal değil **bit düzeyinde** çalışırlar.
 - **Ternary (koşullu operatör)** `koşul ? a : b`: değer üreten, tek ifadelik dallanma.
 - **Düşme (fall-through)**: klasik `switch`'te bir `case` bloğu `break` ile bitmezse çalışmanın bir sonraki `case`'e akması.
 - **Etiket (label)**: bir döngünün başına konan isim; `break`/`continue`'ye hangi döngüyü hedefleyeceğini söyler.
@@ -54,7 +54,7 @@ if (s != null && s.length() > 0) {
 
 Satır satır: `s != null` **false** döner; `&&` sonucun artık kesin `false` olduğunu bildiği için sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz, NPE oluşmaz ve `else` dalı çalışır. "Önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın idiom budur; `||` tarafındaki karşılığı `x == null || x.bos()`'tur.
 
-Aynı satırı `&` ile yazsaydık sağ taraf zorla değerlendirilir ve NPE fırlardı. Fark her zaman **sonuçta** görünmez — nihai `boolean` aynı çıkabilir; asıl fark sağdaki metodun **yan etkisinin** gerçekleşip gerçekleşmemesidir:
+Aynı satırı `&` ile yazsaydık sağ taraf zorla değerlendirilir ve NPE fırlardı. Fark her zaman **sonuçta** görünmez, nihai `boolean` aynı çıkabilir; asıl fark sağdaki metodun **yan etkisinin** gerçekleşip gerçekleşmemesidir:
 
 ```java
 boolean r1 = kontrol() && digerKontrol();  // kontrol() false ise digerKontrol() HİÇ çağrılmaz
@@ -92,7 +92,7 @@ Ternary koşulun kendisini (`true`) değil, **seçilen dalın değerini** dönd�
   <text x="167" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">case 1: islem(); // break YOK</text>
   <text x="167" y="116" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">case 2: digerIslem();</text>
   <text x="167" y="146" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">1 gelince 2'ye DE düşer</text>
-  <text x="167" y="166" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">(fall-through — sık hata)</text>
+  <text x="167" y="166" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">(fall-through: sık hata)</text>
   <rect x="335" y="44" width="275" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="472" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">ok: case ... -> (Java 14+)</text>
   <text x="472" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">case 1 -> islem();</text>
@@ -114,7 +114,7 @@ switch (gun) {
 // çıktı: CDE
 ```
 
-Adım adım: `gun = 3` olduğu için giriş noktası `case 3`'tür — öncesindeki 1 ve 2 **atlanır**. Hiçbir dalda `break` olmadığından **düşme** (fall-through) gerçekleşir: `C` → `D` → `E` sırayla çalışır ve switch sonuna gelince durur (switch döngüsel değildir, başa sarmaz). Yalnız `C` yazdırmak isteseydin `case 3`'ten sonra `break` gerekirdi.
+Adım adım: `gun = 3` olduğu için giriş noktası `case 3`'tür; öncesindeki 1 ve 2 **atlanır**. Hiçbir dalda `break` olmadığından **düşme** (fall-through) gerçekleşir: `C` → `D` → `E` sırayla çalışır ve switch sonuna gelince durur (switch döngüsel değildir, başa sarmaz). Yalnız `C` yazdırmak isteseydin `case 3`'ten sonra `break` gerekirdi.
 
 Java 14+ ile gelen **ok biçimi** her dalı **yalıtır**: düşme yoktur, `break` gerekmez.
 
@@ -139,14 +139,14 @@ dis: for (int i = 0; i < n; i++) {
 
 `continue dis;` ise dış döngünün bir sonraki turuna atlar.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Kısa devre = NPE koruması.** `s != null && s.length() > 0` kalıbının neden güvenli olduğunu açıklayabilmek.
+- **Kısa devre = NPE koruması.** `s != null && s.length() > 0` kalıbı güvenlidir, çünkü sağ taraf ancak `s` null değilse değerlendirilir.
 - **`&&` ile `&` farkı yan etkilerdedir**, sonuçta değil. "İkisi tamamen aynıdır" ya da "`&` boolean'da kullanılamaz, derleme hatası verir" cevapları yanlıştır. Kısa devre yapan `&&`'dir, `&` değil. `&` boolean bağlamda "mantıksal ama kısa-devresiz"dir ve genelde bit işlemleri için ayrılır.
-- **`5 & 3 = 1`, `5 | 3 = 7`.** Bit hesabını tahtada yapabilmek beklenir.
-- **`CDE` sorusu.** `break` unutmanın tehlikesini gösteren kanonik örnek; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
+- **`5 & 3 = 1`, `5 | 3 = 7`.** Bit hesabını elle yapabilmelisin (`101 & 011 = 001`, `101 | 011 = 111`).
+- **`CDE` örneği.** `break` unutmanın tehlikesini gösteren kanonik örnek; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
 - **Ok biçimi hakkında yanlış iddialar:** "daha yavaştır" (hayır), "yalnız `String` etiketi destekler" (hayır), "`default` desteklemez" (hayır, `default ->` vardır).
-- **Dıştaki döngüyü kırmanın en temiz yolu.** `return` tüm metottan çıkar (döngü sonrası kodu da atlar), `System.exit(0)` programı tümden sonlandırır — ikisi de "yalnız dış döngüyü kır" niyetini aşan yıkıcı yan etkilerdir. Doğru araç **etiketli `break`**tir.
+- **Dıştaki döngüyü kırmanın en temiz yolu.** `return` tüm metottan çıkar (döngü sonrası kodu da atlar), `System.exit(0)` programı tümden sonlandırır. İkisi de "yalnız dış döngüyü kır" niyetini aşan yıkıcı yan etkilerdir. Doğru araç **etiketli `break`**tir.
 
 ### Tek cümlede
 
@@ -179,7 +179,7 @@ Derleme hatası verir
 ## Doğru
 D
 ## Açıklama
-`&&` operatörü **kısa devre** yapar: sol işlenen `s != null` **false** olduğu an, sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz ve NPE oluşmaz (A yanlış). Koşulun tamamı false olur, `else` dalı çalışır ve **"boş"** yazılır. Bu, "önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın idiomdur. Eğer `&` (bitwise) kullansaydık sağ taraf da zorla değerlendirilir ve NPE fırlardı — işte bu yüzden mantıksal koşullarda `&&`/`||` tercih edilir.
+`&&` operatörü **kısa devre** yapar: sol işlenen `s != null` **false** olduğu an, sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz ve NPE oluşmaz (A yanlış). Koşulun tamamı false olur, `else` dalı çalışır ve **"boş"** yazılır. Bu, "önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın idiomdur. Eğer `&` (bitwise) kullansaydık sağ taraf da zorla değerlendirilir ve NPE fırlardı. İşte bu yüzden mantıksal koşullarda `&&`/`||` tercih edilir.
 
 # op-2 | Temel
 ## Soru
@@ -225,7 +225,7 @@ Ok biçimi `default` dalını desteklemez; varsayılan durum yalnız klasik biç
 ## Doğru
 C
 ## Açıklama
-Klasik `switch`'te her `case` bloğu bir `break` ile bitmezse, çalışma **bir sonraki case'e düşer** (fall-through) — `break` unutmak klasik ve sinsi bir hatadır. Java 14+ ile gelen **ok biçimi** (`case X -> ...;`) her dalı **yalıtır**: düşme yoktur, `break` gerekmez, kod daha güvenlidir. Ayrıca ok biçimi bir **değer döndürebilen** switch ifadesi (switch expression) olarak da kullanılabilir (`int r = switch(x){ case 1 -> 10; default -> 0; };`). Performans farkı yoktur (A); ikisi de aynı tipleri (`int`, `String`, `enum` vb.) ve `default`'u destekler (B, D yanlış). Tek gerçek fark **fall-through** davranışıdır.
+Klasik `switch`'te her `case` bloğu bir `break` ile bitmezse, çalışma **bir sonraki case'e düşer** (fall-through). `break` unutmak klasik ve sinsi bir hatadır. Java 14+ ile gelen **ok biçimi** (`case X -> ...;`) her dalı **yalıtır**: düşme yoktur, `break` gerekmez, kod daha güvenlidir. Ayrıca ok biçimi bir **değer döndürebilen** switch ifadesi (switch expression) olarak da kullanılabilir (`int r = switch(x){ case 1 -> 10; default -> 0; };`). Performans farkı yoktur (A); ikisi de aynı tipleri (`int`, `String`, `enum` vb.) ve `default`'u destekler (B, D yanlış). Tek gerçek fark **fall-through** davranışıdır.
 
 # op-4 | Orta
 ## Soru
@@ -256,7 +256,7 @@ switch (gun) {
 ## Doğru
 B
 ## Açıklama
-`gun = 3` olduğu için giriş noktası `case 3`'tür. Hiçbir `case`'de **`break` olmadığından** klasik switch **düşme** (fall-through) yapar: `case 3` (`C`) → `case 4` (`D`) → `default` (`E`) sırayla çalışır ve switch sonuna gelince durur. Sonuç **`CDE`**. Sadece `C` yazılması (A) için `case 3`'ten sonra `break` gerekirdi. `ABCDE` (C) yanlış çünkü giriş `case 3`'tür, öncesindeki 1 ve 2 atlanır. switch döngüsel değildir, başa sarmaz (D). Bu, `break` unutmanın neden tehlikeli olduğunu gösteren kanonik örnektir — ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
+`gun = 3` olduğu için giriş noktası `case 3`'tür. Hiçbir `case`'de **`break` olmadığından** klasik switch **düşme** (fall-through) yapar: `case 3` (`C`) → `case 4` (`D`) → `default` (`E`) sırayla çalışır ve switch sonuna gelince durur. Sonuç **`CDE`**. Sadece `C` yazılması (A) için `case 3`'ten sonra `break` gerekirdi. `ABCDE` (C) yanlış çünkü giriş `case 3`'tür, öncesindeki 1 ve 2 atlanır. switch döngüsel değildir, başa sarmaz (D). Bu, `break` unutmanın neden tehlikeli olduğunu gösteren kanonik örnektir; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
 
 # op-5 | Orta
 ## Soru
@@ -276,7 +276,7 @@ Dıştaki döngüye bir etiket (label) koyup içeriden `break etiket;` demek
 ## Doğru
 D
 ## Açıklama
-Sade `break` yalnızca **kendi bulunduğu (en içteki) döngüyü** kırar; dıştaki döngü çalışmaya devam eder (A yetersiz). Dıştaki döngüyü tek adımda kırmak için **etiketli break** (labeled break) kullanılır: dış döngünün önüne `dis:` gibi bir etiket konur ve içeriden `break dis;` çağrılır — kontrol doğrudan etiketli döngünün dışına çıkar. `return` (C) tüm metottan çıkar (döngü sonrası kodu da atlar), `System.exit` (B) programı bitirir — ikisi de "sadece dış döngüyü kır" niyetini aşan yan etkilerdir. Benzer şekilde `continue etiket;` dış döngünün bir sonraki iterasyonuna atlar.
+Sade `break` yalnızca **kendi bulunduğu (en içteki) döngüyü** kırar; dıştaki döngü çalışmaya devam eder (A yetersiz). Dıştaki döngüyü tek adımda kırmak için **etiketli break** (labeled break) kullanılır: dış döngünün önüne `dis:` gibi bir etiket konur ve içeriden `break dis;` çağrılır; kontrol doğrudan etiketli döngünün dışına çıkar. `return` (C) tüm metottan çıkar (döngü sonrası kodu da atlar), `System.exit` (B) programı bitirir. İkisi de "sadece dış döngüyü kır" niyetini aşan yan etkilerdir. Benzer şekilde `continue etiket;` dış döngünün bir sonraki iterasyonuna atlar.
 
 # op-6 | İleri
 ## Soru
@@ -301,7 +301,7 @@ boolean r2 = kontrol() &  digerKontrol();
 ## Doğru
 C
 ## Açıklama
-`&&` **kısa devre** (short-circuit) yapar: `kontrol()` `false` dönerse `digerKontrol()` **hiç çağrılmaz**. `&` (boolean bağlamında geçerli bir operatördür, B yanlış) ise **kısa devre yapmaz**: sonuç ne olursa olsun **her iki metodu da** her zaman çağırır. Nihai boolean sonuç aynı çıkabilir, ama metotların **yan etkileri** (side effects: log yazma, sayaç artırma, veritabanı okuma) farklıdır — `&` ile `digerKontrol()`'ün yan etkisi hep gerçekleşir, `&&` ile gerçekleşmeyebilir. Bu yüzden null koruması veya "pahalı/yan-etkili ikinci kontrol" durumlarında daima `&&`/`||` kullanılır. `&` genelde bit işlemleri için ayrılır; boolean'da bilerek "her iki tarafı da değerlendir" istendiğinde nadiren kullanılır.
+`&&` **kısa devre** (short-circuit) yapar: `kontrol()` `false` dönerse `digerKontrol()` **hiç çağrılmaz**. `&` (boolean bağlamında geçerli bir operatördür, B yanlış) ise **kısa devre yapmaz**: sonuç ne olursa olsun **her iki metodu da** her zaman çağırır. Nihai boolean sonuç aynı çıkabilir, ama metotların **yan etkileri** (side effects: log yazma, sayaç artırma, veritabanı okuma) farklıdır: `&` ile `digerKontrol()`'ün yan etkisi hep gerçekleşir, `&&` ile gerçekleşmeyebilir. Bu yüzden null koruması veya "pahalı/yan-etkili ikinci kontrol" durumlarında daima `&&`/`||` kullanılır. `&` genelde bit işlemleri için ayrılır; boolean'da bilerek "her iki tarafı da değerlendir" istendiğinde nadiren kullanılır.
 
 # op-7 | İleri
 ## Soru

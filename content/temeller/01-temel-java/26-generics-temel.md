@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir depoda üstünde hiç etiket olmayan kutular düşün. Kutuya kim ne isterse atabiliyor. "Vida" sandığın kutuyu açıyorsun, elinde çekiç kalıyor — ve bunu ancak kutuyu AÇTIĞINDA anlıyorsun. Generic'ler (generics / tip parametreleri) bu kutulara silinmez etiket yapıştırmaktır: "buraya yalnız vida girer". Yanlış şeyi koymaya kalkan, daha kapağı kapatmadan durdurulur. Java'da "kapağı kapatma anı" kodun derlendiği an, "kutuyu açma anı" ise programın kullanıcıda çalıştığı andır. Generic'lerin tek amacı, hatayı ikincisinden birincisine taşımaktır.
+Bir depoda üstünde hiç etiket olmayan kutular düşün. Kutuya kim ne isterse atabiliyor. "Vida" sandığın kutuyu açıyorsun, elinde çekiç kalıyor. Bunu da ancak kutuyu AÇTIĞINDA anlıyorsun. Generic'ler (generics / tip parametreleri) bu kutulara silinmez etiket yapıştırmaktır: "buraya yalnız vida girer". Yanlış şeyi koymaya kalkan, daha kapağı kapatmadan durdurulur. Java'da "kapağı kapatma anı" kodun derlendiği an, "kutuyu açma anı" ise programın kullanıcıda çalıştığı andır. Generic'lerin tek amacı, hatayı ikincisinden birincisine taşımaktır.
 
 ### Temel kavramlar
 
@@ -19,7 +19,7 @@ Bir depoda üstünde hiç etiket olmayan kutular düşün. Kutuya kim ne isterse
 - **Tür dönüşümü (cast)**: `(String) x` yazımı "bu nesneye `String` gözüyle bak" demektir. Nesne gerçekten `String` değilse çalışma zamanında `ClassCastException` fırlar.
 - **Tip parametresi (`<T>`)**: bir sınıfa ya da metoda "gerçek tür sonradan verilecek" diyen değişken. `T` bir tür değil, tür için ayrılmış boş yerdir.
 - **Tip argümanı**: o boş yeri dolduran gerçek tür. `List<String>` yazdığında `T` yerine `String` koymuş olursun.
-- **Ham tip (raw type)**: açılı parantezleri hiç yazmamak — `List l = new ArrayList();`. Etiketsiz kutu tam olarak budur.
+- **Ham tip (raw type)**: açılı parantezleri hiç yazmamak: `List l = new ArrayList();`. Etiketsiz kutu tam olarak budur.
 
 Generic'ler Java 5 ile geldi. Öncesinde koleksiyonlar her şeyi `Object` olarak tutardı:
 
@@ -37,7 +37,7 @@ Aynı kodun etiketli hali:
 ```java
 List<String> isimler = new ArrayList<>();
 isimler.add("Ada");
-isimler.add(42);                         // DERLEME HATASI — program hiç çalışmaz
+isimler.add(42);                         // DERLEME HATASI: program hiç çalışmaz
 ```
 
 ### Nasıl çalışır?
@@ -59,11 +59,11 @@ Generic metotta tip parametresi **dönüş tipinden ÖNCE** bildirilir: `<T> T i
 Map<String, List<Integer>> m = new HashMap<>();   // sağda tekrar yazmaya gerek yok
 ```
 
-Diamond tip güvenliğini tam korur. `new HashMap()` (açılı parantez hiç yok) ise ham tiptir ve kontrolü kapatır — ikisi birbirinin tam zıddıdır. Çıkarım soldaki hedef bildirimin türünü kullanır; türü `Object`'e genişletmez.
+Diamond tip güvenliğini tam korur. `new HashMap()` (açılı parantez hiç yok) ise ham tiptir ve kontrolü kapatır; ikisi birbirinin tam zıddıdır. Çıkarım soldaki hedef bildirimin türünü kullanır; türü `Object`'e genişletmez.
 
 **Tip silme (type erasure)**: generic tür bilgisi yalnız derleyicide yaşar, bytecode'a yazılmaz. Çalışma zamanında `List<String>` ile `List<Integer>` AYNI `List`'tir. Doğrudan sonuçları:
 
-- `new T()`, `T.class`, `new T[]`, `x instanceof T` derlenmez — runtime'da `T`'nin ne olduğu bilinmez.
+- `new T()`, `T.class`, `new T[]`, `x instanceof T` derlenmez, çünkü runtime'da `T`'nin ne olduğu bilinmez.
 - Çare tür bilgisini elle taşımaktır: metoda `Class<T> clazz` parametresi geçip `clazz.getDeclaredConstructor().newInstance()` çağırmak.
 - Generics runtime'da ne ek hız ne ek bellek kazancı getirir; bytecode neredeyse aynıdır. (Nesne paylaşımıyla gelen bellek kazancı ayrı bir konudur: String havuzu ve Integer önbelleği.)
 
@@ -87,14 +87,14 @@ Diamond tip güvenliğini tam korur. `new HashMap()` (açılı parantez hiç yok
   <text x="330" y="134" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">tür bilgisi silinir</text>
   <rect x="392" y="44" width="244" height="146" rx="12" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="514" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B26B00" font-family="system-ui">Bytecode / runtime</text>
-  <text x="514" y="86" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">tür yok — ikisi de aynı</text>
+  <text x="514" y="86" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">tür yok: ikisi de aynı</text>
   <rect x="414" y="108" width="200" height="34" rx="6" fill="#FFFFFF" stroke="#B26B00" stroke-width="1.2"/>
   <text x="514" y="130" text-anchor="middle" font-size="12.5" fill="#1C3247" font-family="system-ui">List (ham / Object)</text>
   <text x="514" y="166" text-anchor="middle" font-size="9.5" fill="#B26B00" font-family="system-ui">new T(), T.class, instanceof T yasak</text>
 </svg>
 ```
 
-**Değişmezlik (invariance)**: `String`, `Object`'in alt türüdür — ama `List<String>`, `List<Object>`'in alt türü DEĞİLDİR.
+**Değişmezlik (invariance)**: `String`, `Object`'in alt türüdür, ama `List<String>`, `List<Object>`'in alt türü DEĞİLDİR.
 
 ```java
 List<String> isimler = new ArrayList<>();
@@ -125,7 +125,7 @@ Esneklik gerekince **joker** (wildcard) kullanılır: kaynaktan yalnız OKUYACAK
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"Generics hangi problemi çözer?"** → Tip hatasını runtime'dan compile-time'a taşır. Performans ya da bellek kazancı DEĞİLDİR; runtime tür bilgisine erişim de değildir (tam tersine silinir).
 - **"Ham tip ne yapar?"** → Tüm generic tip kontrolünü kapatır; derleyici yalnız uyarı verir, kod generics öncesi kırılganlığa döner. Diamond ile ham tipi karıştırmak en sık tuzaktır.
@@ -135,7 +135,7 @@ Esneklik gerekince **joker** (wildcard) kullanılır: kaynaktan yalnız OKUYACAK
 
 ### Tek cümlede
 
-Generics, "bu kap yalnız şu türü tutar" sözünü derleyiciye verdirip yanlış tür hatasını kullanıcının karşısından senin ekranına taşır — ama bu söz çalışma zamanında silinir (type erasure).
+Generics, "bu kap yalnız şu türü tutar" sözünü derleyiciye verdirip yanlış tür hatasını kullanıcının karşısından senin ekranına taşır, ama bu söz çalışma zamanında silinir (type erasure).
 
 # gen-1 | Temel
 ## Soru
@@ -155,7 +155,7 @@ Yansıma (reflection) olmadan çalışma-zamanında tür bilgisine erişmek
 ## Doğru
 A
 ## Açıklama
-Generics öncesi `List` `Object` tutardı: yanlış tür eklenirse hata ancak okuma anında `ClassCastException` ile ortaya çıkardı. `List<String>` ile derleyici yanlış türü eklemeyi derlerken reddeder ve okurken cast'i otomatik ekler. Yani generics **compile-time tip güvenliği** sağlar (A). Performans (B) kazandırmaz — tip silme sonrası bytecode neredeyse aynıdır. Runtime tür bilgisi (D) ise tam tersine silinir.
+Generics öncesi `List` `Object` tutardı: yanlış tür eklenirse hata ancak okuma anında `ClassCastException` ile ortaya çıkardı. `List<String>` ile derleyici yanlış türü eklemeyi derlerken reddeder ve okurken cast'i otomatik ekler. Yani generics **compile-time tip güvenliği** sağlar (A). Performans (B) kazandırmaz; tip silme sonrası bytecode neredeyse aynıdır. Runtime tür bilgisi (D) ise tam tersine silinir.
 
 # gen-2 | Temel
 ## Soru
@@ -179,7 +179,7 @@ Tip argümanlarını `HashMap<Object, Object>`'e genişletir
 ## Doğru
 C
 ## Açıklama
-Diamond (Java 7) sağ taraftaki tip argümanlarını sol taraftaki bildirimden **çıkarım** (type inference) ile doldurur; `<String, List<Integer>>`'i tekrar yazmaktan kurtarır ama tip güvenliğini tam korur (C). `new HashMap()` (açılı parantez hiç yazılmadan) yazsaydın **ham tip** (raw type) olurdu ve tip kontrolü kapanırdı — diamond bunun tam ZITTIDIR (B yanlış). Çıkarım soldaki hedef bildirimin türünü kullanır, `Object`'e genişletmez (D yanlış).
+Diamond (Java 7) sağ taraftaki tip argümanlarını sol taraftaki bildirimden **çıkarım** (type inference) ile doldurur; `<String, List<Integer>>`'i tekrar yazmaktan kurtarır ama tip güvenliğini tam korur (C). `new HashMap()` (açılı parantez hiç yazılmadan) yazsaydın **ham tip** (raw type) olurdu ve tip kontrolü kapanırdı. Diamond bunun tam ZITTIDIR (B yanlış). Çıkarım soldaki hedef bildirimin türünü kullanır, `Object`'e genişletmez (D yanlış).
 
 # gen-3 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Hiç sorun olmaz; `get(1)` Integer'ı otomatik String'e çevirir
 ## Doğru
 B
 ## Açıklama
-Ham tip (`List`, yani açılı parantez hiç yazılmadan) generic tip kontrolünü tamamen kapatır — derleyici `add(42)`'ye izin verir (yalnız uyarı). Hata çalışma-zamanına ötelenir: `get(1)` bir `Integer` döndürür, `(String)` cast'i `ClassCastException` fırlatır (B). Bu, generics'in engellemek için var olduğu klasik senaryodur. `List<String>` yazsaydın `add(42)` DERLEMEDE reddedilirdi — sorun hiç doğmazdı.
+Ham tip (`List`, yani açılı parantez hiç yazılmadan) generic tip kontrolünü tamamen kapatır: derleyici `add(42)`'ye izin verir (yalnız uyarı). Hata çalışma-zamanına ötelenir: `get(1)` bir `Integer` döndürür, `(String)` cast'i `ClassCastException` fırlatır (B). Bu, generics'in engellemek için var olduğu klasik senaryodur. `List<String>` yazsaydın `add(42)` DERLEMEDE reddedilirdi; sorun hiç doğmazdı.
 
 # gen-4 | Orta
 ## Soru
@@ -226,7 +226,7 @@ Generic OLMAYAN bir sınıf içinde, "herhangi bir tür listesinin ilk elemanın
 ## Doğru
 D
 ## Açıklama
-Generic metotta tip parametresi, dönüş tipinden ÖNCE `<T>` ile bildirilir: `<T> T ilk(List<T> liste)`. Böylece çağrı `String ad = ilk(isimListesi)` biçiminde tür güvenli çalışır — derleyici `T`'yi argümandan çıkarır (D). A'da `<T>` bildirimi yoktur; sınıf da generic olmadığından `T` hiçbir yerde tanıtılmamıştır ve derlenmez. C tip güvenliğini `Object`'e düşürür ve `List<String>` argümanını bile kabul etmez. B'de dönüş türü eksiktir.
+Generic metotta tip parametresi, dönüş tipinden ÖNCE `<T>` ile bildirilir: `<T> T ilk(List<T> liste)`. Böylece çağrı `String ad = ilk(isimListesi)` biçiminde tür güvenli çalışır, çünkü derleyici `T`'yi argümandan çıkarır (D). A'da `<T>` bildirimi yoktur; sınıf da generic olmadığından `T` hiçbir yerde tanıtılmamıştır ve derlenmez. C tip güvenliğini `Object`'e düşürür ve `List<String>` argümanını bile kabul etmez. B'de dönüş türü eksiktir.
 
 # gen-5 | Orta
 ## Soru
@@ -252,7 +252,7 @@ Tip silme (type erasure) nedeniyle `T`'nin gerçek türü runtime'da yoktur; ne 
 ## Doğru
 C
 ## Açıklama
-Java generics **tip silme** (type erasure) ile uygulanır: derlemeden sonra `T` bilgisi silinir; bytecode'da `Kutu<String>` ile `Kutu<Integer>` aynıdır. Bu yüzden runtime'da `T`'nin ne olduğu bilinmez ve `new T()`, `T.class`, `new T[]`, `x instanceof T` derlenmez (C). Çözüm: `Class<T>` parametresi geçip `clazz.getDeclaredConstructor().newInstance()` çağırmak — yani tür bilgisini elle taşımaktır. Tip silme, generics'in en çok şaşırtan sonucudur.
+Java generics **tip silme** (type erasure) ile uygulanır: derlemeden sonra `T` bilgisi silinir; bytecode'da `Kutu<String>` ile `Kutu<Integer>` aynıdır. Bu yüzden runtime'da `T`'nin ne olduğu bilinmez ve `new T()`, `T.class`, `new T[]`, `x instanceof T` derlenmez (C). Çözüm: `Class<T>` parametresi geçip `clazz.getDeclaredConstructor().newInstance()` çağırmak, yani tür bilgisini elle taşımaktır. Tip silme, generics'in en çok şaşırtan sonucudur.
 
 # gen-6 | İleri
 ## Soru
@@ -277,4 +277,4 @@ Java referans atamada asla otomatik genişletme (widening) yapmaz
 ## Doğru
 A
 ## Açıklama
-Generic tipler Java'da **değişmezdir** (invariant): `S`, `T`'nin alt türü olsa bile `List<S>`, `List<T>`'nin alt türü sayılmaz. Bu kasıtlı bir güvenlik önlemidir — izin verilseydi `nesneler.add(42)` ile `isimler` listesine `Integer` sızar, sonraki `String` okuması `ClassCastException` verirdi (A). Esneklik gerektiğinde joker (wildcard) kullanılır: okuma için `List<? extends Object>` (kovaryans), yazma için `List<? super String>` (kontravaryans) — PECS kuralı (Producer Extends, Consumer Super). B yanlıştır çünkü `String` gerçekten `Object`'in alt türüdür.
+Generic tipler Java'da **değişmezdir** (invariant): `S`, `T`'nin alt türü olsa bile `List<S>`, `List<T>`'nin alt türü sayılmaz. Bu kasıtlı bir güvenlik önlemidir: izin verilseydi `nesneler.add(42)` ile `isimler` listesine `Integer` sızar, sonraki `String` okuması `ClassCastException` verirdi (A). Esneklik gerektiğinde joker (wildcard) kullanılır: okuma için `List<? extends Object>` (kovaryans), yazma için `List<? super String>` (kontravaryans). Buna PECS kuralı denir (Producer Extends, Consumer Super). B yanlıştır çünkü `String` gerçekten `Object`'in alt türüdür.

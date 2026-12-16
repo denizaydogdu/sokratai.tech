@@ -10,19 +10,19 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir okulu düşün. Her öğrencinin kendi adı, kendi numarası vardır — bunlar öğrenciye özeldir. Ama "okulun adı" tektir; kime sorarsan sor aynı cevabı alırsın. Java'da bu iki farklı sahiplik biçimini ayıran anahtar sözcük `static`'tir. Buna bir de "hazırlık" konusu eklenir: okul yılda bir kez açılış hazırlığı yapar, her öğrenci ise kaydolurken ayrı bir işlemden geçer. Java'nın başlatma (initialization) blokları tam bu iki hazırlığı ayırır; hangi kodun ömür boyu bir kez, hangisinin her nesnede tekrar çalışacağını sen belirlersin.
+Bir okulu düşün. Her öğrencinin kendi adı, kendi numarası vardır; bunlar öğrenciye özeldir. Ama "okulun adı" tektir; kime sorarsan sor aynı cevabı alırsın. Java'da bu iki farklı sahiplik biçimini ayıran anahtar sözcük `static`'tir. Buna bir de "hazırlık" konusu eklenir: okul yılda bir kez açılış hazırlığı yapar, her öğrenci ise kaydolurken ayrı bir işlemden geçer. Java'nın başlatma (initialization) blokları tam bu iki hazırlığı ayırır; hangi kodun ömür boyu bir kez, hangisinin her nesnede tekrar çalışacağını sen belirlersin.
 
 ### Temel kavramlar
 
 **Sınıf (class)** nesnelerin kalıbıdır; **nesne (instance)** `new` ile bu kalıptan üretilen somut örnektir.
 
-**`static` üye** sınıfa aittir: sınıf başına **tek kopya** vardır ve tüm nesneler bu aynı kopyayı paylaşır — tipik örnek, üretilen nesneleri sayan ortak bir sayaç. Nesne yaratmadan `SınıfAdı.alan` biçiminde her yerden erişilir.
+**`static` üye** sınıfa aittir: sınıf başına **tek kopya** vardır ve tüm nesneler bu aynı kopyayı paylaşır. Tipik örnek: üretilen nesneleri sayan ortak bir sayaç. Nesne yaratmadan `SınıfAdı.alan` biçiminde her yerden erişilir.
 
 **instance üye** (`static` yazılmamış üye) `new` ile üretilen **her nesnede kendi kopyasıyla** yaşar; ona erişmek için önce bir nesne gerekir. Yani karar şudur: "kaç nesne olursa olsun ortak olması gereken veri" → `static`, "her nesneye özgü veri" → instance.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="static alan sınıfta tek kopya paylaşılır, instance alan her nesnede ayrı">
-  <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">static: tek kopya paylaşılır — instance: nesne başına kopya</text>
+  <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">static: tek kopya paylaşılır (instance: nesne başına kopya)</text>
   <rect x="230" y="42" width="180" height="58" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="320" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Sinif (class)</text>
   <text x="320" y="88" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">static int sayac (1 kopya)</text>
@@ -56,9 +56,9 @@ Bir okulu düşün. Her öğrencinin kendi adı, kendi numarası vardır — bun
 
 Tek bir nesne üretildiğinde sıra sabittir:
 
-1. **static başlatıcılar** — sınıf **ilk kez kullanıldığında** (sınıf ilklendirmesi / class initialization anında), metin sırasına göre, ömür boyu **yalnız BİR kez**.
-2. **instance başlatıcılar** — **her nesne** için, metin sırasına göre.
-3. **constructor gövdesi** — instance başlatıcılardan **sonra**.
+1. **static başlatıcılar**: sınıf **ilk kez kullanıldığında** (sınıf ilklendirmesi / class initialization anında), metin sırasına göre, ömür boyu **yalnız BİR kez**.
+2. **instance başlatıcılar**: **her nesne** için, metin sırasına göre.
+3. **constructor gövdesi**: instance başlatıcılardan **sonra**.
 
 ```java
 class A {
@@ -70,7 +70,7 @@ class A {
 new A();   // çıktı: SIC
 ```
 
-Derleyici instance bloklarını constructor'ın en başına — ama `super(...)` çağrısından hemen sonrasına — taşır. Bu yüzden `I` her zaman `C`'den önce yazılır ve `ISC` ya da `SCI` gibi bir sıra mümkün değildir. Tasarımın nedeni açık: constructor gövdesi çalışmaya başladığında alanlar zaten kurulmuş olsun.
+Derleyici instance bloklarını constructor'ın en başına (ama `super(...)` çağrısından hemen sonrasına) taşır. Bu yüzden `I` her zaman `C`'den önce yazılır ve `ISC` ya da `SCI` gibi bir sıra mümkün değildir. Tasarımın nedeni açık: constructor gövdesi çalışmaya başladığında alanlar zaten kurulmuş olsun.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Başlatma sırası: static blok, instance blok, constructor">
@@ -109,7 +109,7 @@ Bu davranış, "masraflı hazırlık" (yapılandırma okuma, önbellek doldurma)
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="static bir kez, instance blok ve constructor her new için tekrar çalışır">
-  <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">static 1 kez — instance blok + constructor her new'de</text>
+  <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">static 1 kez (instance blok + constructor her new'de)</text>
   <rect x="30" y="44" width="180" height="52" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="120" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">sınıf yüklenir</text>
   <text x="120" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">S (yalnız 1 kez)</text>
@@ -132,7 +132,7 @@ Bu davranış, "masraflı hazırlık" (yapılandırma okuma, önbellek doldurma)
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 **static metotlar override edilmez, GİZLENİR** (method hiding). Override (ezme) yalnızca instance metotlarda çalışır ve nesnenin çalışma-zamanı tipine göre geç bağlanır (dynamic dispatch). `static` metot çağrısı ise referansın **derleme-zamanındaki bildirilen tipine** göre çözülür:
 
@@ -141,14 +141,14 @@ class Ust { static String kim() { return "Ust"; } }
 class Alt extends Ust { static String kim() { return "Alt"; } }
 
 Ust r = new Alt();
-System.out.println(r.kim());   // "Ust" — nesne Alt olsa bile
+System.out.println(r.kim());   // "Ust", nesne Alt olsa bile
 ```
 
 Bu kod geçerlidir; gizleme yasal bir durumdur, derleme hatası değildir. Yanıltıcı olduğu için `static` metodu nesne referansı üzerinden değil, her zaman `SınıfAdı.metot()` biçiminde çağır.
 
-**static import** (`import static java.lang.Math.*;`) bir sınıfın `static` üyelerini sınıf adı yazmadan kullanmayı sağlar — `Math.max(a, b)` yerine `max(a, b)`, `Math.PI` yerine `PI`. Nesne yaratmaz, kalıtım kurmaz, sınıfın niteliğini (`final` vb.) değiştirmez; yalnızca derleyicinin isim çözümlemesini etkiler. Aşırı kullanımı ismin hangi sınıftan geldiğini belirsizleştirir, bu yüzden `Math`, `Assertions` gibi bilinen yardımcılarla sınırlı tutulur.
+**static import** (`import static java.lang.Math.*;`) bir sınıfın `static` üyelerini sınıf adı yazmadan kullanmayı sağlar: `Math.max(a, b)` yerine `max(a, b)`, `Math.PI` yerine `PI`. Nesne yaratmaz, kalıtım kurmaz, sınıfın niteliğini (`final` vb.) değiştirmez; yalnızca derleyicinin isim çözümlemesini etkiler. Aşırı kullanımı ismin hangi sınıftan geldiğini belirsizleştirir, bu yüzden `Math`, `Assertions` gibi bilinen yardımcılarla sınırlı tutulur.
 
-**Utility (yardımcı) sınıf tasarımı**: yalnızca `static` metot barındıran, durum tutmayan sınıflar (`java.util.Collections`, `java.lang.Math`) hiç örneklenmemelidir. Sağlam desen: sınıfı **`final`** yap (kalıtım kapansın) ve **private bir constructor** ekle (hem `new` engellenir hem varsayılan public constructor'ın otomatik oluşması önlenir). `abstract` yapmak yanlıştır — alt sınıf türetip onu örneklemeye kapı bırakır. Public constructor bırakmak anlamsız örneklemeye izin verir. `interface` + `default` metot ise instance metot semantiği getirir, `static` yardımcı niyetine terstir.
+**Utility (yardımcı) sınıf tasarımı**: yalnızca `static` metot barındıran, durum tutmayan sınıflar (`java.util.Collections`, `java.lang.Math`) hiç örneklenmemelidir. Sağlam desen: sınıfı **`final`** yap (kalıtım kapansın) ve **private bir constructor** ekle (hem `new` engellenir hem varsayılan public constructor'ın otomatik oluşması önlenir). `abstract` yapmak yanlıştır, çünkü alt sınıf türetip onu örneklemeye kapı bırakır. Public constructor bırakmak anlamsız örneklemeye izin verir. `interface` + `default` metot ise instance metot semantiği getirir, `static` yardımcı niyetine terstir.
 
 Sık karşılaşılan diğer noktalar: `static` bir alana nesne yaratmadan erişilir, "yalnızca constructor'dan erişilir" gibi bir kısıt yoktur; `static` blok kaç nesne üretilirse üretilsin ikinci kez çalışmaz ama sınıf kullanıldığında en az bir kez çalışır.
 
@@ -235,7 +235,7 @@ new A();
 ## Doğru
 B
 ## Açıklama
-**static başlatıcılar sınıf belleğe yüklenince yalnız BİR kez** çalışır — kaç nesne üretilirse üretilsin tekrarlanmaz. instance başlatıcı ve constructor ise **her `new` için** yeniden koşar. İlk `new A()` sınıfı yükler (`S`) ve nesneyi kurar (`IC`); ikinci `new A()` sınıf zaten yüklü olduğundan yalnızca `IC` üretir. Sonuç: `S` + `IC` + `IC` = `SICIC`. Bu, "static blok neden yapılandırma/önbellek ilklendirmesi için uygundur" sorusunun da cevabıdır: masraflı hazırlık bir kez yapılır.
+**static başlatıcılar sınıf belleğe yüklenince yalnız BİR kez** çalışır; kaç nesne üretilirse üretilsin tekrarlanmaz. instance başlatıcı ve constructor ise **her `new` için** yeniden koşar. İlk `new A()` sınıfı yükler (`S`) ve nesneyi kurar (`IC`); ikinci `new A()` sınıf zaten yüklü olduğundan yalnızca `IC` üretir. Sonuç: `S` + `IC` + `IC` = `SICIC`. Bu, "static blok neden yapılandırma/önbellek ilklendirmesi için uygundur" sorusunun da cevabıdır: masraflı hazırlık bir kez yapılır.
 
 # static-4 | Orta
 ## Soru
@@ -255,7 +255,7 @@ B
 ## Doğru
 C
 ## Açıklama
-Normal `import` bir **tipi** (sınıf/arayüz) kısa adıyla kullanılabilir kılar. **static import** ise bir sınıfın `static` üyelerini (metot ve alanlar) **sınıf adı yazmadan** kullanmayı sağlar: `Math.max(a, b)` yerine `max(a, b)`, `Math.PI` yerine `PI`. Nesne yaratmaz (A), kalıtım kurmaz (B), sınıfın niteliğini değiştirmez (D) — yalnızca derleyicinin isim çözümlemesini etkiler. Aşırı kullanımı okunabilirliği bozabilir (hangi sınıftan geldiği belirsizleşir), bu yüzden `Math`, `Assertions` gibi bilinen yardımcılarla sınırlı tutulur.
+Normal `import` bir **tipi** (sınıf/arayüz) kısa adıyla kullanılabilir kılar. **static import** ise bir sınıfın `static` üyelerini (metot ve alanlar) **sınıf adı yazmadan** kullanmayı sağlar: `Math.max(a, b)` yerine `max(a, b)`, `Math.PI` yerine `PI`. Nesne yaratmaz (A), kalıtım kurmaz (B), sınıfın niteliğini değiştirmez (D); yalnızca derleyicinin isim çözümlemesini etkiler. Aşırı kullanımı okunabilirliği bozabilir (hangi sınıftan geldiği belirsizleşir), bu yüzden `Math`, `Assertions` gibi bilinen yardımcılarla sınırlı tutulur.
 
 # static-5 | İleri
 ## Soru

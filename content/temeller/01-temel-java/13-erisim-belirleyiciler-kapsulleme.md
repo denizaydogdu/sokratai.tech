@@ -10,17 +10,17 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir evin odalarını düşün: yatak odana kimse giremez, salona ev halkı girer, bahçeye komşular da uğrar, kapının önü herkese açıktır. Erişim belirleyiciler (access modifier) kodda bu kapıları koyar. Çözdükleri problem şudur: bir sınıfın iç ayrıntısına herkes dokunabiliyorsa, o sınıf kendi kurallarını koruyamaz ve içindeki hiçbir şeyi bir daha rahatça değiştiremezsin — kimin neye bağlandığını bilemezsin. Kapıları daraltmak hem veriyi korur hem de sana sonradan değiştirme özgürlüğü bırakır.
+Bir evin odalarını düşün: yatak odana kimse giremez, salona ev halkı girer, bahçeye komşular da uğrar, kapının önü herkese açıktır. Erişim belirleyiciler (access modifier) kodda bu kapıları koyar. Çözdükleri problem şudur: bir sınıfın iç ayrıntısına herkes dokunabiliyorsa, o sınıf kendi kurallarını koruyamaz ve içindeki hiçbir şeyi bir daha rahatça değiştiremezsin, çünkü kimin neye bağlandığını bilemezsin. Kapıları daraltmak hem veriyi korur hem de sana sonradan değiştirme özgürlüğü bırakır.
 
 ### Temel kavramlar
 
 Önce iki kelime: **paket (package)**, birbiriyle ilgili sınıfları toplayan klasör benzeri gruptur. **Üye (member)** ise bir sınıfın alanı ya da metodudur.
 
-Java'da dört erişim düzeyi vardır — en dardan en genişe:
+Java'da dört erişim düzeyi vardır. En dardan en genişe:
 
 - **`private`**: Yalnız aynı **sınıf** içinden erişilir. Kapsüllemenin temel taşı.
 - **paket-özel / package-private**: Yalnız aynı **paket** içinden. Buna "default" erişim de denir ama `default` diye bir anahtar kelime **yazılmaz**; belirtecin **yokluğu** bu düzeyi ifade eder (`int x;`). "Belirteç yok" ile `public` aynı şey **değildir**; `private` ya da `protected` de değildir. Başka paketler, alt sınıf olsalar bile erişemez.
-- **`protected`**: Aynı paketteki tüm kod (package-private gibi) **artı farklı paketteki alt sınıflar** — ama yalnız **kalıtım yoluyla**, yani kendi devraldıkları üye üzerinden. Başka bir nesnenin `protected` üyesine erişemezler. Aynı paketten de olmayan, alt sınıf da olmayan yabancı kod erişemez; yani `protected`, `public` **değildir**. Bu, "alt sınıflara açık ama genel API'nin parçası değil" ara düzeyidir ve framework'lerin genişletme (extension) noktalarında sık kullanılır.
+- **`protected`**: Aynı paketteki tüm kod (package-private gibi) **artı farklı paketteki alt sınıflar**, ama yalnız **kalıtım yoluyla**, yani kendi devraldıkları üye üzerinden. Başka bir nesnenin `protected` üyesine erişemezler. Aynı paketten de olmayan, alt sınıf da olmayan yabancı kod erişemez; yani `protected`, `public` **değildir**. Bu, "alt sınıflara açık ama genel API'nin parçası değil" ara düzeyidir ve framework'lerin genişletme (extension) noktalarında sık kullanılır.
 - **`public`**: Her yerden.
 
 ```svg
@@ -78,11 +78,11 @@ Java'da dört erişim düzeyi vardır — en dardan en genişe:
 </svg>
 ```
 
-**Kapsülleme (encapsulation)** bu araçlarla yapılır: alanları `private` yapıp erişimi kontrollü metotlarla (getter/setter ya da iş metotları) sağlamak. Amaç yalnız veriyi saklamak değildir; iki asıl hedefi vardır. (1) Sınıf **kendi değişmezlerini (invariant) koruyabilir** — geçersiz durumları metot içinde reddedersin, dışarıdan kimse alanı bozamaz. (2) **İç temsili özgürce değiştirebilirsin** (bilgi gizleme / information hiding) — çağıran kod yalnız arayüze bağımlı olduğu için, verinin nasıl saklandığını değiştirmen dış dünyayı bozmaz. Kapsülleme bir şifreleme yöntemi **değildir** (derlenmiş sınıfı okunamaz hale getirmez) ve bir performans tekniği de **değildir**; "bir sınıftan çok sayıda bağımsız nesne üretebilmek" ise ayrı bir kavramdır (sınıf/nesne ilişkisi).
+**Kapsülleme (encapsulation)** bu araçlarla yapılır: alanları `private` yapıp erişimi kontrollü metotlarla (getter/setter ya da iş metotları) sağlamak. Amaç yalnız veriyi saklamak değildir; iki asıl hedefi vardır. (1) Sınıf **kendi değişmezlerini (invariant) koruyabilir**: geçersiz durumları metot içinde reddedersin, dışarıdan kimse alanı bozamaz. (2) **İç temsili özgürce değiştirebilirsin** (bilgi gizleme / information hiding): çağıran kod yalnız arayüze bağımlı olduğu için, verinin nasıl saklandığını değiştirmen dış dünyayı bozmaz. Kapsülleme bir şifreleme yöntemi **değildir** (derlenmiş sınıfı okunamaz hale getirmez) ve bir performans tekniği de **değildir**; "bir sınıftan çok sayıda bağımsız nesne üretebilmek" ise ayrı bir kavramdır (sınıf/nesne ilişkisi).
 
 ### Nasıl çalışır?
 
-**Getter/setter otomatizmi kapsülleme değildir.** Her alana düşünmeden getter ve sınırsız setter üretirsen okuma da yazma da tümüyle açılır. Bu, alanı `public` yapmaya yakınsar. Setter her değeri kabul ettiği için değişmez koruması kalmaz. Çağıran kod alanın adına ve tipine bağlandığı için iç temsili değiştirme özgürlüğün de kalkar. Sorun performans değildir — JIT bu çağrıları zaten satır içine (inline) alır; Java `private` alana getter/setter yazmayı elbette destekler, hatta olağan kullanım budur. Gerçek kapsülleme şu soruyla başlar: "**bu davranış dışarıya gerçekten gerekli mi?**" Belki setter hiç olmamalı (değişmez nesne); belki setter yerine doğrulamalı bir iş metodu olmalı (`hesap.paraCek(x)`); belki getter kopyalanmış ya da salt-okunur veri döndürmeli.
+**Getter/setter otomatizmi kapsülleme değildir.** Her alana düşünmeden getter ve sınırsız setter üretirsen okuma da yazma da tümüyle açılır. Bu, alanı `public` yapmaya yakınsar. Setter her değeri kabul ettiği için değişmez koruması kalmaz. Çağıran kod alanın adına ve tipine bağlandığı için iç temsili değiştirme özgürlüğün de kalkar. Sorun performans değildir: JIT bu çağrıları zaten satır içine (inline) alır; Java `private` alana getter/setter yazmayı elbette destekler, hatta olağan kullanım budur. Gerçek kapsülleme şu soruyla başlar: "**bu davranış dışarıya gerçekten gerekli mi?**" Belki setter hiç olmamalı (değişmez nesne); belki setter yerine doğrulamalı bir iş metodu olmalı (`hesap.paraCek(x)`); belki getter kopyalanmış ya da salt-okunur veri döndürmeli.
 
 **Klasik ihlal: değiştirilebilir (mutable) iç nesneyi sızdırmak.**
 
@@ -94,16 +94,16 @@ class Takim {
 }
 ```
 
-`private final` yalnız **referansın** değişmezliğini sağlar — listenin *hangi* nesne olduğunu; listenin **içeriğini** korumaz. Getter iç listenin doğrudan referansını döndürdüğü için çağıran `takim.getUyeler().add("davetsiz")` diyerek nesnenin iç durumunu dışarıdan bozabilir (mutable state leak). Alanı `public final` yapmak sızıntıyı büsbütün kötüleştirir; getter'ı `static` yapmak da ilgisizdir — sorun üye/statik ayrımı değil, **referans paylaşımıdır**. Doğru çözümler:
+`private final` yalnız **referansın** değişmezliğini sağlar, yani listenin *hangi* nesne olduğunu; listenin **içeriğini** korumaz. Getter iç listenin doğrudan referansını döndürdüğü için çağıran `takim.getUyeler().add("davetsiz")` diyerek nesnenin iç durumunu dışarıdan bozabilir (mutable state leak). Alanı `public final` yapmak sızıntıyı büsbütün kötüleştirir; getter'ı `static` yapmak da ilgisizdir, çünkü sorun üye/statik ayrımı değil, **referans paylaşımıdır**. Doğru çözümler:
 
-- **savunmacı kopya (defensive copy)**: `return new ArrayList<>(uyeler);` — çağırana kopya gider, iç liste korunur.
-- **salt-okunur görünüm**: `return Collections.unmodifiableList(uyeler);` — değiştirme denemesi istisna atar.
+- **savunmacı kopya (defensive copy)**: `return new ArrayList<>(uyeler);`. Çağırana kopya gider, iç liste korunur.
+- **salt-okunur görünüm**: `return Collections.unmodifiableList(uyeler);`. Değiştirme denemesi istisna atar.
 
 Constructor da gelen listeyi savunmacı kopyalamalıdır (`this.uyeler = new ArrayList<>(uyeler);`), yoksa dışarıda kalan referansla iç durum yine değiştirilebilir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Değişmez (immutable) sınıf reçetesi ve "hangisi gerekli değil?" sorusu.** Gerekli olanlar dört tanedir. (1) Tüm alanlar **`private final`** olmalı. (2) **Hiçbir mutasyon metodu / setter bulunmamalı.** (3) Alt sınıflama engellenmeli: sınıf `final` olmalı ya da tüm constructor'lar gizlenmeli. Yoksa bir alt sınıf değiştirilebilir davranış ekleyip sözleşmeyi kırar. (4) Değiştirilebilir (mutable) alanlar için constructor'da **ve** getter'da savunmacı kopya alınmalı. **Gerekli olmayan** ise durumu okuyan metotları `synchronized` yapmaktır. Gerçekten değişmez bir nesnenin durumu kurulduktan sonra hiç değişmez; bu yüzden nesne **doğası gereği thread-safe**'tir, yani iş parçacığı güvenlidir. Birden çok iş parçacığı (thread) onu kilitsiz, güvenle paylaşabilir. Bu, immutability'nin en büyük pratik faydası ve kapsüllemenin en güçlü biçimidir; `String`, `Integer`, `LocalDate` böyle tasarlanmıştır.
+- **Değişmez (immutable) sınıf reçetesi: hangisi gerekli, hangisi değil?** Gerekli olanlar dört tanedir. (1) Tüm alanlar **`private final`** olmalı. (2) **Hiçbir mutasyon metodu / setter bulunmamalı.** (3) Alt sınıflama engellenmeli: sınıf `final` olmalı ya da tüm constructor'lar gizlenmeli. Yoksa bir alt sınıf değiştirilebilir davranış ekleyip sözleşmeyi kırar. (4) Değiştirilebilir (mutable) alanlar için constructor'da **ve** getter'da savunmacı kopya alınmalı. **Gerekli olmayan** ise durumu okuyan metotları `synchronized` yapmaktır. Gerçekten değişmez bir nesnenin durumu kurulduktan sonra hiç değişmez; bu yüzden nesne **doğası gereği thread-safe**'tir, yani iş parçacığı güvenlidir. Birden çok iş parçacığı (thread) onu kilitsiz, güvenle paylaşabilir. Bu, immutability'nin en büyük pratik faydası ve kapsüllemenin en güçlü biçimidir; `String`, `Integer`, `LocalDate` böyle tasarlanmıştır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Degismez nesne recetesi">
@@ -123,7 +123,7 @@ Constructor da gelen listeyi savunmacı kopyalamalıdır (`this.uyeler = new Arr
 
 - **`record` (Java 16+)** bu reçetenin çoğunu hazır verir: `private final` alanlar, setter yok, örtük `final` sınıf. Ama bir bileşen `List` gibi değiştirilebilir bir tipse savunmacı kopyayı yine **sen** yazmalısın.
 - **Görünürlük ayrıntıları.** Belirteç yokluğu = paket-özel; `protected` farklı paketteki alt sınıfı kapsar ama yabancı sınıfı kapsamaz ve `public` ile birebir aynı değildir. Sıra: `private` (sınıf) < package-private (paket) < `protected` (paket + alt sınıflar) < `public` (her yer).
-- **Kapsüllemenin tanımı sorulduğunda** doğru cevap "veriyi `private` yapıp kontrollü arayüzle değişmezleri korumak ve iç temsili özgürce değiştirebilmek"tir; şifreleme, hız ya da "çok nesne üretmek" çeldiricidir.
+- **Kapsüllemenin tanımı:** veriyi `private` yapıp kontrollü arayüzle değişmezleri korumak ve iç temsili özgürce değiştirebilmek. Şifreleme, hız ya da "çok nesne üretmek" kapsüllemeyle sık karıştırılır ama onun tanımı değildir.
 
 ### Tek cümlede
 
@@ -147,7 +147,7 @@ Paket-özel / package-private (yalnız aynı paketten erişilir)
 ## Doğru
 C
 ## Açıklama
-Java'da erişim belirleyici **yazılmadığında**, üye **paket-özel (package-private)** olur — buna "default" erişim de denir ama `default` diye bir anahtar kelime YAZILMAZ; belirtecin **yokluğu** bu düzeyi ifade eder. Bu düzeyde üyeye **yalnız aynı paketteki** kod erişebilir; başka paketler (alt sınıf olsalar bile) erişemez. Görünürlük sırası: `private` (sınıf) < package-private (paket) < `protected` (paket + alt sınıflar) < `public` (her yer). Bu, mülakatta sık atlanan bir ayrımdır: "belirteç yok" ile `public` aynı şey DEĞİLDİR.
+Java'da erişim belirleyici **yazılmadığında**, üye **paket-özel (package-private)** olur. Buna "default" erişim de denir ama `default` diye bir anahtar kelime YAZILMAZ; belirtecin **yokluğu** bu düzeyi ifade eder. Bu düzeyde üyeye **yalnız aynı paketteki** kod erişebilir; başka paketler (alt sınıf olsalar bile) erişemez. Görünürlük sırası: `private` (sınıf) < package-private (paket) < `protected` (paket + alt sınıflar) < `public` (her yer). Bu, sık atlanan bir ayrımdır: "belirteç yok" ile `public` aynı şey DEĞİLDİR.
 
 # acc-2 | Temel
 ## Soru
@@ -167,7 +167,7 @@ Evet; `protected` `public` ile birebir aynıdır
 ## Doğru
 C
 ## Açıklama
-`protected`, iki grup erişime izin verir: (1) **aynı paketteki** tüm kod (package-private gibi) ve (2) **farklı paketteki alt sınıflar**, ancak yalnız **kalıtım yoluyla** (kendi devraldıkları üye üzerinden). Yani başka paketteki bir alt sınıf, üst sınıftan devraldığı `protected` üyeye kendi içinden erişebilir; ama aynı paketten olmayan, alt sınıf da olmayan yabancı bir sınıf erişemez (D yanlış — `public` değildir). Bu, "alt sınıflara açık ama genel API'nin parçası değil" ara düzeyidir; framework'lerin genişletme (extension) noktalarında sık kullanılır. Not: farklı paketteki alt sınıf, başka bir nesnenin protected üyesine değil, yalnız kendi devraldığı üyeye erişebilir.
+`protected`, iki grup erişime izin verir: (1) **aynı paketteki** tüm kod (package-private gibi) ve (2) **farklı paketteki alt sınıflar**, ancak yalnız **kalıtım yoluyla** (kendi devraldıkları üye üzerinden). Yani başka paketteki bir alt sınıf, üst sınıftan devraldığı `protected` üyeye kendi içinden erişebilir; ama aynı paketten olmayan, alt sınıf da olmayan yabancı bir sınıf erişemez (D yanlış: `public` değildir). Bu, "alt sınıflara açık ama genel API'nin parçası değil" ara düzeyidir; framework'lerin genişletme (extension) noktalarında sık kullanılır. Not: farklı paketteki alt sınıf, başka bir nesnenin protected üyesine değil, yalnız kendi devraldığı üyeye erişebilir.
 
 # acc-3 | Temel
 ## Soru
@@ -187,7 +187,7 @@ Kodu şifreleyip derlenmiş sınıfın içeriğini dışarıdan okunamaz hale ge
 ## Doğru
 A
 ## Açıklama
-Kapsülleme, veriyi (`private` alanlar) ve onu işleyen davranışı bir sınıfta toplayıp dışarıya **kontrollü bir arayüz** (metotlar) sunmaktır. İki kritik faydası: (1) Sınıf **kendi değişmezlerini (invariant) koruyabilir** — geçersiz durumları metot içinde reddedersin, dışarıdan kimse alanı bozamaz. (2) İç temsili **özgürce değiştirebilirsin** (bilgi gizleme / information hiding) — çağıran kod yalnız arayüze bağımlı olduğu için, alanların nasıl saklandığını değiştirmen dış dünyayı bozmaz. Şifreleme (D) veya performans (C) ile ilgisi yoktur.
+Kapsülleme, veriyi (`private` alanlar) ve onu işleyen davranışı bir sınıfta toplayıp dışarıya **kontrollü bir arayüz** (metotlar) sunmaktır. İki kritik faydası: (1) Sınıf **kendi değişmezlerini (invariant) koruyabilir**: geçersiz durumları metot içinde reddedersin, dışarıdan kimse alanı bozamaz. (2) İç temsili **özgürce değiştirebilirsin** (bilgi gizleme / information hiding): çağıran kod yalnız arayüze bağımlı olduğu için, alanların nasıl saklandığını değiştirmen dış dünyayı bozmaz. Şifreleme (D) veya performans (C) ile ilgisi yoktur.
 
 # acc-4 | Temel
 ## Soru
@@ -207,7 +207,7 @@ Getter/setter yalnız `public` alanlar için yazılabilir; `private` alanlara er
 ## Doğru
 B
 ## Açıklama
-Kapsülleme "alanı `private` yap + mekanik getter/setter üret" değildir. Bir alana **hem getter hem sınırsız setter** koyarsan, dışarıdan okuma ve yazma tümüyle açılır — bu, alanı büyük ölçüde `public` yapmaya yakınsar: değişmez koruması yoktur (setter her değeri kabul eder), iç temsili değiştirme özgürlüğün kalkar (çağıranlar alanın adına/tipine bağlanır). Gerçek kapsülleme, "**bu davranış dışarıya gerçekten gerekli mi?**" sorusuyla başlar: belki setter hiç olmamalı (değişmez nesne), belki setter yerine anlamlı bir iş metodu olmalı (`hesap.paraCek(x)` gibi, doğrulamalı), belki getter kopyalanmış/salt-okunur veri döndürmeli. Getter/setter bir araçtır, kapsüllemenin kendisi değil.
+Kapsülleme "alanı `private` yap + mekanik getter/setter üret" değildir. Bir alana **hem getter hem sınırsız setter** koyarsan, dışarıdan okuma ve yazma tümüyle açılır. Bu, alanı büyük ölçüde `public` yapmaya yakınsar: değişmez koruması yoktur (setter her değeri kabul eder), iç temsili değiştirme özgürlüğün kalkar (çağıranlar alanın adına/tipine bağlanır). Gerçek kapsülleme, "**bu davranış dışarıya gerçekten gerekli mi?**" sorusuyla başlar: belki setter hiç olmamalı (değişmez nesne), belki setter yerine anlamlı bir iş metodu olmalı (`hesap.paraCek(x)` gibi, doğrulamalı), belki getter kopyalanmış/salt-okunur veri döndürmeli. Getter/setter bir araçtır, kapsüllemenin kendisi değil.
 
 # acc-5 | Orta
 ## Soru
@@ -235,7 +235,7 @@ Alanı `public final` yapmak sorunu çözer; getter'a hiç gerek kalmaz
 ## Doğru
 B
 ## Açıklama
-`private final List<String> uyeler` yalnız **referansın** değişmezliğini sağlar — listenin **hangi** nesne olduğunu; ama listenin **içeriğini** korumaz. `getUyeler()` bu iç listenin **doğrudan referansını** döndürdüğü için çağıran `takim.getUyeler().add("davetsiz")` diyerek nesnenin iç durumunu **dışarıdan bozabilir**; kapsülleme kırılmıştır (mutable state leak). Doğru çözümler: (1) **savunmacı kopya** döndürmek — `return new ArrayList<>(uyeler);` çağırana kopyayı verir, iç liste korunur; (2) **salt-okunur görünüm** döndürmek — `return Collections.unmodifiableList(uyeler);` değiştirme denemesinde istisna atar. Ayrıca constructor da gelen listeyi savunmacı kopyalamalı (`this.uyeler = new ArrayList<>(uyeler);`), yoksa dışarıdaki referansla iç durum yine değiştirilebilir.
+`private final List<String> uyeler` yalnız **referansın** değişmezliğini sağlar, yani listenin **hangi** nesne olduğunu; ama listenin **içeriğini** korumaz. `getUyeler()` bu iç listenin **doğrudan referansını** döndürdüğü için çağıran `takim.getUyeler().add("davetsiz")` diyerek nesnenin iç durumunu **dışarıdan bozabilir**; kapsülleme kırılmıştır (mutable state leak). Doğru çözümler: (1) **savunmacı kopya** döndürmek: `return new ArrayList<>(uyeler);` çağırana kopyayı verir, iç liste korunur; (2) **salt-okunur görünüm** döndürmek: `return Collections.unmodifiableList(uyeler);` değiştirme denemesinde istisna atar. Ayrıca constructor da gelen listeyi savunmacı kopyalamalı (`this.uyeler = new ArrayList<>(uyeler);`), yoksa dışarıdaki referansla iç durum yine değiştirilebilir.
 
 # acc-6 | Orta
 ## Soru
@@ -255,4 +255,4 @@ Durumu okuyan tüm metotları `synchronized` yaparak eşzamanlı erişimi kilitl
 ## Doğru
 D
 ## Açıklama
-Değişmez (immutable) sınıf reçetesi: (A) tüm alanlar **`private final`**; (B) **hiçbir mutasyon metodu (setter) yok**; (C) sınıf **`final`** (veya constructor'lar gizli) ki alt sınıf mutable davranış ekleyip değişmezliği bozamasın; ve ek olarak **mutable alanlar için constructor'da ve getter'larda savunmacı kopya**. Bunların hepsi gereklidir. **Gerekli olmayan** ise (D) metotları `synchronized` yapmaktır: gerçekten değişmez bir nesnenin durumu kurulduktan sonra hiç değişmediği için **doğası gereği thread-safe'tir** — birden çok iş parçacığı (thread) onu güvenle, kilitsiz paylaşabilir. Bu, immutability'nin en büyük pratik faydalarından biridir ve kapsüllemenin en güçlü biçimidir: durum ne dışarıdan ne de eşzamanlılıkla bozulabilir (`String`, `Integer`, `LocalDate` böyle tasarlanmıştır).
+Değişmez (immutable) sınıf reçetesi: (A) tüm alanlar **`private final`**; (B) **hiçbir mutasyon metodu (setter) yok**; (C) sınıf **`final`** (veya constructor'lar gizli) ki alt sınıf mutable davranış ekleyip değişmezliği bozamasın; ve ek olarak **mutable alanlar için constructor'da ve getter'larda savunmacı kopya**. Bunların hepsi gereklidir. **Gerekli olmayan** ise (D) metotları `synchronized` yapmaktır: gerçekten değişmez bir nesnenin durumu kurulduktan sonra hiç değişmediği için **doğası gereği thread-safe'tir**: birden çok iş parçacığı (thread) onu güvenle, kilitsiz paylaşabilir. Bu, immutability'nin en büyük pratik faydalarından biridir ve kapsüllemenin en güçlü biçimidir: durum ne dışarıdan ne de eşzamanlılıkla bozulabilir (`String`, `Integer`, `LocalDate` böyle tasarlanmıştır).

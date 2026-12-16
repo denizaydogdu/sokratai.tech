@@ -22,7 +22,7 @@ Kilit fark şudur: SQL **bildirimsel** (declarative) bir dildir. "Ne istediğini
 - **Birincil anahtar (primary key / PK)**: satırı benzersiz kimlikleyen sütun. Zorunlu olarak `NOT NULL` ve tekrarsızdır, ör. `siparis_id`.
 - **Yabancı anahtar (foreign key / FK)**: başka tablonun PK'sine referans veren sütun; bütünlüğü (referential integrity) zorlar, ör. `siparisler.musteri_id`.
 - **NULL**: "değer yok / bilinmiyor". Sıfır değildir, boş metin de değildir.
-- **Toplama fonksiyonu (aggregate)**: birçok satırı tek değere indiren fonksiyon — `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
+- **Toplama fonksiyonu (aggregate)**: birçok satırı tek değere indiren fonksiyon: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
 
 Basit bir sorgu:
 
@@ -54,10 +54,10 @@ Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`. İkisi
 
 **JOIN** iki tabloyu birleştirir:
 
-- `INNER JOIN` — yalnız iki tarafta da eşleşen satırlar.
-- `LEFT JOIN` — sol tablonun TÜM satırları + sağdan eşleşenler; eşleşme yoksa sağ taraf sütunları `NULL` gelir.
-- `RIGHT JOIN` — simetriği (sağ tablonun tümü).
-- `FULL OUTER JOIN` — iki tarafın tüm satırları; eşleşmeyende karşı taraf `NULL`.
+- `INNER JOIN`: yalnız iki tarafta da eşleşen satırlar.
+- `LEFT JOIN`: sol tablonun TÜM satırları + sağdan eşleşenler; eşleşme yoksa sağ taraf sütunları `NULL` gelir.
+- `RIGHT JOIN`: simetriği (sağ tablonun tümü).
+- `FULL OUTER JOIN`: iki tarafın tüm satırları; eşleşmeyende karşı taraf `NULL`.
 
 100 müşterinin 30'unun hiç siparişi yoksa, `LEFT JOIN` sonucunda 100 müşterinin hepsi görünür ve o 30'unda sipariş sütunları `NULL` olur (hata olmaz). Bir müşterinin birden çok siparişi varsa toplam satır sayısı 100'ü aşabilir; buradaki nokta tüm müşterilerin GÖRÜNMESİdir. `INNER JOIN` olsaydı yalnız 70 müşteri gelirdi. "Hiç siparişi olmayanlar" ise tam olarak `LEFT JOIN ... WHERE s.id IS NULL` (anti-join) ile bulunur.
 
@@ -87,15 +87,15 @@ Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`. İkisi
 </svg>
 ```
 
-**Index (dizin)**, bir sütun için tutulan ayrı, sıralı arama yapısıdır (genelde B-tree). `WHERE`/`JOIN`/`ORDER BY`'ı tüm tabloyu taramaktan (full scan) kurtarır — okumada büyük kazanç. Bedeli vardır: tablo her değiştiğinde (`INSERT`/`UPDATE`/`DELETE`) ilgili tüm index'ler de güncellenir ve her index disk yeri tüketir. Bu yüzden "her sütuna index" yanlıştır. Index metin ve tarih dahil çoğu türde çalışır, bir tabloda birden çok index olabilir ve index tabloyu salt-okunur yapmaz — sınır teknik değil, okuma kazancı ile yazma maliyeti arasındaki dengedir. Index sık filtrelenen/birleştirilen ve **seçiciliği** (selectivity: farklı değer çeşitliliği) yüksek sütunlara konur; iki değerli bir bayrak sütununda genelde işe yaramaz.
+**Index (dizin)**, bir sütun için tutulan ayrı, sıralı arama yapısıdır (genelde B-tree). `WHERE`/`JOIN`/`ORDER BY`'ı tüm tabloyu taramaktan (full scan) kurtarır; okumada büyük kazanç sağlar. Bedeli vardır: tablo her değiştiğinde (`INSERT`/`UPDATE`/`DELETE`) ilgili tüm index'ler de güncellenir ve her index disk yeri tüketir. Bu yüzden "her sütuna index" yanlıştır. Index metin ve tarih dahil çoğu türde çalışır, bir tabloda birden çok index olabilir ve index tabloyu salt-okunur yapmaz. Sınır teknik değil, okuma kazancı ile yazma maliyeti arasındaki dengedir. Index sık filtrelenen/birleştirilen ve **seçiciliği** (selectivity: farklı değer çeşitliliği) yüksek sütunlara konur; iki değerli bir bayrak sütununda genelde işe yaramaz.
 
 **Normalizasyon** veri tekrarını ve güncelleme anomalilerini azaltır:
 
-- **1NF** — değerler atomik, tekrar eden grup yok.
-- **2NF** — 1NF + kısmi bağımlılık yok: bileşik (composite) PK'nin yalnız bir PARÇASINA bağlı alan olmaz.
-- **3NF** — 2NF + geçişli (transitive) bağımlılık yok: anahtar-olmayan bir sütun, başka bir anahtar-olmayan sütuna bağlı olmaz.
+- **1NF**: değerler atomik, tekrar eden grup yok.
+- **2NF**: 1NF + kısmi bağımlılık yok: bileşik (composite) PK'nin yalnız bir PARÇASINA bağlı alan olmaz.
+- **3NF**: 2NF + geçişli (transitive) bağımlılık yok: anahtar-olmayan bir sütun, başka bir anahtar-olmayan sütuna bağlı olmaz.
 
-Örnek: `siparisler(siparis_id PK, musteri_id, musteri_sehri)`. Burada `musteri_sehri`, PK'ye değil anahtar-olmayan `musteri_id`'ye bağlıdır — bu **3NF ihlalidir** (şehir atomik olduğu için 1NF sorunu değildir; PK tek sütun olduğu için 2NF sorunu da değildir). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık doğar. Çözüm: şehri ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamak.
+Örnek: `siparisler(siparis_id PK, musteri_id, musteri_sehri)`. Burada `musteri_sehri`, PK'ye değil anahtar-olmayan `musteri_id`'ye bağlıdır. Bu bir **3NF ihlalidir** (şehir atomik olduğu için 1NF sorunu değildir; PK tek sütun olduğu için 2NF sorunu da değildir). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık doğar. Çözüm: şehri ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamak.
 
 **NULL ve üç değerli mantık.** NULL "bilinmiyor" demektir, bu yüzden SQL'de mantık TRUE/FALSE değil **TRUE/FALSE/UNKNOWN**'dır. `bonus = NULL` karşılaştırması TRUE ya da FALSE değil UNKNOWN üretir (bilinmeyen bir değerin bir şeye eşit olup olmadığı da bilinemez). `WHERE` yalnız koşulu TRUE olan satırları geçirdiği için UNKNOWN satırlar sessizce elenir → sorgu boş döner. Söz dizimi geçerlidir, sütun türüyle de ilgisi yoktur; NULL'lar tabloda gerçekten saklanır. Doğrusu `WHERE bonus IS NULL` / `IS NOT NULL` kullanmaktır. Aynı sebeple `NULL = NULL` de TRUE değildir.
 
@@ -133,7 +133,7 @@ NULL'un ikinci sonucu toplama fonksiyonlarındadır: `COUNT(*)` satırları saya
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"WHERE ile HAVING farkı?"** → WHERE gruplamadan önce tekil satır (aggregate içeremez), HAVING gruplamadan sonra grup.
 - **"LEFT JOIN ne döndürür?"** → Sol tablonun tümü; eşleşmeyende sağ sütunlar NULL. Anti-join için `WHERE sag.id IS NULL`.
@@ -172,7 +172,7 @@ HAVING COUNT(*) > 3;
 ## Doğru
 B
 ## Açıklama
-Mantıksal çalışma sırası `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`'dır. `WHERE` gruplama YAPILMADAN önce her satırı tek tek eler (ve toplama fonksiyonu içeremez) — burada maaşı 5000 altındakiler daha gruplanmadan atılır. `GROUP BY` kalanları bölümlere indirger; `HAVING` ise bu grupları toplama sonucuna göre süzer (`COUNT(*) > 3`) (B). Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`.
+Mantıksal çalışma sırası `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`'dır. `WHERE` gruplama YAPILMADAN önce her satırı tek tek eler (ve toplama fonksiyonu içeremez); burada maaşı 5000 altındakiler daha gruplanmadan atılır. `GROUP BY` kalanları bölümlere indirger; `HAVING` ise bu grupları toplama sonucuna göre süzer (`COUNT(*) > 3`) (B). Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`.
 
 # sql-2 | Temel
 ## Soru
@@ -217,7 +217,7 @@ Bir tabloda en fazla bir index olabildiğinden ikinci index ilkini geçersiz kı
 ## Doğru
 A
 ## Açıklama
-Index ayrı, sıralı bir arama yapısıdır (genelde B-tree) ve `WHERE`/`JOIN`/`ORDER BY`'ı tam taramadan kurtarır — okumada büyük kazanç. Ama bedava değildir: tablo her değiştiğinde (`INSERT`/`UPDATE`/`DELETE`) ilgili tüm index'ler de güncellenmeli ve her index disk yeri tüketir (A). Bu yüzden index sık filtrelenen/birleştirilen, seçiciliği (selectivity) yüksek sütunlara konur; nadir sorgulanan ya da çok az farklı değeri olan (düşük seçicilik) sütunlara index genellikle zarardan başka işe yaramaz.
+Index ayrı, sıralı bir arama yapısıdır (genelde B-tree) ve `WHERE`/`JOIN`/`ORDER BY`'ı tam taramadan kurtarır; okumada büyük kazanç sağlar. Ama bedava değildir: tablo her değiştiğinde (`INSERT`/`UPDATE`/`DELETE`) ilgili tüm index'ler de güncellenmeli ve her index disk yeri tüketir (A). Bu yüzden index sık filtrelenen/birleştirilen, seçiciliği (selectivity) yüksek sütunlara konur; nadir sorgulanan ya da çok az farklı değeri olan (düşük seçicilik) sütunlara index genellikle zarardan başka işe yaramaz.
 
 # sql-4 | Orta
 ## Soru
@@ -261,7 +261,7 @@ Hiçbirini; her sütun doğrudan PK'ye bağlı olduğundan tasarım tamamen norm
 ## Doğru
 C
 ## Açıklama
-3NF, anahtar-olmayan bir sütunun başka bir anahtar-olmayan sütuna bağlı olmamasını (geçişli/transitive bağımlılık yasağı) ister. Burada `musteri_sehri`, PK olan `siparis_id` yerine anahtar-olmayan `musteri_id`'ye bağlıdır — bu 3NF ihlalidir (C). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır (yer israfı) ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık (güncelleme anomalisi) doğar. Çözüm: `musteri_sehri`'ni ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamaktır. 2NF (D) bileşik PK'nin PARÇASINA bağımlılıkla ilgilidir; burada PK tek sütundur.
+3NF, anahtar-olmayan bir sütunun başka bir anahtar-olmayan sütuna bağlı olmamasını (geçişli/transitive bağımlılık yasağı) ister. Burada `musteri_sehri`, PK olan `siparis_id` yerine anahtar-olmayan `musteri_id`'ye bağlıdır. Bu bir 3NF ihlalidir (C). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır (yer israfı) ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık (güncelleme anomalisi) doğar. Çözüm: `musteri_sehri`'ni ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamaktır. 2NF (D) bileşik PK'nin PARÇASINA bağımlılıkla ilgilidir; burada PK tek sütundur.
 
 # sql-6 | İleri
 ## Soru

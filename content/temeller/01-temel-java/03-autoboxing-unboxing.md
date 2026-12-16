@@ -10,12 +10,12 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Şöyle düşün: elinde çıplak bir sayı var, 5. Çoğu yerde onu öylece kullanabilirsin. Ama bazı yerler — örneğin bir liste (`List`) — yalnız **nesne** kabul eder, çıplak değeri almaz. O zaman sayıyı bir "kutuya" koyup öyle vermen gerekir. Java bu kutulama işini senin yerine otomatik yapar; sen fark bile etmezsin. Kolaylık büyük, ama kutuların kendi kimlikleri olduğu için kod sen istemeden davranış değiştirir. Bu ders o görünmez dönüşümü ve doğurduğu üç tuzağı anlatıyor.
+Şöyle düşün: elinde çıplak bir sayı var, 5. Çoğu yerde onu öylece kullanabilirsin. Ama bazı yerler (örneğin bir liste, yani `List`) yalnız **nesne** kabul eder, çıplak değeri almaz. O zaman sayıyı bir "kutuya" koyup öyle vermen gerekir. Java bu kutulama işini senin yerine otomatik yapar; sen fark bile etmezsin. Kolaylık büyük, ama kutuların kendi kimlikleri olduğu için kod sen istemeden davranış değiştirir. Bu ders o görünmez dönüşümü ve doğurduğu üç tuzağı anlatıyor.
 
 ### Temel kavramlar
 
-- **İlkel tip (primitive)**: `int`, `long`, `char`, `boolean`… — doğrudan değeri tutar, nesne değildir, `null` olamaz.
-- **Sarmalayıcı sınıf (wrapper class)**: her ilkelin nesne karşılığı — `int` → `Integer`, `long` → `Long`, `char` → `Character`, `boolean` → `Boolean`, `byte` → `Byte`, `short` → `Short`. Bunlar birer **nesnedir**: heap'te yaşarlar ve `null` olabilirler.
+- **İlkel tip (primitive)**: `int`, `long`, `char`, `boolean`…: doğrudan değeri tutar, nesne değildir, `null` olamaz.
+- **Sarmalayıcı sınıf (wrapper class)**: her ilkelin nesne karşılığı: `int` → `Integer`, `long` → `Long`, `char` → `Character`, `boolean` → `Boolean`, `byte` → `Byte`, `short` → `Short`. Bunlar birer **nesnedir**: heap'te yaşarlar ve `null` olabilirler.
 - **Autoboxing (otomatik kutulama)**: ilkel → sarmalayıcı dönüşümünün derleyici tarafından otomatik eklenmesi. `Integer i = 5;` aslında `Integer i = Integer.valueOf(5);` demektir.
 - **Unboxing (kutudan çıkarma)**: sarmalayıcı → ilkel dönüşümü. `int x = i;` aslında `int x = i.intValue();` demektir.
 - **Referans kimliği**: nesneler için `==` "aynı içerik mi?" diye sormaz, "**aynı nesne mi?**" diye sorar. Tüm mesele burada.
@@ -75,7 +75,7 @@ Aynı kural `Byte`, `Short` ve `Long` için de **-128..127**'dir; `Character` **
 </svg>
 ```
 
-**2) `new Integer(...)` neden farklı?** Önbelleği **hiç kullanmaz**; her çağrıda heap'te taze bir nesne üretir. Bu yüzden `Integer.valueOf(127) == Integer.valueOf(127)` **true**, ama `new Integer(127) == new Integer(127)` **false**'tur. İkisi de `Integer` döndürür — fark tip farkı değil, **nesne kimliği** farkıdır. Tam bu kafa karışıklığı yüzünden `new Integer(...)` Java 9'dan beri **kullanımdan kaldırılmış** (deprecated), Java 16'dan beri de **"kaldırılmak üzere"** (deprecated for removal) işaretlidir; derlenir ama uyarı verir.
+**2) `new Integer(...)` neden farklı?** Önbelleği **hiç kullanmaz**; her çağrıda heap'te taze bir nesne üretir. Bu yüzden `Integer.valueOf(127) == Integer.valueOf(127)` **true**, ama `new Integer(127) == new Integer(127)` **false**'tur. İkisi de `Integer` döndürür; fark tip farkı değil, **nesne kimliği** farkıdır. Tam bu kafa karışıklığı yüzünden `new Integer(...)` Java 9'dan beri **kullanımdan kaldırılmış** (deprecated), Java 16'dan beri de **"kaldırılmak üzere"** (deprecated for removal) işaretlidir; derlenir ama uyarı verir.
 
 **3) Unboxing ve NPE.**
 
@@ -84,7 +84,7 @@ Integer sayi = null;
 int x = sayi;      // NullPointerException
 ```
 
-Derleyici bu satırı `int x = sayi.intValue();` biçimine çevirir; `sayi` **null** olduğu için çağrı **NullPointerException** ile patlar. Sinsi olan şu: kaynak kodda hiç `.intValue()` görünmez, NPE "havadan" gelmiş gibi durur. `int` bir ilkeldir — ne `null` tutabilir ne de sessizce `0` olur. Kod derlenir; sorun tamamen çalışma zamanındadır. Korunma: ilkele açmadan önce null kontrolü yap ya da `Optional`/varsayılan değer kullan.
+Derleyici bu satırı `int x = sayi.intValue();` biçimine çevirir; `sayi` **null** olduğu için çağrı **NullPointerException** ile patlar. Sinsi olan şu: kaynak kodda hiç `.intValue()` görünmez, NPE "havadan" gelmiş gibi durur. `int` bir ilkeldir: ne `null` tutabilir ne de sessizce `0` olur. Kod derlenir; sorun tamamen çalışma zamanındadır. Korunma: ilkele açmadan önce null kontrolü yap ya da `Optional`/varsayılan değer kullan.
 
 **4) Kutulamanın maliyeti.** Her autoboxing bir nesne tahsisatıdır.
 
@@ -95,7 +95,7 @@ for (long i = 0; i < 1_000_000; i++) {
 }
 ```
 
-Bir milyon tur, **bir milyon gereksiz nesne** demektir: CPU ve çöp toplayıcı (GC) baskısı. Çözüm tek kelime: `long toplam = 0L;` — ilkel kullanınca hiç kutulama olmaz. (Yan notlar: `1_000_000` gibi alt çizgili literaller geçerlidir, yalnız okunabilirlik içindir; `long` bu değerde taşmaz, döngü sonsuza girmez.)
+Bir milyon tur, **bir milyon gereksiz nesne** demektir: CPU ve çöp toplayıcı (GC) baskısı. Çözüm tek satır: `long toplam = 0L;`. İlkel kullanınca hiç kutulama olmaz. (Yan notlar: `1_000_000` gibi alt çizgili literaller geçerlidir, yalnız okunabilirlik içindir; `long` bu değerde taşmaz, döngü sonsuza girmez.)
 
 **5) Ternary (koşullu operatör) tuzağı.** Bir dal sarmalayıcı (`Integer`), diğeri ilkel (`int`) ise ifadenin ortak tipi **ilkel `int`'e sabitlenir** (ikili sayısal terfi / binary numeric promotion).
 
@@ -104,16 +104,16 @@ Integer a = null;
 Object o = (true ? a : 0);   // NullPointerException
 ```
 
-Koşul `true` olduğu için `a` dalı seçilir; ama ifadenin tipi `int`'e sabitlendiğinden `a` önce **unbox edilmeye** çalışılır → NPE. Hedef değişkenin `Object` olması kurtarmaz: ifade önce `int`'e açılır, sonra `Object`'e geri kutulanacaktır — patlama daha ilk adımda olur. Bu yüzden `o`'ya ne `0` ne de `null` atanır; kod ise sorunsuz **derlenir**. Korunma: ternary'nin iki dalını da aynı tipte tut (ikisi de sarmalayıcı ya da ikisi de ilkel).
+Koşul `true` olduğu için `a` dalı seçilir; ama ifadenin tipi `int`'e sabitlendiğinden `a` önce **unbox edilmeye** çalışılır → NPE. Hedef değişkenin `Object` olması kurtarmaz: ifade önce `int`'e açılır, sonra `Object`'e geri kutulanacaktır; patlama daha ilk adımda olur. Bu yüzden `o`'ya ne `0` ne de `null` atanır; kod ise sorunsuz **derlenir**. Korunma: ternary'nin iki dalını da aynı tipte tut (ikisi de sarmalayıcı ya da ikisi de ilkel).
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"`Integer i = 42;` derleyici arka planda ne üretir?"** → `Integer.valueOf(42)`. `new Integer(42)` değil (o önbelleği atlar), `Integer.parseInt(42)` hiç değil (o `String` bekler), "hiçbir dönüşüm" de değil.
 - **`true false` klasiği.** 100 önbellekte (aynı nesne), 200 aralık dışı (ayrı nesneler). Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun kanonik örneğidir: sonuç **değere göre** değişir.
-- **Doğru karşılaştırma:** `a.equals(b)` ya da `a.intValue() == b.intValue()` — ikisi de her değerde tutarlı sonuç verir.
-- **Null unboxing NPE.** Kaynakta görünmeyen `intValue()` çağrısını görebilmek kıdem işaretidir.
+- **Doğru karşılaştırma:** `a.equals(b)` ya da `a.intValue() == b.intValue()`; ikisi de her değerde tutarlı sonuç verir.
+- **Null unboxing NPE.** NPE'nin kaynağı, kaynak kodda görünmeyen `intValue()` çağrısıdır. Ayırt edici nokta bu gizli çağrıyı görebilmektir.
 - **Performans.** Sarmalayıcıyı döngüde `+=` ile artırmak her turda unbox + box yapar; performans-kritik sayısal döngülerde ilkel tip kullanılır.
-- **Karışık tipli ternary.** Üretimde gerçekten hata çıkaran, en çok elemede kullanılan ince kural budur.
+- **Karışık tipli ternary.** En sık gözden kaçan ve üretimde gerçekten hata çıkaran ince kural budur.
 
 ### Tek cümlede
 
@@ -137,7 +137,7 @@ Hiçbir dönüşüm; `int` doğrudan `Integer`'a atanır
 ## Doğru
 C
 ## Açıklama
-Autoboxing sırasında derleyici `Integer i = 42;` ifadesini `Integer i = Integer.valueOf(42);` biçimine çevirir. `valueOf` **önbelleği** (cache) kullandığından -128..127 aralığında paylaşılan nesne döner — bu, `new Integer(42)`'den (A) farkın kalbidir; `new` her zaman taze nesne yaratıp önbelleği atlar (bu yüzden Java 9'dan beri kullanımdan kaldırılmış, Java 16'dan beri de kaldırılmak üzere işaretlidir). `parseInt` (B) `String` girdisi bekler, burada uygulanamaz. İlkel doğrudan nesneye atanamaz; boxing zorunludur (D yanlış).
+Autoboxing sırasında derleyici `Integer i = 42;` ifadesini `Integer i = Integer.valueOf(42);` biçimine çevirir. `valueOf` **önbelleği** (cache) kullandığından -128..127 aralığında paylaşılan nesne döner. `new Integer(42)`'den (A) temel fark budur: `new` her zaman taze nesne yaratıp önbelleği atlar (bu yüzden Java 9'dan beri kullanımdan kaldırılmış, Java 16'dan beri de kaldırılmak üzere işaretlidir). `parseInt` (B) `String` girdisi bekler, burada uygulanamaz. İlkel doğrudan nesneye atanamaz; boxing zorunludur (D yanlış).
 
 # box-2 | Temel
 ## Soru
@@ -163,7 +163,7 @@ System.out.println((a == b) + " " + (c == d));
 ## Doğru
 D
 ## Açıklama
-`valueOf` önbelleği **-128..127** aralığını paylaştırır. `a` ve `b` (100) aynı önbellek nesnesini gösterir → `a == b` **true**. `c` ve `d` (200) aralık dışı olduğu için her biri ayrı kutulanır → `c == d` **false**. Sonuç: `true false`. Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun kanonik örneğidir: sonuç **değere** bağlı değişir. Doğrusu `a.equals(b)` veya `a.intValue() == b.intValue()` kullanmaktır — ikisi de her değerde tutarlı sonuç verir.
+`valueOf` önbelleği **-128..127** aralığını paylaştırır. `a` ve `b` (100) aynı önbellek nesnesini gösterir → `a == b` **true**. `c` ve `d` (200) aralık dışı olduğu için her biri ayrı kutulanır → `c == d` **false**. Sonuç: `true false`. Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun kanonik örneğidir: sonuç **değere** bağlı değişir. Doğrusu `a.equals(b)` veya `a.intValue() == b.intValue()` kullanmaktır; ikisi de her değerde tutarlı sonuç verir.
 
 # box-3 | Temel
 ## Soru
@@ -208,7 +208,7 @@ A
 ## Doğru
 A
 ## Açıklama
-`Integer.valueOf(127)` önbellek aralığındaki (-128..127) **paylaşılan nesneyi** döndürür; iki çağrı aynı referansı verdiğinden `==` **true**'dur. `new Integer(127)` ise önbelleği **hiç kullanmaz**, her çağrıda **heap'te taze bir nesne** yaratır; iki ayrı nesne olduğundan `==` **false**'tur. Fark, tip farkı (C) değil — ikisi de `Integer` döndürür — sadece nesne kimliği farkıdır. `new Integer(...)` Java 9'dan beri kullanımdan kaldırılmış (deprecated), Java 16'dan beri de "kaldırılmak üzere" işaretlidir; tam da bu kafa karışıklığını önlemek için `valueOf` önerilir. Ama her iki durumda da doğru karşılaştırma `equals` iledir.
+`Integer.valueOf(127)` önbellek aralığındaki (-128..127) **paylaşılan nesneyi** döndürür; iki çağrı aynı referansı verdiğinden `==` **true**'dur. `new Integer(127)` ise önbelleği **hiç kullanmaz**, her çağrıda **heap'te taze bir nesne** yaratır; iki ayrı nesne olduğundan `==` **false**'tur. Fark tip farkı (C) değildir (ikisi de `Integer` döndürür); yalnız nesne kimliği farkıdır. `new Integer(...)` Java 9'dan beri kullanımdan kaldırılmış (deprecated), Java 16'dan beri de "kaldırılmak üzere" işaretlidir; tam da bu kafa karışıklığını önlemek için `valueOf` önerilir. Ama her iki durumda da doğru karşılaştırma `equals` iledir.
 
 # box-5 | Orta
 ## Soru
@@ -235,7 +235,7 @@ Sorun yok; bu döngü bir milyon toplama işlemi için yazılabilecek en verimli
 ## Doğru
 D
 ## Açıklama
-`toplam` ilkel `long` değil, sarmalayıcı **`Long`** olarak bildirilmiş. `toplam += i` her iterasyonda: (1) `toplam`'ı ilkele **açar** (unbox), (2) toplar, (3) sonucu tekrar `Long`'a **kutular** (box). Bir milyon tur için bu **bir milyon gereksiz nesne tahsisi** demektir — CPU ve çöp toplayıcı (GC) baskısı yaratır. Çözüm: `long toplam = 0L;` (ilkel) kullanmak; hiç kutulama olmaz. Taşma yoktur (C; `long` yeterince geniş), alt çizgili literal geçerlidir (B; `1_000_000` okunabilirlik içindir). Ders: performans-kritik sayısal döngülerde ilkel tip kullan, sarmalayıcıdan kaçın.
+`toplam` ilkel `long` değil, sarmalayıcı **`Long`** olarak bildirilmiş. `toplam += i` her iterasyonda: (1) `toplam`'ı ilkele **açar** (unbox), (2) toplar, (3) sonucu tekrar `Long`'a **kutular** (box). Bir milyon tur için bu **bir milyon gereksiz nesne tahsisi** demektir. Bu da CPU ve çöp toplayıcı (GC) üzerinde baskı yaratır. Çözüm: `long toplam = 0L;` (ilkel) kullanmak; hiç kutulama olmaz. Taşma yoktur (C; `long` yeterince geniş), alt çizgili literal geçerlidir (B; `1_000_000` okunabilirlik içindir). Ders: performans-kritik sayısal döngülerde ilkel tip kullan, sarmalayıcıdan kaçın.
 
 # box-6 | İleri
 ## Soru
@@ -260,4 +260,4 @@ Derleme hatası verir; `Integer` ve `int` dalları aynı ternary'de kullanılama
 ## Doğru
 B
 ## Açıklama
-Bu, ternary (koşullu) operatörün ince bir kuralıdır: bir dal `Integer` (sarmalayıcı), diğeri `int` (ilkel) olduğunda, koşullu ifadenin **ortak tipi ilkel `int`'e** sabitlenir (binary numeric promotion). Bu yüzden seçilen dal `a` (koşul `true`) olsa bile, ifade `a`'yı **unbox** etmeye çalışır: `a.intValue()`. `a` **null** olduğundan **NullPointerException** fırlar — üstelik hedef değişkenin `Object` olması bu kuralı değiştirmez: ifade önce `int`'e açılır, sonra `Object`'e geri kutulanacaktır; ama unboxing daha ilk adımda patlar. Bu yüzden `o`'ya ne `0` (C) ne de `null` (A) atanabilir; kod derlenir (D yanlış). Bu tuzak gerçek üretim hatalarının kaynağıdır: karışık tipli ternary'lerde iki dalı da aynı tipte (ikisi de sarmalayıcı veya ikisi de ilkel) tutmak gerekir.
+Bu, ternary (koşullu) operatörün ince bir kuralıdır: bir dal `Integer` (sarmalayıcı), diğeri `int` (ilkel) olduğunda, koşullu ifadenin **ortak tipi ilkel `int`'e** sabitlenir (binary numeric promotion). Bu yüzden seçilen dal `a` (koşul `true`) olsa bile, ifade `a`'yı **unbox** etmeye çalışır: `a.intValue()`. `a` **null** olduğundan **NullPointerException** fırlar. Üstelik hedef değişkenin `Object` olması bu kuralı değiştirmez: ifade önce `int`'e açılır, sonra `Object`'e geri kutulanacaktır; ama unboxing daha ilk adımda patlar. Bu yüzden `o`'ya ne `0` (C) ne de `null` (A) atanabilir; kod derlenir (D yanlış). Bu tuzak gerçek üretim hatalarının kaynağıdır: karışık tipli ternary'lerde iki dalı da aynı tipte (ikisi de sarmalayıcı veya ikisi de ilkel) tutmak gerekir.

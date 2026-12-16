@@ -10,15 +10,15 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Sınıftaki öğrencileri sıralayacaksın. Boya göre mi, ada göre mi, numaraya göre mi? Bazı şeylerin herkesin kabul ettiği **doğal** bir sırası vardır: sayılar küçükten büyüğe, kelimeler alfabetik. Bazı şeylerin ise yoktur — "kişi" nesnesinin tek doğru sırası yoktur, duruma göre değişir.
+Sınıftaki öğrencileri sıralayacaksın. Boya göre mi, ada göre mi, numaraya göre mi? Bazı şeylerin herkesin kabul ettiği **doğal** bir sırası vardır: sayılar küçükten büyüğe, kelimeler alfabetik. Bazı şeylerin ise yoktur: "kişi" nesnesinin tek doğru sırası yoktur, duruma göre değişir.
 
 Java bu ikisini ayırır. **`Comparable`** nesnenin kendi içine gömülü, tek ve varsayılan sırayı tanımlar. **`Comparator`** ise dışarıdan verilen, istediğin kadar çoğaltabileceğin alternatif ölçüttür. Sıralama algoritmasının tek ihtiyacı vardır: "bu ikisinden hangisi önce gelir?" sorusuna cevap. Bu iki arayüz o cevabı verir.
 
 ### Temel kavramlar
 
-- **`Comparable<T>`**: sınıfın **içine** yazılır, tek metodu **`compareTo(T o)`**'dur ve tipin **doğal sırasını** (natural ordering) tanımlar. `String`, `Integer` gibi tipler bunu uygular. Bir sınıfın yalnız **bir** doğal sırası olabilir — iki kez uygulanamaz.
+- **`Comparable<T>`**: sınıfın **içine** yazılır, tek metodu **`compareTo(T o)`**'dur ve tipin **doğal sırasını** (natural ordering) tanımlar. `String`, `Integer` gibi tipler bunu uygular. Bir sınıfın yalnız **bir** doğal sırası olabilir; iki kez uygulanamaz.
 - **`Comparator<T>`**: nesnenin **dışında** tanımlanır, tek metodu **`compare(a, b)`**'dir. Aynı tip için istediğin kadar farklı `Comparator` yazabilirsin (ada göre, yaşa göre, tersine...). İkisinde de tip kısıtı yoktur; sayı da string de nesne de sıralanır.
-- **Sözleşme (contract)**: dönüş `int`'tir, `boolean` değil — ve yalnız **işareti** anlamlıdır. **Negatif** = `a` önce gelir (`a < b`); **0** = sıra bakımından eşit; **pozitif** = `a` sonra gelir (`a > b`).
+- **Sözleşme (contract)**: dönüş `int`'tir, `boolean` değil; yalnız **işareti** anlamlıdır. **Negatif** = `a` önce gelir (`a < b`); **0** = sıra bakımından eşit; **pozitif** = `a` sonra gelir (`a > b`).
 - **Anti-simetri**: `sgn(a.compareTo(b)) == -sgn(b.compareTo(a))`. **Geçişlilik (transitivity)**: a > b ve b > c ise a > c.
 - **Kararlı sıralama (stable sort)**: karşılaştırıcıya göre **eşit** (compare == 0) elemanların **göreli sırasının** korunması.
 
@@ -37,7 +37,7 @@ Java bu ikisini ayırır. **`Comparable`** nesnenin kendi içine gömülü, tek 
   <text x="475" y="116" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">alternatif · çoklu ölçüt</text>
   <text x="475" y="136" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">comparing / thenComparing</text>
   <text x="475" y="156" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">reversed()</text>
-  <text x="320" y="190" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Dönüş: negatif (a&lt;b) · 0 (eşit) · pozitif (a&gt;b) — anti-simetrik, geçişli.</text>
+  <text x="320" y="190" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Dönüş: negatif (a&lt;b) · 0 (eşit) · pozitif (a&gt;b) (anti-simetrik, geçişli).</text>
 </svg>
 ```
 
@@ -72,16 +72,16 @@ list.sort(Comparator.comparingInt(Kisi::getYas)
                     .thenComparing(Kisi::getAd));
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Taşma (overflow) tuzağı**: `return a - b;` büyük/negatif sayılarda taşabilir ve işareti ters çevirebilir. Doğrusu **`Integer.compare(a, b)`**'dir.
 - **`reversed()` kendinden önceki tüm zinciri ters çevirir.** `comparing(...).thenComparing(...).reversed()` ile yalnız tek bir ölçütü terslemek **aynı şey değildir**. Sadece ikincil ölçütü terslemek istersen: `Comparator.comparing(Kisi::getAd).thenComparing(Comparator.comparing(Kisi::getYas).reversed())`. Var olan bir `Comparator`'ın tersi için en temiz yol `adaGore.reversed()`'dır; `compare` gövdesini elle ters yazmak gereksiz ve hataya açıktır, `Collections.reverse(list)` ise yalnız son listeyi çevirir ve çok ölçütlü niyeti bozabilir.
 - **`equals` ile tutarlılık kuvvetle önerilir**: ideal olarak `compareTo(b) == 0` ⟺ `equals(b)`. Neden kritik: **`TreeSet` ve `TreeMap` eşitliği `equals` ile değil, `compareTo`/`compare`'in `0` dönmesiyle** belirler ve asla `equals`'e geçmez. `compareTo` yalnız `id`'ye bakıyorsa, `id`'si aynı ama `ad`'ı farklı (yani `equals`'e göre **farklı**) iki nesne "aynı" sayılır: `TreeSet` ikincisini **eklemez**, `TreeMap` var olan anahtarı **ezer**. Bu, `Set` sözleşmesiyle çelişiyormuş gibi görünen sessiz bir hatadır; derleyici bu tutarlılığı zorlamaz, dikkat programcıya aittir.
-- **Kararlılık (stability)**: Java'nın **nesne** sıralamaları (`Collections.sort`, `List.sort`, `Arrays.sort(nesne dizisi)` — TimSort) **kararlıdır**: `compare == 0` olan elemanlar girişteki göreli sıralarını korur. Bu, **çok geçişli** sıralamayı öngörülebilir kılar — önce ada, sonra yaşa göre sıralarsan aynı yaştakiler ada göre sıralı kalır — ve `thenComparing` zincirinin de temelidir. Kararlılık; zaman karmaşıklığı, değişmezlik (immutability) veya çökmezlik hakkında **hiçbir şey** söylemez. (İlkel dizilerde `Arrays.sort` quicksort kullanır ve kararlı değildir, ama orada eşit değerler ayırt edilemediği için fark gözlemlenemez.) Yine de sıralamayı iki ayrı `sort` çağrısıyla kurmak, kararlılığa bağımlı ve kırılgan bir hiledir; tek bir `Comparator` zinciri niyeti açıkça yazar.
+- **Kararlılık (stability)**: Java'nın **nesne** sıralamaları (`Collections.sort`, `List.sort`, `Arrays.sort(nesne dizisi)`; algoritma TimSort) **kararlıdır**: `compare == 0` olan elemanlar girişteki göreli sıralarını korur. Bu, **çok geçişli** sıralamayı öngörülebilir kılar (önce ada, sonra yaşa göre sıralarsan aynı yaştakiler ada göre sıralı kalır) ve `thenComparing` zincirinin de temelidir. Kararlılık; zaman karmaşıklığı, değişmezlik (immutability) veya çökmezlik hakkında **hiçbir şey** söylemez. (İlkel dizilerde `Arrays.sort` quicksort kullanır ve kararlı değildir, ama orada eşit değerler ayırt edilemediği için fark gözlemlenemez.) Yine de sıralamayı iki ayrı `sort` çağrısıyla kurmak, kararlılığa bağımlı ve kırılgan bir hiledir; tek bir `Comparator` zinciri niyeti açıkça yazar.
 
 ### Tek cümlede
 
-`Comparable` sınıfın içine gömülü tek doğal sırayı (`compareTo`), `Comparator` ise dışarıdan verilen çoklu alternatif ölçütü (`compare`) tanımlar; ikisi de yalnız **işaretle** konuşur — negatif önce, 0 eşit, pozitif sonra.
+`Comparable` sınıfın içine gömülü tek doğal sırayı (`compareTo`), `Comparator` ise dışarıdan verilen çoklu alternatif ölçütü (`compare`) tanımlar; ikisi de yalnız **işaretle** konuşur: negatif önce, 0 eşit, pozitif sonra.
 
 # cmp-1 | Temel
 ## Soru
@@ -101,7 +101,7 @@ list.sort(Comparator.comparingInt(Kisi::getYas)
 ## Doğru
 A
 ## Açıklama
-**`Comparable<T>`** bir tipin **doğal sırasını** kendi içinde tanımlar — tek metodu `compareTo(T o)`'dur ve sınıfa gömülüdür (ör. `Integer`, `String`). Bir sınıf yalnız **bir** doğal sıraya sahip olabilir. **`Comparator<T>`** ise sıralama ölçütünü nesnenin **dışında** tanımlar — metodu `compare(a, b)`'dir; aynı tip için **istediğin kadar** farklı `Comparator` (ada göre, yaşa göre, tersine...) yazabilirsin. Doğal sıra "tek ve varsayılan", `Comparator` ise "çoklu ve isteğe bağlı" ölçüttür.
+**`Comparable<T>`** bir tipin **doğal sırasını** kendi içinde tanımlar. Tek metodu `compareTo(T o)`'dur ve sınıfa gömülüdür (ör. `Integer`, `String`). Bir sınıf yalnız **bir** doğal sıraya sahip olabilir. **`Comparator<T>`** ise sıralama ölçütünü nesnenin **dışında** tanımlar. Metodu `compare(a, b)`'dir; aynı tip için **istediğin kadar** farklı `Comparator` (ada göre, yaşa göre, tersine...) yazabilirsin. Doğal sıra "tek ve varsayılan", `Comparator` ise "çoklu ve isteğe bağlı" ölçüttür.
 
 # cmp-2 | Temel
 ## Soru
@@ -111,7 +111,7 @@ A
 🤖 `compareTo` boolean değil `int` döner; işaretiyle sıra bildirir.
 ## B
 Negatif → `a`, `b`'den önce; `0` → sıra bakımından eşit; pozitif → `a`, `b`'den sonra gelir
-🤖 Doğru: işaret sırayı belirtir — negatif/sıfır/pozitif = önce/eşit/sonra.
+🤖 Doğru: işaret sırayı belirtir: negatif/sıfır/pozitif = önce/eşit/sonra.
 ## C
 Sözleşme gereği her zaman tam olarak `-1`, `0` veya `1` döndürmek zorundadır
 🤖 Yalnız **işaret** önemlidir; -5 veya +42 de geçerlidir, tam olarak ±1 şart değil.
@@ -127,7 +127,7 @@ B
 ## Soru
 Kişileri önce **yaşa** göre artan, yaş eşitse **ada** göre alfabetik sıralamak istiyorsun. Modern ve en okunaklı yol hangisidir?
 ## A
-İki ayrı `sort` çağrısı yapmak: önce ada göre, sonra yaşa göre — sıralamanın kararlılığına güvenerek
+İki ayrı `sort` çağrısı yapmak: önce ada göre, sonra yaşa göre, sıralamanın kararlılığına güvenerek
 🤖 İşe yarar ama kararlılığa bağlı, kırılgan ve okunaksızdır; tek `Comparator` zinciri niyeti açıkça yazar.
 ## B
 `list.sort((a, b) -> a.getYas() - b.getYas())` ile sadece yaşa göre sıralamak
@@ -141,7 +141,7 @@ Kişileri önce **yaşa** göre artan, yaş eşitse **ada** göre alfabetik sır
 ## Doğru
 C
 ## Açıklama
-Çok ölçütlü sıralamanın modern yolu `Comparator` kombinatörleridir: **`Comparator.comparing(...)`** (veya ilkel için `comparingInt`/`comparingLong`/`comparingDouble`) birincil ölçütü, **`.thenComparing(...)`** birincil ölçüt **eşit** olduğunda başvurulacak ikincil ölçütü tanımlar. `comparingInt(Kisi::getYas).thenComparing(Kisi::getAd)` tam olarak "önce yaş, eşitse ad" der — okunaklı ve doğru. B ikincil ölçütü atlar ve `a - b` taşma riski taşır. A, sıralama **kararlılığına** dayanan kırılgan bir hiledir. D imkânsızdır: bir sınıfın yalnız **tek** doğal sırası olabilir; alternatif ölçütler `Comparator` ile verilir.
+Çok ölçütlü sıralamanın modern yolu `Comparator` kombinatörleridir: **`Comparator.comparing(...)`** (veya ilkel için `comparingInt`/`comparingLong`/`comparingDouble`) birincil ölçütü, **`.thenComparing(...)`** birincil ölçüt **eşit** olduğunda başvurulacak ikincil ölçütü tanımlar. `comparingInt(Kisi::getYas).thenComparing(Kisi::getAd)` tam olarak "önce yaş, eşitse ad" der; okunaklı ve doğrudur. B ikincil ölçütü atlar ve `a - b` taşma riski taşır. A, sıralama **kararlılığına** dayanan kırılgan bir hiledir. D imkânsızdır: bir sınıfın yalnız **tek** doğal sırası olabilir; alternatif ölçütler `Comparator` ile verilir.
 
 # cmp-4 | Orta
 ## Soru
@@ -161,7 +161,7 @@ Listeyi normal sıralayıp sonra `Collections.reverse(list)` çağırmak
 ## Doğru
 D
 ## Açıklama
-`Comparator.reversed()`, üzerinde çağrıldığı karşılaştırıcının verdiği sıranın **tam tersini** üreten yeni bir `Comparator` döndürür — `adaGore.reversed()` en temiz ve niyeti açık yoldur. Zincirle de birlikte çalışır: `Comparator.comparing(Kisi::getYas).reversed()` yaşı azalan yapar; yalnız **ikincil** ölçütü tersleyip birincisini korumak istersen `Comparator.comparing(Kisi::getAd).thenComparing(Comparator.comparing(Kisi::getYas).reversed())` yazılır. Dikkat: `.reversed()` kendinden **önceki tüm zinciri** ters çevirir — bu yüzden `comparing(...).thenComparing(...).reversed()` ile yalnız tek bir ölçütü terslemek aynı şey değildir. `Collections.reverse` (C) yalnız son listeyi çevirir ve çok ölçütlü niyeti bozabilir; Comparator'ı elle yeniden yazmak (B) gereksiz ve hataya açıktır.
+`Comparator.reversed()`, üzerinde çağrıldığı karşılaştırıcının verdiği sıranın **tam tersini** üreten yeni bir `Comparator` döndürür. `adaGore.reversed()` en temiz ve niyeti açık yoldur. Zincirle de birlikte çalışır: `Comparator.comparing(Kisi::getYas).reversed()` yaşı azalan yapar; yalnız **ikincil** ölçütü tersleyip birincisini korumak istersen `Comparator.comparing(Kisi::getAd).thenComparing(Comparator.comparing(Kisi::getYas).reversed())` yazılır. Dikkat: `.reversed()` kendinden **önceki tüm zinciri** ters çevirir; bu yüzden `comparing(...).thenComparing(...).reversed()` ile yalnız tek bir ölçütü terslemek aynı şey değildir. `Collections.reverse` (C) yalnız son listeyi çevirir ve çok ölçütlü niyeti bozabilir; Comparator'ı elle yeniden yazmak (B) gereksiz ve hataya açıktır.
 
 # cmp-5 | Orta
 ## Soru
@@ -201,4 +201,4 @@ Aynı listeyi iki kez sıralamak çökme (crash) olmadan çalışır
 ## Doğru
 A
 ## Açıklama
-Bir sıralama **kararlıysa** (stable), karşılaştırıcıya göre **eşit** kabul edilen (`compare`==0) iki eleman, sıralama sonrasında **girişteki göreli sıralarını korur**. Java nesne sıralamaları (TimSort) kararlıdır. Önemi: **çok geçişli** (multi-pass) sıralamayı mümkün kılar — önce ada göre sıralayıp sonra yaşa göre sıralarsan, aynı yaştaki kişiler **ada göre sıralı** kalır (ikinci sıralama eşitleri bozmaz). Bu, `thenComparing` zincirinin de temelidir. Kararlılık; zaman karmaşıklığı (B), değişmezlik (C) veya çökmezlik (D) hakkında bir şey söylemez — yalnız **eşit elemanların göreli düzeninin korunması** demektir. (Not: `Arrays.sort` ilkel dizilerde quicksort kullanır ve kararlılık ilkellerde zaten gözlemlenemez.)
+Bir sıralama **kararlıysa** (stable), karşılaştırıcıya göre **eşit** kabul edilen (`compare`==0) iki eleman, sıralama sonrasında **girişteki göreli sıralarını korur**. Java nesne sıralamaları (TimSort) kararlıdır. Önemi: **çok geçişli** (multi-pass) sıralamayı mümkün kılar: önce ada göre sıralayıp sonra yaşa göre sıralarsan, aynı yaştaki kişiler **ada göre sıralı** kalır (ikinci sıralama eşitleri bozmaz). Bu, `thenComparing` zincirinin de temelidir. Kararlılık; zaman karmaşıklığı (B), değişmezlik (C) veya çökmezlik (D) hakkında bir şey söylemez; yalnız **eşit elemanların göreli düzeninin korunması** demektir. (Not: `Arrays.sort` ilkel dizilerde quicksort kullanır ve kararlılık ilkellerde zaten gözlemlenemez.)

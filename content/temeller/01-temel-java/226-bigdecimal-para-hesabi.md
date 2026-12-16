@@ -21,14 +21,14 @@ etiketler: 12
 - **Kesinlik (precision)**: Toplam anlamlı hane sayısı. `12345.67` için kesinlik `7`.
 - **Yuvarlama kipi (RoundingMode)**: Atılan hanenin sonucu nasıl etkileyeceğinin kuralı. En çok kullanılan ikisi `HALF_UP` ve `HALF_EVEN`'dır.
 - **Bankacı yuvarlaması (banker's rounding)**: `HALF_EVEN`. Tam yarımda her seferinde yukarı değil, **en yakın çift haneye** yuvarlar.
-- **Düz gösterim (plain string)**: `toPlainString()` — sayıyı üstel/bilimsel gösterime kaçmadan olduğu gibi yazar.
+- **Düz gösterim (plain string)**: `toPlainString()`: sayıyı üstel/bilimsel gösterime kaçmadan olduğu gibi yazar.
 - **Para nesnesi (Money)**: Tutar ile para birimini (currency) birlikte taşıyan tip; "1000" tek başına bir para değildir, "1000 TRY" paradır.
 
 `0.1 + 0.2` işleminin `double` ile `0.30000000000000004` verdiğini ilkel tipler konusundan biliyorsun. Buradaki asıl mesele o tek işlem değil, **sapmanın birikmesidir**: gün sonunda milyonlarca faiz/tahakkuk satırı toplanınca minik sapmalar üst üste gelir ve mutabakat farkı gözle görülür hale gelir.
 
 ```svg
 <svg viewBox="0 0 660 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parada double kullanmak sapma biriktirir, BigDecimal ondalık tabanda tam tutar">
-  <text x="330" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Parada double YASAK — BigDecimal ZORUNLU</text>
+  <text x="330" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Parada double YASAK, BigDecimal ZORUNLU</text>
   <rect x="22" y="42" width="300" height="152" rx="10" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
   <text x="172" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#B23B3B" font-family="system-ui">double faiz = 0.1;</text>
   <text x="172" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">0.1 + 0.2 → 0.30000000000000004</text>
@@ -49,17 +49,17 @@ etiketler: 12
 
 ### Nasıl çalışır?
 
-**1) BigDecimal değişmezdir — dönüş değerini atamazsan hiçbir şey olmaz.** Bu, mülakatın en sevilen tuzağıdır. `bakiye.add(new BigDecimal("50.00"));` satırı derlenir, çalışır, uyarı vermez ve **bakiyeyi değiştirmez**; toplam yeni bir nesnede döner ve o nesne kaybolur. Doğrusu `bakiye = bakiye.add(...)` ya da sonucu yeni bir değişkene atamaktır. Aynı kural `setScale`, `multiply`, `negate` için de geçerlidir. `String` gibi düşün: `String` de değişmezdir ve `metin.trim();` tek başına hiçbir işe yaramaz.
+**1) BigDecimal değişmezdir: dönüş değerini atamazsan hiçbir şey olmaz.** Bu, en sık düşülen tuzaktır. `bakiye.add(new BigDecimal("50.00"));` satırı derlenir, çalışır, uyarı vermez ve **bakiyeyi değiştirmez**; toplam yeni bir nesnede döner ve o nesne kaybolur. Doğrusu `bakiye = bakiye.add(...)` ya da sonucu yeni bir değişkene atamaktır. Aynı kural `setScale`, `multiply`, `negate` için de geçerlidir. `String` gibi düşün: `String` de değişmezdir ve `metin.trim();` tek başına hiçbir işe yaramaz.
 
 **2) Hangi yapıcı (constructor)?** Üç yol vardır ve üçü aynı şeyi yapmaz:
 
-- `new BigDecimal(0.1)` — `double` yapıcısı. `double`'ın **bozuk** ikili değerini olduğu gibi alır ve `0.1000000000000000055511151231257827021181583404541015625` gibi devasa bir sayı üretir. Parada kullanma.
-- `BigDecimal.valueOf(0.1)` — `double`'ı önce metne çevirip (`Double.toString`) oradan kurar; sonuç `0.1`, ölçek `1`. Elinde zaten bir `double` varsa doğru seçim budur; ama o `double` bir hesaplamadan geldiyse **kaybı zaten yapmıştır**, bu yöntem kaybı geri getirmez.
-- `new BigDecimal("0.1")` — metinden okur, `double`'a hiç uğramaz. Kod içindeki sabitler, yapılandırma dosyasından gelen oranlar ve metin olarak okunan tutarlar için **doğru** yol budur.
+- `new BigDecimal(0.1)`: `double` yapıcısı. `double`'ın **bozuk** ikili değerini olduğu gibi alır ve `0.1000000000000000055511151231257827021181583404541015625` gibi devasa bir sayı üretir. Parada kullanma.
+- `BigDecimal.valueOf(0.1)`: `double`'ı önce metne çevirip (`Double.toString`) oradan kurar; sonuç `0.1`, ölçek `1`. Elinde zaten bir `double` varsa doğru seçim budur; ama o `double` bir hesaplamadan geldiyse **kaybı zaten yapmıştır**, bu yöntem kaybı geri getirmez.
+- `new BigDecimal("0.1")`: metinden okur, `double`'a hiç uğramaz. Kod içindeki sabitler, yapılandırma dosyasından gelen oranlar ve metin olarak okunan tutarlar için **doğru** yol budur.
 
 ```svg
 <svg viewBox="0 0 660 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BigDecimal yapıcı farkları ile ölçek ve kesinlik tanımı">
-  <text x="330" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı "0.1" — üç yapıcı, üç farklı değer</text>
+  <text x="330" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı "0.1": üç yapıcı, üç farklı değer</text>
   <rect x="20" y="40" width="200" height="124" rx="9" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.4"/>
   <text x="120" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">new BigDecimal(0.1)</text>
   <text x="120" y="84" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">double'ı olduğu gibi alır</text>
@@ -124,7 +124,7 @@ etiketler: 12
 
 **6) Yazdırma tuzağı: `stripTrailingZeros` ve bilimsel gösterim.** `new BigDecimal("600.00").stripTrailingZeros()` sondaki sıfırları atarken ölçeği negatife düşürür ve `toString()` çıktısı `6E+2` olur. Ekranda ya da mutabakat dosyasında "6E+2 TL" görmek istemiyorsan **`toPlainString()`** kullan. Kural: `toString()` gösterim için güvenli değildir, `toPlainString()` güvenlidir.
 
-**7) Veritabanı eşlemesi.** Oracle'da `NUMBER(19,2)`, standart SQL'de `DECIMAL(19,2)` — `p` toplam hane, `s` ondalık hanedir. JPA tarafında `@Column(precision = 19, scale = 2)` yazılır; ama bu bilgi **yalnız şema üretiminde (DDL)** kullanılır. Şemayı veritabanı yöneticisinin betikleri kuruyorsa bu anotasyon çalışma anında hiçbir şey doğrulamaz. Kolonun ölçeğinden daha çok ondalık haneye sahip bir değer yazılırsa veritabanı **sessizce yuvarlar** — uygulama istisna görmez, fark ancak mutabakatta ortaya çıkar. Bu yüzden ölçeği veritabanına bırakmayıp uygulamada `setScale` ile açıkça sabitlemek gerekir. Kolonu `FLOAT`/`BINARY_DOUBLE` yapmak ise `double` hatasının veritabanı sürümüdür.
+**7) Veritabanı eşlemesi.** Oracle'da `NUMBER(19,2)`, standart SQL'de `DECIMAL(19,2)`; `p` toplam hane, `s` ondalık hanedir. JPA tarafında `@Column(precision = 19, scale = 2)` yazılır; ama bu bilgi **yalnız şema üretiminde (DDL)** kullanılır. Şemayı veritabanı yöneticisinin betikleri kuruyorsa bu anotasyon çalışma anında hiçbir şey doğrulamaz. Kolonun ölçeğinden daha çok ondalık haneye sahip bir değer yazılırsa veritabanı **sessizce yuvarlar**. Uygulama istisna görmez, fark ancak mutabakatta ortaya çıkar. Bu yüzden ölçeği veritabanına bırakmayıp uygulamada `setScale` ile açıkça sabitlemek gerekir. Kolonu `FLOAT`/`BINARY_DOUBLE` yapmak ise `double` hatasının veritabanı sürümüdür.
 
 **8) JSON'da para taşımak.** Tutarı JSON'da **sayı** olarak gönderirsen, tarayıcı tarafındaki JavaScript onu 64 bit ikili kayan noktaya çevirir; JavaScript'in tek sayı tipi budur. Büyük tutarlarda böylece hassasiyet kaybolur ve sunucuda doğru olan değer ekranda kayar. Güvenli yol tutarı **dizge (string)** olarak taşımaktır: `"tutar": "1250.75"`. Sunucu tarafında Jackson'ın `WRITE_BIGDECIMAL_AS_PLAIN` ayarı da açılır; böylece değerler JSON'a `1.25075E+3` gibi bilimsel gösterimle değil düz yazılır.
 
@@ -134,17 +134,17 @@ etiketler: 12
 
 **11) Para birimi tutardan ayrılmaz.** `BigDecimal` tek başına "1000" der, "1000 TRY" demez. Tutarı ve para birimini birlikte taşıyan bir **Money** tipi kurmak (içinde `BigDecimal` + `Currency`), farklı para birimlerini toplamaya çalışan kodu daha derleme/çalışma anında durdurur. Bunu yapmazsan, dolar hesabıyla lira hesabını toplayan bir satır kimseye çarpmadan üretime çıkar.
 
-### Mülakatta ne sorulur / tuzaklar
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Neden `double` değil?"** → İkili kayan nokta ondalık kesirleri tam tutamaz, sapma **birikir**, mutabakat tutmaz. "Yuvarlarım olur biter" demek elenme sebebidir; sapma yuvarlamadan önce zaten oluşmuştur.
-- **"`bakiye.add(x);` satırından sonra bakiye kaç?"** → **Değişmemiştir.** `BigDecimal` değişmezdir; dönüş değerini atamadın.
-- **"`new BigDecimal(0.1)` ile `new BigDecimal("0.1")` farkı?"** → İlki `double`'ın bozuk değerini kopyalar, ikincisi tam `0.1`'dir. Sabitler için **her zaman** metin yapıcısı.
-- **"`equals` mi `compareTo` mu?"** → Tutar eşitliği için **`compareTo`**. `equals` ölçeği de karşılaştırdığı için `2.0` ile `2.00`'ı farklı sayar; `HashSet`/`HashMap` anahtarı olarak `BigDecimal` kullanmak bu yüzden hatadır.
-- **"`divide` neden istisna fırlattı?"** → Sonsuz ondalık açılım. Ölçek + `RoundingMode` vermek zorundasın; 34 hanelik kesinlik ancak açıkça bir `MathContext` verirsen devreye girer.
-- **"HALF_UP mu HALF_EVEN mi?"** → Tekil gösterimde `HALF_UP` beklenen davranıştır; büyük hacimli toplamlarda `HALF_EVEN` sistematik yukarı sapmayı azaltır. Ama sapmayı azaltmak, "toplam her zaman anaparayı tutar" demek değildir.
-- **"Taksitler toplamı anaparayı tutmuyor, ne yaparsın?"** → Kuruş farkını hesaplayıp son taksite yazarım; bunu yuvarlama kipiyle çözmeye çalışmam.
-- **"API'de tutarı nasıl dönersin?"** → Dizge olarak; JSON sayısı tarayıcıda 64 bit kayan noktaya çevrilir ve hassasiyet kaybolabilir.
-- **"Kuruşu `long` tutmak yeterli değil mi?"** → Toplama/çıkarma için evet, faiz/taksit gibi bölmeli hesaplarda yuvarlama sorunu geri gelir; ayrıca her para biriminin 2 ondalık hanesi yoktur.
+- **Neden `double` değil?** İkili kayan nokta ondalık kesirleri tam tutamaz, sapma **birikir**, mutabakat tutmaz. "Sonunda yuvarlarım, olur biter" düşüncesi yanlıştır; sapma yuvarlamadan önce zaten oluşmuştur.
+- **`bakiye.add(x);` satırından sonra bakiye ne olur?** **Değişmez.** `BigDecimal` değişmezdir; dönüş değeri atanmadıkça sonuç kaybolur.
+- **`new BigDecimal(0.1)` ile `new BigDecimal("0.1")` aynı değildir.** İlki `double`'ın bozuk değerini kopyalar, ikincisi tam `0.1`'dir. Sabitler için **her zaman** metin yapıcısı kullanılır.
+- **`equals` mi `compareTo` mu?** Tutar eşitliği için **`compareTo`**. `equals` ölçeği de karşılaştırdığı için `2.0` ile `2.00`'ı farklı sayar; `HashSet`/`HashMap` anahtarı olarak `BigDecimal` kullanmak bu yüzden hatadır.
+- **`divide` neden istisna fırlatır?** Sebep sonsuz ondalık açılımdır. Ölçek + `RoundingMode` vermek zorundasın; 34 hanelik kesinlik ancak açıkça bir `MathContext` verirsen devreye girer.
+- **HALF_UP mu HALF_EVEN mi?** Tekil gösterimde `HALF_UP` beklenen davranıştır; büyük hacimli toplamlarda `HALF_EVEN` sistematik yukarı sapmayı azaltır. Ama sapmayı azaltmak, "toplam her zaman anaparayı tutar" demek değildir.
+- **Taksitler toplamı anaparayı tutmuyorsa** kuruş farkı hesaplanıp son taksite yazılır; bu sorun yuvarlama kipiyle çözülmez.
+- **API'de tutar dizge olarak döner**, çünkü JSON sayısı tarayıcıda 64 bit kayan noktaya çevrilir ve hassasiyet kaybolabilir.
+- **Kuruşu `long` tutmak yeter mi?** Toplama/çıkarma için evet; faiz/taksit gibi bölmeli hesaplarda yuvarlama sorunu geri gelir; ayrıca her para biriminin 2 ondalık hanesi yoktur.
 
 ### Tek cümlede
 
@@ -228,7 +228,7 @@ Her ikisi de eşit değil sonucu verir; `compareTo` da ölçeği hesaba kattığ
 ## Doğru
 B
 ## Açıklama
-`BigDecimal.equals` yalnız sayısal değeri değil **ölçeği (scale) de** karşılaştırır; bu yüzden `2.0` (ölçek 1) ile `2.00` (ölçek 2) `equals` açısından **eşit değildir**. `compareTo` ise ölçeği yok sayıp yalnız sayısal değere baktığı için `0` (eşit) döndürür. `hashCode` da `equals` ile tutarlıdır, yani iki nesnenin özet değerleri farklıdır — bu nedenle `BigDecimal`'i `HashSet` üyesi veya `HashMap` anahtarı yapmak, aynı tutarı iki ayrı kayıt sanmaya yol açar. En sık görülen biçimi sıfır kontrolüdür: `tutar.equals(BigDecimal.ZERO)` ifadesi `0.00` için `false` verir, doğrusu `tutar.compareTo(BigDecimal.ZERO) == 0`'dır. A ve C `equals`'ı sayısal karşılaştırma sanır, D ise `compareTo`'ya ölçek duyarlılığı yükler; üçü de yanlıştır.
+`BigDecimal.equals` yalnız sayısal değeri değil **ölçeği (scale) de** karşılaştırır; bu yüzden `2.0` (ölçek 1) ile `2.00` (ölçek 2) `equals` açısından **eşit değildir**. `compareTo` ise ölçeği yok sayıp yalnız sayısal değere baktığı için `0` (eşit) döndürür. `hashCode` da `equals` ile tutarlıdır, yani iki nesnenin özet değerleri farklıdır. Bu nedenle `BigDecimal`'i `HashSet` üyesi veya `HashMap` anahtarı yapmak, aynı tutarı iki ayrı kayıt sanmaya yol açar. En sık görülen biçimi sıfır kontrolüdür: `tutar.equals(BigDecimal.ZERO)` ifadesi `0.00` için `false` verir, doğrusu `tutar.compareTo(BigDecimal.ZERO) == 0`'dır. A ve C `equals`'ı sayısal karşılaştırma sanır, D ise `compareTo`'ya ölçek duyarlılığı yükler; üçü de yanlıştır.
 
 # para-5 | İleri
 ## Soru
@@ -254,7 +254,7 @@ Bölme tam çıkmadığında oluşan kuruş farkı bir **yuvarlama kipi seçimiy
 ## Soru
 REST servisin kredi tutarını JSON'da sayı olarak dönüyor. Sunucuda `BigDecimal` ile doğru hesaplanan büyük tutarlar tarayıcıdaki ekranda kuruş sapmasıyla görünüyor. Sebep ve doğru çözüm nedir?
 ## A
-JavaScript'in tek sayı tipi 64 bit ikili kayan noktadır; büyük tutarlarda hassasiyet kaybolur — tutar dizge (string) taşınmalı, sunucuda düz gösterim açılmalıdır
+JavaScript'in tek sayı tipi 64 bit ikili kayan noktadır; büyük tutarlarda hassasiyet kaybolur; bu yüzden tutar dizge (string) taşınmalı, sunucuda düz gösterim açılmalıdır
 🤖 Doğru: kayıp tarayıcıda sayının çözümlenmesinde olur, çözüm tutarı dizge olarak taşımaktır.
 ## B
 JSON standardı ondalık sayıyı desteklemez; tutarlar tam sayı gönderilmek zorundadır ve ondalık kısım ayrı bir alanda taşınır

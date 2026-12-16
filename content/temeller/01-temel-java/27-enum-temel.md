@@ -10,13 +10,13 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir asansör paneli düşün: bina kaç katlıysa o kadar düğme vardır, ne bir eksik ne bir fazla. "17. kat" diye bir düğme yoktur, çünkü bina 5 katlıdır — kimse yanlışlıkla oraya basamaz. Enum (enumeration / numaralandırma) programda tam olarak bunu yapar: bir değerin alabileceği bütün seçenekleri önceden, sınırlı bir liste olarak tanımlar. Alternatifi olan "katı sayı olarak tut" yaklaşımında 999 da yazılabilir ve bunu kimse durdurmaz; hata ancak asansör tavana çarpınca, yani program çalışırken anlaşılır.
+Bir asansör paneli düşün: bina kaç katlıysa o kadar düğme vardır, ne bir eksik ne bir fazla. "17. kat" diye bir düğme yoktur, çünkü bina 5 katlıdır; kimse yanlışlıkla oraya basamaz. Enum (enumeration / numaralandırma) programda tam olarak bunu yapar: bir değerin alabileceği bütün seçenekleri önceden, sınırlı bir liste olarak tanımlar. Alternatifi olan "katı sayı olarak tut" yaklaşımında 999 da yazılabilir ve bunu kimse durdurmaz; hata ancak asansör tavana çarpınca, yani program çalışırken anlaşılır.
 
 ### Temel kavramlar
 
 - **Sabit (constant)**: program boyunca değişmeyen değer.
 - **Tip güvenliği (type safety)**: derleyicinin, bir yere yalnız uygun türde değer konmasını zorlaması.
-- **Enum**: sınırlı sabit kümesini kendi türü olarak tanımlayan yapı — `enum Yon { KUZEY, GUNEY, DOGU, BATI }`. Buradaki `Yon` artık `int` ya da `String` gibi gerçek bir türdür.
+- **Enum**: sınırlı sabit kümesini kendi türü olarak tanımlayan yapı: `enum Yon { KUZEY, GUNEY, DOGU, BATI }`. Buradaki `Yon` artık `int` ya da `String` gibi gerçek bir türdür.
 - **Örnek (instance)**: bir sınıftan üretilmiş nesne. Enum'da her sabit, o enum sınıfının TEK bir örneğidir.
 - **Constructor (yapıcı)**: nesne kurulurken çalışan özel metot.
 - **Singleton**: bir sınıftan programda yalnız tek bir örnek bulunması deseni.
@@ -26,7 +26,7 @@ Eski yol ile enum yan yana:
 ```java
 public static final int KUZEY = 0;      // eski yol: int sabiti
 void ayarla(int yon) { ... }
-ayarla(999);                            // DERLENİR — hata çalışma zamanına kalır
+ayarla(999);                            // DERLENİR: hata çalışma zamanına kalır
 
 enum Yon { KUZEY, GUNEY, DOGU, BATI }   // enum yolu
 void ayarla(Yon yon) { ... }
@@ -68,17 +68,17 @@ enum Gezegen {
 }
 ```
 
-`DUNYA(5.97e24)` satırı, `DUNYA` örneğini bu constructor ile kurar. `kutle` alanı `static` DEĞİLDİR; her sabit kendi değerini taşır. Enum constructor'ı asla `public` olamaz ve dışarıdan `new Gezegen(...)` yazmak derleme hatasıdır — örnekleri yalnız JVM, enum sınıfı yüklenirken bir kez yaratır.
+`DUNYA(5.97e24)` satırı, `DUNYA` örneğini bu constructor ile kurar. `kutle` alanı `static` DEĞİLDİR; her sabit kendi değerini taşır. Enum constructor'ı asla `public` olamaz ve dışarıdan `new Gezegen(...)` yazmak derleme hatasıdır. Örnekleri yalnız JVM, enum sınıfı yüklenirken bir kez yaratır.
 
 Derleyicinin bedava verdiği metotlar:
 
-- `values()` — tüm sabitleri **tanım sırasıyla** dizi olarak döndürür.
-- `valueOf("KUZEY")` — isimden sabite çevirir. TAM eşleşme arar ve büyük/küçük harfe duyarlıdır ("kuzey" de patlar). Bulamazsa `null` DÖNDÜRMEZ, `IllegalArgumentException` fırlatır — "en yakın sabit" diye bir davranış yoktur. Güvenli arama için ya try/catch ya da önceden hazırlanmış bir `Map<String, Yon>` kullanılır.
-- `name()` — sabitin ismi. `ordinal()` — tanım sırasındaki indeks (0'dan başlar).
+- `values()`: tüm sabitleri **tanım sırasıyla** dizi olarak döndürür.
+- `valueOf("KUZEY")`: isimden sabite çevirir. TAM eşleşme arar ve büyük/küçük harfe duyarlıdır ("kuzey" de patlar). Bulamazsa `null` DÖNDÜRMEZ, `IllegalArgumentException` fırlatır; "en yakın sabit" diye bir davranış yoktur. Güvenli arama için ya try/catch ya da önceden hazırlanmış bir `Map<String, Yon>` kullanılır.
+- `name()`: sabitin ismi. `ordinal()`: tanım sırasındaki indeks (0'dan başlar).
 
-**`ordinal()` tuzağı**: bu değer aynı kod için sabittir ve asla -1 dönmez; sorun kodun DEĞİŞMESİdir. Sabitleri yeniden sıralar ya da araya yeni bir sabit eklersen sonraki tüm indeksler kayar. Veritabanına `2` yazdıysan o `2` artık başka bir sabittir — veri sessizce bozulur (`ordinal` hâlâ dilde vardır, kaldırılmadı; yalnız kalıcılık için uygun değildir). Kalıcılık için `name()` ya da elle tanımlanmış, değişmez bir `kod` alanı saklanır. `ordinal()` yalnız geçici, bellek-içi kullanımlarda güvenlidir.
+**`ordinal()` tuzağı**: bu değer aynı kod için sabittir ve asla -1 dönmez; sorun kodun DEĞİŞMESİdir. Sabitleri yeniden sıralar ya da araya yeni bir sabit eklersen sonraki tüm indeksler kayar. Veritabanına `2` yazdıysan o `2` artık başka bir sabittir ve veri sessizce bozulur (`ordinal` hâlâ dilde vardır, kaldırılmadı; yalnız kalıcılık için uygun değildir). Kalıcılık için `name()` ya da elle tanımlanmış, değişmez bir `kod` alanı saklanır. `ordinal()` yalnız geçici, bellek-içi kullanımlarda güvenlidir.
 
-**EnumMap / EnumSet**: anahtar ya da eleman bir enum ise bunları kullan. `EnumMap` her sabitin `ordinal()` değerini doğrudan dizi indeksi olarak kullanır; değerleri düz bir dizide tutar. Hash hesabı, kova (bucket) ve çarpışma (collision) yönetimi yoktur — `HashMap`'ten hem belirgin hızlı hem az bellekli çalışır ve enum tanım sırasını korur. `EnumSet` aynı mantıkla bir bit vektörü tutar. İki uyarı: `EnumMap` null ANAHTAR kabul etmez (`HashMap` eder), ve ikisi de thread-safe değildir — avantaj verimliliktir, eşzamanlılık değil.
+**EnumMap / EnumSet**: anahtar ya da eleman bir enum ise bunları kullan. `EnumMap` her sabitin `ordinal()` değerini doğrudan dizi indeksi olarak kullanır; değerleri düz bir dizide tutar. Hash hesabı, kova (bucket) ve çarpışma (collision) yönetimi yoktur. Bu yüzden `HashMap`'ten hem belirgin hızlı hem az bellekli çalışır ve enum tanım sırasını korur. `EnumSet` aynı mantıkla bir bit vektörü tutar. İki uyarı: `EnumMap` null ANAHTAR kabul etmez (`HashMap` eder), ve ikisi de thread-safe değildir: avantaj verimliliktir, eşzamanlılık değil.
 
 **Sabite-özgü metot gövdeleri** (constant-specific method bodies): her sabit kendi davranışını taşıyabilir; enum içinde `abstract` metot tanımlamak geçerlidir.
 
@@ -114,9 +114,9 @@ Bu, dallanmayı (`switch`) veri yapısının kendisine gömen **strateji** (stra
 </svg>
 ```
 
-**En güvenli singleton**: JVM her sabiti sınıf yüklenirken bir kez yaratır, `new` derleme hatasıdır, enum serileştirmesi (serialization) `name()` üzerinden çalıştığı için deserialize sırasında YENİ örnek üretilmez ve reflection açığı kapalıdır. Elle yazılan klasik singleton'ın bu iki açığı enum'da yoktur — Josh Bloch'un "tek elemanlı enum en iyi singleton" önerisinin dayanağı budur.
+**En güvenli singleton**: JVM her sabiti sınıf yüklenirken bir kez yaratır, `new` derleme hatasıdır, enum serileştirmesi (serialization) `name()` üzerinden çalıştığı için deserialize sırasında YENİ örnek üretilmez ve reflection açığı kapalıdır. Elle yazılan klasik singleton'ın bu iki açığı enum'da yoktur. Josh Bloch'un "tek elemanlı enum en iyi singleton" önerisinin dayanağı budur.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **"int sabiti yerine enum neden?"** → Derleme zamanı tip güvenliği; bellek/hız motivasyon değildir.
 - **"`valueOf` bulamazsa ne olur?"** → `IllegalArgumentException` (null değil); harf duyarlıdır; derleme hatası değildir çünkü derleyici string'in içeriğini bilmez.
@@ -147,7 +147,7 @@ Tip güvenliği: geçersiz/ilgisiz bir değer derleme-zamanında engellenir, met
 ## Doğru
 D
 ## Açıklama
-`void ayarla(int yon)` imzasında her `int` geçerlidir — `ayarla(999)` derlenir, hata runtime'a kalır. `void ayarla(Yon yon)` ise yalnız `Yon` sabitlerini kabul eder; geçersiz değer DERLEMEDE reddedilir (D). Ayrıca enum'lar anlamlı `toString`, tam `switch` desteği ve namespace sağlar. Bellek (A) ve hız (C) motivasyon değildir; kalıcılık (B) enum'a özgü bir avantaj değildir.
+`void ayarla(int yon)` imzasında her `int` geçerlidir: `ayarla(999)` derlenir, hata runtime'a kalır. `void ayarla(Yon yon)` ise yalnız `Yon` sabitlerini kabul eder; geçersiz değer DERLEMEDE reddedilir (D). Ayrıca enum'lar anlamlı `toString`, tam `switch` desteği ve namespace sağlar. Bellek (A) ve hız (C) motivasyon değildir; kalıcılık (B) enum'a özgü bir avantaj değildir.
 
 # enum-2 | Temel
 ## Soru
@@ -172,7 +172,7 @@ En yakın sabiti (`MAVI`) döndürür
 ## Doğru
 A
 ## Açıklama
-`valueOf(String)` verilen isimle TAM eşleşen sabiti döndürür; eşleşme yoksa `IllegalArgumentException` fırlatır (null değil) (A). İsim büyük/küçük harf duyarlıdır — "kirmizi" de patlar. `values()` ise tüm sabitleri tanım sırasıyla bir dizi olarak verir. Güvenli arama gerekiyorsa `valueOf`'u try/catch ile sarmalar ya da önceden bir `Map<String, Renk>` hazırlarsın.
+`valueOf(String)` verilen isimle TAM eşleşen sabiti döndürür; eşleşme yoksa `IllegalArgumentException` fırlatır (null değil) (A). İsim büyük/küçük harf duyarlıdır; "kirmizi" de patlar. `values()` ise tüm sabitleri tanım sırasıyla bir dizi olarak verir. Güvenli arama gerekiyorsa `valueOf`'u try/catch ile sarmalar ya da önceden bir `Map<String, Renk>` hazırlarsın.
 
 # enum-3 | Orta
 ## Soru
@@ -192,7 +192,7 @@ Sabitlerin sırası değişir ya da araya sabit eklenirse eski ordinal değerler
 ## Doğru
 C
 ## Açıklama
-`ordinal()` sabitin tanım sırasındaki indeksidir (0'dan başlar) ve kod içinde sabittir. AMA sabitleri yeniden sıralar ya da araya bir sabit eklersen tüm sonraki ordinal'ler kayar — veritabanındaki eski `2` artık başka bir sabittir, veri sessizce bozulur (C). Bu yüzden kalıcılık için `name()` (string) veya açık, değişmez bir `kod` alanı saklanır. `ordinal()` yalnız EnumMap/EnumSet gibi geçici, bellek-içi kullanımlar için güvenlidir.
+`ordinal()` sabitin tanım sırasındaki indeksidir (0'dan başlar) ve kod içinde sabittir. AMA sabitleri yeniden sıralar ya da araya bir sabit eklersen tüm sonraki ordinal'ler kayar. Veritabanındaki eski `2` artık başka bir sabittir, veri sessizce bozulur (C). Bu yüzden kalıcılık için `name()` (string) veya açık, değişmez bir `kod` alanı saklanır. `ordinal()` yalnız EnumMap/EnumSet gibi geçici, bellek-içi kullanımlar için güvenlidir.
 
 # enum-4 | Orta
 ## Soru
@@ -221,7 +221,7 @@ Enum alan ve metot içeremez; yalnız sabit listesi tutabilen özel bir tiptir
 ## Doğru
 B
 ## Açıklama
-Enum tam bir sınıftır: örnek alanları, metotları ve constructor'ı olabilir. `DUNYA(5.97e24)` yazımı, `DUNYA` örneğini bu constructor ile oluşturur; her sabit KENDİ `kutle` değerini taşır (B). Constructor asla `public` olamaz ve dışarıdan `new Gezegen(...)` yasaktır (A yanlış) — örnekleri yalnız JVM, enum yüklenirken yaratır. Alan `static` olmadığından her sabitte ayrıdır (C yanlış).
+Enum tam bir sınıftır: örnek alanları, metotları ve constructor'ı olabilir. `DUNYA(5.97e24)` yazımı, `DUNYA` örneğini bu constructor ile oluşturur; her sabit KENDİ `kutle` değerini taşır (B). Constructor asla `public` olamaz ve dışarıdan `new Gezegen(...)` yasaktır (A yanlış). Örnekleri yalnız JVM, enum yüklenirken yaratır. Alan `static` olmadığından her sabitte ayrıdır (C yanlış).
 
 # enum-5 | Orta
 ## Soru
@@ -241,7 +241,7 @@ Anahtarları bir enum olan bir eşleme için `HashMap<Yon, X>` yerine `EnumMap<Y
 ## Doğru
 D
 ## Açıklama
-`EnumMap` anahtarların bir enum olduğunu bilir; her sabitin `ordinal()`'ini dizi indeksi olarak kullanıp değerleri düz bir dizide tutar. Böylece hash hesabı, kova (bucket) ve çarpışma yönetimi olmadan çalışır — `HashMap`'ten belirgin daha hızlı ve az bellekli, üstelik enum tanım sırasını korur (D). Aynı mantıkla `EnumSet` bir bit vektörü kullanır. Kural: anahtar/eleman bir enum ise `EnumMap`/`EnumSet` kullan.
+`EnumMap` anahtarların bir enum olduğunu bilir; her sabitin `ordinal()`'ini dizi indeksi olarak kullanıp değerleri düz bir dizide tutar. Böylece hash hesabı, kova (bucket) ve çarpışma yönetimi olmadan çalışır; `HashMap`'ten belirgin daha hızlı ve az bellekli, üstelik enum tanım sırasını korur (D). Aynı mantıkla `EnumSet` bir bit vektörü kullanır. Kural: anahtar/eleman bir enum ise `EnumMap`/`EnumSet` kullan.
 
 # enum-6 | İleri
 ## Soru
@@ -269,4 +269,4 @@ Bu desen her çağrıda yeni bir `Islem` örneği yaratır, bu yüzden singleton
 ## Doğru
 A
 ## Açıklama
-Sabite-özgü gövdeler (constant-specific method bodies) her sabitin farklı davranışı override etmesini sağlar — bu, dallanmayı (switch) veri yapısına gömen bir **strategy / state machine** desenidir (A). Enum singleton güvenliğinin sebebi: JVM her sabiti sınıf yüklenirken tek kez yaratır, `new` yasaktır ve enum serileştirmesi `name()` üzerinden çalıştığından deserialize sırasında YENİ örnek üretilmez (klasik singleton'ın reflection/serileştirme açıklarını kapatır). Josh Bloch'un "tek elemanlı enum en iyi singleton" önerisinin temeli budur.
+Sabite-özgü gövdeler (constant-specific method bodies) her sabitin farklı davranışı override etmesini sağlar. Bu, dallanmayı (switch) veri yapısına gömen bir **strategy / state machine** desenidir (A). Enum singleton güvenliğinin sebebi: JVM her sabiti sınıf yüklenirken tek kez yaratır, `new` yasaktır ve enum serileştirmesi `name()` üzerinden çalıştığından deserialize sırasında YENİ örnek üretilmez (klasik singleton'ın reflection/serileştirme açıklarını kapatır). Josh Bloch'un "tek elemanlı enum en iyi singleton" önerisinin temeli budur.

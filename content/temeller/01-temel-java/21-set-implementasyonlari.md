@@ -12,14 +12,14 @@ etiketler: 2
 
 Bir düğün davet listesi tutuyorsun ve aynı kişinin iki kez yazılmasını istemiyorsun. Her yeni isimde "bu zaten var mı?" diye bakman gerekir; listeyi baştan sona taramak kalabalıkta yavaştır. `Set` (küme) tam bunu çözer: **aynı elemanı iki kez tutmaz** ve "var mı?" sorusunu taramadan, çok hızlı yanıtlar.
 
-Üç ana `Set` uygulaması aynı sözü verir — tekrar yok — ama farklı bir **sıra** vaadiyle gelir: biri hiç sıra sözü vermez ve en hızlısıdır, biri eklediğin sırayı hatırlar, biri elemanları küçükten büyüğe sıralı tutar.
+Üç ana `Set` uygulaması aynı sözü verir (tekrar yok) ama farklı bir **sıra** vaadiyle gelir: biri hiç sıra sözü vermez ve en hızlısıdır, biri eklediğin sırayı hatırlar, biri elemanları küçükten büyüğe sıralı tutar.
 
 ### Temel kavramlar
 
 - **Küme (Set)**: tekrar (duplicate) kabul etmeyen koleksiyon.
 - **`hashCode()`**: bir nesneden üretilen tamsayı "parmak izi". Aynı nesne hep aynı sayıyı verir.
 - **Kova (bucket)**: hash'e göre elemanların dağıtıldığı gözler. Doğru gözü hesaplayıp yalnız onun içine bakarsın; tüm koleksiyonu taramaktan kurtulursun.
-- **O(1)**: eleman sayısı artsa da süre değişmez. **O(log n)**: eleman sayısı iki katına çıkınca süreye yalnız bir adım eklenir — 1 milyon elemanda ~20 adım. Hâlâ çok hızlı, ama O(1) kadar değil.
+- **O(1)**: eleman sayısı artsa da süre değişmez. **O(log n)**: eleman sayısı iki katına çıkınca süreye yalnız bir adım eklenir: 1 milyon elemanda ~20 adım. Hâlâ çok hızlı, ama O(1) kadar değil.
 - **Doğal sıra (`Comparable`)**: sınıfın kendi içinde tanımlı sıralama. **`Comparator`**: dışarıdan verilen alternatif sıralama ölçütü.
 - **Kırmızı-siyah ağaç (red-black tree)**: kendini dengede tutan ikili arama ağacı; sıralı gezinmeyi ve O(log n) aramayı sağlar.
 
@@ -49,7 +49,7 @@ Bir düğün davet listesi tutuyorsun ve aynı kişinin iki kez yazılmasını i
 
 ### Nasıl çalışır?
 
-**`HashSet`** arkada bir `HashMap` tutar. `add(x)` üç adımdır: (1) `x.hashCode()`'dan bir **kova** indeksi hesapla, (2) o kovaya git, (3) kovadaki elemanlarla **`equals`** karşılaştır — eşit bulunursa eleman **eklenmez**. Ortalama ekleme/arama **O(1)**. Hiçbir sıra garantisi yoktur; iterasyon sırası hash dağılımını izler ve JVM sürümüne, kapasiteye, eklenen elemanlara göre değişebilir. Doğruluğu tümüyle elemanın **`hashCode`/`equals` sözleşmesine** bağlıdır.
+**`HashSet`** arkada bir `HashMap` tutar. `add(x)` üç adımdır: (1) `x.hashCode()`'dan bir **kova** indeksi hesapla, (2) o kovaya git, (3) kovadaki elemanlarla **`equals`** karşılaştır. Eşit bulunursa eleman **eklenmez**. Ortalama ekleme/arama **O(1)**. Hiçbir sıra garantisi yoktur; iterasyon sırası hash dağılımını izler ve JVM sürümüne, kapasiteye, eklenen elemanlara göre değişebilir. Doğruluğu tümüyle elemanın **`hashCode`/`equals` sözleşmesine** bağlıdır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashSet tekilleştirme: hashCode ile kova, equals ile eşitlik">
@@ -80,14 +80,14 @@ Bir düğün davet listesi tutuyorsun ve aynı kişinin iki kez yazılmasını i
 
 **`TreeSet`** hash kullanmaz; elemanları bir **kırmızı-siyah ağaçta** sıralı tutar. Ekleme/arama, ağaçta karşılaştıra karşılaştıra aşağı inmektir → **O(log n)**. Eşitliği `equals`/`hashCode` ile değil, **karşılaştırma sonucuyla** ölçer. Sıralama ölçütü ya elemanın doğal sırasından (`Comparable`) ya da yapıcıya verilen `Comparator`'dan gelir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
 - **Karşılaştırma yolu yoksa ne olur?** `TreeSet<Kisi>` derlenir ama `Kisi` `Comparable` uygulamıyorsa ve `Comparator` da verilmemişse **ilk `add`'de `ClassCastException`** fırlar. Neden ilk `add`? Çünkü arkadaki `TreeMap`, boş ağaca ilk girişi koyarken bilerek bir tip denetimi yapar (`compare(anahtar, anahtar)`); hata ikinci elemana ertelenmez. Çözüm: `implements Comparable` ya da `new TreeSet<>(comparator)`.
 - **`null` kuralları**: doğal sıralı `TreeSet` `null` elemanı karşılaştıramaz → **`NullPointerException`**. `HashSet`/`LinkedHashSet` **tek bir `null`** elemana izin verir.
 - **`Comparator` sırayı tümüyle belirler, ekleme sırası önemsizdir.** `new TreeSet<>(Comparator.reverseOrder())` içine `elma, armut, kiraz` eklersen çıktı `[kiraz, elma, armut]` olur (azalan alfabetik).
 - **Bozuk `hashCode`/`equals` tuzağı**: mantıken eşit iki nesne **farklı** `hashCode` üretiyorsa **farklı kovalara** düşer; `equals` hiç çalıştırılmaz ve ikisi de kümede kalır → **mükerrer** görünür. Derleyici bu tutarlılığı zorlamaz, sorun çalışma zamanında sessizce çıkar; `HashSet` kendiliğinden `TreeSet`'e de dönüşmez.
 - **`NavigableSet` navigasyonu** (`TreeSet` bunu uygular); aşağıdaki işlemlerin hepsi **O(log n)**'dir. `ceiling(x)` = x'e eşit ya da x'ten **büyük en küçük** eleman. `floor(x)` = x'e eşit ya da x'ten **küçük en büyük** eleman. `higher(x)`/`lower(x)` = kesin büyük/küçük komşu. `first()`/`last()` = uçlar; `headSet`/`tailSet`/`subSet` = aralık görünümleri. Aranan yoksa `null` döner. Aynı işi elemanları listeye alıp `for` ile aramak **O(n)**'dir ve ağacı kullanmanın amacını boşa çıkarır.
-- **Seçim kuralı**: sıra umurunda değil ve hız istiyorsan `HashSet`; **ekleme sırası** gerekiyorsa `LinkedHashSet`; **sıralı** tutmak veya **aralık/komşu** sorgusu yapmak gerekiyorsa `TreeSet`. `ArrayList` bir `Set` değildir — tekrarı engellemez.
+- **Seçim kuralı**: sıra umurunda değil ve hız istiyorsan `HashSet`; **ekleme sırası** gerekiyorsa `LinkedHashSet`; **sıralı** tutmak veya **aralık/komşu** sorgusu yapmak gerekiyorsa `TreeSet`. `ArrayList` bir `Set` değildir, tekrarı engellemez.
 
 ### Tek cümlede
 
@@ -111,7 +111,7 @@ Elemanları eklenme sırasının tersine döner
 ## Doğru
 C
 ## Açıklama
-`HashSet` elemanları hash değerlerine göre **kovalara** (bucket) dağıtır; iterasyon bu iç düzeni izler ve **hiçbir sıra garantisi** vermez — sıra JVM sürümüne, kapasiteye ve eklenen elemanlara göre değişebilir. Sıralı çıktı istiyorsan doğal sıra için `TreeSet`, ekleme sırası için `LinkedHashSet` kullanılır. `HashSet`'in iterasyon sırasına bel bağlayan kod kırılgandır.
+`HashSet` elemanları hash değerlerine göre **kovalara** (bucket) dağıtır; iterasyon bu iç düzeni izler ve **hiçbir sıra garantisi** vermez; sıra JVM sürümüne, kapasiteye ve eklenen elemanlara göre değişebilir. Sıralı çıktı istiyorsan doğal sıra için `TreeSet`, ekleme sırası için `LinkedHashSet` kullanılır. `HashSet`'in iterasyon sırasına bel bağlayan kod kırılgandır.
 
 # set-2 | Temel
 ## Soru
@@ -151,7 +151,7 @@ Sessizce çalışır ama elemanlar rastgele sıralanır
 ## Doğru
 C
 ## Açıklama
-`TreeSet` elemanları **sıralı** tutmak zorundadır; sıralama için ya elemanın `Comparable` uygulaması (doğal sıra) ya da yapıcıya verilen bir `Comparator` gerekir. İkisi de yoksa, `TreeSet` eklenen elemanı `Comparable`'a **cast** etmeye çalışır; `Kisi` bu arayüzü uygulamadığından çalışma zamanında **`ClassCastException`** fırlar. Önemli detay: istisna **daha ilk `add`'de** çıkar — çünkü arkadaki `TreeMap`, boş ağaca ilk girişi koyarken bilerek bir **tip denetimi** yapar (`compare(anahtar, anahtar)`), böylece hata ikinci elemana kadar ertelenmez. Çözüm: `Kisi implements Comparable` yap (doğal sıra) veya `new TreeSet<>(comparator)` kullan.
+`TreeSet` elemanları **sıralı** tutmak zorundadır; sıralama için ya elemanın `Comparable` uygulaması (doğal sıra) ya da yapıcıya verilen bir `Comparator` gerekir. İkisi de yoksa, `TreeSet` eklenen elemanı `Comparable`'a **cast** etmeye çalışır; `Kisi` bu arayüzü uygulamadığından çalışma zamanında **`ClassCastException`** fırlar. Önemli detay: istisna **daha ilk `add`'de** çıkar, çünkü arkadaki `TreeMap`, boş ağaca ilk girişi koyarken bilerek bir **tip denetimi** yapar (`compare(anahtar, anahtar)`), böylece hata ikinci elemana kadar ertelenmez. Çözüm: `Kisi implements Comparable` yap (doğal sıra) veya `new TreeSet<>(comparator)` kullan.
 
 # set-4 | Orta
 ## Soru
@@ -209,7 +209,7 @@ Sıralı bir `NavigableSet<Integer>` (ör. `TreeSet`) üzerinde "verilen değerd
 🤖 Doğru: `ceiling(x)`, x'e eşit ya da x'ten büyük en küçük elemanı döner (yoksa null).
 ## B
 `floor(x)`
-🤖 `floor(x)`, x'e eşit ya da x'ten küçük en büyük elemanı döner — istenenin tersi yön.
+🤖 `floor(x)`, x'e eşit ya da x'ten küçük en büyük elemanı döner; istenenin tersi yön.
 ## C
 `contains(x)`
 🤖 `contains` yalnız varlık/yokluk (boolean) döner; komşu eleman vermez.

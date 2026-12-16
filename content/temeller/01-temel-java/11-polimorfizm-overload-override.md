@@ -17,14 +17,14 @@ Bir uzaktan kumandanın "aç" düğmesini düşün: televizyona basılırsa ekra
 Önce iki "tip" ayrımı; her şey buna dayanır.
 
 - **Bildirilen tip / derleme-zamanı tipi (static type)**: değişkeni tanımlarken yazdığın tip. `Sekil s = new Daire(2);` içinde `s`'nin bildirilen tipi `Sekil`'dir. Derleyici **hangi metotların çağrılabileceğini** buna bakarak denetler.
-- **Gerçek tip / çalışma-zamanı tipi (runtime type)**: bellekteki nesnenin asıl tipi — burada `Daire`. **Hangi uygulamanın çalışacağını** bu belirler.
+- **Gerçek tip / çalışma-zamanı tipi (runtime type)**: bellekteki nesnenin asıl tipi; burada `Daire`. **Hangi uygulamanın çalışacağını** bu belirler.
 
 Polimorfizmin iki yüzü vardır:
 
 - **Aşırı yükleme (overloading) = derleme-zamanı (compile-time / static) polimorfizm**: Aynı sınıfta **aynı adlı, farklı parametre imzalı** metotlar. Hangisinin çağrılacağı **derleme zamanında, argümanların bildirilen tipine** göre seçilir.
 - **Ezme (overriding) = çalışma-zamanı (runtime / dynamic) polimorfizm**: Alt sınıfın, üst sınıfın metodunu **aynı imzayla** yeniden tanımlaması. Hangisinin çalışacağı **çalışma zamanında, nesnenin gerçek tipine** göre seçilir; buna **dinamik dağıtım (dynamic dispatch)** denir.
 
-Kısaca: overload "aynı ad, farklı imza, tek sınıf, derleme-zamanı"; override "aynı ad, aynı imza, kalıtım, çalışma-zamanı". Bu ikisi aynı şeyin iki adı **değildir** ve overloading yalnız constructor'lara özgü **değildir** — normal metotlarda da olur.
+Kısaca: overload "aynı ad, farklı imza, tek sınıf, derleme-zamanı"; override "aynı ad, aynı imza, kalıtım, çalışma-zamanı". Bu ikisi aynı şeyin iki adı **değildir** ve overloading yalnız constructor'lara özgü **değildir**; normal metotlarda da olur.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overload vs Override">
@@ -58,9 +58,9 @@ System.out.printf("%.2f%n", s.alan());     // 12,57
 ```
 
 1. `Daire` bir `Sekil`'dir (is-a), dolayısıyla atama geçerlidir; derleme hatası yoktur.
-2. Derleyici `s.alan()` çağrısını `Sekil`'de `alan()` var mı diye denetler — vardır, geçer. Referans tipinin belirlediği tek şey budur.
+2. Derleyici `s.alan()` çağrısını `Sekil`'de `alan()` var mı diye denetler. Vardır, geçer. Referans tipinin belirlediği tek şey budur.
 3. Çalışma zamanında JVM nesnenin gerçek tipine (`Daire`) bakar ve `Daire.alan()`'ı çalıştırır: π · 2 · 2 ≈ **12,57**. (0 değildir; 2πr ≈ 6,28 ise çevre formülüdür, alan değil.)
-4. `printf("%.2f")` biçimlendirmeyi varsayılan yerel ayara (locale) göre yapar: Türkçe locale'de `12,57`, İngilizce bir locale'de `12.57` — değişen yalnız ondalık ayırıcıdır.
+4. `printf("%.2f")` biçimlendirmeyi varsayılan yerel ayara (locale) göre yapar: Türkçe locale'de `12,57`, İngilizce bir locale'de `12.57`. Değişen yalnız ondalık ayırıcıdır.
 
 Bu ayrım polimorfizmin kalbidir: **referans tipi "ne çağrılabilir"i, gerçek tip "ne çalışır"ı** belirler. Bir `Sekil` dizisi üzerindeki tek bir `alan()` döngüsü, her şekle kendi formülünü uygulatır.
 
@@ -89,7 +89,7 @@ Bu ayrım polimorfizmin kalbidir: **referans tipi "ne çağrılabilir"i, gerçek
 **Geçerli bir override'ın kuralları:**
 
 1. Aynı ad + aynı parametre listesi.
-2. Dönüş tipi **aynı veya alt-tip** olabilir (**covariant return** — üst `Number` döndürürken alt `Integer` döndürebilir).
+2. Dönüş tipi **aynı veya alt-tip** olabilir (**covariant return**: üst `Number` döndürürken alt `Integer` döndürebilir).
 3. Erişim belirleyici **daraltılamaz** (üst `public` ise alt `protected`/`private` olamaz), yalnız genişletilebilir.
 4. Kontrollü (checked) istisnalar **genişletilemez**: aynısı, daha dar bir alt-tipi, daha azı ya da hiçbiri bildirilebilir.
 
@@ -101,15 +101,15 @@ Bu ayrım polimorfizmin kalbidir: **referans tipi "ne çağrılabilir"i, gerçek
   <rect x="30" y="78" width="580" height="34" rx="7" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="320" y="100" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">2) Dönüş tipi: aynı ya da alt-tip (covariant return)</text>
   <rect x="30" y="118" width="580" height="34" rx="7" fill="#FBEEDC" stroke="#B4690E" stroke-width="1.5"/>
-  <text x="320" y="140" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">3) Erişim daraltılamaz — yalnız genişletilebilir</text>
+  <text x="320" y="140" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">3) Erişim daraltılamaz, yalnız genişletilebilir</text>
   <rect x="30" y="158" width="580" height="34" rx="7" fill="#F3ECF7" stroke="#7A3E9D" stroke-width="1.5"/>
   <text x="320" y="180" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">4) Checked exception genişletilemez (dar / az / hiç olabilir)</text>
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **Checked istisna genişletme — neden derlenmez?**
+- **Checked istisna genişletme: neden derlenmez?**
 
 ```java
 class Ust { public void islem() throws java.io.IOException { } }
@@ -120,7 +120,7 @@ class Alt extends Ust {
 ```
 
 `Exception`, `IOException`'ın **üst tipidir**, yani daha geniştir; kural ihlal edilir. Gerekçe sözleşmedir (contract): `Ust` tipli bir referansla `islem()` çağıran kod yalnız `IOException` yakalamaya hazırdır. Bu kısıt **yalnız checked istisnalar** içindir; `RuntimeException` ve alt tipleri imzada bildirilmese bile serbestçe atılabilir. Aynı örnekteki klasik yanlış açıklamalar: `void` metotlar pekâlâ override edilir; `public`'ten `public`'e geçmek erişimi daraltmak değildir ve tamamen geçerlidir; `@Override` yalnız `abstract` metotlara özgü değildir, gövdeli metotları ezerken de kullanılır.
-- **`@Override` ne yapar, ne yapmaz?** Çalışma davranışını değiştirmez, sanal çağrı tablosunu atlatıp hızlandırmaz, metodu `public` yapmaz ve **zorunlu değildir** — anotasyonsuz da geçerli bir ezme çalışır. Faydası **derleme-zamanı doğrulamasıdır**: imza gerçekte eşleşmiyorsa (örn. `equals(Object)` yerine yanlışlıkla `equals(MyType)` yazıp farkında olmadan **overload** yaptıysan) derleyici **hata** verir. En iyi pratik: her ezmede yaz.
+- **`@Override` ne yapar, ne yapmaz?** Çalışma davranışını değiştirmez, sanal çağrı tablosunu atlatıp hızlandırmaz, metodu `public` yapmaz ve **zorunlu değildir**; anotasyonsuz da geçerli bir ezme çalışır. Faydası **derleme-zamanı doğrulamasıdır**: imza gerçekte eşleşmiyorsa (örn. `equals(Object)` yerine yanlışlıkla `equals(MyType)` yazıp farkında olmadan **overload** yaptıysan) derleyici **hata** verir. En iyi pratik: her ezmede yaz.
 - **Statik metot gizleme (static method hiding)**:
 
 ```java
@@ -188,7 +188,7 @@ Zorunludur; `@Override` yazılmadan bir metot üst sınıfınkini ezemez, yeni b
 ## Doğru
 C
 ## Açıklama
-`@Override` **çalışma davranışını değiştirmez** — anotasyonsuz da geçerli bir ezme çalışır (D yanlış). Faydası **derleme-zamanı güvenliğidir**: derleyiciye "bu metot bir üst tip metodunu eziyor" der; eğer imza aslında eşleşmiyorsa (örn. parametre tipini yanlışlıkla değiştirdiysen ve farkında olmadan **overload** yaptıysan) derleyici **hata** verir. Bu, "ezdiğimi sandım ama aslında yeni bir metot tanımladım" sınıfındaki sinsi hataları erkenden yakalar — özellikle `equals(Object)` yerine yanlışlıkla `equals(MyType)` yazmak gibi klasik tuzaklarda hayat kurtarır. En iyi pratik: her ezmede kullan.
+`@Override` **çalışma davranışını değiştirmez**; anotasyonsuz da geçerli bir ezme çalışır (D yanlış). Faydası **derleme-zamanı güvenliğidir**: derleyiciye "bu metot bir üst tip metodunu eziyor" der; eğer imza aslında eşleşmiyorsa (örn. parametre tipini yanlışlıkla değiştirdiysen ve farkında olmadan **overload** yaptıysan) derleyici **hata** verir. Bu, "ezdiğimi sandım ama aslında yeni bir metot tanımladım" sınıfındaki sinsi hataları erkenden yakalar. Özellikle `equals(Object)` yerine yanlışlıkla `equals(MyType)` yazmak gibi klasik tuzaklarda hayat kurtarır. En iyi pratik: her ezmede kullan.
 
 # poly-3 | Temel
 ## Soru
@@ -219,7 +219,7 @@ Derleme hatası; `Sekil` tipli değişkene `Daire` atanamaz
 ## Doğru
 D
 ## Açıklama
-Bu **çalışma-zamanı polimorfizmidir**. `s`'nin bildirilen tipi `Sekil` olsa da, `s.alan()` çağrısı nesnenin **gerçek tipine (Daire)** göre çözülür (dynamic dispatch) ve `Daire.alan()` çalışır: `π * 2 * 2 ≈ 12,57`. Çıktı (Türkçe yerel ayarın ondalık virgülüyle) `12,57`. Not: `printf("%.2f")` biçimlendirmeyi varsayılan yerel ayara (locale) göre yapar; İngilizce bir locale'de aynı değer `12.57` görünürdü — değişen yalnız ondalık ayırıcıdır. Referans tipinin `Sekil` olması yalnız **hangi metotların çağrılabileceğini** (derleme-zamanı kontrol) belirler; **hangi uygulamanın çalışacağını** nesnenin gerçek tipi belirler. Bu ayrım polimorfizmin kalbidir: `Sekil` dizisi üzerinde tek bir `alan()` döngüsü, her şekle kendi formülünü uygulatır.
+Bu **çalışma-zamanı polimorfizmidir**. `s`'nin bildirilen tipi `Sekil` olsa da, `s.alan()` çağrısı nesnenin **gerçek tipine (Daire)** göre çözülür (dynamic dispatch) ve `Daire.alan()` çalışır: `π * 2 * 2 ≈ 12,57`. Çıktı (Türkçe yerel ayarın ondalık virgülüyle) `12,57`. Not: `printf("%.2f")` biçimlendirmeyi varsayılan yerel ayara (locale) göre yapar; İngilizce bir locale'de aynı değer `12.57` görünürdü; değişen yalnız ondalık ayırıcıdır. Referans tipinin `Sekil` olması yalnız **hangi metotların çağrılabileceğini** (derleme-zamanı kontrol) belirler; **hangi uygulamanın çalışacağını** nesnenin gerçek tipi belirler. Bu ayrım polimorfizmin kalbidir: `Sekil` dizisi üzerinde tek bir `alan()` döngüsü, her şekle kendi formülünü uygulatır.
 
 # poly-4 | Orta
 ## Soru
@@ -247,7 +247,7 @@ Override eden metot, üst metodunkinden daha GENİŞ bir kontrollü (checked) is
 ## Doğru
 D
 ## Açıklama
-Override kuralı: eden metot, üst metodun bildirdiği **kontrollü (checked) istisnaları genişletemez** — yalnız **aynısını, daha dar bir alt-tipini veya daha azını** (hatta hiç) bildirebilir. Üst metot `IOException` atarken alt metot `Exception` (ki `IOException`'ın **üst tipi**, yani daha geniş) atmaya kalkarsa kural ihlal edilir ve **derleme hatası** olur. Gerekçe: polimorfik kullanımda `Ust` tipli bir referansla `islem()` çağıran kod yalnız `IOException` yakalamaya hazırdır; alt sınıf daha geniş bir istisna atarsa bu sözleşme (contract) bozulur. Not: bu kısıt yalnız **checked** istisnalar içindir — `RuntimeException` ve alt tipleri serbestçe atılabilir (imzada bildirilmese bile).
+Override kuralı: eden metot, üst metodun bildirdiği **kontrollü (checked) istisnaları genişletemez**; yalnız **aynısını, daha dar bir alt-tipini veya daha azını** (hatta hiç) bildirebilir. Üst metot `IOException` atarken alt metot `Exception` (ki `IOException`'ın **üst tipi**, yani daha geniş) atmaya kalkarsa kural ihlal edilir ve **derleme hatası** olur. Gerekçe: polimorfik kullanımda `Ust` tipli bir referansla `islem()` çağıran kod yalnız `IOException` yakalamaya hazırdır; alt sınıf daha geniş bir istisna atarsa bu sözleşme (contract) bozulur. Not: bu kısıt yalnız **checked** istisnalar içindir. `RuntimeException` ve alt tipleri serbestçe atılabilir (imzada bildirilmese bile).
 
 # poly-5 | Orta
 ## Soru
@@ -275,7 +275,7 @@ Derleme hatası; static metot alt sınıfta yeniden tanımlanamaz
 ## Doğru
 B
 ## Açıklama
-**Statik (static) metotlar override edilmez, GİZLENİR (method hiding)**. Statikler nesneye değil **sınıfa** bağlıdır ve çağrı **referansın derleme-zamanı (statik) tipine** göre çözülür — dinamik dispatch YOKTUR. `u`'nun bildirilen tipi `Ust` olduğundan `u.kim()` = `Ust.kim()` = **"Ust"**, nesnenin gerçek tipi `Alt` olsa bile. Çıktı: `Ust`. (Nesne üzerinden statik metot çağırmak zaten kötü stildir; derleyici `Ust.kim()` diye çözer.) Bu, örnek metotların davranışının **tam tersidir**: örnek metotlar runtime tipiyle çözülüp `Alt`'ı verirdi. `@Override`'ı statik metoda koyarsan derleyici hata verir — çünkü gizleme, ezme değildir.
+**Statik (static) metotlar override edilmez, GİZLENİR (method hiding)**. Statikler nesneye değil **sınıfa** bağlıdır ve çağrı **referansın derleme-zamanı (statik) tipine** göre çözülür; dinamik dispatch YOKTUR. `u`'nun bildirilen tipi `Ust` olduğundan `u.kim()` = `Ust.kim()` = **"Ust"**, nesnenin gerçek tipi `Alt` olsa bile. Çıktı: `Ust`. (Nesne üzerinden statik metot çağırmak zaten kötü stildir; derleyici `Ust.kim()` diye çözer.) Bu, örnek metotların davranışının **tam tersidir**: örnek metotlar runtime tipiyle çözülüp `Alt`'ı verirdi. `@Override`'ı statik metoda koyarsan derleyici hata verir, çünkü gizleme, ezme değildir.
 
 # poly-6 | Orta
 ## Soru
@@ -304,4 +304,4 @@ Her iki metot da çağrılır, iki satır yazar
 ## Doğru
 B
 ## Açıklama
-Bu, override ile overload arasındaki en önemli ayrımı gösterir. **Overload çözümü derleme zamanında, argümanın BİLDİRİLEN (statik) tipine göre** yapılır — nesnenin çalışma-zamanı tipine bakılmaz. `x`'in gerçek tipi `String` olsa da **bildirilen tipi `Object`** olduğundan derleyici `yaz(Object)`'i seçer ve çıktı **"Object"** olur. Eğer `String`'i istiyorsan ya değişkenin tipini `String` yapmalı ya da çağrıda `yaz((String) x)` gibi cast etmelisin. Karşılaştır: override olsaydı (aynı imza + kalıtım), çözüm runtime tipine göre yapılırdı. Bu tuzak, "polimorfizm her zaman runtime'da çözülür" yanılgısını kırar: **override runtime, overload compile-time**.
+Bu, override ile overload arasındaki en önemli ayrımı gösterir. **Overload çözümü derleme zamanında, argümanın BİLDİRİLEN (statik) tipine göre** yapılır; nesnenin çalışma-zamanı tipine bakılmaz. `x`'in gerçek tipi `String` olsa da **bildirilen tipi `Object`** olduğundan derleyici `yaz(Object)`'i seçer ve çıktı **"Object"** olur. Eğer `String`'i istiyorsan ya değişkenin tipini `String` yapmalı ya da çağrıda `yaz((String) x)` gibi cast etmelisin. Karşılaştır: override olsaydı (aynı imza + kalıtım), çözüm runtime tipine göre yapılırdı. Bu tuzak, "polimorfizm her zaman runtime'da çözülür" yanılgısını kırar: **override runtime, overload compile-time**.

@@ -16,7 +16,7 @@ Bir şehir düşün: evler, dükkânlar, arabalar. Her biri kendi içinde bir "�
 
 Önce üç kelime, çünkü geri kalanı bunların üstüne kurulur. **Sınıf (class)** bir şeyin kalıbı/tarifidir ("Araba" tarifi). **Nesne (object)** o kalıptan üretilmiş somut örnektir (senin garajındaki araba). Nesnenin verisine **alan (field)**, yapabildiği işe **metot (method)** denir.
 
-**Kapsülleme (encapsulation)**: Veriyi (alanları) ve o veriyi işleyen davranışı (metotları) tek bir sınıfta toplamak; iç durumu `private` yapıp dışarıya yalnız kontrollü bir arayüz (getter/setter veya iş metotları) sunmak. `private` "yalnız bu sınıfın içinden erişilebilir" demektir. Amaç sınıfın kendi **değişmezini (invariant)** — her zaman doğru kalması gereken kuralını — korumaktır: bir banka hesabının bakiyesi asla negatif olamaz.
+**Kapsülleme (encapsulation)**: Veriyi (alanları) ve o veriyi işleyen davranışı (metotları) tek bir sınıfta toplamak; iç durumu `private` yapıp dışarıya yalnız kontrollü bir arayüz (getter/setter veya iş metotları) sunmak. `private` "yalnız bu sınıfın içinden erişilebilir" demektir. Amaç sınıfın kendi **değişmezini (invariant)**, yani her zaman doğru kalması gereken kuralını korumaktır: bir banka hesabının bakiyesi asla negatif olamaz.
 
 ```java
 class BankaHesabi {
@@ -121,13 +121,13 @@ Kalıtımın alternatifi **bileşimdir (composition)**: sınıf, başka bir nesn
 
 Doğru soruyu sormak tasarımı belirler: "X bir Y midir?" evetse kalıtım; "X'in bir Y'si var mı?" evetse bileşim. Arabayı motordan türetmek mantıksız ve kırılgan hiyerarşiler üretir.
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-- **"Composition over inheritance" (kalıtım yerine bileşim) neden?** Gerekçe performans **değildir**; delegasyon çağrı sayısını azaltmaz. Kalıtım alt sınıfı üst sınıfın uygulamasına sıkıca bağlar (**kırılgan taban sınıf / fragile base class**: üst sınıf değişince alt sınıflar sessizce bozulabilir) ve ilişkiyi derleme zamanında sabitler. Bileşim gevşek bağlıdır; sarmalanan nesne çalışma zamanında değiştirilebilir (örn. bir strateji nesnesini takas etmek). İlke kalıtımı **yasaklamaz** — gerçek "is-a" için kalıtım hâlâ doğrudur; yalnız varsayılan tercihi bileşimden yana koyar. Bileşim kapsüllemeyi de **güçlendirir**: sarmalanan nesne `private` alanda durur, yalnız gereken iş dışarı açılır. Java kütüphanesi bunu bolca kullanır: `Collections.unmodifiableList` sarmalar, türetmez.
-- **Sırf kod paylaşmak için kalıtım.** İlgisiz iki sınıfı ortak metotları paylaşsınlar diye `extends` ile bağlamak kod sorunsuz **derlenir** — derleyici "is-a" anlamlılığını denetlemez; sorun tasarımsaldır. Sahte "is-a" ilişkisi **Liskov Yerine Koyma İlkesini (Liskov Substitution Principle, LSP)** ihlal eder. Bu ilke şudur: alt tip, üst tipin beklendiği her yerde sorunsuz kullanılabilmelidir. İlke bozulunca polimorfik kullanımda sözleşme (contract) tutmaz ve kod beklenmedik biçimde bozulur. Devralınan alanlar **bellek sızıntısı yaratmaz** (nesne erişilemez olunca çöp toplayıcı/GC toplar); sorun sızıntı değil, kırılgan ve yanlış hiyerarşidir. Doğru çözüm bileşim (ortak davranışı ayrı sınıfa alıp delege etmek) ya da bir yardımcı (utility) sınıftır.
+- **"Composition over inheritance" (kalıtım yerine bileşim) neden?** Gerekçe performans **değildir**; delegasyon çağrı sayısını azaltmaz. Kalıtım alt sınıfı üst sınıfın uygulamasına sıkıca bağlar (**kırılgan taban sınıf / fragile base class**: üst sınıf değişince alt sınıflar sessizce bozulabilir) ve ilişkiyi derleme zamanında sabitler. Bileşim gevşek bağlıdır; sarmalanan nesne çalışma zamanında değiştirilebilir (örn. bir strateji nesnesini takas etmek). İlke kalıtımı **yasaklamaz**. Gerçek "is-a" için kalıtım hâlâ doğrudur; yalnız varsayılan tercihi bileşimden yana koyar. Bileşim kapsüllemeyi de **güçlendirir**: sarmalanan nesne `private` alanda durur, yalnız gereken iş dışarı açılır. Java kütüphanesi bunu bolca kullanır: `Collections.unmodifiableList` sarmalar, türetmez.
+- **Sırf kod paylaşmak için kalıtım.** İlgisiz iki sınıfı ortak metotları paylaşsınlar diye `extends` ile bağlamak kod sorunsuz **derlenir**, çünkü derleyici "is-a" anlamlılığını denetlemez; sorun tasarımsaldır. Sahte "is-a" ilişkisi **Liskov Yerine Koyma İlkesini (Liskov Substitution Principle, LSP)** ihlal eder. Bu ilke şudur: alt tip, üst tipin beklendiği her yerde sorunsuz kullanılabilmelidir. İlke bozulunca polimorfik kullanımda sözleşme (contract) tutmaz ve kod beklenmedik biçimde bozulur. Devralınan alanlar **bellek sızıntısı yaratmaz** (nesne erişilemez olunca çöp toplayıcı/GC toplar); sorun sızıntı değil, kırılgan ve yanlış hiyerarşidir. Doğru çözüm bileşim (ortak davranışı ayrı sınıfa alıp delege etmek) ya da bir yardımcı (utility) sınıftır.
 - **Statik çözülme yanılgısı.** "Çağrı bildirilen tipe göre çözülür" yalnız `static` metotlar ve **alanlar** için doğrudur; örnek (instance) metotları çalışma-zamanı tipine göre çözülür.
 - **Soyutlamayla karıştırılan yanlış tanımlar**: nesnenin kopyasını bellekte çoğaltmak (bu klonlamadır), tüm alanları `public` yapmak (bu kapsüllemenin tam tersidir), alan/metot devralmak (bu kalıtımdır).
-- **Kapsülleme mi soyutlama mı?** `private` alan + kontrollü metot sorusu geldiğinde cevap kapsüllemedir; "arayüz sunup uygulamayı gizlemek" sorusunda cevap soyutlamadır.
+- **Kapsülleme mi soyutlama mı?** `private` alan ve kontrollü metot kapsüllemedir; "arayüz sunup uygulamayı gizlemek" soyutlamadır.
 
 ### Tek cümlede
 
@@ -151,7 +151,7 @@ Soyutlama (abstraction)
 ## Doğru
 A
 ## Açıklama
-`bakiye`'yi `private` yapıp değişimini yalnız `paraCek`/`paraYatir` gibi metotlara bırakmak **kapsüllemedir**: veri ve onu işleyen davranış tek sınıfta toplanır, iç durum dışarıya kapatılır. Böylece sınıf kendi **değişmezini (invariant)** koruyabilir — örn. bakiye negatif olamaz kontrolünü `paraCek` içinde yaparsın; dışarıdan kimse `hesap.bakiye = -100` yapamaz. Soyutlama (D) çeldiricidir çünkü ikisi de "gizleme" içerir; fark şudur: kapsülleme **veriyi/erişimi** gizler, soyutlama **karmaşıklığı/uygulamayı** gizler.
+`bakiye`'yi `private` yapıp değişimini yalnız `paraCek`/`paraYatir` gibi metotlara bırakmak **kapsüllemedir**: veri ve onu işleyen davranış tek sınıfta toplanır, iç durum dışarıya kapatılır. Böylece sınıf kendi **değişmezini (invariant)** koruyabilir. Örneğin "bakiye negatif olamaz" kontrolünü `paraCek` içinde yaparsın; dışarıdan kimse `hesap.bakiye = -100` yapamaz. Soyutlama (D) çeldiricidir çünkü ikisi de "gizleme" içerir; fark şudur: kapsülleme **veriyi/erişimi** gizler, soyutlama **karmaşıklığı/uygulamayı** gizler.
 
 # oop-2 | Temel
 ## Soru
@@ -171,14 +171,14 @@ A
 ## Doğru
 D
 ## Açıklama
-**"is-a"** bir tür/alt-tür ilişkisidir ve **kalıtımla (inheritance)** modellenir: `Kopek extends Hayvan` çünkü köpek *bir* hayvandır — her yerde bir `Hayvan` beklenirken `Kopek` verilebilir. **"has-a"** bir sahiplik/parça ilişkisidir ve **composition** (üye alan) ile modellenir: `Araba` bir `Motor`'a *sahiptir*, ama araba bir motor DEĞİLDİR. Doğru soruyu sormak tasarımı belirler: "X bir Y midir?" evetse kalıtım, "X'in bir Y'si var mı?" evetse composition. Yanlış seçim (arabayı motordan türetmek) mantıksız ve kırılgan hiyerarşiler üretir.
+**"is-a"** bir tür/alt-tür ilişkisidir ve **kalıtımla (inheritance)** modellenir: `Kopek extends Hayvan` çünkü köpek *bir* hayvandır; her yerde bir `Hayvan` beklenirken `Kopek` verilebilir. **"has-a"** bir sahiplik/parça ilişkisidir ve **composition** (üye alan) ile modellenir: `Araba` bir `Motor`'a *sahiptir*, ama araba bir motor DEĞİLDİR. Doğru soruyu sormak tasarımı belirler: "X bir Y midir?" evetse kalıtım, "X'in bir Y'si var mı?" evetse composition. Yanlış seçim (arabayı motordan türetmek) mantıksız ve kırılgan hiyerarşiler üretir.
 
 # oop-3 | Temel
 ## Soru
 Soyutlama (abstraction) ilkesinin özü aşağıdakilerden hangisidir?
 ## A
 Karmaşık gerçekliği, yalnız gerekli davranışı sunan basitleştirilmiş bir modele indirgemek
-🤖 Doğru: "ne yapıldığını" göster, "nasıl" ayrıntısını gizle — soyutlamanın tanımı budur.
+🤖 Doğru: "ne yapıldığını" göster, "nasıl" ayrıntısını gizle. Soyutlamanın tanımı budur.
 ## B
 Bir nesnenin kopyasını bellekte çoğaltmak
 🤖 Bu klonlama/kopyalamayla ilgilidir, OOP ilkesi olan soyutlamayla değil.
@@ -220,7 +220,7 @@ Derleme hatası; `Hayvan[]` içine `Kedi` konamaz
 ## Doğru
 C
 ## Açıklama
-Bu **çalışma-zamanı polimorfizmidir (dynamic dispatch)**. `hayvanlar` dizisinin bildirilen tipi `Hayvan` olsa da, `h.ses()` çağrısı her elemanın **gerçek (runtime) tipine** göre çözülür: `Kedi` → "miyav", `Kopek` → "hav", düz `Hayvan` → "...". Çıktı: `miyav hav ...`. Bu, polimorfizmin gücüdür: aynı çağrı kodu (`h.ses()`), farklı nesne tipleriyle farklı davranır ve yeni bir alt sınıf eklendiğinde döngü değişmeden çalışır. Çeldirici A, metodun derleme-zamanı tipine göre statik çözüldüğü yanılgısıdır — bu Java'da yalnız `static` metotlar ve alanlar için geçerlidir, örnek (instance) metotları için değil.
+Bu **çalışma-zamanı polimorfizmidir (dynamic dispatch)**. `hayvanlar` dizisinin bildirilen tipi `Hayvan` olsa da, `h.ses()` çağrısı her elemanın **gerçek (runtime) tipine** göre çözülür: `Kedi` → "miyav", `Kopek` → "hav", düz `Hayvan` → "...". Çıktı: `miyav hav ...`. Bu, polimorfizmin gücüdür: aynı çağrı kodu (`h.ses()`), farklı nesne tipleriyle farklı davranır ve yeni bir alt sınıf eklendiğinde döngü değişmeden çalışır. Çeldirici A, metodun derleme-zamanı tipine göre statik çözüldüğü yanılgısıdır. Bu, Java'da yalnız `static` metotlar ve alanlar için geçerlidir, örnek (instance) metotları için değil.
 
 # oop-5 | Orta
 ## Soru
@@ -240,7 +240,7 @@ Bileşim, sarmalanan nesnenin alanlarına doğrudan erişim verdiği için kodu 
 ## Doğru
 B
 ## Açıklama
-**Kalıtım güçlü ama katı bir araçtır**: alt sınıf üst sınıfın uygulamasına sıkıca bağlanır (fragile base class problem — üst sınıf değişince alt sınıflar sessizce bozulabilir) ve ilişki derleme zamanında sabitlenir. **Bileşim (composition)** ise davranışı başka nesneleri **üye alan** olarak tutup onlara delege ederek kurar; bu ilişki gevşek bağlıdır, çalışma zamanında değiştirilebilir (örn. bir strateji nesnesini takas etmek) ve "is-a" olmadığında daha doğru modeldir. İlke kalıtımı yasaklamaz — gerçek "is-a" ilişkileri için kalıtım hâlâ doğrudur; sadece **varsayılan tercihi bileşimden yana** koyar. Java standart kütüphanesi bunu bolca kullanır (örn. `Collections.unmodifiableList` sarmalar, türetmez).
+**Kalıtım güçlü ama katı bir araçtır**: alt sınıf üst sınıfın uygulamasına sıkıca bağlanır (fragile base class problem: üst sınıf değişince alt sınıflar sessizce bozulabilir) ve ilişki derleme zamanında sabitlenir. **Bileşim (composition)** ise davranışı başka nesneleri **üye alan** olarak tutup onlara delege ederek kurar; bu ilişki gevşek bağlıdır, çalışma zamanında değiştirilebilir (örn. bir strateji nesnesini takas etmek) ve "is-a" olmadığında daha doğru modeldir. İlke kalıtımı yasaklamaz. Gerçek "is-a" ilişkileri için kalıtım hâlâ doğrudur; sadece **varsayılan tercihi bileşimden yana** koyar. Java standart kütüphanesi bunu bolca kullanır (örn. `Collections.unmodifiableList` sarmalar, türetmez).
 
 # oop-6 | İleri
 ## Soru

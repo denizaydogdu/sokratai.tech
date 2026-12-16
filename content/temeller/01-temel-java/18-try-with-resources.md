@@ -14,14 +14,14 @@ Kütüphaneden kitap alırsan geri vermen gerekir; vermezsen kitap raftan eksik 
 
 ### Temel kavramlar
 
-**Kaynak (resource)**: kullanıldıktan sonra kapatılması gereken nesne — dosya akışı (stream), JDBC bağlantısı, kilit sarmalayıcısı.
+**Kaynak (resource)**: kullanıldıktan sonra kapatılması gereken nesne: dosya akışı (stream), JDBC bağlantısı, kilit sarmalayıcısı.
 
 **`close()`**: kaynağı serbest bırakan metot. Eski yöntem, `try-finally` bloğunda bunu **elle** çağırmaktı; hataya çok açıktı.
 
 **try-with-resources** (Java 7) bu işi otomatikleştirir:
 
-- `try (...)` parantezinde verilen kaynak, **`AutoCloseable`** (veya alt arayüzü `Closeable`) uygulamak zorundadır — yani bir `close()` metodu bulunmalıdır. Metot adı sözleşme gereği `close`'tur; `Serializable` olmak, `final` sınıf olmak ya da parametresiz constructor bulundurmak gerekmez.
-- Blok normal bitse de, istisna fırlatsa da `close()` **otomatik** çağrılır — aynı iş parçacığında, blok biter bitmez; arka planda gecikmeli bir kapatma yoktur.
+- `try (...)` parantezinde verilen kaynak, **`AutoCloseable`** (veya alt arayüzü `Closeable`) uygulamak zorundadır, yani bir `close()` metodu bulunmalıdır. Metot adı sözleşme gereği `close`'tur; `Serializable` olmak, `final` sınıf olmak ya da parametresiz constructor bulundurmak gerekmez.
+- Blok normal bitse de, istisna fırlatsa da `close()` **otomatik** çağrılır: aynı iş parçacığında, blok biter bitmez; arka planda gecikmeli bir kapatma yoktur.
 - Çoklu kaynak varsa, **açılışın TERSİ sırayla** kapatılırlar (son açılan ilk kapanır).
 - Kapatma sırasında oluşan istisna, asıl istisnayı gölgelemesin diye **suppressed (bastırılmış)** olarak eklenir.
 
@@ -67,7 +67,7 @@ try (Kaynak a = new Kaynak("A"); Kaynak b = new Kaynak("B")) {
 // çıktı: XBA
 ```
 
-Gövde `X` yazar; blok bitince en son açılan `b` önce kapanır (`B`), ardından `a` (`A`). Ters sıralama bilinçli bir tasarımdır: sonradan açılan kaynak genelde önce açılana bağımlıdır — örneğin bir `BufferedReader` alttaki `FileReader`'ı sarar; bağımlı olanı önce kapatmak tutarlıdır.
+Gövde `X` yazar; blok bitince en son açılan `b` önce kapanır (`B`), ardından `a` (`A`). Ters sıralama bilinçli bir tasarımdır: sonradan açılan kaynak genelde önce açılana bağımlıdır. Örneğin bir `BufferedReader` alttaki `FileReader`'ı sarar; bağımlı olanı önce kapatmak tutarlıdır.
 
 İkinci mekanizma **suppressed**'dir. Hem gövde hem `close()` istisna fırlatırsa öncelik **gövdedeki asıl istisnadadır**:
 
@@ -82,7 +82,7 @@ try (K k = new K()) {
 // çağırana GOVDE gider; KAPAT ona suppressed olarak eklenir
 ```
 
-`close()` istisna fırlatabilir (derleme sorunu yoktur) ve hiçbir istisna yutulmaz: `KAPAT`, `govdeException.getSuppressed()` ile okunabilir ve yığın izinde "Suppressed: ...KAPAT" satırıyla görünür. Eski `try-finally` deseninde ise `finally` içindeki `close()` istisnası gövdedeki gerçek hatayı **eziyor** ve kök neden kayboluyordu; try-with-resources'ın en önemli kazancı budur — sadece daha az kod değil, **doğruluk**.
+`close()` istisna fırlatabilir (derleme sorunu yoktur) ve hiçbir istisna yutulmaz: `KAPAT`, `govdeException.getSuppressed()` ile okunabilir ve yığın izinde "Suppressed: ...KAPAT" satırıyla görünür. Eski `try-finally` deseninde ise `finally` içindeki `close()` istisnası gövdedeki gerçek hatayı **eziyor** ve kök neden kayboluyordu; try-with-resources'ın en önemli kazancı budur: sadece daha az kod değil, **doğruluk**.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="suppressed exception: close hatası asıl hataya eklenir">
@@ -107,13 +107,13 @@ try (K k = new K()) {
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**`AutoCloseable` mi `Closeable` mı?** `AutoCloseable` (Java 7) **üst** arayüzdür; `close()` metodu **herhangi bir `Exception`** fırlatabilir, bu yüzden genel amaçlı kaynaklar (JDBC bağlantısı, kilit sarmalayıcısı) için uygundur. `java.io.Closeable` (daha eski, `java.io` paketinde) onu **genişletir** ve I/O'ya özeldir. Onun `close()` metodu yalnızca `IOException` fırlatabilir. Ayrıca sözleşmesi gereği **idempotent** olması beklenir; yani birden çok kez çağrılınca sorun çıkarmamalıdır. Yani her `Closeable` aynı zamanda bir `AutoCloseable`'dır, tersi değildir. İlişki asla ters yönde kurulmaz. try-with-resources temel sözleşme olarak `AutoCloseable` ister; `Closeable` onun alt türü olduğu için elbette çalışır.
+**`AutoCloseable` mi `Closeable` mı?** `AutoCloseable` (Java 7) **üst** arayüzdür; `close()` metodu **herhangi bir `Exception`** fırlatabilir, bu yüzden genel amaçlı kaynaklar (JDBC bağlantısı, kilit sarmalayıcısı) için uygundur. `java.io.Closeable` (daha eski, `java.io` paketinde) onu **genişletir** ve I/O'ya özeldir. Onun `close()` metodu yalnızca `IOException` fırlatabilir. Ayrıca sözleşmesi gereği **idempotent** olması beklenir; yani birden çok kez çağrılınca sorun çıkarmamalıdır. Kısacası her `Closeable` aynı zamanda bir `AutoCloseable`'dır, tersi değildir. İlişki asla ters yönde kurulmaz. try-with-resources temel sözleşme olarak `AutoCloseable` ister; `Closeable` onun alt türü olduğu için elbette çalışır.
 
-**Sürüm gerçeği:** Java 7-8'de kaynağı parantez içinde **yerinde tanımlamak** zorunluydu (`try (Kaynak k = new Kaynak())`). **Java 9** ile kural gevşetildi: dışarıda tanımlanmış **effectively final** (veya `final`) bir değişkeni `try (k) { ... }` biçiminde doğrudan verebilirsin. Effectively final olması şarttır, aksi hâlde kapatılacak nesne belirsizleşirdi. Bu yazımda da kapatma garantisi aynen korunur: kaynak **bir kez** ve doğru sırayla kapatılır — "kapatmaz" ya da "iki kez kapatır" gibi bir davranış yoktur.
+**Sürüm gerçeği:** Java 7-8'de kaynağı parantez içinde **yerinde tanımlamak** zorunluydu (`try (Kaynak k = new Kaynak())`). **Java 9** ile kural gevşetildi: dışarıda tanımlanmış **effectively final** (veya `final`) bir değişkeni `try (k) { ... }` biçiminde doğrudan verebilirsin. Effectively final olması şarttır, aksi hâlde kapatılacak nesne belirsizleşirdi. Bu yazımda da kapatma garantisi aynen korunur: kaynak **bir kez** ve doğru sırayla kapatılır; "kapatmaz" ya da "iki kez kapatır" gibi bir davranış yoktur.
 
-**Pratik kural:** kapatılması gereken her şeyi (I/O, JDBC, kilit sarmalayıcıları) mümkünse try-with-resources ile yönet; elle `finally`'de `close()` yazmaktan kaçın. Kapatma ortadan kalkmaz — yalnızca otomatik, ters sıralı ve suppressed-korumalı hâle gelir.
+**Pratik kural:** kapatılması gereken her şeyi (I/O, JDBC, kilit sarmalayıcıları) mümkünse try-with-resources ile yönet; elle `finally`'de `close()` yazmaktan kaçın. Kapatma ortadan kalkmaz; yalnızca otomatik, ters sıralı ve suppressed-korumalı hâle gelir.
 
 ### Tek cümlede
 
@@ -137,7 +137,7 @@ try-with-resources ile bir kaynağın otomatik kapatılabilmesi için sınıfın
 ## Doğru
 A
 ## Açıklama
-try-with-resources yalnızca **`AutoCloseable`** arayüzünü (veya onun I/O'ya özel alt arayüzü `Closeable`'ı) uygulayan tiplerle çalışır. Bu arayüzün tek metodu `close()`'tur; blok bitince JVM bu metodu otomatik çağırır. `Closeable.close()` yalnızca `IOException` fırlatabilirken, `AutoCloseable.close()` herhangi bir `Exception` fırlatabilir — bu yüzden `AutoCloseable` daha geneldir. `Serializable` (B) veri serileştirmeyle ilgilidir, kapatmayla değil; metot adı da sözleşme gereği `close` olmalıdır (C yanlış).
+try-with-resources yalnızca **`AutoCloseable`** arayüzünü (veya onun I/O'ya özel alt arayüzü `Closeable`'ı) uygulayan tiplerle çalışır. Bu arayüzün tek metodu `close()`'tur; blok bitince JVM bu metodu otomatik çağırır. `Closeable.close()` yalnızca `IOException` fırlatabilirken, `AutoCloseable.close()` herhangi bir `Exception` fırlatabilir; bu yüzden `AutoCloseable` daha geneldir. `Serializable` (B) veri serileştirmeyle ilgilidir, kapatmayla değil; metot adı da sözleşme gereği `close` olmalıdır (C yanlış).
 
 # twr-2 | Orta
 ## Soru
@@ -246,7 +246,7 @@ Bu yazım kaynağı iki kez kapatır: bir kez blok sonunda, bir kez de değişke
 ## Doğru
 B
 ## Açıklama
-Java 7-8'de try-with-resources parantezinde kaynağı **yerinde tanımlamak** zorunluydu (`try (Kaynak k = new Kaynak())`). Java 9 ile bu gevşetildi: parantez içinde, dışarıda tanımlanmış **effectively final** (veya `final`) bir değişkeni doğrudan referansla verebilirsin — `try (k) { ... }`. Bu, aynı kaynağı birden çok yerde kullanırken ya da kaynağı bir metottan alırken kodu sadeleştirir. Değişkenin effectively final olması şarttır (aksi halde kapatılacak nesne belirsizleşirdi). Kapatma garantisi aynen korunur; kaynak bir kez ve doğru sırayla kapatılır.
+Java 7-8'de try-with-resources parantezinde kaynağı **yerinde tanımlamak** zorunluydu (`try (Kaynak k = new Kaynak())`). Java 9 ile bu gevşetildi: parantez içinde, dışarıda tanımlanmış **effectively final** (veya `final`) bir değişkeni doğrudan referansla verebilirsin: `try (k) { ... }`. Bu, aynı kaynağı birden çok yerde kullanırken ya da kaynağı bir metottan alırken kodu sadeleştirir. Değişkenin effectively final olması şarttır (aksi halde kapatılacak nesne belirsizleşirdi). Kapatma garantisi aynen korunur; kaynak bir kez ve doğru sırayla kapatılır.
 
 # twr-6 | İleri
 ## Soru
@@ -266,4 +266,4 @@ try-with-resources yalnızca `Closeable` uygulayan tiplerle çalışır; `AutoCl
 ## Doğru
 B
 ## Açıklama
-`AutoCloseable` (Java 7) **üst** arayüzdür ve `close()` metodu **herhangi bir `Exception`** fırlatabilir — genel amaçlı kaynaklar (JDBC, kilitler vb.) için uygundur. `Closeable` (java.io, daha eski) ise `AutoCloseable`'ı **genişletir** ve I/O'ya özeldir: `close()` yalnızca `IOException` fırlatabilir ve sözleşmesi gereği **idempotent** olması (birden çok kez çağrılınca sorun çıkarmaması) beklenir. Yani her `Closeable` aynı zamanda bir `AutoCloseable`'dır ama tersi değil. try-with-resources temel sözleşme olarak `AutoCloseable` ister; `Closeable` onun alt türü olduğu için elbette çalışır (D yanlış).
+`AutoCloseable` (Java 7) **üst** arayüzdür ve `close()` metodu **herhangi bir `Exception`** fırlatabilir; genel amaçlı kaynaklar (JDBC, kilitler vb.) için uygundur. `Closeable` (java.io, daha eski) ise `AutoCloseable`'ı **genişletir** ve I/O'ya özeldir: `close()` yalnızca `IOException` fırlatabilir ve sözleşmesi gereği **idempotent** olması (birden çok kez çağrılınca sorun çıkarmaması) beklenir. Yani her `Closeable` aynı zamanda bir `AutoCloseable`'dır ama tersi değil. try-with-resources temel sözleşme olarak `AutoCloseable` ister; `Closeable` onun alt türü olduğu için elbette çalışır (D yanlış).

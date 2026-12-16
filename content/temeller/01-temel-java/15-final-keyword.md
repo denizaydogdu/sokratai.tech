@@ -16,7 +16,7 @@ Bir eve taşındığını düşün. Kapıya kilit takarsın, ama neyi kilitledi�
 
 `final` üç yerde kullanılır ve üçünde farklı şey kilitlenir:
 
-- **final değişken**: bir kez atanır, **yeniden atanamaz**. İlkel (primitive, örn. `int`) tipte bu değerin sabitliğidir; **nesne referansında ise yalnızca REFERANS sabittir** — işaret ettiği nesnenin içi (durum / state) yine değişebilir.
+- **final değişken**: bir kez atanır, **yeniden atanamaz**. İlkel (primitive, örn. `int`) tipte bu değerin sabitliğidir; **nesne referansında ise yalnızca REFERANS sabittir**; işaret ettiği nesnenin içi (durum / state) yine değişebilir.
 - **final metot**: alt sınıf onu **override edemez** (ezemez). Metot normal şekilde çağrılır ve kalıtımla alt sınıfa geçer; yalnızca yeniden tanımlanamaz. Tipik kullanım: güvenlik açısından kritik bir şablon metodun adımlarını kilitlemek.
 - **final sınıf**: **kalıtımla genişletilemez** (`extends` edilemez); örn. `String`.
 
@@ -45,7 +45,7 @@ Bir eve taşındığını düşün. Kapıya kilit takarsın, ama neyi kilitledi�
 
 ```java
 final int x = 5;
-x = 6;            // DERLEME HATASI — final değişken yeniden atanamaz
+x = 6;            // DERLEME HATASI: final değişken yeniden atanamaz
 ```
 
 Ayrıca `final` bir yerel değişken kullanılmadan önce mutlaka atanmış olmalıdır; hiç atanmadan okunursa derleyici *"variable x might not have been initialized"* der.
@@ -54,13 +54,13 @@ Nesne referansında kilit **oktadır, nesnenin kendisinde değil**:
 
 ```java
 final List<String> liste = new ArrayList<>();
-liste.add("a");             // SERBEST — nesnenin içi değişiyor
+liste.add("a");             // SERBEST: nesnenin içi değişiyor
 liste.add("b");             // SERBEST
-liste = new ArrayList<>();  // DERLEME HATASI — referans yeniden atanıyor
+liste = new ArrayList<>();  // DERLEME HATASI: referans yeniden atanıyor
 // liste artık [a, b]
 ```
 
-Bu, en sık düşülen yanılgıdır: `final` bir koleksiyonun **değiştirilemez (immutable) olduğu anlamına GELMEZ**. Gerçekten değiştirilemez bir liste istiyorsan `List.of(...)` veya `Collections.unmodifiableList(...)` kullanmalısın — bunlarda `add` çağrısı `UnsupportedOperationException` fırlatır.
+Bu, en sık düşülen yanılgıdır: `final` bir koleksiyonun **değiştirilemez (immutable) olduğu anlamına GELMEZ**. Gerçekten değiştirilemez bir liste istiyorsan `List.of(...)` veya `Collections.unmodifiableList(...)` kullanmalısın; bunlarda `add` çağrısı `UnsupportedOperationException` fırlatır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="final referans sabit ama nesnenin içi değişebilir">
@@ -90,7 +90,7 @@ Bu, en sık düşülen yanılgıdır: `final` bir koleksiyonun **değiştirileme
 ```java
 int sayac = 0;
 Runnable r = () -> System.out.println(sayac);
-sayac = 5;   // DERLENMEZ — sayac artık effectively final değil
+sayac = 5;   // DERLENMEZ: sayac artık effectively final değil
 ```
 
 Sebep, lambda'nın değişkenin bir **kopyasını (snapshot)** yakalamasıdır; sonradan değişen bir değeri tutarlı biçimde yakalayamaz. Çözüm: değeri hiç değiştirme, ya da tek elemanlı dizi veya `AtomicInteger` gibi bir sarmalayıcı kullan.
@@ -115,11 +115,11 @@ Sebep, lambda'nın değişkenin bir **kopyasını (snapshot)** yakalamasıdır; 
 </svg>
 ```
 
-### Mülakatta ne sorulur?
+### Sık karıştırılanlar ve tuzaklar
 
-**`final` metot ve `abstract` bir arada kullanılamaz.** `abstract` "alt sınıf doldurmalı", `final` "kimse değiştiremez" der; derleyici bu çelişkiyi reddeder. `final` metodun tanımlanabilmesi için sınıfın `final` olması da gerekmez — tersine, `final` bir sınıfın metotlarını ayrıca `final` yapmak gereksizdir, çünkü zaten alt sınıf türetilemez.
+**`final` metot ve `abstract` bir arada kullanılamaz.** `abstract` "alt sınıf doldurmalı", `final` "kimse değiştiremez" der; derleyici bu çelişkiyi reddeder. `final` metodun tanımlanabilmesi için sınıfın `final` olması da gerekmez. Tersine, `final` bir sınıfın metotlarını ayrıca `final` yapmak gereksizdir, çünkü zaten alt sınıf türetilemez.
 
-**`final` tek başına değişmezlik (immutability) garantisi vermez.** Bu, "gerekli ama yeterli değil" tipik sorusudur. `final` alan değiştirilebilir bir nesneyi (`Date`, `List`) gösteriyorsa ve bu referans constructor'a dışarıdan alınıp doğrudan saklanırsa ya da getter'la dışarı verilirse, çağıran kod nesnenin içini değiştirerek "değişmez" sınıfın durumunu bozar. Sağlam immutability reçetesi:
+**`final` tek başına değişmezlik (immutability) garantisi vermez.** Bu, "gerekli ama yeterli değil" ayrımının tipik örneğidir. `final` alan değiştirilebilir bir nesneyi (`Date`, `List`) gösteriyorsa ve bu referans constructor'a dışarıdan alınıp doğrudan saklanırsa ya da getter'la dışarı verilirse, çağıran kod nesnenin içini değiştirerek "değişmez" sınıfın durumunu bozar. Sağlam immutability reçetesi:
 
 1. sınıfı `final` yap,
 2. tüm alanları `private final` yap,
@@ -132,7 +132,7 @@ Diğer sık tuzaklar: `final` bir öneri değil bağlayıcı bir kuraldır ve ih
 
 ### Tek cümlede
 
-`final` yeniden atamayı, ezmeyi ve kalıtımı kapatır — ama bir nesnenin içini kilitlemez; gerçek değişmezlik için savunmacı kopya da gerekir.
+`final` yeniden atamayı, ezmeyi ve kalıtımı kapatır, ama bir nesnenin içini kilitlemez; gerçek değişmezlik için savunmacı kopya da gerekir.
 
 # final-1 | Temel
 ## Soru
@@ -172,7 +172,7 @@ Otomatik olarak `abstract` sayılır ve alt sınıfta doldurulmak zorundadır
 ## Doğru
 A
 ## Açıklama
-`final` bir metot **alt sınıfta override edilemez** — davranışının değişmeden kalacağını garanti etmek için kullanılır (örn. güvenlik açısından kritik bir şablon metodun adımlarını kilitlemek). Metot normal şekilde çağrılabilir ve kalıtımla alt sınıfa geçer; sadece yeniden tanımlanamaz. `final` ile `abstract` birlikte kullanılamaz (D): `abstract` "alt sınıf doldurmalı" der, `final` "kimse değiştiremez" der — mantıken çelişirler, derleyici de reddeder.
+`final` bir metot **alt sınıfta override edilemez**. Davranışının değişmeden kalacağını garanti etmek için kullanılır (örn. güvenlik açısından kritik bir şablon metodun adımlarını kilitlemek). Metot normal şekilde çağrılabilir ve kalıtımla alt sınıfa geçer; sadece yeniden tanımlanamaz. `final` ile `abstract` birlikte kullanılamaz (D): `abstract` "alt sınıf doldurmalı" der, `final` "kimse değiştiremez" der. Mantıken çelişirler, derleyici de reddeder.
 
 # final-3 | Orta
 ## Soru
@@ -198,7 +198,7 @@ Sorunsuz derlenir ve çalışır; liste `[a, b]` olur
 ## Doğru
 C
 ## Açıklama
-Nesne referansında `final` yalnızca **referansı** kilitler: `liste = new ArrayList<>()` gibi yeniden atama yasaktır. Ama işaret edilen nesnenin **iç durumu** değişebilir — `liste.add(...)` nesnenin içeriğini değiştirir, referansı değil. Bu yüzden kod sorunsuz çalışır ve liste `[a, b]` olur. Bu ayrım kritik bir yanılgı kaynağıdır: `final` bir koleksiyonun **değiştirilemez** (immutable) olduğu anlamına GELMEZ. Gerçekten değiştirilemez istiyorsan `List.of(...)` veya `Collections.unmodifiableList(...)` kullanmalısın.
+Nesne referansında `final` yalnızca **referansı** kilitler: `liste = new ArrayList<>()` gibi yeniden atama yasaktır. Ama işaret edilen nesnenin **iç durumu** değişebilir: `liste.add(...)` nesnenin içeriğini değiştirir, referansı değil. Bu yüzden kod sorunsuz çalışır ve liste `[a, b]` olur. Bu ayrım kritik bir yanılgı kaynağıdır: `final` bir koleksiyonun **değiştirilemez** (immutable) olduğu anlamına GELMEZ. Gerçekten değiştirilemez istiyorsan `List.of(...)` veya `Collections.unmodifiableList(...)` kullanmalısın.
 
 # final-4 | Orta
 ## Soru
@@ -253,7 +253,7 @@ Bir sınıfın gerçekten değişmez (immutable) olması için `final` alanlar y
 Evet; tüm alanları `final` yapmak, başka hiçbir önlem almadan immutability için yeterlidir
 🤖 Yeterli değil; `final` bir referansın işaret ettiği değiştirilebilir nesne yine sızabilir.
 ## B
-Hayır; `final` alanın gösterdiği değiştirilebilir nesne dışarı sızarsa durum yine değişir — savunmacı kopya (defensive copy) şarttır
+Hayır; `final` alanın gösterdiği değiştirilebilir nesne dışarı sızarsa durum yine değişir; savunmacı kopya (defensive copy) şarttır
 🤖 Doğru: `final` referansı kilitler, nesnenin içini değil; sızan referans immutability'yi bozar.
 ## C
 Hayır; immutability için tüm alanların `static final` olarak tanımlanması gerekir
