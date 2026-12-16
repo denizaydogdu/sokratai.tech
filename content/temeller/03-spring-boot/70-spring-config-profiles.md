@@ -15,7 +15,7 @@ Bir tiyatro oyunu düşün: sahnede kimlerin olacağını yönetmen belirler ve 
 ### Temel kavramlar
 
 - **Konteyner (container) ve bean**: container Spring'in nesne yöneticisidir; onun kurup yönettiği her nesne bir **bean**'dir.
-- **Paket (package)**: Java'da sınıfları gruplayan, klasöre benzeyen isim alanı (`tr.velzon.servis`).
+- **Paket (package)**: Java'da sınıfları gruplayan, klasöre benzeyen isim alanı (`tr.ornek.servis`).
 - **Sınıf yolu (classpath)**: uygulamanın çalışırken görebildiği tüm sınıf ve JAR'ların listesi.
 - **Üçüncü parti sınıf**: senin yazmadığın, kaynağına anotasyon **ekleyemediğin** kütüphane sınıfı (`ObjectMapper`, `DataSource`, `RestClient`).
 - **Stereotype anotasyon**: `@Component` ve türevleri `@Service`, `@Repository`, `@Controller`; "beni bean yap" işareti. Rol belirtirler, temel davranışları aynıdır.

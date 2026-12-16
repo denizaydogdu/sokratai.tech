@@ -17,7 +17,7 @@ Bir iş merkezi düşün: her ofisin kapısına ayrı güvenlik görevlisi koyma
 - **Kesişen ilgi (cross-cutting concern)**: tek bir sınıfa ait olmayan, kodun her yerinden geçen ihtiyaç: log, güvenlik, transaction, cache, metrik.
 - **AOP (Aspect-Oriented Programming: aspect yönelimli programlama)**: bu ilgileri iş mantığından ayırıp ayrı modüllerde toplama yaklaşımı. Bir bellek optimizasyonu, bir paralellik tekniği ya da arayüzü somut sınıfa çeviren bir araç **değildir**; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
 - **Join point**: advice'in bağlanabileceği program noktası. Spring AOP'de bu **bir metot çağrısıdır**.
-- **Pointcut**: hangi join point'lerin eşleşeceğini seçen ifade, yani "**nerede**" sorusu (`execution(* tr.velzon..servis..*(..))`).
+- **Pointcut**: hangi join point'lerin eşleşeceğini seçen ifade, yani "**nerede**" sorusu (`execution(* tr.ornek..servis..*(..))`).
 - **Advice**: eşleşen noktada çalışan kod, yani "**ne yapılacak**" sorusu. Türleri: `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü).
 - **Aspect (`@Aspect`)**: pointcut + advice'i bir arada tutan modül.
 - **Vekil (proxy)**: gerçek nesnenin önüne konan, dışarıdan aynı tip görünen sarmalayıcı nesne.
@@ -50,7 +50,7 @@ Spring AOP **vekil (proxy) tabanlıdır**. Spring'in yönettiği bir nesneye (be
 @Component
 @Order(1)                                       // aynı noktada birden çok aspect varsa sırayı belirler
 class SureOlcer {
-    @Around("execution(* tr.velzon..servis..*(..))")
+    @Around("execution(* tr.ornek..servis..*(..))")
     Object olc(ProceedingJoinPoint jp) throws Throwable {
         long t0 = System.nanoTime();
         try { return jp.proceed(); }            // gerçek metoda devret
@@ -151,7 +151,7 @@ Pointcut advice'in uygulanacağı bean tipini, advice ise o bean'in kapsamını 
 ## Doğru
 A
 ## Açıklama
-AOP'de **pointcut** "**nerede**" sorusunu yanıtlar: bir ifade (ör. `execution(* tr.velzon..servis..*(..))`) ile hangi join point'lerin (Spring AOP'de metot çağrılarının) eşleşeceğini seçer. **Advice** ise "**ne yapılacak**" sorusunu yanıtlar: eşleşen noktada çalışacak koddur ve zamanlaması türüne göre değişir: `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü). Bu ikisini bir **aspect** (`@Aspect`) modülü bir araya getirir. B tanımı ters, C ikisini karıştırır, D ise bean/scope ile ilgisiz kavramlara bağlar.
+AOP'de **pointcut** "**nerede**" sorusunu yanıtlar: bir ifade (ör. `execution(* tr.ornek..servis..*(..))`) ile hangi join point'lerin (Spring AOP'de metot çağrılarının) eşleşeceğini seçer. **Advice** ise "**ne yapılacak**" sorusunu yanıtlar: eşleşen noktada çalışacak koddur ve zamanlaması türüne göre değişir: `@Before` (öncesinde), `@AfterReturning` (başarılı dönüşte), `@AfterThrowing` (istisna atınca), `@Around` (çağrıyı tümüyle sarar, en güçlüsü). Bu ikisini bir **aspect** (`@Aspect`) modülü bir araya getirir. B tanımı ters, C ikisini karıştırır, D ise bean/scope ile ilgisiz kavramlara bağlar.
 
 # aop-2 | Orta
 ## Soru
