@@ -87,12 +87,12 @@ class SvgSuzgeciTest {
         assertThat(SvgSuzgeci.guvenliMi("<svg><path d=\"" + d + "&#106;\"/></svg>")).isFalse();
     }
 
-    /** Gerçek içerikteki HER diyagram (kaynaklar + mülakat) izin listesine uyar (aksi hâlde kod bloğu görünür). */
+    /** Gerçek içerikteki HER diyagram (kaynaklar + temeller + mülakat) izin listesine uyar (aksi hâlde kod bloğu görünür). */
     @Test
     void gercekDiyagramlarinHepsiGecer() throws IOException {
         int sayac = 0;
         try (Stream<Path> dosyalar = Stream.concat(Files.list(Path.of("content/kaynaklar")),
-                Files.walk(Path.of("content/mulakat")))) {
+                Stream.concat(Files.walk(Path.of("content/temeller")), Files.walk(Path.of("content/mulakat"))))) {
             for (Path dosya : dosyalar.filter(f -> f.toString().endsWith(".md")).toList()) {
                 Matcher m = KaynakService.SVG_MD_FENCE.matcher(Files.readString(dosya));
                 while (m.find()) {

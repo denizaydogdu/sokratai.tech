@@ -109,7 +109,7 @@ JS paketi indikten sonra çalışır, arayüzü kurar ve `/api/urunler` gibi uç
 </svg>
 ```
 
-SSR ve SSG'nin ortak sorusu şudur: sunucudan gelen HTML **görünür** ama henüz **ölüdür**: üzerindeki butonun hangi fonksiyonu çağıracağı tarayıcıda bilinmiyordur. JS paketi indikten sonra çerçeve, ekrandaki mevcut HTML'i dolaşıp olay dinleyicilerini bağlar; bu adıma **canlandırma (hydration)** denir. Aradaki pencerede kullanıcı butonu **görür ama tıklaması hiçbir şey yapmaz**. (Yazılım Testi ve QA bölümündeki "Bekleme Stratejisi ve Flaky Test Yönetimi" konusunda anlatılan, Playwright testlerinin ara ara başarısız olmasının kök nedeni de tam olarak budur: test, buton göründüğü an tıklar, canlandırma bitmediği için tıklama düşer.)
+SSR ve SSG'nin ortak sorusu şudur: sunucudan gelen HTML **görünür** ama henüz **ölüdür**: üzerindeki butonun hangi fonksiyonu çağıracağı tarayıcıda bilinmiyordur. JS paketi indikten sonra çerçeve, ekrandaki mevcut HTML'i dolaşıp olay dinleyicilerini bağlar; bu adıma **canlandırma (hydration)** denir. Aradaki pencerede kullanıcı butonu **görür ama tıklaması hiçbir şey yapmaz**. (Yazılım Testi ve QA bölümündeki "Bekleme Stratejisi ve Flaky Test Yönetimi" konusunda anlatılan kararsız Playwright testlerinin kök nedeni de tam olarak budur: test, buton göründüğü an tıklar, canlandırma bitmediği için tıklama düşer.)
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydration zaman çizgisi: HTML geldi, görünür ama tepkisiz, JS yüklendi, canlandı">
