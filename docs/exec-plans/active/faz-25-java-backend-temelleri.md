@@ -1,6 +1,6 @@
 # Faz 25: Java ve Backend Temelleri dersi (mülakat içeriğinin genel kısmı sitede)
 
-- **Durum:** pilot bitti (2026-12-16; `e94503e`, `99d30ed`, `3026fa1`), push ve dağıtım kullanıcıda; kalan bölümler 25.5. Karar: ADR-0026.
+- **Durum:** 25.0-25.5 bitti (2026-12-16): yedi bölüm, 240 konu açık; push ve dağıtım kullanıcıda; 25.6 ayrı karar. Karar: ADR-0026.
 - **İstek (kullanıcı):** 2026-12-05 "Mülakat modülünün genel kısmını Java/Spring/Backend temelleri dersine çevirip sitede
   aç, yapılacaklara ekle"; 2026-12-16 "başla, adım adım".
 
@@ -45,7 +45,21 @@
       okumasıdır. **Kalan bölümlerin planı:** her bölüm ayrı commit, aynı brif (`git mv` + 4 ajan + makine denetimi):
       01 temel Java, 02 ileri Java/JVM, 04 mikroservis, 05 mimari, 07 QA; 06 önce dosya dosya ayıklanır (kişisel ve
       mülakat odaklı dosyalar taşınmaz). 13 test mühendisi kullanıcı kararına bağlı.
-- [ ] 25.5 (kullanıcının pilotu okuması ve "devam" demesinden sonra) Kalan bölümler, sonra uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması (ayrı karar)
+- [x] 25.5 Kalan bölümler (2026-12-16, kullanıcı "devam" dedi): 01, 02, 04, 05, 06 ve 07 `content/temeller/` altına
+      taşındı (`76ea76e`); işe alıma özgü 3 dosya (`257-online-kodlama-testleri`, `220-cicd-pipeline-banka`,
+      `256-mulakat-anlatim-teknikleri`) mülakatta kaldı. 203 dosya 20 paralel ajanla ders diline çevrildi, her bölüm ayrı
+      commit (`918002f`, `8991946`, `957b8b7`, `a6eee3b`, `3002bfc`, `56fda7d`). Brife ek kural: iş arama ve kişisel
+      izler genelleştirildi (örnek vaka projesi "örnek test projesi", şirket adı geçen kod adları `CustomWorld`,
+      `TEST_PHONE`; `tr.velzon` paketi ve `velzon.test` alanı `tr.ornek`/`ornek.test`). Ardından 88 dosyada tutarlılık
+      turu: "siz" hitabı "sen" oldu (alıntılanan arayüz metni ve başkasının sözü aynen kaldı), "jeton" yerine "token",
+      "ödünleşme" yerine "ödünleşim" (kılavuz sözlüğü), konu anlatımında "Doğru cevap" ifadesi "Doğru yanıt" (cevap gizleme
+      denetimi yalnız `<details>` içinde "Doğru cevap" bekler). Sonuç: 7 alan, 240 konu, 1.449 soru; uzun çizgi, yasak
+      iz, şık ve soru kimliği değişimi sıfır. Bir ajan 121'deki SVG alt yazısının metinle çeliştiğini bulup düzeltti
+      (prefetch açlığı: mesajlar yavaş işçide birikir). Mülakat sızıntı testinin nöbetçi başlığı, artık bilerek açık olan
+      Java konusundan kapalı kalan iki konuya taşındı.
+- [ ] 25.6 (ayrı karar) Uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması. İnsan gözü okuması önerilen dosyalar:
+      `195-tech-lead-davranissal` (performans görüşmesi sahnesine çevrildi), `207-ai-hesap-verebilirligi-code-review`
+      (hâlâ bir ödev metni gibi okunuyor), `260-bulut-temelleri` "dürüst köprü" bölümü, `141-system-design-iskelet`.
 
 ## Doğrulama
 

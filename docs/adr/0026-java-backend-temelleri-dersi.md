@@ -48,3 +48,13 @@ bölümünde ~600 uzun çizgi).
   hatası = sızıntı); cevap kaydı ve AI açıklama uçları da siteye taşınırdı. Reddedildi.
 - **Dosyaları kopyalamak (mülakatta da kalsın):** iki kopya ayrışır, düzeltme iki yerde yapılır. Reddedildi.
 - **Yeni ayrıştırıcı yazmak:** aynı biçim için ikinci kod; denetim kuralları ayrışır. Reddedildi.
+
+## Ek (2026-12-16): yedi bölüm açıldı
+
+Pilottan sonra 01, 02, 04, 05, 06 ve 07 de `content/temeller/` altına taşındı: toplam 7 alan, 240 konu, 1.449 soru.
+İşe alıma özgü üç dosya mülakatta kaldı: `01-temel-java/257-online-kodlama-testleri`, `06-uzmanlik-guncel/220-cicd-pipeline-banka`,
+`06-uzmanlik-guncel/256-mulakat-anlatim-teknikleri`. Dönüşüm kuralına bir madde eklendi: iş arama ve kişisel izler
+(örnek vaka projesinin şirket adı, kod adlarında geçen şirket adı, "Kademe N" göndermeleri) genel örneğe çevrilir. Ardından
+tutarlılık turu yapıldı: "sen" hitabı, kılavuz sözlüğüne göre "token" ve "ödünleşim". Mülakat sızıntı testi kapalı kalan
+iki konunun başlığını nöbetçi olarak kullanır (açılan Java başlığı artık nöbetçi olamaz). Kalan adım (uygulama içi görünüm,
+ziyaretçi anahtarıyla AI açıklaması) ayrı karardır.
