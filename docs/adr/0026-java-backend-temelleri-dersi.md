@@ -58,3 +58,12 @@ Pilottan sonra 01, 02, 04, 05, 06 ve 07 de `content/temeller/` altına taşınd�
 tutarlılık turu yapıldı: "sen" hitabı, kılavuz sözlüğüne göre "token" ve "ödünleşim". Mülakat sızıntı testi kapalı kalan
 iki konunun başlığını nöbetçi olarak kullanır (açılan Java başlığı artık nöbetçi olamaz). Kalan adım (uygulama içi görünüm,
 ziyaretçi anahtarıyla AI açıklaması) ayrı karardır.
+
+## Ek (2026-12-17): çatı adı "Yazılım Temelleri", sol menüde bağlantı
+
+Kullanıcı kararı: ileride .NET, Rust gibi başka diller de eklenecek, bu yüzden çatı adı tek dile bağlı olmamalı.
+`/temeller` dizininin adı "Java ve Backend Temelleri"nden **"Yazılım Temelleri"**ne çevrildi (tek sabit:
+`AcikDersController.TEMELLER_ADI`; sayfa başlığı, kırıntı, schema.org, llms.txt ve alt bilgi buradan beslenir). Yol
+(`/temeller`) ve içerik dizini değişmedi. Uygulamanın sol menüsüne, Mimarın Kütüphanesi'nin altına, yalnız sitede görünen
+"Yazılım Temelleri" satırı eklendi; satır JS'siz `/temeller` sayfasına giden gerçek bağlantıdır (`<a>`). Uygulama içi
+görünüm 25.6'da ayrı karar olarak kalır. Yeni dil eklemek = `content/temeller/` altına yeni alan dizini.

@@ -423,6 +423,17 @@ function haritaCiz() {
     kutRow.addEventListener("click", kutuphaneAc);
     kok.appendChild(kutRow);
   }
+  // Yazılım Temelleri (Faz 25, ADR-0026): JS'siz /temeller sayfaları yalnız sitede var; satır o sayfalara gerçek
+  // bağlantıdır (uygulama içi görünüm 25.6'da ayrı karar). Çatı adı dile bağlı değil: ileride .NET, Rust vb. eklenir.
+  if (durum.site) {
+    const temRow = el("a", "layer temeller");
+    temRow.href = "/temeller";
+    temRow.dataset.anahtar = "temeller";
+    temRow.append(el("span", "no mono", "🧱"), el("span", "nm", "Yazılım Temelleri"),
+        el("span", "pct mono", "aç →"));
+    temRow.title = "Dil ve platform temelleri (bugün Java, Spring ve backend): konu anlatımı ve sorular";
+    kok.appendChild(temRow);
+  }
   // kullanıcı tercihi: hafta 1 en üstte, hafta 12 en altta (okuma sırası)
   [...durum.ozetler].sort((a, b) => a.no - b.no).forEach((h) => {
     const acik = haftaAcikMi(h.no);

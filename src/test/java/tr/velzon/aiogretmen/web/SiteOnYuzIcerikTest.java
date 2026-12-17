@@ -238,7 +238,7 @@ class SiteOnYuzIcerikTest {
         assertThat(index).containsPattern("<footer class=\"uygulama-alt\" data-yalniz-site hidden>")
                 .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/hakkinda\".*href=\"/gizlilik\".*</footer>")
                 // Faz 25: alt bilgi (yalnız sitede açılır) JS'siz Temeller dizinine bağlanır
-                .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/temeller\">Java ve Backend Temelleri</a>.*</footer>")
+                .containsPattern("(?s)<footer class=\"uygulama-alt\".*href=\"/temeller\">Yazılım Temelleri</a>.*</footer>")
                 .containsPattern("(?s)<noscript>.*href=\"/hakkinda\".*href=\"/gizlilik\".*</noscript>");
     }
 

@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * "Java ve Backend Temelleri" dersinin içeriği (Faz 25, ADR-0026): {@code content/temeller/<NN-alan>/}. Biçim mülakat
+ * "Yazılım Temelleri" dersinin içeriği (Faz 25, ADR-0026): {@code content/temeller/<NN-alan>/}. Biçim mülakat
  * biçiminin aynısıdır; ayrıştırma ve yükleme anı denetimi (4 şık, geçerli doğru şık, benzersiz soru kimliği, kod çiti
  * takibi) {@link MulakatRepo}'nun dizin kurucusuna devredilir (ikinci ayrıştırıcı yok).
  *

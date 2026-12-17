@@ -521,6 +521,12 @@ details.calisma-ornek[open] summary::before { content: "▾ "; }
 .layer.atolye.active { border-style: solid; border-color: var(--primary); }
 
 
+/* ---------- Yazılım Temelleri (Faz 25): sol menü satırı /temeller'e bağlantıdır (<a>), düğme değil ---------- */
+a.layer { color: inherit; text-decoration: none; }
+.layer.temeller { border-style: dashed; border-color: var(--green); background: rgba(37,128,76,.06); margin-bottom: 4px; }
+.layer.temeller .no { font-size: 15px; width: auto; }
+.layer.temeller .pct { color: var(--green); }
+
 /* ---------- Mimarın Kütüphanesi (Faz 16) ---------- */
 /* sol menü satırı: kilitsiz, mavi vurgulu (Prompt Atölyesi'nin altında) */
 .layer.kutuphane { border-style: dashed; border-color: var(--cyan); background: rgba(24,99,153,.07); margin-bottom: 4px; }
@@ -835,7 +841,7 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .acik-kapi-ana a { font-weight: 700; font-size: 18px; }
 .acik-kapi-ana .eyebrow { display: block; color: var(--primary); }
 .acik-gezinme { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
-/* Java ve Backend Temelleri (Faz 25, ADR-0026): soru kartı, A-D şıkları, <details> içinde cevap */
+/* Yazılım Temelleri (Faz 25, ADR-0026): soru kartı, A-D şıkları, <details> içinde cevap */
 .temel-soru-liste { list-style: none; }
 .acik-icerik .temel-soru-liste { margin-left: 0; }
 .temel-soru { border: 1px solid var(--line); border-left: 4px solid var(--cyan); border-radius: var(--radius-sm);

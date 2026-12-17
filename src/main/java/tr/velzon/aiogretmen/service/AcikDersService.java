@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 /**
  * Herkese açık, salt okunur ders içeriği (Faz 12, ADR-0020): JS çalıştırmayan arama motoru ve AI tarayıcıları için
  * sunucuda çizilen sayfaların verisi. Yalnız müfredat haftaları ({@code content/hafta-NN}) ve Türkçe kaynak metinleri
- * ({@code content/kaynaklar}); mülakat içeriği (ADR-0011) ve atölye bu servise HİÇ bağlanmaz. "Java ve Backend
+ * ({@code content/kaynaklar}); mülakat içeriği (ADR-0011) ve atölye bu servise HİÇ bağlanmaz. "Yazılım
  * Temelleri" dersi (Faz 25, ADR-0026) yalnız {@code content/temeller}'den ({@link TemellerRepo}) gelir; sorular
  * doğru cevap ve açıklamasıyla yayımlanır (cevap kaydı ve AI açıklaması yok).
  *
@@ -69,7 +69,7 @@ public class AcikDersService {
     /** Mimarın Kütüphanesi (Faz 16): {@code /kutuphane} dizini yalnız üyesi varsa yayımlanır. */
     private final KutuphaneService kutuphaneService;
 
-    /** Java ve Backend Temelleri (Faz 25, ADR-0026). */
+    /** Yazılım Temelleri (Faz 25, ADR-0026). */
     private final TemellerRepo temellerRepo;
     /** {@link #temelAlanlari()} açılışta bir kez süzülür (içerik çalışırken değişmez). */
     private final List<MulakatAlan> temelAlanlari;
@@ -138,7 +138,7 @@ public class AcikDersService {
         return kutuphaneService.grup(k.kutuphane());
     }
 
-    /** "Java ve Backend Temelleri" dizininin yolu (Faz 25): çerezsiz tarama yolu listesindekiyle aynı sabit. */
+    /** "Yazılım Temelleri" dizininin yolu (Faz 25): çerezsiz tarama yolu listesindekiyle aynı sabit. */
     public static final String TEMELLER_YOLU = tr.velzon.aiogretmen.config.TaramaYolu.TEMELLER;
 
     /**

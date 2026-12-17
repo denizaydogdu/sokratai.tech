@@ -289,7 +289,9 @@ class OnYuzDavranisTest {
         sayfa.keyboard().press("Tab");
         assertThat(odakta("#katman-haritasi .layer.kutuphane")).as("Tab → Mimarın Kütüphanesi satırı (Faz 16)").isTrue();
         sayfa.keyboard().press("Tab");
-        assertThat(odakta("#katman-haritasi .layer:not(.anasayfa):not(.baslangic):not(.atolye):not(.kutuphane)")).as("Tab → Hafta 1")
+        assertThat(odakta("#katman-haritasi a.layer.temeller")).as("Tab → Yazılım Temelleri bağlantısı (Faz 25)").isTrue();
+        sayfa.keyboard().press("Tab");
+        assertThat(odakta("#katman-haritasi .layer:not(.anasayfa):not(.baslangic):not(.atolye):not(.kutuphane):not(.temeller)")).as("Tab → Hafta 1")
                 .isTrue();
         sayfa.keyboard().press("Enter");
         sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
@@ -618,7 +620,28 @@ class OnYuzDavranisTest {
                 .contains("Sağdaki AI öğretmen cevabı hemen vermez, soru sorarak düşündürür.")
                 .doesNotContain("Hesap açman gerekmez").doesNotContain("OpenRouter");
         assertThat(sayfa.locator(".karsilama a[href=\"/hakkinda\"]").count()).isZero();
+        // /temeller yalnız site profilinde var: yerel modda sol menüde Yazılım Temelleri satırı çizilmez
+        assertThat(sayfa.locator("#katman-haritasi .layer.temeller").count()).isZero();
         assertThat(konsolHatalari).isEmpty();
+    }
+
+    /**
+     * Faz 25 (ADR-0026): sitede sol menüde "Yazılım Temelleri" satırı Mimarın Kütüphanesi'nin altında durur ve JS'siz
+     * /temeller dizinine giden gerçek bağlantıdır; tıklanınca o sayfa açılır.
+     */
+    @Test
+    void sitedeSolMenudeYazilimTemelleriBaglantisiTemellerSayfasiniAcar() {
+        anaSayfa("/");
+        var satir = sayfa.locator("#katman-haritasi a.layer.temeller");
+        assertThat(satir.count()).isEqualTo(1);
+        assertThat(satir.getAttribute("href")).isEqualTo("/temeller");
+        assertThat(satir.textContent()).contains("Yazılım Temelleri");
+        assertThat(sayfa.evaluate("() => document.querySelector('#katman-haritasi .layer.kutuphane').nextElementSibling "
+                + "=== document.querySelector('#katman-haritasi .layer.temeller')")).as("kütüphanenin hemen altında")
+                .isEqualTo(true);
+        satir.click();
+        sayfa.waitForURL("**/temeller");
+        assertThat(sayfa.locator("h1").textContent()).isEqualTo("Yazılım Temelleri");
     }
 
     /** Mobilde kartlar alt alta, birincil düğme kaydırmadan görünür; satır içi stil yok (CSP). */

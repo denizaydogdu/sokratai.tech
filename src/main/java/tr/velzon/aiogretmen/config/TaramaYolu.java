@@ -14,7 +14,7 @@ import java.util.Set;
  *
  * <p>Herkese açık, JS'siz ders sayfaları (ADR-0020) da aynı muafiyeti alır: {@value #DERSLER},
  * {@code /hafta/**}, {@code /kaynak/**}, {@value #LLMS}, {@value #LLMS_FULL}, güven sayfaları {@value #HAKKINDA} ve
- * {@value #GIZLILIK} (Faz 17.3), Mimarın Kütüphanesi dizini {@value #KUTUPHANE} (Faz 16), Java ve Backend Temelleri
+ * {@value #GIZLILIK} (Faz 17.3), Mimarın Kütüphanesi dizini {@value #KUTUPHANE} (Faz 16), Yazılım Temelleri
  * {@value #TEMELLER} ve {@code /temeller/**} (Faz 25, ADR-0026)
  * ve sayfaların kullandığı {@value #STIL}, {@value #BETIK} — salt okunur içerik,
  * kişiye özel durum taşımaz.
@@ -35,7 +35,7 @@ public final class TaramaYolu {
     public static final String GIZLILIK = "/gizlilik";
     /** Mimarın Kütüphanesi dizini (Faz 16); {@code service/AcikDersService.KUTUPHANE_YOLU} bunu kullanır. */
     public static final String KUTUPHANE = "/kutuphane";
-    /** Java ve Backend Temelleri dizini (Faz 25); {@code service/AcikDersService.TEMELLER_YOLU} bunu kullanır. */
+    /** Yazılım Temelleri dizini (Faz 25); {@code service/AcikDersService.TEMELLER_YOLU} bunu kullanır. */
     public static final String TEMELLER = "/temeller";
     /**
      * Önek yollar: {@code /hafta/{n}}, {@code /hafta/{n}/gun/{g}}, {@code /kaynak/{slug}}, {@code /temeller/{alan}},

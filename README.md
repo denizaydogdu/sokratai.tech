@@ -259,7 +259,7 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
   Mülakat içeriği yayımlanmaz. Mimarın Kütüphanesi dizini `/kutuphane` (Faz 16) de bu sayfalardandır:
   `/dersler`, alt bilgi ve üye metnin kaynak sayfası ("Mimarın Kütüphanesi: <grup>", `#grup` çapasıyla)
   ona bağlanır; `llms.txt` dizine bağlanır, `llms-full.txt` yalnız dizini ekler (gövdeler tekrarlanmaz).
-  Java ve Backend Temelleri (Faz 25, ADR-0026): `/temeller` (dizin), `/temeller/<alan>`, `/temeller/<alan>/<konu>`;
+  Yazılım Temelleri (Faz 25, ADR-0026; ilk ad "Java ve Backend Temelleri"): `/temeller` (dizin), `/temeller/<alan>`, `/temeller/<alan>/<konu>`;
   içerik yalnız `content/temeller/` (7 alan: Temel Java, İleri Java ve JVM, Spring, Mikroservis, Mimari, Uzmanlık,
   Yazılım Testi; 240 konu). Konu sayfasında anlatım ve dört şıklı sorular; doğru cevap ve açıklama
   "Cevabı göster" (`<details>`) içinde, cevap kaydı yok. `/dersler`, site haritası ve `llms*.txt` bu sayfaları içerir.

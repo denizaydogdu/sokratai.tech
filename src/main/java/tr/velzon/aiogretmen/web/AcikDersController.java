@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  *   <li>Güven sayfaları (Faz 17.3): {@code /hakkinda}, {@code /gizlilik} ({@code content/sayfalar/*.md})</li>
  *   <li>Mimarın Kütüphanesi dizini (Faz 16): {@code /kutuphane} (yalnız üyesi varsa); metinlerin kanonik adresi yine
  *       {@code /kaynak/<slug>}, {@code /kutuphane/<slug>} yok</li>
- *   <li>Java ve Backend Temelleri (Faz 25, ADR-0026): {@code /temeller}, {@code /temeller/<alan>},
+ *   <li>Yazılım Temelleri (Faz 25, ADR-0026): {@code /temeller}, {@code /temeller/<alan>},
  *       {@code /temeller/<alan>/<konu>} (yalnız {@code content/temeller}; sorular şık listesi + {@code <details>}
  *       içinde doğru cevap ve açıklama, cevap kaydı yok)</li>
  * </ul>
@@ -75,7 +75,8 @@ public class AcikDersController {
     /** Uygulamada Mimarın Kütüphanesi görünümünü açan derin bağ (Faz 16; {@code app.js} {@code derinAlan}). */
     static final String KUTUPHANE_BAGI = "/?alan=kutuphane";
     static final String PROGRAM_ADI = "AI Çağı Yazılım Mimarlığı: 12 Haftalık Yapay Zekâ Mühendisliği Programı";
-    static final String TEMELLER_ADI = "Java ve Backend Temelleri";
+    /** Çatı adı tek bir dile bağlı değil: bugün Java/Spring bölümleri var, ileride .NET, Rust vb. aynı çatıya girer. */
+    static final String TEMELLER_ADI = "Yazılım Temelleri";
     static final String TEMELLER_OZETI = "Yapay zekâ mühendisliği programının önkoşulu olan backend temelleri: Java, "
             + "Spring ve sunucu tarafı mimari. Her konu bir anlatımla başlar, dört şıklı sorularla biter; her sorunun "
             + "doğru cevabını ve açıklamasını sorunun altında açabilirsin.";
@@ -507,7 +508,7 @@ public class AcikDersController {
                 List.of(adim("SokratAI", "/"), adim(b.baslik(), yol)), govde));
     }
 
-    // ---------- Java ve Backend Temelleri (Faz 25, ADR-0026) ----------
+    // ---------- Yazılım Temelleri (Faz 25, ADR-0026) ----------
 
     private boolean temellerVar() {
         return !icerik.temelAlanlari().isEmpty();
@@ -689,7 +690,7 @@ public class AcikDersController {
         };
     }
 
-    /** Java ve Backend Temelleri dersi (schema.org {@code Course}). */
+    /** Yazılım Temelleri dersi (schema.org {@code Course}). */
     private Map<String, Object> temellerKursu() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("@type", "Course");

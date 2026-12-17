@@ -680,13 +680,13 @@ class SiteAcikDersSayfalariTest {
         assertThat(json).doesNotContain("mulakat");
     }
 
-    // ---------- Faz 25 (ADR-0026): Java ve Backend Temelleri ----------
+    // ---------- Faz 25 (ADR-0026): Yazılım Temelleri ----------
 
     /** Dizin: başlık, giriş, her alan ve her konu bağlantısı; /dersler'deki kapı ve bölüm /temeller'e bağlanır. */
     @Test
     void temellerDiziniAlanlariVeKonulariListeler() throws Exception {
         String html = sayfa("/temeller").getResponse().getContentAsString();
-        assertThat(html).contains("<h1>Java ve Backend Temelleri</h1>").contains("<title>Java ve Backend Temelleri | SokratAI</title>")
+        assertThat(html).contains("<h1>Yazılım Temelleri</h1>").contains("<title>Yazılım Temelleri | SokratAI</title>")
                 .contains("<link rel=\"canonical\" href=\"" + KOK + "/temeller\">");
         for (MulakatAlan a : icerik.temelAlanlari()) {
             assertThat(html).contains("href=\"/temeller/" + a.slug() + "\"");
@@ -700,8 +700,8 @@ class SiteAcikDersSayfalariTest {
         assertThat(jsonLd(html).path("@type").asText()).isEqualTo("Course");
         String dersler = sayfa("/dersler").getResponse().getContentAsString();
         String kapilar = dersler.substring(dersler.indexOf("acik-kapilar"), dersler.indexOf("</section>"));
-        assertThat(kapilar).contains("<a href=\"/temeller\">Java ve Backend Temelleri</a>");
-        assertThat(dersler).contains("<h2>Java ve Backend Temelleri</h2>");
+        assertThat(kapilar).contains("<a href=\"/temeller\">Yazılım Temelleri</a>");
+        assertThat(dersler).contains("<h2>Yazılım Temelleri</h2>");
     }
 
     /**
@@ -773,9 +773,9 @@ class SiteAcikDersSayfalariTest {
                 .getContentAsString();
         String full = mvc.perform(get("/llms-full.txt")).andExpect(status().isOk()).andReturn().getResponse()
                 .getContentAsString();
-        assertThat(t).contains("- [Java ve Backend Temelleri](" + KOK + "/temeller): ")
-                .contains("\n## Java ve Backend Temelleri\n");
-        assertThat(full).contains("\n# Java ve Backend Temelleri\n\nURL: " + KOK + "/temeller\n");
+        assertThat(t).contains("- [Yazılım Temelleri](" + KOK + "/temeller): ")
+                .contains("\n## Yazılım Temelleri\n");
+        assertThat(full).contains("\n# Yazılım Temelleri\n\nURL: " + KOK + "/temeller\n");
         for (MulakatAlan a : icerik.temelAlanlari()) {
             for (MulakatKonu k : a.konular()) {
                 assertThat(t).contains("](" + KOK + "/temeller/" + a.slug() + "/" + k.slug() + ")");

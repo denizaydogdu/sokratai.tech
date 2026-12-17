@@ -57,9 +57,12 @@
       iz, şık ve soru kimliği değişimi sıfır. Bir ajan 121'deki SVG alt yazısının metinle çeliştiğini bulup düzeltti
       (prefetch açlığı: mesajlar yavaş işçide birikir). Mülakat sızıntı testinin nöbetçi başlığı, artık bilerek açık olan
       Java konusundan kapalı kalan iki konuya taşındı.
+- [x] 25.5b (2026-12-17) Çatı adı "Yazılım Temelleri" (ileride .NET, Rust; ADR-0026 eki), sitede sol menüde `/temeller`
+      bağlantı satırı (Kütüphane'nin altında, `<a>`; yerel modda yok), Playwright testi; 207 numaralı konu ödev metni
+      dilinden ekip kod inceleme pratiğine çevrildi (%15 ağırlık ve "demo" çıktı; 195, 141, 260 zaten iş ortamı dilinde).
 - [ ] 25.6 (ayrı karar) Uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması. İnsan gözü okuması önerilen dosyalar:
-      `195-tech-lead-davranissal` (performans görüşmesi sahnesine çevrildi), `207-ai-hesap-verebilirligi-code-review`
-      (hâlâ bir ödev metni gibi okunuyor), `260-bulut-temelleri` "dürüst köprü" bölümü, `141-system-design-iskelet`.
+      `195-tech-lead-davranissal`, `207-ai-hesap-verebilirligi-code-review` (2026-12-17 düzeltildi), `260-bulut-temelleri`
+      "dürüst köprü" bölümü, `141-system-design-iskelet`.
 
 ## Doğrulama
 
