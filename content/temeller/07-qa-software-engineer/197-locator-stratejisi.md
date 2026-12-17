@@ -163,7 +163,7 @@ Hiçbiri; bu durumda iki sınıfı birleştirip (`.basket-product-item.ng-tns-c1
 ## Doğru
 C
 ## Açıklama
-`.basket-product-item` gibi bir sınıf, bileşenin **işlevini** yansıtan ve genelde framework/geliştirici tarafından bilinçli, tutarlı biçimde verilen bir isimdir; derlemeler arasında değişmesi beklenmez. Buna karşılık `ng-tns-c118-7` gibi sınıflar Angular'ın **animasyon** altyapısının (transition namespace) çalışma zamanında ürettiği bir sayaçtır; bileşen tipine ve örneğine göre değişir, sonraki koşumda/derlemede farklı olabilir. (Angular'ın **view encapsulation** mekanizması ise sınıf değil `_ngcontent-*`/`_nghost-*` **öznitelikleri** üretir; ikisi karıştırılmamalı.) Locator seçerken "bu sınıf bir isim mi, yoksa bir üretim artefaktı mı?" sorusunu sormak, stabil olanı ayırt etmenin pratik yoludur. Kararsız sınıfı kararlı olanla birleştirmek (D) de çare değildir: bileşik seçici, en kararsız parçası kadar kararlıdır.
+`.basket-product-item` gibi bir sınıf, bileşenin **işlevini** yansıtan ve genelde framework/geliştirici tarafından bilinçli, tutarlı biçimde verilen bir isimdir; derlemeler arasında değişmesi beklenmez. Buna karşılık `ng-tns-c118-7` gibi sınıflar Angular'ın **animasyon** altyapısının (transition namespace) çalışma zamanında ürettiği bir sayaçtır; bileşen tipine ve örneğine göre değişir, sonraki koşumda/derlemede farklı olabilir. (Angular'ın **view encapsulation** mekanizması ise sınıf değil `_ngcontent-*`/`_nghost-*` **öznitelikleri** üretir; ikisi karıştırılmamalı.) Locator seçerken "bu sınıf bilinçli verilmiş bir isim mi, yoksa çatının kendiliğinden ürettiği bir yan ürün mü?" sorusunu sormak, stabil olanı ayırt etmenin pratik yoludur. Kararsız sınıfı kararlı olanla birleştirmek (D) de çare değildir: bileşik seçici, en kararsız parçası kadar kararlıdır.
 
 # loc-4 | Temel
 ## Soru
@@ -183,17 +183,17 @@ Sitenin geliştiricilerinden `data-testid` eklemeleri istenir; öznitelikler ekl
 ## Doğru
 C
 ## Açıklama
-`data-testid`, bazı projelerde test kolaylığı için özel olarak eklenen bir özniteliktir, ama her sitede bulunması beklenmez; özellikle test ekibinin kontrolünde olmayan, üçüncü taraf bir sitede. Bu yokluk bir engel değil, locator hiyerarşisinin bir sonraki basamağına inmeyi gerektirir: önce anlamlı `id` (genelde framework tarafından zaten üretilmiştir), sonra rol/metin tabanlı seçim, sonra stabil CSS sınıfı. Yalnızca bunların hiçbiri yoksa (nadir durum) XPath zinciri son çare olarak devreye girer. Doğrudan XPath'e atlamak (B) veya projeden vazgeçmek (A) hiyerarşiyi atlamaktır. Geliştiricilerden `data-testid` eklemelerini istemek (D) **kendi ürününde** en doğru yaklaşımdır (sektör pratiği de budur); ama burada site üçüncü tarafın, o kanal kapalıdır.
+`data-testid`, bazı projelerde test kolaylığı için özel olarak eklenen bir özniteliktir, ama her sitede bulunması beklenmez; özellikle test ekibinin kontrolünde olmayan, üçüncü taraf bir sitede. Bu yokluk bir engel değil, locator hiyerarşisinin bir sonraki basamağına inmeyi gerektirir: önce anlamlı `id` (genelde framework tarafından zaten üretilmiştir), sonra rol/metin tabanlı seçim, sonra stabil CSS sınıfı. Yalnızca bunların hiçbiri yoksa (nadir durum) XPath zinciri son çare olarak devreye girer. Doğrudan XPath'e atlamak (B) veya projeden vazgeçmek (A) hiyerarşiyi atlamaktır. Geliştiricilerden `data-testid` eklemelerini istemek (D) **kendi ürününde** en doğru yaklaşımdır (sektör pratiği de budur); ama burada site üçüncü tarafa ait olduğu için o kanal kapalıdır.
 
 # loc-5 | Temel
 ## Soru
 Projede "giriş yap butonu" `{ role: 'button', name: /giriş yap/i }` tanımıyla seçiliyor; `utils/locator.js` bunu `page.getByRole(role, { name, exact })` çağrısına aktarıyor. `getByRole`'da **isim eşleşmesinin** davranışı hakkında hangisi doğrudur?
 ## A
-İsim string ise eşleşme harf duyarsız alt-dize (substring) aramasıdır; `exact: true` tam eşleşme yapar, regex verilirse `exact` yok sayılır
+İsim string ise eşleşme harf duyarsız alt dize (substring) aramasıdır; `exact: true` tam eşleşme yapar, regex verilirse `exact` yok sayılır
 🤖 Doğru: varsayılan gevşektir, `exact: true` daraltır; regex zaten kendi kalıbını taşıdığı için `exact` dikkate alınmaz.
 ## B
 İsim eşleşmesi varsayılan olarak tam ve harf duyarlıdır; `exact: false` verilmedikçe "Giriş Yap" yazan bir buton `/giriş yap/i` kalıbıyla hiç bulunamaz
-🤖 Varsayılan tersidir: `exact` verilmediğinde eşleşme harf duyarsız ve alt-dize temellidir; ayrıca regex'te `exact` rol oynamaz.
+🤖 Varsayılan tersidir: `exact` verilmediğinde eşleşme harf duyarsız ve alt dize temellidir; ayrıca regex'te `exact` rol oynamaz.
 ## C
 `exact` yalnızca regex kalıplarıyla anlamlıdır; düz bir string verildiğinde Playwright her zaman tam ve harf duyarlı eşleşme arar
 🤖 Tam tersi: `exact` string'lerde işler, regex'te yok sayılır; string'in varsayılanı da tam eşleşme değildir.
@@ -203,7 +203,7 @@ Projede "giriş yap butonu" `{ role: 'button', name: /giriş yap/i }` tanımıyl
 ## Doğru
 A
 ## Açıklama
-`getByRole`'un `name` seçeneği elementin **erişilebilir adına** (görünen metin, `aria-label`, ilişkili `<label>`) bakar. Bu isim bir **string** olarak verilirse Playwright varsayılan olarak harf duyarsız, boşlukları kırpılmış bir **alt-dize** araması yapar; `exact: true` verildiğinde eşleşme harf duyarlı ve tam-dize hâline gelir. İsim bir **regex** ise `exact` tamamen yok sayılır, çünkü kalıbın kendisi zaten neyin eşleşeceğini belirler. Projede `submitButton: { role: 'button', name: /giriş yap/i }` tanımının regex olması bilinçlidir: canlı sitedeki butonun metni "Giriş Yap", "GİRİŞ YAP" veya etrafında ek boşlukla gelebilir; `/i` bayrağı bu varyasyonları tek kalıpta emer. `resolveLocator` yine de `exact`'i ileri taşır, çünkü düz string ile tanımlanacak bir gelecek locator'da ("Sil" gibi kısa bir metnin başka bir butona da uyması riskine karşı) daraltma gerekebilir.
+`getByRole`'un `name` seçeneği elementin **erişilebilir adına** (görünen metin, `aria-label`, ilişkili `<label>`) bakar. Bu isim bir **string** olarak verilirse Playwright varsayılan olarak harf duyarsız, boşlukları kırpılmış bir **alt dize** araması yapar; `exact: true` verildiğinde eşleşme harf duyarlı ve tam dize hâline gelir. İsim bir **regex** ise `exact` tamamen yok sayılır, çünkü kalıbın kendisi zaten neyin eşleşeceğini belirler. Projede `submitButton: { role: 'button', name: /giriş yap/i }` tanımının regex olması bilinçlidir: canlı sitedeki butonun metni "Giriş Yap", "giriş yap" veya etrafında ek boşlukla gelebilir; `/i` bayrağı bu farklı yazımları tek kalıpta karşılar. Bir sınırı var: JavaScript'te `/i` bayrağı Türkçe "İ" harfini "i" ile eşlemez; metin "GİRİŞ YAP" diye tamamen büyük harfle gelirse bu kalıp eşleşmez. `resolveLocator` yine de `exact`'i ileri taşır, çünkü ileride düz string ile tanımlanacak bir locator'da ("Sil" gibi kısa bir metnin başka bir butona da uyması riskine karşı) daraltma gerekebilir.
 
 # loc-6 | Temel
 ## Soru
@@ -223,4 +223,4 @@ XPath zinciri DOM'daki konuma dayanır; ara bir element eklenmesi veya sıralama
 ## Doğru
 D
 ## Açıklama
-XPath zinciri (`//div[3]/ul/li[2]/a` gibi) elementi **DOM ağacındaki konumuna** göre bulur; hiçbir anlamsal çapaya (id, rol, kararlı sınıf adı) bağlı değildir. Bu, sayfanın **görsel** olarak hiç değişmediği durumlarda bile (örneğin geliştiricinin ilgisiz bir `<div>` sarmalayıcı eklemesi ya da bir stil düzeltmesi için hiyerarşiyi yeniden düzenlemesi) zincirin kırılabileceği anlamına gelir. Bu kırılganlık, testin bakım maliyetini artırır: her ilgisiz DOM değişikliğinde testler kırılır ve gerçek bir hatayı mı yoksa yalnız bir yapı değişikliğini mi gösterdiğini ayırt etmek zaman alır. Bu yüzden XPath zinciri yalnız hiçbir alternatif kalmadığında son çare sayılır. Bu projede o noktaya hiç gelinmedi: `pages/locators.js` başlığındaki not, Spartacus'ün kararlı `id`'leri ve bileşen sınıfları sayesinde XPath zincirine ihtiyaç duyulmadığını açıkça yazar.
+XPath zinciri (`//div[3]/ul/li[2]/a` gibi) elementi **DOM ağacındaki konumuna** göre bulur; hiçbir anlamsal çapaya (id, rol, kararlı sınıf adı) bağlı değildir. Bu, sayfanın **görsel** olarak hiç değişmediği durumlarda bile (örneğin geliştiricinin ilgisiz bir `<div>` sarmalayıcı eklemesi ya da bir stil düzeltmesi için hiyerarşiyi yeniden düzenlemesi) zincirin kırılabileceği anlamına gelir. Bu kırılganlık, testin bakım maliyetini artırır: her ilgisiz DOM değişikliğinde testler kırılır ve gerçek bir hatayı mı yoksa yalnız bir yapı değişikliğini mi gösterdiğini ayırt etmek zaman alır. Bu yüzden XPath zinciri yalnız hiçbir alternatif kalmadığında son çare sayılır. Bu projede o noktaya hiç gelinmedi: `pages/locators.js` başlığındaki not, Spartacus'un kararlı `id`'leri ve bileşen sınıfları sayesinde XPath zincirine ihtiyaç duyulmadığını açıkça yazar.

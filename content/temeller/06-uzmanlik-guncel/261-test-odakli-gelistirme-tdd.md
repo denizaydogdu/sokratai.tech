@@ -18,7 +18,7 @@ Liste önce yazılırsa iş tersine döner. Ne alacağın baştan bellidir. Sepe
 
 Asıl fikir en sık gözden kaçan yerdedir. TDD bir test yazma tekniği değildir. Bir **tasarım yöntemidir**. Testler yan çıktıdır; asıl kazanç kodu yazarken aldığın geri bildirimdir.
 
-Bu konu neden ayrı duruyor? Çünkü gerçek projelerde TDD, geliştiriciden beklenen bir sorumluluktur. Tipik beklenti şudur: "Test odaklı geliştirme süreçlerini takip etmek ve test yazmak". Senden araç bilgisi değil, bir **çalışma düzeni** bekleniyor.
+Bu konu neden ayrı duruyor? Çünkü gerçek projelerde TDD, geliştiriciden beklenen bir sorumluluktur. Ekiplerin görev tanımlarında bu beklenti çoğu zaman şöyle yazılır: "Test odaklı geliştirme süreçlerini takip etmek ve test yazmak". Senden araç bilgisi değil, bir **çalışma düzeni** bekleniyor.
 
 Sınırı baştan çizelim. Test piramidi, sahte nesne türleri ve sözleşme testi 187 numaralı konudadır. JUnit, Mockito, Testcontainers ve mutasyon testi 188 numaradadır. Spring dilim testleri 90 numaradadır. Test izolasyonu ve paralel koşum 203 numaradadır. Burada yalnız TDD'nin kendisi anlatılır.
 
@@ -51,17 +51,17 @@ Bu adımda yapılmayanlar şunlardır. Aynı anda beş test yazılmaz; döngü t
 
 **İkinci adım: yeşil.** Testi geçiren **en yalın** kodu yazarsın. Amaç güzellik değil, döngüyü yeşile döndürmektir. Bu adımda kod tekrarı serbesttir; temizlik üçüncü adımın işidir.
 
-Bu adımda yapılmayanlar şunlardır. Hiçbir testin istemediği özellik eklenmez. Erken genelleme yapılmaz; "ileride lazım olur" diye soyutlama açılmaz. Hız ayarı da burada yapılmaz.
+Bu adımda yapılmayanlar şunlardır. Hiçbir testin istemediği özellik eklenmez. Erken genelleme yapılmaz; "ileride lazım olur" diye soyutlama açılmaz. Performans (hız) ayarı da burada yapılmaz.
 
 **Üçüncü adım: yeniden düzenle.** Testler yeşilken tasarımı temizlersin. Tekrarı kaldırırsın, isimleri düzeltirsin, uzun metodu bölersin (132). Küçük adımlarla ilerlersin ve her adımdan sonra testleri koşarsın.
 
-Bu adımda yapılmayanlar şunlardır. Yeni davranış eklenmez; davranış eklemek için önce kırmızı test gerekir. Test kırmızıyken düzenleme yapılmaz. Ve testin beklentisi, kodu kurtarmak için değiştirilmez.
+Bu adımda yapılmayanlar şunlardır. Yeni davranış eklenmez; davranış eklemek için önce kırmızı test gerekir. Test kırmızıyken düzenleme yapılmaz. Testin beklentisi de kodu kurtarmak için değiştirilmez.
 
 **En sık atlanan adım üçüncüsüdür.** Sebebi insanidir. Test yeşil yanmıştır, iş "bitmiş" görünür, panoda sıradaki kart beklemektedir. Kimse yeşil bir koda dokunmak istemez.
 
-Sonucu ise ağırdır. Test paketi birikir, ama tasarım bozulmaya devam eder. Elinde bir güvenlik ağı olur; buna karşılık düzeltmesi giderek zorlaşan bir kod da olur. TDD'yi değersizleştiren şey tam olarak budur. Üçüncü adım atlanırsa geriye kalan şey, tören eklenmiş bir test yazma alışkanlığıdır.
+Sonucu ise ağırdır. Test paketi birikir, ama tasarım bozulmaya devam eder. Elinde bir güvenlik ağı olur; buna karşılık düzeltmesi giderek zorlaşan bir kod da olur. TDD'yi değersizleştiren şey tam olarak budur. Üçüncü adım atlanırsa geriye kalan şey, törene dönmüş bir test yazma alışkanlığıdır.
 
-Son bir ölçü: **adım büyüklüğü**. Bilindik bir işte adım büyük olabilir. Belirsiz bir işte adım küçültülür. Döngünün tamamı dakikalarla ölçülmelidir.
+Son bir ölçü: **adım büyüklüğü**. Bilindik bir işte adım büyük olabilir. Belirsiz bir işte adım küçültülür. Kırmızı, yeşil, yeniden düzenle turunun tamamı dakikalarla ölçülmelidir.
 
 ```svg
 <svg viewBox="0 0 680 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TDD dongusunde her adimda ne yapilir ve ne yapilmaz">
@@ -98,7 +98,7 @@ Son bir ölçü: **adım büyüklüğü**. Bilindik bir işte adım büyük olab
   <text x="547" y="250" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">kodu kurtarmak için beklenti değiştirmek</text>
   <rect x="14" y="282" width="652" height="42" rx="9" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
   <text x="340" y="300" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B07D20" font-family="system-ui">En sık atlanan adım üçüncüsüdür: yeşil yanınca sıradaki karta geçilir.</text>
-  <text x="340" y="317" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Sonuç: test paketi birikir, tasarım bozulmaya devam eder: TDD değersizleşir.</text>
+  <text x="340" y="317" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Sonuç: test paketi birikir, tasarım bozulmaya devam eder, TDD değersizleşir.</text>
 </svg>
 ```
 
@@ -148,7 +148,7 @@ Sonuç şudur: **test yazılamayan kod, bağımlılıkları gizlenmiş koddur.**
 
 ### Döngünün hızı: hangi testle çalışırsın?
 
-TDD'nin işlemesi tek bir şarta bağlıdır. Döngü **saniyeler** sürmelidir.
+TDD'nin işlemesi tek bir şarta bağlıdır. Döngünün her turunda testleri koşmak **saniyeler** sürmelidir.
 
 Sebebi basittir. Geri bildirim gecikirse akış kopar. Kod yazmayı bitirip testin bitmesini bekleyen geliştirici, bir süre sonra döngüyü hiç çalıştırmaz.
 
@@ -160,11 +160,11 @@ Bu yüzden test seviyesi seçimi TDD'nin doğrudan parçasıdır. Piramidin kend
 
 Yaygın bir çalışma biçimi **iki halkalı döngüdür**. Dış halkada, iş isteğini anlatan daha büyük bir test durur ve uzun süre kırmızı kalır. İç halkada hızlı birim testleriyle küçük adımlar atılır. Dış halka en sonunda yeşile döner.
 
-Java tarafında somut bir tuzak vardır. `@SpringBootTest` tüm uygulama bağlamını yükler ve saniyeler alır. Bunu iç döngüde her kayıtta çalıştıramazsın. Dilim testleri daha hızlıdır (90). En hızlısı ise Spring'e hiç dokunmayan düz birim testidir.
+Java tarafında somut bir tuzak vardır. `@SpringBootTest` tüm uygulama bağlamını yükler ve saniyeler alır. Bunu iç döngüde dosyayı her kaydedişinde çalıştıramazsın. Dilim testleri daha hızlıdır (90). En hızlısı ise Spring'e hiç dokunmayan düz birim testidir.
 
 Buradan pratik bir tasarım kuralı çıkar. İş kuralını çerçeveden bağımsız, saf sınıflara çek. O sınıflar milisaniyede test edilir. Çerçeveye bağlı kısım ince kalır ve daha seyrek sınanır.
 
-Döngü yavaşlıyorsa önce kök nedeni ara. Paralel koşum toplam süreyi kısaltır, ama iç döngüyü hızlandırmaz (203). Kararsız testler de döngüyü öldürür; kırmızının anlamı belirsizleşir (187).
+Döngü yavaşlıyorsa önce kök nedeni ara. Paralel koşum toplam süreyi kısaltır, ama iç döngüyü hızlandırmaz (203). Kararsız testler (flaky: aynı kodda bazen geçen, bazen kalan) de döngüyü öldürür; kırmızının anlamı belirsizleşir (187).
 
 ### İki okul: klasik ve taklitçi
 
@@ -182,7 +182,7 @@ Peki ne zaman hangisi? Ölçüt, doğrulanacak şeyin türüdür.
 
 Şimdi asıl bedele gelelim. **Aşırı taklidin faturası üç kalemdir.**
 
-Birincisi, test kodu üretim kodunun aynası olur. Her `verify` çağrısı bir gerçekleme ayrıntısını sabitler. Test artık davranışı değil, kodun içini anlatır.
+Birincisi, test kodu uygulama kodunun aynası olur. Her `verify` çağrısı bir gerçekleme ayrıntısını sabitler. Test artık davranışı değil, kodun içini anlatır.
 
 İkincisi, yeniden düzenleme testleri kırar. İki metodu birleştirirsin, davranış hiç değişmez, yine de on beş test kırmızı yanar. Bu noktada test bir güvenlik ağı olmaktan çıkar ve prangaya döner. En kötü sonucu şudur: ekip yeniden düzenlemeyi bırakır.
 
@@ -221,7 +221,7 @@ Yaygın orta yol da nettir. **Sınırda taklit, çekirdekte gerçek nesne.** Bel
   <rect x="194" y="178" width="228" height="36" rx="7" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.2"/>
   <text x="308" y="201" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">kırılınca hata yeri geniş görünür</text>
   <rect x="430" y="178" width="216" height="36" rx="7" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.2"/>
-  <text x="538" y="201" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">test üretim kodunun aynası olur</text>
+  <text x="538" y="201" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">test uygulama kodunun aynası olur</text>
   <rect x="14" y="224" width="632" height="30" rx="8" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.3"/>
   <text x="330" y="244" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Aşırı taklidin bedeli: davranış değişmeden yapılan düzenleme testleri kırar.</text>
   <rect x="14" y="260" width="632" height="30" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
@@ -237,7 +237,7 @@ Yaygın orta yol da nettir. **Sınırda taklit, çekirdekte gerçek nesne.** Bel
 
 **Kullanıcı arayüzü düzeni.** Buton nerede duracak, boşluk kaç piksel olacak? Bunlar teste dökülmez. Geri bildirim gözle alınır. Arayüzün altındaki durum mantığı ise pekâlâ TDD ile yazılabilir.
 
-**Performans ayarı.** Burada hedef bir davranış değil, bir ölçümdür. Aracın profil çıkarma ve kıyaslama (benchmark) olması gerekir. "Şu çağrı 50 milisaniyeden hızlı olsun" testi genelde kararsız çıkar; makine yükü sonucu değiştirir.
+**Performans ayarı.** Burada hedef bir davranış değil, bir ölçümdür. Burada kullanılacak araçlar profil çıkarma ve kıyaslamadır (benchmark). "Şu çağrı 50 milisaniyeden hızlı olsun" testi genelde kararsız çıkar; makine yükü sonucu değiştirir.
 
 **Şeması belirsiz entegrasyon.** Dış sistemin gerçek cevabını görmeden yazacağın test, yalnız senin tahminini kaydeder. Önce gerçek cevabı al, sonra onu sabitle.
 
@@ -291,7 +291,7 @@ Bu cevap "her zaman yaparım" cümlesinden daha güçlüdür. Çünkü doğrulan
 - **"Testi sonradan yazsam ne değişir?"** Doğrusu: test-önce arayüzü çağıran gözünden tasarlatır ve gizli bağımlılıkları açığa çıkarır; test-sonra var olan tasarımı onaylar.
 - **"TDD döngüsünde hangi testleri koşarsın?"** Doğrusu: iç döngüde milisaniyelik birim testleri; `@SpringBootTest` ve uçtan uca testler dış döngüde (90, 187).
 - **"Klasik ve taklitçi okul farkı nedir?"** Doğrusu: klasik durumu doğrular ve gerçek nesne kullanır; taklitçi davranışı doğrular ve işbirlikçileri taklit eder.
-- **"Aşırı taklidin bedeli nedir?"** Doğrusu: test üretim kodunun aynası olur; davranış değişmeden yapılan düzenleme testleri kırar ve ekip düzenlemeyi bırakır.
+- **"Aşırı taklidin bedeli nedir?"** Doğrusu: test uygulama kodunun aynası olur; davranış değişmeden yapılan düzenleme testleri kırar ve ekip düzenlemeyi bırakır.
 - **"TDD'nin uygun olmadığı yer var mı?"** Doğrusu: keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon. "Her yerde" cevabı ezber okunur.
 - **"Testsiz eski koda nasıl başlarsın?"** Doğrusu: karakterizasyon testiyle mevcut davranışı dondur, dikiş aç, sonra TDD döngüsüne gir (132).
 - **"TDD yüksek kapsam garanti eder mi?"** Doğrusu: kapsam yan çıktıdır, hedef değildir; testin gerçekten ölçtüğünü mutasyon testi gösterir (188).
@@ -299,23 +299,23 @@ Bu cevap "her zaman yaparım" cümlesinden daha güçlüdür. Çünkü doğrulan
 
 ### Tek cümlede
 
-TDD bir test tekniği değil, testi koddan önce yazarak tasarıma baskı uygulayan bir çalışma düzenidir. Döngü üç adımdır ve değeri en çok atlanan üçüncü adımdan gelir. İç döngü saniyeler sürmelidir; bu yüzden iş kuralı çerçeveden bağımsız ve hızlı test edilebilir olmalıdır. Doğrulamayı çekirdekte durum üzerinden, sınırda davranış üzerinden yaparsın; aşırı taklit testi prangaya çevirir. Eski kodda önce karakterizasyon testiyle davranışı dondurur, sonra dikiş açıp döngüye girersin. Kendi pratiğini anlatırken de "her zaman yaparım" demek yerine nerede yaptığını ve nerede yapmadığını anlatmak daha güçlüdür.
+TDD bir test tekniği değil, testi koddan önce yazarak tasarıma baskı uygulayan bir çalışma düzenidir. Döngü üç adımdır ve değeri en çok atlanan üçüncü adımdan gelir. İç döngüde testleri koşmak saniyeler sürmelidir; bu yüzden iş kuralı çerçeveden bağımsız ve hızlı test edilebilir olmalıdır. Doğrulamayı çekirdekte durum üzerinden, sınırda davranış üzerinden yaparsın; aşırı taklit testi prangaya çevirir. Eski kodda önce karakterizasyon testiyle davranışı dondurur, sonra dikiş açıp döngüye girersin. Kendi pratiğini anlatırken de "her zaman yaparım" demek yerine nerede yaptığını ve nerede yapmadığını anlatmak daha güçlüdür.
 
 # tdd-1 | Temel
 ## Soru
 Bir ekip TDD'ye geçti. Kırmızı ve yeşil adımları uyguluyorlar, ama test yeşil yanar yanmaz sıradaki karta geçiyorlar; üçüncü adımı hiç yapmıyorlar. Bunun en doğru sonucu hangisidir?
 ## A
 Döngü hızlanır; üçüncü adım isteğe bağlı bir süs olduğu için kazanç aynen korunur
-🤖 üçüncü adım süs değildir; TDD'nin tasarım kazancının büyük kısmı oradan gelir.
+🤖 Üçüncü adım süs değildir; TDD'nin tasarım kazancının büyük kısmı oradan gelir.
 ## B
 Testler zamanla kendiliğinden geçersizleşir ve yeşilken bile yanlış pozitif üretmeye başlar
-🤖 testler kendiliğinden bozulmaz; sorun testlerde değil, temizlenmeyen tasarımdadır.
+🤖 Testler kendiliğinden bozulmaz; sorun testlerde değil, temizlenmeyen tasarımdadır.
 ## C
 Test paketi birikir ama tasarım bozulmaya devam eder; TDD tasarım faydasını kaybeder
 🤖 Doğru: güvenlik ağı oluşur, buna karşılık kod giderek zor değiştirilir hale gelir.
 ## D
 Satır kapsamı düşer, çünkü yeni testler yalnız üçüncü adımda ekleniyordu
-🤖 testler kırmızı adımda yazılır; üçüncü adımda yeni test eklenmez.
+🤖 Testler kırmızı adımda yazılır; üçüncü adımda yeni test eklenmez.
 ## Doğru
 C
 ## Açıklama
@@ -326,16 +326,16 @@ C
 Bir kod incelemesinde ekip arkadaşın şunu söylüyor: "Testi kod bittikten sonra da yazsam sonuç aynı olur; önemli olan sonunda testin var olmasıdır." Test-önce yaklaşımının bundan farkı en doğru nasıl anlatılır?
 ## A
 Test-önce daha yüksek satır kapsamı üretir; iki yaklaşım arasındaki tek gerçek fark kapsam yüzdesidir
-🤖 kapsam bir yan çıktıdır; asıl fark tasarıma uygulanan baskıdır.
+🤖 Kapsam bir yan çıktıdır; asıl fark tasarıma uygulanan baskıdır.
 ## B
 Test-önce arayüzü çağıran gözünden tasarlatır ve gizli bağımlılıkları hemen açığa çıkarır
 🤖 Doğru: testin ilk satırı sınıfın çağrılma biçimidir; kullanışsızsa aynı dakikada görürsün.
 ## C
 Test-sonra yazılan testler daha yavaş koşar, çünkü kod tamamlandıktan sonra bağlanırlar
-🤖 koşum hızı testin seviyesine bağlıdır, ne zaman yazıldığına değil.
+🤖 Koşum hızı testin seviyesine bağlıdır, ne zaman yazıldığına değil.
 ## D
 Aralarında fark yoktur; ikisi de aynı testleri üretir, yalnız yazma sırası değişmiş olur
-🤖 sıra değişince tasarım kararları değişir; test-sonra var olan tasarımı yalnız onaylar.
+🤖 Sıra değişince tasarım kararları değişir; test-sonra var olan tasarımı yalnız onaylar.
 ## Doğru
 B
 ## Açıklama
@@ -346,20 +346,20 @@ Fark, testin ne zaman yazıldığında değil, **neyi zorladığındadır**. Tes
 Ekip TDD'ye geçti, ama iç döngü ağırlaştı. Her kırmızı-yeşil adımında `@SpringBootTest` ile tüm bağlam yükleniyor ve tek koşum 40 saniye sürüyor. Geliştiriciler döngüyü çalıştırmayı bıraktı. En doğru düzeltme nedir?
 ## A
 Testleri paralel koşup toplam süreyi düşürmek; seviye dağılımını olduğu gibi bırakmak
-🤖 paralellik toplam süreyi kısaltır ama tek testin iç döngüdeki gecikmesini çözmez (203).
+🤖 Paralellik toplam süreyi kısaltır ama tek testin iç döngüdeki gecikmesini çözmez (203).
 ## B
 İç döngüyü korumak için tüm testleri yalnız gün sonunda toplu olarak koşmak
-🤖 geri bildirim geciktikçe TDD anlamını yitirir; hata saatler sonra fark edilir.
+🤖 Geri bildirim geciktikçe TDD anlamını yitirir; hata saatler sonra fark edilir.
 ## C
 Gerçek veritabanı yerine bellek içi bir motor koyup bağlam yükleme süresini kısaltmak
-🤖 asıl maliyet Spring bağlamıdır; ayrıca sahte motor davranış sadakatini bozar (188).
+🤖 Asıl maliyet Spring bağlamıdır; ayrıca sahte motor davranış sadakatini bozar (188).
 ## D
 İş kuralını Spring'siz saf sınıflara çekip iç döngüde düz birim testi koşmak
 🤖 Doğru: çerçeveden bağımsız çekirdek milisaniyede sınanır, döngü saniyelere iner.
 ## Doğru
 D
 ## Açıklama
-TDD'nin işlemesi tek şarta bağlıdır: **döngü saniyeler sürmelidir**. Geri bildirim gecikirse geliştirici döngüyü çalıştırmayı bırakır; bu ekipte olan tam olarak budur. Çözüm test aracını değiştirmek değil, **tasarımı ayırmaktır**. İş kuralını çerçeveye bağımlı olmayan saf sınıflara çekersin. O sınıflar milisaniyede sınanır ve iç döngüye girer. Çerçeveye bağlı ince kısım ise dış döngüde, daha seyrek koşulur. Sıralama şudur: birim testi milisaniyeler, entegrasyon testi saniyeler, uçtan uca test dakikalar sürer (187). Uçtan uca test iç döngüde asla kullanılmaz. Spring tarafında ara bir seçenek de vardır: dilim testleri tüm bağlamı yüklemez ve daha hızlıdır (90). A şıkkı paralelliği çözüm sanır; paralellik toplam süreyi kısaltır ama tek koşumun 40 saniyesini değiştirmez (203). B şıkkı geri bildirimi günün sonuna erteler ve döngüyü tümden öldürür. C şıkkı yanlış yerde optimizasyon yapar; ağırlığın kaynağı bağlam yüklemesidir ve bellek içi sahte motor üretim davranışından sapıp yanlış güven üretir (188).
+TDD'nin işlemesi tek şarta bağlıdır: **döngüde testleri koşmak saniyeler sürmelidir**. Geri bildirim gecikirse geliştirici döngüyü çalıştırmayı bırakır; bu ekipte olan tam olarak budur. Çözüm test aracını değiştirmek değil, **tasarımı ayırmaktır**. İş kuralını çerçeveye bağımlı olmayan saf sınıflara çekersin. O sınıflar milisaniyede sınanır ve iç döngüye girer. Çerçeveye bağlı ince kısım ise dış döngüde, daha seyrek koşulur. Sıralama şudur: birim testi milisaniyeler, entegrasyon testi saniyeler, uçtan uca test dakikalar sürer (187). Uçtan uca test iç döngüde asla kullanılmaz. Spring tarafında ara bir seçenek de vardır: dilim testleri tüm bağlamı yüklemez ve daha hızlıdır (90). A şıkkı paralelliği çözüm sanır; paralellik toplam süreyi kısaltır ama tek koşumun 40 saniyesini değiştirmez (203). B şıkkı geri bildirimi günün sonuna erteler ve döngüyü tümden öldürür. C şıkkı yanlış yerde optimizasyon yapar; ağırlığın kaynağı bağlam yüklemesidir ve bellek içi sahte motor canlı ortamdaki davranıştan sapıp yanlış güven üretir (188).
 
 # tdd-4 | İleri
 ## Soru
@@ -369,13 +369,13 @@ Testler gerçekleme ayrıntısına bağlanmış; davranış yerine çağrı biç
 🤖 Doğru: her `verify` bir iç ayrıntıyı sabitler; test güvenlik ağı olmaktan çıkar.
 ## B
 Yeniden düzenleme aslında davranışı da değiştirmiş olmalı; testler doğru bir uyarı veriyor
-🤖 senaryoda davranış değişmedi; kırmızı yanan şey davranış değil, çağrı biçimidir.
+🤖 Senaryoda davranış değişmedi; kırmızı yanan şey davranış değil, çağrı biçimidir.
 ## C
 Mockito sürümü eskidir; yeni sürümlerde `verify` çağrıları çok daha esnek eşleşir
-🤖 sorun kütüphane sürümü değil, testin neyi doğruladığı seçimidir (188).
+🤖 Sorun kütüphane sürümü değil, testin neyi doğrulamayı seçtiğidir (188).
 ## D
 Test sayısı fazladır; on beş birim testi yerine tek bir uçtan uca test yeterli olurdu
-🤖 uçtan uca teste kaçmak piramidi ters çevirir ve geri bildirimi yavaşlatır (187).
+🤖 Uçtan uca teste kaçmak piramidi ters çevirir ve geri bildirimi yavaşlatır (187).
 ## Doğru
 A
 ## Açıklama
@@ -386,16 +386,16 @@ Bu tablo **aşırı taklidin** klasik belirtisidir. Taklitçi okul (mockist, Lon
 On yıllık, hiç testi olmayan bir `FaturaHesaplayici` sınıfına yeni bir indirim kuralı eklenecek. Sınıfın bugünkü davranışı hiçbir yerde yazılı değil ve bağımlılıkları metot içinde üretiliyor. Doğru ilerleme sırası nedir?
 ## A
 Önce sınıfı temiz bir tasarımla sıfırdan yazmak, sonra yeni kural için TDD döngüsüne girmek
-🤖 testsiz yeniden yazımda yıllarca birikmiş kurallar sessizce kaybolur (132).
+🤖 Testsiz yeniden yazımda yıllarca birikmiş kurallar sessizce kaybolur (132).
 ## B
 Mevcut davranışı olduğu gibi donduran karakterizasyon testleri yazmak, sonra dikiş açıp TDD'ye geçmek
 🤖 Doğru: önce davranışı sabitlersin, sonra bağımlılığı dışarı çıkarıp döngüye girersin.
 ## C
 Yeni kuralı doğrudan ekleyip elle deneyerek doğrulamak; test borcunu ayrı bir işe bırakmak
-🤖 elle doğrulama regresyonu yakalamaz ve ertelenen test borcu pratikte hiç kapanmaz.
+🤖 Elle doğrulama regresyonu yakalamaz ve ertelenen test borcu pratikte hiç kapanmaz.
 ## D
 Yalnız yeni kural için birim testi yazmak; eski davranışı uçtan uca testlerin koruduğunu varsaymak
-🤖 senaryoda hiç test yok; var olsa bile uçtan uca kapsama böyle bir garanti vermez.
+🤖 Senaryoda hiç test yok; var olsa bile uçtan uca kapsama böyle bir garanti vermez.
 ## Doğru
 B
 ## Açıklama
@@ -406,16 +406,16 @@ Michael Feathers'ın tanımı nettir: **testi olmayan kod eski koddur**. Ölçü
 Yeni katıldığın ekipte takım lideri "TDD uyguluyor musun?" diye soruyor. Gerçek durumun şu: hata düzeltmelerinde ve yeni iş kurallarında test-önce gidiyorsun, ama tanımadığın kütüphanelerle çalışırken önce keşif kodu yazıp atıyorsun. En güçlü cevap hangisidir?
 ## A
 "Her zaman ve istisnasız TDD uygularım; test yazmadan tek satır kod yazmam"
-🤖 tek alt soruyla çöker ve ezber izlenimi verir; çoğu ekipte TDD kısmen uygulanır.
+🤖 Tek alt soruyla çöker ve ezber izlenimi verir; çoğu ekipte TDD kısmen uygulanır.
 ## B
 "TDD'yi denedik, yavaşlattığı için bıraktık; testleri artık kod bittikten sonra yazıyoruz"
-🤖 bir sonucu bildirir ama deneyim anlatmaz; nerede işe yaradığını hiç göstermez.
+🤖 Bir sonucu bildirir ama deneyim anlatmaz; nerede işe yaradığını hiç göstermez.
 ## C
 "Hata düzeltmede ve iş kuralında test-önce giderim; keşif kodunda gitmem, nedeni de şu"
-🤖 Doğru: sınırı ve gerekçeyi söylemek, doğrulanabilir ve deneyim kokan cevaptır.
+🤖 Doğru: sınırı ve gerekçeyi söylemek, doğrulanabilir ve deneyime dayanan cevaptır.
 ## D
 "Ekibin süreci neyse onu uygularım; TDD kararı benim vereceğim bir şey değil"
-🤖 sorumluluğu başkasına devreder; kendi çalışma düzenin hakkında bilgi vermez.
+🤖 Sorumluluğu başkasına devreder; kendi çalışma düzenin hakkında bilgi vermez.
 ## Doğru
 C
 ## Açıklama

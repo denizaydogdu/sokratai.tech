@@ -19,7 +19,7 @@ Aynı ofiste iki kişi çalışıyor ve ortak bir panoya not bırakıyorlar. Ama
 - **Çekirdek (core) ve önbellek (cache)**: işlemci her okuma için yavaş ana belleğe gitmez; sık kullandığı veriyi kendi küçük ve hızlı önbelleğinde tutar, yazmaları bir yazma tamponunda (store buffer) biriktirebilir. Bu yüzden bir yazma, yapıldığı anda herkese görünmez.
 - **Görünürlük (visibility)**: bir iş parçacığının yazdığı değerin, başka bir iş parçacığınca güncel hâliyle görülebilmesi. Hiçbir tipte otomatik değildir.
 - **Atomiklik (atomicity)**: bir işlemin bölünmez olması, ortasına başka iş parçacığının girememesi. `sayac++` tek adım gibi görünür ama üç adımdır: oku → 1 ekle → geri yaz (bileşik oku-değiştir-yaz işlemi).
-- **Yeniden sıralama (reordering)**: derleyicinin (JIT) ve işlemcinin (sıra-dışı yürütme, yazma tamponu) işlem sırasını değiştirmesi. Kural: **tek bir iş parçacığında** sonucu değiştirmeyen her sıralama serbesttir; amaç yavaşlatmak değil hızlandırmaktır.
+- **Yeniden sıralama (reordering)**: derleyicinin (JIT) ve işlemcinin (sıra dışı yürütme, yazma tamponu) işlem sırasını değiştirmesi. Kural: **tek bir iş parçacığında** sonucu değiştirmeyen her sıralama serbesttir; amaç yavaşlatmak değil hızlandırmaktır.
 - **Veri yarışı (data race)**: iki iş parçacığının aynı alanı senkronizasyon olmadan kullanması ve en az birinin yazması. Sonuç JMM'ce tanımsızdır.
 - **`volatile`**: bir alanı "değerini önbellekte saklama, çevresine **bellek bariyeri** (memory barrier: derleyici ve işlemcinin işlemleri öte tarafa taşımasını yasaklayan sınır) koy" diye işaretler. Görünürlük ve sıralama verir; atomiklik vermez.
 - **happens-before**: JMM'nin temel ilişkisi. A işlemi B ile bu ilişkideyse, A'nın bellek etkileri B çalışırken **kesin görünür**dür ve arada bu görünürlüğü bozacak yeniden sıralama yapılamaz.
@@ -83,7 +83,7 @@ Yeniden sıralamanın klasik tuzağı `nesne = new Nesne();` satırıdır. Bu sa
   <text x="475" y="96" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">1. bellek ayır</text>
   <text x="475" y="118" text-anchor="middle" font-size="11" fill="#8A2E2E" font-family="system-ui">3. referansı ata (erken!)</text>
   <text x="475" y="140" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">2. yapıcıyı çalıştır</text>
-  <text x="475" y="170" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">2. iş parçacığı yarı-nesne görür</text>
+  <text x="475" y="170" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">2. iş parçacığı yarı nesne görür</text>
   <text x="320" y="220" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Çözüm: volatile alan bariyeri (çift kontrollü kilit).</text>
 </svg>
 ```
@@ -91,7 +91,7 @@ Yeniden sıralamanın klasik tuzağı `nesne = new Nesne();` satırıdır. Bu sa
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Görünürlük ≠ atomiklik.** `volatile` "en son değeri görürsün" der, "arada kimse giremez" demez; ikisi ayrı ve bağımsız garantidir, biri diğerini kapsamaz. Bir dur bayrağı (stop flag) için `volatile` yeter: tek yazma, tek okuma. `sayac++` için `AtomicInteger` ya da kilit gerekir. "volatile kullandım ama sayacım hâlâ yanlış" tuzağı buradan doğar. Ek ayrıntı: `volatile` olmayan 64 bitlik `long`/`double` yazması iki yarıya bölünebilir. Ama bileşik işlem sorunu her tipte vardır ve görünürlük de hiçbir tipte kendiliğinden gelmez.
-- **Yeniden sıralamayı kim yapar?** Hem JIT derleyicisi hem işlemci (yazma tamponu, sıra-dışı yürütme); tek iş parçacıklı programda yanlış sonuç üretmez.
+- **Yeniden sıralamayı kim yapar?** Hem JIT derleyicisi hem işlemci (yazma tamponu, sıra dışı yürütme); tek iş parçacıklı programda yanlış sonuç üretmez.
 - **False sharing (yanlış paylaşım)**: işlemci belleği tek tek baytlarla değil, ~64 baytlık **önbellek satırları** (cache line) hâlinde alır. Mantıken bağımsız iki değişken (ör. dizide yan yana iki sayaç) aynı satıra düşerse, bir çekirdek yazdığında diğer çekirdeğin kopyası bütünüyle geçersiz kılınır. Veri yarışı YOKTUR, sonuç doğrudur, veri de kaybolmaz. Ama satır çekirdekler arasında sürekli gidip geldiği için performans çöker. Çözüm: dolgu (padding) ile ayrı satırlara yaymak, `@Contended` (JDK dahili) ya da çekirdek başına sayaç (`LongAdder`).
 - **`final` alan güvenliği (safe publication)**: yapıcı `final` alanları ayarlayıp **düzgün biterse**, nesne referansını gören her iş parçacığı o alanların başlangıç değerlerini de doğru görür. Koşul, referansın yapıcı içinde dışarı sızmamasıdır; bu sağlanınca ek `volatile` ya da kilit gerekmez. Garanti, yapıcı sonundaki tek seferlik "dondurma"dan (freeze) gelir: her erişimde bariyer konmaz, alanlar önbelleğe alınabilir ve `final` örnek alanları statik bir bölgede değil nesnenin içinde durur. `this` yapıcı bitmeden bir listeye ya da iş parçacığına verilirse garanti bozulur. Bu kural, `String`/`Integer` gibi değişmez (immutable) nesnelerin neden senkronizasyonsuz paylaşılabildiğinin temelidir.
 
@@ -167,8 +167,8 @@ Yeniden sıralama, ek kontroller gerektirdiği için kodu daima yavaşlatır
 happens-before kısıtı olmadıkça derleyici/CPU işlemleri yeniden sıralayabilir; senkronizasyonsuz okuyan iş parçacığı beklenmedik ara durumlar görebilir
 🤖 Doğru: reordering tek iş parçacığında zararsız ama paylaşımlı durumda şaşırtıcıdır.
 ## C
-Yeniden sıralama yalnızca JIT derleyicisinin işidir; işlemci komutları her zaman yazıldığı sırada yürütür, sıra-dışı yürütme yapmaz
-🤖 İşlemci de yazma tamponu ve sıra-dışı yürütmeyle sıralamayı değiştirir; iki kaynak da vardır.
+Yeniden sıralama yalnızca JIT derleyicisinin işidir; işlemci komutları her zaman yazıldığı sırada yürütür, sıra dışı yürütme yapmaz
+🤖 İşlemci de yazma tamponu ve sıra dışı yürütmeyle sıralamayı değiştirir; iki kaynak da vardır.
 ## D
 Yeniden sıralama, tek iş parçacıklı programlarda bile ifade sırasını bozup yanlış sonuç üretebilir
 🤖 Hayır; kural, tek iş parçacığında sonucu değiştirmeyecek sıralamaların serbest olmasıdır.
@@ -222,7 +222,7 @@ Aynı nesnenin çekirdek başına birer kopyasının tutulması ve kopyalar aras
 ## Doğru
 C
 ## Açıklama
-CPU'lar belleği tek tek baytlarla değil **önbellek satırları** (cache line, tipik olarak 64 bayt) hâlinde önbelleğe alır. False sharing, mantıksal olarak bağımsız iki değişkenin (ör. bir dizide yan yana iki sayaç) aynı önbellek satırına düşmesidir. İki farklı çekirdekteki iş parçacığı kendi değişkenini güncellese bile, donanım tutarlılık protokolü (cache coherence) satırı bir bütün olarak görür: biri yazdığında diğer çekirdeğin kopyası geçersiz kılınır ve o çekirdek satırı yeniden okumak zorunda kalır. Sonuç: veri yarışı YOK (kod doğru) ama çekirdekler arası sürekli satır seğirtmesi yüzünden performans çöker. Çözümler: değişkenleri ayrı satırlara yaymak (padding), `@Contended` (JDK dahili) veya sıcak sayaçları çekirdek başına ayırmak (ör. `LongAdder`). False sharing, "doğru ama yavaş" eşzamanlı kodun klasik gizli sebebidir.
+CPU'lar belleği tek tek baytlarla değil **önbellek satırları** (cache line, tipik olarak 64 bayt) hâlinde önbelleğe alır. False sharing, mantıksal olarak bağımsız iki değişkenin (ör. bir dizide yan yana iki sayaç) aynı önbellek satırına düşmesidir. İki farklı çekirdekteki iş parçacığı kendi değişkenini güncellese bile, donanım tutarlılık protokolü (cache coherence) satırı bir bütün olarak görür: biri yazdığında diğer çekirdeğin kopyası geçersiz kılınır ve o çekirdek satırı yeniden okumak zorunda kalır. Sonuç: veri yarışı YOK (kod doğru) ama satır çekirdekler arasında sürekli gidip geldiği için performans çöker. Çözümler: değişkenleri ayrı satırlara yaymak (padding), `@Contended` (JDK dahili) veya sıcak sayaçları çekirdek başına ayırmak (ör. `LongAdder`). False sharing, "doğru ama yavaş" eşzamanlı kodun klasik gizli sebebidir.
 
 # jmm-6 | Uzman
 ## Soru
@@ -231,7 +231,7 @@ Değişmez (immutable) bir nesnenin `final` alanları, ek senkronizasyon olmadan
 `final` alanlar nesnenin değil sınıfın belleğinde, statik bölgede tutulduğu ve paylaşılan tek kopya olduğu için
 🤖 `final` örnek alanları da nesnenin içinde durur; garanti bellek bölgesinden değil, JMM'nin final-alan kuralından gelir.
 ## B
-JMM, yapıcı düzgün tamamlanıp referans yayınlandığında `final` alanların doğru değerleriyle görüneceğini garanti eder; yarı-inşa nesne görülmez
+JMM, yapıcı düzgün tamamlanıp referans yayınlandığında `final` alanların doğru değerleriyle görüneceğini garanti eder; yarı inşa nesne görülmez
 🤖 Doğru: final-alan semantiği güvenli yayınlamanın (safe publication) temelidir.
 ## C
 `final` alanlara her erişimde JVM otomatik olarak `volatile` okuması gibi bir bellek bariyeri koyduğu için
@@ -242,4 +242,4 @@ JMM, yapıcı düzgün tamamlanıp referans yayınlandığında `final` alanlar�
 ## Doğru
 B
 ## Açıklama
-JMM'nin özel bir kuralı vardır: bir nesnenin yapıcısı `final` alanları ayarlar ve yapıcı **düzgün biterse** (referans yapıcı içinde dışarı sızmazsa), o `final` alanların yazımları, nesne referansının yayınlanmasıyla arasında bir görünürlük garantisi taşır. Yani başka bir iş parçacığı nesne referansını görüyorsa, `final` alanların yapıcıdaki başlangıç değerlerini de doğru görür; ek `volatile`/kilit gerekmez. Bu, **güvenli yayınlama** (safe publication) mekanizmasıdır ve değişmez (immutable) nesnelerin (tüm alanlar `final`, yapıcıdan sonra değişmez) neden iş parçacıkları arasında senkronizasyonsuz paylaşılabildiğinin temelidir (`String`, `Integer` gibi). Uyarı: garanti yalnız `final` alanlar ve **yapıcıdan referans kaçmadığı** sürece geçerlidir; `this` yapıcı bitmeden bir listeye/iş parçacığına verilirse garanti bozulur. Bu yüzden değişmezlik, hem tasarımı basitleştirir hem de eşzamanlılığı ücretsiz güvenli kılar.
+JMM'nin özel bir kuralı vardır: bir nesnenin yapıcısı `final` alanları ayarlar ve yapıcı **düzgün biterse** (referans yapıcı içinde dışarı sızmazsa), o `final` alanlara yapılan yazmalar ile nesne referansının yayınlanması arasında bir görünürlük garantisi vardır. Yani başka bir iş parçacığı nesne referansını görüyorsa, `final` alanların yapıcıdaki başlangıç değerlerini de doğru görür; ek `volatile`/kilit gerekmez. Bu, **güvenli yayınlama** (safe publication) mekanizmasıdır ve değişmez (immutable) nesnelerin (tüm alanlar `final`, yapıcıdan sonra değişmez) neden iş parçacıkları arasında senkronizasyonsuz paylaşılabildiğinin temelidir (`String`, `Integer` gibi). Uyarı: garanti yalnız `final` alanlar ve **yapıcıdan referans kaçmadığı** sürece geçerlidir; `this` yapıcı bitmeden bir listeye/iş parçacığına verilirse garanti bozulur. Bu yüzden değişmezlik, hem tasarımı basitleştirir hem de paylaşımı ek bir bedel ödemeden güvenli kılar.

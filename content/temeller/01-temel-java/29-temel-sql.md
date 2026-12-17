@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Kocaman bir Excel dosyası düşün. İçinde birçok sayfa var: biri "Çalışanlar", biri "Siparişler". Her sayfada başlıklar (ad, maaş, bölüm) ve altında binlerce satır. Veritabanı (database) bunun disiplinli halidir: veriyi tablolarda saklar, aynı anda yüzlerce kişiye açar ve kaybetmemeyi garantiler. SQL ise bu dosyaya sorduğun sorunun dilidir: "maaşı 5000'in üstünde olan çalışanları bölüme göre grupla ve 3 kişiden kalabalık bölümleri göster." Excel'de bunu elle süzerdin; SQL'de tek cümle yazarsın.
+Kocaman bir Excel dosyası düşün. İçinde birçok sayfa var: biri "Çalışanlar", biri "Siparişler". Her sayfada başlıklar (ad, maaş, bölüm) ve altında binlerce satır. Veritabanı (database) bunun disiplinli halidir: veriyi tablolarda saklar, aynı anda yüzlerce kişiye açar ve kaybolmamasını garanti eder. SQL ise bu dosyaya sorduğun sorunun dilidir: "maaşı 5000'in üstünde olan çalışanları bölüme göre grupla ve 3 kişiden kalabalık bölümleri göster." Excel'de bunu elle süzerdin; SQL'de tek cümle yazarsın.
 
 Kilit fark şudur: SQL **bildirimsel** (declarative) bir dildir. "Ne istediğini" yazarsın; "nasıl getirileceğine" veritabanı kendi karar verir.
 
@@ -19,7 +19,7 @@ Kilit fark şudur: SQL **bildirimsel** (declarative) bir dildir. "Ne istediğini
 - **Tablo (table)**: tek bir konunun verisini tutan ızgara, ör. `calisanlar`.
 - **Sütun (column)**: tablonun bir özelliği ve türü, ör. `maas` (sayı). Excel'deki başlık.
 - **Satır (row / kayıt)**: tek bir gerçek varlık, ör. bir çalışan. Excel'deki bir satır.
-- **Birincil anahtar (primary key / PK)**: satırı benzersiz kimlikleyen sütun. Zorunlu olarak `NOT NULL` ve tekrarsızdır, ör. `siparis_id`.
+- **Birincil anahtar (primary key / PK)**: satırı benzersiz biçimde tanımlayan sütun. Zorunlu olarak `NOT NULL` ve tekrarsızdır, ör. `siparis_id`.
 - **Yabancı anahtar (foreign key / FK)**: başka tablonun PK'sine referans veren sütun; bütünlüğü (referential integrity) zorlar, ör. `siparisler.musteri_id`.
 - **NULL**: "değer yok / bilinmiyor". Sıfır değildir, boş metin de değildir.
 - **Toplama fonksiyonu (aggregate)**: birçok satırı tek değere indiren fonksiyon: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
@@ -50,13 +50,13 @@ GROUP BY bolum
 HAVING COUNT(*) > 3;       -- grup koşulu (gruplamadan sonra)
 ```
 
-Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`. İkisi stil tercihi değildir; `HAVING`'in `ORDER BY` ile de bir ilgisi yoktur.
+Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`. Hangisini kullanacağın bir stil tercihi değildir; `HAVING`'in `ORDER BY` ile de bir ilgisi yoktur.
 
 **JOIN** iki tabloyu birleştirir:
 
 - `INNER JOIN`: yalnız iki tarafta da eşleşen satırlar.
 - `LEFT JOIN`: sol tablonun TÜM satırları + sağdan eşleşenler; eşleşme yoksa sağ taraf sütunları `NULL` gelir.
-- `RIGHT JOIN`: simetriği (sağ tablonun tümü).
+- `RIGHT JOIN`: `LEFT JOIN`'in simetriği (sağ tablonun tümü).
 - `FULL OUTER JOIN`: iki tarafın tüm satırları; eşleşmeyende karşı taraf `NULL`.
 
 100 müşterinin 30'unun hiç siparişi yoksa, `LEFT JOIN` sonucunda 100 müşterinin hepsi görünür ve o 30'unda sipariş sütunları `NULL` olur (hata olmaz). Bir müşterinin birden çok siparişi varsa toplam satır sayısı 100'ü aşabilir; buradaki nokta tüm müşterilerin GÖRÜNMESİdir. `INNER JOIN` olsaydı yalnız 70 müşteri gelirdi. "Hiç siparişi olmayanlar" ise tam olarak `LEFT JOIN ... WHERE s.id IS NULL` (anti-join) ile bulunur.
@@ -87,15 +87,15 @@ Kısaca: satır koşulu → `WHERE`, grup/aggregate koşulu → `HAVING`. İkisi
 </svg>
 ```
 
-**Index (dizin)**, bir sütun için tutulan ayrı, sıralı arama yapısıdır (genelde B-tree). `WHERE`/`JOIN`/`ORDER BY`'ı tüm tabloyu taramaktan (full scan) kurtarır; okumada büyük kazanç sağlar. Bedeli vardır: tablo her değiştiğinde (`INSERT`/`UPDATE`/`DELETE`) ilgili tüm index'ler de güncellenir ve her index disk yeri tüketir. Bu yüzden "her sütuna index" yanlıştır. Index metin ve tarih dahil çoğu türde çalışır, bir tabloda birden çok index olabilir ve index tabloyu salt-okunur yapmaz. Sınır teknik değil, okuma kazancı ile yazma maliyeti arasındaki dengedir. Index sık filtrelenen/birleştirilen ve **seçiciliği** (selectivity: farklı değer çeşitliliği) yüksek sütunlara konur; iki değerli bir bayrak sütununda genelde işe yaramaz.
+**Index (dizin)**, bir sütun için tutulan ayrı, sıralı arama yapısıdır (genelde B-tree). `WHERE`/`JOIN`/`ORDER BY`'ı tüm tabloyu taramaktan (full scan) kurtarır; okumada büyük kazanç sağlar. Bedeli vardır: tablo her değiştiğinde (`INSERT`/`UPDATE`/`DELETE`) ilgili tüm index'ler de güncellenir ve her index disk yeri tüketir. Bu yüzden "her sütuna index" yanlıştır. Index metin ve tarih dahil çoğu türde çalışır, bir tabloda birden çok index olabilir ve index tabloyu salt okunur yapmaz. Sınır teknik değil, okuma kazancı ile yazma maliyeti arasındaki dengedir. Index sık filtrelenen/birleştirilen ve **seçiciliği** (selectivity: farklı değer çeşitliliği) yüksek sütunlara konur; iki değerli bir bayrak sütununda genelde işe yaramaz.
 
 **Normalizasyon** veri tekrarını ve güncelleme anomalilerini azaltır:
 
 - **1NF**: değerler atomik, tekrar eden grup yok.
 - **2NF**: 1NF + kısmi bağımlılık yok: bileşik (composite) PK'nin yalnız bir PARÇASINA bağlı alan olmaz.
-- **3NF**: 2NF + geçişli (transitive) bağımlılık yok: anahtar-olmayan bir sütun, başka bir anahtar-olmayan sütuna bağlı olmaz.
+- **3NF**: 2NF + geçişli (transitive) bağımlılık yok: anahtar olmayan bir sütun, başka bir anahtar olmayan sütuna bağlı olmaz.
 
-Örnek: `siparisler(siparis_id PK, musteri_id, musteri_sehri)`. Burada `musteri_sehri`, PK'ye değil anahtar-olmayan `musteri_id`'ye bağlıdır. Bu bir **3NF ihlalidir** (şehir atomik olduğu için 1NF sorunu değildir; PK tek sütun olduğu için 2NF sorunu da değildir). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık doğar. Çözüm: şehri ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamak.
+Örnek: `siparisler(siparis_id PK, musteri_id, musteri_sehri)`. Burada `musteri_sehri`, PK'ye değil anahtar olmayan `musteri_id`'ye bağlıdır. Bu bir **3NF ihlalidir** (şehir atomik olduğu için 1NF sorunu değildir; PK tek sütun olduğu için 2NF sorunu da değildir). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık doğar. Çözüm: şehri ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamak.
 
 **NULL ve üç değerli mantık.** NULL "bilinmiyor" demektir, bu yüzden SQL'de mantık TRUE/FALSE değil **TRUE/FALSE/UNKNOWN**'dır. `bonus = NULL` karşılaştırması TRUE ya da FALSE değil UNKNOWN üretir (bilinmeyen bir değerin bir şeye eşit olup olmadığı da bilinemez). `WHERE` yalnız koşulu TRUE olan satırları geçirdiği için UNKNOWN satırlar sessizce elenir → sorgu boş döner. Söz dizimi geçerlidir, sütun türüyle de ilgisi yoktur; NULL'lar tabloda gerçekten saklanır. Doğrusu `WHERE bonus IS NULL` / `IS NOT NULL` kullanmaktır. Aynı sebeple `NULL = NULL` de TRUE değildir.
 
@@ -144,7 +144,7 @@ NULL'un ikinci sonucu toplama fonksiyonlarındadır: `COUNT(*)` satırları saya
 
 ### Tek cümlede
 
-SQL'de "ne istediğini" yazarsın ve sonucu üç şey belirler: sorgunun mantıksal çalışma sırası, JOIN'in hangi tarafın satırlarını koruduğu, ve NULL'un eşitliği değil "bilinmiyor"u temsil etmesi.
+SQL'de "ne istediğini" yazarsın ve sonucu üç şey belirler: sorgunun mantıksal çalışma sırası, JOIN'in hangi tarafın satırlarını koruduğu ve NULL'un bir değeri değil "bilinmiyor"u temsil etmesi.
 
 # sql-1 | Temel
 ## Soru
@@ -209,11 +209,11 @@ Her index `INSERT`/`UPDATE`/`DELETE` sırasında güncellenmeli ve disk yeri tü
 Index yalnız sayısal sütunlarda çalışır; metin ve tarih sütunlarında hiç etkisi olmaz
 🤖 Index metin/tarih dahil çoğu türde çalışır; asıl kısıt sütun türü değil, yazma ve depolama maliyetidir.
 ## C
-Index eklenen tablo salt-okunur (read-only) hale gelir, artık güncellenemez
-🤖 Index tabloyu salt-okunur yapmaz; yalnız yazma işlemlerine ek maliyet bindirir.
+Index eklenen tablo salt okunur (read-only) hale gelir, artık güncellenemez
+🤖 Index tabloyu salt okunur yapmaz; yalnız yazma işlemlerine ek maliyet bindirir.
 ## D
 Bir tabloda en fazla bir index olabildiğinden ikinci index ilkini geçersiz kılar
-🤖 Bir tabloda birden çok index olabilir; sınır teknik değil, okuma kazancı–yazma maliyeti dengesidir.
+🤖 Bir tabloda birden çok index olabilir; sınır teknik değil, okuma kazancı ile yazma maliyeti arasındaki dengedir.
 ## Doğru
 A
 ## Açıklama
@@ -228,20 +228,20 @@ SELECT * FROM calisanlar WHERE bonus = NULL;
 ```
 ## A
 `= NULL` söz dizimsel bir hatadır; veritabanı sorguyu reddettiği için boş küme döner
-🤖 Söz dizimi geçerlidir, sorgu çalışır; sorun sonucun üç-değerli mantıkta UNKNOWN olmasıdır.
+🤖 Söz dizimi geçerlidir, sorgu çalışır; sorun sonucun üç değerli mantıkta UNKNOWN olmasıdır.
 ## B
 NULL değerler tabloda fiziksel olarak saklanmaz, bu yüzden hiçbir koşulla eşleşemezler
 🤖 NULL da saklanır (ve `IS NULL` ile bulunur); sorun karşılaştırmanın UNKNOWN dönmesidir.
 ## C
-`bonus = NULL` üç-değerli mantıkta (three-valued logic) UNKNOWN üretir; `WHERE` ise yalnız TRUE satırları geçirir
+`bonus = NULL` üç değerli mantıkta (three-valued logic) UNKNOWN üretir; `WHERE` ise yalnız TRUE satırları geçirir
 🤖 Doğru: bu yüzden NULL kontrolü `IS NULL` ile yapılır.
 ## D
 `=` operatörü yalnız metin sütunlarında NULL karşılaştırabilir; sayısal sütunlarda çalışmaz
-🤖 Sütun türüyle ilgisi yok; `=` her türde çalışır, NULL'a özgü davranış üç-değerli mantıktan gelir.
+🤖 Sütun türüyle ilgisi yok; `=` her türde çalışır, NULL'a özgü davranış üç değerli mantıktan gelir.
 ## Doğru
 C
 ## Açıklama
-NULL "bilinmiyor" demektir ve SQL üç-değerli mantık kullanır: `bonus = NULL` sonucu TRUE ya da FALSE değil, **UNKNOWN**'dır (bilinmeyen bir değerin bir şeye eşit olup olmadığı da bilinemez). `WHERE` yalnız koşulu TRUE olan satırları döndürdüğünden, UNKNOWN üreten tüm satırlar (yani tüm NULL'lar) elenir → boş sonuç (C). Doğrusu `WHERE bonus IS NULL` kullanmaktır; `IS NULL`/`IS NOT NULL` tam olarak bu durum için vardır. Aynı sebeple `NULL = NULL` de TRUE değildir.
+NULL "bilinmiyor" demektir ve SQL üç değerli mantık kullanır: `bonus = NULL` sonucu TRUE ya da FALSE değil, **UNKNOWN**'dır (bilinmeyen bir değerin bir şeye eşit olup olmadığı da bilinemez). `WHERE` yalnız koşulu TRUE olan satırları döndürdüğünden, UNKNOWN üreten tüm satırlar (yani tüm NULL'lar) elenir → boş sonuç (C). Doğrusu `WHERE bonus IS NULL` kullanmaktır; `IS NULL`/`IS NOT NULL` tam olarak bu durum için vardır. Aynı sebeple `NULL = NULL` de TRUE değildir.
 
 # sql-5 | Orta
 ## Soru
@@ -253,15 +253,15 @@ Bir `siparisler` tablosunda sütunlar: `siparis_id` (PK), `musteri_id`, `musteri
 Hiçbirini; her sütun doğrudan PK'ye bağlı olduğundan tasarım tamamen normalizedir
 🤖 Geçişli bağımlılık 3NF'i ihlal eder; tasarım normal değildir.
 ## C
-3NF; `musteri_sehri` anahtar-olmayan `musteri_id`'ye bağlı (geçişli bağımlılık), bu da güncelleme anomalisi yaratır
-🤖 Doğru: anahtar-olmayan → anahtar-olmayan bağımlılık 3NF'i ihlal eder.
+3NF; `musteri_sehri` anahtar olmayan `musteri_id`'ye bağlı (geçişli bağımlılık), bu da güncelleme anomalisi yaratır
+🤖 Doğru: anahtar olmayan → anahtar olmayan bağımlılık 3NF'i ihlal eder.
 ## D
 2NF; çünkü tablonun bileşik (composite) primary key'i var ve kısmi bağımlılık oluşuyor
 🤖 PK tek sütundur (`siparis_id`); 2NF kısmi bağımlılıkla ilgilidir, buradaki sorun geçişlidir.
 ## Doğru
 C
 ## Açıklama
-3NF, anahtar-olmayan bir sütunun başka bir anahtar-olmayan sütuna bağlı olmamasını (geçişli/transitive bağımlılık yasağı) ister. Burada `musteri_sehri`, PK olan `siparis_id` yerine anahtar-olmayan `musteri_id`'ye bağlıdır. Bu bir 3NF ihlalidir (C). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır (yer israfı) ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık (güncelleme anomalisi) doğar. Çözüm: `musteri_sehri`'ni ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamaktır. 2NF (D) bileşik PK'nin PARÇASINA bağımlılıkla ilgilidir; burada PK tek sütundur.
+3NF, anahtar olmayan bir sütunun başka bir anahtar olmayan sütuna bağlı olmamasını (geçişli/transitive bağımlılık yasağı) ister. Burada `musteri_sehri`, PK olan `siparis_id` yerine anahtar olmayan `musteri_id`'ye bağlıdır. Bu bir 3NF ihlalidir (C). Sonuç: aynı müşterinin her siparişinde şehir tekrar saklanır (yer israfı) ve müşteri taşınınca tüm satırları güncellemek gerekir; biri atlanırsa tutarsızlık (güncelleme anomalisi) doğar. Çözüm: `musteri_sehri`'ni ayrı bir `musteriler` tablosuna taşıyıp `musteri_id` FK'siyle bağlamaktır. 2NF (D) bileşik PK'nin PARÇASINA bağımlılıkla ilgilidir; burada PK tek sütundur.
 
 # sql-6 | İleri
 ## Soru

@@ -18,10 +18,10 @@ Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, ko
 
 - **Direkt sağlayıcı API'si**: sağlayıcının HTTP ucunu veya resmî SDK'sını doğrudan çağırmak. En az bağımlılık ve tam kontrol verir; ama **yeniden deneme (retry)**, akıtma, yapılandırılmış çıktı ve RAG gibi her şeyi kendin yazarsın.
 - **Spring AI**: Spring ekosistemine yerleşik soyutlama. `ChatClient` tek bir arayüz sunar. Starter'lar ve **auto-config** sayesinde sağlayıcı, yapılandırma dosyasından seçilir. `advisor`'lar RAG ve bellek ekler. Yeniden deneme, metrikler ve **izleme kayıtları (tracing)** Spring'in **gözlemlenebilirlik (observability)** altyapısına bağlanır.
-- **LangChain4j**: Spring'e bağlı olmayan, çatı-bağımsız (framework-bağımsız) kütüphane. `ChatModel` düşük seviyeli arayüzdür. `AiServices` ile açıklama (annotation) taşıyan bir Java arayüzü yazarak bildirimsel kullanım sağlanır; RAG ve araç çağrısı hazır gelir.
+- **LangChain4j**: Spring'e bağlı olmayan, çatıdan (framework) bağımsız kütüphane. `ChatModel` düşük seviyeli arayüzdür. `AiServices` ile anotasyon (annotation) taşıyan bir Java arayüzü yazarak bildirimsel kullanım sağlanır; RAG ve araç çağrısı hazır gelir.
 - **Sağlayıcı soyutlaması**: LLM erişimini tek bir arayüz (port) arkasına koymak. İş mantığı sağlayıcıyı tanımaz, değişim tek bir adaptöre izole olur ve satıcıya kilitlenme (vendor lock-in) azalır.
 - **Akıtma (streaming)**: token'lar üretildikçe parça parça istemciye göndermek.
-- **Yapılandırılmış çıktı (structured output)**: modeli bir JSON şemasına veya Java record'una uydurup tip-güvenli nesne almak.
+- **Yapılandırılmış çıktı (structured output)**: modeli bir JSON şemasına veya Java record'una uydurup tip güvenli nesne almak.
 - **RAG (Retrieval-Augmented Generation)**: modelin eğitiminde olmayan bilgiyi, soruya benzeyen belgeleri geri getirip isteme ekleyerek yanıtlatmak.
 
 ```svg
@@ -41,7 +41,7 @@ Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, ko
   <text x="320" y="162" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Spring Boot projesi</text>
   <rect x="424" y="44" width="192" height="146" rx="11" fill="#F4EDF7" stroke="#7A3E9D" stroke-width="1.5"/>
   <text x="520" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7A3E9D" font-family="system-ui">LangChain4j</text>
-  <text x="520" y="94" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">framework-bağımsız</text>
+  <text x="520" y="94" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">framework'ten bağımsız</text>
   <text x="520" y="112" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">AiServices, RAG, tool</text>
   <text x="520" y="130" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bildirimsel arayüz</text>
   <text x="520" y="162" text-anchor="middle" font-size="10.5" fill="#7A3E9D" font-family="system-ui">Spring dışı / taşınabilir</text>
@@ -105,7 +105,7 @@ Seçim kuralı sadedir. Uygulama zaten **Spring Boot** ise Spring AI en az sürt
 </svg>
 ```
 
-Son bir karar var: açık ağırlıklı (open-weight) bir modeli **kendi sunucunda çalıştırmak (self-host)** mı, yönetilen bir API kullanmak mı? Bu ideoloji değil bir **takastır**. Beş şey tartılır: GPU ve donanım maliyeti, gecikme (latency), ölçeklenebilirlik, işletme yükü (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk gereksinimleri. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine soyutlamanın arkasında durur.
+Son bir karar var: açık ağırlıklı (open-weight) bir modeli **kendi sunucunda çalıştırmak (self-host)** mı, yönetilen bir API kullanmak mı? Bu ideoloji değil bir **ödünleşimdir (trade-off)**. Beş şey tartılır: GPU ve donanım maliyeti, gecikme (latency), ölçeklenebilirlik, işletme yükü (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk gereksinimleri. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine soyutlamanın arkasında durur.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -115,7 +115,7 @@ Sık düşülen tuzaklar: sıcaklığı 0 yapıp biçim garantisi ummak, "JVM'de
 
 ### Tek cümlede
 
-JVM'de LLM entegrasyonu bir kütüphane savaşı değil bağlam seçimidir. Spring Boot projesinde Spring AI, çatı-bağımsız işte LangChain4j, basit ihtiyaçta direkt API kullanılır; her durumda akıtma, yapılandırılmış çıktı ve RAG tek bir sağlayıcı soyutlaması arkasında kurulur.
+JVM'de LLM entegrasyonu bir kütüphane savaşı değil bağlam seçimidir. Spring Boot projesinde Spring AI, çatıdan bağımsız işte LangChain4j, basit ihtiyaçta direkt API kullanılır; her durumda akıtma, yapılandırılmış çıktı ve RAG tek bir sağlayıcı soyutlaması arkasında kurulur.
 
 # javaai-1 | Orta
 ## Soru
@@ -128,7 +128,7 @@ Uygulamayı Spring'den çıkarıp saf Java'ya taşıdıktan sonra bir AI kütüp
 🤖 Var olan Spring Boot uygulamasını terk etmek gereksiz maliyet; Spring AI bu bağlama oturur.
 ## C
 Spring AI kullanmak: ChatClient soyutlaması, auto-config ve observability Spring Boot'a yerleşiktir
-🤖 Doğru: Spring bağlamında ChatClient, auto-config ve provider soyutlaması en az sürtünmeyle gelir.
+🤖 Doğru: Spring bağlamında ChatClient, auto-config ve sağlayıcı soyutlaması en az sürtünmeyle gelir.
 ## D
 Modeli uygulama JVM'inin içine gömüp hiçbir dış servis çağrısı yapmamak
 🤖 Yerinde model barındırma ayrı bir maliyet; sohbet ihtiyacı için aşırı mühendislik olur.
@@ -141,8 +141,8 @@ Var olan bir **Spring Boot** uygulamasında sağlayıcı bağımsızlığı, aut
 ## Soru
 Spring kullanmayan, taşınabilir olması istenen bir Java kütüphanesine RAG ve tool-calling içeren bir ajan ekleyeceksin. Hangisi en uygun?
 ## A
-LangChain4j: framework-bağımsız, AiServices ile bildirimsel arayüz, RAG ve tool-calling sunar
-🤖 Doğru: taşınabilir ve framework-bağımsız ihtiyaçta LangChain4j doğrudan oturur.
+LangChain4j: framework'ten bağımsız, AiServices ile bildirimsel arayüz, RAG ve tool-calling sunar
+🤖 Doğru: taşınabilir ve framework'ten bağımsız ihtiyaçta LangChain4j doğrudan oturur.
 ## B
 Spring AI; proje Spring kullanmasa da starter'ları zorlayarak eklemek
 🤖 Spring AI Spring ekosistemine yaslanır; taşınabilir bir kütüphanede gereksiz bağımlılık olur.
@@ -155,7 +155,7 @@ Python'a geçmek; JVM'de tool-calling ve RAG olgun biçimde yapılamaz
 ## Doğru
 A
 ## Açıklama
-Spring'e bağlı olmayan, **taşınabilir** bir kütüphanede RAG ve tool-calling gerekiyorsa **LangChain4j** en uygundur: framework-bağımsız, sağlayıcı-bağımsız, `AiServices` ile bildirimsel LLM arayüzleri, hazır RAG ve tool/function-calling desteği sunar. Spring AI (B) Spring ekosistemine yaslanır; Spring kullanmayan bir kütüphaneye starter zorlamak gereksiz bağımlılık ve sürtünme yaratır. Her şeyi sıfırdan yazmak (C) olgun kütüphane varken gereksiz emek ve risktir. Python'a geçmek (D) yanlıştır, çünkü JVM bu yetenekleri tam destekler. Seçim ilkesi nettir: kütüphaneyi framework bağlamına (Spring var mı yok mu) ve taşınabilirlik ihtiyacına göre seç.
+Spring'e bağlı olmayan, **taşınabilir** bir kütüphanede RAG ve tool-calling gerekiyorsa **LangChain4j** en uygundur: framework'ten bağımsız, sağlayıcıdan bağımsız, `AiServices` ile bildirimsel LLM arayüzleri, hazır RAG ve tool/function-calling desteği sunar. Spring AI (B) Spring ekosistemine yaslanır; Spring kullanmayan bir kütüphaneye starter zorlamak gereksiz bağımlılık ve sürtünme yaratır. Her şeyi sıfırdan yazmak (C) olgun kütüphane varken gereksiz emek ve risktir. Python'a geçmek (D) yanlıştır, çünkü JVM bu yetenekleri tam destekler. Seçim ilkesi nettir: kütüphaneyi framework bağlamına (Spring var mı yok mu) ve taşınabilirlik ihtiyacına göre seç.
 
 # javaai-3 | Orta
 ## Soru
@@ -175,7 +175,7 @@ Streaming: token'lar üretildikçe reaktif akışla (Flux/SSE) kullanıcıya ak�
 ## Doğru
 D
 ## Açıklama
-**Streaming**, token'ları model üretir üretmez istemciye akıtmaktır; JVM'de tipik olarak reaktif bir akışla yapılır (`Flux<String>` ve Server-Sent Events). Kullanıcı ilk token'ı saniyeler sonra değil neredeyse anında görür; toplam süre aynı kalsa bile **algılanan gecikme** belirgin düşer ve deneyim akıcılaşır. Tam yanıtı beklemek (B) algılanan gecikmeyi maksimuma çıkarır; model küçültmek (A) kaliteyi gereksiz feda eder; `max_tokens` düşürmek (C) yaygın bir karıştırmadır: cevabı kısaltır, içerik kaybettirir ve ilk token'ın görünme anını değiştirmez. Hem Spring AI (`stream()`) hem LangChain4j hem de direkt API bu akışı destekler; uzun yanıtlı sohbet arayüzlerinde streaming neredeyse zorunlu bir UX kaldıracıdır.
+**Streaming**, token'ları model üretir üretmez istemciye akıtmaktır; JVM'de tipik olarak reaktif bir akışla yapılır (`Flux<String>` ve Server-Sent Events). Kullanıcı ilk token'ı saniyeler sonra değil neredeyse anında görür; toplam süre aynı kalsa bile **algılanan gecikme** belirgin düşer ve deneyim akıcılaşır. Tam yanıtı beklemek (B) algılanan gecikmeyi maksimuma çıkarır; model küçültmek (A) kaliteyi gereksiz feda eder; `max_tokens` düşürmek (C) yaygın bir karıştırmadır: cevabı kısaltır, içerik kaybettirir ve ilk token'ın görünme anını değiştirmez. Hem Spring AI (`stream()`) hem LangChain4j hem de direkt API bu akışı destekler; uzun yanıtlı sohbet arayüzlerinde streaming neredeyse zorunlu bir kullanıcı deneyimi (UX) kaldıracıdır.
 
 # javaai-4 | Orta
 ## Soru
@@ -184,7 +184,7 @@ LLM'den gelen yanıtı `String` olarak alıp elle regex/split ile ayrıştırmak
 Sıcaklığı 0 yapmak; deterministik çıktı kendiliğinden geçerli JSON ve nesne olur
 🤖 Determinizm biçim garantisi vermez; deterministik ama bozuk JSON da mümkündür.
 ## B
-Yapılandırılmış çıktı: modeli şemaya uydurup yanıtı tip-güvenli record'a eşlemek
+Yapılandırılmış çıktı: modeli şemaya uydurup yanıtı tip güvenli record'a eşlemek
 🤖 Doğru: structured output modeli şemaya bağlar ve çıktıyı doğrudan record'a eşler.
 ## C
 Yanıtı String alıp kendi yazdığın regex/split ayrıştırıcısıyla alanlara bölmek
@@ -195,7 +195,7 @@ Modelden JSON istemek ve ayrıştırma hatasında aynı isteği sınırsız kez 
 ## Doğru
 B
 ## Açıklama
-**Yapılandırılmış çıktı (structured output)**, modeli bir JSON şemasına veya hedef Java tipine (record/POJO) uymaya zorlayıp yanıtı doğrudan **tip-güvenli nesneye** eşler. Spring AI'da `ChatClient … .entity(MyRecord.class)`, LangChain4j'de `AiServices` arayüzünün dönüş tipini record yapmak bunu sağlar; string ayrıştırmanın kırılganlığını (kaçan alan, biçim sapması) ortadan kaldırır. Sıcaklığı 0 yapmak (A) yaygın bir yanılgıdır: determinizm biçim garantisi değildir, deterministik ama şemaya uymayan bir çıktı da mümkündür. Elle ayrıştırma (C) tam da kaçınılmak istenen yöntemdir. "Bozuksa tekrar dene" (D) maliyeti ve gecikmeyi artırır, hatanın kaynağını çözmez. Şema kısıtı, doğrulamayla birlikte hataları erken yakalar.
+**Yapılandırılmış çıktı (structured output)**, modeli bir JSON şemasına veya hedef Java tipine (record/POJO) uymaya zorlayıp yanıtı doğrudan **tip güvenli nesneye** eşler. Spring AI'da `ChatClient … .entity(MyRecord.class)`, LangChain4j'de `AiServices` arayüzünün dönüş tipini record yapmak bunu sağlar; string ayrıştırmanın kırılganlığını (kaçan alan, biçim sapması) ortadan kaldırır. Sıcaklığı 0 yapmak (A) yaygın bir yanılgıdır: determinizm biçim garantisi değildir, deterministik ama şemaya uymayan bir çıktı da mümkündür. Elle ayrıştırma (C) tam da kaçınılmak istenen yöntemdir. "Bozuksa tekrar dene" (D) maliyeti ve gecikmeyi artırır, hatanın kaynağını çözmez. Şema kısıtı, doğrulamayla birlikte hataları erken yakalar.
 
 # javaai-5 | İleri
 ## Soru
@@ -222,7 +222,7 @@ Modelin eğitiminde olmayan güncel veya şirkete özel bilgi için doğru desen
 Küçük, açık ağırlıklı (open-weight) bir modeli JVM tabanlı bir serviste barındırmayı (self-host) değerlendiriyorsun. Doğru mühendislik yaklaşımı nedir?
 ## A
 Maliyet, latency, donanım, ölçek ve bakım yükünü API'ye karşı tartıp gereksinime göre seçmek
-🤖 Doğru: self-host bir takas kararıdır; ölçülebilir kriterlerle karşılaştırılır.
+🤖 Doğru: self-host bir ödünleşim kararıdır; ölçülebilir kriterlerle karşılaştırılır.
 ## B
 Self-host her durumda daha ucuzdur; yönetilen API asla tercih edilmemelidir
 🤖 Self-host GPU, ölçek ve bakım maliyeti getirir; her durumda en iyi değildir.
@@ -235,4 +235,4 @@ Barındırma kararı tamamen tercih meselesidir; maliyet ve latency ölçmeye ge
 ## Doğru
 A
 ## Açıklama
-Açık ağırlıklı bir modeli **self-host** etmek bir **takas kararıdır**, ideoloji değil: GPU/donanım maliyeti, latency, ölçeklenebilirlik, operasyonel bakım (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk ihtiyaçları yönetilen API kullanımına karşı tartılır. Bazı durumlarda (gizlilik zorunluluğu, yüksek ve sabit hacim, düşük latency ihtiyacı) self-host kazanır; çoğu durumda yönetilen API daha az bakım ve daha hızlı başlangıç sunar. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine bir **soyutlama** arkasında tutulur. Yerel bir çıkarım sunucusunu HTTP ile tüketmek de buna dâhildir. "Her zaman self-host" (B), "JVM'de imkânsız" (C) veya "karar keyfî" (D) yanlıştır; karar ölçülebilir maliyet/latency/bakım verileriyle verilir.
+Açık ağırlıklı bir modeli **self-host** etmek bir **ödünleşim kararıdır**, ideoloji değil: GPU/donanım maliyeti, latency, ölçeklenebilirlik, operasyonel bakım (güncelleme, izleme, güvenlik) ve veri gizliliği/uyumluluk ihtiyaçları yönetilen API kullanımına karşı tartılır. Bazı durumlarda (gizlilik zorunluluğu, yüksek ve sabit hacim, düşük latency ihtiyacı) self-host kazanır; çoğu durumda yönetilen API daha az bakım ve daha hızlı başlangıç sunar. Hangi yol seçilirse seçilsin, JVM tarafında erişim yine bir **soyutlama** arkasında tutulur. Yerel bir çıkarım sunucusunu HTTP ile tüketmek de buna dâhildir. "Her zaman self-host" (B), "JVM'de imkânsız" (C) veya "karar keyfî" (D) yanlıştır; karar ölçülebilir maliyet/latency/bakım verileriyle verilir.

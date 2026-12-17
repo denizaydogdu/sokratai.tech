@@ -10,9 +10,9 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Bir sipariş servisi düşün. Bu servis iki iş yapıyor: siparişi kendi veritabanına kaydediyor **ve** "sipariş oluşturuldu" haberini Kafka'ya duyuruyor. Haberi duyuruyor ki stok, fatura ve kargo servisleri harekete geçsin. Yani iki iş var ve bu işler iki ayrı yerde yapılıyor.
+Bir sipariş servisi düşün. Bu servis iki iş yapıyor: siparişi kendi veritabanına kaydediyor **ve** "sipariş oluşturuldu" haberini Kafka'ya duyuruyor. Bu haberle stok, fatura ve kargo servisleri harekete geçer. Yani iki iş var ve bu işler iki ayrı yerde yapılıyor.
 
-Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya sipariş kaydedilir ama kimse haber almaz, ya da haber gider ama sipariş kaydedilmez. **Transactional outbox** (Türkçesiyle **işlem paketine dahil giden kutusu**), bu "yarım kalma" ihtimalini ortadan kaldıran desenin adıdır.
+Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya sipariş kaydedilir ama kimse haber almaz, ya da haber gider ama sipariş kaydedilmez. **Transactional outbox** (kabaca: **iş verisiyle aynı işlemde yazılan giden kutusu**) bu "yarım kalma" ihtimalini ortadan kaldıran desenin adıdır.
 
 ### Temel kavramlar
 
@@ -27,17 +27,17 @@ Peki tam ortada elektrik keserse ne olur? İki kötü sonuçtan biri çıkar: ya
 
 ### Nasıl çalışır?
 
-Önce **naif çözümlerin neden hepsinin bozuk olduğunu** görelim.
+Önce **akla ilk gelen (naif) çözümlerin neden bozuk olduğunu** görelim.
 
-"Önce veritabanına kalıcı yaz, sonra Kafka'ya yayınla" dersen şu olur: kalıcı yazma bittikten sonra, yayınlama çalışmadan önce süreç çökebilir. JVM ölür, ağ kopar, kapsayıcı (container) öldürülür. O anda veritabanı günceldir ama **olay hiç gitmez**. Tüketiciler siparişten asla haberdar olmaz ve kalıcı tutarsızlık doğar.
+"Önce veritabanına kalıcı yaz, sonra Kafka'ya yayınla" dersen şu olur: kalıcı yazma bittikten sonra, yayınlama çalışmadan önce süreç çökebilir: JVM ölebilir, ağ kopabilir, kapsayıcı (container) öldürülebilir. O anda veritabanı günceldir ama **olay hiç gitmez**. Tüketiciler siparişten asla haberdar olmaz ve kalıcı tutarsızlık doğar.
 
 "Önce Kafka'ya yayınla, sonra veritabanına yaz" dersen bu kez tersi olur: olay gider, ama kalıcı yazma başarısız olursa ortada karşılığı olmayan bir **hayalet olay (phantom event)** kalır.
 
-Görüldüğü gibi sıralamayı değiştirmek sorunu çözmez, yalnız şeklini değiştirir. Hiçbir sıralama iki ayrı sistemi atomik yapamaz. Sorunun kaynağı da gecikme, Kafka kapasitesi, satır kilidi (deadlock) ya da kopyalama (replication) değildir. Sorun tektir: **farklı türden sistemler arasında ortak bir atomiklik sınırı yoktur.** `try/catch` ve yeniden deneme (retry) eklemek de yetmez; çünkü süreç tamamen ölürse yeniden deneyecek kimse kalmaz.
+Görüldüğü gibi sıralamayı değiştirmek sorunu çözmez, yalnız şeklini değiştirir. Hiçbir sıralama iki ayrı sistemi atomik yapamaz. Sorunun kaynağı da gecikme, Kafka kapasitesi, kilitlenme (deadlock) ya da kopyalama (replication) değildir. Sorun tektir: **farklı türden sistemler arasında ortak bir atomiklik sınırı yoktur.** `try/catch` ve yeniden deneme (retry) eklemek de yetmez; çünkü süreç tamamen ölürse yeniden deneyecek kimse kalmaz.
 
 **Giden kutusunun fikri şudur:** atomiklik sınırını tek bir veritabanının içine çekmek.
 
-İş verisini `siparis` tablosuna, olayı temsil eden satırı da `outbox` tablosuna yazarsın. Kritik nokta şu: bu iki yazma **aynı yerel işlem paketi (transaction) içinde** yapılır. Dolayısıyla ikisi ya birlikte kalıcı olur ya birlikte geri alınır. Bunu bedava alırsın, çünkü ortada aynı veritabanının tek bir işlemi vardır.
+İş verisini `siparis` tablosuna, olayı temsil eden satırı da `outbox` tablosuna yazarsın. Önemli nokta şu: bu iki yazma **aynı yerel işlem paketi (transaction) içinde** yapılır. Dolayısıyla ikisi ya birlikte kalıcı olur ya birlikte geri alınır. Bunun için ek bir şey yapman gerekmez, çünkü ortada aynı veritabanının tek bir işlemi vardır.
 
 Kafka bu sınırın **tamamen dışında** kalır. Onu iki fazlı kalıcı yazmaya (2PC) sokmaya çalışmazsın; tam tersine 2PC'den kaçınmış olursun. Olayın Kafka'ya gitmesi ikinci bir bileşenin işidir: ayrı çalışan bir **aktarıcı (relay)** süreci giden kutusunu okur, Kafka'ya yayınlar ve satırı işaretler ya da siler. "İş verisi kaydedildi ama olay kayboldu" hâli böylece imkânsızlaşır.
 
@@ -58,7 +58,7 @@ Kafka bu sınırın **tamamen dışında** kalır. Onu iki fazlı kalıcı yazma
   <text x="109" y="173" text-anchor="middle" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">OK ✓</text>
 
   <line x1="167" y1="180" x2="167" y2="212" stroke="#5D7789" stroke-width="1.4" marker-end="url(#koutbox-arrow)"/>
-  <text x="240" y="200" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">...crash...</text>
+  <text x="240" y="200" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">...çökme...</text>
   <rect x="176" y="212" width="110" height="40" rx="7" fill="#FFFFFF" stroke="#186399" stroke-width="1.2" stroke-dasharray="4 3"/>
   <text x="231" y="231" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Kafka publish</text>
   <text x="231" y="245" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">HİÇ ÇALIŞMADI</text>
@@ -107,7 +107,7 @@ Yayınlanan satırlar tabloda birikir. Bu yüzden bir **temizlik/saklama (retent
 
 **Aktarıcıyı iki şekilde kurabilirsin.**
 
-*Yoklamalı yayıncı (polling publisher)*, giden kutusu tablosunu belirli aralıklarla `SELECT` ile tarar. Basittir ve ek altyapı istemez. Karşılığında iki bedeli vardır: olay, yoklama aralığı kadar gecikerek çıkar ve veritabanına sürekli tekrarlanan sorgu yükü biner.
+*Yoklamalı yayıncı (polling publisher)* giden kutusu tablosunu belirli aralıklarla `SELECT` ile tarar. Basittir ve ek altyapı istemez. Karşılığında iki bedeli vardır: olay, yoklama aralığı kadar gecikerek çıkar ve veritabanına sürekli tekrarlanan sorgu yükü biner.
 
 *Değişiklik yakalama (CDC, Change Data Capture)* ise başka bir yol izler; bu alanda en yaygın araç **Debezium**'dur. CDC, veritabanının **işlem günlüğünü (transaction log)** izler; bu günlük PostgreSQL'de WAL, MySQL'de binlog adını alır ve veritabanının yaptığı her değişikliği sırayla tutar. Böylece gecikme düşer ve veritabanına ek sorgu yükü binmez. Bedeli operasyoneldir: bağlayıcı (connector), kopyalama yuvası (replication slot), okuma konumu (offset) ve şema evrimi yönetmen gerekir.
 
@@ -127,7 +127,7 @@ Küçük bir yanlış inanışa da şerh düşelim: Debezium ilişkisel veritaba
 
   <rect x="330" y="42" width="290" height="182" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="475" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">CDC / Debezium</text>
-  <text x="350" y="94" font-size="10.5" fill="#1C3247" font-family="system-ui">transaction log (WAL/binlog) tailing</text>
+  <text x="350" y="94" font-size="10.5" fill="#1C3247" font-family="system-ui">işlem günlüğünü (WAL/binlog) izler</text>
   <text x="350" y="120" font-size="10.5" fill="#25804C" font-family="system-ui">+ düşük gecikme</text>
   <text x="350" y="146" font-size="10.5" fill="#25804C" font-family="system-ui">+ DB'ye sorgu yükü bindirmez</text>
   <text x="350" y="172" font-size="10.5" fill="#8A2E2E" font-family="system-ui">− connector / log-slot yönetimi</text>
@@ -148,7 +148,7 @@ Burada iki tuzağa dikkat et. Birincisi, `enable.idempotence=true` ayarı **üre
       <path d="M0 0 L10 5 L0 10 z" fill="#5D7789"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İdempotent tüketici: en-az-bir-kez'i doğrular</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İdempotent tüketici: en-az-bir-kez teslimi güvenli kılar</text>
 
   <rect x="20" y="44" width="150" height="64" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="95" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Relay / Kafka</text>
@@ -246,14 +246,14 @@ CDC yalnız NoSQL veritabanlarında çalışır; polling ise yalnız ilişkisel 
 ## Doğru
 C
 ## Açıklama
-**Polling publisher** `outbox` tablosunu periyodik `SELECT` ile tarar: basittir ama **yoklama gecikmesi** ve DB'ye tekrarlı sorgu yükü getirir. **CDC** (Change Data Capture / **Debezium**) veritabanının **transaction log'unu** (Postgres WAL, MySQL binlog) kuyruk-takibiyle izler: **düşük gecikme** ve DB'ye sorgu bindirmeme sağlar, ama **connector**, replication slot, ofset ve şema evrimi yönetimiyle **operasyonel karmaşıklık** doğurur. CDC de **en-az-bir-kez** çalıştığından idempotentlik ihtiyacını ortadan kaldırmaz (A yanlış).
+**Polling publisher** `outbox` tablosunu periyodik `SELECT` ile tarar: basittir ama **yoklama gecikmesi** ve DB'ye tekrarlı sorgu yükü getirir. **CDC** (Change Data Capture / **Debezium**) veritabanının **transaction log'unu** (Postgres WAL, MySQL binlog) sürekli izler: **düşük gecikme** ve DB'ye sorgu bindirmeme sağlar, ama **connector**, replication slot, ofset ve şema evrimi yönetimiyle **operasyonel karmaşıklık** doğurur. CDC de **en-az-bir-kez** çalıştığından idempotentlik ihtiyacını ortadan kaldırmaz (A yanlış).
 
 # koutbox-4 | Uzman
 ## Soru
 Outbox aktarıcısı **en-az-bir-kez** (at-least-once) teslim ettiği için tüketici aynı olayı birden çok kez alabilir. Uçtan uca doğruluğu sağlamak için tüketici tarafında ZORUNLU olan nedir?
 ## A
 Her olaya benzersiz bir mesaj kimliği verip tüketicinin işlediği kimlikleri saklaması ve tekrarları elemesi
-🤖 Doğru: benzersiz kimlik + işlenmiş-id kaydı ile tekrar gelen olay güvenle atlanır; etki bir kez uygulanır.
+🤖 Doğru: benzersiz kimlik + işlenmiş id kaydı ile tekrar gelen olay güvenle atlanır; etki bir kez uygulanır.
 ## B
 Kafka'da `enable.idempotence=true` ayarını açmak; bu ayar tüketici tarafındaki tekrarları da otomatik önler
 🤖 Bu ayar ÜRETİCİ tarafında broker'a çift yazımı önler; tüketicinin iş mantığı tekrarını kapsamaz.
@@ -296,7 +296,7 @@ Hiçbir kusur yoktur; DB commit'ten sonra publish yapmak olay kaybını garantil
 🤖 Tuzak bu: iki yazma atomik değildir; commit ile publish arasında çökme olursa olay kalıcı olarak kaybolur.
 ## B
 Kusur performanstır; iki çağrı sıralı olduğu için gecikme (latency) artar, ama tutarlılık garantidir
-🤖 Sorun gecikme değil; asıl kusur commit'ten sonra publish çalışmazsa olayın hiç gitmemesi ve tutarsızlık.
+🤖 Sorun gecikme değil; asıl kusur commit'ten sonra publish çalışmazsa olayın hiç gitmemesi ve tutarsızlık doğmasıdır.
 ## C
 Publish çağrısı DB commit'ten ÖNCE yapılmalı; sıralama yanlış, düzeltilince sorun tümüyle biter
 🤖 Sıra ters çevrilince bu sefer "hayalet olay" riski doğar; hiçbir sıralama iki sistemi atomik yapmaz.
@@ -306,4 +306,4 @@ Publish çağrısı DB commit'ten ÖNCE yapılmalı; sıralama yanlış, düzelt
 ## Doğru
 D
 ## Açıklama
-Bu klasik **tuzaktır**: "önce DB commit, sonra Kafka publish" sıralaması güvenli görünür ama iki yazma **atomik değildir**. `save` **commit** olduktan sonra, `send` çalışmadan önce süreç **çökerse** (JVM ölümü, ağ, container kill), DB **güncel** ama olay **hiç yayınlanmaz**. Tüketiciler siparişten asla haberdar olmaz, **kalıcı tutarsızlık** doğar. Sırayı ters çevirmek (C) sorunu çözmez, sadece "hayalet olay" riskine dönüştürür; hiçbir sıralama iki heterojen sistemi atomik yapmaz. Tek doğru çözüm, olayı iş verisiyle **aynı DB transaction'ında** `outbox` tablosuna yazmak ve Kafka'ya taşımayı **ayrı bir relay/CDC** sürecine bırakmaktır.
+Bu klasik **tuzaktır**: "önce DB commit, sonra Kafka publish" sıralaması güvenli görünür ama iki yazma **atomik değildir**. `save` **commit** olduktan sonra, `send` çalışmadan önce süreç **çökerse** (JVM ölümü, ağ kopması, container'ın öldürülmesi), DB **güncel** ama olay **hiç yayınlanmaz**. Tüketiciler siparişten asla haberdar olmaz, **kalıcı tutarsızlık** doğar. Sırayı ters çevirmek (C) sorunu çözmez, sadece "hayalet olay" riskine dönüştürür; hiçbir sıralama iki heterojen sistemi atomik yapmaz. Tek doğru çözüm, olayı iş verisiyle **aynı DB transaction'ında** `outbox` tablosuna yazmak ve Kafka'ya taşımayı **ayrı bir relay/CDC** sürecine bırakmaktır.

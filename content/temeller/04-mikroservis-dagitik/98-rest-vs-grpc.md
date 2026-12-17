@@ -1,6 +1,6 @@
 ---
 slug: rest-vs-grpc
-baslik: "REST mi gRPC mi: Protokol Takasları, Protobuf/HTTP2, Streaming ve Şema Evrimi"
+baslik: "REST mi gRPC mi: Protokol Ödünleşimleri, Protobuf/HTTP2, Streaming ve Şema Evrimi"
 kademe: Orta
 sira: 98
 etiketler: 9
@@ -31,11 +31,11 @@ etiketler: 9
 
 ### Nasıl çalışır?
 
-**REST (HTTP/1.1 + JSON)** kaynak odaklıdır ve insan-okunurdur. Avantajları: her yerde çalışır (tarayıcı, `curl`, her dil), öğrenmesi kolay, keşfedilebilir, ara katmanlar (önbellek, proxy) HTTP semantiğini anlar. Bedelleri: JSON ayrıştırma ve boyut açısından verimsizdir, resmî bir şema zorunlu değildir (OpenAPI opsiyoneldir) ve HTTP/1.1 çift yönlü akış sunmaz.
+**REST (HTTP/1.1 + JSON)** kaynak odaklıdır ve insan okunurdur. Avantajları: her yerde çalışır (tarayıcı, `curl`, her dil), öğrenmesi kolay, keşfedilebilir, ara katmanlar (önbellek, proxy) HTTP semantiğini anlar. Bedelleri: JSON ayrıştırma ve boyut açısından verimsizdir, resmî bir şema zorunlu değildir (OpenAPI isteğe bağlıdır) ve HTTP/1.1 çift yönlü akış sunmaz.
 
-**gRPC (HTTP/2 + Protobuf)** **sözleşme-önceliklidir (contract-first)**: önce `.proto` dosyasında hizmet ve mesajlar tanımlanır, sonra iki taraf için kod üretilir. Üretilen istemci sınıfına **stub (vekil istemci)** denir; uzaktaki metodu yerel bir metotmuş gibi çağırmanı sağlar. Protobuf'un ikili serileştirmesi JSON'dan belirgin biçimde küçük ve hızlıdır, çünkü telde alan adlarını değil numaraları taşır.
+**gRPC (HTTP/2 + Protobuf)** **sözleşme önceliklidir (contract-first)**: önce `.proto` dosyasında hizmet ve mesajlar tanımlanır, sonra iki taraf için kod üretilir. Üretilen istemci sınıfına **stub (vekil istemci)** denir; uzaktaki metodu yerel bir metotmuş gibi çağırmanı sağlar. Protobuf'un ikili serileştirmesi JSON'dan belirgin biçimde küçük ve hızlıdır, çünkü telde alan adlarını değil numaraları taşır.
 
-HTTP/2 ise çoğullama, başlık sıkıştırma ve **dört çağrı biçimi** getirir:
+HTTP/2 çoğullama (multiplexing) ve başlık sıkıştırma getirir; gRPC bu altyapının üstünde **dört çağrı biçimi** sunar:
 
 - **Unary (tek-tek)**: tek istek, tek yanıt. Klasik çağrı.
 - **Server streaming (sunucu akışı)**: tek istek, akıp gelen çok sayıda yanıt.
@@ -80,7 +80,7 @@ Dikkat edilecek incelik: HTTP/1.1 de gövde sıkıştırabilir ve bağlantıyı 
       <path d="M0,0 L7.5,3 L0,6 Z" fill="#25804C"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">gRPC / HTTP/2: dört çağrı biçimi</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">gRPC (HTTP/2 üstünde): dört çağrı biçimi</text>
   <rect x="24" y="38" width="290" height="86" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
   <text x="169" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Unary (tek-tek)</text>
   <rect x="42" y="76" width="54" height="30" rx="6" fill="#FFFFFF" stroke="#186399" stroke-width="1.1"/>
@@ -153,17 +153,17 @@ JSON/REST'te aynı disiplin elle korunur. Yeni alan zorunlu değil, isteğe bağ
 
 ### Üçüncü seçenek: GraphQL
 
-**GraphQL** üçlüyü tamamlar ve bambaşka bir soruyu cevaplar. REST **kaynak** odaklıdır: hangi adresin ne döndüreceğine sunucu karar verir. gRPC **sözleşme ve performans** odaklıdır; iç servis-servis trafiği için tasarlanmıştır. GraphQL ise **istemcinin istediği alanı seçmesi** içindir: mobil hafif bir alt küme, web zengin bir küme çeker; aşırı ve eksik veri çekme (over-/under-fetching) böylece biter. Bedeli üç kalemdir. Birincisi **N+1 sorgu riski**: her alanı ayrı bir çözücü (resolver) hesaplar, listedeki her satır için veritabanına yeniden gidilir. Bu, JPA'daki N+1 ile aynı hastalıktır (`82`); ilacı da benzerdir, yani toplu yükleme. İkincisi **önbellekleme**: istekler tek adrese gönderildiği için HTTP seviyesinde önbellek devre dışı kalır. Üçüncüsü **sorgu karmaşıklığı**: derinlik ve maliyet sınırı konmazsa tek bir sorgu sunucuyu meşgul eder. Kural sadedir: dışa açık API'de REST, iç yüksek-hacimli trafikte gRPC, çok çeşitli istemciye tek esnek uç sunan **toplama katmanında** GraphQL.
+**GraphQL** üçlüyü tamamlar ve bambaşka bir soruyu cevaplar. REST **kaynak** odaklıdır: hangi adresin ne döndüreceğine sunucu karar verir. gRPC **sözleşme ve performans** odaklıdır; iç servis-servis trafiği için tasarlanmıştır. GraphQL ise **istemcinin istediği alanı seçmesi** içindir: mobil hafif bir alt küme, web zengin bir küme çeker; aşırı ve eksik veri çekme (over-/under-fetching) böylece biter. Bedeli üç kalemdir. Birincisi **N+1 sorgu riski**: her alanı ayrı bir çözücü (resolver) hesaplar, listedeki her satır için veritabanına yeniden gidilir. Bu, JPA'daki N+1 ile aynı hastalıktır (`82`); ilacı da benzerdir, yani toplu yükleme. İkincisi **önbellekleme**: istekler tek adrese gönderildiği için HTTP seviyesinde önbellek devre dışı kalır. Üçüncüsü **sorgu karmaşıklığı**: derinlik ve maliyet sınırı konmazsa tek bir sorgu sunucuyu meşgul eder. Kural sadedir: dışa açık API'de REST, iç yüksek hacimli trafikte gRPC, çok çeşitli istemciye tek esnek uç sunan **toplama katmanında** GraphQL.
 
 ### Zaman aşımı yayılımı (deadline propagation)
 
-Bu, gRPC'nin en az konuşulan ama en gerçek üstünlüklerinden biridir. İstemci çağrıyı başlatırken bir **son tarih (deadline)** belirler. "Bu iş en geç 300 milisaniyede bitsin" der. Son tarih çağrıya iliştirilir ve çağrı zincirinde **aşağıya taşınır**.
+Bu, gRPC'nin en az konuşulan ama en somut üstünlüklerinden biridir. İstemci çağrıyı başlatırken bir **son tarih (deadline)** belirler. "Bu iş en geç 300 milisaniyede bitsin" der. Son tarih çağrıya iliştirilir ve çağrı zincirinde **aşağıya taşınır**.
 
 Şöyle düşün. Sipariş servisi ödeme servisini, ödeme servisi de kart servisini çağırıyor. İstemci 300 ms bütçe verdi. Ödeme servisine sıra geldiğinde 120 ms harcanmıştır. Ödeme servisi kalanı görür: 180 ms. Kart çağrısını bu kalan süreyle yapar. Bütçe çoktan bitmişse işe **hiç başlamaz** ve anında `DEADLINE_EXCEEDED` döner.
 
 REST'te durum farklıdır. Her atlama kendi zaman aşımını taşır. Sipariş 300 ms, ödeme 300 ms, kart 300 ms yazar. Toplam bütçeyi kimse tutmaz; en kötü hâlde 900 ms beklenir. İstemci çoktan vazgeçmiştir ama sunucular hâlâ çalışır. Bu boşa giden iş, yük altında sistemi daha da yavaşlatır.
 
-Bağı iki yere kurulur. Birincisi dayanıklılık (`101`): süre dolunca çağrı kesilir, iş parçacığı (thread) serbest kalır, devre kesici (circuit breaker) daha erken tepki verir. İkincisi dağıtık izleme (`103`): son tarih de iz bağlamı gibi çağrı başlıklarıyla taşınır. Aynı boru hattı hem izi hem kalan bütçeyi götürür.
+Bu konunun iki komşu konuyla bağı vardır. Birincisi dayanıklılık (`101`): süre dolunca çağrı kesilir, iş parçacığı (thread) serbest kalır, devre kesici (circuit breaker) daha erken tepki verir. İkincisi dağıtık izleme (`103`): son tarih de iz bağlamı gibi çağrı başlıklarıyla taşınır. Aynı boru hattı hem izi hem kalan bütçeyi götürür.
 
 Bir şerh düşelim. Son tarih yayılımı sihir değildir. Ara servis kalan süreyi kendi alt çağrısına **aktarmak zorundadır**. gRPC kütüphaneleri bunu kolaylaştırır, ama bağlamı elle bir iş parçacığı havuzuna atarsan zincir kopar. REST'te de aynı fikir bir başlıkla elle taşınabilir; fark, gRPC'de bunun protokolün standart parçası olmasıdır.
 
@@ -182,7 +182,7 @@ Bu ayrım neden önemli? Çünkü hangi kodun **yeniden denenebilir** olduğu, y
 
 `DEADLINE_EXCEEDED` en incelikli olanıdır. Sunucu işi bitirmiş, yalnız yanıtı geç yetişmiş olabilir. Bu yüzden yalnız **tekrar edilse de sonucu değişmeyen (idempotent)** çağrılar güvenle yeniden denenir.
 
-REST tarafında aynı bilgiyi HTTP kodları taşır: 404, 400, 409, 503. Ayrım daha kabadır ve anlamı çoğu zaman gövdedeki metne bakar. gRPC'nin kazancı, kodun anlamının **kütüphaneye gömülü** olmasıdır. Birçok gRPC istemcisi, hangi kodda yeniden deneyeceğini bir yapılandırmadan okuyabilir; bu desteğin olgunluğu dile göre değişir.
+REST tarafında aynı bilgiyi HTTP kodları taşır: 404, 400, 409, 503. Ayrım daha kabadır ve anlamı çoğu zaman gövdedeki metne bağlıdır. gRPC'nin kazancı, kodun anlamının **kütüphaneye gömülü** olmasıdır. Birçok gRPC istemcisi, hangi kodda yeniden deneyeceğini bir yapılandırmadan okuyabilir; bu desteğin olgunluğu dile göre değişir.
 
 ### Kod üretimi akışı (codegen)
 
@@ -196,21 +196,21 @@ Kritik soru şudur: **`.proto` dosyası nerede durur?** Üç yaygın cevap vard�
 2. **Paylaşılan sözleşme deposunda**: tüm `.proto` dosyaları ayrı bir depoda toplanır. Oradan **sürümlenmiş bir yapı (artifact)** üretilir. Ekipler koda değil, o yapıya bağımlılık verir. Orta ölçekte en yaygın seçim budur.
 3. **Şema kayıt defterinde (schema registry)**: merkezî bir servis şemaları saklar ve uyumluluğu denetler.
 
-Sözleşme-önce çalışmanın pratik anlamı buradadır. Sözleşme değişince çağıran taraf **derlenmez**. Hata üretimde değil, derleme adımında görünür.
+Sözleşme öncelikli çalışmanın pratik anlamı buradadır. Sözleşme değişince çağıran taraf **derlenmez**. Hata canlı ortamda değil, derleme adımında görünür.
 
-Son halka sürekli bütünleştirme hattıdır (`220`). Boru hattına bir **uyumluluk denetimi** adımı eklenir. Değişen `.proto`, bir önceki sürümle karşılaştırılır. Alan numarası değişmiş veya yeniden kullanılmışsa yapı kırılır. Böylece altın kural insan disiplinine değil, makineye emanet edilir.
+Son halka sürekli bütünleştirme hattıdır (`191`). Boru hattına bir **uyumluluk denetimi** adımı eklenir. Değişen `.proto`, bir önceki sürümle karşılaştırılır. Alan numarası değişmiş veya yeniden kullanılmışsa yapı kırılır. Böylece altın kural insan disiplinine değil, makineye emanet edilir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
 Bu konuda en sık karıştırılan noktalar:
 
 - **gRPC'nin yığını**: Protobuf (ikili, şemalı) + HTTP/2. "JSON + HTTP/2" değil.
-- **Dört çağrı biçimi** ve hangisinin REST/HTTP/1.1'de doğal olmadığı: çift-yönlü akış. Sıkıştırma ve bağlantı yeniden kullanımı HTTP/1.1'de de vardır.
+- **Dört çağrı biçimi** ve hangisinin REST/HTTP/1.1'de doğal olmadığı: çift yönlü akış. Sıkıştırma ve bağlantı yeniden kullanımı HTTP/1.1'de de vardır.
 - **Nerede hangisi**: dışa dönük, tarayıcıdan ve her dilden tüketilecek public API'de REST/JSON; iç, yüksek hacimli, düşük gecikmeli veya akışlı trafikte gRPC.
 - **Protobuf altın kuralı**: numarayı değiştirme, yeniden kullanma; sil ve `reserved` yap; yalnız ekle.
-- **Son tarih yayılımı**: gRPC'de bütçe zincirde aşağı taşınır, ara servis kalan süreyi görür. REST'te her atlama kendi zaman aşımını tutar ve toplam bütçe kaybolur. Bağı `101` ve `103` iledir.
+- **Son tarih yayılımı**: gRPC'de bütçe zincirde aşağı taşınır, ara servis kalan süreyi görür. REST'te her atlama kendi zaman aşımını tutar ve toplam bütçe kaybolur. İlgili konular: `101` ve `103`.
 - **Hata modeli**: gRPC durum kodları HTTP kodlarından ayrıdır. Hangisi yeniden denenir? `UNAVAILABLE` evet, `INVALID_ARGUMENT` hayır; `DEADLINE_EXCEEDED` yalnız idempotent çağrıda.
-- **Kod üretimi**: `.proto` nerede durur, nasıl sürümlenir, uyumluluk denetimi boru hattına (`220`) nasıl bağlanır.
+- **Kod üretimi**: `.proto` nerede durur, nasıl sürümlenir, uyumluluk denetimi boru hattına (`191`) nasıl bağlanır.
 - **Tarayıcı problemi**: neden ham gRPC olmaz, gRPC-Web/proxy ya da REST kenarı nasıl çözer.
 - **GraphQL'in yeri**: over-/under-fetching çözümü, BFF benzeri toplama katmanı; bedeli N+1 (`82`), önbellek ve sorgu maliyeti.
 - **Tuzak**: "gRPC her zaman daha iyidir" yanılgısı. Hata ayıklama zorluğu, araç maliyeti ve tarayıcı kısıtı da ödünleşimin (trade-off) parçasıdır.
@@ -237,17 +237,17 @@ JSON ve HTTP/2 (metin tabanlı, çoğullamalı taşıma)
 ## Doğru
 C
 ## Açıklama
-gRPC iki temel teknoloji üzerine kuruludur: (1) **Protocol Buffers (Protobuf)**: mesajların `.proto` dosyasında tanımlandığı, **ikili** ve şemalı bir serileştirme biçimi; JSON'a göre çok daha küçük ve hızlıdır çünkü alan adlarını metin olarak taşımaz, numaralı etiketler kullanır. (2) **HTTP/2**: çoğullama (tek bağlantıda eşzamanlı istekler), başlık sıkıştırma (HPACK) ve **çift yönlü akış** sağlayan taşıma katmanı. D şıkkı bu yüzden yarı doğrudur ve tipik bir tuzaktır: taşıma gerçekten HTTP/2'dir, ama serileştirme JSON değil Protobuf'tur. REST'in tipik yığını (JSON + HTTP/1.1) insan-okunur ama daha yavaş ve akış yeteneği sınırlıdır; XML/SOAP ise gRPC'nin yerini aldığı önceki kuşak teknolojilerdir.
+gRPC iki temel teknoloji üzerine kuruludur: (1) **Protocol Buffers (Protobuf)**: mesajların `.proto` dosyasında tanımlandığı, **ikili** ve şemalı bir serileştirme biçimi; JSON'a göre çok daha küçük ve hızlıdır çünkü alan adlarını metin olarak taşımaz, numaralı etiketler kullanır. (2) **HTTP/2**: çoğullama (tek bağlantıda eşzamanlı istekler), başlık sıkıştırma (HPACK) ve **çift yönlü akış** sağlayan taşıma katmanı. D şıkkı bu yüzden yarı doğrudur ve tipik bir tuzaktır: taşıma gerçekten HTTP/2'dir, ama serileştirme JSON değil Protobuf'tur. REST'in tipik yığını (JSON + HTTP/1.1) insan okunur ama daha yavaş ve akış yeteneği sınırlıdır; XML/SOAP ise gRPC'nin yerini aldığı önceki kuşak teknolojilerdir.
 
 # grpc-2 | Temel
 ## Soru
 Aşağıdaki senaryoların hangisinde REST/JSON, gRPC'ye göre daha uygun bir tercihtir?
 ## A
-İki iç mikroservis arasında saniyede on binlerce düşük-gecikmeli çağrı
+İki iç mikroservis arasında saniyede on binlerce düşük gecikmeli çağrı
 🤖 Yüksek hacim ve düşük gecikme gRPC'nin güçlü olduğu alandır; REST burada verimsiz kalır.
 ## B
-Sürekli çift-yönlü veri akışı gereken gerçek-zamanlı bir sohbet bağlantısı
-🤖 Çift-yönlü akış HTTP/2 ile gRPC'nin işidir; klasik REST bunu doğal desteklemez.
+Sürekli çift yönlü veri akışı gereken gerçek zamanlı bir sohbet bağlantısı
+🤖 Çift yönlü akış HTTP/2 ile gRPC'nin işidir; klasik REST bunu doğal desteklemez.
 ## C
 Büyük ikili görüntü verisinin en düşük bant genişliğiyle aktarılması
 🤖 İkili verimlilik gerektiren bu durumda Protobuf/gRPC avantajlıdır.
@@ -257,13 +257,13 @@ Büyük ikili görüntü verisinin en düşük bant genişliğiyle aktarılması
 ## Doğru
 D
 ## Açıklama
-Protokol seçimi kullanım yerine bağlıdır. gRPC; yüksek hacim, düşük gecikme, ikili verimlilik ve akış (A, B, C) gerektiren **iç servis-servis** iletişiminde üstündür. REST/JSON ise **dışa dönük, herkese açık API**'lerde (D) en iyi seçimdir çünkü: tarayıcılar gRPC'yi doğrudan konuşamaz (gRPC-Web/proxy gerekir), JSON her dilde ve `curl` gibi araçlarla kolayca tüketilir, HTTP semantiği (durum kodları, önbellek) yaygın olarak anlaşılır ve OpenAPI ile keşfedilebilir dokümantasyon üretilebilir. Üçüncü parti entegrasyonda **erişim kolaylığı ve tanıdıklık**, gRPC'nin performans avantajından daha değerlidir. Bu yüzden tipik mimari kenarda REST, içeride gRPC kullanır.
+Protokol seçimi kullanım yerine bağlıdır. gRPC, yüksek hacim, düşük gecikme, ikili verimlilik ve akış (A, B, C) gerektiren **iç servis-servis** iletişiminde üstündür. REST/JSON ise **dışa dönük, herkese açık API**'lerde (D) en iyi seçimdir çünkü: tarayıcılar gRPC'yi doğrudan konuşamaz (gRPC-Web/proxy gerekir), JSON her dilde ve `curl` gibi araçlarla kolayca tüketilir, HTTP semantiği (durum kodları, önbellek) yaygın olarak anlaşılır ve OpenAPI ile keşfedilebilir dokümantasyon üretilebilir. Üçüncü parti entegrasyonda **erişim kolaylığı ve tanıdıklık**, gRPC'nin performans avantajından daha değerlidir. Bu yüzden tipik mimari kenarda REST, içeride gRPC kullanır.
 
 # grpc-3 | Orta
 ## Soru
 gRPC'nin sunduğu ve klasik REST/HTTP/1.1'in doğal olarak sunmadığı iletişim biçimi hangisidir?
 ## A
-Çift-yönlü akış: istemci ve sunucu tek bağlantıda eşzamanlı olarak mesajlaşabilir
+Çift yönlü akış: istemci ve sunucu tek bağlantıda eşzamanlı olarak mesajlaşabilir
 🤖 Doğru: HTTP/2 sayesinde gelen bu biçim klasik REST/HTTP/1.1'de doğal olarak yoktur.
 ## B
 Tek bir istek gönderip tek bir yanıt almak (unary çağrı)
@@ -277,11 +277,11 @@ Aynı bağlantıyı kapatmadan birden çok isteği sırayla göndermek
 ## Doğru
 A
 ## Açıklama
-gRPC, HTTP/2 taşıması sayesinde **dört çağrı biçimi** sunar: (1) **unary** (tek istek-tek yanıt, REST'e benzer), (2) **server streaming** (tek istek, sunucudan mesaj akışı), (3) **client streaming** (istemciden mesaj akışı, tek yanıt) ve (4) **bidirectional streaming** (çift-yönlü akış). Bunlardan **çift-yönlü akış** klasik REST/HTTP/1.1'in doğal olarak sağlayamadığıdır: istemci ve sunucu **aynı bağlantı üzerinden eşzamanlı** olarak mesaj gönderip alabilir; canlı sohbet, telemetri, gerçek-zamanlı senkronizasyon için idealdir. REST'te benzeri ancak SSE, WebSocket veya uzun yoklama gibi ek mekanizmalarla, protokolün dışında elle kurulur. Diğer şıklar HTTP/1.1'de zaten vardır: unary çağrı REST'in temel modelidir (B), gövde sıkıştırma gzip ile yapılır (C), bağlantıyı yeniden kullanıp istekleri sırayla göndermek ise keep-alive'dır (D). HTTP/2'nin farkı bunları **eşzamanlı** yapabilmesidir.
+gRPC, HTTP/2 taşıması sayesinde **dört çağrı biçimi** sunar: (1) **unary** (tek istek-tek yanıt, REST'e benzer), (2) **server streaming** (tek istek, sunucudan mesaj akışı), (3) **client streaming** (istemciden mesaj akışı, tek yanıt) ve (4) **bidirectional streaming** (çift yönlü akış). Bunlardan **çift yönlü akış** klasik REST/HTTP/1.1'in doğal olarak sağlayamadığı biçimdir: istemci ve sunucu **aynı bağlantı üzerinden eşzamanlı** olarak mesaj gönderip alabilir; canlı sohbet, telemetri, gerçek zamanlı senkronizasyon için idealdir. REST'te benzeri ancak SSE, WebSocket veya uzun yoklama gibi ek mekanizmalarla, protokolün dışında elle kurulur. Diğer şıklar HTTP/1.1'de zaten vardır: unary çağrı REST'in temel modelidir (B), gövde sıkıştırma gzip ile yapılır (C), bağlantıyı yeniden kullanıp istekleri sırayla göndermek ise keep-alive'dır (D). HTTP/2'nin farkı bunları **eşzamanlı** yapabilmesidir.
 
 # grpc-4 | Orta
 ## Soru
-Protobuf ile şema evriminde (schema evolution) geriye-uyumluluğu korumanın altın kuralı nedir?
+Protobuf ile şema evriminde (schema evolution) geriye uyumluluğu korumanın altın kuralı nedir?
 ## A
 Her yeni sürümde alan numaralarını baştan sıralayıp düzenli hale getirmek
 🤖 Numaraları yeniden düzenlemek eski istemcilerin okuduğu her alanı bozar.
@@ -297,7 +297,7 @@ Her değişiklikte tüm istemci ve sunucuları aynı anda yeniden dağıtmak
 ## Doğru
 B
 ## Açıklama
-Protobuf'un geriye-uyumluluğu tümüyle **alan numaralarına** (field tags) dayanır: mesajlar telde alan adıyla değil **numarayla** kodlanır. Bu yüzden altın kural: **bir alan numarasını asla değiştirme veya yeniden kullanma; yalnızca yeni alanı yeni bir numarayla ekle.** Yeni eklenen alanı eski istemci **tanımaz ve sessizce yok sayar**; eski alanı yeni istemci varsayılan değeriyle okur. Bir alan kaldırılırsa numarası `reserved` ile işaretlenir ki gelecekte yanlışlıkla farklı bir anlamla yeniden kullanılmasın. Numaraları yeniden sıralamak (A) bu sözleşmeyi tamamen bozar. Adları kısaltmak (C) boyutu etkilemez, çünkü ad zaten telde taşınmaz. Bu disiplin, istemci ve sunucunun **farklı sürümlerde bağımsız dağıtılmasını** mümkün kılar; D (lock-step dağıtım) ise tam da şema evriminin ortadan kaldırmaya çalıştığı bağımlılıktır.
+Protobuf'un geriye uyumluluğu tümüyle **alan numaralarına** (field tags) dayanır: mesajlar telde alan adıyla değil **numarayla** kodlanır. Bu yüzden altın kural: **bir alan numarasını asla değiştirme veya yeniden kullanma; yalnızca yeni alanı yeni bir numarayla ekle.** Yeni eklenen alanı eski istemci **tanımaz ve sessizce yok sayar**; eski alanı yeni istemci varsayılan değeriyle okur. Bir alan kaldırılırsa numarası `reserved` ile işaretlenir ki gelecekte yanlışlıkla farklı bir anlamla yeniden kullanılmasın. Numaraları yeniden sıralamak (A) bu sözleşmeyi tamamen bozar. Adları kısaltmak (C) boyutu etkilemez, çünkü ad zaten telde taşınmaz. Bu disiplin, istemci ve sunucunun **farklı sürümlerde bağımsız dağıtılmasını** mümkün kılar; D (lock-step dağıtım) ise tam da şema evriminin ortadan kaldırmaya çalıştığı bağımlılıktır.
 
 # grpc-5 | İleri
 ## Soru
@@ -324,17 +324,17 @@ Sorun **tarayıcı kısıtıdır**: gRPC, JavaScript'in tarayıcıda erişemedi�
 Bir mimari, dış istemcilere (web + mobil) tek bir esnek uç nokta üzerinden tam ihtiyaçları kadar veri sunmak istiyor; farklı istemciler farklı alan kümelerine ihtiyaç duyuyor ve aşırı/eksik veri çekme (over-/under-fetching) sorun oluyor. Hangi teknoloji bu spesifik sorunu en doğrudan çözer?
 ## A
 Servisler arası tüm iletişimi gRPC'ye çevirip ikili serileştirmeye geçmek
-🤖 gRPC iç verimliliği artırır ama istemcinin alan-bazlı esnek sorgu ihtiyacını çözmez.
+🤖 gRPC iç verimliliği artırır ama istemcinin alan bazlı esnek sorgu ihtiyacını çözmez.
 ## B
 Her istemci türü için ayrı REST uç noktaları çoğaltıp elle bakımını yapmak
-🤖 Uç nokta patlaması ve bakım yükü getirir; esnek sorgu ihtiyacını yapısal çözmez.
+🤖 Uç nokta sayısını katlar ve bakım yükü getirir; esnek sorgu ihtiyacını yapısal çözmez.
 ## C
 Tüm veriyi tek büyük JSON olarak gönderip filtrelemeyi istemciye bırakmak
-🤖 Bu aşırı-veri çekmeyi kötüleştirir; özellikle mobilde bant genişliği israfıdır.
+🤖 Bu aşırı veri çekmeyi kötüleştirir; özellikle mobilde bant genişliği israfıdır.
 ## D
 GraphQL: istemci tek istekte tam ihtiyaç duyduğu alanları sorgular
-🤖 Doğru: GraphQL istemci-yönlü alan seçimi ve tek istekte toplama için tasarlanmıştır.
+🤖 Doğru: GraphQL istemci yönlü alan seçimi ve tek istekte toplama için tasarlanmıştır.
 ## Doğru
 D
 ## Açıklama
-Anlatılan sorun (**çeşitli istemcilerin farklı alan kümelerine ihtiyacı** ve **over-/under-fetching**) tam olarak **GraphQL'in** çözmek için tasarlandığı problemdir. GraphQL'de istemci, sunucunun sabit yanıt şeklini değil **tam istediği alanları** bir sorgu diliyle belirtir ve ilişkili verileri **tek istekte** toplar. Böylece mobil hafif bir alt küme, web zengin bir küme çekebilir; ne fazla ne eksik veri gider. gRPC (A) iç verimlilik içindir ama istemci-yönlü esnek sorguyu çözmez; uç nokta çoğaltma (B) ölçeklenmez ve bakım yükü getirir; her şeyi gönderip istemcide filtrelemek (C) over-fetching'i kötüleştirir. Not: GraphQL'in bedeli vardır: HTTP önbellekleme zorlaşır, karmaşık sorgular sunucuda maliyetli olabilir (N+1 riski, sorgu derinliği ve karmaşıklık sınırı gerekir). Bu yüzden GraphQL genelde **istemci-yönlü toplama katmanında** (BFF benzeri) kullanılır, iç yüksek-hacimli servis-servis iletişiminde değil.
+Anlatılan sorun (**çeşitli istemcilerin farklı alan kümelerine ihtiyacı** ve **over-/under-fetching**) tam olarak **GraphQL'in** çözmek için tasarlandığı problemdir. GraphQL'de istemci, sunucunun sabit yanıt şeklini değil **tam istediği alanları** bir sorgu diliyle belirtir ve ilişkili verileri **tek istekte** toplar. Böylece mobil hafif bir alt küme, web zengin bir küme çekebilir; ne fazla ne eksik veri gider. gRPC (A) iç verimlilik içindir ama istemci yönlü esnek sorguyu çözmez; uç nokta çoğaltma (B) ölçeklenmez ve bakım yükü getirir; her şeyi gönderip istemcide filtrelemek (C) over-fetching'i kötüleştirir. Not: GraphQL'in bedeli vardır: HTTP önbellekleme zorlaşır, karmaşık sorgular sunucuda maliyetli olabilir (N+1 riski, sorgu derinliği ve karmaşıklık sınırı gerekir). Bu yüzden GraphQL genelde **istemci yönlü toplama katmanında** (BFF benzeri) kullanılır, iç yüksek hacimli servis-servis iletişiminde değil.

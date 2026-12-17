@@ -14,13 +14,13 @@ Bir postaneyi düşün. Sabah binlerce mektup geliyor. Postanenin bir dağıtım
 
 RabbitMQ'da bu dağıtım masasının adı **mesaj dağıtıcısıdır (exchange)**. RabbitMQ'nun en güçlü yanı da şudur: dağıtım masasının **kuralını sen seçersin**. Kimi masa yalnızca adresi harfi harfine tutan mektupları geçirir. Kimisi adresin yalnız bir parçasına bakar. Kimisi de adrese hiç bakmadan mektubun kopyasını **herkese** dağıtır. Bu seçim, exchange'in **türüdür**.
 
-Bu neden önemli? Çünkü yönlendirme kuralı **broker'da** yaşarsa, yeni bir dinleyici eklemek için tek satır uygulama kodu değiştirmen gerekmez: yeni bir kuyruk açıp bağlarsın, biter.
+Bu neden önemli? Çünkü yönlendirme kuralı **broker'da** tanımlıysa, yeni bir dinleyici eklemek için tek satır uygulama kodu değiştirmen gerekmez: yeni bir kuyruk açıp bağlarsın, biter.
 
 ### Temel kavramlar
 
 - **Kuyruk (queue)**: mesajların beklediği kutu.
 - **Mesaj dağıtıcısı (exchange)**: mesajın ilk uğradığı dağıtım masası. Üretici mesajı **daima** buraya yayımlar, asla doğrudan kuyruğa koymaz.
-- **Yönlendirme anahtarı (routing key)**: üretici mesaja iliştirdiği adres etiketi, ör. `log.odeme.error`. Noktayla ayrılmış "kelimelerden" oluşur.
+- **Yönlendirme anahtarı (routing key)**: üreticinin mesaja iliştirdiği adres etiketi, ör. `log.odeme.error`. Noktayla ayrılmış "kelimelerden" oluşur.
 - **Bağ (binding)** ve **bağ anahtarı (binding key)**: bir kuyruğu bir exchange'e bağlayan kural ve o kuralın beklediği adres deseni.
 - **Joker (wildcard)**: desen içinde "buraya herhangi bir şey gelebilir" anlamına gelen özel işaret.
 
@@ -93,7 +93,7 @@ Joker farkını örnekle sabitleyelim. Binding key `log.*.error` olsun:
 </svg>
 ```
 
-İki ayrıntı sık karıştırılır. Birincisi **varsayılan (adsız) exchange**'tir. Adı boş metin (`""`) olan özel bir **direct** exchange'tir. **Aracı sunucu (broker)**, her kuyruğu otomatik olarak **kendi adıyla** bu exchange'e bağlar. `basicPublish("", "siparisKuyrugu", ...)` çağrısı bu yüzden çalışır: kuyruğun adı yönlendirme anahtarı olarak kullanılır. Yani ne rastgele bir davranıştır ne de fanout.
+İki ayrıntı sık karıştırılır. Birincisi **varsayılan (adsız) exchange**'tir. Adı boş metin (`""`) olan özel bir **direct** exchange'tir. **Aracı sunucu (broker)**, her kuyruğu otomatik olarak **kendi adıyla** bu exchange'e bağlar. `basicPublish("", "siparisKuyrugu", ...)` çağrısı bu yüzden çalışır: kuyruğun adı yönlendirme anahtarı olarak kullanılır. Yani bu davranış ne rastgeledir ne de fanout gibidir.
 
 İkincisi **yedek dağıtıcıdır (alternate exchange)**. Bir exchange hiçbir bağ (binding) ile eşleşme bulamazsa mesaj normalde sessizce düşer. Exchange'e bir yedek dağıtıcı tanımlarsan, eşleşmeyen mesajlar kaybolmak yerine oraya gider; oradan da bir "yakalanamayanlar" kuyruğuna düşer.
 
@@ -138,7 +138,7 @@ Bunu **ölü mektup dağıtıcısıyla (DLX)** karıştırma. DLX, bir kuyruğa 
 - `log.*.error` deseni tam üç kelimelik, ortası tek kelime olan anahtarları eşler.
 - Boş string exchange adı varsayılan (adsız) direct exchange'i gösterir.
 - Yönlendirilemeyen mesajı yakalamanın yolu: sunucu tarafında **alternate exchange**, üretici tarafında `mandatory` + `basic.return`.
-- RabbitMQ'nun yönlendirmede Kafka'dan esnek olmasının sebebi: Kafka'da mesaj bir topic/partition hedefler; içerik-tabanlı yönlendirme için tüketici kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da aynı iş **topic/headers exchange** ile, broker düzeyinde ve **bildirimsel** olarak yapılır. Bu bir depolama, ölçek veya sıralama iddiası değildir; Kafka kalıcı log tutar ve partition içinde güçlü sıra verir.
+- RabbitMQ'nun yönlendirmede Kafka'dan esnek olmasının sebebi: Kafka'da mesaj bir topic/partition hedefler; içerik tabanlı yönlendirme için tüketici kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da aynı iş **topic/headers exchange** ile, broker düzeyinde ve **bildirimsel** olarak yapılır. Bu bir depolama, ölçek veya sıralama iddiası değildir; Kafka kalıcı log tutar ve partition içinde güçlü sıra verir.
 
 ### Tek cümlede
 
@@ -149,16 +149,16 @@ Exchange türü, "bu mesaj hangi kuyruklara gitsin?" sorusunun cevabını aracı
 Yalnızca routing key'i binding key ile **birebir eşit** olan mesajları ilgili kuyruğa gönderen exchange türü hangisidir?
 ## A
 topic
-🤖 topic desen (`*`/`#`) eşlemesi yapar; birebir eşitlik gerektiren tür bu değildir.
+🤖 Topic desen (`*`/`#`) eşlemesi yapar; birebir eşitlik gerektiren tür bu değildir.
 ## B
 direct
 🤖 Doğru: direct exchange, routing key ile binding key'in tam eşitliğine göre yönlendirir.
 ## C
 fanout
-🤖 fanout routing key'i yok sayıp tüm kuyruklara yayar; eşleşme aramaz.
+🤖 `fanout` routing key'i yok sayıp tüm kuyruklara yayar; eşleşme aramaz.
 ## D
 headers
-🤖 headers routing key yerine başlık tablosuna bakar; birebir key eşitliği kullanmaz.
+🤖 `headers` routing key yerine başlık tablosuna bakar; birebir key eşitliği kullanmaz.
 ## Doğru
 B
 ## Açıklama
@@ -169,13 +169,13 @@ B
 Routing key'i **tamamen yok sayıp** kendisine bağlı **tüm** kuyruklara mesajı kopyalayan exchange türü hangisidir? (Yayın / pub-sub)
 ## A
 direct
-🤖 direct key eşitliğine bakar; tüm kuyruklara koşulsuz yaymaz.
+🤖 `direct` key eşitliğine bakar; tüm kuyruklara koşulsuz yaymaz.
 ## B
 topic
-🤖 topic desen eşlemesi yapar; yalnızca desene uyan kuyruklara gider, hepsine değil.
+🤖 Topic desen eşlemesi yapar; yalnızca desene uyan kuyruklara gider, hepsine değil.
 ## C
 headers
-🤖 headers başlık koşuluna bakar; koşula uymayan kuyruğa göndermez.
+🤖 `headers` başlık koşuluna bakar; koşula uymayan kuyruğa göndermez.
 ## D
 fanout
 🤖 Doğru: fanout routing key'i yok sayar ve bağlı tüm kuyruklara kopyalar.
@@ -195,14 +195,14 @@ Bir **topic** exchange'de binding key `log.*.error` tanımlı. Aşağıdaki rout
 🤖 `*` tam BİR kelime gerektirir; ortadaki kelime eksik olduğu için eşleşmez.
 ## C
 `log.odeme.kritik.error`
-🤖 `*` yalnızca tek kelime; iki kelime (odeme.kritik) `*` ile eşleşmez, bunun için `#` gerekir.
+🤖 `*` yalnızca tek kelimeyi eşler; iki kelime (odeme.kritik) `*` ile eşleşmez, bunun için `#` gerekir.
 ## D
 `error.odeme.log`
-🤖 topic eşleşmesi sıralıdır; kelime dizilimi `log.*.error` desenine uymuyor.
+🤖 Topic eşleşmesi sıralıdır; kelime dizilimi `log.*.error` desenine uymuyor.
 ## Doğru
 A
 ## Açıklama
-**topic** exchange'de routing key noktayla ayrılmış kelimelerden oluşur ve binding key desen içerebilir: **`*` tam bir kelimeyi**, **`#` sıfır veya daha çok kelimeyi** eşler. `log.*.error` deseni "log ile başlayıp, ortada tam bir kelime olup, error ile biten" anahtarları eşler → `log.odeme.error` (A) uyar. `log.error` (B) ortadaki kelime eksik olduğu için, `log.odeme.kritik.error` (C) `*` tek kelimelik olduğu için (burada `log.#.error` gerekirdi) eşleşmez; `error.odeme.log` (D) sıra yanlıştır. topic, direct'in nokta atışı ile fanout'un genişliği arasında ayarlanabilir bir orta yol sunar.
+**topic** exchange'de routing key noktayla ayrılmış kelimelerden oluşur ve binding key desen içerebilir: **`*` tam bir kelimeyi**, **`#` sıfır veya daha çok kelimeyi** eşler. `log.*.error` deseni "log ile başlayıp, ortada tam bir kelime olup, error ile biten" anahtarları eşler → `log.odeme.error` (A) uyar. `log.error` (B) ortadaki kelime eksik olduğu için, `log.odeme.kritik.error` (C) `*` tek kelimelik olduğu için (burada `log.#.error` gerekirdi) eşleşmez; `error.odeme.log` (D) ise kelime sırası yanlış olduğu için eşleşmez. topic, direct'in nokta atışı ile fanout'un genişliği arasında ayarlanabilir bir orta yol sunar.
 
 # rex-4 | Orta
 ## Soru
@@ -222,7 +222,7 @@ Mesaj fanout gibi davranıp broker'daki tüm kuyruklara birer kopya olarak dağ�
 ## Doğru
 C
 ## Açıklama
-Boş string (`""`) exchange adı **varsayılan (default / adsız) exchange**'i belirtir. Bu özel bir **direct** exchange'tir ve broker, **her kuyruğu otomatik olarak kendi adıyla** buna bağlar. Dolayısıyla routing key olarak bir kuyruk adı verildiğinde mesaj o kuyruğa gider. "Doğrudan kuyruğa gönderiyormuş gibi" görünen kodun altındaki mekanizma budur. Rastgele (B) veya fanout (D) davranışı yoktur; boş string tamamen geçerlidir (A yanlış). Üretim kodunda genelde açıkça adlandırılmış exchange kullanmak, yönlendirmeyi merkezi ve değiştirilebilir kıldığı için tercih edilir.
+Boş string (`""`) exchange adı **varsayılan (default / adsız) exchange**'i belirtir. Bu özel bir **direct** exchange'tir ve broker, **her kuyruğu otomatik olarak kendi adıyla** buna bağlar. Dolayısıyla routing key olarak bir kuyruk adı verildiğinde mesaj o kuyruğa gider. "Doğrudan kuyruğa gönderiyormuş gibi" görünen kodun altındaki mekanizma budur. Rastgele (B) veya fanout (D) davranışı yoktur; boş string tamamen geçerlidir (A yanlış). Canlıya çıkan kodda genelde açıkça adlandırılmış exchange kullanmak, yönlendirmeyi merkezi ve değiştirilebilir kıldığı için tercih edilir.
 
 # rex-5 | İleri
 ## Soru
@@ -242,7 +242,7 @@ Hedef kuyruğa mesaj TTL'i verip süresi dolan mesajları ayrı bir kuyrukta top
 ## Doğru
 A
 ## Açıklama
-**alternate exchange (AE)**, bir exchange'e tanımlanan yedek yönlendirme yoludur: ana exchange gelen bir mesajı **hiçbir binding ile eşleştiremezse**, mesajı sessizce düşürmek yerine tanımlı alternate exchange'e iletir; oradan da genelde bir "yakalanamayanlar" (unroutable) kuyruğuna bağlanır. Bu, sessiz mesaj kaybını önlemenin sunucu-taraflı yoludur (üretici tarafında `mandatory` + `basic.return` alternatifidir). **DLX** (C) farklı bir aşamadır: mesaj bir kuyruğa **girdikten** sonra reddedilirse veya TTL'i dolarsa devreye girer; hiç yönlendirilememiş mesajı kapsamaz. `mandatory=false` (B) varsayılandır ve hiçbir şey yakalamaz; TTL (D) yönlendirmeyle ilgisizdir.
+**alternate exchange (AE)**, bir exchange'e tanımlanan yedek yönlendirme yoludur: ana exchange gelen bir mesajı **hiçbir binding ile eşleştiremezse**, mesajı sessizce düşürmek yerine tanımlı alternate exchange'e iletir; oradan da genelde bir "yakalanamayanlar" (unroutable) kuyruğuna bağlanır. Bu, sessiz mesaj kaybını önlemenin sunucu tarafındaki yoludur (üretici tarafında `mandatory` + `basic.return` alternatifidir). **DLX** (C) farklı bir aşamadır: mesaj bir kuyruğa **girdikten** sonra reddedilirse veya TTL'i dolarsa devreye girer; hiç yönlendirilememiş mesajı kapsamaz. `mandatory=false` (B) varsayılandır ve hiçbir şey yakalamaz; TTL (D) yönlendirmeyle ilgisizdir.
 
 # rex-6 | İleri
 ## Soru
@@ -254,7 +254,7 @@ RabbitMQ mesajları her zaman diskte tutar; Kafka ise mesajları yalnızca belle
 RabbitMQ tüketici sayısını sınırsız ölçekler; Kafka ise partition sayısıyla sıkı biçimde sınırlıdır
 🤖 Ölçek/paralellik ayrı bir konudur; iddia yönlendirme esnekliğiyle ilgili ve bu cümle onu desteklemez.
 ## C
-Kafka'da içerik-tabanlı yönlendirme tüketici tarafında ek kod ister; RabbitMQ'da topic/headers exchange bunu broker düzeyinde sağlar
+Kafka'da içerik tabanlı yönlendirme tüketici tarafında ek kod ister; RabbitMQ'da topic/headers exchange bunu broker düzeyinde sağlar
 🤖 Doğru: yönlendirme mantığının broker'da bildirimsel olarak kurulabilmesi somut farktır.
 ## D
 RabbitMQ mesaj sıralamasını (ordering) Kafka'dan daha güçlü garanti ettiği için yönlendirme serbestliği artar
@@ -262,4 +262,4 @@ RabbitMQ mesaj sıralamasını (ordering) Kafka'dan daha güçlü garanti ettiğ
 ## Doğru
 C
 ## Açıklama
-İddianın somut dayanağı **yönlendirmenin nerede tanımlandığıdır**. Kafka'da bir mesaj bir **topic** (ve içindeki partition) hedefler; "şu başlığı taşıyan veya şu desene uyan mesajları farklı tüketicilere gönder" gibi **içerik-tabanlı yönlendirme** için tüketici tarafında filtreleme kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da ise **topic** (desen: `*`/`#`) ve **headers** (başlık koşulu) exchange'leriyle bu yönlendirme **broker düzeyinde, bildirimsel (declarative)** olarak, uygulama kodu yazmadan kurulur ve sonradan değiştirilebilir. Depolama (A) iddiası zaten ters, çünkü Kafka kalıcı log tutar; ölçek (B) ve sıralama (D) gerçek tartışma başlıkları olsa da bu **yönlendirme esnekliği** iddiasının dayanağı değildir.
+İddianın somut dayanağı **yönlendirmenin nerede tanımlandığıdır**. Kafka'da bir mesaj bir **topic** (ve içindeki partition) hedefler; "şu başlığı taşıyan veya şu desene uyan mesajları farklı tüketicilere gönder" gibi **içerik tabanlı yönlendirme** için tüketici tarafında filtreleme kodu ya da Kafka Streams/ksqlDB gibi ek katman gerekir. RabbitMQ'da ise **topic** (desen: `*`/`#`) ve **headers** (başlık koşulu) exchange'leriyle bu yönlendirme **broker düzeyinde, bildirimsel (declarative)** olarak, uygulama kodu yazmadan kurulur ve sonradan değiştirilebilir. Depolama (A) iddiası zaten ters, çünkü Kafka kalıcı log tutar; ölçek (B) ve sıralama (D) gerçek tartışma başlıkları olsa da bu **yönlendirme esnekliği** iddiasının dayanağı değildir.

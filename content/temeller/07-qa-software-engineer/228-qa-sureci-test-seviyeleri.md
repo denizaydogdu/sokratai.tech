@@ -25,7 +25,7 @@ Kalabalık bir restoran mutfağı düşün. Mutfağın **hijyen kuralları**, ta
 - **Statik / dinamik test.** Dinamik test yazılımı **çalıştırır**. Statik test çalıştırmaz: gereksinim gözden geçirme, kod gözden geçirme, statik analiz araçları. **Gözden geçirme de bir test faaliyetidir** ve en ucuz hata bulma yöntemidir, çünkü hatayı henüz kod yazılmadan yakalar.
 - **Giriş / çıkış kriterleri (entry / exit criteria).** Giriş kriteri: test başlamadan önce sağlanması gerekenler (ortam hazır, duman testi geçti, kabul kriterleri yazılı). Çıkış kriteri: testin bitmiş sayılması için gerekenler (planlanan senaryoların %X'i koşuldu, açık kritik/yüksek şiddetli hata yok, regresyon paketi yeşil).
 - **"Bitti" tanımı (definition of done, DoD).** Ekibin ortak sözleşmesi: bir iş ne zaman bitmiş sayılır? İçinde genelde "birim testleri yazıldı", "kod gözden geçirildi", "kabul kriterleri doğrulandı", "regresyon paketine eklendi" maddeleri bulunur. DoD tek bir iş için, çıkış kriteri ise bütün bir test seviyesi/sürümü için geçerlidir.
-- **Kapsam (coverage).** Testin ne kadarını dokunduğunun ölçüsü: satır kapsamı, dal (branch) kapsamı, gereksinim kapsamı. **%100 kapsam "hatasız" demek değildir**: kapsam yalnız kodun **çalıştırıldığını** ölçer, doğru şeyin **doğrulandığını** ölçmez.
+- **Kapsam (coverage).** Testlerin kodun ne kadarına dokunduğunun ölçüsü: satır kapsamı, dal (branch) kapsamı, gereksinim kapsamı. **%100 kapsam "hatasız" demek değildir**: kapsam yalnız kodun **çalıştırıldığını** ölçer, doğru şeyin **doğrulandığını** ölçmez.
 
 ```svg
 <svg viewBox="0 0 660 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kalite güvence, kalite kontrol ve test kavramlarının iç içe kapsamı">
@@ -93,7 +93,7 @@ Bu dosya seviyelerin *terminolojisini* anlatır; hangi seviyeye kaç test yazıl
 
 **2. Test türleri: aynı testin niçin koşulduğu.**
 
-1. **Duman testi (smoke).** "Bu sürüm test edilmeye değer mi?" Çok kısa, geniş ve sığ bir kontrol: site açılıyor mu, giriş yapılıyor mu, ürün listeleniyor mu, sepete eklenebiliyor mu. **Test sürecinin giriş kriteridir**; kalırsa sürüm geri çevrilir, ayrıntılı teste hiç başlanmaz.
+1. **Duman testi (smoke).** "Bu sürüm test edilmeye değer mi?" Çok kısa, geniş ve sığ bir kontrol: site açılıyor mu, giriş yapılıyor mu, ürün listeleniyor mu, sepete eklenebiliyor mu. **Test sürecinin giriş kriteridir**; duman testi kalırsa sürüm geri çevrilir, ayrıntılı teste hiç başlanmaz.
 2. **Akıl sağlığı testi (sanity).** Dar ve derin: yalnız değişen/düzeltilen alana odaklanan hızlı kontrol. Duman geniş-sığ, akıl sağlığı dar-derindir.
 3. **Yeniden test (retest / confirmation).** Bir hatanın **düzeldiğinin** kanıtı. Hata kaydındaki **aynı adımlar aynı veriyle** tekrar koşulur. Sonucu ikili: hata gitti veya gitmedi.
 4. **Regresyon testi (regression).** Düzeltmenin veya yeni özelliğin **başka bir yeri bozup bozmadığının** kanıtı. Kapsamı, düzeltilen hatanın adımları değil, etkilenmiş olabilecek alanlardır. **Sık düşülen tuzak:** retest ile regresyonu karıştırmak. Retest "hata gitti mi?", regresyon "başka bir şeyi kırdık mı?" sorusunu sorar; ikisi birbirinin yerine geçmez.
@@ -155,11 +155,11 @@ Dikkat: **beklenen sonuç, senaryo koşulmadan ÖNCE yazılır.** Yürütme sır
   <text x="240" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">250</text>
   <text x="420" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">1000</text>
   <text x="456" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">1001</text>
-  <text x="330" y="186" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Hata sınıfın ortasında değil kenarında yaşar: `&lt;` yerine `&lt;=` yazmak en sık yapılan hatadır.</text>
+  <text x="330" y="186" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Hata sınıfın ortasında değil kenarında yaşar: &lt; yerine &lt;= yazmak en sık yapılan hatadır.</text>
 </svg>
 ```
 
-**6. Shift-left ve QA'nın sprint içindeki yeri.** **Shift-left**, test faaliyetlerini yaşam döngüsünün **soluna**, yani erken aşamalarına taşımak demektir: gereksinimi gözden geçirmek, kabul kriterini geliştiriciyle birlikte yazmak, tasarımı sorgulamak. Gerekçesi ekonomiktir: analiz aşamasında bulunan bir eksik kural bir cümlelik düzeltmedir; aynı eksik canlıda bulunursa hata kaydı, acil sürüm, müşteri şikâyeti ve muhtemelen iade maliyeti üretir. Scrum'da bunun pratik adı **üç amigo (three amigos)** toplantısıdır: iş analisti (ne istiyoruz), geliştirici (nasıl yapacağız) ve QA (nasıl yanlış gidebilir) bir story'yi başlamadan önce birlikte konuşur. QA'nın sprint içindeki yeri "sprint sonunda kalan üç gün" değil, sprintin ilk gününden itibaren süren bir katılımdır. Shift-left'in tamamlayıcısı **shift-right**'tır: canlıda izleme, kademeli açılış (canary), gerçek kullanıcı geri bildirimi. İkisi rakip değil, aynı zincirin iki ucudur.
+**6. Shift-left ve QA'nın sprint içindeki yeri.** **Shift-left**, test faaliyetlerini yaşam döngüsünün **soluna**, yani erken aşamalarına taşımak demektir: gereksinimi gözden geçirmek, kabul kriterini geliştiriciyle birlikte yazmak, tasarımı sorgulamak. Gerekçesi ekonomiktir: analiz aşamasında bulunan bir eksik kural bir cümlelik düzeltmedir; aynı eksik canlıda bulunursa hata kaydı, acil sürüm, müşteri şikâyeti ve muhtemelen iade maliyeti üretir. Scrum'da bunun pratik adı **üç amigo (three amigos)** toplantısıdır: iş analisti (ne istiyoruz), geliştirici (nasıl yapacağız) ve QA (nasıl yanlış gidebilir) bir story'yi (kullanıcı hikâyesi: sprintte ele alınan iş maddesi) başlamadan önce birlikte konuşur. QA'nın sprint içindeki yeri "sprint sonunda kalan üç gün" değil, sprintin ilk gününden itibaren süren bir katılımdır. Shift-left'in tamamlayıcısı **shift-right**'tır: canlıda izleme, kademeli açılış (canary), gerçek kullanıcı geri bildirimi. İkisi rakip değil, aynı zincirin iki ucudur.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -167,7 +167,7 @@ Dikkat: **beklenen sonuç, senaryo koşulmadan ÖNCE yazılır.** Yürütme sır
 - **Doğrulama (verification) ile geçerleme (validation) farkı?** Kısa cevap: "ürünü doğru mu yapıyoruz" / "doğru ürünü mü yapıyoruz". Somut örnek: şartnameye birebir uyan ama kullanıcının işine yaramayan bir kupon ekranı doğrulamayı geçer, geçerlemeyi geçemez.
 - **Yeniden test (retest) ile regresyon testinin farkı?** Klasik tuzak. Retest hatanın gittiğini kanıtlar (aynı adımlar, aynı veri); regresyon düzeltmenin başka yeri bozmadığını kanıtlar (farklı, etkilenmiş alanlar).
 - **Duman (smoke) testi ile akıl sağlığı (sanity) testi farkı?** Duman geniş ve sığ, sürümün teste kabul edilip edilmeyeceğini belirler (giriş kriteri); akıl sağlığı dar ve derin, değişen alana odaklanır.
-- **%100 test kapsamı hatasızlık demek mi?** Hayır. Kapsam yalnız kodun **çalıştırıldığını** ölçer; assertion'ın anlamlılığını, eksik gereksinimi, fonksiyonel olmayan riskleri ölçmez. Assertion'sız bir test bile kapsamı yükseltir. "%100 kapsam güvenlidir" sanmak en yaygın yanılgılardan biridir.
+- **%100 test kapsamı hatasızlık demek mi?** Hayır. Kapsam yalnız kodun **çalıştırıldığını** ölçer; assertion'ın (beklenen sonucu kontrol eden ifade) anlamlılığını, eksik gereksinimi, fonksiyonel olmayan riskleri ölçmez. Assertion'sız bir test bile kapsamı yükseltir. "%100 kapsam güvenlidir" sanmak en yaygın yanılgılardan biridir.
 - **Gözden geçirme (review) test midir?** Evet, statik testtir ve en ucuz hata bulma yöntemidir; kod hiç çalıştırılmadan hata bulur.
 - **Bir sürüm ne zaman "test edildi" sayılır?** Önceden yazılı **çıkış kriterlerine** göre, "içime sindi" hissine göre değil. Kriter örnekleri: planlanan senaryoların koşulma oranı, açık kritik/yüksek şiddetli hata sayısı sıfır, regresyon paketi yeşil, bilinen kalan riskler yazılı olarak kabul edilmiş.
 - **Hiç test edilmemiş bir özelliğin yarın canlıya çıkması gerekiyorsa ne yapılır?** Doğru tepki "olmaz" demek değil, **risk temelli** davranmaktır. Üç adım vardır. Önce en yüksek iş riski taşıyan akışlar önceliklendirilir ve zaman kutulu keşifsel test yapılır; bu akışlar ödeme, sepet toplamı ve stoktur. Sonra kalan risk yazılı olarak karar vericiye bildirilir. Son olarak geri alma (rollback) planı doğrulanır.
@@ -185,13 +185,13 @@ QA ve QC aynı şeyin iki farklı adıdır; test ise bu ikisinin dışında, sü
 🤖 QA ile QC farklı odaklara sahiptir (süreç/ürün) ve test, dışarıda ayrı bir aşama değil QC'nin bir aracıdır.
 ## B
 QA ürünün son hâlindeki hataları bulmayı, QC ise bulunan bu hataları düzeltmeyi hedefler
-🤖 hata bulmak QC'nin işidir, düzeltmek ise geliştirmenin; QA zaten ürünü değil süreci hedefler.
+🤖 Hata bulmak QC'nin işidir, düzeltmek ise geliştirmenin; QA zaten ürünü değil süreci hedefler.
 ## C
 QA süreç odaklı ve önleyicidir, QC ürün odaklı ve tespit edicidir, test ise QC'nin araçlarından biridir
 🤖 Doğru: QA hatayı üretmeyi zorlaştıran süreci kurar, QC çıkan ürünü denetler, test bu denetimin araçlarından biridir.
 ## D
 QA otomasyon yazan kişinin, QC ise manuel test yapan kişinin unvanıdır; ikisi de aynı işi farklı araçlarla yapar
-🤖 bunlar kişi unvanı değil faaliyet türüdür; otomasyon/manuel ayrımı QA-QC ayrımıyla ilgisizdir.
+🤖 Bunlar kişi unvanı değil faaliyet türüdür; otomasyon/manuel ayrımı QA-QC ayrımıyla ilgisizdir.
 ## Doğru
 C
 ## Açıklama
@@ -205,13 +205,13 @@ Doğrulama (verification) başarılı, geçerleme (validation) başarısız: ür
 🤖 Doğru: çıktı kendi şartnamesine uygundur (doğrulama), fakat şartnamenin kendisi gerçek ihtiyacı karşılamamıştır (geçerleme).
 ## B
 Geçerleme (validation) başarılı, doğrulama (verification) başarısız: ihtiyaç doğru anlaşılmış ama kod şartnameye uymamış
-🤖 kod şartnameye birebir uyuyor, dolayısıyla başarısız olan taraf doğrulama değil geçerlemedir.
+🤖 Kod şartnameye birebir uyuyor, dolayısıyla başarısız olan taraf doğrulama değil geçerlemedir.
 ## C
 Doğrulama ile geçerleme aynı faaliyetin iki adıdır; buradaki fark yalnızca terminolojiktir
-🤖 ikisi farklı soruları yanıtlar: "ürünü doğru mu yapıyoruz" ile "doğru ürünü mü yapıyoruz" aynı soru değildir.
+🤖 İkisi farklı soruları yanıtlar: "ürünü doğru mu yapıyoruz" ile "doğru ürünü mü yapıyoruz" aynı soru değildir.
 ## D
 Bütün kabul kriterleri geçtiği için burada bir test sorunu yoktur; sorumluluk tamamen şartnameyi yazan iş biriminindir
-🤖 gereksinimi gözden geçirmek (statik test) QA'nın işidir; eksik kural analiz aşamasında sorgulanmalıydı.
+🤖 Gereksinimi gözden geçirmek (statik test) QA'nın işidir; eksik kural analiz aşamasında sorgulanmalıydı.
 ## Doğru
 A
 ## Açıklama
@@ -222,13 +222,13 @@ A
 "Sepette kupon uygulanınca genel toplam güncellenmiyor" hatası düzeltildi ve yeni sürüm test ortamına geldi. Yeniden test (retest) ile regresyon testi arasındaki fark nedir?
 ## A
 Retest, düzeltmeden etkilenmeyen alanların hâlâ çalıştığını; regresyon ise düzeltilen hatanın gerçekten gittiğini kontrol eder
-🤖 tanımlar yer değiştirilmiş; hatanın gittiğini kanıtlayan retest, çevreyi kontrol eden regresyondur.
+🤖 Tanımlar yer değiştirmiş; hatanın gittiğini kanıtlayan retest, çevreyi kontrol eden regresyondur.
 ## B
 İkisi de aynı testin iki adıdır; aradaki tek fark testin sürümden önce mi sonra mı koşulduğudur
-🤖 farkları koşum zamanı değil kapsam ve amaçtır: biri hatanın kendisine, diğeri çevresine bakar.
+🤖 Farkları koşum zamanı değil kapsam ve amaçtır: biri hatanın kendisine, diğeri çevresine bakar.
 ## C
 Retest her zaman otomatik, regresyon ise her zaman manuel koşulan bir test türüdür
-🤖 otomatik/manuel ayrımı bir yürütme tercihidir, bu iki türü tanımlayan ölçüt değildir.
+🤖 Otomatik/manuel ayrımı bir yürütme tercihidir, bu iki türü tanımlayan ölçüt değildir.
 ## D
 Retest hata kaydındaki adımları aynı veriyle tekrar koşup hatanın gittiğini kanıtlar; regresyon düzeltmenin başka alanları bozup bozmadığını sınar
 🤖 Doğru: retest hatanın kendisine odaklanır, regresyon düzeltmenin yan etkisini arar.
@@ -242,16 +242,16 @@ D
 Bir kupon yalnızca sepet tutarı 250 TL ile 1000 TL arasındayken (uç değerler dahil) geçerlidir. Sınır değer analizi (boundary value analysis) ile mümkün olan en az test verisiyle sınırlardaki hataları yakalamak istiyorsun. Hangi veri kümesi bu tekniğe uygundur?
 ## A
 100, 500 ve 2000: her denklik sınıfından birer temsilci
-🤖 bu denklik sınıfı temsilcisidir, hiçbir sınıra dokunmadığı için `<` / `<=` türü sınır hatalarını yakalamaz.
+🤖 Bu denklik sınıfı temsilcisidir, hiçbir sınıra dokunmadığı için `<` / `<=` türü sınır hatalarını yakalamaz.
 ## B
 249, 250, 1000 ve 1001: her sınırın hemen iki yanı
 🤖 Doğru: hata sınıfların ortasında değil kenarlarında yaşar, sınırın iki yanını denemek bunları açığa çıkarır.
 ## C
 250'den 1000'e kadar 10 TL'lik adımlarla üretilen bütün değerler
-🤖 bu tükenmeli teste yaklaşan bir yaklaşımdır; maliyeti yüksek, ek bilgi getirisi neredeyse sıfırdır.
+🤖 Bu tükenmeli teste yakın bir yöntemdir; maliyeti yüksek, ek bilgi getirisi neredeyse sıfırdır.
 ## D
 Yalnız 500: geçerli sınıfın ortasındaki tek bir temsilci yeterlidir
-🤖 tek temsilci geçerli sınıfın çalıştığını gösterir ama sınır hatalarını ve geçersiz sınıfları hiç sınamaz.
+🤖 Tek temsilci geçerli sınıfın çalıştığını gösterir ama sınır hatalarını ve geçersiz sınıfları hiç sınamaz.
 ## Doğru
 B
 ## Açıklama
@@ -262,16 +262,16 @@ B
 Bir ekip, "birim test satır kapsamımız (line coverage) %100" gerekçesiyle sürüm öncesi regresyon paketini tamamen kaldırmayı öneriyor. Kapsam kavramı açısından en doğru değerlendirme nedir?
 ## A
 Öneri doğrudur: %100 satır kapsamı, kodda çalıştırılmamış hiçbir yol kalmadığını ve dolayısıyla hata bulunmadığını kanıtlar
-🤖 satır kapsamı yalnız satırın çalıştırıldığını gösterir, doğru sonucun doğrulandığını değil.
+🤖 Satır kapsamı yalnız satırın çalıştırıldığını gösterir, doğru sonucun doğrulandığını değil.
 ## B
 Kapsam ölçümü hiçbir bilgi taşımaz; bu yüzden hiç ölçülmemeli ve kararlarda kullanılmamalıdır
-🤖 kapsam faydalı bir sinyaldir, özellikle hiç dokunulmayan alanları gösterir; sorun tek başına yeterli sayılmasıdır.
+🤖 Kapsam faydalı bir sinyaldir, özellikle hiç dokunulmayan alanları gösterir; sorun tek başına yeterli sayılmasıdır.
 ## C
 %100 satır kapsamı yalnız satırların çalıştırıldığını gösterir; assertion'ın anlamlılığını, eksik gereksinimi ve entegrasyon/sistem seviyesindeki riskleri kapsamaz
 🤖 Doğru: kapsam bir çalıştırılma ölçüsüdür, doğrulanma ölçüsü değildir; regresyon paketi farklı bir riski karşılar.
 ## D
 Kapsam yalnız sistem testi seviyesinde anlamlıdır; birim seviyesinde ölçülen kapsam değerleri yanıltıcı sayıldığı için dikkate alınmaz
-🤖 kapsam en yaygın olarak birim seviyesinde ölçülür; sorun seviyenin kendisi değil, ölçünün yanlış yorumlanmasıdır.
+🤖 Kapsam en yaygın olarak birim seviyesinde ölçülür; sorun seviyenin kendisi değil, ölçünün yanlış yorumlanmasıdır.
 ## Doğru
 C
 ## Açıklama
@@ -284,14 +284,14 @@ Kampanya sürümü öncesi QA, "sprintin son üç gününde test ederiz" düzeni
 Test faaliyetlerini (gereksinim gözden geçirme, kabul kriteri yazımı, statik inceleme) yaşam döngüsünün erken aşamalarına taşımaktır; gerekçesi hatanın geç bulundukça maliyetinin artmasıdır
 🤖 Doğru: erken bulunan eksik kural bir cümlelik düzeltmedir, canlıda bulunan aynı eksik acil sürüm ve müşteri maliyeti üretir.
 ## B
-Testleri üretim ortamına taşıyıp gerçek kullanıcı davranışını izleyerek doğrulamaktır; gerekçesi test ortamlarının gerçeği yansıtmamasıdır
-🤖 bu shift-right'ın (canlıda izleme, kademeli açılış) tanımıdır, shift-left'in değil.
+Testleri canlı ortama taşıyıp gerçek kullanıcı davranışını izleyerek doğrulamaktır; gerekçesi test ortamlarının gerçeği yansıtmamasıdır
+🤖 Bu shift-right'ın (canlıda izleme, kademeli açılış) tanımıdır, shift-left'in değil.
 ## C
 Manuel testleri tamamen kaldırıp yerlerine uçtan uca otomasyon koymaktır; gerekçesi otomasyonun daha hızlı koşmasıdır
-🤖 shift-left testin ne zaman yapıldığıyla ilgilidir, manuel/otomatik tercihiyle değil.
+🤖 Shift-left testin ne zaman yapıldığıyla ilgilidir, manuel/otomatik tercihiyle değil.
 ## D
 Test seviyelerini birleştirip birim ve entegrasyon testlerini kaldırmak, her şeyi tek bir uçtan uca test setinde doğrulamaktır
-🤖 bu, hatayı en pahalı seviyeye ötelemek demektir; shift-left'in tam tersidir.
+🤖 Bu, hatayı en pahalı seviyeye ötelemek demektir; shift-left'in tam tersidir.
 ## Doğru
 A
 ## Açıklama

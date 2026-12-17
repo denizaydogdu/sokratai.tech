@@ -76,7 +76,7 @@ Bir `.class`, kullanılabilir hâle gelene dek **üç aşamadan** geçer ve bu s
 </svg>
 ```
 
-Yükleme başarısız olduğunda karşılaşılan iki hata sık karıştırılır; ayrım **ne zaman** ve **nasıl** aranıp bulunamadığındadır. **`ClassNotFoundException`** bir **kontrol edilen istisnadır (checked exception)**: sınıf çalışma zamanında **dinamik olarak** aranırken (`Class.forName("...")`, `ClassLoader.loadClass`, reflection) bulunamamıştır: "adını verdim, yoktu". **`NoClassDefFoundError`** ise bir **`Error`**'dur: sınıf **derleme zamanında vardı** (kod ona doğrudan başvuruyordu) ama çalışma zamanında sınıf yolunda yoktu ya da sınıfın **statik ilklendirmesi patladı**: "derlerken vardı, kayboldu". Bu bir derleme hatası değildir; arayüz (interface) ile sınıf ayrımıyla da ilgisi yoktur.
+Yükleme başarısız olduğunda karşılaşılan iki hata sık karıştırılır; ayrım **ne zaman** ve **nasıl** aranıp bulunamadığındadır. **`ClassNotFoundException`** bir **kontrol edilen istisnadır (checked exception)**: sınıf çalışma zamanında **dinamik olarak** aranırken (`Class.forName("...")`, `ClassLoader.loadClass`, reflection) bulunamamıştır: "adını verdim, yoktu". **`NoClassDefFoundError`** ise bir **`Error`**'dur: sınıf **derleme zamanında vardı** (kod ona doğrudan başvuruyordu) ama çalışma zamanında sınıf yolunda yoktu ya da sınıfın **statik ilklendirmesi başarısız oldu**: "derlerken vardı, kayboldu". Bu bir derleme hatası değildir; arayüz (interface) ile sınıf ayrımıyla da ilgisi yoktur.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ClassNotFoundException dinamik aramada atılan checked exception, NoClassDefFoundError derlemede var çalışmada yok bir Error">
@@ -122,11 +122,11 @@ Yükleme (loading) → İlklendirme (initialization) → Bağlama (linking)
 🤖 İlklendirme bağlamadan sonra gelir; sıra karışık.
 ## D
 Yükleme (loading) → Bağlama (linking) → İlklendirme (initialization)
-🤖 Doğru: load → link → init sırası standarttır.
+🤖 Doğru: yükleme → bağlama → ilklendirme sırası standarttır.
 ## Doğru
 D
 ## Açıklama
-JVM bir sınıfı üç aşamada hazırlar: (1) **Yükleme (loading)**: sınıf baytları bulunur ve bir `Class` nesnesi oluşturulur; (2) **Bağlama (linking)**: kendi içinde **doğrulama (verify)**, **hazırlık (prepare, statik alanlara varsayılan/default değer)** ve **çözümleme (resolve, sembolik referansların bağlanması)** adımlarını içerir; (3) **İlklendirme (initialization)**: statik bloklar ve statik atamalar sınıfın **ilk aktif kullanımında** çalışır. Bu sıra sabittir: bir sınıf ilklendirilmeden önce mutlaka yüklenmiş ve bağlanmış olmalıdır. A, B, C sırayı bozduğu için yanlıştır.
+JVM bir sınıfı üç aşamada hazırlar: (1) **Yükleme (loading)**: sınıf baytları bulunur ve bir `Class` nesnesi oluşturulur; (2) **Bağlama (linking)**: kendi içinde **doğrulama (verify)**, **hazırlık (prepare, statik alanlara varsayılan değer)** ve **çözümleme (resolve, sembolik referansların bağlanması)** adımlarını içerir; (3) **İlklendirme (initialization)**: statik bloklar ve statik atamalar sınıfın **ilk aktif kullanımında** çalışır. Bu sıra sabittir: bir sınıf ilklendirilmeden önce mutlaka yüklenmiş ve bağlanmış olmalıdır. A, B, C sırayı bozduğu için yanlıştır.
 
 # clsload-2 | İleri
 ## Soru
@@ -166,7 +166,7 @@ Tek bir yükleyici vardır; hiyerarşi Java 9 ile kaldırıldı
 ## Doğru
 C
 ## Açıklama
-Hiyerarşi kökten yaprağa doğru **Bootstrap → Platform → Application** biçimindedir. **Bootstrap**, `java.base` gibi çekirdek modülleri yükler (çoğunlukla yerel/native koddur, `null` olarak görünür). **Platform** yükleyici, Java 9 öncesinde **Extension** yükleyici olarak adlandırılıyordu; JDK'nin çekirdek dışı platform sınıflarını yükler. **Application (System)** yükleyici, sınıf yolundaki (classpath) uygulama sınıflarını yükler ve tipik olarak `getClass().getClassLoader()`'ın döndürdüğüdür. A ters sırayı verir; B Bootstrap'ı köke koymaz; D ise hiyerarşinin kaldırıldığını iddia eder; oysa Java 9 (JPMS) hiyerarşiyi korudu, yalnızca eski **Extension** yükleyicinin yerini **Platform** yükleyici aldı (eski `ext` uzantı dizini mekanizması ise kaldırıldı).
+Hiyerarşi kökten yaprağa doğru **Bootstrap → Platform → Application** biçimindedir. **Bootstrap**, `java.base` gibi çekirdek modülleri yükler (çoğunlukla yerel/native koddur, `null` olarak görünür). **Platform** yükleyici, Java 9 öncesinde **Extension** yükleyici olarak adlandırılıyordu; JDK'nin çekirdek dışı platform sınıflarını yükler. **Application (System)** yükleyici, sınıf yolundaki (classpath) uygulama sınıflarını yükler ve tipik olarak `getClass().getClassLoader()`'ın döndürdüğüdür. A ters sırayı verir; B Bootstrap'ı köke koymaz; D ise hiyerarşinin kaldırıldığını iddia eder. Oysa Java 9 (JPMS) hiyerarşiyi korudu, yalnızca eski **Extension** yükleyicinin yerini **Platform** yükleyici aldı (eski `ext` uzantı dizini mekanizması ise kaldırıldı).
 
 # clsload-4 | Uzman
 ## Soru
@@ -199,14 +199,14 @@ Kendi özel sınıf yükleyicini (custom ClassLoader) yazmak için tipik olarak 
 🤖 Böyle bir annotation yoktur; özel yükleyici sınıf türeterek yazılır.
 ## C
 `Thread` sınıfını genişletir, `run` metodunu geçersiz kılıp sınıfları orada yüklersin
-🤖 İplik ile ilgisi yoktur; `ClassLoader` türetilir.
+🤖 `Thread` ile ilgisi yoktur; `ClassLoader` türetilir.
 ## D
 JVM bayrağı `-Xloader` ile yükleyici sınıfını belirtir, hiç kod yazmazsın
 🤖 Böyle bir bayrak yoktur; özel yükleyici kodla tanımlanır.
 ## Doğru
 A
 ## Açıklama
-Özel bir sınıf yükleyici yazmanın standart yolu, `java.lang.ClassLoader`'dan **türetmek** ve ebeveyne devretme ilkesini bozmadan **`findClass(String name)`** metodunu geçersiz kılmaktır. Bu metotta sınıf baytlarını istediğin kaynaktan (şifreli dosya, ağ, veritabanı, üretilmiş bayt kodu...) okur ve **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürürsün. Bu kalıp; eklenti sistemleri (plugin), sıcak yeniden yükleme (hot reload) ve uygulama sunucularındaki (app server) sınıf izolasyonu için kullanılır. B, C, D uydurma mekanizmalardır; özel yükleyici yalnızca `ClassLoader` türetilerek yazılır.
+Özel bir sınıf yükleyici yazmanın standart yolu, `java.lang.ClassLoader`'dan **türetmek** ve ebeveyne devretme ilkesini bozmadan **`findClass(String name)`** metodunu geçersiz kılmaktır. Bu metotta sınıf baytlarını istediğin kaynaktan (şifreli dosya, ağ, veritabanı, üretilmiş bayt kodu...) okur ve **`defineClass(name, bytes, 0, bytes.length)`** ile bir `Class` nesnesine dönüştürürsün. Bu kalıp eklenti sistemleri (plugin), sıcak yeniden yükleme (hot reload) ve uygulama sunucularındaki (app server) sınıf izolasyonu için kullanılır. B, C, D uydurma mekanizmalardır; özel yükleyici yalnızca `ClassLoader` türetilerek yazılır.
 
 # clsload-6 | İleri
 ## Soru
@@ -234,4 +234,4 @@ Sınıf hiçbir zaman ilklendirilmez; `static` bloklar hiç çalışmaz
 ## Doğru
 C
 ## Açıklama
-JVM sınıf ilklendirmesini **tembel (lazy)** yapar: bir sınıf, **ilk aktif kullanımına** kadar ilklendirilmez. Bu koddaki `Ayar.YOL` erişimi böyle bir aktif kullanımdır ve tam o anda `static {}` bloğu **bir kez** çalışır (`"init"` yazdırılır, `YOL` hesaplanır). Yalnızca sınıfın sınıf yolunda bulunması (A) ya da `Ayar` tipinde bir değişken bildirmek (B) ilklendirmeyi tetiklemez; tip bildirimi sınıfı yalnız yükletebilir, ilklendirmez. D yanlıştır çünkü ilk aktif kullanımda statik blok kesinlikle çalışır. (Diğer tetikleyiciler: `new` ile örnekleme, statik metot çağrısı, `Class.forName` varsayılan biçimi. Not: derleme-zamanı sabiti olan `static final` bir sabite erişim ise ilklendirmeyi tetiklemeyebilir; burada değer çalışma zamanında `hesapla()` ile üretildiğinden sabit katlaması olmaz ve ilklendirme tetiklenir.)
+JVM sınıf ilklendirmesini **tembel (lazy)** yapar: bir sınıf, **ilk aktif kullanımına** kadar ilklendirilmez. Bu koddaki `Ayar.YOL` erişimi böyle bir aktif kullanımdır ve tam o anda `static {}` bloğu **bir kez** çalışır (`"init"` yazdırılır, `YOL` hesaplanır). Yalnızca sınıfın sınıf yolunda bulunması (A) ya da `Ayar` tipinde bir değişken bildirmek (B) ilklendirmeyi tetiklemez; tip bildirimi sınıfı yalnız yükletebilir, ilklendirmez. D yanlıştır çünkü ilk aktif kullanımda statik blok kesinlikle çalışır. (Diğer tetikleyiciler: `new` ile örnekleme, statik metot çağrısı, `Class.forName` varsayılan biçimi. Not: derleme zamanı sabiti olan `static final` bir sabite erişim ise ilklendirmeyi tetiklemeyebilir; burada değer çalışma zamanında `hesapla()` ile üretildiğinden sabit katlaması olmaz ve ilklendirme tetiklenir.)

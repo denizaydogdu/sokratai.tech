@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip et, sebze, tencere aramaz; işe geldiğinde malzemeler tezgâhta hazırdır. Aşçının işi yemek pişirmektir, tedarik değil. Spring de yazılımda bu "tedarikçi"dir: bir sınıfın çalışmak için ihtiyaç duyduğu diğer nesneleri sınıf yerine kendisi kurar ve önüne koyar. Çözdüğü problem şudur: her sınıf kendi yardımcılarını kendi yaratırsa kod birbirine yapışır: bir parçayı değiştirmek için ötekine dokunmak, test etmek için gerçek veritabanını ayağa kaldırmak gerekir.
+Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip et, sebze, tencere aramaz; işe geldiğinde malzemeler tezgâhta hazırdır. Aşçının işi yemek pişirmektir, tedarik değil. Spring de yazılımda bu "tedarikçi"dir: bir sınıfın çalışmak için ihtiyaç duyduğu diğer nesneleri sınıf yerine kendisi kurar ve önüne koyar. Çözdüğü sorun şu: her sınıf kendi yardımcılarını kendisi yaratırsa kod birbirine yapışır. Bir parçayı değiştirmek için ötekine dokunmak, test etmek için gerçek veritabanını ayağa kaldırmak gerekir.
 
 ### Temel kavramlar
 
@@ -41,7 +41,7 @@ Bir restoran mutfağı düşün. Aşçı yemeğe başlamadan önce pazara gidip 
 ```
 
 - **DI (Dependency Injection: bağımlılık enjeksiyonu)**: IoC'yi hayata geçiren teknik; container bean'in bağımlılıklarını dışarıdan verir (enjekte eder).
-- **Gevşek bağlılık (loose coupling)**: sınıf somut sınıfa değil **arayüze** (interface) bağlanır. Üretimde gerçek, testte sahte (mock) implementasyon verilebilir; DI'nin ana kazancı budur.
+- **Gevşek bağlaşım (loose coupling)**: sınıf somut sınıfa değil **arayüze** (interface) bağlanır. Canlı ortamda gerçek, testte sahte (mock) implementasyon verilebilir; DI'nin ana kazancı budur.
 
 DI'nin ne **olmadığını** da baştan söyleyelim. DI bir hız optimizasyonu değildir ve `import` satırlarını yok etmez. Bean'leri sihirle iş parçacığı güvenli (thread-safe: birden çok iş parçacığı aynı anda kullanınca bozulmayan) hâle de getirmez. Kapta bir tipten tek örnek tutulur (singleton: tek örnek); o tek örnekte paylaşılan değişken durum hâlâ senin sorumluluğundadır.
 
@@ -67,7 +67,7 @@ Container bağımlılığı üç yoldan verebilir.
   <text x="320" y="134" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">final OLAMAZ</text>
   <text x="320" y="156" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sonradan değişir</text>
   <text x="320" y="178" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">değiştirilebilir bağ</text>
-  <text x="320" y="200" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">yarı-kurulum riski</text>
+  <text x="320" y="200" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">yarı kurulum riski</text>
   <rect x="424" y="44" width="196" height="176" rx="12" fill="#F3EEF9" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="522" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Field</text>
   <text x="522" y="86" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">kaçınılır</text>
@@ -91,11 +91,11 @@ class SiparisServisi {
 }
 ```
 
-Üç somut üstünlüğü var. (1) Alan `final` olabilir; bu da değişmezlik (immutability) ve güvenli yayınlama demektir. (2) Zorunlu bağımlılık yapıcıda verilir, bu yüzden nesne asla **yarı-kurulmuş** var olamaz; eksik bağımlılık hatası (`NullPointerException`) çalışma anına değil kurulum anına çekilir. (3) `new SiparisServisi(sahteRepo)` yazarak nesneyi **kap olmadan** kurabilirsin; birim testi kolaylaşır.
+Üç somut üstünlüğü var. (1) Alan `final` olabilir; bu da değişmezlik (immutability) ve güvenli yayınlama (safe publication: nesnenin öteki iş parçacıklarına tam kurulmuş hâliyle görünmesi) demektir. (2) Zorunlu bağımlılık yapıcıda verilir, bu yüzden nesne asla **yarı kurulmuş** var olamaz; eksik bağımlılık hatası (`NullPointerException`) çalışma anına değil kurulum anına çekilir. (3) `new SiparisServisi(sahteRepo)` yazarak nesneyi **kap olmadan** kurabilirsin; birim testi kolaylaşır.
 
 Spring 4.3'ten beri şu kolaylık var: sınıfın **tek** yapıcısı varsa `@Autowired` yazmak gereksizdir. Kap, tek adayı kendiliğinden enjeksiyon noktası kabul eder. Birden çok yapıcı varsa hangisinin kullanılacağını `@Autowired` ile işaretlemelisin. Parametresiz (no-arg: hiç parametre almayan) yapıcı hiç gerekmez; `final` alan sorun değil, tam tersine amaçtır.
 
-**Setter injection** (ayarlayıcı metot üzerinden): opsiyonel ya da sonradan değişebilen bağımlılıklar için. Alan `final` olamaz, yarı-kurulum riski vardır.
+**Setter injection** (ayarlayıcı metot üzerinden): opsiyonel ya da sonradan değişebilen bağımlılıklar için. Alan `final` olamaz, yarı kurulum riski vardır.
 
 **Field injection** (doğrudan alana enjeksiyon, ör. `@Autowired private StokRepo stokRepo;`): kısa görünür ama bağımlılığı dışarıdan verecek bir **giriş noktası yoktur**; ne yapıcı parametresi ne setter. Alanı yalnız kap doldurabilir. Bunu, çalışma anında sınıfın içine bakıp alanı zorla yazan yansıma (reflection) mekanizmasıyla yapar.
 
@@ -128,9 +128,9 @@ Container'ın iki yüzü vardır:
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
-- **"Neden constructor injection?"** → `final` alan + yarı-kurulumun imkânsızlığı + container'sız test. "Daha az bellek kullanır" yanlıştır; ikisi de kurulumda reflection kullanabilir.
+- **"Neden constructor injection?"** → `final` alan + yarı kurulumun imkânsızlığı + container'sız test. "Daha az bellek kullanır" yanlıştır; ikisi de kurulumda reflection kullanabilir.
 - **Spring 4.3+ kuralı** → tek yapıcı: `@Autowired` örtük; çok yapıcı: biri işaretlenmeli.
 - **Döngüsel bağımlılık** → Boot 2.6+ varsayılan **yasak**; uygulama açılışta hemen hata verir (fail-fast). Doğru çözüm ayarı `true` yapmak değil, tasarımı düzeltmek; son çare `@Lazy` ile tembel yükleme.
 - **Field injection yasak mı?** → Hayır, derlenir ve çalışır; kötü olan test edilebilirlik ve değişmezliktir.
@@ -159,7 +159,7 @@ Metot çağrıları senkron yerine asenkron sıraya alınır; çağıran taraf s
 ## Doğru
 B
 ## Açıklama
-IoC, "nesnelerimi ben mi kurarım, yoksa çerçeve mi kurup bana verir?" sorusunun cevabını **çerçeveye** çevirir. Geleneksel kodda sınıf, iş birliği yaptığı nesneleri (collaborators) `new` ile kendisi yaratır; kontrol koddadır (A). IoC'de bu sorumluluk **container'a** devredilir; sınıf yalnız neye ihtiyacı olduğunu bildirir, container onu kurar ve enjekte eder. "Control" burada iş mantığının çalışma sırası (C) veya asenkronluk (D) değil, **nesne yaratma/bağlama sorumluluğudur**.
+IoC, "nesnelerimi ben mi kurarım, yoksa çerçeve mi kurup bana verir?" sorusunu **çerçeve** lehine cevaplar. Geleneksel kodda sınıf, iş birliği yaptığı nesneleri (collaborators) `new` ile kendisi yaratır; kontrol koddadır (A). IoC'de bu sorumluluk **container'a** devredilir; sınıf yalnız neye ihtiyacı olduğunu bildirir, container onu kurar ve enjekte eder. Buradaki "kontrol" iş mantığının çalışma sırası (C) veya asenkronluk (D) değil, **nesne yaratma/bağlama sorumluluğudur**.
 
 # ioc-2 | Temel
 ## Soru
@@ -169,23 +169,23 @@ Uygulamanın çalışma zamanı hızını doğrudan artırır çünkü container
 🤖 DI bir hız optimizasyonu değildir; amacı bağlantı yapısını gevşetmektir.
 ## B
 Sınıfların birbirini `import` etmesini tamamen ortadan kaldırır, paketler arası bağı sıfırlar
-🤖 Arayüzler hâlâ import edilir; DI import'u değil, somut tipe SIKI bağlılığı azaltır.
+🤖 Arayüzler hâlâ import edilir; DI import'u değil, somut tipe SIKI bağlaşımı azaltır.
 ## C
-Sınıfı somut tipe değil arayüze bağlar; gevşek bağlılık ve test edilebilirlik sağlar
-🤖 Doğru: gevşek bağlılık (loose coupling) ve mock ile test DI'nin ana kazancıdır.
+Sınıfı somut tipe değil arayüze bağlar; gevşek bağlaşım ve test edilebilirlik sağlar
+🤖 Doğru: gevşek bağlaşım (loose coupling) ve mock ile test DI'nin ana kazancıdır.
 ## D
 Tüm bean'leri otomatik olarak thread-safe (iş parçacığı güvenli) yapar, paylaşılan durumu güvenli kılar
 🤖 DI eşzamanlılık güvenliği vermez; singleton bean'lerde durum paylaşımı hâlâ tehlikelidir.
 ## Doğru
 C
 ## Açıklama
-DI'nin özü **gevşek bağlılıktır** (loose coupling): sınıf, iş birlikçisini kendisi yaratmak yerine dışarıdan (constructor/setter) aldığı için somut sınıfa değil **arayüze** bağlanabilir. Bu, üretimde gerçek implementasyonu, testte ise sahte (mock/stub) bir implementasyonu enjekte etmeyi mümkün kılar. Test edilebilirlik doğrudan buradan gelir. DI bir performans hilesi (A) değildir, import'ları yok etmez (B) ve bean'leri sihirli biçimde thread-safe yapmaz (D). Singleton bean'de paylaşılan değişken durum hâlâ senin sorumluluğundadır.
+DI'nin özü **gevşek bağlaşımdır** (loose coupling): sınıf, iş birlikçisini kendisi yaratmak yerine dışarıdan (constructor/setter) aldığı için somut sınıfa değil **arayüze** bağlanabilir. Bu, canlı ortamda gerçek implementasyonu, testte ise sahte (mock/stub) bir implementasyonu enjekte etmeyi mümkün kılar. Test edilebilirlik doğrudan buradan gelir. DI bir performans hilesi (A) değildir, import'ları yok etmez (B) ve bean'leri sihirli biçimde thread-safe yapmaz (D). Singleton bean'de paylaşılan değişken durum hâlâ senin sorumluluğundadır.
 
 # ioc-3 | Orta
 ## Soru
 2026'da yeni bir Spring servisi yazarken constructor injection'ın field injection'a tercih edilmesinin en güçlü teknik gerekçesi nedir?
 ## A
-Alan `final` olabilir, nesne yarı-kurulmuş var olamaz ve container'sız `new` ile kurulabilir
+Alan `final` olabilir, nesne yarı kurulmuş var olamaz ve container'sız `new` ile kurulabilir
 🤖 Doğru: değişmezlik + zorunlu bağımlılık garantisi + container'sız kurulabilirlik.
 ## B
 Constructor injection daha az bellek kullanır çünkü Spring alanları reflection ile doldurmak zorunda kalmaz
@@ -195,11 +195,11 @@ Field injection Spring Boot 3.x'te derleme hatası verir; `@Autowired` artık al
 🤖 Field injection hâlâ derlenir ve çalışır; sadece önerilmez, yasak değildir.
 ## D
 Constructor injection döngüsel bağımlılıkları (circular dependency) otomatik çözer, container döngüyü kendiliğinden kırar
-🤖 Aksine; constructor injection döngüde container'ı BAŞLATMADAN patlatır, çözmez.
+🤖 Aksine: constructor injection'da döngü, container daha açılırken hataya yol açar; döngü çözülmez.
 ## Doğru
 A
 ## Açıklama
-Constructor injection'ın üç somut üstünlüğü vardır: (1) bağımlılık alanı `final` olabilir, bu da **değişmezlik** (immutability) ve yayınlama güvenliği sağlar; (2) zorunlu bağımlılık **yapıcıda** verildiği için nesne asla yarı-kurulmuş halde var olamaz, NPE riski erkene, kurulum anına çekilir; (3) nesne salt `new Service(mockRepo)` ile, **container olmadan** kurulabilir → birim testi kolaylaşır. Field injection'da alan `final` olamaz ve test için ya reflection ya da container gerekir. Field injection yasak değildir (C yanlış); sadece önerilmez. Döngüsel bağımlılığı constructor injection çözmez, aksine erken teşhis eder (D yanlış).
+Constructor injection'ın üç somut üstünlüğü vardır: (1) bağımlılık alanı `final` olabilir, bu da **değişmezlik** (immutability) ve yayınlama güvenliği sağlar; (2) zorunlu bağımlılık **yapıcıda** verildiği için nesne asla yarı kurulmuş hâlde var olamaz, `NullPointerException` riski erkene, kurulum anına çekilir; (3) nesne salt `new Service(mockRepo)` ile, **container olmadan** kurulabilir → birim testi kolaylaşır. Field injection'da alan `final` olamaz ve test için ya reflection ya da container gerekir. Field injection yasak değildir (C yanlış); sadece önerilmez. Döngüsel bağımlılığı constructor injection çözmez, aksine erken teşhis eder (D yanlış).
 
 # ioc-4 | Orta
 ## Soru

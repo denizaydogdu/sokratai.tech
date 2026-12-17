@@ -1,6 +1,6 @@
 # Faz 25: Java ve Backend Temelleri dersi (mülakat içeriğinin genel kısmı sitede)
 
-- **Durum:** 25.0-25.7 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); cevaplar kalıcı, soru başına AI açıklaması ziyaretçi anahtarıyla (25.7). Açık: insan gözü okuması (25.8). Karar: ADR-0026 ve ekleri.
+- **Durum:** 25.0-25.7 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); cevaplar kalıcı, soru başına AI açıklaması ziyaretçi anahtarıyla (25.7). 25.8 insan gözü okuması bitti (iki tur, 240 dosya). Karar: ADR-0026 ve ekleri.
 - **İstek (kullanıcı):** 2026-12-05 "Mülakat modülünün genel kısmını Java/Spring/Backend temelleri dersine çevirip sitede
   aç, yapılacaklara ekle"; 2026-12-16 "başla, adım adım".
 
@@ -73,9 +73,43 @@
       açılışta kayıtlı cevaplar yüklenir, seçim ve "yeniden çöz" sunucuya sırayla yazılır (ekran önce yerelde güncellenir),
       "🤖 AI ile açıkla" düğmesi, AI metni yalnız `textContent` ile. Testler: `TemelCevapServiceTest`,
       `TemelAciklamaServiceTest`, `SiteTemelCevapTest`, `OnYuzDavranisTest` (yeniden yüklemede kalır, AI düğmesi).
-- [ ] 25.8 İnsan gözü okuması önerilen dosyalar:
-      `195-tech-lead-davranissal`, `207-ai-hesap-verebilirligi-code-review` (2026-12-17 düzeltildi), `260-bulut-temelleri`
-      "dürüst köprü" bölümü, `141-system-design-iskelet`.
+- [x] 25.8 İnsan gözüyle okuma, 238 dosyanın TAMAMI (kullanıcı 2026-12-17: "tüm yazılımları bir insan gibi yazılmış
+      olduğunu tek tek kontrol et"). Yöntem Faz 22'nin aynısı (`completed/faz-22-insan-gozuyle-dil-okumasi.md`
+      "Okuma kuralları"), dosyalar boyuta göre 22 pakete bölünür, her paket bir okuyucu ajan; ek kurallar aşağıda.
+      Özellikle bakılacaklar (eski not): `195-tech-lead-davranissal`, `207-ai-hesap-verebilirligi-code-review`,
+      `260-bulut-temelleri` "dürüst köprü" bölümü, `141-system-design-iskelet`.
+      SONUÇ (2026-12-17): iki tur. Tur 1: 22 okuyucu ajan, ~2.000 dil düzeltmesi (çeviri kokusu, yüklemsiz/kopuk
+      cümle, yanlış kelime, mülakat kalıntısı, SVG'de İngilizce kalan metin). Tur 2: 4 ajan, bölümler arası terim birliği
+      (iplik→thread, tireli tamlama→tiresiz, takas→ödünleşim, availability→kullanılabilirlik, coupling→bağlaşım,
+      production "üretim"→canlı ortam, failover→yedeğe geçiş, hash slot, strangler fig/ACL, graceful shutdown, rolling
+      update; kılavuz §3'e eklendi), küçük harfle başlayan ~480 🤖 notu büyütüldü, raporlardaki teknik şüpheler doğrulanıp
+      kesin olanlar düzeltildi (ör. 117 Avro BACKWARD/FORWARD yönü, 108 unclean leader election, 74 Boot 2 tabanı Java 8,
+      232 ETag+If-Match, 188 Mockito 5 inline, 58 StructuredTaskScope Java 25 API, 61 nesilsiz ZGC JDK 24'te çıktı,
+      60/61 kaçış analizi = skaler değişim, 98 dört çağrı biçimi gRPC'nin, 153 SVG sayım hatası, 06 String iç tamponu).
+      Doğru harfi, şık sırası, kod bloğu, yapı satırı değişmedi (betikle HEAD'e karşı denetlendi); metni değişen ~230
+      şıkta kayıtlı cevaplar bilerek sıfırlandı (25.7 aynı gün yayına girdi). 240 dosya, ~3.800 satır.
+      Kullanıcı kararına bırakılan içerik soruları: 196-207 okurun göremediği örnek projeye (REVIEW.md, ödev gereksinim
+      kodları) yaslanıyor; 195 baştan sona davranışsal mülakat kurgusunda; 261 "TDD yapıyor musun?" bölümü; 141 dakika
+      bütçeleri; 260 "dürüst köprü"; 185 "bu projede (ADR-0004)" atfı; 102 config önceliği uzman doğrulaması.
+
+### 25.8 okuma kuralları (temeller dosyalarına özgü, Faz 22 kurallarına EK)
+
+1. **Ölçüt:** metin, konuyu bilen bir Türk mühendisin bir meslektaşına yazdığı gibi okunmalı. Düzeltilen şeyler:
+   çeviri kokusu ve İngilizce söz dizimi; yapay zekâ kokan kalıplar (her paragrafı "Kısacası/Özetle" ile bağlamak,
+   art arda aynı kalıpla açılan maddeler, gereksiz kalın yazı yağmuru, içi boş abartı: "kritik öneme sahiptir",
+   "oyunun kurallarını değiştirir", "güçlü bir araçtır"); yarım, devrik, yüklemsiz cümle; yanlış ek ve yazım;
+   kalıntı mülakat çerçevesi ("mülakatta", "görüşmeci", "kıdem göstergesi"); hitap tutarsızlığı (metin okura "sen"
+   diye seslenir).
+2. **En küçük düzeltme:** teknik iddia, sayı, kod, doğru cevap DEĞİŞMEZ; üslup baştan yazılmaz. Emin olunmayan teknik
+   nokta düzeltilmez, raporda "şüpheli" olur.
+3. **Yapı satırlarına dokunulmaz:** frontmatter, `# <soru-id> | <Zorluk>` satırları, `## Soru`, `## A`..`## D`,
+   `## Doğru` ve altındaki harf, `## Açıklama`, `### ...` bölüm başlıkları (metni düzeltilebilir, sırası ve düzeyi
+   değişmez), kod blokları, satır içi kod, SVG yapısı (yalnız `<text>` içeriği düzeltilebilir), bağlantı adresleri.
+4. **Şık metni:** yalnız gerçekten bozuksa düzeltilir (şık metni değişince o soruya kayıtlı cevaplar sıfırlanır, 25.7
+   `soru_imza`). Şıklar yeniden sıralanmaz; bir şık doğru cevabı ele veren bir ipucuna dönüşmez. `🤖` notları
+   düzeltilebilir (imzaya girmez).
+5. **Rapor:** dosya başına düzeltme sayısı ve en temsilî birkaç "önce → sonra"; ayrı listede "şüpheli, dokunmadım"
+   (teknik doğruluk sorusu) ve kullanıcının karar vermesi gereken gerçek içerik sorunları.
 
 ## Doğrulama
 

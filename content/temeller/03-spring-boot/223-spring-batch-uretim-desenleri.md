@@ -1,6 +1,6 @@
 ---
 slug: spring-batch-uretim-desenleri
-baslik: "Üretimde Spring Batch: Yeniden Başlatma, Hata Toleransı, Ölçekleme ve Gün Sonu Penceresi"
+baslik: "Canlı Ortamda Spring Batch: Yeniden Başlatma, Hata Toleransı, Ölçekleme ve Gün Sonu Penceresi"
 kademe: İleri
 sira: 223
 etiketler: 12
@@ -84,7 +84,7 @@ Varsayılan davranış serttir: tek bir bozuk kayıt tüm adımı düşürür. `
 
 Gün sonu penceresi daralınca refleks "iş parçacığı ekleyelim" olur; oysa doğru sıra ucuzdan pahalıya doğrudur:
 
-1. **Önce tek kanallı işi hızlandır.** Okuma sorgusunun dizinleri (index), `fetchSize`, parça boyutu, gereksiz N+1 sorguları, writer'ın toplu (batch) yazması. Çoğu gün sonu işi bu adımda iki-üç kat hızlanır ve hiçbir eşzamanlılık riski doğmaz.
+1. **Önce tek kanallı işi hızlandır.** Okuma sorgusunun dizinleri (index), `fetchSize`, parça boyutu, gereksiz N+1 sorguları, writer'ın toplu (batch) yazması. Çoğu gün sonu işi bu adımda iki üç kat hızlanır ve hiçbir eşzamanlılık riski doğmaz.
 2. **Çok kanallı adım (multi-threaded step)**: Tek adımın parçaları bir `TaskExecutor` ile paralel işlenir. Ucuzdur ama **tehlikelidir**: standart reader'ların çoğu **durum tutar** ve iş parçacığı güvenli (thread-safe) değildir; birden çok kanal aynı reader'ı çağırınca kayıt atlanabilir veya tekrarlanabilir. Ayrıca durum kaydı anlamsızlaştığı için `saveState(false)` verilir ve **yeniden başlatılabilirlik kaybolur**. Milyonlarca kredi kaydını "kaldığı yerden devam" güvencesiyle işlemek isteyen bir tahakkuk işinde bu ağır bir bedeldir.
 3. **Paralel akış (parallel flow)**: **Birbirinden bağımsız** adımlar/akışlar aynı anda çalışır (ör. "kart mutabakatı" ile "kredi tahakkuku" ayrı akışlar). Basit ve güvenlidir ama yalnız iş doğal olarak ayrıksa uygulanabilir; tek bir dev adımı hızlandırmaz.
 4. **Bölümleme (partitioning)**: Asıl çözüm budur. Bir **ana (manager) adım**, veriyi **çakışmayan aralıklara** böler (ör. müşteri numarası aralıkları, şube kodu, hesap numarasının son hanesi). Her bölüm (partition) **kendi StepExecution'ı, kendi reader'ı ve kendi işlem sınırıyla** çalışır. Sonuçlar: paylaşılan durum yoktur, her bölümün ilerlemesi ayrı ayrı meta veriye yazılır, dolayısıyla **yeniden başlatma korunur**. Üstelik yeniden başlatmada yalnız başarısız bölümler yeniden çalışır. Bölümler aynı JVM'de (yerel `TaskExecutorPartitionHandler`) veya ayrı düğümlerde çalışabilir.
@@ -135,7 +135,7 @@ Zamanlayıcı seçenekleri:
 
 ### Gözlemlenebilirlik ve operasyon el kitabı
 
-Gün sonu işinin bir **hizmet düzeyi hedefi (SLA)** vardır: "04:00'te bitmiş olmalı". Bunu ölçemiyorsan yönetemezsin. Spring Batch 5, Micrometer ile hazır ölçümler üretir: iş süresi (`spring.batch.job`), o an çalışan iş sayısı, adım süresi (`spring.batch.step`), okuma/işleme/yazma süreleri ve parça yazma süresi. Bunların üstüne kurulacak asgari uyarı seti şudur:
+Gün sonu işinin bir **hizmet düzeyi hedefi (SLA)** vardır: "04:00'te bitmiş olmalı". Bunu ölçemiyorsan yönetemezsin. Spring Batch, Micrometer ile hazır ölçümler üretir: iş süresi (`spring.batch.job`), o an çalışan iş sayısı, adım süresi (`spring.batch.step`), okuma/işleme/yazma süreleri ve parça yazma süresi. Bunların üstüne kurulacak asgari uyarı seti şudur:
 
 - **Süre uyarısı**: İş normalde 90 dakika sürüyorsa 120 dakikada uyar. Pencere dolmadan **önce** haber ver, sonrasında değil.
 - **Başlamama uyarısı**: 23:15'e kadar `STARTED` bir JobExecution yoksa uyar. Sessizce hiç başlamamak, düşmekten daha tehlikelidir çünkü kimse fark etmez.
@@ -163,23 +163,23 @@ Başarısız iş için **operasyon el kitabı** (runbook) önceden yazılır. Ş
 
 ### Tek cümlede
 
-Üretimde Spring Batch'in değeri hızından çok **kaldığı yerden güvenle devam edebilmesinden** gelir: ilerleme veriyle aynı işlemde yazılır, geçici hatalar yeniden denenir, bozuk kayıtlar kaydedilerek atlanır, ölçekleme bölümlemeyle yapılır. Bunların hepsi ancak iş **idempotent** ve tetikleme **tek** ise anlam taşır.
+Canlı ortamda Spring Batch'in değeri hızından çok **kaldığı yerden güvenle devam edebilmesinden** gelir: ilerleme veriyle aynı işlemde yazılır, geçici hatalar yeniden denenir, bozuk kayıtlar kaydedilerek atlanır, ölçekleme bölümlemeyle yapılır. Bunların hepsi ancak iş **idempotent** ve tetikleme **tek** ise anlam taşır.
 
 # sbatchp-1 | Orta
 ## Soru
 3 milyon kredi kaydını işleyen tahakkuk adımı, 1,8 milyonuncu kayıtta veritabanı bağlantısı koptuğu için düştü. İşi aynı parametrelerle yeniden başlattığında ne olur?
 ## A
 İş baştan başlar; Spring Batch nerede kalındığını bilmez, ilerleme bilgisi yalnızca bellekte tutulur
-🤖 ilerleme bellekte değil, ExecutionContext olarak veritabanına yazılır.
+🤖 İlerleme bellekte değil, ExecutionContext olarak veritabanına yazılır.
 ## B
 Aynı parametrelerle başlatmak yeni bir JobInstance yaratır ve bu yeni örnek veriyi baştan işler
-🤖 aynı tanımlayıcı parametreler aynı JobInstance'a düşer; yeni örnek yaratılmaz.
+🤖 Aynı tanımlayıcı parametreler aynı JobInstance'a düşer; yeni örnek yaratılmaz.
 ## C
 Aynı JobInstance için yeni bir JobExecution açılır ve adım, StepExecution'ın ExecutionContext'inde saklanan okuma konumundan devam eder
 🤖 Doğru: commit edilmiş parçalar kalır, konum bilgisi onlarla aynı işlemde yazıldığı için tutarlıdır.
 ## D
 Meta veri tabloları temizlenmeden yeniden başlatma yapılamaz; önce `BATCH_STEP_EXECUTION` kayıtları silinmelidir
-🤖 yeniden başlatma tam da o kayıtlara dayanır; silmek kaldığı yeri yok eder.
+🤖 Yeniden başlatma tam da o kayıtlara dayanır; silmek kaldığı yeri yok eder.
 ## Doğru
 C
 ## Açıklama
@@ -193,13 +193,13 @@ Retry geçici hatalarda (kilit zaman aşımı, deadlock, ağ) aynı kaydı yenid
 🤖 Doğru: biri geçici arızayı tolere eder, diğeri bozuk veriyi ayıklar.
 ## B
 İkisi aynı mekanizmadır; `retry` eski sürümlerdeki adı, `skip` ise Spring Batch 5 ile gelen yeni adıdır
-🤖 ikisi ayrı ayrı yapılandırılan farklı mekanizmalardır, biri diğerinin yeni adı değildir.
+🤖 İkisi ayrı ayrı yapılandırılan farklı mekanizmalardır, biri diğerinin yeni adı değildir.
 ## C
 Skip yalnızca ItemWriter aşamasında, retry yalnızca ItemReader aşamasında çalışır; diğer aşamalarda etkisizdirler
-🤖 her ikisi de okuma, işleme ve yazma aşamalarında yapılandırılabilir.
+🤖 Her ikisi de okuma, işleme ve yazma aşamalarında yapılandırılabilir.
 ## D
 Skip edilen kayıt sistemden tamamen silinir ve hangi kayıtların atlandığını öğrenmenin bir yolu yoktur
-🤖 skip kaydı silmez, yalnız atlar; atlananlar SkipListener ile kaydedilip raporlanabilir.
+🤖 Skip kaydı silmez, yalnız atlar; atlananlar SkipListener ile kaydedilip raporlanabilir.
 ## Doğru
 A
 ## Açıklama
@@ -210,13 +210,13 @@ A
 `JdbcPagingItemReader` ile taksit tablosunu okuyan gün sonu adımı, çevrimiçi kanal hâlâ kayıt eklerken çalışıyor. İş bitince bazı taksitlerin hiç işlenmediği, bazılarının iki kez işlendiği görülüyor. En olası kök neden nedir?
 ## A
 Sayfalı okuyucu tek bir bağlantı üzerinde açık imleç tuttuğu için uzun süren işlerde bağlantı zaman aşımına uğrar ve satırlar bozulur
-🤖 açık imleci cursor okuyucu tutar; sayfalı okuyucu her sayfa için ayrı sorgu çalıştırır.
+🤖 Açık imleci cursor okuyucu tutar; sayfalı okuyucu her sayfa için ayrı sorgu çalıştırır.
 ## B
 Sayfa boyutu `commit-interval` değerinden büyük seçildiği için her commit'te bir sayfanın artakalan kayıtları düşer
-🤖 sayfa boyutu ile parça boyutu bağımsız ayarlardır; farklı olmaları kayıt düşürmez.
+🤖 Sayfa boyutu ile parça boyutu bağımsız ayarlardır; farklı olmaları kayıt düşürmez.
 ## C
 Sayfalı okuyucu iş parçacığı güvenli olmadığından, tek kanallı çalışsa bile kayıtları karıştırır
-🤖 sayfalı okuyucu iş parçacığı güvenlidir ve sorun tek kanallı çalışmada da ortaya çıkar.
+🤖 Sayfalı okuyucu iş parçacığı güvenlidir ve sorun tek kanallı çalışmada da ortaya çıkar.
 ## D
 Sayfalama her sayfa için ayrı sorgu çalıştırır; kararlı ve benzersiz bir sıralama yoksa veya sıralama anahtarındaki veri iş sırasında değişiyorsa sayfa sınırları kayar
 🤖 Doğru: kayan sayfa sınırı hem atlanan hem tekrarlanan kayıt üretir.
@@ -230,16 +230,16 @@ D
 Gün sonu penceresi 4 saatten 90 dakikaya indirildi. Ekip önce adımı çok kanallı (multi-threaded) hale getirdi; sonuçlar tutarsız çıktı ve yeniden başlatma çalışmaz oldu. Milyonlarca kredi kaydını işleyen bu adım için doğru ölçekleme yaklaşımı nedir?
 ## A
 `commit-interval` değerini 100.000'e çıkarmak; parça sayısı azaldıkça commit maliyeti düşeceği için iş pencereye sığar
-🤖 çok büyük parça belleği şişirir, geri alma maliyetini ve kilit süresini büyütür; ölçekleme sorununu çözmez.
+🤖 Çok büyük parça belleği şişirir, geri alma maliyetini ve kilit süresini büyütür; ölçekleme sorununu çözmez.
 ## B
 Bölümleme (partitioning): veriyi çakışmayan aralıklara bölmek, her bölümün kendi StepExecution'ı ve kendi işlem sınırıyla çalışması
 🤖 Doğru: paylaşılan durum kalmadığı için hem paralellik hem yeniden başlatılabilirlik korunur.
 ## C
 Çok kanallı adımda iş parçacığı sayısını artırmak ve tutarsızlığı gidermek için parça boyutunu küçültmek
-🤖 sorun kanal sayısı veya parça boyutu değil, reader'ın durum tutması ve iş parçacığı güvenli olmamasıdır.
+🤖 Sorun kanal sayısı veya parça boyutu değil, reader'ın durum tutması ve iş parçacığı güvenli olmamasıdır.
 ## D
 Doğrudan uzak parçalamaya (remote chunking) geçmek; dağıtık ölçeklemede her zaman ilk tercih edilmesi gereken desen budur
-🤖 uzak parçalama okumayı tek düğümde bırakır ve ağ maliyeti getirir; yalnız darboğaz işleme/yazma tarafındaysa anlamlıdır.
+🤖 Uzak parçalama okumayı tek düğümde bırakır ve ağ maliyeti getirir; yalnız darboğaz işleme/yazma tarafındaysa anlamlıdır.
 ## Doğru
 B
 ## Açıklama
@@ -256,30 +256,30 @@ Risk yoktur; Spring'in zamanlayıcısı küme farkındadır ve kopyalar arasınd
 🤖 Spring `@Scheduled` küme farkında değildir ve lider seçimi yapmaz.
 ## C
 Tek çözüm kopya sayısını 1'e düşürmektir; çok kopyalı ortamda toplu iş çalıştırmanın başka güvenli yolu yoktur
-🤖 bu erişilebilirliği feda eder ve güncelleme sırasında kopyaların üst üste bindiği anlarda yine iki tetikleme olabilir.
+🤖 Bu kullanılabilirliği (availability) feda eder ve güncelleme sırasında kopyaların üst üste bindiği anlarda yine iki tetikleme olabilir.
 ## D
 `@Scheduled(cron = ...)` yerine `@Scheduled(fixedDelay = ...)` kullanmak; sabit gecikme aynı işin iki kez başlamasını engeller
 🤖 `fixedDelay` yalnız aynı kopya içindeki ardışık çalıştırmaları ayırır; kopyalar arası çoklu tetiklemeyi engellemez.
 ## Doğru
 A
 ## Açıklama
-Spring'in `@Scheduled` mekanizması **süreç içidir ve küme farkında değildir**: üç kopya ile çalışan bir serviste zamanlayıcı **her kopyada ayrı ayrı** ateşlenir, yani iş üç kez başlar. Spring lider seçimi yapmaz (B yanlış) ve `fixedDelay`'e geçmek yalnız aynı kopya içindeki ardışık çalıştırmaları ayırır, kopyalar arası çoklu tetiklemeye dokunmaz (D yanlış). Kopya sayısını 1'e düşürmek (C) çevrimiçi servisin erişilebilirliğini feda eder ve yuvarlanan güncelleme (rolling update) sırasında eski ve yeni pod bir süre birlikte yaşadığı için tek tetikleme garantisi de vermez. Doğru yaklaşım tetiklemeyi **tek bir yere** almaktır: gün sonu işleri için en temizi ayrı bir **Kubernetes CronJob**'dur: iş çevrimiçi servisin dışında, kendi pod'unda, kendi kaynak sınırıyla çalışır ve `concurrencyPolicy: Forbid` önceki çalıştırma sürerken yenisinin başlamasını engeller. Alternatifler: **kümelenmiş Quartz** (zamanlamayı veritabanında tutar, tetiklemeyi yalnız bir düğüme verir, kaçırılan tetikleme politikası sunar) ya da `@Scheduled`'ı dağıtık bir kilitle sarmak. Spring Batch'in `JobRepository` koruması bir güvenlik ağıdır (aynı JobInstance için çalışan bir execution varsa `JobExecutionAlreadyRunningException` verir), ama kopyalar işi **farklı parametrelerle** (ör. zaman damgası) başlatırsa iki ayrı JobInstance doğar ve koruma devreye girmez; bu yüzden işin kendisi de idempotent olmalıdır.
+Spring'in `@Scheduled` mekanizması **süreç içidir ve küme farkında değildir**: üç kopya ile çalışan bir serviste zamanlayıcı **her kopyada ayrı ayrı** tetiklenir, yani iş üç kez başlar. Spring lider seçimi yapmaz (B yanlış) ve `fixedDelay`'e geçmek yalnız aynı kopya içindeki ardışık çalıştırmaları ayırır, kopyalar arası çoklu tetiklemeye dokunmaz (D yanlış). Kopya sayısını 1'e düşürmek (C) çevrimiçi servisin kullanılabilirliğini (availability) feda eder ve kademeli güncelleme (rolling update) sırasında eski ve yeni pod bir süre birlikte yaşadığı için tek tetikleme garantisi de vermez. Doğru yaklaşım tetiklemeyi **tek bir yere** almaktır: gün sonu işleri için en temizi ayrı bir **Kubernetes CronJob**'dur: iş çevrimiçi servisin dışında, kendi pod'unda, kendi kaynak sınırıyla çalışır ve `concurrencyPolicy: Forbid` önceki çalıştırma sürerken yenisinin başlamasını engeller. Alternatifler: **kümelenmiş Quartz** (zamanlamayı veritabanında tutar, tetiklemeyi yalnız bir düğüme verir, kaçırılan tetikleme politikası sunar) ya da `@Scheduled`'ı dağıtık bir kilitle sarmak. Spring Batch'in `JobRepository` koruması bir güvenlik ağıdır (aynı JobInstance için çalışan bir execution varsa `JobExecutionAlreadyRunningException` verir), ama kopyalar işi **farklı parametrelerle** (ör. zaman damgası) başlatırsa iki ayrı JobInstance doğar ve koruma devreye girmez; bu yüzden işin kendisi de idempotent olmalıdır.
 
 # sbatchp-6 | Uzman
 ## Soru
 Tahakkuk işi yarıda düştü, yeniden başlatıldı ve tamamlandı. Sonrasında bazı kredilerde faizin **iki kez** işlendiği görüldü. Kök neden ve doğru çözüm nedir?
 ## A
 Spring Batch yeniden başlatmada son parçayı her zaman yeniden işler; bu kaçınılmaz bir davranıştır, tek çare işi baştan çalıştırmaktır
-🤖 yeniden başlatma son COMMIT edilmiş parçadan devam eder; geri alınmış parçanın veritabanı etkisi zaten kalmamıştır.
+🤖 Yeniden başlatma son COMMIT edilmiş parçadan devam eder; geri alınmış parçanın veritabanı etkisi zaten kalmamıştır.
 ## B
 Adıma `allowStartIfComplete(true)` verilmediği için adım yeniden başlatmada iki kez çalıştı; bu ayarı eklemek sorunu çözer
-🤖 bu ayar tersine, tamamlanmış adımın yeniden çalışmasını sağlar; çift işlemin sebebi o değildir.
+🤖 Bu ayar tersine, tamamlanmış adımın yeniden çalışmasını sağlar; çift işlemin sebebi o değildir.
 ## C
 Yeniden başlatma parça sınırından devam eder ama işin yan etkisi idempotent değilse tekrarlanır; çözüm işlenmişlik damgası/benzersiz anahtarla korumak ve yan etkiyi aynı işlem sınırına almaktır
 🤖 Doğru: Spring Batch'in güvencesi yalnız parça işleminin içindeki değişiklikleri kapsar; dışarı taşan etkiyi sen korumalısın.
 ## D
 Meta veri tabloları uygulama verisiyle aynı veritabanında olduğu için ilerleme kaydı bozulmuştur; meta veriyi ayrı bir veritabanına taşımak gerekir
-🤖 aynı veritabanında olmaları atomikliği sağlar; ayırmak çift işlem riskini artırır, azaltmaz.
+🤖 Aynı veritabanında olmaları atomikliği sağlar; ayırmak çift işlem riskini artırır, azaltmaz.
 ## Doğru
 C
 ## Açıklama

@@ -56,7 +56,7 @@ Beş temel kalıp:
 public enum Yapilandirma { INSTANCE; public String getDeger() { /* ... */ } }
 ```
 
-`enum` üç korumayı tek başına verir. Birincisi, JVM bir sınıfı yalnız bir kez yüklediği için başlatma **iş parçacığı güvenlidir (thread-safe)**; iki iş parçacığı aynı anda girse bile ikinci örnek doğmaz. İkincisi, nesne diske veya ağa yazılıp geri okunsa bile (**serileştirme**) aynı örnek geri gelir; `readResolve` yazmana gerek kalmaz. Üçüncüsü, **yansıma (reflection)** (programın kendi sınıflarını çalışma anında inceleyip `newInstance` ile nesne üretmesi) `enum` üzerinde çalışmaz.
+`enum` üç korumayı tek başına verir. Birincisi, JVM bir sınıfı yalnız bir kez yüklediği için başlatma **iş parçacığı güvenlidir (thread-safe)**; iki iş parçacığı aynı anda girse bile ikinci örnek doğmaz. İkincisi, nesne diske veya ağa yazılıp geri okunsa bile (**serileştirme**) aynı örnek geri gelir; `readResolve` yazmana gerek kalmaz. Üçüncüsü, **yansıma (reflection)**, yani programın kendi sınıflarını çalışma anında inceleyip `newInstance` ile nesne üretmesi, `enum` üzerinde çalışmaz.
 
 Elle yazılan alternatifler eksik kalır. `public static final` bir alan tekliği sağlar; ama nesne serileştirmede kopyalanabilir, yansımayla ikinci kez üretilebilir. `getInstance()` metodunu `synchronized` yapmak doğru sonuç verir; ama her okumada gereksiz kilit maliyeti getirir. **Çift kontrollü kilitleme (double-checked locking)** ise alan `volatile` değilse **bozuktur**: başka bir iş parçacığı yarım kurulmuş nesneyi görebilir.
 
@@ -115,7 +115,7 @@ HttpIstek istek = HttpIstek.builder()
 - **Singleton neden koku (code smell) sayılır?** Global durum, gizli bağımlılık ve test edilemezlik getirir. Modern Spring kodunda elle yazılmış statik singleton bir tasarım sorunudur.
 - **Factory Method ile Abstract Factory en sık karıştırılan çifttir.** Ayırt edici nokta: ilki **tek bir ürünün** somut tipini seçer; ikincisi **birbiriyle uyumlu ürün ailelerini** üretir ve karışık aile kullanılmasını engeller.
 - **Prototype ne zaman seçilir?** Kurulumu pahalı bir nesneden çok sayıda benzer kopya gerektiğinde. Java'da `Cloneable`/`clone()` kullanılabilir ama sığ/derin kopya ayrımı tehlikelidir; çoğu ekip **kopya kurucusu (copy constructor)** tercih eder.
-- **Kalıp bedava değildir.** Her kalıp bir **dolaylılık (indirection)** ve okuyana bilişsel yük ekler. Ancak somut bir esneklik ihtiyacını karşıladığında değere döner. Ortalıkta tek somut tip varken her sınıfa fabrika + arayüz sarmak **aşırı mühendisliktir (over-engineering)**. Bunun asıl maliyeti çalışma hızı değil, kodu **anlama ve değiştirme** maliyetidir. Kural **YAGNI** (You Aren't Gonna Need It: "buna ihtiyacın olmayacak"): kalıbı ihtiyaç gerçekten doğduğunda ekle.
+- **Kalıp bedava değildir.** Her kalıp bir **dolaylılık (indirection)** ve okuyana bilişsel yük ekler. Bu yükün karşılığını ancak somut bir esneklik ihtiyacını karşıladığında verir. Ortalıkta tek somut tip varken her sınıfa fabrika + arayüz sarmak **aşırı mühendisliktir (over-engineering)**. Bunun asıl maliyeti çalışma hızı değil, kodu **anlama ve değiştirme** maliyetidir. Kural **YAGNI** (You Aren't Gonna Need It: "buna ihtiyacın olmayacak"): kalıbı ihtiyaç gerçekten doğduğunda ekle.
 
 ### Tek cümlede
 
@@ -148,7 +148,7 @@ public enum Yapilandirma {
 }
 ```
 
-`enum`, JVM'in **sınıf yükleme tekliği** sayesinde thread-safe başlatmayı, `readResolve` gerektirmeden **serileştirme güvenliğini** ve `newInstance` ile ikinci örnek üretilmesini engelleyen **reflection korumasını** kutudan çıktığı gibi verir. Alan tabanlı singleton (B) tekliği sağlar ama iki saldırı vektörüne de açıktır ve kapatmak için ek kod ister. `synchronized getInstance()` (C) doğru çalışır fakat her okumada kilit alır ve yine serileştirme/reflection korumasız kalır. Soru "en sağlam ve en az kodla" dediği için elenir. `volatile` olmayan çift kontrollü kilitleme (D) ise klasik bir hatadır: yeniden sıralama (reordering) nedeniyle başka bir iş parçacığı **henüz kurucusu bitmemiş** nesneyi görebilir. Not: modern uygulamalarda singleton ihtiyacı çoğunlukla **DI konteynerinin `singleton` scope**'u ile karşılanır.
+`enum`, JVM'in **sınıf yükleme tekliği** sayesinde thread-safe başlatmayı, `readResolve` gerektirmeden **serileştirme güvenliğini** ve `newInstance` ile ikinci örnek üretilmesini engelleyen **reflection korumasını** ek kod yazmadan verir. Alan tabanlı singleton (B) tekliği sağlar ama iki saldırı vektörüne de açıktır ve kapatmak için ek kod ister. `synchronized getInstance()` (C) doğru çalışır fakat her okumada kilit alır ve yine serileştirme/reflection korumasız kalır. Soru "en sağlam ve en az kodla" dediği için C de elenir. `volatile` olmayan çift kontrollü kilitleme (D) ise klasik bir hatadır: yeniden sıralama (reordering) nedeniyle başka bir iş parçacığı **henüz kurucusu bitmemiş** nesneyi görebilir. Not: modern uygulamalarda singleton ihtiyacı çoğunlukla **DI konteynerinin `singleton` scope**'u ile karşılanır.
 
 # crea-2 | Temel
 ## Soru
@@ -202,7 +202,7 @@ HttpIstek istek = HttpIstek.builder()
 
 # crea-4 | Orta
 ## Soru
-Kurulumu pahalı (ör. büyük bir şablon nesnesi ağır bir ilk yüklemeyle hazırlanan) nesnelerden çok sayıda benzer örnek üretmek gerektiğinde hangi kalıp doğaldır?
+Kurulumu pahalı nesnelerden (ör. ağır bir ilk yüklemeyle hazırlanan büyük bir şablon nesnesi) çok sayıda benzer örnek üretmek gerektiğinde hangi kalıp doğaldır?
 ## A
 Factory Method; fabrika her istekte doğru somut tipi seçip nesneyi sıfırdan kurar
 🤖 Sıfırdan kurulum pahalı hazırlığı her seferinde tekrarlar; kaçınmak istediğimiz maliyet buydu.
@@ -231,14 +231,14 @@ Konteyner her enjeksiyonda yeni bean ürettiğinden teklik zaten hiç sağlanama
 🤖 `singleton` scope'ta konteyner tek örneği tutar ve aynı örneği dağıtır.
 ## C
 Konteyner tekliği kendisi sağlar; örnek enjekte edildiği için testte değiştirilebilir
-🤖 Doğru: teklik korunur ama statik global durumun test ve kuplaj zararları gelmez.
+🤖 Doğru: teklik korunur ama statik global durumun test ve bağlaşım zararları gelmez.
 ## D
 Statik singleton daha hızlı çalıştığı için Spring onu arka planda zaten kullanmaktadır
 🤖 Hız gerekçesi yanlış; asıl fark test edilebilirlik ve yaşam döngüsünün yönetilmesidir.
 ## Doğru
 C
 ## Açıklama
-Bir DI konteyneri özünde bir **nesne fabrikasıdır** ve bean yaşam döngüsünü yönetir. Spring'de varsayılan `singleton` scope, konteynerin **uygulama başına tek örnek** tuttuğu anlamına gelir. Yani tekliği konteyner sağlar (B'nin iddiasının tersi). Klasik statik singleton'a göre kritik fark **test edilebilirliktir**: statik `getInstance()` bir **gizli, global bağımlılıktır**; onu kullanan sınıfı izole test etmek zordur ve testler arası durum sızıntısı yaratır. DI ile aynı tek örnek **constructor'dan enjekte** edilir; testte yerine bir sahte (mock/fake) geçirebilirsin. Yani teklik korunur ama global statik durumun zararları (gizli bağımlılık, test kirliliği, sıkı kuplaj) ortadan kalkar. Spring singleton'ı yasaklamaz (A) ve tercih gerekçesi hız değildir (D). Asıl kazanç, yaşam döngüsünün yönetilmesi ve bağımlılığın görünür hâle gelmesidir. Bu yüzden modern Spring kodunda elle yazılmış statik singleton bir **koku** sayılır.
+Bir DI konteyneri özünde bir **nesne fabrikasıdır** ve bean yaşam döngüsünü yönetir. Spring'de varsayılan `singleton` scope, konteynerin **uygulama başına tek örnek** tuttuğu anlamına gelir. Yani tekliği konteyner sağlar (B'nin iddiasının tersi). Klasik statik singleton'a göre kritik fark **test edilebilirliktir**: statik `getInstance()` bir **gizli, global bağımlılıktır**; onu kullanan sınıfı izole test etmek zordur ve testler arası durum sızıntısı yaratır. DI ile aynı tek örnek **constructor'dan enjekte** edilir; testte yerine bir sahte (mock/fake) geçirebilirsin. Yani teklik korunur ama global statik durumun zararları (gizli bağımlılık, test kirliliği, sıkı bağlaşım) ortadan kalkar. Spring singleton'ı yasaklamaz (A) ve tercih gerekçesi hız değildir (D). Asıl kazanç, yaşam döngüsünün yönetilmesi ve bağımlılığın görünür hâle gelmesidir. Bu yüzden modern Spring kodunda elle yazılmış statik singleton bir **koku** sayılır.
 
 # crea-6 | İleri
 ## Soru
@@ -258,4 +258,4 @@ Sorun performans; her fabrika çağrısı fazladan nesne yaratıp sistemi belirg
 ## Doğru
 A
 ## Açıklama
-Tasarım kalıpları **bedava değildir**: her kalıp bir **dolaylılık (indirection)** ve bilişsel yük ekler; bu maliyet ancak somut bir esneklik ihtiyacını (birden çok somut tip, değişen yaratım kuralı, test için yer değiştirme) karşıladığında değere dönüşür. **Tek somut tip** varken her sınıfa fabrika + arayüz sarmak, hiçbir esneklik kazandırmadan yalnızca gezinilecek katman sayısını artırır. Bu, **over-engineering / gereksiz soyutlama** kokusudur. "Ne kadar çok kalıp o kadar iyi" (B) ve "daha fazla soyutlama ekle" (C) yanlış içgüdülerdir; ikincisi mevcut hastalığı ilaç sanır. Performans savunması (D) ise yanlış ekseni tartışır: birkaç ek nesne yaratımı modern JVM'de ölçülebilir bir yük değildir, asıl fatura **anlama ve değiştirme** maliyetidir: yeni gelen geliştirici, tek bir alanı görmek için beş dosya açar. Kural **YAGNI** (You Aren't Gonna Need It): kalıbı ihtiyaç gerçekten ortaya çıktığında ekle; erken soyutlama, yanlış soyutlamaya dönüşme riski taşır ve yanlış soyutlamayı sökmek, hiç soyutlamamaktan pahalıdır.
+Tasarım kalıpları **bedava değildir**: her kalıp bir **dolaylılık (indirection)** ve bilişsel yük ekler; bu maliyet ancak somut bir esneklik ihtiyacını (birden çok somut tip, değişen yaratım kuralı, test için yer değiştirme) karşıladığında kendini öder. **Tek somut tip** varken her sınıfa fabrika + arayüz sarmak, hiçbir esneklik kazandırmadan yalnızca gezinilecek katman sayısını artırır. Bu, **over-engineering / gereksiz soyutlama** kokusudur. "Ne kadar çok kalıp o kadar iyi" (B) ve "daha fazla soyutlama ekle" (C) yanlış içgüdülerdir; ikincisi mevcut hastalığı ilaç sanır. Performans savunması (D) ise yanlış ekseni tartışır: birkaç ek nesne yaratımı modern JVM'de ölçülebilir bir yük değildir. Asıl fatura **anlama ve değiştirme** maliyetidir: yeni gelen geliştirici, tek bir alanı görmek için beş dosya açar. Kural **YAGNI** (You Aren't Gonna Need It): kalıbı ihtiyaç gerçekten ortaya çıktığında ekle; erken soyutlama, yanlış soyutlamaya dönüşme riski taşır ve yanlış soyutlamayı sökmek, hiç soyutlamamaktan pahalıdır.

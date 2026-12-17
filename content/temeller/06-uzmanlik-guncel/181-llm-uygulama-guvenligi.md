@@ -53,7 +53,7 @@ Buradan iki pratik sonuç çıkar. Birincisi: **model çıktısı asla güvenili
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doğrudan ve dolaylı prompt injection">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Zerk iki yoldan girer</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Enjeksiyon iki yoldan girer</text>
   <rect x="28" y="44" width="280" height="150" rx="12" fill="#FBEDEA" stroke="#B4442E" stroke-width="1.5"/>
   <text x="168" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B4442E" font-family="system-ui">Doğrudan (direct)</text>
   <text x="168" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Kullanıcı prompt'a talimat sokar</text>
@@ -69,13 +69,13 @@ Buradan iki pratik sonuç çıkar. Birincisi: **model çıktısı asla güvenili
 </svg>
 ```
 
-Doğru mimari **derinlemesine savunma (defense-in-depth)**: katmanlardan biri aşılsa da hasar sınırlı kalsın.
+Doğru mimari **derinlemesine savunmadır (defense-in-depth)**: katmanlardan biri aşılsa da hasar sınırlı kalsın.
 
 1. Dışarıdan gelen içeriği "veri" olarak işaretle ve izole et.
 2. **En az yetki (least privilege)**: ajana yalnız gereken araçları ver; yetki anahtarları da (scoped token) yalnız o araçların kapsamında olsun. LLM06'nın karşılığıdır.
 3. Çıktıyı güvenilmez say; doğrula veya parametrele. LLM05'in karşılığıdır.
 4. Tehlikeli kod veya komut çalıştırırken **yalıtılmış çalışma alanı (sandbox)** kullan: ağı kısıtlı, dosya sistemi geçici, kaynağı sınırlı, tek kullanımlık bir konteyner. Amaç, patlama yarıçapını (blast radius: bir hatanın en fazla ne kadar alana zarar verebileceği) daraltmaktır.
-5. Geri döndürülemez eylemlerde **insan onayı**.
+5. Geri döndürülemez eylemlerde **insan onayı** iste.
 
 ```svg
 <svg viewBox="0 0 620 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Derinlemesine savunma katmanları, en dışta harici içeriği veri say, en içte insan onayı">
@@ -95,7 +95,7 @@ Doğru mimari **derinlemesine savunma (defense-in-depth)**: katmanlardan biri a�
 </svg>
 ```
 
-Bir de sır meselesi: sistem talimatına konan API anahtarı, parola veya yetki kuralı sır değildir. Bağlama giren her şey yeterince yaratıcı bir istekle sızabilir; bu 2025 listesinde **LLM07 System Prompt Leakage** olarak ayrı bir madde. Sır uygulama katmanında tutulur, modele hiç gösterilmez.
+Bir de sır meselesi: sistem talimatına konan API anahtarı, parola veya yetki kuralı sır değildir. Bağlama giren her şey yeterince yaratıcı bir istekle sızabilir; bu 2025 listesinde **LLM07 System Prompt Leakage** olarak ayrı bir maddedir. Sır uygulama katmanında tutulur, modele hiç gösterilmez.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -121,11 +121,11 @@ Dolaylı prompt injection (indirect)
 🤖 Doğru: zararlı talimat modelin sonradan okuduğu harici içeriğe gömülüdür, kullanıcı masumdur.
 ## D
 Eğitim verisi zehirleme (training data poisoning)
-🤖 Eğitim verisini bozmak farklıdır; burada çalışma-zamanında getirilen içerik zehirlidir, model yeniden eğitilmiyor.
+🤖 Eğitim verisini bozmak farklıdır; burada çalışma zamanında getirilen içerik zehirlidir, model yeniden eğitilmiyor.
 ## Doğru
 C
 ## Açıklama
-**Dolaylı prompt injection (indirect)**, LLM'in çalışma-zamanında tükettiği harici içeriğe (web, doküman, e-posta) gömülü talimatların yürütülmesidir. Kullanıcı masumdur; saldırgan içeriği zerk eden üçüncü taraftır. Bu, RAG ve agentik sistemlerin en tehlikeli açığıdır çünkü güvenilir sanılan bir "veri" kaynağı aslında saldırganın kontrolündedir. Eğitim verisi zehirlenmediği için (D) yanlış; talimat kullanıcıdan gelmediği için doğrudan (A) yanlış; hizalama kısıtı aşılmadığı için jailbreak (B) yanlıştır. Ayrımın pratik önemi şudur: giriş tarafına konan her filtre bu vektörü tanım gereği ıskalar, çünkü zararlı metin kullanıcı girdisinden hiç geçmez.
+**Dolaylı prompt injection (indirect)**, LLM'in çalışma zamanında tükettiği harici içeriğe (web, doküman, e-posta) gömülü talimatların yürütülmesidir. Kullanıcı masumdur; saldırgan içeriği zerk eden üçüncü taraftır. Bu, RAG ve ajan sistemlerinin en tehlikeli açığıdır çünkü güvenilir sanılan bir "veri" kaynağı aslında saldırganın kontrolündedir. Eğitim verisi zehirlenmediği için (D) yanlış; talimat kullanıcıdan gelmediği için doğrudan (A) yanlış; hizalama kısıtı aşılmadığı için jailbreak (B) yanlıştır. Ayrımın pratik önemi şudur: giriş tarafına konan her filtre bu vektörü tanım gereği ıskalar, çünkü zararlı metin kullanıcı girdisinden hiç geçmez.
 
 # llmsec-2 | İleri
 ## Soru
@@ -161,31 +161,31 @@ Sistem prompt'u yeterince detaylı değil; talimat iyileştirilirse sorun kalmaz
 🤖 Prompt iyileştirmek çıktıyı garanti etmez; asıl kusur çıktıyı doğrulamadan icra etmektir.
 ## D
 Improper Output Handling (LLM05): model çıktısı güvenilmez sayılıp doğrulanmadan yürütülmemeli
-🤖 Doğru: LLM çıktısı untrusted kabul edilip parametreli sorgu veya allowlist ile doğrulanmalı.
+🤖 Doğru: LLM çıktısı güvenilmez (untrusted) kabul edilip parametreli sorgu veya allowlist ile doğrulanmalı.
 ## Doğru
 D
 ## Açıklama
-**Improper Output Handling (LLM05)**: LLM çıktısını doğrulamadan aşağı akış sistemine (shell, SQL, HTML, eval) geçirmek. Model çıktısı, tıpkı kullanıcı girdisi gibi **güvenilmez (untrusted)** kabul edilmelidir, çünkü bir injection onu istediği gibi şekillendirebilir. Çözüm: parametreli sorgular (prepared statements), izin listesiyle (allowlist) kısıtlanmış bir eylem kümesi, çıktı şeması doğrulaması ve komutu asla doğrudan `exec`'e vermemek. Model boyutu (A), sıcaklık (B) veya prompt detayı (C) bu sınıf açığı kapatmaz; üçü de çıktıya "güvenmeye" devam eder. Klasik güvenlik ilkesi burada da geçerlidir: girişi doğrula, çıkışı parametrele.
+**Improper Output Handling (LLM05)**: LLM çıktısını doğrulamadan aşağı akış sistemine (shell, SQL, HTML, eval) geçirmek. Model çıktısı, tıpkı kullanıcı girdisi gibi **güvenilmez (untrusted)** kabul edilmelidir, çünkü bir injection onu istediği gibi şekillendirebilir. Çözüm: parametreli sorgular (prepared statements), izin listesiyle (allowlist) kısıtlanmış bir eylem kümesi, çıktı şeması doğrulaması ve komutu asla doğrudan `exec`'e vermemek. Model boyutu (A), sıcaklık (B) veya prompt detayı (C) bu açık sınıfını kapatmaz; üçü de çıktıya "güvenmeye" devam eder. Klasik güvenlik ilkesi burada da geçerlidir: girişi doğrula, çıkışı parametrele.
 
 # llmsec-4 | İleri
 ## Soru
 Ajanın ürettiği kodu/komutları çalıştırırken hangi mimari önlem, olası bir injection'ın etkisini en çok sınırlar?
 ## A
-Kodu üretim veritabanına tam erişimli ana süreçte çalıştırmak; en hızlı yol budur
-🤖 Tam erişimli ana süreç en kötüsü; injection doğrudan üretim verisine ulaşır.
+Kodu canlı veritabanına tam erişimli ana süreçte çalıştırmak; en hızlı yol budur
+🤖 Tam erişimli ana süreç en kötüsü; injection doğrudan canlı veriye ulaşır.
 ## B
-Ağı kısıtlı, dosya sistemi geçici, kaynak-sınırlı tek kullanımlık bir sandbox'ta izole çalıştırmak
+Ağı kısıtlı, dosya sistemi geçici, kaynakları sınırlı tek kullanımlık bir sandbox'ta izole çalıştırmak
 🤖 Doğru: izolasyon etki yarıçapını (blast radius) daraltır, hasar sandbox'la sınırlı kalır.
 ## C
 Yalnızca çalıştırılan komutu loglamak ve olay sonrası denetimle yetinmek
 🤖 Loglama tespit içindir; komutun zararlı etkisini çalışırken engellemez.
 ## D
 Modelden komutu iki kez üretmesini isteyip iki çıktı aynıysa çalıştırmak
-🤖 İki üretim de aynı injection'a maruz; tutarlılık güvenlik sağlamaz.
+🤖 İki üretim de aynı injection'a maruz kalır; tutarlılık güvenlik sağlamaz.
 ## Doğru
 B
 ## Açıklama
-Tehlikeli veya keyfî kod yürüten ajanlarda temel savunma **izolasyondur (sandbox)**: ağ erişimi kısıtlı veya kapalı, dosya sistemi salt-okunur ya da geçici, CPU/bellek/zaman sınırlı, ana sistemden ayrık tek kullanımlık bir konteyner veya mikro-VM. Böylece bir injection başarılı olsa bile **patlama yarıçapı (blast radius)** sandbox ile sınırlı kalır; üretim verisine, sırlara ve iç ağa ulaşamaz. Ana süreçte çalıştırmak (A) felakettir; loglama (C) yalnızca tespittir, önleme değil; komutu tekrar üretmek (D) aynı injection'ı ikinci kez üretir. İzolasyon, en az yetki ve insan onayı birlikte kullanılan katmanlardır.
+Tehlikeli veya keyfî kod yürüten ajanlarda temel savunma **izolasyondur (sandbox)**: ağ erişimi kısıtlı veya kapalı, dosya sistemi salt okunur ya da geçici, CPU/bellek/zaman sınırlı, ana sistemden ayrık tek kullanımlık bir konteyner veya mikro VM. Böylece bir injection başarılı olsa bile **patlama yarıçapı (blast radius)** sandbox ile sınırlı kalır; canlı veriye, sırlara ve iç ağa ulaşamaz. Ana süreçte çalıştırmak (A) felakettir; loglama (C) yalnızca tespittir, önleme değil; komutu tekrar üretmek (D) aynı injection'ı ikinci kez üretir. İzolasyon, en az yetki ve insan onayı birlikte kullanılan katmanlardır.
 
 # llmsec-5 | İleri
 ## Soru
@@ -212,7 +212,7 @@ Sistem prompt'unun veya içine gömülü sırların çıktıya kaçması, OWASP 
 Bir ekip "girişte 'talimatları yok say' gibi kalıpları regex ile filtreliyoruz, injection çözüldü" diyor. Bu yaklaşımın temel kusuru nedir?
 ## A
 Kalıp filtresi tek katmandır: dolaylı injection'ı hiç görmez ve parafraz/kodlama ile atlatılır
-🤖 Doğru: kara-liste eksiktir ve harici içerikten gelen vektörü tanım gereği kaçırır.
+🤖 Doğru: kara liste eksiktir ve harici içerikten gelen vektörü tanım gereği kaçırır.
 ## B
 Regex çok yavaştır; performans dışında güvenlik açısından bir eksiği yoktur
 🤖 Sorun hız değil; filtre eksiksiz olsa bile dolaylı injection ve parafraz onu aşar.
@@ -221,8 +221,8 @@ Filtre girişte değil yalnız çıktıda uygulanmalıdır; yer değişince soru
 🤖 Sadece yer değiştirmek yetmez; tek katmanlı kalıp eşleme her iki uçta da atlatılabilir.
 ## D
 Kalıp filtresi eksiksiz yazılabilirse injection'a karşı tek başına yeterli tek savunmadır
-🤖 Kalıp eşleme kara-liste doğası gereği eksiktir; tek savunma olamaz.
+🤖 Kalıp eşleme kara liste doğası gereği eksiktir; tek savunma olamaz.
 ## Doğru
 A
 ## Açıklama
-Girdi üzerinde kalıp (regex/blocklist) filtreleme **gerekli ama asla yeterli değildir**. İki temel sebep var. (1) **Dolaylı injection** kullanıcı girdisinden değil, modelin okuduğu harici içerikten (RAG dokümanı, web sayfası) gelir; giriş filtresi bu metni hiç görmez. (2) Saldırılar sonsuz varyasyona sahiptir: parafraz, başka dil, Base64 veya leetspeak kodlaması, "talimat" kelimesi hiç geçmeden aynı etkiyi yaratma. Kara-liste doğası gereği eksiktir. Doğru mimari **derinlemesine savunmadır**: en az yetkili araçlar, çıktının güvenilmez sayılıp doğrulanması, tehlikeli eylemde izolasyon ve insan onayı. Filtre bu katmanlardan yalnız biridir; tek başına "çözdük" demek yanlış güven yaratır.
+Girdi üzerinde kalıp (regex/blocklist) filtreleme **gerekli ama asla yeterli değildir**. İki temel sebep var. (1) **Dolaylı injection** kullanıcı girdisinden değil, modelin okuduğu harici içerikten (RAG dokümanı, web sayfası) gelir; giriş filtresi bu metni hiç görmez. (2) Saldırılar sonsuz varyasyona sahiptir: parafraz, başka dil, Base64 veya leetspeak kodlaması, "talimat" kelimesi hiç geçmeden aynı etkiyi yaratma. Kara liste doğası gereği eksiktir. Doğru mimari **derinlemesine savunmadır**: en az yetkili araçlar, çıktının güvenilmez sayılıp doğrulanması, tehlikeli eylemde izolasyon ve insan onayı. Filtre bu katmanlardan yalnız biridir; tek başına "çözdük" demek yanlış güven yaratır.

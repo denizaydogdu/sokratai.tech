@@ -10,13 +10,13 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir şehir düşün: evler, dükkânlar, arabalar. Her biri kendi içinde bir "şey"dir; kendi bilgisi (arabanın yakıtı) ve kendi yapabildikleri (gider, durur) vardır. Nesne yönelimli programlama (object-oriented programming, OOP) da programı böyle "şey"lere böler. Çözdüğü problem şudur: program büyüdükçe her şeyin birbirine karıştığı tek bir dev talimat listesi bakılamaz hale gelir. OOP kodu, kendi verisini kendi koruyan ve kendi işini kendi yapan parçalara ayırır; böylece bir parçayı değiştirmek diğerlerini bozmaz. Aşağıdaki dört ilke bu ayırmanın kurallarıdır.
+Bir şehir düşün: evler, dükkânlar, arabalar. Her biri kendi içinde bir "şey"dir; kendi bilgisi (arabanın yakıtı) ve kendi yapabildikleri (gider, durur) vardır. Nesne yönelimli programlama (object-oriented programming, OOP) da programı böyle "şey"lere böler. Çözdüğü problem şudur: program büyüdükçe her şeyin birbirine karıştığı tek bir dev talimat listesinin bakımı yapılamaz hâle gelir. OOP kodu, kendi verisini kendi koruyan ve kendi işini kendi yapan parçalara ayırır; böylece bir parçayı değiştirmek diğerlerini bozmaz. Aşağıdaki dört ilke bu ayırmanın kurallarıdır.
 
 ### Temel kavramlar
 
 Önce üç kelime, çünkü geri kalanı bunların üstüne kurulur. **Sınıf (class)** bir şeyin kalıbı/tarifidir ("Araba" tarifi). **Nesne (object)** o kalıptan üretilmiş somut örnektir (senin garajındaki araba). Nesnenin verisine **alan (field)**, yapabildiği işe **metot (method)** denir.
 
-**Kapsülleme (encapsulation)**: Veriyi (alanları) ve o veriyi işleyen davranışı (metotları) tek bir sınıfta toplamak; iç durumu `private` yapıp dışarıya yalnız kontrollü bir arayüz (getter/setter veya iş metotları) sunmak. `private` "yalnız bu sınıfın içinden erişilebilir" demektir. Amaç sınıfın kendi **değişmezini (invariant)**, yani her zaman doğru kalması gereken kuralını korumaktır: bir banka hesabının bakiyesi asla negatif olamaz.
+**Kapsülleme (encapsulation)**: Veriyi (alanları) ve o veriyi işleyen davranışı (metotları) tek bir sınıfta toplamak; iç durumu `private` yapıp dışarıya yalnız kontrollü bir arayüz (getter/setter veya iş metotları) sunmak. `private` "yalnız bu sınıfın içinden erişilebilir" demektir. Amaç sınıfın kendi **değişmezini (invariant)**, yani her zaman doğru kalması gereken kuralını korumaktır. Örneğin bir banka hesabının bakiyesi asla negatif olamaz.
 
 ```java
 class BankaHesabi {
@@ -47,7 +47,7 @@ Dışarıdan kimse `hesap.bakiye = -100;` yazamaz; alan `private` olduğu için 
   <text x="471" y="92" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">"ne" görünür, "nasıl" gizli</text>
   <rect x="24" y="124" width="290" height="70" rx="10" fill="#FBF0E6" stroke="#B4690E" stroke-width="1.5"/>
   <text x="169" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#B4690E" font-family="system-ui">Kalıtım (inheritance)</text>
-  <text x="169" y="172" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">"is-a": Kopek bir Hayvandir</text>
+  <text x="169" y="172" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">"is-a": Kopek bir Hayvandır</text>
   <rect x="326" y="124" width="290" height="70" rx="10" fill="#F3ECF7" stroke="#7A3E9D" stroke-width="1.5"/>
   <text x="471" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#7A3E9D" font-family="system-ui">Polimorfizm (polymorphism)</text>
   <text x="471" y="172" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">aynı çağrı, tipe göre farklı davranış</text>
@@ -86,8 +86,8 @@ for (Hayvan h : hayvanlar) System.out.print(h.ses() + " ");   // miyav hav ...
 ```
 
 1. `Kedi` bir `Hayvan` olduğu için (is-a) `Hayvan[]` dizisine konabilir; bu geçerli bir polimorfik atamadır, derleme hatası değildir.
-2. Döngüdeki `h`'nin **bildirilen (derleme-zamanı) tipi** `Hayvan`'dır; bu yalnız hangi metotların çağrılabileceğini belirler.
-3. Çalışırken JVM nesnenin **gerçek (çalışma-zamanı) tipine** bakar ve o tipin metodunu çalıştırır. Buna **dinamik dağıtım (dynamic dispatch)** denir.
+2. Döngüdeki `h`'nin **bildirilen (derleme zamanı) tipi** `Hayvan`'dır; bu yalnız hangi metotların çağrılabileceğini belirler.
+3. Çalışırken JVM nesnenin **gerçek (çalışma zamanı) tipine** bakar ve o tipin metodunu çalıştırır. Buna **dinamik dağıtım (dynamic dispatch)** denir.
 4. Çıktı `miyav hav ...` olur; üçüncü eleman düz bir `Hayvan` olduğundan kendi `ses()`'i çalışır.
 
 Değeri şudur: yarın bir `Kus` sınıfı eklersen döngü hiç değişmeden çalışır.
@@ -124,8 +124,8 @@ Doğru soruyu sormak tasarımı belirler: "X bir Y midir?" evetse kalıtım; "X'
 ### Sık karıştırılanlar ve tuzaklar
 
 - **"Composition over inheritance" (kalıtım yerine bileşim) neden?** Gerekçe performans **değildir**; delegasyon çağrı sayısını azaltmaz. Kalıtım alt sınıfı üst sınıfın uygulamasına sıkıca bağlar (**kırılgan taban sınıf / fragile base class**: üst sınıf değişince alt sınıflar sessizce bozulabilir) ve ilişkiyi derleme zamanında sabitler. Bileşim gevşek bağlıdır; sarmalanan nesne çalışma zamanında değiştirilebilir (örn. bir strateji nesnesini takas etmek). İlke kalıtımı **yasaklamaz**. Gerçek "is-a" için kalıtım hâlâ doğrudur; yalnız varsayılan tercihi bileşimden yana koyar. Bileşim kapsüllemeyi de **güçlendirir**: sarmalanan nesne `private` alanda durur, yalnız gereken iş dışarı açılır. Java kütüphanesi bunu bolca kullanır: `Collections.unmodifiableList` sarmalar, türetmez.
-- **Sırf kod paylaşmak için kalıtım.** İlgisiz iki sınıfı ortak metotları paylaşsınlar diye `extends` ile bağlamak kod sorunsuz **derlenir**, çünkü derleyici "is-a" anlamlılığını denetlemez; sorun tasarımsaldır. Sahte "is-a" ilişkisi **Liskov Yerine Koyma İlkesini (Liskov Substitution Principle, LSP)** ihlal eder. Bu ilke şudur: alt tip, üst tipin beklendiği her yerde sorunsuz kullanılabilmelidir. İlke bozulunca polimorfik kullanımda sözleşme (contract) tutmaz ve kod beklenmedik biçimde bozulur. Devralınan alanlar **bellek sızıntısı yaratmaz** (nesne erişilemez olunca çöp toplayıcı/GC toplar); sorun sızıntı değil, kırılgan ve yanlış hiyerarşidir. Doğru çözüm bileşim (ortak davranışı ayrı sınıfa alıp delege etmek) ya da bir yardımcı (utility) sınıftır.
-- **Statik çözülme yanılgısı.** "Çağrı bildirilen tipe göre çözülür" yalnız `static` metotlar ve **alanlar** için doğrudur; örnek (instance) metotları çalışma-zamanı tipine göre çözülür.
+- **Sırf kod paylaşmak için kalıtım.** İlgisiz iki sınıfı ortak metotları paylaşsınlar diye `extends` ile bağladığında kod sorunsuz **derlenir**, çünkü derleyici "is-a" anlamlılığını denetlemez; sorun tasarımsaldır. Sahte "is-a" ilişkisi **Liskov Yerine Koyma İlkesini (Liskov Substitution Principle, LSP)** ihlal eder. Bu ilke şudur: alt tip, üst tipin beklendiği her yerde sorunsuz kullanılabilmelidir. İlke bozulunca polimorfik kullanımda sözleşme (contract) tutmaz ve kod beklenmedik biçimde bozulur. Devralınan alanlar **bellek sızıntısı yaratmaz** (nesne erişilemez olunca çöp toplayıcı/GC toplar); sorun sızıntı değil, kırılgan ve yanlış hiyerarşidir. Doğru çözüm bileşim (ortak davranışı ayrı sınıfa alıp delege etmek) ya da bir yardımcı (utility) sınıftır.
+- **Statik çözülme yanılgısı.** "Çağrı bildirilen tipe göre çözülür" yalnız `static` metotlar ve **alanlar** için doğrudur; örnek (instance) metotları çalışma zamanı tipine göre çözülür.
 - **Soyutlamayla karıştırılan yanlış tanımlar**: nesnenin kopyasını bellekte çoğaltmak (bu klonlamadır), tüm alanları `public` yapmak (bu kapsüllemenin tam tersidir), alan/metot devralmak (bu kalıtımdır).
 - **Kapsülleme mi soyutlama mı?** `private` alan ve kontrollü metot kapsüllemedir; "arayüz sunup uygulamayı gizlemek" soyutlamadır.
 
@@ -161,7 +161,7 @@ A
 🤖 Ters: araba bir motor DEĞİLDİR (motora sahiptir); köpek bir hayvana sahip değil, bir hayvandır.
 ## B
 İkisi de kalıtımla ("is-a") modellenir
-🤖 has-a ilişkisi kalıtımla değil, üye alan (field) olarak, yani composition ile modellenir.
+🤖 Has-a ilişkisi kalıtımla değil, üye alan (field) olarak, yani composition ile modellenir.
 ## C
 İkisi de üye alanla ("has-a") modellenir
 🤖 "Köpek bir hayvandır" gerçek bir tür ilişkisidir; bunu alan olarak değil kalıtımla modelleriz.
@@ -171,7 +171,7 @@ A
 ## Doğru
 D
 ## Açıklama
-**"is-a"** bir tür/alt-tür ilişkisidir ve **kalıtımla (inheritance)** modellenir: `Kopek extends Hayvan` çünkü köpek *bir* hayvandır; her yerde bir `Hayvan` beklenirken `Kopek` verilebilir. **"has-a"** bir sahiplik/parça ilişkisidir ve **composition** (üye alan) ile modellenir: `Araba` bir `Motor`'a *sahiptir*, ama araba bir motor DEĞİLDİR. Doğru soruyu sormak tasarımı belirler: "X bir Y midir?" evetse kalıtım, "X'in bir Y'si var mı?" evetse composition. Yanlış seçim (arabayı motordan türetmek) mantıksız ve kırılgan hiyerarşiler üretir.
+**"is-a"** bir tür/alt tür ilişkisidir ve **kalıtımla (inheritance)** modellenir: `Kopek extends Hayvan` çünkü köpek *bir* hayvandır; her yerde bir `Hayvan` beklenirken `Kopek` verilebilir. **"has-a"** bir sahiplik/parça ilişkisidir ve **composition** (üye alan) ile modellenir: `Araba` bir `Motor`'a *sahiptir*, ama araba bir motor DEĞİLDİR. Doğru soruyu sormak tasarımı belirler: "X bir Y midir?" evetse kalıtım, "X'in bir Y'si var mı?" evetse composition. Yanlış seçim (arabayı motordan türetmek) mantıksız ve kırılgan hiyerarşiler üretir.
 
 # oop-3 | Temel
 ## Soru
@@ -207,7 +207,7 @@ for (Hayvan h : hayvanlar) System.out.print(h.ses() + " ");
 ```
 ## A
 `... ... ...`
-🤖 Bu, çağrının derleme-zamanı tipine (Hayvan) göre çözüldüğünü varsayar; Java'da metotlar çalışma-zamanı tipine göre çözülür.
+🤖 Bu, çağrının derleme zamanı tipine (Hayvan) göre çözüldüğünü varsayar; Java'da metotlar çalışma zamanı tipine göre çözülür.
 ## B
 Derleme hatası; `Hayvan[]` içine `Kedi` konamaz
 🤖 Kedi bir Hayvan olduğundan (is-a) diziye konabilir; bu geçerli polimorfik atamadır.
@@ -220,7 +220,7 @@ Derleme hatası; `Hayvan[]` içine `Kedi` konamaz
 ## Doğru
 C
 ## Açıklama
-Bu **çalışma-zamanı polimorfizmidir (dynamic dispatch)**. `hayvanlar` dizisinin bildirilen tipi `Hayvan` olsa da, `h.ses()` çağrısı her elemanın **gerçek (runtime) tipine** göre çözülür: `Kedi` → "miyav", `Kopek` → "hav", düz `Hayvan` → "...". Çıktı: `miyav hav ...`. Bu, polimorfizmin gücüdür: aynı çağrı kodu (`h.ses()`), farklı nesne tipleriyle farklı davranır ve yeni bir alt sınıf eklendiğinde döngü değişmeden çalışır. Çeldirici A, metodun derleme-zamanı tipine göre statik çözüldüğü yanılgısıdır. Bu, Java'da yalnız `static` metotlar ve alanlar için geçerlidir, örnek (instance) metotları için değil.
+Bu **çalışma zamanı polimorfizmidir (dynamic dispatch)**. `hayvanlar` dizisinin bildirilen tipi `Hayvan` olsa da, `h.ses()` çağrısı her elemanın **gerçek (runtime) tipine** göre çözülür: `Kedi` → "miyav", `Kopek` → "hav", düz `Hayvan` → "...". Çıktı: `miyav hav ...`. Bu, polimorfizmin gücüdür: aynı çağrı kodu (`h.ses()`), farklı nesne tipleriyle farklı davranır ve yeni bir alt sınıf eklendiğinde döngü değişmeden çalışır. Çeldirici A, metodun derleme zamanı tipine göre statik çözüldüğü yanılgısıdır. Bu, Java'da yalnız `static` metotlar ve alanlar için geçerlidir, örnek (instance) metotları için değil.
 
 # oop-5 | Orta
 ## Soru
@@ -250,7 +250,7 @@ Kod derlenmez; derleyici iki sınıf arasında anlamlı bir "is-a" ilişkisi bul
 🤖 Java derleyicisi "is-a" anlamlılığını denetlemez; kod sorunsuz derlenir, sorun tasarımsaldır.
 ## B
 Sahte bir "is-a" kurulur; Liskov Yerine Koyma İlkesi (LSP) ihlal edilir ve kırılgan, yanlış bir hiyerarşi oluşur
-🤖 Doğru: sahte "is-a", polimorfik kullanımda beklenmedik davranışa ve sıkı bağlılığa yol açar.
+🤖 Doğru: sahte "is-a", polimorfik kullanımda beklenmedik davranışa ve sıkı bağlaşıma (tight coupling) yol açar.
 ## C
 Alt sınıf üst sınıfın alanlarını da taşıdığı için nesneler serbest bırakılamaz ve bellek sızıntısı (memory leak) oluşur
 🤖 Devralınan alanlar sızıntı yaratmaz; nesne erişilemez olunca çöp toplayıcı (GC) onu toplar.

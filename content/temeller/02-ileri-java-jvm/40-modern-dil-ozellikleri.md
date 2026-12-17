@@ -14,8 +14,8 @@ Bir mektubu daktiloyla yazdığını düşün: her satır sonunda kolu çekmek, 
 
 ### Temel kavramlar
 
-- **Değişmez (literal):** kodun içine doğrudan yazılan sabit değer: `42`, `"merhaba"`.
-- **Text block** (Java 15): üç tırnakla (`"""`) açılan **çok satırlı String değişmezi**. Kaçış karakteri (`\n`, `\"`) ve `+` birleştirmesi olmadan yazılır.
+- **Literal (sabit değer):** kodun içine doğrudan yazılan değer: `42`, `"merhaba"`.
+- **Text block** (Java 15): üç tırnakla (`"""`) açılan **çok satırlı String literal'i**. Kaçış karakteri (`\n`, `\"`) ve `+` birleştirmesi olmadan yazılır.
 - **Kaçış karakteri (escape):** metnin içinde özel anlamı olan karakterleri yazabilmek için kullanılan `\` önekli gösterim.
 - **Tip çıkarımı (type inference):** derleyicinin, tipi sen yazmadan ifadeden anlaması.
 - **`var`** (Java 10): **yerel değişken** tip çıkarımı. Tip sağ taraftaki başlatıcıdan çıkarılır.
@@ -64,7 +64,7 @@ Bir mektubu daktiloyla yazdığını düşün: her satır sonunda kolu çekmek, 
 
 **`var`**, değişkenin tipini sağ taraftaki başlatıcı ifadeden çıkarır ve **derleme anında sabitler**. `var liste = new ArrayList<String>();` satırında `liste`'nin tipi tam olarak `ArrayList<String>`'tir. `Object` değildir (döküm gerekmez), dinamik tip de değildir: Java statik tipli bir dil olmaya devam eder ve `liste`'ye sonradan `int` atayamazsın. `var` otomatik `final` de **değildir**; değişken yeniden atanabilir, `final` istiyorsan `final var` yazarsın.
 
-Kullanım sınırları nettir: `var` **yalnız yerel değişkenlerde** geçerlidir: alanlarda (field), metot parametrelerinde ve dönüş tiplerinde kullanılamaz. Başlatıcı **zorunludur** (`var x;` geçersiz) ve tipin çıkarılamadığı durumlar geçersizdir (`var x = null;`).
+Kullanım sınırları nettir. `var` **yalnız yerel değişkenlerde** geçerlidir: alanlarda (field), metot parametrelerinde ve dönüş tiplerinde kullanılamaz. Başlatıcı **zorunludur** (`var x;` geçersiz) ve tipin çıkarılamadığı durumlar geçersizdir (`var x = null;`).
 
 `var`'ın altın kuralı okunurluktur: **tip sağ taraftan açıkça anlaşılıyorsa kullan, anlaşılmıyorsa kullanma.** `var m = new HashMap<String, Integer>()`, `var s = new TreeSet<String>()` ve `for (var e : liste)` güvenlidir; tip zaten gözle görülür, `var` yalnız tekrarı kaldırır. Ama `var x = servis.getir();` gibi dönüş tipi isminden anlaşılmayan çağrılarda tip bilgisi okuyucudan gizlenir ve bakım zorlaşır; orada açık tip bildirimi yeğdir. Ayrı bir tuzak: `var`'ı elmas operatörüyle (diamond) birleştirmek. `var m = new HashMap<>();` **derlenir** ama tip `HashMap<Object, Object>` olarak çıkarılır; burada tip argümanlarını açıkça yazmak gerekir.
 
@@ -119,7 +119,7 @@ Blok gövdede "son ifade örtük olarak döner" diye bir davranış **yoktur**; 
 
 ### Tek cümlede
 
-Text block, `var`, switch expression ve enhanced `instanceof`, Java'nın anlamını değil yazım gürültüsünü değiştiren yeniliklerdir; her birinin kazancı okunurluk, her birinin bedeli ise kuralını bilmemektir (`var`'ın elmas tuzağı, `yield` zorunluluğu, akışa duyarlı kapsam gibi).
+Text block, `var`, switch expression ve enhanced `instanceof`, Java'nın anlamını değil yazım gürültüsünü değiştiren yeniliklerdir; her birinin kazancı okunurluk, her birinin bedeli ise kendi kuralını bilme zorunluluğudur (`var`'ın elmas tuzağı, `yield` zorunluluğu, akışa duyarlı kapsam gibi).
 
 # mdl-1 | Temel
 ## Soru
@@ -139,7 +139,7 @@ String'i değişmez (immutable) yapar, böylece içeriği sonradan değiştirile
 ## Doğru
 D
 ## Açıklama
-**Text block**, üç tırnakla (`"""`) açılan çok satırlı bir String değişmezidir (literal). Temel faydası, çok satırlı metinleri **kaçış karakterleri ve `+` birleştirmesi olmadan** doğrudan, okunur biçimde yazmaktır (D doğru): gömülü JSON, SQL, HTML gibi metinlerde `\n` ve `\"` kalabalığı ortadan kalkar. Girinti (indentation), kapanış `"""`'nin konumuna göre otomatik ayarlanır (incidental whitespace çıkarılır). Text block bir **derleme zamanı** özelliğidir; sonuçta sıradan, değişmez bir `String` üretir. Şifreleme (A), çalışma zamanı hız kazancı (B) ya da yeni bir değişmezlik (C; String zaten değişmez) sağlamaz. Yani kazanım tamamen okunabilirliktir.
+**Text block**, üç tırnakla (`"""`) açılan çok satırlı bir String literal'idir. Temel faydası, çok satırlı metinleri **kaçış karakterleri ve `+` birleştirmesi olmadan** doğrudan, okunur biçimde yazmaktır (D doğru): gömülü JSON, SQL, HTML gibi metinlerde `\n` ve `\"` kalabalığı ortadan kalkar. Girinti (indentation), kapanış `"""`'nin konumuna göre otomatik ayarlanır (incidental whitespace çıkarılır). Text block bir **derleme zamanı** özelliğidir; sonuçta sıradan, değişmez bir `String` üretir. Şifreleme (A), çalışma zamanı hız kazancı (B) ya da yeni bir değişmezlik (C; String zaten değişmez) sağlamaz. Yani kazanım tamamen okunabilirliktir.
 
 # mdl-2 | Temel
 ## Soru
@@ -159,7 +159,7 @@ Değişkeni örtük olarak değişmez (final) yapar; `liste`'ye ikinci kez atama
 ## Doğru
 C
 ## Açıklama
-`var`, **yerel değişken tip çıkarımıdır (local variable type inference)**: derleyici, değişkenin tipini SAĞ taraftaki başlatıcı ifadeden çıkarır ve sabitler. `var liste = new ArrayList<String>()` satırında `liste`'nin tipi tam olarak `ArrayList<String>` olur: dinamik tip (A) değil, `Object` (B) değil (C doğru). Java statik tipli bir dil olmaya devam eder; `var` yalnız yazımı kısaltır, çalışma zamanı davranışını değiştirmez. `var` otomatik `final` DEĞİLDİR (D yanlış); değişken yeniden atanabilir. `var`'ın çalışması için başlatıcı ZORUNLUDUR (`var x;` geçersiz) ve `var x = null;` gibi tipin çıkarılamadığı durumlar da geçersizdir. Okunurluk için `var` en iyi, sağ taraf tipi açıkça belli olduğunda kullanılır.
+`var`, **yerel değişken tip çıkarımıdır (local variable type inference)**: derleyici, değişkenin tipini SAĞ taraftaki başlatıcı ifadeden çıkarır ve sabitler. `var liste = new ArrayList<String>()` satırında `liste`'nin tipi tam olarak `ArrayList<String>` olur: dinamik tip (A) değil, `Object` (B) değil (C doğru). Java statik tipli bir dil olmaya devam eder; `var` yalnız yazımı kısaltır, çalışma zamanı davranışını değiştirmez. `var` otomatik `final` DEĞİLDİR (D yanlış); değişken yeniden atanabilir. `var`'ın çalışması için başlatıcı ZORUNLUDUR (`var x;` geçersiz) ve `var x = null;` gibi tipin çıkarılamadığı durumlar da geçersizdir. Okunurluk için `var`'ı en iyi, sağ taraftaki tip açıkça belli olduğunda kullan.
 
 # mdl-3 | Orta
 ## Soru

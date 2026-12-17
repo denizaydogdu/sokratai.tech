@@ -124,40 +124,40 @@ Redis tek iş parçacıklı olduğu için tek komutlar ve `EXEC`/Lua blokları k
 Redis'te `INCR` gibi **tek bir komutun** atomikliği neye dayanır?
 ## A
 Komutlar tek thread'li bir olay döngüsünde sırayla işlenir; araya başka komut giremez
-🤖 Doğru: tek-thread'li yürütme, tek komutları doğal olarak atomik kılar.
+🤖 Doğru: tek thread'li yürütme, tek komutları doğal olarak atomik kılar.
 ## B
 Her komut için sunucu tarafında özel bir kilit (lock) alınıp iş bitince bırakılır
-🤖 Redis komut başına kilit almaz; atomiklik tek-thread'li yürütmeden gelir.
+🤖 Redis komut başına kilit almaz; atomiklik tek thread'li yürütmeden gelir.
 ## C
 Atomik sayılabilmesi için komutun `MULTI/EXEC` bloğuyla sarılması zorunludur
 🤖 Tek komut zaten atomiktir; `MULTI` yalnız birden çok komutu birlikte yürütmek içindir.
 ## D
 Yalnızca bir Lua script içine konulan komutlar atomik olarak çalışabilmektedir
-🤖 Tek komutlar Lua olmadan da atomiktir; Lua çok-adımlı mantık içindir.
+🤖 Tek komutlar Lua olmadan da atomiktir; Lua çok adımlı mantık içindir.
 ## Doğru
 A
 ## Açıklama
-Redis komut yürütmeyi **tek thread**'li bir olay döngüsünde yapar: her komut baştan sona **kesintisiz** işlenir, ortasına başka istemcinin komutu giremez. Bu yüzden `INCR`, `SETNX`, `LPUSH` gibi **tek komutlar** doğal olarak atomiktir (A). Redis komut başına kilit **almaz** (B yanlış); tek komutu atomik yapmak için `MULTI/EXEC` **gerekmez** (C yanlış); atomiklik Lua'ya özgü değildir, Lua yalnız çok-adımlı mantığı tek atomik bloğa alır (D yanlış).
+Redis komut yürütmeyi **tek thread**'li bir olay döngüsünde yapar: her komut baştan sona **kesintisiz** işlenir, ortasına başka istemcinin komutu giremez. Bu yüzden `INCR`, `SETNX`, `LPUSH` gibi **tek komutlar** doğal olarak atomiktir (A). Redis komut başına kilit **almaz** (B yanlış); tek komutu atomik yapmak için `MULTI/EXEC` **gerekmez** (C yanlış); atomiklik Lua'ya özgü değildir, Lua yalnız çok adımlı mantığı tek atomik bloğa alır (D yanlış).
 
 # ratomik-2 | İleri
 ## Soru
-Bir `MULTI/EXEC` bloğunda bir komut **çalışma-zamanında** hata verirse (ör. bir string'e `INCR` uygulamak) ne olur?
+Bir `MULTI/EXEC` bloğunda bir komut **çalışma zamanında** hata verirse (ör. bir string'e `INCR` uygulamak) ne olur?
 ## A
 Tüm blok geri alınır (rollback); hiçbir komutun etkisi veride kalmaz
 🤖 Redis "transaction"ında rollback yoktur; kalan komutlar yine de uygulanır.
 ## B
 `EXEC` hiç çalışmaz; blok tümüyle iptal edilir ve hiçbir komut yürütülmez
-🤖 Blok iptali yalnız KUYRUK-anı (queue-time) hatalarında olur; çalışma-zamanı hatası kalanları durdurmaz.
+🤖 Blok iptali yalnız KUYRUK-anı (queue-time) hatalarında olur; çalışma zamanı hatası kalanları durdurmaz.
 ## C
 Diğer komutlar yine de çalışır; Redis "transaction"ında rollback bulunmaz
-🤖 Doğru: çalışma-zamanı hatası tek komutu etkiler, blok geri alınmaz.
+🤖 Doğru: çalışma zamanı hatası tek komutu etkiler, blok geri alınmaz.
 ## D
 Yürütme o noktada durur; hatadan sonraki komutlar kuyrukta kalıp hiç çalışmaz
 🤖 Yürütme durmaz; hatalı komuttan sonrakiler de sırasıyla uygulanmaya devam eder.
 ## Doğru
 C
 ## Açıklama
-Redis'in `MULTI/EXEC`'i komutları **izole ve kesintisiz yürütür** ama **ACID değildir**: **rollback yoktur**. Kuyruğa alınırken sözdizimi hatası olan komut (queue-time error) tüm bloğu iptal ettirebilir; ancak komut **kuyruğa doğru alınıp çalışma-zamanında** hata verirse (ör. string'e `INCR`), o komut hata döndürür, **diğer komutlar yine de uygulanır** (C). Bu, ilişkisel veritabanı transaction'ından temel farktır. A'nın anlattığı rollback Redis'te yoktur; B'nin anlattığı blok iptali yalnız kuyruk-anı hatalarına aittir; D'nin iddia ettiği gibi yürütme de durmaz; hatalı komuttan sonraki komutlar sırasıyla uygulanmaya devam eder.
+Redis'in `MULTI/EXEC`'i komutları **izole ve kesintisiz yürütür** ama **ACID değildir**: **rollback yoktur**. Kuyruğa alınırken sözdizimi hatası olan komut (queue-time error) tüm bloğu iptal ettirebilir; ancak komut **kuyruğa doğru alınıp çalışma zamanında** hata verirse (ör. string'e `INCR`), o komut hata döndürür, **diğer komutlar yine de uygulanır** (C). Bu, ilişkisel veritabanı transaction'ından temel farktır. A'nın anlattığı rollback Redis'te yoktur; B'nin anlattığı blok iptali yalnız kuyruk-anı hatalarına aittir; D'nin iddia ettiği gibi yürütme de durmaz; hatalı komuttan sonraki komutlar sırasıyla uygulanmaya devam eder.
 
 # ratomik-3 | İleri
 ## Soru
@@ -197,7 +197,7 @@ Lua script (`EVAL`): okuma, karar ve yazma tek atomik adımda yapılır
 ## Doğru
 D
 ## Açıklama
-`EVAL` ile çalıştırılan **Lua script**, Redis'in tek-thread'li döngüsünde **kesintisiz** işlenir; okuma, karar (dallanma) ve yazma **tek atomik adımda** olur, ortasına başka komut giremez (D). Bu, oku-değiştir-yaz'ın klasik yarış koşulunu (birinin okuduğu değeri başka istemcinin değiştirmesi) ortadan kaldırır. Ayrı `GET`+`SET` (A) tam da bu yarışa açıktır; **pipeline** (B) yalnız gecikmeyi azaltır, atomiklik vermez; **Pub/Sub** (C) bir mesajlaşma modelidir, RMW garantisiyle ilgisizdir. (Alternatif olarak `WATCH`+`MULTI` de CAS ile çözer, ama koşullu mantıkta Lua daha doğrudandır.)
+`EVAL` ile çalıştırılan **Lua script**, Redis'in tek thread'li döngüsünde **kesintisiz** işlenir; okuma, karar (dallanma) ve yazma **tek atomik adımda** olur, ortasına başka komut giremez (D). Bu, oku-değiştir-yaz'ın klasik yarış koşulunu (birinin okuduğu değeri başka istemcinin değiştirmesi) ortadan kaldırır. Ayrı `GET`+`SET` (A) tam da bu yarışa açıktır; **pipeline** (B) yalnız gecikmeyi azaltır, atomiklik vermez; **Pub/Sub** (C) bir mesajlaşma modelidir, oku-değiştir-yaz garantisiyle ilgisizdir. (Alternatif olarak `WATCH`+`MULTI` de CAS ile çözer, ama koşullu mantıkta Lua daha doğrudandır.)
 
 # ratomik-5 | İleri
 ## Soru

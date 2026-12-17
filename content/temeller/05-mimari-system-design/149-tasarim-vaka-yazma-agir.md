@@ -12,7 +12,7 @@ etiketler: 11
 
 Bir uygulamayı kullanırken telefonun sunucuya küçük bir not gönderir: "şu uzun bağlantıyı kısalt", "şu gönderiyi kaydet". Bu nota **istek** (request), sunucunun geri gönderdiği cevaba **yanıt** (response) denir. İstek gidip yanıt gelene kadar geçen süreye **gecikme (latency)** denir. Sistemin bir saniyede bitirebildiği istek sayısına ise **iş hacmi (throughput)** denir.
 
-İstekler kabaca ikiye ayrılır: veri **okuyanlar** ("bana şunu göster") ve veri **yazanlar** ("şunu kaydet"). Yazma isteklerinin baskın olduğu sistemlere **yazma-ağır (write-heavy)** denir. URL kısaltıcı, bildirim servisi, tıklama sayacı ve gönderi akışı böyledir. Yazma, okumadan pahalıdır. Çünkü veri hem diske kalıcı yazılır (**kalıcılaştırma**) hem de yedek kopyalara taşınır (**kopyalama / replikasyon**). Bu konu, yazmanın pahalı olduğu bir sistemin nasıl ayakta kaldığını anlatır.
+İstekler kabaca ikiye ayrılır: veri **okuyanlar** ("bana şunu göster") ve veri **yazanlar** ("şunu kaydet"). Yazma isteklerinin baskın olduğu sistemlere **yazma-ağır (write-heavy)** denir. URL kısaltıcı, bildirim servisi, tıklama sayacı ve gönderi akışı böyledir. Yazma okumadan pahalıdır, çünkü veri hem diske kalıcı yazılır (**kalıcılaştırma**) hem de yedek kopyalara taşınır (**kopyalama / replikasyon**). Bu konu, yazmanın pahalı olduğu bir sistemin nasıl ayakta kaldığını anlatır.
 
 ### Temel kavramlar
 
@@ -20,7 +20,7 @@ Bir uygulamayı kullanırken telefonun sunucuya küçük bir not gönderir: "şu
 - **Eşzamansız (asenkron) iş**: "şimdi değil, arkada yap" demektir. Kullanıcı hemen yanıt alır, ağır iş arka planda tamamlanır. Bedeli şudur: veri bir süre her yerde aynı olmaz. Buna **nihai tutarlılık (eventual consistency)** denir: kopyalar bir süre sonra eşitlenir, ama o ana kadar farklı cevaplar dönebilir.
 - **Fanout (dağıtım)**: tek bir olayı çok sayıda alıcıya ulaştırmak.
 - **Yazma çoğullanması (write amplification)**: kullanıcı için tek olan bir yazmanın diske birden çok kez düşmesi.
-- **Tekrar edilse de sonucu değişmezlik (idempotentlik)**: aynı isteği ikinci kez işlemenin sonucu birincisiyle aynıdır. İkinci bir kayıt oluşmaz.
+- **İdempotentlik (idempotency)**: tekrar edilse de sonucun değişmemesi; aynı isteği ikinci kez işlemenin sonucu birincisiyle aynıdır. İkinci bir kayıt oluşmaz.
 - **SPOF (tek arıza noktası)**: düştüğünde tüm sistemi durduran tekil bileşen; merkezî tek sayaç bunun klasik örneğidir.
 
 ### Nasıl çalışır?
@@ -131,11 +131,11 @@ Yazmayı ucuzlatmanın üç tamamlayıcı refleksi vardır.
 
 **Bir: sıcak sayaçları belleğe al.** Çok sık yazılan, kısa ömürlü sayaçlar (örneğin bir hız sınırlayıcının kullanıcı sayacı) diske değil belleğe yazılır. Redis'in `INCR` komutu okuma ile artırmayı **tek bölünmez adımda** yapar. `TTL` ise değeri süre dolunca kendiliğinden siler; ayrı bir temizlik işi gerekmez.
 
-**İki: tüketiciyi tekrara dayanıklı yap.** Dağıtık kuyruklar pratikte **en az bir kez (at-least-once)** teslim eder. **Yeniden deneme (retry)** bazen aynı olayı iki kez getirir. Çözüm yeniden denemeyi kapatmak değildir; o zaman olay tümüyle kaybolabilir. Çözüm tüketiciyi **tekrar edilse de sonucu değişmez (idempotent)** kılmaktır. Bunun için her `(kullanıcı, olay)` çifti için bir **idempotency anahtarı** saklanır. Aynı anahtar ikinci kez gelirse iş tekrarlanmaz. Mesaj sıralaması garantisi bunun yerine geçmez: sıralı gelen bir mesaj da çift gelebilir.
+**İki: tüketiciyi tekrara dayanıklı yap.** Dağıtık kuyruklar pratikte **en az bir kez (at-least-once)** teslim eder. **Yeniden deneme (retry)** bazen aynı olayı iki kez getirir. Çözüm yeniden denemeyi kapatmak değildir; o zaman olay tümüyle kaybolabilir. Çözüm tüketiciyi **tekrar edilse de sonucu değişmez (idempotent)** kılmaktır. Bunun için her `(kullanıcı, olay)` çiftinin **idempotency anahtarı** saklanır. Aynı anahtar ikinci kez gelirse iş tekrarlanmaz. Mesaj sıralaması garantisi bunun yerine geçmez: sıralı gelen bir mesaj da çift gelebilir.
 
-**Üç: sayma sorularında doğru aracı seç.** "Kaç farklı ziyaretçi geldi" gibi sorular milyarlarca kimliği tutmayı gerektirir. `HashSet` kesin cevap verir; ama bellek kullanımı kimlik sayısıyla birlikte büyür. `COUNT(DISTINCT)` de kesindir; ama her sorguda tüm satırları tarar. Küçük bir hata payına razıysan **HyperLogLog** kullanılır: birkaç kilobayt bellekle, yaklaşık %2 hatayla **kardinaliteyi** (kaç farklı öğe var) tahmin eder ve ayrı parçaların sonuçları birleştirilebilir. **Bloom filtresi** ise başka bir soruya cevap verir: "bu öğeyi daha önce gördüm mü?" Yani üyelik sorar, "kaç tane?" diye sormaz.
+**Üç: sayma sorularında doğru aracı seç.** "Kaç farklı ziyaretçi geldi" gibi sorular milyarlarca kimliği tutmayı gerektirir. `HashSet` kesin cevap verir; ama bellek kullanımı kimlik sayısıyla birlikte büyür. `COUNT(DISTINCT)` de kesindir; ama her sorguda tüm satırları tarar. Küçük bir hata payına razıysan **HyperLogLog** kullanırsın: birkaç kilobayt bellekle, yaklaşık %2 hatayla **kardinaliteyi** (kaç farklı öğe var) tahmin eder ve ayrı parçaların sonuçları birleştirilebilir. **Bloom filtresi** ise başka bir soruya cevap verir: "bu öğeyi daha önce gördüm mü?" Yani üyelik sorar, "kaç tane?" diye sormaz.
 
-Son olarak **yazma çoğullanması** depolama motorunun içinde de karşına çıkar. LSM ağaçlarında veri önce belleğe (memtable), sonra disk katmanlarına yazılır. Katmanlar birleştirilirken (**compaction / sıkıştırma-birleştirme**) aynı kayıt defalarca yeniden yazılır. Yani tek mantıksal yazma, diskte N fiziksel yazmaya dönüşür. Bu, ağ üzerindeki kopyalamadan da istemcinin isteği tekrar göndermesinden de farklıdır; motorun kendi iç davranışıdır.
+Son olarak **yazma çoğullanması** depolama motorunun içinde de karşına çıkar. LSM ağaçlarında veri önce belleğe (memtable), sonra disk katmanlarına yazılır. Katmanlar birleştirilirken (**compaction / sıkıştırma birleştirme**) aynı kayıt defalarca yeniden yazılır. Yani tek mantıksal yazma, diskte N fiziksel yazmaya dönüşür. Bu, ağ üzerindeki kopyalamadan da istemcinin isteği tekrar göndermesinden de farklıdır; motorun kendi iç davranışıdır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -143,7 +143,7 @@ Son olarak **yazma çoğullanması** depolama motorunun içinde de karşına ç�
 - **Ünlü bir hesabın 50 milyon takipçiye gönderi atması:** tek gönderi 50 milyon akış yazmasına dönüşür, yani yazma çoğullanması yaşanır. Çözüm hibrit dağıtımdır.
 - **Aynı bildirimin iki kez gitmesi:** "en az bir kez teslim" gerçeği kabul edilir ve idempotency anahtarıyla tekilleştirilir.
 - **Sınırlı bellekle benzersiz ziyaretçi sayısı:** HyperLogLog. En sık karıştırıldığı yapı Bloom filtresidir; ayırt edici nokta, Bloom filtresinin "kaç tane?" değil "gördüm mü?" sorusuna cevap vermesidir.
-- **Rate limiter sayacının yeri:** bellek-içi atomik `INCR` + TTL.
+- **Rate limiter sayacının yeri:** bellek içi atomik `INCR` + TTL.
 - **LSM'de yazma çoğullanması:** birleştirme (compaction) yüzünden aynı kaydın defalarca yeniden yazılmasıdır; ağ üzerindeki kopyalamayla karıştırılmamalıdır.
 
 ### Tek cümlede
@@ -168,27 +168,27 @@ Her URL için rastgele bir UUID üretip onu doğrudan kısa kod olarak kullanmak
 ## Doğru
 C
 ## Açıklama
-Yazma-ağır bir kısaltıcıda amaç, **yazma başına koordinasyonu ve çakışma kontrolünü ortadan kaldırmaktır**. KGS deseninde her düğüm önceden bir ID aralığı (blok) çeker, base62 ile kısa koda çevirir ve blok tükenince yenisini alır. Böylece anahtarlar tasarımca benzersizdir; ne merkezî sayaç darboğazı (B) ne de özet-çakışması için ek okuma (A) olur. UUID (D) benzersizdir ama kısa değildir. Bu, "yazmayı ucuzlat ve dağıt" ilkesinin somut örneğidir.
+Yazma-ağır bir kısaltıcıda amaç, **yazma başına koordinasyonu ve çakışma kontrolünü ortadan kaldırmaktır**. KGS deseninde her düğüm önceden bir ID aralığı (blok) çeker, base62 ile kısa koda çevirir ve blok tükenince yenisini alır. Böylece anahtarlar tasarım gereği benzersizdir; ne merkezî sayaç darboğazı (B) ne de hash çakışması için ek okuma (A) olur. UUID (D) benzersizdir ama kısa değildir. Bu, "yazmayı ucuzlat ve dağıt" ilkesinin somut örneğidir.
 
 # wcase-2 | Orta
 ## Soru
-Dağıtık bir rate limiter, her istekte kullanıcı başına bir sayacı artırıyor (çok yazma-ağır). Bu sayaç için en uygun birincil depo hangisidir?
+Dağıtık bir rate limiter, her istekte kullanıcı başına bir sayacı artırıyor (yazma çok yoğun). Bu sayaç için en uygun birincil depo hangisidir?
 ## A
-Bellek-içi depo (Redis) ile atomik `INCR` + TTL
-🤖 Doğru: bellek-içi tek adımlık atomik artırma; TTL pencereyi otomatik sıfırlar. Tam bu iş için tasarlanmıştır.
+Bellek içi depo (Redis) ile atomik `INCR` + TTL
+🤖 Doğru: bellek içi tek adımlık atomik artırma; TTL pencereyi otomatik sıfırlar. Tam bu iş için tasarlanmıştır.
 ## B
 İlişkisel DB satırında her istekte `UPDATE SET count=count+1`
-🤖 Satır kilidi çekişmesi + istek başına disk yazması; yük altında erir.
+🤖 Satır kilidi çekişmesi + istek başına disk yazması; yük altında çöker.
 ## C
 Bir log dosyasına ekleyip kontrol anında satır saymak
 🤖 Okuma O(n) tarama olur, dosya sınırsız büyür; istek hızında uygulanamaz.
 ## D
 Her kullanıcı için ayrı bir Kafka topic'i açıp sayımı tüketicide yapmak
-🤖 Kullanıcı başına topic ölçeklenmez (partition patlaması); kapı-bekçisi kararı için gecikme çok yüksek.
+🤖 Kullanıcı başına topic ölçeklenmez (partition patlaması); isteği geçirme ya da reddetme kararı için gecikme de çok yüksektir.
 ## Doğru
 A
 ## Açıklama
-Rate limiter sayacı **çok sık yazılan, kısa ömürlü** bir değerdir. Redis `INCR` tek atomik işlemde hem okur hem artırır (yarış yok), TTL ise pencere sonunda değeri otomatik düşürür; temizlik işi gerekmez. İlişkisel satır güncellemesi (B) kilit çekişmesi ve disk yükü yüzünden bu hızda çöker; log tarama (C) okumayı O(n) yapar; kullanıcı-başına-topic (D) ölçeklenmeyen bir ek yüktür. Yazma-ağır sayaçların doğal yeri bellek-içi atomik operasyonlardır.
+Rate limiter sayacı **çok sık yazılan, kısa ömürlü** bir değerdir. Redis `INCR` tek atomik işlemde hem okur hem artırır (yarış yok), TTL ise pencere sonunda değeri otomatik düşürür; temizlik işi gerekmez. İlişkisel satır güncellemesi (B) kilit çekişmesi ve disk yükü yüzünden bu hızda çöker; log tarama (C) okumayı O(n) yapar; kullanıcı-başına-topic (D) ölçeklenmeyen bir ek yüktür. Yazma-ağır sayaçların doğal yeri bellek içi atomik operasyonlardır.
 
 # wcase-3 | İleri
 ## Soru
@@ -198,17 +198,17 @@ Okumalar yavaşlar; çözüm akış okumalarına bir önbellek katmanı eklemek 
 🤖 Fanout-on-write okumayı zaten ucuzlatır; sorun yazma tarafındadır, okuma değil.
 ## B
 Tek gönderi 50M akış yazması tetikler (write amplification / sıcak fanout); çözüm hibrittir: ünlü hesaplar için pull (fanout-on-read)
-🤖 Doğru: amplification'ı yalnız çok takipçili hesaplarda pull'a çevirerek söndürürsün.
+🤖 Doğru: yalnız çok takipçili hesaplarda pull'a geçerek yazma çoğullanmasını önlersin.
 ## C
 Sorun yok; fanout-on-write doğrusal ölçeklenir ve takipçi sayısından bağımsız olarak her hesapta tercih edilir
-🤖 Amplification sıçramasını yok sayar; ünlü hesap tam da bu desenin klasik çöküş noktasıdır.
+🤖 Yazma çoğullanmasının yarattığı yük sıçramasını yok sayar; ünlü hesap tam da bu desenin klasik çöküş noktasıdır.
 ## D
 Tutarlılık bozulur; fanout'u senkron yazmaya çevirip gönderiyi bloke etmek gerekir
 🤖 Senkron yazma işi kötüleştirir (gönderi 50M yazma bitene kadar bloke olur).
 ## Doğru
 B
 ## Açıklama
-Fanout-on-write okumayı ucuzlatır ama yazmayı takipçi sayısıyla çarpar: 50M takipçi = tek gönderi başına 50M yazma (**write amplification**). Sıradan hesaplarda bu kabul edilebilir, ama ünlü hesaplarda ani ve devasa bir yük sıçraması olur. Endüstri çözümü **hibrittir**: normal hesaplar push edilir, çok takipçili hesapların gönderileri push edilmez; onları takip edenler akışı okurken bu gönderileri **pull** ile toplar. Senkron yazma (D) gönderiyi bloke ederek işi kötüleştirir; okuma önbelleği (A) yanlış tarafı optimize eder.
+Fanout-on-write okumayı ucuzlatır ama yazmayı takipçi sayısıyla çarpar: 50M takipçi = tek gönderi başına 50M yazma (**write amplification**). Sıradan hesaplarda bu kabul edilebilir, ama ünlü hesaplarda ani ve devasa bir yük sıçraması olur. Sektördeki yaygın çözüm **hibrittir**: normal hesapların gönderileri push edilir, çok takipçili hesapların gönderileri push edilmez; onları takip edenler akışı okurken bu gönderileri **pull** ile toplar. Senkron yazma (D) gönderiyi bloke ederek işi kötüleştirir; okuma önbelleği (A) yanlış tarafı optimize eder.
 
 # wcase-4 | İleri
 ## Soru
@@ -218,7 +218,7 @@ Yeniden denemeleri tamamen kapatıp at-most-once teslimata güvenmek
 🤖 Geçici hatada bildirimi düşürür, yani güvenilmez: çift teslimattan kurtulurken kaybı kabul etmiş olursun.
 ## B
 Daha büyük ve daha hızlı bir mesaj aracısı (broker) kümesine geçmek
-🤖 Broker boyutu ilgisiz; at-least-once teslimat yine yeniden gönderir.
+🤖 Broker boyutunun konuyla ilgisi yok; at-least-once teslimat yine yeniden gönderir.
 ## C
 Kuyrukta yalnız mesaj sıralaması (ordering) garantisi vermekle yetinmek
 🤖 Sıralama ≠ tekilleştirme; yeniden teslim edilen mesaj sıralı ama yine çifttir.
@@ -228,7 +228,7 @@ Gönderim öncesi (kullanıcı, olay) çifti için idempotency anahtarını kont
 ## Doğru
 D
 ## Açıklama
-Dağıtık kuyruklar pratikte **at-least-once** (en az bir kez) teslim eder; yani yeniden deneme kaçınılmaz olarak bazen çift mesaj üretir. Kaybı önlemek için retry'ı kapatamayacağına (A) göre, çözüm **tüketici tarafında idempotency**'dir: her `(kullanıcı, olay)` için bir anahtar üretip göndermeden önce "bunu daha önce gönderdim mi?" diye kontrol edersin (D). Broker'ı büyütmek (B) sorunu çözmez; sıralama garantisi (C) tekilleştirme değildir. Belt-and-suspenders redundancy ancak **idempotent** olduğunda güvenlidir.
+Dağıtık kuyruklar pratikte **at-least-once** (en az bir kez) teslim eder; yani yeniden deneme kaçınılmaz olarak bazen çift mesaj üretir. Kaybı önlemek için retry'ı kapatamayacağına (A) göre, çözüm **tüketici tarafında idempotency**'dir: her `(kullanıcı, olay)` için bir anahtar üretip göndermeden önce "bunu daha önce gönderdim mi?" diye kontrol edersin (D). Broker'ı büyütmek (B) sorunu çözmez; sıralama garantisi (C) tekilleştirme değildir. Yeniden deneme gibi yedekli yollar ancak **idempotent** olduğunda güvenlidir.
 
 # wcase-5 | İleri
 ## Soru
@@ -258,7 +258,7 @@ Tek mantıksal yazmanın compaction yüzünden diske birden çok kez yazılması
 🤖 Doğru: LSM veriyi katmanlar arası taşırken defalarca yeniden yazar; 1 mantıksal yazma = N fiziksel yazma.
 ## B
 Yazmanın ağ üzerinden replikalara çoğaltılması sırasında oluşan ek trafik
-🤖 O replikasyondur; farklı bir kavram (replication amplification).
+🤖 O replikasyondur; ayrı bir kavramdır (replication amplification).
 ## C
 Yazma işleminin okuma işleminden belirgin biçimde daha yavaş olması
 🤖 Bu bir hız gözlemi; write amplification'ın tanımı değil.
@@ -268,4 +268,4 @@ Yazma işleminin okuma işleminden belirgin biçimde daha yavaş olması
 ## Doğru
 A
 ## Açıklama
-**Write amplification**, bir depolama motorunda tek bir mantıksal yazmanın diske birden çok kez fiziksel olarak yazılmasıdır. LSM-tree'lerde bunun kaynağı **compaction**'dır: veri önce belleğe (memtable), sonra diskteki katmanlara yazılır ve katmanlar birleştirilirken aynı kayıt tekrar tekrar yeniden yazılır. Bu, yazma-ağır sistemlerde disk I/O bütçesini doğrudan etkileyen kritik bir metriktir. Replikasyon (B) ağ tarafıdır, retry (D) istemci tarafıdır, "yavaşlık" (C) ise tanım değil, sonuçtur.
+**Write amplification**, bir depolama motorunda tek bir mantıksal yazmanın diske birden çok kez fiziksel olarak yazılmasıdır. LSM-tree'lerde bunun kaynağı **compaction**'dır: veri önce belleğe (memtable), sonra diskteki katmanlara yazılır ve katmanlar birleştirilirken aynı kayıt tekrar tekrar yeniden yazılır. Bu, yazma-ağır sistemlerde disk I/O bütçesini doğrudan etkileyen önemli bir ölçüttür. Replikasyon (B) ağ tarafıdır, retry (D) istemci tarafıdır, "yavaşlık" (C) ise tanım değil, sonuçtur.

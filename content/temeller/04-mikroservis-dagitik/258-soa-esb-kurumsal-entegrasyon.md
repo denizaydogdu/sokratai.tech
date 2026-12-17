@@ -12,7 +12,7 @@ etiketler: 11
 
 Eski telefon santralini düşün: her abone her aboneye ayrı kablo çekmez, herkes tek bir santrale bağlanır. Santral hattı kurar, gerekirse dili çevirir ve konuşmayı kaydeder. Kurumsal servis veri yolu (Enterprise Service Bus, ESB) tam olarak bu santraldir.
 
-Büyük kurumlarda onlarca sistem yan yana yaşar: ana bankacılık, muhasebe, kart, kampanya, raporlama. Her biri farklı yaşta olduğu için farklı dil konuşur; biri SOAP ister, biri kuyruk ister, biri gün sonu dosyası ister. Bunları ikişer ikişer bağlarsan bağlantı sayısı patlar: on sistem için 45, yüz sistem için binlerce olası bağlantı çıkar.
+Büyük kurumlarda onlarca sistem yan yana yaşar: ana bankacılık, muhasebe, kart, kampanya, raporlama. Her biri farklı yaşta olduğu için farklı dil konuşur; biri SOAP ister, biri kuyruk ister, biri gün sonu dosyası ister. Bunları ikişer ikişer bağlarsan bağlantı sayısı hızla büyür: on sistem için 45, yüz sistem için binlerce olası bağlantı çıkar.
 
 Servis yönelimli mimari (Service Oriented Architecture, SOA) bu karmaşayı düzenleme girişimidir; ESB de onun taşıyıcı katmanıdır. Bugün herkes mikroservis konuşuyor, ama havacılık, bankacılık ve telekom ortamlarında ESB hâlâ çalışıyor. "ESB kötüdür" demek yüzeysel kalır; asıl önemli olan, neyi çözdüğünü ve nerede tıkandığını bilmektir.
 
@@ -22,7 +22,7 @@ Bu konu üstteki katmanı anlatır; SOAP zarfı, JMS kuyruğu ve MQ ayrıntılar
 
 - **SOA:** iş yeteneklerini sözleşmeli servisler olarak dışarı açan mimari yaklaşım.
 - **Açık sözleşme (explicit contract):** servisin ne kabul ettiğini ve ne döndürdüğünü yazan belge. SOAP dünyasında bu WSDL ve XSD'dir.
-- **Gevşek bağlılık (loose coupling):** çağıran tarafın, çağrılanın iç yapısını bilmemesi. Sözleşme durduğu sürece iç değişiklik kimseyi kırmaz.
+- **Gevşek bağlaşım (loose coupling):** çağıran tarafın, çağrılanın iç yapısını bilmemesi. Sözleşme durduğu sürece iç değişiklik kimseyi kırmaz.
 - **Yeniden kullanılabilirlik (reusability):** tek bir "Müşteri Sorgula" servisini beş farklı kanalın kullanabilmesi.
 - **Birleştirilebilirlik (composability):** küçük servisleri sıralayıp daha büyük bir iş akışı kurabilmek.
 - **Keşfedilebilirlik (discoverability):** servisi bir katalogda arayıp bulabilmek. Eski standardın adı UDDI'dir. Bugün buna kurum içi servis kataloğu denir.
@@ -103,7 +103,7 @@ ESB'nin beş klasik sorumluluğu vardır ve hepsi tek bir merkezî katmanda topl
   <text x="580" y="208" text-anchor="middle" font-size="10" font-weight="700" fill="#1C3247" font-family="system-ui">denetim</text>
   <text x="580" y="230" text-anchor="middle" font-size="8.5" fill="#5D7789" font-family="system-ui">tek noktadan iz</text>
   <text x="330" y="266" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Kazanç: ikişer ikişer kablo yerine tek merkez; çeviri ve denetim tek yerde.</text>
-  <text x="330" y="286" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Bedel: amber kutu büyüdükçe iş mantığı merkeze sızar ve merkez darboğaz olur.</text>
+  <text x="330" y="286" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Bedel: orkestrasyon büyüdükçe iş mantığı merkeze sızar ve merkez darboğaz olur.</text>
 </svg>
 ```
 
@@ -111,7 +111,7 @@ ESB'nin beş klasik sorumluluğu vardır ve hepsi tek bir merkezî katmanda topl
 
 Faydası ekonomiktir: her sistem yalnız kendisi ile ortak model arasında çeviri yazar ve toplam çeviri sayısı çarpımdan toplama iner.
 
-Tuzağı zamanla ortaya çıkar: her yeni sistem kendi alanını ortak modele ekletir ve model yıllar içinde şişer. Sonunda üç yüz alanlı, çoğu alanı boş ve tamamını kimsenin anlamadığı bir dev şema kalır. Bir tek alanı değiştirmek bile tüm tüketicileri yeniden test etmeyi gerektirir; ortak model, ayırmak istediğin sistemleri yeniden birbirine bağlamış olur. Bu tuzağın alan sürüşü hâli 97 numaralı konuda "canonical model" başlığıyla anlatılır.
+Tuzağı zamanla ortaya çıkar: her yeni sistem kendi alanını ortak modele ekletir ve model yıllar içinde şişer. Sonunda üç yüz alanlı, çoğu alanı boş ve tamamını kimsenin anlamadığı bir dev şema kalır. Bir tek alanı değiştirmek bile tüm tüketicileri yeniden test etmeyi gerektirir; ortak model, ayırmak istediğin sistemleri yeniden birbirine bağlamış olur. Aynı tuzağın DDD (alan odaklı tasarım) açısından ele alınışı 97 numaralı konuda "canonical model" adıyla anlatılır.
 
 ### Karıştırılan dört şey
 
@@ -170,14 +170,14 @@ Tek cümlelik ayrım şudur: ESB veriyi çevirir, ağ geçidi kapıyı tutar, ar
   <text x="594" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#B23B3B" font-family="system-ui">yapmaz:</text>
   <text x="594" y="182" text-anchor="middle" font-size="9" fill="#B23B3B" font-family="system-ui">iş verisi dönüşümü</text>
   <text x="594" y="198" text-anchor="middle" font-size="9" fill="#B23B3B" font-family="system-ui">iş mantığı taşımak</text>
-  <text x="340" y="248" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ESB veriyi çevirir · ağ geçidi kapıyı tutar · aracı mesajı saklar · servis ağı ağı yönetir.</text>
+  <text x="340" y="248" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ESB veriyi çevirir · ağ geçidi kapıyı tutar · aracı mesajı saklar · servis ağı ağ davranışını yönetir.</text>
   <text x="340" y="272" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Dördü de iş mantığı taşımamalı; pratikte en sık ESB'ye sızar.</text>
 </svg>
 ```
 
 ### ESB'den nasıl çıkılır?
 
-Önce niye çıkıldığını anlamak gerekir. Sloganı "akıllı uçlar, aptal borular" (smart endpoints, dumb pipes) diye bilinir; yani zekâ servislerde dursun, borular yalnız taşısın. Bunun üç somut nedeni vardır.
+Önce niye çıkıldığını anlamak gerekir. Bu yönelişin sloganı "akıllı uçlar, aptal borular" (smart endpoints, dumb pipes) diye bilinir; yani zekâ servislerde dursun, borular yalnız taşısın. Bunun üç somut nedeni vardır.
 
 **Bir: tek hata noktası ve dağıtım darboğazı.** Tüm akışlar aynı veri yolunu paylaştığı için bir ekibin küçük değişikliği ortak yapılandırmayı değiştirir. Dağıtım penceresi tek olduğundan herkes sıraya girer; üstelik ESB durursa kurumun yarısı birden durur.
 
@@ -185,20 +185,20 @@ Tek cümlelik ayrım şudur: ESB veriyi çevirir, ağ geçidi kapıyı tutar, ar
 
 **Üç: merkezî ekip darboğazı.** Her entegrasyon değişikliği entegrasyon ekibinden geçer, ama talep sayısı ekip kapasitesini aşar ve kuyruk uzar. Ürün ekipleri beklemeyi öğrenir ve zamanla kısayol aramaya başlar.
 
-**ESB hâlâ ne zaman doğru?** Bu soruyu atlamak yüzeysel görünmeye yol açar; ESB dört durumda hâlâ makul bir tercihtir. Birincisi çok sayıda eski sistemin bir arada yaşamasıdır. İkincisi protokol çeşitliliğidir: SOAP, MQ, dosya ve sabit uzunluklu kayıt aynı anda kullanılır. Üçüncüsü düzenleyicinin tek denetim noktası talebidir. Dördüncüsü kurumlar arası entegrasyondur; karşı taraf senin sözleşmeni kabul etmek zorunda değildir.
+**ESB hâlâ ne zaman doğru?** Bu soruyu atlamak tabloyu eksik bırakır; ESB dört durumda hâlâ makul bir tercihtir. Birincisi çok sayıda eski sistemin bir arada yaşamasıdır. İkincisi protokol çeşitliliğidir: SOAP, MQ, dosya ve sabit uzunluklu kayıt aynı anda kullanılır. Üçüncüsü düzenleyicinin tek denetim noktası talebidir. Dördüncüsü kurumlar arası entegrasyondur; karşı taraf senin sözleşmeni kabul etmek zorunda değildir.
 
-**Geçiş: boğan incir.** Desenin adı boğan incirdir (strangler fig); adını, ev sahibi ağacı yıllar içinde sarıp yerini alan bitkiden alır. ESB bir gecede kaldırılmaz ve kural üç adımdır: yeni akışları doğrudan servisten servise kur, eski akışları ESB'de bırak, sonra yolları teker teker taşı.
+**Geçiş: strangler fig deseni.** Desen adını, ev sahibi ağacı yıllar içinde sarıp yerini alan bitkiden alır. ESB bir gecede kaldırılmaz ve kural üç adımdır: yeni akışları doğrudan servisten servise kur, eski akışları ESB'de bırak, sonra yolları teker teker taşı.
 
-Taşırken bir tuzak vardır: eski kanonik model yeni servislerin sözleşmesine sızabilir. O zaman ESB'yi kaldırmış ama en pahalı mirasını devralmış olursun. Çözüm araya bir bozulma-önleyici katman (anti-corruption layer) koymaktır; bu katman eski modeli yeni servisin diline çevirir. Ayrıntısı 97 ve 221 numaralı konulardadır.
+Taşırken bir tuzak vardır: eski kanonik model yeni servislerin sözleşmesine sızabilir. O zaman ESB'yi kaldırmış ama en pahalı mirasını devralmış olursun. Çözüm araya bir bozulma önleyici katman (anti-corruption layer) koymaktır; bu katman eski modeli yeni servisin diline çevirir. Ayrıntısı 97 ve 221 numaralı konulardadır.
 
 ```svg
-<svg viewBox="0 0 660 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Boğan incir deseniyle ESB'den kademeli çıkış">
+<svg viewBox="0 0 660 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Strangler fig deseniyle ESB'den kademeli çıkış">
   <defs>
     <marker id="soaesb-ok3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#5D7789"/>
     </marker>
   </defs>
-  <text x="330" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Boğan incir: ESB bir gecede değil, yol yol kaldırılır</text>
+  <text x="330" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Strangler fig: ESB bir gecede değil, yol yol kaldırılır</text>
   <rect x="16" y="40" width="196" height="132" rx="10" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
   <text x="114" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">1) Bugün</text>
   <text x="114" y="86" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">tüm akışlar ESB'den geçer</text>
@@ -220,7 +220,7 @@ Taşırken bir tuzak vardır: eski kanonik model yeni servislerin sözleşmesine
   <text x="558" y="126" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">belki hiç kapanmaz</text>
   <text x="558" y="152" text-anchor="middle" font-size="9.5" fill="#25804C" font-family="system-ui">ve bu bir başarısızlık değil</text>
   <rect x="16" y="188" width="628" height="54" rx="10" fill="#F2F5F7" stroke="#5D7789" stroke-width="1.3"/>
-  <text x="330" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C3247" font-family="system-ui">Araya bozulma-önleyici katman (anti-corruption layer) koy.</text>
+  <text x="330" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C3247" font-family="system-ui">Araya bozulma önleyici katman (anti-corruption layer) koy.</text>
   <text x="330" y="230" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Yoksa ESB kalkar ama şişmiş kanonik model yeni servislere miras kalır.</text>
 </svg>
 ```
@@ -233,11 +233,11 @@ Taşırken bir tuzak vardır: eski kanonik model yeni servislerin sözleşmesine
 - **"Neden ESB'den vazgeçildi?"** Üç yapısal sorun yüzünden: ortak dağıtım darboğazı, iş mantığının veri yoluna sızması ve merkezî entegrasyon ekibinin kuyruğu.
 - **"ESB kötü müdür?"** Hayır; çok sayıda eski sistem, protokol çeşitliliği ve düzenleyici denetim ihtiyacı bir aradaysa ESB hâlâ doğru araçtır.
 - **"Kanonik veri modeli iyi fikir midir?"** Toplam çeviri sayısını düşürür; ama zamanla şişerse tüm tüketicileri birbirine bağlar ve her değişimi kilitler.
-- **"ESB'den nasıl çıkarsın?"** Boğan incir deseniyle: yeni akışlar doğrudan kurulur, eskiler yerinde bırakılır ve yollar tek tek taşınır. Araya mutlaka bozulma-önleyici katman konur.
+- **"ESB'den nasıl çıkarsın?"** Strangler fig deseniyle: yeni akışlar doğrudan kurulur, eskiler yerinde bırakılır ve yollar tek tek taşınır. Araya mutlaka bozulma önleyici katman konur.
 
 ### Tek cümlede
 
-SOA, iş yeteneklerini kurum ölçeğinde paylaşılan sözleşmeli servisler olarak açar. ESB de bu servisleri birbirine bağlayan merkezî santraldir. Değeri protokol ve biçim çevirisinde, orkestrasyonda ve tek noktadan denetimdedir. Bedeli ise dağıtım darboğazı, iş mantığının merkeze sızması ve şişen kanonik modeldir. Doğru duruş "ESB kötüdür" değil, "nerede hâlâ doğru, nereden boğan incirle çıkılır" bilmektir.
+SOA, iş yeteneklerini kurum ölçeğinde paylaşılan sözleşmeli servisler olarak açar. ESB de bu servisleri birbirine bağlayan merkezî santraldir. Değeri protokol ve biçim çevirisinde, orkestrasyonda ve tek noktadan denetimdedir. Bedeli ise dağıtım darboğazı, iş mantığının merkeze sızması ve şişen kanonik modeldir. Doğru duruş "ESB kötüdür" demek değil; ESB'nin nerede hâlâ doğru olduğunu ve nereden strangler fig deseniyle çıkılacağını bilmektir.
 
 # soaesb-1 | Temel
 ## Soru
@@ -247,17 +247,17 @@ SOA, XML ve SOAP kullanan sistemlerin ortak adıdır; mikroservis ise JSON ve RE
 🤖 SOA bir mimari yaklaşımdır, protokol seçimi değil; SOAP yaygındır ama tanımın parçası değildir.
 ## B
 SOA, tek sunucuda çalışan monolit bir uygulamanın iç modüllere bölünmüş hâlidir; servisler ağ üzerinden çağrılmaz
-🤖 bu modüler monolit tarifidir (96); SOA servisleri ağ üzerinden sözleşmeyle çağrılır.
+🤖 Bu modüler monolit tarifidir (96); SOA servisleri ağ üzerinden sözleşmeyle çağrılır.
 ## C
 SOA iş yeteneklerini sözleşmeli servisler olarak açar; mikroservisten farkı, servislerin kurum ölçeğinde paylaşılması ve merkezî yönetişimle yönetilmesidir
 🤖 Doğru: ayrım teknolojide değil, sahiplik ölçeğinde ve yönetişim biçimindedir.
 ## D
 SOA mikroservisin eski adıdır; aralarında mimari bir fark yoktur, yalnızca terim modası değişmiştir
-🤖 isim değişikliği değildir; sahiplik, veri ve dağıtım özerkliği farkları gerçek ve ölçülebilirdir.
+🤖 İsim değişikliği değildir; sahiplik, veri ve dağıtım özerkliği farkları gerçek ve ölçülebilirdir.
 ## Doğru
 C
 ## Açıklama
-**SOA (servis yönelimli mimari)**, iş yeteneklerini açık sözleşmeli servisler olarak dışarı açar. İlkeleri şunlardır: açık sözleşme (WSDL/XSD), gevşek bağlılık, yeniden kullanılabilirlik, birleştirilebilirlik ve keşfedilebilirlik. Mikroservisle ortak yanı "büyük sistemi servislere böl" fikridir. Ayrım vurgudadır. SOA **kurum ölçeğinde paylaşılan** servisler kurar: tek "Müşteri Servisi" olur, onu on uygulama kullanır, sahibi merkezî bir entegrasyon ekibidir ve sözleşme değişikliği kurul kararına bağlıdır. Mikroservis ise **tek takımın sahiplendiği** servisler kurar; her servis kendi verisini tutar ve takım kendi dağıtımını bağımsız yapar (95, 97). A şıkkı sık görülen bir yanılgıdır: SOAP ve XML SOA'nın tarihsel eşlikçisidir, tanımı değildir; SOA REST ile de kurulabilir. B şıkkı modüler monolit tarifidir (96); orada çağrı süreç içidir, SOA'da ağ üzerindedir. D şıkkı "yalnız isim değişti" der; oysa veri sahipliği, dağıtım özerkliği ve yönetişim modeli somut biçimde farklıdır.
+**SOA (servis yönelimli mimari)**, iş yeteneklerini açık sözleşmeli servisler olarak dışarı açar. İlkeleri şunlardır: açık sözleşme (WSDL/XSD), gevşek bağlaşım, yeniden kullanılabilirlik, birleştirilebilirlik ve keşfedilebilirlik. Mikroservisle ortak yanı "büyük sistemi servislere böl" fikridir. Ayrım vurgudadır. SOA **kurum ölçeğinde paylaşılan** servisler kurar: tek "Müşteri Servisi" olur, onu on uygulama kullanır, sahibi merkezî bir entegrasyon ekibidir ve sözleşme değişikliği kurul kararına bağlıdır. Mikroservis ise **tek takımın sahiplendiği** servisler kurar; her servis kendi verisini tutar ve takım kendi dağıtımını bağımsız yapar (95, 97). A şıkkı sık görülen bir yanılgıdır: SOAP ve XML SOA'nın tarihsel eşlikçisidir, tanımı değildir; SOA REST ile de kurulabilir. B şıkkı modüler monolit tarifidir (96); orada çağrı süreç içidir, SOA'da ağ üzerindedir. D şıkkı "yalnız isim değişti" der; oysa veri sahipliği, dağıtım özerkliği ve yönetişim modeli somut biçimde farklıdır.
 
 # soaesb-2 | Orta
 ## Soru
@@ -270,10 +270,10 @@ Tüm sistemlerin ortak veritabanı olmak; sistemler veriyi tek şemada saklar ve
 🤖 ESB veri deposu değil, geçiş katmanıdır; paylaşılan veritabanı tam da kaçınılan bağlaşımdır.
 ## C
 Yalnız mesajı alıp saklamak ve teslim garantisiyle iletmek; biçim dönüştürme ve yönlendirme yapmamak
-🤖 bu mesaj aracısının tarifidir (107, 119); ESB aracıyı kullanır ama ondan ibaret değildir.
+🤖 Bu mesaj aracısının tarifidir (107, 119); ESB aracıyı kullanır ama ondan ibaret değildir.
 ## D
 Dış istemcilerin girdiği kapı olmak; kimlik doğrulayıp hız sınırı uygulamak, mesaj biçimine karışmamak
-🤖 bu API ağ geçidinin tarifidir (99); kenar politikası ESB'nin ayırt edici işi değildir.
+🤖 Bu API ağ geçidinin tarifidir (99); kenar politikası ESB'nin ayırt edici işi değildir.
 ## Doğru
 A
 ## Açıklama
@@ -284,10 +284,10 @@ ESB'nin beş klasik sorumluluğu vardır. **Protokol dönüştürme**: bir uç S
 Bir kurumda üç ayrı ihtiyaç var. (1) Dış mobil istemciler için kimlik doğrulama ve kota. (2) Mikroservislerin birbirine yaptığı çağrılarda karşılıklı TLS ve otomatik yeniden deneme. (3) Eski MQ sistemi ile yeni REST servisi arasında protokol ve biçim çevirisi. Hangi eşleme doğrudur?
 ## A
 (1) servis ağı, (2) API ağ geçidi, (3) mesaj aracısı
-🤖 ilk ikisi yer değiştirmiş; ağ geçidi dış kenarda, servis ağı ise servisler arasındadır.
+🤖 İlk ikisi yer değiştirmiş; ağ geçidi dış kenarda, servis ağı ise servisler arasındadır.
 ## B
 (1) API ağ geçidi, (2) mesaj aracısı, (3) servis ağı
-🤖 aracı kuyruk ve teslim garantisi verir; mTLS ve yeniden deneme onun sorumluluğu değildir.
+🤖 Aracı kuyruk ve teslim garantisi verir; mTLS ve yeniden deneme onun sorumluluğu değildir.
 ## C
 (1) ESB, (2) API ağ geçidi, (3) servis ağı
 🤖 ESB dış kenar kapısı değildir; protokol çevirisi de servis ağının değil ESB'nin alanıdır.
@@ -304,20 +304,20 @@ Dördü de "araya giren katman" gibi görünür; ayırt eden şey **ekseni ve i�
 ESB üzerinde bir yönlendirme kuralı var: tutar 50.000 TL üstündeyse mesaj ek onay servisine gidiyor. Ürün ekibi bu limiti değiştirmek istiyor. Değişiklik entegrasyon ekibinin sırasını bekliyor ve dağıtım tüm akışları riske atıyor. Buradaki asıl mimari sorun nedir?
 ## A
 Sorun ESB ürününün yavaş çalışmasıdır; daha güçlü donanım ve yatay ölçekleme bekleme süresini ortadan kaldırır
-🤖 bekleme sebebi performans değil; paylaşılan dağıtım hattı ve merkezî sahiplik.
+🤖 Bekleme sebebi performans değil, paylaşılan dağıtım hattı ve merkezî sahipliktir.
 ## B
 İş kuralı, sahibi olan servisin dışına paylaşılan veri yoluna sızmıştır; bu sahipliği belirsizleştirir ve tüm akışları tek dağıtım hattına bağlar
 🤖 Doğru: "akıllı uçlar, aptal borular" ilkesi tam olarak bu sızmayı önlemek içindir.
 ## C
 Sorun kuralın ESB'de olması değil, tutarın koda sabit yazılmış olmasıdır; değeri bir yapılandırma dosyasına almak yeterlidir
-🤖 değeri dışarı almak ne dağıtım darboğazını ne de kural sahipliğini değiştirir.
+🤖 Değeri dışarı almak ne dağıtım darboğazını ne de kural sahipliğini değiştirir.
 ## D
 Sorun ESB'nin tek hata noktası olmasıdır; ikinci bir ESB kopyası kurmak bekleme ve sahiplik sorununu birlikte giderir
-🤖 kopya eklemek erişilebilirliği artırır ama ortak dağıtım hattını ve sahiplik belirsizliğini çözmez.
+🤖 Kopya eklemek kullanılabilirliği (availability) artırır ama ortak dağıtım hattını ve sahiplik belirsizliğini çözmez.
 ## Doğru
 B
 ## Açıklama
-"Tutar şu limitin üstündeyse ek onaya git" cümlesi bir **yönlendirme kuralı gibi görünür ama iş kuralıdır**. Bu, ESB'nin en sinsi yapısal sorunudur: iş mantığı, sahibi olan servisin dışına, herkesin paylaştığı veri yoluna sızar. İki sonucu vardır. Birincisi **sahiplik belirsizleşir**: ürün ekibi kendi kuralını göremez ve değiştiremez, kural artık entegrasyon ekibinin envanterindedir. İkincisi **dağıtım hattı ortaklaşır**: tek bir kuralın değişmesi ortak yapılandırmayı değiştirir, dağıtım penceresi tektir ve tüm akışlar aynı riski paylaşır. Mikroservis çağının "**akıllı uçlar, aptal borular**" ilkesi tam bu sızmayı önlemek içindir; kural, sahibi olan servisin kodunda durur, boru yalnız taşır. A şıkkı sorunu performansa bağlar; oysa bekleyiş teknik değil, örgütsel ve mimari bir kuyruktur. C şıkkı doğru bir küçük iyileştirme önerir ama asıl sorunu atlar: değer dışarı alınsa bile kural hâlâ yanlış katmandadır ve sahibi yine belirsizdir. D şıkkı erişilebilirlik önlemidir; ikinci kopya ESB düşerse yardımcı olur, fakat ortak dağıtım hattını ve sahiplik sorununu ortadan kaldırmaz.
+"Tutar şu limitin üstündeyse ek onaya git" cümlesi bir **yönlendirme kuralı gibi görünür ama iş kuralıdır**. Bu, ESB'nin en sinsi yapısal sorunudur: iş mantığı, sahibi olan servisin dışına, herkesin paylaştığı veri yoluna sızar. İki sonucu vardır. Birincisi **sahiplik belirsizleşir**: ürün ekibi kendi kuralını göremez ve değiştiremez, kural artık entegrasyon ekibinin envanterindedir. İkincisi **dağıtım hattı ortaklaşır**: tek bir kuralın değişmesi ortak yapılandırmayı değiştirir, dağıtım penceresi tektir ve tüm akışlar aynı riski paylaşır. Mikroservis çağının "**akıllı uçlar, aptal borular**" ilkesi tam bu sızmayı önlemek içindir; kural, sahibi olan servisin kodunda durur, boru yalnız taşır. A şıkkı sorunu performansa bağlar; oysa bekleyiş teknik değil, örgütsel ve mimari bir kuyruktur. C şıkkı doğru bir küçük iyileştirme önerir ama asıl sorunu atlar: değer dışarı alınsa bile kural hâlâ yanlış katmandadır ve sahibi yine belirsizdir. D şıkkı bir kullanılabilirlik önlemidir; ikinci kopya ESB düşerse yardımcı olur, fakat ortak dağıtım hattını ve sahiplik sorununu ortadan kaldırmaz.
 
 # soaesb-5 | İleri
 ## Soru
@@ -327,13 +327,13 @@ Kanonik model ikili çeviri sayısını azaltır; ama tek şişkin şemaya dön�
 🤖 Doğru: faydası çeviri ekonomisi, bedeli ortak modelin ürettiği bağlaşımdır.
 ## B
 Kanonik model her ölçekte doğru bir yatırımdır; alan sayısı arttıkça değeri de artar, tek gerçek risk depolama maliyetidir
-🤖 asıl bedel depolama değil bağlaşımdır; büyüyen ortak model her değişimi yavaşlatır.
+🤖 Asıl bedel depolama değil bağlaşımdır; büyüyen ortak model her değişimi yavaşlatır.
 ## C
 Kanonik model baştan yanlış bir fikirdir; her sistem çiftinin kendi çevirisini yazması her ölçekte daha ucuzdur
-🤖 az sistemde doğru olabilir; sistem sayısı arttıkça ikili çeviri sayısı hızla katlanır.
+🤖 Az sistemde doğru olabilir; sistem sayısı arttıkça ikili çeviri sayısı hızla katlanır.
 ## D
 Sorunun kaynağı şemanın XML olmasıdır; aynı model JSON şemasına taşınırsa tüketiciler arasındaki bağlaşım ortadan kalkar
-🤖 biçim değişikliği bağlaşımı değiştirmez; sorun modelin ortaklığında, sözdiziminde değil.
+🤖 Biçim değişikliği bağlaşımı değiştirmez; sorun modelin ortaklığında, sözdiziminde değil.
 ## Doğru
 A
 ## Açıklama
@@ -344,17 +344,17 @@ Kanonik veri modelinin **faydası ekonomiktir**. Kırk sistem birbirine ikişer 
 Kurum ESB'den çıkmak istiyor. Veri yolunda 200 entegrasyon akışı var; bir kısmı düzenleyici nedenle tek noktadan denetim izi gerektiriyor. Kesinti kabul edilmiyor ve akışların çoğunun dokümantasyonu eksik. Hangi yaklaşım doğrudur?
 ## A
 Tüm akışları belirlenen bir hafta sonunda doğrudan servis-servis çağrılara çevirmek ve ESB'yi aynı gece kapatmak
-🤖 tek seferlik geçişte 200 akışın yazılı olmayan kuralları aynı anda üretimde patlar.
+🤖 Tek seferlik geçişte 200 akışın yazılı olmayan kuralları aynı anda canlı ortamda hata olarak ortaya çıkar.
 ## B
 ESB'yi olduğu gibi bırakıp yeni mikroservisleri de ESB üzerinden bağlamak; tek denetim noktası korunduğu için değişiklik gereksizdir
-🤖 bu darboğazı kalıcılaştırır; ESB'ye ihtiyacı olmayan yeni akışlara boşuna bağımlılık ekler.
+🤖 Bu darboğazı kalıcılaştırır; ESB'ye ihtiyacı olmayan yeni akışlara boşuna bağımlılık ekler.
 ## C
-Yeni akışları doğrudan servis-servis kurup eskileri tek tek taşımak; kanonik modelin yeni servislere sızmaması için araya bozulma-önleyici katman koymak
-🤖 Doğru: boğan incir riski parçalara böler, ACL yeni modeli eski şemadan yalıtır.
+Yeni akışları doğrudan servis-servis kurup eskileri tek tek taşımak; kanonik modelin yeni servislere sızmaması için araya bozulma önleyici katman koymak
+🤖 Doğru: strangler fig deseni riski parçalara böler, bozulma önleyici katman yeni modeli eski şemadan yalıtır.
 ## D
 Kanonik veri modelini tüm yeni mikroservislerin ortak sözleşmesi yapmak; ESB kalksa bile ortak model korunursa uyum sürer
-🤖 bu, ESB'nin en pahalı mirasını mikroservislere devretmek olur; bağlaşım aynen kalır.
+🤖 Bu, ESB'nin en pahalı mirasını mikroservislere devretmek olur; bağlaşım aynen kalır.
 ## Doğru
 C
 ## Açıklama
-Doğru yaklaşım **boğan incir (strangler fig)** desenidir: yeni akışlar doğrudan servisten servise kurulur, eski akışlar ESB'de bırakılır ve yollar teker teker taşınır. Böylece risk küçük parçalara bölünür ve her adımda geri dönüş yolu açık kalır. Kritik ek adım **bozulma-önleyici katmandır (anti-corruption layer)**: eski kanonik model yeni servislerin sözleşmesine sızarsa ESB'yi kaldırmış ama mirasını devralmış olursun; ACL eski modeli yeni servisin diline çevirerek bunu engeller (97, 221). A şıkkı tek seferlik büyük geçiştir; dokümante edilmemiş 200 akışın gizli kuralları aynı gece üretimde ortaya çıkar ve geri dönüş yolu kalmaz. B şıkkı hiçbir şey değiştirmez: yeni servisler protokol çevirisine ihtiyaç duymadığı hâlde ESB'ye bağlanır, dağıtım darboğazı kalıcılaşır. D şıkkı en aldatıcısıdır: taşıyıcıyı kaldırıp asıl bağlaşım kaynağını, yani şişmiş ortak modeli korumak, sorunu çözmez yalnız yerini değiştirir. Son olarak şunu da söylemek gerekir: düzenleyici tek denetim noktası, protokol çeşitliliği ve çok sayıda eski sistem varsa ESB'nin bir bölümü **kalıcı olarak** yerinde kalabilir; hedef "ESB'yi yok etmek" değil, iş mantığını ve gereksiz bağımlılığı ondan çıkarmaktır.
+Doğru yaklaşım **strangler fig** desenidir: yeni akışlar doğrudan servisten servise kurulur, eski akışlar ESB'de bırakılır ve yollar teker teker taşınır. Böylece risk küçük parçalara bölünür ve her adımda geri dönüş yolu açık kalır. Kritik ek adım **bozulma önleyici katmandır (anti-corruption layer, ACL)**: eski kanonik model yeni servislerin sözleşmesine sızarsa ESB'yi kaldırmış ama mirasını devralmış olursun; ACL eski modeli yeni servisin diline çevirerek bunu engeller (97, 221). A şıkkı tek seferlik büyük geçiştir; dokümante edilmemiş 200 akışın gizli kuralları aynı gece canlı ortamda ortaya çıkar ve geri dönüş yolu kalmaz. B şıkkı hiçbir şey değiştirmez: yeni servisler protokol çevirisine ihtiyaç duymadığı hâlde ESB'ye bağlanır, dağıtım darboğazı kalıcılaşır. D şıkkı en aldatıcısıdır: taşıyıcıyı kaldırıp asıl bağlaşım kaynağını, yani şişmiş ortak modeli korumak, sorunu çözmez, yalnız yerini değiştirir. Son olarak şunu da söylemek gerekir: düzenleyici tek denetim noktası, protokol çeşitliliği ve çok sayıda eski sistem varsa ESB'nin bir bölümü **kalıcı olarak** yerinde kalabilir; hedef "ESB'yi yok etmek" değil, iş mantığını ve gereksiz bağımlılığı ondan çıkarmaktır.

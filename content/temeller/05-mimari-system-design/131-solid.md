@@ -18,7 +18,7 @@ Bir apartman düşün: mutfaktaki musluğu değiştirmek için salonun duvarın�
 
 - **Sınıf (class)**: veriyi ve o veriyle yapılan işleri bir arada tutan kod birimi.
 - **Bağımlılık (dependency)**: A sınıfı işini görmek için B'yi kullanıyorsa A, B'ye **bağımlıdır**; B değişince A kırılabilir.
-- **Kuplaj / bağlılık (coupling)**: iki kod parçasının birbirine ne kadar sıkı yapıştığı. Sıkı kuplajda birini değiştirmek diğerini bozar; hedef **gevşek kuplajdır**.
+- **Bağlaşım (coupling)**: iki kod parçasının birbirine ne kadar sıkı yapıştığı. Sıkı bağlaşımda birini değiştirmek diğerini bozar; hedef **gevşek bağlaşımdır**.
 - **Soyutlama (abstraction)**: "nasıl yapıldığını" saklayıp yalnız "ne yapıldığını" gösteren sadeleştirilmiş görüntü. Direksiyon bir soyutlamadır: motorun içini bilmeden araba kullanırsın.
 - **Arayüz (interface)**: Java'da soyutlamanın somut aracı; gövdesiz metot imzalarından oluşan bir **sözleşme**. `interface OdemeGecidi { Sonuc ode(BigDecimal tutar); }` şunu der: "benim yerime geçecek her sınıf `ode` sunmalı." Nasıl yaptığı kendi bileceği iştir.
 - **Çok biçimlilik (polimorfizm)**: aynı arayüzün farklı gerçekleştirimlerinin (implementation) birbirinin yerine geçebilmesi. Çağıran kod hiç değişmez; hangi somut sınıfın geldiğini bilmesi bile gerekmez.
@@ -177,7 +177,7 @@ DIP arayüz kullanmak, DI ise kalıtımla üst sınıftan davranış devralmak d
 ## Doğru
 A
 ## Açıklama
-**DIP** bir **prensiptir**: üst seviye modüller alt seviye ayrıntılara değil, ikisi de bir **soyutlamaya** bağlanmalı ve bağımlılık oku ayrıntıdan soyutlamaya doğru "ters" akmalıdır. **DI** ise bu prensibe uymanın yaygın bir **uygulama tekniğidir**: bağımlılığı sınıfın içinde `new`'lemek yerine dışarıdan (genellikle constructor'dan) enjekte etmek. İkisi eşit değildir ve biri diğerini garanti etmez (B): constructor'dan `StripeIstemcisi` gibi **somut** bir tip enjekte edersen DI yapmış ama DIP'e uymamış olursun; tersine, DI olmadan bir fabrika üzerinden de DIP'e uyulabilir. Rolleri ters çevirmek (C) yaygın bir karıştırmadır ve DIP çerçeveden bağımsız, evrensel bir prensiptir. DIP'i "arayüz kullanmak" sanmak (D) da eksiktir: mesele arayüzün varlığı değil, **kimin kime bağlandığıdır**.
+**DIP** bir **prensiptir**: üst seviye modüller alt seviye ayrıntılara değil, ikisi de bir **soyutlamaya** bağlanmalı ve bağımlılık oku ayrıntıdan soyutlamaya doğru "ters" akmalıdır. **DI** ise bu prensibe uymanın yaygın bir **uygulama tekniğidir**: bağımlılığı sınıfın içinde `new`'lemek yerine dışarıdan (genellikle constructor'dan) enjekte etmek. İkisi eşit değildir ve biri diğerini garanti etmez (B): constructor'dan `StripeIstemcisi` gibi **somut** bir tip enjekte edersen DI yapmış ama DIP'e uymamış olursun; tersine, DI olmadan bir fabrika üzerinden de DIP'e uyulabilir. Rolleri ters çevirmek (C) yaygın bir karıştırmadır; üstelik DIP hiçbir çerçeveye bağlı olmayan genel bir prensiptir. DIP'i "arayüz kullanmak" sanmak (D) da eksiktir: mesele arayüzün varlığı değil, **kimin kime bağlandığıdır**.
 
 # solid-3 | Orta
 ## Soru
@@ -252,7 +252,7 @@ OCP'yi ihlal eder; çözüm eksik davranışları arayüze yeni metotlar ekleyer
 ## Doğru
 A
 ## Açıklama
-`RobotCalisan`'ı `yemekYe()` metoduna **bağımlı** bırakan şişman arayüz ISP'yi (Interface Segregation) ihlal eder: istemci **kullanmadığı** bir davranışı implemente etmek (genelde boş gövde ya da `UnsupportedOperationException`) zorunda kalır. Bu boş/istisna atan implementasyonlar aynı zamanda bir LSP kokusu üretir (C'nin kısmen doğru gördüğü yer budur) ama **kök neden** arayüzün fazla iş yüklenmiş olmasıdır ve C'nin önerdiği çözüm (sessizce hiçbir şey yapmamak) sorunu gizler, çözmez. Doğru çözüm arayüzü **kullanıma göre küçük rollere** ayırmaktır:
+`RobotCalisan`'ı `yemekYe()` metoduna **bağımlı** bırakan şişman arayüz ISP'yi (Interface Segregation) ihlal eder: istemci **kullanmadığı** bir davranışı implemente etmek (genelde boş gövde ya da `UnsupportedOperationException`) zorunda kalır. Bu boş/istisna atan implementasyonlar aynı zamanda bir LSP kokusu üretir (C'nin kısmen doğru gördüğü yer budur) ama **kök neden** arayüze fazla iş yüklenmiş olmasıdır. C'nin önerdiği çözüm (sessizce hiçbir şey yapmamak) ise sorunu gizler, çözmez. Doğru çözüm arayüzü **kullanıma göre küçük rollere** ayırmaktır:
 
 ```java
 interface Calisabilir { void calis(); }
@@ -270,7 +270,7 @@ Adaptörün paketine; arayüzü implemente eden sınıfın yanında durması en 
 🤖 Arayüzü ayrıntının yanına koymak tersine çevirmeyi iptal eder; üst seviye yine ayrıntı paketine bağlanır.
 ## B
 Ortak bir "utils" paketine; arayüzler katmanlardan bağımsız ortak alanda toplanmalıdır
-🤖 Nötr çöp paket sahipliği belirsizleştirir; DIP soyutlamanın politikaya ait olmasını ister.
+🤖 Kimseye ait olmayan ortak paket sahipliği belirsizleştirir; DIP soyutlamanın politikaya ait olmasını ister.
 ## C
 Üst seviye politikanın paketine; arayüzün sahibi onu kullanan istemcidir
 🤖 Doğru: soyutlama istemciye aittir, ayrıntı ona uyar; bağımlılık oku böylece tersine döner.
@@ -280,4 +280,4 @@ Hiçbir yere; arayüz yerine somut sınıfı doğrudan enjekte etmek daha sade b
 ## Doğru
 C
 ## Açıklama
-DIP'in en sık atlanan inceliği **arayüzün mülkiyetidir** (ownership). Bağımlılığı gerçekten tersine çevirmek için soyutlama, onu **kullanan** üst seviye politikaya ait olmalıdır; implementasyon (ayrıntı) bu soyutlamaya **uyar**. Yani `OdemeGecidi` arayüzü `SiparisServisi`'nin katmanında/paketinde tanımlanır, `StripeAdaptoru` onu **dışarıdan implemente eder**. Böylece derleme-zamanı bağımlılık oku ayrıntıdan (Stripe) soyutlamaya (arayüz) doğru akar. "Tersine çevirme" (inversion) tam da budur. Arayüzü adaptörün yanına koymak (A) politikanın yine ayrıntı paketine bağlanmasına yol açar ve tersine çevirmeyi **iptal eder**; nötr bir `utils` paketi (B) sahipliği belirsizleştirir ve genelde çöp kutusuna dönüşür; somut sınıfı enjekte etmek (D) ise DI yapıp DIP'i atlamanın klasik örneğidir. Bu mülkiyet kuralı, hexagonal (port-adapter) mimarinin de temelidir: **port'lar (arayüzler) çekirdeğe aittir.**
+DIP'in en sık atlanan inceliği **arayüzün mülkiyetidir** (ownership). Bağımlılığı gerçekten tersine çevirmek için soyutlama, onu **kullanan** üst seviye politikaya ait olmalıdır; implementasyon (ayrıntı) bu soyutlamaya **uyar**. Yani `OdemeGecidi` arayüzü `SiparisServisi`'nin katmanında/paketinde tanımlanır, `StripeAdaptoru` onu **dışarıdan implemente eder**. Böylece derleme zamanı bağımlılık oku ayrıntıdan (Stripe) soyutlamaya (arayüz) doğru akar. "Tersine çevirme" (inversion) tam da budur. Arayüzü adaptörün yanına koymak (A) politikanın yine ayrıntı paketine bağlanmasına yol açar ve tersine çevirmeyi **iptal eder**; nötr bir `utils` paketi (B) sahipliği belirsizleştirir ve genelde çöp kutusuna dönüşür; somut sınıfı enjekte etmek (D) ise DI yapıp DIP'i atlamanın klasik örneğidir. Bu mülkiyet kuralı, hexagonal (port-adapter) mimarinin de temelidir: **port'lar (arayüzler) çekirdeğe aittir.**

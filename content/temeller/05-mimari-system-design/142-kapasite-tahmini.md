@@ -98,7 +98,7 @@ Kapasite tahmininde dört hesap öne çıkar: QPS, depolama, bant genişliği ve
 
 ### Tek cümlede
 
-Kapasite tahmini; günlük hacimden QPS'e, oradan tepe yüke, depolamaya ve bant genişliğine giden kaba bir hesap zinciridir. Amacı ondalık kesinlik değil, mimariyi belirleyen doğru büyüklük mertebesini bulmak ve sistemi ortalamaya değil tepe yüke göre boyutlandırmaktır.
+Kapasite tahmini, günlük hacimden QPS'e, oradan tepe yüke, depolamaya ve bant genişliğine giden kaba bir hesap zinciridir. Amacı ondalık kesinlik değil, mimariyi belirleyen doğru büyüklük mertebesini bulmak ve sistemi ortalamaya değil tepe yüke göre boyutlandırmaktır.
 
 # kapasite-1 | İleri
 ## Soru
@@ -125,7 +125,7 @@ QPS = günlük istek ÷ bir gündeki saniye sayısı. Bir gün = 86.400 s ≈ **
 Bir sistem günde 100 milyon yeni kayıt üretiyor, her kayıt ortalama 1 KB. Replikasyon ve indeks yükü göz ardı edilirse **5 yıllık** ham depolama kabaca ne olur?
 ## A
 ~180 GB
-🤖 Yalnızca ~2 günlük veriye denk; 5 yıl için binlerce kat eksiktir.
+🤖 Yalnızca ~2 günlük veriye denk; 5 yıl için yaklaşık bin kat eksiktir.
 ## B
 ~1,8 TB
 🤖 Yaklaşık 18 günlük veri; 5 yıllık toplama göre çok düşük kalır.
@@ -142,7 +142,7 @@ Depolama = nesne sayısı × nesne boyutu × saklama süresi. Günlük: 100×10^
 
 # kapasite-3 | İleri
 ## Soru
-Bir video-önizleme servisi ~10.000 QPS ile istek başına ortalama 200 KB yanıt döndürüyor. Gereken **giden (egress) bant genişliği** kabaca nedir?
+Bir video önizleme servisi ~10.000 QPS ile istek başına ortalama 200 KB yanıt döndürüyor. Gereken **giden (egress) bant genişliği** kabaca nedir?
 ## A
 ~2 GB/s
 🤖 Doğru: 10^4 × 200 KB = 2×10^6 KB/s, yani ~2 GB/s.
@@ -174,7 +174,7 @@ Oran mimariyi etkilemez; okuma ve yazma her zaman birlikte simetrik ölçeklenir
 🤖 Yanlış; okuma/yazma dengesi depo, önbellek ve replikasyon kararlarını doğrudan değiştirir.
 ## D
 Güçlü tutarlılık için bütün okumaları doğrudan ana veritabanına (primary) yönlendir
-🤖 Okuma ağırlıkta primary'yi her okumayla dövmek darboğaz yaratır; replika/önbellek gerekir.
+🤖 Okuma ağırlıklı sistemde her okumayı primary'ye göndermek darboğaz yaratır; replika/önbellek gerekir.
 ## Doğru
 B
 ## Açıklama
@@ -188,7 +188,7 @@ Kapasite tahmininde `86.400` yerine `10^5`, `1 GB` için `10^9 bayt` gibi yuvarl
 🤖 Kesin sayılar yanlış değil, yalnızca bu bağlamda gereksiz; iddia abartılıdır.
 ## B
 Çünkü kapasite tahmini aritmetik beceriyi değil, yalnızca ezberlenmiş sayıları sınar
-🤖 Aksine muhakeme ölçülür; yuvarlama muhakemeyi hızlandırmak içindir, ezber için değil.
+🤖 Aksine önemli olan muhakemedir; yuvarlama muhakemeyi hızlandırmak içindir, ezber için değil.
 ## C
 Çünkü yuvarlama sonucu her zaman iki katına çıkarır ve böylece güvenlik payı sağlar
 🤖 Yuvarlama sistematik biçimde ikiye katlamaz; amaç hız ve mertebe doğruluğudur.
@@ -211,7 +211,7 @@ Ortalama QPS'e göre; 20.000 sayısı planlama için yeterli bir temel oluşturu
 🤖 Ortalamaya göre boyutlanan sistem tepe saatte kapasiteyi aşar ve çöker.
 ## C
 En düşük gece trafiğine göre; maliyeti en aza indirmek her şeyden önceliklidir
-🤖 Vadiye göre boyutlamak tepe anında felaketle sonuçlanır; maliyet çöküşü haklı çıkarmaz.
+🤖 En düşük trafiğe göre boyutlamak tepe anında felaketle sonuçlanır; maliyet çöküşü haklı çıkarmaz.
 ## D
 Yıllık toplam istek sayısına göre; en kapsayıcı ve en güvenli sayı odur
 🤖 Yıllık toplam anlık kapasiteyi söylemez; eşzamanlı yük tepe QPS ile ölçülür.

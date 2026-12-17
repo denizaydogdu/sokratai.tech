@@ -51,7 +51,7 @@ Bu bölüm, sabit süre yerine **koşullu bekleme** ile "kanıt" temelli doğrul
 
 **1) Maskeli telefon alanı: yazma yönteminin yarattığı yarış.** Giriş formundaki telefon alanı maskelidir. Rakamları tek tek yazan yaklaşım (`pressSequentially`), maskenin imleci yeniden konumlandırmasıyla yarıştı. **Paralel koşumda** haneler yer değiştirdi: `5551234567` yerine `5551234657` yazıldı.
 
-Çözüm iki adımlıydı. Değer **tek işlemde** yazılacak, sonra tıklamadan önce formun değeri gerçekten aldığı doğrulanacak (`pages/LoginPage.js`):
+Çözüm iki adımlıydı: değer **tek işlemde** yazılır, sonra tıklamadan önce formun değeri gerçekten aldığı doğrulanır (`pages/LoginPage.js`):
 
 ```js
 async submitPhone(phone) {
@@ -126,7 +126,7 @@ async increaseQuantity(index) {
 
 `.catch(() => before)` ve `.catch(() => summaryBefore)` şunu varsayar: sayfa yeniden çizilirken okuma anlık olarak hata verebilir. Bu hata `poll` döngüsünü kırmamalı, sadece "henüz olmadı" anlamına gelmelidir. Okuma hatası ile "koşul sağlanmadı" durumu birbirine karıştırılmamalıdır.
 
-**4) İşlem zaman aşımı ile doğrulama zaman aşımı farkı.** Tarayıcı bağlamı 20 saniyelik işlem zaman aşımıyla kuruluyordu. Ama Playwright'ta `expect` varsayılanı **5 saniyedir** ve bağlam ayarından etkilenmez. Sunucudan dönen bir geçişi doğrulayan adımlar bu yüzden ara ara düşüyordu.
+**4) İşlem zaman aşımı ile doğrulama zaman aşımı farkı.** Tarayıcı bağlamı 20 saniyelik işlem zaman aşımıyla kuruluyordu. Ama Playwright'ta `expect` varsayılanı **5 saniyedir** ve bağlam ayarından etkilenmez. Sunucudan dönen bir geçişi doğrulayan adımlar bu yüzden ara ara başarısız oluyordu.
 
 Çözüm, `utils/expect.js` içinde işlemlerle **aynı süreyi kullanan ortak bir `expect`** tanımlamaktı:
 
@@ -134,14 +134,14 @@ async increaseQuantity(index) {
 const expect = playwrightExpect.configure({ timeout: config.defaultTimeout });
 ```
 
-İki kararsızlık daha aynı ilkeyle çözüldü. Bunlar bu bölümün sorularına konu edilmedi, ama README'de belgelendi:
+İki kararsızlık daha aynı ilkeyle çözüldü (bunlar bu bölümün sorularında yer almıyor):
 
-- **Arama sonuçlarının yönlendirme (redirect) sırasında okunması.** Sonuç veren bir arama terimi kendi kategori sayfasına yönlendirilir. O geçiş anında eski sayfanın ürünleri hâlâ ekrandadır. Çözüm, listeyi hedef sayfada sabitlenene kadar yeniden okumaktır. Ölçüt **ilişki oranıdır**: `SearchResultsPage.relatedRatio()`, sonuç başlıklarının yüzde kaçının aranan kelimeyi içerdiğini döner. `search.steps.js` bu oranın en az 0,7 (%70) olmasını bekler. Listenin sabitlendiğine süre sayarak değil, `utils/waits.js` içindeki **`waitForListToSettle`** yardımcısıyla karar verilir. Bu yardımcı, öğe sayısı iki ardışık ölçümde aynı kalana kadar bekler.
+- **Arama sonuçlarının yönlendirme (redirect) sırasında okunması.** Sonuç veren bir arama terimi kendi kategori sayfasına yönlendirilir. O geçiş anında eski sayfanın ürünleri hâlâ ekrandadır. Çözüm, listeyi hedef sayfada sabitlenene kadar yeniden okumaktır. Ölçüt **ilişki oranıdır**: `SearchResultsPage.relatedRatio()`, sonuç başlıklarının yüzde kaçının aranan kelimeyi içerdiğini döndürür. `search.steps.js` bu oranın en az 0,7 (%70) olmasını bekler. Listenin sabitlendiğine süre sayarak değil, `utils/waits.js` içindeki **`waitForListToSettle`** yardımcısıyla karar verilir. Bu yardımcı, öğe sayısı iki ardışık ölçümde aynı kalana kadar bekler.
 - **Gecikmeli açılan çerez şeridinin (banner) tıklamaları engellemesi.** Şerit sepete ekleme sonrasında beliriyor ve tıklamaların önüne geçiyordu. Çözüm yine `utils/waits.js` içindeki **`dismissIfVisible`** yardımcısıdır: şerit görünürse kapatır, görünmezse bekletmeden geçer. Kapatma denemesi zorunlu değildir, çünkü şerit kendiliğinden de kapanabilir.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zaman çizelgesi: iyimser güncelleme ile sunucu onayı arasındaki boşluk">
-  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İyimser güncelleme vs sunucu onayı</text>
+  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İyimser güncelleme ile sunucu onayı</text>
   <line x1="60" y1="70" x2="600" y2="70" stroke="#5D7789" stroke-width="1.4"/>
   <line x1="60" y1="150" x2="600" y2="150" stroke="#5D7789" stroke-width="1.4"/>
   <text x="60" y="196" font-size="10.5" fill="#5D7789" font-family="system-ui">t=0 tıklama</text>
@@ -172,7 +172,7 @@ Cucumber'ın kendi **yeniden deneme (retry)** özelliği de bilinçli olarak kul
 
 ### Tek cümlede
 
-Kararsız test yönetimi üç işten oluşur. Sabit süre yerine **gözlenebilir kanıta** dayalı koşullu bekleme kurmak. Kanıtı doğru seçmek: buton görünürlüğünü değil, sunucu onayını beklemek. Belirtiyi yeniden denemeyle gizlemek yerine **kök nedeni** bulup düzeltmek; bu kök neden iyimser güncelleme, geç bağlanan olay dinleyicisi veya farklı zaman aşımı bütçeleri olabilir.
+Kararsız test yönetimi üç işten oluşur: sabit süre yerine **gözlenebilir kanıta** dayalı koşullu bekleme kurmak; kanıtı doğru seçmek (buton görünürlüğünü değil, sunucu onayını beklemek); belirtiyi yeniden denemeyle gizlemek yerine **kök nedeni** bulup düzeltmek. Bu kök neden iyimser güncelleme, geç bağlanan olay dinleyicisi veya farklı zaman aşımı bütçeleri olabilir.
 
 # flaky-1 | İleri
 ## Soru
@@ -282,7 +282,7 @@ Adet metni sunucu onayından bağımsız, iyimser (optimistic) güncelleniyor; t
 ## Doğru
 D
 ## Açıklama
-Sepette adet metni **iyimser (optimistic)** güncellenir: arayüz, sunucudan cevap gelmeden isteğin başarılı olacağını varsayıp satırı hemen "2" gösterir. İstek sunucuya hiç ulaşmasa bile bu görünür değişir. Bu yüzden yalnız `quantity > before` kontrolü, isteğin gerçekten işlendiğini garanti etmez. Sunucunun onayladığı tek gözlenebilir işaret, ara toplamı da içeren **özetin (summary) değişmesidir**. İki koşulu birlikte istemek (`quantity > before && summary !== summaryBefore`), iyimser güncellemeyi kanıt sanma hatasını önler; `.catch` blokları ise sayfa yeniden render olurken oluşabilecek anlık okuma hatalarını "koşul henüz sağlanmadı" olarak ele alır, poll'u kırmaz.
+Sepette adet metni **iyimser (optimistic)** güncellenir: arayüz, sunucudan cevap gelmeden isteğin başarılı olacağını varsayıp satırı hemen "2" gösterir. İstek sunucuya hiç ulaşmasa bile bu görünür değişir. Bu yüzden yalnız `quantity > before` kontrolü, isteğin gerçekten işlendiğini garanti etmez. Sunucunun onayladığı tek gözlenebilir işaret, ara toplamı da içeren **özetin (summary) değişmesidir**. İki koşulu birlikte istemek (`quantity > before && summary !== summaryBefore`), iyimser güncellemeyi kanıt sanma hatasını önler; `.catch` blokları ise sayfa yeniden çizilirken (render) oluşabilecek anlık okuma hatalarını "koşul henüz sağlanmadı" olarak ele alır, poll'u kırmaz.
 
 # flaky-5 | Orta
 ## Soru
@@ -306,7 +306,7 @@ Retry, başarısız bir senaryoyu otomatik olarak tekrar koşturup genellikle te
 
 # flaky-6 | İleri
 ## Soru
-Proje, Playwright'ın `expect`'ini doğrudan kullanmak yerine `utils/expect.js` üzerinden yeniden yapılandırılmış bir sürümünü dışa aktarıyor ve tüm sayfa/step dosyaları bunu import ediyor:
+Proje, Playwright'ın `expect`'ini doğrudan kullanmak yerine `utils/expect.js` üzerinden yeniden yapılandırılmış bir sürümünü dışa aktarıyor ve tüm sayfa/step dosyaları bunu içe aktarıyor (import):
 ```js
 const expect = playwrightExpect.configure({ timeout: config.defaultTimeout });
 ```

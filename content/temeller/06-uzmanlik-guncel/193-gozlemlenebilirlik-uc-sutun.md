@@ -12,7 +12,7 @@ etiketler: 11
 
 Kapalı bir kutunun içinde bir makine çalışıyor; kutuyu açman yasak. Elinde yalnız kutunun dışarı verdiği sesler, ışıklar ve fişler var. **Gözlemlenebilirlik** (observability) budur: bir yazılımın dışarı verdiği izlere bakarak içeride ne olduğunu anlayabilme derecesi.
 
-Neden gerekir? Üretimde (production: gerçek kullanıcıların kullandığı ortam) sorunlar öngördüğün biçimde çıkmaz: "dün gece 03:00'te yalnız mobil kullanıcıların ödemesi neden yavaşladı?" sorusu hazır panolarda yoktur. Gözlemlenebilirlik, **önceden aklına gelmemiş soruları sonradan sorabilmektir**.
+Neden gerekir? Canlı ortamda (production: gerçek kullanıcıların kullandığı ortam) sorunlar öngördüğün biçimde çıkmaz: "dün gece 03:00'te yalnız mobil kullanıcıların ödemesi neden yavaşladı?" sorusu hazır panolarda yoktur. Gözlemlenebilirlik, **önceden aklına gelmemiş soruları sonradan sorabilmektir**.
 
 ### Temel kavramlar
 
@@ -47,11 +47,11 @@ Bu üçüne **üç sütun** (three pillars) denir: metrik "ne kadar", izleme kay
 
 ### Nasıl çalışır?
 
-**Korelasyon (bağ kurma).** Üç sütunu ayrı ayrı toplamak yetmez; güç aralarında gidip gelebilmektir. Her isteğe başında benzersiz bir kimlik verilir: `trace_id`. Bu kimlik hem yapılandırılmış logların içine alan olarak yazılır, hem metriklere **exemplar** (örnek nokta) olarak iliştirilir. Böylece şu akış saniyeler sürer: grafikte sıçramayı gördüm → o noktanın örnek izine tıkladım → yavaş izleme adımını buldum → aynı `trace_id`'li logları okudum.
+**Korelasyon (bağ kurma).** Üç sütunu ayrı ayrı toplamak yetmez; güç aralarında gidip gelebilmektir. Her isteğe başında benzersiz bir kimlik verilir: `trace_id`. Bu kimlik hem yapılandırılmış logların içine alan olarak yazılır, hem metriklere **exemplar** (örnek nokta) olarak iliştirilir. Böylece şu akış saniyeler sürer: grafikte sıçramayı görürsün → o noktanın örnek izine tıklarsın → yavaş izleme adımını bulursun → aynı `trace_id`'li logları okursun.
 
-Panoları yan yana açıp saat damgasıyla gözle eşleştirmek yüksek trafikte işlemez. Üç sinyali aynı satıcının ürününde toplamak da tek başına bağlamaz; bağlayan şey paylaşılan kimliktir.
+Panoları yan yana açıp saat damgasıyla gözle eşleştirmek yüksek trafikte işlemez. Üç sinyali aynı satıcının ürününde toplamak da onları tek başına birbirine bağlamaz; bağlayan şey paylaşılan kimliktir.
 
-**OpenTelemetry (OTel).** Üç sinyali de tek ve satıcı-bağımsız (vendor-neutral) bir standartla üreten API/SDK, artı bir ara katman: **Collector**. Uygulama veriyi OTLP ile Collector'a gönderir; Collector süzer, zenginleştirir, örnekler ve istediğin ürüne (Datadog, Grafana, Jaeger…) iletir. OTel bir depolama ya da pano ürünü **değildir**, veriyi saklamaz, uygulamayı hızlandırmaz; işi enstrümantasyonu backend'den ayırmaktır. Sağlayıcı değiştirmek Collector ayarını değiştirmektir, binlerce satır kodu değil.
+**OpenTelemetry (OTel).** Üç sinyali de tek ve satıcıdan bağımsız (vendor-neutral) bir standartla üreten bir API/SDK'dır; yanında bir ara katman da gelir: **Collector**. Uygulama veriyi OTLP (OTel'in veri gönderme protokolü) ile Collector'a gönderir; Collector veriyi süzer, zenginleştirir, örnekleme yapar ve istediğin ürüne (Datadog, Grafana, Jaeger…) iletir. OTel bir depolama ya da pano ürünü **değildir**, veriyi saklamaz, uygulamayı hızlandırmaz; işi enstrümantasyonu backend'den (veriyi saklayıp gösteren ürün) ayırmaktır. Sağlayıcı değiştirmek Collector ayarını değiştirmektir, binlerce satır kodu değil.
 
 **Etiket çeşitliliği patlaması (cardinality).** Etiket çeşitliliği, bir etiketin alabileceği farklı değer sayısıdır. Bir metriğin maliyeti, ürettiği zaman serisi sayısıyla orantılıdır; bu sayı da etiket değerlerinin çarpımıdır.
 
@@ -59,18 +59,18 @@ Panoları yan yana açıp saat damgasıyla gözle eşleştirmek yüksek trafikte
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cardinality patlaması: seri sayısı label değerlerinin çarpımıdır">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Cardinality: seri sayısı = label değerlerinin çarpımı</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Cardinality: seri sayısı = etiket değerlerinin çarpımı</text>
   <rect x="26" y="44" width="588" height="60" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="46" y="68" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">Güvenli (düşük kardinalite)</text>
-  <text x="46" y="92" font-size="11" fill="#1C3247" font-family="system-ui">route(5) × status(4) × region(3) = 60 seri → TSDB rahat</text>
+  <text x="46" y="92" font-size="11" fill="#1C3247" font-family="system-ui">route(5) × status(4) × region(3) = 60 seri → metrik veri tabanı rahat</text>
   <rect x="26" y="116" width="588" height="66" rx="12" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="46" y="140" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Tehlikeli (yüksek kardinalite)</text>
   <text x="46" y="162" font-size="11" fill="#1C3247" font-family="system-ui">... × user_id(2.000.000) = 120 milyon seri → bellek / disk patlar</text>
-  <text x="46" y="178" font-size="10.5" fill="#5D7789" font-family="system-ui">yüksek-kardinalite bağlam metriğe değil, trace / log'a ait</text>
+  <text x="46" y="178" font-size="10.5" fill="#5D7789" font-family="system-ui">yüksek kardinalite bağlam metriğe değil, trace / log'a ait</text>
 </svg>
 ```
 
-**Alarm.** İki çerçeve sık karıştırılır: **RED** istek-güdümlü servisler içindir (Rate = istek hızı, Errors = hata oranı, Duration = süre); **USE** kaynaklar içindir (Utilization = kullanım, Saturation = doygunluk, Errors = hata). RED belirtiyi, USE nedeni gösterir; ikisi de metrikten hesaplanır. "CPU %90'ı geçti" gibi **nedene** alarm kurmak boş yere alarm çaldırır: yüksek CPU her zaman kullanıcıyı etkilemez, düşük CPU da sorunsuzluğu garanti etmez. Doğrusu **hizmet hedefine (SLO) dayalı alarmdır**: hizmet göstergesine bak ve hata bütçesinin **tüketim hızına** (burn rate) göre alarm ver.
+**Alarm.** İki çerçeve sık karıştırılır: **RED** istek güdümlü servisler içindir (Rate = istek hızı, Errors = hata oranı, Duration = süre); **USE** kaynaklar içindir (Utilization = kullanım, Saturation = doygunluk, Errors = hata). RED belirtiyi, USE nedeni gösterir; ikisi de metrikten hesaplanır. "CPU %90'ı geçti" gibi **nedene** alarm kurmak boş yere alarm çaldırır: yüksek CPU her zaman kullanıcıyı etkilemez, düşük CPU da sorunsuzluğu garanti etmez. Doğrusu **hizmet hedefine (SLO) dayalı alarmdır**: hizmet göstergesine bak ve hata bütçesinin **tüketim hızına** (burn rate) göre alarm ver.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SLO hata bütçesi ve burn rate tabanlı alarm">
@@ -80,17 +80,17 @@ Panoları yan yana açıp saat damgasıyla gözle eşleştirmek yüksek trafikte
   <rect x="40" y="60" width="150" height="26" rx="6" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.2"/>
   <text x="115" y="78" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">tüketilen</text>
   <rect x="40" y="106" width="270" height="70" rx="10" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
-  <text x="175" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Hızlı burn</text>
+  <text x="175" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Hızlı tüketim</text>
   <text x="175" y="150" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">1 saatte bütçenin %2'si</text>
-  <text x="175" y="168" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">→ hemen sayfala (page)</text>
+  <text x="175" y="168" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">→ nöbetçiyi hemen ara (page)</text>
   <rect x="330" y="106" width="270" height="70" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="465" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Yavaş burn</text>
+  <text x="465" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Yavaş tüketim</text>
   <text x="465" y="150" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">günlerce sürecek tüketim</text>
   <text x="465" y="168" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">→ ticket aç (çok-pencere)</text>
 </svg>
 ```
 
-Google SRE deseni **çok-pencereli, çok-oranlı** (multi-window multi-burn-rate) alarmdır: 1 saatte bütçenin %2'si gibi hızlı tükeniş anında telefon çaldırır (page), günlere yayılan yavaş tükeniş ticket açar. Alarm ortadan kalkmaz; gürültüsüz ve aciliyetle orantılı olur.
+Google SRE deseni **çok pencereli, çok oranlı** (multi-window multi-burn-rate) alarmdır: 1 saatte bütçenin %2'si gibi hızlı tükeniş anında telefon çaldırır (page), günlere yayılan yavaş tükeniş ticket açar. Alarm ortadan kalkmaz; gürültüsüz ve aciliyetle orantılı olur.
 
 **Örnekleme (sampling).** Her izleme kaydını saklamak pahalıdır. **Baştan örneklemede (head-based)** karar, izin ilk adımında ve sonucu bilmeden verilir ("%1'ini tut"). Ucuzdur ve hafızada durum tutmaz; ama nadir olduğu hâlde değerli izleri (hata, p99 yavaşlık) kör şansa bırakır.
 
@@ -115,13 +115,13 @@ Gözlemlenebilirlik, metrik, izleme kaydı ve log'u ortak `trace_id` ekseninde b
 
 # obs3-1 | Orta
 ## Soru
-Üretim izlemede **RED** ve **USE** metodolojileri sık karıştırılır. İkisinin doğru kapsamı hangisidir?
+Canlı ortam izlemede **RED** ve **USE** metodolojileri sık karıştırılır. İkisinin doğru kapsamı hangisidir?
 ## A
-RED altyapı kaynakları içindir (CPU, disk, ağ); USE ise istek-güdümlü servislerin uç-nokta sağlığını ölçer
+RED altyapı kaynakları içindir (CPU, disk, ağ); USE ise istek güdümlü servislerin uç nokta sağlığını ölçer
 🤖 Tam ters eşleştirme: RED istekler için, USE kaynaklar içindir.
 ## B
-RED istek-güdümlü servisler içindir (Rate, Errors, Duration); USE ise kaynaklar içindir (Utilization, Saturation, Errors)
-🤖 Doğru: RED servis/uç-nokta sağlığına, USE altyapı kaynağı doygunluğuna bakar.
+RED istek güdümlü servisler içindir (Rate, Errors, Duration); USE ise kaynaklar içindir (Utilization, Saturation, Errors)
+🤖 Doğru: RED servis/uç nokta sağlığına, USE altyapı kaynağı doygunluğuna bakar.
 ## C
 İkisi de aynı çerçevedir; RED, USE'nin yeni adıdır ve tam olarak aynı üç ölçümü farklı harflerle anlatır
 🤖 Farklı odakları olan iki ayrı çerçevedir; biri diğerinin yeni adı değildir.
@@ -131,17 +131,17 @@ Ayrımı hangi sütundan beslendikleri belirler: RED yalnız loglardan, USE yaln
 ## Doğru
 B
 ## Açıklama
-**RED** (Rate = istek/sn, Errors = hata oranı, Duration = gecikme dağılımı) istek-güdümlü (request-driven) servisler ve uç-noktalar için "kullanıcı ne yaşıyor" sorusuna odaklanır. **USE** (Utilization, Saturation, Errors) ise Brendan Gregg'in kaynak (resource) merkezli çerçevesidir: her kaynak (CPU, bellek, disk, ağ kuyruğu) için kullanım, doygunluk ve hata bakılır. İkisi tamamlayıcıdır: RED belirtiyi (servis yavaş) gösterir, USE nedeni (disk doygun) daraltır. A ters eşleştirmedir; C ve D çerçevelerin doğasını yanlış tanımlar.
+**RED** (Rate = istek/sn, Errors = hata oranı, Duration = gecikme dağılımı) istek güdümlü (request-driven) servisler ve uç noktalar için "kullanıcı ne yaşıyor" sorusuna odaklanır. **USE** (Utilization, Saturation, Errors) ise Brendan Gregg'in kaynak (resource) merkezli çerçevesidir: her kaynak (CPU, bellek, disk, ağ kuyruğu) için kullanıma, doygunluğa ve hataya bakılır. İkisi tamamlayıcıdır: RED belirtiyi (servis yavaş) gösterir, USE nedeni (disk doygun) daraltır. A ters eşleştirmedir; C ve D çerçevelerin doğasını yanlış tanımlar.
 
 # obs3-2 | İleri
 ## Soru
-Bir ekip hata ayıklamayı kolaylaştırmak için Prometheus metriğine `user_id` label'ı eklemek istiyor (aktif kullanıcı ~2 milyon). Kıdemli olarak temel itirazın nedir?
+Bir ekip hata ayıklamayı kolaylaştırmak için Prometheus metriğine `user_id` label'ı eklemek istiyor (aktif kullanıcı ~2 milyon). Bu öneriye temel itiraz ne olmalı?
 ## A
 Her benzersiz label kombinasyonu ayrı bir zaman serisi yaratır; `user_id` bu sayıyı patlatıp metrik veri tabanını çökertir
 🤖 Doğru: kardinalite patlaması metrik sisteminin bir numaralı maliyet/kararlılık riskidir.
 ## B
 Sorun yok; Prometheus'un maliyeti metrik adı sayısına bağlıdır, label değerleri yalnız sorgu yazımını uzatır, seri sayısını değiştirmez
-🤖 maliyet metrik adında değil, label değer kombinasyonlarının (seri) sayısındadır.
+🤖 Maliyet metrik adında değil, label değer kombinasyonlarının (seri) sayısındadır.
 ## C
 Bu yalnızca bir gizlilik sorunudur; kullanıcı kimliği kişisel veri olduğu için metriğe yazılmamalı, ama sistemin performansına ve maliyetine hiçbir etkisi olmaz
 🤖 Gizlilik ayrı bir sorun olabilir; ama asıl teknik itiraz kardinalite patlamasıdır.
@@ -151,11 +151,11 @@ Label yerine bunu histogram bucket'ı yap; histogram önceden toplandığı (agg
 ## Doğru
 A
 ## Açıklama
-Prometheus gibi boyutlu (dimensional) metrik sistemlerinde bir metriğin maliyeti, **etkin zaman serisi sayısıyla** (active time series) orantılıdır ve bu sayı label değerlerinin **kartezyen çarpımıdır**. `user_id` gibi milyonlarca ayrı değer alan bir label, tek bir metriği milyonlarca seriye böler. Bellek (her seri RAM'de tutulur), disk, sorgu süresi ve WAL birlikte patlar. Yüksek-kardinalite veri metriğe değil, **log veya trace'e** (yüksek-kardinalite ama sorgu-zamanı indekslenen sütunlar) aittir. Modern yaklaşım: metrikte düşük-kardinalite label (route, status, region), yüksek-kardinalite bağlamı ise trace exemplar'ı ve structured log ile bağla.
+Prometheus gibi boyutlu (dimensional) metrik sistemlerinde bir metriğin maliyeti, **etkin zaman serisi sayısıyla** (active time series) orantılıdır ve bu sayı label değerlerinin **kartezyen çarpımıdır**. `user_id` gibi milyonlarca ayrı değer alan bir label, tek bir metriği milyonlarca seriye böler. Bellek (her seri RAM'de tutulur), disk, sorgu süresi ve WAL (diske önce yazılan değişiklik günlüğü) birlikte patlar. Yüksek kardinalite veri metriğe değil, **log veya trace'e** aittir (bu sistemler çok değerli alanları tutar ve sorgu anında arar). Modern yaklaşım: metrikte düşük kardinalite label (route, status, region), yüksek kardinalite bağlamı ise trace exemplar'ı ve structured log ile bağla.
 
 # obs3-3 | İleri
 ## Soru
-"CPU %90'ı geçince alarm" yerine kıdemli mühendis **SLO tabanlı** alerting öneriyor. Bunun temel avantajı nedir?
+"CPU %90'ı geçince alarm" yerine bir mühendis **SLO tabanlı** alarm öneriyor. Bunun temel avantajı nedir?
 ## A
 SLO alarmları eşiği düşürdüğü için her zaman daha erken ateşler; böylece daha çok bildirim (page) alır ve hiçbir olayı kaçırmazsın
 🤖 Amaç daha fazla değil, daha az ve daha anlamlı bildirimdir; "daha erken/daha çok" hedef değil.
@@ -163,15 +163,15 @@ SLO alarmları eşiği düşürdüğü için her zaman daha erken ateşler; böy
 SLO tabanlı alarm metrik altyapısı gerektirmez; SLI'ları doğrudan log satırlarını sayarak hesaplar, bu yüzden ucuzdur
 🤖 SLI genelde metrikten hesaplanır; log şart değil, avantaj da bu değil.
 ## C
-Nedene (CPU) değil kullanıcı-etkili belirtiye (SLI) bakar ve hata bütçesi tüketim hızına (burn rate) göre çok-pencereli alarm kurar
-🤖 Doğru: belirti + burn rate, yanlış-pozitifi keser ve bildirimi etkiyle orantılar.
+Nedene (CPU) değil kullanıcıyı etkileyen belirtiye (SLI) bakar ve hata bütçesi tüketim hızına (burn rate) göre çok pencereli alarm kurar
+🤖 Doğru: belirti + burn rate, yanlış pozitifi keser ve bildirimi etkiyle orantılar.
 ## D
 Alarm eşiği diye bir şey kalmaz; ekip yalnız SLO panosuna bakar ve ihlali kendi gözüyle fark eder
 🤖 Alarmı kaldırmaz; alarmı belirti ve bütçe tüketimine bağlar.
 ## Doğru
 C
 ## Açıklama
-Neden-tabanlı alarmlar (CPU %90) **yanlış-pozitif** üretir: yüksek CPU her zaman kullanıcıyı etkilemez, düşük CPU da sorunu garanti etmez. **SLO tabanlı alerting** ise doğrudan kullanıcı deneyimini ölçen **SLI**'ya (başarı oranı, p99 gecikme) bakar ve **hata bütçesi** (SLO'nun izin verdiği başarısızlık payı) tüketim hızına (**burn rate**) göre ateşler. Google SRE deseni **çok-pencereli, çok-oranlı** (multi-window multi-burn-rate) alarmdır: hızlı tükeniş (örn. 1 saatte bütçenin %2'si) hemen sayfalar (page), yavaş tükeniş bir ticket açar. Böylece bildirim hem gürültüsüz hem aciliyetle orantılı olur. A alarmın amacını "daha çok bildirim" sanır, B SLI'nın kaynağını karıştırır, D ise alarmın tümden kalktığını varsayar; üçü de belirti + bütçe hızı fikrini ıskalar.
+Neden tabanlı alarmlar (CPU %90) **yanlış pozitif** üretir: yüksek CPU her zaman kullanıcıyı etkilemez, düşük CPU da sorunsuzluğu garanti etmez. **SLO tabanlı alarm** ise doğrudan kullanıcı deneyimini ölçen **SLI**'ya (başarı oranı, p99 gecikme) bakar ve **hata bütçesi** (SLO'nun izin verdiği başarısızlık payı) tüketim hızına (**burn rate**) göre ateşler. Google SRE deseni **çok pencereli, çok oranlı** (multi-window multi-burn-rate) alarmdır: hızlı tükeniş (örn. 1 saatte bütçenin %2'si) nöbetçiyi hemen arar (page), yavaş tükeniş bir ticket açar. Böylece bildirim hem gürültüsüz hem aciliyetle orantılı olur. A alarmın amacını "daha çok bildirim" sanır, B SLI'nın kaynağını karıştırır, D ise alarmın tümden kalktığını varsayar; üçü de belirti + bütçe hızı fikrini ıskalar.
 
 # obs3-4 | İleri
 ## Soru
@@ -180,7 +180,7 @@ Metrik dashboard'unda bir gecikme sıçraması gördün ve hemen o isteğin trac
 Üç sütunun panolarını yan yana açıp aynı saat damgasına (timestamp) bakarak olayları gözle eşleştirmek; ortak kimliğe gerek yoktur
 🤖 Saniyede binlerce istekte aynı saniyeye yüzlerce olay düşer; damgayla eşleştirme tesadüfe kalır.
 ## B
-Metrik, log ve iz'i aynı satıcının (vendor) ürününde toplamak yeterlidir; tek üründe duran veriler kendiliğinden birbirine bağlanır
+Metrik, log ve izi aynı satıcının (vendor) ürününde toplamak yeterlidir; tek üründe duran veriler kendiliğinden birbirine bağlanır
 🤖 Aynı ürün olması bağ kurmaz; bağı kuran, sinyallerin taşıdığı paylaşılan kimliktir.
 ## C
 Log ve metrikleri tümden bırakıp yalnız iz (trace) toplamak; iz zaten her isteğin tüm bilgisini içerir
@@ -197,7 +197,7 @@ Korelasyonun anahtarı **paylaşılan kimliktir**: OpenTelemetry bağlam yayıl�
 ## Soru
 Bir sistemi OpenTelemetry ile enstrümante etmenin (instrumentation), doğrudan Datadog SDK'sı kullanmaya kıyasla temel mimari avantajı nedir?
 ## A
-Satıcı-bağımsız (vendor-neutral) tek bir API/SDK ve Collector sağlar; sağlayıcıyı değiştirmek uygulama kodunu değiştirmez
+Satıcıdan bağımsız (vendor-neutral) tek bir API/SDK ve Collector sağlar; sağlayıcıyı değiştirmek uygulama kodunu değiştirmez
 🤖 Doğru: OTel'in çekirdek değeri taşınabilirlik ve backend'den ayrışmadır (decoupling).
 ## B
 OTel aynı zamanda bir depolama ve pano (dashboard) ürünüdür; kurunca ayrıca bir gözlemlenebilirlik backend'ine ihtiyaç kalmaz
@@ -211,11 +211,11 @@ OTel yalnız iz (trace) standardıdır; metrik ve loglar için yine her satıcı
 ## Doğru
 A
 ## Açıklama
-**OpenTelemetry** (OTel), metrik/log/trace için tek bir **satıcı-bağımsız** enstrümantasyon standardı (API + SDK) ve merkezi bir **Collector** sunar. Uygulaman OTLP protokolüyle Collector'a veri gönderir; Collector veriyi işler (örnekleme, filtreleme, zenginleştirme) ve istediğin backend'e (Datadog, Grafana Tempo/Mimir, Jaeger, Honeycomb...) aktarır. Bu ayrım **satıcı kilidini** (vendor lock-in) kırar: backend değiştirmek Collector konfigürasyonunu değiştirmektir, binlerce satır enstrümantasyon kodunu değil. B OTel'i depolama/pano ürünü sanar (OTel veriyi saklamaz), C onu performans aracı sanar, D ise yalnız iz standardı olduğunu sanır. Oysa OTel üç sinyali de kapsar.
+**OpenTelemetry** (OTel), metrik/log/trace için tek bir **satıcıdan bağımsız** enstrümantasyon standardı (API + SDK) ve merkezi bir **Collector** sunar. Uygulaman OTLP protokolüyle Collector'a veri gönderir; Collector veriyi işler (örnekleme, filtreleme, zenginleştirme) ve istediğin backend'e (Datadog, Grafana Tempo/Mimir, Jaeger, Honeycomb...) aktarır. Bu ayrım **satıcı kilidini** (vendor lock-in) kırar: backend değiştirmek Collector konfigürasyonunu değiştirmektir, binlerce satır enstrümantasyon kodunu değil. B OTel'i depolama/pano ürünü sanar (OTel veriyi saklamaz), C onu performans aracı sanar, D ise yalnız iz standardı olduğunu sanır. Oysa OTel üç sinyali de kapsar.
 
 # obs3-6 | Uzman
 ## Soru
-Yüksek trafikli bir serviste her trace'i saklamak pahalı. Ekip **head-based** (baştan, rastgele oranla) yerine **tail-based sampling** öneriyor. Tail-based'in temel üstünlüğü nedir ve maliyeti nedir?
+Yüksek trafikli bir serviste her trace'i saklamak pahalı. Ekip **head-based** (baştan, rastgele oranla) yerine **tail-based sampling** öneriyor. Tail-based'in temel üstünlüğü ve bedeli nedir?
 ## A
 Tail-based örnekleme iz toplamaz; span'lerden yalnız metrik üretip atar, bu yüzden depolama maliyeti sıfırdır
 🤖 İz toplar; kararı yalnız toplama sonrasına erteler. "Hiç iz saklanmaz" yanlıştır.
@@ -231,4 +231,4 @@ Karar iz tamamlandıktan sonra verilir; hatalı ve yavaş izler bilerek tutulur.
 ## Doğru
 C
 ## Açıklama
-**Head-based sampling** kararı trace'in ilk span'inde, sonucu bilmeden verir (örn. %1'i tut). Ucuz ve durumsuzdur ama nadir-değerli trace'leri (p99 yavaşlık, 500 hatası) kör şansa bağlı olarak kaybeder. **Tail-based sampling** ise tüm span'leri Collector'da **tamponlar**, trace tamamlanınca (tüm span'ler gelince) kurala göre karar verir: "hatalı veya >2sn süren her trace'i tut, gerisinden %1". Böylece örnekleme bütçesini bilgi-yoğun trace'lere harcarsın. Bedeli mimaridir: Collector durumlu (stateful) olur, açık trace'lerin span'lerini bellekte tutar ve aynı trace'in tüm span'lerini aynı Collector örneğine yönlendirmek için tutarlı-hash tabanlı yük dağıtımı (load balancing) gerekir. A iz'in hiç saklanmadığını sanır, B durum/bellek maliyetini ters çevirir, D ise farkı "oran" sanar; oysa fark **kararın ne zaman verildiğidir**.
+**Head-based sampling** kararı trace'in ilk span'inde, sonucu bilmeden verir (örn. %1'i tut). Ucuz ve durumsuzdur ama seyrek görülen değerli trace'leri (p99 yavaşlık, 500 hatası) kör şansa bağlı olarak kaybeder. **Tail-based sampling** ise tüm span'leri Collector'da **tamponlar**, trace tamamlanınca (tüm span'ler gelince) kurala göre karar verir: "hatalı veya >2sn süren her trace'i tut, gerisinden %1". Böylece örnekleme bütçesini bilgi yoğun trace'lere harcarsın. Bedeli mimaridir: Collector durumlu (stateful) olur, açık trace'lerin span'lerini bellekte tutar ve aynı trace'in tüm span'lerini aynı Collector örneğine yönlendirmek için tutarlı hash tabanlı yük dağıtımı (load balancing) gerekir. A iz'in hiç saklanmadığını sanır, B durum/bellek maliyetini ters çevirir, D ise farkı "oran" sanar; oysa fark **kararın ne zaman verildiğidir**.

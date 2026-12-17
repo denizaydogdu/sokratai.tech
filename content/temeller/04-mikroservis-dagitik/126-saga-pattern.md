@@ -10,11 +10,11 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Tek veritabanıyla çalışırken hayat kolaydır. "Parayı düş" ve "siparişi yaz" adımlarını tek bir **işlem paketi (transaction)** içine koyarsın. İşlem paketi, "ya hepsi olur ya hiçbiri" garantisi verir; iş ortada yarım kalmaz. Bir adım patlarsa veritabanı yapılan her şeyi geri sarar. Buna **geri alma (rollback)** denir. Paket sorunsuz kapanır ve yazılanlar kalıcı olursa buna da **kalıcı yazma (commit)** denir.
+Tek veritabanıyla çalışırken hayat kolaydır. "Parayı düş" ve "siparişi yaz" adımlarını tek bir **işlem paketi (transaction)** içine koyarsın. İşlem paketi, "ya hepsi olur ya hiçbiri" garantisi verir; iş ortada yarım kalmaz. Bir adım hata verirse veritabanı yapılan her şeyi geri sarar. Buna **geri alma (rollback)** denir. Paket sorunsuz kapanır ve yazılanlar kalıcı olursa buna da **kalıcı yazma (commit)** denir.
 
 Mikroserviste bu paket kurulamaz. Sebebi şu: her servisin **kendi** veritabanı vardır. Sipariş bir yerde, ödeme başka yerde, stok bambaşka yerde durur. Sipariş servisi ödeme veritabanını geri saramaz; oraya erişimi bile yoktur.
 
-**Saga** (Türkçesiyle **adım adım telafili işlem zinciri**) tam bu boşluğu doldurur. Dağıtık iş akışını tek bir dev pakete sokmaya çalışmaz. Onun yerine akışı bir zincir olarak kurar: her halka, kendi veritabanında ayrı ayrı kalıcı yazılan bir **yerel işlem paketidir**. Bir adım patlarsa daha önce kapanmış adımlar **telafi işlemleriyle** geri alınır.
+**Saga** (Türkçesiyle **adım adım telafili işlem zinciri**) tam bu boşluğu doldurur. Dağıtık iş akışını tek bir dev pakete sokmaya çalışmaz. Onun yerine akışı bir zincir olarak kurar: her halka, kendi veritabanında ayrı ayrı kalıcı yazılan bir **yerel işlem paketidir**. Bir adım hata verirse daha önce kapanmış adımlar **telafi işlemleriyle** geri alınır.
 
 ### Temel kavramlar
 
@@ -77,22 +77,22 @@ Koordinasyon iki biçimde kurulabilir.
   <text x="50" y="122" font-size="10.5" fill="#1C3247" font-family="system-ui">• kilit tutmaz → ölçeklenir</text>
   <text x="50" y="146" font-size="10.5" fill="#1C3247" font-family="system-ui">• hata → telafi işlemi</text>
   <text x="50" y="170" font-size="10.5" fill="#1C3247" font-family="system-ui">• koordinatör darboğazı yok</text>
-  <text x="50" y="200" font-size="11" font-weight="700" fill="#B26B00" font-family="system-ui">bedel: eventual consistency</text>
+  <text x="50" y="200" font-size="11" font-weight="700" fill="#B26B00" font-family="system-ui">bedel: nihai tutarlılık</text>
   <rect x="340" y="44" width="270" height="178" rx="12" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="475" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#B26B00" font-family="system-ui">2PC / XA</text>
   <text x="360" y="98" font-size="10.5" fill="#1C3247" font-family="system-ui">• prepare→commit tek atomik</text>
   <text x="360" y="122" font-size="10.5" fill="#1C3247" font-family="system-ui">• kaynakları KİLİTLER → gecikme</text>
-  <text x="360" y="146" font-size="10.5" fill="#1C3247" font-family="system-ui">• koordinatör çökerse in-doubt</text>
+  <text x="360" y="146" font-size="10.5" fill="#1C3247" font-family="system-ui">• koordinatör çökerse askıda kalır</text>
   <text x="360" y="170" font-size="10.5" fill="#1C3247" font-family="system-ui">• koordinatör = tek hata noktası</text>
-  <text x="360" y="200" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">kazanç: strong consistency</text>
+  <text x="360" y="200" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">kazanç: güçlü tutarlılık</text>
 </svg>
 ```
 
-Klasik alternatif **iki fazlı kalıcı yazma (two-phase commit, 2PC/XA)**'dır. Burada bir koordinatör iş yapar. Birinci fazda herkese "hazır mısın?" diye sorar (prepare). İkinci fazda, hepsi evet derse "kalıcı yaz" (commit) emrini verir.
+Klasik alternatif **iki fazlı kalıcı yazma (two-phase commit, 2PC/XA)**'dır. Burada işi bir koordinatör yönetir. Birinci fazda herkese "hazır mısın?" diye sorar (prepare). İkinci fazda, hepsi evet derse "kalıcı yaz" (commit) emrini verir.
 
 Bu yöntem güçlü tutarlılık verir. Ama dört ağır bedeli vardır. Birincisi, katılımcı veritabanları "hazır mısın?" ile "kalıcı yaz" arasındaki tüm süre boyunca kaynakları **kilitli** tutar; bu da gecikme (latency) ve düşük iş hacmi (throughput) demektir. İkincisi, koordinatör tam o aralıkta çökerse katılımcılar ne kalıcı yazabilir ne geri alabilir; askıda (in-doubt) kalırlar. Üçüncüsü, koordinatörün kendisi **tek hata noktasıdır**; o düşerse akış durur. Dördüncüsü, farklı veritabanı ve mesaj teknolojileri arasında XA desteği kırılgandır.
 
-Saga bunların hiçbirini kullanmaz. Kilit tutmaz, koordinatör onayı beklemez. Karşılığında akış sürerken araya kısa bir tutarsızlık penceresi girer. Yani seçim şudur: "güçlü tutarlılık + kilit + kırılganlık" mı, yoksa "kullanılabilirlik + gevşek bağlama + nihai tutarlılık" mı?
+Saga bu bedellerin hiçbirini ödemez. Kilit tutmaz, koordinatör onayı beklemez. Karşılığında akış sürerken araya kısa bir tutarsızlık penceresi girer. Yani seçim şudur: "güçlü tutarlılık + kilit + kırılganlık" mı, yoksa "kullanılabilirlik + gevşek bağlaşım + nihai tutarlılık" mı?
 
 Saga bir "dağıtık transaction" değil, "telafi edilebilir adımlar zinciridir" ve üç direk üstünde durur:
 
@@ -122,7 +122,7 @@ Saga bir "dağıtık transaction" değil, "telafi edilebilir adımlar zinciridir
 </svg>
 ```
 
-Bir ek kural daha var. Akış öyle sıralanır ki, geri dönülemez **pivot adımdan sonraki** tüm adımlar **yeniden denenebilir (retriable)** olsun. Böylece pivot noktası geçildikten sonra akış ileri doğru güvenle yeniden denenebilir; geri dönmek gerekmez. "Tam olarak bir kez teslimat" (exactly-once delivery) arayışı bu tasarımın yerini tutmaz. Pratikte kullanılan reçete şudur: en az bir kez teslimat + tekrar edilse de sonucu değişmeyen işleme.
+Bir kural daha var. Akış öyle sıralanır ki, geri dönülemez **pivot adımdan sonraki** tüm adımlar **yeniden denenebilir (retriable)** olsun. Böylece pivot noktası geçildikten sonra akış ileri doğru güvenle yeniden denenebilir; geri dönmek gerekmez. "Tam olarak bir kez teslimat" (exactly-once delivery) arayışı bu tasarımın yerini tutmaz. Pratikte kullanılan reçete şudur: en az bir kez teslimat + tekrar edilse de sonucu değişmeyen işleme.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -174,7 +174,7 @@ Hiçbir şey yapılmaz; saga'da kalıcı tutarsızlık normal kabul edilen bir d
 ## Doğru
 A
 ## Açıklama
-Her saga adımı **kendi yerel transaction'ında commit** ettiği için, sonraki bir adım patladığında öncekileri klasik anlamda "rollback" edemezsin, çünkü o transaction'lar kapandı. Bunun yerine her adımın bir **telafi işlemi** (compensating transaction) tanımlanır: etkiyi **anlamca** tersine çeviren yeni bir ileri işlem (ödemeyi iade et, stok rezervasyonunu serbest bırak, siparişi iptal işaretle). Telafiler geriye doğru, en son başarılı adımdan başlangıca doğru çalışır. Otomatik DB rollback (B) veya 2PC koordinatörü (C) burada yoktur; tutarsızlığı kalıcı bırakmak (D) saga'nın amacına aykırıdır.
+Her saga adımı **kendi yerel transaction'ında commit** ettiği için, sonraki bir adım hata verdiğinde öncekileri klasik anlamda "rollback" edemezsin, çünkü o transaction'lar kapandı. Bunun yerine her adımın bir **telafi işlemi** (compensating transaction) tanımlanır: etkiyi **anlamca** tersine çeviren yeni bir ileri işlem (ödemeyi iade et, stok rezervasyonunu serbest bırak, siparişi iptal işaretle). Telafiler geriye doğru, en son başarılı adımdan başlangıca doğru çalışır. Otomatik DB rollback (B) veya 2PC koordinatörü (C) burada yoktur; tutarsızlığı kalıcı bırakmak (D) saga'nın amacına aykırıdır.
 
 # saga-3 | Uzman
 ## Soru
@@ -194,7 +194,7 @@ Saga güçlü tutarlılık verirken 2PC yalnızca nihai tutarlılık sağlayabil
 ## Doğru
 D
 ## Açıklama
-**2PC/XA** güçlü tutarlılık için katılımcı kaynaklarda **kilitleri prepare fazından commit'e dek tutar**; bu gecikme ve düşük throughput yaratır, koordinatör commit ile abort arasında çökerse katılımcılar belirsizlikte (in-doubt) askıda kalır ve koordinatör bir **tek hata noktasıdır**. Ayrıca farklı veritabanı ve mesaj teknolojileri arasında XA desteği kırılgandır. **Saga**, her adımı bağımsız commit edip başarısızlığı telafiyle çözerek bu kilitlerden ve koordinatör bağımlılığından kaçınır; bedeli, aradaki pencerede sistemin **nihai tutarlı** olmasıdır. Yani seçim "güçlü tutarlılık + kilit + kırılganlık" ile "kullanılabilirlik + gevşek bağlama + nihai tutarlılık" arasındadır. A, B ve C bu ödünleşimi ters kurar.
+**2PC/XA** güçlü tutarlılık için katılımcı kaynaklarda **kilitleri prepare fazından commit'e dek tutar**; bu gecikme ve düşük throughput yaratır, koordinatör commit ile abort arasında çökerse katılımcılar belirsizlikte (in-doubt) askıda kalır ve koordinatör bir **tek hata noktasıdır**. Ayrıca farklı veritabanı ve mesaj teknolojileri arasında XA desteği kırılgandır. **Saga**, her adımı bağımsız commit edip başarısızlığı telafiyle çözerek bu kilitlerden ve koordinatör bağımlılığından kaçınır; bedeli, aradaki pencerede sistemin **nihai tutarlı** olmasıdır. Yani seçim "güçlü tutarlılık + kilit + kırılganlık" ile "kullanılabilirlik + gevşek bağlaşım + nihai tutarlılık" arasındadır. A, B ve C bu ödünleşimi ters kurar.
 
 # saga-4 | İleri
 ## Soru
@@ -214,7 +214,7 @@ Telafi tetiklenmeden önce dağıtık kilit alınmalı; kilit ikinci çalışmay
 ## Doğru
 B
 ## Açıklama
-Kısmi başarısızlık (partial failure) saga'nın normalidir: adımlar da telafiler de mesajlarla tetiklenir ve mesajlaşma genelde **at-least-once**'tır, yani aynı telafi birden çok kez gelebilir. Bu yüzden telafiler **idempotent** olmalıdır: "ödemeyi iade et" iki kez gelirse yalnız bir iade oluşmalıdır (ör. iade edilmiş rezervasyon işaretlenir, tekrar gelen atlanır). Aynı şey ileri adımlar için de geçerlidir. "Asla retry etme" (A) dağıtık gerçekle çelişir; yeni saga başlatmak (C) durumu bozar; dağıtık kilit (D) çökme sonrası yeniden teslimi durdurmaz, çünkü kilit çoktan serbest kalmış olur.
+Kısmi başarısızlık (partial failure) saga'nın normalidir: adımlar da telafiler de mesajlarla tetiklenir ve mesajlaşma genelde **at-least-once**'tır, yani aynı telafi birden çok kez gelebilir. Bu yüzden telafiler **idempotent** olmalıdır: "ödemeyi iade et" iki kez gelirse yalnız bir iade oluşmalıdır (ör. kayıt "iade edildi" diye işaretlenir, tekrar gelen istek atlanır). Aynı şey ileri adımlar için de geçerlidir. "Asla retry etme" (A) dağıtık gerçekle çelişir; yeni saga başlatmak (C) durumu bozar; dağıtık kilit (D) çökme sonrası yeniden teslimi durdurmaz, çünkü kilit çoktan serbest kalmış olur.
 
 # saga-5 | Uzman
 ## Soru
@@ -234,7 +234,7 @@ Kalıcı bir durum makinesinde (saga log/tablo) saklanmalı; çökme sonrası ka
 ## Doğru
 D
 ## Açıklama
-Bir saga saniyeler, dakikalar, bazen günler sürebilen **uzun ömürlü (long-running)** bir iş akışıdır; bu süre boyunca orkestratör süreci yeniden başlayabilir, deploy edilebilir, çökebilir. Bu yüzden "nerede kaldık" bilgisi **kalıcı** olmalıdır; tipik olarak bir **saga log** veya durum tablosunda saklanan açık bir **durum makinesidir** (state machine). Böylece orkestratör kurtulunca durumu okuyup **kaldığı yerden** devam eder, tamamlanmamış adımları veya bekleyen telafileri sürdürür; bu, adım tetikleyicilerinin idempotency'siyle birlikte çalışır. Belleğe (A), hiç saklamamaya (B) veya istemciye (C) güvenmek, orkestratör her yeniden başladığında akışı kaybettirir.
+Bir saga saniyeler, dakikalar, bazen günler sürebilen **uzun ömürlü (long-running)** bir iş akışıdır; bu süre boyunca orkestratör süreci yeniden başlayabilir, deploy edilebilir, çökebilir. Bu yüzden "nerede kaldık" bilgisi **kalıcı** olmalıdır; tipik olarak bir **saga log** veya durum tablosunda saklanan açık bir **durum makinesidir** (state machine). Böylece orkestratör yeniden ayağa kalkınca durumu okuyup **kaldığı yerden** devam eder, tamamlanmamış adımları veya bekleyen telafileri sürdürür; bu, adım tetikleyicilerinin idempotency'siyle birlikte çalışır. Belleğe (A), hiç saklamamaya (B) veya istemciye (C) güvenmek, orkestratör her yeniden başladığında akışı kaybettirir.
 
 # saga-6 | Uzman
 ## Soru
@@ -243,11 +243,11 @@ Bir **koreografi** saga'da mesajlaşma **at-least-once**'tır; bu yüzden aynı 
 Tüketiciler ve telafiler idempotent yapılır; pivot adımdan sonrası retriable tasarlanır
 🤖 Doğru: at-least-once altında güvenlik idempotency ve pivot sonrası retriable tasarımla sağlanır.
 ## B
-Broker'da exactly-once teslimat açılır; böylece her olay tam bir kez ulaştığı garanti edilir
+Broker'da exactly-once teslimat açılır; böylece her olayın tam bir kez ulaştığı garanti edilir
 🤖 Uçtan uca exactly-once teslimat pratikte bir efsanedir; gerçekte at-least-once + idempotent işleme kullanılır.
 ## C
 Her tüketici global bir kilit alıp diğer tüm tüketicileri işlem boyunca bloke eder
-🤖 Global kilit koreografinin gevşek bağlama amacını yok eder, ölçeklenmez ve tekrarı da çözmez.
+🤖 Global kilit koreografinin gevşek bağlaşım amacını yok eder, ölçeklenmez ve tekrarı da çözmez.
 ## D
 Olaylar TCP üzerinden gittiği için uygulama düzeyinde tekrar zaten oluşamaz
 🤖 TCP paket düzeyinde güvenilirlik verir; uygulama düzeyinde retry ve yeniden teslim tekrar üretir.

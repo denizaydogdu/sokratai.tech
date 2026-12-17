@@ -10,14 +10,14 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Bir okul düşün: gün içinde olan her şey büyük bir deftere **sırayla** yazılıyor: "08.10 zil çaldı", "08.15 yoklama alındı", "09.00 birinci ders başladı". Defteri okuyan öğretmen okuduğu satırı **silmez**; sadece "ben 12. satıra kadar okudum" diye kendine not tutar. Ertesi gün başka bir öğretmen aynı defteri baştan okuyabilir, çünkü yazılanlar hâlâ oradadır.
+Bir okul düşün. Gün içinde olan her şey büyük bir deftere **sırayla** yazılıyor: "08.10 zil çaldı", "08.15 yoklama alındı", "09.00 birinci ders başladı". Defteri okuyan öğretmen okuduğu satırı **silmez**; sadece "ben 12. satıra kadar okudum" diye kendine not tutar. Ertesi gün başka bir öğretmen aynı defteri baştan okuyabilir, çünkü yazılanlar hâlâ oradadır.
 
-Kafka tam olarak böyle bir defterdir. İki program birbirine doğrudan telefon açar gibi bağlanırsa (biri çağırır, öbürü yanıt verene kadar bekler), karşı taraf kapalıyken iş durur. Araya defteri koyarsak: yazan yazar, okuyan hazır olduğunda okur. Programların birbirine mesaj bırakarak haberleşmesine **mesajlaşma** (messaging) denir; Kafka bunun dağıtık ve kalıcı biçimidir.
+Kafka tam olarak böyle bir defterdir. İki program birbirine doğrudan telefon açar gibi bağlanırsa (biri çağırır, öbürü yanıt verene kadar bekler), karşı taraf kapalıyken iş durur. Araya defter konursa yazan yazar, okuyan hazır olduğunda okur. Programların birbirine mesaj bırakarak haberleşmesine **mesajlaşma** (messaging) denir; Kafka bunun dağıtık ve kalıcı biçimidir.
 
 ### Temel kavramlar
 
 - **Mesaj / olay (message, event):** deftere yazılan tek satır. Bir **anahtarı** (key) ve bir **değeri** (value) olur.
-- **Günlük (log):** yalnızca **sona eklenen (append-only)** defter. Araya satır sokulmaz; yazılmış satır sonradan değişmez. Kafka'nın tuttuğu bu yapının adı **sona ekleyen kayıt defteri (commit log)**'dir.
+- **Günlük (log):** yalnızca **sona eklenen (append-only)** defter. Araya satır sokulmaz; yazılmış satır sonradan değişmez. Kafka'nın tuttuğu bu yapıya **sona ekleyen kayıt defteri (commit log)** denir.
 - **Üretici (producer):** deftere yazan program. **Tüketici (consumer):** defteri okuyan program.
 - **Konu (topic):** deftere verilen ad, ör. `siparisler`. Mantıksal bir akıştır.
 - **Bölüm (partition):** bir topic'in fiziksel parçası. Defteri birkaç cilde ayırmak gibidir: ciltler paralel işlenir, **her cilt kendi içinde sıralıdır**.
@@ -27,7 +27,7 @@ Kafka tam olarak böyle bir defterdir. İki program birbirine doğrudan telefon 
 - **Saklama süresi (retention):** mesajın defterde ne kadar kalacağı. Kafka mesajı **okununca silmez**; süre ya da boyut eşiği dolunca siler.
 - **Dayanıklılık (durability):** yazılan verinin çökme sonrasında da duruyor olması. Kafka bunu diske yazarak ve kopyalayarak sağlar.
 
-Klasik **mesaj kuyruğu** (message queue) ile fark tam burada: kuyrukta mesaj okunur okunmaz kaybolur; Kafka'da defterde kalır, isteyen ofseti geri sarıp aynı veriyi tekrar okur.
+Klasik **mesaj kuyruğu** (message queue) ile fark tam burada: kuyrukta mesaj okunur okunmaz kaybolur; Kafka'da defterde kalır, isteyen offset'i geri sarıp aynı veriyi tekrar okur.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kafka topic partition offset yapisi ve commit-log">
@@ -50,10 +50,10 @@ Klasik **mesaj kuyruğu** (message queue) ile fark tam burada: kuyrukta mesaj ok
 
 ### Nasıl çalışır?
 
-1. İstemci, `bootstrap.servers` ile verilen adreslerden **birine** bağlanır. Bu adres yalnızca bir **giriş kapısıdır (keşif / discovery)**. İstemci oradan kümenin haritasını indirir: hangi broker'lar var, her bölümün **lideri** kim. Bu haritanın adı **küme bilgisi (metadata)**'dir. Bütün broker'ları listelemek şart değildir; biri kapalıyken diğerinden girilebilsin diye birkaç adres yazılır.
-2. Üretici mesajı, yazacağı bölümün **liderine** yollar; mesaj günlüğün **sonuna** eklenir ve bir ofset alır.
-3. Broker mesajı diske **sıralı** olarak yazar. Veri önce işletim sisteminin **sayfa önbelleğine** (OS page cache) düşer; yani sıcak veri fiilen RAM'den servis edilir.
-4. Tüketici "şu bölümde 5001. ofsetten itibaren ver" der ve nerede kaldığını kendisi takip eder. Okuma mesajı **silmez**, ofseti geri sarıp aynı veriyi tekrar okuyabilir.
+1. İstemci, `bootstrap.servers` ile verilen adreslerden **birine** bağlanır. Bu adres yalnızca bir **giriş kapısıdır (keşif / discovery)**. İstemci oradan kümenin haritasını indirir: hangi broker'lar var, her bölümün **lideri** kim. Bu haritaya **küme bilgisi (metadata)** denir. Bütün broker'ları listelemek şart değildir; biri kapalıyken diğerinden girilebilsin diye birkaç adres yazılır.
+2. Üretici mesajı, yazacağı bölümün **liderine** yollar; mesaj günlüğün **sonuna** eklenir ve bir offset alır.
+3. Broker mesajı diske **sıralı** olarak yazar. Veri önce işletim sisteminin **sayfa önbelleğine** (OS page cache) düşer; yani sık okunan (sıcak) veri fiilen RAM'den sunulur.
+4. Tüketici "şu bölümde 5001. offset'ten itibaren ver" der ve nerede kaldığını kendisi takip eder. Okuma mesajı **silmez**; tüketici offset'i geri sarıp aynı veriyi tekrar okuyabilir.
 5. Bölüm dosyası tek parça değildir: **segment**lere bölünür. Yeni yazma daima **aktif (head)** segmente gider; saklama eşiği dolunca yalnız **kapanmış** segmentler silinir.
 
 Bölüm dosyasının diskteki görünümü şöyledir:
@@ -86,11 +86,11 @@ Bölüm dosyasının diskteki görünümü şöyledir:
 
 Kümenin kendine ait bir kayıt defteri daha vardır: hangi konular var, her bölümün lideri kim, kopyalar hangi sunucuda duruyor. Buna **küme bilgisi (metadata)** denir.
 
-Kafka bu bilgiyi uzun süre ayrı bir **ZooKeeper** kümesinde tuttu. **Kafka 4.0 ile ZooKeeper tamamen kaldırıldı.** Artık metadata **KRaft (Kafka Raft)** ile yönetilir. Seçilmiş **denetleyiciler (controller)** bir **çoğunluk kurulu (Raft quorum)** oluşturur ve bilgi yine dahili bir log'da tutulur. Raft, bir grup sunucunun oy çokluğuyla ortak karara varmasını sağlayan bir uzlaşma algoritmasıdır.
+Kafka bu bilgiyi uzun süre ayrı bir **ZooKeeper** kümesinde tuttu. **Kafka 4.0 ile ZooKeeper tamamen kaldırıldı.** Artık metadata **KRaft (Kafka Raft)** ile yönetilir. Seçilmiş **denetleyiciler (controller)** bir **çoğunluk kurulu (Raft quorum)** oluşturur ve bilgi yine dahili bir logda tutulur. Raft, bir grup sunucunun oy çokluğuyla ortak karara varmasını sağlayan bir uzlaşma algoritmasıdır.
 
-Kazanç üç başlıkta toplanır: işletilecek tek sistem, daha hızlı lider devri (failover) ve çok daha yüksek bölüm ölçeği. KRaft bir "deneme modu" değildir; üretim için resmî ve **tek** moddur.
+Kazanç üç başlıkta toplanır: işletilecek tek sistem, daha hızlı lider devri (failover) ve çok daha yüksek bölüm ölçeği. KRaft bir "deneme modu" değildir; canlı ortam için resmî ve **tek** moddur.
 
-Verimin mimari sırrı ise **kopyasız aktarım (zero-copy)**'dır. `sendfile` sistem çağrısı sayesinde veri, diskten ya da sayfa önbelleğinden doğrudan ağ soketine geçer. Arada Java'nın kendi belleğine (JVM heap) kopyalanmaz; böylece her mesaj için iki gereksiz kopyalama adımı ortadan kalkar.
+Yüksek verimin mimarideki asıl kaynağı ise **kopyasız aktarımdır (zero-copy)**. `sendfile` sistem çağrısı sayesinde veri, diskten ya da sayfa önbelleğinden doğrudan ağ soketine geçer. Arada Java'nın kendi belleğine (JVM heap) kopyalanmaz; böylece her mesaj için iki gereksiz kopyalama adımı ortadan kalkar.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zero-copy sendfile OS page cache ile yuksek throughput">
@@ -121,7 +121,7 @@ Verimin mimari sırrı ise **kopyasız aktarım (zero-copy)**'dır. `sendfile` s
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **"Kafka bir mesaj kuyruğu mudur?"** Hayır, **dağıtık, kalıcı bir commit-log**'dur. Tüketim mesajı silmez; silme yalnız retention'a bağlıdır ve tüketiciden bağımsızdır. Bu yüzden birden çok tüketici grubu aynı veriyi bağımsız okuyabilir.
 - **"Offset global midir?"** Hayır, **bölüme (partition) özeldir** ve daima artar. Broker kimliği de zaman damgası da değildir.
@@ -152,7 +152,7 @@ Yalnızca bellek içi (in-memory) bir önbellektir; sunucu yeniden başlarsa ver
 ## Doğru
 A
 ## Açıklama
-Kafka bir **dağıtık commit-log**tur: mesajlar partition'ların sonuna eklenir ve tüketildiklerinde **silinmez**. Silme, tüketimden bağımsız olarak **saklama politikasıyla** (retention) yapılır. Bu yüzden birden çok tüketici grubu aynı veriyi bağımsız okuyabilir, bir tüketici geçmişe dönüp offset'i geri sararak tekrar işleyebilir. Klasik kuyruk (B) mesajı tüketince siler; Kafka'yı kuyruk sanmak sıralama, tekrar-okuma ve tüketici grubu davranışını yanlış modellemene yol açar.
+Kafka bir **dağıtık commit-log**tur: mesajlar partition'ların sonuna eklenir ve tüketildiklerinde **silinmez**. Silme, tüketimden bağımsız olarak **saklama politikasıyla** (retention) yapılır. Bu yüzden birden çok tüketici grubu aynı veriyi bağımsız okuyabilir, bir tüketici geçmişe dönüp offset'i geri sararak tekrar işleyebilir. Klasik kuyruk (B) mesajı tüketince siler; Kafka'yı kuyruk sanmak sıralama, tekrar okuma ve tüketici grubu davranışını yanlış modellemene yol açar.
 
 # kmimari-2 | Temel
 ## Soru
@@ -192,7 +192,7 @@ Offset, mesajın oluşturulma zaman damgasıdır (timestamp); aynı anda gelen i
 ## Doğru
 C
 ## Açıklama
-**Offset**, bir partition içindeki mesajın **monotonik artan konum numarasıdır** ve yalnızca o partition kapsamında anlamlıdır; farklı partition'lar bağımsız offset dizileri kullanır (B yanlış). Fiziksel depolamada partition, **segment** adı verilen dosyalara bölünür; saklama ve silme (retention) bu segmentler üzerinden yürür. Tüketici, işlediği son offset'i saklayarak kaldığı yerden devam eder. Offset'i broker kimliği (A) veya zaman damgası (D) sanmak, tüketici konumu ve tekrar-okuma mantığını yanlış kurar.
+**Offset**, bir partition içindeki mesajın **monotonik artan konum numarasıdır** ve yalnızca o partition kapsamında anlamlıdır; farklı partition'lar bağımsız offset dizileri kullanır (B yanlış). Fiziksel depolamada partition, **segment** adı verilen dosyalara bölünür; saklama ve silme (retention) bu segmentler üzerinden yürür. Tüketici, işlediği son offset'i saklayarak kaldığı yerden devam eder. Offset'i broker kimliği (A) veya zaman damgası (D) sanmak, tüketici konumu ve tekrar okuma mantığını yanlış kurar.
 
 # kmimari-4 | Orta
 ## Soru
@@ -204,22 +204,22 @@ Kafka 4.0 çalışmak için hâlâ zorunlu olarak ayrı bir ZooKeeper kümesi ge
 4.0'da ZooKeeper ve KRaft eşit desteklenir; kurulumda ikisinden birini seçebilirsin
 🤖 Geçiş sürümlerinde ikisi bir arada bulunuyordu; 4.0'da ZooKeeper modu tamamen kaldırıldı, seçenek yok.
 ## C
-KRaft yalnızca test/geliştirme ortamı içindir; üretimde metadata için ZooKeeper şarttır
-🤖 KRaft üretim için GA'dır ve 4.0'da tek metadata modudur; test-özel değildir.
+KRaft yalnızca test/geliştirme ortamı içindir; canlı ortamda metadata için ZooKeeper şarttır
+🤖 KRaft canlı ortam için GA'dır ve 4.0'da tek metadata modudur; teste özel değildir.
 ## D
 4.0'da ZooKeeper kaldırıldı; metadata KRaft ile controller quorum'unda bir Raft log olarak tutulur
 🤖 Doğru: metadata KRaft (Kafka Raft) controller quorum'unda yönetilir; ZooKeeper 4.0'da yoktur.
 ## Doğru
 D
 ## Açıklama
-Kafka **4.0** ile mimari sadeleşti: **ZooKeeper tamamen kaldırıldı** ve cluster metadata'sı (topic/partition tanımları, lider atamaları, ISR bilgisi) **KRaft** (Kafka Raft) ile yönetilen bir **controller quorum**'unda, dahili bir Raft log olarak tutulur. Bu; ayrı bir ZooKeeper cluster'ı işletme yükünü kaldırır, metadata ölçeklenmesini ve failover süresini iyileştirir. Önceki sürümlerde ZooKeeper ve KRaft bir süre yan yana desteklendi (B'nin yanılttığı nokta), ama 4.0 yalnız KRaft'tır. KRaft'ı "test-özel" sanmak (C) da yanlıştır; üretim için GA'dır.
+Kafka **4.0** ile mimari sadeleşti: **ZooKeeper tamamen kaldırıldı** ve cluster metadata'sı (topic/partition tanımları, lider atamaları, ISR bilgisi) **KRaft** (Kafka Raft) ile yönetilen bir **controller quorum**'unda, dahili bir Raft log olarak tutulur. Bu, ayrı bir ZooKeeper cluster'ı işletme yükünü kaldırır, metadata ölçeklenmesini ve failover süresini iyileştirir. Önceki sürümlerde ZooKeeper ve KRaft bir süre yan yana desteklendi (B'nin yanılttığı nokta), ama 4.0 yalnız KRaft'tır. KRaft'ı "teste özel" sanmak (C) da yanlıştır; canlı ortam için GA'dır (genel kullanıma açık, kararlı sürüm).
 
 # kmimari-5 | Orta
 ## Soru
 `bootstrap.servers` yapılandırması istemci için ne işe yarar?
 ## A
 Cluster'daki tek bir broker'ın adresi olmalıdır; birden fazla adres yazılırsa istemci başlamaz
-🤖 birden çok adres yazmak önerilir (yüksek erişilebilirlik); tek zorunluluk yoktur.
+🤖 Birden çok adres yazmak önerilir (yüksek kullanılabilirlik); tek adres zorunluluğu yoktur.
 ## B
 Cluster'daki bütün broker'ları eksiksiz listelemek zorunludur; eksik kalırsa bazı partition'lara erişilemez
 🤖 Gerekmez; istemci ilk bağlantıdan sonra tüm cluster haritasını metadata ile öğrenir.
@@ -232,7 +232,7 @@ Yalnızca controller quorum'unun adreslerini içermelidir; veri broker'ları ayr
 ## Doğru
 C
 ## Açıklama
-`bootstrap.servers` bir **keşif noktasıdır**: istemci listedeki herhangi bir broker'a bağlanıp cluster'ın **metadata**'sını (tüm broker adresleri ve her partition'ın **lider** broker'ı) indirir, sonra doğrudan ilgili liderlerle konuşur. Bu yüzden tüm broker'ları listelemek şart değildir (B); yüksek erişilebilirlik için birkaç adres yazılır ki biri kapalıysa diğerinden bootstrap yapılabilsin. Tek adres zorunluluğu (A) veya controller adresi verme gereği (D) yanlış varsayımlardır; istemci gerisini metadata ile halleder.
+`bootstrap.servers` bir **keşif noktasıdır**: istemci listedeki herhangi bir broker'a bağlanıp cluster'ın **metadata**'sını (tüm broker adresleri ve her partition'ın **lider** broker'ı) indirir, sonra doğrudan ilgili liderlerle konuşur. Bu yüzden tüm broker'ları listelemek şart değildir (B); yüksek kullanılabilirlik için birkaç adres yazılır ki biri kapalıysa diğerinden bootstrap yapılabilsin. Tek adres zorunluluğu (A) veya controller adresi verme gereği (D) yanlış varsayımlardır; istemci gerisini metadata ile halleder.
 
 # kmimari-6 | İleri
 ## Soru
@@ -248,7 +248,7 @@ Her mesajı ayrıca sıkıştırıp yalnızca RAM'de tutar; böylece diski tamam
 🤖 Sıkıştırma opsiyoneldir ve veri yine diske yazılır; RAM-only bir model değildir.
 ## D
 Her tüketici için verinin ayrı bir kopyasını önceden çıkarıp hazır bekletir; okuma böyle hızlanır
-🤖 Aksine; tek log paylaşılır, tüketici başına kopya çıkarmak verimi düşürürdü.
+🤖 Aksine, tek log paylaşılır, tüketici başına kopya çıkarmak verimi düşürürdü.
 ## Doğru
 B
 ## Açıklama

@@ -20,7 +20,7 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 - **Kod asistanı**: Bir LLM'i editöre/IDE'ye bağlayan araç (Copilot, Cursor, Claude Code gibi). Açık dosyaları ve yazmakta olduğun satırları kendiliğinden prompt'a katar.
 - **Uydurma (hallucination / halüsinasyon)**: Modelin uydurduğu, doğruymuş gibi duran bilgi. Koddaki karşılığı, var olmayan bir kütüphane metodunu çağırmaktır.
 - **Yapay zekâ döküntüsü (AI slop)**: Gözden geçirilmeden biriken, ilk bakışta makul görünen ama gereksiz, tutarsız veya hatalı çıktı yığını.
-- **İnsan-döngüde doğrulama (human-in-the-loop)**: Her çıktının üretime girmeden önce bir insan kapısından geçmesi.
+- **İnsan-döngüde doğrulama (human-in-the-loop)**: Her çıktının canlı ortama girmeden önce bir insan kapısından geçmesi.
 
 ### Nasıl çalışır?
 
@@ -55,7 +55,7 @@ Usta bir marangozun eline çok hızlı bir elektrikli testere verdiğini düşü
 
 ### Sık karıştırılanlar ve tuzaklar
 
-En sık karıştırılan nokta, asistanın faydasının nasıl ölçüleceğidir. Kabul edilen öneri sayısı veya üretilen satır sayısı yanıltıcı ölçütlerdir: kod bir varlık değil **yükümlülüktür** (liability); her satır test, inceleme ve bakım maliyeti getirir. Anlamlı ölçütler sonuç odaklıdır: özellik başına teslim süresi (lead time), üretime kaçan hata oranı ve incelemede yakalanan sorun oranı. Satır saymak "daha çok kod = daha çok değer" gibi tehlikeli bir teşvik yaratır ve döküntü birikimini gizler.
+En sık karıştırılan nokta, asistanın faydasının nasıl ölçüleceğidir. Kabul edilen öneri sayısı veya üretilen satır sayısı yanıltıcı ölçütlerdir: kod bir varlık değil **yükümlülüktür** (liability); her satır test, inceleme ve bakım maliyeti getirir. Anlamlı ölçütler sonuç odaklıdır: özellik başına teslim süresi (lead time), canlı ortama kaçan hata oranı ve incelemede yakalanan sorun oranı. Satır saymak "daha çok kod = daha çok değer" gibi tehlikeli bir teşvik yaratır ve döküntü birikimini gizler.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kod bir varlık değil yükümlülüktür: satır saymak yerine sonuç ölç">
@@ -71,15 +71,15 @@ En sık karıştırılan nokta, asistanın faydasının nasıl ölçüleceğidir
   <rect x="330" y="48" width="282" height="132" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="471" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Anlamlı ölçüt (sonuç)</text>
   <text x="471" y="96" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">teslim (lead) süresi</text>
-  <text x="471" y="116" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">üretim hata (defect) oranı</text>
+  <text x="471" y="116" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">canlı ortam hata (defect) oranı</text>
   <text x="471" y="140" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">inceleme etkinliği</text>
   <text x="471" y="162" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">teslim edilen değeri ölçer</text>
 </svg>
 ```
 
-**"Üretkenlik iddialarına ne diyorsun?"** Satıcı sunumları "%50 daha hızlı" der. 2025'te yapılan kontrollü bir ölçümde (METR çalışması), tanıdıkları kod tabanında çalışan deneyimli açık kaynak geliştiricileri asistanla işlerini **daha yavaş** bitirmiş, buna rağmen kendilerini daha hızlı sanmıştır. Ders nettir: **algılanan hız, gerçek hız değildir**; kendi ekibinde ölçmeden hiçbir iddiaya inanma.
+**"Üretkenlik iddiaları ne kadar gerçek?"** Satıcı sunumları "%50 daha hızlı" der. 2025'te yapılan kontrollü bir ölçümde (METR çalışması), tanıdıkları kod tabanında çalışan deneyimli açık kaynak geliştiricileri asistanla işlerini **daha yavaş** bitirmiş, buna rağmen kendilerini daha hızlı sanmıştır. Ders nettir: **algılanan hız, gerçek hız değildir**; kendi ekibinde ölçmeden hiçbir iddiaya inanma.
 
-**"Güvenlik tarafı ne durumda?"** Veracode'un 2025 raporu, güvenlik-duyarlı görevlerde üretilen kodun yaklaşık **%45'inin** bilinen bir güvenlik açığı içerdiğini ve daha büyük/yeni modellerin bu oranı belirgin biçimde düşürmediğini ölçtü. En klasik örnek, kullanıcı girdisinin string birleştirmeyle SQL cümlesine sokulmasıdır (SQL injection); doğrusu `PreparedStatement` ile parametreli sorgudur. Sonuç şudur: yapay zekâ çıktısı **varsayılan olarak güvensiz** kabul edilir. Statik kod analizi (SAST), bağımlılık taraması ve insan eliyle güvenlik incelemesi pazarlık konusu olmayan kapılardır. Ayrıca telif ve lisans riski de vardır; çıktı, eğitim verisindeki lisanslı koda benzeyebilir.
+**"Güvenlik tarafı ne durumda?"** Veracode'un 2025 raporu, güvenliğe duyarlı görevlerde üretilen kodun yaklaşık **%45'inin** bilinen bir güvenlik açığı içerdiğini ve daha büyük/yeni modellerin bu oranı belirgin biçimde düşürmediğini ölçtü. En klasik örnek, kullanıcı girdisinin string birleştirmeyle SQL cümlesine sokulmasıdır (SQL injection); doğrusu `PreparedStatement` ile parametreli sorgudur. Sonuç şudur: yapay zekâ çıktısı **varsayılan olarak güvensiz** kabul edilir. Statik kod analizi (SAST), bağımlılık taraması ve insan eliyle güvenlik incelemesi vazgeçilmez kapılardır. Ayrıca telif ve lisans riski de vardır; çıktı, eğitim verisindeki lisanslı koda benzeyebilir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Veracode 2025: üretilen kodun yaklaşık yüzde 45i güvenlik açığı içerir, model büyüklüğü çözmez">
@@ -112,7 +112,7 @@ Kabul edilen (accepted) AI önerisi satır sayısı
 Özellik başına teslim (lead) süresi
 🤖 Bu anlamlı bir sonuç metriğidir; teslim hızını doğrudan ölçer, yanıltıcı değildir.
 ## C
-Üretime çıkan hata (defect) oranı
+Canlı ortama çıkan hata (defect) oranı
 🤖 Kalite sonucunu ölçer; AI kullanımının gerçek etkisini görmek için geçerli bir metriktir.
 ## D
 İnceleme (review) sırasında yakalanan sorun oranı
@@ -140,14 +140,14 @@ Testler yeşil olduğu sürece kodun satır satır okunmasına gerek yoktur
 ## Doğru
 B
 ## Açıklama
-AI-destekli geliştirmenin altın kuralı: **asistan bir taslak aracıdır, sorumluluğu devretmez**. Kodu commit eden mühendis, onun doğruluğundan, güvenliğinden ve bakımından sorumludur (B). Sorumluluğu sağlayıcıya yıkmak (A), incelemeyi atlamak (C) veya sadece yeşil teste güvenmek (D) hepsi "AI slop"un ve güvenlik açıklarının üretime sızma yollarıdır. Pratik: her AI çıktısını, işe yeni başlamış bir geliştiricinin PR'ı gibi ele al: hızlı ama denetlenmesi şart.
+AI-destekli geliştirmenin altın kuralı: **asistan bir taslak aracıdır, sorumluluğu devretmez**. Kodu commit eden mühendis, onun doğruluğundan, güvenliğinden ve bakımından sorumludur (B). Sorumluluğu sağlayıcıya yıkmak (A), incelemeyi atlamak (C) veya sadece yeşil teste güvenmek (D): bunların hepsi "AI slop"un ve güvenlik açıklarının canlı ortama sızma yollarıdır. Uygulamada her AI çıktısını, işe yeni başlamış bir geliştiricinin PR'ı gibi ele al: hızlıdır ama denetlenmesi şarttır.
 
 # aiaug-3 | İleri
 ## Soru
 "AI slop" terimi bir kod tabanında neyi ifade eder?
 ## A
 Asistanın yavaş öneri üretmesinden doğan bekleme süresini ve akış kopmasını
-🤖 Slop bir hız/gecikme sorunu değildir; üretilen çıktının kalitesi ve akla-yatkın-ama-yanlış olmasıyla ilgilidir.
+🤖 Slop bir hız/gecikme sorunu değildir; üretilen çıktının kalitesi ve akla yatkın ama yanlış olmasıyla ilgilidir.
 ## B
 Modelin bağlam sınırına takılıp hiç öneri üretememesi durumunu
 🤖 Aksine, slop bolca üretilen ama özensiz çıktının birikmesidir; üretememe değil, denetimsiz üretmedir.
@@ -160,11 +160,11 @@ Eğitim verisindeki lisanslı koda benzeyen çıktının doğurduğu telif riski
 ## Doğru
 C
 ## Açıklama
-**AI slop**, modellerin akıcı ve kendinden emin üretimi sayesinde **yüzeyde makul görünen ama özünde gereksiz, tutarsız veya hatalı** olan ve incelenmeden kod tabanına biriken düşük kaliteli çıktıdır (C). Tehlikesi tam da akla-yatkınlığındadır: gözden geçiren kişi "iyi görünüyor" deyip gevşer. Zamanla teknik borç, kopuk soyutlamalar ve gizli açıklar birikir. Panzehir: AI çıktısını insan çıktısıyla aynı inceleme çıtasına tabi tutmak ve gereksiz kodu acımasızca budamaktır.
+**AI slop**, modellerin akıcı ve kendinden emin üretimi sayesinde **yüzeyde makul görünen ama özünde gereksiz, tutarsız veya hatalı** olan ve incelenmeden kod tabanına biriken düşük kaliteli çıktıdır (C). Tehlikesi tam da akla yatkınlığındadır: gözden geçiren kişi "iyi görünüyor" deyip gevşer. Zamanla teknik borç, kopuk soyutlamalar ve gizli açıklar birikir. Panzehir: AI çıktısını insan çıktısıyla aynı inceleme çıtasına tabi tutmak ve gereksiz kodu acımasızca budamaktır.
 
 # aiaug-4 | İleri
 ## Soru
-Veracode'un 2025 araştırmasının, AI ürettiği kodun güvenliği hakkındaki temel bulgusu hangisidir?
+Veracode'un 2025 araştırmasının, AI'ın ürettiği kodun güvenliği hakkındaki temel bulgusu hangisidir?
 ## A
 Model büyüdükçe açık oranı düzenli olarak düşer; büyük modellerde açık neredeyse sıfırdır
 🤖 Bulgu tersi yöndedir: model büyümesi güvenlik açığı oranını anlamlı biçimde düşürmemiştir.
@@ -180,11 +180,11 @@ Açıklar yalnızca eski (deprecated) modellerde görülür; güncel sürümlerd
 ## Doğru
 B
 ## Açıklama
-Veracode'un 2025 bulgusunun çarpıcı yanı: güvenlik-duyarlı senaryolarda LLM üretimi kodun **yaklaşık %45'i** bir güvenlik açığı barındırıyordu ve **model büyüklüğü/yeniliği bu oranı belirgin şekilde düşürmüyordu** (B). Yani "daha büyük/akıllı model = daha güvenli kod" beklentisi doğrulanmadı. Mühendislik sonucu nettir: AI çıktısı **varsayılan olarak güvensiz kabul edilmeli**, statik/dinamik güvenlik taramaları (SAST/DAST) ve insan güvenlik incelemesi zorunlu kapı olmalıdır. Ölçek iyimserliği (A), koşulsuz güven (C) ve "sadece eski modeller" varsayımı (D) yanlıştır.
+Veracode'un 2025 bulgusunun çarpıcı yanı: güvenliğe duyarlı senaryolarda LLM'in ürettiği kodun **yaklaşık %45'i** bir güvenlik açığı barındırıyordu ve **model büyüklüğü/yeniliği bu oranı belirgin şekilde düşürmüyordu** (B). Yani "daha büyük/akıllı model = daha güvenli kod" beklentisi doğrulanmadı. Mühendislik sonucu nettir: AI çıktısı **varsayılan olarak güvensiz kabul edilmeli**, statik/dinamik güvenlik taramaları (SAST/DAST) ve insan güvenlik incelemesi zorunlu kapı olmalıdır. Ölçek iyimserliği (A), koşulsuz güven (C) ve "sadece eski modeller" varsayımı (D) yanlıştır.
 
 # aiaug-5 | İleri
 ## Soru
-Aşağıdaki AI-üretimi Java kodu bir isteğe (request) göre veritabanı sorgusu yapıyor. Temel sorun nedir?
+AI'ın ürettiği aşağıdaki Java kodu bir isteğe (request) göre veritabanı sorgusu yapıyor. Temel sorun nedir?
 
 ```java
 String ad = request.getParameter("ad");
@@ -193,10 +193,10 @@ stmt.executeQuery(sql);
 ```
 ## A
 `SELECT *` gereksiz sütun çektiği için asıl sorun performanstır, güvenlik değil
-🤖 `SELECT *` bir koku olsa da buradaki kritik ve öncelikli sorun güvenlik açığıdır, performans değil.
+🤖 `SELECT *` bir kod kokusu (kötü alışkanlık) olsa da buradaki kritik ve öncelikli sorun güvenlik açığıdır, performans değil.
 ## B
 Kod derlenmez; `executeQuery` metodu String parametre kabul etmez
-🤖 `executeQuery(String)` geçerli bir imzadır; kod derlenir, sorun çalışma-zamanı güvenliğidir.
+🤖 `executeQuery(String)` geçerli bir imzadır; kod derlenir, sorun çalışma zamanı güvenliğidir.
 ## C
 Kullanıcı girdisi doğrudan SQL'e ekleniyor: SQL injection açığı var
 🤖 Doğru: dış girdi string birleştirmeyle sorguya giriyor; çözüm parametreli sorgudur.
@@ -206,24 +206,24 @@ Sorun yok; parametre String tipinde olduğu için girdi zaten güvenli sayılır
 ## Doğru
 C
 ## Açıklama
-Bu, AI asistanlarının ürettiği kodda en sık görülen açıklardan biridir: **kullanıcı girdisinin string birleştirmeyle (concatenation) SQL'e sokulması** → **SQL injection** (C). Saldırgan `ad` parametresine `' OR '1'='1` gibi bir değer vererek sorgunun mantığını ele geçirebilir. Doğru çözüm `PreparedStatement` ile parametreli sorgudur: `WHERE ad = ?` ve `stmt.setString(1, ad)`. `SELECT *` (A) ikincil bir kokudur; kod derlenir (B); "String olduğu için güvenli" (D) tehlikeli bir yanılgıdır. Bu örnek, güvenlik-duyarlı görevlerdeki yüksek açık oranını somutlaştırır: akıcı görünen AI kodu varsayılan olarak taranmalıdır.
+Bu, AI asistanlarının ürettiği kodda en sık görülen açıklardan biridir: **kullanıcı girdisinin string birleştirmeyle (concatenation) SQL'e sokulması** → **SQL injection** (C). Saldırgan `ad` parametresine `' OR '1'='1` gibi bir değer vererek sorgunun mantığını ele geçirebilir. Doğru çözüm `PreparedStatement` ile parametreli sorgudur: `WHERE ad = ?` ve `stmt.setString(1, ad)`. `SELECT *` (A) ikincil bir kod kokusudur; kod derlenir (B); "String olduğu için güvenli" (D) tehlikeli bir yanılgıdır. Bu örnek, güvenliğe duyarlı görevlerdeki yüksek açık oranını somutlaştırır: akıcı görünen AI kodu varsayılan olarak taranmalıdır.
 
 # aiaug-6 | Uzman
 ## Soru
 Bir ekip, AI asistanını "büyük çaplı üretim" (bulk generation) için kullanıp inceleme kapasitesini aşan hacimde PR açmaya başladı. En sağlıklı sistemik yaklaşım hangisidir?
 ## A
 Üretim hızını incelenebilir hacme sınırlamak; kalite kapılarını otomatikleştirmek
-🤖 Doğru: darboğaz üretim değil güvenilir incelemedir; hız incelenebilirliğe göre ayarlanır, kapılar mekanikleşir.
+🤖 Doğru: darboğaz üretim değil güvenilir incelemedir; hız incelenebilirliğe göre ayarlanır, kapılar otomatikleşir.
 ## B
 İnceleme darboğaz olduğundan kaldırılmalı; asistanın kendi çıktısını onaylaması yeterlidir
-🤖 İncelemeyi kaldırmak "slop"u doğrudan üretime taşır; öz-onay güvenlik ve telif açıklarını görmez.
+🤖 İncelemeyi kaldırmak "slop"u doğrudan canlı ortama taşır; öz onay güvenlik ve telif açıklarını görmez.
 ## C
 Daha fazla kod her zaman ilerleme olduğundan üretim hacmini artırmaya devam etmek
 🤖 Kod yükümlülüktür; incelenmeyen hacim teknik borç ve güvenlik riskini büyütür, ilerleme değildir.
 ## D
-Tüm PR'ları otomatik merge edip ortaya çıkan sorunları üretimde düzeltmek
-🤖 Üretimde düzeltme en pahalı ve riskli yoldur; güvenlik açıkları bu arada kullanıcıya ulaşır.
+Tüm PR'ları otomatik merge edip ortaya çıkan sorunları canlı ortamda düzeltmek
+🤖 Canlı ortamda düzeltme en pahalı ve riskli yoldur; güvenlik açıkları bu arada kullanıcıya ulaşır.
 ## Doğru
 A
 ## Açıklama
-Buradaki sistemik ilke şudur: **darboğaz kod üretimi değil, güvenilir incelemedir**. AI üretimi ucuzladıkça asıl kısıt insan inceleme kapasitesidir; bu yüzden üretim hızı **incelenebilir hacme** göre ayarlanmalı ve inceleme mekanikleştirilmelidir: CI'da statik analiz (SAST), test kapıları, güvenlik taraması ve odaklı insan incelemesi (A). İncelemeyi kaldırmak (B), koşulsuz hacim (C) veya otomatik merge (D) hepsi "AI slop" ve güvenlik açıklarını üretime taşır. Özet: AI çıktısının değeri, onu güvenle süzebildiğin oranda gerçektir.
+Buradaki sistemik ilke şudur: **darboğaz kod üretimi değil, güvenilir incelemedir**. AI üretimi ucuzladıkça asıl kısıt insan inceleme kapasitesidir; bu yüzden üretim hızı **incelenebilir hacme** göre ayarlanmalı ve inceleme kapıları otomatikleştirilmelidir: CI'da statik analiz (SAST), test kapıları, güvenlik taraması ve odaklı insan incelemesi (A). İncelemeyi kaldırmak (B), koşulsuz hacim (C) veya otomatik merge (D): bunların hepsi "AI slop" ve güvenlik açıklarını canlı ortama taşır. Özet: AI çıktısının değeri, onu güvenle süzebildiğin oranda gerçektir.

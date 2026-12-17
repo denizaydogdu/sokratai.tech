@@ -25,7 +25,7 @@ Bir düğün davet listesi tutuyorsun ve aynı kişinin iki kez yazılmasını i
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üç Set uygulamasının sıralama garantisi">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Sıralama garantisi ile üç Set</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç Set ve sıra garantileri</text>
   <rect x="24" y="44" width="188" height="128" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="118" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">HashSet</text>
   <text x="118" y="94" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">sıra YOK · O(1)</text>
@@ -49,7 +49,7 @@ Bir düğün davet listesi tutuyorsun ve aynı kişinin iki kez yazılmasını i
 
 ### Nasıl çalışır?
 
-**`HashSet`** arkada bir `HashMap` tutar. `add(x)` üç adımdır: (1) `x.hashCode()`'dan bir **kova** indeksi hesapla, (2) o kovaya git, (3) kovadaki elemanlarla **`equals`** karşılaştır. Eşit bulunursa eleman **eklenmez**. Ortalama ekleme/arama **O(1)**. Hiçbir sıra garantisi yoktur; iterasyon sırası hash dağılımını izler ve JVM sürümüne, kapasiteye, eklenen elemanlara göre değişebilir. Doğruluğu tümüyle elemanın **`hashCode`/`equals` sözleşmesine** bağlıdır.
+**`HashSet`** arkada bir `HashMap` tutar. `add(x)` üç adımdır: (1) `x.hashCode()`'dan bir **kova** indeksi hesapla, (2) o kovaya git, (3) kovadaki elemanlarla **`equals`** karşılaştır. Eşit bulunursa eleman **eklenmez**. Ortalama ekleme/arama **O(1)**'dir. Hiçbir sıra garantisi yoktur; iterasyon sırası hash dağılımını izler ve JVM sürümüne, kapasiteye, eklenen elemanlara göre değişebilir. Doğruluğu tümüyle elemanın **`hashCode`/`equals` sözleşmesine** bağlıdır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashSet tekilleştirme: hashCode ile kova, equals ile eşitlik">
@@ -86,7 +86,7 @@ Bir düğün davet listesi tutuyorsun ve aynı kişinin iki kez yazılmasını i
 - **`null` kuralları**: doğal sıralı `TreeSet` `null` elemanı karşılaştıramaz → **`NullPointerException`**. `HashSet`/`LinkedHashSet` **tek bir `null`** elemana izin verir.
 - **`Comparator` sırayı tümüyle belirler, ekleme sırası önemsizdir.** `new TreeSet<>(Comparator.reverseOrder())` içine `elma, armut, kiraz` eklersen çıktı `[kiraz, elma, armut]` olur (azalan alfabetik).
 - **Bozuk `hashCode`/`equals` tuzağı**: mantıken eşit iki nesne **farklı** `hashCode` üretiyorsa **farklı kovalara** düşer; `equals` hiç çalıştırılmaz ve ikisi de kümede kalır → **mükerrer** görünür. Derleyici bu tutarlılığı zorlamaz, sorun çalışma zamanında sessizce çıkar; `HashSet` kendiliğinden `TreeSet`'e de dönüşmez.
-- **`NavigableSet` navigasyonu** (`TreeSet` bunu uygular); aşağıdaki işlemlerin hepsi **O(log n)**'dir. `ceiling(x)` = x'e eşit ya da x'ten **büyük en küçük** eleman. `floor(x)` = x'e eşit ya da x'ten **küçük en büyük** eleman. `higher(x)`/`lower(x)` = kesin büyük/küçük komşu. `first()`/`last()` = uçlar; `headSet`/`tailSet`/`subSet` = aralık görünümleri. Aranan yoksa `null` döner. Aynı işi elemanları listeye alıp `for` ile aramak **O(n)**'dir ve ağacı kullanmanın amacını boşa çıkarır.
+- **`NavigableSet` ile gezinme** (`TreeSet` bunu uygular): aşağıdaki işlemlerin hepsi **O(log n)**'dir. `ceiling(x)` = x'e eşit ya da x'ten **büyük en küçük** eleman. `floor(x)` = x'e eşit ya da x'ten **küçük en büyük** eleman. `higher(x)`/`lower(x)` = kesin büyük/küçük komşu. `first()`/`last()` = uçlar; `headSet`/`tailSet`/`subSet` = aralık görünümleri. Aranan yoksa `null` döner. Aynı işi elemanları listeye alıp `for` ile aramak **O(n)**'dir ve ağacı kullanmanın amacını boşa çıkarır.
 - **Seçim kuralı**: sıra umurunda değil ve hız istiyorsan `HashSet`; **ekleme sırası** gerekiyorsa `LinkedHashSet`; **sıralı** tutmak veya **aralık/komşu** sorgusu yapmak gerekiyorsa `TreeSet`. `ArrayList` bir `Set` değildir, tekrarı engellemez.
 
 ### Tek cümlede
@@ -219,4 +219,4 @@ Elemanları bir listeye alıp `for` ile aramak
 ## Doğru
 A
 ## Açıklama
-`NavigableSet` (ki `TreeSet` bunu uygular) sıralı yapının üzerine **komşuluk/aralık** sorguları ekler: `ceiling(x)` = x'e eşit veya büyük **en küçük** eleman; `floor(x)` = x'e eşit veya küçük **en büyük** eleman; ayrıca `higher`/`lower` (kesin büyük/küçük), `first`/`last`, `headSet`/`tailSet`/`subSet`. Bunların hepsi ağaç navigasyonuyla **O(log n)**'dir. Elle doğrusal tarama (D) hem yavaştır (O(n)) hem de `TreeSet`'i kullanmanın asıl sebebini boşa çıkarır. Bu tür "en yakın büyük/küçük" ve "aralık" ihtiyaçları `TreeSet`'i `HashSet`/`LinkedHashSet`'e tercih etmenin başlıca gerekçesidir.
+`NavigableSet` (`TreeSet` bunu uygular) sıralı yapının üzerine **komşuluk/aralık** sorguları ekler: `ceiling(x)` = x'e eşit veya büyük **en küçük** eleman; `floor(x)` = x'e eşit veya küçük **en büyük** eleman; ayrıca `higher`/`lower` (kesin büyük/küçük), `first`/`last`, `headSet`/`tailSet`/`subSet`. Bunların hepsi ağaç navigasyonuyla **O(log n)**'dir. Elle doğrusal tarama (D) hem yavaştır (O(n)) hem de `TreeSet`'i kullanmanın asıl sebebini boşa çıkarır. Bu tür "en yakın büyük/küçük" ve "aralık" ihtiyaçları `TreeSet`'i `HashSet`/`LinkedHashSet`'e tercih etmenin başlıca gerekçesidir.

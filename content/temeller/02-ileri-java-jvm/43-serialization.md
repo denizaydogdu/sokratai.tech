@@ -69,7 +69,7 @@ Okuma tarafı daha ilginçtir. `readObject` önce sınıf tanımını ve UID'yi 
 
 UID'yi elle yazmazsan derleyici onu alan, metot ve arayüz yapısından **belirlenimci** (deterministic, yani rastgele değil) biçimde türetir. Sorun, bu değerin sınıf yapısına aşırı duyarlı olmasıdır: tek bir alan eklemek bile UID'yi değiştirir ve eski baytlar okunamaz olur. Bu yüzden serileştirilebilir her sınıfa açık ve sabit bir `private static final long serialVersionUID` vermek standarttır. Böylece sürüm kararını derleyici değil geliştirici verir.
 
-Varsayılan alan-alan davranışını beğenmezsen iki kanca (hook) vardır. Birincisi, sınıfa özel `private void writeObject/readObject` metotlarıdır; bunlar varsayılanı özelleştirir. İkincisi `Externalizable` arayüzüdür: `writeExternal(ObjectOutput)`/`readExternal(ObjectInput)` uygulamayı **zorunlu** kılar. Böylece her alanı elle yazma sorumluluğu tümüyle sana geçer; seri-çözmede de sınıfın **açık parametresiz yapıcısı çağrılır**.
+Varsayılan alan alan davranışını beğenmezsen iki kanca (hook) vardır. Birincisi, sınıfa özel `private void writeObject/readObject` metotlarıdır; bunlar varsayılanı özelleştirir. İkincisi `Externalizable` arayüzüdür: `writeExternal(ObjectOutput)`/`readExternal(ObjectInput)` uygulamayı **zorunlu** kılar. Böylece her alanı elle yazma sorumluluğu tümüyle sana geçer; seri-çözmede de sınıfın **açık parametresiz yapıcısı çağrılır**.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -118,7 +118,7 @@ Varsayılan alan-alan davranışını beğenmezsen iki kanca (hook) vardır. Bir
   <rect x="426" y="44" width="190" height="140" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="521" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">protobuf / Avro</text>
   <text x="521" y="94" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">kompakt ikili</text>
-  <text x="521" y="114" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">şema-evrimli</text>
+  <text x="521" y="114" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">şema evrimli</text>
   <text x="521" y="134" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">hızlı</text>
   <text x="521" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">yüksek hacim</text>
 </svg>
@@ -166,7 +166,7 @@ Derleyici sınıf yapısından bir UID türetir; sınıf değişince bu değer s
 ## Doğru
 D
 ## Açıklama
-`serialVersionUID` elle verilmezse, derleyici sınıfın alanları, metotları ve arayüzlerinden **belirlenimci bir değer türetir**. Sorun şu: bu türetilmiş değer sınıfın yapısına aşırı duyarlıdır: yeni bir alan eklemek, bir metodun imzasını değiştirmek bile UID'yi değiştirir. Eski baytlarla yeni sınıf uyuşmazsa seri-çözme `InvalidClassException` ile başarısız olur. Bu yüzden serileştirilebilir her sınıfa **açık ve sabit** bir `private static final long serialVersionUID` vermek en iyi pratiktir; böylece sürüm uyumluluğunu geliştirici kontrol eder.
+`serialVersionUID` elle verilmezse, derleyici sınıfın alanları, metotları ve arayüzlerinden **belirlenimci bir değer türetir**. Sorun şu: bu türetilmiş değer sınıfın yapısına aşırı duyarlıdır. Yeni bir alan eklemek, bir metodun imzasını değiştirmek bile UID'yi değiştirir. Eski baytlarla yeni sınıf uyuşmazsa seri-çözme `InvalidClassException` ile başarısız olur. Bu yüzden serileştirilebilir her sınıfa **açık ve sabit** bir `private static final long serialVersionUID` vermek en iyi pratiktir; böylece sürüm uyumluluğunu geliştirici kontrol eder.
 
 ```java
 public class Kullanici implements Serializable {
@@ -213,7 +213,7 @@ Seri-çözme her zaman `null` döndürdüğü için veri kaybolur
 ## Doğru
 C
 ## Açıklama
-`ObjectInputStream.readObject()` yalnızca veri okumaz; akışta belirtilen sınıfların **kodunu** (özel `readObject`, alan atamaları, yapıcı yan etkileri) çalıştırır. Saldırgan, sınıf yolunda (classpath) bulunan zararsız görünen sınıfları zincirleyerek (**gadget chain**) seri-çözme sırasında istediği kodu tetikleyebilir. Sonuç: uzaktan kod çalıştırma (RCE). "Ben sadece `Kullanici` bekliyorum" demek korumaz; çözme, tip kontrolünden ÖNCE olur. Savunma: güvenilmeyen kaynaktan yerel serileştirme kullanmamak; zorunluysa `ObjectInputFilter` ile izin listesi (allowlist) uygulamak. En sağlam çözüm, veri değişimi için Java serileştirmesi yerine JSON/protobuf gibi **veri-odaklı** formatlar kullanmaktır.
+`ObjectInputStream.readObject()` yalnızca veri okumaz; akışta belirtilen sınıfların **kodunu** (özel `readObject`, alan atamaları, yapıcı yan etkileri) çalıştırır. Saldırgan, sınıf yolunda (classpath) bulunan zararsız görünen sınıfları zincirleyerek (**gadget chain**) seri-çözme sırasında istediği kodu tetikleyebilir. Sonuç: uzaktan kod çalıştırma (RCE). "Ben sadece `Kullanici` bekliyorum" demek korumaz; çözme, tip kontrolünden ÖNCE olur. Savunma: güvenilmeyen kaynaktan yerel serileştirme kullanmamak; zorunluysa `ObjectInputFilter` ile izin listesi (allowlist) uygulamak. En sağlam çözüm, veri değişimi için Java serileştirmesi yerine JSON/protobuf gibi **veri odaklı** formatlar kullanmaktır.
 
 # ser-5 | İleri
 ## Soru
@@ -233,13 +233,13 @@ C
 ## Doğru
 B
 ## Açıklama
-`Externalizable`, `Serializable`'ı genişletir ama iki metodu (`writeExternal(ObjectOutput)` ve `readExternal(ObjectInput)`) uygulamanı **zorunlu** kılar. Varsayılan alan-alan otomatik serileştirmenin aksine, hangi alanın hangi sırayla yazılıp okunacağına tamamen SEN karar verirsin. Avantajı: daha kompakt/hızlı biçim ve tam kontrol. Bedeli: alan eklendiğinde/çıkarıldığında `read`/`write` metotlarını elle güncellemek gerekir; unutulursa veri bozulur. Ayrıca seri-çözmede **açık no-arg yapıcı** çağrılır (Serializable'da çağrılmaz). Pratikte bu bakım yükü nedeniyle çoğu ekip ya varsayılan Serializable'ı ya da tümüyle harici formatları (JSON/protobuf) seçer.
+`Externalizable`, `Serializable`'ı genişletir ama iki metodu (`writeExternal(ObjectOutput)` ve `readExternal(ObjectInput)`) uygulamanı **zorunlu** kılar. Varsayılan alan alan otomatik serileştirmenin aksine, hangi alanın hangi sırayla yazılıp okunacağına tamamen SEN karar verirsin. Avantajı: daha kompakt/hızlı biçim ve tam kontrol. Bedeli: alan eklendiğinde/çıkarıldığında `read`/`write` metotlarını elle güncellemek gerekir; unutulursa veri bozulur. Ayrıca seri-çözmede **açık parametresiz yapıcı** çağrılır (Serializable'da çağrılmaz). Pratikte bu bakım yükü nedeniyle çoğu ekip ya varsayılan Serializable'ı ya da tümüyle harici formatları (JSON/protobuf) seçer.
 
 # ser-6 | Uzman
 ## Soru
 Servisler arası veri değişiminde Java yerel serileştirmesi yerine neden genellikle JSON veya protobuf tercih edilir?
 ## A
-Dilden bağımsız, şema-evrimine dayanıklı ve güvenlik açısından daha güvenli oldukları için; Java serileştirmesi ise sınıf yapısına kırılgan biçimde bağlı, yavaş ve RCE riski taşır
+Dilden bağımsız, şema evrimine dayanıklı ve güvenlik açısından daha güvenli oldukları için; Java serileştirmesi ise sınıf yapısına kırılgan biçimde bağlı, yavaş ve RCE riski taşır
 🤖 Doğru: birlikte çalışabilirlik + evrim + güvenlik üçlüsü belirleyici.
 ## B
 Metin tabanlı olduğu için JSON her zaman protobuf'tan daha küçük çıktı ürettiği ve bant genişliğini azalttığı için
@@ -253,4 +253,4 @@ JSON ve protobuf, nesne referans döngülerini (cyclic references) ve paylaşıl
 ## Doğru
 A
 ## Açıklama
-Java yerel serileştirmesinin üç yapısal sorunu vardır: (1) **birlikte çalışabilirlik yok**: baytları yalnız JVM okur, bir Go/Python servisi çözemez; (2) **kırılganlık**: biçim sınıf yapısına bağlı, `serialVersionUID` ve alan değişiklikleri sürüm uyumluluğunu bozar; (3) **güvenlik**: `readObject` gadget zincirleriyle RCE yüzeyidir. JSON dilden bağımsız ve okunurdur; protobuf/Avro ise **şema tabanlıdır**: alan numaralarıyla geriye/ileriye uyumlu evrim sağlar, kompakt ikili biçim ve yüksek hız sunar. Bu yüzden mikroservis iletişiminde ve kalıcı veri formatlarında yerel serileştirme neredeyse hiç kullanılmaz; tercih veri-odaklı, şema-yönetimli formatlardan yana yapılır.
+Java yerel serileştirmesinin üç yapısal sorunu vardır: (1) **birlikte çalışabilirlik yok**: baytları yalnız JVM okur, bir Go/Python servisi çözemez; (2) **kırılganlık**: biçim sınıf yapısına bağlı, `serialVersionUID` ve alan değişiklikleri sürüm uyumluluğunu bozar; (3) **güvenlik**: `readObject` gadget zincirleriyle RCE yüzeyidir. JSON dilden bağımsız ve okunurdur; protobuf/Avro ise **şema tabanlıdır**: alan numaralarıyla geriye/ileriye uyumlu evrim sağlar, kompakt ikili biçim ve yüksek hız sunar. Bu yüzden mikroservis iletişiminde ve kalıcı veri formatlarında yerel serileştirme neredeyse hiç kullanılmaz; tercih veri odaklı, şemayla yönetilen formatlardan yana yapılır.

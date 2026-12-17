@@ -12,7 +12,7 @@ etiketler: 12
 
 Bir siteyi açtığında bilgisayarın, uzaktaki başka bir bilgisayara "şu sayfayı bana gönder" diye kısa bir mesaj yollar. Bu mesaja **istek** (request), isteği karşılayan ve hiç kapanmayan bilgisayara da **sunucu** (server) denir. Bir sunucu sonsuz güçlü değildir: saniyede ancak belli sayıda isteğe yetişir ve arızalanırsa site tümüyle kapanır.
 
-Çare, aynı işi yapan birkaç sunucuyu yan yana koymaktır. Ama kullanıcının hangisine gideceğini bilmesi beklenemez. İşte tüm istekleri karşılayıp arkadaki sunuculara paylaştıran ara kata **yük dengeleyici (load balancer, kısaca LB)** denir. Arkadaki sunucuların her birine de **arka uç (backend / upstream)** denir. İki temel kazancı vardır. Birincisi, sunucu ekleyerek kapasiteyi büyütmektir; buna **yatay ölçeklenme** denir. İkincisi, bir sunucu ölünce sistemin ayakta kalmaya devam etmesidir; buna **yüksek erişilebilirlik** denir.
+Çare, aynı işi yapan birkaç sunucuyu yan yana koymaktır. Ama kullanıcının hangisine gideceğini bilmesi beklenemez. İşte tüm istekleri karşılayıp arkadaki sunuculara paylaştıran ara kata **yük dengeleyici (load balancer, kısaca LB)** denir. Arkadaki sunucuların her birine de **arka uç (backend / upstream)** denir. İki temel kazancı vardır. Birincisi, sunucu ekleyerek kapasiteyi büyütmektir; buna **yatay ölçeklenme** denir. İkincisi, bir sunucu ölünce sistemin ayakta kalmaya devam etmesidir; buna **yüksek kullanılabilirlik** denir.
 
 ### Temel kavramlar
 
@@ -21,7 +21,7 @@ Bir siteyi açtığında bilgisayarın, uzaktaki başka bir bilgisayara "şu say
 - **Algoritma**: isteğin hangi sunucuya verileceğini belirleyen kural (round robin, least connections, hash).
 - **Sticky session (oturum yapışkanlığı)**: bir kullanıcıyı hep aynı sunucuya bağlama.
 - **Sağlık kontrolü (health check)**: bozulan sunucuyu havuzdan çıkarma mekanizması.
-- **GSLB**: kullanıcıyı dünyanın neresinde olursa olsun en yakın veri merkezine yollayan üst katman.
+- **GSLB (küresel yük dengeleme)**: kullanıcıyı dünyanın neresinde olursa olsun en yakın veri merkezine yollayan üst katman.
 
 ### Nasıl çalışır?
 
@@ -31,9 +31,9 @@ L7 ise mektubu okur. HTTP ya da gRPC'yi ayrıştırır, TLS'i sonlandırabilir (
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="L4 ve L7 yük dengeleyici karşılaştırması">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı iki soru, iki katman</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı iş, iki farklı katman</text>
   <rect x="28" y="44" width="272" height="140" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="164" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#186399" font-family="system-ui">L4: Transport</text>
+  <text x="164" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#186399" font-family="system-ui">L4: Taşıma</text>
   <text x="164" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">IP + port'a bakar</text>
   <text x="164" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">TCP/UDP yönlendirir, içeriği açmaz</text>
   <text x="164" y="140" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">çok hızlı, ucuz</text>
@@ -51,7 +51,7 @@ Sunucu seçimini bir **algoritma** yapar. **Sırayla dağıtma (round robin)** i
 
 **En az bağlantı (least connections)** o an **en az açık bağlantısı** olan sunucuyu seçer. Uzun süren işler o sunucunun sayacını yüksek tuttuğu için yeni istekler daha boş sunuculara kayar. Süreler değişkense en adil seçenek budur.
 
-**Özet (hash) tabanlı** yönlendirme ise bir anahtarı (kullanıcının IP'si ya da bir veri anahtarı) matematiksel bir fonksiyondan geçirip hep aynı düğüme eşler. Böylece aynı anahtar hep aynı yere gider ve o düğümdeki **önbellek** işe yarar; buna önbellek yerelliği (locality) denir. Düz `hash % düğüm_sayısı` kullanırsan bir düğüm eklenince neredeyse tüm eşlemeler bozulur. Bu yüzden **tutarlı özetleme (consistent hashing)** tercih edilir: düğüm sayısı değişince yalnız komşu anahtarlar yer değiştirir.
+**Hash tabanlı** yönlendirme ise bir anahtarı (kullanıcının IP'si ya da bir veri anahtarı) matematiksel bir fonksiyondan geçirip hep aynı düğüme eşler. Böylece aynı anahtar hep aynı yere gider ve o düğümdeki **önbellek** işe yarar; buna önbellek yerelliği (locality) denir. Düz `hash % düğüm_sayısı` kullanırsan bir düğüm eklenince neredeyse tüm eşlemeler bozulur. Bu yüzden **tutarlı hash'leme (consistent hashing)** tercih edilir: düğüm sayısı değişince yalnız komşu anahtarlar yer değiştirir.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üç yük dengeleme algoritması: round robin, least connections, hash">
@@ -71,7 +71,7 @@ Sunucu seçimini bir **algoritma** yapar. **Sırayla dağıtma (round robin)** i
   <rect x="430" y="42" width="196" height="150" rx="12" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="528" y="68" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Hash-based</text>
   <text x="528" y="92" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">anahtar → sabit düğüm</text>
-  <text x="528" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">aynı client hep aynı yer</text>
+  <text x="528" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">aynı istemci hep aynı yere</text>
   <text x="528" y="134" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">önbellek yerelliği korur</text>
   <text x="528" y="162" text-anchor="middle" font-size="10.5" fill="#6B3FA0" font-family="system-ui">consistent hash ile stabil</text>
 </svg>
@@ -79,7 +79,7 @@ Sunucu seçimini bir **algoritma** yapar. **Sırayla dağıtma (round robin)** i
 
 **Oturum yapışkanlığı (sticky session)**, bir kullanıcıyı genelde bir çerez aracılığıyla hep aynı arka uca bağlar. Oturum bilgisini kendi belleğinde tutan uygulamalar buna mecbur kalır. Ama bedeli ağırdır: durum (state) o sunucuya çakılır. Sunucu ölünce ona bağlı kullanıcıların oturumu kaybolur. Yeni eklenen sunucular hemen yük almaz. Otomatik ölçekleme ve kademeli dağıtım zorlaşır. Dikkat: her sunucu yalnız kendine yapışan kullanıcıların oturumunu tutar; hepsininkini değil.
 
-Doğru çözüm durumu dışarı taşımaktır. Oturumu Redis gibi paylaşılan bir depoda tut ve arka uçları **durumsuz (stateless)** yap. O zaman herhangi bir sunucu her isteği karşılayabilir. Sticky session ile TLS sonlandırma birbirinden bağımsızdır; affinity temel algoritmayı da zorunlu kılmaz.
+Doğru çözüm durumu dışarı taşımaktır. Oturumu Redis gibi paylaşılan bir depoda tut ve arka uçları **durumsuz (stateless)** yap. O zaman herhangi bir sunucu her isteği karşılayabilir. Sticky session ile TLS sonlandırma birbirinden bağımsızdır; yapışkanlık (affinity) belirli bir dağıtım algoritmasını da zorunlu kılmaz.
 
 **Sağlık kontrolü** iki biçimdedir. **Aktif** kontrolde LB düzenli aralıklarla ayrı bir yoklama isteği atar; örneğin `GET /health`. Böylece sorunu, gerçek kullanıcı etkilenmeden yakalar ve iyileşen sunucuyu havuza geri almayı doğrular. Bedeli ek yoklama yüküdür.
 
@@ -109,8 +109,8 @@ Doğru çözüm durumu dışarı taşımaktır. Oturumu Redis gibi paylaşılan 
 - **İstek süreleri çok değişkense hangi algoritma?** Least connections. Round robin sayıyı eşitler, yükü değil; rastgele dağıtım anlık yığılmayı göremez; IP hash yük dengeleme için değil, affinity içindir.
 - **Sticky session'ın en ciddi bedeli?** Durum sunucuya çakılır: sunucu ölünce oturum kaybolur, ölçeklenme ve yeniden dengeleme zorlaşır.
 - **Aktif mi, pasif mi sağlık kontrolü?** Aktif = düzenli prob; pasif = canlı trafikteki hatalardan çıkarım. Katmanla ilgisi yoktur ve pasif "daha güvenli" değil, daha geçtir.
-- **Kullanıcıyı en yakın bölgeye nasıl yollarsın?** **GSLB** ile. İki yolu vardır. Coğrafi DNS: aynı alan adına, sorunun geldiği yere göre farklı bölgenin IP'sini döndürmek. **BGP anycast**: aynı IP'yi birçok bölgeden birden duyurmak. Klasik sıralı (round-robin) DNS sırayla IP dağıtır ama kullanıcının nerede olduğunu bilmez. IP paketinde "ülke kodu" diye bir alan da yoktur.
-- **Aynı anahtar hep aynı önbellek düğümüne nasıl gider?** Anahtara göre özet tabanlı yönlendirmeyle; tercihen tutarlı özetleme kullanılarak.
+- **Kullanıcıyı en yakın bölgeye nasıl yollarsın?** **GSLB** ile. İki yolu vardır. Coğrafi DNS: aynı alan adına, DNS sorgusunun geldiği yere göre farklı bölgenin IP'sini döndürmek. **BGP anycast**: aynı IP'yi birçok bölgeden birden duyurmak. Klasik sıralı (round-robin) DNS sırayla IP dağıtır ama kullanıcının nerede olduğunu bilmez. IP paketinde "ülke kodu" diye bir alan da yoktur.
+- **Aynı anahtar hep aynı önbellek düğümüne nasıl gider?** Anahtara göre hash tabanlı yönlendirmeyle; tercihen tutarlı hash'leme kullanılarak.
 
 ### Tek cümlede
 
@@ -130,7 +130,7 @@ Hiçbiri; bu ayrım ancak uygulama kodunun içinde yapılabilir
 🤖 L7 LB tam bunun için vardır; kodu değiştirmeden yola göre yönlendirir.
 ## D
 Yalnız L7; karar isteğin HTTP yoluna (path) göre veriliyor
-🤖 Doğru: içerik-tabanlı yönlendirme (content-based routing) uygulama katmanı ister.
+🤖 Doğru: içerik tabanlı yönlendirme (content-based routing) uygulama katmanı ister.
 ## Doğru
 D
 ## Açıklama
@@ -204,7 +204,7 @@ Least Connections; en boş bölgeyi otomatik olarak seçip oraya yönlendirir
 🤖 Least Connections tek havuz içi dağıtım içindir; coğrafi yakınlığı bilmez.
 ## B
 GSLB; coğrafi DNS veya BGP anycast ile kullanıcı en yakın bölgeye çıkar
-🤖 Doğru: bölgeler-arası yönlendirme DNS/anycast düzeyinde yapılır.
+🤖 Doğru: bölgeler arası yönlendirme DNS/anycast düzeyinde yapılır.
 ## C
 Sticky session; kullanıcıyı ilk girdiği bölgeye kalıcı olarak sabitler
 🤖 Affinity bölge içi bir kavramdır; ilk seçimi coğrafyaya göre yapmaz.
@@ -214,7 +214,7 @@ Round-robin DNS; her sorguya sırayla farklı bir bölgenin IP'si döndürülür
 ## Doğru
 B
 ## Açıklama
-Tek bir veri merkezi içindeki dağıtım (RR, Least Connections) ile **bölgeler-arası** dağıtım farklı katmanlardır. **GSLB (Global Server Load Balancing)** kullanıcının coğrafi konumuna ve bölgelerin sağlığına göre yönlendirir; iki yaygın mekanizması vardır: (1) **coğrafi DNS**: aynı isme farklı bölgelerden gelen sorgulara en yakın bölgenin IP'sini döndürür; (2) **BGP anycast**: aynı IP birden çok bölgeden duyurulur, ağ kullanıcıyı en yakın noktaya taşır. Klasik round-robin DNS ise IP'leri sırayla dağıtır, coğrafyayı hesaba katmaz. Bölge içi LB'ler bu üst katmanın altında çalışır; bir bölge tamamen düşerse GSLB trafiği sağlıklı bölgelere kaydırır (failover).
+Tek bir veri merkezi içindeki dağıtım (RR, Least Connections) ile **bölgeler arası** dağıtım farklı katmanlardır. **GSLB (Global Server Load Balancing)** kullanıcının coğrafi konumuna ve bölgelerin sağlığına göre yönlendirir; iki yaygın mekanizması vardır: (1) **coğrafi DNS**: aynı isme farklı bölgelerden gelen sorgulara en yakın bölgenin IP'sini döndürür; (2) **BGP anycast**: aynı IP birden çok bölgeden duyurulur, ağ kullanıcıyı en yakın noktaya taşır. Klasik round-robin DNS ise IP'leri sırayla dağıtır, coğrafyayı hesaba katmaz. Bölge içi LB'ler bu üst katmanın altında çalışır; bir bölge tamamen düşerse GSLB trafiği sağlıklı bölgelere kaydırır (failover).
 
 # lb-6 | Orta
 ## Soru

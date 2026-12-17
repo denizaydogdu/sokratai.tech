@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir kargo paketinin fabrikadan müşterinin kapısına kadar olan yolculuğunu düşünün. Her el değiştirmede bir tutanak imzalanır: depodan çıkarken çıkış fişi, araca yüklenirken yükleme listesi, dağıtımda teslim imzası. Gün sonunda depo şefi tek bir soru sorar: "Sabah 1.240 koli vardı, 380 koli çıktı, şimdi 860 koli mi var?" Sayı tutmuyorsa bir yerde bir tutanak eksiktir ya da iki kez yazılmıştır. ERP testinin en güçlü aracı tam olarak bu sorudur; adı da **mutabakattır (reconciliation)**.
+Bir kargo paketinin fabrikadan müşterinin kapısına kadar olan yolculuğunu düşün. Her el değiştirmede bir tutanak imzalanır: depodan çıkarken çıkış fişi, araca yüklenirken yükleme listesi, dağıtımda teslim imzası. Gün sonunda depo şefi tek bir soru sorar: "Sabah 1.240 koli vardı, 380 koli çıktı, şimdi 860 koli mi var?" Sayı tutmuyorsa bir yerde bir tutanak eksiktir ya da iki kez yazılmıştır. ERP testinin en güçlü aracı tam olarak bu sorudur; adı da **mutabakattır (reconciliation)**.
 
 E-ticarette sipariş, sitede "Siparişiniz alındı" ekranıyla bitmez. Asıl hikâye ERP tarafında **başlar**. Stok rezerve edilir, toplama listesi düşer, sevkiyat yapılır, fatura kesilir. Ardından kargo bilgisi işlenir ve tahsilat eşleştirilir. İade gelirse zincir geriye doğru sarılır. Tüm bu adımların muhasebedeki karşılığı da ayrıca oluşur.
 
@@ -23,8 +23,8 @@ Bir önceki konuda (`235`) ERP testinin neden ekran testinden farklı olduğunu 
 - **Çift taraflı kayıt ve denklik.** Muhasebede her fiş için **borç toplamı = alacak toplamı** olmak zorundadır. Bu, ERP'de yazılabilecek en ucuz ve en yüksek getirili **doğrulamalardan (assertion)** biridir. Denklik bozulmuşsa kesin bir hata vardır; tartışmaya gerek yoktur.
 - **Belge tutarlılığı.** Şu eşitlik geçerlidir: `belge toplamı = satır toplamları − iskontolar + KDV`. Satır satır hesaplanan tutarlar, belge başlığındaki tutarla uyuşmalıdır. Uyuşmuyorsa iki ihtimal vardır: hesaplama iki ayrı yerde ayrı ayrı yapılmıştır ya da yuvarlama farkı birikmiştir.
 - **Mutabakat (reconciliation) ve kontrol toplamı (control total).** Mutabakat, iki bağımsız kaynaktan gelen sayıların eşitliğini kontrol etmektir. Örnekler: sitedeki sipariş adedi ile ERP'deki sipariş adedi, stok hareketleri toplamı ile stok bakiyesi, tahsilat toplamı ile cari alacak azalışı. Tek tek senaryolar hatanın **varlığını** gösterir; mutabakat ise hatanın **kaçırıldığını** gösterir.
-- **Tekrar edilse de sonucu değişmezlik (idempotency).** Aynı isteğin bir kez ya da beş kez gönderilmesi **aynı** sonucu doğurmalıdır. Dağıtık entegrasyonda **yeniden deneme (retry)** kaçınılmazdır. Bu özellik yoksa yeniden deneme çift sipariş, çift stok düşümü ve çift fatura demektir. Uygulama yolu genelde **benzersiz bir iş anahtarıdır**: site sipariş numarası ya da ayrı bir tekrar anahtarı (idempotency key). Bu anahtar veritabanı seviyesinde bir benzersizlik kısıtıyla desteklenir.
-- **Kısmi başarı ve telafi (compensation).** Zincirin ortasında bir adım başarısız olabilir; örneğin sipariş ERP'ye düşer ama fatura kesilemez. Böyle bir durum tek bir veritabanı işlemiyle geri alınamaz. Sistem ya **yeniden dener** ya da **telafi edici bir işlem** yürütür (ters kayıt, iptal). Test edilmesi gereken şey mutlu yol değil, bu ara durumlardır.
+- **Tekrar güvenliği (idempotency).** Aynı isteğin bir kez ya da beş kez gönderilmesi **aynı** sonucu doğurmalıdır. Dağıtık entegrasyonda **yeniden deneme (retry)** kaçınılmazdır. Bu özellik yoksa yeniden deneme çift sipariş, çift stok düşümü ve çift fatura demektir. Uygulama yolu genelde **benzersiz bir iş anahtarıdır**: site sipariş numarası ya da ayrı bir tekrar anahtarı (idempotency key). Bu anahtar veritabanı seviyesinde bir benzersizlik kısıtıyla desteklenir.
+- **Kısmi başarı ve telafi (compensation).** Zincirin ortasında bir adım başarısız olabilir; örneğin sipariş ERP'ye düşer ama fatura kesilemez. Böyle bir durum tek bir veritabanı işlemiyle geri alınamaz. Sistem ya **yeniden dener** ya da **telafi edici bir işlem** yürütür (ters kayıt, iptal). Test edilmesi gereken şey mutlu yol (happy path: her şeyin sorunsuz gittiği akış) değil, bu ara durumlardır.
 - **Aşırı satış (overselling).** Son bir adet ürünü iki müşterinin aynı anda satın alabilmesidir. Kaynağı eşzamanlılıktır; çözümü kilitleme veya atomik güncellemedir (`225`). QA'in işi bu durumu **kasten** üretebilmektir.
 - **Yuvarlama ve para.** Burada üç soru vardır: iskonto ile KDV hangi sırayla hesaplanır, hangi seviyede hesaplanır (satır mı belge mi) ve kaç basamakta yuvarlanır. Kuruş farkları tek belgede önemsiz görünür. Ama mutabakatta birikip toplamı bozarlar. Para hesabının kod tarafındaki doğru yapılışı `226`'da işlendi.
 - **Kur farkı.** Dövizli bir siparişte sipariş anındaki kur ile fatura/tahsilat anındaki kur farklıysa aradaki fark muhasebede ayrı bir kalem olarak doğar.
@@ -85,7 +85,7 @@ Bir önceki konuda (`235`) ERP testinin neden ekran testinden farklı olduğunu 
 ### Nasıl çalışır? / Pratikte nasıl yapılır?
 
 1. **Zinciri halkalara böl, her halkaya kendi doğrulamasını yaz.** Uçtan uca senaryo tek bir dev doğrulamayla bitirilmez. Her adımda üç soru sorulur: belge doğdu mu, tutar/miktar doğru mu, önceki belgeye referansı doğru mu? Sevkiyat adımında irsaliyenin siparişe bağlı olduğunu doğrularsın. Fatura adımında ise faturanın irsaliyeye bağlı olduğunu doğrularsın. Bu iki kontrol, zincirin kopmadığının kanıtıdır.
-2. **Ekranın bir kat altına in.** Bir sipariş kaydedildiğinde arka planda dört şey oluşmalıdır. **Stok tarafında** bir rezervasyon kaydı; yani satılabilir miktar düşer. **Cari tarafında** bakiye değişimi. **Muhasebe tarafında** dengeli bir fiş. **Belge tarafında** sıralı bir numara. Ayrıca aritmetik de tutmalıdır: `sipariş toplamı = Σ(satır adet × birim fiyat) − iskontolar + KDV`. Bu kontroller veritabanı sorgusuyla, ERP'nin standart raporuyla veya sorgulama ucuyla (API) yapılır.
+2. **Ekranın bir kat altına in.** Bir sipariş kaydedildiğinde arka planda dört şey oluşmalıdır: **stok tarafında** bir rezervasyon kaydı (satılabilir miktar düşer), **cari tarafında** bakiye değişimi, **muhasebe tarafında** dengeli bir fiş, **belge tarafında** sıralı bir numara. Ayrıca aritmetik de tutmalıdır: `sipariş toplamı = Σ(satır adet × birim fiyat) − iskontolar + KDV`. Bu kontroller veritabanı sorgusuyla, ERP'nin standart raporuyla veya sorgulama ucuyla (API) yapılır.
 3. **Mutabakat sorgularını testin bir parçası yap.** Bu, ERP testinin en güçlü ve en çok atlanan aracıdır. Tek tek senaryolar "bu akış çalışıyor mu?" diye sorar. Mutabakat ise "**hiçbir şeyi kaçırdım mı?**" diye sorar. Tipik kontroller:
 
 ```sql
@@ -118,7 +118,7 @@ HAVING SUM(borc) <> SUM(alacak);
 -- Beklenen: HİÇ satır dönmemeli.
 ```
 
-Bu sorguların değeri şuradadır: bir tanesi bile kırmızı dönerse **sistemde bir bütünlük hatası olduğunu kanıtlamış** olursun. Hangi senaryonun bozuk olduğunu bilmesen bile bu kanıt elindedir. Bu sorguları her gece koşan bir kontrol işi (control job) kurmak, ERP QA'inin kurabileceği en yüksek getirili şeydir.
+Bu sorguların değeri şuradadır: bir tanesi bile beklenen sonucu vermezse **sistemde bir bütünlük hatası olduğunu kanıtlamış** olursun. Hangi senaryonun bozuk olduğunu bilmesen bile bu kanıt elindedir. Bu sorguları her gece koşan bir kontrol işi (control job) kurmak, ERP'yi test eden bir QA'in kurabileceği en yüksek getirili şeydir.
 
 ```svg
 <svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bir siparis kaydedildiginde arka planda olusmasi gerekenler">
@@ -154,7 +154,7 @@ Bu sorguların değeri şuradadır: bir tanesi bile kırmızı dönerse **sistem
   <text x="566" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#B23B3B" font-family="system-ui">borç = alacak</text>
   <text x="566" y="182" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">doğru döneme düşmeli</text>
   <rect x="20" y="216" width="620" height="70" rx="9" fill="#FFFFFF" stroke="#1C3247" stroke-width="1.6"/>
-  <text x="330" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Aritmetik de bir assertion'dır</text>
+  <text x="330" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Aritmetik de bir doğrulamadır</text>
   <text x="330" y="256" text-anchor="middle" font-size="11" fill="#186399" font-family="system-ui">sipariş toplamı  =  Σ(adet × birim fiyat)  −  iskontolar  +  KDV</text>
   <text x="330" y="276" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Bu eşitlik tutmuyorsa hesap iki ayrı yerde ayrı ayrı yapılıyor ya da yuvarlama farkı birikiyordur.</text>
 </svg>
@@ -196,13 +196,13 @@ Bu testin kırılması bir **kararsızlık (flaky)** belirtisi değil, gerçek b
    - **Çift gönderim ve tekrar güvenliği (idempotency).** Ağ zaman aşımından sonra yapılan yeniden deneme, aynı siparişi ikinci kez gönderir. Koruma yoksa sonuç çift belge, çift stok düşümü ve çift faturadır. Doğru çözümün üç parçası vardır. Birincisi, gönderen taraf **benzersiz bir iş anahtarı** taşır: site sipariş numarası veya ayrı bir tekrar anahtarı. İkincisi, ERP aynı anahtarı ikinci kez gördüğünde **yeni belge yaratmaz, mevcut sonucu döndürür**. Üçüncüsü, bu davranış veritabanı seviyesinde bir benzersizlik kısıtıyla garanti altına alınır. Testi çok basittir ve şaşırtıcı sıklıkta hata bulur: **birebir aynı isteği iki kez gönder**, sonra tek sipariş, tek stok hareketi ve tek fatura oluştuğunu doğrula.
    - **Kısmi başarı ve telafi.** Sipariş ERP'ye düşmüş ama fatura kesilememiş olabilir. Ya da irsaliye oluşmuş ama kargo servisine iletilememiştir. Sistem bu durumda ya yeniden denemeli ya da telafi işlemi yürütmelidir. QA'in sorusu şudur: bu ara durumda kalan kayıtlar **görünür** mü? Yani bir "bekleyen/hatalı" listesi var mı, yoksa kayıtlar kimse fark etmeden orada mı duruyor?
    - **Senkronizasyon gecikmesi.** Sitede görünen stok ve fiyat, ERP'deki gerçeğin gecikmeli bir kopyasıdır. Kabul edilebilir gecikme nedir? Gecikme sırasında verilen sipariş ne olur? Fiyat değiştiyse hangi fiyat geçerlidir? Beklenen davranış şudur: siparişin verildiği andaki fiyat belgeye **yazılmış** olmalıdır. Fiyatın sonradan fiyat listesinden okunması bir hatadır.
-8. **Türkiye'ye özgü mevzuat testlerini listeye ekle.** e-Fatura, e-arşiv ve e-irsaliye süreçleri GİB tarafındaki sistemlerle entegre çalışır. Bu yüzden faturalama testi yalnız "tutar doğru mu?" testi değildir. Şunlar da sorulur: belge karşı tarafa gitti mi, kabul mü edildi yoksa red mi, red edilirse süreç ne yapıyor? Ayrıca dört konu daha test edilir. **Belge numaralarının sıralı ve boşluksuz** olması. Araya giren başarısız bir denemenin bir numarayı yakıp atlaması bir bulgudur. **KDV oranı değiştiğinde** eski tarihli siparişlerin hangi oranla faturalandığı. **Tevkifat** gibi özel vergi durumlarının doğru hesaplanması. **Dövizli siparişlerde** sipariş anı ile fatura anı arasındaki **kur farkının** ayrı bir kalem olarak doğması. Burada QA için önemli bir meslek disiplini vardır: **oran, tutar ve madde numarası ezberden yazılmaz.** Mevzuat değişir. Doğru davranış şudur: geçerli kuralı mali müşavirden veya finans ekibinden yazılı olarak al, senaryoya kaynak göstererek ekle ve test verisini o kaynağa göre kur. Bir toplantıda "KDV oranı şudur" diye ezberden kesin konuşmak yerine "bu oranı finans ekibinden teyit alıp senaryoya kaynak olarak bağlarım" demek daha sağlam bir duruştur.
+8. **Türkiye'ye özgü mevzuat testlerini listeye ekle.** e-Fatura, e-arşiv ve e-irsaliye süreçleri GİB tarafındaki sistemlerle entegre çalışır. Bu yüzden faturalama testi yalnız "tutar doğru mu?" testi değildir. Şunlar da sorulur: belge karşı tarafa gitti mi, kabul mü edildi yoksa reddedildi mi, reddedilirse süreç ne yapıyor? Ayrıca dört konu daha test edilir: **belge numaralarının sıralı ve boşluksuz** olması (araya giren başarısız bir denemenin bir numarayı yakıp atlaması bir bulgudur), **KDV oranı değiştiğinde** eski tarihli siparişlerin hangi oranla faturalandığı, **tevkifat** (KDV'nin bir kısmını alıcının doğrudan vergi dairesine ödemesi) gibi özel vergi durumlarının doğru hesaplanması ve **dövizli siparişlerde** sipariş anı ile fatura anı arasındaki **kur farkının** ayrı bir kalem olarak doğması. Burada QA için önemli bir meslek disiplini vardır: **oran, tutar ve madde numarası ezberden yazılmaz.** Mevzuat değişir. Doğru davranış şudur: geçerli kuralı mali müşavirden veya finans ekibinden yazılı olarak al, senaryoya kaynak göstererek ekle ve test verisini o kaynağa göre kur. Bir toplantıda "KDV oranı şudur" diye ezberden kesin konuşmak yerine "bu oranı finans ekibinden teyit alıp senaryoya kaynak olarak bağlarım" demek daha sağlam bir duruştur.
 9. **Dönem sonu ve toplu işleri (batch) test et.** Ay sonu kapanış, toplu faturalama, toplu fiyat güncelleme ve gün sonu mutabakat işleri ERP'nin en kritik parçalarıdır. Aynı zamanda en az test edilen parçalarıdır. Dört soru sorulur. İş **yarıda kalırsa** ne olur; işlenen kayıtlar kalıcı mı, yeniden başlatınca kaldığı yerden mi devam ediyor? İş **iki kez** çalışırsa ne olur; iki kez çalışan bir toplu faturalama işi çift fatura üretmemelidir, yani tekrar güvenliği burada da geçerlidir. **Gün sonu penceresinde** verilen sipariş hangi güne ve döneme düşüyor? **Kapanmış bir döneme** ait iade geldiğinde kayıt hangi döneme atılıyor? Toplu iş çerçevesinin mekaniği (yeniden başlatılabilirlik, parça parça işleme) `223`'te işlendi. Buradaki mesele, o mekaniğin **iş sonucuna** etkisini doğrulamaktır.
 10. **Veri göçünü (migration) bir test projesi olarak ele al.** Eski sistemden yeni ERP'ye taşınan şey yalnız tablolar değildir; kurumun geçmişidir. Doğrulama dört katmanlıdır. **(a) Sayı**: aktarılan kayıt adetleri eşleşiyor mu (ürün, cari, açık sipariş, açık fatura)? **(b) Kontrol toplamı**: toplam cari bakiye, toplam stok miktarı ve stok değeri, açık fatura toplamı iki sistemde eşit mi? **(c) Örneklem**: rastgele ve **riskli** kayıtlardan seçilen örnekler alan alan karşılaştırılıyor mu? Riskli kayıt örnekleri şunlardır: en büyük bakiyeli cari, en çok hareketi olan ürün, dövizli açık fatura, eksi bakiyeli müşteri. **(d) Durum**: açık siparişler açık, kapalılar kapalı mı geldi; kısmi teslim edilmiş siparişlerin kalan miktarı doğru mu? Buna bir de **tekrar çalıştırılabilirlik** eklenir: göç betiği yarıda kalırsa veya iki kez koşarsa veri iki katına çıkmamalıdır. Göç bir kez yapılır ama **yanlış yapılırsa sonuçları yıllarca sürer**. Buna rağmen zaman baskısı altında en çok kısılan test kalemidir.
 
 ```svg
 <svg viewBox="0 0 660 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mutabakat panosu: iki bagimsiz kaynagin sayilarinin karsilastirilmasi">
-  <text x="330" y="20" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">Mutabakat: senaryolar hatayı bulur, mutabakat kaçırdığını söyler</text>
+  <text x="330" y="20" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">Mutabakat: senaryolar hatayı bulur, mutabakat kaçırılanı gösterir</text>
   <rect x="20" y="36" width="620" height="26" rx="6" fill="#1C3247"/>
   <text x="112" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF" font-family="system-ui">Kontrol</text>
   <text x="300" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF" font-family="system-ui">Sol taraf</text>
@@ -253,23 +253,23 @@ Bu testin kırılması bir **kararsızlık (flaky)** belirtisi değil, gerçek b
 
 ### Tek cümlede
 
-ERP'de uçtan uca test; zincirin her halkasında doğan belgeyi, tutarı ve referansı doğrulamak, sonucu stok, cari, belge ve muhasebe dörtlüsünde **veri katmanında** kanıtlamak ve kısmi, eşzamanlı, hatalı yolları mutlu yol kadar ciddiye almaktır. Nihayetinde gün sonunda **mutabakat** sorularıyla "hiçbir şey kaybolmadı, hiçbir şey iki kez sayılmadı" diyebilmektir.
+ERP'de uçtan uca test, zincirin her halkasında doğan belgeyi, tutarı ve referansı doğrulamak, sonucu stok, cari, belge ve muhasebe dörtlüsünde **veri katmanında** kanıtlamak ve kısmi, eşzamanlı, hatalı yolları mutlu yol kadar ciddiye almaktır. Nihayetinde gün sonunda **mutabakat** sorularıyla "hiçbir şey kaybolmadı, hiçbir şey iki kez sayılmadı" diyebilmektir.
 
 # erpakis-1 | Orta
 ## Soru
 Kendi yazılan ERP'de bir satış siparişi kaydedildikten sonra QA'in yapması gereken **arka plan** doğrulaması aşağıdakilerden hangisidir?
 ## A
 Sipariş tablosunda yeni bir satır oluştuğunu görmek yeterlidir; diğer modüller bu satırdan türeyeceği için ayrıca kontrol gerekmez
-🤖 satırın var olması, ondan türemesi gereken kayıtların gerçekten ve doğru biçimde oluştuğunu göstermez.
+🤖 Satırın var olması, ondan türemesi gereken kayıtların gerçekten ve doğru biçimde oluştuğunu göstermez.
 ## B
 Stok hareketi/rezervasyon, cari bakiye, dengeli muhasebe fişi (borç = alacak) ve sıralı belge numarasının oluştuğu; ayrıca belge toplamı aritmetiğinin tuttuğu doğrulanır
 🤖 Doğru: tek bir kayıt işlemi dört ayrı defterde iz bırakır ve aritmetiğin kendisi de doğrulanması gereken bir sonuçtur.
 ## C
 Sipariş durum alanının "Onaylandı" değerine geçtiğini kontrol etmek, arka plandaki tüm işlemlerin başarıyla tamamlandığının kanıtıdır
-🤖 durum alanı bir etikettir; alt işlemler kısmen başarısız olsa bile aynı değere geçmiş olabilir.
+🤖 Durum alanı bir etikettir; alt işlemler kısmen başarısız olsa bile aynı değere geçmiş olabilir.
 ## D
 Kargo takip numarasının üretilmiş olması yeterlidir; numara varsa zincirin tüm önceki adımları doğru çalışmış demektir
-🤖 kargo numarası zincirin geç bir halkasıdır ve stok, cari veya muhasebe tarafındaki bir hatayı hiçbir şekilde ele vermez.
+🤖 Kargo numarası zincirin geç bir halkasıdır ve stok, cari veya muhasebe tarafındaki bir hatayı hiçbir şekilde ele vermez.
 ## Doğru
 B
 ## Açıklama
@@ -280,13 +280,13 @@ Bir satış siparişi ERP'de tek bir tabloya yazılan kayıt değildir: stok tar
 ERP testinde "mutabakat (reconciliation) testi" denen şey nedir ve neden bu kadar değerlidir?
 ## A
 Her ekrandaki zorunlu alanların ve alan biçimlerinin (tarih, tutar, uzunluk) kurallara uygunluğunun tek tek doğrulanmasıdır
-🤖 bu bir alan/girdi doğrulama testidir, iki kaynağın sayısal tutarlılığını karşılaştırmaz.
+🤖 Bu bir alan/girdi doğrulama testidir, iki kaynağın sayısal tutarlılığını karşılaştırmaz.
 ## B
 Aynı test senaryosunun iki farklı tarayıcıda koşturulup sonuçların birbiriyle karşılaştırılmasıdır
-🤖 bu bir tarayıcı uyumluluk kontrolüdür; ERP'nin veri bütünlüğüyle ilgisi yoktur.
+🤖 Bu bir tarayıcı uyumluluk kontrolüdür; ERP'nin veri bütünlüğüyle ilgisi yoktur.
 ## C
-Test ortamı ile üretim ortamının sürüm numaralarının ve konfigürasyon dosyalarının eşleştiğinin doğrulanmasıdır
-🤖 bu bir ortam/yapılandırma kontrolüdür, verinin tutarlılığını ölçmez.
+Test ortamı ile canlı ortamın sürüm numaralarının ve konfigürasyon dosyalarının eşleştiğinin doğrulanmasıdır
+🤖 Bu bir ortam/yapılandırma kontrolüdür, verinin tutarlılığını ölçmez.
 ## D
 İki bağımsız kaynaktan gelen sayıların eşitliğinin kontrolüdür; değeri, senaryosu hiç yazılmamış hataları ve sessizce kaybolan kayıtları da yakalamasıdır
 🤖 Doğru: senaryolar bilinen akışları sınar, mutabakat ise sistemin bütününde kaçırılmış olanı ortaya çıkarır.
@@ -297,19 +297,19 @@ Mutabakat, birbirinden bağımsız iki kaynağın aynı gerçeği aynı sayıyla
 
 # erpakis-3 | İleri
 ## Soru
-Bir üründen depoda son 1 adet kalmıştır ve iki müşteri neredeyse aynı anda o ürünü sipariş etmektedir. QA olarak bu durumu nasıl test eder ve hangi sonucu beklersin?
+Bir üründen depoda son 1 adet kalmıştır ve iki müşteri neredeyse aynı anda o ürünü sipariş etmektedir. QA olarak bu durumu nasıl test edersin ve hangi sonucu beklersin?
 ## A
 İki isteği ortak bir bariyerle aynı anda salarım; tam olarak birinin başarılı diğerinin stok yetersiz hatasıyla reddedilmesini, stokun eksiye düşmemesini ve tek rezervasyon oluşmasını beklerim
 🤖 Doğru: aşırı satış ancak istekler gerçekten eşzamanlı gönderildiğinde ortaya çıkar ve beklenen davranış tek başarı ile stokun negatife düşmemesidir.
 ## B
 İki siparişi arka arkaya sırayla veririm; ilki geçerse ikincisi zaten reddedilir, bu yeterli bir eşzamanlılık testidir
-🤖 sıralı istekler yarış durumunu hiç oluşturmaz, bu yüzden aşırı satış hatası bu yöntemle asla görünmez.
+🤖 Sıralı istekler yarış durumunu hiç oluşturmaz, bu yüzden aşırı satış hatası bu yöntemle asla görünmez.
 ## C
 Stokun kısa süreliğine eksiye düşmesi normaldir; gece çalışan düzeltme işi bakiyeyi tekrar sıfıra çektiği için bu bir hata sayılmaz
-🤖 eksi stok müşteriye satılmış ama var olmayan mal demektir; gece düzeltmesi hatayı gizler, gerçekleşmiş satışı geri getirmez.
+🤖 Eksi stok müşteriye satılmış ama var olmayan mal demektir; gece düzeltmesi hatayı gizler, gerçekleşmiş satışı geri getirmez.
 ## D
 Yük testi aracıyla yüksek istek sayısı üretip toplam istek/saniye değerini ve yanıt sürelerini ölçerim; sayılar iyiyse eşzamanlılık sorunu yoktur
-🤖 performans metrikleri veri bütünlüğü hakkında bilgi vermez; hızlı bir sistem de iki kez satış yapabilir.
+🤖 Performans metrikleri veri bütünlüğü hakkında bilgi vermez; hızlı bir sistem de iki kez satış yapabilir.
 ## Doğru
 A
 ## Açıklama
@@ -320,16 +320,16 @@ Aşırı satış (overselling) bir yarış durumudur (race condition) ve yalnız
 Site ile ERP arasındaki entegrasyonda ağ zaman aşımı yaşanıyor ve gönderim katmanı isteği yeniden deniyor; sonuçta aynı sipariş ERP'ye iki kez ulaşıyor, çift stok düşümü ve çift fatura oluşuyor. Bu sınıf hataya karşı doğru tasarım ve doğru test hangisidir?
 ## A
 Yeniden deneme mekanizmasını tümüyle kapatmak; istek başarısız olursa hiç tekrar gönderilmemeli, hata olarak bırakılmalıdır
-🤖 dağıtık entegrasyonda yeniden deneme vazgeçilmezdir; kapatmak çift kaydı değil, kaybolan siparişi getirir.
+🤖 Dağıtık entegrasyonda yeniden deneme vazgeçilmezdir; kapatmak çift kaydı değil, kaybolan siparişi getirir.
 ## B
 Oluşan fazla kayıtları gece çalışan bir temizlik işiyle tespit edip silmek ve raporlardaki tutarları buna göre düzeltmek
-🤖 fatura ve muhasebe kayıtları silinemez; üstelik bu yaklaşım nedeni değil belirtiyi ele alır.
+🤖 Fatura ve muhasebe kayıtları silinemez; üstelik bu yaklaşım nedeni değil belirtiyi ele alır.
 ## C
 Gönderenin benzersiz bir iş anahtarı taşıması ve ERP'nin aynı anahtarı ikinci kez gördüğünde yeni belge yaratmaması; testi, aynı isteği iki kez gönderip tek kayıt oluştuğunu doğrulamaktır
 🤖 Doğru: yeniden denemeyi ortadan kaldırmak yerine güvenli kılan çözüm idempotentliktir ve testi doğrudan aynı isteği tekrar göndermektir.
 ## D
 İstemci tarafındaki zaman aşımı süresini yeterince uzatmak; süre uzayınca yeniden deneme hiç tetiklenmeyeceği için sorun kökten çözülür
-🤖 zaman aşımını uzatmak yarış penceresini daraltır ama ortadan kaldırmaz ve ağ kopmalarında yine çift gönderim olur.
+🤖 Zaman aşımını uzatmak yarış penceresini daraltır ama ortadan kaldırmaz ve ağ kopmalarında yine çift gönderim olur.
 ## Doğru
 C
 ## Açıklama
@@ -340,13 +340,13 @@ Dağıtık bir entegrasyonda yeniden deneme kaçınılmazdır: istek karşı tar
 Müşteri, belge seviyesinde iskonto uygulanmış 3 kalemlik bir siparişin yalnız 1 kalemini iade ediyor. Kısmi iade senaryosunda doğrulanması gerekenler en doğru biçimde hangi seçenekte verilmiştir?
 ## A
 Sipariş toplamının üçte birinin müşteriye iade edilmesi yeterlidir; kalem sayısı eşit olduğu için oransal hesap doğru sonucu verir
-🤖 kalemlerin birim fiyatları ve KDV oranları farklı olabilir, ayrıca iskonto tutara göre dağılır; eşit paylaştırma yanlış tutar üretir.
+🤖 Kalemlerin birim fiyatları ve KDV oranları farklı olabilir, ayrıca iskonto tutara göre dağılır; eşit paylaştırma yanlış tutar üretir.
 ## B
 Kısmi iade yalnız stok tarafını ilgilendirir; ürün depoya geri girdikten sonra cari bakiye, KDV ve muhasebe kayıtları etkilenmez
-🤖 iade satışın geri alınmasıdır; cari bakiye, KDV ve muhasebe kayıtları da geriye doğru düzeltilmek zorundadır.
+🤖 İade satışın geri alınmasıdır; cari bakiye, KDV ve muhasebe kayıtları da geriye doğru düzeltilmek zorundadır.
 ## C
 İade edilen tutarın KDV'si hiçbir koşulda geri alınmaz; yalnız KDV hariç tutar müşteriye ödenir, stok düzeltilir ve muhasebede ayrıca bir işlem gerekmez
-🤖 iade faturasıyla KDV de düzeltilir; vergiyi sabit bırakmak hem müşteriye eksik ödeme hem hatalı beyan üretir.
+🤖 İade faturasıyla KDV de düzeltilir; vergiyi sabit bırakmak hem müşteriye eksik ödeme hem hatalı beyan üretir.
 ## D
 İade tutarı satır bazında hesaplanmalı, belge iskontosu iade edilen satıra orantılı dağıtılmalı, KDV bu tutar üzerinden geri alınmalı, ürün doğru depoya girmeli ve muhasebede karşılık kaydı oluşmalıdır
 🤖 Doğru: kısmi iade dört defteri birden geriye doğru etkiler ve iskonto dağıtımı ile depo yönlendirmesi en sık atlanan iki noktadır.
@@ -360,17 +360,17 @@ Kısmi iade, satışın kısmen geri alınmasıdır ve bu yüzden satışın dok
 Eski sistemden yeni yazılan ERP'ye veri göçü (migration) yapılacak: ana veri, açılış bakiyeleri ve açık belgeler taşınacak. Göçün doğrulanması için en sağlam test yaklaşımı hangisidir?
 ## A
 Eski sistem kapatılıp yeni sisteme geçilir; kullanıcılar günlük işlerinde bir tutarsızlık fark ederse bildirir ve düzeltmeler canlıda yapılır
-🤖 göç hatası canlıda fark edildiğinde geri dönüş çok pahalıdır ve hatalı açılış bakiyeleri yıllarca sürüklenir.
+🤖 Göç hatası canlıda fark edildiğinde geri dönüş çok pahalıdır ve hatalı açılış bakiyeleri yıllarca sürüklenir.
 ## B
 Dört katmanlı doğrulama yapılır: kayıt adetleri, kontrol toplamları, riskli kayıtları da içeren örneklem karşılaştırması ve açık belgelerin durumu; ayrıca göç betiği tekrarında veriyi çiftlememelidir
 🤖 Doğru: sayı, tutar, örneklem ve durum katmanları birbirinin körlüğünü kapatır; tekrar çalıştırılabilirlik ise yarıda kalan göçün kurtarılabilmesini sağlar.
 ## C
 Kayıt adetleri iki sistemde eşitse veri doğru aktarılmış demektir; tutar ve alan bazlı karşılaştırma gereksiz bir maliyettir
-🤖 doğru sayıda ama yanlış içerikli kayıt taşımak fazlasıyla mümkündür; adet eşitliği yalnız kayıp olmadığını gösterir.
+🤖 Doğru sayıda ama yanlış içerikli kayıt taşımak fazlasıyla mümkündür; adet eşitliği yalnız kayıp olmadığını gösterir.
 ## D
-Göç bir kerelik bir iş olduğu için tekrar çalıştırılamaz; bu nedenle doğrulama ancak üretime geçildikten sonra, gerçek kullanım üzerinden yapılabilir
-🤖 göç prova ortamlarında defalarca koşulmalı ve tekrar çalıştırılabilir tasarlanmalıdır; aksi hâlde yarıda kalan bir göç kurtarılamaz.
+Göç bir kerelik bir iş olduğu için tekrar çalıştırılamaz; bu nedenle doğrulama ancak canlı ortama geçildikten sonra, gerçek kullanım üzerinden yapılabilir
+🤖 Göç prova ortamlarında defalarca koşulmalı ve tekrar çalıştırılabilir tasarlanmalıdır; aksi hâlde yarıda kalan bir göç kurtarılamaz.
 ## Doğru
 B
 ## Açıklama
-Veri göçü, en pahalı sonuçları olan ve zaman baskısı altında en çok kısılan test kalemidir; çünkü hatalı taşınan bir açılış bakiyesi yıllarca sürüklenir ve canlıda düzeltilmesi son derece pahalıdır (A ve D bu yüzden yanlıştır: göç prova ortamlarında defalarca koşulmalı, doğrulaması üretime geçmeden bitmelidir). Sağlam doğrulama dört katmanlıdır ve katmanlar birbirinin körlüğünü kapatır: **adet** kaybı yakalar, **kontrol toplamları** (toplam cari bakiye, toplam stok miktarı ve değeri, açık fatura toplamı) tutar bozulmasını yakalar, **örneklem** karşılaştırması alan eşlemesi hatalarını yakalar, **durum** kontrolü de açık siparişlerin açık, kısmi teslim edilmişlerin doğru kalan miktarla geldiğini doğrular. Örneklem yalnız rastgele değil **riskli** kayıtları da içermelidir (en büyük bakiyeli cari, en çok hareketli ürün, dövizli açık fatura, eksi bakiye). Yalnız adet karşılaştırmasıyla yetinmek (C) yaygın bir yanılgıdır: doğru sayıda yanlış kayıt taşımak fazlasıyla mümkündür. Son olarak göç betiği idempotent olmalı, yarıda kalıp yeniden başlatıldığında veriyi çiftlememelidir.
+Veri göçü, en pahalı sonuçları olan ve zaman baskısı altında en çok kısılan test kalemidir; çünkü hatalı taşınan bir açılış bakiyesi yıllarca sürüklenir ve canlıda düzeltilmesi son derece pahalıdır (A ve D bu yüzden yanlıştır: göç prova ortamlarında defalarca koşulmalı, doğrulaması canlı ortama geçmeden bitmelidir). Sağlam doğrulama dört katmanlıdır ve katmanlar birbirinin körlüğünü kapatır: **adet** kaybı yakalar, **kontrol toplamları** (toplam cari bakiye, toplam stok miktarı ve değeri, açık fatura toplamı) tutar bozulmasını yakalar, **örneklem** karşılaştırması alan eşlemesi hatalarını yakalar, **durum** kontrolü de açık siparişlerin açık, kısmi teslim edilmişlerin doğru kalan miktarla geldiğini doğrular. Örneklem yalnız rastgele değil **riskli** kayıtları da içermelidir (en büyük bakiyeli cari, en çok hareketli ürün, dövizli açık fatura, eksi bakiye). Yalnız adet karşılaştırmasıyla yetinmek (C) yaygın bir yanılgıdır: doğru sayıda yanlış kayıt taşımak fazlasıyla mümkündür. Son olarak göç betiği idempotent olmalı, yarıda kalıp yeniden başlatıldığında veriyi çiftlememelidir.

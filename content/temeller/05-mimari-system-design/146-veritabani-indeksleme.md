@@ -12,7 +12,7 @@ etiketler: 12
 
 Bir uygulamanın kalıcı bilgileri **veritabanı** (database) denen programda saklanır. İlişkisel bir veritabanında veri bir çizelge gibidir: her **sütun** bir alan (`ad`, `sehir`, `eposta`), her **satır** bir kayıttır (bir kullanıcı). Veritabanına "şehri Ankara olan kullanıcıları getir" dediğini düşün. Elinde başka bir yol yoksa yapabileceği tek şey tabloyu **baştan sona okumaktır**. Buna tam tarama (full scan / sequential scan) denir. Tabloda 20 kayıt varsa sorun yok; 20 milyon kayıt varsa her sorgu diski baştan sona süpürür.
 
-**İndeks** (index), tam da bunu önlemek için tutulan **ek bir veri yapısıdır**, kitabın arkasındaki dizin gibi. Dizin, "yük dengeleme" kelimesinin 143. sayfada geçtiğini söyler; kitabı baştan sona okumana gerek kalmaz. Ama bu kolaylık bedavaya gelmez: kitaba yeni bir sayfa eklediğinde dizini de güncellemen gerekir. İndeks de aynen böyledir: **okumayı hızlandırır, yazmayı yavaşlatır ve yer kaplar**. İndeks bir sihir değil, bilinçli bir **ödünleşimdir**.
+**İndeks** (index), tam da bunu önlemek için tutulan **ek bir veri yapısıdır**; kitabın arkasındaki dizine benzer. Dizin, "yük dengeleme" kelimesinin 143. sayfada geçtiğini söyler; kitabı baştan sona okumana gerek kalmaz. Ama bu kolaylık bedavaya gelmez: kitaba yeni bir sayfa eklediğinde dizini de güncellemen gerekir. İndeks de aynen böyledir: **okumayı hızlandırır, yazmayı yavaşlatır ve yer kaplar**. İndeks bir sihir değil, bilinçli bir **ödünleşimdir**.
 
 ### Temel kavramlar
 
@@ -64,7 +64,7 @@ Bir uygulamanın kalıcı bilgileri **veritabanı** (database) denen programda s
 </svg>
 ```
 
-**Covering indeks** ikinci büyük optimizasyondur. Normalde indeks sana yalnız satırın nerede olduğunu söyler. `SELECT` ile istediğin sütunlar indekste yoksa veritabanı eşleşen her satır için asıl tabloya (heap) gitmek zorunda kalır; bu ek erişim pahalıdır. Ama indeks hem filtrelenen hem döndürülen sütunu birlikte kapsıyorsa iş değişir. Örneğin `(sehir, eposta)` ya da `(sehir) INCLUDE (eposta)` indeksinde cevap tümüyle indeksten üretilir; tabloya hiç gidilmez. Buna **yalnız-indeks taraması (index-only scan)** denir. Bu, birincil anahtara özgü bir şey değildir; kapsayıcı olan her indeksle olur. Bedeli şudur: indeks genişler, biraz daha yer kaplar ve yazması biraz daha pahalıya gelir.
+**Covering indeks** ikinci büyük optimizasyondur. Normalde indeks sana yalnız satırın nerede olduğunu söyler. `SELECT` ile istediğin sütunlar indekste yoksa veritabanı eşleşen her satır için asıl tabloya (heap) gitmek zorunda kalır; bu ek erişim pahalıdır. Ama indeks hem filtrelenen hem döndürülen sütunu birlikte kapsıyorsa iş değişir. Örneğin `(sehir, eposta)` ya da `(sehir) INCLUDE (eposta)` indeksinde cevap tümüyle indeksten üretilir; tabloya hiç gidilmez. Buna **yalnız indeks taraması (index-only scan)** denir. Bu, birincil anahtara özgü bir şey değildir; kapsayıcı olan her indeksle olur. Bedeli şudur: indeks genişler, biraz daha yer kaplar ve yazması biraz daha pahalıya gelir.
 
 ```svg
 <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Covering indeks ile normal indeks: heap erişimi farkı">
@@ -89,7 +89,7 @@ Bir uygulamanın kalıcı bilgileri **veritabanı** (database) denen programda s
 </svg>
 ```
 
-**Seçicilik**, bir indeksin işe yarayıp yaramayacağını belirler. `eposta` gibi neredeyse benzersiz bir sütun çok seçicidir; indeks seni birkaç satıra hızla götürür. `cinsiyet` gibi iki değerli bir sütun ise **düşük seçiciliktedir**. `= 'K'` koşulu kayıtların yarısını döndürür. İndeksle gitmek, eşleşen her satır için tabloda **rastgele erişim (random I/O)** demektir. Bunun toplamı, tabloyu **sıralı** okumaktan pahalıya gelir. Maliyet temelli planlayıcı bunu istatistiklerden hesaplar ve doğru biçimde tam tarama seçer. Bu bir arıza değil, doğru bir karardır.
+**Seçicilik**, bir indeksin işe yarayıp yaramayacağını belirler. `eposta` gibi neredeyse benzersiz bir sütun çok seçicidir; indeks seni birkaç satıra hızla götürür. `cinsiyet` gibi iki değerli bir sütun ise **düşük seçiciliktedir**. `= 'K'` koşulu kayıtların yarısını döndürür. İndeksle gitmek, eşleşen her satır için tabloda **rastgele erişim (random I/O)** demektir. Bunun toplamı, tabloyu **sıralı** okumaktan pahalıya gelir. Maliyet temelli planlayıcı bunu istatistiklerden hesaplar ve tam taramayı seçer. Bu bir arıza değil, doğru bir karardır.
 
 Bunun karşılığında bir **yazma maliyeti** vardır. Tabloya her `INSERT`, `UPDATE` ya da `DELETE` geldiğinde o tablonun **her bir indeksi de** güncellenmelidir: ağaca ekleme, silme ve olası sayfa bölünmeleri. Sekiz indeksli bir tabloya ekleme yapmak, indekssiz bir tabloya göre çok daha pahalıdır. Ayrıca her indeks depolama ve önbellek alanı tüketir. "Ne olur ne olmaz, her sütuna indeks açalım" bu yüzden bir anti-desendir.
 
@@ -100,15 +100,15 @@ Teşhiste ilk araç **`EXPLAIN (ANALYZE)`**'dır. Planlayıcının seçtiği eri
 İndekslemede en sık karıştırılan noktalar şunlardır:
 
 - **Aralık sorgusunu hangi indeks hızlandırır?** B-tree; sıralı olduğu için aralığı tarayabilir. Hash yalnız `=` yapar.
-- **`(sehir, dogum_tarihi)` indeksi hangi sorguya yaramaz?** En-soldan önek atlanan sorguya: yalnız `dogum_tarihi` koşullu olan.
+- **`(sehir, dogum_tarihi)` indeksi hangi sorguya yaramaz?** En-soldan öneki atlayan sorguya, yani koşulunda yalnız `dogum_tarihi` olana.
 - **Index-only scan için ne gerekir?** İndeksin hem filtre hem çıktı sütunlarını kapsaması (covering). Birincil anahtar şartı yoktur, hash'e özgü de değildir.
-- **Planlayıcı neden indeksi kullanmıyor?** Çoğunlukla düşük seçicilik: yarım tabloya rastgele erişim, tam taramadan pahalıdır. Bozuk indeks değil, doğru bir maliyet kararıdır.
-- **Çok indeksin gizli maliyeti?** Her yazma tüm indeksleri günceller; yazma yavaşlar, depolama artar.
+- **Planlayıcı neden indeksi kullanmıyor?** Çoğunlukla düşük seçicilik: tablonun yarısına rastgele erişim, tam taramadan pahalıdır. Bozuk indeks değil, doğru bir maliyet kararıdır.
+- **Çok sayıda indeksin gizli maliyeti ne?** Her yazma tüm indeksleri günceller; yazma yavaşlar, depolama artar.
 - **`EXPLAIN` çıktısında büyük bir `Seq Scan` gördün, ne yaparsın?** Üç şeye bakarsın: indeks var mı, seçicilik yeterli mi, sorgu indeksi engelliyor mu (fonksiyon ya da tip dönüşümü). Kararı tahminle değil, planla verirsin.
 
 ### Tek cümlede
 
-İndeks, okumayı hızlandırmak için yazmadan ve yerden ödün veren bir takastır. Doğru kullanımı "her yere indeks açmak" değildir; gerçek erişim desenini `EXPLAIN` ile ölçüp hedefli indekslemektir.
+İndeks, okumayı hızlandırmak için yazmadan ve yerden ödün veren bir ödünleşimdir. Doğru kullanımı "her yere indeks açmak" değildir; gerçek erişim desenini `EXPLAIN` ile ölçüp hedefli indekslemektir.
 
 # idx-1 | Orta
 ## Soru
@@ -135,7 +135,7 @@ Aralık (range) sorguları (`BETWEEN`, `<`, `>`, `LIKE 'abc%'` ve `ORDER BY`) **
 `(sehir, dogum_tarihi)` üzerinde composite (bileşik) bir B-tree indeks var. Aşağıdaki sorgulardan hangisi bu indeksten **verimli faydalanamaz**?
 ## A
 `WHERE sehir = 'Ankara' AND dogum_tarihi > '1990-01-01'` (iki sütun da koşulda)
-🤖 Bu indeksin ideal kullanımıdır; önce `sehir`, sonra `dogum_tarihi`; indeks tam devrede.
+🤖 Bu, indeksin ideal kullanımıdır: önce `sehir`, sonra `dogum_tarihi` ile daraltılır.
 ## B
 `WHERE sehir = 'Ankara'` (yalnız birinci sütun koşulda)
 🤖 En-soldan önek (`sehir`) kullanıldığı için indeks verimli çalışır.
@@ -172,11 +172,11 @@ Hash indeks kurmak gerekir; index-only tarama yalnız hash ile desteklenir
 ## Doğru
 B
 ## Açıklama
-**Index-only scan (covering index)**, sorgunun ihtiyaç duyduğu **her sütunun** (hem `WHERE` filtresi hem `SELECT` çıktısı) indekste bulunmasıyla mümkün olur. Burada `sehir` ile filtreleyip `eposta` döndürüyoruz; indeks yalnız `(sehir)` içeriyorsa DB eşleşen her satır için asıl tabloya (heap) gidip `eposta`'yı okur. Bu ek erişim maliyetlidir. Ama indeks `(sehir, eposta)` veya `(sehir) INCLUDE (eposta)` şeklinde **çıktı sütununu da kapsıyorsa**, yanıt tamamen indeksten üretilir, heap'e hiç gidilmez: çok daha hızlı ve daha az I/O. Bedeli: indeks daha geniş olur (daha fazla yer, biraz daha yavaş yazma). Bu, okuma-yoğun sıcak sorgular için klasik bir optimizasyondur.
+**Index-only scan (covering index)**, sorgunun ihtiyaç duyduğu **her sütunun** (hem `WHERE` filtresi hem `SELECT` çıktısı) indekste bulunmasıyla mümkün olur. Sorgu `sehir` ile filtreleyip `eposta` döndürüyor; indeks yalnız `(sehir)` içeriyorsa DB eşleşen her satır için asıl tabloya (heap) gidip `eposta`'yı okur. Bu ek erişim maliyetlidir. Ama indeks `(sehir, eposta)` veya `(sehir) INCLUDE (eposta)` şeklinde **çıktı sütununu da kapsıyorsa**, yanıt tamamen indeksten üretilir, heap'e hiç gidilmez: çok daha hızlı ve daha az I/O. Bedeli: indeks daha geniş olur (daha fazla yer, biraz daha yavaş yazma). Bu, okuma-yoğun sıcak sorgular için klasik bir optimizasyondur.
 
 # idx-4 | İleri
 ## Soru
-`cinsiyet` sütununda yalnız 2 değer var (kayıtların ~%50'si her biri). Bu sütuna indeks açtın ama planlayıcı `WHERE cinsiyet = 'K'` sorgusunda indeksi kullanmayıp full scan yapıyor. En olası sebep nedir?
+`cinsiyet` sütununda yalnız 2 değer var (her biri kayıtların ~%50'si). Bu sütuna indeks açtın ama planlayıcı `WHERE cinsiyet = 'K'` sorgusunda indeksi kullanmayıp full scan yapıyor. En olası sebep nedir?
 ## A
 İndeks bozulmuştur; `REINDEX` ile yeniden oluşturmak sorunu ortadan kaldırır
 🤖 Bozukluk değil; düşük seçicilikte full scan bilinçli ve genelde doğru bir karardır.
@@ -192,7 +192,7 @@ Hash indeks açsaydın planlayıcı bu sorguda kesinlikle indeksi tercih ederdi
 ## Doğru
 C
 ## Açıklama
-Bir indeksin faydası sütunun **seçiciliğine (selectivity)** bağlıdır: seçicilik, ayırt edici değer oranıdır. `eposta` gibi neredeyse benzersiz bir sütun çok seçicidir, indeks az sayıda satıra hızla götürür. `cinsiyet` gibi yalnız 2 değerli bir sütun **düşük seçiciliktedir**; `= 'K'` kayıtların ~yarısını döndürür. İndeksi kullanmak, eşleşen her satır için tabloda **rastgele erişim (random I/O)** demektir; bu kadar çok satır için rastgele erişimin toplamı, tabloyu baştan sona **sıralı okumaktan (sequential scan)** daha pahalıdır. Maliyet-temelli planlayıcı bunu istatistiklerden hesaplar ve doğru olarak **full scan** seçer. Ders: düşük seçicilikli sütunlara tek başına indeks açmak çoğu zaman boşa yer ve yazma cezasıdır. (Kısmi/partial index veya bileşik indeksin sonraki sütunu olarak değer kazanabilir.)
+Bir indeksin faydası sütunun **seçiciliğine (selectivity)** bağlıdır: seçicilik, ayırt edici değer oranıdır. `eposta` gibi neredeyse benzersiz bir sütun çok seçicidir, indeks az sayıda satıra hızla götürür. `cinsiyet` gibi yalnız 2 değerli bir sütun **düşük seçiciliktedir**; `= 'K'` kayıtların ~yarısını döndürür. İndeksi kullanmak, eşleşen her satır için tabloda **rastgele erişim (random I/O)** demektir; bu kadar çok satır için rastgele erişimin toplamı, tabloyu baştan sona **sıralı okumaktan (sequential scan)** daha pahalıdır. Maliyet-temelli planlayıcı bunu istatistiklerden hesaplar ve haklı olarak **full scan** seçer. Ders: düşük seçicilikli sütunlara tek başına indeks açmak çoğu zaman boşa yer ve yazma cezasıdır. (Böyle bir sütun kısmi indekste (partial index) ya da bileşik indeksin sonraki sütunu olarak değer kazanabilir.)
 
 # idx-5 | Orta
 ## Soru
@@ -212,7 +212,7 @@ Yalnız `SELECT`leri etkilerler; yazma maliyeti indeks sayısından bağımsızd
 ## Doğru
 B
 ## Açıklama
-İndeks **okuma-yazma ödünleşimidir**: okumayı hızlandırır ama **bedava değildir**. Tabloya her satır eklendiğinde/güncellendiğinde/silindiğinde, o tablonun **her bir indeksi de** senkron olarak güncellenmelidir (B-tree'ye ekleme/silme, olası düğüm bölünmeleri). Dolayısıyla 8 indeksli bir tabloya `INSERT`, indekssiz tabloya göre çok daha pahalıdır; yazma-yoğun tablolarda bu ciddi bir yavaşlamadır. Ayrıca her indeks ek **depolama** tüketir ve bellekte önbellek yeri kaplar. Bu yüzden "ne olur ne olmaz her sütuna indeks" anti-desendir; yalnız gerçekten sorgulanan erişim desenlerini, ölçüp doğrulayarak indeksle. Kullanılmayan indeksleri (`pg_stat_user_indexes` vb. ile tespit edip) kaldırmak da bir bakım işidir.
+İndeks **okuma-yazma ödünleşimidir**: okumayı hızlandırır ama **bedava değildir**. Tabloya her satır eklendiğinde/güncellendiğinde/silindiğinde, o tablonun **her bir indeksi de** senkron olarak güncellenmelidir (B-tree'ye ekleme/silme, olası düğüm bölünmeleri). Dolayısıyla 8 indeksli bir tabloya `INSERT` yapmak, indekssiz tabloya göre çok daha pahalıdır; yazma-yoğun tablolarda bu ciddi bir yavaşlamadır. Ayrıca her indeks ek **depolama** tüketir ve bellekte önbellek yeri kaplar. Bu yüzden "ne olur ne olmaz her sütuna indeks" anti-desendir; yalnız gerçekten sorgulanan erişim desenlerini, ölçüp doğrulayarak indeksle. Kullanılmayan indeksleri (`pg_stat_user_indexes` vb. ile tespit edip) kaldırmak da bir bakım işidir.
 
 # idx-6 | İleri
 ## Soru
@@ -228,8 +228,8 @@ Yavaş bir sorguyu teşhis ederken `EXPLAIN (ANALYZE)` çıktısında `Seq Scan 
 🤖 `ANALYZE` ile plan *gerçekten* çalıştırılır; gerçek satır ve süre görünür.
 ## D
 Uygun indeks yok ya da kullanılamıyor; indeks, seçicilik ve sargability incelenmelidir
-🤖 Doğru: Seq Scan + yüksek satır çoğunlukla eksik/kullanılamayan indekse işaret eder.
+🤖 Doğru: Seq Scan ile yüksek satır sayısı çoğunlukla eksik/kullanılamayan indekse işaret eder.
 ## Doğru
 D
 ## Açıklama
-`EXPLAIN (ANALYZE)`, planlayıcının seçtiği **erişim yolunu** ve `ANALYZE` ile **gerçek** satır/süreyi gösterir. `Seq Scan` (sequential scan), DB'nin tabloyu **baştan sona** okuduğu anlamına gelir; küçük tablolarda veya çok satır dönen sorgularda normaldir, ama **birkaç satır beklerken milyonlarca satırlık bir Seq Scan** genelde bir sorun işaretidir. Olası nedenler ve ilk adımlar: (1) `WHERE` sütununda **indeks yok** → uygun indeks ekle; (2) indeks var ama **seçicilik düşük** ya da istatistikler bayat → istatistikleri güncelle; (3) sorgu indeksi **engelliyor**: sütun üzerinde fonksiyon/tip dönüşümü (`WHERE UPPER(ad)=...` veya `WHERE metin_sutun = 123`) indeksi devre dışı bırakır; sorguyu sargable (indeks-dostu) hâle getir. Kısaca: EXPLAIN oku, sonra indeks/sorgu kararını ver; tahminle değil, planla.
+`EXPLAIN (ANALYZE)`, planlayıcının seçtiği **erişim yolunu** ve `ANALYZE` ile **gerçek** satır/süreyi gösterir. `Seq Scan` (sequential scan), DB'nin tabloyu **baştan sona** okuduğu anlamına gelir; küçük tablolarda veya çok satır dönen sorgularda normaldir, ama **birkaç satır beklerken milyonlarca satırlık bir Seq Scan** genelde bir sorun işaretidir. Olası nedenler ve ilk adımlar: (1) `WHERE` sütununda **indeks yok** → uygun indeks ekle; (2) indeks var ama **seçicilik düşük** ya da istatistikler bayat → istatistikleri güncelle; (3) sorgu indeksi **engelliyor**: sütun üzerinde fonksiyon/tip dönüşümü (`WHERE UPPER(ad)=...` veya `WHERE metin_sutun = 123`) indeksi devre dışı bırakır; sorguyu sargable (indeks dostu) hâle getir. Kısaca: EXPLAIN oku, sonra indeks/sorgu kararını ver; tahminle değil, planla.

@@ -15,16 +15,16 @@ Bir bankanın ana bankacılık (core banking) sistemi, şehrin altındaki kanali
 ### Temel kavramlar
 
 - **SOAP:** XML tabanlı bir mesajlaşma protokolü. Mesaj bir **zarfa (Envelope)** konur; zarfın **başlığı (Header)** teknik bilgiyi (güvenlik, ilişkilendirme), **gövdesi (Body)** iş verisini taşır. Hata dönerken gövdeye `SOAP Fault` konur.
-- **WSDL / XSD:** servisin makine-okunur sözleşmesi. **WSDL** hangi işlemlerin bulunduğunu ve nereden çağrılacağını, **XSD** mesajın alan alan yapısını ve tiplerini tanımlar. **Sözleşme-önce (contract-first)** çalışmak, önce XSD/WSDL'i yazıp koddaki sınıfları ondan **üretmek** demektir.
+- **WSDL / XSD:** servisin makine okunur sözleşmesi. **WSDL** hangi işlemlerin bulunduğunu ve nereden çağrılacağını, **XSD** mesajın alan alan yapısını ve tiplerini tanımlar. **Sözleşme öncelikli (contract-first)** çalışmak, önce XSD/WSDL'i yazıp koddaki sınıfları ondan **üretmek** demektir.
 - **WS-Security:** SOAP başlığında taşınan güvenlik katmanı; mesajın kendisini imzalar veya şifreler ve kimlik bilgisini (kullanıcı adı/parola belirteci, X.509 sertifika) taşır. Taşıma katmanı güvenliğinden (TLS) farkı, korumanın **mesaja bağlı** olmasıdır: araya bir aracı girse bile mesajın imzası bozulmaz.
 - **REST ile gerçek fark:** SOAP'ta sözleşme **zorunlu ve katıdır**, mesaj XSD'ye göre doğrulanır ve hata modeli tekdüzedir (`SOAP Fault`). REST'te sözleşme (OpenAPI) isteğe bağlıdır, hata HTTP durum koduyla taşınır. SOAP taşıma katmanından bağımsızdır: HTTP dışında JMS üzerinden de taşınabilir; REST doğrudan HTTP'nin üstüne kuruludur. "SOAP daha hızlıdır" ya da "SOAP durum bilgisi tutar" ifadeleri yanlıştır.
-- **İstemci üretimi:** Java tarafında iki yol vardır. Birincisi **Jakarta XML Web Services** (eski adıyla JAX-WS): WSDL'den istemci sınıfları üretilir. Bu araç Java 11'den itibaren JDK'nın içinde gelmez, ayrı bir bağımlılık olarak eklenir. Spring Boot 3 ile birlikte paket adları `javax.*` yerine `jakarta.*` olmuştur. İkinci yol **Spring Web Services**'tir: XSD'den JAXB sınıfları üretilir, çağrı `WebServiceTemplate` ile yapılır. Bu ikinci yaklaşım tasarım gereği sözleşme-öncedir.
+- **İstemci üretimi:** Java tarafında iki yol vardır. Birincisi **Jakarta XML Web Services** (eski adıyla JAX-WS): WSDL'den istemci sınıfları üretilir. Bu araç Java 11'den itibaren JDK'nın içinde gelmez, ayrı bir bağımlılık olarak eklenir. Spring Boot 3 ile birlikte paket adları `javax.*` yerine `jakarta.*` olmuştur. İkinci yol **Spring Web Services**'tir: XSD'den JAXB sınıfları üretilir, çağrı `WebServiceTemplate` ile yapılır. Bu ikinci yaklaşım tasarım gereği sözleşme önceliklidir.
 - **Kurumsal servis veri yolu (ESB):** merkezî bir aracı katmandır. Protokol dönüştürme (SOAP ↔ dosya ↔ MQ), yönlendirme, mesaj biçimi dönüşümü ve akış yönetimi (orkestrasyon) yapar. Mikroservis çağında **"akıllı uç nokta, aptal boru"** tercih edilir: iş kuralı servislerin içinde durur, aradaki taşıma katmanı yalnız mesaj taşır. Sebebi şudur: ESB zamanla iş mantığını içine çeker. Sonunda tek noktadan dağıtılan, her ekibin sırasını beklediği bir darboğaza dönüşür.
-- **JMS:** bir **Java arayüz standardıdır** (bugünkü adıyla Jakarta Messaging), tel üzerindeki protokol değildir. Sağlayıcıyı IBM MQ, ActiveMQ Artemis gibi ürünler gerçekler; kodun aynı kalır, yalnız sağlayıcı değişir. Mesajları saklayıp dağıtan bu sunucuya **aracı sunucu (broker)** denir.
-- **Kuyruk (queue) ve konu (topic):** kuyruk **noktadan noktaya** çalışır. Bir mesajı yalnız bir tüketici alır; tüketici onaylayınca mesaj kuyruktan silinir. Birden çok tüketici bağlanırsa iş aralarında paylaşılır. Konu ise **yayınla/abone ol** çalışır: mesaj o an kayıtlı tüm abonelere kopyalanır. Abone yoksa mesaj kaybolur. **Kalıcı abonelik (durable subscription)** tanımlanmışsa, o sırada çevrimdışı olan abone mesajı sonra alabilir.
+- **JMS:** bir **Java arayüz standardıdır** (bugünkü adıyla Jakarta Messaging), tel üzerindeki protokol değildir. Standardı IBM MQ, ActiveMQ Artemis gibi sağlayıcı ürünler gerçekler; kodun aynı kalır, yalnız sağlayıcı değişir. Mesajları saklayıp dağıtan bu sunucuya **aracı sunucu (broker)** denir.
+- **Kuyruk (queue) ve konu (topic):** kuyruk **noktadan noktaya** çalışır. Bir mesajı yalnız bir tüketici alır; tüketici onaylayınca mesaj kuyruktan silinir. Birden çok tüketici bağlanırsa iş aralarında paylaşılır. Konu ise **yayınla/abone ol** modeliyle çalışır: mesaj o an kayıtlı tüm abonelere kopyalanır. Abone yoksa mesaj kaybolur. **Kalıcı abonelik (durable subscription)** tanımlanmışsa, o sırada çevrimdışı olan abone mesajı sonra alabilir.
 
 ```svg
-<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sözleşme-önce çalışma ve SOAP zarfının yapısı">
+<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sözleşme öncelikli çalışma ve SOAP zarfının yapısı">
   <defs>
     <marker id="legacyint-ok1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#6B3FA0"/>
@@ -59,7 +59,7 @@ Bir bankanın ana bankacılık (core banking) sistemi, şehrin altındaki kanali
 3. **Eşzamansız işler için kuyruğa geç.** Anında yanıt gerekmeyen ya da eski sistemin yavaş olduğu akışlarda çağrı yerine mesaj kullanılır: uygulaman IBM MQ / ActiveMQ Artemis üzerinde bir kuyruğa mesaj bırakır.
 4. **Onaylama modunu bilinçli seç.** JMS'te mesajın "işlendi" sayılma anını sen belirlersin. `AUTO_ACKNOWLEDGE`, mesajı dinleyiciye teslim edilir edilmez onaylar. `CLIENT_ACKNOWLEDGE` onaylama kararını koda bırakır. **İşlemsel oturum (transacted session)** ise alma ve gönderme işlemlerini tek bir mesajlaşma işlemi içinde toplar. Bu işlem geri alınırsa (rollback) mesaj kuyruğa geri döner.
 5. **Zehirli mesaja hazırlıklı ol.** Sürekli hata veren bir mesaj, her geri alınışta yeniden teslim edilir ve kuyruğu tıkar. Buna **zehirli mesaj (poison message)** denir. Sağlayıcı her teslimde bir sayaç tutar (`JMSXDeliveryCount`). Sayaç belirlenen eşiği aşınca mesaj **ölü mektup kuyruğuna (DLQ, dead letter queue)** taşınır. Bunu IBM MQ'da geri alma kuyruğu ile `BOTHRESH` eşiği, Artemis'te `max-delivery-attempts` ile ölü mektup adresi yapar. Denemeler arasına da giderek artan bir gecikme (backoff) konur.
-6. **Gün sonunda dosyayla mutabık ol.** Çevrim içi akış ne kadar iyi olursa olsun, banka gün sonunda (EOD) karşı tarafla **mutabakat dosyası** değişir; bu dosya SFTP ile taşınır ve toplu iş tarafından işlenir.
+6. **Gün sonunda dosyayla mutabık ol.** Çevrim içi akış ne kadar iyi olursa olsun, banka gün sonunda (EOD) karşı tarafla **mutabakat dosyası** alıp verir; bu dosya SFTP ile taşınır ve toplu iş tarafından işlenir.
 
 ```svg
 <svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JMS kuyruğu ile konusunun farkı ve Kafka kütük modeli">
@@ -140,7 +140,7 @@ Birincisi **yarım dosya okumadır**. Karşı taraf dosyayı yazarken toplu iş 
 
 Dördüncüsü **büyük/küçük harf ve sıralama** farkıdır. Türkçe yerel ayarında `I` harfinin küçüğü `i` değil `ı`'dır. Bu yüzden kod içinde kimlik karşılaştırması yaparken yerelden bağımsız karşılaştırma kullanılmalıdır.
 
-**Strangler fig ile kademeli sarmalama.** Eski sistemi tek seferde değiştirmek (big-bang) bankada gerçekçi değildir: risk çok büyüktür ve geri dönüş yolu yoktur. **Strangler fig** (sarmaşık deseni), adını ev sahibi ağacı yıllar içinde sarıp yerini alan sarmaşık incirden alır. Şöyle çalışır: eski sistemin önüne bir **yönlendirme katmanı** konur. Bu katmana cephe (facade) denir ve çoğu zaman API ağ geçididir. Başlangıçta tüm istekler eskiye gider. Sonra işlevler **parça parça** yeni servise taşınır ve yönlendirici o işlevi yeniye yollamaya başlar.
+**Strangler fig ile kademeli sarmalama.** Eski sistemi tek seferde değiştirmek (big-bang) bankada gerçekçi değildir: risk çok büyüktür ve geri dönüş yolu yoktur. **Strangler fig deseni** (eskiyi parça parça yenisiyle sarmak), adını ev sahibi ağacı yıllar içinde sarıp yerini alan bir incir türünden (strangler fig) alır. Şöyle çalışır: eski sistemin önüne bir **yönlendirme katmanı** konur. Bu katmana cephe (facade) denir ve çoğu zaman API ağ geçididir. Başlangıçta tüm istekler eskiye gider. Sonra işlevler **parça parça** yeni servise taşınır ve yönlendirici o işlevi yeniye yollamaya başlar.
 
 Geçiş sırasında **karşılaştırmalı çalıştırma (parallel run / shadow)** yapılır. İstek her iki sisteme de gönderilir. Kullanıcıya eski sistemin yanıtı döner; yeni sistemin yanıtı yalnız kaydedilip karşılaştırılır. Fark oranı kabul edilebilir düzeye inince trafik yeniye çevrilir. Tüm işlevler taşınınca eski sistem susturulur. Kritik nokta şudur: yeni servis eski sistemin veritabanına doğrudan yazmamalıdır. Paylaşılan veritabanı iki sistemi birbirine kilitler. Ayrıca eski sistemin hiçbir yerde yazılı olmayan iş kurallarını (kontrol, tetikleyici, saklı yordam) atlamana yol açar.
 
@@ -156,7 +156,7 @@ Geçiş sırasında **karşılaştırmalı çalıştırma (parallel run / shadow
 
 ### Tek cümlede
 
-Eski sistem entegrasyonu; **sözleşmeden üretilen** SOAP istemcileriyle konuşmayı, JMS kuyruk/konu ayrımını ve zehirli mesaj/DLQ döngüsünü doğru kurmayı gerektirir. Bunun üstüne şunlar gelir: XA'nın bedelini bilip yeni tasarımda **outbox + idempotent tüketiciyi** seçmek, dosya akışındaki yarım okuma/mükerrer işleme/kodlama tuzaklarını kapatmak ve eski sistemi **strangler fig** ile karşılaştırmalı çalıştırarak kademeli sarmalamak.
+Eski sistem entegrasyonu, **sözleşmeden üretilen** SOAP istemcileriyle konuşmayı, JMS kuyruk/konu ayrımını ve zehirli mesaj/DLQ döngüsünü doğru kurmayı gerektirir. Bunun üstüne şunlar gelir: XA'nın bedelini bilip yeni tasarımda **outbox + idempotent tüketiciyi** seçmek, dosya akışındaki yarım okuma/mükerrer işleme/kodlama tuzaklarını kapatmak ve eski sistemi **strangler fig** ile karşılaştırmalı çalıştırarak kademeli sarmalamak.
 
 # legacy-1 | Orta
 ## Soru
@@ -165,11 +165,11 @@ Ana bankacılık ekibi müşteri sorgulama servisi için sana bir WSDL dosyası 
 SOAP mesajları ikili (binary) biçimde taşındığı için REST'in metin tabanlı gövdesinden her koşulda daha hızlıdır; asıl fark performanstır
 🤖 SOAP mesajı XML'dir, ikili değildir; ayrıntılı XML zarfı çoğu durumda JSON'dan daha büyüktür.
 ## B
-SOAP, WSDL/XSD ile makine-okunur ve doğrulanan katı bir sözleşme ile tekdüze bir hata modeli (`SOAP Fault`) sunar; REST'te sözleşme isteğe bağlıdır ve hata HTTP durum koduyla taşınır
+SOAP, WSDL/XSD ile makine okunur ve doğrulanan katı bir sözleşme ile tekdüze bir hata modeli (`SOAP Fault`) sunar; REST'te sözleşme isteğe bağlıdır ve hata HTTP durum koduyla taşınır
 🤖 Doğru: fark biçimde değil, sözleşmenin bağlayıcılığında ve hata modelinin standartlığındadır.
 ## C
 SOAP yalnız HTTP üzerinde çalışabilir; REST ise HTTP, JMS ve SMTP dahil birçok taşıma katmanı üzerinde çalışabildiği için daha esnektir
-🤖 durum tam tersidir; SOAP taşıma katmanından bağımsızdır ve JMS üzerinden de taşınabilir, REST ise HTTP'ye bağlıdır.
+🤖 Durum tam tersidir; SOAP taşıma katmanından bağımsızdır ve JMS üzerinden de taşınabilir, REST ise HTTP'ye bağlıdır.
 ## D
 SOAP durum bilgisi tutan (stateful) bir protokoldür ve oturum yönetimini kendisi yapar; REST durumsuz olduğu için asıl ayrım budur
 🤖 SOAP oturum yönetmez, mesaj başına çalışır; durum tutma protokolün değil uygulama tasarımının konusudur.
@@ -183,7 +183,7 @@ SOAP ile REST arasındaki fark "XML mi JSON mu" ya da "hızlı mı yavaş mı" d
 Ekipte bazı akışlar IBM MQ kuyruğu, bazıları Kafka üzerinden çalışıyor. Bir JMS kuyruğu ile bir Kafka konusu arasındaki temel model farkı nedir?
 ## A
 Kafka'da mesaj tüketildiği anda kütükten silinir; JMS kuyruğunda ise mesaj kalıcı olarak saklanır ve istenince yeniden okunabilir
-🤖 roller ters verilmiş; silinen JMS kuyruğundaki mesajdır, Kafka mesajı saklama süresi boyunca tutar.
+🤖 Roller ters verilmiş; silinen JMS kuyruğundaki mesajdır, Kafka mesajı saklama süresi boyunca tutar.
 ## B
 İkisi aynı modeldir; Kafka yalnızca daha hızlı çalışan bir JMS gerçeklemesidir ve JMS arayüzü üzerinden kullanılır
 🤖 Kafka JMS gerçeklemesi değildir; kütük tabanlı ve offset temelli modeli JMS'in teslim-onay-sil modelinden farklıdır.
@@ -206,13 +206,13 @@ Sağlayıcının tuttuğu yeniden teslim sayacını bir eşiğe bağlamak; eşik
 🤖 Doğru: zehirli mesaj sonlu denemeden sonra yoldan çekilir, kuyruk akmaya devam eder ve mesaj kaybolmadan incelenebilir.
 ## B
 Onaylama modunu `AUTO_ACKNOWLEDGE` yapmak; mesaj hata alsa bile teslimle birlikte onaylanacağı için kuyruktan düşer ve tıkanma sona erer
-🤖 bu, sorunu sessiz veri kaybına çevirir; hatalı mesaj hiçbir yere kaydedilmeden yok olur ve bankada bu kabul edilemez.
+🤖 Bu, sorunu sessiz veri kaybına çevirir; hatalı mesaj hiçbir yere kaydedilmeden yok olur ve bankada bu kabul edilemez.
 ## C
 MQ sunucusunu yeniden başlatmak; yeniden başlatma sırasında teslim sayaçları sıfırlanacağı için mesaj bir sonraki denemede işlenir
-🤖 sorun mesajın içeriğinde ya da işleme kodunda; yeniden başlatma aynı döngüyü baştan başlatır.
+🤖 Sorun mesajın içeriğinde ya da işleme kodunda; yeniden başlatma aynı döngüyü baştan başlatır.
 ## D
 Dinleyiciyi durdurup mesajı yönetim aracıyla elle silmek; zehirli mesaj için tek uygulanabilir yöntem budur
-🤖 elle silme ölçeklenmez, kaydı bırakmaz ve mesajı incelenemez biçimde yok eder; bu iş için DLQ vardır.
+🤖 Elle silme ölçeklenmez, kaydı bırakmaz ve mesajı incelenemez biçimde yok eder; bu iş için DLQ vardır.
 ## Doğru
 A
 ## Açıklama
@@ -223,16 +223,16 @@ Sürekli hata veren mesaja **zehirli mesaj (poison message)** denir. İşlemsel 
 Kredi limiti düşümünü veritabanına yazan ve aynı anda muhasebe sistemine MQ mesajı gönderen bir servis yazıyorsun; ikisinin de ya birlikte olması ya da hiç olmaması gerekiyor. XA / iki fazlı işleme (2PC) hakkında hangisi doğrudur?
 ## A
 XA yeni tasarımlarda önerilen çözümdür; iki fazlı işleme atomikliği ek bir performans veya kullanılabilirlik bedeli getirmeden sağladığı için varsayılan tercih olmalıdır
-🤖 bedelsiz değildir; kilitler ağ turu boyunca açık kalır ve koordinatör tek hata noktası haline gelir.
+🤖 Bedelsiz değildir; kilitler ağ turu boyunca açık kalır ve koordinatör tek hata noktası haline gelir.
 ## B
 İki işlemi ayrı ayrı işlemek yeterlidir; önce veritabanına yaz, hemen ardından mesajı gönder; sıra doğru olduğu sürece tutarsızlık oluşmaz
-🤖 iki işlem arasında süreç çökerse veritabanı güncellenmiş ama mesaj gönderilmemiş olur; sıra bunu engellemez.
+🤖 İki işlem arasında süreç çökerse veritabanı güncellenmiş ama mesaj gönderilmemiş olur; sıra bunu engellemez.
 ## C
 XA atomikliği sağlar ama kilitleri hazırlama ile işleme arasında da tutar; yeni tasarımda tercih, iş verisi ile mesajı tek yerel işlemde outbox tablosuna yazıp ayrı bir yayıncıyla göndermektir
 🤖 Doğru: XA'nın bedeli bilinir, outbox aynı garantiyi tek kaynaklı yerel işlem ve idempotenslik ile daha ucuza verir.
 ## D
 XA'ya gerek yoktur; mesajı önce gönderip ardından veritabanını güncellemek daha güvenlidir, çünkü mesaj gönderimi başarısız olursa veritabanına hiç dokunulmamış olur
-🤖 mesaj gidip veritabanı güncellemesi başarısız olursa muhasebeye gerçekleşmemiş bir limit düşümü bildirilmiş olur.
+🤖 Mesaj gidip veritabanı güncellemesi başarısız olursa muhasebeye gerçekleşmemiş bir limit düşümü bildirilmiş olur.
 ## Doğru
 C
 ## Açıklama
@@ -240,19 +240,19 @@ C
 
 # legacy-5 | İleri
 ## Soru
-Gün sonu mutabakat dosyası karşı taraf tarafından SFTP dizinine yazılıyor, toplu işin dizini tarayıp dosyayı işliyor. İki sorun var: bazı geceler dosya eksik kayıtla işleniyor, bazı gecelerse aynı dosya iki kez işlenip kayıtlar mükerrer oluşuyor. Doğru çözüm nedir?
+Gün sonu mutabakat dosyası karşı taraf tarafından SFTP dizinine yazılıyor, toplu iş dizini tarayıp dosyayı işliyor. İki sorun var: bazı geceler dosya eksik kayıtla işleniyor, bazı gecelerse aynı dosya iki kez işlenip kayıtlar mükerrer oluşuyor. Doğru çözüm nedir?
 ## A
 Dosyanın dizinde görülmesinden sonra birkaç dakika beklemek; yazma süresi genelde sabit olduğu için bu bekleme iki sorunu da ortadan kaldırır
-🤖 bekleme süresi bir tahmindir, yavaş bir gecede yine eksik okunur ve mükerrer işlemeyle hiç ilgisi yoktur.
+🤖 Bekleme süresi bir tahmindir, yavaş bir gecede yine eksik okunur ve mükerrer işlemeyle hiç ilgisi yoktur.
 ## B
 Gönderen dosyayı geçici adla yazıp tamamlanınca nihai ada taşımalı ya da ayrı bir kontrol dosyası bırakmalı; alıcı da işlediği dosyanın adını ve içerik özetini kaydedip aynı dosyayı ikinci kez işlememeli
 🤖 Doğru: biri yarım dosya okumayı, diğeri mükerrer işlemeyi kaynağında keser ve ikisi de zamanlama tahminine dayanmaz.
 ## C
 Dosyanın son satırındaki toplam kayıt sayısını okuyup satır sayısıyla karşılaştırmak; bu tek kontrol hem eksik okumayı hem mükerrer işlemeyi engeller
-🤖 sayaç satırı eksik dosyayı fark ettirebilir ama aynı dosyanın ikinci kez işlenmesini hiçbir biçimde engellemez.
+🤖 Sayaç satırı eksik dosyayı fark ettirebilir ama aynı dosyanın ikinci kez işlenmesini hiçbir biçimde engellemez.
 ## D
 Dosyayı işledikten sonra kaynak dizinden silmek; dosya ortadan kalktığı için ikinci kez işlenemez ve eksik okuma da kendiliğinden çözülür
-🤖 silme yetkisi çoğu zaman yoktur, silme ile işleme arasında hâlâ pencere kalır ve eksik okumayla ilgisi yoktur.
+🤖 Silme yetkisi çoğu zaman yoktur, silme ile işleme arasında hâlâ pencere kalır ve eksik okumayla ilgisi yoktur.
 ## Doğru
 B
 ## Açıklama
@@ -263,17 +263,17 @@ B
 Ana bankacılık sistemindeki müşteri sorgulama işlevini yeni bir mikroservise taşımak istiyorsun. Sistem 20 yıllık, dokümantasyonu eksik ve kesinti kabul edilmiyor. Hangi yaklaşım doğrudur?
 ## A
 Eski sistemin davranışını inceleyip yeni servisi eksiksiz yazmak ve belirlenen bir hafta sonu tüm trafiği tek seferde yeni servise çevirmek; en hızlı ve en temiz geçiş budur
-🤖 tek seferlik geçişte dokümante edilmemiş kuralların hepsi aynı anda üretimde patlar ve geri dönüş yolu yoktur.
+🤖 Tek seferlik geçişte dokümante edilmemiş kuralların hepsi aynı anda canlı ortamda hata olarak ortaya çıkar ve geri dönüş yolu yoktur.
 ## B
 Eski sistemi olduğu gibi bırakıp yeni servisi bağımsız geliştirmek ve iki sistemi kalıcı olarak yan yana çalıştırmak; kullanıcı hangisini isterse onu kullanır
-🤖 kalıcı ikilik iki ayrı doğruluk kaynağı üretir; veriler ayrışır ve mutabakat sorunu kalıcı hale gelir.
+🤖 Kalıcı ikilik iki ayrı doğruluk kaynağı üretir; veriler ayrışır ve mutabakat sorunu kalıcı hale gelir.
 ## C
 Yeni servisi doğrudan ana bankacılık veritabanına yazacak biçimde kurmak; böylece eski sistemin arayüzleriyle uğraşmadan hızla ilerlenir
-🤖 paylaşılan veritabanı iki sistemi birbirine kilitler ve eski sistemin saklı yordam/tetikleyicilerdeki kurallarını atlatır.
+🤖 Paylaşılan veritabanı iki sistemi birbirine kilitler ve eski sistemin saklı yordam/tetikleyicilerdeki kurallarını atlatır.
 ## D
 Eski sistemin önüne bir yönlendirme katmanı koymak, işlevleri parça parça yeni servise taşımak, geçiş sırasında iki sistemi karşılaştırmalı çalıştırmak (parallel run) ve fark kapanınca trafiği çevirip eski yolu kapatmak
 🤖 Doğru: strangler fig deseni riski küçük parçalara böler ve her adımda geri dönüş yolunu açık bırakır.
 ## Doğru
 D
 ## Açıklama
-Yirmi yıllık ve eksik dokümante edilmiş bir sistemin en değerli varlığı, hiçbir yerde yazılı olmayan **iş kurallarıdır**; bunlar ancak üretimde davranış karşılaştırılarak ortaya çıkar. **Strangler fig** deseni tam bunun için vardır: eski sistemin önüne bir **yönlendirme katmanı** (cephe/facade, çoğu zaman API ağ geçidi) konur ve başlangıçta tüm istekler eskiye gider; sonra işlevler **parça parça** yeni servise taşınır ve yönlendirici o işlevi yeniye yollar. Geçiş sırasında **karşılaştırmalı çalıştırma (parallel run / shadow)** yapılır: istek her iki sisteme gönderilir, kullanıcıya eski sistemin yanıtı döner, yeni sistemin yanıtı yalnız kaydedilip karşılaştırılır; fark oranı kabul edilebilir düzeye inince trafik çevrilir. Tüm işlevler taşınınca eski yol kapatılır. Tek seferlik büyük geçiş (A) tüm bilinmeyen kuralları aynı anda üretime taşır ve geri dönüş yolu bırakmaz. İki sistemi kalıcı olarak yan yana yaşatmak (B) iki ayrı doğruluk kaynağı üretir; veriler ayrışır ve mutabakat kalıcı bir yük olur. Yeni servisi doğrudan eski veritabanına yazdırmak (C) ise en tehlikelisidir: paylaşılan veritabanı iki sistemi şemayla birbirine kilitler ve eski sistemin kısıt, tetikleyici, saklı yordam içinde yaşayan kurallarını atlatarak sessiz veri bozulması üretir. Entegrasyon eski sistemin **arayüzü** üzerinden yapılmalıdır.
+Yirmi yıllık ve eksik dokümante edilmiş bir sistemin en değerli varlığı, hiçbir yerde yazılı olmayan **iş kurallarıdır**; bunlar ancak canlı ortamda davranış karşılaştırılarak ortaya çıkar. **Strangler fig** deseni tam bunun için vardır: eski sistemin önüne bir **yönlendirme katmanı** (cephe/facade, çoğu zaman API ağ geçidi) konur ve başlangıçta tüm istekler eskiye gider; sonra işlevler **parça parça** yeni servise taşınır ve yönlendirici o işlevi yeniye yollar. Geçiş sırasında **karşılaştırmalı çalıştırma (parallel run / shadow)** yapılır: istek her iki sisteme gönderilir, kullanıcıya eski sistemin yanıtı döner, yeni sistemin yanıtı yalnız kaydedilip karşılaştırılır; fark oranı kabul edilebilir düzeye inince trafik çevrilir. Tüm işlevler taşınınca eski yol kapatılır. Tek seferlik büyük geçiş (A) tüm bilinmeyen kuralları aynı anda canlı ortama taşır ve geri dönüş yolu bırakmaz. İki sistemi kalıcı olarak yan yana yaşatmak (B) iki ayrı doğruluk kaynağı üretir; veriler ayrışır ve mutabakat kalıcı bir yük olur. Yeni servisi doğrudan eski veritabanına yazdırmak (C) ise en tehlikelisidir: paylaşılan veritabanı iki sistemi şemayla birbirine kilitler ve eski sistemin kısıt, tetikleyici, saklı yordam içinde yaşayan kurallarını atlatarak sessiz veri bozulması üretir. Entegrasyon eski sistemin **arayüzü** üzerinden yapılmalıdır.

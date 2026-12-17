@@ -10,17 +10,17 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-**Test**, kodunun doğru çalıştığını senin yerine kontrol eden ikinci bir kod parçasıdır. Bu testleri elle yazmak yerine kullandığımız hazır kütüphanelere **test araçları** denir. Bir marangozun çekiç, testere ve su terazisi olması gibi: her araç ayrı bir işi yapar, hepsi birlikte bir takım oluşturur.
+**Test**, kodunun doğru çalıştığını senin yerine kontrol eden ikinci bir kod parçasıdır. Bu testleri yazıp çalıştırırken kullandığımız hazır kütüphanelere **test araçları** denir. Bir marangozun çekici, testeresi ve su terazisi gibi: her araç ayrı bir işi yapar, hepsi birlikte bir takım oluşturur.
 
-Bu bölümde 2026'nın tipik Java test takımını tanıyoruz. Buradaki soru şudur: testi **kim koşturur**, bağımlılıkları **kim taklit eder**, sonucu **kim kontrol eder**, gerçek veritabanını **kim ayağa kaldırır**, testlerin ne kadar iyi olduğunu **kim ölçer** ve sistem yük altında ne yapıyor onu **kim gösterir**.
+Bu bölümde 2026'nın tipik Java test takımını tanıyoruz. Her araç şu sorulardan birini cevaplar: testi **kim koşturur**, bağımlılıkları **kim taklit eder**, sonucu **kim kontrol eder**, gerçek veritabanını **kim ayağa kaldırır**, testlerin ne kadar iyi olduğunu **kim ölçer**, sistemin yük altında nasıl davrandığını **kim gösterir**.
 
 ### Temel kavramlar
 
 - **JUnit 5** (Jupiter): testleri bulup çalıştıran motor. `@Test` ile bir metodu test ilan edersin, `@BeforeEach` ile her testten önce hazırlık yaparsın, `@Nested` ile testleri gruplarsın. JUnit 4'ün `@RunWith`'i yerine artık `@ExtendWith` (extension modeli) kullanılır.
-- **Sahte nesne (mock)** ve **Mockito**: test edilen sınıfın bağımlılıklarının yerine geçen taklit nesnedir. Mockito bunu üretir. `mock()` taklidi yaratır. `when(...).thenReturn(...)` ona ne cevap vereceğini öğretir. `verify(...)` ise "kaç kez ve hangi argümanla çağrıldı?" diye sorar. Bir sınırı vardır: standart Mockito `static` ve `final` metotları taklit edemez; bunun için ayrı bir `mockito-inline` eklentisi gerekir. Bu sınır, kodu dışarıdan bağımlılık verilebilir (enjekte edilebilir) biçimde tasarlamak için bir baskı yaratır.
-- **AssertJ**: sonucu kontrol eden akıcı doğrulama kütüphanesidir. Örnek: `assertThat(liste).extracting("ad").containsExactly("Ada", "Bora")`. Çıplak `assertEquals`'ten iki farkı vardır. Birincisi, daha ifade gücü yüksek kontroller yazdırır. İkincisi, test kaldığında hangi elemanın nerede farklılaştığını gösteren okunur bir mesaj üretir.
+- **Sahte nesne (mock)** ve **Mockito**: test edilen sınıfın bağımlılıklarının yerine geçen taklit nesnedir. Mockito bunu üretir. `mock()` taklidi yaratır. `when(...).thenReturn(...)` ona ne cevap vereceğini öğretir. `verify(...)` ise "kaç kez ve hangi argümanla çağrıldı?" diye sorar. Eski sürümlerde bir sınırı vardı: Mockito `static` ve `final` metotları taklit edemezdi; bunun için ayrı bir `mockito-inline` eklentisi gerekirdi. Mockito 5'ten beri inline mock maker varsayılandır: `final` sınıf ve metotlar ek bağımlılık olmadan taklit edilir, `static` metotlar için `mockStatic` vardır. Yine de bunlara sık başvurmak, kodu dışarıdan bağımlılık verilebilir (enjekte edilebilir) biçimde tasarlamak gerektiğinin işaretidir.
+- **AssertJ**: sonucu kontrol eden akıcı (fluent) doğrulama (assertion) kütüphanesidir. Örnek: `assertThat(liste).extracting("ad").containsExactly("Ada", "Bora")`. Çıplak `assertEquals`'ten iki farkı vardır. Birincisi, ifade gücü daha yüksek kontroller yazmanı sağlar. İkincisi, test kaldığında hangi elemanın nerede farklılaştığını gösteren okunur bir mesaj üretir.
 - **Parametrik test**: aynı mantığı çok sayıda girdiyle koşmanın yoludur. `@ParameterizedTest` ile birlikte `@CsvSource`, `@ValueSource` veya `@MethodSource` kullanılır. Her satır **bağımsız bir test örneği** olur: biri kalsa bile diğerleri koşar ve ayrı ayrı raporlanır.
-- **Testcontainers**: entegrasyon testinde üretimdeki **gerçek** PostgreSQL, Kafka veya Redis'i Docker konteynerinde ayağa kaldıran kütüphanedir.
+- **Testcontainers**: entegrasyon testinde canlı ortamdaki **gerçek** PostgreSQL, Kafka veya Redis'i Docker konteynerinde ayağa kaldıran kütüphanedir.
 - **Mutasyon testi (mutation testing)**, örneğin PIT: testlerinin ne kadar iyi olduğunu ölçen araçtır.
 - **Yük testi (load test)**, örneğin k6 veya Gatling: sistemi aynı anda çok sayıda sanal kullanıcıyla yükleyip gecikmeyi ve hata oranını ölçen testtir.
 
@@ -28,39 +28,39 @@ Bu bölümde 2026'nın tipik Java test takımını tanıyoruz. Buradaki soru şu
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Testcontainers gerçek motor, H2 sahte motor">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Entegrasyon testi: hangi veritabanı?</text>
   <rect x="30" y="46" width="270" height="128" rx="12" fill="#F3E1E1" stroke="#B5504F" stroke-width="1.5"/>
-  <text x="165" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#B5504F" font-family="system-ui">H2 (in-memory taklit)</text>
+  <text x="165" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#B5504F" font-family="system-ui">H2 (bellek içi taklit)</text>
   <text x="165" y="100" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">hızlı ama farklı lehçe</text>
   <text x="165" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">JSONB, upsert, kilit</text>
-  <text x="165" y="140" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">davranışı üretimden sapar</text>
+  <text x="165" y="140" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">davranışı canlı ortamdan sapar</text>
   <text x="165" y="160" text-anchor="middle" font-size="11" fill="#B5504F" font-family="system-ui">→ yanlış güven</text>
   <rect x="340" y="46" width="270" height="128" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="475" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Testcontainers (gerçek PG)</text>
-  <text x="475" y="100" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Docker'da üretim motoru</text>
+  <text x="475" y="100" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Docker'da canlıdaki motor</text>
   <text x="475" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">gerçek lehçe + indeks</text>
   <text x="475" y="140" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">saniyeler mertebesinde başlar</text>
-  <text x="475" y="160" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">→ üretimle aynı davranış</text>
+  <text x="475" y="160" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">→ canlı ortamla aynı davranış</text>
 </svg>
 ```
 
 ### Nasıl çalışır?
 
-**Testcontainers ile H2 karşılaştırması.** H2, "PostgreSQL uyumluluk modu" ile çalışsa bile PostgreSQL değildir; onu **taklit eden başka bir motordur**. Uyumluluk modu SQL sözdiziminin bir kısmını kabul eder. Ama şu davranışlar farklıdır: `JSONB`, `INSERT ... ON CONFLICT` (var olan kaydı güncelleme), pencere fonksiyonları, gerçek indeks seçimi, kilitler ve yalıtım seviyeleri.
+**Testcontainers ile H2 karşılaştırması.** H2, "PostgreSQL uyumluluk modu" ile çalışsa bile PostgreSQL değildir; onu **taklit eden başka bir motordur**. Uyumluluk modu PostgreSQL'in SQL sözdiziminin (lehçesinin, dialect) bir kısmını kabul eder. Ama şu davranışlar farklıdır: `JSONB`, `INSERT ... ON CONFLICT` (var olan kaydı güncelleme), pencere fonksiyonları, gerçek indeks seçimi, kilitler ve yalıtım seviyeleri.
 
-Sonuç şudur: test yeşil yanar, üretim kırmızı. Testin verdiği güven **yanlış** güvendir. Testcontainers ise üretimdeki gerçek imajı Docker'da başlatır. Karşılığında iki maliyet gelir: Docker bağımlılığı ve saniyeler süren başlangıç. Kazanç hız veya kurulum kolaylığı değildir; **davranış sadakatidir**.
+Sonuç şudur: test yeşil yanar, canlı ortam kırmızı. Testin verdiği güven **yanlış** güvendir. Testcontainers ise canlı ortamdaki gerçek imajı Docker'da başlatır. Karşılığında iki maliyet gelir: Docker bağımlılığı ve saniyeler süren başlangıç. Kazanç hız veya kurulum kolaylığı değildir; **canlı ortamla aynı davranıştır**.
 
 **Mockito'nun tuzağı.** Bir sahte nesneye "100 gelince 90 dön" diye öğretip sonra "100 verince 90 mı dönüyor?" diye sınamak kısır bir döngüdür. Gerçek üretim mantığı hiç çalışmaz ve test daima geçer. Kural nettir: sahte nesne, test edilen sınıfın **bağımlılıkları** içindir. **Test hedefinin kendisi asla taklit edilmez.**
 
 **Mutasyon testi.** Satır kapsamı (line coverage) yanıltıcıdır. Bir satırın çalıştırılmış olması, sonucunun **doğrulandığı** anlamına gelmez.
 
-PIT gibi araçlar kaynağa küçük ve kasıtlı hatalar enjekte eder; bunlara **mutant** denir. Örnekler: `>` yerine `>=`, `+` yerine `-`, `return true` yerine `false`. Bir test kırmızı yanarsa **mutant öldürülmüştür**; doğrulama gerçekten sonucu kontrol ediyordur. Tüm testler yeşil kalırsa **mutant hayatta kalmıştır**; o satır çalışmış ama hiçbir doğrulama onu sınamamıştır. Zayıf test böyle ifşa olur.
+PIT gibi araçlar kaynağa küçük ve kasıtlı hatalar enjekte eder; bunlara **mutant** denir. Örnekler: `>` yerine `>=`, `+` yerine `-`, `return true` yerine `false`. Bir test kırmızı yanarsa **mutant öldürülmüştür**; doğrulama gerçekten sonucu kontrol ediyordur. Tüm testler yeşil kalırsa **mutant hayatta kalmıştır**; o satır çalışmış ama hiçbir doğrulama onu sınamamıştır. Zayıf test böyle ortaya çıkar.
 
 Hedef, kapsam yüzdesi değil **mutasyon skoru** olmalıdır; yani öldürülen mutant oranı. Bedeli yavaşlıktır, çünkü PIT mutantları tek tek koşturur.
 
-**Yük testi ve yüzdelikler.** k6 ile sanal kullanıcı yükleyip ölçüm yaptığında **ortalamaya bakma**. İsteklerin %95'i 60 ms, %5'i 3 saniye sürse bile ortalama düşük çıkar. Ama o %5, gerçek insanların canını yakan kesimdir.
+**Yük testi ve yüzdelikler.** k6 ile sanal kullanıcılarla yük bindirip ölçüm yaptığında **ortalamaya bakma**. İsteklerin %95'i 60 ms, %5'i 3 saniye sürse bile ortalama düşük çıkar. Ama o %5, gerçek insanların canını yakan kesimdir.
 
 **p95 ve p99 yüzdelikleri** uzun kuyruğu görünür kılar. p99, "isteklerin %99'u şu süreden hızlı" demektir. Hizmet seviyesi hedefleri (SLO) bu yüzden neredeyse hep yüzdelik üzerinden tanımlanır; örneğin "p99 < 500 ms". Yüklü bir sistemde p99, ortalamanın kat kat üstündedir.
 
-Pratik kural: birimde **Mockito + AssertJ**, entegrasyonda **Testcontainers** (H2 değil), kalite kapısında **mutation**, sürüm öncesi **load** test.
+Pratik kural: birimde **Mockito + AssertJ**, entegrasyonda **Testcontainers** (H2 değil), kalite kapısında (quality gate) **mutasyon testi**, sürüm öncesi **yük testi**.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mutation testing: öldürülen ve hayatta kalan mutant">
@@ -77,7 +77,7 @@ Pratik kural: birimde **Mockito + AssertJ**, entegrasyonda **Testcontainers** (H
   <text x="475" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">tüm testler yeşil kaldı</text>
   <text x="475" y="132" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">satır çalıştı ama sonucu</text>
   <text x="475" y="148" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">hiçbir assertion doğrulamadı</text>
-  <text x="475" y="170" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">→ zayıf assertion ifşa</text>
+  <text x="475" y="170" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">→ zayıf assertion ortaya çıkar</text>
 </svg>
 ```
 
@@ -99,10 +99,10 @@ Pratik kural: birimde **Mockito + AssertJ**, entegrasyonda **Testcontainers** (H
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **H2 uyumluluk modu Testcontainers'ın yerini tutmaz.** Uyumluluk modu lehçeyi tam taşımaz; gerçek motor olmadan `JSONB`, upsert ve kilit davranışı doğrulanamaz. Testcontainers'ın kazancı hız (konteyner daha yavaştır) veya kurulum kolaylığı (Docker gerekir) değil, sadakattir.
+- **H2 uyumluluk modu Testcontainers'ın yerini tutmaz.** Uyumluluk modu lehçeyi tam taşımaz; gerçek motor olmadan `JSONB`, upsert ve kilit davranışı doğrulanamaz. Testcontainers'ın kazancı hız (konteyner daha yavaştır) veya kurulum kolaylığı (Docker gerekir) değil, canlı ortamla aynı davranıştır.
 - **AssertJ'nin üstünlüğü çalışabilirlik değildir.** `assertEquals` listelerle de çalışır; ayırt edici nokta ifade gücü ve hata mesajı kalitesidir.
 - **Aynı mantığı 6 girdiyle test etmek:** doğru araç `@ParameterizedTest` + `@CsvSource`. `for` döngüsü veya arka arkaya assertion ilk hatada durur ve girdileri ayrı raporlamaz.
-- **Kapsam %90 ama üretimde hata çıkıyorsa** eksik olan mutation testing'dir: hayatta kalan mutant zayıf assertion'ı gösterir. Mutation testing kapsamı yükseltmez, ölü kod bulmaz, boru hattını hızlandırmaz.
+- **Kapsam %90 ama canlı ortamda hata çıkıyorsa** eksik olan mutation testing'dir: hayatta kalan mutant zayıf assertion'ı gösterir. Mutation testing kapsamı yükseltmez, ölü kod bulmaz, boru hattını hızlandırmaz.
 - **Mock totolojisi:** stub'ı kurup aynı stub'ı sınayan test hiçbir şeyi doğrulamaz; test hedefi mock'lanmaz.
 - **Ortalama değil p95/p99:** ortalama uzun kuyruğu gizler; SLO yüzdelikle tanımlanır.
 
@@ -112,23 +112,23 @@ Modern test takımı dört ilkeye dayanır: **gerçek motora** karşı koş (Tes
 
 # testtool-1 | Orta
 ## Soru
-Ekip entegrasyon testlerini H2 in-memory veritabanıyla koşuyor; üretimde PostgreSQL kullanılıyor. `JSONB` sorgusu ve `INSERT ... ON CONFLICT` (upsert) içeren bir repository H2'de yeşil, üretimde patlıyor. Testcontainers'a geçmenin temel kazancı nedir?
+Ekip entegrasyon testlerini H2 bellek içi (in-memory) veritabanıyla koşuyor; canlı ortamda PostgreSQL kullanılıyor. `JSONB` sorgusu ve `INSERT ... ON CONFLICT` (upsert) içeren bir repository H2'de yeşil, canlı ortamda hata veriyor. Testcontainers'a geçmenin temel kazancı nedir?
 ## A
-Testler üretimdeki gerçek PostgreSQL motoruna karşı koşar, lehçe farkları test zamanında yakalanır
-🤖 Doğru: gerçek motor, H2 uyumluluk modunun gizlediği üretim davranışını test zamanında ortaya çıkarır.
+Testler canlı ortamdaki gerçek PostgreSQL motoruna karşı koşar, lehçe farkları test zamanında yakalanır
+🤖 Doğru: gerçek motor, H2 uyumluluk modunun gizlediği canlı ortam davranışını test zamanında ortaya çıkarır.
 ## B
 Kapsam yüzdesi (coverage) otomatik yükselir, aynı testler daha fazla kod yolunu kapsar
 🤖 Testcontainers kapsam yüzdesini değiştirmez; aynı testler, farklı (gerçek) veritabanı motoru.
 ## C
 Testler bellek içinde kaldığı için daha da hızlanır ve boru hattı süresi kısalır
-🤖 Konteyner başlatma H2'den yavaştır; kazanç hız değil, üretimle aynı davranış.
+🤖 Konteyner başlatma H2'den yavaştır; kazanç hız değil, canlı ortamla aynı davranış.
 ## D
 Docker gerekmediği için CI kurulumu ve yerel geliştirme ortamı basitleşir
 🤖 Tersine, Testcontainers çalışan bir Docker gerektirir; basitlik değil, doğruluk kazancı vardır.
 ## Doğru
 A
 ## Açıklama
-H2, PostgreSQL'i **taklit eden** farklı bir motordur; `JSONB`, `ON CONFLICT`, gerçek kilit/izolasyon davranışı ve fonksiyon lehçesi farklıdır. Bu yüzden H2'de yeşil yanan test üretimde patlayabilir. Testin verdiği güven **yanlış**tır. Testcontainers, üretimdeki **gerçek PostgreSQL imajını** Docker'da ayağa kaldırır; testler üretimle aynı motora karşı koşar ve lehçe kaynaklı hatalar test zamanında yakalanır. Karşılığında Docker bağımlılığı ve saniyeler mertebesinde başlangıç maliyeti gelir. Hız (C) veya kurulum basitliği (D) değil, **davranış sadakati** kazanılır. Kapsam yüzdesi (B) ise hiç değişmez; koşan testler aynıdır, altlarındaki motor farklıdır.
+H2, PostgreSQL'i **taklit eden** farklı bir motordur; `JSONB`, `ON CONFLICT`, gerçek kilit/izolasyon davranışı ve fonksiyon lehçesi farklıdır. Bu yüzden H2'de yeşil yanan test canlı ortamda hata verebilir. Testin verdiği güven **yanlış**tır. Testcontainers, canlı ortamdaki **gerçek PostgreSQL imajını** Docker'da ayağa kaldırır; testler canlı ortamla aynı motora karşı koşar ve lehçe kaynaklı hatalar test zamanında yakalanır. Karşılığında Docker bağımlılığı ve saniyeler mertebesinde başlangıç maliyeti gelir. Hız (C) veya kurulum basitliği (D) değil, **canlı ortamla aynı davranış** kazanılır. Kapsam yüzdesi (B) ise hiç değişmez; koşan testler aynıdır, altlarındaki motor farklıdır.
 
 # testtool-2 | Orta
 ## Soru
@@ -146,7 +146,7 @@ AssertJ derleme ve çalışma zamanında ölçülebilir biçimde daha hızlıdı
 Akıcı zincir içeriği ve sırayı doğrular, başarısızlıkta okunur fark mesajı üretir
 🤖 Doğru: `extracting/containsExactly` içeriği ve sırayı doğrular; hata mesajı beklenen/gerçek farkı net gösterir.
 ## C
-AssertJ null-güvenliği garanti eder, zincir içinde NPE oluşması imkânsızdır
+AssertJ null güvenliği garanti eder, zincir içinde NPE oluşması imkânsızdır
 🤖 AssertJ NPE'yi büsbütün ortadan kaldırmaz; okunabilirlik ve zengin assertion sağlar.
 ## D
 JUnit'in `assertEquals` metodu koleksiyonlarla ve listelerle hiç çalışmaz
@@ -154,7 +154,7 @@ JUnit'in `assertEquals` metodu koleksiyonlarla ve listelerle hiç çalışmaz
 ## Doğru
 B
 ## Açıklama
-Çıplak `assertEquals(3, size())` yalnız **eleman sayısını** doğrular; içerik ve sıra yanlışsa fark etmez ve başarısızlık mesajı `expected 3 but was 2` gibi fakirdir. AssertJ'nin akıcı (fluent) zinciri `extracting("ad").containsExactly(...)` hem alanları çıkarıp **içeriği ve sırayı** doğrular hem de başarısızlıkta hangi elemanın nerede farklılaştığını ayrıntılı gösterir; bu da hata ayıklamayı hızlandırır. `assertEquals` listelerle çalışır (D yanlış); avantaj çalışabilirlik değil **ifade gücü ve mesaj kalitesidir**.
+Çıplak `assertEquals(3, size())` yalnız **eleman sayısını** doğrular; içerik ve sıra yanlışsa fark etmez ve başarısızlık mesajı `expected 3 but was 2` gibi zayıftır. AssertJ'nin akıcı (fluent) zinciri `extracting("ad").containsExactly(...)` hem alanları çıkarıp **içeriği ve sırayı** doğrular hem de başarısızlıkta hangi elemanın nerede farklılaştığını ayrıntılı gösterir; bu da hata ayıklamayı hızlandırır. `assertEquals` listelerle çalışır (D yanlış); avantaj çalışabilirlik değil **ifade gücü ve mesaj kalitesidir**.
 
 # testtool-3 | Orta
 ## Soru
@@ -174,11 +174,11 @@ Bir `for` döngüsü içinde 6 değeri gezip her biri için assertion yapmak
 ## Doğru
 C
 ## Açıklama
-**Parametrik test** (`@ParameterizedTest`) aynı mantığı farklı girdilerle koşmanın idiomatik yoludur. `@CsvSource({"10000, 1500", "50000, 10000", ...})` her satırı **bağımsız bir test örneği** yapar: biri kalsa bile diğerleri koşar, her dilim adıyla raporlanır ve yeni durum eklemek tek satırdır. Kopyalanmış metotlar (A) bakım borcudur; tek metotta ardışık assertion (B) veya `for` döngüsü (D) ilk hatada durur ve dilimleri ayrı ayrı raporlamaz, böylece hangi girdinin bozulduğunu gizler.
+**Parametrik test** (`@ParameterizedTest`) aynı mantığı farklı girdilerle koşmanın yerleşik yoludur. `@CsvSource({"10000, 1500", "50000, 10000", ...})` her satırı **bağımsız bir test örneği** yapar: biri kalsa bile diğerleri koşar, her dilim adıyla raporlanır ve yeni durum eklemek tek satırdır. Kopyalanmış metotlar (A) bakım borcudur; tek metotta ardışık assertion (B) veya `for` döngüsü (D) ilk hatada durur ve dilimleri ayrı ayrı raporlamaz, böylece hangi girdinin bozulduğunu gizler.
 
 # testtool-4 | İleri
 ## Soru
-Projede satır kapsamı (line coverage) %90 ama üretimde mantık hataları çıkıyor. Mutation testing (ör. PIT) eklemenin bu duruma katkısı nedir?
+Projede satır kapsamı (line coverage) %90 ama canlı ortamda mantık hataları çıkıyor. Mutation testing (ör. PIT) eklemenin bu duruma katkısı nedir?
 ## A
 Kapsam yüzdesini otomatik olarak %90'dan %100'e çıkarır, boşlukları kendi doldurur
 🤖 Mutation testing kapsamı yükseltmez; testlerin ne kadar iyi hata yakaladığını ölçer.
@@ -194,7 +194,7 @@ Kaynağa kasıtlı mutant hatalar enjekte edip testlerin bunları öldürüp öl
 ## Doğru
 D
 ## Açıklama
-**Satır kapsamı yanıltıcıdır:** bir satır çalıştırılmış olabilir ama hiçbir assertion sonucunu gerçekten kontrol etmiyorsa, o satır aslında test **edilmemiştir**. **Mutation testing** kaynağa küçük değişiklikler (mutant) enjekte eder: `>` yerine `>=`, `+` yerine `-`, `return true` yerine `false` gibi. İyi bir test paketi bu mutantı fark edip kırmızı yanmalı ("mutant öldürüldü"). **Hayatta kalan mutant**, o kodu çalıştıran ama sonucunu doğrulamayan zayıf assertion'ı ifşa eder. Hedef kapsam yüzdesi değil **mutation score**'dur (öldürülen mutant oranı). Hız (B), ölü kod temizliği (C) veya kapsam artışı (A) mutation testing'in işi değildir.
+**Satır kapsamı yanıltıcıdır:** bir satır çalıştırılmış olabilir ama hiçbir assertion sonucunu gerçekten kontrol etmiyorsa, o satır aslında test **edilmemiştir**. **Mutation testing** kaynağa küçük değişiklikler (mutant) enjekte eder: `>` yerine `>=`, `+` yerine `-`, `return true` yerine `false` gibi. İyi bir test paketi bu mutantı fark edip kırmızı yanmalı ("mutant öldürüldü"). **Hayatta kalan mutant**, o kodu çalıştıran ama sonucunu doğrulamayan zayıf assertion'ı ortaya çıkarır. Hedef kapsam yüzdesi değil **mutation score**'dur (öldürülen mutant oranı). Hız (B), ölü kod temizliği (C) veya kapsam artışı (A) mutation testing'in işi değildir.
 
 # testtool-5 | İleri
 ## Soru
@@ -223,14 +223,14 @@ Sonuç `assertEquals` yerine `verify` ile etkileşim olarak doğrulanması gerek
 ## Doğru
 C
 ## Açıklama
-Bu klasik bir **mock totolojisi**: test, mock'a "100 gelince 90 dön" diye öğretiyor, sonra "100 verince 90 mı dönüyor?" diye kendi öğrettiğini sınıyor. Gerçek `FiyatServisi` gerçeklemesi (indirim mantığı) **hiç çalışmıyor**; test her zaman geçer ama hiçbir üretim davranışını doğrulamaz. Mock'lar, test edilen sınıfın **bağımlılıklarını** taklit etmek içindir. Test edilen birimin **kendisi** asla mock'lanmaz. Burada `FiyatServisi.indirimli` test hedefiyse gerçek örnekle test edilmeli. `@Mock` (A), `thenAnswer` (B) veya `verify` (D) bu temel kusuru düzeltmez.
+Bu, klasik bir **mock totolojisidir** (kendini doğrulayan döngü): test, mock'a "100 gelince 90 dön" diye öğretiyor, sonra "100 verince 90 mı dönüyor?" diye kendi öğrettiğini sınıyor. Gerçek `FiyatServisi` gerçeklemesi (indirim mantığı) **hiç çalışmıyor**; test her zaman geçer ama hiçbir üretim davranışını doğrulamaz. Mock'lar, test edilen sınıfın **bağımlılıklarını** taklit etmek içindir. Test edilen birimin **kendisi** asla mock'lanmaz. Burada `FiyatServisi.indirimli` test hedefiyse gerçek örnekle test edilmeli. `@Mock` (A), `thenAnswer` (B) veya `verify` (D) bu temel kusuru düzeltmez.
 
 # testtool-6 | İleri
 ## Soru
-Sürüm öncesi bir API'yi k6 ile yükleyip p95 gecikmenin (latency) ve hata oranının kabul eşiğinde kalıp kalmadığını ölçmek istiyorsun. Bu load testte "ortalama gecikme 80 ms" yerine **p95/p99 yüzdeliklerine** bakmanın nedeni nedir?
+Sürüm öncesi bir API'yi k6 ile yükleyip p95 gecikmenin (latency) ve hata oranının kabul eşiğinde kalıp kalmadığını ölçmek istiyorsun. Bu yük testinde "ortalama gecikme 80 ms" yerine **p95/p99 yüzdeliklerine** bakmanın nedeni nedir?
 ## A
 Ortalama gecikme k6 tarafından hiç raporlanmaz, yalnız yüzdelikler üretilir
-🤖 k6 ortalamayı da raporlar; sorun destek değil, ortalamanın kuyruğu gizlemesi.
+🤖 k6 ortalamayı da raporlar; sorun raporlanıp raporlanmaması değil, ortalamanın kuyruğu gizlemesi.
 ## B
 Ortalama, kullanıcıların bir kısmının yaşadığı uzun kuyruk (tail) gecikmelerini gizler
 🤖 Doğru: birkaç saniyelik kuyruk, düşük ortalamanın altında saklanır; SLO'lar bu yüzden yüzdelik üzerinden tanımlanır.
@@ -243,4 +243,4 @@ p99 pratikte her zaman ortalamaya eşittir, ikisi arasında anlamlı fark yoktur
 ## Doğru
 B
 ## Açıklama
-**Ortalama gecikme kuyruğu gizler:** isteklerin %95'i 60 ms, %5'i 3 saniye sürse bile ortalama düşük çıkabilir, ama o %5, gerçek kullanıcıların canını yakan kesimdir. **p95/p99 yüzdelikleri** en yavaş isteklerin deneyimini gösterir; bu yüzden SLO'lar (hizmet seviyesi hedefleri) neredeyse her zaman yüzdelik üzerinden tanımlanır ("p99 < 500 ms"). Yüklü bir sistemde p99 ortalamanın kat kat üstündedir (D yanlış). Load testte hata oranıyla birlikte **yüzdelik gecikmeyi** izlemek, üretimde yaşanacak en kötü deneyimi sürümden önce görmeyi sağlar. Metrik seçimi CPU/hız (C) ile ilgili değildir.
+**Ortalama gecikme kuyruğu gizler:** isteklerin %95'i 60 ms, %5'i 3 saniye sürse bile ortalama düşük çıkabilir, ama o %5, gerçek kullanıcıların canını yakan kesimdir. **p95/p99 yüzdelikleri** en yavaş isteklerin deneyimini gösterir; bu yüzden SLO'lar (hizmet seviyesi hedefleri) neredeyse her zaman yüzdelik üzerinden tanımlanır ("p99 < 500 ms"). Yüklü bir sistemde p99 ortalamanın kat kat üstündedir (D yanlış). Yük testinde hata oranıyla birlikte **yüzdelik gecikmeyi** izlemek, canlı ortamda yaşanacak en kötü deneyimi sürümden önce görmeyi sağlar. Metrik seçimi CPU/hız (C) ile ilgili değildir.

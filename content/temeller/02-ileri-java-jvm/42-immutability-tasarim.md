@@ -28,7 +28,7 @@ Değişmez sınıfın klasik reçetesi beş maddedir:
 2. Tüm alanları `private final` yap. `public` alan hem kapsüllemeyi kırar hem de tip mutable ise içeriğini dış müdahaleye açar.
 3. **Setter koyma**; durumu değiştiren hiçbir metot olmasın.
 4. Kurucuda (constructor), dışarıdan gelen **değiştirilebilir** referansları (dizi, `List`, `Date`) **defensive copy** ile kopyala.
-5. Getter'larda da değiştirilebilir alanların **kopyasını** ya da salt-okunur görünümünü döndür (iç referansı sızdırma).
+5. Getter'larda da değiştirilebilir alanların **kopyasını** ya da salt okunur görünümünü döndür (iç referansı sızdırma).
 
 Not: sınıfı `abstract` yapmak değişmezliği sağlamaz; tam tersine değişmez sınıflar tipik olarak `final`'dır.
 
@@ -44,7 +44,7 @@ Not: sınıfı `abstract` yapmak değişmezliği sağlamaz; tam tersine değişm
   <rect x="60" y="152" width="520" height="30" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="320" y="172" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">4 · kurucuda mutable girdi → defensive copy (giriş)</text>
   <rect x="60" y="188" width="520" height="30" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="320" y="208" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">5 · getter'da kopya / salt-okunur görünüm (çıkış)</text>
+  <text x="320" y="208" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">5 · getter'da kopya / salt okunur görünüm (çıkış)</text>
 </svg>
 ```
 
@@ -114,7 +114,7 @@ Alan sayısı arttığında ve bazıları isteğe bağlı (optional) olduğunda 
 
 **"Bir sınıfı değişmez yapmak için ne gerekir?"** `private final` alanlar + setter yokluğu + `final` sınıf; üstüne mutable alanlar için defensive copy.
 
-**"`final` yeter mi?"** Hayır. `final` referansı kilitler, içeriği değil. Ayırt edici nokta sığ ve derin değişmezlik arasındaki farktır.
+**"`final` yeter mi?"** Hayır. `final` referansı kilitler, içeriği değil. Burada önemli olan, sığ ve derin değişmezlik arasındaki farktır.
 
 **"Defensive copy'yi nerede yaparsın?"** İki uçta: kurucuda (giriş) ve getter'da (çıkış). `synchronized` ya da `static` bu sorunu çözmez.
 
@@ -122,7 +122,7 @@ Alan sayısı arttığında ve bazıları isteğe bağlı (optional) olduğunda 
 
 **"Eşzamanlılıkta ne kazandırır?"** Doğal thread-safety: yarış koşulu, görünürlük sorunu ve kilit gereği ortadan kalkar. Ek olarak JMM'nin `final` alan güvencesi: kurucu düzgün bittiyse diğer thread'ler doğru değerleri `volatile` olmadan görür.
 
-**"Çok alanlı, opsiyonelli değişmez nesneyi nasıl kurarsın?"** Builder deseni; telescoping constructor değil.
+**"Çok alanlı, isteğe bağlı alanları olan değişmez nesneyi nasıl kurarsın?"** Builder deseni; telescoping constructor değil.
 
 ### Tek cümlede
 
@@ -173,7 +173,7 @@ C
 Değişmez bir sınıfın, içinde tuttuğu mutable bir `List` alanını bir getter ile döndürürken değişmezliği KORUMAK için ne yapması gerekir?
 ## A
 İç listenin bir kopyasını (ya da değiştirilemez görünümünü) döndürmek
-🤖 Doğru: getter iç mutable referansı verirse çağıran onu değiştirebilir; kopya/salt-okunur görünüm dönmelidir.
+🤖 Doğru: getter iç mutable referansı verirse çağıran onu değiştirebilir; kopya/salt okunur görünüm dönmelidir.
 ## B
 İç listeyi doğrudan döndürmek; `final` alan olduğu için güvenlidir
 🤖 `final` referansı korur ama liste içeriği çağıran tarafından değiştirilebilir; sızıntı olur.
@@ -241,9 +241,9 @@ Nesneyi argümansız kurucuyla boş kurup alanları setter'larla tek tek doldurm
 Tüm alanları `public` yapıp nesne oluşturulduktan sonra dışarıdan doğrudan atamak
 🤖 Public alanlar hem kapsüllemeyi hem değişmezliği bozar; kabul edilebilir bir çözüm değildir.
 ## D
-Builder deseni: değerler bir kurucu (builder) nesnesinde toplanıp `build()` ile tek seferde değişmez nesne üretilir
+Builder deseni: değerler bir builder nesnesinde toplanıp `build()` ile tek seferde değişmez nesne üretilir
 🤖 Doğru: builder, çok/opsiyonel alanlı değişmez nesneleri okunur ve güvenli biçimde kurar.
 ## Doğru
 D
 ## Açıklama
-Alan sayısı arttıkça ve bazıları opsiyonel olunca, tek bir dev kurucu (ya da her kombinasyon için ayrı **telescoping constructor**) hem okunmaz hem hataya açık olur (A yanlış): `new X(a, null, null, b, 0, false)` gibi çağrılar hangi argümanın ne olduğunu gizler. **Builder deseni** bunu çözer (D doğru): akıcı (fluent) metotlarla (`.ad("...").yas(30)`) değerler bir builder nesnesinde toplanır, sonra `build()` çağrısı **tek seferde** değişmez nesneyi üretir. Böylece hedef nesne hiçbir zaman yarı-kurulmuş, tutarsız bir durumda görünmez. Builder, opsiyonel alanları atlamayı ve doğrulamayı `build()` içinde tek noktada yapmayı da kolaylaştırır. Setter'larla doldurmak (B) değişmezliği bozar; alanları `public` yapmak (C) hem kapsüllemeyi hem değişmezliği yıkar. Değişmezlik + builder, hem güvenli hem okunur nesne kurulumunun standart birleşimidir.
+Alan sayısı arttıkça ve bazıları opsiyonel olunca, tek bir dev kurucu (ya da her kombinasyon için ayrı **telescoping constructor**) hem okunmaz hem hataya açık olur (A yanlış): `new X(a, null, null, b, 0, false)` gibi çağrılar hangi argümanın ne olduğunu gizler. **Builder deseni** bunu çözer (D doğru): akıcı (fluent) metotlarla (`.ad("...").yas(30)`) değerler bir builder nesnesinde toplanır, sonra `build()` çağrısı **tek seferde** değişmez nesneyi üretir. Böylece hedef nesne hiçbir zaman yarı kurulmuş, tutarsız bir durumda görünmez. Builder, opsiyonel alanları atlamayı ve doğrulamayı `build()` içinde tek noktada yapmayı da kolaylaştırır. Setter'larla doldurmak (B) değişmezliği bozar; alanları `public` yapmak (C) hem kapsüllemeyi hem değişmezliği yıkar. Değişmezlik + builder, hem güvenli hem okunur nesne kurulumunun standart birleşimidir.

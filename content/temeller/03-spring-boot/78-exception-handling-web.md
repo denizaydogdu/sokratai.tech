@@ -22,7 +22,7 @@ Bir lokantada mutfakta tencere devrilirse garson masaya gelip "üç numaralı oc
 - **Anotasyon (annotation):** `@` ile başlayan etiket; sınıfa veya metoda "seni şöyle işle" der. Spring bunları okuyup davranışı kurar.
 - **`@ExceptionHandler`:** Bir metoda konur; "şu istisna tipi fırlarsa yanıtı ben üretirim" anlamına gelir. Bir controller'ın **içine** yazılırsa yalnız o controller'ı kapsar → **yerel** (local).
 - **`@ControllerAdvice` / `@RestControllerAdvice`:** Ayrı bir sınıfa konur; içindeki `@ExceptionHandler` metotları **tüm** controller'lar için geçerlidir → **global**. `@RestControllerAdvice` = `@ControllerAdvice` + `@ResponseBody`, yani dönüş değeri doğrudan yanıt gövdesine (JSON) yazılır.
-- **`ProblemDetail`:** Hata gövdesi için **standart JSON kalıbı** (RFC 7807; güncel hâli **RFC 9457**): `type` (hatayı tanımlayan URI), `title` (kısa başlık), `status` (HTTP kodu), `detail` (insana açıklama), `instance` (bu olaya özgü URI) ve isteğe bağlı **özel genişletmeler** (örn. bir `errors` listesi). Medya tipi `application/problem+json`. Spring 6 / Boot 3'ten beri çekirdekte yerleşiktir (`org.springframework.http.ProblemDetail`).
+- **`ProblemDetail`:** Hata gövdesi için **standart JSON kalıbı** (RFC 7807; güncel hâli **RFC 9457**): `type` (hatayı tanımlayan URI), `title` (kısa başlık), `status` (HTTP kodu), `detail` (insana yönelik açıklama), `instance` (bu olaya özgü URI) ve isteğe bağlı **özel genişletmeler** (örn. bir `errors` listesi). Medya tipi `application/problem+json`. Spring 6 / Boot 3'ten beri çekirdekte yerleşiktir (`org.springframework.http.ProblemDetail`).
 - **`ResponseEntityExceptionHandler`:** Spring MVC'nin kendi istisnalarını (`MethodArgumentNotValidException`, `HttpMessageNotReadableException` gibi) hazır ele alan temel sınıf.
 
 ```svg
@@ -123,7 +123,7 @@ Yanlış eşlemelerin bedeli ağırdır. Bilinen bir "yok" durumunu `500` yapmak
       <path d="M0,0 L7,3 L0,6 Z" fill="#25804C"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Ayrıntı içeride, istemciye jenerik</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Ayrıntı içeride, istemciye genel yanıt</text>
   <rect x="24" y="44" width="270" height="140" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="159" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Sunucu logu (içeride)</text>
   <text x="159" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">stack trace + sınıf/paket yolu</text>
@@ -187,14 +187,14 @@ Hataları veritabanına loglamak için kullanılan hazır bir tablo şeması ve 
 🤖 Retry farklı bir konudur; ProblemDetail yanıt gövdesinin standart yapısını tanımlar.
 ## C
 Hata yanıtları için standart JSON gövdesi: `type`, `title`, `status`, `detail`
-🤖 Doğru: ProblemDetail bu standart alanlarla makine-okunur, tutarlı hata gövdesi verir.
+🤖 Doğru: ProblemDetail bu standart alanlarla makine okunabilir, tutarlı hata gövdesi verir.
 ## D
 XML tabanlı SOAP hata zarfı (fault envelope) biçimi; REST API'lerde de aynen kullanılır
 🤖 ProblemDetail JSON (`application/problem+json`) tabanlıdır; SOAP zarfı değildir.
 ## Doğru
 C
 ## Açıklama
-**ProblemDetail** (RFC 7807, güncel hâli **RFC 9457**), HTTP API hataları için **standart, makine-okunur bir gövde formatıdır**: `type` (hatayı tanımlayan URI), `title` (kısa özet), `status` (HTTP kodu), `detail` (insana yönelik açıklama), `instance` (bu olaya özgü URI) alanları ve isteğe bağlı **özel genişletmeler** (örn. `errors` listesi). Medya tipi **`application/problem+json`**'dır. Standart olması, farklı istemcilerin (mobil, entegrasyon) hataları **tutarlı** şekilde ayrıştırmasını sağlar ve her ekibin kendi rastgele hata JSON'unu icat etmesini önler. Spring bunu yerleşik olarak destekler.
+**ProblemDetail** (RFC 7807, güncel hâli **RFC 9457**), HTTP API hataları için **standart, makine okunabilir bir gövde formatıdır**: `type` (hatayı tanımlayan URI), `title` (kısa özet), `status` (HTTP kodu), `detail` (insana yönelik açıklama), `instance` (bu olaya özgü URI) alanları ve isteğe bağlı **özel genişletmeler** (örn. `errors` listesi). Medya tipi **`application/problem+json`**'dır. Standart olması, farklı istemcilerin (mobil, entegrasyon) hataları **tutarlı** şekilde ayrıştırmasını sağlar ve her ekibin kendi rastgele hata JSON'unu icat etmesini önler. Spring bunu yerleşik olarak destekler.
 
 # exweb-3 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Yalnız Spring Boot 4 ile geldi, öncesinde yoktu
 Spring Framework 6 / Spring Boot 3'ten beri
 🤖 Doğru: yerleşik ProblemDetail ve RFC 7807 desteği Spring Framework 6 / Boot 3 ile geldi.
 ## C
-Hiç yerleşik değildir; her zaman üçüncü-parti kütüphane gerekir
+Hiç yerleşik değildir; her zaman üçüncü parti kütüphane gerekir
 🤖 Aksine, Spring 6+ yerleşik `ProblemDetail` tipi ve `ResponseEntityExceptionHandler` entegrasyonu sunar.
 ## D
 Spring 4.3'ten beri vardır; XML tabanlı hata yapılandırmasının yerini almıştır
@@ -214,14 +214,14 @@ Spring 4.3'ten beri vardır; XML tabanlı hata yapılandırmasının yerini alm�
 ## Doğru
 B
 ## Açıklama
-Yerleşik **`ProblemDetail`** (`org.springframework.http.ProblemDetail`) ve RFC 7807 desteği **Spring Framework 6 / Spring Boot 3** ile geldi (2022). Bu, öncesinde Zalando Problem gibi üçüncü-parti kütüphanelerle yapılan işi çekirdeğe taşıdı: `ResponseEntityExceptionHandler` yerleşik Spring MVC istisnalarını otomatik olarak `ProblemDetail`'e çevirebilir ve `@ExceptionHandler` metotları doğrudan `ProblemDetail` döndürebilir. Boot 4'te de (RFC 9457'nin güncellemeleriyle) desteklenir ama **Boot 4'e özgü değildir** (A yanlış). Pratikteki önemi: standart hata formatına geçmek için artık ek bağımlılık gerekmez, çekirdek yeterlidir.
+Yerleşik **`ProblemDetail`** (`org.springframework.http.ProblemDetail`) ve RFC 7807 desteği **Spring Framework 6 / Spring Boot 3** ile geldi (2022). Bu, öncesinde Zalando Problem gibi üçüncü parti kütüphanelerle yapılan işi çekirdeğe taşıdı: `ResponseEntityExceptionHandler` yerleşik Spring MVC istisnalarını otomatik olarak `ProblemDetail`'e çevirebilir ve `@ExceptionHandler` metotları doğrudan `ProblemDetail` döndürebilir. Boot 4'te de (RFC 9457'nin güncellemeleriyle) desteklenir ama **Boot 4'e özgü değildir** (A yanlış). Pratikteki önemi: standart hata formatına geçmek için artık ek bağımlılık gerekmez, çekirdek yeterlidir.
 
 # exweb-4 | Orta
 ## Soru
 Aynı istisna tipi için hem controller içinde yerel bir `@ExceptionHandler` hem de global `@ControllerAdvice`'ta bir handler varsa, hangisi çalışır?
 ## A
 Global `@ControllerAdvice` her zaman kazanır; yerel handler yok sayılır
-🤖 Tersine: daha yakın (controller-yereli) handler önceliklidir, global değil.
+🤖 Tersine: daha yakın (controller'a yerel) handler önceliklidir, global değil.
 ## B
 Önce yerel handler, ardından global advice olmak üzere ikisi de sırayla çalışır
 🤖 Bir istisna tek handler ile ele alınır; ikisi zincirlenmez.
@@ -234,7 +234,7 @@ Controller içindeki yerel `@ExceptionHandler` kazanır
 ## Doğru
 D
 ## Açıklama
-Spring, bir istisna için handler ararken **en yakın/en spesifik** olanı seçer: aynı tip için **controller içindeki yerel `@ExceptionHandler`**, global `@ControllerAdvice`'takine göre önceliklidir. Yalnız yerel handler yoksa global advice devreye girer. Bu, "özel durumları yerelde ele al, geri kalan her şeyi global merkeze bırak" desenini mümkün kılar. Ayrıca handler seçimi istisna tipi hiyerarşisine de bakar: `IllegalArgumentException` için özel handler yoksa `RuntimeException`/`Exception` yakalayan daha genel handler devreye girer (en spesifik eşleşme önce). Bu öncelik kuralını bilmek, "neden benim advice'ım çalışmıyor?" hatasını çözer.
+Spring, bir istisna için handler ararken **en yakın/en spesifik** olanı seçer: aynı tip için **controller içindeki yerel `@ExceptionHandler`**, global `@ControllerAdvice`'takine göre önceliklidir. Yalnız yerel handler yoksa global advice devreye girer. Bu, "özel durumları yerelde ele al, geri kalan her şeyi global merkeze bırak" desenini mümkün kılar. Ayrıca handler seçimi istisna tipi hiyerarşisine de bakar: `IllegalArgumentException` için özel handler yoksa `RuntimeException`/`Exception` yakalayan daha genel handler devreye girer (en spesifik eşleşme önce). Bu öncelik kuralını bilmek, "neden benim advice'ım çalışmıyor?" sorusunu çözer.
 
 # exweb-5 | Orta
 ## Soru
@@ -254,7 +254,7 @@ Her durumda `500 Internal Server Error`; kaynak yoksa bu bir sunucu hatasıdır
 ## Doğru
 A
 ## Açıklama
-Kaynağın **yokluğu** için doğru kod **`404 Not Found`**'dur. İstisnayı bu koda eşlemenin yolları: istisna sınıfına **`@ResponseStatus(HttpStatus.NOT_FOUND)`** koymak, `throw new ResponseStatusException(HttpStatus.NOT_FOUND, ...)` fırlatmak, ya da bir `@ExceptionHandler`'da **`ProblemDetail`** (`status=404`) döndürmek. **500** (C) beklenmeyen/yakalanmamış sunucu hataları içindir; bilinen "yok" durumu 500 olmamalı (aksi hâlde gerçek arızalar gürültüde kaybolur). **400** (D) isteğin **biçimsel** geçersizliğidir (bozuk JSON, eksik alan); kaynağın yokluğu değildir. Doğru durum kodu eşlemesi, istemcinin hatayı doğru yorumlaması (yeniden dene? kullanıcıya "bulunamadı" göster?) için kritiktir.
+Kaynağın **yokluğu** için doğru kod **`404 Not Found`**'dur. İstisnayı bu koda eşlemenin yolları: istisna sınıfına **`@ResponseStatus(HttpStatus.NOT_FOUND)`** koymak, `throw new ResponseStatusException(HttpStatus.NOT_FOUND, ...)` fırlatmak, ya da bir `@ExceptionHandler`'da **`ProblemDetail`** (`status=404`) döndürmek. **500** (C) beklenmeyen/yakalanmamış sunucu hataları içindir; bilinen "yok" durumu 500 olmamalı (aksi hâlde gerçek arızalar gürültüde kaybolur). **400** (D) isteğin **biçimsel** geçersizliğidir (bozuk JSON, eksik alan); kaynağın yokluğu değildir. Doğru durum kodu eşlemesi, istemcinin hatayı doğru yorumlaması (yeniden dene? kullanıcıya "bulunamadı" göster?) için önemlidir.
 
 # exweb-6 | İleri
 ## Soru

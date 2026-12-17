@@ -10,7 +10,7 @@ etiketler: 6
 
 ### Bu ne işe yarar?
 
-Bir hediye paketi düşün: içindeki kitap değişmez, ama üstüne kâğıt sararsın, kâğıdın üstüne kurdele takarsın, kurdelenin üstüne kart iliştirirsin. Dışarıdan bakan hâlâ "bir hediye" görür. Yapısal (structural) kalıpların ortak fikri budur: **nesneyi başka bir nesneyle sarmalamak (wrapping)**. Sarmalayan, sarılanın yerine geçer; çağıran kod farkı fark etmez. Bu sayede eski bir sınıfı hiç değiştirmeden yeni bir sisteme takabilirsin. Karmaşık bir yapıyı tek düğmeye indirebilir ya da bir çağrının etrafına güvenlik ve **önbellek (cache)** ekleyebilirsin.
+Bir hediye paketi düşün: içindeki kitap değişmez, ama üstüne kâğıt sararsın, kâğıdın üstüne kurdele takarsın, kurdelenin üstüne kart iliştirirsin. Dışarıdan bakan hâlâ "bir hediye" görür. Yapısal (structural) kalıpların ortak fikri budur: **nesneyi başka bir nesneyle sarmalamak (wrapping)**. Sarmalayan, sarılanın yerine geçer; çağıran kod aradaki sarmalayıcıyı fark etmez. Bu sayede eski bir sınıfı hiç değiştirmeden yeni bir sisteme takabilirsin. Karmaşık bir yapıyı tek düğmeye indirebilir ya da bir çağrının etrafına güvenlik ve **önbellek (cache)** ekleyebilirsin.
 
 ### Temel kavramlar
 
@@ -84,7 +84,7 @@ class EskiApiAdaptoru implements OdemeGecidi {
 </svg>
 ```
 
-**Facade.** İstemci `siparisiTamamla()` der; arkada stok, ödeme ve kargo servisleri doğru sırayla çağrılır. İstemci bu sırayı ve sınıfları bilmez, dolayısıyla onlara **kuplaj kurmaz**. Facade alt sistemi yasaklamaz; sadece kolay yolu sunar.
+**Facade.** İstemci `siparisiTamamla()` der; arkada stok, ödeme ve kargo servisleri doğru sırayla çağrılır. İstemci bu sırayı ve sınıfları bilmez, dolayısıyla onlara **bağlaşım kurmaz**. Facade alt sistemi yasaklamaz; sadece kolay yolu sunar.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Facade: karmaşık alt sistemin önünde tek basit arayüz">
@@ -110,7 +110,7 @@ class EskiApiAdaptoru implements OdemeGecidi {
   <line x1="380" y1="100" x2="448" y2="60" stroke="#B26B00" stroke-width="1.4" marker-end="url(#dpstruct-fac-ok)"/>
   <line x1="380" y1="106" x2="448" y2="106" stroke="#B26B00" stroke-width="1.4" marker-end="url(#dpstruct-fac-ok)"/>
   <line x1="380" y1="112" x2="448" y2="152" stroke="#B26B00" stroke-width="1.4" marker-end="url(#dpstruct-fac-ok)"/>
-  <text x="320" y="190" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">istemci iç karmaşıklığa kuplaj kurmaz</text>
+  <text x="320" y="190" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">istemci iç karmaşıklığa bağlaşım kurmaz</text>
 </svg>
 ```
 
@@ -166,7 +166,7 @@ class EskiApiAdaptoru implements OdemeGecidi {
 }
 ```
 
-Böylece `EskiOdemeApi`'yi (belki üçüncü parti, kaynağı elinde olmayan) **hiç değiştirmeden** sistemine entegre edersin. Diğer üç şık da sarmalama yapar ama farklı niyetlerle: Facade (A) çok sınıflı bir alt sistemi tek çağrıya indirir, arayüz **çevirmez**; Proxy (B) erişimi denetler ve sarmaladığı nesnenin arayüzünü **aynen korur**; Decorator (C) yine aynı arayüzü koruyup davranış **ekler**. Adapter'ın ayırt edici imzası tektir: **girişteki arayüz ile çıkıştaki arayüz farklıdır.**
+Böylece `EskiOdemeApi`'yi (belki üçüncü parti, kaynağı elinde olmayan) **hiç değiştirmeden** sistemine entegre edersin. Diğer üç şık da sarmalama yapar ama farklı niyetlerle: Facade (A) çok sınıflı bir alt sistemi tek çağrıya indirir, arayüz **çevirmez**; Proxy (B) erişimi denetler ve sarmaladığı nesnenin arayüzünü **aynen korur**; Decorator (C) yine aynı arayüzü koruyup davranış **ekler**. Adapter'ı diğerlerinden ayıran tek özellik şudur: **girişteki arayüz ile çıkıştaki arayüz farklıdır.**
 
 # dpstruct-2 | Temel
 ## Soru
@@ -220,10 +220,10 @@ Katmanlar **istenildiği kadar ve istenilen sırayla** üst üste konabilir; kom
 Spring'de bir bean üzerindeki `@Transactional` metodu çağrıldığında transaction'ın başlaması/bitmesi hangi mekanizmayla sağlanır?
 ## A
 Spring bean'i saran bir proxy üretir; transaction'ı proxy yönetir
-🤖 Doğru: kesişen ilgi, proxy tabanlı AOP ile metot çağrısının etrafına dokunur.
+🤖 Doğru: kesişen ilgi, proxy tabanlı AOP ile metot çağrısının etrafına eklenir.
 ## B
 Java derleyicisi anotasyonu görüp transaction kodunu doğrudan bytecode'a gömer
-🤖 Derleyici bunu yapmaz; derleme-zamanı bytecode dokuma AspectJ'ye özgü ayrı bir yaklaşımdır.
+🤖 Derleyici bunu yapmaz; derleme zamanı bytecode dokuma AspectJ'ye özgü ayrı bir yaklaşımdır.
 ## C
 JVM, anotasyonlu metotları çalışma zamanında otomatik olarak transaction'a alır
 🤖 JVM anotasyona bakıp transaction yönetmez; bu tamamen Spring altyapısının işidir.
@@ -233,7 +233,7 @@ JDBC sürücüsü anotasyonu okuyup transaction sınırını kendisi belirler
 ## Doğru
 A
 ## Açıklama
-Spring, `@Transactional`, `@Cacheable`, `@Async` gibi **kesişen ilgileri (cross-cutting concerns)** **proxy tabanlı AOP** ile ekler. Konteyner, hedef bean'in etrafına aynı arayüzü/tipi taşıyan bir **vekil (proxy)** koyar: arayüzü olan bean için **JDK dynamic proxy**, olmayan için **CGLIB** alt sınıf proxy'si üretilir. Çağrı önce proxy'ye ulaşır; proxy metot etrafında transaction'ı **açar**, gerçek metodu çağırır, sonuca göre **commit/rollback** yapar. Bu mekanizma bir derleyici hilesi değildir (B: bytecode'a derleme zamanında kod dokumak AspectJ'nin compile-time weaving yaklaşımıdır ve ayrı bir araç zinciri ister), JVM'in anotasyonlara bakıp kendiliğinden transaction açması da söz konusu değildir (C); JDBC sürücüsü ise Spring anotasyonlarından tamamen habersizdir (D); sürücü yalnız kendisine söylenen `commit`/`rollback` çağrılarını uygular. Yani transaction sınırını **Spring'in ürettiği vekil** çizer.
+Spring, `@Transactional`, `@Cacheable`, `@Async` gibi **kesişen ilgileri (cross-cutting concerns)** **proxy tabanlı AOP** ile ekler. Konteyner, hedef bean'in etrafına aynı arayüzü/tipi taşıyan bir **vekil (proxy)** koyar: arayüzü olan bean için **JDK dynamic proxy**, olmayan için **CGLIB** alt sınıf proxy'si üretilir. Çağrı önce proxy'ye ulaşır; proxy metot etrafında transaction'ı **açar**, gerçek metodu çağırır, sonuca göre **commit/rollback** yapar. Bu mekanizma bir derleyici hilesi değildir (B: bytecode'a derleme zamanında kod dokumak AspectJ'nin compile-time weaving yaklaşımıdır ve ayrı bir araç zinciri ister). JVM'in anotasyonlara bakıp kendiliğinden transaction açması da söz konusu değildir (C). JDBC sürücüsü ise Spring anotasyonlarından tamamen habersizdir (D); sürücü yalnız kendisine söylenen `commit`/`rollback` çağrılarını uygular. Yani transaction sınırını **Spring'in ürettiği vekil** çizer.
 
 # dpstruct-5 | İleri
 ## Soru
@@ -273,4 +273,4 @@ Anotasyon metotta değil sınıf düzeyinde tanımlanmadığı için etkisizdir;
 ## Doğru
 D
 ## Açıklama
-Spring'in proxy tabanlı AOP'si yalnız **proxy üzerinden geçen** çağrıları yakalayabilir. `this.kaydet()` çağrısı **doğrudan hedef nesnenin** metodunu çalıştırır, vekili tamamen **atlar**. Bu yüzden `@Transactional` (ya da `@Cacheable`, `@Async`) tavsiyesi hiç devreye girmez. Buna **self-invocation (kendi kendine çağrı) tuzağı** denir ve proxy mekanizmasının doğrudan bir sonucudur; anotasyonu sınıf düzeyine taşımak (C) da bunu değiştirmez, çünkü sorun anotasyonun yeri değil **çağrının yoludur**. Çözümler: (1) `@Transactional` metodu **başka bir bean'e** taşımak ve onu enjekte edip çağırmak (çağrı böylece o bean'in proxy'sinden geçer); (2) sınıfın **kendi proxy'sini** enjekte edip (`self` referansı veya `AopContext.currentProxy()`) onun üzerinden çağırmak; (3) programatik olarak `TransactionTemplate` kullanıp sınırı elle çizmek. Dönüş tipi (A) ya da bağlantı sayısı (B) ile ilgisi yoktur; kök neden **çağrının vekili baypas etmesidir.**
+Spring'in proxy tabanlı AOP'si yalnız **proxy üzerinden geçen** çağrıları yakalayabilir. `this.kaydet()` çağrısı **doğrudan hedef nesnenin** metodunu çalıştırır, vekili tamamen **atlar**. Bu yüzden `@Transactional` (ya da `@Cacheable`, `@Async`) davranışı hiç devreye girmez. Buna **self-invocation (kendi kendine çağrı) tuzağı** denir ve proxy mekanizmasının doğrudan bir sonucudur; anotasyonu sınıf düzeyine taşımak (C) da bunu değiştirmez, çünkü sorun anotasyonun yeri değil **çağrının yoludur**. Çözümler: (1) `@Transactional` metodu **başka bir bean'e** taşımak ve onu enjekte edip çağırmak (çağrı böylece o bean'in proxy'sinden geçer); (2) sınıfın **kendi proxy'sini** enjekte edip (`self` referansı veya `AopContext.currentProxy()`) onun üzerinden çağırmak; (3) programatik olarak `TransactionTemplate` kullanıp sınırı elle çizmek. Dönüş tipi (A) ya da bağlantı sayısı (B) ile ilgisi yoktur; kök neden **çağrının vekili baypas etmesidir.**

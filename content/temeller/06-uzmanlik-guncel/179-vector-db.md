@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koordinatı varsa cevabı bulabilirsin, ama tek tek bütün şehri gezerek değil, mahallelere bölünmüş bir harita ile. **Vektör veritabanı** aynı işi anlamlar için yapar: her metni bir "koordinat"a çevirip saklar ve "bu soruya anlamca en yakın parçalar hangileri?" sorusunu milisaniyeler içinde cevaplar. Klasik veritabanı "ad = 'Deniz'" gibi **kesin eşleşme** arar; vektör veritabanı ise **yakınlık** arar. RAG sistemlerinin bilgi deposu tam olarak budur.
+Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koordinatı varsa cevabı bulabilirsin; ama bütün şehri tek tek gezerek değil, mahallelere bölünmüş bir haritayla. **Vektör veritabanı** aynı işi anlamlar için yapar: her metni bir "koordinat"a çevirip saklar ve "bu soruya anlamca en yakın parçalar hangileri?" sorusunu milisaniyeler içinde cevaplar. Klasik veritabanı "ad = 'Deniz'" gibi **kesin eşleşme** arar; vektör veritabanı ise **yakınlık** arar. RAG sistemlerinin bilgi deposu tam olarak budur.
 
 ### Temel kavramlar
 
@@ -54,7 +54,7 @@ Bir şehirde "bana en yakın üç kafe" sorusunu düşün. Elinde herkesin koord
 
 ### Sık karıştırılanlar ve tuzaklar
 
-En sık karıştırılan nokta, neden kesin arama yapılmadığıdır. Yüksek boyutlu uzayda kesin kNN, her sorguda tüm vektörleri taramayı gerektirir (lineer tarama, O(n)). Milyonlarca vektörde bu gecikme kabul edilemez olur. ANN, hız ile bulma oranı arasında bilinçli bir **takastır**: biraz doğruluk verir, çok hız alır. Sorgu anında `efSearch` (HNSW) veya `nprobe` (IVF) ile bu denge ayarlanır.
+En sık karıştırılan nokta, neden kesin arama yapılmadığıdır. Yüksek boyutlu uzayda kesin kNN, her sorguda tüm vektörleri taramayı gerektirir (lineer tarama, O(n)). Milyonlarca vektörde bu gecikme kabul edilemez olur. ANN, hız ile bulma oranı arasında bilinçli bir **ödünleşimdir (trade-off)**: biraz doğruluk verir, çok hız alır. Sorgu anında `efSearch` (HNSW) veya `nprobe` (IVF) ile bu denge ayarlanır.
 
 İkinci karıştırılan konu, HNSW ile IVF arasındaki seçimdir. HNSW katmanlı bir çizge kurar; hızlı sorgu ve yüksek bulma oranı verir. Buna karşılık **bellek yoğundur** ve indeksin inşası maliyetlidir. IVF ise uzayı kümelere böler ve sorguda yalnız birkaç kümeyi tarar; **bellekte daha ekonomiktir** ve `nprobe` ile ayarlanabilir. `M` ve `efConstruction` gibi HNSW parametrelerini büyütmek bulma oranını yükseltir; ama belleği ve indeks inşa süresini de yükseltir. Kazancın bir bedeli vardır.
 
@@ -114,10 +114,10 @@ Vektör veritabanı, anlamsal yakınlığı ölçeklenebilir kılan bir indeks m
 
 # vecdb-1 | Orta
 ## Soru
-Milyonlarca embedding içinde arama yaparken kesin (exact) en-yakın-komşu yerine ANN (yaklaşık) kullanmanın temel gerekçesi nedir?
+Milyonlarca embedding içinde arama yaparken kesin (exact) en yakın komşu yerine ANN (yaklaşık) kullanmanın temel gerekçesi nedir?
 ## A
 Kesin arama ölçekte pahalıdır; ANN küçük bir recall ödünüyle çok daha hızlıdır
-🤖 Doğru: ANN, ölçeklenebilir gecikme için ufak bir doğruluk kaybını kabul eder; problemin özü bu takastır.
+🤖 Doğru: ANN, ölçeklenebilir gecikme için ufak bir doğruluk kaybını kabul eder; problemin özü bu ödünleşimdir.
 ## B
 ANN, indeks yapısı sayesinde kesin aramadan daha yüksek recall üretir ve hiç komşu kaçırmaz
 🤖 ANN tanımı gereği "yaklaşık"tır; recall'ı kesin aramanınkinden düşük olabilir, yüksek olamaz.
@@ -130,17 +130,17 @@ Yüksek boyutlu uzayda kesin arama matematiksel olarak imkânsızdır; tek seçe
 ## Doğru
 A
 ## Açıklama
-Yüksek-boyutlu uzayda **kesin** en-yakın-komşu, her sorgu için tüm vektörleri taramayı (lineer, O(n)) gerektirir; milyonlarca vektörde bu gecikme kabul edilemez olur. **ANN**, indeks yapılarıyla (HNSW, IVF…) arama uzayını akıllıca daraltarak **çok daha hızlı** yanıt verir; karşılığında bazı gerçek komşuları kaçırabilir, yani **recall'dan biraz ödün verilir** (A). Bu bilinçli bir **hız/doğruluk takasıdır**. ANN daha doğru değildir (B), boyut düşürmez (C) ve kesin arama imkânsız değildir (D); sadece ölçekte pahalıdır. Sorgu anında `efSearch`/`nprobe` ile denge ayarlanır.
+Yüksek boyutlu uzayda **kesin** en yakın komşu, her sorgu için tüm vektörleri taramayı (lineer, O(n)) gerektirir; milyonlarca vektörde bu gecikme kabul edilemez olur. **ANN**, indeks yapılarıyla (HNSW, IVF…) arama uzayını akıllıca daraltarak **çok daha hızlı** yanıt verir; karşılığında bazı gerçek komşuları kaçırabilir, yani **recall'dan biraz ödün verilir** (A). Bu bilinçli bir **hız/doğruluk ödünleşimidir**. ANN daha doğru değildir (B), boyut düşürmez (C) ve kesin arama imkânsız değildir (D); sadece ölçekte pahalıdır. Sorgu anında `efSearch`/`nprobe` ile denge ayarlanır.
 
 # vecdb-2 | Orta
 ## Soru
 HNSW ile IVF indeksleri arasındaki temel karakter farkı hangisidir?
 ## A
 HNSW yalnız CPU üzerinde, IVF ise yalnız GPU üzerinde çalışabilen algoritmalardır
-🤖 İkisi de donanımdan bağımsız algoritmalardır; ayrım donanım değil, yapı ve takastır.
+🤖 İkisi de donanımdan bağımsız algoritmalardır; ayrım donanım değil, yapı ve ödünleşimdir.
 ## B
 İkisi aynı algoritmanın farklı kütüphanelerdeki isimleridir; davranışları özdeştir
-🤖 Yapıları ve takasları farklıdır; biri çizge gezinmesi, diğeri küme tarama temellidir.
+🤖 Yapıları ve ödünleşimleri farklıdır; biri çizge gezinmesi, diğeri küme tarama temellidir.
 ## C
 HNSW katmanlı çizge kurar (hızlı, yüksek recall, bellek yoğun); IVF kümeler ve nprobe tarar
 🤖 Doğru: HNSW çizge gezinmesiyle yüksek recall/bellek, IVF kümelemeyle ekonomi ve ayarlanabilirlik sunar.
@@ -160,7 +160,7 @@ Hiçbir fark olmaz; tüm benzerlik metrikleri her veri kümesinde aynı sıralam
 🤖 Normalize edilmemiş vektörlerde metrik değişimi sıralamayı değiştirebilir; "her zaman aynı" yanlıştır.
 ## B
 Yakınlık tanımı modelinkiyle uyuşmaz; alaka sıralaması bozulup getirme kalitesi düşebilir
-🤖 Doğru: yanlış metrik "yakınlık" geometrisini değiştirir, model beklediği uzayda aranmamış olur.
+🤖 Doğru: yanlış metrik "yakınlık" geometrisini değiştirir, arama modelin beklediği uzayda yapılmamış olur.
 ## C
 Veritabanı uyumsuzluğu algılayıp embedding modelini otomatik olarak yeniden eğitir
 🤖 Metrik seçimi modeli eğitmez; yalnızca arama sırasında mesafenin nasıl hesaplandığını belirler.
@@ -174,7 +174,7 @@ Benzerlik metriği, "iki vektör ne kadar yakın" sorusunun **tanımıdır**. Bi
 
 # vecdb-4 | İleri
 ## Soru
-Bir sistem, vektör benzerliğini `dil='tr' AND yil>=2024` metadata koşuluyla birleştirmek istiyor. Pre-filter ve post-filter arasındaki temel takas nedir?
+Bir sistem, vektör benzerliğini `dil='tr' AND yil>=2024` metadata koşuluyla birleştirmek istiyor. Pre-filter ve post-filter arasındaki temel ödünleşim nedir?
 ## A
 İkisi de aynı sonucu üretir; koşulun ANN'den önce mi sonra mı uygulandığı önemsizdir
 🤖 Sıra sonucu etkiler: aday havuzunu ve dolayısıyla doğruluğu ile sonuç sayısını değiştirir.
@@ -190,7 +190,7 @@ Pre-filter doğrudur ama indeks desteği ister; post-filter hızlıdır ama aday
 ## Doğru
 D
 ## Açıklama
-Metadata filtresi ile ANN'i birleştirmenin iki temel stratejisi vardır. **Pre-filter**: önce koşul (`dil='tr' AND yil>=2024`) uygulanır, ANN yalnız uygun alt küme içinde çalışır. Sonuçlar doğrudur ama indeksin **filtreli aramayı** desteklemesi gerekir ve dar filtrelerde maliyetli olabilir. **Post-filter**: önce ANN top-k getirir, sonra koşul uygulanır. Basit ve hızlıdır ama filtre adayların çoğunu elerse **yeterli sonuç kalmayabilir** (top-k'yı büyütmek gerekir) (D). Yani seçim, filtrenin seçiciliği ve indeksin yeteneğine bağlı bir dengedir. Diğer şıklar (A/B/C) bu takası yok sayar.
+Metadata filtresi ile ANN'i birleştirmenin iki temel stratejisi vardır. **Pre-filter**: önce koşul (`dil='tr' AND yil>=2024`) uygulanır, ANN yalnız uygun alt küme içinde çalışır. Sonuçlar doğrudur ama indeksin **filtreli aramayı** desteklemesi gerekir ve dar filtrelerde maliyetli olabilir. **Post-filter**: önce ANN top-k getirir, sonra koşul uygulanır. Basit ve hızlıdır ama filtre adayların çoğunu elerse **yeterli sonuç kalmayabilir** (top-k'yı büyütmek gerekir) (D). Yani seçim, filtrenin seçiciliği ve indeksin yeteneğine bağlı bir dengedir. Diğer şıklar (A/B/C) bu ödünleşimi yok sayar.
 
 # vecdb-5 | İleri
 ## Soru
@@ -210,7 +210,7 @@ Yalnızca sorgu gecikmesini artırır; recall, bellek ve inşa süresi bu ayarla
 ## Doğru
 C
 ## Açıklama
-HNSW'de `M` her düğümün komşu sayısını, `efConstruction` inşa sırasında değerlendirilen aday sayısını belirler. Bunları artırmak **daha zengin ve iyi bağlı bir çizge** kurar → genelde **daha yüksek recall ve daha iyi sorgu kalitesi**; ama karşılığında **bellek kullanımı ve indeks inşa süresi artar** (C). Bu klasik bir **takastır**: bir şeyi kazanırken başka bir şeyden vazgeçersin. Parametreleri azaltmak belleği düşürür ama recall'ı riske atar (A tersini söylüyor). Bunları kozmetik saymak (B) veya etkisini yalnız gecikmeye indirgemek (D) yanlıştır. Doğru ayar; hedef recall, bellek bütçesi ve kabul edilebilir inşa süresine göre ölçülerek yapılır.
+HNSW'de `M` her düğümün komşu sayısını, `efConstruction` inşa sırasında değerlendirilen aday sayısını belirler. Bunları artırmak **daha zengin ve iyi bağlı bir çizge** kurar → genelde **daha yüksek recall ve daha iyi sorgu kalitesi**; ama karşılığında **bellek kullanımı ve indeks inşa süresi artar** (C). Bu klasik bir **ödünleşimdir**: bir şeyi kazanırken başka bir şeyden vazgeçersin. Parametreleri azaltmak belleği düşürür ama recall'ı riske atar (A tersini söylüyor). Bunları kozmetik saymak (B) veya etkisini yalnız gecikmeye indirgemek (D) yanlıştır. Doğru ayar, hedef recall, bellek bütçesi ve kabul edilebilir inşa süresine göre ölçülerek yapılır.
 
 # vecdb-6 | İleri
 ## Soru
@@ -219,7 +219,7 @@ Zaten Postgres kullanan, birkaç milyon vektörlük, güçlü ilişkisel filtre/
 pgvector; tek sistemde ACID, SQL filtre/join ve düşük işletme yükü sağlar
 🤖 Doğru: bu ölçek ve gereksinim profilinde ayrı bir vektör sistemi gereksiz karmaşıklık katar.
 ## B
-Özel vektör DB; ölçek ve gereksinim ne olursa olsun pgvector üretim için uygun değildir
+Özel vektör DB; ölçek ve gereksinim ne olursa olsun pgvector canlı ortam için uygun değildir
 🤖 "Her durumda üstün" yanlıştır; orta ölçek ve güçlü ilişkisel ihtiyaçta pgvector daha basit ve tutarlıdır.
 ## C
 İkisi arasında pratikte anlamlı fark yoktur; ekip hangisini tanıyorsa rastgele seçilebilir

@@ -14,7 +14,7 @@ Kargocu kapına gelir, kutuyu uzatır ve **imza** ister. İmzayı attığın and
 
 Mesajlaşmada da aynı sorun var: **aracı (broker)** bir mesajı tüketiciye gönderdi; mesajı kuyruktan ne zaman silmeli? Hemen silerse ve tüketici o sırada çökerse iş yapılmadan mesaj yok olur. İşte **onay (ack, acknowledgement)** bu imzadır: tüketici "işi gerçekten bitirdim" der, broker ancak o zaman mesajı siler.
 
-İkinci soru da şu: broker bir tüketiciye aynı anda kaç kutu bırakabilir? Bunu **tüketiciye peşin verilen mesaj sayısı (prefetch)** ayarı belirler. Bu ayarın yanlış verilmesi, RabbitMQ'nun en sık görülen üretim sorunudur.
+İkinci soru da şu: broker bir tüketiciye aynı anda kaç kutu bırakabilir? Bunu **tüketiciye peşin verilen mesaj sayısı (prefetch)** ayarı belirler. Bu ayarın yanlış verilmesi, RabbitMQ'da canlı ortamda en sık görülen sorunlardan biridir.
 
 ### Temel kavramlar
 
@@ -35,7 +35,7 @@ Prefetch bir **tavan** değeridir. Anlamı şudur: "bu tüketicinin elinde aynı
 
 Sınırsız ya da çok büyük bırakılırsa broker mesajları **sırayla, teker teker (round-robin)** önden dağıtır. Böylece **hızlı** tüketiciye de **yavaş** tüketiciye de aynı miktarda yükler. Uzun süren işler yavaş tüketicinin önünde birikir ve o boğulur. Kısa işleri çabuk bitiren hızlı tüketici ise **boşta** bekler.
 
-Buna **açlık (starvation)** denir. Dikkat: mesajların sırası bozulmaz ve tüketicilerden biri "hiç mesaj almamış" da olmaz. Sorun tek başına **yük dengesizliğidir**.
+Buna **açlık (starvation)** denir. Dikkat: mesajların sırası bozulmaz ve tüketicilerden biri "hiç mesaj almamış" da olmaz. Sorun yalnızca **yük dengesizliğidir**.
 
 ```svg
 <svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Prefetch ve fair dispatch: düşük prefetch yükü dengeler">
@@ -58,9 +58,9 @@ Buna **açlık (starvation)** denir. Dikkat: mesajların sırası bozulmaz ve t�
 </svg>
 ```
 
-Çözüm prefetch'i **küçük** tutmaktır. Ama küçüklüğün de bedeli vardır: `prefetch=1` her mesaj için bir ağ gidiş-dönüşü ekler ve toplam **iş hacmini (throughput)** düşürür. Doğru değer tek bir sihirli sayı değildir. İş süresine göre küçük başlanır (tipik olarak 1–20) ve **ölçerek** ayarlanır.
+Çözüm prefetch'i **küçük** tutmaktır. Ama küçüklüğün de bedeli vardır: `prefetch=1` her mesaj için bir ağ gidiş dönüşü ekler ve toplam **iş hacmini (throughput)** düşürür. Doğru değer tek bir sihirli sayı değildir. İş süresine göre küçük başlanır (tipik olarak 1–20) ve **ölçerek** ayarlanır.
 
-Önemli bir ayrıntı var: prefetch, **onay bekleyen** mesajları sayar. **Otomatik onay (autoack)** kipinde ise bekleyen onay hiç oluşmaz. Sayaç dolmadığı için prefetch **fiilen uygulanmaz**. İkisi birlikte tanımlanabilir, broker hata vermez; prefetch sadece etkisiz kalır. Bu yüzden akış kontrolü ancak manuel ack ile anlamlıdır.
+Önemli bir ayrıntı var: prefetch, **onay bekleyen** mesajları sayar. **Otomatik onay (autoack)** modunda ise bekleyen onay hiç oluşmaz. Sayaç dolmadığı için prefetch **fiilen uygulanmaz**. İkisi birlikte tanımlanabilir, broker hata vermez; prefetch sadece etkisiz kalır. Bu yüzden akış kontrolü ancak manuel ack ile anlamlıdır.
 
 ```svg
 <svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teslim edilen mesajın ack nack ile üç olası sonu">
@@ -122,7 +122,7 @@ Hiçbir şey gönderilmezse mesaj **onaylanmamış (unacked)** olarak askıda ka
 </svg>
 ```
 
-`requeue=true`'yu koşulsuz kullanmanın tuzağı burada ortaya çıkar: kalıcı hatalı bir mesaj sonsuza dek dönüp durur. Tespit için mesajın **`redelivered`** bayrağına bakılır. Ama bu bayrak yalnızca "daha önce teslim edildi mi" der; kaç kez denendiğini saymaz. Sağlam çözüm bir **yeniden-deneme sayacı** tutup eşik aşılınca mesajı `requeue=false` ile reddetmek ve **DLQ**'ya almaktır. Mesajın `content-type`, `priority` gibi alanları ya da kuyruğun `x-max-length` ayarı bu bilgiyi taşımaz.
+`requeue=true`'yu koşulsuz kullanmanın tuzağı burada ortaya çıkar: kalıcı hatalı bir mesaj sonsuza dek dönüp durur. Tespit için mesajın **`redelivered`** bayrağına bakılır. Ama bu bayrak yalnızca "daha önce teslim edildi mi" der; kaç kez denendiğini saymaz. Sağlam çözüm bir **yeniden deneme sayacı** tutup eşik aşılınca mesajı `requeue=false` ile reddetmek ve **DLQ**'ya almaktır. Mesajın `content-type`, `priority` gibi alanları ya da kuyruğun `x-max-length` ayarı bu bilgiyi taşımaz.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -151,7 +151,7 @@ Mesaj ölü mektup kuyruğuna (DLQ) taşınıp incelenmek üzere orada bekletili
 🤖 autoack'te reddetme/DLX aşaması yoktur; mesaj teslim anında onaylanıp gitmiştir.
 ## D
 Broker çökmeyi algılar, verilen ack'i geri alıp mesajı kuyrukta yeniden oluşturur
-🤖 Ack geri alınamaz; teslimde verilen onay kalıcıdır, çökme fark etmez.
+🤖 Ack geri alınamaz; teslimde verilen onay kalıcıdır, çökme bunu değiştirmez.
 ## Doğru
 A
 ## Açıklama
@@ -182,24 +182,24 @@ Başarısızlığı bildirip **yeniden deneme** istemek için `basic.nack` veya 
 Sürekli aynı hatayı veren bir mesaj `requeue=true` ile tekrar tekrar kuyruğa dönüyor ve tüketiciyi kilitliyor (poison message). Bu durumu tespit edip kırmak için mesajın hangi özelliğine bakılır?
 ## A
 Mesajın `content-type` başlığına (gövdenin biçimini bildiren alan)
-🤖 content-type gövdenin biçimini belirtir; yeniden teslim sayısı/durumu ile ilgisi yoktur.
+🤖 `content-type` gövdenin biçimini belirtir; yeniden teslim sayısı/durumu ile ilgisi yoktur.
 ## B
-Mesajın `redelivered` bayrağına ve buna eşlik eden bir yeniden-deneme sayacına
+Mesajın `redelivered` bayrağına ve buna eşlik eden bir yeniden deneme sayacına
 🤖 Doğru: redelivered=true mesajın daha önce teslim edildiğini gösterir; sayaçla birlikte poison tespiti yapılır.
 ## C
 Mesajın `priority` alanına (öncelik kuyruğunda sırayı belirleyen değer)
-🤖 priority sıralama önceliğidir; yeniden teslim geçmişini taşımaz.
+🤖 `priority` sıralama önceliğidir; yeniden teslim geçmişini taşımaz.
 ## D
 Kuyruğun `x-max-length` ayarına (kuyrukta tutulabilecek azami mesaj sayısı)
-🤖 x-max-length kuyruk uzunluk sınırıdır; bireysel mesajın kaç kez denendiğini söylemez.
+🤖 X-max-length kuyruk uzunluk sınırıdır; bireysel mesajın kaç kez denendiğini söylemez.
 ## Doğru
 B
 ## Açıklama
-Yeniden teslim edilen bir mesaj **`redelivered=true`** bayrağı taşır. Bu bayrak "bu mesaj daha önce en az bir kez teslim edildi" demektir. Ancak `redelivered` yalnızca ikili bir işarettir, kaç kez denendiğini saymaz; sağlam poison-message koruması için genelde bir **yeniden-deneme sayacı** (mesaj başlığında veya DLX üzerinden bir sayaç) tutulur ve eşik aşılınca mesaj `requeue=false` ile reddedilip **DLQ**'ya alınır. `content-type` (A), `priority` (C) ve kuyruk düzeyindeki `x-max-length` (D) teslim geçmişiyle ilgili bilgi taşımaz. En temiz desen: sınırlı yeniden deneme + DLQ; Spring AMQP'de bu iş `RepublishMessageRecoverer` ile yapılır.
+Yeniden teslim edilen bir mesaj **`redelivered=true`** bayrağı taşır. Bu bayrak "bu mesaj daha önce en az bir kez teslim edildi" demektir. Ancak `redelivered` yalnızca ikili bir işarettir, kaç kez denendiğini saymaz; sağlam poison-message koruması için genelde bir **yeniden deneme sayacı** (mesaj başlığında veya DLX üzerinden bir sayaç) tutulur ve eşik aşılınca mesaj `requeue=false` ile reddedilip **DLQ**'ya alınır. `content-type` (A), `priority` (C) ve kuyruk düzeyindeki `x-max-length` (D) teslim geçmişiyle ilgili bilgi taşımaz. En temiz desen: sınırlı yeniden deneme + DLQ; Spring AMQP'de bu iş `RepublishMessageRecoverer` ile yapılır.
 
 # rack-4 | İleri
 ## Soru
-İşlem süreleri çok değişken (bazı mesajlar 10ms, bazıları 30s) bir iş kuyruğunda (work queue) birden çok tüketici var. Prefetch **sınırsız/çok yüksek** bırakılırsa en olası sorun nedir? (Prefetch tuzağı)
+İşlem sürelerinin çok değişken olduğu (bazı mesajlar 10 ms, bazıları 30 sn süren) bir iş kuyruğunda (work queue) birden çok tüketici var. Prefetch **sınırsız/çok yüksek** bırakılırsa en olası sorun nedir? (Prefetch tuzağı)
 ## A
 Broker bellek yetersizliğinden anında çöker ve kuyruklardaki mesajları kaybeder
 🤖 Yüksek prefetch bellek baskısı yaratabilir ama tipik ve öncelikli sorun broker çökmesi değil, yük dengesizliğidir.
@@ -219,7 +219,7 @@ D
 
 # rack-5 | İleri
 ## Soru
-Yukarıdaki değişken-süreli iş kuyruğunda **fair dispatch** (adil dağıtım) sağlamak için en uygun prefetch stratejisi nedir?
+İşlem süreleri çok değişken olan bir iş kuyruğunda **fair dispatch** (adil dağıtım) sağlamak için en uygun prefetch stratejisi nedir?
 ## A
 prefetch'i olabildiğince yüksek tutmak (ör. 10.000); ne kadar çok önden gönderilirse o kadar iyi
 🤖 Yüksek prefetch tam da açlığı ve dengesizliği doğurur; fair dispatch'in tersidir.
@@ -231,11 +231,11 @@ prefetch'i işleme süresine göre küçük başlatıp (ör. 1–20) ölçüm so
 🤖 Doğru: düşük prefetch fair dispatch sağlar; kesin değer ölçümle bulunur, tek sihirli sayı yoktur.
 ## D
 Her mesajı ayrı bir kuyruğa koyup her kuyruğa yalnızca tek bir tüketici bağlamak
-🤖 Aşırı karmaşık ve ölçeklenmez bir çözüm; problem prefetch ayarıyla doğrudan çözülür.
+🤖 Bu çözüm aşırı karmaşıktır ve ölçeklenmez; sorun prefetch ayarıyla doğrudan çözülür.
 ## Doğru
 C
 ## Açıklama
-**Fair dispatch** için prefetch küçük tutulur: tüketici o an ancak sınırlı sayıda mesajı üstlenir, birini bitirip ack verince broker bir sonrakini gönderir. Böylece boşta kalan işçi işi çeker, yavaş işçinin önünde yığılma olmaz. Değişken süreli işlerde tipik başlangıç 1–20 civarıdır; ama **tek doğru değer yoktur**: çok küçük (=1) prefetch her mesaj için ağ gidiş-dönüşü ekleyip throughput'u düşürür, çok büyük prefetch açlık yaratır. Doğru yaklaşım küçük başlayıp **ölçerek** ayarlamaktır. Yüksek/sınırsız prefetch (A, B) tuzağın kendisidir; mesaj başına ayrı kuyruk (D) gereksiz karmaşıklıktır.
+**Fair dispatch** için prefetch küçük tutulur: tüketici o an ancak sınırlı sayıda mesajı üstlenir, birini bitirip ack verince broker bir sonrakini gönderir. Böylece boşta kalan işçi işi çeker, yavaş işçinin önünde yığılma olmaz. Değişken süreli işlerde tipik başlangıç 1–20 civarıdır; ama **tek doğru değer yoktur**: çok küçük (=1) prefetch her mesaj için ağ gidiş dönüşü ekleyip throughput'u düşürür, çok büyük prefetch açlık yaratır. Doğru yaklaşım küçük başlayıp **ölçerek** ayarlamaktır. Yüksek/sınırsız prefetch (A, B) tuzağın kendisidir; mesaj başına ayrı kuyruk (D) gereksiz karmaşıklıktır.
 
 # rack-6 | İleri
 ## Soru

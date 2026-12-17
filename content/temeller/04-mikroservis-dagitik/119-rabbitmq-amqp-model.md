@@ -10,9 +10,9 @@ etiketler: 10,11
 
 ### Bu ne işe yarar?
 
-Bir alışveriş sitesi yazdığını düşün. Müşteri "Satın al" düğmesine bastığında üç iş yapılmalı: fatura kesilecek, kargo hazırlanacak, müşteriye e-posta gidecek. Sipariş programı bu üç işi kendisi, sırayla yaparsa; kargo servisi o an bozuksa müşteri ekranın karşısında bekler ve sipariş de tamamlanmaz.
+Bir alışveriş sitesi yazdığını düşün. Müşteri "Satın al" düğmesine bastığında üç iş yapılmalı: fatura kesilecek, kargo hazırlanacak, müşteriye e-posta gidecek. Sipariş programı bu üç işi kendisi ve sırayla yaparsa, kargo servisi o an bozukken müşteri ekranın karşısında bekler ve sipariş de tamamlanmaz.
 
-Daha iyi bir yol var: sipariş programı küçük bir kâğıda "şu sipariş oluştu" yazar, kâğıdı bir **posta kutusuna** bırakır ve kendi işine devam eder. Fatura, kargo ve e-posta programları o kutuya bakar, kâğıdı alır, işini yapar. Programlar birbirini beklemez, hatta birbirinin adresini bile bilmez. Buna **eşzamansız mesajlaşma (asenkron messaging)** denir.
+Daha iyi bir yol var: sipariş programı küçük bir kâğıda "şu sipariş oluştu" yazar, kâğıdı bir **posta kutusuna** bırakır ve kendi işine devam eder. Fatura, kargo ve e-posta programları o kutuya bakar, kâğıdı alır, işini yapar. Programlar birbirini beklemez, hatta birbirinin adresini bile bilmez. Buna **eşzamansız (asenkron) mesajlaşma** denir.
 
 RabbitMQ bu sistemin **posta müdürüdür**. Kutuları o tutar, kâğıtları o dağıtır, kimin neyi aldığını o izler.
 
@@ -33,7 +33,7 @@ Hiçbirini bildiğini varsaymıyorum; hepsini sıfırdan tanımlayalım:
 
 ### Nasıl çalışır?
 
-En kritik kural şudur: **üretici mesajı asla doğrudan kuyruğa koyamaz.** Her `publish` (yayım) bir **mesaj dağıtıcısına (exchange)** gider. Dağıtıcı, kendisine tanımlı **bağlara (binding)** ve mesajın **yönlendirme anahtarına (routing key)** bakar; mesajı bir ya da birden çok kuyruğa iletir. Kuyruk mesajı tüketilene kadar tutar. Tüketici işi bitirip **onay (ack)** verince mesaj kuyruktan **silinir**.
+En önemli kural şudur: **üretici mesajı asla doğrudan kuyruğa koyamaz.** Her `publish` (yayım) bir **mesaj dağıtıcısına (exchange)** gider. Dağıtıcı, kendisine tanımlı **bağlara (binding)** ve mesajın **yönlendirme anahtarına (routing key)** bakar; mesajı bir ya da birden çok kuyruğa iletir. Kuyruk mesajı tüketilene kadar tutar. Tüketici işi bitirip **onay (ack)** verince mesaj kuyruktan **silinir**.
 
 ```svg
 <svg viewBox="0 0 660 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Üretici exchange üzerinden kuyruğa, oradan tüketiciye">
@@ -63,7 +63,7 @@ En kritik kural şudur: **üretici mesajı asla doğrudan kuyruğa koyamaz.** He
 </svg>
 ```
 
-Kodda `channel.basicPublish("", "siparisKuyrugu", ...)` gibi bir satır "doğrudan kuyruğa gönderiyorum" izlenimi verir; aslında bu, **varsayılan (adsız) exchange**'tir ve her kuyruk otomatik olarak kendi adıyla ona bağlıdır. Yani kural bozulmaz.
+Kodda `channel.basicPublish("", "siparisKuyrugu", ...)` gibi bir satır "doğrudan kuyruğa gönderiyorum" izlenimi verir; aslında mesaj burada **varsayılan (adsız) exchange**'e gider ve her kuyruk otomatik olarak kendi adıyla ona bağlıdır. Yani kural bozulmaz.
 
 Ya hiçbir bağ eşleşmezse? Mesaj **yönlendirilemez** ve **sessizce düşürülür**. Standart `publish` "ateşle-unut" biçiminde çalıştığı için üretici hiçbir hata almaz.
 
@@ -71,7 +71,7 @@ Bunu görünür kılmanın iki yolu vardır. Birincisi, mesajı **zorunlu yönle
 
 Bunu **ölü mektup dağıtıcısıyla (DLX, dead-letter exchange)** karıştırma. DLX yalnızca bir kuyruğa **girmiş**, sonra reddedilen ya da süresi dolan mesajlar içindir.
 
-Altyapı tarafında iki kavram var. Birincisi: bir **TCP bağlantısı (connection)** kurmak pahalıdır: el sıkışma, TLS ve soket maliyeti çıkar. Bu yüzden AMQP, tek bir bağlantının içinde birçok hafif **kanal (channel)** açar. Yayım, tüketim ve onay komutları bu kanallar üzerinden akar.
+Altyapı tarafında iki kavram var: bağlantı ve kanal. Bir **TCP bağlantısı (connection)** kurmak pahalıdır, çünkü el sıkışma, TLS ve soket maliyeti çıkar. Bu yüzden AMQP, tek bir bağlantının içinde birçok hafif **kanal (channel)** açar. Yayım, tüketim ve onay komutları bu kanallar üzerinden akar.
 
 Buradaki tuzak şudur: **bir kanal eşzamanlı erişime güvenli değildir (thread-safe değildir)**. Bu yüzden her **iş parçacığı (thread)** kendi kanalını açar.
 
@@ -128,7 +128,7 @@ Son kavram **sanal sunucudur (vhost, virtual host)**: tek bir broker içinde ayr
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - "Publish edilen mesaj ilk nereye gider?" → **exchange'e**, asla doğrudan kuyruğa.
 - "Ack verilince ne olur?" → mesaj **silinir**. Kafka'da ise mesaj log'da kalır, tüketici kendi **offset**'ini taşır ve tekrar okuyabilir (replay). RabbitMQ'da bunu **Streams** kuyruğu sağlar.
@@ -149,7 +149,7 @@ Doğrudan hedef kuyruğa (queue); exchange yalnızca kuyruk dolunca devreye gire
 🤖 Üretici kuyruğun adını bilse bile mesajı doğrudan kuyruğa koyamaz; her publish bir exchange'e gider.
 ## B
 Doğrudan tüketiciye (consumer); broker yalnızca aradaki bağlantıyı kurmakla yetinir
-🤖 RabbitMQ broker-merkezlidir; mesaj tüketiciye push edilmeden önce mutlaka bir kuyrukta tutulur.
+🤖 RabbitMQ broker merkezlidir; mesaj tüketiciye push edilmeden önce mutlaka bir kuyrukta tutulur.
 ## C
 Bir exchange'e; exchange binding kurallarına göre onu kuyruk(lar)a yönlendirir
 🤖 Doğru: üretici daima bir exchange'e yayımlar, yönlendirmeyi exchange yapar.
@@ -166,7 +166,7 @@ AMQP modelinde üretici ile kuyruk arasında **her zaman bir exchange** vardır.
 RabbitMQ'da bir mesaj bir tüketici tarafından başarıyla işlenip **ack**'lendiğinde ne olur? (Kafka ile farkı vurgula.)
 ## A
 Mesaj kuyruktan silinir; klasik/quorum kuyrukta tüketilen mesajı tekrar okumanın yerleşik bir yolu yoktur
-🤖 Doğru: RabbitMQ broker-merkezlidir, ack sonrası mesaj kuyruktan kaldırılır; replay yerleşik değildir.
+🤖 Doğru: RabbitMQ broker merkezlidir, ack sonrası mesaj kuyruktan kaldırılır; replay yerleşik değildir.
 ## B
 Mesaj kuyrukta kalır ve offset ilerler; başka bir tüketici aynı mesajı baştan okuyabilir
 🤖 Bu Kafka'nın log/offset modelidir; klasik/quorum RabbitMQ kuyruğunda ack'lenen mesaj tutulmaz.
@@ -179,7 +179,7 @@ Hiçbir şey olmaz; mesajı kaldırmak için ayrıca bir silme komutu göndermek
 ## Doğru
 A
 ## Açıklama
-RabbitMQ'nun temel farkı budur: klasik ve quorum kuyruklarda mesaj **tüketilene kadar tutulur**, tüketici **ack** verince kuyruktan **kalıcı olarak silinir**. Yerleşik bir "geçmişi tekrar oku" (replay) yeteneği yoktur. Kafka ise bir **commit log**'tur: mesaj retention süresi boyunca kalır, tüketiciler kendi offset'lerini taşır ve aynı veriyi baştan okuyabilir (B, Kafka modeli). Ölü mektup kuyruğu (C) yalnızca reddedilen veya TTL'i dolan mesajlar içindir. Ack'in kendisi silme işlemidir (D yanlış). Not: RabbitMQ **Streams** özelliği bu boşluğu kapatıp log-benzeri replay sunar, ama klasik kuyruk davranışı silmedir.
+RabbitMQ'nun temel farkı budur: klasik ve quorum kuyruklarda mesaj **tüketilene kadar tutulur**, tüketici **ack** verince kuyruktan **kalıcı olarak silinir**. Yerleşik bir "geçmişi tekrar oku" (replay) yeteneği yoktur. Kafka ise bir **commit log**'tur: mesaj retention süresi boyunca kalır, tüketiciler kendi offset'lerini taşır ve aynı veriyi baştan okuyabilir (B, Kafka modeli). Ölü mektup kuyruğu (C) yalnızca reddedilen veya TTL'i dolan mesajlar içindir. Ack'in kendisi silme işlemidir (D yanlış). Not: RabbitMQ **Streams** özelliği bu boşluğu kapatıp log benzeri replay sunar, ama klasik kuyruk davranışı silmedir.
 
 # ramq-3 | Orta
 ## Soru
@@ -199,7 +199,7 @@ Tek bir TCP bağlantısı içinde her paralel iş için ayrı bir kanal (channel
 ## Doğru
 D
 ## Açıklama
-TCP **bağlantısı** (connection) kurmak pahalıdır (el sıkışma, TLS, dosya tanıtıcısı). AMQP bunu **kanal** (channel) ile çözer: tek bir bağlantı içinde birçok hafif, sanal bağlantı çoğullanır ve tüm AMQP komutları (publish, consume, ack) bir kanal üzerinden akar. İyi desen: uygulama başına az sayıda uzun ömürlü bağlantı, **thread başına bir kanal**. Kritik tuzak: bir kanal **thread-safe değildir**: aynı kanalı birden çok thread'in paylaşması (B) yarış koşulu ve protokol bozulması üretir. Thread başına ayrı TCP bağlantısı (A) kaynak israfıdır; kanalsız publish (C) diye bir şey yoktur.
+TCP **bağlantısı** (connection) kurmak pahalıdır (el sıkışma, TLS, dosya tanıtıcısı). AMQP bunu **kanal** (channel) ile çözer: tek bir bağlantı içinde birçok hafif, sanal bağlantı çoğullanır ve tüm AMQP komutları (publish, consume, ack) bir kanal üzerinden akar. İyi desen: uygulama başına az sayıda uzun ömürlü bağlantı, **thread başına bir kanal**. Önemli tuzak: bir kanal **thread-safe değildir**; aynı kanalı birden çok thread'in paylaşması (B) yarış koşulu ve protokol bozulması üretir. Thread başına ayrı TCP bağlantısı (A) kaynak israfıdır; kanalsız publish (C) diye bir şey yoktur.
 
 # ramq-4 | Orta
 ## Soru
@@ -223,7 +223,7 @@ Bir exchange, gelen mesajı eşleşen bir binding bulamazsa **yönlendiremez** v
 
 # ramq-5 | İleri
 ## Soru
-Çok-kiracılı (multi-tenant) bir platformda her müşterinin exchange, kuyruk ve izinlerini birbirinden **mantıksal olarak izole** etmek istiyorsun. AMQP'de bunun yerleşik birimi nedir?
+Çok kiracılı (multi-tenant) bir platformda her müşterinin exchange, kuyruk ve izinlerini birbirinden **mantıksal olarak izole** etmek istiyorsun. AMQP'de bunun yerleşik birimi nedir?
 ## A
 Sanal host (virtual host / vhost): kaynakları ve izinleri kendi ad alanında ayıran mantıksal birim
 🤖 Doğru: vhost, tek broker içinde ad alanı ve izin izolasyonu sağlayan yerleşik birimdir.
@@ -239,7 +239,7 @@ Her müşteriye ayrı bir TCP bağlantısı (connection) vermek; bağlantı sın
 ## Doğru
 A
 ## Açıklama
-**Sanal host (vhost)**, tek bir RabbitMQ broker'ı (veya kümesi) içinde tamamen ayrı bir ad alanı yaratır: bir vhost'taki exchange, kuyruk ve binding'ler başka vhost'takilerle çakışmaz ve **izinler vhost bazında** verilir. Bu, çok-kiracılı kurulumlar veya ortam ayrımı (dev/test/prod) için doğru, hafif izolasyon aracıdır ve ayrı fiziksel küme (B) kurmayı gerektirmez. Sadece adlandırma öneki (C) izin sınırı getirmez; farklı kiracılar birbirinin kaynaklarına erişebilir. Bağlantı (D) taşıma katmanıdır, izolasyon birimi değildir.
+**Sanal host (vhost)**, tek bir RabbitMQ broker'ı (veya kümesi) içinde tamamen ayrı bir ad alanı yaratır: bir vhost'taki exchange, kuyruk ve binding'ler başka vhost'takilerle çakışmaz ve **izinler vhost bazında** verilir. Bu, çok kiracılı kurulumlar veya ortam ayrımı (dev/test/prod) için doğru, hafif izolasyon aracıdır ve ayrı fiziksel küme (B) kurmayı gerektirmez. Sadece adlandırma öneki (C) izin sınırı getirmez; farklı kiracılar birbirinin kaynaklarına erişebilir. Bağlantı (D) taşıma katmanıdır, izolasyon birimi değildir.
 
 # ramq-6 | İleri
 ## Soru
@@ -259,4 +259,4 @@ RabbitMQ mesajı asla diske yazmaz, yalnızca bellekte tutar; Kafka ise her mesa
 ## Doğru
 C
 ## Açıklama
-Bu ifade **sorumluluğun nerede olduğunu** anlatır, hız veya iş mantığı yerini değil. RabbitMQ'da broker "akıllıdır": exchange karmaşık yönlendirme yapar, kuyruk mesajı tüketiciye **push** eder, broker her mesajın **ack** durumunu izler ve teslim edilmeyenleri yeniden dağıtır. Tüketici sadece dinler ("dumb consumer"). Kafka'da broker "aptaldır": sadece bir append-only log tutar; tüketici kendi **offset**'ini yönetir, hangi partition'ı nereden okuyacağına ve replay yapıp yapmayacağına kendisi karar verir ("smart consumer"). İş mantığı her ikisinde de tüketicidedir (B yanlış), bu bir hız iddiası değildir (A yanlış) ve RabbitMQ da persistent mesajları diske yazar (D yanlış). Pratik sonuç: RabbitMQ esnek yönlendirme ve iş kuyruğu senaryolarında; Kafka yüksek verim, sıralı log ve tekrar-okuma senaryolarında güçlüdür.
+Bu ifade **sorumluluğun nerede olduğunu** anlatır, hız veya iş mantığı yerini değil. RabbitMQ'da broker "akıllıdır": exchange karmaşık yönlendirme yapar, kuyruk mesajı tüketiciye **push** eder, broker her mesajın **ack** durumunu izler ve teslim edilmeyenleri yeniden dağıtır. Tüketici sadece dinler ("dumb consumer"). Kafka'da broker "aptaldır": sadece bir append-only log tutar; tüketici kendi **offset**'ini yönetir, hangi partition'ı nereden okuyacağına ve replay yapıp yapmayacağına kendisi karar verir ("smart consumer"). İş mantığı her ikisinde de tüketicidedir (B yanlış), bu bir hız iddiası değildir (A yanlış) ve RabbitMQ da persistent mesajları diske yazar (D yanlış). Pratik sonuç: RabbitMQ esnek yönlendirme ve iş kuyruğu senaryolarında; Kafka yüksek verim, sıralı log ve tekrar okuma senaryolarında güçlüdür.

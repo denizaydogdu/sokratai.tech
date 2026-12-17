@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Kafka'da mesaj yazan program ile okuyan program birbirini hiç tanımaz. Çoğu zaman farklı ekiplerin, farklı dillerde yazdığı, farklı zamanlarda güncellenen uygulamalardır. Aralarındaki tek anlaşma, mesajın **hangi alanlardan oluştuğudur**. Bu anlaşma yazılı ve denetlenir olmazsa şu olur: biri bir alanın adını değiştirdiği gün diğerinin kodu sessizce bozulur. **Schema Registry** tam olarak bu anlaşmayı saklayan ve bozulmasına izin vermeyen servistir.
+Kafka'da mesaj yazan program ile okuyan program birbirini hiç tanımaz. Çoğu zaman farklı ekiplerin, farklı dillerde yazdığı, farklı zamanlarda güncellenen uygulamalardır. Aralarındaki tek anlaşma, mesajın **hangi alanlardan oluştuğudur**. Bu anlaşma yazılı değilse ve denetlenmiyorsa şu olur: biri bir alanın adını değiştirdiği gün diğerinin kodu sessizce bozulur. **Schema Registry** tam olarak bu anlaşmayı saklayan ve bozulmasına izin vermeyen servistir.
 
 ### Temel kavramlar
 
@@ -25,11 +25,11 @@ Kafka'da mesaj yazan program ile okuyan program birbirini hiç tanımaz. Çoğu 
 
 ### Nasıl çalışır?
 
-Temel fikir **kimlikle referans vermektir**. Üretici (producer) tam şemayı her mesajın içine gömmez. Şemayı **bir kez** registry'ye kaydeder ve registry ona benzersiz bir **schema id** (şema kimliği) döner. Üretici de mesaja yalnız bu kimliği iliştirir. Tüketici (consumer) mesajdaki kimliği okur, şemayı registry'den çeker ve baytları buna göre çözer.
+Temel fikir **kimlikle referans vermektir**. Üretici (producer) tam şemayı her mesajın içine gömmez. Şemayı **bir kez** registry'ye kaydeder ve registry ona benzersiz bir **schema id** (şema kimliği) verir. Üretici de mesaja yalnız bu kimliği iliştirir. Tüketici (consumer) mesajdaki kimliği okur, şemayı registry'den çeker ve baytları buna göre çözer.
 
-Kazanç büyüktür. Tam şema kilobaytlarca yer tutabilir; kimlik ise yalnız 4 bayttır. Milyonlarca mesajda bu, ciddi bir bant genişliği ve depolama tasarrufu demektir. Ayrıca üretici ile tüketici birbirine hiç doğrudan bağlanmaz. Şema mesajın içinde ham hâlde geçmez; TCP ile karşı tarafa elden de gönderilmez.
+Kazanç büyüktür. Tam şema kilobaytlarca yer tutabilir; kimlik ise yalnız 4 bayttır. Milyonlarca mesajda bu, ciddi bir bant genişliği ve depolama tasarrufu demektir. Ayrıca üretici ile tüketici birbirine hiç doğrudan bağlanmaz. Şema mesajın içinde ham hâlde geçmez; TCP ile karşı tarafa doğrudan da gönderilmez.
 
-Confluent'in serileştiricileri hepsinde aynı **wire format** çerçevesini kullanır. Çerçeve şu üç parçadan oluşur: **1 sihirli bayt (magic byte, `0x00`)**, **4 bayt uzunluğunda ve büyük-uçlu (big-endian) yazılmış schema id**, ardından serileştirilmiş **gövde**.
+Confluent'in serileştiricilerinin hepsi aynı **wire format** çerçevesini kullanır. Çerçeve şu üç parçadan oluşur: **1 sihirli bayt (magic byte, `0x00`)**, **4 bayt uzunluğunda ve büyük uçlu (big-endian) yazılmış schema id**, ardından serileştirilmiş **gövde**.
 
 Buradan sık karşılaşılan bir arıza doğar. Ham baytları, Confluent'ten habersiz ("çıplak" / vanilla) bir Avro deserializer'a verdiğini düşün. O deserializer baştaki **5 baytlık çerçeveyi** de veri sanır. Sonuç olarak şemayla hizalanamaz ve çıktıyı bozar. Sorunun sebebi ne şifreleme, ne format uyumsuzluğu, ne de bellek taşmasıdır; sebep, çerçevenin atlanmamış olmasıdır. Doğru çözüm Confluent deserializer kullanmaktır: o önce kimliği okur, şemayı çeker ve gövdeyi kalan baytlardan çözer.
 
@@ -58,7 +58,7 @@ Buradan sık karşılaşılan bir arıza doğar. Ham baytları, Confluent'ten ha
   <text x="541" y="108" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">deserialize eder</text>
 
   <line x1="174" y1="66" x2="243" y2="66" stroke="#186399" stroke-width="1.5" marker-end="url(#kschema-ok)"/>
-  <text x="208" y="60" text-anchor="middle" font-size="9.5" fill="#186399" font-family="system-ui">register</text>
+  <text x="208" y="60" text-anchor="middle" font-size="9.5" fill="#186399" font-family="system-ui">kaydet</text>
   <line x1="243" y1="92" x2="176" y2="92" stroke="#186399" stroke-width="1.5" marker-end="url(#kschema-ok)"/>
   <text x="208" y="106" text-anchor="middle" font-size="9.5" fill="#186399" font-family="system-ui">id = 42</text>
 
@@ -77,7 +77,7 @@ Buradan sık karşılaşılan bir arıza doğar. Ham baytları, Confluent'ten ha
   <text x="233" y="224" text-anchor="middle" font-size="9.5" fill="#E9F4EE" font-family="system-ui">4 byte big-endian</text>
 
   <rect x="306" y="184" width="264" height="52" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="438" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#1C3247" font-family="system-ui">serialized payload</text>
+  <text x="438" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#1C3247" font-family="system-ui">serileştirilmiş gövde</text>
   <text x="438" y="224" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Avro / Protobuf / JSON Schema ikili gövde</text>
 
   <text x="320" y="266" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">İlk 5 bayt çerçevedir: çıplak deserializer bunu payload sanıp veriyi bozar.</text>
@@ -85,10 +85,10 @@ Buradan sık karşılaşılan bir arıza doğar. Ham baytları, Confluent'ten ha
 </svg>
 ```
 
-**Format seçimi** bir denge işidir. **Avro** küçük boyutlu ikili çıktı üretir, şemayı veriden ayrı tutar ve Kafka dünyasında en yaygın olanıdır. **Protobuf** güçlü bir arayüz tanım dili (IDL) ve olgun bir çok-dilli araç zinciri sunar; özellikle gRPC kullanan sistemlerde öne çıkar. **JSON Schema** insan gözüyle okunabilir olmasıyla iyidir. Ama metin tabanlı olduğu için kablo üzerinde en **şişkin (verbose)** seçenektir. Registry üçünü de destekler. Bu yüzden "yalnız Avro çalışır" veya "üçü aynı çıktıyı verir, fark yalnız uzantıdır" iddiaları yanlıştır.
+**Format seçimi** bir denge işidir. **Avro** küçük boyutlu ikili çıktı üretir, şemayı veriden ayrı tutar ve Kafka dünyasında en yaygın olanıdır. **Protobuf** güçlü bir arayüz tanım dili (IDL) ve olgun bir çok dilli araç zinciri sunar; özellikle gRPC kullanan sistemlerde öne çıkar. **JSON Schema** insan gözüyle okunabilir olmasıyla iyidir. Ama metin tabanlı olduğu için kablo üzerinde en **şişkin (verbose)** seçenektir. Registry üçünü de destekler. Bu yüzden "yalnız Avro çalışır" veya "üçü aynı çıktıyı verir, fark yalnız uzantıdır" iddiaları yanlıştır.
 
 ```svg
-<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serileştirme formatı dengesi: Avro kompakt, Protobuf çok-dilli IDL, JSON Schema okunur ama şişkin">
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Serileştirme formatı dengesi: Avro kompakt, Protobuf çok dilli IDL, JSON Schema okunur ama şişkin">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Format dengesi: tel üzerindeki boyut</text>
 
   <text x="30" y="68" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Avro</text>
@@ -97,7 +97,7 @@ Buradan sık karşılaşılan bir arıza doğar. Ham baytları, Confluent'ten ha
 
   <text x="30" y="114" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Protobuf</text>
   <rect x="120" y="102" width="180" height="20" rx="4" fill="#186399"/>
-  <text x="312" y="117" font-size="10.5" fill="#5D7789" font-family="system-ui">güçlü IDL · çok-dilli · gRPC</text>
+  <text x="312" y="117" font-size="10.5" fill="#5D7789" font-family="system-ui">güçlü IDL · çok dilli · gRPC</text>
 
   <text x="30" y="160" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">JSON</text>
   <rect x="120" y="148" width="360" height="20" rx="4" fill="#B26B00"/>
@@ -131,7 +131,7 @@ Her modun bir de **TRANSITIVE** (geçişli) varyantı vardır. Normal mod yalnı
   <text x="346" y="66" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">FORWARD</text>
   <text x="346" y="88" font-size="10.5" fill="#1C3247" font-family="system-ui">eski şema yeni veriyi okur</text>
   <text x="346" y="108" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">→ önce ÜRETİCİYİ güncelle</text>
-  <text x="346" y="126" font-size="10" fill="#5D7789" font-family="system-ui">alan silerken güvenli yön</text>
+  <text x="346" y="126" font-size="10" fill="#5D7789" font-family="system-ui">eklemek serbest, silinen alanda default şart</text>
 
   <rect x="20" y="146" width="290" height="76" rx="10" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="36" y="168" font-size="12.5" font-weight="700" fill="#B26B00" font-family="system-ui">FULL</text>
@@ -149,7 +149,7 @@ Her modun bir de **TRANSITIVE** (geçişli) varyantı vardır. Normal mod yalnı
 
 Somut kural şudur: **BACKWARD modda yeni alan eklerken o alanın bir `default` (varsayılan) değeri olmalıdır.** Sebebi basittir. Eski kayıtlarda o alan fiziksel olarak yoktur. Yeni şemayla okurken bu boşluğu bir yerden doldurmak gerekir; varsayılan değer tam olarak bunu yapar. Varsayılansız zorunlu (`required`) bir alan eklersen eski veri okunamaz ve registry değişikliği reddeder.
 
-Alan **silmek** BACKWARD uyumunu bozabilir, çünkü eski üretici o alanı hâlâ gönderiyor olabilir. Alan adını değiştirmek de risklidir; çünkü sistem bunu "sil ve ekle" gibi görür ve iki yönü birden etkiler. Buna karşılık alan adının büyük ya da küçük harfle başlaması uyumlulukla ilgili değildir.
+Alan **silmek** ise BACKWARD'da serbesttir: yeni şemayla okuyan tüketici, eski kayıtlarda kalan fazladan alanı yok sayar. Silmenin bozabileceği yön FORWARD'dır, çünkü eski şemayla okuyan tüketici o alanı bekler; alanın default değeri yoksa yeni veriyi okuyamaz. Alan adını değiştirmek de risklidir; çünkü sistem bunu "sil ve ekle" gibi görür ve iki yönü birden etkiler. Buna karşılık alan adının büyük ya da küçük harfle başlaması uyumlulukla ilgili değildir.
 
 Son konu **subject adlandırma stratejisidir**. Varsayılan olan **`TopicNameStrategy`**, subject adını topic adından türetir (`<topic>-value`). Yani bir topic tek bir şema ailesi taşır; tek tip mesaj akan topic'ler için en sade seçenektir.
 
@@ -171,7 +171,7 @@ Confluent Schema Registry kullanan bir kurulumda, üretici (producer) bir mesaj�
 🤖 Doğru: id ile referans, tam şemayı her mesaja gömmeden bant genişliği tasarrufu sağlar.
 ## B
 Tam Avro şemasını JSON olarak her mesajın başına ekler; tüketici de bunu okuyup çözer
-🤖 Amaç tam olarak bunu yapmamak; şema her mesaja gömülseydi registry gereksiz olur ve bant genişliği israf olurdu.
+🤖 Amaç tam olarak bunu yapmamak; şema her mesaja gömülseydi registry gereksiz kalır, bant genişliği de israf olurdu.
 ## C
 Şemayı tüketiciye doğrudan TCP bağlantısıyla gönderir; registry yalnızca yedek kopya tutar
 🤖 Üretici ile tüketici birbirini tanımaz; sözleşme registry üzerinden id ile paylaşılır, doğrudan bağlantı yoktur.
@@ -196,12 +196,12 @@ Protobuf şema kavramını desteklemez; Schema Registry ile yalnızca Avro çal�
 Üç format da aynı ikili çıktıyı üretir; aralarındaki tek fark dosya uzantısıdır
 🤖 Çıktılar ve tasarım felsefeleri farklıdır; fark yalnızca uzantı değildir.
 ## D
-Avro kompakt ve Kafka'da en yaygın; Protobuf güçlü IDL ve çok-dilli; JSON Schema okunur ama şişkin
+Avro kompakt ve Kafka'da en yaygın; Protobuf güçlü IDL ve çok dilli; JSON Schema okunur ama şişkin
 🤖 Doğru: üç formatın klasik denge tablosu tam olarak budur.
 ## Doğru
 D
 ## Açıklama
-**Avro** kompakt ikili çıktı üretir, şemayı veriden ayrı tutar ve Kafka ekosisteminde en yaygın olandır. **Protobuf** güçlü bir IDL (interface definition language) ve olgun çok-dilli (polyglot) araç zinciriyle, özellikle gRPC kullanan sistemlerde tercih edilir. **JSON Schema** insan tarafından okunabilir olması avantajıyla gelir ama metin tabanlı olduğu için tel üzerinde en şişkin (verbose) formattır. Confluent Schema Registry üçünü de destekler; seçim, kompaktlık, okunabilirlik ve dil ekosistemi arasındaki dengeye göre yapılır.
+**Avro** kompakt ikili çıktı üretir, şemayı veriden ayrı tutar ve Kafka ekosisteminde en yaygın olandır. **Protobuf** güçlü bir IDL (interface definition language) ve olgun çok dilli (polyglot) araç zinciriyle, özellikle gRPC kullanan sistemlerde tercih edilir. **JSON Schema** insan tarafından okunabilir olması avantajıyla gelir ama metin tabanlı olduğu için tel üzerinde en şişkin (verbose) formattır. Confluent Schema Registry üçünü de destekler; seçim, kompaktlık, okunabilirlik ve dil ekosistemi arasındaki dengeye göre yapılır.
 
 # kschema-3 | Orta
 ## Soru
@@ -221,7 +221,7 @@ Avro şeması çok büyük olduğu için deserializer okuma sırasında belleği
 ## Doğru
 B
 ## Açıklama
-Confluent serializer'ları her mesajın başına sabit bir **wire format** çerçevesi koyar: **1 magic byte (0x00)** + **4 byte big-endian schema id**, ardından serileştirilmiş **payload** gelir. Çıplak (Confluent-farkında olmayan) bir Avro deserializer bu ilk 5 baytı da payload'ın parçası sanır, şemayla hizalanamaz ve veriyi bozar. Doğru çözüm Confluent deserializer kullanmaktır: o, önce id'yi okur, registry'den ilgili şemayı çeker ve payload'ı geri kalan baytlardan doğru çözer.
+Confluent serializer'ları her mesajın başına sabit bir **wire format** çerçevesi koyar: **1 magic byte (0x00)** + **4 byte big-endian schema id**, ardından serileştirilmiş **payload** gelir. Çıplak (Confluent çerçevesini tanımayan) bir Avro deserializer bu ilk 5 baytı da payload'ın parçası sanır, şemayla hizalanamaz ve veriyi bozar. Doğru çözüm Confluent deserializer kullanmaktır: o, önce id'yi okur, registry'den ilgili şemayı çeker ve payload'ı geri kalan baytlardan doğru çözer.
 
 # kschema-4 | İleri
 ## Soru
@@ -241,14 +241,14 @@ Hiçbir uyumluluk garantisi yoktur; BACKWARD yalnızca şemaların eski sürüml
 ## Doğru
 B
 ## Açıklama
-**BACKWARD** uyumluluk, yeni şemayla donatılmış bir tüketicinin **eski şemayla yazılmış verileri** de okuyabilmesini garanti eder. Bu yüzden güvenli dağıtım sırası **önce tüketiciyi güncellemektir**: tüketiciler yeni şemaya geçtiğinde hâlâ akan eski mesajları sorunsuz okurlar, üreticiler sonra geçebilir. Ayna simetri **FORWARD**'dadır: eski şema yeni veriyi okuyabilir, bu yüzden önce üretici güncellenir. **FULL** ikisini birden ister, **NONE** hiç kontrol etmez; her modun ayrıca tüm geçmiş sürümleri kapsayan bir **TRANSITIVE** varyantı vardır.
+**BACKWARD** uyumluluk, yeni şemayla donatılmış bir tüketicinin **eski şemayla yazılmış verileri** de okuyabilmesini garanti eder. Bu yüzden güvenli dağıtım sırası **önce tüketiciyi güncellemektir**: tüketiciler yeni şemaya geçtiğinde hâlâ akan eski mesajları sorunsuz okurlar, üreticiler sonra geçebilir. Bunun tersi **FORWARD**'dır: eski şema yeni veriyi okuyabilir, bu yüzden önce üretici güncellenir. **FULL** ikisini birden ister, **NONE** hiç kontrol etmez; her modun ayrıca tüm geçmiş sürümleri kapsayan bir **TRANSITIVE** varyantı vardır.
 
 # kschema-5 | İleri
 ## Soru
 BACKWARD uyumlu bir şemaya **yeni bir alan** (field) eklemek istiyorsun. Kural nedir?
 ## A
 Yeni alan eklemek her zaman BACKWARD'ı bozar; alan eklemek yerine yeni bir topic açmalısın
-🤖 Alan eklemek default ile BACKWARD-uyumludur; yeni topic gerekmez.
+🤖 Alan eklemek default ile BACKWARD uyumludur; yeni topic gerekmez.
 ## B
 Alanı `required` (zorunlu, default'suz) tanımlaman gerekir; default vermek uyumluluğu bozar
 🤖 Tam tersi: default'suz zorunlu alan eski veride okunamaz ve BACKWARD'ı bozar.
@@ -261,14 +261,14 @@ Yeni alanın bir default değeri olmalıdır; eski kayıtlardaki boşluk okunurk
 ## Doğru
 D
 ## Açıklama
-BACKWARD modda yeni şema eski veriyi okuyabilmelidir. Eski kayıtlarda yeni alan **fiziksel olarak yoktur**; yeni şema onları okurken o alanı bir yerden doldurmak zorundadır. Bu yüzden eklenen alanın bir **default** değeri olması şarttır: okuyucu eksik alanı default ile tamamlar ve BACKWARD korunur. Default'suz zorunlu (required) bir alan eklersen eski veri okunamaz ve uyumluluk kontrolü reddeder. Buna karşılık alan **silmek** BACKWARD'ı bozabilir (eski üretici silinen alanı hâlâ göndermek isteyebilir); yeniden adlandırma (rename) ise sil+ekle gibi davranıp iki yönden de risk taşır.
+BACKWARD modda yeni şema eski veriyi okuyabilmelidir. Eski kayıtlarda yeni alan **fiziksel olarak yoktur**; yeni şema onları okurken o alanı bir yerden doldurmak zorundadır. Bu yüzden eklenen alanın bir **default** değeri olması şarttır: okuyucu eksik alanı default ile tamamlar ve BACKWARD korunur. Default'suz zorunlu (required) bir alan eklersen eski veri okunamaz ve uyumluluk kontrolü reddeder. Buna karşılık alan **silmek** BACKWARD'ı bozmaz (yeni okuyucu eski kayıtlarda kalan alanı yok sayar); default değeri olmayan bir alanı silmek ise FORWARD'ı bozar; yeniden adlandırma (rename) ise sil+ekle gibi davranıp iki yönden de risk taşır.
 
 # kschema-6 | Orta
 ## Soru
 **Subject naming strategy** (konu/özne adlandırma stratejisi) ile ilgili olarak `TopicNameStrategy` ve `RecordNameStrategy` arasındaki fark nedir?
 ## A
 `TopicNameStrategy` subject'i topic adından, `RecordNameStrategy` kaydın tam adından türetir; ikincisiyle topic çok tipli olabilir
-🤖 Doğru: biri topic eksenli, diğeri record-tipi eksenli subject üretir.
+🤖 Doğru: biri subject'i topic'e, diğeri kayıt tipine bağlar.
 ## B
 İkisi de aynı şeydir; yalnızca isimleri farklıdır, ürettikleri subject ve davranış tümüyle özdeştir
 🤖 Davranışları farklıdır: subject'in neye (topic'e mi record tipine mi) bağlandığı değişir.
@@ -281,4 +281,4 @@ BACKWARD modda yeni şema eski veriyi okuyabilmelidir. Eski kayıtlarda yeni ala
 ## Doğru
 A
 ## Açıklama
-**Subject**, registry'de bir şemanın sürüm geçmişinin tutulduğu isim alanıdır (namespace) ve uyumluluk kontrolleri subject bazında yapılır. **`TopicNameStrategy`** (varsayılan) subject'i topic adından türetir (ör. `<topic>-value`), yani bir topic tek bir şema ailesi taşır; homojen topic'ler için sadedir. **`RecordNameStrategy`** ise subject'i kaydın tam nitelikli adından (fully-qualified record name) türetir; böylece tek bir topic'te **birden çok farklı kayıt tipi** birlikte akabilir ve her tip kendi uyumluluk geçmişine sahip olur. Olay-güdümlü (event-driven), heterojen topic tasarımlarında ikincisi tercih edilir; `TopicRecordNameStrategy` ikisini birleştirir.
+**Subject**, registry'de bir şemanın sürüm geçmişinin tutulduğu isim alanıdır (namespace) ve uyumluluk kontrolleri subject bazında yapılır. **`TopicNameStrategy`** (varsayılan) subject'i topic adından türetir (ör. `<topic>-value`), yani bir topic tek bir şema ailesi taşır; tek tip mesaj taşıyan topic'ler için en sade seçenektir. **`RecordNameStrategy`** ise subject'i kaydın tam nitelikli adından (fully-qualified record name) türetir; böylece tek bir topic'te **birden çok farklı kayıt tipi** birlikte akabilir ve her tip kendi uyumluluk geçmişine sahip olur. Bir topic'ten birden çok olay tipinin aktığı olay güdümlü (event-driven) tasarımlarda ikincisi tercih edilir; `TopicRecordNameStrategy` ikisini birleştirir.

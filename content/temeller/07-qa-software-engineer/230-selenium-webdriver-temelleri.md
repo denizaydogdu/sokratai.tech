@@ -18,16 +18,16 @@ Selenium 2004'ten beri hayatta ve bugün **W3C WebDriver** adıyla bir tarayıc�
 
 - **Selenium ailesi.** Üç ayrı ürün vardır ve sık karıştırılır. **WebDriver**: kodla tarayıcı süren kütüphane ve protokoldür; asıl iş budur. **Selenium IDE**: bir tarayıcı eklentisidir; kaydet-oynat ile hızlı prototip içindir, ciddi bir regresyon paketi için değildir. **Selenium Grid**: testleri birden çok makineye ve tarayıcıya dağıtan koşum altyapısıdır. Tarihte kalan **Selenium RC** (Remote Control) ise sayfaya JavaScript enjekte ederek çalışırdı; WebDriver onun yerini aldı ve artık kullanılmaz.
 - **W3C WebDriver protokolü.** İstemci (test kodun) ile sürücü arasındaki iletişim **HTTP üzerinden JSON** ile yapılır. `driver.findElement(...)` çağrısı aslında `POST /session/{oturumId}/element` gibi bir HTTP isteğine dönüşür. Bu bir standarttır: Java, Python, C#, JavaScript, Ruby istemcileri aynı protokolü konuşur; bu yüzden Selenium'un dil desteği bu kadar geniştir.
-- **Süreç dışı (out-of-process) mimari.** Test JVM'i ile tarayıcı **ayrı işletim sistemi süreçleridir**. Bunun üç sonucu vardır. (1) Her komut bir ağ gidiş-dönüşüdür; çok sayıda ince taneli komut atan testlerde gecikme birikir. (2) Tarayıcının iç durumuna doğrudan erişim yoktur; yani hangi JavaScript olay dinleyicisinin bağlandığını veya hangi ağ isteğinin uçuşta olduğunu göremezsin. Yalnız protokolün açtığı kadarını görürsün. (3) Buna karşılık test kodu tarayıcıdan tamamen bağımsızdır. Gerçek tarayıcıda gerçek davranış ölçülür ve altyapı standarttır.
-- **Sürücü (driver) ve sürüm uyumu.** Her tarayıcının kendi sürücü ikilisi vardır: `chromedriver`, `geckodriver` (Firefox), `msedgedriver`, `safaridriver`. Eskiden bu ikililerin tarayıcı sürümüyle *aynı ana sürümde* olması gerekirdi ve Chrome kendini otomatik güncelledikçe CI kırılırdı; ekipler bunu `WebDriverManager` kütüphanesiyle çözerdi. **Selenium 4.6'dan itibaren gömülü gelen Selenium Manager** bu işi kendisi yapar: doğru sürücüyü bulur, yoksa indirir, `PATH` ayarıyla uğraşmana gerek kalmaz. Şerh: indirme yapabilmesi için ağ erişimi ister; kapalı (air-gapped) bir CI ağında sürücüyü elle sağlamak veya önbelleği önceden doldurmak hâlâ gerekir.
+- **Süreç dışı (out-of-process) mimari.** Test JVM'i ile tarayıcı **ayrı işletim sistemi süreçleridir**. Bunun üç sonucu vardır. (1) Her komut bir ağ gidiş-dönüşüdür; çok sayıda ince taneli komut atan testlerde gecikme birikir. (2) Tarayıcının iç durumuna doğrudan erişim yoktur; yani hangi JavaScript olay dinleyicisinin bağlandığını veya hangi ağ isteğinin hâlâ sürdüğünü göremezsin. Yalnız protokolün açtığı kadarını görürsün. (3) Buna karşılık test kodu tarayıcıdan tamamen bağımsızdır. Gerçek tarayıcıda gerçek davranış ölçülür ve altyapı standarttır.
+- **Sürücü (driver) ve sürüm uyumu.** Her tarayıcının kendi sürücü programı (ikili dosya, binary) vardır: `chromedriver`, `geckodriver` (Firefox), `msedgedriver`, `safaridriver`. Eskiden bu sürücülerin tarayıcı sürümüyle *aynı ana sürümde* olması gerekirdi ve Chrome kendini otomatik güncelledikçe CI kırılırdı; ekipler bunu `WebDriverManager` kütüphanesiyle çözerdi. **Selenium 4.6'dan itibaren gömülü gelen Selenium Manager** bu işi kendisi yapar: doğru sürücüyü bulur, yoksa indirir, `PATH` ayarıyla uğraşmana gerek kalmaz. Şerh: indirme yapabilmesi için ağ erişimi ister; kapalı (air-gapped) bir CI ağında sürücüyü elle sağlamak veya önbelleği önceden doldurmak hâlâ gerekir.
 - **`WebDriver`, `WebElement`, `By`.** `WebDriver` tarayıcı oturumunu temsil eden arayüzdür (`get`, `quit`, `switchTo`, `manage`). `WebElement` sayfadaki tek bir düğüme **o anki** referanstır (`click`, `sendKeys`, `getText`). `By` ise arama ölçütüdür (`By.id`, `By.cssSelector`, `By.xpath`, `By.tagName`).
-- **`findElement` vs `findElements`.** İkisi kritik biçimde farklı davranır: `findElement` bulamazsa **`NoSuchElementException` fırlatır**; `findElements` bulamazsa **boş liste döner**, istisna atmaz. "Bu element sayfada olmamalı" doğrulaması bu yüzden `findElements(...).isEmpty()` ile yazılır.
+- **`findElement` vs `findElements`.** İkisi bulamadığında farklı davranır: `findElement` bulamazsa **`NoSuchElementException` fırlatır**; `findElements` bulamazsa **boş liste döner**, istisna atmaz. "Bu element sayfada olmamalı" doğrulaması bu yüzden `findElements(...).isEmpty()` ile yazılır.
 - **Üç bekleme türü.** **Örtük bekleme (implicit wait)** sürücü oturumuna bir kez kurulur, *yalnız element arama* çağrılarına uygulanır ve "bulunana kadar dene" der. **Açık bekleme (explicit wait)** `WebDriverWait` + `ExpectedConditions` ile *belirli bir koşulu* bekler (görünür oldu mu, tıklanabilir mi, metin geldi mi). **Akıcı bekleme (fluent wait)** `FluentWait` ile aynı işi yapar ama yoklama aralığını (`pollingEvery`) ve yok sayılacak istisnaları (`ignoring`) ayarlamana izin verir.
 - **İki bekleme türünü karıştırmanın tehlikesi.** Selenium'un kendi belgeleri açıkça uyarır: örtük ve açık beklemeyi **birlikte kullanma**. Sebebi şu: açık beklemenin her yoklaması içeride bir element arama çağrısı yapar, o çağrı da örtük bekleme bütçesini tetikler; süreler çarpışıp toplam bekleme **öngörülemez** hale gelir. 5 saniyelik bir `WebDriverWait` pratikte 30+ saniye sürebilir. Kural: örtük beklemeyi hiç kurma (0'da bırak), her beklemeyi açık yaz.
 - **`Thread.sleep` neden yasak.** Sabit süre bir koşulu değil saati bekler: hızlı ortamda boşuna harcanır, yavaş ortamda (CI yükü, paralel koşum, ağ gecikmesi) yine yetersiz kalır. Yarış koşulunu **çözmez, gizler**; ortam değişince test yeniden kırmızı yanar.
 - **`StaleElementReferenceException`.** Elinde tuttuğun `WebElement`, bulunduğu andaki DOM düğümüne bir referanstır. Sayfa o bölümü yeniden çizerse (Angular/React yeniden render, sayfa yenileme, liste güncellemesi) eski düğüm atılır ve referans **bayatlar**; sonraki her çağrı bu istisnayı verir. `NoSuchElementException` ile farkı önemlidir: `NoSuchElement` "hiç bulamadım" der, `StaleElementReference` "bulmuştum ama artık geçerli değil" der.
 - **`ElementClickInterceptedException`.** Tıklamak istediğin elementin tam üstünde başka bir element vardır: çerez banner'ı, yapışkan (sticky) başlık, kampanya açılır penceresi. Element görünür ve etkindir, ama tıklama koordinatına düşen başka bir düğümdür. Çözüm engeli kaldırmaktır (banner'ı kapat, elemente kaydır), JavaScript ile zorla tıklamak değil, çünkü zorla tıklama gerçek kullanıcının yapamayacağı bir şeyi yapıp hatayı gizler.
-- **Selenium Grid.** Testleri merkezi bir uç noktaya gönderip birden çok makinede/tarayıcıda koşturan altyapı. Klasik anlatımı **hub-node**'dur: testler hub'a bağlanır, hub uygun node'a dağıtır. Selenium 4'te bu bileşenlere ayrıldı (Router, Distributor, Session Map, Node) ve tek makinede `standalone` modda da çalışır. Test tarafında değişen tek şey `ChromeDriver` yerine `RemoteWebDriver` kullanmaktır.
+- **Selenium Grid.** Testleri merkezi bir uç noktaya gönderip birden çok makinede/tarayıcıda koşturan altyapı. Klasik anlatımı **hub-node** (merkez ve düğüm makineler) yapısıdır: testler hub'a bağlanır, hub uygun node'a dağıtır. Selenium 4'te bu bileşenlere ayrıldı (Router, Distributor, Session Map, Node) ve tek makinede `standalone` modda da çalışır. Test tarafında değişen tek şey `ChromeDriver` yerine `RemoteWebDriver` kullanmaktır.
 
 ```svg
 <svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Selenium WebDriver süreç dışı mimarisi: test kodu, W3C protokolü, sürücü ve tarayıcı">
@@ -131,7 +131,7 @@ List<WebElement> butonlar = driver.findElements(By.cssSelector("[data-test='sepe
 Assert.assertTrue(butonlar.isEmpty(), "Stok yokken sepete ekle butonu görünmemeli");
 ```
 
-4. **Bayat referansı (stale) locator saklayarak çöz.** Sepette adet artırınca satır listesi yeniden çizilir; elde tutulan `WebElement` referansı ölür.
+4. **Bayat referansı (stale) locator (seçici, yani `By` ifadesi) saklayarak çöz.** Sepette adet artırınca satır listesi yeniden çizilir; elde tutulan `WebElement` referansı ölür.
 
 ```java
 // YANLIŞ: element referansı saklanıyor
@@ -146,7 +146,7 @@ bekle.until(ExpectedConditions.textToBePresentInElementLocated(satirLocator, "2"
 String metin = driver.findElement(satirLocator).getText();
 ```
 
-Kalıcı olarak bayatlayan bir bölgede `FluentWait` ile istisnayı yok sayarak yeniden denemek de bir seçenektir:
+Sık bayatlayan bir bölgede `FluentWait` ile istisnayı yok sayarak yeniden denemek de bir seçenektir:
 
 ```java
 Wait<WebDriver> akiciBekle = new FluentWait<>(driver)
@@ -157,7 +157,7 @@ Wait<WebDriver> akiciBekle = new FluentWait<>(driver)
 String toplam = akiciBekle.until(d -> d.findElement(By.cssSelector("[data-test='ara-toplam']")).getText());
 ```
 
-5. **Örtük engeli kaldır, tıklamayı zorlama.** `ElementClickInterceptedException` alıyorsan üstte bir şey vardır; önce onu kapat.
+5. **Üstteki engeli kaldır, tıklamayı zorlama.** `ElementClickInterceptedException` alıyorsan üstte bir şey vardır; önce onu kapat.
 
 ```java
 List<WebElement> cerezKapat = driver.findElements(By.cssSelector("[data-test='cerez-kabul']"));
@@ -216,7 +216,7 @@ public void kapat() {
 }
 ```
 
-`parallel="classes"` seçeneği ise her sınıfı tek iş parçacığında koşturur; sınıf içindeki alan paylaşımı o durumda güvenlidir ama paralellik tanesi kabalaşır.
+`parallel="classes"` seçeneği ise her sınıfı tek iş parçacığında koşturur; sınıf içindeki alan paylaşımı o durumda güvenlidir ama paralellik birimi büyür (metot yerine sınıf).
 
 8. **Uzak koşum: Grid.** Docker ile tek komutta ayağa kalkar:
 
@@ -328,9 +328,9 @@ WebElement sepeteEkle = driver.findElement(
 - **`StaleElementReferenceException` neden alınır, nasıl çözülür?** DOM o bölümü yeniden çizmiştir ve elde tutulan referans bayatlamıştır. Çözüm: `WebElement` değil `By` sakla, elementi eylem anında yeniden bul; sık bayatlayan bölgede `FluentWait().ignoring(StaleElementReferenceException.class)` kullan. **Tuzak:** bunu `NoSuchElementException` ile karıştırmak veya `Thread.sleep` ile geçiştirmeye çalışmak.
 - **`ElementClickInterceptedException` alınca:** üstte bir element vardır (çerez banner'ı, sticky başlık, açılır pencere). Engeli kaldır veya elemente kaydır. **Tuzak:** `JavascriptExecutor` ile zorla tıklamak. Bu, gerçek kullanıcının yapamayacağı bir eylemdir ve gerçek bir arayüz hatasını gizler.
 - **Sürücü sürüm uyumu:** Selenium 4.6+ ile gelen Selenium Manager doğru sürücüyü kendisi bulur ve indirir; öncesinde WebDriverManager ya da elle sürüm sabitleme kullanılırdı. Kapalı ağda önbelleği önceden doldurmak gerekir.
-- **Grid ne işe yarar?** Farklı tarayıcı ve işletim sistemi kombinasyonlarını merkezi bir altyapıda koşturmaya ve ölçeklemeye. Testte değişen tek şey `RemoteWebDriver`'dır. **Tuzak:** "Grid testleri hızlandırır" sanmak. Grid *paralelliği ölçekler*; tek bir testin süresini ise araya bir ağ atlaması daha ekleyerek **uzatır**.
+- **Grid ne işe yarar?** Farklı tarayıcı ve işletim sistemi kombinasyonlarını merkezi bir altyapıda koşturmaya ve ölçeklemeye yarar. Testte değişen tek şey `RemoteWebDriver`'dır. **Tuzak:** "Grid testleri hızlandırır" sanmak. Grid *paralelliği ölçekler*; tek bir testin süresini ise araya bir ağ atlaması daha ekleyerek **uzatır**.
 - **TestNG ile paralel koşum:** `testng.xml` içinde `parallel="methods"` (veya `classes`) ve `thread-count` ayarlanır; sürücü `ThreadLocal` ile iş parçacığına özel tutulur, `@AfterMethod` içinde `quit()` + `remove()` çağrılır. **Tuzak:** paylaşılan `private WebDriver driver` alanıyla `parallel="methods"` kullanmak.
-- **Selenium 4 ile gelenler:** W3C'ye tam geçiş, göreli konumlandırıcılar, CDP erişimi ve BiDi yönü, yeni pencere/sekme API'si, Grid'in bileşen mimarisi. Ayırt edici nokta: CDP Chromium'a özgüdür ve sürüme bağlıdır; standart yön BiDi'dir.
+- **Selenium 4 ile gelenler:** W3C'ye tam geçiş, göreli konumlandırıcılar, CDP erişimi ve BiDi yönü, yeni pencere/sekme API'si, Grid'in bileşen mimarisi. Önemli nokta: CDP Chromium'a özgüdür ve sürüme bağlıdır; standart yön BiDi'dir.
 
 ### Tek cümlede
 
@@ -394,7 +394,7 @@ Sürücü sürümü tarayıcı sürümüyle uyumsuzdur; Selenium Manager sürüc
 ## Doğru
 A
 ## Açıklama
-`WebElement`, bulunduğu andaki DOM düğümüne verilen bir tutamaçtır. Uygulama o bölümü yeniden render ettiğinde (liste güncellemesi, sayfa yenileme, bileşenin yeniden oluşturulması) eski düğüm atılır ve tutamaç **bayatlar**; sonraki her çağrı `StaleElementReferenceException` verir. Bu, elementin hiç bulunamadığı `NoSuchElementException` durumundan farklıdır; üstte başka bir element olması durumu ise `ElementClickInterceptedException` ile raporlanır ve konuyla ilgisizdir. Sürücü-tarayıcı sürüm uyumsuzluğu da oturum açılışında patlar, çalışan bir akışta bayat referans üretmez. Doğru kalıp elementi değil **`By` locator'ını** saklamak ve elementi kullanılacağı anda yeniden bulmaktır; sürekli bayatlayan bölgelerde `FluentWait().ignoring(StaleElementReferenceException.class)` ile yeniden deneme de eklenebilir.
+`WebElement`, bulunduğu andaki DOM düğümüne verilen bir tutamaçtır. Uygulama o bölümü yeniden render ettiğinde (liste güncellemesi, sayfa yenileme, bileşenin yeniden oluşturulması) eski düğüm atılır ve tutamaç **bayatlar**; sonraki her çağrı `StaleElementReferenceException` verir. Bu, elementin hiç bulunamadığı `NoSuchElementException` durumundan farklıdır; üstte başka bir element olması durumu ise `ElementClickInterceptedException` ile raporlanır ve konuyla ilgisizdir. Sürücü-tarayıcı sürüm uyumsuzluğu da oturum açılışında hata verir, çalışan bir akışta bayat referans üretmez. Doğru kalıp elementi değil **`By` locator'ını** saklamak ve elementi kullanılacağı anda yeniden bulmaktır; sürekli bayatlayan bölgelerde `FluentWait().ignoring(StaleElementReferenceException.class)` ile yeniden deneme de eklenebilir.
 
 # sel-4 | İleri
 ## Soru
@@ -434,7 +434,7 @@ Paralel koşumda `@BeforeMethod` hiç tetiklenmez; `driver` alanı `null` kaldı
 ## Doğru
 B
 ## Açıklama
-TestNG `parallel="methods"` modunda aynı sınıfın test metotlarını farklı iş parçacıklarına dağıtır, ancak bunları **aynı sınıf örneği** üzerinde koşturur. Dolayısıyla `private WebDriver driver` alanı iş parçacıkları arasında paylaşılan bir duruma dönüşür: iki `@BeforeMethod` neredeyse aynı anda çalışıp alanı üst üste yazar, testler son atanan sürücüye bağlanır ve biri oturumu `quit()` ettiğinde diğeri `NoSuchWindowException` alır. Çözüm `private static final ThreadLocal<WebDriver> SURUCU` kalıbıdır; her iş parçacığı kendi oturumunu görür, `@AfterMethod` içinde `quit()` ve `remove()` birlikte çağrılır (`remove()` unutulursa iş parçacığı havuzunda referans sızıntısı olur). Aynı makinede birden çok sürücü süreci çalıştırmak mümkündür (Grid bunun ön koşulu değildir) ve `@BeforeMethod` paralel koşumda da her metot için tetiklenir; `parallel="classes"` seçilirse her sınıf tek iş parçacığında koşacağı için alan paylaşımı güvenli olur ama paralellik tanesi kabalaşır.
+TestNG `parallel="methods"` modunda aynı sınıfın test metotlarını farklı iş parçacıklarına dağıtır, ancak bunları **aynı sınıf örneği** üzerinde koşturur. Dolayısıyla `private WebDriver driver` alanı iş parçacıkları arasında paylaşılan bir duruma dönüşür: iki `@BeforeMethod` neredeyse aynı anda çalışıp alanı üst üste yazar, testler son atanan sürücüye bağlanır ve biri oturumu `quit()` ettiğinde diğeri `NoSuchWindowException` alır. Çözüm `private static final ThreadLocal<WebDriver> SURUCU` kalıbıdır; her iş parçacığı kendi oturumunu görür, `@AfterMethod` içinde `quit()` ve `remove()` birlikte çağrılır (`remove()` unutulursa iş parçacığı havuzunda referans sızıntısı olur). Aynı makinede birden çok sürücü süreci çalıştırmak mümkündür (Grid bunun ön koşulu değildir) ve `@BeforeMethod` paralel koşumda da her metot için tetiklenir; `parallel="classes"` seçilirse her sınıf tek iş parçacığında koşacağı için alan paylaşımı güvenli olur ama paralellik birimi büyür (metot yerine sınıf).
 
 # sel-6 | Uzman
 ## Soru

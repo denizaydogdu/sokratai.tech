@@ -63,13 +63,13 @@ Pratik kural: **birden çok tüketicisi olan veya ayrı bir ekibin beklediği** 
 </svg>
 ```
 
-**Taklit (mock) sunucu ve kayma tuzağı.** Sözleşme yazıldıktan sonra ön yüz, OpenAPI belgesinden üretilen bir taklit sunucuya konuşarak ekranı bitirebilir. Buradaki klasik hata, taklit yanıtları **elle** yazmaktır: gerçek uç birkaç hafta içinde değişir, taklit değişmez ve ikisi birbirinden **kayar (drift)**. Ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün patlar. Çare mekaniktir: taklit sunucu **sözleşmeden üretilsin**, elle bakım gerektirmesin; sözleşme değişince taklit de kendiliğinden değişsin.
+**Taklit (mock) sunucu ve kayma tuzağı.** Sözleşme yazıldıktan sonra ön yüz, OpenAPI belgesinden üretilen bir taklit sunucuya konuşarak ekranı bitirebilir. Buradaki klasik hata, taklit yanıtları **elle** yazmaktır: gerçek uç birkaç hafta içinde değişir, taklit değişmez ve ikisi birbirinden **kayar (drift)**. Ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün bozulur. Çare mekaniktir: taklit sunucu **sözleşmeden üretilsin**, elle bakım gerektirmesin; sözleşme değişince taklit de kendiliğinden değişsin.
 
-**Sözleşme testi.** Kaymayı sadece "üretmek" tam kapatmaz; asıl güvence, sözleşmeye uyumun **CI'da otomatik doğrulanmasıdır**. Tüketici-güdümlü sözleşmede ön yüz "şu uçtan şu alanları, şu tiplerde bekliyorum" beklentisini bir dosyaya yazar; backend'in CI hattı bu beklentiyi gerçek uca karşı doğrular. Sözleşmeyi kırdıysan bunu üretimde değil, derlemede kırmızı olarak görürsün. Uçtan uca (end-to-end) testten farkı üç noktadadır: **hızlıdır** (tüm sistemi ayağa kaldırmaz), **kırılgan değildir** (ekran değişince kırılmaz) ve arıza anında **kimin kırdığını** doğrudan gösterir. Uçtan uca testi bitirmez, sayısını azaltır.
+**Sözleşme testi.** Taklidi sözleşmeden üretmek kaymayı tek başına kapatmaz; asıl güvence, sözleşmeye uyumun **CI'da otomatik doğrulanmasıdır**. Tüketici-güdümlü sözleşmede ön yüz "şu uçtan şu alanları, şu tiplerde bekliyorum" beklentisini bir dosyaya yazar; backend'in CI hattı bu beklentiyi gerçek uca karşı doğrular. Sözleşmeyi kırdıysan bunu canlı ortamda değil, derlemede kırmızı olarak görürsün. Uçtan uca (end-to-end) testten farkı üç noktadadır: **hızlıdır** (tüm sistemi ayağa kaldırmaz), **kırılgan değildir** (ekran değişince kırılmaz) ve arıza anında **kimin kırdığını** doğrudan gösterir. Uçtan uca testi ortadan kaldırmaz, sayısını azaltır.
 
 Spring tarafında bunun ucuz karşılığı iki parçalıdır. Birincisi, yanıt şeklini `@WebMvcTest` + MockMvc ile kilitleyen bir test; burada alan adları ve tipleri iddia edilir (dilim testlerinin ayrıntısı `90-spring-boot-test.md` konusunda). İkincisi, `springdoc` ile üretilen OpenAPI belgesini depodaki sürümle karşılaştıran bir **fark (diff) denetimi**. Belge beklenmedik şekilde değiştiyse derleme durur; kırıcı değişiklik gözden kaçarak yayına gidemez.
 
-**Kırıcı değişiklik yönetimi.** Yanıta yeni bir alan **eklemek** genelde zararsızdır: bilinmeyen alanı yok sayan istemciler etkilenmez. Riskli olanlar şunlardır: alan **silmek**, **yeniden adlandırmak**, **tipini değiştirmek** (`"123"` yerine `123`), zorunlu bir istek alanı eklemek ve bir enum'a **yeni değer** eklemek (istemci bilmediği değerde çuvallayabilir). Bunları tek yayında yapmanın adı üretimde kesintidir. Doğru teknik **genişlet-ve-daralt**tır.
+**Kırıcı değişiklik yönetimi.** Yanıta yeni bir alan **eklemek** genelde zararsızdır: bilinmeyen alanı yok sayan istemciler etkilenmez. Riskli olanlar şunlardır: alan **silmek**, **yeniden adlandırmak**, **tipini değiştirmek** (`"123"` yerine `123`), zorunlu bir istek alanı eklemek ve bir enum'a **yeni değer** eklemek (istemci bilmediği değerde çuvallayabilir). Bunları tek yayında yapmanın adı canlı ortamda kesintidir. Doğru teknik **genişlet-ve-daralt**tır.
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Genişlet ve daralt: yeni alanı ekle, ikisini birlikte yayınla, sonra eskiyi kaldır">
@@ -94,7 +94,7 @@ Spring tarafında bunun ucuz karşılığı iki parçalıdır. Birincisi, yanıt
   <text x="532" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">eski alan kaldırılır</text>
   <text x="532" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">kullanım ölçülerek</text>
   <text x="532" y="136" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">kesintisiz sonuç</text>
-  <text x="320" y="190" text-anchor="middle" font-size="10.5" fill="#B3261E" font-family="system-ui">Tek adımda silmek = üretimde kesinti. Her değişiklikte yeni sürüm = n sürümü canlı tutma maliyeti.</text>
+  <text x="320" y="190" text-anchor="middle" font-size="10.5" fill="#B3261E" font-family="system-ui">Tek adımda silmek = canlı ortamda kesinti. Her değişiklikte yeni sürüm = n sürümü canlı tutma maliyeti.</text>
 </svg>
 ```
 
@@ -114,7 +114,7 @@ Sürümleme son çaredir, ilk çare değildir. Sürüm ya URL yolunda verilir (`
 
 **Sınır tartışmaları: kim ne yapar?** Doğrulama (validation) iki tarafta da yapılır ama amaçları farklıdır. Ön yüzde **kullanıcı deneyimi** için yapılır: anında geri bildirim vermek ve sunucuya boşuna gitmemek. Arka uçta (backend) ise **güvenlik** için yapılır; asıl olan budur. Çünkü istek tarayıcı arayüzünden geçmek zorunda değildir; herkes doğrudan HTTP isteği gönderebilir. Bu yüzden "ön yüz zaten kontrol ediyor" gerekçesi bir kırmızı bayraktır (tehlike işaretidir).
 
-Aynısı yetkilendirme için daha da serttir. Ön yüzde saklanan role bakarak karar verilmez. Ön yüz butonu **gizler**, arka uç erişimi **reddeder**. Gizlemek koruma değildir; gizlenmiş uca doğrudan istek atılırsa nesne düzeyi yetki açığı (BOLA/IDOR) doğar.
+Yetkilendirmede kural daha da serttir. Ön yüzde saklanan role bakarak karar verilmez. Ön yüz butonu **gizler**, arka uç erişimi **reddeder**. Gizlemek koruma değildir; gizlenmiş uca doğrudan istek atılırsa nesne düzeyi yetki açığı (BOLA/IDOR) doğar.
 
 Buna karşılık yerelleştirme metni ve biçimlendirme ön yüzün işidir: tarih, para birimi, ondalık ayracı gibi. Arka uç ham ve standart veriyi döndürür (örneğin ISO 8601 tarih, kuruş cinsinden tamsayı tutar); sunumu istemci yapar. İş kuralının tek kaynağı ise arka uçtur.
 
@@ -155,7 +155,7 @@ Buna karşılık yerelleştirme metni ve biçimlendirme ön yüzün işidir: tar
 
 - **Sözleşme-önce ile kod-önce:** ayrı bir ekip bekliyorsa ya da birden çok tüketici varsa sözleşme-önce (paralellik ve erken tartışma); dahili ya da prototip uçta kod-önce yeterli. En sık karıştırılan nokta: kod-önce de belge üretir, ama belgeyi ancak kod yazıldıktan sonra ortaya çıkarır.
 - **Ön yüz backend hazır değilken de ilerleyebilir:** OpenAPI'den **üretilen** taklit sunucuyla. Tuzak, taklidi elle yazmaktır: elle yazılan taklit kayar (drift), üretilen taklit sözleşmeyle birlikte değişir.
-- **Sözleşme testi uçtan uca testin yerine geçmez:** sözleşme testi hızlıdır, kırılgan değildir ve kimin kırdığını gösterir; uçtan uca test sistemi bütün olarak doğrular ama yavaş ve gürültülüdür. Sözleşme testi uçtan uca testi bitirmez, sayısını azaltır.
+- **Sözleşme testi uçtan uca testin yerine geçmez:** sözleşme testi hızlıdır, kırılgan değildir ve kimin kırdığını gösterir; uçtan uca test sistemi bütün olarak doğrular ama yavaş ve gürültülüdür. Sözleşme testi uçtan uca testi ortadan kaldırmaz, sayısını azaltır.
 - **Alanı yeniden adlandırmak tek adımda yapılmaz:** genişlet-ve-daralt uygulanır: ekle → bir süre ikisini birlikte yayınla ve `Deprecation`/`Sunset` ile duyur → kullanım bitince kaldır. Tek adımda silmek kesinti demektir.
 - **Yayın sırası:** geriye dönük uyumlu backend önce, ön yüz sonra çıkar. Ekranı özellik bayrağıyla aç. Geri alma ihtimaline karşı backend eski gövdeyi bir süre daha kabul etmelidir.
 - **"Ön yüz zaten doğruluyor" tuzağı:** backend'de doğrulama yine zorunludur. Ön yüz doğrulaması deneyim içindir; güvenlik sınırı backend'dir. Yetki kontrolü ise **asla** istemcideki role bırakılmaz.
@@ -203,11 +203,11 @@ Taklit sunucu sözleşmenin yerini alır; çare, OpenAPI belgesini bırakıp tak
 ## Doğru
 A
 ## Açıklama
-Taklit (mock) sunucu, ön yüzün backend hazır olmadan ekranı bitirmesini sağlar; amacı tam olarak beklemeyi ortadan kaldırmaktır (bu yüzden B kendi çözmek istediği sorunu geri getirir). Asıl tuzak **kayma (drift)**: taklit yanıtlar elle yazıldığında gerçek uç haftalar içinde değişir, taklit olduğu yerde kalır; ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün patlar. Çare mekaniktir: taklit **OpenAPI sözleşmesinden üretilsin** (Prism, WireMock, MSW gibi araçlar bunu yapar), böylece sözleşme değişince taklit de kendiliğinden değişir. C yanlış bir teknik kısıt uydurur; taklit sunucular hata kodlarını da döndürebilir. D ise yönü tersine çevirir: tek doğruluk kaynağı sözleşmedir, taklit ondan türeyen bir çıktıdır.
+Taklit (mock) sunucu, ön yüzün backend hazır olmadan ekranı bitirmesini sağlar; amacı tam olarak beklemeyi ortadan kaldırmaktır (bu yüzden B kendi çözmek istediği sorunu geri getirir). Asıl tuzak **kayma (drift)**: taklit yanıtlar elle yazıldığında gerçek uç haftalar içinde değişir, taklit olduğu yerde kalır; ön yüz taklit karşısında kusursuz çalışır, gerçek backend'e bağlandığı gün bozulur. Çare mekaniktir: taklit **OpenAPI sözleşmesinden üretilsin** (Prism, WireMock, MSW gibi araçlar bunu yapar), böylece sözleşme değişince taklit de kendiliğinden değişir. C yanlış bir teknik kısıt uydurur; taklit sunucular hata kodlarını da döndürebilir. D ise yönü tersine çevirir: tek doğruluk kaynağı sözleşmedir, taklit ondan türeyen bir çıktıdır.
 
 # isbr-3 | Orta
 ## Soru
-Yayında olan ve ön yüz tarafından kullanılan bir REST ucunun **yanıtında** yapacağın hangi değişiklik istemciyi kırma riski en yüksektir?
+Yayında olan ve ön yüz tarafından kullanılan bir REST ucunun **yanıtında** yapacağın hangi değişikliğin istemciyi kırma riski en yüksektir?
 ## A
 Yanıta yeni ve isteğe bağlı bir alan eklemek; bilinmeyen alanları yok sayan istemciler bu eklemeden etkilenmez.
 🤖 Alan eklemek genelde geriye dönük uyumludur; bilinmeyen alan yok sayılır.
@@ -230,7 +230,7 @@ Geriye dönük uyumluluğun temel ayrımı şudur: **eklemek** genelde güvenlid
 Yanıttaki `musteriAdi` alanını `adSoyad` olarak yeniden adlandırman gerekiyor; ön yüz ayrı yayınlanıyor. **Genişlet-ve-daralt** (expand and contract) nasıl uygulanır?
 ## A
 Aynı yayında eski alanı silip yenisini eklersin; ön yüz ekibine önceden haber vermen ve tarihi bildirmen yeterlidir.
-🤖 Haber vermek yayınları eşzamanlı yapmaz; tek adımda silmek üretimde kesinti demektir.
+🤖 Haber vermek yayınları eşzamanlı yapmaz; tek adımda silmek canlı ortamda kesinti demektir.
 ## B
 Önce yalnız ön yüzü yayınlarsın, yeni alanı okumaya başlar; backend bir sonraki sürümde alanı eklemeye geçer.
 🤖 Ön yüzü önce çıkarmak henüz olmayan alanı istemek olur; uyumlu backend önce yayınlanır.
@@ -243,7 +243,7 @@ Her yeniden adlandırmada yeni bir API sürümü çıkarırsın; eski sürümü 
 ## Doğru
 C
 ## Açıklama
-**Genişlet-ve-daralt**, kırıcı bir değişikliği kesintisiz üç adıma böler: (1) **genişlet**: yeni `adSoyad` alanı eklenir, `musteriAdi` doldurulmaya devam eder, bu adım geriye dönük uyumludur; (2) **birlikte yayın**: iki alan bir süre birlikte döner, `Deprecation`/`Sunset` başlıklarıyla eskinin emekliliği duyurulur, istemciler kendi hızlarında geçer; (3) **daralt**: kullanım ölçülerek sıfırlandığında eski alan kaldırılır. A tek adımda silmeyi önerir: iki ekip aynı saniyede yayınlayamayacağı için bu üretimde kesintidir; haber vermek bunu değiştirmez. B yayın sırasını tersine çevirir. Kural, **geriye dönük uyumlu backend'in önce** çıkması, ön yüzün sonra gelmesidir. D sürümlemeyi ilk çare sanır; oysa her değişiklikte sürüm çıkarmak **n sürümü aynı anda canlı tutma** maliyetini (n kat bakım, test, güvenlik yaması) doğurur ve geçiş ihtiyacını ortadan kaldırmaz.
+**Genişlet-ve-daralt**, kırıcı bir değişikliği kesintisiz üç adıma böler: (1) **genişlet**: yeni `adSoyad` alanı eklenir, `musteriAdi` doldurulmaya devam eder, bu adım geriye dönük uyumludur; (2) **birlikte yayın**: iki alan bir süre birlikte döner, `Deprecation`/`Sunset` başlıklarıyla eskinin emekliliği duyurulur, istemciler kendi hızlarında geçer; (3) **daralt**: kullanım ölçülerek sıfırlandığında eski alan kaldırılır. A tek adımda silmeyi önerir: iki ekip aynı saniyede yayınlayamayacağı için bu canlı ortamda kesintidir; haber vermek bunu değiştirmez. B yayın sırasını tersine çevirir. Kural, **geriye dönük uyumlu backend'in önce** çıkması, ön yüzün sonra gelmesidir. D sürümlemeyi ilk çare sanır; oysa her değişiklikte sürüm çıkarmak **n sürümü aynı anda canlı tutma** maliyetini (n kat bakım, test, güvenlik yaması) doğurur ve geçiş ihtiyacını ortadan kaldırmaz.
 
 # isbr-5 | İleri
 ## Soru

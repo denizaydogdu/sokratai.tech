@@ -10,13 +10,13 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir kargo şirketini düşün. Paketin kayboldu; müşteri hizmetleri sana "işlem başarısız" derse hiçbir şey öğrenmezsin. "Depo yangını nedeniyle paket teslim edilemedi" derse hem ne olduğunu hem nedenini bilirsin. Yazılımda da bir hatayı yakalayıp yeniden fırlatırken **asıl nedeni kaybetmemek** gerekir. Bu bölüm, istisnaları yalnız yakalamayı değil; onları anlamlı, izlenebilir ve katmanlara uygun biçimde iletmeyi anlatır.
+Bir kargo şirketini düşün. Paketin kayboldu; müşteri hizmetleri sana "işlem başarısız" derse hiçbir şey öğrenmezsin. "Depo yangını nedeniyle paket teslim edilemedi" derse hem ne olduğunu hem nedenini bilirsin. Yazılımda da bir hatayı yakalayıp yeniden fırlatırken **asıl nedeni kaybetmemek** gerekir. Bu bölüm, istisnaları yalnız yakalamayı değil, onları anlamlı, izlenebilir ve katmanlara uygun biçimde iletmeyi anlatır.
 
 ### Temel kavramlar
 
 **Kök neden (root cause)**: sorunun ilk çıktığı yerdeki gerçek hata. **Yığın izi (stack trace)**: hatanın hangi metotlardan geçerek buraya geldiğini gösteren döküm.
 
-Üç mekanizma bilinir:
+Bilmen gereken üç mekanizma var:
 
 - **Zincirleme (chaining / cause)**: düşük seviye bir istisnayı sarıp (wrap) üst seviye bir istisna fırlatırken orijinali `cause` olarak korursun: `throw new ServisHatasi("...", e)`. Böylece kök neden yığın izinde kaybolmaz; `Throwable(String, Throwable)` constructor'ı ya da `initCause()` bunun içindir. Zincirleme bir tip dönüşümü değildir (checked'i unchecked yapmaz), aynı anda iki istisna fırlatmaz ve loglamayı kapatmaz; yalnızca nedeni ilişkilendirir.
 - **multi-catch**: birden çok istisna tipini tek blokta yakalarsın: `catch (IOException | SQLException e)`. Değişkenin statik tipi listelenen tiplerin **ortak üst tipidir** ve değişken **örtük olarak `final`'dır** (implicitly final): blok içinde yeniden atanamaz, cast etmek de zorunlu değildir. Birleştirilen tipler birbirinin alt/üst türü OLMAMALIDIR (`IOException | Exception` derlenmez); listelenen tiplerin hepsi gerçekten yakalanır.
@@ -55,9 +55,9 @@ try {
 
 Yığın izinde artık iki bölüm görünür: üstte `VeriErisimHatasi`, altında **`Caused by: SQLException...`** satırı. Cause'u constructor'a vermeyi unutursan (`new VeriErisimHatasi("...")`) orijinal hatanın nerede oluştuğu tamamen kaybolur.
 
-Bu desenin adı **sar ve yeniden fırlat** (wrap and rethrow) ve bir katmanlama kararıdır: `throws SQLException` ile hatayı olduğu gibi yukarı taşımak, JDBC ayrıntısını tüm üst katmanlara sızdırır ve soyutlamayı kırar. Sarma ise hem ayrıntıyı içeride tutar hem kök nedeni korur.
+Bu desene **sar ve yeniden fırlat** (wrap and rethrow) denir ve aslında bir katmanlama kararıdır: `throws SQLException` ile hatayı olduğu gibi yukarı taşımak, JDBC ayrıntısını tüm üst katmanlara sızdırır ve soyutlamayı kırar. Sarma ise hem ayrıntıyı içeride tutar hem kök nedeni korur.
 
-`catch` bloklarının sırası da burada kritiktir: bloklar yukarıdan aşağıya denenir, ilk eşleşen çalışır. Bu yüzden özel tip önce, genel tip sonra yazılır.
+`catch` bloklarının sırası da burada önemlidir: bloklar yukarıdan aşağıya denenir, ilk eşleşen çalışır. Bu yüzden özel tip önce, genel tip sonra yazılır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="catch sıralaması: özel önce genel sonra">
@@ -79,7 +79,7 @@ Bu desenin adı **sar ve yeniden fırlat** (wrap and rethrow) ve bir katmanlama 
 
 ### Sık karıştırılanlar ve tuzaklar
 
-**İstisnayı yutmak (swallowing)** en yaygın anti-patterndir: `catch (Exception e) { }` yasal olarak **derlenir**; sorun teknik değil, sonuçlarıdır. Hata hiçbir iz bırakmadan kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar. Ek olarak `catch (Exception e)` fazla geniştir; hem checked hem unchecked (`RuntimeException`) yakalar, yani ele almayı hiç düşünmediğin hataları da toplar. Asıl sorun performans değildir. Doğrusu: en özel tipi yakala ve en azından logla ya da sar-ve-yeniden-fırlat. Aynı şekilde `printStackTrace()` yazıp `null` döndürmek de hatayı gizler ve çağırana yanıltıcı bir değer verir.
+**İstisnayı yutmak (swallowing)** en yaygın anti-patterndir: `catch (Exception e) { }` sorunsuz **derlenir**; sorun teknik değil, sonuçlarıdır. Hata hiçbir iz bırakmadan kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar. Ek olarak `catch (Exception e)` fazla geniştir; hem checked hem unchecked (`RuntimeException`) yakalar, yani ele almayı hiç düşünmediğin hataları da toplar. Asıl sorun performans değildir. Doğrusu: en özel tipi yakala ve en azından logla ya da sar-ve-yeniden-fırlat. Aynı şekilde `printStackTrace()` yazıp `null` döndürmek de hatayı gizler ve çağırana yanıltıcı bir değer verir.
 
 **Özel (custom) istisna tasarımı**: uygulama hataları için `Exception`'dan türet; unchecked isteniyorsa `RuntimeException`'dan. `Error`'dan türetmek yanlıştır, çünkü o JVM düzeyi kurtarılamaz durumlar içindir, "daha ciddi görünsün" diye kullanılmaz. Doğrudan `Throwable`'dan türetmek de alışılmadık ve kafa karıştırıcıdır. İyi tasarlanmış bir istisna sınıfı üst sınıfın constructor'larını yansıtır: en azından `(String mesaj)` ve **`(String mesaj, Throwable cause)`**. İkinci constructor olmadan zincirleme yapılamaz ve kök neden kaybolur; "sınıfı `final` yapıp hiç constructor tanımlamamak" bu yüzden hatalıdır.
 
@@ -100,10 +100,10 @@ Orijinal istisnayı yeni istisnaya `cause` olarak bağlar; kök neden (root caus
 🤖 Aynı anda iki istisna fırlatılamaz; chaining yalnızca kök nedeni korur.
 ## C
 Sarılan istisnanın loglanmasını ve yığın izinin basılmasını otomatik olarak kapatır
-🤖 chaining loglamayı kapatmaz; aksine hata bilgisini zenginleştirir.
+🤖 Chaining loglamayı kapatmaz; aksine hata bilgisini zenginleştirir.
 ## D
 Checked bir istisnayı, derleyici zorlaması ortadan kalksın diye unchecked'e dönüştürür
-🤖 chaining bir tip dönüşümü değildir; sadece nedeni ilişkilendirir.
+🤖 Chaining bir tip dönüşümü değildir; sadece nedeni ilişkilendirir.
 ## Doğru
 A
 ## Açıklama
@@ -122,7 +122,7 @@ try {
 ```
 ## A
 `e` değişkeni içinde yeniden atanabilir ve alt tiplerinden birine cast edilmesi zorunludur
-🤖 multi-catch değişkeni örtük olarak `final`'dır; yeniden atanamaz, cast de zorunlu değildir.
+🤖 Multi-catch değişkeni örtük olarak `final`'dır; yeniden atanamaz, cast de zorunlu değildir.
 ## B
 `IOException` ve `SQLException` birbirinin alt/üst tipi olmalıdır, yoksa derlenmez
 🤖 Aksine: multi-catch tipleri birbiriyle alt/üst ilişkili OLMAMALIDIR.
@@ -142,7 +142,7 @@ multi-catch (`catch (A | B e)`), birden çok istisna tipini **tek blokta** ele a
 Kod tabanında şu deseni gördün: `catch (Exception e) { }`. Bu neden bir anti-patterndir?
 ## A
 Boş `catch` bloğu derlenmez, önce düzeltilmelidir
-🤖 Boş `catch` yasal olarak derlenir; sorun teknik değil, sonuçlarıdır.
+🤖 Boş `catch` sorunsuz derlenir; sorun teknik değil, sonuçlarıdır.
 ## B
 İstisnayı sessizce yutar; hata kaybolur, loglanmaz ve ayıklama imkânsızlaşır
 🤖 Doğru: yutulan istisna iz bırakmaz; kök neden görünmez olur.
@@ -155,7 +155,7 @@ Performansı ciddi biçimde düşürür
 ## Doğru
 B
 ## Açıklama
-Boş `catch` bloğu (**istisnayı yutma / swallowing**) yasal olarak derlenir ama tehlikelidir: oluşan hata **hiçbir iz bırakmadan** kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Sonuç olarak program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar; kök nedeni bulmak neredeyse imkânsızlaşır. Ek olarak `catch (Exception e)` fazla geniştir: ele almayı düşünmediğin `RuntimeException`'ları da yakalar. Doğru yaklaşım: en özel tipi yakala, ve en azından logla veya sar-ve-yeniden-fırlat (wrap and rethrow).
+Boş `catch` bloğu (**istisnayı yutma / swallowing**) sorunsuz derlenir ama tehlikelidir: oluşan hata **hiçbir iz bırakmadan** kaybolur: loglanmaz, yeniden fırlatılmaz, ele alınmaz. Sonuç olarak program bozuk bir durumda sessizce devam eder ve gerçek arıza çok sonra, bambaşka bir yerde ortaya çıkar; kök nedeni bulmak neredeyse imkânsızlaşır. Ek olarak `catch (Exception e)` fazla geniştir: ele almayı düşünmediğin `RuntimeException`'ları da yakalar. Doğru yaklaşım: en özel tipi yakala ve en azından logla veya sar-ve-yeniden-fırlat (wrap and rethrow).
 
 # exc-ileri-4 | İleri
 ## Soru
@@ -171,7 +171,7 @@ Boş `catch` bloğu (**istisnayı yutma / swallowing**) yasal olarak derlenir am
 🤖 Doğru: `Exception` alt sınıfı + cause alan constructor, zincirlemeyi mümkün kılar.
 ## D
 İstisnayı `final` bir sınıf yapıp hiç constructor tanımlama; varsayılan constructor yeter
-🤖 cause alan constructor olmadan zincirleme yapılamaz; kök neden kaybolur.
+🤖 `cause` alan constructor olmadan zincirleme yapılamaz; kök neden kaybolur.
 ## Doğru
 C
 ## Açıklama

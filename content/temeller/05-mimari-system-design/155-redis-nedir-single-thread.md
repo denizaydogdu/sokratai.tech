@@ -12,7 +12,7 @@ etiketler: 12
 
 Bir web sitesi düşün: her sayfa açılışında veritabanı (database) diskteki dosyalardan veri okur. Disk yavaştır. Aynı soru binlerce kez sorulunca sistem tıkanır.
 
-**Bellek içi (in-memory)** demek, verinin bilgisayarın hızlı geçici belleğinde (RAM) tutulması demektir, diskte değil. RAM'den okumak diskten okumaya göre binlerce kat hızlıdır. **Redis**, veriyi RAM'de tutan bir depodur: sık sorulan soruların cevaplarını ona koyarsın, veritabanı rahatlar.
+**Bellek içi (in-memory)** demek, verinin diskte değil, bilgisayarın hızlı geçici belleğinde (RAM) tutulması demektir. RAM'den okumak diskten okumaya göre binlerce kat hızlıdır. **Redis**, veriyi RAM'de tutan bir depodur: sık sorulan soruların cevaplarını ona koyarsın, veritabanı rahatlar.
 
 **Anahtar-değer (key-value) deposu** ne demek? Bir sözlük gibi: her verinin bir **adı (anahtar/key)** vardır, `kullanici:42:ad` gibi. O adı verince **değerini (value)** geri alırsın, `"Ali"` gibi. Arada tablo, sütun, SQL yoktur; ad ver, değeri al.
 
@@ -28,9 +28,9 @@ Redis bundan biraz fazlasıdır: **veri yapısı sunucusu (data structure server
 
 ### Nasıl çalışır?
 
-Redis'in imza kararı: **komutlar tek bir iş parçacığında, sıra sıra işlenir.** Gelen komutlar kuyruğa girer, teker teker yürütülür.
+Redis'in en belirgin tasarım kararı şudur: **komutlar tek bir iş parçacığında, sıra sıra işlenir.** Gelen komutlar kuyruğa girer, teker teker yürütülür.
 
-Bu bir kayıp gibi görünür ama büyük bir hediye verir: **her komut atomiktir.** İki komut asla iç içe geçmez, bu yüzden `INCR sayac` gibi bir sayaç artırmada kilit (lock) almana gerek kalmaz; yarış durumu (race condition) tasarım gereği oluşamaz.
+Bu bir kayıp gibi görünür ama büyük bir kazanç getirir: **her komut atomiktir.** İki komut asla iç içe geçmez, bu yüzden `INCR sayac` gibi bir sayaç artırmada kilit (lock) almana gerek kalmaz; yarış durumu (race condition) tasarım gereği oluşamaz.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek thread komutları sırayla işler">
@@ -58,7 +58,7 @@ Bu bir kayıp gibi görünür ama büyük bir hediye verir: **her komut atomikti
 </svg>
 ```
 
-Redis'in hızı iki kaynaktan gelir: veri RAM'dedir ve çoğu komut O(1)'dir. RAM erişimi diske göre binlerce kat kısa gecikmelidir; sonuç, milisaniyenin altında yanıt süresidir.
+Redis'in hızı iki kaynaktan gelir: veri RAM'dedir ve çoğu komut O(1)'dir. RAM erişiminin gecikmesi diskinkinden binlerce kat kısadır; sonuç, milisaniyenin altında yanıt süresidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Redis neden hızlı: bellek erişimi diske göre çok daha kısa gecikmeli">
@@ -73,7 +73,7 @@ Redis'in hızı iki kaynaktan gelir: veri RAM'dedir ve çoğu komut O(1)'dir. RA
   <rect x="150" y="140" width="330" height="26" rx="5" fill="#F6E4E4" stroke="#8A2E2E" stroke-width="1.4"/>
   <text x="24" y="158" font-size="11.5" fill="#1C3247" font-family="system-ui">Disk (HDD)</text>
   <text x="490" y="158" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">~10 ms (~100000x)</text>
-  <text x="320" y="188" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Veri bellekte + çoğu komut O(1) → sub-milisaniye yanıt</text>
+  <text x="320" y="188" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Veri bellekte + çoğu komut O(1) → milisaniye altı yanıt</text>
 </svg>
 ```
 
@@ -113,26 +113,26 @@ Peki tek kol binlerce kullanıcıya nasıl yetişir? Cevap **G/Ç çoğullamadı
 - **Arka plan thread'leri**: `UNLINK`/lazy-free ile büyük anahtarın belleğini boşaltma, AOF fsync gibi işler.
 - **Fork edilen süreç**: RDB anlık görüntüsü (snapshot) alınırken.
 
-Bunun bedeli nettir: **yavaş bir komut herkesi bekletir.** Üretimde `KEYS *` çalıştırdığını düşün; bu, tüm anahtar uzayını tarayan O(N) bir komuttur. Tarama bitene kadar bütün istekler kuyrukta bekler. Milyonlarca anahtarda bu, saniyelerce donma ve bir zaman aşımı fırtınası demektir. Onun yerine imleçle (cursor) parça parça ilerleyen `SCAN` kullanılır.
+Bunun bedeli nettir: **yavaş bir komut herkesi bekletir.** Canlı ortamda `KEYS *` çalıştırdığını düşün; bu, tüm anahtar uzayını tarayan O(N) bir komuttur. Tarama bitene kadar bütün istekler kuyrukta bekler. Milyonlarca anahtarda bu, saniyelerce donma ve bir zaman aşımı fırtınası demektir. Onun yerine imleçle (cursor) parça parça ilerleyen `SCAN` kullanılır.
 
 Aynı tehlike büyük koleksiyonlarda `HGETALL`, `SMEMBERS` ve `LRANGE 0 -1` komutlarında da vardır. Devasa bir anahtarı `DEL` ile silmek de aynı riski taşır; onun yerine `UNLINK` kullanılır. Buna karşılık **boru hattı (pipelining)**, yani komutları tek pakette toplamak, ağ turlarını (RTT) azalttığı için iş hacmini **artırır**.
 
-Tek komut iş parçacığı tek bir CPU çekirdeğini doyurur. Çok çekirdekli bir sunucuyu kullanmanın yolu "çok iş parçacığı düğmesi" değildir; böyle bir ayar zaten yoktur. Yol **yatay bölmedir (sharding)**: aynı makinede birden çok Redis örneği çalıştırmak ya da **Redis Cluster** ile veriyi yuvalara bölmek.
+Tek komut iş parçacığı tek bir CPU çekirdeğini doyurur. Çok çekirdekli bir sunucuyu kullanmanın yolu "çok iş parçacığı düğmesi" değildir; böyle bir ayar zaten yoktur. Yol **yatay bölmedir (sharding)**: aynı makinede birden çok Redis örneği çalıştırmak ya da **Redis Cluster** ile veriyi yuvalara (slot) bölmek.
 
-2026 manzarası şöyle. Lisans dönüşünden sonra iki ürün yan yana duruyor: **Redis 8** (yeniden açık kaynak, AGPL) ve Linux Foundation çatısındaki BSD lisanslı çatal **Valkey 8**. API'leri büyük ölçüde uyumludur. Valkey, G/Ç tarafında daha ileri paralellik iddia ediyor; ama komutların mantıksal olarak sırayla işlenmesi ikisinde de esastır. Satıcı "X kat hızlı" iddialarını kendi yükünle ölçmeden kabul etme.
+2026 manzarası şöyle. Lisans değişikliğinden sonra iki ürün yan yana duruyor: **Redis 8** (yeniden açık kaynak, AGPL) ve Linux Foundation çatısındaki BSD lisanslı çatal **Valkey 8**. API'leri büyük ölçüde uyumludur. Valkey, G/Ç tarafında daha ileri paralellik iddia ediyor; ama komutların mantıksal olarak sırayla işlenmesi ikisinde de esastır. Satıcı "X kat hızlı" iddialarını kendi yükünle ölçmeden kabul etme.
 
 ### Sık karıştırılanlar ve tuzaklar
 
 - "Redis nedir?" → bellek içi anahtar-değer deposu **ve** veri yapısı sunucusu; ilişkisel veritabanı değil, salt mesaj kuyruğu değil, ORM hiç değil.
 - "Tek iş parçacıklı mı?" → **Komut yürütme** tek iş parçacığındadır. G/Ç iş parçacıkları ve arka plan işleri ayrıca vardır. Sonuç: atomiklik bedavaya gelir.
 - "`io-threads` neyi paralelleştirir?" → yalnız ağ okuma/yazma ve protokol ayrıştırma.
-- "Üretimde `KEYS *` neden yasak?" → O(N) bir komuttur; tek komut iş parçacığını tıkar ve herkes bekler. Yerine `SCAN` kullan.
+- "Canlı ortamda `KEYS *` neden yasak?" → O(N) bir komuttur; tek komut iş parçacığını tıkar ve herkes bekler. Yerine `SCAN` kullan.
 - "İş hacmini (throughput) en çok ne düşürür?" → Büyük koleksiyonlarda çalışan O(N) komutlar. Boru hattı (pipelining) ise tam tersine iş hacmini artırır.
 - "Çok çekirdek nasıl kullanılır?" → birden çok örnek / Redis Cluster ile sharding.
 
 ### Tek cümlede
 
-Redis, veriyi RAM'de tutan ve komutları tek sırada yürüten bir veri yapısı sunucusudur. Bu sadelik ona atomikliği ve mikrosaniyelik gecikmeyi bedavaya verir. Karşılığında tek bir yavaş komutun herkesi bekletmesi riskini yükler.
+Redis, veriyi RAM'de tutan ve komutları tek sırada yürüten bir veri yapısı sunucusudur. Bu sadelik ona atomikliği ve mikrosaniyelik gecikmeyi bedavaya verir. Karşılığında da tek bir yavaş komutun herkesi bekletmesi riskini getirir.
 
 # rnedir-1 | Temel
 ## Soru
@@ -152,7 +152,7 @@ Java nesnelerini veritabanı tablolarına eşleyen bir ORM kütüphanesidir
 ## Doğru
 C
 ## Açıklama
-Redis'in iki tanımlayıcı özelliği vardır: veri **bellek içinde (in-memory)** tutulur (bu yüzden çok hızlıdır) ve yalnız string değil **veri yapıları** (Hash, List, Set, Sorted Set, Stream…) sunar; bu yüzden ona "data structure server" denir. İlişkisel değildir, SQL ve tablo modeli yoktur (A); Pub/Sub ve Stream sunsa da salt bir kuyruk değildir (B); nesne-tablo eşlemesi yapan bir ORM ile hiç ilgisi yoktur (D). Kalıcılık için RDB/AOF seçenekleri vardır ama birincil çalışma yeri bellektir.
+Redis'in iki tanımlayıcı özelliği vardır: veri **bellek içinde (in-memory)** tutulur (bu yüzden çok hızlıdır) ve yalnız string değil **veri yapıları** (Hash, List, Set, Sorted Set, Stream…) sunar; bu yüzden ona veri yapısı sunucusu (data structure server) denir. İlişkisel değildir, SQL ve tablo modeli yoktur (A); Pub/Sub ve Stream sunsa da salt bir kuyruk değildir (B); nesne-tablo eşlemesi yapan bir ORM ile hiç ilgisi yoktur (D). Kalıcılık için RDB/AOF seçenekleri vardır ama birincil çalışma yeri bellektir.
 
 # rnedir-2 | Temel
 ## Soru
@@ -196,7 +196,7 @@ D
 
 # rnedir-4 | Orta
 ## Soru
-Prod bir Redis'te `KEYS *` çalıştırmanın asıl tehlikesi nedir?
+Canlı ortamdaki (prod) bir Redis'te `KEYS *` çalıştırmanın asıl tehlikesi nedir?
 ## A
 Hiçbir tehlikesi yoktur; prod ortamda anahtarları listelemek için resmî olarak önerilen komut budur
 🤖 Tam tersi; prod'da yasaklanması gereken klasik bir hatadır, önerilen `SCAN`'dir.
@@ -208,7 +208,7 @@ Yavaş çalışır ama komutlar tek thread'de sıralandığı için başka iste�
 🤖 Aksine; tek sıra olduğu İÇİN tarama sürerken herkes kuyrukta bekler.
 ## D
 Bellek taşmasına (OOM) yol açar ama komutun kendisi çok hızlı tamamlanır
-🤖 Sorun bellek değil bloklama; komut O(N) süre boyunca thread'i tutar.
+🤖 Sorun bellek değil, bloke etmesidir; komut O(N) süre boyunca thread'i tutar.
 ## Doğru
 B
 ## Açıklama

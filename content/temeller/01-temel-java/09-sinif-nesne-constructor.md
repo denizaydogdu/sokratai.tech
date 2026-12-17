@@ -48,7 +48,7 @@ class Urun { public Urun(String ad) { /* ... */ } }
 Urun u = new Urun();   // DERLEME HATASI: Urun() diye bir constructor yok
 ```
 
-Bu bir çalışma-zamanı sorunu değildir (`NullPointerException` değildir); kod hiç derlenmez ve `ad` alanı `null` da olmaz. Parametresiz kullanımı da istiyorsan parametresiz constructor'ı **açıkça** yazmalısın. "Default constructor her zaman vardır" yaygın bir yanılgıdır.
+Bu bir çalışma zamanı sorunu değildir (`NullPointerException` değildir); kod hiç derlenmez ve `ad` alanı `null` da olmaz. Parametresiz kullanımı da istiyorsan parametresiz constructor'ı **açıkça** yazmalısın. "Default constructor her zaman vardır" yaygın bir yanılgıdır.
 
 - **Aşırı yükleme (overloading)**: Aynı sınıfta **parametre listesi** (sayı, tip veya sıra) farklı olan birden çok constructor tanımlanabilir; örn. `Nokta()`, `Nokta(int x, int y)`, `Nokta(Nokta baska)`. Ayrım **yalnız parametre imzasından** gelir: constructor'ların **dönüş tipi yoktur** (dönüş tipiyle ayrım yapılamaz) ve **hepsinin adı sınıf adıyla aynıdır** (farklı ad verilemez).
 - **`this(...)` zinciri**: Bir constructor, aynı sınıfın başka bir constructor'ını `this(...)` ile çağırıp tekrarı önleyebilir. `this(...)` constructor gövdesinin **ilk ifadesi** olmak zorundadır.
@@ -140,19 +140,19 @@ class Alt extends Ust {
 new Alt();     // Alt deger=0
 ```
 
-`new Alt()` önce `Ust()`'u çalıştırır; o da `yazdir()`'i çağırır. Metot çağrısı **çalışma-zamanı tipine (`Alt`)** göre çözüldüğü için `Ust.yazdir` değil `Alt.yazdir` devreye girer. Ama bu noktada `Alt`'ın alan başlatıcıları (`deger = 42`) **henüz** çalışmamıştır (alan başlatma, üst constructor bittikten sonradır). Bu yüzden `deger` varsayılan değeri **0**'dır. Java bunu yasaklamaz; kod derlenir (en fazla uyarı alırsın) ve tehlikeli sonucu sessizce üretir. Kural: constructor yalnız `private`, `static` veya `final` (yani **ezilemeyen**) metotları güvenle çağırabilir; aksi halde alt sınıf **yarı kurulmuş (partially constructed)** durumu görür.
+`new Alt()` önce `Ust()`'u çalıştırır; o da `yazdir()`'i çağırır. Metot çağrısı **çalışma zamanı tipine (`Alt`)** göre çözüldüğü için `Ust.yazdir` değil `Alt.yazdir` devreye girer. Ama bu noktada `Alt`'ın alan başlatıcıları (`deger = 42`) **henüz** çalışmamıştır (alan başlatma, üst constructor bittikten sonradır). Bu yüzden `deger` varsayılan değeri **0**'dır. Java bunu yasaklamaz; kod derlenir (en fazla uyarı alırsın) ve tehlikeli sonucu sessizce üretir. Kural: constructor yalnız `private`, `static` veya `final` (yani **ezilemeyen**) metotları güvenle çağırabilir; aksi halde alt sınıf **yarı kurulmuş (partially constructed)** durumu görür.
 - **Varsayılan constructor kuralı**: bir constructor yazıldığı an parametresiz olan kaybolur.
 - **Constructor aşırı yükleme**: ayrım imzadadır; dönüş tipi yoktur, ad değiştirilemez, "sınıfta tek constructor olur" yanlıştır.
-- **`this(...)` / `super(...)` ilk ifade zorunluluğu** ve ikisinin aynı constructor'da bulunamayacağı. `this(...)` kullanan bir constructor'da `super` çağrısı zincirin ucundaki constructor'a bırakılır, ama üst sınıf yine de mutlaka kurulur.
+- **`this(...)` / `super(...)` ilk ifade zorunluluğu.** İkisi aynı constructor'da birlikte bulunamaz. `this(...)` kullanan bir constructor'da `super` çağrısı zincirin ucundaki constructor'a bırakılır, ama üst sınıf yine de mutlaka kurulur.
 - **Başlatma sırası** sorularında cevabın anahtarı hep aynıdır: alan başlatıcıları ve `{}` blokları constructor gövdesinden **önce**, üst sınıf constructor'ından **sonra** çalışır.
 
 ### Tek cümlede
 
-Sınıf kalıptır, nesne `new` ile üretilen örnektir, constructor da nesneyi tek seferde geçerli bir başlangıç durumuna getiren bloktur; sırası (varsayılan değerler → `super` → alan başlatıcıları/bloklar → gövde) bilinmezse `0`/`null` gören sinsi hatalar çıkar.
+Sınıf kalıptır, nesne `new` ile üretilen örnektir, constructor da nesneyi tek seferde geçerli bir başlangıç durumuna getiren bloktur; başlatma sırası (varsayılan değerler → `super` → alan başlatıcıları/bloklar → gövde) bilinmezse `0`/`null` gören sinsi hatalar çıkar.
 
 # ctor-1 | Temel
 ## Soru
-Bir sınıfta yalnızca `public Urun(String ad)` constructor'ı tanımlanmış, parametresiz constructor yok. Aşağıdaki hangisi olur?
+Bir sınıfta yalnızca `public Urun(String ad)` constructor'ı tanımlanmış, parametresiz constructor yok. Aşağıdaki kod için hangisi doğrudur?
 
 ```java
 class Urun { public Urun(String ad) { /* ... */ } }
@@ -168,7 +168,7 @@ Kod derlenir; derleyici parametresiz varsayılan constructor'ı otomatik ekler
 Kod derlenir ve `ad` alanı `null` olur
 🤖 Çağrılabilecek parametresiz constructor olmadığından kod hiç derlenmez.
 ## D
-Çalışma-zamanında `NullPointerException` fırlatır
+Çalışma zamanında `NullPointerException` fırlatır
 🤖 Sorun çalışma zamanında değil derleme zamanındadır; kod derlenmez bile.
 ## Doğru
 A
@@ -193,7 +193,7 @@ Aşırı yüklenen constructor'ların adları birbirinden farklı olmalıdır (�
 ## Doğru
 C
 ## Açıklama
-**Constructor aşırı yükleme (overloading)**, aynı sınıfta **parametre listesi farklı** (parametre sayısı, tipleri veya sırası) birden çok constructor tanımlamaktır. Örneğin `Nokta()`, `Nokta(int x, int y)`, `Nokta(Nokta baska)` bir arada bulunabilir. Ayrım yalnızca parametre imzasından yapılır: constructor'ların **dönüş tipi yoktur** (B yanlış) ve hepsinin **adı sınıf adıyla aynıdır** (D yanlış). Bu, nesneyi farklı bilgi setleriyle kurma esnekliği sağlar; genellikle biri diğerini `this(...)` ile çağırarak tekrar önlenir.
+**Constructor aşırı yükleme (overloading)**, aynı sınıfta **parametre listesi farklı** (parametre sayısı, tipleri veya sırası) birden çok constructor tanımlamaktır. Örneğin `Nokta()`, `Nokta(int x, int y)`, `Nokta(Nokta baska)` bir arada bulunabilir. Ayrım yalnızca parametre imzasından yapılır: constructor'ların **dönüş tipi yoktur** (B yanlış) ve hepsinin **adı sınıf adıyla aynıdır** (D yanlış). Bu, nesneyi farklı bilgi setleriyle kurma esnekliği sağlar; genellikle constructor'lardan biri diğerini `this(...)` ile çağırır ve böylece tekrar önlenir.
 
 # ctor-3 | Temel
 ## Soru
@@ -249,11 +249,11 @@ new A();
 🤖 x alanı, constructor gövdesi çalışmadan önce başlatıcısıyla 10 olur; 0 kalmaz.
 ## D
 `blok ctor(x=10)`
-🤖 Doğru: önce alan init + örnek blok, sonra constructor gövdesi; x zaten 10 atanmış olur.
+🤖 Doğru: önce alan başlatma + örnek blok, sonra constructor gövdesi; x zaten 10 atanmış olur.
 ## Doğru
 D
 ## Açıklama
-`new A()` çağrısında başlatma sırası şudur: önce alanlar varsayılana (x=0) ayarlanır, sonra (üst sınıf `Object` constructor'ından sonra) **örnek alan başlatıcıları ve örnek `{}` blokları yazım sırasıyla** çalışır, EN SON constructor gövdesi. Burada `int x = 10;` ve `{ ... }` bloğu constructor gövdesinden önce çalışır: önce "blok " yazılır ve x=10 atanmış olur; sonra constructor "ctor(x=10) " yazar. Çıktı: `blok ctor(x=10)`. Bu sıra, constructor gövdesine girildiğinde alan başlatıcılarının çoktan uygulanmış olduğunu garanti eder.
+`new A()` çağrısında başlatma sırası şudur: önce alanlar varsayılana (x=0) ayarlanır, sonra (üst sınıf `Object` constructor'ından sonra) **örnek alan başlatıcıları ve örnek `{}` blokları yazım sırasıyla** çalışır, en son da constructor gövdesi çalışır. Burada `int x = 10;` ve `{ ... }` bloğu constructor gövdesinden önce çalışır: önce "blok " yazılır ve x=10 atanmış olur; sonra constructor "ctor(x=10) " yazar. Çıktı: `blok ctor(x=10)`. Bu sıra, constructor gövdesine girildiğinde alan başlatıcılarının çoktan uygulanmış olduğunu garanti eder.
 
 # ctor-5 | Orta
 ## Soru
@@ -269,7 +269,7 @@ Bir constructor hem `this(...)` hem `super(...)` çağrısını aynı anda içer
 🤖 İkisi de "ilk ifade" olmak zorunda olduğundan aynı constructor'da yalnız biri bulunabilir.
 ## D
 `super(...)` alt sınıf constructor'ının ilk ifadesi olmalıdır; yazılmazsa parametresiz `super()` örtük olarak çağrılır
-🤖 Doğru: constructor zinciri kökten (Object) tabana doğru çalışır, super/this ilk ifade olmalı.
+🤖 Doğru: constructor zinciri kökten (Object) alt sınıfa doğru çalışır, super/this ilk ifade olmalı.
 ## Doğru
 D
 ## Açıklama
@@ -298,11 +298,11 @@ new Alt();
 🤖 Doğru: dinamik dispatch Alt.yazdir'ı çağırır ama deger=42 henüz uygulanmadığı için 0'dır.
 ## C
 `Ust`
-🤖 Metotlar çalışma-zamanı tipine göre çözülür; nesne Alt olduğundan Alt.yazdir çağrılır, Ust.yazdir değil.
+🤖 Metotlar çalışma zamanı tipine göre çözülür; nesne Alt olduğundan Alt.yazdir çağrılır, Ust.yazdir değil.
 ## D
 Derleme hatası; constructor içinden override edilen metot çağrılamaz
-🤖 Java bunu yasaklamaz (yalnız uyarır olabilir); kod derlenir ve tehlikeli sonuç üretir.
+🤖 Java bunu yasaklamaz (en fazla uyarı alırsın); kod derlenir ve tehlikeli sonuç üretir.
 ## Doğru
 B
 ## Açıklama
-Bu klasik **constructor'da polimorfizm tuzağıdır**. `new Alt()` önce `Ust()` constructor'ını çalıştırır; o da `yazdir()`'i çağırır. Metot çağrısı **çalışma-zamanı tipine (Alt)** göre çözüldüğü için `Alt.yazdir()` devreye girer. AMA bu noktada `Alt`'ın alan başlatıcıları (`deger = 42`) HENÜZ çalışmamıştır (alan başlatma, üst constructor bittikten sonradır). Bu yüzden `deger` hâlâ varsayılan değeri **0**'dır. Çıktı: `Alt deger=0`. Ders: **constructor içinden override edilebilir (overridable) metot çağırma**: alt sınıf, kendisi tam kurulmadan önce çağrılır ve yarı-başlatılmış (partially constructed) durumu görür. Constructor'lar yalnız `private`, `static` veya `final` (override edilemeyen) metotları güvenle çağırabilir.
+Bu klasik **constructor'da polimorfizm tuzağıdır**. `new Alt()` önce `Ust()` constructor'ını çalıştırır; o da `yazdir()`'i çağırır. Metot çağrısı **çalışma zamanı tipine (Alt)** göre çözüldüğü için `Alt.yazdir()` devreye girer. AMA bu noktada `Alt`'ın alan başlatıcıları (`deger = 42`) HENÜZ çalışmamıştır (alan başlatma, üst constructor bittikten sonradır). Bu yüzden `deger` hâlâ varsayılan değeri **0**'dır. Çıktı: `Alt deger=0`. Ders: **constructor içinden override edilebilir (overridable) metot çağırma**. Çağırırsan alt sınıfın metodu, nesne tam kurulmadan çalışır ve yarı başlatılmış (partially constructed) durumu görür. Constructor'lar yalnız `private`, `static` veya `final` (override edilemeyen) metotları güvenle çağırabilir.

@@ -34,7 +34,7 @@ Bir dosyayı okumak "aç ve oku" kadar basit görünür; ama veri diskte, progra
   <rect x="250" y="56" width="140" height="90" rx="12" fill="#FFF6E6" stroke="#B5851A" stroke-width="1.5"/>
   <text x="320" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#B5851A" font-family="system-ui">ByteBuffer</text>
   <text x="320" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">position/limit/capacity</text>
-  <text x="320" y="132" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">flip() ile oku-moduna</text>
+  <text x="320" y="132" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">flip() ile okuma moduna</text>
   <rect x="470" y="52" width="140" height="46" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="540" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">heap (GC)</text>
   <rect x="470" y="104" width="140" height="46" rx="10" fill="#FBEAEA" stroke="#B4322B" stroke-width="1.5"/>
@@ -119,9 +119,9 @@ Son bir ayrım: klasik bloklayan G/Ç'de `read` veri gelene kadar iş parçacı�
 
 - **`flip()` tam olarak ne yapar?** `limit = position`, `position = 0`. Veriyi silmez (`clear()` de silmez, sadece göstergeleri sıfırlar), kapasiteyi büyütmez, endian dönüşümü yapmaz.
 - **`allocate` vs `allocateDirect`**: heap/GC + ucuz tahsis, karşısında off-heap + ara kopyasız G/Ç ama pahalı tahsis ve gecikmeli boşalma.
-- **Çok büyük dosyada rastgele erişim**: `FileChannel.map`. `readAllBytes` bellek yetmez, `BufferedInputStream` ile baştan taramanın maliyeti dosya boyutuyla büyür, bayt başına akış açıp kapatmak felakettir. Uyarı: eşlemenin serbest bırakılması JVM'de deterministik değildir ve işletim sistemine bağlıdır.
-- **`Files.lines` kuralı**: `try-with-resources` şart; otomatik kapanmaz. Bu, `List.stream()` gibi bellek-içi akışlardan farklı olarak kaynağa-bağlı akışların ayırt edici kuralıdır.
-- **`Path` vs `File`**: `Path` yalnızca yolu temsil eder, tanıtıcı değildir; eski `File` hem yolu tutup hem iş yapardı, hataları `boolean` ile bildirirdi ve sembolik bağlantı (symlink) desteği eksikti. NIO'da `IOException` alt türleri anlamlı hata verir.
+- **Çok büyük dosyada rastgele erişim**: `FileChannel.map`. `readAllBytes` ile bellek yetmez, `BufferedInputStream` ile baştan taramanın maliyeti dosya boyutuyla büyür, bayt başına akış açıp kapatmak felakettir. Uyarı: eşlemenin serbest bırakılması JVM'de deterministik değildir ve işletim sistemine bağlıdır.
+- **`Files.lines` kuralı**: `try-with-resources` şart; otomatik kapanmaz. Bu, `List.stream()` gibi bellek içi akışlardan farklı olarak kaynağa bağlı akışların ayırt edici kuralıdır.
+- **`Path` vs `File`**: `Path` yalnızca yolu temsil eder, tanıtıcı değildir; eski `File` hem yolu tutar hem iş yapardı, hataları `boolean` ile bildirirdi ve sembolik bağlantı (symlink) desteği eksikti. NIO'da `IOException` alt türleri anlamlı hata verir.
 
 ### Tek cümlede
 
@@ -145,14 +145,14 @@ Açılmış bir dosyanın işletim sistemi tanıtıcısıdır (file handle); kul
 ## Doğru
 C
 ## Açıklama
-`Path`, bir dosya veya dizin yolunun **soyut, platformdan bağımsız** temsilidir: içeriği değil, konumu tanımlar. Kendisi dosyayı okumaz/yazmaz; asıl işlemleri statik `Files` yardımcı sınıfı yürütür (`Files.readAllLines`, `Files.copy`, `Files.delete` vb.). Bu ayrım eski `File`'dan önemli bir ilerlemedir: `File` hem yolu temsil eder hem de bazı işlemleri yapardı ama hata bildirimi zayıf (metotlar `boolean` döndürürdü), symlink desteği eksikti. NIO'da `Path` + `Files` ikilisi net roller, zengin işlemler ve anlamlı `IOException` alt türleri sunar.
+`Path`, bir dosya veya dizin yolunun **soyut, platformdan bağımsız** temsilidir: içeriği değil, konumu tanımlar. Kendisi dosyayı okumaz/yazmaz; asıl işlemleri statik `Files` yardımcı sınıfı yürütür (`Files.readAllLines`, `Files.copy`, `Files.delete` vb.). Bu ayrım eski `File`'dan önemli bir ilerlemedir: `File` hem yolu temsil eder hem de bazı işlemleri yapardı ama hata bildirimi zayıftı (metotlar `boolean` döndürürdü), symlink desteği eksikti. NIO'da `Path` + `Files` ikilisi net roller, zengin işlemler ve anlamlı `IOException` alt türleri sunar.
 
 # nio-2 | Temel
 ## Soru
 Küçük bir metin dosyasının tamamını tek çağrıda okumak için hangi yaklaşım en yalındır?
 ## A
 `Files.readString(path)` veya `Files.readAllLines(path)` kullanmak
-🤖 Doğru: tek çağrıda tüm içeriği/ satırları verir, yalın ve nettir.
+🤖 Doğru: tek çağrıda tüm içeriği ya da satırları verir, yalın ve nettir.
 ## B
 Bir `FileChannel` açıp `ByteBuffer` ile döngüde okuyup `flip` çevirmek
 🤖 İşe yarar ama tek çağrı değil; küçük dosya için gereksiz karmaşık, düşük seviyeli bir yoldur.
@@ -165,7 +165,7 @@ Dosyayı `Serializable` yapıp `readObject` çağırmak
 ## Doğru
 A
 ## Açıklama
-NIO, sık G/Ç senaryoları için `Files` üzerinde yüksek seviyeli kısayollar sunar: `Files.readString(path)` dosyanın tamamını tek bir `String` olarak, `Files.readAllLines(path)` ise `List<String>` olarak döndürür (küçük/orta dosyalar için idealdir). `FileChannel` + `ByteBuffer` yaklaşımı (B) doğrudur ama düşük seviyelidir; büyük veya akışsal işlemler için anlamlıdır, küçük bir dosyayı okumak için gereksiz ayrıntı ve hata yüzeyi ekler. Kural: en yalın doğru aracı seç: küçük dosya için `Files` kısayolları, çok büyük/akışsal veri için kanal veya `Files.lines`.
+NIO, sık G/Ç senaryoları için `Files` üzerinde yüksek seviyeli kısayollar sunar: `Files.readString(path)` dosyanın tamamını tek bir `String` olarak, `Files.readAllLines(path)` ise `List<String>` olarak döndürür (küçük/orta dosyalar için idealdir). `FileChannel` + `ByteBuffer` yaklaşımı (B) doğrudur ama düşük seviyelidir; büyük veya akışsal işlemler için anlamlıdır, küçük bir dosyayı okumak için gereksiz ayrıntı ve hata yüzeyi ekler. Kural: en yalın doğru aracı seç. Küçük dosya için `Files` kısayolları, çok büyük/akışsal veri için kanal veya `Files.lines`.
 
 # nio-3 | Orta
 ## Soru
@@ -181,7 +181,7 @@ Baytların sırasını büyük-endian'dan küçük-endian'a çevirir (byte order
 🤖 Bayt sırası `order(ByteOrder...)` ile ayarlanır; `flip`'in bununla ilgisi yoktur.
 ## D
 `limit`'i mevcut `position`'a, `position`'ı `0`'a ayarlar; böylece yazılan bölge baştan okunabilir hale gelir
-🤖 Doğru: yazma-modundan okuma-moduna geçişin standart adımıdır.
+🤖 Doğru: yazma modundan okuma moduna geçişin standart adımıdır.
 ## Doğru
 D
 ## Açıklama
@@ -225,14 +225,14 @@ Dosyanın tamamını `Files.readAllBytes` ile belleğe almak
 🤖 Çok büyük dosyada bellek yetmez (`OutOfMemoryError` riski).
 ## C
 `FileChannel.map` ile memory-mapped file: dosya bölgesi doğrudan sanal belleğe eşlenir
-🤖 Doğru: bellek-eşlemeli erişim büyük dosyalarda güçlü bir araçtır.
+🤖 Doğru: bellek eşlemeli erişim büyük dosyalarda güçlü bir araçtır.
 ## D
 Dosyayı `BufferedInputStream` ile baştan sona tarayıp istenen bölgeye ulaşmak
 🤖 Rastgele erişimde her istek için baştan taramak demektir; maliyeti dosya boyutuyla büyür.
 ## Doğru
 C
 ## Açıklama
-`FileChannel.map(...)`, dosyanın bir bölgesini bir `MappedByteBuffer` üzerinden **doğrudan sanal belleğe eşler** (memory-mapped file). Erişim sıradan bellek erişimi gibidir; işletim sistemi gerekli sayfaları talep üzerine (demand paging) belleğe getirir. Avantajları: dosyanın tamamını yığına almadan çok büyük dosyalarda rastgele erişim, işletim seviyesinde önbellekleme ve kopya maliyetinin azalması. `Files.readAllBytes` (B) dosyayı bütünüyle yığına yükler; gigabaytlık dosyalarda `OutOfMemoryError` üretir. Bellek-eşleme özellikle veri tabanları, dizin (index) dosyaları ve büyük ikili varlıklar için tercih edilir. Dikkat: eşleme kaynağı işletim sistemine bağlıdır ve serbest bırakılması JVM'de deterministik değildir.
+`FileChannel.map(...)`, dosyanın bir bölgesini bir `MappedByteBuffer` üzerinden **doğrudan sanal belleğe eşler** (memory-mapped file). Erişim sıradan bellek erişimi gibidir; işletim sistemi gerekli sayfaları talep üzerine (demand paging) belleğe getirir. Avantajları: dosyanın tamamını yığına almadan çok büyük dosyalarda rastgele erişim, işletim sistemi düzeyinde önbellekleme ve kopya maliyetinin azalması. `Files.readAllBytes` (B) dosyayı bütünüyle yığına yükler; gigabaytlık dosyalarda `OutOfMemoryError` üretir. Bellek eşleme özellikle veri tabanları, dizin (index) dosyaları ve büyük ikili varlıklar için tercih edilir. Dikkat: eşleme kaynağı işletim sistemine bağlıdır ve serbest bırakılması JVM'de deterministik değildir.
 
 # nio-6 | İleri
 ## Soru
@@ -252,7 +252,7 @@ Akış otomatik kapandığı için `try-with-resources` gereksizdir
 ## Doğru
 A
 ## Açıklama
-`Files.lines(path)`, satırları **tembel** (lazy) bir `Stream<String>` olarak verir: dosyanın tamamını belleğe almadan, işlenen satır kadar okur. Bu yüzden büyük dosyalar için idealdir (B yanlış). Ancak bu akış, altta **açık bir dosya tanıtıcısına** (file handle) bağlıdır ve `AutoCloseable`'dır. Terminal işlem bittiğinde akış otomatik kapanmaz; kapatılmazsa dosya tanıtıcısı sızar ve zamanla "too many open files" hatasına yol açabilir. Doğru kullanım akışı `try-with-resources` içine almaktır. Bu, `List.stream()` gibi bellek-içi akışlardan farklı olarak kaynağa-bağlı akışların ayırt edici kuralıdır.
+`Files.lines(path)`, satırları **tembel** (lazy) bir `Stream<String>` olarak verir: dosyanın tamamını belleğe almadan, işlenen satır kadar okur. Bu yüzden büyük dosyalar için idealdir (B yanlış). Ancak bu akış, altta **açık bir dosya tanıtıcısına** (file handle) bağlıdır ve `AutoCloseable`'dır. Terminal işlem bittiğinde akış otomatik kapanmaz; kapatılmazsa dosya tanıtıcısı sızar ve zamanla "too many open files" hatasına yol açabilir. Doğru kullanım akışı `try-with-resources` içine almaktır. Bu, `List.stream()` gibi bellek içi akışlardan farklı olarak kaynağa bağlı akışların ayırt edici kuralıdır.
 
 ```java
 try (Stream<String> satirlar = Files.lines(path)) {

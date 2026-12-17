@@ -67,7 +67,7 @@ System.out.println(sb);   // abcdef
   <text x="167" y="168" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">çöp (garbage) üretir</text>
   <rect x="335" y="44" width="275" height="140" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="472" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">sb.append(x)</text>
-  <text x="472" y="96" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">aynı char[] tamponu</text>
+  <text x="472" y="96" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">aynı iç tampon</text>
   <text x="472" y="116" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">sonda tek toString()</text>
   <text x="472" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">O(n): hızlı</text>
   <text x="472" y="168" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">tercih edilen yol</text>
@@ -112,7 +112,7 @@ Araya başka bir iş parçacığı girebilir; sonucun `"AB"` mi `"BA"` mı olaca
 - **`new StringBuilder(100)` kapasitedir, içerik değil.** Ne 100 karakterlik bir üst sınırdır, ne de 100 ayrı nesne yaratır.
 - **`a.equals(b)` → false.** `String` refleksinin yanılttığı klasik tuzak.
 - **Bileşik atomiklik.** Ayırt edici nokta: "`StringBuffer` thread-safe'tir" cümlesinin neyi garanti ETMEDİĞİNİ bilmek (iki ayrı çağrı birlikte atomik değildir).
-- **Neden `StringBuilder` varsayılan?** Çünkü tamponlar pratikte çoğunlukla bir metoda **yerel** (local) değişkenlerdir; tek thread içinde doğar ve ölürler, hiç paylaşılmazlar. Böyle bir durumda `StringBuffer`'ın her metottaki senkronizasyonu **tamamen faydasızdır**: kimse eşzamanlı erişmediği hâlde her `append` kilit alıp bırakır, bu da boşa performans kaybıdır. Gerçekten birden çok thread'in **aynı** tamponu paylaştığı nadir durumda `StringBuffer` (veya dışarıdan senkronizasyon) düşünülür; ama o senaryolarda bile çoğu kez daha iyi tasarım, paylaşımı ortadan kaldırıp her thread'e **ayrı bir `StringBuilder`** vermektir.
+- **Neden `StringBuilder` varsayılan?** Çünkü tamponlar pratikte çoğunlukla bir metoda **yerel** (local) değişkenlerdir; tek thread içinde doğup ölürler, hiç paylaşılmazlar. Böyle bir durumda `StringBuffer`'ın her metottaki senkronizasyonu **tamamen faydasızdır**: kimse eşzamanlı erişmediği hâlde her `append` kilit alıp bırakır, bu da boşa performans kaybıdır. Gerçekten birden çok thread'in **aynı** tamponu paylaştığı nadir durumda `StringBuffer` (veya dışarıdan senkronizasyon) düşünülür; ama o senaryolarda bile çoğu kez daha iyi tasarım, paylaşımı ortadan kaldırıp her thread'e **ayrı bir `StringBuilder`** vermektir.
 - **Döngüde metin biriktirme:** `String` `+=` her turda yeni nesne üretip birikmiş içeriği kopyalar → **O(n²)** ve bol çöp; `sb.append(...)` aynı tamponu kullanır, sonda tek `toString()` → **O(n)**.
 
 ### Tek cümlede
@@ -137,7 +137,7 @@ Araya başka bir iş parçacığı girebilir; sonucun `"AB"` mi `"BA"` mı olaca
 ## Doğru
 B
 ## Açıklama
-Temel fark **değiştirilebilirliktir** (mutability): `String` **değişmezdir**: her `+` veya metot çağrısı yeni bir nesne üretir. `StringBuilder` ise **değiştirilebilir bir tampondur**: `append`, `insert`, `delete` gibi işlemler **aynı nesnenin** iç `char[]` tamponunu yerinde değiştirir, yeni nesne yaratmaz. Bu yüzden çok sayıda metin işlemi (özellikle döngüde) için `StringBuilder` çok daha verimlidir. Seçenekler ters ifade (A), yanlış eşitleme (C) veya alakasız içerik ayrımı (D) içerir. `StringBuilder` de metin tutar (D yanlış).
+Temel fark **değiştirilebilirliktir** (mutability). `String` **değişmezdir**: her `+` veya metot çağrısı yeni bir nesne üretir. `StringBuilder` ise **değiştirilebilir bir tampondur**: `append`, `insert`, `delete` gibi işlemler **aynı nesnenin** iç tamponunu yerinde değiştirir, yeni nesne yaratmaz. Bu yüzden çok sayıda metin işlemi (özellikle döngüde) için `StringBuilder` çok daha verimlidir. Diğer seçenekler ters ifade (A), yanlış eşitleme (C) veya alakasız içerik ayrımı (D) içerir. `StringBuilder` de metin tutar (D yanlış).
 
 # sb-2 | Temel
 ## Soru
@@ -157,7 +157,7 @@ Temel fark **değiştirilebilirliktir** (mutability): `String` **değişmezdir**
 ## Doğru
 C
 ## Açıklama
-`StringBuilder` ve `StringBuffer` **aynı API'yi** sunar (aynı metotlar); tek gerçek fark **thread-safety**'dir. `StringBuffer`'ın metotları **`synchronized`** anahtarıyla kilitlenir; birden çok iş parçacığı aynı nesneye eşzamanlı erişse bile tutarlıdır, ama her çağrıda kilit alma/bırakma maliyeti onu **yavaşlatır**. `StringBuilder` senkronize değildir; kilit maliyeti olmadığından **tek iş parçacıklı** kullanımda daha hızlıdır ve modern kodun varsayılanıdır. İkisi de mutable'dır (B yanlış), metot sayıları aynıdır (A), ve `StringBuffer` kaldırılmamıştır (D); yalnızca çoğu senaryoda `StringBuilder` tercih edilir.
+`StringBuilder` ve `StringBuffer` **aynı API'yi** sunar (aynı metotlar); tek gerçek fark **thread-safety**'dir. `StringBuffer`'ın metotları **`synchronized`** anahtarıyla kilitlenir; birden çok iş parçacığı aynı nesneye eşzamanlı erişse bile tutarlıdır, ama her çağrıda kilit alma/bırakma maliyeti onu **yavaşlatır**. `StringBuilder` senkronize değildir; kilit maliyeti olmadığından **tek iş parçacıklı** kullanımda daha hızlıdır ve modern kodun varsayılanıdır. İkisi de mutable'dır (B yanlış), metot sayıları aynıdır (A) ve `StringBuffer` kaldırılmamıştır (D); yalnızca çoğu senaryoda `StringBuilder` tercih edilir.
 
 # sb-3 | Temel
 ## Soru
@@ -209,7 +209,7 @@ Derleme hatası verir; `StringBuilder` sınıfında `equals` metodu tanımlı de
 ## Doğru
 D
 ## Açıklama
-Bu, `String` refleksinin yanılttığı klasik bir tuzaktır: `String.equals` içeriğe bakar, ama **`StringBuilder` `equals`'ı EZMEZ**: `Object.equals`'ı miras alır ve o **referans kimliğine** bakar. `a` ve `b` iki ayrı `new` nesnesi olduğundan `a.equals(b)` **false**'tur, içerikleri aynı olsa bile. İçerik karşılaştırmak için önce `toString()` alınıp `String.equals` kullanılır: `a.toString().equals(b.toString())` → true. `equals` `Object`'ten miras olarak her nesnede vardır (C yanlış); `StringBuilder` nesneleri havuzlanmaz, her `new` taze nesnedir (B yanlış). Ders: mutable tampon sınıflarında `equals` içerik karşılaştırması yapmaz.
+Bu, `String` refleksinin yanılttığı klasik bir tuzaktır: `String.equals` içeriğe bakar, ama **`StringBuilder` `equals`'ı EZMEZ**; `Object.equals`'ı miras alır ve o **referans kimliğine** bakar. `a` ve `b` iki ayrı `new` nesnesi olduğundan `a.equals(b)` **false**'tur, içerikleri aynı olsa bile. İçerik karşılaştırmak için önce `toString()` alınıp `String.equals` kullanılır: `a.toString().equals(b.toString())` → true. `equals` `Object`'ten miras olarak her nesnede vardır (C yanlış); `StringBuilder` nesneleri havuzlanmaz, her `new` taze nesnedir (B yanlış). Ders: mutable tampon sınıflarında `equals` içerik karşılaştırması yapmaz.
 
 # sb-5 | Orta
 ## Soru
@@ -221,7 +221,7 @@ Tampona başlangıç içeriği olarak `"100"` metnini koyar; `length()` değeri 
 Başlangıç kapasitesini (capacity) 100 karakter yapar; içerik boştur, tampon dolana dek yeniden tahsisat olmaz
 🤖 Doğru: int argümanı başlangıç kapasitesidir; erken yeniden tahsisatları önler.
 ## C
-StringBuilder'ı 100 karakterle sınırlar; bu sınır aşılırsa çalışma-zamanı hatası verir
+StringBuilder'ı 100 karakterle sınırlar; bu sınır aşılırsa çalışma zamanı hatası verir
 🤖 Kapasite bir üst sınır değil; dolunca otomatik büyür, hata vermez.
 ## D
 Aynı anda 100 tane boş StringBuilder nesnesi yaratıp bir dizide tutar
@@ -229,7 +229,7 @@ Aynı anda 100 tane boş StringBuilder nesnesi yaratıp bir dizide tutar
 ## Doğru
 B
 ## Açıklama
-`StringBuilder(int capacity)` yapıcısı **başlangıç kapasitesini** ayarlar: iç `char[]` tampon 100 karakterlik yer ayırır, ama **içerik boştur** (`length()` = 0). Kapasite bir **üst sınır değildir**: dolunca tampon otomatik büyür (C yanlış), ama önceden yeterli kapasite ayırmak, büyüme sırasındaki **yeniden tahsisat ve kopyalama** maliyetlerini azaltır; son boyutu tahmin edebiliyorsan performans kazandırır. `int` argümanı **içerik değildir**: `new StringBuilder("100")` (String overload'ı) `"100"` metnini koyar, ama `new StringBuilder(100)` (int overload'ı) 100 kapasiteli boş tampon verir (A yanlış). Tek nesne yaratılır (D yanlış).
+`StringBuilder(int capacity)` yapıcısı **başlangıç kapasitesini** ayarlar: iç tampon (Java 9'dan beri `byte[]`) 100 karakterlik yer ayırır, ama **içerik boştur** (`length()` = 0). Kapasite bir **üst sınır değildir**: dolunca tampon otomatik büyür (C yanlış), ama önceden yeterli kapasite ayırmak, büyüme sırasındaki **yeniden tahsisat ve kopyalama** maliyetlerini azaltır; son boyutu tahmin edebiliyorsan performans kazandırır. `int` argümanı **içerik değildir**: `new StringBuilder("100")` (String overload'ı) `"100"` metnini koyar, ama `new StringBuilder(100)` (int overload'ı) 100 kapasiteli boş tampon verir (A yanlış). Tek nesne yaratılır (D yanlış).
 
 # sb-6 | İleri
 ## Soru
@@ -244,7 +244,7 @@ sb.append("B");   // Thread 2
 Her bir `append` çağrısının kendi içinde atomik (bölünmez) olmasını
 🤖 Bunu garanti EDER; her metot synchronized, tek append bölünmez. Aranan bu değil.
 ## B
-İç `char[]` tamponunun bozulmadan (corruption olmadan) kalmasını
+İç tamponun bozulmadan (corruption olmadan) kalmasını
 🤖 Bunu garanti EDER; senkronizasyon iç veri yapısını tutarlı tutar.
 ## C
 İki ayrı `append` çağrısının araya başka thread girmeden birlikte (compound) çalışmasını
@@ -275,4 +275,4 @@ Tamponlar çoğunlukla tek thread'e yerel olduğundan senkronizasyon gereksizdir
 ## Doğru
 D
 ## Açıklama
-Pratikte metin tamponları çoğunlukla **bir metoda yerel** (local) değişkenlerdir ve tek bir thread içinde yaşayıp ölürler, hiç paylaşılmazlar. Böyle bir durumda `StringBuffer`'ın her metottaki **senkronizasyonu tamamen faydasızdır**: kimse eşzamanlı erişmediği hâlde her `append` kilit alıp bırakır, bu da boşa **performans kaybıdır**. `StringBuilder` bu maliyeti taşımadığından varsayılan doğru tercihtir. Gerçekten birden çok thread'in **aynı** tamponu paylaştığı nadir durumda `StringBuffer` (veya dışarıdan senkronizasyon) düşünülür. Ama o senaryolarda bile çoğu kez daha iyi tasarım, paylaşımı ortadan kaldırmaktır. `StringBuffer` kaldırılmadı (A), API'ler aynı (C), ve `StringBuffer` thread-safe'tir (B yanlış: tam tersini söyler).
+Pratikte metin tamponları çoğunlukla **bir metoda yerel** (local) değişkenlerdir ve tek bir thread içinde yaşayıp ölürler, hiç paylaşılmazlar. Böyle bir durumda `StringBuffer`'ın her metottaki **senkronizasyonu tamamen faydasızdır**: kimse eşzamanlı erişmediği hâlde her `append` kilit alıp bırakır, bu da boşa **performans kaybıdır**. `StringBuilder` bu maliyeti taşımadığından varsayılan doğru tercihtir. Gerçekten birden çok thread'in **aynı** tamponu paylaştığı nadir durumda `StringBuffer` (veya dışarıdan senkronizasyon) düşünülür. Ama o senaryolarda bile çoğu kez daha iyi tasarım, paylaşımı ortadan kaldırmaktır. `StringBuffer` kaldırılmadı (A), API'ler aynı (C) ve `StringBuffer` thread-safe'tir (B yanlış: tam tersini söyler).

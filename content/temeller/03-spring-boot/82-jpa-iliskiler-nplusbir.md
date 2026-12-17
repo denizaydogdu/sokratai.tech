@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Markete gidip 100 ürünün fiyatını öğrenmek istiyorsun. Bir yol var: listeyi alıp her ürün için ayrı ayrı kasaya gidip sormak: 101 gidiş-geliş. Bir yol daha var: listeyi verip hepsinin fiyatını **tek seferde** almak. Yazdığın kod aynı görünür, ama biri saniyeler, öteki milisaniyeler sürer. Veritabanı ilişkilerinde de tam olarak bu durum yaşanır: iki nesne birbirine bağlıysa (sipariş ve kalemleri gibi) bağlı verinin **ne zaman** ve **kaç sorguyla** getirileceği kararı, uygulamanın hızını belirler. Bu konu o kararı ve en meşhur tuzağını anlatır.
+Markete gidip 100 ürünün fiyatını öğrenmek istiyorsun. Bir yol var: listeyi alıp her ürün için ayrı ayrı kasaya gidip sormak; toplam 101 gidiş-geliş. Bir yol daha var: listeyi verip hepsinin fiyatını **tek seferde** almak. Yazdığın kod aynı görünür, ama biri saniyeler, öteki milisaniyeler sürer. Veritabanı ilişkilerinde de tam olarak bu durum yaşanır: iki nesne birbirine bağlıysa (sipariş ve kalemleri gibi) bağlı verinin **ne zaman** ve **kaç sorguyla** getirileceği kararı, uygulamanın hızını belirler. Bu konu o kararı ve en meşhur tuzağını anlatır.
 
 ### Temel kavramlar
 
@@ -60,7 +60,7 @@ for (Siparis s : hepsi) {
 
 İlk sorgu N siparişi getirir; sonra döngüde tembel koleksiyona her dokunuşta Hibernate **ayrı** bir `SELECT` atar. 100 sipariş için 101 ağ gidiş-dönüşü (round trip) uygulamayı boğar. Teşhis için SQL loglarını izlemek şarttır (`show-sql`, `hibernate.generate_statistics`).
 
-Dört çözüm var. **`JOIN FETCH`** ilişkiyi ana varlıkla **aynı SQL sorgusunda** yükler: `@Query("SELECT s FROM Siparis s JOIN FETCH s.kalemler")`. Böylece 1 + N sorgu tek sorguya iner. Bu bir JPQL/HQL yapısıdır; `nativeQuery` gerektirmez ve koleksiyonlarda da çalışır. İlişkiyi o sorgu için gerçekten hevesle (peşinen) yükler. **`@EntityGraph`** aynı fetch join'i bildirimsel olarak kurar. **`@BatchSize`** N ayrı sorgu yerine `IN (...)` ile gruplanmış birkaç sorgu atar. **DTO projeksiyonu** ise varlığı hiç yüklemeden yalnız gereken sütunları çeker.
+Dört çözüm var. **`JOIN FETCH`** ilişkiyi ana varlıkla **aynı SQL sorgusunda** yükler: `@Query("SELECT s FROM Siparis s JOIN FETCH s.kalemler")`. Böylece 1 + N sorgu tek sorguya iner. Bu bir JPQL/HQL yapısıdır; `nativeQuery` gerektirmez ve koleksiyonlarda da çalışır. İlişkiyi o sorgu için gerçekten peşinen yükler. **`@EntityGraph`** aynı fetch join'i bildirimsel olarak kurar. **`@BatchSize`** N ayrı sorgu yerine `IN (...)` ile gruplanmış birkaç sorgu atar. **DTO projeksiyonu** ise varlığı hiç yüklemeden yalnız gereken sütunları çeker.
 
 Bir koleksiyonu fetch ederken SQL sonucunda üst (parent) satırlar çocuk sayısı kadar **çoğalır** (kartezyen etki). Sürüm notu: **Hibernate 6** (Spring Boot 3) dönen kök varlıkları otomatik tekilleştirdiği için JPQL'de artık `SELECT DISTINCT` yazmak gerekmez. Hibernate 5'te gerekiyordu ve eski kaynaklar hâlâ öyle anlatır.
 
@@ -99,7 +99,7 @@ Deneyimli geliştiricilerin bile düştüğü asıl tuzak ise koleksiyonu `JOIN 
   <text x="155" y="88" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">üst satırlar çoğalır (kartezyen)</text>
   <line x1="280" y1="74" x2="358" y2="74" stroke="#8A2E2E" stroke-width="1.6" marker-end="url(#nplus-pag-ar)"/>
   <rect x="362" y="44" width="252" height="60" rx="10" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
-  <text x="488" y="68" text-anchor="middle" font-size="11" fill="#8A2E2E" font-family="system-ui">LIMIT çoğalmış satıra vurulamaz</text>
+  <text x="488" y="68" text-anchor="middle" font-size="11" fill="#8A2E2E" font-family="system-ui">LIMIT çoğalmış satıra uygulanamaz</text>
   <text x="488" y="88" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">→ SQL'de sayfalama YOK</text>
   <rect x="120" y="122" width="400" height="44" rx="10" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="320" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="monospace">HHH000104: applying in memory</text>
@@ -114,8 +114,8 @@ Deneyimli geliştiricilerin bile düştüğü asıl tuzak ise koleksiyonu `JOIN 
 - **Varsayılan fetch nedir?** "Hepsi EAGER" da "hepsi LAZY" de yanlıştır; tekil taraf EAGER, koleksiyon tarafı LAZY'dir ve `fetch` belirtmek zorunlu değildir.
 - **N+1 tam olarak nedir?** Sorgu **sayısıyla** ilgilidir: 1 liste sorgusu + her kayıt için 1 ek sorgu. Tek sorgunun fazla satır döndürmesi (kartezyen çoğalma) ya da prepared statement'ın yeniden derlenmesi değildir. Hem EAGER hem LAZY ilişkilerde oluşabilir. "Yalnız EAGER'da olur" yanlıştır, çünkü klasik kaynak döngüde LAZY ilişkiye erişmektir.
 - **`JOIN FETCH` ne yapar?** İlişkiyi tek sorguda yükleyip ek `SELECT`'leri kaldırır. JPQL/HQL yapısıdır (native gerekmez), koleksiyonlarda da çalışır ve N+1'i gerçekten çözer. "Yalnız SQL'i okunur kılar" yanlıştır.
-- **`HHH000104` uyarısını görürsen?** `firstResult/maxResults specified with collection fetch; applying in memory` (koleksiyon fetch edilirken sayfalama istendi, bellekte uygulanıyor). `LIMIT` çoğalmış satırlara vurulamayacağından Hibernate **TÜM** sonucu çekip sayfalamayı **bellekte** yapıyordur. Derleme hatası değildir, sessizce çalışır; küçük veride fark edilmez, büyük tabloda `OutOfMemoryError` getirir. Bilgilendirme değil, ciddi bir performans/bellek riskidir. Çözüm: (1) iki adımlı sorgu: önce sayfalı `id`'leri fetch'siz çek, sonra `WHERE id IN (...)` ile `JOIN FETCH`; ya da (2) koleksiyonu hiç fetch etmeyip `@BatchSize` ile az sayıda ek sorguda yükle. `@EntityGraph`'a geçmek bu tuzağı **çözmez**.
-- **`LazyInitializationException`nın kök nedeni?** Tembel bir ilişkiye **kalıcı bağlam kapandıktan sonra** erişmek; tipik olarak `@Transactional` servis metodu bittikten sonra controller ya da JSON serileştirici `getKalemler()`'e dokununca. Bağlantı havuzu (connection pool) boyutu, sürücü ya da JVM hatası değildir; `@Transactional` içinde olmak da tek başına garanti vermez. Sağlıklı çözüm veriyi bağlam **açıkken** yüklemektir: `JOIN FETCH`, `@EntityGraph` ya da en temizi varlığı hiç dışarı sızdırmadan **DTO'ya projeksiyon**. Her şeyi EAGER yapmak aşırı yükleme ve yeni N+1 doğurur. Open-Session-In-View (OSIV: oturumu istek bitene kadar açık tutma ayarı) istisnayı gizler; ama işlem sınırlarını bulanıklaştırdığı ve gizli sorgu ürettiği için önerilmez.
+- **`HHH000104` uyarısını görürsen?** `firstResult/maxResults specified with collection fetch; applying in memory` (koleksiyon fetch edilirken sayfalama istendi, bellekte uygulanıyor). `LIMIT` çoğalmış satırlara uygulanamayacağından Hibernate **TÜM** sonucu çekip sayfalamayı **bellekte** yapıyordur. Derleme hatası değildir, sessizce çalışır; küçük veride fark edilmez, büyük tabloda `OutOfMemoryError` getirir. Bilgilendirme değil, ciddi bir performans/bellek riskidir. Çözüm: (1) iki adımlı sorgu: önce sayfalı `id`'leri fetch'siz çek, sonra `WHERE id IN (...)` ile `JOIN FETCH`; ya da (2) koleksiyonu hiç fetch etmeyip `@BatchSize` ile az sayıda ek sorguda yükle. `@EntityGraph`'a geçmek bu tuzağı **çözmez**.
+- **`LazyInitializationException`'ın kök nedeni?** Tembel bir ilişkiye **kalıcı bağlam kapandıktan sonra** erişmek; tipik olarak `@Transactional` servis metodu bittikten sonra controller ya da JSON serileştirici `getKalemler()`'e dokununca. Bağlantı havuzu (connection pool) boyutu, sürücü ya da JVM hatası değildir; `@Transactional` içinde olmak da tek başına garanti vermez. Sağlıklı çözüm veriyi bağlam **açıkken** yüklemektir: `JOIN FETCH`, `@EntityGraph` ya da en temizi varlığı hiç dışarı sızdırmadan **DTO'ya projeksiyon**. Her şeyi EAGER yapmak aşırı yükleme ve yeni N+1 doğurur. Open-Session-In-View (OSIV: oturumu istek bitene kadar açık tutma ayarı) istisnayı gizler; ama işlem sınırlarını bulanıklaştırdığı ve gizli sorgu ürettiği için önerilmez.
 - **`cascade = REMOVE` ile `orphanRemoval = true` farkı?** Tetikleyicileri farklıdır. `cascade = REMOVE`, **üst varlık silindiğinde** silmeyi alt kayıtlara yayar. `orphanRemoval = true` ise bir alt kayıt **koleksiyondan çıkarıldığında** devreye girer (`siparis.getKalemler().remove(kalem)`); o "öksüz" kaydı üst varlık silinmese bile siler. Eş anlamlı değildirler, birlikte yazmak derleme hatası değildir ve `cascade` tek başına eleman çıkarmayı silmeye çevirmez. Çocuğun varlığı tümüyle üst nesneye bağlıysa (aggregate root / composition) pratikte ikisi birlikte kullanılır: `cascade = ALL, orphanRemoval = true`.
 
 ### Tek cümlede
@@ -127,7 +127,7 @@ Deneyimli geliştiricilerin bile düştüğü asıl tuzak ise koleksiyonu `JOIN 
 JPA'da ilişkilerin varsayılan yükleme (fetch) stratejisi nedir?
 ## A
 Tüm ilişkiler varsayılan olarak EAGER'dır; performans için elle LAZY'e çevrilmelidir.
-🤖 koleksiyon ilişkileri (@OneToMany/@ManyToMany) varsayılan LAZY'dir.
+🤖 Koleksiyon ilişkileri (@OneToMany/@ManyToMany) varsayılan LAZY'dir.
 ## B
 `@ManyToOne` ve `@OneToOne` EAGER; `@OneToMany` ve `@ManyToMany` LAZY'dir.
 🤖 Doğru: "tekil" taraf EAGER, "çoğul" (koleksiyon) taraf LAZY varsayılır.
@@ -147,7 +147,7 @@ JPA spesifikasyonunun varsayılanları asimetriktir ve bu asimetri sık karışt
 "N+1 sorgu problemi" tam olarak nedir?
 ## A
 Tek bir sorgunun beklenenden çok fazla satır (N+1 satır) döndürmesidir; JOIN'in kartezyen çarpım üretmesidir.
-🤖 O ayrı bir sorun (satır çoğalması); N+1 sorgu SAYISIyla ilgilidir.
+🤖 O ayrı bir sorun (satır çoğalması); N+1 sorgu SAYISIYLA ilgilidir.
 ## B
 Aynı prepared statement'ın N+1 kez yeniden derlenmesidir; sorgu planı önbelleğe alınmadığında olur.
 🤖 N+1, ifade derlemesiyle değil, atılan ayrı sorgu sayısıyla ilgilidir.
@@ -160,7 +160,7 @@ N+1 yalnız EAGER ilişkilerde oluşur; LAZY kullanıldığında asla ortaya ç�
 ## Doğru
 C
 ## Açıklama
-N+1, **sorgu sayısıyla** ilgili bir anti-pattern'dir. İlk sorgu ana koleksiyonu getirir (`SELECT * FROM siparis` → N sipariş). Sonra kod bu siparişlerin her birinin tembel (lazy) ilişkisine (`siparis.getKalemler()`) döngüde erişir; Hibernate her sipariş için **ayrı** bir `SELECT` atar → N ek sorgu. Toplam **1 + N**. 100 sipariş için 101 sorgu; ağ gidiş-dönüşleri (round trip) uygulamayı boğar. Bu, satır çoğalması (A) veya ifade yeniden derlemesi (B) değildir. Hem EAGER (döngüsel/koleksiyon EAGER'da otomatik) hem LAZY (döngüde erişimle) ilişkilerde oluşabilir; "yalnız EAGER'da" (D) yanlıştır. Teşhis için SQL loglarını (`show-sql`, `hibernate.generate_statistics`) izlemek şarttır.
+N+1, **sorgu sayısıyla** ilgili bir anti-pattern'dir. İlk sorgu ana koleksiyonu getirir (`SELECT * FROM siparis` → N sipariş). Sonra kod bu siparişlerin her birinin tembel (lazy) ilişkisine (`siparis.getKalemler()`) döngüde erişir; Hibernate her sipariş için **ayrı** bir `SELECT` atar → N ek sorgu. Toplam **1 + N**. 100 sipariş için 101 sorgu; ağ gidiş-dönüşleri (round trip) uygulamayı boğar. Bu, satır çoğalması (A) veya ifade yeniden derlemesi (B) değildir. Hem EAGER (ek sorgular kendiliğinden atılır) hem LAZY (döngüde erişince) ilişkilerde oluşabilir; "yalnız EAGER'da" (D) yanlıştır. Teşhis için SQL loglarını (`show-sql`, `hibernate.generate_statistics`) izlemek şarttır.
 
 # nplus-3 | Orta
 ## Soru
@@ -176,11 +176,11 @@ N+1'i çözmek için `@Query("SELECT s FROM Siparis s JOIN FETCH s.kalemler")` k
 🤖 Koleksiyonlar da JOIN FETCH edilebilir; böyle bir tip kısıtı yoktur.
 ## D
 `JOIN FETCH` tembel ilişkiyi eager'a çevirmez; bu yüzden N+1'i çözmez, yalnız SQL'i okunur kılar.
-🤖 JOIN FETCH ilişkiyi o sorgu için hevesle yükler ve N+1'i çözer.
+🤖 JOIN FETCH ilişkiyi o sorgu için peşinen yükler ve N+1'i çözer.
 ## Doğru
 A
 ## Açıklama
-`JOIN FETCH`, ilişkiyi ana varlıkla **aynı SQL sorgusunda** yükler; Hibernate ek `SELECT`'ler atmaz, böylece 1 + N sorgu **tek** birleştirilmiş sorguya iner. Bu, N+1'in en doğrudan çözümüdür. `JOIN FETCH` bir JPQL/HQL yapısıdır, `nativeQuery` gerektirmez (B) ve koleksiyon ilişkilerinde de kullanılabilir (C yanlış). Bir koleksiyonu (`@OneToMany`) fetch ederken SQL sonucunda üst (parent) satırlar çocuk sayısı kadar **çoğalır** (kartezyen etki). Önemli sürüm notu: **Hibernate 6** (Spring Boot 3) dönen kök varlıkları otomatik tekilleştirdiği için JPQL'de artık `SELECT DISTINCT` yazmak gerekmez. Hibernate 5'te gerekiyordu ve eski kaynaklar hâlâ öyle anlatır. JOIN FETCH ilişkiyi o sorgu için hevesle (eagerly) yükler ve N+1'i gerçekten çözer (D yanlış). Alternatifler: `@EntityGraph` (bildirimsel), `@BatchSize` (IN'li gruplama) ve DTO projeksiyonu (yalnız gerekli sütunlar).
+`JOIN FETCH`, ilişkiyi ana varlıkla **aynı SQL sorgusunda** yükler; Hibernate ek `SELECT`'ler atmaz, böylece 1 + N sorgu **tek** birleştirilmiş sorguya iner. Bu, N+1'in en doğrudan çözümüdür. `JOIN FETCH` bir JPQL/HQL yapısıdır, `nativeQuery` gerektirmez (B) ve koleksiyon ilişkilerinde de kullanılabilir (C yanlış). Bir koleksiyonu (`@OneToMany`) fetch ederken SQL sonucunda üst (parent) satırlar çocuk sayısı kadar **çoğalır** (kartezyen etki). Önemli sürüm notu: **Hibernate 6** (Spring Boot 3) dönen kök varlıkları otomatik tekilleştirdiği için JPQL'de artık `SELECT DISTINCT` yazmak gerekmez. Hibernate 5'te gerekiyordu ve eski kaynaklar hâlâ öyle anlatır. JOIN FETCH ilişkiyi o sorgu için peşinen (eager) yükler ve N+1'i gerçekten çözer (D yanlış). Alternatifler: `@EntityGraph` (bildirimsel), `@BatchSize` (IN'li gruplama) ve DTO projeksiyonu (yalnız gerekli sütunlar).
 
 # nplus-4 | İleri
 ## Soru
@@ -195,8 +195,8 @@ Koleksiyon fetch'i ile sayfalama birlikte kullanılırsa uygulama açılışta d
 Sayfalama otomatik olarak üst (parent) satır sayısına göre SQL'de uygulanır; uyarı yalnız bilgilendirmedir, risk yoktur.
 🤖 Sayfalama SQL'de uygulanmaz; TÜM sonuç çekildiğinden bellek riski gerçektir.
 ## D
-`LIMIT` çoğalmış satırlara vurulamayacağından Hibernate TÜM sonucu çekip sayfalamayı BELLEKTE yapar.
-🤖 Doğru: LIMIT çoğalmış satırlara vurulamayacağından Hibernate hepsini çekip bellekte sayfalar.
+`LIMIT` çoğalmış satırlara uygulanamayacağından Hibernate TÜM sonucu çekip sayfalamayı BELLEKTE yapar.
+🤖 Doğru: LIMIT çoğalmış satırlara uygulanamayacağından Hibernate hepsini çekip bellekte sayfalar.
 ## Doğru
 D
 ## Açıklama
@@ -220,14 +220,14 @@ Persistence context KAPANDIKTAN sonra tembel bir ilişkiye erişilmiştir; veri 
 ## Doğru
 C
 ## Açıklama
-`LazyInitializationException`, bir tembel (lazy) ilişkiye **persistence context kapandıktan sonra** eriştiğinde fırlar; tipik olarak `@Transactional` servis metodu bittikten sonra, controller veya JSON serileştirici varlığın `getKalemler()`'ine dokununca. Kök neden bağlantı havuzu (A) veya JVM (D) değil, **bağlamın kapanmış olmasıdır**. Sağlıklı çözüm, ihtiyaç duyulan veriyi bağlam **açıkken** yüklemektir: `JOIN FETCH`, `@EntityGraph`, ya da en temizi olarak varlığı hiç dışarı sızdırmadan doğrudan bir **DTO'ya projeksiyon** yapmak. Her şeyi EAGER yapmak (B) aşırı yükleme ve yeni N+1 doğurur; Open-Session-In-View (OSIV) ise istisnayı gizler ama transaction sınırlarını bulanıklaştırdığı ve gizli sorgu ürettiği için önerilmez.
+`LazyInitializationException`, bir tembel (lazy) ilişkiye **persistence context kapandıktan sonra** eriştiğinde fırlar; tipik olarak `@Transactional` servis metodu bittikten sonra, controller veya JSON serileştirici varlığın `getKalemler()`'ine dokununca. Kök neden bağlantı havuzu (A) veya JVM (D) değil, **bağlamın kapanmış olmasıdır**. Sağlıklı çözüm, ihtiyaç duyulan veriyi bağlam **açıkken** yüklemektir: `JOIN FETCH`, `@EntityGraph`, ya da en temizi, varlığı hiç dışarı sızdırmadan doğrudan bir **DTO'ya projeksiyon** yapmak. Her şeyi EAGER yapmak (B) aşırı yükleme ve yeni N+1 doğurur; Open-Session-In-View (OSIV) ise istisnayı gizler ama transaction sınırlarını bulanıklaştırdığı ve gizli sorgu ürettiği için önerilmez.
 
 # nplus-6 | İleri
 ## Soru
 `@OneToMany(mappedBy = "siparis")` koleksiyonunda `cascade = REMOVE` ile `orphanRemoval = true` arasındaki fark nedir?
 ## A
 İkisi aynıdır; `cascade = REMOVE`, üst (parent) silinince alt (child) kayıtları KORUR, `orphanRemoval` ise siler.
-🤖 cascade=REMOVE child'ı korumaz; parent silinince child'ları da siler.
+🤖 `cascade=REMOVE` child'ı korumaz; parent silinince child'ları da siler.
 ## B
 `cascade = REMOVE` üst kayıt silinince alt kayıtları siler; `orphanRemoval` ilişki koptuğunda siler.
 🤖 Doğru: biri parent silinince, diğeri ilişki koptuğunda child'ı siler; tetikleyiciler farklı.

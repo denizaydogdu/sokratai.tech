@@ -69,9 +69,9 @@ Anahtar `null` ise mesajlar sırayla farklı bölümlere dağıtılır (sticky /
 </svg>
 ```
 
-Buradan iki taviz çıkar.
+Buradan iki tuzak çıkar.
 
-**Birincisi paralellik ile sıra arasındaki tavizdir.** Kafka'da paralelliğin birimi bölümdür; bir grupta en fazla bölüm sayısı kadar tüketici aynı anda çalışabilir. Bölüm sayısı arttıkça paralellik artar, ama sıra garantisinin kapsamı **daralır**. Uçtaki örnek nettir: tek bölüm tam sıra verir, buna karşılık paralelliği sıfırlar. İkisi bağımsız değildir; aynı ayarla ters yönde belirlenirler.
+**Birincisi paralellik ile sıra arasındaki ödünleşimdir (trade-off).** Kafka'da paralelliğin birimi bölümdür; bir grupta en fazla bölüm sayısı kadar tüketici aynı anda çalışabilir. Bölüm sayısı arttıkça paralellik artar, ama sıra garantisinin kapsamı **daralır**. Uçtaki örnek nettir: tek bölüm tam sıra verir, buna karşılık paralelliği sıfırlar. İkisi bağımsız değildir; aynı ayarla ters yönde belirlenirler.
 
 **İkincisi bölüm sayısını sonradan değiştirmektir.** `hash(key) % bolumSayisi` hesabındaki bölen değişince aynı anahtar artık **başka bir bölüme** düşer. Kafka geçmiş mesajları taşımaz. Eski olaylar eski bölümde kalır, yeni olaylar başka bölüme gider ve **tarihsel sıra kırılır**.
 
@@ -106,7 +106,7 @@ Buradan iki taviz çıkar.
   <text x="460" y="177" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">iki ayrı log'a bölündü</text>
 
   <text x="320" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">Aynı order42 iki partition'a dağıldı → tarihsel sıra kırıldı</text>
-  <text x="320" y="234" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Sıra-bağımlı sistemlerde partition sayısını baştan yeterli seç.</text>
+  <text x="320" y="234" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Sıraya bağımlı sistemlerde partition sayısını baştan yeterli seç.</text>
 </svg>
 ```
 
@@ -159,13 +159,13 @@ Son bir nokta: fiziksel offset sırası korunsa bile **mantıksal** sıra bozula
 - Sıra hangi kapsamda garanti? (Yalnız bölüm içinde; konu geneli, tüketici grubu ya da "aynı broker" ölçekleri değil.)
 - Bir mesajın hangi bölüme gideceğini ne belirler? (Anahtarın hash'i; rastgelelik, zaman damgası veya mesaj boyutu değil.)
 - Canlıda bölüm sayısını artırmanın riski? (Bölen değişir, tarihsel sıra kırılır; sorun disk ya da grup silinmesi değildir.)
-- Paralellik ile sıra arasındaki ödünleşim (trade-off) nedir? (Bölüm sayısı arttıkça paralellik artar, sıra garantisinin kapsamı daralır.)
+- Paralellik ile sıra arasındaki ödünleşim nedir? (Bölüm sayısı arttıkça paralellik artar, sıra garantisinin kapsamı daralır.)
 - `max.in.flight>1` + retry + `idempotence=false` ne yapar? (Yeniden gönderilen parti gecikirken arkadaki partiler önce yazılabilir; bölüm içi sıra bozulur.)
 - Retry/DLT deseni sırayı nasıl bozar? (Başarısız mesaj kenara alınıp tüketici ilerleyince aynı anahtarın sonraki olayları ondan önce uygulanır; fiziksel sıra korunsa da mantıksal sıra bozulur.)
 
 ### Tek cümlede
 
-Kafka sırayı yalnız **bölüm (partition) içinde** garanti eder; sırayı doğru anahtar seçimiyle kazanır, bölüm sayısını değiştirerek veya idempotence'ı kapatarak kaybedersin.
+Kafka sırayı yalnız **bölüm (partition) içinde** garanti eder; sırayı doğru anahtar seçimiyle kazanırsın, bölüm sayısını değiştirerek veya idempotence'ı kapatarak kaybedersin.
 
 # ksira-1 | Orta
 ## Soru
@@ -189,10 +189,10 @@ Kafka sıralamayı yalnızca **partition** düzeyinde garanti eder: bir partitio
 
 # ksira-2 | Orta
 ## Soru
-Varsayılan partitioner (bölmeleyici) kullanıldığında, bir mesajın hangi partition'a gideceğini ne belirler?
+Varsayılan partitioner (bölüm seçici) kullanıldığında, bir mesajın hangi partition'a gideceğini ne belirler?
 ## A
 Mesaj anahtarı (key); varsayılan olarak `hash(key) % partitionSayisi` ile eşlenir
-🤖 Doğru: key'in hash'i partition sayısına göre modlanır, aynı key deterministik olarak aynı partition'a gider.
+🤖 Doğru: key'in hash'i partition sayısına bölünüp kalan alınır, aynı key deterministik olarak aynı partition'a gider.
 ## B
 Her mesaj rastgele bir partition'a atanır; anahtarın seçim üzerinde hiçbir etkisi yoktur
 🤖 Key varsa dağıtım rastgele değil deterministiktir; key hash'i partition'ı belirler.
@@ -205,11 +205,11 @@ Mesajın bayt cinsinden boyutu hangi partition'a gideceğini belirler
 ## Doğru
 A
 ## Açıklama
-Varsayılan partitioner, key varken mesajı `hash(key) % partitionCount` ile bir partition'a eşler. Bu deterministik olduğu için **aynı key'e sahip tüm mesajlar hep aynı partition'a** düşer ve aralarındaki sıra korunur; sıra-bağımlı sistemlerde key seçimi bu yüzden kritiktir. Key `null` ise mesajlar **sticky/round-robin** dağıtılır (belirli bir varlığa ait sıra garantisi kaybolur). Timestamp veya mesaj boyutu partition seçiminde rol oynamaz (C, D yanlış); dağıtım key varken rastgele değildir (B yanlış).
+Varsayılan partitioner, key varken mesajı `hash(key) % partitionCount` ile bir partition'a eşler. Bu deterministik olduğu için **aynı key'e sahip tüm mesajlar hep aynı partition'a** düşer ve aralarındaki sıra korunur; sıraya bağımlı sistemlerde key seçimi bu yüzden kritiktir. Key `null` ise mesajlar **sticky/round-robin** dağıtılır (belirli bir varlığa ait sıra garantisi kaybolur). Timestamp veya mesaj boyutu partition seçiminde rol oynamaz (C, D yanlış); dağıtım key varken rastgele değildir (B yanlış).
 
 # ksira-3 | İleri
 ## Soru
-Sıra-bağımlı (aynı `orderId`'nin olaylarını sıralı işleyen) bir sistemde, canlıda partition sayısını 3'ten 6'ya çıkarmanın en önemli riski nedir?
+Sıraya bağımlı (aynı `orderId`'nin olaylarını sıralı işleyen) bir sistemde, canlıda partition sayısını 3'ten 6'ya çıkarmanın en önemli riski nedir?
 ## A
 Hiçbir risk yok; Kafka eski mesajları otomatik olarak yeni partition düzenine göre yeniden dağıtır
 🤖 Kafka geçmiş mesajları taşımaz; eski mesajlar eski partition'da kalır, bu da sırayı bozar.
@@ -225,7 +225,7 @@ Tüketici grubu otomatik olarak silinir ve tüm offset'ler baştan sıfırlanır
 ## Doğru
 D
 ## Açıklama
-Varsayılan eşleme `hash(key) % partitionCount` olduğundan, `partitionCount` 3→6 değişince aynı `orderId`'nin hash'i **farklı bir partition'a** düşebilir. Ancak o key'in daha önce yazılmış mesajları **eski partition'da** kalır; Kafka geçmişi yeniden dağıtmaz (A yanlış). Sonuç: aynı varlığın olayları iki farklı partition'a bölünür ve partition'lar arası sıra garantisi olmadığından **tarihsel sıra kırılır**. Bu yüzden sıra-bağımlı sistemlerde partition sayısı baştan yeterli seçilir ve canlıda artırmaktan kaçınılır. Sorun disk (B) veya tüketici grubunun silinmesi (C) değildir.
+Varsayılan eşleme `hash(key) % partitionCount` olduğundan, `partitionCount` 3→6 değişince aynı `orderId`'nin hash'i **farklı bir partition'a** düşebilir. Ancak o key'in daha önce yazılmış mesajları **eski partition'da** kalır; Kafka geçmişi yeniden dağıtmaz (A yanlış). Sonuç: aynı varlığın olayları iki farklı partition'a bölünür ve partition'lar arası sıra garantisi olmadığından **tarihsel sıra kırılır**. Bu yüzden sıraya bağımlı sistemlerde partition sayısı baştan yeterli seçilir ve canlıda artırmaktan kaçınılır. Sorun disk (B) veya tüketici grubunun silinmesi (C) değildir.
 
 # ksira-4 | İleri
 ## Soru
@@ -235,7 +235,7 @@ Daha fazla partition hem daha fazla paralellik hem de daha güçlü global sıra
 🤖 Partition artışı paralelliği artırır ama global sırayı zayıflatır; ikisi aynı anda güçlenmez.
 ## B
 Daha fazla partition daha çok paralellik ama daha dar sıra kapsamı verir; tek partition bunun tersidir
-🤖 Doğru: partition sayısı arttıkça paralellik artar sıra kapsamı daralır; tek partition tam sıra verir paralellik olmaz.
+🤖 Doğru: partition sayısı arttıkça paralellik artar, sıra kapsamı daralır; tek partition tam sıra verir ama paralellik olmaz.
 ## C
 Tek partition kullanmak hem paralelliği hem sıra garantisini aynı anda maksimuma çıkarır
 🤖 Tek partition tam sıra verir ama paralelliği sıfırlar; ikisi birden maksimum olmaz.
@@ -245,7 +245,7 @@ Partition sayısı ne sıralamayı ne paralelliği etkiler; bu ikisi tümüyle b
 ## Doğru
 B
 ## Açıklama
-Kafka'da paralellik birimi partition'dır: bir tüketici grubunda aynı anda en fazla partition sayısı kadar tüketici aktif çalışabilir. Partition sayısı arttıkça **paralellik (throughput) artar**, ancak sıra yalnız partition içinde korunduğundan **sıra garantisinin kapsamı daralır**, çünkü mesajlar daha çok bağımsız log'a yayılır. Bu iki şey aynı anda güçlenemez (A yanlış). Uçta tek partition **tam sıra** verir ama **paralelliği sıfırlar**; ikisini birden maksimuma çıkarmaz (C yanlış). Partition sayısı ikisini birlikte belirlediği için bağımsız da değildirler (D yanlış). Doğru yaklaşım, sıra ihtiyacını key ile en dar varlık düzeyine indirip partition sayısını buna göre seçmektir.
+Kafka'da paralellik birimi partition'dır: bir tüketici grubunda aynı anda en fazla partition sayısı kadar tüketici aktif çalışabilir. Partition sayısı arttıkça **paralellik ve onunla birlikte verim (throughput) artar**, ancak sıra yalnız partition içinde korunduğundan **sıra garantisinin kapsamı daralır**, çünkü mesajlar daha çok bağımsız log'a yayılır. Bu iki şey aynı anda güçlenemez (A yanlış). Uçta tek partition **tam sıra** verir ama **paralelliği sıfırlar**; ikisini birden maksimuma çıkarmaz (C yanlış). Partition sayısı ikisini birlikte belirlediği için bağımsız da değildirler (D yanlış). Doğru yaklaşım, sıra ihtiyacını key ile en dar varlık düzeyine indirip partition sayısını buna göre seçmektir.
 
 # ksira-5 | İleri
 ## Soru
@@ -270,11 +270,11 @@ Sıra ancak tüketici tarafında bozulabilir; producer ayarları partition içi 
 ## Doğru
 A
 ## Açıklama
-`max.in.flight.requests.per.connection > 1` iken kanal üzerinde aynı anda birden fazla gönderim "uçuşta" olabilir. **`enable.idempotence=false`** ise ve bir batch başarısız olup **retry** edilirse, retry gecikirken sonraki batch'ler partition'a önce yazılabilir → **partition içi sıra bozulur** (reordering). Çözüm **`enable.idempotence=true`**'dur: idempotent producer her batch'e sıra numarası (sequence number) ekler, broker bunları sıraya sokar ve `max.in.flight`'ı 5'e kadar güvenle korur. Modern Kafka'da (3.x/4.x) idempotence varsayılan olarak açıktır; onu kapatmak bu klasik yeniden sıralama riskini geri getirir. Sıralama otomatik korunmaz (B), `max.in.flight` sadece performans değildir (C) ve sorun producer tarafında doğar (D).
+`max.in.flight.requests.per.connection > 1` iken aynı bağlantı üzerinde aynı anda birden fazla gönderim "uçuşta" olabilir. **`enable.idempotence=false`** ise ve bir batch başarısız olup **retry** edilirse, retry gecikirken sonraki batch'ler partition'a önce yazılabilir → **partition içi sıra bozulur** (reordering). Çözüm **`enable.idempotence=true`**'dur: idempotent producer her batch'e sıra numarası (sequence number) ekler, broker bunları sıraya sokar; böylece `max.in.flight` 5'e kadar olsa bile sıra korunur. Modern Kafka'da (3.x/4.x) idempotence varsayılan olarak açıktır; onu kapatmak bu klasik yeniden sıralama riskini geri getirir. Sıralama otomatik korunmaz (B), `max.in.flight` sadece performans değildir (C) ve sorun producer tarafında doğar (D).
 
 # ksira-6 | İleri
 ## Soru
-Bir consumer, başarısız mesajları retry sonrası bir **DLT** (Dead Letter Topic / ölü mektup konusu) altına yönlendiriyor ve sonraki mesajları işlemeye devam ediyor. Partition içi mantıksal sıra açısından temel risk nedir?
+Bir consumer, başarısız mesajları retry sonrası bir **DLT**'ye (Dead Letter Topic / ölü mektup konusu) yönlendiriyor ve sonraki mesajları işlemeye devam ediyor. Partition içi mantıksal sıra açısından temel risk nedir?
 ## A
 DLT deseni partition içi sırayı her zaman korur; başarısız mesaj DLT'ye gitse de mantıksal sıra bozulmaz
 🤖 Başarısız mesaj kenara alınıp sonrakiler geçince o varlığa ait mantıksal sıra bozulur; koruma otomatik değildir.

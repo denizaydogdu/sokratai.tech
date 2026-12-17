@@ -20,7 +20,7 @@ Bir **LLM** (Large Language Model: büyük dil modeli) tek başına yalnızca me
 - **Ajan döngüsü (agent loop)**: plan → araç çağır → gözlem → yineleme. Model bağlamı okur, sonraki eylemi seçer, araç çalışır, sonuç bağlama eklenir, döngü baştan başlar; durma koşulu sağlanınca biter.
 - **Araç kullanan, kendi adımını kendi planlayan yapı (agentic)**: "agentic sistem" denince kastedilen budur: modele hedef verilir, ara adımları model seçer.
 - **ReAct (Reason + Act: düşün ve uygula)**: bu döngünün klasik desenidir. Model önce kısa bir akıl yürütme (düşünce) üretir, sonra bir eylem (araç çağrısı) seçer, gelen gözlemi okur ve tekrar düşünür. Bugünkü araç çağıran ajanlar bu şablonun türevleridir.
-- **Yan etki (side effect)**: bir aracın dış dünyada bıraktığı kalıcı iz: para tahsil etmek, kayıt silmek, e-posta göndermek. Yan etkisiz araçlar (arama, okuma) risksizdir.
+- **Yan etki (side effect)**: bir aracın dış dünyada bıraktığı kalıcı iz: para tahsil etmek, kayıt silmek, e-posta göndermek. Yan etkisiz araçlar (arama, okuma) daha düşük risklidir.
 - **Tekrar edilse de sonucu değişmeyen çağrı (idempotency)**: aynı isteği iki kez çalıştırmak tek etki üretir. Pratikte bir **idempotency anahtarı** ile sağlanır.
 - **İnsan-döngüde (human-in-the-loop)**: geri döndürülemez eylemde insan onayı kapısı.
 
@@ -51,7 +51,7 @@ Bu yüzden durma güvenceleri **mimari zorunluluktur**. Üç tanesi şart: en fa
 
 Araç hataları (API 500, timeout) ajan yaşamının normal parçasıdır. Sağlam desen, hatayı **yapılandırılmış bir gözlem** olarak bağlama geri vermektir (hangi araç, hangi argüman, hangi hata); böylece model yeniden denesin, alternatif araca geçsin veya insana devretsin. Hatayı yutup "başarılı" gibi devam etmek ajanı yanlış duruma sokar; ilk hatada çökmek ise geçici sorunlarda dayanıklılığı yok eder.
 
-Yeniden deneme ise doğrudan **idempotency** sorununu doğurur. Ağ zaman aşımında istek sunucuya ulaşmış ama cevap kaybolmuş olabilir; ajan aynı çağrıyı tekrarlar. "Ödeme al" aracı idempotent değilse müşteri iki kez tahsil edilir. Çözüm, modelin iyi davranmasını ummak değil **aracın sözleşmesini** düzeltmektir: her mantıksal işleme benzersiz bir **idempotency anahtarı** verilir, sunucu o anahtarı daha önce gördüyse işlemi tekrar uygulamaz, ilk sonucu döner.
+Yeniden deneme ise doğrudan **idempotency** sorununu doğurur. Ağ zaman aşımında istek sunucuya ulaşmış ama cevap kaybolmuş olabilir; ajan aynı çağrıyı tekrarlar. "Ödeme al" aracı idempotent değilse müşteriden iki kez tahsilat yapılır. Çözüm, modelin iyi davranmasını ummak değil **aracın sözleşmesini** düzeltmektir: her mantıksal işleme benzersiz bir **idempotency anahtarı** verilir, sunucu o anahtarı daha önce gördüyse işlemi tekrar uygulamaz, ilk sonucu döner.
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Idempotency anahtarı: yeniden denenen ödeme çağrısı tek tahsilat üretir">
@@ -80,7 +80,7 @@ Yeniden deneme ise doğrudan **idempotency** sorununu doğurur. Ağ zaman aşım
 
 Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, dışarıya e-posta) son savunma hattı **insan onayıdır**: ajan eylemi ve gerekçesini önerir, insan onaylamadan uygulanmaz. Bu kapı iki tehlikeye karşı birden çalışır: modelin kendi hatasına ve bir **istem enjeksiyonuna (prompt injection: okunan bir metnin içine gizlenmiş, modeli kandıran komut)**. İkincisinde ajan, dışarıdan gelen bir belgedeki gizli talimatı kendi görevi sanıp kötü yöne sürüklenir.
 
-Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu-ajan mimarisinde bir yönetici (orchestrator) alt-ajanlara görev dağıtır. Gerçekten ayrıştırılabilir, paralel işlerde güçlüdür. Bedeli ağırdır: koordinasyon karmaşıklığı, her ajanın ek model çağrılarından gelen token ve para artışı, birbirini bekleyen adımlardan doğan gecikme, bir de genişleyen hata yüzeyi. Basit veya iyi tanımlı bir işte tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir.
+Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu ajan mimarisinde bir yönetici (orchestrator) alt ajanlara görev dağıtır. Gerçekten ayrıştırılabilir, paralel işlerde güçlüdür. Bedeli ağırdır: koordinasyon karmaşıklığı, her ajanın ek model çağrılarından gelen token ve para artışı, birbirini bekleyen adımlardan doğan gecikme, bir de genişleyen hata yüzeyi. Basit veya iyi tanımlı bir işte tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir.
 
 ```svg
 <svg viewBox="0 0 640 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek ajan basit ve ucuz, çok-ajan güçlü ama koordinasyon maliyet latency yükü getirir">
@@ -98,11 +98,11 @@ Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu-ajan mimar
   <rect x="432" y="80" width="80" height="30" rx="8" fill="#FFFFFF" stroke="#B26B00" stroke-width="1.2"/>
   <text x="472" y="100" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">yönetici</text>
   <rect x="352" y="124" width="66" height="28" rx="7" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.1"/>
-  <text x="385" y="142" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">alt-ajan</text>
+  <text x="385" y="142" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">alt ajan</text>
   <rect x="439" y="124" width="66" height="28" rx="7" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.1"/>
-  <text x="472" y="142" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">alt-ajan</text>
+  <text x="472" y="142" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">alt ajan</text>
   <rect x="526" y="124" width="66" height="28" rx="7" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.1"/>
-  <text x="559" y="142" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">alt-ajan</text>
+  <text x="559" y="142" text-anchor="middle" font-size="9.5" fill="#1C3247" font-family="system-ui">alt ajan</text>
   <line x1="472" y1="110" x2="385" y2="124" stroke="#5D7789" stroke-width="1.2"/>
   <line x1="472" y1="110" x2="472" y2="124" stroke="#5D7789" stroke-width="1.2"/>
   <line x1="472" y1="110" x2="559" y2="124" stroke="#5D7789" stroke-width="1.2"/>
@@ -113,7 +113,7 @@ Son ödünleşim (trade-off): **tek ajan mı, çok ajan mı?** Çoklu-ajan mimar
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuyu çalıştıktan sonra şu sorulara cevap verebilmelisin: "Ajan döngüsü nasıl çalışır?" "ReAct nedir?" "Ajan sonsuz döngüye girdi, ne yaparsın?" "Araç yeniden denenirse ne olur?" (idempotency anahtarı). "Hangi eylemlerde insan onayı istersin?" "Araç tanımında en kritik şey nedir?" (net amaç, ne zaman kullanılacağı ve doğru parametre şeması). "Çok-ajanın bedeli nedir?"
+Bu konuyu çalıştıktan sonra şu sorulara cevap verebilmelisin: "Ajan döngüsü nasıl çalışır?" "ReAct nedir?" "Ajan sonsuz döngüye girdi, ne yaparsın?" "Araç yeniden denenirse ne olur?" (idempotency anahtarı). "Hangi eylemlerde insan onayı istersin?" "Araç tanımında en kritik şey nedir?" (net amaç, ne zaman kullanılacağı ve doğru parametre şeması). "Çoklu ajanın bedeli nedir?"
 
 En sık karıştırılan nokta, yapısal önlem yerine geçen kolay hamlelerdir: sıcaklığı oynatmak, sistem talimatına bir cümle yazıp bunu güvenlik sanmak, modeli büyütmek. Ayırt edici nokta şudur: güvenlik modelin uymasına değil, kodla zorlanan sınırlara dayanır.
 
@@ -163,10 +163,10 @@ Ajanlar araçları hata veya timeout sonrası yeniden deneyebilir; model de ayn�
 
 # agentic-3 | İleri
 ## Soru
-Bir ajan bir üretim veritabanındaki kayıtları toplu silebiliyor. Bu tür yüksek etkili, geri döndürülemez eylemler için doğru desen nedir?
+Bir ajan canlı bir veritabanındaki kayıtları toplu silebiliyor. Bu tür yüksek etkili, geri döndürülemez eylemler için doğru desen nedir?
 ## A
 Ajana tam özerklik verip her şeyi tek başına yaptırmak; onay adımı akışı yavaşlatır
-🤖 Geri döndürülemez eylemde tam özerklik felakete davetiye; hata doğrudan üretime yansır.
+🤖 Geri döndürülemez eylemde tam özerklik felakete davetiye çıkarır; hata doğrudan canlı ortama yansır.
 ## B
 Silme aracını hiç tanımlamayıp gerektiğinde modelden ham SQL üretmesini istemek
 🤖 Ham SQL üretmek yetkiyi daraltmaz, aksine denetlenemez ve daha tehlikeli bir yol açar.
@@ -183,23 +183,23 @@ Geri döndürülemez ve yüksek etkili eylemlerde (toplu silme, para transferi, 
 
 # agentic-4 | Uzman
 ## Soru
-Bir çağrı merkezi özetleme görevini ekip, dört alt-ajanlı bir orkestrasyonla çözmüş; tek bir iyi kurulmuş ajan da yeterdi. Çoklu-ajan mimarisinin başlıca dezavantajı nedir?
+Bir ekip, çağrı merkezi özetleme görevini dört alt ajanlı bir orkestrasyonla çözmüş; tek bir iyi kurulmuş ajan da yeterdi. Çoklu ajan mimarisinin başlıca dezavantajı nedir?
 ## A
 Ek koordinasyon, artan token/maliyet, daha yüksek latency ve daha geniş hata yüzeyi
-🤖 Doğru: multi-agent koordinasyon, maliyet ve latency yükü getirir; basit işte gereksizdir.
+🤖 Doğru: çoklu ajan yapısı koordinasyon, maliyet ve latency yükü getirir; basit işte gereksizdir.
 ## B
-Çoklu-ajanın çalışma-zamanı bedeli yoktur; her görevde varsayılan olarak tercih edilmelidir
+Çoklu ajanın çalışma zamanı bedeli yoktur; her görevde varsayılan olarak tercih edilmelidir
 🤖 Her ajan ek çağrı ve koordinasyon demektir; her zaman en iyi seçenek değildir.
 ## C
-Çoklu-ajan tipik olarak daha ucuzdur; işi bölmek toplam token tüketimini düşürür
-🤖 İşi bölmek toplam token'ı düşürmez; her alt-ajan kendi bağlamını yeniden kurar.
+Çoklu ajan tipik olarak daha ucuzdur; işi bölmek toplam token tüketimini düşürür
+🤖 İşi bölmek toplam token'ı düşürmez; her alt ajan kendi bağlamını yeniden kurar.
 ## D
 Tek dezavantajı kod satırının artmasıdır; maliyet ve gecikme aynı kalır
-🤖 Etki çalışma-zamanındadır: maliyet, latency ve hata yüzeyi artar; sadece kod satırı değil.
+🤖 Etki çalışma zamanındadır: maliyet, latency ve hata yüzeyi artar; sadece kod satırı değil.
 ## Doğru
 A
 ## Açıklama
-**Çoklu-ajan (multi-agent)** mimarisi karmaşık, gerçekten ayrıştırılabilir görevlerde güçlüdür; ama bedeli vardır: alt-ajanlar arası **koordinasyon karmaşıklığı**, her ajanın ek model çağrıları nedeniyle **artan token ve maliyet**, seri bağımlılıklardan doğan **daha yüksek latency** ve daha çok bileşenden gelen **daha geniş hata yüzeyi**. Basit veya iyi tanımlı bir görevde (çağrı özeti) tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir. "Bedeli yok" (B) yanlıştır. "Daha ucuz" (C) da yanlıştır ve nedeni öğreticidir: her alt-ajan kendi bağlamını sıfırdan kurar, yönetici raporları yeniden okur, dolayısıyla toplam token azalmaz artar. "Sadece kod satırı artar" (D) etkiyi çalışma zamanından koparır. Kural: en basit yeterli tasarımla başla, karmaşıklığı yalnız kanıtlanmış ihtiyaç için ekle.
+**Çoklu ajan (multi-agent)** mimarisi karmaşık, gerçekten ayrıştırılabilir görevlerde güçlüdür; ama bedeli vardır: alt ajanlar arası **koordinasyon karmaşıklığı**, her ajanın ek model çağrıları nedeniyle **artan token ve maliyet**, seri bağımlılıklardan doğan **daha yüksek latency** ve daha çok bileşenden gelen **daha geniş hata yüzeyi**. Basit veya iyi tanımlı bir görevde (çağrı özeti) tek, iyi kurulmuş bir ajan hem daha ucuz hem daha güvenilirdir. "Bedeli yok" (B) yanlıştır. "Daha ucuz" (C) da yanlıştır ve nedeni öğreticidir: her alt ajan kendi bağlamını sıfırdan kurar, yönetici raporları yeniden okur, dolayısıyla toplam token azalmaz artar. "Sadece kod satırı artar" (D) etkiyi çalışma zamanından koparır. Kural: en basit yeterli tasarımla başla, karmaşıklığı yalnız kanıtlanmış ihtiyaç için ekle.
 
 # agentic-5 | İleri
 ## Soru

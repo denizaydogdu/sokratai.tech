@@ -12,7 +12,7 @@ etiketler: 8
 
 Sıradan bir programda 2+2 her zaman 4'tür; test ya geçer ya kalır. **LLM** (Large Language Model: yazıyı okuyup yazı üreten büyük dil modeli) böyle değildir: **olasılıksaldır (probabilistic)**, aynı soruya iki kez farklı cevap verebilir ve "doğru cevap" çoğu zaman tek bir metin değildir. Bu yüzden "testler yeşil" demek yetmez.
 
-Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)**: modelin çıktısını ölçen otomatik sınavlar. **Gözlemlenebilirlik (observability)**: üretimde ne olup bittiğini dışarı verilen izlerden görebilme. Bu bölüm ikisini de sıfırdan anlatır.
+Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)**: modelin çıktısını ölçen otomatik sınavlar. **Gözlemlenebilirlik (observability)**: canlı ortamda ne olup bittiğini dışarı verilen izlerden görebilme. Bu bölüm ikisini de sıfırdan anlatır.
 
 ### Temel kavramlar
 
@@ -21,7 +21,7 @@ Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)*
 - **Altın küme (golden dataset / eval set)**: elle doğrulanmış, sabit tutulan örnek soru–beklenen çıktı kümesi. Ölçümün terazisi budur.
 - **Rubrik**: puanlama ölçütü: "cevap kaynağa dayanıyor mu, soruyu gerçekten yanıtlıyor mu, uydurma bilgi (hallucination) var mı?"
 - **Dağıtım öncesi değerlendirme (offline eval)**: dağıtımdan **önce**, sabit altın küme üzerinde koşulur. CI hattındaki geriye gidiş kapısıdır.
-- **Canlı değerlendirme (online eval)**: **üretimde**, gerçek trafik üzerinde ölçüm (kullanıcı geri bildirimi ve örneklenmiş otomatik puanlama).
+- **Canlı değerlendirme (online eval)**: **canlı ortamda**, gerçek trafik üzerinde ölçüm (kullanıcı geri bildirimi ve örneklenmiş otomatik puanlama).
 - **Geriye gidiş (regresyon)**: yeni sürümün eskisine göre kötüleşmesi.
 - **İzleme kaydı / izleme adımı (trace / span)**: bir isteğin uçtan uca kaydı **izleme kaydıdır**. İçindeki her adım (belge geri getirme (retrieval), istem kurulumu, model çağrısı, araç çağrısı, cevabı ayrıştırma) birer **izleme adımıdır**.
 - **Hakem model (LLM-as-judge)**: bir modelin, başka bir modelin çıktısını rubriğe göre puanlaması.
@@ -32,7 +32,7 @@ Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)*
 Ölçüm iki yerde yapılır ve ikisi **birbirini tamamlar, birbirinin yerini almaz**. Dağıtım öncesi değerlendirme ucuz, tekrarlanabilir ve otomatiktir; skor eşiğin altına düşerse dağıtım durur. Ama sabit bir kümedir: zamanla kullanıcıların sorduğu şey değişir (**dağılım kayması / distribution shift**) ve donmuş bir altın küme bunu ıskalar. Canlı değerlendirme gerçek dünyayı görür, ama pahalıdır ve seni dağıtımdan önce korumaz.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Offline eval CI kapısı, online eval üretim ölçümü">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Offline eval CI kapısı, online eval canlı ortam ölçümü">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İki yerde ölçersin</text>
   <rect x="28" y="44" width="278" height="140" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="167" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#186399" font-family="system-ui">Offline (dağıtımdan önce)</text>
@@ -41,7 +41,7 @@ Yerine iki disiplin gelir. **Değerlendirme testleri (evaluation, kısaca eval)*
   <text x="167" y="138" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">yeni prompt eskisini bozdu mu?</text>
   <text x="167" y="164" text-anchor="middle" font-size="11" fill="#186399" font-family="system-ui">tekrarlanabilir, ucuz</text>
   <rect x="334" y="44" width="278" height="140" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="473" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#25804C" font-family="system-ui">Online (üretimde)</text>
+  <text x="473" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#25804C" font-family="system-ui">Online (canlı ortamda)</text>
   <text x="473" y="98" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Canlı trafik + geri bildirim</text>
   <text x="473" y="122" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">trace/span, örnekleme,</text>
   <text x="473" y="138" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">A/B ile karşılaştırma</text>
@@ -72,7 +72,7 @@ Puanlama üç katmandır. **Kural/kod tabanlı** yöntem (düzenli ifade, JSON �
 
 Gözlemlenebilirlik tarafında tek bir "toplam süre" sayısı işe yaramaz. Bir LLM isteği çok adımlıdır ve asıl soru şudur: "8 saniyenin 6'sı nerede geçti?" Uçtan uca akışı bir **izleme kaydı**, her adımı da ayrı bir **izleme adımı** olarak kaydedersen darboğazı nokta atışı bulursun. Her adımda dört şey tutulur: gecikme (latency), harcanan token sayısı, girdi/çıktı ve hata.
 
-Bu, dağıtık izlemenin (OpenTelemetry) izleme kaydı/adım modelinin LLM hattına doğrudan uygulanmış hâlidir. Üretimden toplanan izleme kayıtları aynı zamanda altın kümenin yakıtıdır: gerçek başarısızlıklar toplanıp değerlendirme kümesine eklenir, böylece küme canlı kalır.
+Bu, dağıtık izlemenin (OpenTelemetry) izleme kaydı/adım modelinin LLM hattına doğrudan uygulanmış hâlidir. Canlı ortamdan toplanan izleme kayıtları aynı zamanda altın kümenin yakıtıdır: gerçek başarısızlıklar toplanıp değerlendirme kümesine eklenir, böylece küme canlı kalır.
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trace ve span: her adımın gecikmesi ayrı ölçülür, darboğaz retrieval">
@@ -106,14 +106,14 @@ En sık karıştırılan nokta, ölçüm yerine geçen alışkanlıklardır: tek
 
 ### Tek cümlede
 
-Olasılıksal bir sistemi ancak ölçerek yönetebilirsin: dağıtımdan önce altın küme üzerinde değerlendirme testleri, üretimde izleme kaydı/adım kırılımı ve canlı değerlendirme; hakem model kullanıyorsan onu da insan etiketiyle kalibre et.
+Olasılıksal bir sistemi ancak ölçerek yönetebilirsin: dağıtımdan önce altın küme üzerinde değerlendirme testleri, canlı ortamda izleme kaydı/adım kırılımı ve canlı değerlendirme; hakem model kullanıyorsan onu da insan etiketiyle kalibre et.
 
 # llmeval-1 | Orta
 ## Soru
-Yeni bir prompt sürümünü üretime almadan önce, eski sürüme göre bir gerileme (regresyon) olup olmadığını CI'da yakalamak için en uygun yöntem hangisidir?
+Yeni bir prompt sürümünü canlı ortama almadan önce, eski sürüme göre bir gerileme (regresyon) olup olmadığını CI'da yakalamak için en uygun yöntem hangisidir?
 ## A
-Üretimde canlı kullanıcıların şikâyet etmesini bekleyip ona göre düzeltmek
-🤖 Bu reaktif bir sinyaldir; dağıtımdan önce regresyonu yakalamaz, zararı üretimde çekersin.
+Canlı ortamda kullanıcıların şikâyet etmesini bekleyip ona göre düzeltmek
+🤖 Bu reaktif bir sinyaldir; dağıtımdan önce regresyonu yakalamaz, zararı canlı ortamda çekersin.
 ## B
 Sabit bir altın küme üzerinde offline eval koşup skoru önceki sürümle kıyaslamak
 🤖 Doğru: sabit kümede offline eval, dağıtım öncesi tekrarlanabilir bir regresyon kapısıdır.
@@ -150,7 +150,7 @@ D
 
 # llmeval-3 | İleri
 ## Soru
-Üretimde bir LLM ajanı yanıtları bazen çok yavaş dönüyor. "Gecikme retrieval'da mı, model çağrısında mı, araç çağrısında mı?" sorusunu doğrudan hangi observability yapısı yanıtlar?
+Canlı ortamda bir LLM ajanı yanıtları bazen çok yavaş dönüyor. "Gecikme retrieval'da mı, model çağrısında mı, araç çağrısında mı?" sorusunu doğrudan hangi observability yapısı yanıtlar?
 ## A
 İsteği bir trace, her adımı ayrı span olarak kaydetmek; span süreleri darboğazı gösterir
 🤖 Doğru: trace/span kırılımı her adımın latency'sini ayırır ve darboğazı nokta atışı bulur.
@@ -170,12 +170,12 @@ Bir LLM isteği çok adımlıdır: retrieval → prompt kurulumu → model çağ
 
 # llmeval-4 | Orta
 ## Soru
-İki farklı prompt sürümünün gerçek kullanıcılar üzerindeki etkisini (ör. çözüm oranı, memnuniyet) karşılaştırmak için üretimde en uygun yöntem hangisidir?
+İki farklı prompt sürümünün gerçek kullanıcılar üzerindeki etkisini (ör. çözüm oranı, memnuniyet) karşılaştırmak için canlı ortamda en uygun yöntem hangisidir?
 ## A
 Sürümlerden birini seçip diğerini hiç denememek; kararı ürün sahibine bırakmak
 🤖 Kıyas olmadan hangisinin daha iyi olduğu bilinemez; bu bir test değildir.
 ## B
-Yalnız offline eval setinde tek seferlik skor alıp üretim davranışına hiç bakmamak
+Yalnız offline eval setinde tek seferlik skor alıp canlı ortamdaki davranışa hiç bakmamak
 🤖 Offline skor gerçek kullanıcı davranışını her zaman yansıtmaz; online kıyas gerekir.
 ## C
 Trafiği bölüp iki sürümü canlıda paralel koşturan A/B testiyle metrikleri kıyaslamak
@@ -195,7 +195,7 @@ Bir satıcı "modelimiz sizin göreviniz için %95 doğru" diyor. Ekipte bu iddi
 İddiayı olduğu gibi kabul edip mimari dokümana referans olarak yazmak
 🤖 Bağımsız doğrulanmamış satıcı metriği bağlayıcı değildir; kendi bağlamında ölçülmeli.
 ## B
-Kendi altın kümende, kendi rubriğinle ve kendi üretim dağılımında ölçüp doğrulamak
+Kendi altın kümende, kendi rubriğinle ve kendi canlı trafik dağılımında ölçüp doğrulamak
 🤖 Doğru: metrik ancak senin görev dağılımında ve senin rubriğinle doğrulanınca anlam taşır.
 ## C
 Doğruluk yüksek olduğu için kendi eval altyapını hiç kurmamak, bütçeyi başka yere ayırmak
@@ -206,7 +206,7 @@ Satıcının yayımladığı genel benchmark tablosuna bakıp en yüksek skorlu 
 ## Doğru
 B
 ## Açıklama
-Satıcı doğruluk iddiaları **hangi veri kümesinde, hangi metrikle, hangi dağılımda** ölçüldüğüne bağlıdır ve senin üretim trafiğinle örtüşmeyebilir. Doğru tutum: iddiayı **kendi altın kümende, kendi rubriğinle, kendi kullanıcı dağılımında** yeniden ölçmek ve metriğin tanımını sorgulamak. İddiayı olduğu gibi kabul etmek (A) veya eval'i atlamak (C) doğrulama değildir. Genel benchmark tablosuna bakmak (D) da yeterli değildir: yayımlanmış benchmark'lar eğitim verisine sızmış (benchmark contamination) olabilir, seçmeci raporlanmış olabilir ve her hâlükârda senin görev dağılımını temsil etmez. Kendi bağlamında ölçülmeyen metrik bağlayıcı değildir.
+Satıcı doğruluk iddiaları **hangi veri kümesinde, hangi metrikle, hangi dağılımda** ölçüldüğüne bağlıdır ve senin canlı trafiğinle örtüşmeyebilir. Doğru tutum: iddiayı **kendi altın kümende, kendi rubriğinle, kendi kullanıcı dağılımında** yeniden ölçmek ve metriğin tanımını sorgulamak. İddiayı olduğu gibi kabul etmek (A) veya eval'i atlamak (C) doğrulama değildir. Genel benchmark tablosuna bakmak (D) da yeterli değildir: yayımlanmış benchmark'lar eğitim verisine sızmış (benchmark contamination) olabilir, seçmeci raporlanmış olabilir ve her hâlükârda senin görev dağılımını temsil etmez. Kendi bağlamında ölçülmeyen metrik bağlayıcı değildir.
 
 # llmeval-6 | Uzman
 ## Soru
@@ -215,15 +215,15 @@ Bir ekibin altın kümesi yalnız kolay ve tipik örneklerden oluşuyor ve altı
 Küme çok küçük; örnek sayısını on katına çıkarmak tek başına sorunu çözer
 🤖 Aynı kolay dağılımdan on kat örnek çoğaltmak temsil sorununu çözmez, sadece büyütür.
 ## B
-Kolay örneklerde alınan yüksek skor modelin üretimde de iyi olduğunu kanıtlar
+Kolay örneklerde alınan yüksek skor modelin canlı ortamda da iyi olduğunu kanıtlar
 🤖 Kolay dilimde yüksek skor, zor ve uç vakalardaki davranış hakkında bilgi vermez.
 ## C
 Altın küme bir kez kurulup dondurulmalıdır; güncellemek karşılaştırılabilirliği tümüyle bozar
 🤖 Küme sürümlenerek büyütülür; dondurmak dağılım kaymasına karşı körlük yaratır.
 ## D
-Küme üretim dağılımını temsil etmiyor: uç ve gerçek hata vakaları eksik, sürümlenip beslenmeli
+Küme canlı trafiğin dağılımını temsil etmiyor: uç ve gerçek hata vakaları eksik, sürümlenip beslenmeli
 🤖 Doğru: temsil etmeyen küme yüksek skoru anlamsız kılar; küme trace'lerle canlı tutulmalı.
 ## Doğru
 D
 ## Açıklama
-Bir altın kümenin değeri örnek sayısından değil, **üretim dağılımını ne kadar temsil ettiğinden** gelir. Yalnız kolay ve tipik örneklerden oluşan bir küme, zor sorular, belirsiz istekler, uzun bağlamlar ve gerçek hata vakaları hakkında hiçbir şey söylemez; alınan yüksek skor sahte bir güven verir. Altı ay güncellenmemiş olması ikinci sorunu doğurur: kullanıcıların sorduğu şey zamanla değişir (**dağılım kayması**) ve donmuş küme bunu göremez. Doğru pratik, üretim trace'lerinden gelen gerçek başarısızlıkları elle etiketleyip kümeye eklemek ve kümeyi **sürümlemektir**. Böylece hem karşılaştırılabilirlik korunur hem küme canlı kalır. Örnek sayısını aynı kolay dağılımdan çoğaltmak (A) sorunu büyütür; kümeyi kalıcı dondurmak (C) körlüğü kalıcılaştırır.
+Bir altın kümenin değeri örnek sayısından değil, **canlı trafiğin dağılımını ne kadar temsil ettiğinden** gelir. Yalnız kolay ve tipik örneklerden oluşan bir küme, zor sorular, belirsiz istekler, uzun bağlamlar ve gerçek hata vakaları hakkında hiçbir şey söylemez; alınan yüksek skor sahte bir güven verir. Altı ay güncellenmemiş olması ikinci sorunu doğurur: kullanıcıların sorduğu şey zamanla değişir (**dağılım kayması**) ve donmuş küme bunu göremez. Doğru pratik, canlı ortam trace'lerinden gelen gerçek başarısızlıkları elle etiketleyip kümeye eklemek ve kümeyi **sürümlemektir**. Böylece hem karşılaştırılabilirlik korunur hem küme canlı kalır. Örnek sayısını aynı kolay dağılımdan çoğaltmak (A) sorunu büyütür; kümeyi kalıcı dondurmak (C) körlüğü kalıcılaştırır.

@@ -18,7 +18,7 @@ Eskiden her cihazın kendi şarj kablosu vardı: telefon başka, kamera başka, 
 - **Büyük dil modeli (LLM)**: Metnin devamını üreten model. Kendi başına dosya okuyamaz, e-posta gönderemez; ancak **araç** verilirse dış dünyaya dokunabilir.
 - **Araç çağrısı (function calling / tool call)**: Modelin "şu aracı, şu argümanlarla çağırmak istiyorum" kararını yapısal bir çıktı olarak üretmesi. Kararı model verir, çağrıyı uygulama yapar.
 - **Host (ana uygulama)**: Kullanıcının kullandığı yapay zekâ uygulaması (IDE, sohbet istemcisi). Modeli barındırır ve kullanıcı onaylarını yönetir.
-- **Client (istemci)**: Host'un içinde yaşayan, **her sunucuya bire-bir** bağlanıp protokol konuşmasını yürüten bileşen.
+- **Client (istemci)**: Host'un içinde yaşayan, **her sunucuya birebir** bağlanıp protokol konuşmasını yürüten bileşen.
 - **Server (sunucu)**: Yetenekleri dışa açan bağımsız süreç (dosya sistemi sunucusu, veritabanı sunucusu…).
 - **JSON-RPC 2.0**: Mesajların biçimi: "hangi metot, hangi parametreler, hangi cevap" formatını tanımlayan basit bir standart.
 - **Taşıma (transport)**: Mesajların hangi kanaldan aktığı. **stdio** yerel süreç boruları, **streamable HTTP** ise ağ üzerinden uzak sunucular içindir.
@@ -56,7 +56,7 @@ Eskiden her cihazın kendi şarj kablosu vardı: telefon başka, kamera başka, 
 </svg>
 ```
 
-Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin denetiminde"** olduğu bakımından ayrışır. **Tools (araçlar)**, modelin çağırabildiği ve dış dünyada yan etki üretebilen eylemlerdir; kararı **model** verir. **Resources (kaynaklar)**, modele bağlam olarak sunulan, genelde salt-okunur veridir; neyin sunulacağına **uygulama veya kullanıcı** karar verir. **Prompts (istem şablonları)** ise yeniden kullanılabilir, parametreli iş akışı şablonlarıdır; genelde kullanıcının yazdığı bir eğik çizgi komutu (slash-komutu) gibi çalışır, yani **kullanıcı** tetikler.
+Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin denetiminde"** olduğu bakımından ayrışır. **Tools (araçlar)**, modelin çağırabildiği ve dış dünyada yan etki üretebilen eylemlerdir; kararı **model** verir. **Resources (kaynaklar)**, modele bağlam olarak sunulan, genelde salt okunur veridir; neyin sunulacağına **uygulama veya kullanıcı** karar verir. **Prompts (istem şablonları)** ise yeniden kullanılabilir, parametreli iş akışı şablonlarıdır; genelde kullanıcının yazdığı bir eğik çizgi komutu (slash komutu) gibi çalışır, yani **kullanıcı** tetikler.
 
 ```svg
 <svg viewBox="0 0 640 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Özel entegrasyonda M çarpı N bağlantı, MCP ile M artı N bağlantı">
@@ -135,7 +135,7 @@ Sunucunun sunduğu üç temel yapı taşı (primitive) hem amaç hem de **"kimin
 
 **"Güvenlik neden kritik?"** MCP gerçek yetenekler açar ve **güven sınırı sunucuda biter**. Üç kural vardır.
 
-1. Sunucudan gelen araç açıklamaları ve içerik **güvenilmez girdidir**. Kötü niyetli bir sunucu, açıklama metnine gizlediği talimatla modeli kandırabilir. Buna **istem enjeksiyonu (prompt/tool injection: girdiye gizlenmiş komut)** denir.
+1. Sunucudan gelen araç açıklamaları ve içerik **güvenilmez girdidir**. Kötü niyetli bir sunucu, açıklama metnine gizlediği talimatla modeli kandırabilir. Buna **prompt enjeksiyonu (prompt/tool injection: girdiye gizlenmiş komut)** denir.
 2. Dış dünyada iz bırakan araç çağrıları **kullanıcı onayına** tabi olmalıdır.
 3. Sunucu **en az ayrıcalıkla** (least privilege) ve izole çalışmalı; kimlik bilgisini ya da yetki anahtarını (token) dışarı sızdırmamalıdır.
 
@@ -152,20 +152,20 @@ MCP, yapay zekâ uygulamalarını dış araç ve verilere bağlayan ortak fişti
 Model Context Protocol'ün (MCP) çözdüğü temel problem hangisidir?
 ## A
 Dil modellerini sıfırdan eğitmek için ortak bir eğitim verisi formatı tanımlamak
-🤖 MCP bir eğitim protokolü değildir; çıkarım-zamanı entegrasyonunu standartlaştırır, model eğitmez.
+🤖 MCP bir eğitim protokolü değildir; çıkarım zamanı entegrasyonunu standartlaştırır, model eğitmez.
 ## B
 Uygulama ile dış araç/veri bağlantısını standartlaştırmak; M×N yerine M+N
 🤖 Doğru: her entegrasyon için özel yapıştırma kod yazma ihtiyacını kaldırır; "AI için USB-C" benzetmesi budur.
 ## C
-Vektör veritabanlarında yaklaşık en-yakın-komşu (ANN) aramasını hızlandırmak ve recall'ı yükseltmek
+Vektör veritabanlarında yaklaşık en yakın komşu (ANN) aramasını hızlandırmak ve recall'ı yükseltmek
 🤖 ANN indeksleme vektör DB konusudur; MCP bir entegrasyon protokolüdür, arama algoritması değil.
 ## D
 Model çıkarımı sırasında GPU bellek kullanımını ve toplu işlem verimini optimize etmek
-🤖 MCP donanım veya bellek yönetimiyle ilgilenmez; uygulama-yetenek arayüzünü tanımlar.
+🤖 MCP donanım veya bellek yönetimiyle ilgilenmez; uygulama ile yetenekler arasındaki arayüzü tanımlar.
 ## Doğru
 B
 ## Açıklama
-MCP'nin çözdüğü problem **entegrasyon patlamasıdır**: her AI uygulamasını her araç/veri kaynağına bağlamak için ayrı, özel "yapıştırma kod" yazmak M×N karmaşıklığı üretir. MCP, ortak bir protokol tanımlayarak bunu **M+N**'e indirir: bir sunucu bir kez yazılır, MCP konuşan her host'la çalışır (B). Yaygın benzetme "AI uygulamaları için USB-C"dir. MCP bir eğitim formatı (A), ANN hızlandırıcı (C) veya GPU/bellek yöneticisi (D) değildir; çıkarım-zamanında model uygulamasının dış yeteneklerle konuşma biçimini standartlaştırır.
+MCP'nin çözdüğü problem **entegrasyon patlamasıdır**: her AI uygulamasını her araç/veri kaynağına bağlamak için ayrı, özel "yapıştırma kod" yazmak M×N karmaşıklığı üretir. MCP, ortak bir protokol tanımlayarak bunu **M+N**'e indirir: bir sunucu bir kez yazılır, MCP konuşan her host'la çalışır (B). Yaygın benzetme "AI uygulamaları için USB-C"dir. MCP bir eğitim formatı (A), ANN hızlandırıcı (C) veya GPU/bellek yöneticisi (D) değildir; çıkarım zamanında model uygulamasının dış yeteneklerle konuşma biçimini standartlaştırır.
 
 # mcpp-2 | Orta
 ## Soru
@@ -180,32 +180,32 @@ Server kullanıcının kullandığı uygulamadır; host ise veriyi ve araçları
 Client yetenekleri sunar, host bunları çağırır, server yalnızca ağ taşıma katmanıdır
 🤖 Yanlış eşleşme; yeteneği sunan server'dır, client host içindeki bağlantı yürütücüsüdür.
 ## D
-Host uygulama ve onay merci, client 1:1 bağlantıyı yürütür, server yetenekleri açar
+Host uygulama ve onay mercii, client 1:1 bağlantıyı yürütür, server yetenekleri açar
 🤖 Doğru: host dış kabuk ve onay noktası, client protokol yürütücüsü, server yetenek sağlayıcısıdır.
 ## Doğru
 D
 ## Açıklama
-MCP üç rolü net ayırır (D): **Host**: kullanıcının etkileşime girdiği AI uygulaması; modeli barındırır ve kullanıcı onaylarını yönetir. **Client**: host içinde yaşayan, **her server'a bire-bir** bağlanıp JSON-RPC konuşmasını yürüten bileşen (bir host birden çok client ile birden çok server'a bağlanabilir). **Server**: dosya sistemi, veritabanı, API gibi yetenekleri **tool/resource/prompt** olarak dışa açan bağımsız süreç. Bu ayrım güvenlik için de önemlidir: onay ve güven kararları host/client tarafında verilir, server güven sınırının **dışındadır**. Rolleri tek sürece indirmek (A) veya ters eşlemek (B, C) yanlıştır.
+MCP üç rolü net ayırır (D): **Host**: kullanıcının etkileşime girdiği AI uygulaması; modeli barındırır ve kullanıcı onaylarını yönetir. **Client**: host içinde yaşayan, **her server'a birebir** bağlanıp JSON-RPC konuşmasını yürüten bileşen (bir host birden çok client ile birden çok server'a bağlanabilir). **Server**: dosya sistemi, veritabanı, API gibi yetenekleri **tool/resource/prompt** olarak dışa açan bağımsız süreç. Bu ayrım güvenlik için de önemlidir: onay ve güven kararları host/client tarafında verilir, server güven sınırının **dışındadır**. Rolleri tek sürece indirmek (A) veya ters eşlemek (B, C) yanlıştır.
 
 # mcpp-3 | Orta
 ## Soru
 MCP sunucusunun sunduğu "tools", "resources" ve "prompts" ilkelleri (primitives) nasıl farklılaşır?
 ## A
-Üçü de aynı işi yapar; farklı isimlerle çağrılan salt-okunur veri uçlarından ibarettirler
+Üçü de aynı işi yapar; farklı isimlerle çağrılan salt okunur veri uçlarından ibarettirler
 🤖 İşlevleri ve kontrol modelleri farklıdır; tools eylem yapar, resources veri sunar, prompts şablondur.
 ## B
 Tools salt veri sunar, resources eylem yürütür, prompts ise taşıma/ağ ayarlarını tutar
-🤖 Eşleşme ters; tools eylem, resources veri, prompts iş-akışı şablonudur.
+🤖 Eşleşme ters; tools eylem, resources veri, prompts iş akışı şablonudur.
 ## C
-Tools model-kontrollü eylem, resources salt-okunur bağlam verisi, prompts iş-akışı şablonudur
+Tools model kontrollü eylem, resources salt okunur bağlam verisi, prompts iş akışı şablonudur
 🤖 Doğru: üç ilkel farklı amaca ve farklı "kim kontrol eder" modeline sahiptir.
 ## D
 Üçü de yalnızca modelin kendi kararıyla tetiklediği, yan etki üreten işlemlerdir
-🤖 Resources ve prompts tipik olarak uygulama/kullanıcı-kontrollüdür; hepsini model-tetiklemeli saymak yanlıştır.
+🤖 Resources ve prompts tipik olarak uygulama/kullanıcı kontrollüdür; hepsini model tetiklemeli saymak yanlıştır.
 ## Doğru
 C
 ## Açıklama
-Üç ilkel hem **amaç** hem **kontrol modeli** bakımından ayrışır (C): **Tools** modelin function calling ile **çağırabileceği eylemlerdir** ve yan etki (dosya yazma, sorgu) içerebilir (**model-kontrollü**). **Resources** modele bağlam olarak sunulan **veridir** (dosya, kayıt), genelde **salt-okunur** ve **uygulama/kullanıcı-kontrollü**. **Prompts** parametreli, yeniden kullanılabilir **iş-akışı şablonlarıdır** (ör. bir slash-komutu), genelde **kullanıcı-kontrollü**. Bu ayrımı yok saymak (A), ters eşlemek (B) veya hepsini model-tetiklemeli yan etki saymak (D) yanlıştır. Kontrol modeli, güvenlik onayı tasarımının temelidir: yan etkili tool çağrıları onay gerektirir.
+Üç ilkel hem **amaç** hem **kontrol modeli** bakımından ayrışır (C): **Tools** modelin function calling ile **çağırabileceği eylemlerdir** ve yan etki (dosya yazma, sorgu) içerebilir (**model kontrollü**). **Resources** modele bağlam olarak sunulan **veridir** (dosya, kayıt), genelde **salt okunur** ve **uygulama/kullanıcı kontrollü**. **Prompts** parametreli, yeniden kullanılabilir **iş akışı şablonlarıdır** (ör. bir slash komutu), genelde **kullanıcı kontrollü**. Bu ayrımı yok saymak (A), ters eşlemek (B) veya hepsini model tetiklemeli yan etki saymak (D) yanlıştır. Kontrol modeli, güvenlik onayı tasarımının temelidir: yan etkili tool çağrıları onay gerektirir.
 
 # mcpp-4 | İleri
 ## Soru
@@ -225,7 +225,7 @@ Function calling yalnızca MCP olmayan sistemlerde çalışır; ikisi aynı anda
 ## Doğru
 A
 ## Açıklama
-İkisi **farklı katmanlarda tamamlayıcıdır** (A): **Function calling**, modelin "şu aracı şu argümanlarla çağırmak istiyorum" kararını (yapısal çıktı olarak) üretmesidir; bu, model tarafıdır. **MCP** ise bu araçların **nasıl keşfedileceğini** (server hangi tool'ları sunuyor), **nasıl tanımlanacağını** (şema) ve host↔server arasında **nasıl taşınacağını** (JSON-RPC) standartlaştırır. Sonuç: bir MCP server'ı bir kez yazılır, function calling yapan farklı host ve modellerle çalışır. MCP, function calling'in yerini almaz (B), onsuz kullanılmaz değildir (C) ve ilgisiz değildir (D). MCP, araç ekosistemini standarda bağlayan keşif/taşıma katmanıdır.
+İkisi **farklı katmanlarda tamamlayıcıdır** (A): **Function calling**, modelin "şu aracı şu argümanlarla çağırmak istiyorum" kararını (yapısal çıktı olarak) üretmesidir; bu, model tarafıdır. **MCP** ise bu araçların **nasıl keşfedileceğini** (server hangi tool'ları sunuyor), **nasıl tanımlanacağını** (şema) ve host↔server arasında **nasıl taşınacağını** (JSON-RPC) standartlaştırır. Sonuç: bir MCP server'ı bir kez yazılır, function calling yapan farklı host ve modellerle çalışır. MCP, function calling'in yerini almaz (B), onunla birlikte kullanılır (C) ve ilgisiz değildir (D). MCP, araç ekosistemini standarda bağlayan keşif/taşıma katmanıdır.
 
 # mcpp-5 | İleri
 ## Soru
@@ -249,7 +249,7 @@ MCP güçlü yetenekler açtığı için **güven sınırı** kritiktir ve sunuc
 
 # mcpp-6 | İleri
 ## Soru
-Aynı MCP sunucusu hem geliştiricinin dizüstünde yerel olarak hem de ekip için uzak bir makinede çalıştırılmak isteniyor. Taşıma (transport) seçimi hakkında hangisi doğrudur?
+Aynı MCP sunucusu hem geliştiricinin dizüstü bilgisayarında yerel olarak hem de ekip için uzak bir makinede çalıştırılmak isteniyor. Taşıma (transport) seçimi hakkında hangisi doğrudur?
 ## A
 Yerelde stdio, uzakta streamable HTTP kullanılır; JSON-RPC mesajları aynı kalır
 🤖 Doğru: taşıma kanalı değişir, protokol mesajları ve araç tanımları değişmez; uzakta TLS ve yetkilendirme eklenir.

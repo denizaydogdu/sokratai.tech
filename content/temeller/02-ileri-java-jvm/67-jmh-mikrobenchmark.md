@@ -32,7 +32,7 @@ Bir koşucunun hızını kronometreyle ölçmek istiyorsun. Ama pist yokuş aşa
 - **Fork**: her benchmark'ı **ayrı bir JVM sürecinde** çalıştırır. Tek JVM'de arka arkaya koşan benchmark'lar birbirini kirletir: birincisi JIT'e belli bir profil (tip dağılımı, dal istatistiği) yükler, ikincisi kendine ait olmayan bu profille derlenmiş kodu miras alır ve ölçüm sıraya göre sapar. Birden çok fork, JVM örnekleri arasındaki sapmayı da görünür kılar.
 - **Ölü kod eleme**: bir hesabın sonucunu kullanmazsan JIT o hesabı tümden siler ve "sıfır nanosaniye" gibi sahte sonuçlar çıkar. Çözüm: sonucu **döndürmek** ya da `Blackhole.consume(...)` ile tüketmek.
 - **Sabit katlama**: girdi sabitse JIT sonucu derleme anında hesaplayıp döngüyü siler. Çözüm: girdileri `@State` nesnesinden okumak, sabit yazmamak.
-- **Blackhole**: JMH'nin, üretilen değerlerin "kullanılıyor" numarası yaptığı yardımcı. Bir benchmark döndüremeyeceği BİRDEN ÇOK değer üretiyorsa (tek `return` yetmez) bunları JIT'in silmesini engeller. Bunu da ölçümü bozacak gözle görülür bir maliyet eklemeden yapar.
+- **Blackhole**: JMH'nin yardımcı nesnesi; ona verilen değerleri JIT "kullanılıyor" sayar. Bir benchmark döndüremeyeceği BİRDEN ÇOK değer üretiyorsa (tek `return` yetmez) bunları JIT'in silmesini engeller. Bunu da ölçümü bozacak gözle görülür bir maliyet eklemeden yapar.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JMH: warm-up, fork ve dead-code elimination tuzakları">
@@ -139,11 +139,11 @@ public class ToplamaBench {
 </svg>
 ```
 
-**Sonucu nasıl yorumlamalı?** JMH, mikroölçümün TEKNİK tuzaklarını (ısınma, ölü kod, sabit katlama, profil kirlenmesi) büyük ölçüde ortadan kaldırır; ama bir mikrobenchmark hâlâ yalnızca izole bir parçayı ölçer. Gerçek sistemde önbellek etkileri, çekişme (contention), IO, GC etkileşimi ve gerçek veri dağılımı sonucu değiştirebilir. Doğru tutum: mikroölçümü değerli bir **ipucu** saymak, ama gerçek iş yükü altında **JFR/async-profiler** ile teyit etmeden mutlaklaştırmamak. Sonuç ne kesin üretim kanıtıdır, ne JMH onu mutlak yapar, ne de yorum "daha büyük donanım al" demektir.
+**Sonucu nasıl yorumlamalı?** JMH, mikroölçümün TEKNİK tuzaklarını (ısınma, ölü kod, sabit katlama, profil kirlenmesi) büyük ölçüde ortadan kaldırır; ama bir mikrobenchmark hâlâ yalnızca izole bir parçayı ölçer. Gerçek sistemde önbellek etkileri, çekişme (contention), IO, GC etkileşimi ve gerçek veri dağılımı sonucu değiştirebilir. Doğru tutum: mikroölçümü değerli bir **ipucu** saymak, ama gerçek iş yükü altında **JFR/async-profiler** ile teyit etmeden mutlaklaştırmamak. Sonuç ne kesin canlı ortam kanıtıdır, ne JMH onu mutlak yapar, ne de yorum "daha büyük donanım al" demektir.
 
 ### Tek cümlede
 
-JMH, benchmark'ı taze JVM'lerde (fork) ve ısınma turları atılarak çalıştırıp sonuçları `Blackhole`/`@State` ile ölü kod elemesinden ve sabit katlamadan korur; ama çıkan sayı hâlâ izole bir parçanın ölçümüdür ve üretim profiliyle doğrulanmadan mutlaklaştırılmamalıdır.
+JMH, benchmark'ı taze JVM'lerde (fork) ve ısınma turları atılarak çalıştırıp sonuçları `Blackhole`/`@State` ile ölü kod elemesinden ve sabit katlamadan korur; ama çıkan sayı hâlâ izole bir parçanın ölçümüdür ve canlı ortam profiliyle doğrulanmadan mutlaklaştırılmamalıdır.
 
 # jmh-1 | Orta
 ## Soru
@@ -183,7 +183,7 @@ Bir önceki benchmark'ın topladığı JIT profilinin sonrakini kirletmesini (pr
 ## Doğru
 D
 ## Açıklama
-Tek bir JVM'de arka arkaya çalışan benchmark'lar birbirini **kirletebilir**: birincisi JIT'e belli bir profil (tip dağılımı, dal istatistiği) yükler; ikincisi, aslında kendisine ait olmayan bu profille derlenmiş kodu miras alır. Sonuç: ölçüm, sıraya ve önceki yüke bağlı olarak sapar (run-to-run kararsızlık). **`@Fork`**, her benchmark'ı **taze, ayrı bir JVM sürecinde** çalıştırarak bu profil taşınmasını keser; birden çok fork ise sonuçların JVM-örneği varyansını da görünür kılar. Fork bir hızlandırma/paralellik mekanizması değildir (A); aksine her yeni JVM ve onun warm-up'ı toplam koşu süresini uzatır. Isınma ihtiyacını da ortadan kaldırmaz (B): taze JVM ısınmayı sıfırladığı için her fork kendi warm-up turlarını baştan çalıştırır. Paylaşılan bellek/veri bozulması da konu değildir (C); amaç **JIT profil izolasyonudur**.
+Tek bir JVM'de arka arkaya çalışan benchmark'lar birbirini **kirletebilir**: birincisi JIT'e belli bir profil (tip dağılımı, dal istatistiği) yükler; ikincisi, aslında kendisine ait olmayan bu profille derlenmiş kodu miras alır. Sonuç: ölçüm, sıraya ve önceki yüke bağlı olarak sapar (bir çalıştırmadan ötekine kararsızlık). **`@Fork`**, her benchmark'ı **taze, ayrı bir JVM sürecinde** çalıştırarak bu profil taşınmasını keser; birden çok fork ise JVM örnekleri arasındaki varyansı da görünür kılar. Fork bir hızlandırma/paralellik mekanizması değildir (A); aksine her yeni JVM ve onun warm-up'ı toplam koşu süresini uzatır. Isınma ihtiyacını da ortadan kaldırmaz (B): taze JVM ısınmayı sıfırladığı için her fork kendi warm-up turlarını baştan çalıştırır. Paylaşılan bellek/veri bozulması da konu değildir (C); amaç **JIT profil izolasyonudur**.
 
 # jmh-3 | Orta
 ## Soru
@@ -196,7 +196,7 @@ public void hesapla() {
 ```
 ## A
 `x` hiçbir yerde kullanılmadığından JIT hesabı ölü kod olarak eleyebilir; benchmark neredeyse sıfır ölçer
-🤖 Doğru: kullanılmayan sonuç dead-code elimination'a uğrar, ölçüm anlamsızlaşır.
+🤖 Doğru: kullanılmayan sonuç ölü kod elemesine uğrar, ölçüm anlamsızlaşır.
 ## B
 Metot `void` döndüğü için JMH ölçümü hiç başlatmaz ve derleme hatası verir
 🤖 `void` benchmark geçerlidir (Blackhole ile kullanılır); sorun derleme değil, sonucun tüketilmemesidir.
@@ -209,7 +209,7 @@ Sabit argümanlar (`40, 2`) yüzünden yalnızca sabit katlama olur, başka soru
 ## Doğru
 A
 ## Açıklama
-Bu benchmark'ın sonucu (`x`) hiçbir yerde kullanılmıyor. JIT, gözlemlenebilir etkisi olmayan hesapları **ölü kod (dead code)** sayıp tümden **eler**; `pahaliHesap` çağrısı bile silinebilir. Sonuç: benchmark, gerçekte pahalı olan işi "neredeyse sıfır nanosaniye" olarak ölçer. Bu tamamen yanıltıcıdır. Çözüm, sonucu **döndürmek** (`return pahaliHesap(...)`) ya da bir **`Blackhole.consume(x)`** ile tüketerek JIT'e "bu değer kullanılıyor" demektir. `void` dönen benchmark metodu geçerlidir, derleme hatası vermez (B); yerel bir `int` değişkenin maliyeti ihmal edilebilir (C). Sabit argümanlar da ayrı bir risktir ama "tek sorun sabit katlama" demek (D) yanlıştır: burada asıl ve kesin tuzak, sonucun hiç tüketilmemesiyle oluşan klasik **dead-code elimination**'dır ve JMH'nin var oluş nedenlerinden biridir.
+Bu benchmark'ın sonucu (`x`) hiçbir yerde kullanılmıyor. JIT, gözlemlenebilir etkisi olmayan hesapları **ölü kod (dead code)** sayıp tümden **eler**; `pahaliHesap` çağrısı bile silinebilir. Sonuç: benchmark, gerçekte pahalı olan işi "neredeyse sıfır nanosaniye" olarak ölçer. Bu tamamen yanıltıcıdır. Çözüm, sonucu **döndürmek** (`return pahaliHesap(...)`) ya da bir **`Blackhole.consume(x)`** ile tüketerek JIT'e "bu değer kullanılıyor" demektir. `void` dönen benchmark metodu geçerlidir, derleme hatası vermez (B); yerel bir `int` değişkenin maliyeti ihmal edilebilir (C). Sabit argümanlar da ayrı bir risktir ama "tek sorun sabit katlama" demek (D) yanlıştır: burada asıl ve kesin tuzak, sonucun hiç tüketilmemesiyle oluşan klasik **ölü kod elemesidir (dead-code elimination)** ve JMH'nin var oluş nedenlerinden biridir.
 
 # jmh-4 | Orta
 ## Soru
@@ -219,7 +219,7 @@ JMH'de `Blackhole` (kara delik) ne işe yarar?
 🤖 Loglama/raporlama yapmaz; Blackhole değerleri "tüketerek" ölü kod elemesini engeller.
 ## B
 Üretilen değerleri "tüketerek" JIT'in onları ölü kod olarak elemesini engeller
-🤖 Doğru: Blackhole.consume, sonucun kullanıldığı numarasıyla dead-code elimination'ı önler.
+🤖 Doğru: Blackhole.consume, sonucu kullanılıyormuş gibi göstererek ölü kod elemesini önler.
 ## C
 Benchmark sırasında üretilen çöpü anında serbest bırakıp GC etkisini ölçümden çıkarır
 🤖 GC ile ilgisi yok; amaç JIT'in ölü kod elemesini engellemektir.
@@ -229,7 +229,7 @@ Benchmark metodunu birden çok iş parçacığında otomatik paralel çalıştı
 ## Doğru
 B
 ## Açıklama
-Bir benchmark, döndüremeyeceği **birden çok** değer üretiyorsa (tek `return` yetmez), bunları JIT'in silmesini engellemek için bir yola gerek vardır. **`Blackhole`**, JMH'nin sağladığı yardımcıdır: `blackhole.consume(deger)` çağrısı, o değerin "kullanılıyor" olduğunu JIT'e inandırır ve **ölü kod elemesini** (ve bazı sabit katlama durumlarını) engeller; ama değeri tüketirken ölçümü bozacak gözle görülür bir maliyet eklemeyecek şekilde tasarlanmıştır. Böylece hesap gerçekten yapılır ve dürüstçe ölçülür. Blackhole loglamaz (A), GC'yi hızlandırmaz (C) ve paralelleştirme yapmaz (D); tek işi **değerleri güvenle tüketip** JIT optimizasyonlarının ölçümü sahtelemesini durdurmaktır.
+Bir benchmark, döndüremeyeceği **birden çok** değer üretiyorsa (tek `return` yetmez), bunları JIT'in silmesini engellemek için bir yola gerek vardır. **`Blackhole`**, JMH'nin sağladığı yardımcıdır: `blackhole.consume(deger)` çağrısı, o değerin "kullanılıyor" olduğunu JIT'e inandırır ve **ölü kod elemesini** (ve bazı sabit katlama durumlarını) engeller; ama değeri tüketirken ölçümü bozacak gözle görülür bir maliyet eklemeyecek şekilde tasarlanmıştır. Böylece hesap gerçekten yapılır ve dürüstçe ölçülür. Blackhole loglamaz (A), GC'yi hızlandırmaz (C) ve paralelleştirme yapmaz (D); tek işi **değerleri güvenle tüketip** JIT optimizasyonlarının ölçümü çarpıtmasını önlemektir.
 
 # jmh-5 | Orta
 ## Soru
@@ -249,13 +249,13 @@ Her yinelemede yeni nesne ayırarak ölçümü gerçekçi biçimde yavaşlatmak
 ## Doğru
 C
 ## Açıklama
-JIT çok agresiftir: girdiler **derleme anında sabitse**, `40 + 2` gibi bir ifadeyi çalıştırmak yerine sonucu (`42`) doğrudan gömer. Buna **sabit katlama (constant folding)** denir; hesap hiç yapılmaz, benchmark yalan söyler. Değerleri bir **`@State`** nesnesinin alanlarından okumak, JIT'e "bunlar çalışma zamanında değişebilir" izlenimi verir; böylece sabit katlama devreye girmez ve hesap gerçekten ölçülür. Bu, okunabilirlik (A) veya JMH'nin zorunlu kıldığı bir kural (B) meselesi değildir; `@State` nesnesi her yinelemede yeniden yaratılıp benchmark'ı yavaşlatmaz da (D), kapsamına göre (`Scope.Thread`/`Scope.Benchmark`) bir kez kurulur. Amaç, JIT'in **girdiyi sabitleyerek** ölçümü çarpıtmasını engelleyip gerçekçi bir sonuç almaktır. Dead-code elimination ile birlikte, sabit katlama JMH'nin sürekli savaştığı iki temel tuzaktan biridir.
+JIT çok agresiftir: girdiler **derleme anında sabitse**, `40 + 2` gibi bir ifadeyi çalıştırmak yerine sonucu (`42`) doğrudan gömer. Buna **sabit katlama (constant folding)** denir; hesap hiç yapılmaz, benchmark yalan söyler. Değerleri bir **`@State`** nesnesinin alanlarından okumak, JIT'e "bunlar çalışma zamanında değişebilir" izlenimi verir; böylece sabit katlama devreye girmez ve hesap gerçekten ölçülür. Bu, okunabilirlik (A) veya JMH'nin zorunlu kıldığı bir kural (B) meselesi değildir; `@State` nesnesi her yinelemede yeniden yaratılıp benchmark'ı yavaşlatmaz da (D), kapsamına göre (`Scope.Thread`/`Scope.Benchmark`) bir kez kurulur. Amaç, JIT'in **girdiyi sabitleyerek** ölçümü çarpıtmasını engelleyip gerçekçi bir sonuç almaktır. Ölü kod elemesiyle birlikte sabit katlama JMH'nin sürekli savaştığı iki temel tuzaktan biridir.
 
 # jmh-6 | Orta
 ## Soru
 Bir mikrobenchmark sonucunu yorumlarken hangisi en doğru tutumdur?
 ## A
-Mikrobenchmark sonucu tek başına, gerçek üretim performansının kesin kanıtıdır
+Mikrobenchmark sonucu tek başına, canlı ortamdaki gerçek performansın kesin kanıtıdır
 🤖 Değil; izole kod parçasını ölçer, bütün sistemi temsil etmeyebilir.
 ## B
 JMH kullanıldığı sürece hiçbir tuzak kalmaz, sonuç mutlaktır
@@ -265,8 +265,8 @@ Sonuç ne olursa olsun daha büyük donanım almak tek çözümdür
 🤖 Bu benchmark yorumuyla ilgisiz; ölçüm, kod düzeyinde kararı besler.
 ## D
 Mikrobenchmark izole bir parçayı ölçer; sonucu gerçek iş yükü profiliyle doğrulamadan mutlaklaştırmamak gerekir
-🤖 Doğru: mikroölçüm faydalı bir ipucudur ama üretim profiliyle teyit ister.
+🤖 Doğru: mikroölçüm faydalı bir ipucudur ama canlı ortam profiliyle teyit ister.
 ## Doğru
 D
 ## Açıklama
-JMH, mikroölçümün **teknik** tuzaklarını (ısınma, ölü kod, sabit katlama, profil kirlenmesi) büyük ölçüde ortadan kaldırır; ama bir mikrobenchmark hâlâ yalnızca **izole bir kod parçasını** ölçer. Gerçek sistemde önbellek etkileri, çekişme (contention), IO, GC etkileşimi ve gerçek veri dağılımı sonucu değiştirebilir. Bu yüzden doğru tutum: mikroölçümü değerli bir **ipucu** olarak almak, ama gerçek iş yükü altında **JFR/async-profiler** gibi araçlarla teyit etmeden mutlaklaştırmamaktır. Sonuç ne kesin üretim kanıtıdır (A), ne JMH onu mutlak yapar (B), ne de yorum "daha büyük donanım" demektir (C). Ölçüm bir karar aracıdır; bağlamıyla birlikte okunur.
+JMH, mikroölçümün **teknik** tuzaklarını (ısınma, ölü kod, sabit katlama, profil kirlenmesi) büyük ölçüde ortadan kaldırır; ama bir mikrobenchmark hâlâ yalnızca **izole bir kod parçasını** ölçer. Gerçek sistemde önbellek etkileri, çekişme (contention), IO, GC etkileşimi ve gerçek veri dağılımı sonucu değiştirebilir. Bu yüzden doğru tutum: mikroölçümü değerli bir **ipucu** olarak almak, ama gerçek iş yükü altında **JFR/async-profiler** gibi araçlarla teyit etmeden mutlaklaştırmamaktır. Sonuç ne kesin canlı ortam kanıtıdır (A), ne JMH onu mutlak yapar (B), ne de yorum "daha büyük donanım" demektir (C). Ölçüm bir karar aracıdır; bağlamıyla birlikte okunur.

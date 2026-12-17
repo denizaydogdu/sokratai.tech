@@ -12,7 +12,7 @@ etiketler: 12
 
 Bir kamu kurumuna dilekçe vereceksin. İki yol var: her başvuran için sıfırdan, elle bir dilekçe yazmak; ya da boşlukları doldurulan **matbu bir form** kullanmak. Elle yazılan her dilekçeyi memur baştan okumak, anlamak ve nasıl işleyeceğine karar vermek zorundadır. Matbu formu ise bir kez öğrenir, sonra yalnız boşluklara bakar. Oracle'ın SQL'e bakışı tam olarak budur. Gönderdiğin SQL metni her seferinde farklıysa, veritabanı onu her seferinde baştan ayrıştırıp plan üretir. Metin sabit kalıp yalnız değerler değişiyorsa planı bir kez üretir ve sonra tekrar kullanır. Türk bankalarında çekirdek sistemler büyük ölçüde Oracle üzerinde koşar. Bu yüzden Java tarafındaki geliştiricinin bu "form" mantığını bilmesi beklenir.
 
-Oracle'ın bankalarda hâlâ ayakta olmasının sebebi nostalji değildir. Sebepler şunlardır: yıllar içinde biriken PL/SQL paketleri, gün sonu (EOD) toplu işleri, denetim ve mevzuat gereksinimleri, olgun yüksek erişilebilirlik ile felaket kurtarma araçları. Bir de göç etmenin riski, beklenen kazançtan büyük görülür. Böyle bir ortamda "Oracle eski, PostgreSQL'e geçilmeli" demek işe yaramaz; işe yarayan **Oracle'ın davranışını bilmektir**.
+Oracle'ın bankalarda hâlâ ayakta olmasının sebebi nostalji değildir. Sebepler şunlardır: yıllar içinde biriken PL/SQL paketleri, gün sonu (EOD) toplu işleri, denetim ve mevzuat gereksinimleri, olgun yüksek kullanılabilirlik ile felaket kurtarma araçları. Bir de başka bir veritabanına geçmenin riski, beklenen kazançtan büyük görülür. Böyle bir ortamda "Oracle eski, PostgreSQL'e geçilmeli" demek işe yaramaz; işe yarayan **Oracle'ın davranışını bilmektir**.
 
 ### Temel kavramlar
 
@@ -33,7 +33,7 @@ Oracle'ın bankalarda hâlâ ayakta olmasının sebebi nostalji değildir. Sebep
 
 ### Nasıl çalışır?
 
-**1) Bind değişken: iki bedeli olan tek bir hata.** Kredi başvurusu sorgusunu `"... WHERE musteri_no = " + no` diye kurarsan iki ayrı bedel ödersin. Birincisi **SQL enjeksiyonu**: değerin içine SQL parçası koyan biri sorgunun anlamını değiştirir. İkincisi **performanstır**. Her farklı müşteri numarası Oracle için **yeni bir SQL metnidir**. Dolayısıyla her çağrıda **sert ayrıştırma** yapılır ve paylaşımlı havuza yeni bir giriş eklenir. Havuz şişer, yararlı planlar havuzdan atılır. Ayrıştırma sırasında alınan içsel kilitler (latch/mutex) etrafında çekişme başlar. Sonuçta sistem "veri az ama işlemci yanıyor" hâline gelir. Bind değişken kullanınca metin tek olur: bir kez sert ayrıştırılır, sonraki milyon çağrı yumuşak ayrıştırmadır.
+**1) Bind değişken kullanmamak: iki bedeli olan tek bir hata.** Kredi başvurusu sorgusunu `"... WHERE musteri_no = " + no` diye kurarsan iki ayrı bedel ödersin. Birincisi **SQL enjeksiyonu**: değerin içine SQL parçası koyan biri sorgunun anlamını değiştirir. İkincisi **performanstır**. Her farklı müşteri numarası Oracle için **yeni bir SQL metnidir**. Dolayısıyla her çağrıda **sert ayrıştırma** yapılır ve paylaşımlı havuza yeni bir giriş eklenir. Havuz şişer, yararlı planlar havuzdan atılır. Ayrıştırma sırasında alınan içsel kilitler (latch/mutex) etrafında çekişme başlar. Sonuçta sistem "veri az ama işlemci yanıyor" hâline gelir. Bind değişken kullanınca metin tek olur: bir kez sert ayrıştırılır, sonraki milyon çağrı yumuşak ayrıştırmadır.
 
 Java tarafında bunu sen elle yapmazsın. `PreparedStatement` içindeki `?` yer tutucularını JDBC sürücüsü bind değişkene çevirir. JPA/Hibernate de sorgularını `PreparedStatement` üzerinden çalıştırdığı için varsayılan olarak bind eder. İşin bozulduğu yer, JPQL ya da SQL metnini kendin dizge birleştirerek kurduğun satırlardır.
 
@@ -66,7 +66,7 @@ Eski ve düzeltilemeyen uygulamalar için Oracle'da `cursor_sharing` ayarı vard
 
 Planda `TABLE ACCESS FULL` görmek kendiliğinden hata demek değildir. Tablonun büyük bir bölümü zaten dönecekse tam tarama daha ucuzdur; çünkü diskten **ardışık büyük bloklar** hâlinde okunur. İndeksten satır satır tabloya gidip gelmek ise daha pahalıdır.
 
-Kabaca kural şudur. Az sayıda satır seçiyorsan indeks aralık taraması + **nested loop** doğrudur. Çok sayıda satır seçiyorsan tam tarama + **hash join** doğrudur. `nested loop` küçük bir sürücü kümesiyle çalışır ve iç tarafta indeks ister. `hash join` ise büyük kümeleri eşitlik koşuluyla birleştirir: belleğe bir karma tablo kurar ve işi tek geçişte bitirir.
+Kabaca kural şudur. Az sayıda satır seçiyorsan indeks aralık taraması + **nested loop** doğrudur. Çok sayıda satır seçiyorsan tam tarama + **hash join** doğrudur. `nested loop` küçük bir sürücü kümesiyle çalışır ve iç tarafta indeks ister. `hash join` ise büyük kümeleri eşitlik koşuluyla birleştirir: belleğe bir karma tablo (hash table) kurar ve işi tek geçişte bitirir.
 
 ```svg
 <svg viewBox="0 0 660 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Az satır için indeks ve nested loop, çok satır için tam tarama ve hash join uygundur">
@@ -92,7 +92,7 @@ Kabaca kural şudur. Az sayıda satır seçiyorsan indeks aralık taraması + **
 
 **3) İstatistikler ve plan kararlılığı.** Optimizer kararlarını **istatistiklere** dayandırır. Tabloya bir gecede 50 milyon satır girdiğini ve istatistiklerin eski kaldığını düşün. İyileştirici tabloyu hâlâ küçük sanır, nested loop seçer ve sorgu saatlerce sürer. Oracle otomatik istatistik toplama işi çalıştırır; ama yoğun veri yüklemesinden sonra istatistikleri elle toplamak gerekebilir.
 
-Aynı sorgunun planı bir gece değişip üretimi durdurmasın diye **plan kararlılığı** araçları vardır. SQL Plan Baseline ile bilinen iyi plan sabitlenir. **İpucu (hint)** yazmak da mümkündür, ama son çaredir. İpucu planı dondurur; veri dağılımı değişince yanlış plan kalıcı hâle gelir. Üstelik yıllar sonra kimse o ipucunun neden konduğunu hatırlamaz.
+Aynı sorgunun planı bir gece değişip canlı ortamı durdurmasın diye **plan kararlılığı** araçları vardır. SQL Plan Baseline ile bilinen iyi plan sabitlenir. **İpucu (hint)** yazmak da mümkündür, ama son çaredir. İpucu planı dondurur; veri dağılımı değişince yanlış plan kalıcı hâle gelir. Üstelik yıllar sonra kimse o ipucunun neden konduğunu hatırlamaz.
 
 **4) Sequence ve JPA.** Oracle'da kimlik üretmenin doğru yolu `sequence`'tir. JPA tarafında `@GeneratedValue(strategy = GenerationType.SEQUENCE)` kullanılır. Burada klasik bir uyumsuzluk vardır. Hibernate'in varsayılan `allocationSize` değeri **50**'dir. Yani her sequence çağrısını "bana 50'lik bir kimlik aralığı verildi" diye yorumlar ve o aralıktaki kimlikleri veritabanına hiç sormadan kendisi üretir.
 
@@ -110,7 +110,7 @@ Veritabanındaki sequence ise `INCREMENT BY 1` ile tanımlıysa iş karışır: 
 
 Ama `OFFSET` derin sayfalamada pahalıdır. 200.000. sayfaya gitmek için veritabanı önceki tüm satırları **üretip atmak** zorundadır. Sayfa numarası büyüdükçe sorgu yavaşlar.
 
-Yüksek hacimli listelerde **anahtar-kümesi sayfalama** (keyset pagination) kullanılır. Mantığı şudur: "şu tarihten ve şu kimlikten sonrakileri getir" (`WHERE (basvuru_tarihi, id) < (:son_tarih, :son_id) ORDER BY basvuru_tarihi DESC, id DESC FETCH FIRST 20 ROWS ONLY`). Böylece her sayfa aynı maliyette olur. Bedeli ise rastgele bir sayfa numarasına atlayamamandır.
+Yüksek hacimli listelerde **anahtar kümesi sayfalama** (keyset pagination) kullanılır. Mantığı şudur: "şu tarihten ve şu kimlikten sonrakileri getir" (`WHERE (basvuru_tarihi, id) < (:son_tarih, :son_id) ORDER BY basvuru_tarihi DESC, id DESC FETCH FIRST 20 ROWS ONLY`). Böylece her sayfa aynı maliyette olur. Bedeli ise rastgele bir sayfa numarasına atlayamamandır.
 
 ```svg
 <svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ROWNUM sıralamadan önce atanır, OFFSET derin sayfada pahalıdır, keyset sabit maliyetlidir">
@@ -161,9 +161,9 @@ Bunun iki sonucu vardır. (a) "SELECT yüzünden kilitlendi" açıklaması Oracl
 - **"JPA ile Oracle sequence kullanırken nelere dikkat edersin?"** → `allocationSize` ile sequence'in `INCREMENT BY` değeri **eşit** olmalı; eşit değilse kimlik çakışması olur. `IDENTITY` toplu eklemeyi bozduğu için gün sonu işlerinde kullanılmaz.
 - **"İndeks var ama kullanılmıyor."** → Dört ihtimal var. Sütuna fonksiyon uygulanmış olabilir; o zaman fonksiyon tabanlı indeks gerekir. Örtük tip dönüşümü olabilir. `IS NULL` sorgulanıyor olabilir. Ya da birleşik indekste sütun sırası uygun değildir.
 - **"ROWNUM ile ilk 20 kaydı nasıl alırsın?"** → `ROWNUM` sıralamadan **önce** atandığı için doğrudan yazılamaz; sıralama alt sorguya alınır veya `OFFSET ... FETCH FIRST` kullanılır.
-- **"Sayfa 5000'e gidince yavaşlıyor."** → `OFFSET` atlanan satırları yine de üretip atar; anahtar-kümesi (keyset) sayfalamaya geçilir.
+- **"Sayfa 5000'e gidince yavaşlıyor."** → `OFFSET` atlanan satırları yine de üretip atar; anahtar kümesi (keyset) sayfalamaya geçilir.
 - **"İş mantığı PL/SQL'de mi Java'da mı?"** → Küme tabanlı ağır veri işleri veriye yakın kalabilir; kurallar ve akış test edilebilirlik ve sürümleme için Java'da durur. PL/SQL de sürümlenip test edilmelidir.
-- **"Oracle'da SELECT satırı kilitler mi?"** → Hayır. Okuyucular yazarları, yazarlar okuyucuları bloklamaz; bloklama yazar-yazar çakışmasındadır.
+- **"Oracle'da SELECT satırı kilitler mi?"** → Hayır. Okuyucular yazarları, yazarlar okuyucuları bekletmez; bekleme yalnız yazar-yazar çakışmasında olur.
 
 ### Tek cümlede
 
@@ -180,7 +180,7 @@ SQL enjeksiyonu riski doğar; ayrıca her farklı değer yeni bir SQL metni üre
 🤖 Doğru: birleştirmenin biri güvenlik biri performans olmak üzere iki ayrı bedeli vardır.
 ## C
 Yalnız güvenlik bedeli vardır; ayrıştırma maliyeti değişmez çünkü Oracle planı SQL metnine değil sorgulanan tabloya göre önbelleğe alır
-🤖 plan SQL metnine göre paylaşılır, metin değişince yeniden ayrıştırma gerekir.
+🤖 Plan SQL metnine göre paylaşılır, metin değişince yeniden ayrıştırma gerekir.
 ## D
 Hiçbir bedeli yoktur; `PreparedStatement` kullanılsa bile Oracle her çalıştırmada sert ayrıştırma yaptığı için iki yöntem arasında fark oluşmaz
 🤖 `PreparedStatement` bind ürettiği için ilk çağrıdan sonrakiler yumuşak ayrıştırmadır.
@@ -194,10 +194,10 @@ Değeri SQL metnine gömmenin **iki ayrı** bedeli vardır. Birincisi **SQL enje
 Bir sorgunun yürütme planında `TABLE ACCESS FULL` görüyorsun. Doğru yaklaşım hangisidir?
 ## A
 Tam tablo taraması her zaman hatadır; sorgudaki her sütuna indeks açıp planı indeks erişimine zorlamak doğru reflekstir
-🤖 çok satır dönen sorgularda tam tarama indeksten daha ucuz olabilir.
+🤖 Çok satır dönen sorgularda tam tarama indeksten daha ucuz olabilir.
 ## B
 Hemen bir ipucu (hint) yazıp indeks erişimine zorlarsın; ipucu Oracle'da ilk başvurulacak ayar yöntemidir
-🤖 ipucu planı dondurur ve veri dağılımı değişince yanlış kalır, son çaredir.
+🤖 İpucu planı dondurur ve veri dağılımı değişince yanlış kalır, son çaredir.
 ## C
 `EXPLAIN PLAN` gerçek çalışan planı ve gerçek satır sayılarını gösterdiği için başka bir doğrulamaya gerek kalmaz
 🤖 `EXPLAIN PLAN` yalnız tahmini plandır, gerçek plan için `DBMS_XPLAN.DISPLAY_CURSOR` gerekir.
@@ -217,33 +217,33 @@ Hibernate her sequence çağrısını 50'lik bir kimlik aralığı tahsisi sayar
 🤖 Doğru: iki tarafın adım büyüklüğü uyuşmayınca üretilen kimlik aralıkları çakışır.
 ## B
 Sorun oluşmaz; Hibernate uygulama açılışında sequence'in `INCREMENT BY` değerini okuyup `allocationSize` ayarını otomatik olarak ona eşitler
-🤖 böyle bir otomatik eşitleme yoktur, uyum geliştiricinin sorumluluğudur.
+🤖 Böyle bir otomatik eşitleme yoktur, uyum geliştiricinin sorumluluğudur.
 ## C
 Kimlikler 50'şer atlayarak ilerler; oluşan tek etki numaralarda boşluk kalmasıdır, veri bütünlüğü açısından bir risk yoktur
-🤖 asıl sorun boşluk değil, aralıkların çakışmasından doğan çakışan kimliklerdir.
+🤖 Asıl sorun boşluk değil, aralıkların çakışmasından doğan çakışan kimliklerdir.
 ## D
 Kimlik üretimi yavaşlar; çözüm `GenerationType.IDENTITY`ye geçmektir çünkü IDENTITY toplu eklemede daha yüksek başarım verir
 🤖 `IDENTITY` yığın (batch) eklemeyi kapattığı için toplu işte daha yavaştır.
 ## Doğru
 A
 ## Açıklama
-Hibernate `SEQUENCE` stratejisinde varsayılan `allocationSize = 50` ile çalışır: sequence'ten aldığı her değeri **50'lik bir kimlik aralığının tahsisi** sayar ve o aralıktaki kimlikleri veritabanına hiç sormadan kendi üretir. Veritabanındaki sequence `INCREMENT BY 1` ise, aynı sequence'ten okuyan başka bir oturum ya da uygulama **çakışan aralıklar** alır ve benzersizlik ihlali (duplicate key) hataları başlar. Doğru kurulum ikisini eşitlemektir: sequence `INCREMENT BY 50` yapılır ya da `allocationSize = 1` yazılır (her ekleme için bir veritabanı gidiş-dönüşü bedeliyle). Böyle bir otomatik eşitleme Hibernate tarafından yapılmaz (B yanlış). Kimlik numaralarında boşluk oluşması normaldir ve tek başına zararsızdır; asıl risk boşluk değil çakışmadır (C yanlış). `IDENTITY`ye kaçmak durumu kötüleştirir: Hibernate her satırın kimliğini ekleme anında geri almak zorunda kaldığı için JDBC yığın gönderimini kapatır ve toplu ekleme yavaşlar (D yanlış).
+Hibernate `SEQUENCE` stratejisinde varsayılan `allocationSize = 50` ile çalışır: sequence'ten aldığı her değeri **50'lik bir kimlik aralığının tahsisi** sayar ve o aralıktaki kimlikleri veritabanına hiç sormadan kendisi üretir. Veritabanındaki sequence `INCREMENT BY 1` ise, aynı sequence'ten okuyan başka bir oturum ya da uygulama **çakışan aralıklar** alır ve benzersizlik ihlali (duplicate key) hataları başlar. Doğru kurulum ikisini eşitlemektir: sequence `INCREMENT BY 50` yapılır ya da `allocationSize = 1` yazılır (her ekleme için bir veritabanı gidiş-dönüşü bedeliyle). Böyle bir otomatik eşitleme Hibernate tarafından yapılmaz (B yanlış). Kimlik numaralarında boşluk oluşması normaldir ve tek başına zararsızdır; asıl risk boşluk değil çakışmadır (C yanlış). `IDENTITY`ye kaçmak durumu kötüleştirir: Hibernate her satırın kimliğini ekleme anında geri almak zorunda kaldığı için JDBC yığın gönderimini kapatır ve toplu ekleme yavaşlar (D yanlış).
 
 # ora-4 | Orta
 ## Soru
 `musteri_ad` sütununda indeks olmasına rağmen `WHERE UPPER(musteri_ad) = 'ALI'` sorgusu bu indeksi kullanmıyor. Sebep ve çözüm nedir?
 ## A
 İndeks bozulmuştur; `ALTER INDEX ... REBUILD` ile yeniden oluşturulunca sorgu indeksi kullanmaya başlar
-🤖 indeks sağlamdır, sorun sorgunun sütunu bir fonksiyonla sarmasıdır.
+🤖 İndeks sağlamdır, sorun sorgunun sütunu bir fonksiyonla sarmasıdır.
 ## B
 Oracle metin sütunlarında B-tree indeksi kullanmaz; metin araması için ayrı bir tam metin arama indeksi kurmak gerekir
-🤖 metin sütunlarında B-tree indeksi normal biçimde kullanılır.
+🤖 Metin sütunlarında B-tree indeksi normal biçimde kullanılır.
 ## C
 Sütun bir fonksiyonla sarıldığı için normal indeks kullanılamaz; `UPPER(musteri_ad)` üzerine fonksiyon tabanlı indeks açmak ya da sütunu sarmadan sorgulamak gerekir
 🤖 Doğru: indekste sütunun ham değeri saklıdır, fonksiyonun sonucu değil.
 ## D
 İstatistikler bayattır; istatistikler yeniden toplandığında optimizer fonksiyonu sütundan ayırıp indeksi kullanmaya başlar
-🤖 istatistik tazelemek fonksiyonla sarılmış sütunu indekslenebilir hale getirmez.
+🤖 İstatistik tazelemek fonksiyonla sarılmış sütunu indekslenebilir hâle getirmez.
 ## Doğru
 C
 ## Açıklama
@@ -257,7 +257,7 @@ Klasik bir B-tree indeksi sütunun **ham değerini** saklar. `UPPER(musteri_ad)`
 🤖 `ROWNUM` 1'den başlar, sorun numaralandırmanın başlangıcı değildir.
 ## B
 Oracle `ROWNUM` ile `ORDER BY`ın aynı sorguda kullanılmasına izin vermez; sorgu çalışmadan söz dizimi hatası verir
-🤖 sorgu sorunsuz çalışır, yalnız beklenen sonucu vermez.
+🤖 Sorgu sorunsuz çalışır, yalnız beklenen sonucu vermez.
 ## C
 `ROWNUM` sıralamadan sonra atanır, ancak filtre satır satır uygulandığı için sonuçta 20'den az satır döner
 🤖 `ROWNUM` sıralamadan sonra değil önce atanır ve 20 satır döner.
@@ -280,10 +280,10 @@ Küme tabanlı ağır veri işi veriye yakın kalabilir; iş kuralları ise test
 🤖 Doğru: karar veri hacmi ile test edilebilirlik dengesine göre verilir, ideoloji ile değil.
 ## C
 Her şey PL/SQL'e taşınmalıdır; veritabanında çalışan kod her koşulda daha hızlıdır ve veri bütünlüğü sağladığı için ayrıca birim testi gerektirmez
-🤖 veritabanı kodu her koşulda hızlı değildir ve test gereksinimi ortadan kalkmaz.
+🤖 Veritabanı kodu her koşulda hızlı değildir ve test gereksinimi ortadan kalkmaz.
 ## D
 Karar tamamen keyfidir; performans farkı önceden ölçülemeyeceği için ekip hangi dili daha iyi biliyorsa onu seçmelidir
-🤖 fark ölçülebilir; gidiş-dönüş sayısı ve aktarılan veri hacmi somut ölçütlerdir.
+🤖 Fark ölçülebilir; gidiş-dönüş sayısı ve aktarılan veri hacmi somut ölçütlerdir.
 ## Doğru
 B
 ## Açıklama

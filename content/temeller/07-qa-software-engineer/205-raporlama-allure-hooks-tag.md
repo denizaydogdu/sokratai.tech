@@ -12,9 +12,9 @@ etiketler: 8
 
 Bu konuda örnek aldığımız test projesinin raporlama için koyduğu iki şart nettir. Birincisi: senaryolar anlamlı etiketlerle gruplanacak, senaryo öncesi ve sonrası çalışan kancalar kullanılacak, başarısız senaryolarda ekran görüntüsü otomatik olarak rapora eklenecek. İkincisi: Allure raporu adım açıklamalarını, ortam bilgisini ve hata anındaki ekran görüntüsünü içerecek.
 
-Bu bir "güzel görünsün" isteği değildir. Testin sonucunu inceleyen kişinin önüne açacağı asıl kanıt katmanı budur. Bir testin "geçti" demesi yetmez. Test, **neden** geçtiğini, hangi ortamda koştuğunu ve kaldıysa nereden kaldığını gösteren bir iz bırakmalıdır.
+Bu bir "güzel görünsün" isteği değildir. Testin sonucunu inceleyen kişinin bakacağı asıl kanıt katmanı budur. Bir testin "geçti" demesi yetmez. Test, **neden** geçtiğini, hangi ortamda koştuğunu ve kaldıysa nerede kaldığını gösteren bir iz bırakmalıdır.
 
-Bu konuda üç şey birbirine geçer. **Etiketler (tag)** hangi senaryonun hangi alt kümeye ait olduğunu söyler. **Kancalar (hooks)** her senaryodan önce ve sonra neyin otomatik olacağını belirler. **Allure** ise bunların hepsini okunur bir rapora dönüştürür. Üçü tek başına anlamsızdır; birlikte "test koştu, kanıtı burada" cümlesini kurar.
+Bu konuda üç şey birbirine geçer. **Etiketler (tag)** hangi senaryonun hangi alt kümeye ait olduğunu söyler. **Kancalar (hooks)** her senaryodan önce ve sonra neyin otomatik olacağını belirler. **Allure** ise bunların hepsini okunur bir rapora dönüştürür. Her biri tek başına eksik kalır; üçü birlikte "test koştu, kanıtı burada" cümlesini kurar.
 
 ### Temel kavramlar
 
@@ -25,19 +25,19 @@ Bu konuda üç şey birbirine geçer. **Etiketler (tag)** hangi senaryonun hangi
 - **Allure sonuç akışı**: koşum sırasında her adım ve senaryo için `allure-results/` klasörüne JSON dosyaları yazılır. `npm run report` komutu (`allure generate` + `allure open`) bu dosyaları statik bir HTML rapora dönüştürür. Koşum ile rapor üretimi **ayrı iki adımdır**.
 - **`this.attach`**: Cucumber'ın World nesnesine ait bir metottur. O an koşan senaryonun rapor girdisine ikili veya metin içerik ekler; ekran görüntüsü, izleme kaydı, video gibi. `require('allure-cucumberjs')` satırı, bu mekanizmayı dinleyen Allure çalışma zamanını kurar. Çalışma zamanı (runtime), koşum sırasında arka planda çalışıp olayları dinleyen katmandır. Eklenen dosyalar bu köprü üzerinden Allure JSON'una düşer.
 - **Biçimlendirici (formatter)**: cucumber-js'in koşum olaylarını bir çıktı biçimine çeviren eklentisidir. Biri konsola okunur ilerleme basar, bir diğeri Allure JSON'u üretir.
-- **Standart çıktı (stdout)**: bir programın konsola bastığı akıştır. Bir akışa aynı anda tek yazıcı bağlanabilir. Bu kısıt, aşağıda anlatılan gerçek hatanın kaynağıdır.
+- **Standart çıktı (stdout)**: bir programın konsola bastığı akıştır. cucumber-js'te stdout'a aynı anda yalnız bir biçimlendirici bağlanabilir. Bu kısıt, aşağıda anlatılan gerçek hatanın kaynağıdır.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cucumber hook yaşam döngüsü: bir kez ve her senaryo başına çalışanlar">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Hook yaşam döngüsü</text>
   <rect x="30" y="44" width="150" height="50" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="105" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">BeforeAll</text>
-  <text x="105" y="82" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">bir kez: tarayıcı + env</text>
+  <text x="105" y="82" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">bir kez: tarayıcı + ortam</text>
   <rect x="220" y="110" width="200" height="90" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="320" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">her senaryo</text>
   <text x="320" y="152" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Before → yeni context</text>
   <text x="320" y="168" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Senaryo koşar</text>
-  <text x="320" y="184" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">After → artefakt + kapatma</text>
+  <text x="320" y="184" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">After → çıktılar + kapatma</text>
   <rect x="460" y="44" width="150" height="50" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="535" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">AfterAll</text>
   <text x="535" y="82" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">bir kez: tarayıcı kapanır</text>
@@ -85,7 +85,7 @@ Buradaki `finally` bloğu kozmetik değildir; gerçek bir hatanın düzeltmesidi
 
 Yapı iki katmanlıdır. Ekran görüntüsü kendi `try/catch` bloğu içinde alınır; hatası kancayı durdurmaz. İzleme kaydı bloğundaki `finally` ise `closeBrowser()` çağrısının her durumda yapılmasını garanti eder. Bu, proje geliştirilirken gerçekten yaşanmış ve düzeltilmiş bir hatadır.
 
-**Allure eklentisinde iki ayrı zorluk yaşandı.** İkisi de gerçektir ve ikisi de sessizce olmuştur; hiçbiri hata fırlatmadı.
+**Allure eklentisinde iki ayrı zorluk yaşandı.** İkisi de gerçekti ve sessizce yaşandı; hiçbiri hata fırlatmadı.
 
 1. Rapor hiç üretilmiyordu. Sebep şuydu: cucumber-js aynı anda yalnızca **tek bir biçimlendiriciyi** standart çıktıya bağlar. Fazlası sessizce düşer. Bu projede düşen biçimlendirici Allure'du. Çözüm, Allure'un kullanılmayan akış çıktısını bir dosyaya yönlendirmek oldu. Standart çıktı ise okunabilir konsol ilerlemesine kaldı.
 2. Ekran görüntüleri alınıyordu ama rapora **bağlanmıyordu**. Sebep, `allure-js-commons` kütüphanesinin kendi dosya ekleme fonksiyonunun kullanılmasıydı. Çözüm, Cucumber'ın kendi `this.attach` mekanizmasına geçmek oldu. Çünkü `allure-cucumberjs` çalışma zamanı yalnız bu köprüyü dinler.
@@ -105,14 +105,14 @@ Yapı iki katmanlıdır. Ekran görüntüsü kendi `try/catch` bloğu içinde al
   <text x="510" y="88" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">allure-results/*.json</text>
   <text x="510" y="106" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">↓ npm run report</text>
   <text x="510" y="124" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">allure generate → HTML</text>
-  <text x="510" y="146" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">adımlar + environment</text>
+  <text x="510" y="146" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">adımlar + ortam bilgisi</text>
   <text x="510" y="162" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">+ hata görüntüsü/trace</text>
 </svg>
 ```
 
 Bir de video politikası var. Video varsayılan olarak **kapalıdır**, çünkü hem koşum süresine hem diske maliyeti vardır. `VIDEO=true` ile açıldığında bile yalnızca **başarısız** senaryoların kaydı saklanır; geçenlerinki silinir. Çünkü bir kaydın değeri yalnız hata ayıklarken ortaya çıkar.
 
-Pratik kural şu: etiketler **hangi alt kümenin koşacağını** çözer. Kancalar **hangi çıktının ne zaman toplanacağını ve bağlamın nasıl güvenle kapatılacağını** çözer. Allure ise **bunların hepsini nasıl okunur hâle getireceğini** çözer.
+Pratik kural şu: etiketler **hangi alt kümenin koşacağını** çözer. Kancalar **hangi çıktının ne zaman toplanacağını ve bağlamın nasıl güvenle kapatılacağını** çözer. Allure ise **bunların hepsini okunur hâle getirir**.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -129,7 +129,7 @@ Allure, kancalar ve etiketler birlikte bir hesap verebilirlik katmanı kurar. Bu
 
 # allure-1 | Orta
 ## Soru
-Projenin kuralı şu: senaryolar anlamlı tag'larla gruplanmalı. Projede `login_negative` senaryosu `@auth @negative @regression`, `cart_persistence` senaryosu `@cart @auth @regression` taşıyor; yani bir senaryo birden fazla tag alabiliyor. Bu çoklu-tag yaklaşımının pratik faydası nedir?
+Projenin kuralı şu: senaryolar anlamlı tag'larla gruplanmalı. Projede `login_negative` senaryosu `@auth @negative @regression`, `cart_persistence` senaryosu `@cart @auth @regression` taşıyor; yani bir senaryo birden fazla tag alabiliyor. Bu çoklu tag yaklaşımının pratik faydası nedir?
 ## A
 Bir senaryo birden fazla alt küme koşumunun parçası olabilir; tag'lar ayrık kategoriler değil, kesişen kümelerdir
 🤖 Doğru: tag ifadeleri filtre görevi görür, aynı senaryo hem `@negative` hem `@regression` koşumuna dahil olabilir.
@@ -155,7 +155,7 @@ Tag ifadeleri (`npm run test:smoke` → `--tags @smoke`, `test:regression` → `
 🤖 `finally` performans için değil; senkron/asenkron ayrımı burada belirleyici değil.
 ## B
 Artefakt toplama hata fırlatabilir; `finally` olmadan context hiç kapanmaz, worker boyunca açık kalır
-🤖 Doğru: REVIEW.md'de bulunup düzeltilen gerçek bir hata; `finally` olmadan artefakt toplama hatası context sızıntısına yol açıyordu.
+🤖 Doğru: bu, projenin inceleme notunda (REVIEW.md) belgelenip düzeltilen gerçek bir hataydı; `finally` olmadan artefakt toplama hatası context sızıntısına yol açıyordu.
 ## C
 Trace dosyasının diske yazılmasını hızlandırmak için `finally` bloğu kullanılır
 🤖 Trace yazımı `finally`'den önce tamamlanır; `finally`'nin amacı yazım hızı değil.
@@ -165,7 +165,7 @@ Trace dosyasının diske yazılmasını hızlandırmak için `finally` bloğu ku
 ## Doğru
 B
 ## Açıklama
-`After` hook'unda artefakt toplama sırasında hata çıkabilir: sayfa zaten çökmüşse `screenshot()` fırlatır, `tracing.stop()` de diske yazarken hata verebilir. Ekran görüntüsü kendi `try/catch`'i içindedir; trace bloğunun `finally`'si ise `closeBrowser()`'ı garantiler. `finally` olmasaydı, trace tarafındaki bir hata `closeBrowser()` çağrısını hiç yapmadan hook'u sonlandırır, context açık kalır ve worker'ın kalan koşumu boyunca kaynak sızdırırdı. Bu, projenin gerçek gözden geçirmesinde bulunup düzeltilen bir hatadır; kozmetik bir tercih değil, somut bir kaynak sızıntısı düzeltmesidir. Performans (A, C) veya `AfterAll`'a özgü olma (D) bu tasarımın gerekçesi değildir.
+`After` hook'unda artefakt toplama sırasında hata çıkabilir: sayfa zaten çökmüşse `screenshot()` hata fırlatır, `tracing.stop()` de diske yazarken hata verebilir. Ekran görüntüsü kendi `try/catch`'i içindedir; trace bloğunun `finally`'si ise `closeBrowser()` çağrısını garanti eder. `finally` olmasaydı, trace tarafındaki bir hata `closeBrowser()` çağrısını hiç yapmadan hook'u sonlandırır, context açık kalır ve worker'ın kalan koşumu boyunca kaynak sızdırırdı. Bu, projenin gerçek gözden geçirmesinde bulunup düzeltilen bir hatadır; kozmetik bir tercih değil, somut bir kaynak sızıntısı düzeltmesidir. Performans (A, C) veya `AfterAll`'a özgü olma (D) bu tasarımın gerekçesi değildir.
 
 # allure-3 | Orta
 ## Soru
@@ -205,7 +205,7 @@ Ekran görüntüsünü PNG yerine JPEG formatında kaydetmek, Allure'ın PNG des
 ## Doğru
 D
 ## Açıklama
-`allure-cucumberjs` paketi (dosyanın başında `require('allure-cucumberjs')` ile içeri alınıp Allure'un Cucumber runtime köprüsünü kurar) yalnızca Cucumber'ın kendi `this.attach` çağrılarını dinler. İlk denemede `allure-js-commons`'ın kendi attachment fonksiyonu doğrudan çağrılıyordu; bu çağrı Allure JSON'una hiç düşmüyordu çünkü köprünün dinlediği kanal değildi. Çözüm, `this.attach(screenshot, { mediaType: ContentType.PNG, ... })` çağrısına geçmekti; proje kodunda bugünkü hali budur. Görüntü formatı (A, B) veya klasör oluşturma (C) bu sorunun kaynağı değildi.
+`allure-cucumberjs` paketi (dosyanın başında `require('allure-cucumberjs')` ile içeri alınır ve Allure'un Cucumber çalışma zamanı köprüsünü kurar) yalnızca Cucumber'ın kendi `this.attach` çağrılarını dinler. İlk denemede `allure-js-commons`'ın kendi attachment fonksiyonu doğrudan çağrılıyordu; bu çağrı Allure JSON'una hiç düşmüyordu çünkü köprünün dinlediği kanal değildi. Çözüm, `this.attach(screenshot, { mediaType: ContentType.PNG, ... })` çağrısına geçmekti; proje kodunda bugünkü hali budur. Görüntü formatı (A, B) veya klasör oluşturma (C) bu sorunun kaynağı değildi.
 
 # allure-5 | Orta
 ## Soru
@@ -225,7 +225,7 @@ CI ortamı video codec'ini desteklemediği için yalnız yerel koşumlarda video
 ## Doğru
 A
 ## Açıklama
-Video kaydı, koşum süresine ve diske somut bir maliyet ekler; bir kaydın değeri neredeyse yalnızca hata ayıklarken ortaya çıkar. Bu yüzden proje video'yu varsayılan kapalı tutuyor (`VIDEO=true` ile açılıyor) ve açık olsa bile yalnızca başarısız senaryoların kaydını saklıyor; başarılı senaryolarınki koşum sonunda siliniyor. `VIDEO=all` ile demo/hata ayıklama amaçlı her senaryonun kaydı senaryo adıyla tutulabiliyor. Bu kısıtlama Playwright'ın teknik yeteneğinden (B), Allure'un oynatma desteğinden (C) veya CI codec desteğinden (D) değil, bilinçli bir maliyet/fayda kararından kaynaklanır.
+Video kaydı, koşum süresine ve diske somut bir maliyet ekler; bir kaydın değeri neredeyse yalnızca hata ayıklarken ortaya çıkar. Bu yüzden proje videoyu varsayılan kapalı tutuyor (`VIDEO=true` ile açılıyor) ve açık olsa bile yalnızca başarısız senaryoların kaydını saklıyor; başarılı senaryolarınki koşum sonunda siliniyor. `VIDEO=all` ile demo/hata ayıklama amaçlı her senaryonun kaydı senaryo adıyla tutulabiliyor. Bu kısıtlama Playwright'ın teknik yeteneğinden (B), Allure'un oynatma desteğinden (C) veya CI codec desteğinden (D) değil, bilinçli bir maliyet/fayda kararından kaynaklanır.
 
 # allure-6 | Temel
 ## Soru

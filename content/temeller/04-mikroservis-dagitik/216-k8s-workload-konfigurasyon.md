@@ -10,22 +10,22 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir bankanın kadro planını düşün. Gişedeki on memur birbirinin aynıdır: müşteri hangisine giderse gitsin işi görülür, biri izne çıkarsa yerine bir başkası oturur; kimin oturduğu hiç önemli değildir. Kasa dairesindeki görevliler ise öyle değildir. Her birinin numaralı kendi çekmecesi vardır. Sabah "kasa 1" açılmadan "kasa 2" açılmaz. Görevli değişse bile "kasa 2'nin görevlisi" kimliği ve o çekmece yerinde kalır. Her katta bir güvenlik görevlisi vardır. Kat sayısı artarsa görevli sayısı da artar, iş yükü değil bina belirler. Gün sonunda bir de tek seferlik iş yapılır: mutabakat alınır, biter, dağılır; ve bu iş her gece belli bir saatte tekrarlanır. Kubernetes'in **iş yükü kontrolcüleri (workload controller)** tam olarak bu dört kadro tipidir: **Deployment**, **StatefulSet**, **DaemonSet** ve **Job/CronJob**. Prosedür kitapçığı ile kasa şifresi ise memurun üniformasına dikilmez; dışarıdan verilir. Kubernetes'te bunlar **ConfigMap** ve **Secret**'tır.
+Bir bankanın kadro planını düşün. Gişedeki on memur birbirinin aynıdır: müşteri hangisine giderse gitsin işi görülür, biri izne çıkarsa yerine bir başkası oturur; kimin oturduğu hiç önemli değildir. Kasa dairesindeki görevliler ise öyle değildir. Her birinin numaralı kendi çekmecesi vardır. Sabah "kasa 1" açılmadan "kasa 2" açılmaz. Görevli değişse bile "kasa 2'nin görevlisi" kimliği ve o çekmece yerinde kalır. Her katta bir güvenlik görevlisi vardır. Kat sayısı artarsa görevli sayısı da artar, iş yükü değil bina belirler. Gün sonunda bir de tek seferlik iş yapılır: mutabakat alınır, iş biter, ekip dağılır. Bu iş her gece belli bir saatte tekrarlanır. Kubernetes'in **iş yükü kontrolcüleri (workload controller)** tam olarak bu dört kadro tipidir: **Deployment**, **StatefulSet**, **DaemonSet** ve **Job/CronJob**. Prosedür kitapçığı ile kasa şifresi ise memurun üniformasına dikilmez; dışarıdan verilir. Kubernetes'te bunlar **ConfigMap** ve **Secret**'tır.
 
 ### Temel kavramlar
 
 - **Pod → ReplicaSet → Deployment zinciri:** Pod en küçük çalıştırma birimidir ama tek başına yönetilmez. **ReplicaSet** belirli bir pod şablonundan kaç kopya (replika) olacağını garanti eder. **Deployment** ise ReplicaSet'lerin üstündeki katmandır: pod şablonu her değiştiğinde **yeni bir ReplicaSet** oluşturur, eskisini kademeli olarak küçültür ve yenisini büyütür. Eski ReplicaSet silinmez; `revisionHistoryLimit` (varsayılan 10) kadarı **revizyon geçmişi** olarak saklanır. `kubectl rollout undo` bir önceki revizyona **geri alma (rollback)** yaparken tam olarak bu saklanan ReplicaSet'i tekrar büyütür.
 - **StatefulSet:** Kopyaların birbirinin aynı olmadığı, **kimliği olan** iş yükleri içindir. Üç şey verir. (1) **Kararlı ad ve kimlik:** pod'lar rastgele son ekle değil, `ad-0`, `ad-1`, `ad-2` diye sıralı adlandırılır. Yeniden yaratılan pod aynı adı geri alır. (2) **Sıralı başlatma ve sonlandırma:** varsayılan `OrderedReady` ilkesinde `ad-1`, ancak `ad-0` hazır olduktan sonra başlar; kapanış ters sırada olur. (3) **`volumeClaimTemplates`:** her pod için ayrı bir kalıcı disk talebi (PVC, PersistentVolumeClaim) üretilir ve `ad-0` hep kendi diskine bağlanır. Kararlı DNS adı için yanına bir **başsız (headless) Service** konur. Ölçek küçültüldüğünde PVC'ler varsayılan olarak silinmez; veri kazara kaybolmasın diye yerinde durur.
 - **DaemonSet:** Uygun her **düğümde (node)** bir pod çalıştırır. Kopya sayısını sen değil, düğüm sayısı belirler; yeni düğüm eklenince pod kendiliğinden oraya da düşer. Tipik kullanım: log toplayıcı ajanı, metrik ajanı, ağ eklentisi.
-- **Job:** Başlayıp **biten** iş içindir. `completions` kaç başarılı tamamlanma istendiğini, `parallelism` ise aynı anda kaç pod koşacağını söyler. **`backoffLimit`** (varsayılan 6) başarısız denemenin kaç kez tekrarlanacağını belirler; limit dolunca Job "başarısız" damgası yer. Job pod'unda `restartPolicy` yalnız `OnFailure` veya `Never` olabilir; `Always` geçersizdir, çünkü biten bir iş sonsuza kadar yeniden başlatılamaz. `ttlSecondsAfterFinished` biten Job'ları otomatik temizler.
+- **Job:** Başlayıp **biten** iş içindir. `completions` kaç başarılı tamamlanma istendiğini, `parallelism` ise aynı anda kaç pod koşacağını söyler. **`backoffLimit`** (varsayılan 6) başarısız denemenin kaç kez tekrarlanacağını belirler; limit dolunca Job "başarısız" damgası yer. Job pod'unda `restartPolicy` yalnız `OnFailure` veya `Never` olabilir; `Always` geçersizdir, çünkü biten bir işi sonsuza kadar yeniden başlatmak anlamsızdır. `ttlSecondsAfterFinished` biten Job'ları otomatik temizler.
 - **CronJob:** Job'u **takvime** bağlar. `schedule` alanı cron biçimindedir, `timeZone` ile saat dilimi verilebilir. En kritik alan **`concurrencyPolicy`**'dir: `Allow` (varsayılan) önceki çalıştırma sürerken yenisini de başlatır (**çift işleme** kaynağıdır); `Forbid` önceki bitmediyse yeni çalıştırmayı atlar; `Replace` çalışanı öldürüp yenisini başlatır. `startingDeadlineSeconds` gecikmiş tetiklemenin ne kadar süreyle hâlâ geçerli sayılacağını, `suspend` ise zamanlamayı geçici durdurmayı sağlar.
-- **Yuvarlanan güncelleme (rolling update) parametreleri:** `maxUnavailable` güncelleme sırasında hazır pod sayısının hedefin ne kadar altına düşebileceğini, `maxSurge` hedefin ne kadar üstüne çıkılabileceğini söyler (ikisinin de varsayılanı %25). `maxSurge: 1, maxUnavailable: 0` "önce yeni pod'u hazır et, sonra eskisini sil" demektir: kapasite hiç düşmez ama geçici olarak bir pod'luk fazladan kaynak ister. `maxUnavailable: 1, maxSurge: 0` tersidir: ek kaynak istemez ama güncelleme boyunca kapasite bir eksik çalışır. İkisi birden `0` olamaz: API bunu reddeder, çünkü güncelleme hiç ilerleyemez.
+- **Kademeli güncelleme (rolling update) parametreleri:** `maxUnavailable` güncelleme sırasında hazır pod sayısının hedefin ne kadar altına düşebileceğini, `maxSurge` hedefin ne kadar üstüne çıkılabileceğini söyler (ikisinin de varsayılanı %25). `maxSurge: 1, maxUnavailable: 0` "önce yeni pod'u hazır et, sonra eskisini sil" demektir: kapasite hiç düşmez ama geçici olarak bir pod'luk fazladan kaynak ister. `maxUnavailable: 1, maxSurge: 0` tersidir: ek kaynak istemez ama güncelleme boyunca kapasite bir eksik çalışır. İkisi birden `0` olamaz: API bunu reddeder, çünkü güncelleme hiç ilerleyemez.
 - **`Recreate` stratejisi:** Önce **tüm** eski pod'lar silinir, sonra yenileri başlatılır. Arada kaçınılmaz bir **kesinti penceresi** vardır. Eski ve yeni sürümün aynı anda çalışamayacağı durumlarda (ör. geriye uyumsuz şema değişikliği, tek yazıcıya izin veren disk) bilinçli olarak seçilir.
 - **ConfigMap:** Gizli olmayan yapılandırmayı (URL, eşik değer, özellik anahtarı) imajdan ayırır; böylece **aynı imaj** test ve prod'da çalışır.
 - **Secret:** Şifre, anahtar, sertifika içindir. Değeri yalnız **base64 ile kodlanır**. Kodlama **şifreleme değildir**: erişebilen herkes tek komutla çözer. Secret'ın ConfigMap'ten birkaç farkı vardır. Ayrı bir nesne tipi olduğu için **rol tabanlı erişim denetimiyle (RBAC)** ayrıca yetkilendirilir; kubelet onu düğümde belleğe (tmpfs) yazar; `kubectl describe` çıktısında değerleri gösterilmez. Ama bunların hiçbiri şifreleme anlamına gelmez. Gerçek koruma üç ayaklıdır: etcd'de **durağan şifreleme (encryption at rest)**, sıkı **RBAC** ve sırların kümede hiç durmadığı **harici sır kasası** (ör. Vault). Kasadaki sır pod'a CSI sürücüsü ya da bir sır operatörü üzerinden bağlanır.
 - **Etiket (label) / seçici (selector) / not (annotation):** Etiket, **kimliklendirici** anahtar-değer verisidir ve **sorgulanabilir**. Service, Deployment ve ReplicaSet kendi pod'larını bu etiket **seçicisiyle** bulur. Not (annotation) ise **kimliklendirici olmayan** yardımcı bilgidir: araçların kullandığı üstveri, sürüm notu, içerik özeti (checksum) gibi. Seçicide kullanılamaz.
 - **Namespace, ResourceQuota, LimitRange:** **Ad alanı (namespace)** nesneleri **mantıksal olarak** gruplar; tek başına bir güvenlik ya da ağ sınırı değildir. **ResourceQuota**, bir ad alanının toplamda ne kadar CPU/bellek/nesne tüketebileceğine tavan koyar. **LimitRange** ise konteyner başına varsayılan/alt/üst sınır tanımlar. Böylece kaynak talebi yazmayı unutan pod'a otomatik bir varsayılan atanır.
-- **Buyurgan (imperative) vs bildirimsel (declarative):** `kubectl run`, `kubectl scale`, `kubectl edit` **buyurgandır**: "şunu şimdi yap" der, sonucu hiçbir dosyada yazmaz. `kubectl apply -f` **bildirimseldir**: istenen durumu dosyada tutar, kümedeki hâl ile karşılaştırıp farkı uygular. Elle yapılan buyurgan müdahaleler kümeyi kaynak dosyalardan uzaklaştırır; buna **sapma (drift)** denir.
+- **Buyurgan (imperative) ile bildirimsel (declarative):** `kubectl run`, `kubectl scale`, `kubectl edit` **buyurgandır**: "şunu şimdi yap" der, sonucu hiçbir dosyada yazmaz. `kubectl apply -f` **bildirimseldir**: istenen durumu dosyada tutar, kümedeki hâl ile karşılaştırıp farkı uygular. Elle yapılan buyurgan müdahaleler kümeyi kaynak dosyalardan uzaklaştırır; buna **sapma (drift)** denir.
 - **GitOps, Helm, Kustomize:** GitOps'ta istenen durumun tek kaynağı git deposudur; kümedeki bir **uzlaştırıcı (reconciler)** (Argo CD, Flux) gerçeği sürekli git'e yaklaştırır, elle yapılan değişikliği geri alır. **Helm** paket yöneticisidir: şablon + `values` dosyası ile aynı manifest'i farklı ortamlar için üretir ve sürümü (release) yükseltip geri alır. **Kustomize** şablonsuzdur: taban manifest'in üstüne ortam **katmanı (overlay)** olarak yama uygular ve `kubectl apply -k` ile doğrudan çalışır. İkisi de manifest **üretir**; kümedeki elle değişikliği git'e geri **yazmazlar**.
 
 ```svg
@@ -61,7 +61,7 @@ Bir bankanın kadro planını düşün. Gişedeki on memur birbirinin aynıdır:
 2. **Kontrolcü zinciri kurulur.** Deployment bir ReplicaSet üretir, ReplicaSet pod'ları yaratır. Pod'lar Deployment'ın seçicisine uyan **etiketleri** taşır; kontrolcü kendi pod'unu bu etiketten tanır.
 3. **Şablon değişince yeni revizyon doğar.** İmaj etiketini değiştirdiğinde Deployment **yeni bir ReplicaSet** açar ve `maxSurge`/`maxUnavailable` sınırları içinde yeniyi büyütüp eskiyi küçültür. Sorun çıkarsa `kubectl rollout undo` eski ReplicaSet'i geri büyütür. Bu yüzden revizyon geçmişi değerlidir.
 4. **Yapılandırma dışarıdan bağlanır.** ConfigMap ve Secret pod'a iki yoldan bağlanabilir: **ortam değişkeni (env)** olarak ya da **disk birimi (volume)** olarak, yani dosya biçiminde. Ortam değişkeni olarak bağlanan değer, pod başlarken **bir kez** enjekte edilir. Disk birimi olarak bağlanan dosyayı ise kubelet belirli aralıklarla tazeler. Bu yüzden değişiklik anında değil, kısa bir gecikmeyle görünür. Üstelik `subPath` ile bağlanan dosya hiç güncellenmez.
-5. **Uygulamanın yeni değeri fark etmesi ayrı bir iştir.** Dosya güncellense bile uygulama onu yeniden okumazsa hiçbir şey değişmez. İki yaygın çözüm vardır. Birincisi, ConfigMap'in **içerik özetini (checksum) pod şablonuna bir not (annotation) olarak** koymaktır. İçerik değişince şablon da değişir; yeni ReplicaSet doğar ve yuvarlanan güncelleme pod'ları yeniler. İkincisi, **Spring Cloud Kubernetes**'in yeniden yükleme (reload) desteğiyle uygulamanın ilgili nesnelerini (bean) tazelemektir. En kaba ama en garantili yol `kubectl rollout restart deployment/...` komutudur.
+5. **Uygulamanın yeni değeri fark etmesi ayrı bir iştir.** Dosya güncellense bile uygulama onu yeniden okumazsa hiçbir şey değişmez. İki yaygın çözüm vardır. Birincisi, ConfigMap'in **içerik özetini (checksum) pod şablonuna bir not (annotation) olarak** koymaktır. İçerik değişince şablon da değişir; yeni ReplicaSet doğar ve kademeli güncelleme pod'ları yeniler. İkincisi, **Spring Cloud Kubernetes**'in yeniden yükleme (reload) desteğiyle uygulamanın ilgili nesnelerini (bean) tazelemektir. En kaba ama en garantili yol `kubectl rollout restart deployment/...` komutudur.
 6. **Sınırlar namespace düzeyinde uygulanır.** ResourceQuota namespace toplamına, LimitRange konteyner başına sınır koyar; kotayı aşan yeni pod hiç kabul edilmez.
 7. **Toplu iş ayrı yoldan gider.** Gün sonu tahakkuk gibi biten işler CronJob'a bağlanır; `concurrencyPolicy` çakışmayı, `backoffLimit` başarısız denemenin tekrar sayısını yönetir.
 
@@ -160,7 +160,7 @@ Bir bankanın kadro planını düşün. Gişedeki on memur birbirinin aynıdır:
   <path d="M382 88 L422 88" fill="none" stroke="#5D7789" stroke-width="1.3" marker-end="url(#k8swl-cm-arw)"/>
   <path d="M382 176 L422 176" fill="none" stroke="#5D7789" stroke-width="1.3" marker-end="url(#k8swl-cm-arw)"/>
   <rect x="20" y="222" width="616" height="34" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
-  <text x="330" y="244" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Çözüm: pod şablonuna içerik özeti (checksum) annotation'ı koy → yeni rollout · ya da Spring Cloud Kubernetes reload · en kaba yol: kubectl rollout restart</text>
+  <text x="330" y="244" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Çözüm: checksum annotation'ı → yeni rollout · Spring Cloud Kubernetes reload · kubectl rollout restart</text>
 </svg>
 ```
 
@@ -182,7 +182,7 @@ Kimliksiz kopyalar için Deployment, kimlikli ve diskli kopyalar için StatefulS
 Kredi kartı hareketlerini tutan dağıtık bir veri düğümü kümesini Kubernetes'e taşıyorsun. Her kopyanın kendi kalıcı diskine sahip olması, yeniden yaratıldığında aynı diske ve aynı ağ kimliğine geri dönmesi, kopyaların da sırayla ayağa kalkması gerekiyor. Hangi kontrolcü doğrudur ve neden?
 ## A
 Deployment kullanmak ve tüm replikaları tek bir paylaşılan kalıcı disk talebine (PVC) bağlamak
-🤖 paylaşılan tek disk kopyalara ayrı kimlik vermez, çoğu depolama sınıfı zaten tek düğüme bağlanmaya izin verir ve Deployment pod adlarını her yeniden yaratımda rastgele değiştirir.
+🤖 Paylaşılan tek disk kopyalara ayrı kimlik vermez, çoğu depolama sınıfı zaten tek düğüme bağlanmaya izin verir ve Deployment pod adlarını her yeniden yaratımda rastgele değiştirir.
 ## B
 DaemonSet kullanmak; her düğümde bir kopya çalıştığı için kimlik düğüm adından gelir ve disk düğüme sabitlenir
 🤖 DaemonSet'in amacı düğüm başına ajan çalıştırmaktır, kopya sayısını iş yükü değil düğüm sayısı belirler; sıralı başlatma ve pod başına PVC şablonu sunmaz.
@@ -191,7 +191,7 @@ StatefulSet kullanmak; sıralı adlar, başsız Service ile kararlı DNS, `volum
 🤖 Doğru: StatefulSet'in tanımı tam olarak kararlı kimlik, sıralı yaşam döngüsü ve pod başına kalıcı disk üçlüsüdür.
 ## D
 Deployment kullanıp bir init container ile pod adını sabitlemek ve diski o ada göre bağlamak
-🤖 pod adını Deployment'ın ReplicaSet'i üretir ve rastgele son ek taşır; init container bu adı değiştiremeyeceği için disk-pod eşleşmesi kurulamaz.
+🤖 Pod adını Deployment'ın ReplicaSet'i üretir ve rastgele son ek taşır; init container bu adı değiştiremeyeceği için disk-pod eşleşmesi kurulamaz.
 ## Doğru
 C
 ## Açıklama
@@ -222,33 +222,33 @@ A
 Faiz eşiği değerini ConfigMap'ten **ortam değişkeni (env)** olarak okuyan bir servis var. ConfigMap `kubectl apply` ile güncellendi, `kubectl get configmap` yeni değeri gösteriyor, ama pod'lar hâlâ eski eşikle çalışıyor. Doğru açıklama ve çözüm hangisidir?
 ## A
 ConfigMap güncellemesi kubelet tarafından anında tüm pod'lara yayılır; sorun yalnızca uygulamanın kendi bellek içi önbelleğidir, önbelleği kapatmak yeter
-🤖 env olarak bağlanan değer pod'a hiç yeniden yayılmaz; sorun uygulama önbelleği değil, enjeksiyonun yalnız pod başlangıcında yapılmasıdır.
+🤖 `env` olarak bağlanan değer pod'a hiç yeniden yayılmaz; sorun uygulama önbelleği değil, enjeksiyonun yalnız pod başlangıcında yapılmasıdır.
 ## B
 ConfigMap'i Secret'a çevirmek sorunu çözer, çünkü Secret olarak bağlanan değerleri kubelet anında tazeler
 🤖 Secret'ın tazelenme davranışı ConfigMap ile aynıdır; env olarak bağlandığında ikisi de pod yeniden yaratılmadan değişmez.
 ## C
 ConfigMap'i volume olarak bağlamak tek başına sorunu çözer, çünkü dosya güncellenince uygulama otomatik olarak yeni değeri kullanmaya başlar
-🤖 volume olarak bağlı dosya gecikmeli de olsa tazelenir ama uygulama onu yeniden okumazsa değer değişmez; üstelik `subPath` ile bağlanan dosya hiç tazelenmez.
+🤖 Volume olarak bağlı dosya gecikmeli de olsa tazelenir ama uygulama onu yeniden okumazsa değer değişmez; üstelik `subPath` ile bağlanan dosya hiç tazelenmez.
 ## D
 Ortam değişkeni pod başlarken bir kez enjekte edilir ve pod yeniden yaratılmadan değişmez; çözüm pod şablonuna ConfigMap içeriğinin özetini (checksum) annotation olarak koyup yeni bir rollout tetiklemektir
-🤖 Doğru: env değerini değiştirmenin tek yolu pod'u yenilemektir; şablon özeti değişince Deployment yeni ReplicaSet açar ve yuvarlanan güncelleme pod'ları tazeler.
+🤖 Doğru: env değerini değiştirmenin tek yolu pod'u yenilemektir; şablon özeti değişince Deployment yeni ReplicaSet açar ve kademeli güncelleme pod'ları tazeler.
 ## Doğru
 D
 ## Açıklama
-ConfigMap ve Secret'ın pod'a **nasıl bağlandığı** güncelleme davranışını belirler. **Ortam değişkeni (env)** olarak bağlanan değer, konteyner süreci başlarken bir kez enjekte edilir; sonrasında ConfigMap değişse bile sürecin ortamı değişmez. Dolayısıyla "kubelet anında yayar, sorun uygulama önbelleğidir" açıklaması yanlıştır. Aynı sebeple ConfigMap'i **Secret'a çevirmek** hiçbir şey değiştirmez: Secret ayrı bir nesne tipidir ve RBAC açısından ayrı yönetilir, ama tazelenme davranışı ConfigMap ile aynıdır. **Volume** olarak bağlamak sorunun yarısını çözer: kubelet dosyayı periyodik olarak tazeler (bu yüzden değişiklik anında değil kısa bir gecikmeyle görünür), fakat uygulama dosyayı yeniden okumadıkça değer yine değişmez; ayrıca `subPath` ile bağlanan dosya hiç güncellenmez. Pratikte üç çözüm kullanılır: (1) pod şablonuna ConfigMap içeriğinin **özetini (checksum) annotation** olarak koymak: içerik değişince şablon değişir, Deployment yeni ReplicaSet açar ve yuvarlanan güncelleme pod'ları yeniler; (2) **Spring Cloud Kubernetes**'in yeniden yükleme (reload) desteğiyle ilgili bean'leri tazelemek; (3) en kaba ama en garantili yol olarak `kubectl rollout restart deployment/...` çalıştırmak.
+ConfigMap ve Secret'ın pod'a **nasıl bağlandığı** güncelleme davranışını belirler. **Ortam değişkeni (env)** olarak bağlanan değer, konteyner süreci başlarken bir kez enjekte edilir; sonrasında ConfigMap değişse bile sürecin ortamı değişmez. Dolayısıyla "kubelet anında yayar, sorun uygulama önbelleğidir" açıklaması yanlıştır. Aynı sebeple ConfigMap'i **Secret'a çevirmek** hiçbir şey değiştirmez: Secret ayrı bir nesne tipidir ve RBAC açısından ayrı yönetilir, ama tazelenme davranışı ConfigMap ile aynıdır. **Volume** olarak bağlamak sorunun yarısını çözer: kubelet dosyayı periyodik olarak tazeler (bu yüzden değişiklik anında değil kısa bir gecikmeyle görünür), fakat uygulama dosyayı yeniden okumadıkça değer yine değişmez; ayrıca `subPath` ile bağlanan dosya hiç güncellenmez. Pratikte üç çözüm kullanılır: (1) pod şablonuna ConfigMap içeriğinin **özetini (checksum) annotation** olarak koymak: içerik değişince şablon değişir, Deployment yeni ReplicaSet açar ve kademeli güncelleme pod'ları yeniler; (2) **Spring Cloud Kubernetes**'in yeniden yükleme (reload) desteğiyle ilgili bean'leri tazelemek; (3) en kaba ama en garantili yol olarak `kubectl rollout restart deployment/...` çalıştırmak.
 
 # k8swl-4 | Orta
 ## Soru
 Bir ekip arkadaşın "veritabanı şifresini Kubernetes Secret'ına koyduk, artık şifreli" diyor. Bu ifadenin nesi yanlıştır?
 ## A
 Secret'lar gerçekten şifrelidir, ancak şifreleme yalnız aynı namespace içinde geçerlidir; başka namespace'ten okunursa düz metin döner
-🤖 böyle bir namespace'e bağlı şifreleme mekanizması yoktur; namespace erişim yetkisiyle ilgilidir, verinin şifreliliğiyle değil.
+🤖 Böyle bir namespace'e bağlı şifreleme mekanizması yoktur; namespace erişim yetkisiyle ilgilidir, verinin şifreliliğiyle değil.
 ## B
 Secret'ın değeri yalnız base64 ile **kodlanır**; kodlama şifreleme değildir ve erişebilen herkes tek komutla çözer; gerçek koruma için etcd'de durağan şifreleme, sıkı RBAC ve harici sır kasası gerekir
 🤖 Doğru: base64 gizlilik sağlamayan bir gösterim biçimidir; koruma etcd şifrelemesi, yetkilendirme ve harici kasa ile kurulur.
 ## C
 Secret ile ConfigMap arasında hiçbir fark yoktur; ikisi de tamamen aynı nesnedir, sadece adları farklıdır
-🤖 farklar vardır (ayrı nesne tipi olduğu için RBAC ile ayrı yetkilendirilir, kubelet düğümde belleğe yazar, `describe` çıktısında değer gizlenir) ama bu farklar şifreleme anlamına gelmez.
+🤖 Farklar vardır (ayrı nesne tipi olduğu için RBAC ile ayrı yetkilendirilir, kubelet düğümde belleğe yazar, `describe` çıktısında değer gizlenir) ama bu farklar şifreleme anlamına gelmez.
 ## D
 base64 güçlü bir şifreleme algoritmasıdır; çözme anahtarı kube-apiserver'da tutulduğu için anahtarsız okunamaz
 🤖 base64 bir kodlamadır, anahtarı yoktur ve herkes tarafından çözülebilir.
@@ -262,20 +262,20 @@ Kubernetes **Secret**'ının içeriği **base64** ile kodlanır. Base64 bir **g�
 Kredi başvuru servisi 4 replika ile çalışıyor. Yeni sürüme geçerken hazır pod sayısının **hiçbir an** 4'ün altına düşmemesi isteniyor; kümede geçici olarak bir pod'luk fazladan kaynak ayırmak sorun değil. Deployment stratejisi nasıl ayarlanmalıdır?
 ## A
 `maxUnavailable: 1`, `maxSurge: 0`
-🤖 bu ayar önce bir eski pod'u siler; güncelleme boyunca hazır pod sayısı 3'e düşer, oysa kapasitenin düşmemesi isteniyor.
+🤖 Bu ayar önce bir eski pod'u siler; güncelleme boyunca hazır pod sayısı 3'e düşer, oysa kapasitenin düşmemesi isteniyor.
 ## B
 `strategy: Recreate`
-🤖 tüm eski pod'lar silinip sonra yenileri başlatıldığı için arada hiç hazır pod bulunmayan bir kesinti penceresi oluşur.
+🤖 Tüm eski pod'lar silinip sonra yenileri başlatıldığı için arada hiç hazır pod bulunmayan bir kesinti penceresi oluşur.
 ## C
 `maxSurge: 1`, `maxUnavailable: 0`
 🤖 Doğru: önce fazladan bir yeni pod hazır olur, ancak ondan sonra bir eski pod silinir; hazır pod sayısı hiç 4'ün altına inmez.
 ## D
 `maxSurge: 0`, `maxUnavailable: 0`
-🤖 ikisi birden sıfır olamaz; bu kombinasyonda güncelleme hiç ilerleyemeyeceği için API isteği reddeder.
+🤖 İkisi birden sıfır olamaz; bu kombinasyonda güncelleme hiç ilerleyemeyeceği için API isteği reddeder.
 ## Doğru
 C
 ## Açıklama
-Yuvarlanan güncellemede iki parametre kapasiteyi belirler. **`maxUnavailable`** hazır pod sayısının hedefin ne kadar **altına** inebileceğini, **`maxSurge`** ise hedefin ne kadar **üstüne** çıkılabileceğini söyler; ikisinin de varsayılanı %25'tir. Kapasitenin hiç düşmemesi isteniyorsa `maxUnavailable` **0** olmalı, `maxSurge` ise en az 1 olmalıdır: Kubernetes önce fazladan bir yeni pod'u ayağa kaldırıp hazır olmasını bekler, ancak ondan sonra bir eski pod'u siler; böylece hazır sayı hiç 4'ün altına inmez, bedeli geçici bir pod'luk ek kaynaktır. `maxUnavailable: 1, maxSurge: 0` bunun tersidir: ek kaynak istemez ama önce silip sonra eklediği için kapasite bir eksik çalışır. `Recreate` stratejisi tüm eski pod'ları silip sonra yenilerini başlatır; iki sürümün asla yan yana çalışamayacağı durumlarda (geriye uyumsuz şema değişikliği gibi) bilinçle seçilir ama tanımı gereği bir **kesinti penceresi** yaratır. `maxSurge` ve `maxUnavailable`'ın ikisini birden 0 yapmak ise geçersizdir: ne yeni pod eklenebilir ne de eski silinebilir, güncelleme ilerleyemez, bu yüzden API bu kombinasyonu reddeder. Not: `maxUnavailable: 0` yalnız readiness probe doğru kurulmuşsa gerçekten koruma sağlar, çünkü "hazır" kararını veren odur.
+Kademeli güncellemede iki parametre kapasiteyi belirler. **`maxUnavailable`** hazır pod sayısının hedefin ne kadar **altına** inebileceğini, **`maxSurge`** ise hedefin ne kadar **üstüne** çıkılabileceğini söyler; ikisinin de varsayılanı %25'tir. Kapasitenin hiç düşmemesi isteniyorsa `maxUnavailable` **0** olmalı, `maxSurge` ise en az 1 olmalıdır: Kubernetes önce fazladan bir yeni pod'u ayağa kaldırıp hazır olmasını bekler, ancak ondan sonra bir eski pod'u siler; böylece hazır sayı hiç 4'ün altına inmez, bedeli geçici bir pod'luk ek kaynaktır. `maxUnavailable: 1, maxSurge: 0` bunun tersidir: ek kaynak istemez ama önce silip sonra eklediği için kapasite bir eksik çalışır. `Recreate` stratejisi tüm eski pod'ları silip sonra yenilerini başlatır; iki sürümün asla yan yana çalışamayacağı durumlarda (geriye uyumsuz şema değişikliği gibi) bilinçle seçilir ama tanımı gereği bir **kesinti penceresi** yaratır. `maxSurge` ve `maxUnavailable`'ın ikisini birden 0 yapmak ise geçersizdir: ne yeni pod eklenebilir ne de eski silinebilir, güncelleme ilerleyemez, bu yüzden API bu kombinasyonu reddeder. Not: `maxUnavailable: 0` yalnız readiness probe doğru kurulmuşsa gerçekten koruma sağlar, çünkü "hazır" kararını veren odur.
 
 # k8swl-6 | Uzman
 ## Soru
@@ -285,14 +285,14 @@ Elle yapılan değişiklik git'in dışındadır; uzlaştırıcı (reconciler) k
 🤖 Doğru: GitOps'ta tek gerçek kaynak git'tir; uzlaştırıcı farkı görüp kümeyi sürekli git'teki istenen duruma yaklaştırır.
 ## B
 `kubectl edit` doğrudan etcd'yi güncellediği için kalıcıdır; GitOps yalnız ilk kurulumda çalışır, sonrasında kümedeki hâli değiştirmez
-🤖 uzlaştırıcı sürekli çalışır ve farkı gördükçe git'teki duruma geri çeker; ilk kuruluma özgü bir mekanizma değildir.
+🤖 Uzlaştırıcı sürekli çalışır ve farkı gördükçe git'teki duruma geri çeker; ilk kuruluma özgü bir mekanizma değildir.
 ## C
 Helm ve Kustomize bu sorunu çözer, çünkü ikisi de kümede yapılan elle değişiklikleri otomatik olarak git deposuna geri yazar
-🤖 her ikisi de manifest üreten araçlardır; kümeden git'e geri yazma (ters senkron) yapmazlar.
+🤖 Her ikisi de manifest üreten araçlardır; kümeden git'e geri yazma (ters senkron) yapmazlar.
 ## D
 Buyurgan komutlarla bildirimsel yönetim tamamen eşdeğerdir; `kubectl edit` ile `kubectl apply` arasında sonuç farkı yoktur ve sapma diye bir sorun oluşmaz
-🤖 buyurgan müdahale hiçbir kaynak dosyaya yazılmaz, bu yüzden küme ile manifest'ler arasında fark birikir; sapmanın tanımı budur.
+🤖 Buyurgan müdahale hiçbir kaynak dosyaya yazılmaz, bu yüzden küme ile manifest'ler arasında fark birikir; sapmanın tanımı budur.
 ## Doğru
 A
 ## Açıklama
-GitOps'un temel kuralı, istenen durumun **tek kaynağının git deposu** olmasıdır; kümede çalışan **uzlaştırıcı (reconciler)** (Argo CD veya Flux) kümenin gerçek hâlini sürekli git'tekiyle karşılaştırır ve farkı kapatır. Bu yüzden `kubectl edit` gibi **buyurgan (imperative)** bir müdahale kalıcı olmaz: bir sonraki uzlaştırma turunda küme git'teki hâle geri çekilir, değişiklik kaybolur. Kümeye elle dokunmakla manifest'ler arasında biriken bu farka **sapma (drift)** denir; "buyurgan ile bildirimsel eşdeğerdir" demek tam olarak bu olguyu görmezden gelmektir: `kubectl apply` istenen durumu dosyada tutup farkı hesaplarken, `kubectl edit` hiçbir yere yazmadan anlık değişiklik yapar. `kubectl edit`'in "doğrudan etcd'yi güncellediği için kalıcı olduğu" iddiası da yanlıştır: her yazma zaten API sunucusundan geçer ve etcd'ye düşer, ama kalıcılığı belirleyen etcd değil, uzlaştırıcının hangi kaynağı doğru kabul ettiğidir. **Helm** (şablon + `values` ile manifest üreten paket yöneticisi) ve **Kustomize** (şablonsuz, taban manifest üstüne ortam katmanı/overlay uygulayan araç) bu sorunu çözmez; ikisi de manifest **üretir**, kümedeki değişikliği git'e geri yazmaz. Doğru refleks acil müdahaleyi yaptıktan hemen sonra aynı değişikliği ilgili Kustomize katmanına (ya da Helm `values` dosyasına) işleyip birleştirmek, böylece git ile kümenin tekrar aynı şeyi söylemesini sağlamaktır.
+GitOps'un temel kuralı, istenen durumun **tek kaynağının git deposu** olmasıdır; kümede çalışan **uzlaştırıcı (reconciler)** (Argo CD veya Flux) kümenin gerçek hâlini sürekli git'tekiyle karşılaştırır ve farkı kapatır. Bu yüzden `kubectl edit` gibi **buyurgan (imperative)** bir müdahale kalıcı olmaz: bir sonraki uzlaştırma turunda küme git'teki hâle geri çekilir, değişiklik kaybolur. Kümeye elle dokunulduğunda küme ile manifest'ler arasında biriken bu farka **sapma (drift)** denir; "buyurgan ile bildirimsel eşdeğerdir" demek tam olarak bu olguyu görmezden gelmektir: `kubectl apply` istenen durumu dosyada tutup farkı hesaplarken, `kubectl edit` hiçbir yere yazmadan anlık değişiklik yapar. `kubectl edit`'in "doğrudan etcd'yi güncellediği için kalıcı olduğu" iddiası da yanlıştır: her yazma zaten API sunucusundan geçer ve etcd'ye düşer, ama kalıcılığı belirleyen etcd değil, uzlaştırıcının hangi kaynağı doğru kabul ettiğidir. **Helm** (şablon + `values` ile manifest üreten paket yöneticisi) ve **Kustomize** (şablonsuz, taban manifest üstüne ortam katmanı/overlay uygulayan araç) bu sorunu çözmez; ikisi de manifest **üretir**, kümedeki değişikliği git'e geri yazmaz. Doğru refleks: acil müdahaleyi yaptıktan hemen sonra aynı değişikliği ilgili Kustomize katmanına (ya da Helm `values` dosyasına) işleyip birleştirmek, böylece git ile kümenin tekrar aynı şeyi söylemesini sağlamaktır.

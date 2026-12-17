@@ -12,7 +12,7 @@ etiketler: 2
 
 Bir alışveriş listesi düşün: maddeler bir sıradadır, aynı madde iki kez yazılabilir ve "üçüncü satırda ne var?" diye sorabilirsin. Java'da bunun karşılığı `List`'tir: sıralı, indeksli ve tekrar (duplicate) kabul eden bir koleksiyon.
 
-Aynı listeyi iki farklı şekilde saklayabilirsin. Ya bir kitap rafı gibi elemanları yan yana bitişik dizersin: 40. kitaba tek hamlede uzanırsın, ama araya kitap sıkıştırmak için sağdaki hepsini itmen gerekir. Ya da bir tren gibi kurarsın: her vagon bir sonrakinin yerini bilir; araya vagon eklemek iki bağlantı değiştirmekle biter, ama 40. vagona ulaşmak için vagonları tek tek yürümek gerekir. `ArrayList` raftır, `LinkedList` trendir. Aynı işi yaparlar; maliyetleri farklı yerdedir.
+Aynı listeyi iki farklı şekilde saklayabilirsin. Ya bir kitap rafı gibi elemanları yan yana bitişik dizersin: 40. kitaba tek hamlede uzanırsın, ama araya kitap sıkıştırmak için sağdaki kitapların hepsini itmen gerekir. Ya da bir tren gibi kurarsın: her vagon bir sonrakinin yerini bilir; araya vagon eklemek iki bağlantı değiştirmekle biter, ama 40. vagona ulaşmak için vagon vagon yürümen gerekir. `ArrayList` raftır, `LinkedList` trendir. Aynı işi yaparlar; maliyetleri farklı yerdedir.
 
 ### Temel kavramlar
 
@@ -44,7 +44,7 @@ Aynı listeyi iki farklı şekilde saklayabilirsin. Ya bir kitap rafı gibi elem
   <line x1="412" y1="84" x2="452" y2="84" stroke="#8A4B1E" stroke-width="1.5"/>
   <line x1="504" y1="84" x2="544" y2="84" stroke="#8A4B1E" stroke-width="1.5"/>
   <text x="470" y="126" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">düğüm elde ise ekle/sil: O(1)</text>
-  <text x="470" y="142" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">get(i): O(n) düğümleri yürü</text>
+  <text x="470" y="142" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">get(i): O(n), düğüm düğüm yürür</text>
   <text x="320" y="176" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Pratikte ArrayList genelde kazanır: bitişik bellek = CPU önbelleği (cache) dostu.</text>
   <text x="320" y="194" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">LinkedList'in dağınık düğümleri her adımda önbellek ıskası (cache miss) üretir.</text>
 </svg>
@@ -52,7 +52,7 @@ Aynı listeyi iki farklı şekilde saklayabilirsin. Ya bir kitap rafı gibi elem
 
 ### Nasıl çalışır?
 
-`ArrayList` arkada bir dizi tutar. `get(i)` adresi doğrudan hesaplar ve okur → **O(1)**. Dizinin boyutu sabit olduğu için dolduğunda yerinde büyütülemez; bunun yerine **daha büyük yeni bir dizi** ayrılır ve eski elemanlar oraya kopyalanır. Java'da yeni boyut yaklaşık **1.5 kat**tır (`oldCapacity + (oldCapacity >> 1)`). Bu tekil işlem **O(n)**'dir; ama büyüme **katlanarak** (geometrik) olduğundan N ekleme boyunca toplam kopyalama maliyeti O(N)'de kalır. Yani sona ekleme **amortize O(1)**'dir. Kapasite dolunca `add` istisna fırlatmaz ve liste tip değiştirmez; sessizce büyür. Buna karşılık `add(0, x)` gibi başa veya ortaya ekleme, sağdaki tüm elemanları bir konum **kaydırmayı** gerektirir → **O(n)**. Kaç eleman geleceğini biliyorsan `new ArrayList<>(beklenenBoyut)` ile başlangıç kapasitesi vermek yeniden ayırmaları (reallocation) ortadan kaldırır.
+`ArrayList` arkada bir dizi tutar. `get(i)` adresi doğrudan hesaplar ve okur → **O(1)**. Dizinin boyutu sabit olduğu için dolduğunda yerinde büyütülemez; bunun yerine **daha büyük yeni bir dizi** ayrılır ve eski elemanlar oraya kopyalanır. Java'da yeni boyut yaklaşık **1.5 kat**tır (`oldCapacity + (oldCapacity >> 1)`). Bu tek seferlik işlem **O(n)**'dir; ama büyüme **katlanarak** (geometrik) olduğundan N ekleme boyunca toplam kopyalama maliyeti O(N)'de kalır. Yani sona ekleme **amortize O(1)**'dir. Kapasite dolunca `add` istisna fırlatmaz ve liste tip değiştirmez; sessizce büyür. Buna karşılık `add(0, x)` gibi başa veya ortaya ekleme, sağdaki tüm elemanları bir konum **kaydırmayı** gerektirir → **O(n)**. Kaç eleman geleceğini biliyorsan `new ArrayList<>(beklenenBoyut)` ile başlangıç kapasitesi vermek yeniden ayırmaları (reallocation) ortadan kaldırır.
 
 `LinkedList` ise düğümler kurar. `addFirst` yeni bir düğüm oluşturup **baş işaretçisini** günceller; kaydırma yok → **O(1)**. Ortadan ekleme/silme de yalnız birkaç işaretçiyi değiştirir; ama bu, o düğümü **elde tutuyorsan** geçerlidir. `get(500)` için baştan (uygulama en yakın uçtan başlar) düğüm düğüm **yürümek** gerekir → **O(n)**. Düğümler bellekte dağınık durur: bu tasarım ekleme/silmeyi ucuzlatırken erişimi pahalılaştırır.
 
@@ -87,11 +87,11 @@ Aynı listeyi iki farklı şekilde saklayabilirsin. Ya bir kitap rafı gibi elem
   <text x="34" y="192" text-anchor="start" font-size="11.5" fill="#1C3247" font-family="system-ui">contains / indexOf</text>
   <text x="344" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B26B00" font-family="system-ui">O(n)</text>
   <text x="524" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B26B00" font-family="system-ui">O(n)</text>
-  <text x="320" y="218" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">* LinkedList'te O(1) araya-girme yalnız düğüm/imleç zaten elde ise; konuma yürümek O(n).</text>
+  <text x="320" y="218" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">* LinkedList'te O(1) araya ekleme yalnız düğüm/imleç zaten elde ise; konuma yürümek O(n).</text>
 </svg>
 ```
 
-- **Kağıt üstündeki Big-O ile gerçek donanım aynı şeyi söylemez.** `ArrayList`'in bitişik belleği **önbellek yerelliği** (cache locality) sağlar: CPU bir **önbellek satırı** (cache line) çektiğinde sonraki elemanları da beraberinde getirir, iterasyon büyük ölçüde önbellekten beslenir. `LinkedList`'te her `next()` bir **işaretçi takibi** (pointer chasing) yapar ve dağınık düğümler sık **önbellek ıskası** (cache miss) üretip yavaş ana belleğe gider; üstelik her düğüm iki işaretçi için fazladan bellek harcar. Bu yüzden tablo `LinkedList`'i cazip gösterse de pratikte `ArrayList` çoğu iş yükünde kazanır. Bu fark otomatik paralellikten veya sıkıştırmadan değil, yalnız bellek erişim deseninden gelir.
+- **Kâğıt üstündeki Big-O ile gerçek donanım aynı şeyi söylemez.** `ArrayList`'in bitişik belleği **önbellek yerelliği** (cache locality) sağlar: CPU bir **önbellek satırı** (cache line) çektiğinde sonraki elemanları da beraberinde getirir, iterasyon büyük ölçüde önbellekten beslenir. `LinkedList`'te her `next()` bir **işaretçi takibi** (pointer chasing) yapar ve dağınık düğümler sık **önbellek ıskası** (cache miss) üretip yavaş ana belleğe gider; üstelik her düğüm iki işaretçi için fazladan bellek harcar. Bu yüzden tablo `LinkedList`'i cazip gösterse de pratikte `ArrayList` çoğu iş yükünde kazanır. Bu fark otomatik paralellikten veya sıkıştırmadan değil, yalnız bellek erişim deseninden gelir.
 - **`LinkedList` ne zaman gerçekten kazanır?** Yalnız iki dar durumda: (1) işlemler listenin **uçlarında** (baş/son) yapılıyorsa, (2) ekleme noktasını gösteren bir **düğüm/iteratör imleci** (cursor) zaten elindeyse. Konuma **yürümek** başlı başına O(n) olduğu için "ortaya O(1) ekleme" iddiası imleç olmadan geçersizdir.
 - **Uçlardan işlem gerekiyorsa modern çözüm `LinkedList` değil `ArrayDeque`'tir**: düğüm başına ek bellek ve önbellek ıskası maliyeti olmadan uçlarda O(1) verir.
 - **`ArrayList` seçmenin sağlam gerekçeleri**: sık `get(i)` (rastgele erişim), küçük ve öngörülebilir bellek ayak izi (footprint), hızlı iterasyon. **Zayıf** gerekçe: elde tutulan bir imleçle listenin ortasına sürekli ekleme/silme; orada `LinkedList` haklıdır.
@@ -111,7 +111,7 @@ Arkada dinamik bir dizide (dynamic array), elemanları bellekte bitişik (contig
 Her elemanı ayrı bir düğümde (node) tutar ve düğümler işaretçilerle (pointer) birbirine bağlıdır
 🤖 Bu tanım `LinkedList`'e aittir; `ArrayList` işaretçi tabanlı düğümler kullanmaz.
 ## C
-Bir karma tablosunda (hash table), anahtarı indeks olan
+Anahtarı indeks olan bir karma tablosunda (hash table)
 🤖 `ArrayList` hash kullanmaz; bu `HashMap`/`HashSet` iç yapısıdır.
 ## D
 Dengeli bir ikili arama ağacında (balanced BST)
@@ -119,7 +119,7 @@ Dengeli bir ikili arama ağacında (balanced BST)
 ## Doğru
 A
 ## Açıklama
-`ArrayList`, içeride büyüyebilen bir **dizi** (array) tutar ve elemanları bellekte **bitişik** yerleştirir. Bitişiklik iki sonuç doğurur: indeksle erişim tek adımlık adres hesabıyla **O(1)** olur, ve bitişik bellek CPU **önbelleği** (cache) için idealdir. İşaretçiyle bağlı düğümler (B) `LinkedList`'e, hash (C) `HashMap`'e, ağaç (D) `TreeMap`'e özgüdür.
+`ArrayList`, içeride büyüyebilen bir **dizi** (array) tutar ve elemanları bellekte **bitişik** yerleştirir. Bitişiklik iki sonuç doğurur: indeksle erişim tek adımlık adres hesabıyla **O(1)** olur ve bitişik bellek CPU **önbelleği** (cache) için idealdir. İşaretçiyle bağlı düğümler (B) `LinkedList`'e, hash (C) `HashMap`'e, ağaç (D) `TreeMap`'e özgüdür.
 
 # lst-2 | Temel
 ## Soru
@@ -152,14 +152,14 @@ Her `add`'de dizi tam bir eleman büyütülür, bu yüzden her ekleme O(n)'dir
 🤖 Büyüme her eklemede değil, kapasite dolunca ve katlanarak (yaklaşık 1.5x) olur; bu yüzden ortalama O(1).
 ## C
 Daha büyük dizi ayrılıp elemanlar kopyalanır; tek `add` bazen O(n) olur ama ortalama (amortized) O(1)'dir
-🤖 Doğru: büyüme+kopyalama nadiren olur; masraf birçok eklemeye yayıldığından amortize edilmiş O(1).
+🤖 Doğru: büyüme+kopyalama nadiren olur; masraf birçok eklemeye yayıldığından amortize edilmiş O(1) olur.
 ## D
 Liste otomatik olarak `LinkedList`'e dönüşür ve kapasite kavramı ortadan kalkar
 🤖 Böyle bir tip dönüşümü yoktur; `ArrayList` her zaman dizi tabanlı kalır.
 ## Doğru
 C
 ## Açıklama
-Kapasite dolunca `ArrayList` **daha büyük** bir dizi ayırır (Java'da yaklaşık **1.5 kat**: `oldCapacity + (oldCapacity >> 1)`) ve eski elemanları kopyalar. Bu tekil işlem **O(n)**'dir. Ancak büyüme **katlanarak** (geometrik) olduğundan, N ekleme boyunca toplam kopyalama maliyeti O(N)'de kalır; eklemenin **ortalama (amortized)** maliyeti **O(1)**'dir. Çok eleman ekleyeceğini biliyorsan `new ArrayList<>(beklenenBoyut)` ile başlangıç kapasitesi vermek yeniden ayırmaları (reallocation) ortadan kaldırır.
+Kapasite dolunca `ArrayList` **daha büyük** bir dizi ayırır (Java'da yaklaşık **1.5 kat**: `oldCapacity + (oldCapacity >> 1)`) ve eski elemanları kopyalar. Bu tek seferlik işlem **O(n)**'dir. Ancak büyüme **katlanarak** (geometrik) olduğundan, N ekleme boyunca toplam kopyalama maliyeti O(N)'de kalır; eklemenin **ortalama (amortized)** maliyeti **O(1)**'dir. Çok eleman ekleyeceğini biliyorsan `new ArrayList<>(beklenenBoyut)` ile başlangıç kapasitesi vermek yeniden ayırmaları (reallocation) ortadan kaldırır.
 
 # lst-4 | Orta
 ## Soru
@@ -179,7 +179,7 @@ Bir listenin **başına** (indeks 0) sık sık eleman ekleyeceksin. Salt bu işl
 ## Doğru
 B
 ## Açıklama
-Dizide **0. indekse** eklemek, mevcut tüm elemanları bir konum **sağa kaydırmayı** gerektirir → **O(n)**. `LinkedList.addFirst` yalnız yeni bir düğüm oluşturup **baş işaretçisini** günceller → **O(1)**. Bu, `LinkedList`'in gerçekten parladığı dar senaryodur: uçlardan (baş/son) sık ekleme/silme. Yine de bu iş için modern Java'da genelde **`ArrayDeque`** önerilir; bağlı listenin düğüm başına bellek ve önbellek ıskası maliyetini taşımadan uçlarda O(1) sunar.
+Dizide **0. indekse** eklemek, mevcut tüm elemanları bir konum **sağa kaydırmayı** gerektirir → **O(n)**. `LinkedList.addFirst` yalnız yeni bir düğüm oluşturup **baş işaretçisini** günceller → **O(1)**. Bu, `LinkedList`'in gerçekten öne çıktığı dar senaryodur: uçlardan (baş/son) sık ekleme/silme. Yine de bu iş için modern Java'da genelde **`ArrayDeque`** önerilir; bağlı listenin düğüm başına bellek ve önbellek ıskası maliyetini taşımadan uçlarda O(1) sunar.
 
 # lst-5 | Orta
 ## Soru
@@ -199,7 +199,7 @@ Bitişik bellek CPU önbelleğine (cache) uyumludur; `LinkedList`'in dağınık 
 ## Doğru
 B
 ## Açıklama
-`ArrayList`'in elemanları bellekte **bitişik** durduğundan, CPU bir bloğu önbelleğe (cache line) çektiğinde sonraki birkaç elemanı da **beraberinde** getirir, iterasyon büyük ölçüde önbellekten beslenir. `LinkedList` düğümleri belleğe **dağınık** serpiştirilmiştir; her `next()` bir işaretçiyi takip eder (**pointer chasing**) ve sıklıkla **önbellek ıskası** (cache miss) üretip yavaş ana belleğe gider. Ayrıca her düğüm işaretçiler için ek bellek harcar. Bu yüzden Big-O tabloları `LinkedList`'i cazip gösterse de, gerçek donanımda `ArrayList` çoğu iş yükünde kazanır.
+`ArrayList`'in elemanları bellekte **bitişik** durduğundan, CPU bir bloğu (cache line) önbelleğe çektiğinde sonraki birkaç elemanı da **beraberinde** getirir; iterasyon büyük ölçüde önbellekten beslenir. `LinkedList` düğümleri belleğe **dağınık** serpiştirilmiştir; her `next()` bir işaretçiyi takip eder (**pointer chasing**) ve sıklıkla **önbellek ıskası** (cache miss) üretip yavaş ana belleğe gider. Ayrıca her düğüm işaretçiler için ek bellek harcar. Bu yüzden Big-O tabloları `LinkedList`'i cazip gösterse de, gerçek donanımda `ArrayList` çoğu iş yükünde kazanır.
 
 # lst-6 | İleri
 ## Soru
@@ -219,4 +219,4 @@ Elde tutulan bir iteratör imleciyle (cursor) listenin ortasına sürekli ekleme
 ## Doğru
 D
 ## Açıklama
-Soru, `ArrayList` seçmek için hangi gerekçenin **en zayıf** olduğunu soruyor, yani `LinkedList`'in aslında kazandığı durumu. `LinkedList`'in O(1) araya-ekleme avantajı **yalnız** ekleme noktasını gösteren bir düğüm/imleç **zaten elindeyse** geçerlidir (D); bu, bağlı listenin gerçekten parladığı nadir senaryodur, dolayısıyla burada `ArrayList` savunmak zayıftır. A (O(1) erişim), B (küçük bellek + önbellek), C (hızlı iterasyon) ise `ArrayList` lehine **sağlam** gerekçelerdir. Kural: `LinkedList`'i ancak uçlardan işlem veya elde tutulan imleçle araya girme gibi dar senaryolarda düşün; varsayılanın `ArrayList` (uçlar için `ArrayDeque`) olsun.
+Soru, `ArrayList` seçmek için hangi gerekçenin **en zayıf** olduğunu soruyor, yani `LinkedList`'in aslında kazandığı durumu. `LinkedList`'in O(1) araya ekleme avantajı **yalnız** ekleme noktasını gösteren bir düğüm/imleç **zaten elindeyse** geçerlidir (D); bu, bağlı listenin gerçekten öne çıktığı nadir senaryodur, dolayısıyla burada `ArrayList`'i savunmak zayıftır. A (O(1) erişim), B (küçük bellek + önbellek), C (hızlı iterasyon) ise `ArrayList` lehine **sağlam** gerekçelerdir. Kural: `LinkedList`'i ancak uçlardan işlem veya elde tutulan imleçle araya girme gibi dar senaryolarda düşün; varsayılanın `ArrayList` (uçlar için `ArrayDeque`) olsun.

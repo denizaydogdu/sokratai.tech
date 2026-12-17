@@ -27,7 +27,7 @@ Bir arkadaşının telefon numarasını her arayışında rehberi baştan tarama
 
 Önbellek soyutlaması, tıpkı `@Transactional` gibi **proxy tabanlı AOP** ile çalışır: çalışma zamanında üretilen bir vekil nesne metodu sarar. Çağrı geldiğinde vekil sırasıyla (1) anahtarı hesaplar, (2) önbellekte arar, (3) isabet varsa metodu **hiç çalıştırmadan** değeri döndürür, (4) ıska varsa metodu çalıştırır, dönüş değerini anahtarla önbelleğe yazar ve çağırana verir.
 
-Bu bir çalışma-zamanı mekanizmasıdır; derleme zamanında koda değer gömülmez. Saklanan şey metodun **dönüş değeridir**, veritabanının SQL sorgu önbelleği değil. Vekil tabanlı olduğu için `@Transactional`'daki tuzak burada da geçerlidir. Aynı sınıf içindeki bir metot, `@Cacheable` metodu `this` üzerinden çağırırsa çağrı vekile uğramaz. Buna **nesnenin kendi metodunu kendi içinden çağırması** (self-invocation) denir ve önbellek **atlanır**.
+Bu, çalışma zamanında işleyen bir mekanizmadır; derleme zamanında koda değer gömülmez. Saklanan şey metodun **dönüş değeridir**, veritabanının SQL sorgu önbelleği değil. Vekil tabanlı olduğu için `@Transactional`'daki tuzak burada da geçerlidir. Aynı sınıf içindeki bir metot, `@Cacheable` metodu `this` üzerinden çağırırsa çağrı vekile uğramaz. Buna **nesnenin kendi metodunu kendi içinden çağırması** (self-invocation) denir ve önbellek **atlanır**.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cacheable isabet ve ıska akışı">
@@ -52,8 +52,8 @@ Bu bir çalışma-zamanı mekanizmasıdır; derleme zamanında koda değer göm�
 
 Üç temel anotasyon bu akışın üç farklı noktasına dokunur:
 
-- **`@Cacheable`**: İlk çağrıda metot çalışır, dönüş değeri anahtara göre yazılır; sonraki aynı-anahtarlı çağrılarda metot **hiç çalıştırılmaz**. Okuma metotları için.
-- **`@CachePut`**: Metodu **her zaman çalıştırır** ve dönüş değeriyle önbelleği **günceller** (yaz-üstüne). Güncelleme metotlarında hem veritabanını hem önbelleği taze tutar.
+- **`@Cacheable`**: İlk çağrıda metot çalışır, dönüş değeri anahtara göre yazılır; aynı anahtarla gelen sonraki çağrılarda metot **hiç çalıştırılmaz**. Okuma metotları için.
+- **`@CachePut`**: Metodu **her zaman çalıştırır** ve dönüş değeriyle önbelleği **günceller** (eski değerin üzerine yazar). Güncelleme metotlarında hem veritabanını hem önbelleği taze tutar.
 - **`@CacheEvict`**: Bir girdiyi önbellekten **siler**; `allEntries = true` ile tüm önbelleği temizler. Veri değişince/silinince bayat girdiyi düşürmek için.
 
 ```svg
@@ -78,7 +78,7 @@ Bu bir çalışma-zamanı mekanizmasıdır; derleme zamanında koda değer göm�
 </svg>
 ```
 
-Geriye ölçekli sistemlerde belirleyici olan üçüncü sorun kalır: çok istenen bir anahtarın süresi dolduğu anda **yüzlerce eşzamanlı isteğin hep birlikte ıskalayıp** aynı pahalı metodu aynı anda çalıştırması. Buna **önbellek izdihamı** (cache stampede; "thundering herd" da denir) adı verilir. Veritabanı bu ani yükle boğulur.
+Ölçekli sistemlerde belirleyici olan bir sorun daha var: çok istenen bir anahtarın süresi dolduğu anda **yüzlerce eşzamanlı isteğin hep birlikte ıskalayıp** aynı pahalı metodu aynı anda çalıştırması. Buna **önbellek izdihamı** (cache stampede; "thundering herd" da denir) adı verilir. Veritabanı bu ani yükle boğulur.
 
 ```svg
 <svg viewBox="0 0 640 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cache stampede: TTL dolunca çok istek aynı metodu koşturur; sync=true tekilleştirir">
@@ -116,7 +116,7 @@ Bildirimsel çare `@Cacheable(sync = true)`'dur: aynı anahtar için yalnız **b
 - **"`@Cacheable` metodu ikinci çağrıda ne olur?"** → İsabet varsa metot **çalışmaz**, önbellekteki değer döner. Iska varsa metot çalışır ve sonuç yazılır.
 - **"`@CachePut` ile `@CacheEvict` farkı?"** → `@CachePut` metodu **her zaman çalıştırır** ve önbelleği günceller; `@CacheEvict` girdiyi **siler**. İkisi de `@Cacheable`'ın aksine metodu atlamaz. Sık desen: okuma metoduna `@Cacheable`, yazma metoduna `@CachePut` veya `@CacheEvict`.
 - **"Anahtar varsayılan olarak nasıl üretilir?"** → `SimpleKeyGenerator` anahtarı **metot parametrelerinden** üretir: parametresizse sabit bir anahtar, tek parametrede parametrenin kendisi, çok parametrede bir `SimpleKey` bileşimi. Farklı argümanlar farklı girdi oluşturur. `key` vermek zorunlu değildir; gerekirse SpEL ile özelleştirilir (`@Cacheable(value = "kullanici", key = "#id")` ya da `key = "#kullanici.email"`) veya uygulama geneli bir `KeyGenerator` bean'i (Spring'in üretip yönettiği nesne) tanımlanır. Anahtar metot adından tek başına üretilmez ve **dönüş değerinden üretilemez** (değer çağrıdan önce bilinmez).
-- **"10 dakikalık TTL'i nasıl verirsin?"** → `@Cacheable`'ın `ttl` diye bir özniteliği **YOKTUR**. Süre, en büyük boyut ve tahliye politikası **sağlayıcıda** yapılandırılır: Caffeine'de `Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(10)).maximumSize(...)`, Redis'te `RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10))`. Farklı önbelleklere farklı TTL verilebilir. Spring'in "her beş dakikada bir hepsini sil" gibi bir varsayılanı yoktur. Kısaca: **ne saklanacağı anotasyonda, ne kadar süreyle saklanacağı sağlayıcıda.**
+- **"10 dakikalık TTL'yi nasıl verirsin?"** → `@Cacheable`'ın `ttl` diye bir özniteliği **YOKTUR**. Süre, en büyük boyut ve tahliye politikası **sağlayıcıda** yapılandırılır: Caffeine'de `Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(10)).maximumSize(...)`, Redis'te `RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10))`. Farklı önbelleklere farklı TTL verilebilir. Spring'in "her beş dakikada bir hepsini sil" gibi bir varsayılanı yoktur. Kısaca: **ne saklanacağı anotasyonda, ne kadar süreyle saklanacağı sağlayıcıda.**
 - **"Çok örnekli dağıtımda Caffeine mi Redis mi?"** → **Caffeine** JVM sürecinin içinde (in-process) çalışan çok hızlı bir **yerel** önbellektir. Ağ gecikmesi yoktur, ama **her örnek kendi kopyasını** tutar. Bu yüzden bir örnekteki `@CacheEvict` diğerlerinin yerel önbelleğini temizlemez ve örnekler arasında tutarsızlık doğar. **Redis** ise uygulamanın dışında, ağ üzerinden erişilen **paylaşımlı/dağıtık** bir sunucudur; tüm örnekler aynı önbelleği görür ve bir güncelleme herkes için geçerlidir. Bedeli ağ gidiş-dönüşü ve serileştirmedir. İkisi eşdeğer değildir; bazı mimariler ikisini birlikte kullanır (yerel L1 + dağıtık L2).
 - **"Cache stampede nedir, `sync = true` ne yapar?"** → Süresi dolan popüler anahtarda eşzamanlı ıskaların pahalı metodu birlikte koşturmasıdır; `sync = true` hesaplamayı aynı anahtar için **tek thread'e** indirir.
 
@@ -132,7 +132,7 @@ Metot her çağrıda yeniden çalıştırılır; `@Cacheable` yalnızca sonucu b
 🤖 Amaç tam tersi: ikinci çağrıda metot çalıştırılmaz, önbellekten dönülür.
 ## B
 `@Cacheable` yalnız sabit veriler için derleme zamanında değeri koda gömer; çalışma zamanında hiçbir etkisi kalmaz.
-🤖 @Cacheable çalışma-zamanı proxy ile çalışır; derleme-zamanı gömme yapmaz.
+🤖 @Cacheable çalışma zamanında proxy ile çalışır; derleme zamanında koda değer gömmez.
 ## C
 Metodun ürettiği SQL sorguları otomatik olarak veritabanının sorgu önbelleğine yazılır ve ikinci çağrı oradan yanıtlanır.
 🤖 @Cacheable metot DÖNÜŞ değerini önbelleğe alır, SQL sorgu önbelleğiyle ilgisi yoktur.
@@ -142,7 +142,7 @@ Metodun ürettiği SQL sorguları otomatik olarak veritabanının sorgu önbelle
 ## Doğru
 D
 ## Açıklama
-`@Cacheable`, proxy üzerinden metodu sarar: çağrı geldiğinde önce **anahtarı** hesaplar ve önbellekte arar. **Iska (miss)** ise metot çalışır, dönüş değeri anahtarla önbelleğe yazılır ve çağırana döner. **İsabet (hit)** ise metot **hiç çalıştırılmaz**; doğrudan önbellekteki değer döner; pahalı hesaplama/sorgu atlanır. Bu, metot dönüş değerini saklar; veritabanının SQL sorgu önbelleğiyle (C) ilgisi yoktur, her çağrıda çalışmaz (A) ve derleme-zamanı gömme değildir (B). Not: proxy tabanlı olduğu için, aynı sınıf içindeki bir metot `@Cacheable` metodu `this` üzerinden çağırırsa önbellek atlanır (self-invocation).
+`@Cacheable`, proxy üzerinden metodu sarar: çağrı geldiğinde önce **anahtarı** hesaplar ve önbellekte arar. **Iska (miss)** ise metot çalışır, dönüş değeri anahtarla önbelleğe yazılır ve çağırana döner. **İsabet (hit)** ise metot **hiç çalıştırılmaz**; doğrudan önbellekteki değer döner; pahalı hesaplama/sorgu atlanır. Bu, metot dönüş değerini saklar; veritabanının SQL sorgu önbelleğiyle (C) ilgisi yoktur, her çağrıda çalışmaz (A) ve derleme zamanında koda değer gömmez (B). Not: proxy tabanlı olduğu için, aynı sınıf içindeki bir metot `@Cacheable` metodu `this` üzerinden çağırırsa önbellek atlanır (self-invocation).
 
 # cache-2 | Temel
 ## Soru
@@ -182,7 +182,7 @@ Anahtar metodun DÖNÜŞ değerinden üretilir; böylece aynı sonucu veren fark
 ## Doğru
 C
 ## Açıklama
-Spring, varsayılan olarak `SimpleKeyGenerator` kullanır: anahtarı **metot parametrelerinden** üretir: parametresizse sabit bir anahtar, tek parametreyse o parametrenin kendisi, çoklu parametrede bir `SimpleKey` bileşimi. Bu yüzden farklı argümanlar farklı önbellek girdisi oluşturur. İhtiyaç halinde anahtar **SpEL** ile özelleştirilir: `@Cacheable(value = "kullanici", key = "#id")` veya `key = "#kullanici.email"`; ya da uygulama geneli bir `KeyGenerator` bean'i tanımlanır. Anahtar dönüş değerinden üretilemez (D, çünkü değer çağrıdan önce bilinmez); yalnız metot adından da üretilmez (A) ve `key` vermek zorunlu değildir (B). Doğru anahtar tasarımı önbellek isabet oranını doğrudan belirler.
+Spring varsayılan olarak `SimpleKeyGenerator` kullanır ve anahtarı **metot parametrelerinden** üretir: parametresizse sabit bir anahtar, tek parametreyse o parametrenin kendisi, çoklu parametrede bir `SimpleKey` bileşimi. Bu yüzden farklı argümanlar farklı önbellek girdisi oluşturur. İhtiyaç halinde anahtar **SpEL** ile özelleştirilir: `@Cacheable(value = "kullanici", key = "#id")` veya `key = "#kullanici.email"`; ya da uygulama geneli bir `KeyGenerator` bean'i tanımlanır. Anahtar dönüş değerinden üretilemez (D, çünkü değer çağrıdan önce bilinmez); yalnız metot adından da üretilmez (A) ve `key` vermek zorunlu değildir (B). Doğru anahtar tasarımı önbellek isabet oranını doğrudan belirler.
 
 # cache-4 | Orta
 ## Soru
@@ -209,10 +209,10 @@ Spring'in önbellek **soyutlaması**, kasıtlı olarak TTL/boyut/tahliye politik
 Uygulaman yük dengeleyici arkasında **birden çok örnekte** (instance) çalışacak. Önbellek sağlayıcısı olarak Caffeine yerine Redis seçmenin temel gerekçesi nedir?
 ## A
 Caffeine dağıtık ve paylaşımlı bir önbellektir; Redis ise yalnız tek bir JVM içinde çalışan yerel bir önbellek olduğu için ölçeklenmez.
-🤖 Ters: Caffeine JVM-içi yereldir, Redis dağıtık/paylaşımlıdır.
+🤖 Ters: Caffeine JVM içinde çalışan yerel bir önbellektir, Redis dağıtık/paylaşımlıdır.
 ## B
-Caffeine JVM-içi yereldir, her örnek KENDİ kopyasını tutar; Redis paylaşımlıdır, tüm örnekler AYNI önbelleği görür.
-🤖 Doğru: yerel-örnek-başı vs paylaşımlı-tek-kaynak ayrımı temel gerekçedir.
+Caffeine JVM içi yereldir, her örnek KENDİ kopyasını tutar; Redis paylaşımlıdır, tüm örnekler AYNI önbelleği görür.
+🤖 Doğru: her örnekte ayrı yerel kopya ile herkesin paylaştığı tek kaynak arasındaki fark temel gerekçedir.
 ## C
 İkisi de yalnız Spring Boot'a özeldir ve uygulama dışındaki süreçlerden erişilemez; aralarındaki fark yalnızca isimlendirmededir.
 🤖 Redis bağımsız bir sunucudur ve dışarıdan erişilebilir; fark isimsel değildir.
@@ -222,17 +222,17 @@ Sağlayıcı seçimi ne performansı ne tutarlılığı etkiler; Caffeine ile Re
 ## Doğru
 B
 ## Açıklama
-**Caffeine**, JVM sürecinin **içinde** (in-process) çalışan, çok hızlı bir yerel önbellektir; ağ gecikmesi yoktur ama **her uygulama örneği kendi kopyasını** tutar. Tek örnekli bir uygulamada mükemmeldir; ama birden çok örnekte, bir örnekte yapılan `@CacheEvict` diğer örneklerin yerel önbelleğini **temizlemez** → örnekler arasında **tutarsızlık** (stale data) oluşur. **Redis**, uygulamanın dışında, ağ üzerinden erişilen **paylaşımlı/dağıtık** bir önbellektir; tüm örnekler **aynı** önbelleği görür, bir örnekteki güncelleme/eviction herkes için geçerlidir. Çok örnekli dağıtımda tutarlılık bunu gerektirir. Bedeli: ağ gidiş-dönüşü ve serileştirme maliyeti. A tanımı ters çevirir; Redis bağımsız erişilebilir bir sunucudur (C) ve iki sağlayıcı eşdeğer değildir (D). Bazı mimariler ikisini birlikte (yerel L1 + dağıtık L2) kullanır.
+**Caffeine**, JVM sürecinin **içinde** (in-process) çalışan, çok hızlı bir yerel önbellektir; ağ gecikmesi yoktur ama **her uygulama örneği kendi kopyasını** tutar. Tek örnekli bir uygulamada mükemmeldir; ama birden çok örnekte, bir örnekte yapılan `@CacheEvict` diğer örneklerin yerel önbelleğini **temizlemez** → örnekler arasında **tutarsızlık** (stale data) oluşur. **Redis**, uygulamanın dışında, ağ üzerinden erişilen **paylaşımlı/dağıtık** bir önbellektir; tüm örnekler **aynı** önbelleği görür, bir örnekteki güncelleme ya da silme herkes için geçerlidir. Çok örnekli dağıtımda tutarlılık bunu gerektirir. Bedeli: ağ gidiş-dönüşü ve serileştirme maliyeti. A tanımı ters çevirir; Redis bağımsız erişilebilir bir sunucudur (C) ve iki sağlayıcı eşdeğer değildir (D). Bazı mimariler ikisini birlikte (yerel L1 + dağıtık L2) kullanır.
 
 # cache-6 | İleri
 ## Soru
 Çok popüler bir önbellek anahtarının süresi dolduğu anda, yüzlerce eşzamanlı istek aynı anda önbelleği ıskalayıp hepsi birden pahalı metodu çalıştırıyor ve veritabanını boğuyor. Bu soruna ne denir ve `@Cacheable(sync = true)` nasıl yardımcı olur?
 ## A
 Buna "cache stampede" denir; `sync = true` önbelleği tümüyle devre dışı bırakıp her isteği doğrudan veritabanına göndererek sorunu bitirir.
-🤖 sync=true önbelleği kapatmaz; eşzamanlı hesaplamayı tekilleştirir.
+🤖 `sync=true` önbelleği kapatmaz; eşzamanlı hesaplamayı tekilleştirir.
 ## B
 Buna "cache stampede" denir ama `sync = true` yalnızca anahtarın TTL'sini uzatır; eşzamanlı çağrıların sayısıyla hiçbir ilgisi yoktur.
-🤖 sync=true TTL uzatmaz; aynı anahtar için tek hesaplamayı garanti eder.
+🤖 `sync=true` TTL uzatmaz; aynı anahtar için tek hesaplamayı garanti eder.
 ## C
 Bu sorun yalnız Redis gibi dağıtık önbelleklerde görülür; Caffeine'de yapısal olarak imkânsız olduğundan `sync = true` gereksizdir.
 🤖 Stampede yerel önbellekte de olur; sağlayıcıya özgü değildir.
@@ -242,4 +242,4 @@ Buna "cache stampede" (thundering herd) denir; `sync = true` hesaplamayı aynı 
 ## Doğru
 D
 ## Açıklama
-**Cache stampede** (veya "thundering herd"): sık istenen bir anahtarın süresi dolduğu (ya da ilk kez ıskalandığı) anda, çok sayıda eşzamanlı istek **hep birlikte** önbelleği ıskalar ve hepsi aynı pahalı metodu (ör. ağır bir sorgu) aynı anda çalıştırır ve veritabanı ani yükle boğulur. `@Cacheable(sync = true)`, aynı anahtar için yalnız **bir** iş parçacığının değeri hesaplamasına izin verir; diğer iş parçacıkları o hesaplama bitene kadar **bekler** ve sonra hazır değeri alır. Böylece pahalı metot N kez değil **bir** kez çalışır. `sync = true` önbelleği kapatmaz (A) veya TTL'yi uzatmaz (B); stampede yerel önbellekte de olur, Redis'e özgü değildir (C). Daha ileri stratejiler: süre dolmadan önce arka planda tazeleme (refresh-ahead), rastgele jitter'lı TTL ve olasılıksal erken yeniden hesaplama.
+**Cache stampede** (veya "thundering herd"): sık istenen bir anahtarın süresi dolduğu (ya da ilk kez ıskalandığı) anda, çok sayıda eşzamanlı istek **hep birlikte** önbelleği ıskalar ve hepsi aynı pahalı metodu (ör. ağır bir sorgu) aynı anda çalıştırır; veritabanı ani yükle boğulur. `@Cacheable(sync = true)`, aynı anahtar için yalnız **bir** iş parçacığının değeri hesaplamasına izin verir; diğer iş parçacıkları o hesaplama bitene kadar **bekler** ve sonra hazır değeri alır. Böylece pahalı metot N kez değil **bir** kez çalışır. `sync = true` önbelleği kapatmaz (A) veya TTL'yi uzatmaz (B); stampede yerel önbellekte de olur, Redis'e özgü değildir (C). Daha ileri stratejiler: süre dolmadan önce arka planda tazeleme (refresh-ahead), rastgele sapma (jitter) eklenmiş TTL ve olasılıksal erken yeniden hesaplama.

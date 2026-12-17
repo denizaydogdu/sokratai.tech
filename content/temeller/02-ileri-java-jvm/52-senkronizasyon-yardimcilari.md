@@ -25,7 +25,7 @@ Beş araç, beş senaryo; asıl beceri, hangi aracın hangi senaryoya uyduğunu 
 - **`CountDownLatch`**: Bir sayaçtan geri sayar. Bir/çok thread `await()` ile bekler; başka thread'ler `countDown()` çağırdıkça sayaç düşer, 0 olunca bekleyenler serbest kalır. **Tek kullanımlıktır** (sıfırlanmaz).
 - **`CyclicBarrier`**: Belirli SAYIDA thread bir noktada BULUŞUNCA hepsini birlikte serbest bırakır ve **yeniden kullanılabilir** (döngüsel). İsteğe bağlı bir "barrier action" çalıştırır.
 - **`Semaphore`**: Sınırlı sayıda İZİN (permit) yönetir; `acquire`/`release` ile aynı anda en fazla N thread'in bir kaynağa erişmesine izin verir (ör. bağlantı havuzu sınırı).
-- **`Phaser`**: Katılımcı ve faz sayısının DİNAMİK değişebildiği, çok-fazlı (multi-phase) senkronizasyon. Katılımcı sayısı çalışma sırasında `register()` ile artar, `arriveAndDeregister()` ile azalır; her thread `arriveAndAwaitAdvance()` çağırarak mevcut fazı bitirip bir sonrakine geçer.
+- **`Phaser`**: Katılımcı ve faz sayısının DİNAMİK değişebildiği, çok fazlı (multi-phase) senkronizasyon. Katılımcı sayısı çalışma sırasında `register()` ile artar, `arriveAndDeregister()` ile azalır; her thread `arriveAndAwaitAdvance()` çağırarak mevcut fazı bitirip bir sonrakine geçer.
 - **`Exchanger`**: İKİ thread bir noktada buluşup veri nesnelerini TAKAS eder.
 
 ```svg
@@ -60,7 +60,7 @@ kapi.await();       // sayaç 0 olana dek bloklanır
 kapi.countDown();   // her çağrı sayacı bir azaltır
 ```
 
-Sayaç 0'a düştüğünde bekleyen HERKES aynı anda serbest kalır. Sayacı azaltan thread'ler ile bekleyen thread'ler AYRI olabilir. Latch asimetriktir: bir taraf iş yapar, öbür taraf yalnız bekler. En kritik özelliği tek kullanımlık olmasıdır: 0'a indikten sonra sıfırlanamaz, sayaç geri de artmaz.
+Sayaç 0'a düştüğünde bekleyen HERKES aynı anda serbest kalır. Sayacı azaltan thread'ler ile bekleyen thread'ler AYRI olabilir. Latch asimetriktir: bir taraf iş yapar, öbür taraf yalnız bekler. En önemli özelliği tek kullanımlık olmasıdır: 0'a indikten sonra sıfırlanamaz, sayaç geri de artmaz.
 
 `CyclicBarrier` ise simetriktir: belirlenen SAYIDA thread'in hepsi `await()` diyene kadar herkes bekler, son gelenle birlikte hepsi serbest kalır ve bariyer otomatik SIFIRLANIR. Bu yüzden döngü içinde her turda yeniden kullanılabilir. İsteğe bağlı bir "barrier action" (bariyer eylemi) her tur sonunda bir kez çalıştırılır. Roller sık ters öğrenilir: buluşturan `CyclicBarrier`, geri sayan `CountDownLatch`'tir.
 
@@ -127,7 +127,7 @@ Sayaç 0'a düştüğünde bekleyen HERKES aynı anda serbest kalır. Sayacı az
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Latch tek-kullanım, barrier tekrar**: latch 0'a inince sıfırlanmaz; barrier her turda otomatik sıfırlanır. Bu ikisini ters söylemek klasik hatadır ve "aynı şeyin yeni adı" da değildirler.
+- **Latch tek kullanım, barrier tekrar**: latch 0'a inince sıfırlanmaz; barrier her turda otomatik sıfırlanır. Bu ikisini karıştırmak klasik bir hatadır; biri ötekinin yeni adı da değildir.
 - **Rol farkı**: latch geri sayar (sayan ile bekleyen AYRI thread'ler olabilir), barrier buluşturur (katılan herkes `await` etmelidir).
 - **"5 işçi bir kez ısınsın, sonra ana akış başlasın"** → `CountDownLatch(5)`: senaryo tek seferlik ve asimetriktir. `CyclicBarrier(6)` çalışıyormuş gibi görünür ama tekrar yokken gereksiz karmaşıktır ve anlamsal olarak yanlıştır, çünkü ana thread iş yapmaz, yalnız bekler. `Semaphore` ile kurmak dolaylı ve hataya açıktır, `Exchanger` iki thread'liktir.
 - **Kota / eşzamanlı erişim sınırı** → `Semaphore(N)`; latch, barrier ve exchanger kota kavramı taşımaz.
@@ -136,14 +136,14 @@ Sayaç 0'a düştüğünde bekleyen HERKES aynı anda serbest kalır. Sayacı az
 
 ### Tek cümlede
 
-Latch bir kez açılan geri-sayım kapısı, barrier tekrar tekrar kullanılan buluşma noktası, semaphore eşzamanlı erişim kotası, phaser dinamik ve çok fazlı buluşma, exchanger ise tam iki thread'lik takas noktasıdır.
+Latch bir kez açılan geri sayım kapısı, barrier tekrar tekrar kullanılan buluşma noktası, semaphore eşzamanlı erişim kotası, phaser dinamik ve çok fazlı buluşma, exchanger ise tam iki thread'lik takas noktasıdır.
 
 # sync-1 | Temel
 ## Soru
 `CountDownLatch` temel olarak ne yapar?
 ## A
 Bir sayaçtan geri sayar; sayaç 0'a inene dek `await()` edenleri bekletir ve TEK kullanımlıktır
-🤖 Doğru: tek seferlik geri-sayım kapısı, sıfırlanamaz.
+🤖 Doğru: tek seferlik geri sayım kapısı, sıfırlanamaz.
 ## B
 Belli sayıda thread bir noktada buluşunca hepsini birlikte serbest bırakır ve yeniden kullanılabilir
 🤖 O `CyclicBarrier`; latch buluşturmaz, yalnız geri sayar.
@@ -196,7 +196,7 @@ Aynı anda en fazla N thread'in bir kaynağa (ör. sınırlı sayıda DB bağlan
 ## Doğru
 D
 ## Açıklama
-`Semaphore`, belirli sayıda İZİN (permit) tutar. Bir thread kaynağa girmeden `acquire()` ile bir izin alır (izin yoksa bekler), işi bitince `release()` ile geri verir. `new Semaphore(N)` ile aynı anda en fazla N thread'in kaynağa erişmesini garanti edersin. Bu, sınırlı bağlantı havuzu, hız sınırlama (rate limiting) veya kota gibi senaryoların doğrudan aracıdır. `CountDownLatch` (A) tek seferlik bir bekleme kapısı, `CyclicBarrier` (B) buluşma noktası, `Exchanger` (C) iki-thread veri takası içindir; hiçbiri "en fazla N eşzamanlı erişim" kısıtı sağlamaz.
+`Semaphore`, belirli sayıda İZİN (permit) tutar. Bir thread kaynağa girmeden `acquire()` ile bir izin alır (izin yoksa bekler), işi bitince `release()` ile geri verir. `new Semaphore(N)` ile aynı anda en fazla N thread'in kaynağa erişmesini garanti edersin. Bu, sınırlı bağlantı havuzu, hız sınırlama (rate limiting) veya kota gibi senaryoların doğrudan aracıdır. `CountDownLatch` (A) tek seferlik bir bekleme kapısı, `CyclicBarrier` (B) buluşma noktası, `Exchanger` (C) iki thread veri takası içindir; hiçbiri "en fazla N eşzamanlı erişim" kısıtı sağlamaz.
 
 # sync-4 | İleri
 ## Soru
@@ -209,7 +209,7 @@ Yalnızca tam iki thread'in buluşup veri takas etmesi gerektiğinde `Phaser` zo
 🤖 İki thread'in takası `Exchanger` işidir; `Phaser`'ın amacı bu değildir.
 ## C
 Katılımcı sayısının çalışma sırasında DİNAMİK değiştiği ve birden çok FAZ boyunca senkronizasyon gerektiğinde
-🤖 Doğru: dinamik katılımcı + çok-faz senaryosu `Phaser`'ın alanıdır.
+🤖 Doğru: dinamik katılımcı + çok faz senaryosu `Phaser`'ın alanıdır.
 ## D
 `Phaser`, `Semaphore`'un kullanımdan kaldırılmış eski adıdır; yeni kodda `Phaser` yazılmalıdır
 🤖 Farklı sınıflardır; `Phaser` faz senkronizasyonu yapar, `Semaphore` izin yönetir.
@@ -223,7 +223,7 @@ C
 `Exchanger` hangi senaryo için tasarlanmıştır?
 ## A
 İKİ thread bir buluşma noktasında (`exchange`) veri nesnelerini karşılıklı TAKAS eder
-🤖 Doğru: çift yönlü, tam iki-thread'lik veri takası.
+🤖 Doğru: çift yönlü, tam iki thread'lik veri takası.
 ## B
 N thread'i bir noktada bekletip son gelen geldiğinde hepsini birlikte serbest bırakır
 🤖 O `CyclicBarrier`; `Exchanger` yalnız iki thread arasında çalışır.
@@ -236,7 +236,7 @@ Bir sayaçtan geri sayıp sayaç sıfırlanınca bekleyen tüm thread'leri serbe
 ## Doğru
 A
 ## Açıklama
-`Exchanger<V>`, tam olarak İKİ thread'in bir buluşma noktasında karşılıklı veri değiş-tokuşu yapması için tasarlanmıştır. İki thread de `exchange(nesne)` çağırır; ikisi de bu noktaya gelince nesnelerini TAKAS eder: birinci thread ikincinin getirdiğini, ikinci birincinin getirdiğini alır. Klasik kullanım: bir üretici dolu bir tampon (buffer) verip boş bir tampon alırken, tüketici boş tamponu verip dolu tamponu alır (tampon eşleştirme / pipeline). N thread buluşması `CyclicBarrier` (B), kota `Semaphore` (C), geri sayım `CountDownLatch` (D) işidir; `Exchanger` bunların hiçbirini yapmaz, yalnız iki-thread takasına odaklanır.
+`Exchanger<V>`, tam olarak İKİ thread'in bir buluşma noktasında karşılıklı veri değiş-tokuşu yapması için tasarlanmıştır. İki thread de `exchange(nesne)` çağırır; ikisi de bu noktaya gelince nesnelerini TAKAS eder: birinci thread ikincinin getirdiğini, ikinci birincinin getirdiğini alır. Klasik kullanım: bir üretici dolu bir tampon (buffer) verip boş bir tampon alırken, tüketici boş tamponu verip dolu tamponu alır (tampon eşleştirme / pipeline). N thread buluşması `CyclicBarrier` (B), kota `Semaphore` (C), geri sayım `CountDownLatch` (D) işidir; `Exchanger` bunların hiçbirini yapmaz, yalnız iki thread takasına odaklanır.
 
 # sync-6 | Uzman
 ## Soru
@@ -256,4 +256,4 @@ Bir servis başlarken, 5 bağımsız işçinin (worker) BİR KEZ ısınmasını/
 ## Doğru
 B
 ## Açıklama
-Senaryo tek seferliktir ve asimetriktir: BİR ana thread, N işçinin BİR KEZ bitmesini bekliyor. Bu tam olarak `CountDownLatch(5)`'in tasarım amacıdır: ana thread `await()` ile bekler, her işçi kendi işini bitirince `countDown()` çağırır, sayaç 0 olunca kapı açılır. `CyclicBarrier` (D) karşılıklı BULUŞMA ve TEKRAR için tasarlanmıştır; burada tekrar yok ve ana thread iş yapmıyor, sadece bekliyor. Bariyer hem gereksiz karmaşık hem de anlamsal olarak yanlış (herkesin `await` etmesini ister). `Semaphore` (A) izin kotası, `Exchanger` (C) iki-thread takası içindir. En yalın ve doğrudan çözüm `CountDownLatch`'tir.
+Senaryo tek seferliktir ve asimetriktir: BİR ana thread, N işçinin BİR KEZ bitmesini bekliyor. Bu tam olarak `CountDownLatch(5)`'in tasarım amacıdır: ana thread `await()` ile bekler, her işçi kendi işini bitirince `countDown()` çağırır, sayaç 0 olunca kapı açılır. `CyclicBarrier` (D) karşılıklı BULUŞMA ve TEKRAR için tasarlanmıştır; burada tekrar yok ve ana thread iş yapmıyor, sadece bekliyor. Bariyer burada hem gereksiz karmaşık hem de anlamsal olarak yanlıştır (herkesin `await` etmesini ister). `Semaphore` (A) izin kotası, `Exchanger` (C) iki thread takası içindir. En yalın ve doğrudan çözüm `CountDownLatch`'tir.

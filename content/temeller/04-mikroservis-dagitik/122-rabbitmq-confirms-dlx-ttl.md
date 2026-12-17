@@ -13,18 +13,18 @@ etiketler: 10,11
 Postaneye bir mektup bıraktın. İki ayrı soru var ve çoğu kişi bunları karıştırır:
 
 1. **"Postane mektubumu gerçekten aldı mı?"** Bunun cevabı, gişedeki memurun sana verdiği **alındı belgesidir**. RabbitMQ'da buna **yayıncı onayları (publisher confirms)** denir.
-2. **"Mektup gideceği mahalledeki kutuya girebildi mi?"** Bu bambaşka bir sorudur. Adres yanlışsa postane mektubu almıştır ama kutuya koyamaz. RabbitMQ'da bu soruyu **zorunlu yönlendirme bayrağı (mandatory)** ile onun cevabı olan **geri dönüş bildirimi (`basic.return`)** izler. mandatory şu anlama gelir: "bu mesaj hiçbir kuyruğa giremezse sessizce silme, bana geri yolla".
+2. **"Mektup gideceği mahalledeki kutuya girebildi mi?"** Bu bambaşka bir sorudur. Adres yanlışsa postane mektubu almıştır ama kutuya koyamaz. RabbitMQ'da bu soruyu **zorunlu yönlendirme bayrağı (mandatory)** ile onun cevabı olan **geri dönüş bildirimi (`basic.return`)** izler. Mandatory bayrağı şu anlama gelir: "bu mesaj hiçbir kuyruğa giremezse sessizce silme, bana geri yolla".
 
 Bir de üçüncü durum var: mektup kutuya girdi ama alıcı onu açıp "bu bana göre değil" diye geri verdi, ya da kutuda çok uzun bekleyip bayatladı. Postaneler bu mektupları çöpe atmaz; **ölü mektup** bölümüne koyar, orada incelenir. RabbitMQ'da bu bölümün adı **DLX/DLQ**'dur: ölen mesajları toplayıp yönlendiren **ölü mektup dağıtıcısı (DLX, dead-letter exchange)** ve onların biriktiği **ölü mektup kuyruğu (DLQ, dead-letter queue)**.
 
-Bir mesaj kaybolduğunda "nereye gitti?" sorusunu yanıtlamanın tek yolu bu üç mekanizmayı ayırt edebilmektir.
+Bir mesaj kaybolduğunda "nereye gitti?" sorusunu yanıtlamak için bu üç mekanizmayı ayırt edebilmen gerekir.
 
 ### Temel kavramlar
 
 - **Aracı sunucu (broker)**: mesajları alan, saklayan ve dağıtan RabbitMQ sunucusu.
 - **Mesaj dağıtıcısı (exchange)**: üreticiden gelen mesajı alıp kurallara göre **kuyruklara (queue)** yönlendiren bileşen. Mesajı kendisi saklamaz.
-- **Yayıncı onayları (publisher confirms)**: kanal "confirm" kipine alınır. Aracı sunucu mesajı güvenle işleyince üreticiye **eşzamansız (asenkron)** bir **onay (ack)** döner. İşleyemezse **ret (nack)** döner.
-- **İşlem bloğu (transaction: `tx.select`/`tx.commit`)**: aynı güvenceyi veren eski yol. Ama her `commit`, **eşzamanlı (senkron)** bir gidiş-dönüş ve aracı sunucuda ek maliyet ister.
+- **Yayıncı onayları (publisher confirms)**: kanal "confirm" moduna alınır. Aracı sunucu mesajı güvenle işleyince üreticiye **eşzamansız (asenkron)** bir **onay (ack)** gönderir. İşleyemezse **ret (nack)** gönderir.
+- **İşlem bloğu (transaction: `tx.select`/`tx.commit`)**: aynı güvenceyi veren eski yol. Ama her `commit`, **eşzamanlı (senkron)** bir gidiş dönüş ve aracı sunucuda ek maliyet ister.
 - **mandatory + `basic.return`**: mesaj hiçbir kuyruğa **giremezse** üreticiye geri döner.
 - **Ölü mektup (dead letter)**: bir kuyruğa girmiş ama orada "ölmüş" mesaj.
 - **Ölü mektup dağıtıcısı (DLX, dead-letter exchange)**: kuyruğa `x-dead-letter-exchange` ayarıyla tanımlanır; ölen mesajlar buraya yönlendirilir.
@@ -35,7 +35,7 @@ Bir mesaj kaybolduğunda "nereye gitti?" sorusunu yanıtlamanın tek yolu bu ü�
 
 ### Nasıl çalışır?
 
-**DLX + TTL** ikilisi, eklenti kurmadan **gecikmeli yeniden deneme (delay queue)** kurmanın klasik yoludur: başarısız mesaj, TTL'i 30 saniye olan ve **tüketicisi olmayan** bir "bekleme" kuyruğuna konur. Kuyrukta kimse dinlemediği için mesaj bekler; TTL dolunca ölü mektup olur ve o kuyruğun **DLX**'i onu **asıl işleme kuyruğuna** geri yollar. Sonuç: 30 saniye sonra yeniden denenmiş olur. Tüketicide `Thread.sleep` çağırmak aynı işi yapmaz. Tüketiciyi kilitler ve **tüketiciye peşin verilen mesaj sayısı (prefetch)** kotasındaki bir yeri boşuna işgal eder. `requeue=true` (kuyruğa geri koy) da çözüm değildir: mesajı **anında** geri koyar, yerleşik bir bekleme süresi yoktur.
+**DLX + TTL** ikilisi, eklenti kurmadan **gecikmeli yeniden deneme (delay queue)** kurmanın klasik yoludur: başarısız mesaj, TTL'i 30 saniye olan ve **tüketicisi olmayan** bir "bekleme" kuyruğuna konur. Kuyrukta kimse dinlemediği için mesaj bekler; TTL dolunca ölü mektup olur ve o kuyruğun **DLX**'i onu **asıl işleme kuyruğuna** geri yollar. Sonuç: mesaj 30 saniye sonra yeniden denenir. Tüketicide `Thread.sleep` çağırmak aynı işi yapmaz. Tüketiciyi kilitler ve **tüketiciye peşin verilen mesaj sayısı (prefetch)** kotasındaki bir yeri boşuna işgal eder. `requeue=true` (kuyruğa geri koy) da çözüm değildir: mesajı **anında** geri koyar, yerleşik bir bekleme süresi yoktur.
 
 Kalıcılık ise **iki koşulun birlikteliğidir**: kuyruk **durable** olmalı **ve** mesaj **persistent** yayımlanmalı. Biri eksikse restart sonrası mesaj yaşamaz. Durable kuyruk yalnız kuyruk tanımını kurtarır, içindeki geçici mesajları değil.
 
@@ -64,7 +64,7 @@ Kalıcılık ise **iki koşulun birlikteliğidir**: kuyruk **durable** olmalı *
 </svg>
 ```
 
-**Publisher confirms neden transaction'a yeğlenir?** Transaction'da üretici her `tx.commit` için **bekler**: senkron bir gidiş-dönüş ve broker tarafında ek yük. Confirms'te ise üretici yayımlamayı hiç durdurmaz; onaylar arka planda **asenkron** akar ve toplu izlenir. Fark güvenlik değildir; ikisi de teslim güvencesi verir. Fark mesaj sayısı da değildir; işlem bloğu da çok mesajı kapsar. Şifrelemeyle ise hiç ilgisi yoktur. Tek fark şudur: biri **eşzamanlı (senkron)**, diğeri **eşzamansız (asenkron)** çalışır.
+**Publisher confirms neden transaction'a yeğlenir?** Transaction'da üretici her `tx.commit` için **bekler**: senkron bir gidiş dönüş ve broker tarafında ek yük. Confirms'te ise üretici yayımlamayı hiç durdurmaz; onaylar arka planda **asenkron** akar ve toplu izlenir. Fark güvenlik değildir; ikisi de teslim güvencesi verir. Fark mesaj sayısı da değildir; işlem bloğu da çok mesajı kapsar. Şifrelemeyle ise hiç ilgisi yoktur. Tek fark şudur: biri **eşzamanlı (senkron)**, diğeri **eşzamansız (asenkron)** çalışır.
 
 ```svg
 <svg viewBox="0 0 660 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Transaction senkron bekler, publisher confirms asenkron akar">
@@ -124,8 +124,8 @@ Son incelik şu: confirms etkinken mandatory ile yayımlanan bir mesaj hiçbir k
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Mesajın broker'a ulaştığı nasıl doğrulanır?** Publisher confirms ile; kuyruk sayısını sorgulamak (polling) yanlış ve yavaştır, autoack ise tüketici tarafı bir ayardır.
-- **Confirms mi transaction mı?** Confirms, çünkü asenkrondur; transaction her `commit`'te senkron bir gidiş-dönüş ister.
+- **Mesajın broker'a ulaştığı nasıl doğrulanır?** Publisher confirms ile; kuyruk sayısını sorgulamak (polling) yanlış ve yavaştır, autoack ise tüketici tarafında bir ayardır.
+- **Confirms mi transaction mı?** Confirms, çünkü asenkrondur; transaction her `commit`'te senkron bir gidiş dönüş ister.
 - **DLX'i ne tetikler, ne tetiklemez?** Üç tetikleyici vardır: `requeue=false` ile red, TTL'in dolması ve kuyruk uzunluk sınırının aşılması. Başarılı ack ve `requeue=true` ile red tetiklemez.
 - **Eklentisiz gecikmeli yeniden deneme:** TTL'li bekleme kuyruğu + DLX.
 - **Durable kuyruk yeter mi?** Hayır; mesaj da persistent olmalı. (**Çoğunluk kuyrukları (quorum queue)** zaten daima kalıcıdır.)
@@ -133,7 +133,7 @@ Son incelik şu: confirms etkinken mandatory ile yayımlanan bir mesaj hiçbir k
 
 ### Tek cümlede
 
-Confirms mesajın broker'a ulaştığını, mandatory bir kuyruğa girdiğini, DLX ise kuyrukta öldüğünü söyler; TTL ile birleşen DLX ise beklemeyi yeniden denemeye çevirir.
+Confirms mesajın broker'a ulaştığını, mandatory bir kuyruğa girdiğini, DLX ise kuyrukta öldüğünü söyler; TTL ile birleşen DLX de beklemeyi yeniden denemeye çevirir.
 
 # rconf-1 | Temel
 ## Soru
@@ -143,7 +143,7 @@ Her mesajdan sonra kuyruğu sorgulayıp mesaj sayısının arttığını kontrol
 🤖 Polling hem yanlış (sayı tüketimle değişir) hem çok yavaştır; yerleşik mekanizma vardır.
 ## B
 autoack'i (otomatik onay) açıp broker'ın her mesajı hemen onaylamasını sağlamak
-🤖 autoack tüketici tarafı bir ayardır; üreticinin mesajının broker'a ulaşıp ulaşmadığını söylemez.
+🤖 autoack tüketici tarafında bir ayardır; üreticinin mesajının broker'a ulaşıp ulaşmadığını söylemez.
 ## C
 Hiçbir şey yapmamak; standart publish zaten mesajın alındığını garanti eder
 🤖 Standart publish ateşle-unut'tur; başarı garantisi vermez, sessizce kaybolabilir.
@@ -153,7 +153,7 @@ Publisher confirms (yayıncı onayları) etkinleştirmek; broker asenkron bir on
 ## Doğru
 D
 ## Açıklama
-**Publisher confirms**, üreticinin "mesajım broker'a güvenle ulaştı mı?" sorusunu yanıtlayan mekanizmadır: kanal confirm moduna alınır, broker her mesajı işleyip (kalıcıysa diske yazıp, kuyruklara yönlendirip) üreticiye **asenkron bir ack** (veya işleyemezse nack) döner. Asenkron olduğu için üretici yayımlamayı durdurmadan devam eder, onaylar arka planda toplanır; bu yüzden verim yüksektir. Standart `basic.publish` ateşle-unut olduğundan garanti vermez (C); autoack (B) tüketici tarafını ilgilendirir; kuyruk sorgulama (A) hem yanlış hem yavaştır.
+**Publisher confirms**, üreticinin "mesajım broker'a güvenle ulaştı mı?" sorusunu yanıtlayan mekanizmadır: kanal confirm moduna alınır, broker her mesajı işleyip (kalıcıysa diske yazıp, kuyruklara yönlendirip) üreticiye **asenkron bir ack** (veya işleyemezse nack) gönderir. Asenkron olduğu için üretici yayımlamayı durdurmadan devam eder, onaylar arka planda toplanır; bu yüzden verim yüksektir. Standart `basic.publish` ateşle-unut olduğundan garanti vermez (C); autoack (B) tüketici tarafını ilgilendirir; kuyruk sorgulama (A) hem yanlış hem yavaştır.
 
 # rconf-2 | Orta
 ## Soru
@@ -173,7 +173,7 @@ Confirms mesaj gövdesini şifreleyerek gönderir; transaction ise şifreleme su
 ## Doğru
 B
 ## Açıklama
-AMQP **transaction**'ları teslim güvencesi verir ama pahalıdır: her `tx.commit` **senkron** bir round-trip gerektirir ve broker tarafında ek maliyet getirir; üretici her commit için beklemek zorunda kalır, bu da verimi ciddi biçimde düşürür (ölçümlerde kat kat yavaş). **Publisher confirms** aynı güvenceyi **asenkron** verir: üretici yayımlamaya devam eder, broker onayları (ack/nack) arka planda akar ve üretici bunları toplu izler. Böylece hem "mesaj broker'a ulaştı" garantisi korunur hem yüksek verim sağlanır. Fark güvenlik (A), mesaj sayısı (C) veya şifreleme (D) değil, **senkron ve asenkron performans modelidir**.
+AMQP **transaction**'ları teslim güvencesi verir ama pahalıdır: her `tx.commit` **senkron** bir round-trip gerektirir ve broker tarafında ek maliyet getirir; üretici her commit için beklemek zorunda kalır, bu da verimi ciddi biçimde düşürür (ölçümlerde kat kat yavaş kalır). **Publisher confirms** aynı güvenceyi **asenkron** verir: üretici yayımlamaya devam eder, broker onayları (ack/nack) arka planda akar ve üretici bunları toplu izler. Böylece hem "mesaj broker'a ulaştı" garantisi korunur hem yüksek verim sağlanır. Fark güvenlik (A), mesaj sayısı (C) veya şifreleme (D) değil, **senkron ve asenkron performans modelidir**.
 
 # rconf-3 | Orta
 ## Soru
@@ -189,11 +189,11 @@ Mesajın `requeue=false` ile reddedilmesi, TTL'inin dolması veya uzunluk sını
 🤖 Doğru: bu üç durum (requeue=false red, TTL dolması, uzunluk aşımı) mesajı dead-letter yapar.
 ## D
 Üreticinin mesajı `mandatory=true` bayrağıyla yayımlayıp `basic.return` beklemesi
-🤖 mandatory üretici tarafı bir bayraktır; yönlendirilemeyen mesajı üreticiye döndürür, DLX'i tetiklemez.
+🤖 `mandatory` üretici tarafında bir bayraktır; yönlendirilemeyen mesajı üreticiye döndürür, DLX'i tetiklemez.
 ## Doğru
 C
 ## Açıklama
-Bir mesaj **dead-letter** olur (yani kuyruğun `x-dead-letter-exchange`'ine yönlendirilir) üç durumda: (1) `basic.reject`/`basic.nack` ile **`requeue=false`** reddedilirse, (2) mesajın/kuyruğun **TTL**'i dolarsa, (3) kuyruk **uzunluk/bellek sınırını** (`x-max-length`) aşarsa. Başarılı ack (A) mesajı normal siler; `requeue=true` red (B) mesajı asıl kuyruğa geri koyar; ikisi de DLX tetiklemez. `mandatory` (D) tamamen farklı bir aşamadır (üretici → hiç kuyruğa giremeyen mesaj), DLX ile ilgisizdir. DLX + bir DLQ, hatalı mesajları izole edip incelemek için standart desendir.
+Bir mesaj üç durumda **dead-letter** olur (yani kuyruğun `x-dead-letter-exchange`'ine yönlendirilir): (1) `basic.reject`/`basic.nack` ile **`requeue=false`** reddedilirse, (2) mesajın/kuyruğun **TTL**'i dolarsa, (3) kuyruk **uzunluk/bellek sınırını** (`x-max-length`) aşarsa. Başarılı ack (A) mesajı normal siler; `requeue=true` red (B) mesajı asıl kuyruğa geri koyar; ikisi de DLX tetiklemez. `mandatory` (D) tamamen farklı bir aşamadır (üretici → hiç kuyruğa giremeyen mesaj), DLX ile ilgisizdir. DLX + bir DLQ, hatalı mesajları izole edip incelemek için standart desendir.
 
 # rconf-4 | İleri
 ## Soru
@@ -233,7 +233,7 @@ Mesajlar kaybolur; kalıcılık hem durable kuyruk hem persistent mesaj gerektir
 ## Doğru
 D
 ## Açıklama
-Kalıcılık **iki bağımsız koşulun birlikteliğidir**: kuyruk **durable** olmalı **ve** mesaj **persistent** (delivery mode = 2) yayımlanmalı. Kuyruğun durable olması yalnızca **kuyruk tanımının** restart'ta yeniden yaratılmasını garanti eder; içindeki persistent olmayan mesajlar diske hiç yazılmadığından broker yeniden başlayınca **kaybolur** (D). Durable kuyruk tek başına mesajı kalıcı yapmaz (A); publisher confirms (B) mesajın broker'a ulaştığını doğrular ama persistent olmayan mesaj için "diske yazıldı" güvencesi vermez; broker kaybolanı yeniden üretemez (C). Sık yapılan hata tam da bu ikisinden birini atlamaktır. (Not: quorum kuyruklar zaten daima kalıcıdır; bu ayrım özellikle klasik kuyruklarda kritiktir.)
+Kalıcılık **iki bağımsız koşulun birlikteliğidir**: kuyruk **durable** olmalı **ve** mesaj **persistent** (delivery mode = 2) yayımlanmalı. Kuyruğun durable olması yalnızca **kuyruk tanımının** restart'ta yeniden yaratılmasını garanti eder; içindeki persistent olmayan mesajlar diske hiç yazılmadığından broker yeniden başlayınca **kaybolur** (D). Durable kuyruk tek başına mesajı kalıcı yapmaz (A); publisher confirms (B) mesajın broker'a ulaştığını doğrular ama persistent olmayan mesaj için "diske yazıldı" güvencesi vermez; broker kaybolanı yeniden üretemez (C). Sık yapılan hata tam da bu ikisinden birini atlamaktır. (Not: quorum kuyruklar zaten daima kalıcıdır; bu ayrım özellikle klasik kuyruklarda önemlidir.)
 
 # rconf-6 | İleri
 ## Soru

@@ -18,7 +18,7 @@ Bu yüzden asıl edinilecek şey hazır çözüm ezberi değil, her problemde te
 
 - **Gereksinim (requirement):** sistemden beklenen, doğrulanabilir talep.
 - **Fonksiyonel gereksinim:** sistemin *ne yaptığı*: "kısa URL üret ve yönlendir", "gönderi paylaş, beğen".
-- **Non-fonksiyonel gereksinim (mimari nitelik):** sistemin *nasıl olması gerektiği*: p99 **gecikmesi (latency)** 200 ms altında, %99.9 erişilebilirlik, ölçek, tutarlılık, maliyet. Mimariyi asıl belirleyen bunlardır. (p99: isteklerin %99'unun altında kaldığı süre.)
+- **Non-fonksiyonel gereksinim (mimari nitelik):** sistemin *nasıl olması gerektiği*: p99 **gecikmesi (latency)** 200 ms altında, %99.9 kullanılabilirlik, ölçek, tutarlılık, maliyet. Mimariyi asıl belirleyen bunlardır. (p99: isteklerin %99'unun altında kaldığı süre.)
 - **API (uygulama programlama arayüzü):** sistemin dışarıya sunduğu işlemlerin sözleşmesi; kimin ne göndereceğini ve ne alacağını sabitler (`POST /links {uzunUrl} → {kisaKod}`).
 - **Veri modeli:** hangi varlığın hangi alanlarla, nasıl saklanacağı ve hangi erişim desenine göre indeksleneceği.
 - **Derinleşme (deep dive):** seçilmiş tek bir bileşenin iç tasarımına inmek.
@@ -72,17 +72,17 @@ Bu yüzden asıl edinilecek şey hazır çözüm ezberi değil, her problemde te
   <rect x="350" y="46" width="250" height="134" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="475" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Non-fonksiyonel: nasıl</text>
   <text x="475" y="96" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">p99 &lt; 200 ms gecikme</text>
-  <text x="475" y="116" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">%99.9 erişilebilirlik, ölçek</text>
+  <text x="475" y="116" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">%99.9 kullanılabilirlik, ölçek</text>
   <text x="475" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">mimariyi asıl bunlar belirler</text>
-  <text x="475" y="166" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">nitelikler / -ility</text>
+  <text x="475" y="166" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">mimari nitelikler</text>
 </svg>
 ```
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Tasarım tartışmalarındaki hatalar birkaç kalıpta toplanır. En pahalı hata **çözüme atlamaktır**: daha ne istendiği belli değilken şema çizmek, bulut sağlayıcı seçmek veya kod yazmak. Sık görülen diğer hatalar şunlardır. Ezberlenmiş bir referans mimariyi soruyu dinlemeden anlatmak. Gerekçe vermeden teknoloji adı saymak. Tek bir bileşende boğulup genel resmi hiç çizmemek.
+Tasarım tartışmalarındaki hatalar birkaç kalıpta toplanır. En pahalı hata **çözüme atlamaktır**: daha ne istendiği belli değilken şema çizmek, bulut sağlayıcı seçmek veya kod yazmak. Sık görülen diğer hatalar şunlardır: ezberlenmiş bir referans mimariyi soruyu dinlemeden anlatmak, gerekçe vermeden teknoloji adı saymak, tek bir bileşende boğulup genel resmi hiç çizmemek.
 
-İyi bir tasarım kararını zayıf olandan ayıran nokta ise kararı **iki yönüyle** sunmaktır. Örnek bir cümle şöyle kurulur: "Yüksek yazma hacmi ve esnek şema için NoSQL seçiyorum. **Karşılığında** güçlü tutarlılıktan ve çok tablolu join kolaylığından ödün veriyorum. Bu sistemde okuma erişilebilirliği tutarlılıktan öncelikli olduğu için bu ödünü kabul edilebilir buluyorum." Bir tasarım incelemesinde (design review) ekip çoğu zaman kararın kendisini değil, **arkasındaki muhakemeyi** sorgular. Bu yüzden "popüler olduğu için" ya da "her zaman daha iyi" gibi mutlak ifadeler zayıf sayılır. Gereksinime bağlanmış ve bedeli açıkça söylenmiş kararlar ise güçlü sayılır.
+İyi bir tasarım kararını zayıf olandan ayıran nokta ise kararı **iki yönüyle** sunmaktır. Örnek bir cümle şöyle kurulur: "Yüksek yazma hacmi ve esnek şema için NoSQL seçiyorum. **Karşılığında** güçlü tutarlılıktan ve çok tablolu join kolaylığından ödün veriyorum. Bu sistemde okuma kullanılabilirliği tutarlılıktan öncelikli olduğu için bu ödünü kabul edilebilir buluyorum." Bir tasarım incelemesinde (design review) ekip çoğu zaman kararın kendisini değil, **arkasındaki muhakemeyi** sorgular. Bu yüzden "popüler olduğu için" ya da "her zaman daha iyi" gibi mutlak ifadeler zayıf sayılır. Gereksinime bağlanmış ve bedeli açıkça söylenmiş kararlar ise güçlü sayılır.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trade-off: bir kararın her iki yönünü sun">
@@ -115,7 +115,7 @@ Sistem tasarımında belirleyici olan ezberlenmiş bir çözüm değil, izlediğ
 Bir tasarım toplantısında sana açık uçlu bir sistem tasarımı problemi verildi. En sağlam genel yaklaşım hangisidir?
 ## A
 Belirsiz problemi tutarlı bir iskelete oturtup adım adım ve dengeli biçimde ilerlemek
-🤖 Doğru: değerlendirilen şey yapılandırılmış düşünme ve gerekçeli ödünleşimlerdir.
+🤖 Doğru: belirleyici olan yapılandırılmış düşünme ve gerekçeli ödünleşimlerdir.
 ## B
 Ezberlediğin bir referans mimariyi, soruyu hiç dinlemeden baştan sona anlatmak
 🤖 Ezber çözüm probleme uymayabilir; önemli olan süreç ve uyarlamadır, ezber değil.
@@ -160,15 +160,15 @@ Kullanıcı gönderi paylaşabilmeli ve paylaştığı gönderiyi silebilmeli
 Kullanıcı takip ettiği kişilerin gönderilerini akışında görebilmeli
 🤖 Bu da bir davranış/özellik; fonksiyonel gereksinimdir.
 ## C
-Feed p99 gecikmesi 200 ms altında ve sistem %99.9 erişilebilir olmalı
-🤖 Doğru: gecikme ve erişilebilirlik "nasıl" nitelikleridir, non-fonksiyoneldir.
+Feed p99 gecikmesi 200 ms altında ve sistem %99.9 kullanılabilir olmalı
+🤖 Doğru: gecikme ve kullanılabilirlik "nasıl" nitelikleridir, non-fonksiyoneldir.
 ## D
 Kullanıcı bir gönderiyi beğenebilmeli ve beğenisini geri alabilmeli
 🤖 Bir özellik/davranış; fonksiyonel gereksinimdir.
 ## Doğru
 C
 ## Açıklama
-**Fonksiyonel gereksinim** sistemin *ne yaptığını*, yani davranışları ve özellikleri tanımlar: gönderi paylaşma (A), takip edilenleri görme (B), beğenme (D). **Non-fonksiyonel gereksinim** ise sistemin *nasıl* olması gerektiğini tanımlar; bunlar mimari niteliklerdir: **gecikme** (p99 < 200 ms), **erişilebilirlik** (%99.9), ölçeklenebilirlik, tutarlılık, dayanıklılık (C). Bu ayrım kritiktir, çünkü **mimariyi asıl belirleyen non-fonksiyonellerdir**: aynı fonksiyonel gereksinim ("feed göster") 1.000 kullanıcı için tek sunucuyla, 1 milyar kullanıcı ve 200 ms hedefiyle ise önbellek, fan-out, sharding ve CDN içeren bambaşka bir mimariyle karşılanır. İkisini erken ayırmak tasarımı doğru ölçeğe oturtur.
+**Fonksiyonel gereksinim** sistemin *ne yaptığını*, yani davranışları ve özellikleri tanımlar: gönderi paylaşma (A), takip edilenleri görme (B), beğenme (D). **Non-fonksiyonel gereksinim** ise sistemin *nasıl* olması gerektiğini tanımlar; bunlar mimari niteliklerdir: **gecikme** (p99 < 200 ms), **kullanılabilirlik** (%99.9), ölçeklenebilirlik, tutarlılık, dayanıklılık (C). Bu ayrım kritiktir, çünkü **mimariyi asıl belirleyen non-fonksiyonellerdir**: aynı fonksiyonel gereksinim ("feed göster") 1.000 kullanıcı için tek sunucuyla, 1 milyar kullanıcı ve 200 ms hedefiyle ise önbellek, fan-out, sharding ve CDN içeren bambaşka bir mimariyle karşılanır. İkisini erken ayırmak tasarımı doğru ölçeğe oturtur.
 
 # sd-4 | İleri
 ## Soru
@@ -208,7 +208,7 @@ Kararı hiç gerekçelendirmeden bırakıp doğrudan bir sonraki bileşene geçm
 ## Doğru
 C
 ## Açıklama
-Bir teknoloji kararını sunmanın en güçlü yolu, onu **gereksinime bağlamak** ve **ödünleşimini her iki yönüyle** söylemektir: "Yüksek yazma hacmi, yatay ölçekleme ihtiyacı ve evrilen şema için NoSQL seçiyorum; **karşılığında** güçlü tutarlılıktan (çoğu NoSQL'de nihai tutarlılık), çok tablolu join ve ACID transaction kolaylığından **ödün veriyorum**. Bu sistemde okuma erişilebilirliği tutarlılıktan öncelikli olduğu için bu ödün kabul edilebilir." Bu, mühendislik olgunluğunun en açık göstergesidir, çünkü hiçbir seçimin bedelsiz olmadığını gösterir. "Popüler olduğu için" (A) veya "her zaman daha iyi" (B) gibi mutlak ifadeler ve sessiz geçiş (D) zayıf kalır; ekip kararın kendisinden çok **muhakemesini** sorgular.
+Bir teknoloji kararını sunmanın en güçlü yolu, onu **gereksinime bağlamak** ve **ödünleşimini her iki yönüyle** söylemektir: "Yüksek yazma hacmi, yatay ölçekleme ihtiyacı ve evrilen şema için NoSQL seçiyorum; **karşılığında** güçlü tutarlılıktan (çoğu NoSQL'de nihai tutarlılık), çok tablolu join ve ACID transaction kolaylığından **ödün veriyorum**. Bu sistemde okuma kullanılabilirliği tutarlılıktan öncelikli olduğu için bu ödün kabul edilebilir." Bu, mühendislik olgunluğunun en açık göstergesidir, çünkü hiçbir seçimin bedelsiz olmadığını gösterir. "Popüler olduğu için" (A) veya "her zaman daha iyi" (B) gibi mutlak ifadeler ve sessiz geçiş (D) zayıf kalır; ekip kararın kendisinden çok **muhakemesini** sorgular.
 
 # sd-6 | İleri
 ## Soru
@@ -228,4 +228,4 @@ Kapanış aşaması; tasarımı kısaca özetleyip konuyu burada sonlandırmalı
 ## Doğru
 B
 ## Açıklama
-Belirli bir bileşene ("benzersiz kısa anahtar üretimi") odaklanan bu soru **deep dive** aşamasıdır: ekip genel resmi gördükten sonra bir bileşeni veya darboğazı **derinlemesine** görmek ister. Doğru ele alış tek bir cevap vermek değil, **alternatifleri karşılaştırıp ödünleşimlerini sunmaktır**: hash + çakışma kontrolü (basit ama çakışma yönetimi ister), önceden üretilmiş anahtar havuzu (KGS: koordinasyon ve depolama gerektirir), base62 kodlanmış artan id (basit ama tahmin edilebilir), Snowflake benzeri dağıtık id (koordinasyonsuz ama daha karmaşık). Her birinin çarpışma olasılığı, tahmin edilebilirlik, koordinasyon maliyeti ve ölçek etkisi tartışılır. Bunu gereksinim (A), kapasite (C) veya kapanış (D) aşamasıyla karıştırmak, sorunun istediği teknik derinliği kaçırmaktır.
+Belirli bir bileşene ("benzersiz kısa anahtar üretimi") odaklanan bu soru **deep dive** aşamasıdır: ekip genel resmi gördükten sonra bir bileşeni veya darboğazı **derinlemesine** görmek ister. Doğru ele alış tek bir cevap vermek değil, **alternatifleri karşılaştırıp ödünleşimlerini sunmaktır**: hash + çakışma kontrolü (basit ama çakışma yönetimi ister), önceden üretilmiş anahtar havuzu (anahtar üretim servisi, KGS: koordinasyon ve depolama gerektirir), base62 kodlanmış artan id (basit ama tahmin edilebilir), Snowflake benzeri dağıtık id (koordinasyonsuz ama daha karmaşık). Her birinin çarpışma olasılığı, tahmin edilebilirlik, koordinasyon maliyeti ve ölçek etkisi tartışılır. Bunu gereksinim (A), kapasite (C) veya kapanış (D) aşamasıyla karıştırmak, sorunun istediği teknik derinliği kaçırmaktır.

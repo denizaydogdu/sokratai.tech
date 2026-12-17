@@ -52,16 +52,16 @@ if (s != null && s.length() > 0) {
 // çıktı: boş
 ```
 
-Satır satır: `s != null` **false** döner; `&&` sonucun artık kesin `false` olduğunu bildiği için sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz, NPE oluşmaz ve `else` dalı çalışır. "Önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın idiom budur; `||` tarafındaki karşılığı `x == null || x.bos()`'tur.
+Satır satır: `s != null` **false** döner; `&&` sonucun artık kesin `false` olduğunu bildiği için sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz, NPE oluşmaz ve `else` dalı çalışır. "Önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın kalıp budur; `||` tarafındaki karşılığı `x == null || x.bos()`'tur.
 
-Aynı satırı `&` ile yazsaydık sağ taraf zorla değerlendirilir ve NPE fırlardı. Fark her zaman **sonuçta** görünmez, nihai `boolean` aynı çıkabilir; asıl fark sağdaki metodun **yan etkisinin** gerçekleşip gerçekleşmemesidir:
+Aynı satırı `&` ile yazsaydın sağ taraf zorla değerlendirilir ve NPE fırlardı. Fark her zaman **sonuçta** görünmez, nihai `boolean` aynı çıkabilir; asıl fark sağdaki metodun **yan etkisinin** gerçekleşip gerçekleşmemesidir:
 
 ```java
 boolean r1 = kontrol() && digerKontrol();  // kontrol() false ise digerKontrol() HİÇ çağrılmaz
 boolean r2 = kontrol() &  digerKontrol();  // digerKontrol() HER ZAMAN çağrılır
 ```
 
-Bu yüzden null koruması ya da "pahalı/yan-etkili ikinci kontrol" durumlarında daima `&&`/`||` kullanılır.
+Bu yüzden null koruması ya da "pahalı/yan etkili ikinci kontrol" durumlarında daima `&&`/`||` kullanılır.
 
 **2) Bit düzeyinde `&`, `|`, `^`.** Tam sayı işlenenlerle kullanıldığında sayıların **ikili gösterimindeki** her bit konumuna sırasıyla VE / VEYA / ÖZEL-VEYA uygulanır. Kural basit: `&` için ikisi de 1 ise 1, `|` için en az biri 1 ise 1.
 
@@ -142,9 +142,9 @@ dis: for (int i = 0; i < n; i++) {
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Kısa devre = NPE koruması.** `s != null && s.length() > 0` kalıbı güvenlidir, çünkü sağ taraf ancak `s` null değilse değerlendirilir.
-- **`&&` ile `&` farkı yan etkilerdedir**, sonuçta değil. "İkisi tamamen aynıdır" ya da "`&` boolean'da kullanılamaz, derleme hatası verir" cevapları yanlıştır. Kısa devre yapan `&&`'dir, `&` değil. `&` boolean bağlamda "mantıksal ama kısa-devresiz"dir ve genelde bit işlemleri için ayrılır.
+- **`&&` ile `&` farkı yan etkilerdedir**, sonuçta değil. "İkisi tamamen aynıdır" ya da "`&` boolean'da kullanılamaz, derleme hatası verir" cevapları yanlıştır. Kısa devre yapan `&&`'dir, `&` değil. `&` boolean bağlamda "mantıksal ama kısa devresiz"dir ve genelde bit işlemleri için ayrılır.
 - **`5 & 3 = 1`, `5 | 3 = 7`.** Bit hesabını elle yapabilmelisin (`101 & 011 = 001`, `101 | 011 = 111`).
-- **`CDE` örneği.** `break` unutmanın tehlikesini gösteren kanonik örnek; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
+- **`CDE` örneği.** `break` unutmanın tehlikesini gösteren bilinen en tipik örnek; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
 - **Ok biçimi hakkında yanlış iddialar:** "daha yavaştır" (hayır), "yalnız `String` etiketi destekler" (hayır), "`default` desteklemez" (hayır, `default ->` vardır).
 - **Dıştaki döngüyü kırmanın en temiz yolu.** `return` tüm metottan çıkar (döngü sonrası kodu da atlar), `System.exit(0)` programı tümden sonlandırır. İkisi de "yalnız dış döngüyü kır" niyetini aşan yıkıcı yan etkilerdir. Doğru araç **etiketli `break`**tir.
 
@@ -172,14 +172,14 @@ Derleme hatası verir
 🤖 Kod geçerlidir; kısa devre tam da bu kalıbı güvenli kılmak içindir.
 ## C
 `dolu` yazar
-🤖 `s` null; ilk koşul false olduğundan then dalına girilmez.
+🤖 `s` null; ilk koşul false olduğundan `if` gövdesine girilmez.
 ## D
 `boş` yazar
 🤖 Doğru: `s != null` false, kısa devre sağı atlar, else dalı çalışır.
 ## Doğru
 D
 ## Açıklama
-`&&` operatörü **kısa devre** yapar: sol işlenen `s != null` **false** olduğu an, sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz ve NPE oluşmaz (A yanlış). Koşulun tamamı false olur, `else` dalı çalışır ve **"boş"** yazılır. Bu, "önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın idiomdur. Eğer `&` (bitwise) kullansaydık sağ taraf da zorla değerlendirilir ve NPE fırlardı. İşte bu yüzden mantıksal koşullarda `&&`/`||` tercih edilir.
+`&&` operatörü **kısa devre** yapar: sol işlenen `s != null` **false** olduğu an, sağdaki `s.length() > 0` **hiç değerlendirilmez**. Bu yüzden `null` üzerinde `.length()` çağrılmaz ve NPE oluşmaz (A yanlış). Koşulun tamamı false olur, `else` dalı çalışır ve **"boş"** yazılır. Bu, "önce null kontrol et, sonra kullan" desenini tek satıra sığdıran en yaygın kalıptır. Eğer `&` (kısa devresiz VE) kullansaydın sağ taraf da zorla değerlendirilir ve NPE fırlardı. İşte bu yüzden mantıksal koşullarda `&&`/`||` tercih edilir.
 
 # op-2 | Temel
 ## Soru
@@ -256,7 +256,7 @@ switch (gun) {
 ## Doğru
 B
 ## Açıklama
-`gun = 3` olduğu için giriş noktası `case 3`'tür. Hiçbir `case`'de **`break` olmadığından** klasik switch **düşme** (fall-through) yapar: `case 3` (`C`) → `case 4` (`D`) → `default` (`E`) sırayla çalışır ve switch sonuna gelince durur. Sonuç **`CDE`**. Sadece `C` yazılması (A) için `case 3`'ten sonra `break` gerekirdi. `ABCDE` (C) yanlış çünkü giriş `case 3`'tür, öncesindeki 1 ve 2 atlanır. switch döngüsel değildir, başa sarmaz (D). Bu, `break` unutmanın neden tehlikeli olduğunu gösteren kanonik örnektir; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
+`gun = 3` olduğu için giriş noktası `case 3`'tür. Hiçbir `case`'de **`break` olmadığından** klasik switch **düşme** (fall-through) yapar: `case 3` (`C`) → `case 4` (`D`) → `default` (`E`) sırayla çalışır ve switch sonuna gelince durur. Sonuç **`CDE`**. Sadece `C` yazılması (A) için `case 3`'ten sonra `break` gerekirdi. `ABCDE` (C) yanlış çünkü giriş `case 3`'tür, öncesindeki 1 ve 2 atlanır. switch döngüsel değildir, başa sarmaz (D). Bu, `break` unutmanın neden tehlikeli olduğunu gösteren bilinen en tipik örnektir; ok biçimli switch bu tuzağı tamamen ortadan kaldırır.
 
 # op-5 | Orta
 ## Soru
@@ -269,7 +269,7 @@ B
 🤖 Program tümden sonlanır; döngü kırmak için aşırı ve yıkıcı bir yol.
 ## C
 `return` kullanmak
-🤖 `return` tüm metottan çıkar; sadece dış döngüyü kırmak isteyeni aşar, yan etki fazla.
+🤖 `return` tüm metottan çıkar; yalnız dış döngüyü kırma niyetini aşar, yan etkisi fazladır.
 ## D
 Dıştaki döngüye bir etiket (label) koyup içeriden `break etiket;` demek
 🤖 Doğru: etiketli break dıştaki döngüyü hedefleyip tek adımda kırar.
@@ -291,7 +291,7 @@ boolean r2 = kontrol() &  digerKontrol();
 🤖 Sonuç aynı olsa da yan etki farkı var; `&` sağı hep çalıştırır, `&&` koşullu.
 ## B
 `&` boolean işlenenlerle kullanılamaz; bu yüzden ikinci satır derleme hatası verir
-🤖 `&` boolean'larda geçerli (mantıksal-ama-kısa-devresiz); hata değildir.
+🤖 `&` boolean'larda geçerli (mantıksal ama kısa devresiz); hata değildir.
 ## C
 `&&` kısa devredir (sol `false` ise `digerKontrol()` çağrılmaz); `&` her iki metodu da her zaman çağırır
 🤖 Doğru: fark yan etkilerde; `&` sağ metodu koşulsuz çalıştırır, `&&` gerekmezse atlar.
@@ -301,14 +301,14 @@ boolean r2 = kontrol() &  digerKontrol();
 ## Doğru
 C
 ## Açıklama
-`&&` **kısa devre** (short-circuit) yapar: `kontrol()` `false` dönerse `digerKontrol()` **hiç çağrılmaz**. `&` (boolean bağlamında geçerli bir operatördür, B yanlış) ise **kısa devre yapmaz**: sonuç ne olursa olsun **her iki metodu da** her zaman çağırır. Nihai boolean sonuç aynı çıkabilir, ama metotların **yan etkileri** (side effects: log yazma, sayaç artırma, veritabanı okuma) farklıdır: `&` ile `digerKontrol()`'ün yan etkisi hep gerçekleşir, `&&` ile gerçekleşmeyebilir. Bu yüzden null koruması veya "pahalı/yan-etkili ikinci kontrol" durumlarında daima `&&`/`||` kullanılır. `&` genelde bit işlemleri için ayrılır; boolean'da bilerek "her iki tarafı da değerlendir" istendiğinde nadiren kullanılır.
+`&&` **kısa devre** (short-circuit) yapar: `kontrol()` `false` dönerse `digerKontrol()` **hiç çağrılmaz**. `&` (boolean bağlamında geçerli bir operatördür, B yanlış) ise **kısa devre yapmaz**: sonuç ne olursa olsun **her iki metodu da** her zaman çağırır. Nihai boolean sonuç aynı çıkabilir, ama metotların **yan etkileri** (side effects: log yazma, sayaç artırma, veritabanı okuma) farklıdır: `&` ile `digerKontrol()`'ün yan etkisi hep gerçekleşir, `&&` ile gerçekleşmeyebilir. Bu yüzden null koruması veya "pahalı/yan etkili ikinci kontrol" durumlarında daima `&&`/`||` kullanılır. `&` genelde bit işlemleri için ayrılır; boolean'da bilerek "her iki tarafı da değerlendir" istendiğinde nadiren kullanılır.
 
 # op-7 | İleri
 ## Soru
 `5 & 3` ve `5 | 3` bitwise işlemlerinin sonuçları nedir?
 ## A
 `5 & 3 = 8`, `5 | 3 = 0`
-🤖 Değerler ters/yanlış; & bit-VE küçültür (1), | bit-VEYA (7) verir.
+🤖 Değerler yanlış; bit-VE (&) 1, bit-VEYA (|) 7 verir.
 ## B
 `5 & 3 = 1`, `5 | 3 = 7`
 🤖 Doğru: 101 & 011 = 001 (1); 101 | 011 = 111 (7).

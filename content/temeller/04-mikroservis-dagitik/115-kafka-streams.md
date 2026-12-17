@@ -26,9 +26,9 @@ Kafka'dan mesaj okumak kolaydır. Zor olan, okurken **hatırlamaktır**. Şu ü�
 
 ### Nasıl çalışır?
 
-**Model seçimi** verinin şekline değil, anlamına bakar. Kayıtlar birbirini ezmeyen olaylarsa **KStream** seçilir. Anahtar başına güncel durum tutuluyorsa **KTable** seçilir. İkisi aynı topic'ten okusa bile davranışları özdeş değildir: KStream ekler, KTable üzerine yazar. Anahtarın tekrar etmesi tek başına KTable'ı gerektirmez. Toplam almak istiyorsan KStream'i `groupByKey().reduce(...)` ile birleştirir ve sonucu KTable olarak alırsın.
+**Model seçiminde** verinin şekline değil, anlamına bakılır. Kayıtlar birbirini ezmeyen olaylarsa **KStream** seçilir. Anahtar başına güncel durum tutuluyorsa **KTable** seçilir. İkisi aynı topic'ten okusa bile davranışları özdeş değildir: KStream ekler, KTable üzerine yazar. Anahtarın tekrar etmesi tek başına KTable'ı gerektirmez. Toplam almak istiyorsan KStream'i `groupByKey().reduce(...)` ile birleştirir ve sonucu KTable olarak alırsın.
 
-**Durum ve dayanıklılık.** Toplama (aggregate), pencereleme ve birleştirme (join) gibi durum tutan işlemler verilerini yerel durum deposunda saklar. Ama yerel disk kalıcı değildir: makine çöker ya da iş yükü bomboş bir makineye taşınır. Bu yüzden her depo otomatik olarak bir **changelog topic**'e yedeklenir.
+**Durum ve dayanıklılık.** Toplama (aggregate), pencereleme ve birleştirme (join) gibi durum tutan işlemler verilerini yerel durum deposunda saklar. Ama yerel disk kalıcı değildir: makine çökebilir ya da iş yükü bomboş bir makineye taşınabilir. Bu yüzden her depo otomatik olarak bir **changelog topic**'e yedeklenir.
 
 Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (replay)** deposunu kurar. Kaynak topic'i baştan alıp tüm iş mantığını tekrar çalıştırmaz; çünkü changelog zaten hesaplanmış son durumu taşır. Durum, ZooKeeper veya KRaft üst veri katmanında saklanmaz. `num.standby.replicas` ayarıyla sıcak yedek örnekler tutarak bu geri yükleme süresini kısaltabilirsin.
 
@@ -57,13 +57,13 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
 
   <rect x="404" y="196" width="204" height="72" rx="10" fill="#186399" stroke="#1C3247" stroke-width="1.5"/>
   <text x="506" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff" font-family="system-ui">changelog topic</text>
-  <text x="506" y="242" text-anchor="middle" font-size="10.5" fill="#EAF1F7" font-family="system-ui">compacted, fault-tolerant</text>
+  <text x="506" y="242" text-anchor="middle" font-size="10.5" fill="#EAF1F7" font-family="system-ui">sıkıştırılmış, hataya dayanıklı</text>
   <text x="506" y="258" text-anchor="middle" font-size="10.5" fill="#EAF1F7" font-family="system-ui">replay ile geri yükleme</text>
 
   <line x1="340" y1="232" x2="402" y2="232" stroke="#25804C" stroke-width="2" marker-end="url(#kstream-arrow)"/>
   <line x1="404" y1="250" x2="342" y2="250" stroke="#5D7789" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#kstream-arrow)"/>
   <text x="372" y="226" text-anchor="middle" font-size="9" fill="#25804C" font-family="system-ui">yaz</text>
-  <text x="372" y="266" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">restore</text>
+  <text x="372" y="266" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">geri yükle</text>
 
   <defs>
     <marker id="kstream-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -73,9 +73,9 @@ Yeni bir uygulama örneği ayağa kalkınca bu changelog'u **yeniden oynatarak (
 </svg>
 ```
 
-**Birleştirme (join) ve eş-bölümleme.** KStream ile KTable birleştirilebilir. Bu, akıştaki kaydı ek bilgiyle zenginleştirmenin (enrichment) tipik yoludur. Ancak **eş-bölümleme (co-partitioning)** şartı vardır. Şart şudur: iki taraf aynı sayıda **bölüme (partition)** sahip olmalı ve aynı anahtara göre bölümlenmiş olmalıdır.
+**Birleştirme (join) ve eş-bölümleme.** KStream ile KTable birleştirilebilir. Bu, akıştaki kaydı ek bilgiyle zenginleştirmenin (enrichment) tipik yoludur. Ancak bunun bir şartı vardır: **eş-bölümleme (co-partitioning)**. İki taraf aynı sayıda **bölüme (partition)** sahip olmalı ve aynı anahtara göre bölümlenmiş olmalıdır.
 
-Şart tutmazsa eşleşmesi gereken anahtarlar farklı bölümlere düşer. Aynı görev onları hiçbir zaman bir araya getiremez ve sonuç `null` gelir. Çözüm, `selectKey` veya `repartition` ile iki tarafı hizalamaktır. **GlobalKTable** ise tablonun tam kopyasını tuttuğu için eş-bölümleme **istemez**; birleştirme anahtarı akışın anahtarından farklı da olabilir. Küçük ve sık okunan referans tabloları için idealdir. Bedeli, tüm veriyi her uygulama örneğinde taşımaktır.
+Şart tutmazsa eşleşmesi gereken anahtarlar farklı bölümlere düşer. Aynı görev (task) onları hiçbir zaman bir araya getiremez ve sonuç `null` gelir. Çözüm, `selectKey` veya `repartition` ile iki tarafı hizalamaktır. **GlobalKTable** ise tablonun tam kopyasını tuttuğu için eş-bölümleme **istemez**; birleştirme anahtarı akışın anahtarından farklı da olabilir. Küçük ve sık okunan referans tabloları için idealdir. Bedeli, tüm veriyi her uygulama örneğinde taşımaktır.
 
 **Pencereler.** *Tumbling* pencereler sabit boyutludur, çakışmaz ve birbirine bitişiktir; adım aralığı pencere boyutuna eşittir. "Her 5 dakikalık dilim" tam olarak budur. *Hopping* pencerelerde adım aralığı boyuttan küçük olabilir. Bu yüzden pencereler **çakışır** ve tek bir olay birden çok pencereye girebilir. *Session* penceresinin sabit bir boyutu yoktur; belirlenen **hareketsizlik boşluğu (inactivity gap)** aşılana dek büyümeye devam eder. *Sliding* pencere ise olaylar arasındaki zaman farkına göre tanımlanır.
 
@@ -169,7 +169,7 @@ Fark yoktur; KStream ve KTable aynı topic'ten okunduğunda tümüyle özdeş da
 🤖 Özdeş değil: KStream append, KTable upsert semantiği uygular; aynı topic'ten farklı sonuç üretirler.
 ## D
 GlobalKTable; tüm ödeme olaylarının her uygulama örneğinde tam kopyası bulunmalı
-🤖 GlobalKTable lookup/enrichment içindir; olay akışını modellemek için değil ve her örnekte tam kopya gereksiz maliyettir.
+🤖 GlobalKTable lookup/enrichment içindir; olay akışını modellemek için değildir; her örnekte tam kopya tutmak da gereksiz maliyettir.
 ## Doğru
 A
 ## Açıklama
@@ -193,7 +193,7 @@ Durum, ZooKeeper/KRaft meta veri katmanında saklandığından yeni örnek onu a
 ## Doğru
 C
 ## Açıklama
-Her **state store**, Kafka Streams tarafından otomatik olarak bir **changelog topic**'e (log-compacted, hatasız/fault-tolerant) yedeklenir. Yerel RocksDB deposu diskte kalıcı olmadığından (yeni makine, boş disk), yeni örnek atanan bölümlerin (partition) changelog'unu **replay** ederek deposunu yeniden inşa eder. Bu, kaynak topic'in tüm iş mantığını baştan çalıştırmaktan (B) çok daha hızlı ve doğrudur; çünkü changelog zaten hesaplanmış son durumu taşır. `num.standby.replicas` ile sıcak yedek (standby) örnekler tutarak bu geri yükleme süresini (ve failover kesintisini) daha da kısaltabilirsin.
+Her **state store**, Kafka Streams tarafından otomatik olarak bir **changelog topic**'e (log-compacted, hataya dayanıklı/fault-tolerant) yedeklenir. Yerel RocksDB deposu diskte kalıcı olmadığından (yeni makine, boş disk), yeni örnek atanan bölümlerin (partition) changelog'unu **replay** ederek deposunu yeniden inşa eder. Bu, kaynak topic'in tüm iş mantığını baştan çalıştırmaktan (B) çok daha hızlı ve doğrudur; çünkü changelog zaten hesaplanmış son durumu taşır. `num.standby.replicas` ile sıcak yedek (standby) örnekler tutarak bu geri yükleme süresini (ve yedeğe geçiş (failover) kesintisini) daha da kısaltabilirsin.
 
 # kstream-3 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Yuvarlanan pencere (tumbling window)
 🤖 Doğru: tumbling, sabit boyutlu, çakışmayan ve bitişik pencerelerdir; "her 5 dakikalık blok" tam karşılığıdır.
 ## C
 Zıplayan pencere (hopping window)
-🤖 Hopping pencereler çakışabilir (hop < size); bitişik-çakışmayan blok istendiğinde uygun değildir.
+🤖 Hopping pencereler çakışabilir (hop < size); bitişik ve çakışmayan bloklar istendiğinde uygun değildir.
 ## D
 Oturum penceresi (session window)
 🤖 Session window etkinlik boşluğuna (inactivity gap) göre dinamik uzar; sabit 5 dakikalık aralık vermez.
@@ -223,7 +223,7 @@ KStream–KTable join Kafka Streams'te hiçbir zaman desteklenmez; yalnızca KSt
 🤖 KStream–KTable join tam da bu zenginleştirme senaryosu için vardır; desteklenmiyor demek yanlış.
 ## B
 Sorun anahtarların büyük/küçük harf duyarlılığıdır; eş-bölümleme join doğruluğunu hiç etkilemez
-🤖 Asıl mekanik neden co-partitioning eksikliğidir; bölüm hizası bozuksa doğru anahtar bile farklı bölümde kalır.
+🤖 Asıl neden co-partitioning eksikliğidir; bölüm hizası bozuksa doğru anahtar bile farklı bölümde kalır.
 ## C
 GlobalKTable da KTable ile aynı co-partitioning şartını dayatır; ikisi arasında join açısından fark yoktur
 🤖 GlobalKTable co-partitioning gerektirmez; fark tam da budur, bu yüzden lookup join için tercih edilir.
@@ -253,11 +253,11 @@ Zaman anlayışının hiçbir önemi yoktur; Kafka Streams tüm pencereleri sist
 ## Doğru
 C
 ## Açıklama
-Pencerelemenin doğru olması için **olay zamanı** (event time) gerekir: olayın **gerçekleştiği** an (12:00:00), işlendiği an değil. Kafka Streams varsayılan olarak kaydın zaman damgasını bir **`TimestampExtractor`** ile okur; damga payload'a gömülüyse özel bir extractor ile onu çıkarırsın. Böylece olay, işleme 10 saniye gecikse bile **12:00:00** penceresine düşer. **Processing time** (A) olayı yanlış/sonraki pencereye koyar, **ingestion time** (B) broker yazım anını yansıtır; ikisi de gerçek olay anını kaçırır. Geç gelen olayların kapanmış pencerelere dahil edilebilmesi için ayrıca bir **grace period** (erteleme payı) tanımlanır; bu süre dolduktan sonra gelenler düşürülür.
+Pencerelemenin doğru olması için **olay zamanı** (event time) gerekir: olayın **gerçekleştiği** an (12:00:00), işlendiği an değil. Kafka Streams varsayılan olarak kaydın zaman damgasını bir **`TimestampExtractor`** ile okur; damga mesaj gövdesine (payload) gömülüyse özel bir extractor ile onu çıkarırsın. Böylece olay, işleme 10 saniye gecikse bile **12:00:00** penceresine düşer. **Processing time** (A) olayı yanlış/sonraki pencereye koyar, **ingestion time** (B) broker yazım anını yansıtır; ikisi de gerçek olay anını kaçırır. Geç gelen olayların kapanmış pencerelere dahil edilebilmesi için ayrıca bir **grace period** (erteleme payı) tanımlanır; bu süre dolduktan sonra gelenler düşürülür.
 
 # kstream-6 | Orta
 ## Soru
-Bir ekip, birden fazla topic'ten okuyup pencereli toplama ve join yaparak durum tutan, üstelik **tam-bir-kez** (exactly-once) garanti isteyen bir işlem hattı kuracak. Düz consumer/producer API'si yerine **Kafka Streams** kullanmanın temel gerekçesi nedir; ve **ksqlDB** ne zaman devreye girer?
+Bir ekip, birden fazla topic'ten okuyup pencereli toplama ve join yaparak durum tutan, üstelik **tam-bir-kez** (exactly-once) garanti isteyen bir işlem hattı kuracak. Düz consumer/producer API'si yerine **Kafka Streams** kullanmanın temel gerekçesi nedir, **ksqlDB** ne zaman devreye girer?
 ## A
 Kafka Streams durum yönetimini, pencereleme/join DSL'ini ve EOS v2 semantiğini hazır sunar; ksqlDB aynı işleri SQL ile ifade eder
 🤖 Doğru: Streams durum + DSL + EOS'u hazır verir; ksqlDB bunları SQL ile ifade eden üst katmandır.
@@ -269,7 +269,7 @@ Düz consumer/producer da state store, changelog ve exactly-once'ı otomatik sa�
 🤖 Düz consumer bunları otomatik vermez; durumu, changelog'u ve EOS koordinasyonunu elle kurmak gerekir. Streams'in faydası tam buradadır.
 ## D
 ksqlDB, Kafka Streams'in yerini tümüyle alır ve karmaşık özel işlemler dahil her senaryoda onun yerine kullanılmalıdır
-🤖 ksqlDB Streams üzerine kuruludur ama karmaşık/özel mantıkta Streams (veya Processor API) hâlâ gerekir; tümüyle ikame etmez.
+🤖 ksqlDB Streams üzerine kuruludur ama karmaşık/özel mantıkta Streams (veya Processor API) hâlâ gerekir; onun yerini tümüyle tutmaz.
 ## Doğru
 A
 ## Açıklama

@@ -12,7 +12,7 @@ etiketler: 10
 
 Bir sınıfın not defterini düşün. Tek bir defter varsa iki sorun çıkar: bir öğretmen defteri kullanırken diğerleri bekler; defter kaybolursa notlar tümden yok olur. Kafka bu iki soruna iki ayrı çözüm getirir: defteri **ciltlere böler** (bölüm) ve her cildin **birebir kopyasını** başka dolaplarda tutar (kopya). Birincisi hızı, ikincisi güvenliği verir.
 
-Kopyalardan biri "asıl" defterdir: yazma ve okuma hep onun üzerinden gider, diğerleri onu takip edip aynı satırları kendilerine geçirir. Asıl defter kaybolursa, takip edenler arasından **yeterince güncel olan** biri asıl ilan edilir; iş durmaz, yazılmış satırlar kaybolmaz. Bu bölümde asıl konu şudur: bir satırın gerçekten "kayıtlı" sayılması için **kaç kopyada** bulunması gerekir?
+Kopyalardan biri "asıl" defterdir: yazma ve okuma hep onun üzerinden gider, diğerleri onu takip edip aynı satırları kendilerine geçirir. Asıl defter kaybolursa, takip edenler arasından **yeterince güncel olan** biri asıl ilan edilir; iş durmaz, yazılmış satırlar kaybolmaz. Bu konunun asıl sorusu şudur: bir satırın gerçekten "kayıtlı" sayılması için **kaç kopyada** bulunması gerekir?
 
 ### Temel kavramlar
 
@@ -86,7 +86,7 @@ Kopyaların yerleşimi ve lider seçimi şöyle görünür:
 
 Tehlikeli ayar `unclean.leader.election.enable=true`'dur. Bu açıkken ISR'da **olmayan**, geride kalmış bir kopya da lider olabilir. Senaryo şöyledir: lider ölmüştür ve elde yalnızca geride kalmış bir kopya vardır. Kafka bölümü bekletmek yerine o kopyayı lider yapar. Sonuç ağırdır: sadece ölü liderde bulunan ve üreticiye **onaylandı** denmiş mesajlar sessizce yok olur.
 
-Üretimde bu ayar `false` olmalıdır; kısa süreli erişilemezlik, sessiz veri kaybına yeğdir. RF=3 için pratik reçete şudur: `acks=all` + `min.insync.replicas=2` + `unclean.leader.election.enable=false`.
+Canlı ortamda bu ayar `false` olmalıdır; kısa süreli erişilemezlik, sessiz veri kaybına yeğdir. RF=3 için pratik reçete şudur: `acks=all` + `min.insync.replicas=2` + `unclean.leader.election.enable=false`.
 
 ```svg
 <svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Unclean leader election sessiz veri kaybi senaryosu">
@@ -97,11 +97,11 @@ Tehlikeli ayar `unclean.leader.election.enable=true`'dur. Bu açıkken ISR'da **
   <text x="159" y="99" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">Takipçi 60'ta kaldı → ISR'dan düştü</text>
   <rect x="346" y="44" width="270" height="70" rx="9" fill="#FBECEA" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="481" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">2) Lider çöker</text>
-  <text x="481" y="82" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Geriye yalnız 60'lık, ISR-dışı replika kaldı</text>
+  <text x="481" y="82" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Geriye yalnız 60'lık, ISR dışı replika kaldı</text>
   <text x="481" y="99" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">61–100 arası sadece ölü liderde vardı</text>
   <rect x="24" y="130" width="290" height="66" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="169" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">unclean=false (güvenli)</text>
-  <text x="169" y="168" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ISR-dışı replika lider OLAMAZ</text>
+  <text x="169" y="168" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ISR dışı replika lider OLAMAZ</text>
   <text x="169" y="185" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">partition bekler, veri korunur</text>
   <rect x="326" y="130" width="290" height="66" rx="9" fill="#FBECEA" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="471" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">unclean=true (riskli)</text>
@@ -114,10 +114,10 @@ Tehlikeli ayar `unclean.leader.election.enable=true`'dur. Bu açıkken ISR'da **
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Sıralama garantisi**: yalnız bölüm içinde geçerlidir. Sırası önemli olan mesajlar aynı **anahtarla (key)** aynı bölüme yönlendirilir.
-- **RF ile misr farkı** (en sık karıştırılan nokta): RF **kaç kopya saklanacağını**, misr **bir yazma için kaç kopyanın onaylaması gerektiğini** söyler. RF=3 + misr=1, RF'nin verdiği güveni yok eder: yazma fiilen `acks=1` gibi davranır.
+- **RF ile misr farkı** (en sık karıştırılan nokta): RF **kaç kopya saklanacağını**, misr **bir yazma için kaç kopyanın onaylaması gerektiğini** söyler. RF=3 + misr=1, ISR yalnız lidere daraldığında RF'nin verdiği güveni yok eder: yazma o anda fiilen `acks=1` gibi davranır.
 - **RF=3 için misr**: **2** olmalıdır. misr=3 tolerans bırakmaz; tek broker düşünce yazma tümden durur.
 - **HW ile LEO farkı**: HW commit sınırıdır (tüm ISR onayladı, tüketici görebilir), LEO log'un sonudur. **HW ≤ LEO**; HW tüketicinin commit ettiği offset değildir.
-- **Unclean leader election kapalı olmalıdır**: açıkken ISR-dışı kopya lider olabilir → commit'li veri **sessizce** kaybolur. Kapalıyken partition bir süre yazılamaz kalır; erişilebilirlik yerine tutarlılık seçilmiş olur.
+- **Unclean leader election kapalı olmalıdır**: açıkken ISR dışı kopya lider olabilir → commit'li veri **sessizce** kaybolur. Kapalıyken partition bir süre yazılamaz hâlde kalır; kullanılabilirlik yerine tutarlılık seçilmiş olur.
 - **Sık yanılgı**: "`acks=all` veri kaybını imkânsız kılar." Hayır; garantisi `min.insync.replicas`'a bağlıdır.
 
 ### Tek cümlede
@@ -129,7 +129,7 @@ Partition paralelliğin ve sıranın birimidir; dayanıklılık yalnız RF'den d
 Partition neden vardır ve sıralama garantisi hangi kapsamdadır?
 ## A
 Partition yalnızca depolamayı bölmek içindir; tüketici paralelliğine hiçbir katkısı yoktur
-🤖 partition tam da tüketici paralelliğinin birimidir; bir grupta bir partition'ı en çok bir tüketici okur.
+🤖 Partition tam da tüketici paralelliğinin birimidir; bir grupta bir partition'ı en çok bir tüketici okur.
 ## B
 Partition hem paralelliğin birimidir hem sıralamanın sınırıdır; sıra yalnız partition içinde garantilidir
 🤖 Doğru: paralellik partition sayısıyla ölçeklenir ve sıralama partition kapsamındadır.
@@ -138,7 +138,7 @@ Sıralama tüm topic genelinde garanti edilir; mesajın hangi partition'a düşt
 🤖 Kafka topic genelinde toplam sıralama vermez; garanti partition içidir.
 ## D
 Aynı tüketici grubunda bir partition'ı birden çok tüketici aynı anda paylaşarak okuyabilir
-🤖 bir grup içinde bir partition tek bir tüketiciye atanır; fazla tüketici boşta kalır.
+🤖 Bir grup içinde bir partition tek bir tüketiciye atanır; fazla tüketici boşta kalır.
 ## Doğru
 B
 ## Açıklama
@@ -152,13 +152,13 @@ RF=3 demek, aynı veriyi tutan üç ayrı topic oluşturup elle senkron tutmak d
 🤖 RF bir partition'ın kopya sayısıdır, ayrı topic'ler değil.
 ## B
 Takipçi (follower) replikalar da üreticiden gelen yazma isteğini doğrudan kabul edip kendi başına yazar
-🤖 yazma daima lidere gider; takipçiler lideri kopyalar, varsayılan okuma da liderdendir.
+🤖 Yazma daima lidere gider; takipçiler lideri kopyalar, varsayılan okuma da liderdendir.
 ## C
 Her partition'ın bir lideri ve (RF-1) takipçisi vardır; istemci liderle konuşur, takipçiler lideri kopyalar
 🤖 Doğru: lider tek yazma/okuma noktasıdır, takipçiler dayanıklılık için senkronize olur.
 ## D
 Lider erişilemezse herhangi bir takipçi kendiliğinden yazma kabul etmeye başlar; seçime gerek kalmaz
-🤖 yeni lider bir seçim (election) ile belirlenir; rastgele takipçi kendiliğinden yazma kabul etmez.
+🤖 Yeni lider bir seçim (election) ile belirlenir; rastgele takipçi kendiliğinden yazma kabul etmez.
 ## Doğru
 C
 ## Açıklama
@@ -169,10 +169,10 @@ C
 ISR (In-Sync Replicas) kümesi nedir?
 ## A
 Bir topic'in tüm replikaları her zaman ISR'dadır; bu küme kurulumdan sonra hiç değişmez
-🤖 geri kalan replika ISR'dan düşer; ISR dinamik bir kümedir.
+🤖 Geri kalan replika ISR'dan düşer; ISR dinamik bir kümedir.
 ## B
 ISR yalnızca lideri içerir; takipçi replikalar hiçbir koşulda ISR üyesi olamaz, sadece yedektir
-🤖 yeterince güncel takipçiler de ISR üyesidir; ISR'ın amacı budur.
+🤖 Yeterince güncel takipçiler de ISR üyesidir; ISR'ın amacı budur.
 ## C
 ISR, silinmiş veya kapatılmış partition'ların broker'da tutulduğu bakım listesidir
 🤖 ISR silinen partition listesi değil; canlı ve senkron replikaların kümesidir.
@@ -192,7 +192,7 @@ LEO log'un sonudur; HW tüm ISR'ın kopyaladığı en yüksek offset'tir ve tük
 🤖 Doğru: HW commit sınırıdır; HW ile LEO arası henüz "uçuşta" olup okunamaz.
 ## B
 HW her zaman LEO'ya eşittir; ikisi aynı offset'i gösterdiği için ayrı kavram sayılmazlar
-🤖 takipçiler geri kaldığında HW < LEO olur; eşitlik ancak tümü yetiştiğinde geçicidir.
+🤖 Takipçiler geri kaldığında HW < LEO olur; eşitlik ancak tümü yetiştiğinde geçicidir.
 ## C
 HW, tüketicinin commit ettiği offset'tir; LEO ise üreticinin gönderdiği son mesajın offset'idir
 🤖 HW tüketici commit'i değil, replikasyonun onayladığı sınırdır; ikisi farklı kavramlardır.
@@ -202,14 +202,14 @@ LEO her zaman HW'den küçüktür; log sonu, commit sınırının bir miktar ger
 ## Doğru
 A
 ## Açıklama
-**LEO (Log End Offset)** bir replikanın log'unun sonudur: son yazılan mesajın bir fazlası. **High Watermark (HW)**, **tüm ISR** tarafından kopyalanmış en yüksek offset'tir ve **commit sınırıdır**: tüketici yalnız **HW'ye kadar** olan mesajları görebilir. HW ile lider'in LEO'su arasındaki mesajlar henüz tüm ISR'a ulaşmadığından "uçuşta" (in-flight) sayılır, okunamaz. Böylece lider çökse bile tüketici sadece dayanıklı hale gelmiş veriyi görmüş olur. HW=LEO sanmak (B) veya HW'yi tüketici commit'iyle (C) karıştırmak, görünürlük ve dayanıklılık garantisini yanlış modellemektir. İlişki daima **HW ≤ LEO**'dur (D tersini iddia eder).
+**LEO (Log End Offset)** bir replikanın log'unun sonudur: son yazılan mesajın bir fazlası. **High Watermark (HW)**, **tüm ISR** tarafından kopyalanmış en yüksek offset'tir ve **commit sınırıdır**: tüketici yalnız **HW'ye kadar** olan mesajları görebilir. HW ile liderin LEO'su arasındaki mesajlar henüz tüm ISR'a ulaşmadığından "uçuşta" (in-flight) sayılır, okunamaz. Böylece lider çökse bile tüketici sadece dayanıklı hale gelmiş veriyi görmüş olur. HW=LEO sanmak (B) veya HW'yi tüketici commit'iyle (C) karıştırmak, görünürlük ve dayanıklılık garantisini yanlış modellemektir. İlişki daima **HW ≤ LEO**'dur (D tersini iddia eder).
 
 # kpart-5 | İleri
 ## Soru
 `acks=all` ile `min.insync.replicas` birlikte ne sağlar (RF=3 varsayalım)?
 ## A
 `acks=all` tek başına, `min.insync.replicas`'tan bağımsız olarak tam dayanıklılık verir; ek ayar gerekmez
-🤖 acks=all "mevcut ISR"a yazar; ISR küçülmüşse tek replika yeter, garanti zayıflar. misr ile birlikte anlamlıdır.
+🤖 acks=all "mevcut ISR"ın tümüne yazar; ISR küçülmüşse tek replika yeter, garanti zayıflar. misr ile birlikte anlamlıdır.
 ## B
 `min.insync.replicas` yalnızca tüketiciyi ilgilendiren bir okuma ayarıdır; üreticinin yazmasını etkilemez
 🤖 misr üreticinin yazma başarısını doğrudan belirler; ISR misr altına düşerse yazma reddedilir.
@@ -218,11 +218,11 @@ En güvenli yapılandırma RF=3 ile `min.insync.replicas=3`'tür; bu ayar tek br
 🤖 misr=3, RF=3'te tek broker kaybında yazmayı durdurur (tolerans sıfır); önerilen misr=2'dir.
 ## D
 `acks=all` + `min.insync.replicas=2` (RF=3): ISR 2'nin altına düşerse yazma NotEnoughReplicas ile reddedilir
-🤖 Doğru: iki ayar birlikte "en az 2 kopya onaylamadan yazma kabul etme" kuralını mekanikleştirir.
+🤖 Doğru: iki ayar birlikte "en az 2 kopya onaylamadan yazma kabul etme" kuralını otomatik olarak uygular.
 ## Doğru
 D
 ## Açıklama
-Dayanıklılık, iki ayarın **birlikte** çalışmasıyla gelir. `acks=all` üreticinin **mevcut ISR'ın tümü** yazana dek onay beklemesini sağlar; ama ISR tek replikaya düşmüşse "tümü" = 1 olur ve garanti zayıflar. İşte bu yüzden `min.insync.replicas` (misr) gerekir: ISR bu sayının altına inerse broker yazmayı **NotEnoughReplicas** ile **reddeder**. RF=3 için önerilen **misr=2**'dir: en az iki kopya onaylar (bir broker kaybına dayanır), ama misr=3 gibi tolerans-sıfır bir ayar (C) tek broker düşünce yazmayı tümden durdurur. `acks=all`'ı tek başına yeterli sanmak (A) veya misr'i tüketici ayarı sanmak (B), sessiz veri kaybına açık kapı bırakır.
+Dayanıklılık, iki ayarın **birlikte** çalışmasıyla gelir. `acks=all` üreticinin **mevcut ISR'ın tümü** yazana dek onay beklemesini sağlar; ama ISR tek replikaya düşmüşse "tümü" = 1 olur ve garanti zayıflar. İşte bu yüzden `min.insync.replicas` (misr) gerekir: ISR bu sayının altına inerse broker yazmayı **NotEnoughReplicas** ile **reddeder**. RF=3 için önerilen **misr=2**'dir: en az iki kopya onaylar (bir broker kaybına dayanır), ama misr=3 gibi toleransı sıfır bir ayar (C) tek broker düşünce yazmayı tümden durdurur. `acks=all`'ı tek başına yeterli sanmak (A) veya misr'i tüketici ayarı sanmak (B), sessiz veri kaybına açık kapı bırakır.
 
 # kpart-6 | Uzman
 ## Soru
@@ -232,14 +232,14 @@ Dayanıklılık, iki ayarın **birlikte** çalışmasıyla gelir. `acks=all` ür
 🤖 Doğru: misr=1, acks=all'ın koruyucu etkisini etkisiz kılar; RF yüksek olsa da sessiz kayıp mümkündür.
 ## B
 `min.insync.replicas=1` hiçbir fark yaratmaz; RF=3 olduğu sürece veri her koşulda korunur, kayıp olmaz
-🤖 RF depolanan kopya sayısıdır ama misr=1 yazmanın kaç kopyayca onaylanacağını 1'e indirir; koruma zayıflar.
+🤖 RF depolanan kopya sayısıdır ama misr=1 yazmanın kaç kopya tarafından onaylanacağını 1'e indirir; koruma zayıflar.
 ## C
 `min.insync.replicas` cluster'daki toplam broker sayısını belirler; bir kapasite ayarıdır, kayıpla ilgisi yoktur
 🤖 misr broker sayısı değil, bir yazma için gereken minimum senkron replika sayısıdır; kayıpla doğrudan ilgilidir.
 ## D
 `unclean.leader.election.enable=false` olduğu sürece `min.insync.replicas=1` güvenlidir; ISR daralsa bile onaylanan veri hiçbir koşulda kaybolmaz
-🤖 unclean seçim kapalı olsa da misr=1, tek replika onayıyla veriyi "commit" sayar; o replika ölürse veri gider.
+🤖 Unclean seçim kapalıysa geri kalmış kopya lider olamaz, partition çevrimdışı kalır; ama misr=1 veriyi tek replika onayıyla "commit" saydığı için o replikanın diski kaybolursa onaylı veri geri gelmez.
 ## Doğru
 A
 ## Açıklama
-Bu klasik bir **sessiz veri kaybı** tuzağıdır. RF=3 sadece **kaç kopya saklanacağını** söyler; **kaç kopyanın onaylaması gerektiğini** `min.insync.replicas` belirler. `misr=1` iken `acks=all`, "mevcut ISR'ın tümü" = **tek lider** anlamına gelir; yani fiilen `acks=1` gibi davranır. ISR daralıp yalnız lider kalmışken bir yazma "onaylanır", ardından lider çökerse ve geri kalmış bir replika devralırsa, **onaylanmış** görünen veri kaybolur. RF'yi tek başına güvence sanmak (B), misr'i broker sayısıyla karıştırmak (C) yaygın yanılgılardır. `unclean.leader.election.enable=false` gerekli ama **yeterli değildir** (D): asıl koruma `misr≥2` + `acks=all` kombinasyonudur.
+Bu klasik bir **sessiz veri kaybı** tuzağıdır. RF=3 sadece **kaç kopya saklanacağını** söyler; **kaç kopyanın onaylaması gerektiğini** `min.insync.replicas` belirler. `misr=1` iken `acks=all`, "mevcut ISR'ın tümü" = **tek lider** anlamına gelir; yani fiilen `acks=1` gibi davranır. ISR daralıp yalnız lider kalmışken bir yazma "onaylanır", ardından lider çökerse iki kötü sonuç vardır: unclean seçim açıksa geri kalmış bir replika devralır ve **onaylanmış** görünen veri kaybolur; kapalıysa partition lider dönene kadar çevrimdışı kalır, liderin diski de kaybolmuşsa onaylı veri hiç geri gelmez. RF'yi tek başına güvence sanmak (B), misr'i broker sayısıyla karıştırmak (C) yaygın yanılgılardır. `unclean.leader.election.enable=false` gerekli ama **yeterli değildir** (D), çünkü kaybı yalnız kesintiye çevirir, tek kopyanın diski giderse veriyi kurtaramaz; asıl koruma `misr≥2` + `acks=all` kombinasyonudur.

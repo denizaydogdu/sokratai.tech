@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-**Önbellek (cache)**, pahalı bir işin sonucunu (veritabanı sorgusu, uzak servis çağrısı) bir kenara yazıp bir dahaki sefere işi tekrar yapmadan oradan okumaktır. Spring bunu tek tek Redis komutu yazdırmadan, **anotasyonlarla** yapmanı sağlar: metodun üstüne bir etiket koyarsın, gerisini çatı halleder.
+**Önbellek (cache)**, pahalı bir işin sonucunu (veritabanı sorgusu, uzak servis çağrısı) bir kenara yazıp bir dahaki sefere işi tekrar yapmadan oradan okumaktır. Spring bunu tek tek Redis komutu yazdırmadan, **anotasyonlarla** yapmanı sağlar: metodun üstüne bir etiket koyarsın, gerisini framework (çatı) halleder.
 
 ### Temel kavramlar
 
@@ -29,7 +29,7 @@ etiketler: 11
   <text x="118" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">@Cacheable → oku/atla</text>
   <text x="118" y="114" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">@CacheEvict → sil</text>
   <text x="118" y="134" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">@CachePut → güncelle</text>
-  <text x="118" y="160" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">sync=true → stampede</text>
+  <text x="118" y="160" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">sync=true: stampede'e karşı</text>
   <rect x="224" y="44" width="188" height="140" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="318" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Serializer</text>
   <text x="318" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">JDK (varsayılan)</text>
@@ -74,11 +74,11 @@ etiketler: 11
 </svg>
 ```
 
-Üretimde iki tuzak vardır.
+Canlı ortamda iki tuzak vardır.
 
-Birincisi **önbellek delinmesidir (cache penetration)**. Veritabanında **karşılığı olmayan** anahtarlar önbelleğe hiç yazılmaz. Bu yüzden o anahtarla gelen her istek önbelleği atlayıp doğrudan veritabanına vurur. Rastgele ya da kötü niyetli anahtarlarla veritabanı ezilir. Çözüm **yokluğu da önbelleklemektir (null caching)**. Spring, `RedisCacheConfiguration` ile null değerlerin önbelleklenmesine izin verir. Bu "kayıt yok" girdilerine **kısa bir TTL** verilir ki veri sonradan eklenirse önbellek hızla tazelensin. Sonsuz TTL, her okumada `@CacheEvict` çağırmak ya da serileştirici/anahtar değiştirmek bu sorunu çözmez.
+Birincisi **önbellek delinmesidir (cache penetration)**. Veritabanında **karşılığı olmayan** anahtarlar önbelleğe hiç yazılmaz. Bu yüzden o anahtarla gelen her istek önbelleği atlayıp doğrudan veritabanına gider. Rastgele ya da kötü niyetli anahtarlarla veritabanı ezilir. Çözüm **yokluğu da önbelleklemektir (null caching)**. Spring, `RedisCacheConfiguration` ile null değerlerin önbelleklenmesine izin verir. Bu "kayıt yok" girdilerine **kısa bir TTL** verilir ki veri sonradan eklenirse önbellek hızla tazelensin. Sonsuz TTL, her okumada `@CacheEvict` çağırmak ya da serileştirici/anahtar değiştirmek bu sorunu çözmez.
 
-İkincisi **önbellek izdihamıdır (cache stampede / thundering herd)**. Sıcak bir anahtarın TTL'i dolduğu an yüzlerce istek aynı anda ıska alır ve pahalı metodu hep birlikte çalıştırır. `@Cacheable(sync = true)` bunu tek anahtar için **tek iş parçacığına** indirir; kalanlar sonucu bekleyip paylaşır. Diğer seçenekler işe yaramaz: TTL'i 0 yapmak önbelleği etkisizleştirir, `unless` yalnız yazma koşuludur, `@CachePut` ise metodu her çağrıda çalıştırır:
+İkincisi **önbellek izdihamıdır (cache stampede / thundering herd)**. Sıcak bir anahtarın TTL'i dolduğu an yüzlerce istek aynı anda ıskalar ve pahalı metodu hep birlikte çalıştırır. `@Cacheable(sync = true)` bunu tek anahtar için **tek iş parçacığına** indirir; kalanlar sonucu bekleyip paylaşır. Diğer seçenekler işe yaramaz: TTL'i 0 yapmak önbelleği etkisizleştirir, `unless` yalnız yazma koşuludur, `@CachePut` ise metodu her çağrıda çalıştırır:
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cache stampede sync true olmadan ve olduğunda">
@@ -99,7 +99,7 @@ Birincisi **önbellek delinmesidir (cache penetration)**. Veritabanında **karş
   <line x1="80" y1="108" x2="210" y2="112" stroke="#5D7789" stroke-width="1.6" marker-end="url(#rspring-herd)"/>
   <line x1="80" y1="128" x2="210" y2="128" stroke="#5D7789" stroke-width="1.6" marker-end="url(#rspring-herd)"/>
   <line x1="80" y1="148" x2="210" y2="142" stroke="#5D7789" stroke-width="1.6" marker-end="url(#rspring-herd)"/>
-  <text x="164" y="188" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">hepsi DB'ye → sürüyü ezme</text>
+  <text x="164" y="188" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">hepsi DB'ye → DB ezilir</text>
   <rect x="326" y="36" width="300" height="164" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="476" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">sync = true</text>
   <text x="364" y="92" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">istek 1 (hesaplar)</text>
@@ -137,7 +137,7 @@ Spring'de Redis önbelleği anotasyonlarla kurulur: `@Cacheable` okur ve çağr�
 JDK serileştirme zaten insan-okunur çıktı ürettiğinden JSON'a hiç gerek kalmaz
 🤖 Tersine; JDK çıktısı okunmaz bir bayt dizisidir, okunabilir olan JSON'dur.
 ## B
-JSON okunabilir ve diller-arası taşınabilirdir, Java sınıf yapısına daha az bağımlıdır
+JSON okunabilir ve diller arası taşınabilirdir, Java sınıf yapısına daha az bağımlıdır
 🤖 Doğru: okunabilirlik, taşınabilirlik ve sınıf bağımlılığının azalması JSON'un avantajıdır.
 ## C
 JSON her durumda JDK'den daha küçük bayt çıktısı ürettiği için yer kazandırır
@@ -148,7 +148,7 @@ JDK serileştirme Redis'te teknik olarak çalışmadığından JSON kullanmak zo
 ## Doğru
 B
 ## Açıklama
-Varsayılan **JDK serileştirme** (`JdkSerializationRedisSerializer`) insan-**okunmaz** ikili bayt üretir, `Serializable` gerektirir ve saklanan verinin **Java sınıf yapısına sıkıca bağlı** olmasına yol açar (sınıf değişince eski veriler okunamayabilir). **JSON serializer** ise okunabilir, `redis-cli` ile incelenebilir, **diller-arası** (başka servisler/diller) taşınabilir ve şema evrimine daha toleranslı değer üretir (B). Boyut avantajı garanti değildir (C yanlış); JDK Redis'te pekâlâ çalışır, hatta varsayılandır (D yanlış); "daha okunur" olan JSON'dur, JDK değil (A yanlış).
+Varsayılan **JDK serileştirme** (`JdkSerializationRedisSerializer`) insan-**okunmaz** ikili bayt üretir, `Serializable` gerektirir ve saklanan verinin **Java sınıf yapısına sıkıca bağlı** olmasına yol açar (sınıf değişince eski veriler okunamayabilir). **JSON serializer** ise okunabilir, `redis-cli` ile incelenebilir, **diller arası** (başka servisler/diller) taşınabilir ve şema evrimine daha toleranslı değer üretir (B). Boyut avantajı garanti değildir (C yanlış); JDK Redis'te pekâlâ çalışır, hatta varsayılandır (D yanlış); "daha okunur" olan JSON'dur, JDK değil (A yanlış).
 
 # rspring-2 | Orta
 ## Soru
@@ -168,11 +168,11 @@ Spring Cache soyutlamasında `@Cacheable` ile `@CacheEvict`'in rolleri nedir?
 ## Doğru
 D
 ## Açıklama
-`@Cacheable`: metod ilk çağrıldığında sonucu **önbelleğe yazar**; aynı anahtarla sonraki çağrılarda metodu **çalıştırmadan** önbellekteki değeri döndürür (D). `@CacheEvict`: genellikle bir güncelleme/silme metoduna konur ve ilgili önbellek **girdisini siler**, böylece bir sonraki okuma taze veriyi yeniden yükler. Bu, önbellek ile kaynak arasındaki tutarlılığın (cache invalidation) temel aracıdır. (`@CachePut` ise metodu çalıştırır ve sonucu önbelleğe **yazar/günceller**.) A, B ve C rolleri karıştırır.
+`@Cacheable`: metot ilk çağrıldığında sonucu **önbelleğe yazar**; aynı anahtarla sonraki çağrılarda metodu **çalıştırmadan** önbellekteki değeri döndürür (D). `@CacheEvict`: genellikle bir güncelleme/silme metoduna konur ve ilgili önbellek **girdisini siler**, böylece bir sonraki okuma taze veriyi yeniden yükler. Bu, önbelleği kaynakla tutarlı tutmanın, yani önbellek geçersizleştirmenin (cache invalidation) temel aracıdır. (`@CachePut` ise metodu çalıştırır ve sonucu önbelleğe **yazar/günceller**.) A, B ve C rolleri karıştırır.
 
 # rspring-3 | Orta
 ## Soru
-Spring'de Redis önbelleğine **cache-başına TTL** (yaşam süresi) nasıl verilir?
+Spring'de Redis önbelleğine **cache başına TTL** (yaşam süresi) nasıl verilir?
 ## A
 `@Cacheable(ttl = 60)` biçiminde doğrudan anotasyon özniteliği üzerinden verilir
 🤖 `@Cacheable`'ın `ttl` özniteliği yoktur; TTL cache manager yapılandırmasında ayarlanır.
@@ -181,14 +181,14 @@ TTL yalnız tek bir global değer olabilir; cache adı bazında ayrı ayrı veri
 🤖 Aksine; `withCacheConfiguration` ile her cache adına ayrı TTL verilebilir.
 ## C
 `RedisCacheManager` yapılandırmasında `RedisCacheConfiguration.entryTtl(...)` ile ayarlanır
-🤖 Doğru: `entryTtl` ile hem varsayılan hem cache-başına TTL tanımlanır.
+🤖 Doğru: `entryTtl` ile hem varsayılan hem cache başına TTL tanımlanır.
 ## D
 Redis önbelleğinde TTL desteklenmez; girdiler elle silinene dek sonsuza kadar kalır
 🤖 Redis TTL'i yerel olarak destekler; Spring de bunu `entryTtl` ile yönetir.
 ## Doğru
 C
 ## Açıklama
-Spring'de önbellek TTL'i **anotasyonda değil**, `RedisCacheManager` **yapılandırmasında** ayarlanır: `RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10))` ile bir **varsayılan** verilir, `withCacheConfiguration("urunler", ...)` gibi çağrılarla da **cache-adı bazında** farklı TTL'ler tanımlanabilir (C). `@Cacheable`'ın `ttl` özniteliği yoktur (A yanlış); TTL global tek değere mahkûm değildir, cache-başına ayarlanabilir (B yanlış); Redis TTL'i doğal olarak destekler (D yanlış).
+Spring'de önbellek TTL'i **anotasyonda değil**, `RedisCacheManager` **yapılandırmasında** ayarlanır: `RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10))` ile bir **varsayılan** verilir, `withCacheConfiguration("urunler", ...)` gibi çağrılarla da **cache adı bazında** farklı TTL'ler tanımlanabilir (C). `@Cacheable`'ın `ttl` özniteliği yoktur (A yanlış); TTL global tek değere mahkûm değildir, cache başına ayarlanabilir (B yanlış); Redis TTL'i doğal olarak destekler (D yanlış).
 
 # rspring-4 | Orta
 ## Soru
@@ -212,7 +212,7 @@ A
 
 # rspring-5 | Orta
 ## Soru
-Sık sorulan ama veritabanında **var olmayan** bir anahtar için önbellek sürekli baypas edilip her istek DB'ye vuruyor (cache penetration). Spring'de pratik bir önlem nedir?
+Sık sorulan ama veritabanında **var olmayan** bir anahtar için önbellek sürekli baypas edilip her istek DB'ye gidiyor (cache penetration). Spring'de pratik bir önlem nedir?
 ## A
 İlgili cache'in TTL'ini sonsuza ayarlayıp girdilerin hiç silinmemesini sağlamak
 🤖 Süresiz TTL var olan girdileri tutar; hiç yazılmayan "kayıt yok" durumunu çözmez.
@@ -235,7 +235,7 @@ B
 Popüler bir anahtarın TTL'i dolduğu anda aynı anda yüzlerce istek metodu tetikleyip DB'yi yüklüyor (cache stampede / thundering herd). `@Cacheable`'da bunu hafifleten seçenek nedir?
 ## A
 `@CachePut` kullanıp değeri her çağrıda yeniden hesaplayıp önbelleğe yazdırmak
-🤖 `@CachePut` metodu her seferinde çalıştırır; eşzamanlı yeniden-hesaplamayı önlemez.
+🤖 `@CachePut` metodu her seferinde çalıştırır; eşzamanlı yeniden hesaplamayı önlemez.
 ## B
 Cache TTL'ini 0 yapıp girdinin hiç eskimemesini ve yenilenmemesini sağlamak
 🤖 TTL 0 önbelleği etkisizleştirir; stampede'i çözmek yerine her isteği DB'ye yükler.

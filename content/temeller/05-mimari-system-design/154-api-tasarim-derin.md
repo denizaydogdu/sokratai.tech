@@ -17,7 +17,7 @@ API tasarımı "çalışsın yeter" işi değildir, çünkü API'yi senin yazmad
 ### Temel kavramlar
 
 - **Richardson olgunluk modeli**: bir API'nin ne kadar REST'e yaklaştığını dört seviyede ölçer. **Seviye 0**: her şey tek bir uç üzerinden, uzaktan yordam çağrısı (RPC) gibi yapılır. **Seviye 1**: her kaynağın kendi adresi (URI) olur. **Seviye 2**: HTTP fiilleri ve durum kodları doğru kullanılır. **Seviye 3**: **HATEOAS**, yani yanıtın içine sonraki eylemlerin bağlantıları konur.
-- **Tekrar edilse de sonucu değişmezlik (idempotentlik)**: aynı isteği ikinci kez göndermenin ek bir yan etkisi olmamasıdır. `GET` hem güvenlidir hem idempotenttir. `PUT` kaynağı verilen hâle getirdiği için idempotenttir. `DELETE` de ikinci silmede kaynağı yine "silinmiş" bıraktığı için idempotenttir. `POST` ise her çağrıda yeni bir kayıt yaratma niyeti taşır; bu yüzden idempotent **değildir**.
+- **İdempotentlik (idempotency)**: aynı isteği ikinci kez göndermenin ek bir yan etkisi olmamasıdır. `GET` hem güvenlidir hem idempotenttir. `PUT` kaynağı verilen hâle getirdiği için idempotenttir. `DELETE` de ikinci silmede kaynağı yine "silinmiş" bıraktığı için idempotenttir. `POST` ise her çağrıda yeni bir kayıt yaratma niyeti taşır; bu yüzden idempotent **değildir**.
 - **Idempotency-Key**: istemcinin ürettiği benzersiz bir anahtardır. Sunucu aynı anahtarla gelen ikinci isteği tekrar işlemez; ilk sonucu geri döner. `POST` isteğinin **yeniden denenmesini (retry)** güvenli kılan mekanizma budur.
 - **Sayfalama (pagination)**: 10 milyon kayıtlık bir listeyi tek yanıtta göndermek mümkün olmadığı için listeyi parça parça (sayfa sayfa) vermek.
 - **Kırıcı (breaking) vs ekleyici (additive) değişiklik**: mevcut istemcileri bozan değişiklik ile bozmayan değişiklik.
@@ -40,9 +40,9 @@ API tasarımı "çalışsın yeter" işi değildir, çünkü API'yi senin yazmad
 
 ### Nasıl çalışır?
 
-Fiilin anlamı süs değildir; yeniden deneme güvenliğinin temelidir. Ağ koptuğunda istemci isteği yeniden gönderir. Ama sunucunun ilk isteği zaten işleyip yanıtın yolda kaybolduğunu bilemez. `PUT` ve `DELETE` tekrarlansa da sonuç aynıdır. `POST` tekrarlanırsa **çift kayıt** oluşur. Bu yüzden ödeme, sipariş, para transferi gibi `POST` uçlarında Idempotency-Key zorunlu hale gelir.
+Fiilin anlamı süs değildir; yeniden deneme güvenliğinin temelidir. Ağ koptuğunda istemci isteği yeniden gönderir. Ama istemci, sunucunun ilk isteği zaten işleyip işlemediğini, yani yalnız yanıtın mı yolda kaybolduğunu bilemez. `PUT` ve `DELETE` tekrarlansa da sonuç aynıdır. `POST` tekrarlanırsa **çift kayıt** oluşur. Bu yüzden ödeme, sipariş, para transferi gibi `POST` uçlarında Idempotency-Key zorunlu hale gelir.
 
-Sayfalamada iki yaklaşım vardır. **Offset** yöntemi "baştan N kaydı atla, sonraki 10'unu ver" der (`LIMIT 10 OFFSET 10`). Liste değişmiyorsa sorun yoktur. Ama araya yeni kayıt eklendiğinde tüm satırlar bir kayar. O zaman kullanıcı aynı kaydı **iki kez görür ya da bazılarını hiç görmez**. Ayrıca büyük atlama (offset) değerlerinde veritabanı atlanan satırları da taramak zorunda kalır ve sorgu yavaşlar. **İmleç / anahtar-kümesi (cursor / keyset)** yöntemi ise sabit bir çapa kullanır: "son gördüğün anahtardan sonrasını getir" (`WHERE id > son_anahtar LIMIT 10`). Araya ekleme/silme olsa bile pencere kaymaz ve sorgu indeksten hızlıca ilerler.
+Sayfalamada iki yaklaşım vardır. **Offset** yöntemi "baştan N kaydı atla, sonraki 10'unu ver" der (`LIMIT 10 OFFSET 10`). Liste değişmiyorsa sorun yoktur. Ama araya yeni kayıt eklendiğinde tüm satırlar bir sıra kayar. O zaman kullanıcı aynı kaydı **iki kez görür ya da bazılarını hiç görmez**. Ayrıca büyük atlama (offset) değerlerinde veritabanı atlanan satırları da taramak zorunda kalır ve sorgu yavaşlar. **İmleç / anahtar kümesi (cursor / keyset)** yöntemi ise sabit bir çapa kullanır: "son gördüğün anahtardan sonrasını getir" (`WHERE id > son_anahtar LIMIT 10`). Araya ekleme/silme olsa bile pencere kaymaz ve sorgu indeksten hızlıca ilerler.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Offset pagination kayar, cursor pagination sabit çapaya göre ilerler">
@@ -98,11 +98,11 @@ Kırıcı bir değişiklik gerektiğinde doğru desen **sürümlemedir (versioni
 
 ### Sık karıştırılanlar ve tuzaklar
 
-API tasarımında sık gelen sorular ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - "Richardson Seviye 3 ne ekler?" → HATEOAS; istemci sonraki adımı yanıttaki bağlantılardan keşfeder.
 - "Hangi metot idempotent değildir?" → `POST`; retry güvenliği için Idempotency-Key.
-- "Atlamalı (offset) sayfalama neden bozuluyor?" → Liste kaydıkça kayıtlar tekrarlanır ya da atlanır; büyük offset ayrıca yavaştır. Çözüm imleç/anahtar-kümesi sayfalamasıdır.
+- "Atlamalı (offset) sayfalama neden bozuluyor?" → Liste kaydıkça kayıtlar tekrarlanır ya da atlanır; büyük offset ayrıca yavaştır. Çözüm imleç/anahtar kümesi sayfalamasıdır.
 - "Zorunlu alan eklemem gerekiyor" → kırıcı değişiklik; yeni sürüm + deprecation penceresi.
 - "Hangi değişiklik güvenli?" → yeni opsiyonel alan eklemek; kaldırma/yeniden adlandırma/zorunlu yapma kırıcıdır.
 - "Hata sözleşmesi nasıl olmalı?" → `application/problem+json` + doğru durum kodu + OpenAPI belgesi.
@@ -113,7 +113,7 @@ API tasarımında sık gelen sorular ve ayırt edici cevapları:
 
 # api-1 | İleri
 ## Soru
-Richardson Maturity Model'de Seviye 3, Seviye 2'nin üstüne ne ekler?
+Richardson olgunluk modelinde (Richardson Maturity Model) Seviye 3, Seviye 2'nin üstüne ne ekler?
 ## A
 HTTP fiillerini ve durum kodlarını doğru anlamlarıyla kullanmak
 🤖 O Seviye 2'dir.
@@ -129,7 +129,7 @@ Her işlem için tek bir uç üzerinden RPC çağrısı yapmak
 ## Doğru
 C
 ## Açıklama
-Richardson merdiveni dört basamaktır: **Sv0** tek uç üzerinden RPC; **Sv1** kaynak URI'leri; **Sv2** HTTP fiilleri + durum kodlarının doğru kullanımı; **Sv3** ise **HATEOAS**: yanıtların içine sonraki eylemleri/ilişkili kaynakları gösteren **hypermedia bağlantıları** koymak, böylece istemci akışı URL'leri sabit-kodlamak yerine yanıttan keşfeder. Fiiller (A) Sv2, kaynaklar (B) Sv1, tek-uç RPC (D) Sv0'dır. Pek çok "REST" API pratikte Sv2'de kalır; Sv3 en olgun ama en az uygulanan seviyedir.
+Richardson merdiveni dört basamaktır: **Sv0** tek uç üzerinden RPC; **Sv1** kaynak URI'leri; **Sv2** HTTP fiilleri + durum kodlarının doğru kullanımı; **Sv3** ise **HATEOAS**: yanıtların içine sonraki eylemleri/ilişkili kaynakları gösteren **hypermedia bağlantıları** koymak, böylece istemci akışı URL'leri koda gömmek yerine yanıttan keşfeder. Fiiller (A) Sv2, kaynaklar (B) Sv1, tek uç RPC (D) Sv0'dır. Pek çok "REST" API pratikte Sv2'de kalır; Sv3 en olgun ama en az uygulanan seviyedir.
 
 # api-2 | Orta
 ## Soru
@@ -149,7 +149,7 @@ POST
 ## Doğru
 D
 ## Açıklama
-İdempotency: aynı isteğin tekrarı ek yan etki yaratmaz. **PUT** (kaynağı verilen hale getirir) ve **DELETE** (siler; ikinci silme yine "silinmiş" bırakır) tanımca idempotenttir; **GET** hem safe hem idempotenttir. **POST** ise her çağrıda yeni bir kaynak yaratma niyeti taşır. Ağ hatası yüzünden yeniden denenip (retry) iki kez giderse **çift kayıt** oluşur. Bunu güvenli kılmak için istemci bir **Idempotency-Key** başlığı gönderir; sunucu bu anahtarı görüp aynı anahtarla gelen ikinci isteği tekrar işlemez, ilk sonucu döner. Fiil semantiği bu yüzden "kozmetik" değil, retry güvenliğinin temelidir.
+İdempotentlik: aynı isteğin tekrarı ek yan etki yaratmaz. **PUT** (kaynağı verilen hale getirir) ve **DELETE** (siler; ikinci silme yine "silinmiş" bırakır) tanımca idempotenttir; **GET** hem güvenli (safe) hem idempotenttir. **POST** ise her çağrıda yeni bir kaynak yaratma niyeti taşır. Ağ hatası yüzünden yeniden denenip (retry) iki kez giderse **çift kayıt** oluşur. Bunu güvenli kılmak için istemci bir **Idempotency-Key** başlığı gönderir; sunucu bu anahtarı görüp aynı anahtarla gelen ikinci isteği tekrar işlemez, ilk sonucu döner. Fiilin anlamı bu yüzden "kozmetik" değil, retry güvenliğinin temelidir.
 
 # api-3 | İleri
 ## Soru
@@ -162,14 +162,14 @@ OFFSET adımını (sayfa boyutunu) belirgin biçimde büyütmek
 🤖 Kaymayı çözmez; ayrıca büyük OFFSET satırları tarayıp atar (yavaş).
 ## C
 Tüm listeyi tek seferde çekip sayfalamayı istemcide yapmak
-🤖 Pagination'ın amacını bozar; sınırsız yük.
+🤖 Sayfalamanın amacını bozar; yük sınırsız büyür.
 ## D
 Her sayfa isteğinde sıralamayı yeniden rastgeleleştirmek
 🤖 Yineleme/atlamayı kötüleştirir; kararlı sıra yok.
 ## Doğru
 A
 ## Açıklama
-**Offset pagination** "baştan N satır atla" der; liste altında satır eklenip silindikçe aynı offset artık farklı satırlara denk gelir → kullanıcı bazı kayıtları **iki kez görür veya atlar**. Ek olarak büyük OFFSET, atılan satırları da tarayarak yavaşlar. **Cursor/keyset pagination** bunun yerine kararlı, sıralı bir anahtara göre "şu anahtardan sonrasını getir" der; araya ekleme/silme olsa bile pencere kaymaz ve sorgu `WHERE key > cursor LIMIT n` ile indeksten hızlı ilerler. OFFSET büyütmek (B), her şeyi istemciye taşımak (C) veya rastgele sıralama (D) sorunu çözmez ya da kötüleştirir.
+**Offset pagination** "baştan N satır atla" der; listeye satır eklenip silindikçe aynı offset artık farklı satırlara denk gelir → kullanıcı bazı kayıtları **iki kez görür veya atlar**. Ek olarak büyük OFFSET, atılan satırları da tarayarak yavaşlar. **Cursor/keyset pagination** bunun yerine kararlı, sıralı bir anahtara göre "şu anahtardan sonrasını getir" der; araya ekleme/silme olsa bile pencere kaymaz ve sorgu `WHERE key > cursor LIMIT n` ile indeksten hızlı ilerler. OFFSET büyütmek (B), her şeyi istemciye taşımak (C) veya rastgele sıralama (D) sorunu çözmez ya da kötüleştirir.
 
 # api-4 | İleri
 ## Soru
@@ -185,7 +185,7 @@ Eski alanı kaldırıp artık kimsenin kullanmadığını varsaymak
 🤖 Kırıcı; "ummak" bir strateji değildir.
 ## D
 Tüm değişiklikleri aynı uçta, duyuru yapmadan bir gecede uygulamak
-🤖 Kırıcı + göç yolu (migration path) yok.
+🤖 Kırıcıdır ve göç yolu (migration path) bırakmaz.
 ## Doğru
 B
 ## Açıklama
@@ -209,24 +209,24 @@ Yanıta yeni bir opsiyonel alan eklemek
 ## Doğru
 C
 ## Açıklama
-Geriye uyumluluğun altın kuralı **ekleyici (additive) değişikliktir**: yanıta **yeni opsiyonel bir alan** eklemek güvenlidir, çünkü hoşgörülü okuyucular (tolerant reader) bilmedikleri alanları yok sayar; eski istemciler hiç etkilenmez (C). Buna karşılık alan **kaldırmak** (A), **yeniden adlandırmak** (B: eski ad kaybolur) veya opsiyonel bir istek alanını **zorunlu** yapmak (D: o alanı göndermeyen istemciler kırılır) hepsi kırıcıdır ve versiyonlama gerektirir. Kural: **ekle, çıkarma/yeniden adlandırma/sıkılaştırma yapma** (aynı versiyon içinde).
+Geriye uyumluluğun altın kuralı **ekleyici (additive) değişikliktir**: yanıta **yeni opsiyonel bir alan** eklemek güvenlidir, çünkü hoşgörülü okuyucular (tolerant reader) bilmedikleri alanları yok sayar; eski istemciler hiç etkilenmez (C). Buna karşılık alan **kaldırmak** (A), **yeniden adlandırmak** (B: eski ad kaybolur) veya opsiyonel bir istek alanını **zorunlu** yapmak (D: o alanı göndermeyen istemciler kırılır); bunların hepsi kırıcıdır ve versiyonlama gerektirir. Kural: **ekle, çıkarma/yeniden adlandırma/sıkılaştırma yapma** (aynı versiyon içinde).
 
 # api-6 | İleri
 ## Soru
-Bir API genelinde tutarlı, makine-okur bir hata sözleşmesi için önerilen yaklaşım nedir?
+Bir API genelinde tutarlı, makinenin okuyabileceği bir hata sözleşmesi için önerilen yaklaşım nedir?
 ## A
 Gövdede bir `error` string'i olan `200 OK` yanıtı dönmek
 🤖 Yanlış durum kodu, hatayı istemci/proxy'lerden gizler.
 ## B
 Standart problem detayı (`application/problem+json`, RFC 9457) ve OpenAPI'de belgelenmiş şema
-🤖 Doğru: tekbiçim, makine-okur, dokümante hata sözleşmesi.
+🤖 Doğru: tek biçimli, makinenin okuyabileceği, belgelenmiş hata sözleşmesi.
 ## C
 Her uç için ayrı, gelişigüzel (ad-hoc) biçimde yazılmış hata JSON'u
-🤖 Tutarsız; istemci tekbiçim işleyemez.
+🤖 Tutarsızdır; istemci hataları tek biçimde işleyemez.
 ## D
 Yalnız HTTP durum kodu dönmek, yanıt gövdesini hiç doldurmamak
 🤖 Eyleme geçirilebilir ayrıntıyı (hangi alan, neden) kaybeder.
 ## Doğru
 B
 ## Açıklama
-Tutarlı hata sözleşmesi için standart, **`application/problem+json`** (RFC 9457, eski adıyla 7807) formatıdır: `type`, `title`, `status`, `detail` (ve gerekirse alan-bazlı hatalar) içeren tekbiçim bir gövde, uygun HTTP durum koduyla birlikte, ve tümü **OpenAPI** şemasında belgelenir. Böylece tüm istemciler hataları aynı şekilde ayrıştırır. **200 + error string** (A) hatayı durum kodundan gizler (proxy/istemci "başarılı" sanır); **uç-başına ad-hoc JSON** (C) tutarsızdır; **yalnız durum kodu** (D) "hangi alan, neden" gibi eyleme geçirilebilir ayrıntıyı kaybeder. Standart + belgeleme = öngörülebilir, makine-okur hatalar.
+Tutarlı hata sözleşmesi için standart, **`application/problem+json`** (RFC 9457, eski adıyla 7807) formatıdır: `type`, `title`, `status`, `detail` (ve gerekirse alan bazlı hatalar) içeren tek biçimli bir gövdedir; uygun HTTP durum koduyla döner ve tümü **OpenAPI** şemasında belgelenir. Böylece tüm istemciler hataları aynı şekilde ayrıştırır. **200 + error string** (A) hatayı durum kodundan gizler (proxy/istemci "başarılı" sanır); **uç başına ad-hoc JSON** (C) tutarsızdır; **yalnız durum kodu** (D) "hangi alan, neden" gibi eyleme geçirilebilir ayrıntıyı kaybeder. Standart + belgeleme = öngörülebilir, makinenin okuyabileceği hatalar.

@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Deneyimli bir doktor hastayı gördüğü anda tahlil istemez; belli bir sıra izler. Önce bakar (nabız, ateş), sonra geçmişi sorar ("ne zaman başladı, daha önce oldu mu?"), sonra tahlil ister, gerekirse görüntüleme yapar. Sıra atlanırsa hem zaman hem para gider, üstelik yanlış teşhis riski büyür. Kubernetes'te sorun gidermek de böyledir: `kubectl get` nabızdır, `kubectl describe` hastanın geçmişidir (**Events** bölümü!), `kubectl logs` tahlildir, `kubectl exec` ve hata ayıklama konteyneri ise ameliyathanedir. Gecenin üçünde gün sonu işi patladığında bu sırayı bilen kişi beş dakikada kök sebebe iner. Bilmeyen kişi ise pod'u siler, "bakalım düzelir mi" der ve elindeki tek kanıtı da yok eder.
+Deneyimli bir doktor hastayı gördüğü anda tahlil istemez; belli bir sıra izler. Önce bakar (nabız, ateş), sonra geçmişi sorar ("ne zaman başladı, daha önce oldu mu?"), sonra tahlil ister, gerekirse görüntüleme yapar. Sıra atlanırsa hem zaman hem para gider, üstelik yanlış teşhis riski büyür. Kubernetes'te sorun gidermek de böyledir: `kubectl get` nabızdır, `kubectl describe` hastanın geçmişidir (**Events** bölümü!), `kubectl logs` tahlildir, `kubectl exec` ve hata ayıklama konteyneri ise ameliyathanedir. Gecenin üçünde gün sonu işi çöktüğünde bu sırayı bilen kişi beş dakikada kök sebebe iner. Bilmeyen kişi ise pod'u siler, "bakalım düzelir mi" der ve elindeki tek kanıtı da yok eder.
 
 ### Temel kavramlar
 
@@ -71,10 +71,10 @@ Deneyimli bir doktor hastayı gördüğü anda tahlil istemez; belli bir sıra i
 ### Yaygın hata durumları ve kök sebepleri
 
 - **`Pending`**: pod hiç zamanlanamadı, konteyner **hiç oluşturulmadı** (bu yüzden log da yoktur). Sebepler sayılıdır. `requests` değerini karşılayan düğüm olmayabilir. Düğümdeki **itici işaret (taint)** tolere edilmiyor olabilir; taint, "bu düğüme özel izni olmayan pod gelmesin" demenin yoludur. **Düğüm yakınlığı (node affinity)** ya da topolojik dağıtım kısıtı sağlanamamış olabilir. Kalıcı birim talebi (PVC) bağlanmamış olabilir. Son olarak ad alanının **kaynak kotası (ResourceQuota)** dolmuş olabilir. Kanıt: Events'teki `FailedScheduling` iletisi ve gerekçesi.
-- **`ImagePullBackOff` / `ErrImagePull`**: imaj çekilemiyor. Sebepler: etiket (tag) yanlış ya da o etiket kayıt defterinde yok, özel kayıt defteri için `imagePullSecret` tanımlı değil veya yetki yetersiz, ağdan kayıt defterine erişilemiyor. `latest` etiketi bu hatayı sinsileştirir: imaj altından değiştiğinde neyin çekildiği belirsizleşir.
+- **`ImagePullBackOff` / `ErrImagePull`**: imaj çekilemiyor. Sebepler: etiket (tag) yanlış ya da o etiket kayıt defterinde yok, özel kayıt defteri için `imagePullSecret` tanımlı değil veya yetki yetersiz, ağdan kayıt defterine erişilemiyor. `latest` etiketi bu hatayı daha da sinsi kılar: imaj haber vermeden değiştiğinde neyin çekildiği belirsizleşir.
 - **`CrashLoopBackOff`**: konteyner başlıyor, ölüyor, kubelet **artan gecikmeyle** yeniden deniyor. **İki bambaşka kök sebebi vardır ve ayırt etmek şarttır.** (a) *Uygulama açılışta ölüyor*: eksik ortam değişkeni/Secret, yanlış yapılandırma, veritabanına bağlanamama, port çakışması. Kanıt `logs --previous` çıktısında bir yığın izi (stack trace) olarak durur. (b) *Uygulama sağlıklı ama "ayakta mısın" denetimi (liveness probe) çok agresif*: `initialDelaySeconds` küçük, `timeoutSeconds` kısa, açılış ise yavaş. Bu durumda **logda hata yoktur**, log açılış ortasında kesilir; kanıt Events'teki `Liveness probe failed` ve `Killing container` iletileridir. Çözümü `startupProbe` eklemektir.
 - **`OOMKilled` ile `Evicted`**: `OOMKilled` **konteyner düzeyindedir**. Konteyner kendi bellek limitini aşmıştır ve çekirdek onu öldürür. `describe` çıktısında `Last State: Terminated`, `Reason: OOMKilled` ve **`Exit Code: 137`** görünür. Konteyner aynı düğümde yeniden başlar, `RESTARTS` sayısı artar. `Evicted` ise **pod düzeyindedir**: düğümün kaynağı bitmiştir. Kubelet pod'u düğümden çıkarır; pod `Failed` durumuna düşer ve başka bir düğümde yeniden yaratılır. Çıkış kodu okuması şöyledir: **137 = SIGKILL** (128+9), **143 = SIGTERM** (128+15), **1** ise genelde uygulamanın kendi hatasıdır.
-- **`Init:0/1`, `Init:Error`, `Init:CrashLoopBackOff`**: init konteyner tamamlanmadan ana konteyner başlamaz; sorun ana uygulamada değil, ondan önce çalışan hazırlık adımındadır (şema göçü, yapılandırma çekme). Burada **yerel yan konteyner (native sidecar)** de devreye girer; bu, `restartPolicy: Always` verilmiş bir init konteynerdir. Yan konteyner (sidecar), ana konteynerin yanında aynı pod içinde koşan yardımcı konteynerdir. Kubernetes 1.29'da beta olarak tanıtılmış, sonraki sürümlerde kararlı hâle gelmiştir. Böyle bir yan konteyner hazır duruma gelmeden ana konteyner beklemede kalır.
+- **`Init:0/1`, `Init:Error`, `Init:CrashLoopBackOff`**: init konteyner tamamlanmadan ana konteyner başlamaz; sorun ana uygulamada değil, ondan önce çalışan hazırlık adımındadır (şema göçü, yapılandırma çekme). Burada yan konteyner de devreye girer. Yan konteyner (sidecar), ana konteynerin yanında aynı pod içinde koşan yardımcı konteynerdir; **yerel yan konteyner (native sidecar)** ise `restartPolicy: Always` verilmiş bir init konteynerdir. Kubernetes 1.29'da beta olarak tanıtılmış, sonraki sürümlerde kararlı hâle gelmiştir. Böyle bir yan konteyner hazır duruma gelmeden ana konteyner beklemede kalır.
 - **`Running` ama `READY 0/1`**: konteyner ayakta, ama **"hazır mısın" denetimi (readiness probe) başarısız**. Pod Service'in uç nokta listesine alınmaz; sağlıklı arka uç kalmayınca gateway/Ingress istemciye **503** döndürür. Uygulama logu tertemiz olabilir; kanıt Events'teki `Readiness probe failed` iletisidir. Restart olmadığı için `RESTARTS` da 0 kalır. Bu, `OOMKilled` ve `ImagePullBackOff` hipotezlerini eleyen en güçlü ipucudur.
 
 ```svg
@@ -107,7 +107,7 @@ Deneyimli bir doktor hastayı gördüğü anda tahlil istemez; belli bir sıra i
 - **Bellek ayarı.** Konteynerde `-Xmx` yerine **`-XX:MaxRAMPercentage`** kullanılır. Modern JVM, çekirdeğin koyduğu kaynak sınırını (cgroup limiti) okur ve **yığın belleğini (heap)** o limitin yüzdesi kadar ayarlar. Geri kalan pay **yığın dışı** tüketime kalır: sınıf üstverisi (metaspace), iş parçacığı yığınları (thread stack), doğrudan tampon bellek (direct buffer). Yığın belleğini limite eşitlemek `OOMKilled` üretir.
 - **Heap dökümü (heap dump) ve kaybolma tuzağı.** `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=…` bayrakları JVM `OutOfMemoryError` attığında döküm yazar. Ama iki incelik vardır. (1) Döküm konteynerin **geçici yazma katmanına** yazılırsa konteyner yeniden başladığında **kaybolur**; kalıcı bir birime (PVC) ya da paylaşılan bir birime yazılmalı, sonra dışarı taşınmalıdır. (2) Bellek **cgroup limitini** aşıp konteyner `OOMKilled` olduysa süreci çekirdek öldürür; JVM `OutOfMemoryError` bile atmayabilir, dolayısıyla **kanca hiç çalışmaz** ve döküm oluşmaz. Ayrıca döküm dosyası kabaca heap boyutu kadar yer kaplar; disk ve süre buna göre planlanmalıdır.
 - **Canlı teşhis.** Süreç ayaktayken üç komut işini görür. `jcmd <pid> Thread.print` (ya da `jstack`) iş parçacığı yığınlarını gösterir. `jcmd <pid> GC.heap_info` yığın belleğinin durumunu verir. `jcmd <pid> VM.native_memory` ise yığın dışı tüketimi gösterir; bunun için yerel bellek takibinin açık olması gerekir. Küçük ya da araçsız (distroless) imajlarda bu araçlar bulunmaz. O zaman `kubectl debug --target=<konteyner>` ile araç dolu bir **geçici konteyner** eklenir; aynı süreç ad alanı sayesinde hedef JVM'in süreç kimliği görülür. Alternatifi, pod'da `shareProcessNamespace` kullanmaktır.
-- **Actuator üzerinden.** Spring Boot `/actuator/threaddump` ve `/actuator/heapdump` uç noktalarını sunar; `kubectl port-forward` ile yerelden alınabilir. Üretimde bu uç noktalar ayrı bir yönetim portunda ve yetkilendirmenin arkasında tutulur, çünkü heap dökümü müşteri verisi içerir.
+- **Actuator üzerinden.** Spring Boot `/actuator/threaddump` ve `/actuator/heapdump` uç noktalarını sunar; `kubectl port-forward` ile yerelden alınabilir. Canlı ortamda bu uç noktalar ayrı bir yönetim portunda ve yetkilendirmenin arkasında tutulur, çünkü heap dökümü müşteri verisi içerir.
 
 ### Gözlemlenebilirliğin üç sütunu kümede
 
@@ -140,12 +140,12 @@ Deneyimli bir doktor hastayı gördüğü anda tahlil istemez; belli bir sıra i
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Pod `CrashLoopBackOff` durumunda.** Yalnız `kubectl logs` çıktısına bakmak yetmez. Gereken: `logs --previous` ile **ölmüş** örneğin logu + `describe` ile Events ve `Last State`. Ayırt edici nokta iki kök sebebi ayırmaktır: logda yığın izi varsa uygulama hatası, log temiz ve Events'te `Liveness probe failed` varsa **agresif probe**. İkincisinin çözümü `startupProbe`'dur.
+- **Pod `CrashLoopBackOff` durumunda.** Yalnız `kubectl logs` çıktısına bakmak yetmez. Gereken: `logs --previous` ile **ölmüş** örneğin logu + `describe` ile Events ve `Last State`. Asıl iş iki kök sebebi birbirinden ayırmaktır: logda yığın izi varsa uygulama hatası, log temiz ve Events'te `Liveness probe failed` varsa **agresif probe**. İkincisinin çözümü `startupProbe`'dur.
 - **Pod `Pending` iken log.** Burada **log yoktur**, çünkü konteyner hiç oluşmadı. Bakılacak yer `describe` çıktısı ve `FailedScheduling` iletisidir.
 - **`OOMKilled` ile `Evicted` farkı.** Biri konteyner limitini aşmaktır (çekirdek öldürür, `Exit Code: 137`, aynı düğümde yeniden başlar), diğeri düğüm kaynağının bitmesidir (kubelet çıkarır, pod başka düğüme gider). İkisini karıştıran yanlış yerde çözüm arar: birinde limit/heap ayarı, diğerinde düğüm kapasitesi ve `requests` disiplini gerekir.
 - **İstemci 503 alıyor ama pod `Running`.** İlk bakılacak yer `READY` sütunudur. `0/1` ise readiness başarısızdır; pod uç nokta listesine girmemiştir. `RESTARTS`'ın 0 olması `OOMKilled` ihtimalini eler.
 - **Konteynerde heap dökümü.** Bayrağı bilmek yarım bilgidir; iki tuzak daha vardır: döküm **kalıcı bir birime** yazılmazsa pod ölünce kaybolur; `OOMKilled` durumunda JVM kancası **hiç çalışmayabilir** çünkü süreci çekirdek öldürür.
-- **İmajda kabuk yoksa hata ayıklama.** `kubectl debug` ile geçici konteyner eklenir. "Uygulama imajına araç ekleyelim" demek üretim imajını şişirmek ve saldırı yüzeyini büyütmektir.
+- **İmajda kabuk yoksa hata ayıklama.** `kubectl debug` ile geçici konteyner eklenir. "Uygulama imajına araç ekleyelim" demek canlı ortam imajını şişirmek ve saldırı yüzeyini büyütmektir.
 - **Metrik etiketine ne konur?** Kardinaliteyi bilmeyen en çok burada yanılır. Müşteri numarası, başvuru kimliği, ham URL ve pod adı **etiket olmaz**; bunlar log ve ize gider. Etiket kümesi sınırlı ve öngörülebilir olmalıdır.
 - **Uygulama logu nereye yazılır?** Standart çıktıya. Konteyner içindeki dosyaya yazan uygulamanın logu pod ölünce kaybolur; ayrıca toplayıcı onu göremez.
 
@@ -158,13 +158,13 @@ Kubernetes'te sorun gidermek sıralı bir teşhistir: `get` ile `STATUS`/`READY`
 Kredi limit servisinin pod'u `CrashLoopBackOff` durumunda ve `RESTARTS` sütunu 7 gösteriyor. `kubectl logs <pod>` komutunu çalıştırdığında ise çıktı boş ya da yalnız açılışın ilk satırları geliyor. Ölüm sebebini bulmak için doğru adım hangisidir?
 ## A
 Pod'u silip Deployment'ın yenisini oluşturmasını beklemek ve baştan `kubectl logs -f` ile izlemek; sorun tekrar ederse aynı log yeniden görülür
-🤖 pod'u silmek Events ve `Last State` gibi kanıtları yok eder; üstelik backoff zaten sürekli yeni deneme yapmaktadır.
+🤖 Pod'u silmek Events ve `Last State` gibi kanıtları yok eder; üstelik kubelet zaten artan aralıklarla yeniden denemektedir.
 ## B
 `kubectl logs --previous` ile ölmüş bir önceki konteynerin logunu almak ve `kubectl describe pod` çıktısındaki Events ile `Last State` bölümünü okumak
 🤖 Doğru: hata mesajı ölen konteynerin logundadır ve sonlanma sebebi ile çıkış kodu `describe` çıktısında durur.
 ## C
 `kubectl exec` ile konteynerin içine girip uygulamanın yazdığı log dosyalarını okumak ve yığın izini oradan çıkarmak
-🤖 sürekli ölen konteynere `exec` tutunamaz ve konteyner logu dosyaya değil standart çıktıya yazılır.
+🤖 Sürekli ölen konteynere `exec` tutunamaz ve konteyner logu dosyaya değil standart çıktıya yazılır.
 ## D
 `kubectl top pod` ile anlık CPU ve bellek kullanımına bakıp kaynak yetersizliğini doğrulamak
 🤖 `top` yalnız o anki kullanımı gösterir, ölmüş bir konteynerin sonlanma sebebini vermez.
@@ -181,10 +181,10 @@ Gün sonu (EOD) mutabakat işini çalıştıran pod dakikalardır `Pending` duru
 🤖 `Pending` pod'da hiç konteyner oluşturulmadığı için ne güncel ne de önceki bir konteyner logu vardır.
 ## B
 Liveness probe ayarlarını gevşetip `initialDelaySeconds` değerini büyütmek; yavaş açılan iş pod'ları bu yüzden beklemede kalır
-🤖 probe'lar ancak konteyner çalışmaya başladıktan sonra devreye girer; zamanlanmamış pod'da hiç çalışmazlar.
+🤖 Probe'lar ancak konteyner çalışmaya başladıktan sonra devreye girer; zamanlanmamış pod'da hiç çalışmazlar.
 ## C
 İmaj etiketini `latest` yapıp imajın yeniden çekilmesini zorlamak; çekme takıldığında pod `Pending` durumunda kalır
-🤖 imaj çekme sorunu `Pending` değil `ImagePullBackOff`/`ErrImagePull` olarak görünür, üstelik `latest` sürümü sabitlemez.
+🤖 İmaj çekme sorunu `Pending` değil `ImagePullBackOff`/`ErrImagePull` olarak görünür, üstelik `latest` sürümü sabitlemez.
 ## D
 `kubectl describe pod` çıktısındaki Events bölümünde `FailedScheduling` iletisini ve gerekçesini okumak
 🤖 Doğru: `Pending` bir zamanlama sorunudur ve zamanlayıcının pod'u neden yerleştiremediği doğrudan Events'te yazar.
@@ -198,13 +198,13 @@ D
 Bir servis pod'u `CrashLoopBackOff`'ta. `kubectl logs --previous` çıktısında hiçbir hata yok; açılış logları normal ilerliyor ve ortada kesiliyor. `kubectl describe pod` çıktısındaki Events bölümünde ise `Liveness probe failed` ve `Killing container` iletileri var. En doğru düzeltme hangisidir?
 ## A
 Gerçek açılış süresini ölçüp `startupProbe` tanımlamak, böylece liveness ancak uygulama ayağa kalktıktan sonra devreye girmek üzere ertelenmiş olur
-🤖 Doğru: belirti tam olarak yavaş açılışa konmuş agresif liveness'tır ve `startupProbe` bu iki durumu birbirinden ayırmak için vardır.
+🤖 Doğru: tablo, yavaş açılan uygulamaya fazla sıkı ayarlanmış liveness'ı gösteriyor; `startupProbe` açılış dönemini çalışma döneminden ayırmak için vardır.
 ## B
 Konteynerin bellek limitini iki katına çıkarmak; uygulama açılış sırasında belleğe sığmadığı için sonlandırılmış olabilir
-🤖 bellek sorunu olsaydı `Last State` sebebi `OOMKilled` ve çıkış kodu 137 olurdu, oysa kanıt probe başarısızlığını gösteriyor.
+🤖 Bellek sorunu olsaydı `Last State` sebebi `OOMKilled` ve çıkış kodu 137 olurdu, oysa kanıt probe başarısızlığını gösteriyor.
 ## C
 Liveness probe'u veritabanı bağlantısını da kontrol eden derin bir sağlık uç noktasına bağlayarak gerçek sağlığı ölçmek
-🤖 liveness'ı dış bağımlılığa bağlamak veritabanı yavaşladığında bütün pod'ları topluca yeniden başlatır; bağımlılık kontrolü readiness'ın işidir.
+🤖 Liveness'ı dış bağımlılığa bağlamak veritabanı yavaşladığında bütün pod'ları topluca yeniden başlatır; bağımlılık kontrolü readiness'ın işidir.
 ## D
 Pod'un `restartPolicy` değerini `Never` yapmak; yeniden başlatma döngüsü kesilince uygulama açılışını tamamlayabilir
 🤖 Deployment'ın yönettiği pod'larda `restartPolicy` `Always` olmak zorundadır ve döngüyü kesmek kök sebebi düzeltmez, yalnız gizler.
@@ -221,13 +221,13 @@ Konteyner bellek limitini aşıp `OOMKilled` olmuştur; limitin ve JVM heap oran
 🤖 `OOMKilled` olsaydı konteyner yeniden başlatılır, `RESTARTS` artar ve `Last State` sebebi `OOMKilled` görünürdü.
 ## B
 Pod düğüm kaynak baskısı nedeniyle tahliye edilmiştir (`Evicted`); düğüm kapasitesinin büyütülmesi gerekir
-🤖 tahliye edilen pod `Running` kalmaz, `Failed` durumuna düşer ve başka bir düğümde yeniden yaratılır.
+🤖 Tahliye edilen pod `Running` kalmaz, `Failed` durumuna düşer ve başka bir düğümde yeniden yaratılır.
 ## C
 Readiness probe başarısız olduğu için pod Service'in uç nokta listesine alınmıyor; sağlıklı arka uç kalmayınca gateway `503` döndürüyor
 🤖 Doğru: `Running` + `READY 0/1` + `RESTARTS 0` üçlüsü tam olarak readiness başarısızlığının imzasıdır.
 ## D
 İmaj kayıt defterinden çekilememiştir; yeni sürümün etiketi ya da çekme yetkisi hatalıdır
-🤖 imaj çekilemeseydi pod `Running` değil `ImagePullBackOff` durumunda olurdu.
+🤖 İmaj çekilemeseydi pod `Running` değil `ImagePullBackOff` durumunda olurdu.
 ## Doğru
 C
 ## Açıklama
@@ -238,20 +238,20 @@ C
 Konteynerde `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp/dump.hprof` tanımlı olmasına rağmen, pod bellek sorunundan sonra yeniden başladığında döküm dosyası hiçbir yerde bulunamıyor. Doğru teşhis ve çözüm nedir?
 ## A
 Bu bayraklar modern JVM sürümlerinde kaldırılmıştır; döküm alabilmek için bunların yerine gelen çıkışta döküm alma bayrağının tanımlanması gerekir
-🤖 bu bayraklar güncel JVM'de geçerlidir ve onların yerini alan bir çıkışta-döküm bayrağı yoktur.
+🤖 Bu bayraklar güncel JVM'de geçerlidir ve onların yerini alan bir çıkışta döküm bayrağı yoktur.
 ## B
 Döküm konteynerin geçici yazma katmanına yazılıp yeniden başlatmada siliniyor; kalıcı bir birime yazılmalı, ayrıca cgroup limiti aşılıp `OOMKilled` olunduysa JVM kancası hiç çalışmaz
 🤖 Doğru: konteynerin dosya sistemi geçicidir ve süreci çekirdek öldürdüğünde JVM `OutOfMemoryError` atmadığı için döküm hiç üretilmez.
 ## C
 Döküm dosyası otomatik olarak konteynerin standart çıktısına aktarılır; dosya aramak yerine `kubectl logs --previous` çıktısının incelenmesi gerekir
-🤖 heap dökümü ikili (binary) bir dosyadır ve hiçbir koşulda standart çıktıya yazılmaz.
+🤖 Heap dökümü ikili (binary) bir dosyadır ve hiçbir koşulda standart çıktıya yazılmaz.
 ## D
 Heap dökümü yalnız `jcmd` ile canlı süreçten alınabilir; JVM bayrakları konteyner ortamında cgroup kısıtları yüzünden hiçbir etki üretmez
-🤖 bayraklar konteynerde de çalışır; `jcmd` bunların alternatifi değil, canlı teşhis için ek bir yoldur.
+🤖 Bayraklar konteynerde de çalışır; `jcmd` bunların alternatifi değil, canlı teşhis için ek bir yoldur.
 ## Doğru
 B
 ## Açıklama
-İki ayrı tuzak üst üste binmiş durumda. Birincisi **kalıcılık**: `/tmp` konteynerin yazılabilir geçici katmanındadır ve konteyner yeniden başlatıldığında bu katman sıfırlanır; döküm üretilmiş olsa bile kaybolur. Çözüm dökümü kalıcı bir birime (PVC) ya da paylaşılan bir birime yazıp oradan dışarı taşımaktır; ayrıca döküm dosyası kabaca heap boyutu kadar yer kapladığı için disk ve süre buna göre planlanmalıdır. İkincisi ve daha sinsi olanı: bayrak yalnızca **JVM `OutOfMemoryError` attığında** çalışır. Konteynerin **cgroup bellek limiti** aşıldığında ise süreci çekirdek öldürür (`OOMKilled`, `Exit Code: 137`); JVM böyle bir durumda hiç `OutOfMemoryError` atmayabilir, dolayısıyla **kanca hiç tetiklenmez** ve döküm oluşmaz. Bu ayrım heap'in limitten yeterince küçük tutulmasını (`-XX:MaxRAMPercentage` ile heap dışına pay bırakmayı) neden önemli kıldığını da açıklar. Diğer şıklar yanlıştır: bu bayraklar güncel JVM'de geçerlidir, heap dökümü ikili bir dosyadır ve asla standart çıktıya yazılmaz, `jcmd` ise bayrakların yerini almaz: canlı süreçten elle döküm/iş parçacığı dökümü almak için kullanılan **tamamlayıcı** bir yoldur ve küçük imajlarda `kubectl debug` ile eklenen geçici konteyner üzerinden çalıştırılır.
+İki ayrı tuzak üst üste binmiş durumda. Birincisi **kalıcılık**: `/tmp` konteynerin yazılabilir geçici katmanındadır ve konteyner yeniden başlatıldığında bu katman sıfırlanır; döküm üretilmiş olsa bile kaybolur. Çözüm dökümü kalıcı bir birime (PVC) ya da paylaşılan bir birime yazıp oradan dışarı taşımaktır; ayrıca döküm dosyası kabaca heap boyutu kadar yer kapladığı için disk ve süre buna göre planlanmalıdır. İkincisi ve daha sinsi olanı: bayrak yalnızca **JVM `OutOfMemoryError` attığında** çalışır. Konteynerin **cgroup bellek limiti** aşıldığında ise süreci çekirdek öldürür (`OOMKilled`, `Exit Code: 137`); JVM böyle bir durumda hiç `OutOfMemoryError` atmayabilir, dolayısıyla **kanca hiç tetiklenmez** ve döküm oluşmaz. Bu ayrım, heap'i limitten yeterince küçük tutmanın (`-XX:MaxRAMPercentage` ile heap dışına pay bırakmanın) neden önemli olduğunu da açıklar. Diğer şıklar yanlıştır: bu bayraklar güncel JVM'de geçerlidir, heap dökümü ikili bir dosyadır ve asla standart çıktıya yazılmaz, `jcmd` ise bayrakların yerini almaz: canlı süreçten elle döküm/iş parçacığı dökümü almak için kullanılan **tamamlayıcı** bir yoldur ve küçük imajlarda `kubectl debug` ile eklenen geçici konteyner üzerinden çalıştırılır.
 
 # k8sdbg-6 | Uzman
 ## Soru
@@ -261,13 +261,13 @@ Her benzersiz etiket değeri kombinasyonu ayrı bir zaman serisi ürettiği içi
 🤖 Doğru: maliyet örnek sıklığında değil seri sayısındadır ve tekil kimlikler metriğin değil log ile izin alanıdır.
 ## B
 Sorun kazıma (scrape) aralığının çok kısa olmasıdır; aralık 15 saniyeden 60 saniyeye çıkarılırsa bellek tüketimi ve sorgu süresi normale döner
-🤖 aralık yalnız seri başına örnek sıklığını değiştirir, asıl maliyet olan seri sayısına dokunmaz.
+🤖 Aralık yalnız seri başına örnek sıklığını değiştirir, asıl maliyet olan seri sayısına dokunmaz.
 ## C
 Sorun metrik tipinin yanlış seçilmesidir; sayaç (counter) yerine histogram kullanılırsa aynı bilgi çok daha az yer kaplar
-🤖 histogram her kova (bucket) için ek seri ürettiğinden aynı etiketlerle durumu daha da kötüleştirir.
+🤖 Histogram her kova (bucket) için ek seri ürettiğinden aynı etiketlerle durumu daha da kötüleştirir.
 ## D
 Etiketler olduğu gibi kalmalıdır; Prometheus daha çok belleği olan bir sunucuya taşınıp saklama süresi kısaltılarak sorun çözülür
-🤖 kardinalite müşteri sayısıyla birlikte sınırsız büyüdüğü için donanım eklemek çözmez, yalnız çöküşü erteler.
+🤖 Kardinalite müşteri sayısıyla birlikte sınırsız büyüdüğü için donanım eklemek çözmez, yalnız çöküşü erteler.
 ## Doğru
 A
 ## Açıklama

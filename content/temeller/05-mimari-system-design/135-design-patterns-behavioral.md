@@ -60,7 +60,7 @@ interface OdemeStratejisi { Sonuc ode(BigDecimal tutar); }
 sepet.setStrateji(new Kripto());   // çalışma zamanında değişir
 ```
 
-Arayüz fonksiyonelse strateji ayrı bir sınıf bile olmayabilir: `Map.of("ucuz", a -> a.multiply(TWO), "hizli", a -> a.multiply(TEN))`. Kalıbın **niyeti** korunur; yalnız sınıf iskeleti buharlaşır.
+Arayüz fonksiyonelse strateji ayrı bir sınıf bile olmayabilir: `Map.of("ucuz", a -> a.multiply(TWO), "hizli", a -> a.multiply(TEN))`. Kalıbın **niyeti** korunur; yalnız sınıf iskeleti ortadan kalkar.
 
 ```svg
 <svg viewBox="0 0 640 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Observer: bir olay, çok sayıda bağımsız dinleyiciye bildirilir">
@@ -69,7 +69,7 @@ Arayüz fonksiyonelse strateji ayrı bir sınıf bile olmayabilir: `Map.of("ucuz
       <path d="M0,0 L8,4 L0,8 z" fill="#186399"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Observer: bir olay → çok bağımsız tepki (gevşek bağ)</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Observer: bir olay → çok bağımsız tepki (gevşek bağlaşım)</text>
   <rect x="34" y="76" width="170" height="60" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="119" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Sipariş (subject)</text>
   <text x="119" y="120" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">"onaylandı" yayınlar</text>
@@ -86,7 +86,7 @@ Arayüz fonksiyonelse strateji ayrı bir sınıf bile olmayabilir: `Map.of("ucuz
 </svg>
 ```
 
-**Observer.** "Sipariş onaylandı" olayına e-posta, stok ve analitik modülleri **birbirinden habersiz** tepki verir. Yeni bir modül abone olduğunda sipariş kodu hiç değişmez. **Gevşek bağın (loose coupling)** tanımı tam olarak budur: taraflar birbirinin somut tipini bilmez. Spring'de bu genelde `ApplicationEvent` / `@EventListener` ile uygulanır.
+**Observer.** "Sipariş onaylandı" olayına e-posta, stok ve analitik modülleri **birbirinden habersiz** tepki verir. Yeni bir modül abone olduğunda sipariş kodu hiç değişmez. **Gevşek bağlaşımın (loose coupling)** tanımı tam olarak budur: taraflar birbirinin somut tipini bilmez. Spring'de bu genelde `ApplicationEvent` / `@EventListener` ile uygulanır.
 
 ```svg
 <svg viewBox="0 0 640 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Template Method: sabit iskelet, değişen adımlar alt sınıfta">
@@ -203,7 +203,7 @@ Strategy; her modül siparişe enjekte edilen ayrı bir algoritma olarak verilir
 🤖 Strategy seçilen tek algoritmayı çalıştırır; burada aynı olaya çok sayıda bağımsız tepki gerekiyor.
 ## B
 Observer; sipariş kayıtlı dinleyicilere haber verir, kimliklerini bilmez
-🤖 Doğru: bir-çok bildirim ve gevşek bağ tam Observer'ın tanımıdır; yeni abone yayıncıyı değiştirmez.
+🤖 Doğru: bir-çok bildirim ve gevşek bağlaşım tam Observer'ın tanımıdır; yeni abone yayıncıyı değiştirmez.
 ## C
 Template Method; onay akışının iskeleti sabitlenip adımlar alt sınıflara bırakılır
 🤖 İhtiyaç sabit akış değil, tek bir olaya çok sayıda bağımsız tepki üretmektir.
@@ -213,7 +213,7 @@ Command; her tepki geri alınabilir bir işlem nesnesi olarak kuyruğa alınır
 ## Doğru
 B
 ## Açıklama
-**Observer**, bir nesnenin (subject/yayıncı) durumu değiştiğinde **kayıtlı birçok dinleyiciye** otomatik haber vermesini sağlar ve yayıncı ile aboneler arasında **gevşek bağ (loose coupling)** kurar: yayıncı, abonelerin **somut tiplerini bilmez**, yalnız bir dinleyici arayüzü üzerinden bildirir. "Sipariş onaylandı" olayına e-posta, stok ve analitik modüllerinin bağımsızca tepki vermesi ve yeni bir modülün sipariş kodunu **değiştirmeden** abone olabilmesi tam bu kalıbın işidir; bu yönüyle OCP'nin doğal bir uygulamasıdır. Strategy (A) aralarından **tek** birini seçip çalıştırır, çoklu bildirim yapmaz; Template Method (C) sabit bir iskeletin değişken adımlarını, Command (D) saklanabilir/geri alınabilir işlemi konu alır. Spring'de bu genelde `ApplicationEvent` / `@EventListener` ile uygulanır; bu, Observer'ın çerçeve düzeyinde, olay yayını tabanlı bir varyantıdır.
+**Observer**, bir nesnenin (subject/yayıncı) durumu değiştiğinde **kayıtlı birçok dinleyiciye** otomatik haber vermesini sağlar ve yayıncı ile aboneler arasında **gevşek bağlaşım (loose coupling)** kurar: yayıncı, abonelerin **somut tiplerini bilmez**, yalnız bir dinleyici arayüzü üzerinden bildirir. "Sipariş onaylandı" olayına e-posta, stok ve analitik modüllerinin bağımsızca tepki vermesi ve yeni bir modülün sipariş kodunu **değiştirmeden** abone olabilmesi tam bu kalıbın işidir; bu yönüyle OCP'nin doğal bir uygulamasıdır. Strategy (A) aralarından **tek** birini seçip çalıştırır, çoklu bildirim yapmaz; Template Method (C) sabit bir iskeletin değişken adımlarını, Command (D) saklanabilir/geri alınabilir işlemi konu alır. Spring'de bu genelde `ApplicationEvent` / `@EventListener` ile uygulanır; bu, Observer'ın çerçeve düzeyinde, olay yayını tabanlı bir varyantıdır.
 
 # behav-4 | Orta
 ## Soru
@@ -281,4 +281,4 @@ Observer bir arayüz tekniği, event bus ise bir veritabanı özelliğidir; orta
 ## Doğru
 C
 ## Açıklama
-İkisi de "bir şey olunca ilgilenenlere haber ver" fikrini paylaşır ama **bağ derecesi ve sınırlar** farklıdır. **Klasik GoF Observer**'da subject, gözlemci nesnelerin **referanslarını doğrudan** bir listede tutar; bildirim genellikle **senkron**, **aynı thread ve aynı süreç** içinde, düz bir metot çağrısıyla olur. Yayıncı aboneleri arayüz üzerinden tanısa da onların **canlı referansına sahiptir**. Bu görece sıkı bir bağdır ve bir dinleyicinin yavaşlaması yayıncıyı bekletir. **Event-driven / message bus** yaklaşımında ise yayıncı olayı bir **aracıya (broker / event bus)** verir; abonelerin varlığından bile habersizdir. İletişim **asenkron** olabilir, **süreçler hatta servisler arası** yayılabilir (Kafka, RabbitMQ, Spring `ApplicationEventPublisher`) ve dayanıklılık/yeniden deneme gibi özellikler aracıdan gelir. Asıl eksen budur: **doğrudan referans + senkron + tek süreç** (Observer) ↔ **aracı + asenkron + dağıtık** (event bus). İkisi aynı şey değildir (A); senkronluk iddiaları terstir (B); ve event bus bir veritabanı özelliği değil, bir iletişim altyapısıdır (D).
+İkisi de "bir şey olunca ilgilenenlere haber ver" fikrini paylaşır ama **bağ derecesi ve sınırlar** farklıdır. **Klasik GoF Observer**'da subject, gözlemci nesnelerin **referanslarını doğrudan** bir listede tutar; bildirim genellikle **senkron**, **aynı thread ve aynı süreç** içinde, düz bir metot çağrısıyla olur. Yayıncı aboneleri arayüz üzerinden tanısa da onların **canlı referansına sahiptir**. Bu görece sıkı bir bağdır ve bir dinleyicinin yavaşlaması yayıncıyı bekletir. **Event-driven / message bus** yaklaşımında ise yayıncı olayı bir **aracıya (broker / event bus)** verir; abonelerin varlığından bile habersizdir. İletişim **asenkron** olabilir, **süreçler hatta servisler arası** yayılabilir (Kafka, RabbitMQ gibi aracılarla; Spring `ApplicationEventPublisher` ise yayıncıyı dinleyicilerden ayırsa da süreç içinde ve varsayılan olarak eşzamanlı çalışır) ve dayanıklılık/yeniden deneme gibi özellikler aracıdan gelir. Asıl eksen budur: **doğrudan referans + senkron + tek süreç** (Observer) ↔ **aracı + asenkron + dağıtık** (event bus). İkisi aynı şey değildir (A); senkronluk iddiaları terstir (B); ve event bus bir veritabanı özelliği değil, bir iletişim altyapısıdır (D).

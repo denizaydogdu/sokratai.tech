@@ -26,7 +26,7 @@ Bir arkadaşına "şu paketi kargoya ver" diye not bırakırsın; notta işi yap
 
 **Lambda ifadesi:** `(parametreler) -> gövde` biçimi. Kendi başına bir tipi yoktur; atandığı fonksiyonel arayüzden tipini alır. Buna **hedef tip** (target typing) denir.
 
-**Yerleşik fonksiyonel arayüzler (`java.util.function`):** `Function<T,R>` (bir girdi → bir çıktı, metodu `apply`), `Consumer<T>` (girdi al, çıktı yok, `accept`), `Supplier<T>` (girdi yok, çıktı üret, `get`), `Predicate<T>` (girdi → `boolean`, `test`). Dördünü metot adı + imza üzerinden ezbere bilmek gerekir; Stream ve `Optional` API'lerinde hangi arayüzün nereye oturduğunu anında görürsün. İkili (`BiFunction`), ilkel (`IntPredicate`) ve tek-tipli (`UnaryOperator`) varyantları da vardır.
+**Yerleşik fonksiyonel arayüzler (`java.util.function`):** `Function<T,R>` (bir girdi → bir çıktı, metodu `apply`), `Consumer<T>` (girdi al, çıktı yok, `accept`), `Supplier<T>` (girdi yok, çıktı üret, `get`), `Predicate<T>` (girdi → `boolean`, `test`). Dördünün metot adını ve imzasını ezbere bilirsen Stream ve `Optional` API'lerinde hangi arayüzün nereye oturduğunu anında görürsün. İkili (`BiFunction`), ilkel (`IntPredicate`) ve tek tipli (`UnaryOperator`) varyantları da vardır.
 
 ```svg
 <svg viewBox="0 0 700 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Function apply, Consumer accept, Supplier get, Predicate test arayüzleri girdi çıktı tablosu">
@@ -95,7 +95,7 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-`i` her turda `i++` ile değiştiği için ne `final` ne effectively final'dir. İki çözüm vardır. (1) Tur içinde `int sabit = i;` gibi effectively final bir kopya oluşturup onu yakalamak. (2) Gelişmiş `for` kullanmak: `for (int x : liste)` her iterasyonda YENİ bir effectively final değişken oluşturur ve o yakalanabilir. Burada `i`'nin otomatik `volatile` olması ya da lambdaların "son değeri paylaşması" gibi bir davranış YOKTUR; iş baştan derlemede biter.
+`i` her turda `i++` ile değiştiği için ne `final` ne effectively final'dir. İki çözüm vardır. (1) Tur içinde `int sabit = i;` gibi effectively final bir kopya oluşturup onu yakalamak. (2) Gelişmiş `for` kullanmak: `for (int x : liste)` her iterasyonda YENİ bir effectively final değişken oluşturur ve o yakalanabilir. Burada `i`'nin otomatik `volatile` olması ya da lambdaların "son değeri paylaşması" gibi bir davranış YOKTUR; kod daha derlemede reddedilir.
 
 **`this` kimi gösterir?** Lambda kendi kapsamını (scope) AÇMAZ; içindeki `this`, lambdanın yazıldığı ÇEVRELEYEN nesneyi gösterir; sanki metodun gövdesinin devamıymış gibi davranır. Anonim sınıf (anonymous class) ise gerçek bir nesnedir ve KENDİ `this`'ine sahiptir; oradaki `this` anonim örneğin kendisidir, çevreleyene ulaşmak için `DışSınıf.this` yazman gerekir. Lambda içinde `this` kullanmak yasak değildir, yalnız anlamı farklıdır. Aynı fark gölgelemede (shadowing) de görülür: lambda parametresi çevreleyen bir yerel değişkenle aynı adı taşıyamaz, anonim sınıf ise gölgeleyebilir.
 
@@ -128,9 +128,9 @@ for (int i = 0; i < n; i++) {
 
 - **Fonksiyonel arayüzün tek şartı nedir?** Tam olarak bir soyut metot. `default` metot varlığı arayüzü fonksiyonellikten çıkarmaz; anotasyon zorunlu değildir; iki soyut metot ise fonksiyonelliği bozar.
 - **Dört temel arayüzün imzaları.** `Supplier<T>` → `T get()` (girdi yok, çıktı var; tembel değer üretimi, `orElseGet(() -> ...)`, gecikmeli loglama, nesne fabrikaları). `Consumer<T>` → `void accept(T)`. `Predicate<T>` → `boolean test(T)`. `Function<T,R>` → `R apply(T)`.
-- **Döngü sayacını yakalama.** Effectively final değil → derleme hatası. Ayırt edici nokta: sebebini ve iki çözümü bilmek.
+- **Döngü sayacını yakalama.** Effectively final değil → derleme hatası. Sebebini ve iki çözümü bil.
 - **Lambda'da `this`.** Çevreleyen nesne. Anonim sınıfta anonim örnek. En sık karıştırılan nokta, bu ikisini ters hatırlamaktır.
-- **Yerel değişkeni değiştiremiyorum ama alanı değiştirebiliyorum, neden?** Yığın/öbek ve değere-göre-yakalama ayrımı. `volatile` ilan etmek ya da `static` yapmak bir koşul DEĞİLDİR. (Not: çok iş parçacıklı bağlamda alanı değiştirmek görünürlük/atomiklik sorunu getirir; o ayrı bir konudur.)
+- **Yerel değişkeni değiştiremiyorum ama alanı değiştirebiliyorum, neden?** Yığın/öbek ve değere göre yakalama ayrımı. `volatile` ilan etmek ya da `static` yapmak bir koşul DEĞİLDİR. (Not: çok iş parçacıklı bağlamda alanı değiştirmek görünürlük/atomiklik sorunu getirir; o ayrı bir konudur.)
 - **Lambda mı anonim sınıf mı hızlı?** İkisi ÖZDEŞ bayt koda derlenmez. Anonim sınıf ayrı `.class` üretir; lambda `invokedynamic` + `LambdaMetafactory` ile çalışma zamanında bağlanır. Somut fayda: hiçbir değişken YAKALAMAYAN (non-capturing) lambda genellikle tek bir örnek olarak önbelleğe alınıp yeniden kullanılır; yakalama yapan (capturing) lambda ise her değerlendirmede yeni örnek gerektirebilir. Pratikte fark çoğu zaman ölçülemeyecek kadar küçüktür.
 
 ### Tek cümlede
@@ -168,14 +168,14 @@ Sorunsuz derlenir; her lambda kendi bağımsız `i` kopyasını tutar
 🤖 Derlenmez; döngü değişkeni `i` her turda değiştiği için effectively final değildir.
 ## C
 `i` otomatik olarak `volatile` yapılır ve lambda güncel değeri görür
-🤖 Böyle bir otomatik dönüşüm yoktur; sorun görünürlük değil, final-lik kısıtıdır.
+🤖 Böyle bir otomatik dönüşüm yoktur; sorun görünürlük değil, final olma kısıtıdır.
 ## D
 Derleme hatası: `i` effectively final olmadığı için yakalanamaz
 🤖 Doğru: `i++` ile değiştiği için `i` ne final ne effectively final'dir, yakalanamaz.
 ## Doğru
 D
 ## Açıklama
-Lambda yalnız `final` veya **effectively final** yerel değişkenleri yakalayabilir. Klasik `for` döngüsünün sayaç değişkeni `i`, her turda `i++` ile değiştiği için effectively final DEĞILDIR; bu yüzden `() -> i` **derleme hatası** verir. Çözümler: (1) tur içinde `int sabit = i;` gibi effectively final bir kopya oluşturup onu yakalamak, ya da (2) `for (int x : liste)` gibi gelişmiş `for`'un döngü değişkenini kullanmak (her iterasyonda YENI bir effectively final değişken oluşur, bu yakalanabilir). Bu kısıt, kapatmanın (closure) değeri kopyalayarak yakalamasından ve değişen bir değişkenin tutarsızlık yaratmasını önlemekten kaynaklanır.
+Lambda yalnız `final` veya **effectively final** yerel değişkenleri yakalayabilir. Klasik `for` döngüsünün sayaç değişkeni `i`, her turda `i++` ile değiştiği için effectively final DEĞİLDİR; bu yüzden `() -> i` **derleme hatası** verir. Çözümler: (1) tur içinde `int sabit = i;` gibi effectively final bir kopya oluşturup onu yakalamak, ya da (2) `for (int x : liste)` gibi gelişmiş `for`'un döngü değişkenini kullanmak (her iterasyonda YENİ bir effectively final değişken oluşur, bu yakalanabilir). Kısıtın nedeni, kapatmanın (closure) değeri kopyalayarak yakalamasıdır: değişken sonradan değişebilseydi kopya ile asıl değer birbirini tutmazdı.
 
 # lam-3 | Orta
 ## Soru
@@ -195,7 +195,7 @@ Lambda yalnız `final` veya **effectively final** yerel değişkenleri yakalayab
 ## Doğru
 B
 ## Açıklama
-`Supplier<T>` "girdi YOK, çıktı VAR" biçimindedir: soyut metodu `T get()`'tir. Tembel değer üretimi (lazy supply), varsayılan değer sağlama (`orElseGet(() -> ...)`), gecikmeli loglama ve nesne fabrikaları için kullanılır. Diğerlerini ayırt etmek kritiktir: `Consumer<T>` → `void accept(T)` (girdi var, çıktı yok); `Predicate<T>` → `boolean test(T)` (girdi → boolean); `Function<T,R>` → `R apply(T)` (girdi → çıktı). Dördünü metot adı + imza üzerinden ezbere bilmek, stream ve `Optional` API'lerinde hangi arayüzün nereye uyduğunu anında görmeni sağlar.
+`Supplier<T>` "girdi YOK, çıktı VAR" biçimindedir: soyut metodu `T get()`'tir. Tembel değer üretimi (lazy supply), varsayılan değer sağlama (`orElseGet(() -> ...)`), gecikmeli loglama ve nesne fabrikaları için kullanılır. Diğer üçünden ayırt etmek önemlidir: `Consumer<T>` → `void accept(T)` (girdi var, çıktı yok); `Predicate<T>` → `boolean test(T)` (girdi → boolean); `Function<T,R>` → `R apply(T)` (girdi → çıktı). Dördünün metot adını ve imzasını ezbere bilmek, stream ve `Optional` API'lerinde hangi arayüzün nereye uyduğunu anında görmeni sağlar.
 
 # lam-4 | İleri
 ## Soru
@@ -242,7 +242,7 @@ Effectively final kısıtı YALNIZ **yakalanan yerel değişkenlere** (ve metot 
 Aynı işi yapan bir lambda ile eşdeğer anonim sınıf arasında, performans/uygulama açısından hangi ifade daha doğrudur?
 ## A
 Lambda her çağrıda yeni bir sınıf dosyası (.class) üretip yükler, bu yüzden anonim sınıftan yavaştır
-🤖 `LambdaMetafactory` çağrı yerine karşılık sınıfı BIR KEZ, çalışma-zamanında üretir; her çağrıda değil.
+🤖 `LambdaMetafactory` çağrı yerine karşılık sınıfı BİR KEZ, çalışma zamanında üretir; her çağrıda değil.
 ## B
 İkisi tamamen özdeş bayt koduna derlenir; aradaki fark yalnızca kaynak kodun yazım biçimindedir
 🤖 Özdeş değil; lambda `invokedynamic` kullanır, anonim sınıf ise ayrı bir tip üretir.
@@ -250,9 +250,9 @@ Lambda her çağrıda yeni bir sınıf dosyası (.class) üretip yükler, bu yü
 Anonim sınıf `invokedynamic` ile bağlanır; lambda ise derlemede ayrı bir `.class` dosyası üretir
 🤖 Ters ifade; `invokedynamic` lambdaya, ayrı `.class` dosyası anonim sınıfa aittir.
 ## D
-Anonim sınıf derlemede ayrı bir `.class` üretir; lambda ise `invokedynamic` ile çalışma-zamanında bağlanır
+Anonim sınıf derlemede ayrı bir `.class` üretir; lambda ise `invokedynamic` ile çalışma zamanında bağlanır
 🤖 Doğru: lambda ayrı sınıf dosyası üretmez, `LambdaMetafactory` ile bağlanır.
 ## Doğru
 D
 ## Açıklama
-Anonim sınıf, derleme sırasında `DışSınıf$1.class` gibi AYRI bir sınıf dosyası üretir ve her `new` ifadesinde yeni bir nesne oluşturulur. Lambda ise farklı derlenir: `invokedynamic` bayt kodu + `LambdaMetafactory` ile çalışma-zamanında bağlanır; derlemede ayrı bir `.class` üretmez (özel bir private metot üretir). Bunun somut faydası: **durum tutmayan** (hiçbir değişken yakalamayan) bir lambda genellikle TEK bir örnek olarak önbelleğe alınıp yeniden kullanılır, sürekli yeni nesne yaratmaz. Yakalama yapan (capturing) lambdalar ise her seferinde örnek gerektirebilir. Pratikte bu fark genelde ölçülemeyecek kadar küçüktür; ama "lambda daha hafif ve daha az sınıf dosyası üretir" ifadesi doğrudur ve `invokedynamic` mekanizması bunun nedenidir.
+Anonim sınıf, derleme sırasında `DışSınıf$1.class` gibi AYRI bir sınıf dosyası üretir ve her `new` ifadesinde yeni bir nesne oluşturulur. Lambda ise farklı derlenir: `invokedynamic` bayt kodu + `LambdaMetafactory` ile çalışma zamanında bağlanır; derlemede ayrı bir `.class` üretmez (gövdeyi aynı sınıfta bir private metoda koyar). Bunun somut faydası: **durum tutmayan** (hiçbir değişken yakalamayan) bir lambda genellikle TEK bir örnek olarak önbelleğe alınıp yeniden kullanılır, sürekli yeni nesne yaratmaz. Yakalama yapan (capturing) lambdalar ise her seferinde örnek gerektirebilir. Pratikte bu fark genelde ölçülemeyecek kadar küçüktür; ama "lambda daha hafif ve daha az sınıf dosyası üretir" ifadesi doğrudur ve `invokedynamic` mekanizması bunun nedenidir.

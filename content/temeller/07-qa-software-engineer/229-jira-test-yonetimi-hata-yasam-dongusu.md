@@ -19,7 +19,7 @@ Bir yazılım ekibinde **Jira** bu kayıt sistemidir, **hata yaşam döngüsü (
 - **Jira.** Atlassian'ın iş takip (issue tracking) ve proje yönetim aracıdır. Yazılım ekiplerinde işin (özellik, görev, hata) tek kayıt yeri olarak kullanılır. "Hata takip aracı" olarak tanıtmak eksik bir tanımdır; hata, Jira'daki iş tiplerinden yalnızca biridir.
 - **İş tipleri (issue types).** **Epic**: birden çok sprinte yayılabilen geniş hedef ("Kampanya sayfası yenileme"). **Story**: kullanıcı değeri taşıyan, kabul kriterleri olan iş ("Sepette kupon kodu girilebilsin"). **Task**: doğrudan kullanıcı değeri olmayan teknik iş ("Kupon servisi uç noktası yazılsın"). **Sub-task**: bir Story/Task'ın kırılımı. **Bug**: hatalı davranış kaydı; bağımsız açılabilir ama genellikle bir Story veya Epic'e bağlanır.
 - **Alanlar (fields).** Özet (summary), açıklama (description), atanan (assignee), raporlayan (reporter), bileşen (component), etiket (label), **etkilenen sürüm (affects version)** ve **düzeltildiği sürüm (fix version)**, sprint, öncelik, şiddet, ortam. `fix version` sürüm notlarının ve "bu sürümde ne kapandı?" sorusunun temelidir.
-- **İş akışı (workflow).** Bir iş tipinin geçebileceği **durumlar** ve bu durumlar arası **izinli geçişler**. Jira'da iş akışı yapılandırılabilir; her ekibin durum adları farklı olabilir ama mantık aynıdır. Geçişlere koşul konabilir (ör. "Kapandı"ya yalnız testçi geçirebilir).
+- **İş akışı (workflow).** Bir iş tipinin geçebileceği **durumlar** ve bu durumlar arası **izinli geçişler**. Jira'da iş akışı yapılandırılabilir; her ekibin durum adları farklı olabilir ama mantık aynıdır. Geçişlere koşul konabilir (ör. kaydı "Kapandı" durumuna yalnız testçi geçirebilir).
 - **Pano (board), backlog, sprint.** Backlog sıralanmış iş havuzudur; sprint bu havuzdan seçilip bir zaman kutusuna alınan iştir; pano işin durumunu sütunlar hâlinde gösterir (Scrum panosu sprint temellidir, Kanban panosu sürekli akıştır).
 - **JQL (Jira Query Language).** Kayıtları filtrelemek için kullanılan sorgu dili. Test raporlaması ve kapanış kriteri ölçümü büyük ölçüde JQL üzerinden yapılır.
 - **Şiddet (severity).** Hatanın **teknik/işlevsel etkisinin büyüklüğü**: çökme mi, veri kaybı mı, kozmetik bir bozukluk mu? Genelde **testçi** belirler ve gözleme dayanır.
@@ -44,7 +44,7 @@ Bir yazılım ekibinde **Jira** bu kayıt sistemidir, **hata yaşam döngüsü (
   <line x1="165" y1="158" x2="165" y2="178" stroke="#5D7789" stroke-width="1.4"/>
   <line x1="495" y1="158" x2="495" y2="178" stroke="#B23B3B" stroke-width="1.4" stroke-dasharray="5 4"/>
   <rect x="40" y="178" width="250" height="44" rx="9" fill="#FFFFFF" stroke="#5D7789" stroke-width="1.4"/>
-  <text x="165" y="197" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Sub-task: Locator'ları güncelle</text>
+  <text x="165" y="197" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Sub-task: Seçicileri güncelle</text>
   <text x="165" y="213" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">Story'nin kırılımı</text>
   <rect x="370" y="178" width="250" height="44" rx="9" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
   <text x="495" y="197" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Bug: Kupon toplamı güncellenmiyor</text>
@@ -59,7 +59,7 @@ Bir yazılım ekibinde **Jira** bu kayıt sistemidir, **hata yaşam döngüsü (
 
 1. **Yeni (New).** Testçi kaydı açar. Henüz kimse üstlenmemiştir.
 2. **Atandı (Assigned).** Triyajdan geçer, bir geliştiriciye atanır. Bu adımda şiddet ve öncelik netleşir.
-3. **Açık / Üzerinde çalışılıyor (Open, In Progress).** Geliştirici hatayı üretir ve düzeltir.
+3. **Açık / Üzerinde çalışılıyor (Open, In Progress).** Geliştirici hatayı kendi ortamında yeniden üretir ve düzeltir.
 4. **Düzeltildi (Fixed / Resolved).** Geliştirici düzeltmeyi teslim eder, `fix version` alanı doldurulur. Kayıt **testçiye döner**.
 5. **Yeniden test (Retest / Ready for QA).** Testçi kayıttaki adımları aynı veriyle tekrar koşar.
 6. **Kapandı (Closed).** Yeniden test geçtiyse kaydı geliştirici değil, **testçi** kapatır. "Düzelttim, kapattım" akışı, düzeltmenin doğrulanmadan kapanması demektir ve iyi bir iş akışı bu geçişe izin vermez.
@@ -85,7 +85,7 @@ Bir yazılım ekibinde **Jira** bu kayıt sistemidir, **hata yaşam döngüsü (
   <line x1="423" y1="61" x2="442" y2="61" stroke="#5D7789" stroke-width="1.6"/>
   <rect x="444" y="38" width="186" height="46" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="537" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Üzerinde çalışılıyor</text>
-  <text x="537" y="74" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">geliştirici üretir ve düzeltir</text>
+  <text x="537" y="74" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">geliştirici yeniden üretip düzeltir</text>
   <polyline points="537,84 537,104 123,104 123,124" fill="none" stroke="#5D7789" stroke-width="1.6"/>
   <rect x="30" y="124" width="186" height="46" rx="9" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
   <text x="123" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B07D20" font-family="system-ui">Düzeltildi</text>
@@ -111,7 +111,7 @@ Bir yazılım ekibinde **Jira** bu kayıt sistemidir, **hata yaşam döngüsü (
 
 1. **Net başlık.** Nerede, ne oluyor. Kötü: "Sepet bozuk". İyi: "Sepette kupon uygulandığında genel toplam güncellenmiyor (ara toplam doğru)".
 2. **Yeniden üretme adımları.** Numaralı, eksiksiz, kullanılan veriyle birlikte. "Sepete ürün ekle" yeterli değildir; "250 TL'lik Ürün A'yı 1 adet ekle" gerekir.
-3. **Beklenen sonuç vs gerçekleşen sonuç.** İkisi ayrı ayrı yazılır. Bu ikisi olmadan kayıt bir şikâyettir, hata kaydı değildir; ayrıca "beklenen" alanı, kaydın gerçekten bir hata mı yoksa yanlış anlaşılma mı olduğunu ortaya çıkarır.
+3. **Beklenen sonuç ve gerçekleşen sonuç.** İkisi ayrı ayrı yazılır. Bu ikisi olmadan kayıt bir şikâyettir, hata kaydı değildir; ayrıca "beklenen" alanı, kaydın gerçekten bir hata mı yoksa yanlış anlaşılma mı olduğunu ortaya çıkarır.
 4. **Ortam bilgisi.** Test/hazırlık (staging)/canlı, tarayıcı ve sürümü, işletim sistemi, cihaz/çözünürlük, kullanıcı hesabı türü (üye/misafir), tarih-saat.
 5. **Kanıt.** Ekran görüntüsü, video, tarayıcı konsolu ve ağ günlüğü, sunucu log parçası, otomasyondan geliyorsa **Playwright trace** dosyası.
 6. **Tekil ve atomik olması.** Bir kayıt = bir hata. Üç hatayı tek kayda yazmak, ikisi düzelip biri kalınca kaydın ne durumda olduğunu belirsizleştirir.
@@ -119,10 +119,10 @@ Bir yazılım ekibinde **Jira** bu kayıt sistemidir, **hata yaşam döngüsü (
 
 Kötü kaydın maliyeti somuttur: geliştirici üretemez, kayıt **Tekrarlanamadı** olur, testçiye döner, tekrar denenir, tekrar atanır. Bu gidip gelme (ping-pong) hem takvim yakar hem de gerçek hataların "bunu zaten üretemiyoruz" diye küçümsenmesine yol açar.
 
-**3. Şiddet (severity) ile öncelik (priority) farkı.** Şiddet **teknik etkiyi**, öncelik **iş aciliyetini** ölçer; dördü de birleşebilir:
+**3. Şiddet (severity) ile öncelik (priority) farkı.** Şiddet **teknik etkiyi**, öncelik **iş aciliyetini** ölçer; iki eksenin dört bileşiminin hepsi de gerçekte görülür:
 
 - **Yüksek şiddet + yüksek öncelik.** Ödeme adımı bütün kullanıcılarda hata veriyor. Tartışmasız: hemen.
-- **Yüksek şiddet + düşük öncelik.** Yılda birkaç kez kullanılan "fatura adresini dışa aktar" ekranı uygulamayı çökertiyor. Etki büyük (çökme) ama kaç kişiyi ne zaman etkilediği küçük; sonraki sürüme alınabilir.
+- **Yüksek şiddet + düşük öncelik.** Yılda birkaç kez kullanılan "fatura adresini dışa aktar" ekranı uygulamayı çökertiyor. Etki büyük (çökme) ama etkilenen kişi sayısı ve sıklık küçük; sonraki sürüme alınabilir.
 - **Düşük şiddet + yüksek öncelik.** Ana sayfadaki logoda firma adı yanlış yazılmış ve yarın kampanya duyurusu var. İşlev tam çalışıyor ama marka görünürlüğü nedeniyle bugün düzeltilmeli.
 - **Düşük şiddet + düşük öncelik.** Yardım sayfasında bir metin hizalaması bozuk.
 
@@ -176,7 +176,7 @@ Tuzak, bir adım ötesindedir: **"başarısız her testi otomatik olarak Jira'da
 - **Tek kök neden** onlarca testi birden düşürür (ör. giriş servisi bozuksa giriş gerektiren bütün senaryolar kalır). Sonuç: onlarca kopya kayıt.
 - Gürültü büyüdükçe ekip Jira'daki hata sayısına güvenmeyi bırakır; **gerçek hatalar da görünmez olur**. Kapanış kriteri olarak kullanılan "açık hata sayısı" metriği anlamını yitirir.
 
-Sağlıklı yaklaşım şudur. Koşum sonucunu **her zaman** test yürütme kaydına yazın; bu izlenebilirlik için gereklidir. Ama **Bug kaydı açmayı insan triyajına bırakın**. En fazla şu kadarı otomatikleştirilebilir: arka arkaya birden çok koşumda aynı şekilde düşen ve kararsız olarak etiketlenmemiş testler için otomatik kayıt açmak. Kararsız testler ise ayrı bir "flaky" etiketiyle karantinaya alınır.
+Sağlıklı yaklaşım şudur. Koşum sonucunu **her zaman** test yürütme kaydına yaz; bu izlenebilirlik için gereklidir. Ama **Bug kaydı açmayı insan triyajına bırak**. En fazla şu kadarı otomatikleştirilebilir: arka arkaya birden çok koşumda aynı şekilde düşen ve kararsız olarak etiketlenmemiş testler için otomatik kayıt açmak. Kararsız testler ise ayrı bir "flaky" etiketiyle karantinaya alınır.
 
 **6. Kapanış kriteri ve triyaj toplantısı.** Sürümün "test edildi" sayılması için kullanılan tipik ölçütler JQL ile ölçülür:
 
@@ -193,9 +193,9 @@ E-ticaret örneğine bakalım. Kampanya (Black Friday) öncesi ekip bir **hata t
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Şiddet (severity) ile öncelik (priority) farkı.** En sık karıştırılan nokta budur. Tanımı bilmek yetmez; **çapraz iki örneği** (yüksek şiddet/düşük öncelik ve düşük şiddet/yüksek öncelik) verebilmek, ayrımı gerçekten anladığını gösterir. "İkisi aynı şey" ya da "yüksek şiddet her zaman yüksek önceliktir" düşüncesi yanlıştır.
-- **İyi bir hata kaydında ne bulunur?** Net başlık, numaralı yeniden üretme adımları + kullanılan veri, beklenen vs gerçekleşen sonuç, ortam bilgisi, kanıt, tek hata, kullanıcı etkisi.
+- **İyi bir hata kaydında ne bulunur?** Net başlık, numaralı yeniden üretme adımları + kullanılan veri, beklenen ve gerçekleşen sonuç, ortam bilgisi, kanıt, tek hata, kullanıcı etkisi.
 - **Bir hatayı kim kapatır?** Testçi. Geliştirici yalnız "Düzeltildi" durumuna alır. Bu, doğrulanmamış düzeltmenin kapanmasını engelleyen bir iş akışı kuralıdır.
-- **Geliştirici "bende üretemiyorum" derse ne yapılır?** Ayırt edici nokta: tartışmak değil kanıtı zenginleştirmek (ortam, sürüm, hesap, saat, video, log, trace), gerekirse birlikte ekran paylaşımıyla üretmek. Kaydı öfkeyle yeniden açmak değil, üretilebilir hâle getirmek.
+- **Geliştirici "bende üretemiyorum" derse ne yapılır?** Doğru tepki: tartışmak değil kanıtı zenginleştirmek (ortam, sürüm, hesap, saat, video, log, trace), gerekirse birlikte ekran paylaşımıyla üretmek. Kaydı öfkeyle yeniden açmak değil, üretilebilir hâle getirmek.
 - **Aynı hata düzeltilmemişse yeni kayıt mı açılır?** Hayır; aynı kayıt **Yeniden Açıldı (Reopened)** durumuna alınır, böylece o hatanın bütün geçmişi tek yerde kalır ve "kaç kez geri döndü?" ölçülebilir.
 - **Otomasyon başarısız olunca otomatik hata açılsın mı?** Tuzak buradadır. Koşum sonucu her zaman test yürütme kaydına yazılır. Ama otomatik Bug açmak gürültü üretir; sebebi kararsız testler ve tek kök nedenli toplu düşüşlerdir. Kayıt açma kararı triyajda verilmelidir.
 - **RTM ne işe yarar?** Hangi gereksinimin hangi testle kapsandığını, o testlerin son sonucunu ve açılan hataları gösterir. Ayrıca kapsanmayan gereksinimi ortaya çıkarır. Onu yalnız "test sayısını raporlamak" için görmek yüzeysel bir bakıştır.
@@ -211,7 +211,7 @@ Jira, işin (Epic/Story/Task/Sub-task/Bug) ve durumunun tek kayıt yeridir; hata
 E-ticaret ekibi "Kampanya sayfası yenileme" çalışmasını Jira'da kırıyor. İş tipleri arasındaki ilişki en doğru nasıl kurulur?
 ## A
 Epic bir Story'nin alt kırılımıdır; en üstteki kapsayıcı iş tipi Story'dir ve Epic'ler ona bağlanır
-🤖 hiyerarşi tersine çevrilmiş; Epic üstteki kapsayıcıdır, Story ona bağlanır.
+🤖 Hiyerarşi tersine çevrilmiş; Epic üstteki kapsayıcıdır, Story ona bağlanır.
 ## B
 Bug yalnızca Epic seviyesinde açılabilir; Story veya Task ile ilişkilendirilemez
 🤖 Bug bağımsız açılabilir ve genellikle ilgili Story ya da Task ile ilişkilendirilir.
@@ -231,16 +231,16 @@ Jira'da **Epic**, birden çok sprinte yayılabilen geniş bir hedefi ("Kampanya 
 Bir testçi şu kaydı açtı: başlık "Sepet bozuk", açıklama "çalışmıyor, ekran görüntüsü ekte", ekte tek bir ekran görüntüsü var. Kayıt geliştiriciye atandı. Bu kaydın temel sorunu ve muhtemel sonucu nedir?
 ## A
 Sorun yok; başlığın kısa olması iyidir, asıl eksiklik "atanan" alanının doldurulmamış olmasıdır
-🤖 kayıt zaten atanmış durumda ve kısa başlık değil belirsiz başlık sorundur.
+🤖 Kayıt zaten atanmış durumda ve kısa başlık değil belirsiz başlık sorundur.
 ## B
 Yeniden üretme adımları, beklenen vs gerçekleşen sonuç ve ortam bilgisi yok; bu eksiklik geliştiriciyle gidip gelmeye ve kaydın "Tekrarlanamadı" ile geri dönmesine yol açar
 🤖 Doğru: geliştirici hatayı kendi makinesinde üretemeyeceği için kayıt testçiye geri düşer, takvim boşa yanar.
 ## C
 Ekran görüntüsü eklendiği için kayıt yeterlidir; yeniden üretme adımlarını bulmak geliştiricinin sorumluluğudur
-🤖 kaydın amacı geliştiricinin hatayı aramadan üretebilmesidir, adımları çıkarmak testçinin işidir.
+🤖 Kaydın amacı geliştiricinin testçiyi aramadan hatayı üretebilmesidir, adımları çıkarmak testçinin işidir.
 ## D
 Kayıt içerik olarak eksiksizdir; tek eksik şiddet alanının doldurulmamış olmasıdır ve bu yüzden triyajda sıraya girmez
-🤖 şiddet alanı eksik olsa da asıl eksik, hatayı üretmeyi sağlayan bilgilerin tamamının yokluğudur.
+🤖 Şiddet alanı eksik olsa da asıl eksik, hatayı üretmeyi sağlayan bilgilerin tamamının yokluğudur.
 ## Doğru
 B
 ## Açıklama
@@ -254,13 +254,13 @@ Logo hatası düşük şiddet / yüksek öncelik; dışa aktarma çökmesi yüks
 🤖 Doğru: şiddet teknik etkiyi (çökme büyüktür, yazım hatası küçüktür), öncelik iş aciliyetini (kampanya yarın) ölçer.
 ## B
 İkisi de yüksek şiddet ve yüksek önceliktir, çünkü her ikisi de canlı ortamda görülen gerçek hatalardır
-🤖 canlıda olmak tek başına hem şiddeti hem önceliği yükseltmez; ikisi ayrı ölçütlerle değerlendirilir.
+🤖 Canlıda olmak tek başına hem şiddeti hem önceliği yükseltmez; ikisi ayrı ölçütlerle değerlendirilir.
 ## C
 Şiddet ve öncelik aynı kavramın iki adıdır; bu yüzden her iki kayda da tek bir değer verilir
-🤖 biri teknik etkiyi diğeri iş aciliyetini ölçer ve birbirinden bağımsız olarak birleşebilirler.
+🤖 Biri teknik etkiyi diğeri iş aciliyetini ölçer ve birbirinden bağımsız olarak birleşebilirler.
 ## D
 Logo hatası yüksek şiddet, dışa aktarma çökmesi düşük şiddettir; çünkü şiddet, özelliğin ne sıklıkta kullanıldığına göre belirlenir
-🤖 kullanım sıklığı önceliği etkiler, şiddeti değil; şiddet gözlenen teknik etkinin büyüklüğüdür.
+🤖 Kullanım sıklığı önceliği etkiler, şiddeti değil; şiddet gözlenen teknik etkinin büyüklüğüdür.
 ## Doğru
 A
 ## Açıklama
@@ -271,7 +271,7 @@ A
 İki kayıt aynı gün ilerledi: (1) geliştiricinin "Düzeltildi" yaptığı bir hata, yeniden testte hâlâ aynı adımlarla üretiliyor; (2) başka bir kayıt için geliştirici "bende hiç üretemedim" notu bıraktı. Hata yaşam döngüsünde doğru işleyiş nedir?
 ## A
 Her iki kayıt da kapatılır ve yerlerine sıfırdan iki yeni kayıt açılır; böylece geçmiş temizlenmiş olur
-🤖 kaydı kapatıp yenisini açmak hatanın geçmişini ve kaç kez geri döndüğü bilgisini kaybettirir.
+🤖 Kaydı kapatıp yenisini açmak hatanın geçmişini ve kaç kez geri döndüğü bilgisini kaybettirir.
 ## B
 Her iki kayıt da "Kopya (Duplicate)" olarak işaretlenip asıl kayıtlara bağlanır
 🤖 Kopya durumu yalnız aynı kök nedenin başka bir kayıtta zaten var olduğu durumda kullanılır.
@@ -280,7 +280,7 @@ Hâlâ üretilen hata "Yeniden Açıldı (Reopened)" olup geliştiriciye döner;
 🤖 Doğru: her yan dal kaydı belirli bir tarafa geri düşürür ve o tarafın yapması gereken iş nettir.
 ## D
 Her iki kayıt da "Tasarım Böyle (As Designed)" olarak kapatılır, çünkü geliştirici davranışı doğrulamış sayılır
-🤖 bu durum yalnız davranışın kasıtlı olduğu hâller içindir ve ürün sahibinin onayını gerektirir.
+🤖 Bu durum yalnız davranışın kasıtlı olduğu hâller içindir ve ürün sahibinin onayını gerektirir.
 ## Doğru
 C
 ## Açıklama
@@ -291,16 +291,16 @@ Hata yaşam döngüsünün yan dalları, kaydın **kimin masasında** olduğunu 
 Bir ekip CI'ı, gecelik koşumda başarısız olan **her** testi Jira'da otomatik olarak yeni bir Bug kaydına dönüştürecek şekilde yapılandırdı. İki hafta sonra backlog yüzlerce kayıtla doldu, ekip artık açık hata sayısına güvenmiyor. Sorunun kökü ve doğru yaklaşım nedir?
 ## A
 Kök sorun Jira'nın kayıt kapasitesidir; kayıtlar ayrı bir projeye taşınırsa backlog temizlenir ve sayı yeniden anlamlı hâle gelir
-🤖 sorun kayıtların nerede durduğu değil, gerçek olmayan kayıtların üretilmesidir; taşımak gürültüyü yalnız gizler.
+🤖 Sorun kayıtların nerede durduğu değil, gerçek olmayan kayıtların üretilmesidir; taşımak gürültüyü yalnız gizler.
 ## B
 Kararsız (flaky) testler ve tek kök nedenin çok sayıda testi birden düşürmesi gürültü üretiyor; koşum sonucu test yürütme kaydına yazılır, Bug açma kararı triyaja kalır
 🤖 Doğru: izlenebilirlik yürütme kaydıyla korunur, kayıt açma kararı ise insan triyajının işidir.
 ## C
 Otomatik kayıt açmak her koşulda doğru bir uygulamadır; ekibin yapması gereken kayıtları daha hızlı kapatmayı öğrenmektir
-🤖 gerçek olmayan kayıtları hızlı kapatmak da zaman yakar ve gerçek hataları gürültü içinde görünmez bırakır.
+🤖 Gerçek olmayan kayıtları hızlı kapatmak da zaman yakar ve gerçek hataları gürültü içinde görünmez bırakır.
 ## D
 Çözüm, CI'da başarısız olan testleri otomatik olarak atlayıp (skip) raporu yeşile döndürmek ve kayıtları hiç açmamaktır
-🤖 başarısızlığı gizlemek riski ortadan kaldırmaz, yalnız görünmez kılar ve gerçek hataları da saklar.
+🤖 Başarısızlığı gizlemek riski ortadan kaldırmaz, yalnız görünmez kılar ve gerçek hataları da saklar.
 ## Doğru
 B
 ## Açıklama
@@ -311,13 +311,13 @@ Otomatik kayıt açma iki yapısal nedenle gürültü üretir. Birincisi **karar
 Sürüm kapanış toplantısında şu soru soruldu: "Hangi gereksinimin hangi test senaryolarıyla kapsandığını, o senaryoların son yürütme sonucunu ve ilgili açık hataları tek bakışta görebiliyor muyuz?" Bu soruyu doğrudan cevaplayan araç/kavram hangisidir ve neden?
 ## A
 Sprint burndown grafiği; sprint boyunca kalan iş miktarının günlere göre azalışını gösterdiği için kapsamı da ortaya koyar
-🤖 burndown kalan iş miktarını gösterir, gereksinim ile test senaryosu arasında hiçbir eşleme kurmaz.
+🤖 Burndown kalan iş miktarını gösterir, gereksinim ile test senaryosu arasında hiçbir eşleme kurmaz.
 ## B
 `assignee = currentUser()` gibi bir JQL filtresi; kayıtların kime atandığını listelediği için kapsam bilgisi verir
-🤖 bu filtre iş dağılımını gösterir, hangi gereksinimin test edildiğine dair bilgi taşımaz.
+🤖 Bu filtre iş dağılımını gösterir, hangi gereksinimin test edildiğine dair bilgi taşımaz.
 ## C
 Allure raporundaki toplam başarı yüzdesi; koşulan testlerin ne kadarının geçtiğini gösterdiği için gereksinim kapsamını da kanıtlar
-🤖 başarı yüzdesi koşulan testlere dairdir; hiç senaryosu yazılmamış bir gereksinimi hiçbir zaman göstermez.
+🤖 Başarı yüzdesi koşulan testlere dairdir; hiç senaryosu yazılmamış bir gereksinimi hiçbir zaman göstermez.
 ## D
 Gereksinim izlenebilirlik matrisi (RTM); her gereksinimi kapsayan senaryolara, onların son yürütme sonucuna ve açılan hatalara eşlediği için kapsanmayan gereksinimi de görünür kılar
 🤖 Doğru: RTM tam olarak gereksinim, senaryo, yürütme ve hata zincirini tablolaştırdığı için bu soruyu doğrudan cevaplar.

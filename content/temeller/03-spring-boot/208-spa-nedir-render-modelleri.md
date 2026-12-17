@@ -12,7 +12,7 @@ etiketler: 9
 
 Eski usul bir restoranda her yeni istek için garson mutfağa gidip **tabağın tamamını** yeniden getirir: çorba isteyince masadaki her şey toplanır, yepyeni bir servis kurulur. Klasik sunucu-render (Thymeleaf, JSP) böyle çalışır: her tıklamada sunucu **tam bir HTML sayfası** üretir, tarayıcı sayfayı baştan çizer, ekran bir an beyazlar.
 
-Modern ön yüz ise masayı bir kez kurar, sonra yalnız **eksik malzemeyi** ister. İlk açılışta tarayıcıya neredeyse boş bir kabuk ile bir JavaScript paketi iner; o paket çalışıp arayüzü kurar. Sonrasında her tıklamada sunucudan sayfa değil **veri (JSON)** çekilir ve ekranın yalnız değişen parçası JS ile güncellenir. Buna **tek sayfa uygulaması** (single page application, SPA) denir. Sen arka uç (backend) geliştiricisisin; senden bunu yazman beklenmiyor. Ama sınırda seni doğrudan ilgilendiren üç sonucu var. Birincisi, sunucudan artık HTML değil JSON isteniyor. İkincisi, `curl` ile sayfayı çektiğinde içerik göremiyorsun. Üçüncüsü, derin bağlantılar (deep link) sunucu tarafında özel bir ayar istiyor.
+Modern ön yüz ise masayı bir kez kurar, sonra yalnız **eksik malzemeyi** ister. İlk açılışta tarayıcıya neredeyse boş bir kabuk ile bir JavaScript paketi iner; o paket çalışıp arayüzü kurar. Sonrasında her tıklamada sunucudan sayfa değil **veri (JSON)** çekilir ve ekranın yalnız değişen parçası JS ile güncellenir. Buna **tek sayfa uygulaması** (single page application, SPA) denir. Sen arka uç (backend) geliştiricisisin; senden bunu yazman beklenmiyor. Ama bu modelin seni doğrudan ilgilendiren üç sonucu var. Birincisi, sunucudan artık HTML değil JSON isteniyor. İkincisi, `curl` ile sayfayı çektiğinde içerik göremiyorsun. Üçüncüsü, derin bağlantılar (deep link) sunucu tarafında özel bir ayar istiyor.
 
 ### Temel kavramlar
 
@@ -109,7 +109,7 @@ JS paketi indikten sonra çalışır, arayüzü kurar ve `/api/urunler` gibi uç
 </svg>
 ```
 
-SSR ve SSG'nin ortak sorusu şudur: sunucudan gelen HTML **görünür** ama henüz **ölüdür**: üzerindeki butonun hangi fonksiyonu çağıracağı tarayıcıda bilinmiyordur. JS paketi indikten sonra çerçeve, ekrandaki mevcut HTML'i dolaşıp olay dinleyicilerini bağlar; bu adıma **canlandırma (hydration)** denir. Aradaki pencerede kullanıcı butonu **görür ama tıklaması hiçbir şey yapmaz**. (Yazılım Testi ve QA bölümündeki "Bekleme Stratejisi ve Flaky Test Yönetimi" konusunda anlatılan kararsız Playwright testlerinin kök nedeni de tam olarak budur: test, buton göründüğü an tıklar, canlandırma bitmediği için tıklama düşer.)
+SSR ve SSG'nin ortak sorunu şudur: sunucudan gelen HTML **görünür** ama henüz **ölüdür**: üzerindeki butonun hangi fonksiyonu çağıracağı tarayıcıda bilinmiyordur. JS paketi indikten sonra çerçeve, ekrandaki mevcut HTML'i dolaşıp olay dinleyicilerini bağlar; bu adıma **canlandırma (hydration)** denir. Aradaki pencerede kullanıcı butonu **görür ama tıklaması hiçbir şey yapmaz**. (Yazılım Testi ve QA bölümündeki "Bekleme Stratejisi ve Flaky Test Yönetimi" konusunda anlatılan kararsız Playwright testlerinin kök nedeni de tam olarak budur: test, buton göründüğü an tıklar, canlandırma bitmediği için tıklama düşer.)
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydration zaman çizgisi: HTML geldi, görünür ama tepkisiz, JS yüklendi, canlandı">
@@ -143,7 +143,7 @@ dist/
 
 Dosya adındaki hash tesadüfi değildir: içerik değişince ad da değişir, böylece tarayıcı eski sürümü önbellekten sunmaya devam edemez (önbellek tazeleme, cache busting). Çıktı yine tarayıcının çalıştırdığı sıradan JS'tir; şifrelenmiş ya da ikili (binary) bir biçim değildir.
 
-Son ve en sık karıştırılan parça: **istemci tarafı yönlendirme**. SPA'da bir bağlantıya tıkladığında adres çubuğu `/urunler/42` olur ama **sunucuya hiçbir istek gitmez**; yolu tarayıcıdaki yönlendirici (router) çözer. Sorun kullanıcı o sayfadayken **F5'e bastığında** çıkar: bu kez tarayıcı gerçekten sunucuya `GET /urunler/42` gönderir, sunucu böyle bir yol tanımadığı için **404** döner. Uygulama içinden gezinmek çalışırken yenilemenin patlaması klasik belirtidir. Çözüm sunucu tarafında bir **geri dönüş (fallback)** kuralıdır: bilinen API yolları ve statik dosyalar dışındaki her isteğe `index.html` döndürülür, gerisini tarayıcıdaki yönlendirici halleder.
+Son ve en sık karıştırılan parça: **istemci tarafı yönlendirme**. SPA'da bir bağlantıya tıkladığında adres çubuğu `/urunler/42` olur ama **sunucuya hiçbir istek gitmez**; yolu tarayıcıdaki yönlendirici (router) çözer. Sorun kullanıcı o sayfadayken **F5'e bastığında** çıkar: bu kez tarayıcı gerçekten sunucuya `GET /urunler/42` gönderir, sunucu böyle bir yol tanımadığı için **404** döner. Uygulama içinde gezinmek çalışırken sayfayı yenileyince 404 gelmesi klasik belirtidir. Çözüm sunucu tarafında bir **geri dönüş (fallback)** kuralıdır: bilinen API yolları ve statik dosyalar dışındaki her isteğe `index.html` döndürülür, gerisini tarayıcıdaki yönlendirici halleder.
 
 ```bash
 # nginx tarafında klasik geri dönüş kuralı

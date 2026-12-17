@@ -10,7 +10,7 @@ etiketler: 7,8
 
 ### Bu ne işe yarar?
 
-Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda ne yazacağın sınavı belirler: en kritik formülleri seçip düzenli yazarsan işine yarar; paniğe kapılıp tüm kitabı minicik puntoyla sığdırmaya çalışırsan sınavda aradığını bulamazsın. Yapay zekâ modelleriyle çalışırken de elimizde tek bir kâğıt vardır: **bağlam penceresi**. Bağlam mühendisliği, o sınırlı alana **hangi bilgiyi, ne kadarını, hangi sırayla** koyacağını tasarlama işidir. Daha çok bilgi koymak, daha iyi cevap demek değildir.
+Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda ne yazacağın sınavı belirler: en kritik formülleri seçip düzenli yazarsan işine yarar; paniğe kapılıp tüm kitabı minicik puntoyla sığdırmaya çalışırsan sınavda aradığını bulamazsın. Yapay zekâ modelleriyle çalışırken de elinde tek bir kâğıt vardır: **bağlam penceresi**. Bağlam mühendisliği, o sınırlı alana **hangi bilgiyi, ne kadarını, hangi sırayla** koyacağını tasarlama işidir. Daha çok bilgi koymak, daha iyi cevap demek değildir.
 
 ### Temel kavramlar
 
@@ -26,7 +26,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 ### Nasıl çalışır?
 
 1. Toplam pencere tavanını öğrenirsin ve bölümlere **bütçe** ayırırsın.
-2. Sistem talimatı ve o anki soru sabit ve kısa tutulur; bunlar pazarlık dışıdır.
+2. Sistem talimatı ve o anki soru sabit ve kısa tutulur; bunlardan kısılmaz.
 3. Kanıt tarafı **geri getirme** ile doldurulur: tüm belgeler değil, yalnız en ilgili ilk k parça.
 4. Sohbet geçmişi bütçeyi zorlamaya başlayınca eskiyen kısım **özetlenir**, kalıcı olgular dışsal belleğe yazılır.
 5. Kritik kanıt bağlamın **başına ya da sonuna** konumlandırılır; ortada gömülü bırakılmaz.
@@ -75,7 +75,7 @@ Sınavda yanına yalnız tek bir A4 kâğıt alabildiğini düşün. Kâğıda n
 
 En sık karıştırılan nokta, bağlam mühendisliğinin prompt mühendisliğinden farkıdır. Prompt mühendisliği "talimatı nasıl yazarım" sorusuyla ilgilenir: rol, biçim, örnekler. Bağlam mühendisliği ise "pencereye ne koyarım, ne kadar koyarım, neyi atarım" sorusuyla. İkisi tamamlayıcıdır; iyi bir talimat, kötü seçilmiş bir bağlamda işe yaramaz.
 
-İkinci tuzak "ne olur ne olmaz, hepsini koyalım" düşüncesidir. Hepsini koymamak için dört somut sebep var. (1) Her token maliyet ve gecikme demektir. (2) İlgisiz metin dikkati seyreltir ve doğru bilgiyi gölgeler. (3) Uzun bağlamın **ortasındaki** bilgi fark edilmeyebilir. (4) Çelişen içerik modeli yanıltır. Model bu durumda hata da vermez; kalite **sessizce** düşer, ki bu daha tehlikelidir.
+İkinci tuzak "ne olur ne olmaz, hepsini koyalım" düşüncesidir. Hepsini koymamak için dört somut sebep var. (1) Her token maliyet ve gecikme demektir. (2) İlgisiz metin dikkati seyreltir ve doğru bilgiyi gölgeler. (3) Uzun bağlamın **ortasındaki** bilgi fark edilmeyebilir. (4) Çelişen içerik modeli yanıltır. Model bu durumda hata da vermez; kalite **sessizce** düşer; bu da durumu daha tehlikeli yapar.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ortada kaybolma: bağlamın baş ve sonundaki bilgiye orta bölümden daha güvenilir erişilir">
@@ -192,7 +192,7 @@ Uzun bir bağlamın ORTASINA yerleştirilen kritik bir olgu, model tarafından b
 🤖 Doğru: uzun bağlamda orta bölge en zayıf halkadır; bağlam kısa tutulur, kanıt konumlandırılır.
 ## B
 Modelin tamamen bozuk olduğunu; tek çözüm modeli başka bir sağlayıcınınkiyle değiştirmektir
-🤖 Bu genel bir uzun-bağlam davranışıdır, tekil bir arıza değil; konumlandırma ve budama ile yönetilir.
+🤖 Bu genel bir uzun bağlam davranışıdır, tekil bir arıza değil; konumlandırma ve budama ile yönetilir.
 ## C
 Sıcaklığın çok yüksek ayarlandığını; sıfıra çekilirse ortadaki bilgi her zaman bulunur
 🤖 Sıcaklık bu konumsal dikkat etkisini çözmez; sorun bağlamın uzunluğu ve bilginin konumudur.
@@ -202,7 +202,7 @@ Bağlamın yetersiz kaldığını; daha fazla belge eklenirse orta bölge güçl
 ## Doğru
 A
 ## Açıklama
-Bu, ölçümlerle belgelenmiş **"lost in the middle" (ortada kaybolma)** olgusudur: modeller uzun bağlamın **baş ve son** bölümündeki bilgiye, **orta** bölümündekinden daha güvenilir erişir (A). Pratik çıkarımlar: (1) kritik kanıtı bağlamın başına veya sonuna konumlandır, (2) bağlamı kısa ve ilgili tut, çünkü gereksiz doldurma orta bölgeyi büyütüp riski artırır, (3) çok sayıda parça varsa yeniden sıralama (reranking) ile en ilgiliyi öne al. Bunu modelin toptan arızası saymak (B), sıcaklığa bağlamak (C) veya daha fazla doldurmayı önermek (D) yanlıştır. Konum ve alaka, uzun bağlamda birinci sınıf tasarım değişkenleridir.
+Bu, ölçümlerle belgelenmiş **"lost in the middle" (ortada kaybolma)** olgusudur: modeller uzun bağlamın **baş ve son** bölümündeki bilgiye, **orta** bölümündekinden daha güvenilir erişir (A). Pratik çıkarımlar: (1) kritik kanıtı bağlamın başına veya sonuna konumlandır, (2) bağlamı kısa ve ilgili tut, çünkü gereksiz doldurma orta bölgeyi büyütüp riski artırır, (3) çok sayıda parça varsa yeniden sıralama (reranking) ile en ilgiliyi öne al. Bunu modelin toptan arızası saymak (B), sıcaklığa bağlamak (C) veya daha fazla doldurmayı önermek (D) yanlıştır. Konum ve alaka, uzun bağlamda baştan düşünülmesi gereken tasarım değişkenleridir.
 
 # ctxeng-6 | Uzman
 ## Soru

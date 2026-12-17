@@ -16,12 +16,12 @@ Zor kısım "hangi kayıtlar eşleşiyor" değildir; gerçek sistemlerde zaten b
 
 ### Temel kavramlar
 
-- **Belge** (document): aramaya konu olan tek kayıt: bir haber yazısı, bir ürün, bir CV.
+- **Belge** (document): aramaya konu olan tek kayıt; örneğin bir haber yazısı, bir ürün, bir CV.
 - **Terim** (term): metnin bölündüğü en küçük arama birimi. "kırmızı koltuk" metni "kırmızı" ve "koltuk" terimlerine ayrılır.
 - **İndeks** (index): kitabın arkasındaki dizin gibidir. Her terimin karşısında, o terimin geçtiği belgelerin listesi durur; motor belgeleri tek tek okumaz, dizine bakar.
 - **Sorgu** (query): kullanıcının arama kutusuna yazdığı şey.
 - **Alaka** (relevance): belgenin kullanıcının derdine gerçekten cevap verip vermediği. Bu bir insan yargısıdır; makine onu doğrudan bilemez, yalnızca **tahmin eder**.
-- **Skor** (score): makinenin bu tahmini çevirdiği sayı. Sonuçlar skora göre büyükten küçüğe dizilir. Yani skor, alakanın ölçülebilir vekilidir.
+- **Skor** (score): makinenin bu tahmini sayıya dökmüş hâli. Sonuçlar skora göre büyükten küçüğe dizilir. Yani skor, alakanın ölçülebilir vekilidir.
 
 Skorun iki klasik hammaddesi vardır. **TF (term frequency: terim sıklığı)**: terim o belgede kaç kez geçiyor? Çok geçiyorsa belge muhtemelen o konuyla ilgilidir. **IDF (inverse document frequency: ters belge sıklığı)**: terim **koleksiyonun genelinde** ne kadar nadir? "ve" hemen her belgede geçer, hiçbir şeyi ayırt etmez; IDF'i düşüktür. "Kuantum" yalnız birkaç belgede geçer; IDF'i yüksektir. Dikkat: IDF belge içindeki tekrara bakmaz (o TF'nin işi), belgenin uzunluğuna veya tarihine ise hiç bakmaz.
 
@@ -31,7 +31,7 @@ Klasik **TF-IDF** modeli TF ile IDF'i çarpar. Sorunu şudur: TF'nin katkısı *
 
 **BM25**, Lucene ve Solr 6+ sürümlerinin **varsayılan** skorlamasıdır ve TF-IDF'i iki noktada düzeltir:
 
-1. **TF doygunluğu** (saturation): tekrarın katkısı doğrusal değil, **doyan bir eğriyle** artar. İlk birkaç tekrar değerlidir, 50. tekrarın katkısı neredeyse sıfırdır. Eğrinin dikliğini **`k1`** parametresi ayarlar. Stuffing böylece kırılır.
+1. **TF doygunluğu** (saturation): tekrarın katkısı doğrusal değil, **doyan bir eğriyle** artar. İlk birkaç tekrar değerlidir, 50. tekrarın katkısı neredeyse sıfırdır. Eğrinin dikliğini **`k1`** parametresi ayarlar. Terim tıkıştırma böylece işe yaramaz hâle gelir.
 2. **Belge uzunluğu normalizasyonu**: uzun bir belgede terimin sık geçmesi doğaldır. BM25 uzunluğu **`b`** parametresiyle (0–1 arası) hesaba katar: `b=1` tam normalizasyon, `b=0` uzunluğu hiç dikkate almaz, tipik varsayılan ~0.75'tir. Böylece kısa ve öz belge haksız yere ezilmez.
 
 ```svg
@@ -57,9 +57,9 @@ Peki bir belge neden yukarıda? Tahmin yürütmek yerine sorguya **`debugQuery=t
 
 Sözcük eşleşmesinin bir sınırı vardır: BM25 için "otomobil" ile "araba" bambaşka iki terimdir. **Yoğun getirim (dense retrieval)** bu sınırı aşar. Metin bir **vektöre (embedding)** çevrilir ve **kNN (en yakın komşu)** araması anlamca yakın belgeleri getirir. Solr 9 bunu `DenseVectorField` ve kNN sorgusuyla destekler.
 
-Ama yalnız kNN'e geçmek de hatalıdır: ürün kodu, kimlik numarası ve nadir özel adlar gibi kesin eşleşmeleri kaçırır. Eşanlam dosyası (`synonyms.txt`) ya da daha agresif kök bulma (stemming) yardımcı olur; ama her anlam ilişkisini kapsayamaz.
+Ama yalnız kNN'e geçmek de hatalıdır: ürün kodu, kimlik numarası ve nadir özel adlar gibi kesin eşleşmeleri kaçırır. Eşanlam dosyası (`synonyms.txt`) ya da daha agresif kök bulma (stemming) yardımcı olur, ama her anlam ilişkisini kapsayamaz.
 
-2026 üretim standardı **hibrit** yaklaşımdır. BM25 ile kNN sonuç listeleri **RRF (Reciprocal Rank Fusion)** gibi bir sıra birleştirmesiyle harmanlanır. Üstüne isteğe bağlı olarak **LTR (Learning to Rank)** ile ilk N sonuç yeniden sıralanır.
+Canlı ortamda bugünkü yaygın standart **hibrit** yaklaşımdır. BM25 ile kNN sonuç listeleri **RRF (Reciprocal Rank Fusion)** gibi bir sıra birleştirmesiyle harmanlanır. Üstüne isteğe bağlı olarak **LTR (Learning to Rank)** ile ilk N sonuç yeniden sıralanır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hibrit arama: BM25 sözcük ve kNN anlam sonuçları RRF ile birleşir">
@@ -76,7 +76,7 @@ Ama yalnız kNN'e geçmek de hatalıdır: ürün kodu, kimlik numarası ve nadir
   <polygon points="360,120 352,116 350,124" fill="#6B3FA0"/>
   <rect x="362" y="86" width="130" height="52" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.6"/>
   <text x="427" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">RRF birleştir</text>
-  <text x="427" y="127" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">rank füzyonu</text>
+  <text x="427" y="127" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sıra birleştirme</text>
   <line x1="492" y1="112" x2="524" y2="112" stroke="#25804C" stroke-width="1.6"/>
   <polygon points="524,112 515,108 515,116" fill="#25804C"/>
   <rect x="526" y="86" width="94" height="52" rx="10" fill="#ffffff" stroke="#25804C" stroke-width="1.3"/>
@@ -85,7 +85,7 @@ Ama yalnız kNN'e geçmek de hatalıdır: ürün kodu, kimlik numarası ve nadir
 </svg>
 ```
 
-Nihai skor tek bir sayı gibi görünür; ama katmanlıdır. Altta BM25 alakası durur. Üstüne alan ve fonksiyon öne çıkarmaları çarpılır. Hibrit kurulumda buna bir de kNN sıralaması karışır.
+Nihai skor tek bir sayı gibi görünür, ama katmanlıdır. Altta BM25 alakası durur. Üstüne alan ve fonksiyon öne çıkarmaları çarpılır. Hibrit kurulumda buna bir de kNN sıralaması karışır.
 
 ```svg
 <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Skor bileşenleri: BM25 alaka üzerine boost sinyalleri çarpılır">
@@ -158,7 +158,7 @@ Uzun belgeleri; daha fazla terim barındırdıkları için sorguyu karşılama o
 ## Doğru
 A
 ## Açıklama
-**IDF** (ters belge sıklığı), bir terimin **tüm koleksiyondaki nadirliğini** ölçer: her belgede geçen "ve", "bir" gibi terimler düşük IDF (düşük ayırt edicilik) alırken, yalnız birkaç belgede geçen "kuantum" gibi terimler yüksek IDF alır. Mantık şudur: nadir terim, bir belgeyi diğerlerinden **ayırt etmede** daha bilgilendiricidir, dolayısıyla eşleşmesi daha değerlidir. IDF belge-içi tekrara bakmaz; o **TF**'nin işidir (B). Belge uzunluğu da IDF'in konusu değildir; onu BM25'te ayrı bir parametre, **`b`**, normalize eder (C). Belgenin tarihi/tazeliği ise skora ancak bir **fonksiyon boost** ile katılır, IDF formülünde tarih diye bir terim yoktur (D). TF (belgede ne kadar sık) ile IDF (koleksiyonda ne kadar nadir) birlikte çarpılarak temel alaka sinyalini üretir.
+**IDF** (ters belge sıklığı), bir terimin **tüm koleksiyondaki nadirliğini** ölçer: her belgede geçen "ve", "bir" gibi terimler düşük IDF (düşük ayırt edicilik) alırken, yalnız birkaç belgede geçen "kuantum" gibi terimler yüksek IDF alır. Mantık şudur: nadir terim, bir belgeyi diğerlerinden **ayırt etmede** daha bilgilendiricidir, dolayısıyla eşleşmesi daha değerlidir. IDF belge içi tekrara bakmaz; o **TF**'nin işidir (B). Belge uzunluğu da IDF'in konusu değildir; onu BM25'te ayrı bir parametre, **`b`**, normalize eder (C). Belgenin tarihi/tazeliği ise skora ancak bir **fonksiyon boost** ile katılır, IDF formülünde tarih diye bir terim yoktur (D). TF (belgede ne kadar sık) ile IDF (koleksiyonda ne kadar nadir) birlikte çarpılarak temel alaka sinyalini üretir.
 
 # bm25-3 | İleri
 ## Soru
@@ -202,7 +202,7 @@ Amaç iki sinyali **birleştirmektir**: metin **alakası** (BM25 skoru) ve **yen
 
 # bm25-5 | Uzman
 ## Soru
-Kullanıcı "otomobil" arıyor ama ilgili belgeler "araba" kelimesini kullanıyor. BM25 tek başına bunları eşleştiremez. 2026 üretiminde en güçlü yaklaşım nedir?
+Kullanıcı "otomobil" arıyor ama ilgili belgeler "araba" kelimesini kullanıyor. BM25 tek başına bunları eşleştiremez. Canlı ortamda bugün en güçlü yaklaşım nedir?
 ## A
 Bütün eşanlam ilişkilerini elle `synonyms.txt`e yazıp sorgu zamanında genişletmek; başka yola gerek yok
 🤖 Sözlük bakımı ölçeklenmez ve dile bağlı her anlam yakınlığını asla kapsayamaz.
@@ -214,11 +214,11 @@ Stemming'i agresifleştirip daha saldırgan bir kök bulucu takmak; kökler birl
 🤖 Kök bulma yalnız aynı sözcüğün çekimlerini birleştirir; farklı kökleri yakınlaştıramaz.
 ## D
 Hibrit arama: BM25 ile dense retrieval/kNN sonuçlarını RRF ile birleştirmek (Solr 9 `DenseVectorField`)
-🤖 Doğru: sözcük + anlam hibriti 2026 üretim standardıdır.
+🤖 Doğru: sözcük + anlam hibriti canlı ortamda bugünkü yaygın standarttır.
 ## Doğru
 D
 ## Açıklama
-BM25 **sözcük eşleşmesine** dayanır: "otomobil" ile "araba" farklı token'lardır, eşleşmezler. **Dense retrieval** bunu çözer: metin bir **embedding vektörüne** çevrilir ve **kNN** (en yakın komşu) araması anlamca yakın belgeleri bulur; "otomobil" ve "araba" vektör uzayında yakındır. Elle eşanlam sözlüğü (A) işe yarar ama bakımı ölçeklenmez; her yeni ürün, argo ya da yazım varyantı için satır eklemek gerekir. Yalnız kNN'e geçmek (B) de risklidir: kesin sözcük, ürün kodu, ID, nadir özel ad eşleşmelerini kaçırır. Stemming'i agresifleştirmek (C) yalnız **aynı kökün** çekimlerini birleştirir ("arabalar" → "araba"); "otomobil" ile "araba" farklı köklerdir, ayrıca aşırı kök bulma alakasız sözcükleri de çakıştırıp hassasiyeti düşürür. Bu yüzden 2026 üretim standardı **hibrit**: BM25 ve kNN sonuç listelerini **RRF** (Reciprocal Rank Fusion) ile birleştirmek. Solr 9 `DenseVectorField` ve kNN sorgusunu yerel destekler; üstüne isteğe bağlı **LTR** yeniden sıralama en güçlü kombinasyondur.
+BM25 **sözcük eşleşmesine** dayanır: "otomobil" ile "araba" farklı token'lardır, eşleşmezler. **Dense retrieval** bunu çözer: metin bir **embedding vektörüne** çevrilir ve **kNN** (en yakın komşu) araması anlamca yakın belgeleri bulur; "otomobil" ve "araba" vektör uzayında yakındır. Elle eşanlam sözlüğü (A) işe yarar ama bakımı ölçeklenmez; her yeni ürün, argo ya da yazım varyantı için satır eklemek gerekir. Yalnız kNN'e geçmek (B) de risklidir: kesin sözcük, ürün kodu, ID, nadir özel ad eşleşmelerini kaçırır. Stemming'i agresifleştirmek (C) yalnız **aynı kökün** çekimlerini birleştirir ("arabalar" → "araba"); "otomobil" ile "araba" farklı köklerdir, ayrıca aşırı kök bulma alakasız sözcükleri de çakıştırıp hassasiyeti düşürür. Bu yüzden canlı ortamda bugünkü yaygın standart **hibrit**: BM25 ve kNN sonuç listelerini **RRF** (Reciprocal Rank Fusion) ile birleştirmek. Solr 9 `DenseVectorField` ve kNN sorgusunu yerel destekler; üstüne isteğe bağlı **LTR** yeniden sıralama en güçlü kombinasyondur.
 
 # bm25-6 | İleri
 ## Soru

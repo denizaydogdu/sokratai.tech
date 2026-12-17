@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir bankanın şubesinde iki gişe memuru aynı müşterinin dosyasını aynı anda masaya çekiyor. Biri "kalan limit 10.000, o hâlde 8.000 kullandırabilirim" diyor; diğeri de aynı kâğıda bakıp "10.000 var, 6.000 kullandırırım" diyor. İkisi de kendi kararını dosyaya yazınca müşteri 14.000 kullanmış olur, oysa limiti 10.000'di. Kimse hata yapmadı; sorun **kimin ne zaman neyi gördüğü**. Veritabanı işlemlerinde bu soruya verilen cevabın adı **izolasyon** (isolation); ACID'in "I"sidir. İzolasyonun vaadi şudur: eşzamanlı çalışan işlemler, sanki **tek tek sırayla** çalışmış gibi bir sonuç üretsin. Bu vaat en üst seviyede tamdır; aşağı seviyelerde ise vaadin bir kısmı performans karşılığında bilerek satılır. Asıl öğrenmen gereken, hangi seviyede hangi parçanın satıldığıdır.
+Bir bankanın şubesinde iki gişe memuru aynı müşterinin dosyasını aynı anda masaya çekiyor. Biri "kalan limit 10.000, o hâlde 8.000 kullandırabilirim" diyor; diğeri de aynı kâğıda bakıp "10.000 var, 6.000 kullandırırım" diyor. İkisi de kendi kararını dosyaya yazınca müşteri 14.000 kullanmış olur, oysa limiti 10.000'di. Kimse hata yapmadı; sorun **kimin ne zaman neyi gördüğüyle** ilgili. Veritabanı işlemlerinde bu soruya verilen cevabın adı **izolasyon** (isolation); ACID'in "I"sidir. İzolasyonun vaadi şudur: eşzamanlı çalışan işlemler, sanki **tek tek sırayla** çalışmış gibi bir sonuç üretsin. Bu vaat en üst seviyede tamdır; aşağı seviyelerde ise vaadin bir kısmından performans karşılığında bilerek vazgeçilir. Asıl öğrenmen gereken, hangi seviyede hangi parçadan vazgeçildiğidir.
 
 ### Temel kavramlar
 
@@ -113,7 +113,7 @@ SQL standardı dört izolasyon seviyesi tanımlar ve bunları hangi anomaliye iz
 Bu tablo standardı anlatır; **gerçek veritabanları standarttan sapar** ve ayırt edici bilgi tam burada saklıdır:
 
 - **Oracle**: Yalnız **iki** seviye vardır: `READ COMMITTED` (varsayılan) ve `SERIALIZABLE`. `REPEATABLE READ` ve `READ UNCOMMITTED` **yoktur**; sürücü bu seviyeleri kabul etmez, işlem açılırken hata alırsın. Dahası Oracle'ın `SERIALIZABLE`'ı, akademik anlamda gerçek serileştirilebilirlik değil **anlık görüntü izolasyonudur** (snapshot isolation): aynı satıra iki yazma olursa ikinciyi `ORA-08177` ile reddeder, ama **yazma çarpıklığına açıktır**.
-- **PostgreSQL**: Varsayılan `READ COMMITTED`. `REPEATABLE READ` anlık görüntüyle gerçeklenir (hayaletleri de keser, ama yazma çarpıklığı kalır). `SERIALIZABLE` ise **SSI** (serileştirilebilir anlık görüntü izolasyonu) ile gerçek serileştirilebilirlik verir. SSI'nin çalışma biçimi kritik: çakışmayı **bloklayarak değil, iptal ederek** çözer: işlem `40001` (serialization_failure) hatasıyla düşer. Bu yüzden PostgreSQL'de `SERIALIZABLE` kullanmak **uygulamaya yeniden deneme (retry) yazma zorunluluğu getirir**; "seviyeyi yükselttim, kod aynı kalır" demek yanlıştır.
+- **PostgreSQL**: Varsayılan `READ COMMITTED`. `REPEATABLE READ` anlık görüntüyle gerçeklenir (hayaletleri de keser, ama yazma çarpıklığı kalır). `SERIALIZABLE` ise **SSI** (serileştirilebilir anlık görüntü izolasyonu) ile gerçek serileştirilebilirlik verir. SSI'ın çalışma biçimi önemlidir: çakışmayı **bloklayarak değil, iptal ederek** çözer: işlem `40001` (serialization_failure) hatasıyla düşer. Bu yüzden PostgreSQL'de `SERIALIZABLE` kullanmak **uygulamaya yeniden deneme (retry) yazma zorunluluğu getirir**; "seviyeyi yükselttim, kod aynı kalır" demek yanlıştır.
 - **MySQL/InnoDB**: Varsayılan `REPEATABLE READ`. Kilitsiz **tutarlı okumalar** MVCC anlık görüntüsünden okur. Kilitli okumalarda (`FOR UPDATE`) ise araya yeni satır girmesi engellenir. Bunun için **boşluk kilidi** (gap lock) ve onun bileşimi olan next-key kilit kullanılır. Sonuç: hayalet okuma bu seviyede de engellenmiş olur.
 
 ```svg
@@ -167,22 +167,22 @@ Bu yüzden pratikte tercih edilen yol çoğu zaman izolasyonu yükseltmek değil
 
 - **"Kayıp güncelleme ile yazma çarpıklığı arasındaki fark ne?"** → Kayıp güncelleme **aynı satırda** olur ve anlık görüntü izolasyonu bunu ilk-commit-eden-kazanır kuralıyla yakalar. Yazma çarpıklığı **farklı satırlarda** olur, aralarındaki kuralı veritabanı bilmediği için **yakalanmaz**. En sık yanılgı "anlık görüntü izolasyonu (snapshot isolation) her şeyi çözer" sanmaktır.
 - **"Oracle'da REPEATABLE READ nasıl ayarlanır?"** → Ayarlanamaz; Oracle'da o seviye **yoktur**. Cevabı "READ COMMITTED'a düşer" ya da "SERIALIZABLE'a yükselir" demek yanlıştır: desteklenmeyen seviye sessizce dönüştürülmez, hata alırsın.
-- **"PostgreSQL'de SERIALIZABLE'a geçtim, kodum aynı kalabilir mi?"** → Hayır. SSI çakışmayı iptal ederek çözer; `40001` alan işlemi **baştan yeniden denemek** uygulamanın sorumluluğudur. Yeniden deneme yoksa üretimde rastgele hata görürsün.
+- **"PostgreSQL'de SERIALIZABLE'a geçtim, kodum aynı kalabilir mi?"** → Hayır. SSI çakışmayı iptal ederek çözer; `40001` alan işlemi **baştan yeniden denemek** uygulamanın sorumluluğudur. Yeniden deneme yoksa canlı ortamda rastgele hata görürsün.
 - **"MVCC izolasyon problemini çözer mi?"** → Okuma tarafını çözer (okuyucu yazarı bloklamaz), **yazma çakışmasını çözmez**. Kayıp güncelleme MVCC'li veritabanlarında da olur.
 - **"Kirli okuma mı yaşıyorsun?"** tuzağı → "İki istek aynı limiti okuyup ikisi de onayladı" senaryosunda kirli okuma **yoktur**; ikisi de commit edilmiş veri okumuştur. Doğru teşhis **kayıp güncellemedir**.
 - **"Çözüm için izolasyonu SERIALIZABLE yapalım mı?"** → Genellikle hayır. Bedeli tüm sisteme yayılır; sorun tek satırdaysa atomik koşullu güncelleme ya da sürüm sütunu hem daha ucuz hem daha öngörülebilirdir.
-- **"Testlerde sorun çıkmıyor, üretimde çıkıyor"** → Tek iş parçacıklı testte eşzamanlılık yoktur; ayrıca Hibernate'in kalıcı bağlamı aynı işlem içinde aynı nesneyi verdiği için tekrarlanamayan okuma gizlenir. Eşzamanlılık hataları eşzamanlı testle aranır.
+- **"Testlerde sorun çıkmıyor, canlı ortamda çıkıyor"** → Tek iş parçacıklı testte eşzamanlılık yoktur; ayrıca Hibernate'in kalıcı bağlamı aynı işlem içinde aynı nesneyi verdiği için tekrarlanamayan okuma gizlenir. Eşzamanlılık hataları eşzamanlı testle aranır.
 
 ### Tek cümlede
 
-İzolasyon şu vaadin ne kadarını satın aldığını belirler: "eşzamanlı işlemler sanki sırayla çalışmış gibi sonuç versin." Standardın dört seviyesi gerçek veri tabanlarında farklı gerçeklenir. Para hesabı yapan kodda doğru refleks, seviyeyi körü körüne yükseltmek değildir; "oku, karar ver, yaz" boşluğunu atomik güncelleme ya da sürüm sütunuyla kapatmaktır.
+İzolasyon seviyesi, şu vaadin ne kadarının yerine getirildiğini belirler: "eşzamanlı işlemler sanki sırayla çalışmış gibi sonuç versin." Standardın dört seviyesi gerçek veri tabanlarında farklı gerçeklenir. Para hesabı yapan kodda doğru refleks, seviyeyi körü körüne yükseltmek değildir; "oku, karar ver, yaz" boşluğunu atomik güncelleme ya da sürüm sütunuyla kapatmaktır.
 
 # txizol-1 | Orta
 ## Soru
 Kredi limiti düşümü "önce kullanılabilir limiti oku, yeterli mi diye karar ver, sonra yeni değeri yaz" biçiminde kodlanmış. Aynı müşteri için iki başvuru aynı anda gelir ve veritabanı `READ COMMITTED` seviyesinde çalışır. Ortaya çıkan anomali hangisidir?
 ## A
 Hiçbir anomali oluşmaz; `READ COMMITTED` commit edilmiş veriyi okumayı garanti ettiği için ikinci istek birincinin yazdığı güncel değeri görür ve doğru karar verir.
-🤖 ikinci istek okumasını birinci commit etmeden ÖNCE yapmıştır; READ COMMITTED okuma anını geriye taşımaz.
+🤖 İkinci istek okumasını birinci commit etmeden ÖNCE yapmıştır; READ COMMITTED okuma anını geriye taşımaz.
 ## B
 Kirli okuma (dirty read) oluşur; ikinci istek, birinci isteğin henüz commit etmediği ara bakiyeyi okuyup ona göre karar verdiği için limit aşılır.
 🤖 READ COMMITTED zaten kirli okumayı engeller, iki istek de commit edilmiş veri okumuştur.
@@ -191,11 +191,11 @@ Kayıp güncelleme (lost update) oluşur; iki istek de aynı eski değeri okur, 
 🤖 Doğru: aynı satırda "oku, karar ver, yaz" boşluğu, hata vermeden bir güncellemenin kaybolmasına yol açar.
 ## D
 Yazma çarpıklığı (write skew) oluşur; iki işlem birbirinden farklı satırları güncellediği için veritabanı çakışmayı fark edemez ve toplam kısıt ihlal edilir.
-🤖 burada iki işlem AYNI satırı günceller; yazma çarpıklığı farklı satırlarda oluşan anomalidir.
+🤖 Burada iki işlem AYNI satırı günceller; yazma çarpıklığı farklı satırlarda oluşan anomalidir.
 ## Doğru
 C
 ## Açıklama
-Bu klasik **kayıp güncelleme** (lost update) senaryosudur: iki işlem de aynı satırı okur, okuduğu fotoğrafa göre hesap yapar ve sonucu geri yazar; ikinci yazma birincinin etkisini **sessizce** siler. Tehlikeli yanı hiçbir hata mesajı üretmemesidir; sadece para tutmaz. Burada **kirli okuma yoktur** (B), çünkü `READ COMMITTED` altında iki işlem de commit edilmiş veriyi okumuştur; anomali "yanlış veri okumak" değil, "okuma ile yazma arasındaki boşluk"tur. A, `READ COMMITTED`'in vaadini abartır: seviye, okumadan sonra başkasının araya girmesini engellemez. D ise anomaliyi karıştırır: **yazma çarpıklığı farklı satırlarda**, kayıp güncelleme **aynı satırda** olur. Doğru çözüm okuma ile yazmayı tek cümlede birleştiren **atomik koşullu güncelleme** ya da bir **sürüm sütunudur**.
+Bu klasik **kayıp güncelleme** (lost update) senaryosudur: iki işlem de aynı satırı okur, okuduğu fotoğrafa göre hesap yapar ve sonucu geri yazar; ikinci yazma birincinin etkisini **sessizce** siler. Tehlikeli yanı hiçbir hata mesajı üretmemesidir; sadece para tutmaz. Burada **kirli okuma yoktur** (B), çünkü `READ COMMITTED` altında iki işlem de commit edilmiş veriyi okumuştur; anomali "yanlış veri okumak" değil, "okuma ile yazma arasındaki boşluk"tur. A, `READ COMMITTED`'in vaadini abartır: seviye, okumadan sonra başkasının araya girmesini engellemez. D ise iki anomaliyi karıştırır: **yazma çarpıklığı farklı satırlarda**, kayıp güncelleme **aynı satırda** olur. Doğru çözüm okuma ile yazmayı tek cümlede birleştiren **atomik koşullu güncelleme** ya da bir **sürüm sütunudur**.
 
 # txizol-2 | Orta
 ## Soru
@@ -205,10 +205,10 @@ Oracle bu seviyeyi desteklemez; yalnız `READ COMMITTED` ve `SERIALIZABLE` vard�
 🤖 Doğru: desteklenmeyen izolasyon seviyesi sürücü tarafından kabul edilmez.
 ## B
 Oracle isteği sessizce bir üst seviyeye, `SERIALIZABLE`'a yükseltir; kod sorunsuz çalışır, yalnız işlemler beklenenden daha katı ve daha yavaş olur.
-🤖 desteklenmeyen seviye sessizce yükseltilmez; böyle bir otomatik dönüşüm yoktur.
+🤖 Desteklenmeyen seviye sessizce yükseltilmez; böyle bir otomatik dönüşüm yoktur.
 ## C
 Oracle isteği sessizce varsayılanı olan `READ COMMITTED`'e düşürür; kod çalışır ama tekrarlanamayan okumalar beklediğinin aksine engellenmemiş olur.
-🤖 sessizce düşürme de olmaz; istek reddedilir, sessiz bir geri çekilme yaşanmaz.
+🤖 Sessizce düşürme de olmaz; istek reddedilir, sessiz bir geri çekilme yaşanmaz.
 ## D
 Sorun çıkmaz; `REPEATABLE READ` SQL standardında zorunlu olduğu için tüm ilişkisel veritabanlarında bulunur ve zaten Oracle'ın varsayılan seviyesidir.
 🤖 Oracle'da REPEATABLE READ yoktur ve varsayılanı READ COMMITTED'dir.
@@ -228,30 +228,30 @@ Her işlemin başında ilgili tabloları `LOCK TABLE` ile açıkça kilitlemek g
 🤖 SERIALIZABLE elle tablo kilitlemeyi gerektirmez, garantiyi kendisi sağlar.
 ## C
 İşlemleri `readOnly = true` işaretlemek yeterlidir; salt okunur işlemler serileştirme hatası alamayacağı için mutabakat işi bu şekilde güvenceye alınmış olur.
-🤖 readOnly bir Hibernate optimizasyon ipucudur, serileştirme hatasına karşı bağışıklık vermez.
+🤖 `readOnly` bir Hibernate optimizasyon ipucudur, serileştirme hatasına karşı bağışıklık vermez.
 ## D
 Serileştirme hatası (`40001`) alan işlemi yakalayıp baştan yeniden denemek gerekir; SSI çakışmayı bloklamak yerine işlemi iptal ederek çözer.
 🤖 Doğru: SSI'da çakışan işlem düşer, yeniden deneme uygulamanın sorumluluğudur.
 ## Doğru
 D
 ## Açıklama
-PostgreSQL, `SERIALIZABLE` seviyesini **SSI** (serileştirilebilir anlık görüntü izolasyonu) ile gerçekler. SSI'ın ayırt edici davranışı şudur: çakışan işlemleri sıraya sokup **bekletmez**, çakışmayı tespit ettiğinde işlemlerden birini `40001` (serialization_failure) hatasıyla **iptal eder**. Dolayısıyla seviyeyi yükseltmek "kodu değiştirmeden güvenlik kazanmak" değildir; uygulamanın hatayı yakalayıp işlemi **baştan yeniden denemesi** (retry) zorunlu hâle gelir. Yeniden deneme yoksa üretimde rastgele başarısızlıklar görürsün (A yanlış). `LOCK TABLE` gerekmez; garantiyi motorun kendisi verir ve elle tablo kilidi ölçeklenmeyi öldürür (B). `readOnly = true` ise Hibernate'e verilen bir optimizasyon ipucudur, izolasyonla ilgisi yoktur ve serileştirme hatasına karşı koruma sağlamaz (C).
+PostgreSQL, `SERIALIZABLE` seviyesini **SSI** (serileştirilebilir anlık görüntü izolasyonu) ile gerçekler. SSI'ın ayırt edici davranışı şudur: çakışan işlemleri sıraya sokup **bekletmez**, çakışmayı tespit ettiğinde işlemlerden birini `40001` (serialization_failure) hatasıyla **iptal eder**. Dolayısıyla seviyeyi yükseltmek "kodu değiştirmeden güvenlik kazanmak" değildir; uygulamanın hatayı yakalayıp işlemi **baştan yeniden denemesi** (retry) zorunlu hâle gelir. Yeniden deneme yoksa canlı ortamda rastgele başarısızlıklar görürsün (A yanlış). `LOCK TABLE` gerekmez; garantiyi motorun kendisi verir ve elle tablo kilidi ölçeklenmeyi öldürür (B). `readOnly = true` ise Hibernate'e verilen bir optimizasyon ipucudur, izolasyonla ilgisi yoktur ve serileştirme hatasına karşı koruma sağlamaz (C).
 
 # txizol-4 | İleri
 ## Soru
 Bir müşterinin toplam riski iki ayrı satırda tutuluyor (ihtiyaç kredisi ve taşıt kredisi) ve kural şu: iki satırın toplamı 100.000'i geçemez. Her işlem önce iki satırı da okuyup toplamı doğruluyor, sonra yalnız **kendi** satırını güncelliyor. Anlık görüntü izolasyonu (snapshot isolation) altında iki işlem eşzamanlı çalışırsa ne olur?
 ## A
 Sorun çıkmaz; anlık görüntü izolasyonu her işleme tutarlı bir görüntü verdiği için bilinen bütün serileştirme anomalilerini engeller ve kısıt her koşulda korunur.
-🤖 anlık görüntü izolasyonu tutarlı okuma verir ama yazma çarpıklığını engellemez.
+🤖 Anlık görüntü izolasyonu tutarlı okuma verir ama yazma çarpıklığını engellemez.
 ## B
 Yazma çarpıklığı (write skew) oluşur; ikisi de kısıtın sağlandığı aynı görüntüyü okur, farklı satırları günceller ve çakışma tespit edilemediği için toplam 100.000'i aşar.
 🤖 Doğru: farklı satırlara yazıldığı için motor çakışmayı göremez, kural uygulama düzeyinde ihlal edilir.
 ## C
 Kayıp güncelleme (lost update) oluşur; ikinci işlemin yazdığı değer birincinin yazdığı değeri ezer ve iki güncellemeden biri sonuçta hiç uygulanmamış olur.
-🤖 iki işlem farklı satırlara yazar, hiçbir güncelleme ezilmez; ikisi de kalıcı olur.
+🤖 İki işlem farklı satırlara yazar, hiçbir güncelleme ezilmez; ikisi de kalıcı olur.
 ## D
 İkinci işlem birincinin bitmesini bekler; anlık görüntü izolasyonunda okuma da satırları kilitlediği için iki işlem kendiliğinden sıraya girer ve kural korunur.
-🤖 anlık görüntü izolasyonunda okuyucular kilit tutmaz, dolayısıyla ikinci işlem beklemez.
+🤖 Anlık görüntü izolasyonunda okuyucular kilit tutmaz, dolayısıyla ikinci işlem beklemez.
 ## Doğru
 B
 ## Açıklama
@@ -282,7 +282,7 @@ D
 Kredi limiti düşümündeki kayıp güncellemeyi çözmek için ekip "bütün servis metotlarını `@Transactional(isolation = Isolation.SERIALIZABLE)` yapalım, iş biter" diyor. En doğru değerlendirme hangisidir?
 ## A
 Doğru yaklaşım; `SERIALIZABLE` bütün anomalileri kesin olarak keser ve MVCC kullanan modern veritabanlarında ölçülebilir bir başarım maliyeti getirmediği için sistem geneline güvenle uygulanabilir.
-🤖 bedeli vardır: kilit tabanlı motorlarda çekişme, anlık görüntü tabanlılarda iptal ve yeniden deneme.
+🤖 Bedeli vardır: kilit tabanlı motorlarda çekişme, anlık görüntü tabanlılarda iptal ve yeniden deneme.
 ## B
 Genelde yanlış; bedeli tüm sisteme yayılır, oysa sorun tek satırdadır; atomik koşullu güncelleme ya da sürüm sütunu daha ucuz ve daha öngörülebilir bir çözümdür.
 🤖 Doğru: nokta atışı çözüm, sistem geneline yayılan izolasyon maliyetinden iyidir.
@@ -295,4 +295,4 @@ Yetersiz bir değişiklik; hiçbir izolasyon seviyesi kayıp güncellemeyi engel
 ## Doğru
 B
 ## Açıklama
-`SERIALIZABLE` kayıp güncellemeyi gerçekten engeller (D yanlış), ama bedeli **bedava değildir** (A yanlış) ve bedel iki biçimde ödenir: kilit tabanlı motorlarda **çekişme ve bekleme**, anlık görüntü tabanlı motorlarda (PostgreSQL SSI) **iptal ve yeniden deneme**. Her iki durumda da yük arttıkça verim düşer. Kritik nokta şudur: bu maliyet **tüm sisteme** yayılır, oysa çakışma genelde birkaç sıcak satırda yaşanır. Bu yüzden refleks, seviyeyi kör bir şekilde yükseltmek değil, "oku, karar ver, yaz" boşluğunu **yerel olarak** kapatmaktır: ya `UPDATE ... WHERE ... AND kullanilan + :tutar <= limit` biçiminde **atomik koşullu güncelleme** yapıp etkilenen satır sayısını kontrol etmek, ya bir **sürüm sütunuyla** (`@Version`) çakışmayı yazma anında yakalayıp yeniden denemek, ya da gerçekten dar bir bölge varsa o satırı **kötümser kilitle** sıraya sokmak. C ise yaygın bir yanlış inanıştır: Hibernate izolasyon seviyesini kendiliğinden yükseltmez; kalıcı bağlam sadece aynı işlem içinde aynı nesneyi geri vererek sorunu **gizler**, çözmez.
+`SERIALIZABLE` kayıp güncellemeyi gerçekten engeller (D yanlış), ama **bedava değildir** (A yanlış) ve bedel iki biçimde ödenir: kilit tabanlı motorlarda **çekişme ve bekleme**, anlık görüntü tabanlı motorlarda (PostgreSQL SSI) **iptal ve yeniden deneme**. Her iki durumda da yük arttıkça verim düşer. Kritik nokta şudur: bu maliyet **tüm sisteme** yayılır, oysa çakışma genelde birkaç sıcak satırda yaşanır. Bu yüzden refleks, seviyeyi kör bir şekilde yükseltmek değil, "oku, karar ver, yaz" boşluğunu **yerel olarak** kapatmaktır: ya `UPDATE ... WHERE ... AND kullanilan + :tutar <= limit` biçiminde **atomik koşullu güncelleme** yapıp etkilenen satır sayısını kontrol etmek, ya bir **sürüm sütunuyla** (`@Version`) çakışmayı yazma anında yakalayıp yeniden denemek, ya da gerçekten dar bir bölge varsa o satırı **kötümser kilitle** sıraya sokmak. C ise yaygın bir yanlış inanıştır: Hibernate izolasyon seviyesini kendiliğinden yükseltmez; kalıcı bağlam sadece aynı işlem içinde aynı nesneyi geri vererek sorunu **gizler**, çözmez.

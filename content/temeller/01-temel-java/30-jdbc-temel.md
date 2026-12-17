@@ -10,9 +10,9 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Veritabanı ayrı bir programdır ve genelde ayrı bir makinede çalışır; Java uygulaman ona ancak ağ üzerinden konuşarak ulaşabilir. Her veritabanı markasının (PostgreSQL, MySQL, Oracle) kendi konuşma biçimi vardır. JDBC (Java Database Connectivity) bu markaların hepsinin arkasına takıldığı **ortak priz**dir: sen prize takarsın, hangi marka olduğu kodunu değiştirmez.
+Veritabanı ayrı bir programdır ve genelde ayrı bir makinede çalışır; Java uygulaman ona ancak ağ üzerinden konuşarak ulaşabilir. Her veritabanı markasının (PostgreSQL, MySQL, Oracle) kendi konuşma biçimi vardır. JDBC (Java Database Connectivity) bütün bu markalar için **ortak priz**dir: sen prize takarsın, arkadaki marka değişse de kodun değişmez.
 
-Benzetmeyi biraz daha götürelim: bir bankadan bilgi almak gibi. Önce bir görüşme açılır (bağlantı), sonra soru sorulur (sorgu), cevap sayfa sayfa okunur (sonuç), ve görüşme mutlaka kapatılır. Kapatmazsan bankanın gişesi sonsuza dek meşgul kalır.
+Bir benzetme daha: bankadan bilgi almayı düşün. Önce bir görüşme açılır (bağlantı), sonra soru sorulur (sorgu), cevap sayfa sayfa okunur (sonuç) ve görüşme mutlaka kapatılır. Kapatmazsan bankanın gişesi sonsuza dek meşgul kalır.
 
 ### Temel kavramlar
 
@@ -75,15 +75,15 @@ String q = "SELECT * FROM kullanicilar WHERE ad = '" + girdi + "'";
 stmt.executeQuery(q);
 ```
 
-`girdi` değeri `' OR '1'='1` olursa sorgu `... WHERE ad = '' OR '1'='1'` haline gelir: koşul daima TRUE olur ve TÜM kullanıcılar döner. Sorgu hata vermez, sessizce ele geçirilir. JDBC sürücüsü string birleştirmede girdiyi otomatik temizlemez (sanitize/escape etmez), derleyici de bunu göremez.
+`girdi` değeri `' OR '1'='1` olursa sorgu `... WHERE ad = '' OR '1'='1'` haline gelir: koşul daima TRUE olur ve TÜM kullanıcılar döner. Sorgu hata vermez; saldırgan sorguyu sessizce ele geçirir. JDBC sürücüsü string birleştirmede girdiyi otomatik temizlemez (sanitize/escape etmez), derleyici de bunu göremez.
 
-`PreparedStatement` sorguyu `WHERE ad = ?` olarak önceden derler ve `setString(1, girdi)` ile değeri AYRI, veri kanalıyla gönderir. Değer hiçbir zaman SQL metninin parçası olarak yorumlanmaz; girdi ne olursa olsun sorgunun YAPISI değişemez; enjeksiyon yapısal olarak imkânsızlaşır. Ek olarak aynı sorgu tekrar çalıştırıldığında derlenmiş plan yeniden kullanılabildiği için performans da kazandırabilir; ama bu kazanç sürücüye ve veritabanına göre değişir, asıl gerekçe güvenliktir. Kural: kullanıcı girdisi içeren HER sorguda PreparedStatement.
+`PreparedStatement` sorguyu `WHERE ad = ?` olarak önceden derler ve `setString(1, girdi)` ile değeri AYRI bir veri kanalından gönderir. Değer hiçbir zaman SQL metninin parçası olarak yorumlanmaz; girdi ne olursa olsun sorgunun YAPISI değişemez; enjeksiyon yapısal olarak imkânsızlaşır. Ek olarak aynı sorgu tekrar çalıştırıldığında derlenmiş plan yeniden kullanılabildiği için performans da kazandırabilir; ama bu kazanç sürücüye ve veritabanına göre değişir, asıl gerekçe güvenliktir. Kural: kullanıcı girdisi içeren HER sorguda PreparedStatement kullan.
 
-**Bağlantı havuzu (connection pool).** `Connection` açmak pahalı olduğundan her istekte yeniden açmak yavaştır. Havuz, önceden açılmış bağlantıları tutar, ödünç verir ve iade alır. Kritik ayrıntı: havuzdan alınmış bir bağlantıda `close()` çağırmak onu fiziksel olarak KAPATMAZ; havuza **iade eder** ki başka bir istek yeniden kullansın. Hata da fırlatmaz, havuzun tamamını da kapatmaz. Havuzu kapatmak ayrı bir işlemdir (`dataSource.close()`). **HikariCP** bugün fiili standarttır ve Spring Boot'un varsayılan havuzudur; "en hızlı havuz" kıyaslamaları büyük ölçüde projenin kendi ölçümlerine dayanır, gerçek kazanç iş yüküne göre değişir.
+**Bağlantı havuzu (connection pool).** `Connection` açmak pahalı olduğundan her istekte yeniden açmak yavaştır. Havuz, önceden açılmış bağlantıları tutar, ödünç verir ve iade alır. Önemli ayrıntı: havuzdan alınmış bir bağlantıda `close()` çağırmak onu fiziksel olarak KAPATMAZ; havuza **iade eder** ki başka bir istek yeniden kullansın. Hata da fırlatmaz, havuzun tamamını da kapatmaz. Havuzu kapatmak ayrı bir işlemdir (`dataSource.close()`). **HikariCP** bugün fiili standarttır ve Spring Boot'un varsayılan havuzudur; "en hızlı havuz" kıyaslamaları büyük ölçüde projenin kendi ölçümlerine dayanır, gerçek kazanç iş yüküne göre değişir.
 
-**try-with-resources.** `Connection`, `Statement`, `ResultSet` hepsi `AutoCloseable`'dır ve MUTLAKA kapatılmalıdır; kapatılmazsa (özellikle havuzlu ortamda) bağlantı sızıntısı (leak) birikir, havuz tükenir, uygulama kilitlenir. Elle `finally` yazmak hataya açıktır (kapatma sırasında istisna, iç içe `finally`'ler, unutma). try-with-resources kaynakları, gövde başarılı olsa da istisna fırlasa da, açılışın TERS sırasında otomatik kapatır. Yaptığı iş yalnız budur. Sorguları toplu (batch) hale getirmez, SQL injection'ı engellemez (o `PreparedStatement`'ın işidir) ve işlemi kalıcılaştırma/geri alma (commit/rollback) yönetimi yapmaz.
+**try-with-resources.** `Connection`, `Statement`, `ResultSet` hepsi `AutoCloseable`'dır ve MUTLAKA kapatılmalıdır; kapatılmazsa (özellikle havuzlu ortamda) bağlantı sızıntısı (leak) birikir, havuz tükenir, uygulama kilitlenir. Elle `finally` yazmak hataya açıktır (kapatma sırasında istisna, iç içe `finally`'ler, unutma). try-with-resources kaynakları, gövde başarılı olsa da istisna fırlasa da, açılışın TERSİ sırayla otomatik kapatır. Yaptığı iş yalnız budur. Sorguları toplu (batch) hale getirmez, SQL injection'ı engellemez (o `PreparedStatement`'ın işidir) ve işlemi kalıcılaştırma/geri alma (commit/rollback) yönetimi yapmaz.
 
-**Transaction ve autocommit.** JDBC'de bir bağlantı varsayılan olarak `autocommit=true` gelir: her ifade çalışır çalışmaz ayrı bir transaction gibi anında commit edilir, kalıcı olur. Böyle bir kavram yok demek ya da "ilk SELECT'e kadar kapalıdır" demek yanlıştır. Bunun sonucu ciddidir: para transferinde "hesaptan düş" başarılı olup "diğerine ekle" patlarsa, ilk ifade çoktan kalıcı olmuştur ve para buharlaşır.
+**Transaction ve autocommit.** JDBC'de bir bağlantı varsayılan olarak `autocommit=true` gelir: her ifade çalışır çalışmaz ayrı bir transaction gibi anında commit edilir, kalıcı olur. Böyle bir kavram yok demek ya da "ilk SELECT'e kadar kapalıdır" demek yanlıştır. Bunun sonucu ciddidir: para transferinde "hesaptan düş" başarılı olup "diğerine ekle" başarısız olursa, ilk ifade çoktan kalıcı olmuştur ve para buharlaşır.
 
 Birden çok ifadeyi tek atomik birim yapmak için açık transaction başlatılır:
 
@@ -130,15 +130,15 @@ try {
 ### Sık karıştırılanlar ve tuzaklar
 
 - **"`ResultSet` nedir?"** → İmleç; `List` değil, `int` değil. Başta ilk satırın öncesindedir, `next()` ilerletir.
-- **"`PreparedStatement` enjeksiyonu nasıl engeller?"** → Değeri SQL metninden ayrı, veri kanalıyla gönderir; sorgunun yapısı değişemez. Otomatik "temizleme" mitine dikkat.
+- **"`PreparedStatement` enjeksiyonu nasıl engeller?"** → Değeri SQL metninden ayrı, veri kanalıyla gönderir; sorgunun yapısı değişemez. "Sürücü girdiyi otomatik temizler" yanılgısına dikkat.
 - **"Havuzda `close()` ne yapar?"** → Fiziksel kapatmaz, havuza iade eder.
 - **"try-with-resources'ın kritik faydası?"** → İstisna olsa bile kaynakların ters sırada garanti kapatılması; sızıntı önleme.
-- **"Varsayılan autocommit?"** → `true`; her ifade anında kalıcı.
+- **"Varsayılan autocommit?"** → `true`; her ifade anında kalıcı olur.
 - **"İstisnada ne yapılır?"** → `rollback()`; otomatik geri alma yoktur.
 
 ### Tek cümlede
 
-JDBC'de dört şeyi doğru yapmak yeterlidir: parametreleri `?` ile gönder (güvenlik), bağlantıyı havuzdan al ve `close()` ile iade et, kaynakları try-with-resources'a bırak, ve çok adımlı işlerde `setAutoCommit(false)` + `commit()`/`rollback()` ile atomikliği kendin kur.
+JDBC'de dört şeyi doğru yapmak yeterlidir: parametreleri `?` ile gönder (güvenlik), bağlantıyı havuzdan al ve `close()` ile iade et, kaynakları try-with-resources'a bırak ve çok adımlı işlerde `setAutoCommit(false)` + `commit()`/`rollback()` ile atomikliği kendin kur.
 
 # jdbc-1 | Temel
 ## Soru
@@ -172,18 +172,18 @@ stmt.executeQuery(q);
 Sorgunun söz dizimi bozulup hata fırlatır; `PreparedStatement` kullanılsa da aynı hata alınır
 🤖 Sorgu hata vermez, TÜM satırları döndürür (injection); `PreparedStatement` ise değeri veri olarak alıp bunu engeller.
 ## B
-Derleyici bir uyarı verir ama sorgu çalışma-zamanında güvenlidir, ek önlem gerekmez
-🤖 Derleyici bunu göremez; açık çalışma-zamanında gerçek ve tehlikelidir.
+Derleyici bir uyarı verir ama sorgu çalışma zamanında güvenlidir, ek önlem gerekmez
+🤖 Derleyici bunu göremez; güvenlik açığı çalışma zamanında gerçek ve tehlikelidir.
 ## C
 JDBC sürücüsü girdiyi otomatik temizler (sanitize), tırnaklar kaçırıldığı için sorun oluşmaz
-🤖 String birleştirmede otomatik temizlik/kaçış yoktur; açık aynen oluşur.
+🤖 String birleştirmede otomatik temizlik/kaçış yoktur; güvenlik açığı aynen oluşur.
 ## D
 Koşul her zaman TRUE olur ve tüm kullanıcılar döner (SQL injection); `PreparedStatement` girdiyi `?` ile veri olarak gönderir
 🤖 Doğru: değer ayrı bir kanaldan gider, sorgunun yapısı değişemez.
 ## Doğru
 D
 ## Açıklama
-Girdi doğrudan SQL metnine yapıştırıldığında `' OR '1'='1` sorguyu `... WHERE ad = '' OR '1'='1'` haline getirir; koşul daima TRUE olur ve tüm kayıtlar döner: klasik **SQL injection** (D). `PreparedStatement` sorguyu `WHERE ad = ?` olarak önceden derler ve `setString(1, girdi)` ile değeri AYRI, veri kanalıyla gönderir; sürücü onu asla SQL'in bir parçası olarak yorumlamaz; girdi ne olursa olsun sorgunun YAPISI değişemez, enjeksiyon imkânsızlaşır. Ek olarak derlenmiş plan tekrar kullanılabildiğinden performans da kazandırır.
+Girdi doğrudan SQL metnine yapıştırıldığında `' OR '1'='1` sorguyu `... WHERE ad = '' OR '1'='1'` haline getirir; koşul daima TRUE olur ve tüm kayıtlar döner: klasik **SQL injection** (D). `PreparedStatement` sorguyu `WHERE ad = ?` olarak önceden derler ve `setString(1, girdi)` ile değeri AYRI bir veri kanalından gönderir; sürücü onu asla SQL'in bir parçası olarak yorumlamaz; girdi ne olursa olsun sorgunun YAPISI değişemez, enjeksiyon imkânsızlaşır. Ek olarak derlenmiş plan tekrar kullanılabildiğinden performans da kazandırabilir.
 
 # jdbc-3 | Orta
 ## Soru
@@ -223,7 +223,7 @@ Blok başarıyla biterse transaction'ı otomatik commit, hata halinde rollback e
 ## Doğru
 B
 ## Açıklama
-`Connection`, `Statement`, `ResultSet` birer `AutoCloseable`'dır ve kapatılmazsa (özellikle havuzlu ortamda) bağlantı sızıntısı (leak) birikir, havuz tükenir ve uygulama kilitlenir. Elle `finally` ile kapatmak hataya açıktır (kapatma sırasında istisna, iç içe `finally`'ler, unutma). try-with-resources kaynakları, gövde başarılı olsa da istisna fırlasa da, açılışın TERS sırasında otomatik kapatır (B). SQL injection (C) `PreparedStatement`'ın, commit (D) transaction yönetiminin konusudur; bunlar ayrı sorumluluklardır.
+`Connection`, `Statement`, `ResultSet` birer `AutoCloseable`'dır ve kapatılmazsa (özellikle havuzlu ortamda) bağlantı sızıntısı (leak) birikir, havuz tükenir ve uygulama kilitlenir. Elle `finally` ile kapatmak hataya açıktır (kapatma sırasında istisna, iç içe `finally`'ler, unutma). try-with-resources kaynakları, gövde başarılı olsa da istisna fırlasa da, açılışın TERSİ sırayla otomatik kapatır (B). SQL injection (C) `PreparedStatement`'ın, commit (D) transaction yönetiminin konusudur; bunlar ayrı sorumluluklardır.
 
 # jdbc-5 | Orta
 ## Soru
@@ -243,7 +243,7 @@ Autocommit diye bir kavram JDBC'de yoktur
 ## Doğru
 A
 ## Açıklama
-JDBC'de bir bağlantı varsayılan olarak `autocommit=true` gelir: her ifade (INSERT/UPDATE/DELETE) çalışır çalışmaz ayrı bir transaction gibi anında commit edilir, kalıcı olur (A). Bu, birden çok ifadeyi tek atomik birim yapmayı engeller. Örneğin para transferinde "hesaptan düş" başarılı olup "diğerine ekle" patlarsa, ilk ifade çoktan kalıcı olmuştur, para buharlaşır. Bunu önlemek için `setAutoCommit(false)` ile açık bir transaction başlatılır; sonunda `commit()` veya hata halinde `rollback()` çağrılır.
+JDBC'de bir bağlantı varsayılan olarak `autocommit=true` gelir: her ifade (INSERT/UPDATE/DELETE) çalışır çalışmaz ayrı bir transaction gibi anında commit edilir, kalıcı olur (A). Bu, birden çok ifadeyi tek atomik birim yapmayı engeller. Örneğin para transferinde "hesaptan düş" başarılı olup "diğerine ekle" başarısız olursa, ilk ifade çoktan kalıcı olmuştur, para buharlaşır. Bunu önlemek için `setAutoCommit(false)` ile açık bir transaction başlatılır; sonunda `commit()` veya hata halinde `rollback()` çağrılır.
 
 # jdbc-6 | İleri
 ## Soru
@@ -274,4 +274,4 @@ Yeni bir `Connection` açıp işlemi baştan tekrarlamak yeterlidir; eskisi kend
 ## Doğru
 D
 ## Açıklama
-`setAutoCommit(false)` ile ifadeler `commit()` çağrılana dek kalıcı olmaz ama otomatik geri de alınmaz. 2. ifade patladığında 1. ifade (hesaptan düşme) transaction içinde beklemektedir; `catch` bloğunda `conn.rollback()` çağrılmazsa bu yarım durum tutarsızlık doğurur (ya bağlantı kapanınca sürücüye göre belirsiz ele alınır ya da yanlışlıkla commit edilirse para buharlaşır). Doğru desen: hata halinde `rollback()` ile TÜM transaction'ı geri almaktır: "ya hep ya hiç" (atomicity) (D). Tam desen: `try` içinde iş + `commit()`, `catch` içinde `rollback()`, ve kaynakları try-with-resources ile kapatmak.
+`setAutoCommit(false)` ile ifadeler `commit()` çağrılana dek kalıcı olmaz ama otomatik geri de alınmaz. 2. ifade başarısız olduğunda 1. ifade (hesaptan düşme) transaction içinde beklemektedir; `catch` bloğunda `conn.rollback()` çağrılmazsa bu yarım durum tutarsızlık doğurur (ya bağlantı kapanınca sürücüye göre belirsiz ele alınır ya da yanlışlıkla commit edilirse para buharlaşır). Doğru desen: hata halinde `rollback()` ile TÜM transaction'ı geri almaktır: "ya hep ya hiç" (atomicity) (D). Tam desen: `try` içinde iş + `commit()`, `catch` içinde `rollback()` ve kaynakları try-with-resources ile kapatmak.

@@ -20,7 +20,7 @@ Okuma-ağır tasarımın tek bir amacı vardır: **aynı veriyi milyonlarca kez 
 - **CDN / kenar (edge)**: farklı şehirlerde duran, kullanıcıya fiziksel olarak yakın sunucu ağı.
 - **Okuma kopyası (read replica)**: ana veritabanının yalnız okuma için kullanılan kopyasıdır. Veri kopyaya gecikmeli ulaşır. Bu farka **kopyalama gecikmesi (replication lag)** denir. Sonucu şudur: kullanıcı az önce kendi yazdığı veriyi göremeyebilir. Bunu önlemek için o okuma ana kopyaya yönlendirilir; buna **kendi yazdığını okuma (read-your-writes)** denir.
 - **TTL (time to live)**: bir kopyanın kaç saniye geçerli sayılacağı. Kısa TTL = daha taze veri + daha çok origin yükü.
-- **Bölümleme (partition / shard)** ve **bölüm anahtarı**: veriyi hangi kurala göre parçalara ayırdığındır.
+- **Bölümleme (partition / shard)** ve **bölüm anahtarı**: veriyi parçalara ayırmak ve bu ayırmada kullandığın kural.
 - **Önceden hesaplama (precompute)**: cevabı sorgu anında değil, öncesinde hazırlamak.
 
 ### Nasıl çalışır?
@@ -54,7 +54,7 @@ Temel refleks şudur: **okumayı ana kaynağa varmadan karşıla.** İstek ne ka
 </svg>
 ```
 
-En yaygın desen **yanda önbellek (cache-aside)** desenidir. Okuma önce önbelleğe bakar. İsabet varsa ana kaynak hiç görülmez. Iska varsa veri ana kaynaktan çekilir, önbelleğe yazılır ve sonraki okumalar isabet eder. Aritmetiği basittir: %95 isabet oranı, ana kaynağın trafiğini yaklaşık 20 kat düşürür.
+En yaygın desen **yanda önbellek (cache-aside)** desenidir. Okuma önce önbelleğe bakar. İsabet varsa ana kaynağa hiç gidilmez. Iska varsa veri ana kaynaktan çekilir, önbelleğe yazılır ve sonraki okumalar isabet eder. Aritmetiği basittir: %95 isabet oranı, ana kaynağın trafiğini yaklaşık 20 kat düşürür.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cache-aside: isabet origin'i atlar, ıska origin'den doldurur">
@@ -124,13 +124,13 @@ Son olarak kalıcı bağlantılara bakalım. Bir WebSocket **tam olarak tek bir 
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Okuma-ağır tasarımlarda sık gelen sorular ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - "Otomatik tamamlamayı 50ms altında nasıl verirsin?" → önceden hesaplanmış trie + düğüm başına top-k, bellekten servis.
 - "Mesajları nasıl bölümlersin?" → okuma desenine göre `conversation_id` + zaman sıralaması.
 - "Saniyede 1 yazma / 10M okuma nasıl taşınır?" → kenara it, kısa TTL, origin'i tek yazma hızında bırak.
 - "Dosya baytları nerede durur?" → nesne deposu + CDN; üstveri ayrı bir DB'de.
-- "Presence nasıl tutulur?" → TTL'li geçici anahtar, heartbeat ile tazeleme.
+- "Çevrimiçi durumu (presence) nasıl tutulur?" → TTL'li geçici anahtar, heartbeat ile tazeleme.
 - "Milyonlarca WebSocket nasıl yönlendirilir?" → kayıt defteri + backplane.
 - Tuzak: "kullanıcı kopyadan okuyunca kendi yazdığını görmedi" → Sebep kopyalama gecikmesidir; çözüm kendi yazdığını okuma (read-your-writes) kuralıdır.
 
@@ -140,7 +140,7 @@ Okuma-ağır tasarım, cevabı kullanıcıya en yakın katmanda hazır tutmak ve
 
 # rcase-1 | İleri
 ## Soru
-Bir tip-anında-öneri (typeahead autocomplete) özelliği, çok yüksek okuma hacminde bir önek için ilk önerileri <50ms'de döndürmeli. En uygun çekirdek yapı/yaklaşım nedir?
+Bir yazarken öneri (typeahead autocomplete) özelliği, çok yüksek okuma hacminde bir önek için ilk önerileri <50ms'de döndürmeli. En uygun çekirdek yapı/yaklaşım nedir?
 ## A
 Her tuş vuruşunda ilişkisel veritabanında `LIKE 'onek%'` sorgusu çalıştırmak
 🤖 Tuş başına DB taraması; çok yavaş ve sıralama (ranking) da yok.
@@ -156,7 +156,7 @@ Tüm terim sözlüğünü istemciye indirip filtrelemeyi tarayıcıda yapmak
 ## Doğru
 C
 ## Açıklama
-Otomatik tamamlama, klasik **son-derece-okunan / seyrek-yazılan** bir problemdir; cevap sorgu anında hesaplanmaz, **önceden hesaplanır**. Bir **trie** öneki karakter karakter gezerek O(önek uzunluğu)'nda ilgili düğüme iner ve o düğümde saklı **top-k** öneriyi anında döndürür; tümü bellekte/önbellekte durduğundan <50ms kolayca tutulur. DB `LIKE` (A) ve bulanık arama (B) tuş başına pahalıdır; her şeyi istemciye indirmek (D) veri boyutu yüzünden imkânsızdır. Okuma-ağır yolda maliyet, okuma anından yazma/derleme anına kaydırılır.
+Otomatik tamamlama, klasik bir **çok okunan, seyrek yazılan** problemdir; cevap sorgu anında hesaplanmaz, **önceden hesaplanır**. Bir **trie** öneki karakter karakter gezerek O(önek uzunluğu)'nda ilgili düğüme iner ve o düğümde saklı **top-k** öneriyi anında döndürür; tümü bellekte/önbellekte durduğundan <50ms kolayca tutulur. DB `LIKE` (A) ve bulanık arama (B) tuş başına pahalıdır; her şeyi istemciye indirmek (D) veri boyutu yüzünden imkânsızdır. Okuma-ağır yolda maliyet, okuma anından yazma/derleme anına kaydırılır.
 
 # rcase-2 | Orta
 ## Soru
@@ -172,31 +172,31 @@ Tüm mesajları zamana göre sıralı tek bir global tabloda tutmak
 🤖 Bölümleme yok; tek düğüm sıcak olur, okuma ölçeklenmez.
 ## D
 Yalnız `user_id`'ye göre bölüp mesajları kullanıcıya bağlamak
-🤖 Bir konuşma iki kullanıcıya yayılır; okuma bölümler-arası birleştirme gerektirir.
+🤖 Bir konuşma iki kullanıcıya yayılır; okuma bölümler arası birleştirme gerektirir.
 ## Doğru
 A
 ## Açıklama
-Bölümleme anahtarı **okuma desenine** göre seçilir. Baskın sorgu "şu konuşmanın son N mesajı" olduğuna göre, `conversation_id`'ye göre bölmek bir konuşmanın tüm mesajlarını **tek bölümde** toplar; zaman damgasına göre (desc) kümelemek (clustering) son mesajları tek sıralı okumayla verir. `message_id` (B) sorguyu tüm bölümlere saçar; tek global tablo (C) sıcak düğüm yaratır; `user_id` (D) konuşmanın iki tarafını ayırır ve okumayı bölümler-arası birleştirmeye zorlar. Kural: **veriyi birlikte okunacak şekilde birlikte konumla**.
+Bölümleme anahtarı **okuma desenine** göre seçilir. Baskın sorgu "şu konuşmanın son N mesajı" olduğuna göre, `conversation_id`'ye göre bölmek bir konuşmanın tüm mesajlarını **tek bölümde** toplar; zaman damgasına göre (desc) kümelemek (clustering) son mesajları tek sıralı okumayla verir. `message_id` (B) sorguyu tüm bölümlere saçar; tek global tablo (C) sıcak düğüm yaratır; `user_id` (D) konuşmanın iki tarafını ayırır ve okumayı bölümler arası birleştirmeye zorlar. Kural: **veriyi birlikte okunacak şekilde birlikte konumla**.
 
 # rcase-3 | İleri
 ## Soru
-Bir canlı skor sayfası: saniyede 1 güncelleme, 10 milyon eşzamanlı izleyici tarafından okunuyor. Origin yükünü en aza indirirken gerçek-zamana yakın kalan teslim + önbellek stratejisi hangisidir?
+Bir canlı skor sayfası: saniyede 1 güncelleme, 10 milyon eşzamanlı izleyici tarafından okunuyor. Origin yükünü en aza indirirken gerçek zamana yakın kalan teslim + önbellek stratejisi hangisidir?
 ## A
 Her istemci saniyede bir kez doğrudan origin veritabanını yoklar (poll)
-🤖 Saniyede 10M DB okuması; origin erir.
+🤖 Saniyede 10M DB okuması; origin çöker.
 ## B
 Her istemci doğrudan uygulama sunucusuna long-poll bağlantısı açar
 🤖 Origin'de 10M açık bağlantı tutulur, önbellek yok; çok pahalı.
 ## C
 Origin'den her istemciye doğrudan SSE/WebSocket; arada kenar (edge) katmanı yok
-🤖 Origin 10M bağlantıyı taşır; fanout tier olmadan ölçeklenmez.
+🤖 Origin 10M bağlantıyı taşır; arada bir dağıtım (fanout) katmanı olmadan ölçeklenmez.
 ## D
 Güncellemeyi ~1 sn TTL ile kenar/CDN önbelleğine (ya da pub/sub fanout katmanına) itmek
-🤖 Doğru: tek origin yazması, okuma fanout'unu kenar emer.
+🤖 Doğru: origin saniyede tek yazma görür, okuma yükünü kenar karşılar.
 ## Doğru
 D
 ## Açıklama
-Bu tam bir **tek-yazan / çok-okuyan** vakasıdır: saniyede 1 yazma, 10M okuma. Çözüm okuma fanout'unu origin'den **kenara** taşımaktır: güncellenen skoru ~1 saniye TTL'li bir CDN/edge önbelleğine (veya bir pub/sub fanout katmanına) itersin; 10M istemci origin yerine kenardaki tek değeri okur. Origin yalnız saniyede 1 yazma görür. Poll (A), long-poll (B) ve kenarsız SSE/WebSocket (C) hepsi 10M yükü doğrudan origin'e bindirir. 1 saniyelik bayatlık (staleness), 10M origin okumasından kaçınmanın kabul edilebilir bedelidir.
+Bu tam bir **tek-yazan / çok okuyan** vakasıdır: saniyede 1 yazma, 10M okuma. Çözüm okuma fanout'unu origin'den **kenara** taşımaktır: güncellenen skoru ~1 saniye TTL'li bir CDN/edge önbelleğine (veya bir pub/sub fanout katmanına) itersin; 10M istemci origin yerine kenardaki tek değeri okur. Origin yalnız saniyede 1 yazma görür. Poll (A), long-poll (B) ve kenarsız SSE/WebSocket (C) seçeneklerinin hepsi 10M yükü doğrudan origin'e bindirir. 1 saniyelik bayatlık (staleness), 10M origin okumasından kaçınmanın kabul edilebilir bedelidir.
 
 # rcase-4 | İleri
 ## Soru
@@ -206,17 +206,17 @@ Hem baytlar hem üstveri ilişkisel veritabanında, büyük bir BLOB sütununda
 🤖 Büyük BLOB'lar DB'yi şişirir, önbellek/yedeği bozar; klasik anti-desen.
 ## B
 Baytlar nesne depolamada (S3-benzeri), CDN / presigned URL ile servis; üstveri bir DB/dizinde
-🤖 Doğru: ucuz ve dayanıklı blob deposu + sorgulanabilir üstveri; okuma CDN'e offload edilir.
+🤖 Doğru: ucuz ve dayanıklı blob deposu + sorgulanabilir üstveri; okuma yükü CDN'e aktarılır.
 ## C
 Baytlar uygulama sunucusunun yerel diskinde, üstveri aynı sunucunun belleğinde
-🤖 Dayanıklı değil, yatay ölçeklenmez, düğüm ölünce kaybolur.
+🤖 Dayanıklı değil, yatay ölçeklenmez, düğüm çökünce kaybolur.
 ## D
-Baytlar da üstveri de tümüyle Redis'te, bellek-içinde tutulur
+Baytlar da üstveri de tümüyle Redis'te, bellek içinde tutulur
 🤖 Büyük dosyalar için bellek maliyeti orantısız; dayanıklılık (durability) da zayıftır.
 ## Doğru
 B
 ## Açıklama
-Dosya-depolamada **baytlar ile üstveriyi ayırmak** temel desendir. Ham baytlar ucuz, dayanıklı (durable) ve yatay ölçeklenen bir **nesne deposuna** (object storage) yazılır; okuma yükü **CDN / presigned URL** ile origin'den tamamen offload edilir. Üstveri (ad, boyut, sahip, izinler) ise sorgulanabilir bir DB/dizinde tutulur. Baytları ilişkisel DB'ye BLOB olarak koymak (A) DB'yi şişirir ve yedek/önbelleği bozar; yerel disk (C) dayanıksızdır; Redis (D) büyük dosyalar için bellek maliyeti bakımından orantısızdır. Doğru ayrım hem maliyeti hem okuma ölçeğini çözer.
+Dosya-depolamada **baytlar ile üstveriyi ayırmak** temel desendir. Ham baytlar ucuz, dayanıklı (durable) ve yatay ölçeklenen bir **nesne deposuna** (object storage) yazılır; okuma yükü **CDN / presigned URL** sayesinde origin'in üstünden tamamen kalkar. Üstveri (ad, boyut, sahip, izinler) ise sorgulanabilir bir DB/dizinde tutulur. Baytları ilişkisel DB'ye BLOB olarak koymak (A) DB'yi şişirir ve yedek/önbelleği bozar; yerel disk (C) dayanıksızdır; Redis (D) büyük dosyalar için bellek maliyeti bakımından orantısızdır. Doğru ayrım hem maliyeti hem okuma ölçeğini çözer.
 
 # rcase-5 | İleri
 ## Soru
@@ -256,4 +256,4 @@ Tüm bağlantıları tek bir yük dengeleyicide (load balancer) saklamak
 ## Doğru
 B
 ## Açıklama
-Kalıcı (stateful) WebSocket bağlantısı **tam olarak tek sunucuda** yaşar; dolayısıyla dağıtık ölçekte sorun "X'in soketi hangi sunucuda?" ve "mesajı oraya nasıl iletirim?" olur. Çözüm iki parçalıdır: bir **bağlantı kayıt defteri** (user→server, örn. Redis) soketin yerini tutar; bir **pub/sub omurgası** (backplane) mesajı sahip sunucuya yönlendirir. Her sunucunun her bağlantıyı tutması (A) fizik olarak imkânsızdır; LB (C) soket-seviyesi yönlendirme yapmaz; DB poll (D) push modelini terk edip gecikmeyi artırır. Kalıcı bağlantı ölçeği = yer kaydı + backplane.
+Kalıcı (stateful) WebSocket bağlantısı **tam olarak tek sunucuda** yaşar; dolayısıyla dağıtık ölçekte sorun "X'in soketi hangi sunucuda?" ve "mesajı oraya nasıl iletirim?" olur. Çözüm iki parçalıdır: bir **bağlantı kayıt defteri** (kullanıcı→sunucu, örn. Redis) soketin yerini tutar; bir **pub/sub omurgası** (backplane) mesajı sahip sunucuya yönlendirir. Her sunucunun her bağlantıyı tutması (A) fiziksel olarak imkânsızdır; LB (C) soket-seviyesi yönlendirme yapmaz; DB poll (D) push modelini terk edip gecikmeyi artırır. Kalıcı bağlantı ölçeği = yer kaydı + backplane.

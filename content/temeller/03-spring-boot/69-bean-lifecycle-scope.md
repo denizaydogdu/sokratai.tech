@@ -48,13 +48,13 @@ Kapsamlar örnek sayısını ve yaşam süresini belirler:
   <text x="522" y="86" text-anchor="middle" font-size="10.5" fill="#186399" font-family="system-ui">yalnız web</text>
   <text x="522" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">istek / oturum başına 1</text>
   <text x="522" y="134" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">istekle doğar/ölür</text>
-  <text x="522" y="156" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">istek-özel durum tutar</text>
+  <text x="522" y="156" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">isteğe özel durum tutar</text>
   <text x="522" y="178" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">web bağlamı gerekir</text>
   <text x="522" y="196" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">singleton'a proxy ile</text>
 </svg>
 ```
 
-- **singleton**: varsayılan. Container başına **tek** örnek. Klasik GoF singleton deseninden farkı: "JVM başına tek" değil, "**ApplicationContext başına tek**". Aynı tipi kaç yere enjekte edersen et hepsi **aynı** nesneyi paylaşır; bu yüzden singleton bean durumsuz (stateless) veya thread-safe olmalıdır.
+- **singleton**: varsayılan. Container başına **tek** örnek. Klasik tasarım deseni olan singleton'dan (GoF: "Dörtlü Çete" kitabındaki desen) farkı: "JVM başına tek" değil, "**ApplicationContext başına tek**". Aynı tipi kaç yere enjekte edersen et hepsi **aynı** nesneyi paylaşır; bu yüzden singleton bean durumsuz (stateless) veya thread-safe olmalıdır.
 - **prototype**: her istendiğinde yeni örnek.
 - **request**: yalnız web; her HTTP isteğinde taze örnek, istek bitince yıkılır. İsteğe özgü durumu güvenle taşır: kullanıcı bilgisi, isteği uçtan uca izlemeye yarayan ilişkilendirme numarası (correlation id) gibi.
 - **session**: yalnız web; oturum başına tek örnek, aynı kullanıcının tüm istekleri paylaşır.
@@ -142,7 +142,7 @@ Sık düşülen tuzak: singleton bir bean'e prototype bir bean enjekte etmek.
 </svg>
 ```
 
-`SingletonServis` container ömründe **bir kez** kurulur; yapıcısı bir kez çağrılır ve o an tek bir prototype örneği çözülüp alana **sabitlenir**. prototype "her **enjeksiyon** noktasında yeni" demektir, "her **kullanımda** yeni" değil. `@Scope` yok sayılmaz, alanın `final` olması sorun değildir ve Spring bean'in durum tutup tutmadığına bakıp kapsamı değiştirmez.
+Diyelim singleton `SingletonServis`, yapıcısında prototype bir `Gorev` alıyor. Servis container ömründe **bir kez** kurulur; yapıcısı bir kez çağrılır ve o an tek bir prototype örneği çözülüp alana **sabitlenir**. prototype "her **enjeksiyon** noktasında yeni" demektir, "her **kullanımda** yeni" değil. `@Scope` yok sayılmaz, alanın `final` olması sorun değildir ve Spring bean'in durum tutup tutmadığına bakıp kapsamı değiştirmez.
 
 Çözüm, örneği enjeksiyon anında değil **kullanım anında** istemektir:
 
@@ -162,7 +162,7 @@ Yanlış çözümler de var. Servisi prototype yapmak yanlış katmanı değişt
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Varsayılan kapsam** → singleton; "container başına tek", JVM başına değil. Paylaşıldığı için durumsuz olmalı.
-- **Yaşam döngüsünün tam sırası** → yapıcı → enjeksiyon → `*Aware` → BPP-before → `@PostConstruct` → `afterPropertiesSet()` → `initMethod` → BPP-after (AOP proxy burada) → kullanım → `@PreDestroy` → `destroy()` → `destroyMethod`.
+- **Yaşam döngüsünün tam sırası** → yapıcı → enjeksiyon → `*Aware` → `postProcessBeforeInitialization` → `@PostConstruct` → `afterPropertiesSet()` → `initMethod` → `postProcessAfterInitialization` (AOP proxy burada) → kullanım → `@PreDestroy` → `destroy()` → `destroyMethod`.
 - **prototype'ta destroy** → **çağrılmaz**, hiçbiri için; container prototype'ı izlemez.
 - **Singleton'a prototype enjeksiyonu** → tek kez çözülür ve sabitlenir; çözüm `ObjectProvider`/`Provider`/`@Lookup`.
 - **request bean'ini singleton'a enjekte etmek** → `proxyMode = ScopedProxyMode.TARGET_CLASS` ile kapsam proxy'si.
@@ -180,10 +180,10 @@ prototype: her `@Autowired` noktasına ve her kullanıma ayrı bir örnek enjekt
 🤖 Varsayılan prototype değildir; bu davranış ancak scope'u prototype yaparsan olur.
 ## B
 request: her HTTP isteği için ayrı bir örnek oluşturulur; web dışı uygulamada da aynı şekilde geçerlidir
-🤖 request web'e özgü ve varsayılan değildir; ayrıca web dışı uygulamada anlamsızdır.
+🤖 `request` web'e özgü ve varsayılan değildir; ayrıca web dışı uygulamada anlamsızdır.
 ## C
 singleton: container başına tek örnek; tüm enjeksiyon noktaları aynı nesneyi paylaşır
-🤖 Doğru: Spring bean'i varsayılan olarak container-başına-tek örnektir.
+🤖 Doğru: Spring bean'i varsayılan olarak container başına tek örnektir.
 ## D
 thread: her iş parçacığı (thread) için ayrı örnek tutulur, böylece durum paylaşımı sorunu doğmaz
 🤖 Spring'in yerleşik varsayılanı thread-scope değildir; böyle bir standart kapsam yok.
@@ -197,10 +197,10 @@ Spring'de varsayılan kapsam **singleton**'dır ama bu klasik GoF singleton dese
 `@PostConstruct` ve `@PreDestroy` anotasyonları ne işe yarar?
 ## A
 `@PostConstruct` enjeksiyondan sonra çalışan init, `@PreDestroy` yıkımdan önce çalışan temizlik kancasıdır
-🤖 Doğru: biri kurulum-sonrası init, diğeri yıkım-öncesi temizlik.
+🤖 Doğru: biri kurulum sonrası init, diğeri yıkım öncesi temizlik.
 ## B
 `@PostConstruct` bean'in her metot çağrısından sonra, `@PreDestroy` her çağrısından önce çalışır; bir tür otomatik sarmalayıcıdır
-🤖 Bunlar metot-başına değil, bean yaşam döngüsünde BİR kez çalışan kancalardır.
+🤖 Bunlar metot başına değil, bean yaşam döngüsünde BİR kez çalışan kancalardır.
 ## C
 Yapıcının içindeki kodu asenkron olarak arka planda çalıştırır; böylece başlangıç bloke olmaz
 🤖 Asenkronlukla ilgisi yok; senkron yaşam döngüsü kancalarıdır.
@@ -210,7 +210,7 @@ Bean'in `@Transactional` işlem sınırını açar ve kapatır; commit/rollback 
 ## Doğru
 A
 ## Açıklama
-`@PostConstruct` işaretli metot, container **yapıcıyı çağırıp tüm bağımlılıkları enjekte ettikten sonra**, bean hizmete girmeden hemen önce **bir kez** çalışır. Yapıcıda henüz enjekte edilmemiş alanlara dokunamayacağın init işleri (önbellek ısıtma, bağlantı açma) buraya konur. `@PreDestroy` ise container kapanırken (graceful shutdown) bean yıkılmadan önce **bir kez** çalışır; kaynak kapatma, flush gibi temizlikler buraya konur. Metot-başına (B), asenkron (C) veya transaction (D) semantiği yoktur; bunlar tek seferlik yaşam döngüsü kancalarıdır.
+`@PostConstruct` işaretli metot, container **yapıcıyı çağırıp tüm bağımlılıkları enjekte ettikten sonra**, bean hizmete girmeden hemen önce **bir kez** çalışır. Yapıcıda henüz enjekte edilmemiş alanlara dokunamayacağın init işleri (önbellek ısıtma, bağlantı açma) buraya konur. `@PreDestroy` ise container kapanırken (graceful shutdown) bean yıkılmadan önce **bir kez** çalışır; kaynak kapatma, flush gibi temizlikler buraya konur. Metot başına (B), asenkron (C) veya transaction (D) semantiği yoktur; bunlar tek seferlik yaşam döngüsü kancalarıdır.
 
 # bean-3 | Orta
 ## Soru
@@ -243,14 +243,14 @@ Her HTTP isteği için ayrı örnek yaratılır ve istek bitince yıkılır
 🤖 Doğru: yaşam süresi tek bir HTTP isteğiyle sınırlıdır.
 ## C
 Her oturum (session) için tek örnek yaratılır; aynı kullanıcının tüm istekleri onu paylaşır
-🤖 Bu `session` scope'un tarifi; `request` istek-başına örnektir.
+🤖 Bu `session` scope'un tarifi; `request` istek başına örnektir.
 ## D
 İstek kapsamlı bean'ler, aktif web bağlamı olmayan testlerde de sorunsuz biçimde singleton gibi çalışır
-🤖 request scope aktif bir web isteği bağlamı ister; onsuz enjeksiyon hata verir.
+🤖 `request` scope aktif bir web isteği bağlamı ister; onsuz enjeksiyon hata verir.
 ## Doğru
 B
 ## Açıklama
-`request` scope, bean'in yaşamını **tek bir HTTP isteğine** bağlar: istek geldiğinde örnek kurulur, istek bitince yıkılır; her yeni istek **taze** bir örnek görür. Bu yüzden istek-özel durumu (o isteğe ait kullanıcı, correlation id vb.) güvenle tutabilir. `singleton` (A) uygulama-başına tek, `session` (C) oturum-başına tektir; bu ikisini karıştırma. request/session bean'ler aktif bir web istek bağlamı gerektirdiği için, onları düz singleton'a enjekte ederken proxy (`proxyMode`) kullanmak gerekir ve web bağlamı yoksa (D) çözümleme başarısız olur.
+`request` scope, bean'in yaşamını **tek bir HTTP isteğine** bağlar: istek geldiğinde örnek kurulur, istek bitince yıkılır; her yeni istek **taze** bir örnek görür. Bu yüzden isteğe özel durumu (o isteğe ait kullanıcı, correlation id vb.) güvenle tutabilir. `singleton` (A) uygulama başına tek, `session` (C) oturum başına tektir; bu ikisini karıştırma. request/session bean'ler aktif bir web istek bağlamı gerektirdiği için, onları düz singleton'a enjekte ederken proxy (`proxyMode`) kullanmak gerekir ve web bağlamı yoksa (D) çözümleme başarısız olur.
 
 # bean-5 | İleri
 ## Soru
@@ -272,7 +272,7 @@ Yapıcı parametresi olarak istendiğinde prototype bean'ler otomatik singleton'
 🤖 `@Scope` yok sayılmaz; sorun scope'un yanlış anlaşılmasında değil, enjeksiyon anında sabitlenmesinde.
 ## B
 `gorev` alanı `final` olduğu için Spring her çağrıda yeniden atayamaz; bu yüzden derleme hatası olur
-🤖 Derleme hatası yok; `final` beklenen davranış, sorun runtime'da tek örneğin sabitlenmesidir.
+🤖 Derleme hatası yok; `final` beklenen davranış, sorun çalışma zamanında tek örneğin sabitlenmesidir.
 ## C
 `Gorev` durum tuttuğu için Spring onu güvenlik gereği tek örneğe indirger; durumsuz yapılırsa her çağrıda yenisi gelir
 🤖 Spring bean'in durum tutup tutmadığına bakmaz; örnek sayısını kapsam ve enjeksiyon anı belirler.
@@ -286,7 +286,7 @@ Bu, "**singleton'a prototype enjekte etme tuzağı**"dır. `SingletonServis` con
 
 # bean-6 | İleri
 ## Soru
-Bir önceki tuzağı (singleton içinden **her çağrıda taze** prototype örneği elde etme) çözmenin idiomatik yolu hangisidir?
+Bir önceki tuzağı (singleton içinden **her çağrıda taze** prototype örneği elde etme) çözmenin önerilen yolu hangisidir?
 ## A
 `SingletonServis`'i de `@Scope("prototype")` yaparak servisin her çağrıda yeniden kurulmasını sağlamak
 🤖 Servisi prototype yapmak farklı sorunlar açar ve her çağrıda taze görev vermez; yanlış katmanı değiştirir.

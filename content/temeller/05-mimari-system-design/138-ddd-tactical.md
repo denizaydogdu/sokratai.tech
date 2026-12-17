@@ -20,7 +20,7 @@ DDD'nin **taktiksel** (tactical) desenleri, bu kavramları koda dökerken kullan
 - **Value Object (değer nesnesi):** kimliği olmayan, yalnız **değeriyle** tanımlanan tiptir. İki örnek bütün alanları eşitse eşit sayılır. Ayrıca **değişmez (immutable)** olmalıdır: değiştirmek yerine yeni bir örnek üretilir (`Para`, `Adres`, `TarihAraligi`). Sezgisi şudur: cüzdanındaki 10 liralık banknotun hangisi olduğu önemsizdir (değer). Ama banka hesabının hangi hesap olduğu önemlidir (kimlik).
 - **Değişmez (invariant):** her an doğru kalması gereken iş kuralı: "sipariş toplamı satır kalemlerinin toplamına eşittir", "stok negatif olamaz".
 - **Transaction (işlem):** ya tamamı uygulanan ya da hiçbiri uygulanmayan veritabanı değişikliği kümesi. Tutarlılık garantisi buradan gelir.
-- **Aggregate (bütünleşke):** bir değişmezi birlikte korumak zorunda olan Entity/Value Object kümesi ve etrafına çizilen **tutarlılık sınırı**. Dışarıya açılan tek kapı **aggregate root** (kök).
+- **Aggregate (bütünleşke):** bir değişmezi birlikte korumak zorunda olan Entity/Value Object kümesi ve etrafına çizilen **tutarlılık sınırı**. Dışarıya açılan tek kapı köktür (**aggregate root**).
 - **Repository:** aggregate kökünü sanki bellek içi bir koleksiyondan alıyormuş/saklıyormuş gibi soyutlayan arayüz.
 - **Domain event (alan olayı):** alanda olmuş bitmiş, iş açısından anlamlı bir olgu; adı geçmiş zamandadır (`SiparisOnaylandi`).
 - **Domain service:** doğal olarak tek bir nesneye ait olmayan alan mantığını taşıyan, durumsuz nesne.
@@ -84,7 +84,7 @@ Taktiksel desenlerde en sık karıştırılan noktalar şunlardır.
 
 **Aggregate'ler arası referans nasıl kurulur?** Kimlikle. Çünkü nesne referansı sınırları bulanıklaştırır, dev nesne grafikleri ve tembel yükleme (lazy loading) sorunları doğurur ve "tek işlem, tek aggregate" kuralını kırar.
 
-**Repository ne kadar ince taneli olmalı?** Tablo başına ya da sınıf başına değil, **aggregate root başına**. İç entity ve value object'lerin repository'si olmaz.
+**Repository hangi düzeyde tanımlanmalı?** Tablo başına ya da sınıf başına değil, **aggregate root başına**. İç entity ve value object'lerin repository'si olmaz.
 
 **Domain event nedir?** Komut (command) değildir. Komut, gelecekte bir şeyin yapılmasını **emreder**; olay ise olmuş biteni **bildirir**. Teknik bir log kaydı ya da veritabanı commit'i de değildir.
 
@@ -97,7 +97,7 @@ Taktiksel desenlerde en sık karıştırılan noktalar şunlardır.
       <path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Tek TX: tek aggregate, sonra olay</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Tek işlem: tek aggregate, sonra olay</text>
   <rect x="30" y="50" width="200" height="110" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text x="130" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#186399" font-family="system-ui">transaction sınırı</text>
   <rect x="55" y="86" width="150" height="56" rx="8" fill="#FFFFFF" stroke="#25804C" stroke-width="1.5"/>
@@ -112,13 +112,13 @@ Taktiksel desenlerde en sık karıştırılan noktalar şunlardır.
   <rect x="524" y="82" width="94" height="46" rx="8" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="571" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">başka</text>
   <text x="571" y="119" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">aggregate</text>
-  <text x="320" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ikinci aggregate ayrı TX'te, olayla güncellenir (nihai tutarlılık)</text>
+  <text x="320" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ikinci aggregate ayrı işlemde, olayla güncellenir (nihai tutarlılık)</text>
 </svg>
 ```
 
 ### Tek cümlede
 
-Taktiksel DDD iki soruya cevap verir. "Neye göre aynı?" sorusunu Entity ile Value Object ayrımıyla cevaplar. "Neyi birlikte tutarlı tutacağız?" sorusunu ise aggregate sınırıyla cevaplar: bu sınıra yalnız kök üzerinden erişilir, tek işlemde tek başına değişir ve dışarıya kimlikle bağlanır.
+Taktiksel DDD iki soruya cevap verir. "Neye göre aynı?" sorusunu Entity ile Value Object ayrımıyla cevaplar. "Neyi birlikte tutarlı tutacağız?" sorusunu ise aggregate sınırıyla cevaplar: aggregate'e yalnız kök üzerinden erişilir, her işlemde tek bir aggregate değişir ve aggregate'ler birbirine kimlikle bağlanır.
 
 # ddt-1 | İleri
 ## Soru
@@ -178,7 +178,7 @@ Hiç referans tutulmamalı; iki aggregate birbirinin varlığını hiç bilmemel
 ## Doğru
 B
 ## Açıklama
-Aggregate'ler birbirine **nesne referansıyla değil, kimlikle** (id) referans verir. Doğrudan nesne referansı (A) tutarlılık sınırlarını bulanıklaştırır; kontrolsüz büyük nesne grafikleri, tembel-yükleme (lazy loading) sorunları ve "bir transaction'da yalnız bir aggregate" kuralının ihlali riski doğar. `Siparis` yalnız `MusteriId` tutar; `Musteri` gerekiyorsa kendi repository'sinden ayrıca yüklenir. Bu, her aggregate'i **küçük ve bağımsız** tutar, eşzamanlılık çekişmesini azaltır ve hangi verinin hangi sınıra ait olduğunu netleştirir. İlişkiyi tamamen kesmek (C) ya da devasa tek aggregate kurmak (D) iki yanlış uçtur; ikincisi kilit alanını büyütüp sistemi yavaşlatır.
+Aggregate'ler birbirine **nesne referansıyla değil, kimlikle** (id) referans verir. Doğrudan nesne referansı (A) tutarlılık sınırlarını bulanıklaştırır; kontrolsüz büyük nesne grafikleri, tembel yükleme (lazy loading) sorunları ve "bir transaction'da yalnız bir aggregate" kuralının ihlali riski doğar. `Siparis` yalnız `MusteriId` tutar; `Musteri` gerekiyorsa kendi repository'sinden ayrıca yüklenir. Bu, her aggregate'i **küçük ve bağımsız** tutar, eşzamanlılık çekişmesini azaltır ve hangi verinin hangi sınıra ait olduğunu netleştirir. İlişkiyi tamamen kesmek (C) ya da devasa tek aggregate kurmak (D) iki yanlış uçtur; ikincisi kilit alanını büyütüp sistemi yavaşlatır.
 
 # ddt-4 | İleri
 ## Soru
@@ -198,11 +198,11 @@ Alanda olmuş bitmiş, iş açısından anlamlı bir olguyu geçmiş zamanla bil
 ## Doğru
 D
 ## Açıklama
-**Domain event**, alanda **zaten gerçekleşmiş**, iş açısından **anlamlı** bir olguyu ifade eder ve adı **geçmiş zamandadır**: `SiparisOnaylandi`, `OdemeAlindi`. Bu, gelecekte bir şey yapılmasını isteyen **command** (emir) ile taban tabana zıttır: komut reddedilebilir, olay olmuş bitmiştir ve reddedilemez (A yanlış). Domain event **ubiquitous language**'in parçasıdır; teknik log (B) veya veritabanı commit'i (C) gibi altyapı kavramları değildir. Genellikle transaction commit edildikten sonra yayınlanır ve başka aggregate'lerin ya da bounded context'lerin **ayrı transaction'da**, gevşek bağlı biçimde tepki vermesini sağlar; denetim izi (audit) de doğal bir yan faydasıdır.
+**Domain event**, alanda **zaten gerçekleşmiş**, iş açısından **anlamlı** bir olguyu ifade eder ve adı **geçmiş zamandadır**: `SiparisOnaylandi`, `OdemeAlindi`. Bu, gelecekte bir şey yapılmasını isteyen **command** (emir) ile taban tabana zıttır: komut reddedilebilir, olay olmuş bitmiştir ve reddedilemez (A yanlış). Domain event, ekibin alan uzmanlarıyla paylaştığı ortak dilin (**ubiquitous language**) parçasıdır; teknik log (B) veya veritabanı commit'i (C) gibi altyapı kavramları değildir. Genellikle transaction commit edildikten sonra yayınlanır ve başka aggregate'lerin ya da sınırlı bağlamların (bounded context) **ayrı transaction'da**, gevşek bağlı biçimde tepki vermesini sağlar; denetim izi (audit) de doğal bir yan faydasıdır.
 
 # ddt-5 | İleri
 ## Soru
-DDD'de **repository** hangi granülerlikte tanımlanmalıdır?
+DDD'de **repository** hangi düzeyde tanımlanmalıdır?
 ## A
 Her veritabanı tablosu için bir repository; sınır tabloya göre çizilir
 🤖 Tablo-başına repository altyapı odaklıdır; DDD'nin sınırı aggregate'tir, tablo değil.

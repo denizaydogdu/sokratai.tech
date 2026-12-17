@@ -14,11 +14,11 @@ Bir posta ayrıştırma merkezinde binlerce zarf gelir; personel bunları şehir
 
 ### Temel kavramlar
 
-**Toplayıcı (collector):** `collect` işleminin elemanları neye dönüştüreceğini tarif eden tarif kâğıdı. `Collectors` sınıfı hazır tarifler sunar: `toList()`, `toSet()`, `toMap(...)`, `groupingBy(...)`, `counting()`, `joining()`.
+**Toplayıcı (collector):** `collect` işleminin elemanları neye dönüştüreceğini anlatan tarif kâğıdı. `Collectors` sınıfı hazır tarifler sunar: `toList()`, `toSet()`, `toMap(...)`, `groupingBy(...)`, `counting()`, `joining()`.
 
 **Sınıflandırıcı (classifier):** `groupingBy`'ye verdiğin fonksiyon; her elemandan bir ANAHTAR üretir. `Kisi::getSehir` her kişiden bir şehir adı üretir.
 
-**Alt-toplayıcı (downstream collector):** Gruplama bittikten sonra HER GRUBA ayrıca uygulanan ikinci toplayıcı. Verilmezse varsayılan `toList()` uygulanır:
+**Alt toplayıcı (downstream collector):** Gruplama bittikten sonra HER GRUBA ayrıca uygulanan ikinci toplayıcı. Verilmezse varsayılan `toList()` uygulanır:
 
 ```java
 groupingBy(Kisi::getSehir)                          // Map<String, List<Kisi>>
@@ -26,14 +26,14 @@ groupingBy(Kisi::getSehir, counting())              // Map<String, Long>
 groupingBy(Kisi::getSehir, mapping(Kisi::getAd, toList()))  // Map<String, List<String>>
 ```
 
-Alt-toplayıcılar birleştirilebilir ve iç içe konabilir: `mapping`, `summingInt`, `averagingDouble`, `maxBy`, hatta başka bir `groupingBy`.
+Alt toplayıcılar birleştirilebilir ve iç içe konabilir: `mapping`, `summingInt`, `averagingDouble`, `maxBy`, hatta başka bir `groupingBy`.
 
 ```svg
-<svg viewBox="0 0 680 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="groupingBy: önce sınıflandır, sonra alt-toplayıcı counting ile grubu sayıya indir">
+<svg viewBox="0 0 680 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="groupingBy: önce sınıflandır, sonra alt toplayıcı counting ile grubu sayıya indir">
   <defs>
     <marker id="stri-gb-ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5D7789"/></marker>
   </defs>
-  <text x="340" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">groupingBy: sınıflandır, sonra alt-toplayıcı</text>
+  <text x="340" y="24" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700" fill="#1C3247">groupingBy: sınıflandır, sonra alt toplayıcı</text>
   <rect x="18" y="60" width="150" height="112" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="2"/>
   <text x="93" y="80" text-anchor="middle" font-family="system-ui" font-size="11" font-weight="700" fill="#186399">girdi</text>
   <text x="93" y="104" text-anchor="middle" font-family="system-ui" font-size="12" fill="#1C3247">Ali · Ankara</text>
@@ -56,13 +56,13 @@ Alt-toplayıcılar birleştirilebilir ve iç içe konabilir: `mapping`, `summing
 
 **Birleştirme fonksiyonu (merge function):** `toMap`'te iki elemanın aynı anahtarı üretmesi durumunda hangi değerin kalacağını söyleyen fonksiyon.
 
-**Kimlik değeri (identity) ve birleşimlilik (associative):** Bir işlem birleşimlidir eğer `(a op b) op c` ile `a op (b op c)` aynı sonucu veriyorsa. Paralel doğruluğun ön koşuludur.
+**Kimlik değeri (identity) ve birleşimlilik (associative):** `(a op b) op c` ile `a op (b op c)` aynı sonucu veriyorsa işlem birleşimlidir. Paralel doğruluğun ön koşuludur.
 
 **Durumsuz (stateless) / yan etkisiz (side-effect-free):** Lambdanın dışarıdaki paylaşılan bir değişkeni okuyup değiştirmemesi.
 
 ### Nasıl çalışır?
 
-**`flatMap`: düzleştirme.** `map` her elemandan TEK bir eleman üretir; `flatMap` ise her elemandan bir STREAM üretir ve bu alt-stream'leri tek bir düz stream'de birleştirir. `Stream<List<Integer>>` üzerinde `map(list -> list.stream())` yazarsan `Stream<Stream<Integer>>` elde edersin; stream'ler iç içe kalır, işe yaramaz. `flatMap(List::stream)` ise `Stream<Integer>` verir. Tipik kullanımları: cümleleri kelimelere ayırmak (`flatMap(s -> Arrays.stream(s.split(" ")))`), iç içe koleksiyonları açmak, `Stream<Optional<T>>`'i değerlere indirmek. Kural: bir elemandan SIFIR veya ÇOK eleman üretilecekse `flatMap`, TEK eleman üretilecekse `map`. Not: `filter` yalnız eler, `reduce` tek değere indirger; ikisi de düzleştirme yapmaz.
+**`flatMap`: düzleştirme.** `map` her elemandan TEK bir eleman üretir; `flatMap` ise her elemandan bir STREAM üretir ve bu alt stream'leri tek bir düz stream'de birleştirir. `Stream<List<Integer>>` üzerinde `map(list -> list.stream())` yazarsan `Stream<Stream<Integer>>` elde edersin; stream'ler iç içe kalır, işe yaramaz. `flatMap(List::stream)` ise `Stream<Integer>` verir. Tipik kullanımları: cümleleri kelimelere ayırmak (`flatMap(s -> Arrays.stream(s.split(" ")))`), iç içe koleksiyonları açmak, `Stream<Optional<T>>`'i değerlere indirmek. Kural: bir elemandan SIFIR veya ÇOK eleman üretilecekse `flatMap`, TEK eleman üretilecekse `map`. Not: `filter` yalnız eler, `reduce` tek değere indirger; ikisi de düzleştirme yapmaz.
 
 ```svg
 <svg viewBox="0 0 680 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="map iç içe stream üretir, flatMap düz stream üretir">
@@ -118,11 +118,11 @@ Doğruluk için iki koşul şarttır: (1) **identity nötr olmalı**: `accumulat
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **`groupingBy(Kisi::getSehir, counting())` ne döndürür?** `Map<String, Long>`. Anahtar sınıflandırıcının dönüşüdür (`String`, `Kisi` değil), değer ise alt-toplayıcının indirgediği sayıdır. `List` değil, `Map` döner.
+- **`groupingBy(Kisi::getSehir, counting())` ne döndürür?** `Map<String, Long>`. Anahtar sınıflandırıcının dönüşüdür (`String`, `Kisi` değil), değer ise alt toplayıcının indirgediği sayıdır. `List` değil, `Map` döner.
 - **`toMap`'te anahtar çakışması.** İki argümanlı `Collectors.toMap(anahtarFn, değerFn)`, aynı anahtarı iki eleman üretirse `IllegalStateException: Duplicate key ...` fırlatır. Sessizce üzerine YAZMAZ, "ilki kazanır" gibi otomatik bir kural YOKTUR ve derleme hatası da değildir; bilinçli bir gürültülü başarısızlık (fail-fast) tasarımıdır. Çözüm üçüncü parametredir: `toMap(k, v, (eski, yeni) -> yeni)` yenisini tutar, `(eski, yeni) -> eski` eskisini, `(eski, yeni) -> eski + yeni` toplar. Dördüncü parametreyle `Map` uygulaması da seçilir: ekleme sırasını korumak için `LinkedHashMap::new`, sıralı anahtar için `TreeMap::new`.
-- **`partitioningBy` vs `groupingBy`.** İkisi de `Map` döndürür; fark anahtar kümesindedir. `partitioningBy` SABİT iki anahtar (`true`/`false`) üretir ve koşulu sağlayan eleman OLMASA bile her iki anahtar da map'te bulunur (biri boş liste olur). Bu, her iki tarafa güvenle erişebilmeni sağlar. `groupingBy` ise DİNAMİK sayıda anahtar üretir ve yalnız gerçekten oluşan anahtarlar map'te yer alır. `partitioningBy`'nin sayısal alan kısıtı yoktur, bir predicate alır; ikisi de alt-toplayıcı kabul eder (`partitioningBy(k -> k.getYas() >= 18, counting())` → `Map<Boolean, Long>`).
-- **Lambda içinde alan biriktirmek neden tehlikeli?** Durumlu yan etki → paralelde yarış koşulu. Dikkat: bu DERLEME hatası değildir: effectively final kısıtı yalnız yakalanan YEREL değişkenlere uygulanır, bir ALANA yazmak sorunsuz derlenir. Aynı işi yerel bir `int` ile denemek derleme hatası verirdi; ama alan ya da `AtomicInteger` kullanıp derleyiciyi susturmak asıl tasarım hatasını yalnızca gizler. `map` her tipi döndürebilir, sorun dönüş tipi değildir.
-- **Paralel stream ne zaman kazandırır?** `parallelStream()` sihirli bir hızlandırıcı değildir. Kazanç ancak dört koşul BİRLİKTE sağlanınca gelir. (1) Veri kümesi büyüktür ve eleman başına iş işlemci-yoğundur (CPU-bound). (2) Kaynak kolay bölünebilir: `ArrayList`, dizi ve `IntStream.range` iyidir; `LinkedList` ya da yineleyici (iterator) tabanlı kaynaklar kötüdür. (3) İşlemler durumsuz ve yan etkisizdir. (4) Ortak iş havuzu (`ForkJoinPool.commonPool`) bloklanmaz; yani G/Ç (I/O) bekleyen işler paralel stream'e UYGUN DEĞİLDİR. Küçük koleksiyonlarda bölme ve birleştirme maliyeti kazancı yutar, hatta sıralı sürümden yavaş olur.
+- **`partitioningBy` vs `groupingBy`.** İkisi de `Map` döndürür; fark anahtar kümesindedir. `partitioningBy` SABİT iki anahtar (`true`/`false`) üretir ve koşulu sağlayan eleman OLMASA bile her iki anahtar da map'te bulunur (biri boş liste olur). Bu, her iki tarafa güvenle erişebilmeni sağlar. `groupingBy` ise DİNAMİK sayıda anahtar üretir ve yalnız gerçekten oluşan anahtarlar map'te yer alır. `partitioningBy`'nin sayısal alan kısıtı yoktur, bir predicate alır; ikisi de alt toplayıcı kabul eder (`partitioningBy(k -> k.getYas() >= 18, counting())` → `Map<Boolean, Long>`).
+- **Lambda içinde alan biriktirmek neden tehlikeli?** Durumlu yan etki → paralelde yarış koşulu. Dikkat: bu bir DERLEME hatası değildir. Effectively final kısıtı yalnız yakalanan YEREL değişkenlere uygulanır, bir ALANA yazmak sorunsuz derlenir. Aynı işi yerel bir `int` ile denemek derleme hatası verirdi; ama alan ya da `AtomicInteger` kullanıp derleyiciyi susturmak asıl tasarım hatasını yalnızca gizler. `map` her tipi döndürebilir, sorun dönüş tipi değildir.
+- **Paralel stream ne zaman kazandırır?** `parallelStream()` sihirli bir hızlandırıcı değildir. Kazanç ancak dört koşul BİRLİKTE sağlanınca gelir. (1) Veri kümesi büyüktür ve eleman başına iş işlemci yoğundur (CPU-bound). (2) Kaynak kolay bölünebilir: `ArrayList`, dizi ve `IntStream.range` iyidir; `LinkedList` ya da yineleyici (iterator) tabanlı kaynaklar kötüdür. (3) İşlemler durumsuz ve yan etkisizdir. (4) Ortak iş havuzu (`ForkJoinPool.commonPool`) bloklanmaz; yani G/Ç (I/O) bekleyen işler paralel stream'e UYGUN DEĞİLDİR. Küçük koleksiyonlarda bölme ve birleştirme maliyeti kazancı yutar, hatta sıralı sürümden yavaş olur.
 
 ### Tek cümlede
 
@@ -133,24 +133,24 @@ Doğruluk için iki koşul şarttır: (1) **identity nötr olmalı**: `accumulat
 `kisiler.stream().collect(groupingBy(Kisi::getSehir, counting()))` ifadesinin dönüş tipi nedir?
 ## A
 `Map<String, List<Kisi>>`
-🤖 Alt-toplayıcı `counting()` grubu bir sayıya indirger; liste değil sayı döner.
+🤖 Alt toplayıcı `counting()` grubu bir sayıya indirger; liste değil sayı döner.
 ## B
 `List<Long>`
 🤖 `groupingBy` bir `Map` üretir, `List` değil; anahtarlar da korunur.
 ## C
 `Map<String, Long>`
-🤖 Doğru: şehir anahtarı, `counting()` alt-toplayıcısı her grup için `Long` sayı verir.
+🤖 Doğru: şehir anahtarı, `counting()` alt toplayıcısı her grup için `Long` sayı verir.
 ## D
 `Map<Kisi, Long>`
 🤖 Anahtar `getSehir` sonucudur (`String`), `Kisi` değil; sınıflandırıcı fonksiyonun dönüşü anahtardır.
 ## Doğru
 C
 ## Açıklama
-`groupingBy(sınıflandırıcı, altToplayıcı)` iki aşamalıdır: önce elemanları sınıflandırıcının (`getSehir` → `String`) döndürdüğü anahtara göre gruplar; sonra HER grubu **alt-toplayıcı** (downstream collector) ile işler. `counting()` her grubu eleman SAYISINA (`Long`) indirger. Sonuç `Map<String, Long>` olur: her şehir için kaç kişi olduğu. Alt-toplayıcı verilmeseydi varsayılan `toList()` uygulanır, sonuç da `Map<String, List<Kisi>>` (A) olurdu. Alt-toplayıcılar birleştirilebilir: `mapping`, `summingInt`, `averagingDouble`, `maxBy`, hatta iç içe başka bir `groupingBy`. Bu, SQL'deki `GROUP BY` + agrega fonksiyonlarına karşılık gelen güçlü bir mekanizmadır.
+`groupingBy(sınıflandırıcı, altToplayıcı)` iki aşamalıdır: önce elemanları sınıflandırıcının (`getSehir` → `String`) döndürdüğü anahtara göre gruplar; sonra HER grubu **alt toplayıcı** (downstream collector) ile işler. `counting()` her grubu eleman SAYISINA (`Long`) indirger. Sonuç `Map<String, Long>` olur: her şehir için kaç kişi olduğu. Alt toplayıcı verilmeseydi varsayılan `toList()` uygulanacak, sonuç da `Map<String, List<Kisi>>` (A) olacaktı. Alt toplayıcılar birleştirilebilir: `mapping`, `summingInt`, `averagingDouble`, `maxBy`, hatta iç içe başka bir `groupingBy`. Bu yapı, SQL'deki `GROUP BY` + toplama (aggregate) fonksiyonlarının karşılığıdır.
 
 # stri-2 | İleri
 ## Soru
-`Stream<List<Integer>>` (liste listesi) tüm iç sayıları TEK bir düz stream'de işlemek için hangisi kullanılır?
+`Stream<List<Integer>>` (liste listesi) içindeki tüm sayıları TEK bir düz stream'de işlemek için hangisi kullanılır?
 ## A
 `map(list -> list.stream())`
 🤖 Bu `Stream<Stream<Integer>>` üretir; iç içe kalır, düzleşmez.
@@ -166,7 +166,7 @@ C
 ## Doğru
 B
 ## Açıklama
-`flatMap`, iç içe yapıları düzleştirmenin (flatten) standart yoludur. `flatMap(List::stream)` her `List<Integer>` elemanını bir `Stream<Integer>`'a dönüştürür ve bu alt-stream'leri TEK bir düz `Stream<Integer>`'da birleştirir. Buna karşılık `map(list -> list.stream())` (A) her listeyi ayrı bir stream'e sarar ama düzleştirmez → sonuç `Stream<Stream<Integer>>` olur, işe yaramaz. `flatMap`'in tipik kullanımları: cümleleri kelimelere ayırmak (`flatMap(s -> Arrays.stream(s.split(" ")))`), iç içe koleksiyonları açmak, ve `Stream<Optional<T>>`'i değerlere düzleştirmek. Kural: "bir elemandan SIFIR veya ÇOK eleman üretilecekse `flatMap`; bir elemandan TEK eleman üretilecekse `map`."
+`flatMap`, iç içe yapıları düzleştirmenin (flatten) standart yoludur. `flatMap(List::stream)` her `List<Integer>` elemanını bir `Stream<Integer>`'a dönüştürür ve bu alt stream'leri TEK bir düz `Stream<Integer>`'da birleştirir. Buna karşılık `map(list -> list.stream())` (A) her listeyi ayrı bir stream'e sarar ama düzleştirmez → sonuç `Stream<Stream<Integer>>` olur, işe yaramaz. `flatMap`'in tipik kullanımları: cümleleri kelimelere ayırmak (`flatMap(s -> Arrays.stream(s.split(" ")))`), iç içe koleksiyonları açmak ve `Stream<Optional<T>>`'i değerlere düzleştirmek. Kural: "bir elemandan SIFIR veya ÇOK eleman üretilecekse `flatMap`; bir elemandan TEK eleman üretilecekse `map`."
 
 # stri-3 | Uzman
 ## Soru
@@ -179,7 +179,7 @@ combiner hiç çağrılmaz; yalnız API uyumluluğu için istenen bir parametred
 🤖 Paralel stream'de combiner kısmi sonuçları birleştirmek için ÇAĞRILIR; atlanamaz.
 ## C
 identity her koşulda 0 olmalıdır; başka bir başlangıç değeri paralelde bozulur
-🤖 identity işleme bağlıdır (toplamada 0, çarpmada 1, birleştirmede boş liste); sabit 0 değildir.
+🤖 `identity` işleme bağlıdır (toplamada 0, çarpmada 1, birleştirmede boş liste); sabit 0 değildir.
 ## D
 Paralel stream'de `reduce` hiç kullanılamaz; bu iş yalnız `collect` ile yapılabilir
 🤖 `reduce` paralel çalışır; üç argümanlı biçimi tam da paralel için tasarlanmıştır.
@@ -199,14 +199,14 @@ Sessizce sonuncu değer kazanır ve `Map`'e o yazılır, hiçbir sorun çıkmaz
 🤖 Otomatik "ilki kazanır" davranışı yoktur; birleştirme fonksiyonu verilmezse istisna fırlar.
 ## C
 Derleme hatası verir; derleyici anahtar çakışması olasılığını baştan yakalar
-🤖 Kod derlenir; çakışma yalnız çalışma-zamanında istisna olarak ortaya çıkar.
+🤖 Kod derlenir; çakışma yalnız çalışma zamanında istisna olarak ortaya çıkar.
 ## D
 `IllegalStateException` (duplicate key) fırlatır; birleştirme (merge) fonksiyonu ile önlenir
 🤖 Doğru: iki argümanlı `toMap` çakışmada patlar; merge fonksiyonu çakışmayı çözer.
 ## Doğru
 D
 ## Açıklama
-İki argümanlı `Collectors.toMap(anahtarFn, değerFn)`, iki eleman AYNI anahtarı ürettiğinde `IllegalStateException: Duplicate key ...` fırlatır; sessizce üzerine yazMAZ (A yanlış) ve "ilki/sonuncusu kazanır" gibi otomatik bir kural YOKTUR (B yanlış). Bu bilinçli bir "gürültülü başarısızlık" (fail-fast) tasarımıdır: veride beklenmedik çakışma varsa hata gizlenmez. Çözüm, üçüncü parametre olan **birleştirme fonksiyonudur** (merge function): `toMap(k, v, (eski, yeni) -> yeni)` çakışmada yenisini tutar, `(eski, yeni) -> eski` eskisini tutar, `(eski, yeni) -> eski + yeni` toplayabilir. Ayrıca dördüncü parametreyle `Map` tipi (`LinkedHashMap::new`) seçilebilir. Bu, `toMap`'in en sık düşülen tuzağıdır.
+İki argümanlı `Collectors.toMap(anahtarFn, değerFn)`, iki eleman AYNI anahtarı ürettiğinde `IllegalStateException: Duplicate key ...` fırlatır; sessizce üzerine YAZMAZ (A yanlış) ve "ilki/sonuncusu kazanır" gibi otomatik bir kural YOKTUR (B yanlış). Bu bilinçli bir "gürültülü başarısızlık" (fail-fast) tasarımıdır: veride beklenmedik çakışma varsa hata gizlenmez. Çözüm, üçüncü parametre olan **birleştirme fonksiyonudur** (merge function): `toMap(k, v, (eski, yeni) -> yeni)` çakışmada yenisini tutar, `(eski, yeni) -> eski` eskisini tutar, `(eski, yeni) -> eski + yeni` toplayabilir. Ayrıca dördüncü parametreyle `Map` tipi (`LinkedHashMap::new`) seçilebilir. Bu, `toMap`'in en sık düşülen tuzağıdır.
 
 # stri-5 | İleri
 ## Soru
@@ -226,7 +226,7 @@ D
 ## Doğru
 C
 ## Açıklama
-`partitioningBy(predicate)`, `groupingBy`'nin özel bir hâlidir: elemanları bir **boolean koşula** göre TAM IKI parçaya böler ve her zaman `Map<Boolean, List<T>>` üretir. Kritik incelik: koşulu sağlayan eleman OLMASA bile hem `true` hem `false` anahtarları HER ZAMAN mevcuttur (biri boş liste olur). Bu, koşulun her iki sonucuna güvenle erişebilmeni sağlar. `groupingBy(fn)` ise sınıflandırıcı fonksiyonun ürettiği kadar DINAMIK anahtar oluşturur (2, 5, 100...) ve yalnız gerçekten oluşan anahtarlar map'te bulunur. İkisi de alt-toplayıcı (downstream) alabilir: `partitioningBy(k -> k.getYas() >= 18, counting())` → `Map<Boolean, Long>`. Özet: sabit ikili bölme → `partitioningBy`; çok değerli/dinamik bölme → `groupingBy`.
+`partitioningBy(predicate)`, `groupingBy`'nin özel bir hâlidir: elemanları bir **boolean koşula** göre TAM İKİ parçaya böler ve her zaman `Map<Boolean, List<T>>` üretir. İnce nokta: koşulu sağlayan eleman OLMASA bile hem `true` hem `false` anahtarları HER ZAMAN mevcuttur (biri boş liste olur). Bu, koşulun her iki sonucuna güvenle erişebilmeni sağlar. `groupingBy(fn)` ise sınıflandırıcı fonksiyonun ürettiği kadar DİNAMİK anahtar oluşturur (2, 5, 100...) ve yalnız gerçekten oluşan anahtarlar map'te bulunur. İkisi de alt toplayıcı (downstream) alabilir: `partitioningBy(k -> k.getYas() >= 18, counting())` → `Map<Boolean, Long>`. Özet: sabit ikili bölme → `partitioningBy`; çok değerli/dinamik bölme → `groupingBy`.
 
 # stri-6 | İleri
 ## Soru
@@ -246,4 +246,4 @@ Yan etki, ara sonuçları önbelleğe aldığı için performansı artırır ve 
 ## Doğru
 B
 ## Açıklama
-Stream işlemleri, lambdaların **durumsuz** (stateless) ve **yan etkisiz** (side-effect-free) olmasını varsayar. `map`/`filter` lambda'sı içinde paylaşılan bir alanı (`this.toplam += x`) değiştirmek durumlu bir yan etkidir ve iki sorun doğurur: (1) **paralel stream'de** birden çok iş parçacığı aynı değişkeni eşzamanlı değiştirir → yarış koşulu (race condition), kayıp güncelleme, öngörülemez sonuç; (2) SIRALI stream'de bile bu, tembellik/kısa devre nedeniyle kaç kez çalışacağı garantisiz olduğundan kırılgandır. Doğru yol biriktirmeyi API'ye bırakmaktır: `mapToInt(...).sum()`, `reduce(0, Integer::sum)` veya `collect(Collectors.summingInt(...))`. Bunlar hem sıralı hem paralelde doğru ve tekrarlanabilir sonuç verir. (Not: A şıkkı bu senaryoda YANLIŞTIR: effectively final kısıtı yalnız yakalanan YEREL değişkenler için geçerlidir, bir alana yazmak sorunsuz derlenir. Aynı işi yerel bir `int` ile denemek derleme hatası verirdi; ama alan ya da `AtomicInteger` kullanarak derleyiciyi susturmak asıl tasarım hatasını yalnızca gizler.)
+Stream işlemleri, lambdaların **durumsuz** (stateless) ve **yan etkisiz** (side-effect-free) olmasını varsayar. `map`/`filter` lambda'sı içinde paylaşılan bir alanı (`this.toplam += x`) değiştirmek durumlu bir yan etkidir ve iki sorun doğurur: (1) **paralel stream'de** birden çok iş parçacığı aynı değişkeni eşzamanlı değiştirir → yarış koşulu (race condition), kayıp güncelleme, öngörülemez sonuç; (2) SIRALI stream'de bile kırılgandır, çünkü tembellik ve kısa devre yüzünden lambdanın kaç kez çalışacağı garanti değildir. Doğru yol biriktirmeyi API'ye bırakmaktır: `mapToInt(...).sum()`, `reduce(0, Integer::sum)` veya `collect(Collectors.summingInt(...))`. Bunlar hem sıralı hem paralelde doğru ve tekrarlanabilir sonuç verir. (Not: A şıkkı bu senaryoda YANLIŞTIR: effectively final kısıtı yalnız yakalanan YEREL değişkenler için geçerlidir, bir alana yazmak sorunsuz derlenir. Aynı işi yerel bir `int` ile denemek derleme hatası verirdi; ama alan ya da `AtomicInteger` kullanarak derleyiciyi susturmak asıl tasarım hatasını yalnızca gizler.)

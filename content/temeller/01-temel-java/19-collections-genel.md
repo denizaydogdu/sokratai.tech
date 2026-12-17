@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Evdeki eşyaları düşün. Alışveriş listesi sıralıdır ve aynı ürünü iki kez yazabilirsin. Anahtarlık ise farklıdır: aynı anahtarın iki kopyasını taşımanın anlamı yoktur. Telefon rehberin ise bambaşka çalışır: bir **isimden** numaraya gidersin. Java Collections Framework, veri gruplarını tutmanın bu farklı biçimlerini standart arayüzler ve hazır gerçekleştirimler (implementation) olarak sunar. Böylece her projede kendi liste/küme yapını yazmak zorunda kalmazsın; doğru olanı **seçersin**.
+Evdeki eşyaları düşün. Alışveriş listesi sıralıdır ve aynı ürünü iki kez yazabilirsin. Anahtarlıkta durum farklıdır: aynı anahtarın iki kopyasını taşımanın anlamı yoktur. Telefon rehberin ise bambaşka çalışır: bir **isimden** numaraya gidersin. Java Collections Framework, veri gruplarını tutmanın bu farklı biçimlerini standart arayüzler ve hazır gerçekleştirimler (implementation) olarak sunar. Böylece her projede kendi liste/küme yapını yazmak zorunda kalmazsın; doğru olanı **seçersin**.
 
 ### Temel kavramlar
 
@@ -114,7 +114,7 @@ s.add("a");        // sessizce false döner, eleman katılmaz
 
 **"`Map`, `Collection`'ı genişletir mi?"** Hayır. En sık karıştırılan nokta budur. `Map` ayrı köktür, `List` de değildir, indeksle erişilmez. Yine de koleksiyon **görünümleri** sunar: `keySet()` anahtarları `Set` olarak, `values()` değerleri `Collection` olarak, `entrySet()` ise anahtar-değer çiftlerini verir.
 
-**Senaryodan yapıya geçiş** günlük işte en sık yapılan seçimdir. "Ekleme sırası korunsun + indeksle erişeyim + tekrar olabilir" → üç şartı birden yalnızca bir `List`, pratikte `ArrayList` karşılar; `HashSet`/`TreeSet` tekrar tutmaz ve indekslenmez, `HashMap` ise konumsal indeks sunmaz. "Anahtardan değere ortalama O(1) erişim, sıralama önemsiz" → `HashMap`; `TreeMap` sıralı tutar ama O(log n) maliyet getirir, `ArrayList`/`LinkedList` ise anahtar-değer eşlemesi sunmaz (arama O(n) lineer tarama olur). Ekleme sırasını da korumak gerekiyorsa `LinkedHashMap` iyi bir orta yoldur.
+**Senaryodan yapıya geçmek**, günlük işte en sık verdiğin karardır. "Ekleme sırası korunsun + indeksle erişeyim + tekrar olabilir" → üç şartı birden yalnızca bir `List`, pratikte `ArrayList` karşılar; `HashSet`/`TreeSet` tekrar tutmaz ve indekslenmez, `HashMap` ise konumsal indeks sunmaz. "Anahtardan değere ortalama O(1) erişim, sıralama önemsiz" → `HashMap`; `TreeMap` sıralı tutar ama O(log n) maliyet getirir, `ArrayList`/`LinkedList` ise anahtar-değer eşlemesi sunmaz (arama O(n) lineer tarama olur). Ekleme sırasını da korumak gerekiyorsa `LinkedHashMap` iyi bir orta yoldur.
 
 **İnce ayrımlar:** `HashSet` sırasızdır, `TreeSet` **ekleme sırasını değil doğal sırayı** tutar; `LinkedHashSet` ekleme sırasını korur. `Set`'e tekrar eklemek istisna atmaz, `add` `false` döner. `List`'in tekrar kabul etmesi bir kusur değil, tanımının parçasıdır. `Set`, `List`'in yeni sürümdeki adı değildir; ikisi farklı semantik taşır.
 
@@ -162,7 +162,7 @@ s.add("a");
 `1`
 🤖 İki farklı eleman (`a`, `b`) var; boyut 1 olamaz.
 ## D
-Çalışma-zamanı istisnası; `Set` tekrar eklenince hata verir
+Çalışma zamanı istisnası; `Set` tekrar eklenince hata verir
 🤖 Tekrar ekleme istisna atmaz; `add` sessizce `false` döner ve boyut değişmez.
 ## Doğru
 A
@@ -207,7 +207,7 @@ C
 ## Doğru
 D
 ## Açıklama
-Gereksinimler: **ekleme sırası korunmalı**, **indeksle konumsal erişim** olmalı, **tekrarlara izin** verilmeli. Bunların üçünü birden karşılayan yapı bir `List`, pratikte de **`ArrayList`**'tir: dizi tabanlıdır, `get(i)` ile O(1) konumsal erişim sunar, ekleme sırasını korur ve tekrar elemanları kabul eder. `HashSet`/`TreeSet` (A, B) tekrar tutmaz ve indekslenemez; ayrıca `HashSet` sırasız, `TreeSet` doğal-sıraya göre dizilidir (ekleme sırası değil). `HashMap` (C) konumsal indeks değil anahtar-değer erişimi sunar. Sık konumsal erişim varsa `ArrayList`, sık baş/orta ekleme-silme varsa `LinkedList` düşünülebilir.
+Gereksinimler: **ekleme sırası korunmalı**, **indeksle konumsal erişim** olmalı, **tekrarlara izin** verilmeli. Bunların üçünü birden karşılayan yapı bir `List`, pratikte de **`ArrayList`**'tir: dizi tabanlıdır, `get(i)` ile O(1) konumsal erişim sunar, ekleme sırasını korur ve tekrar elemanları kabul eder. `HashSet`/`TreeSet` (A, B) tekrar tutmaz ve indekslenemez; ayrıca `HashSet` sırasız, `TreeSet` doğal sıraya göre dizilidir (ekleme sırası değil). `HashMap` (C) konumsal indeks değil anahtar-değer erişimi sunar. Sık konumsal erişim varsa `ArrayList`, sık baş/orta ekleme-silme varsa `LinkedList` düşünülebilir.
 
 # coll-5 | Orta
 ## Soru
@@ -247,4 +247,4 @@ Bir arama (lookup) için "verilen anahtardan değere ortalama O(1) erişim" gere
 ## Doğru
 B
 ## Açıklama
-"Anahtardan değere hızlı erişim" bir `Map` işidir; sıralama önemsizse ve ortalama **O(1)** erişim isteniyorsa doğru seçim **`HashMap`**'tir: `hashCode` ile kovaya (bucket) doğrudan gider, ortalama sabit zamanda `get`/`put` yapar (kötü hash dağılımı veya çok çakışma nadiren bunu bozar). `TreeMap` (C) anahtarları **sıralı** tutar ama bu kırmızı-siyah ağaç yapısı yüzünden erişim **O(log n)**'dir; sıralama gerekmiyorsa gereksiz maliyettir. `ArrayList`/`LinkedList` (A, D) anahtar-değer eşlemesi sunmaz; bir değeri aramak lineer tarama (O(n)) gerektirir. Ekleme sırasını da korumak istersen `LinkedHashMap` uygun bir orta yoldur.
+"Anahtardan değere hızlı erişim" bir `Map` işidir; sıralama önemsizse ve ortalama **O(1)** erişim isteniyorsa doğru seçim **`HashMap`**'tir: `hashCode` ile kovaya (bucket) doğrudan gider, ortalama sabit zamanda `get`/`put` yapar (kötü hash dağılımı veya çok çakışma nadiren bunu bozar). `TreeMap` (C) anahtarları **sıralı** tutar ama kırmızı-siyah ağaç yapısı yüzünden erişim **O(log n)**'dir; sıralama gerekmiyorsa gereksiz maliyettir. `ArrayList`/`LinkedList` (A, D) anahtar-değer eşlemesi sunmaz; bir değeri aramak lineer tarama (O(n)) gerektirir. Ekleme sırasını da korumak istersen `LinkedHashMap` uygun bir orta yoldur.

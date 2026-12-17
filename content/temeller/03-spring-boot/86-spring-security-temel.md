@@ -20,7 +20,7 @@ Bir konser alanının kapısını düşün. Görevli önce kimliğine bakar: "Se
 - **`Authentication` nesnesi**: Doğrulama sonucunu (kim olduğun ve yetkilerin) taşıyan nesne; `SecurityContext` içine konur.
 - **`GrantedAuthority` / rol**: Kullanıcıya verilen yetki etiketi (`ROLE_ADMIN`, `SCOPE_read` gibi).
 - **Hash**: Bir metni geri çözülemeyecek biçimde sabit bir dizeye çeviren **tek yönlü** işlem. Parola karşılaştırması, girilen parolayı aynı işlemden geçirip sonuçları kıyaslayarak yapılır.
-- **401 vs 403**: `401 Unauthorized` = kimliğini hiç kanıtlamadın. `403 Forbidden` = kimliğin belli ama bu kaynağa yetkin yok.
+- **401 ile 403**: `401 Unauthorized` = kimliğini hiç kanıtlamadın. `403 Forbidden` = kimliğin belli ama bu kaynağa yetkin yok.
 - **CSRF (siteler arası istek sahteciliği)**: Kurbanın tarayıcısına, farkında olmadan hedef siteye istek yaptırma saldırısı.
 
 ### Nasıl çalışır?
@@ -107,17 +107,17 @@ Kimlik doğrulama adımının kendisi iki bileşene dayanır ve rolleri karışt
 
 `UserDetailsService.loadUserByUsername(...)` kullanıcı adına karşılık gelen `UserDetails` kaydını (kullanıcı adı, **hash'lenmiş parola** ve yetkiler) tipik olarak veritabanından yükler. `PasswordEncoder` ise girişte gelen ham parolayı saklanan hash ile `matches(raw, encoded)` çağrısıyla karşılaştırır. Biri kaydı **getirir**, diğeri parolayı **doğrular**; ikisi de kimlik doğrulama aşamasının parçasıdır, yetki kararının değil.
 
-Parolalar **tek yönlü** ve kasıtlı olarak **yavaş** algoritmalarla saklanır. Varsayılan `DelegatingPasswordEncoder`, hash'in başına algoritma önekini koyar: `{bcrypt}$2a$10$...`. Bunun iki faydası var: doğrulamada hangi algoritmanın kullanılacağı hash'in kendisinden okunur ve ileride Argon2 veya scrypt gibi daha güçlü bir algoritmaya geçiş, eski kayıtları bozmadan yapılabilir. Yanlış seçenekler nettir. MD5/SHA-1 hem hızlıdır hem de kriptografik olarak kırıktır; bu yüzden kaba kuvvet denemelerine açıktır. Parolayı düz metin saklamak, tek bir sızıntıda tüm hesapları açık eder. AES gibi **geri çözülebilir** şifreleme de parola için yanlıştır: hedef, çözülebilir bir sır değil, doğrulanabilir tek yönlü bir hash'tir.
+Parolalar **tek yönlü** ve kasıtlı olarak **yavaş** algoritmalarla saklanır. Varsayılan `DelegatingPasswordEncoder`, hash'in başına algoritma önekini koyar: `{bcrypt}$2a$10$...`. Bunun iki faydası var: doğrulamada hangi algoritmanın kullanılacağı hash'in kendisinden okunur ve ileride Argon2 veya scrypt gibi daha güçlü bir algoritmaya geçiş, eski kayıtları bozmadan yapılabilir. Yanlış yollar da nettir. MD5/SHA-1 hem hızlıdır hem de kriptografik olarak kırıktır; bu yüzden kaba kuvvet denemelerine açıktır. Parolayı düz metin saklamak, tek bir sızıntıda tüm hesapları açık eder. AES gibi **geri çözülebilir** şifreleme de parola için yanlıştır: hedef, çözülebilir bir sır değil, doğrulanabilir tek yönlü bir hash'tir.
 
 Son bir ayrım da isteğin kimliğini **nerede taşıdığıyla** ilgilidir.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CSRF: oturum çerezi tarayıcıca otomatik eklenir, Bearer başlığı elle eklenir">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CSRF: oturum çerezi tarayıcı tarafından otomatik eklenir, Bearer başlığı elle eklenir">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">CSRF zemini kimliğin NEREDE taşındığına bağlı</text>
   <rect x="24" y="44" width="286" height="150" rx="10" fill="#FBECEC" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="167" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">Oturum çerezi (stateful)</text>
   <text x="167" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">tarayıcı çerezi OTOMATİK ekler</text>
-  <text x="167" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">saldırgan sitesi istek yaptırır</text>
+  <text x="167" y="112" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">saldırganın sitesi istek yaptırır</text>
   <text x="167" y="132" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">istek "kimlikli" görünür</text>
   <text x="167" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">CSRF zemini VAR</text>
   <text x="167" y="178" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">→ CSRF korumasını AÇIK tut</text>
@@ -136,7 +136,7 @@ Son bir ayrım da isteğin kimliğini **nerede taşıdığıyla** ilgilidir.
 - **"Authentication ve authorization farkı?"** → Önce "sen kimsin" (sonuç: `SecurityContext` içindeki `Authentication` nesnesi), sonra "iznin var mı" (`GrantedAuthority`/rol kontrolü). Sıra önemlidir ve ikisi aynı şey değildir: doğrulanmış bir kullanıcı yine de yetkisiz olabilir. Kimliği doğrulanmamış istek **401**, doğrulanmış ama yetkisiz istek **403** alır. Bu ayrım en sık karıştırılan noktadır. İkisi de performans/önbellek meselesi değildir.
 - **"Spring Security isteği nasıl işler?"** → `DelegatingFilterProxy` → `FilterChainProxy` → sıralı `SecurityFilterChain` filtreleri. Her filtre tek bir güvenlik görevi üstlenir; istek zinciri geçince controller'a ulaşır.
 - **"2026'da yapılandırma nasıl yazılır?"** → `SecurityFilterChain` bean'i + `HttpSecurity` lambda DSL. `WebSecurityConfigurerAdapter` **kaldırıldı**, ondan türetmek derlenmez; `.and()` zincirlemesi de silindi. `web.xml` ya da yalnız property ile filtre kuralı tanımlanmaz.
-- **"`UserDetailsService` ve `PasswordEncoder` ne yapar?"** → İlki kullanıcı kaydını (hash ve yetkiler dahil) yükler, ikincisi ham parolayı hash ile karşılaştırır. Roller ters çevrilmez; parolayı `UserDetailsService` şifrelemez, kullanıcıyı `PasswordEncoder` çekmez.
+- **"`UserDetailsService` ve `PasswordEncoder` ne yapar?"** → İlki kullanıcı kaydını (hash ve yetkiler dahil) yükler, ikincisi ham parolayı hash ile karşılaştırır. Bu roller karıştırılmamalı: parolayı `UserDetailsService` şifrelemez, kullanıcıyı `PasswordEncoder` çekmez.
 - **"Parola nasıl saklanır?"** → Varsayılan `DelegatingPasswordEncoder` ile; hash'in `{bcrypt}` gibi öneki algoritmayı işaretler ve ileride algoritma geçişini eski kayıtları bozmadan mümkün kılar. Argon2 ve scrypt de desteklenir. MD5, düz metin ve geri çözülebilir şifreleme yanlıştır.
 - **"Durum tutmayan (stateless) JWT API'de neden `csrf.disable()` makul?"** → CSRF, tarayıcının **oturum çerezini otomatik eklemesini** sömürür. Saldırganın sitesi kurbanın tarayıcısından hedefe istek yaptırır; çerez otomatik eklendiği için istek "kimlikli" görünür. Durum tutmayan API'de kimlik çerezde değil, JavaScript'in elle koyduğu `Authorization: Bearer ...` başlığındadır; tarayıcı bu başlığı kendiliğinden eklemez, dolayısıyla saldırının dayandığı zemin yoktur. Bu bir performans kararı değildir ve Spring CSRF'i zorla açık tutmaz; `csrf(csrf -> csrf.disable())` ile kapatılır. **DİKKAT:** token bir çerezde tutuluyorsa CSRF yeniden gündeme gelir; ayrıca oturum çerezi kullanan klasik form-login uygulamasında CSRF'i kapatmak ciddi bir açıktır. Karar, "kimlik nerede taşınıyor" sorusuna bağlıdır. (Not: gerekçe JWT'nin şifreli olması değildir. JWT genelde imzalıdır, şifreli olması şart değildir.)
 
@@ -276,4 +276,4 @@ Spring Security stateless modda CSRF filtresini otomatik olarak zorla açık tut
 ## Doğru
 B
 ## Açıklama
-CSRF (Cross-Site Request Forgery) saldırısı, tarayıcının bir siteye giderken **oturum çerezini otomatik olarak** eklemesini sömürür: saldırgan sitesi kurbanın tarayıcısından hedefe istek yaptırır, çerez otomatik eklendiği için istek "kimlikli" görünür. **Stateless JWT API'de** kimlik çerezde değil, JavaScript'in elle koyduğu `Authorization: Bearer ...` başlığında taşınır; tarayıcı bu başlığı kendiliğinden eklemez. Dolayısıyla CSRF'in dayandığı "otomatik kimlik ekleme" mekanizması yoktur ve `csrf.disable()` güvenlidir. DİKKAT: eğer token bir çerezde tutuluyorsa CSRF yeniden gündeme gelir; kapatma kararı "kimlik nerede taşınıyor" sorusuna bağlıdır. Oturum çerezli klasik uygulamalarda CSRF'i kapatmak ciddi açıktır.
+CSRF (Cross-Site Request Forgery) saldırısı, tarayıcının bir siteye giderken **oturum çerezini otomatik olarak** eklemesini sömürür: saldırganın sitesi kurbanın tarayıcısından hedefe istek yaptırır, çerez otomatik eklendiği için istek "kimlikli" görünür. **Stateless JWT API'de** kimlik çerezde değil, JavaScript'in elle koyduğu `Authorization: Bearer ...` başlığında taşınır; tarayıcı bu başlığı kendiliğinden eklemez. Dolayısıyla CSRF'in dayandığı "otomatik kimlik ekleme" mekanizması yoktur ve `csrf.disable()` güvenlidir. DİKKAT: eğer token bir çerezde tutuluyorsa CSRF yeniden gündeme gelir; kapatma kararı "kimlik nerede taşınıyor" sorusuna bağlıdır. Oturum çerezli klasik uygulamalarda CSRF'i kapatmak ciddi açıktır.

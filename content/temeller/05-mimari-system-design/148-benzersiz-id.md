@@ -12,31 +12,31 @@ etiketler: 12
 
 **Veritabanı**, uygulamanın kalıcı bilgilerini (kullanıcılar, siparişler, mesajlar) saklayan programdır. Orada duran her kaydın, diğerlerinden ayrılmasını sağlayan bir **kimliğe (id)** ihtiyacı vardır, tıpkı insanların T.C. kimlik numarası gibi. Bu kimlik üç işe yarar: kaydı bulmak, ona atıf yapmak (bir sipariş hangi kullanıcıya ait?) ve iki kaydın birbirine karışmamasını sağlamak. Veritabanı dilinde adı **birincil anahtardır (primary key)**.
 
-Tek bir veritabanı varsa iş kolaydır: veritabanı bir sayaç tutar, her yeni kayda bir öncekinden bir fazlasını verir (**auto-increment**). Ama bugünün sistemleri onlarca **sunucuda** aynı anda kayıt üretir; hatta farklı kıtalardaki veri merkezlerinde. O zaman soru şu olur: birbiriyle hiç konuşmayan makineler **asla çakışmayan** kimlikleri nasıl üretecek? Üstelik bu kimlik veritabanının **indeksini** yormadan üretilebilir mi? (İndeks, kayıtları hızlı bulmak için tutulan sıralı ek yapıdır.) Bu, göründüğünden ciddi bir tasarım problemidir.
+Tek bir veritabanı varsa iş kolaydır: veritabanı bir sayaç tutar, her yeni kayda bir öncekinden bir fazlasını verir (**auto-increment**). Ama bugünün sistemleri onlarca **sunucuda** aynı anda kayıt üretir; hatta farklı kıtalardaki veri merkezlerinde. O zaman soru şu olur: birbiriyle hiç konuşmayan makineler **asla çakışmayan** kimlikleri nasıl üretecek? Üstelik bu kimlik veritabanının **indeksini** yormadan üretilebilir mi? (İndeks, kayıtları hızlı bulmak için tutulan sıralı ek yapıdır.) Bu, göründüğünden daha ciddi bir tasarım problemidir.
 
 ### Temel kavramlar
 
 - **Auto-increment**: veritabanının tuttuğu tek bir sayaçtan sırayla verilen numara.
 - **UUID (v4)**: 128 bitlik, tamamen **rastgele** üretilen kimlik; koordinasyon gerektirmez.
 - **Snowflake**: 64 bit içine zaman + makine + sıra bilgisi yerleştiren yapılandırılmış kimlik.
-- **ULID / UUIDv7**: 128 bitlik ama **zaman-önekli**, dolayısıyla sıralanabilir modern kimlikler.
-- **İndeks-dostu olmak**: yeni kayıtların indeksin sonuna eklenmesi; az sayfa bölünmesi, iyi yerellik.
+- **ULID / UUIDv7**: 128 bitlik ama **zaman önekli**, dolayısıyla sıralanabilir modern kimlikler.
+- **İndeks dostu olmak**: yeni kayıtların indeksin sonuna eklenmesi; az sayfa bölünmesi, iyi yerellik.
 - **Kümeleme (clustered) indeksi**: satırların fiziksel olarak birincil anahtar sırasına göre saklanması.
 
 ### Nasıl çalışır?
 
-**Auto-increment** kompakttır, sıralıdır ve doğal olarak indeks dostudur. Ama üretimi **merkezîdir**: bir sonraki değeri veren tek bir sayaca bağımlıdır. Dağıtık ortamda bu üç sorun doğurur. Birincisi **darboğazdır**: her yeni satır o merkezî sayaca uğrar. İkincisi **tek arıza noktasıdır (SPOF)**: o düğüm düşünce kimlik üretimi durur. Üçüncüsü, birden çok yazar ya da bölge varsa aynı değerin iki yerde üretilme riskidir.
+**Auto-increment** kompakttır, sıralıdır ve doğal olarak indeks dostudur. Ama üretimi **merkezîdir**: bir sonraki değeri veren tek bir sayaca bağımlıdır. Dağıtık ortamda bu üç sorun doğurur. Birincisi **darboğazdır**: her yeni satır o merkezî sayaca uğrar. İkincisi **tek arıza noktasıdır (SPOF)**: o düğüm düşünce kimlik üretimi durur. Üçüncüsü, birden çok yazma noktası ya da bölge varsa aynı değerin iki yerde üretilme riskidir.
 
-Ayrıca ardışık ve tahmin edilebilir kimlikler bir gizlilik açığı olabilir: dışarıdan biri kayıt sayısını ve komşu kayıtları tahmin edebilir. Blok/segment tahsisi (Hi/Lo) merkeziliği hafifletir; ama tümüyle kaldırmaz.
+Ayrıca ardışık ve tahmin edilebilir kimlikler bir gizlilik açığı olabilir: dışarıdan biri kayıt sayısını ve komşu kayıtları tahmin edebilir. Sayaçtan numaraları tek tek değil blok blok almak (Hi/Lo, segment tahsisi) merkeziliği hafifletir; ama tümüyle kaldırmaz.
 
 **UUIDv4** tam tersidir. 128 bitin neredeyse tamamı rastgeledir. Her düğüm başkasına danışmadan üretir ve çakışma pratikte imkânsızdır. Bedeli indekste ödenir.
 
 Çoğu ilişkisel veritabanında birincil anahtar aynı zamanda **kümeleme indeksidir**: satırlar fiziksel olarak anahtar sırasına dizilir. Sıralı bir anahtarla yeni satırlar hep indeksin **sonuna** eklenir. Sonuç: tek bir sıcak sayfa, en az sayfa bölünmesi ve iyi önbellek yerelliği. Rastgele bir UUIDv4 ile ise her ekleme ağacın **rastgele bir yerine** düşer. Bu da sık **sayfa bölünmesi (page split)**, parçalanma (fragmentation) ve her eklemede farklı bir sayfayı belleğe getirme zorunluluğu demektir.
 
-UUIDv4 zaman bilgisi taşımaz. Metin olarak saklanmak zorunda da değildir; 16 bayt ikili olarak tutulur. Çakışma riski de yoktur. Tek gerçek zaafı bu **rastgele ekleme** maliyetidir.
+UUIDv4 zaman bilgisi taşımaz. Metin olarak saklanmak zorunda da değildir; 16 bayt ikili olarak tutulabilir. Çakışma riski de yoktur. Tek gerçek zaafı bu **rastgele ekleme** maliyetidir.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rastgele UUIDv4 ve zaman-sıralı id indeks ekleme farkı">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rastgele UUIDv4 ve zaman sıralı id indeks ekleme farkı">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">İndekse ekleme: rastgele mi, sıralı mı?</text>
   <rect x="28" y="44" width="272" height="140" rx="12" fill="#FBEEE6" stroke="#C25A2E" stroke-width="1.5"/>
   <text x="164" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#C25A2E" font-family="system-ui">UUID v4 (rastgele)</text>
@@ -47,7 +47,7 @@ UUIDv4 zaman bilgisi taşımaz. Metin olarak saklanmak zorunda da değildir; 16 
   <rect x="340" y="44" width="272" height="140" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="476" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#25804C" font-family="system-ui">Snowflake / ULID (sıralı)</text>
   <text x="476" y="98" text-anchor="middle" font-size="11.5" fill="#25804C" font-family="system-ui">dağıtık üretim ✓</text>
-  <text x="476" y="120" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">zaman-önekli → kabaca sıralı</text>
+  <text x="476" y="120" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">zaman önekli → kabaca sıralı</text>
   <text x="476" y="142" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">indeksin sonuna ekler, az bölünme</text>
   <text x="476" y="164" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">saat/makine id yönetimi gerekir</text>
 </svg>
@@ -71,7 +71,7 @@ Kazançları üç tanedir. Her düğüm kendi makine kimliğiyle **başkasına d
   <text x="209" y="122" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">41 bit</text>
   <text x="434" y="122" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">10 bit</text>
   <text x="557" y="122" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">12 bit</text>
-  <text x="320" y="150" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">zaman en anlamlı bitlerde → kabaca sıralı, indeks-dostu</text>
+  <text x="320" y="150" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">zaman en anlamlı bitlerde → kabaca sıralı, indeks dostu</text>
 </svg>
 ```
 
@@ -87,7 +87,7 @@ Standart önlem şudur: son görülen zaman damgasını bellekte tut. Saat ondan
   <rect x="20" y="38" width="600" height="34" fill="#EAF1F7" stroke="#5D7789" stroke-width="1.2"/>
   <text x="34" y="60" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Tür</text>
   <text x="270" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Dağıtık üretim</text>
-  <text x="420" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Sıralı / indeks-dostu</text>
+  <text x="420" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Sıralı / indeks dostu</text>
   <text x="575" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Boyut</text>
   <line x1="200" y1="38" x2="200" y2="210" stroke="#5D7789" stroke-width="1"/>
   <line x1="340" y1="38" x2="340" y2="210" stroke="#5D7789" stroke-width="1"/>
@@ -118,7 +118,7 @@ Standart önlem şudur: son görülen zaman damgasını bellekte tut. Saat ondan
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Dağıtıkta auto-increment neden sakıncalı?** Üretim tek bir merkezî sayaca bağlıdır: darboğaz, tek arıza noktası ve çok yazarlı kurulumda çakışma riski. Sorun boyut ya da sıralılık değildir; auto-increment zaten kompakt ve sıralıdır.
-- **UUIDv4'ü kümeleme anahtarı yapmanın bedeli?** Rastgele ekleme: sayfa bölünmesi, fragmentasyon, zayıf önbellek yerelliği. Çakışma veya "metin olarak saklanma" değil.
+- **UUIDv4'ü kümeleme anahtarı yapmanın bedeli?** Rastgele ekleme: sayfa bölünmesi, fragmentasyon, zayıf önbellek yerelliği. Bedel çakışma ya da "metin olarak saklanma" değildir.
 - **Snowflake 64 bitte neyi kodlar?** Zaman damgası + makine id + sıra numarası.
 - **ULID/UUIDv7 neyi hedefler?** Zaman öneki sayesinde sıralanabilirliği ve indeks dostluğunu hedefler. Dağıtık üretim avantajını korurken UUIDv4'ün rastgelelik sorununu çözer. Daha kısa değildir, şifreleme yapmaz ve merkezî bir servis gerektirmez.
 - **UUID mü auto-increment mi?** Bu bir ödünleşimdir: bir yanda koordinasyonsuz üretim ve tahmin edilemezlik, öbür yanda kompaktlık ve doğal sıralılık. Modern orta yol Snowflake, ULID ve UUIDv7'dir.
@@ -135,7 +135,7 @@ Onlarca uygulama sunucusunun aynı anda kayıt oluşturduğu dağıtık bir sist
 Auto-increment değerleri her yeniden başlatmada sıfırlanır; benzersizlik bozulur
 🤖 Sayaç kalıcıdır, yeniden başlatmada sıfırlanmaz; sorun üretimin merkeziliğidir.
 ## B
-Auto-increment id'ler indeks-dostu değildir; sık sayfa bölünmesine yol açarlar
+Auto-increment id'ler indeks dostu değildir; sık sayfa bölünmesine yol açarlar
 🤖 Tam tersi; sıralı oldukları için indeks-dostudurlar, bölünme sorunu UUIDv4'ündür.
 ## C
 Auto-increment yalnız 32-bit tamsayı destekler; milyarlarca kayıtta taşma yaşanır
@@ -146,7 +146,7 @@ Auto-increment yalnız 32-bit tamsayı destekler; milyarlarca kayıtta taşma ya
 ## Doğru
 D
 ## Açıklama
-Auto-increment sıralı ve indeks-dostudur ama üretimi **merkezîdir**: bir sonraki değeri veren tek bir sıralayıcıya (genelde tek bir veritabanı) bağımlıdır. Dağıtık bir sistemde bu birkaç sorun doğurur: (1) **darboğaz**: her yeni satır o merkezî sayaca gitmelidir; (2) **tek nokta hatası (SPOF)**: o düğüm düşerse id üretimi durur; (3) **çoklu-yazar/çoklu-bölge** kurulumda (birden çok master) aynı değerin iki yerde üretilmesi **çakışma** riski. Ayrıca ardışık, tahmin edilebilir id'ler bir gizlilik/güvenlik açığı olabilir (kayıt sayısını ve başka kayıtları tahmin etme). Bu yüzden dağıtık sistemlerde koordinasyonsuz üretilebilen id'ler (UUID, Snowflake, ULID) tercih edilir. Not: DB tarafı segment/blok tahsisi (örn. Hi/Lo, sequence blokları) merkeziliği hafifletebilir ama tamamen kaldırmaz.
+Auto-increment sıralı ve indeks-dostudur ama üretimi **merkezîdir**: bir sonraki değeri veren tek bir sıralayıcıya (genelde tek bir veritabanı) bağımlıdır. Dağıtık bir sistemde bu birkaç sorun doğurur: (1) **darboğaz**: her yeni satır o merkezî sayaca gitmelidir; (2) **tek nokta hatası (SPOF)**: o düğüm düşerse id üretimi durur; (3) **çoklu yazar/çoklu-bölge** kurulumda (birden çok master) aynı değerin iki yerde üretilmesiyle doğan **çakışma** riski. Ayrıca ardışık, tahmin edilebilir id'ler bir gizlilik/güvenlik açığı olabilir (kayıt sayısını ve başka kayıtları tahmin etme). Bu yüzden dağıtık sistemlerde koordinasyonsuz üretilebilen id'ler (UUID, Snowflake, ULID) tercih edilir. Not: veritabanı tarafında segment/blok tahsisi (örn. Hi/Lo, sequence blokları) merkeziliği hafifletebilir ama tamamen kaldırmaz.
 
 # uid-2 | İleri
 ## Soru
@@ -186,7 +186,7 @@ UUIDv4'ün ilk 64 biti; yani kısaltılmış bir rastgele kimlik değeri saklan�
 ## Doğru
 B
 ## Açıklama
-**Snowflake** (Twitter) 64-bit'i anlamlı alanlara böler: (yaklaşık) 1 işaret biti + **41 bit zaman damgası** (özel bir epoch'tan itibaren ms) + **10 bit makine/düğüm id** + **12 bit sıra numarası** (aynı ms içinde aynı düğümde üretilen id'leri ayırır). Bu tasarımın kazançları: (1) **dağıtık üretim**: her düğüm kendi makine id'siyle koordinasyonsuz üretir, çakışma olmaz; (2) **kabaca sıralı (k-sorted)**: zaman damgası en anlamlı bitlerde olduğundan id'ler zamanla artar, bu da **indeks-dostudur** (eklemeler indeksin sonuna yakın gider); (3) **kompakt**: 64-bit, UUID'nin yarısı. Bedeli: düğümlerin senkron saatlere ihtiyacı (saat geriye giderse sorun) ve makine id'lerinin benzersiz atanması gereğidir.
+**Snowflake** (Twitter) 64 biti anlamlı alanlara böler: (yaklaşık) 1 işaret biti + **41 bit zaman damgası** (özel bir epoch'tan itibaren ms) + **10 bit makine/düğüm id** + **12 bit sıra numarası** (aynı ms içinde aynı düğümde üretilen id'leri ayırır). Bu tasarımın kazançları: (1) **dağıtık üretim**: her düğüm kendi makine id'siyle koordinasyonsuz üretir, çakışma olmaz; (2) **kabaca sıralı (k-sorted)**: zaman damgası en anlamlı bitlerde olduğundan id'ler zamanla artar, bu da **indeks-dostudur** (eklemeler indeksin sonuna yakın gider); (3) **kompakt**: 64-bit, UUID'nin yarısı. Bedeli: düğümlerin saatleri senkron olmalıdır (saat geriye giderse sorun çıkar) ve makine id'leri benzersiz atanmalıdır.
 
 # uid-4 | İleri
 ## Soru
@@ -201,7 +201,7 @@ Zaman damgasını gizleyip kimliğin oluşturma anını dışarıdan saklaması
 Üretimi merkezî bir servise taşıyıp boşluksuz artan numara garantisi vermesi
 🤖 ULID de dağıtık/koordinasyonsuz üretilir; boşluksuz sayı garantisi vermez.
 ## D
-Zaman-önekli olduğu için sözlüksel sıralanabilmesi ve indeks-dostu olması
+Zaman-önekli olduğu için sözlüksel sıralanabilmesi ve indeks dostu olması
 🤖 Doğru: ULID zamanı öne koyar, sıralılık ile dağıtık üretimi birleştirir.
 ## Doğru
 D
@@ -226,7 +226,7 @@ Yalnız satıcıya bağlı bir tercih; PostgreSQL UUID, MySQL auto-increment zor
 ## Doğru
 A
 ## Açıklama
-Seçim birkaç eksenin ödünleşimidir. **Auto-increment**: kompakt (küçük int/bigint), doğal olarak sıralı ve dolayısıyla **indeks-dostu**; ama merkezî üretim (dağıtık ortamda darboğaz/SPOF) ve tahmin edilebilirlik dezavantajları var. **UUIDv4**: her düğümde **koordinasyonsuz** üretilir (dağıtık sistem için ideal), tahmin edilemez (gizlilik); ama 128-bit ve **rastgele** olduğundan kümeleme indeksinde ekleme maliyeti yüksektir. Karar bağlama göre verilir: tek DB + basitlik istiyorsan auto-increment; dağıtık üretim şartsa UUID ailesi. Modern orta yol, **Snowflake / ULID / UUIDv7** ile "dağıtık üretim + sıralılık"ı birleştirmektir; böylece ikisinin de iyi yanları alınır. "UUID daima yavaş/güvenli" gibi genellemeler yanıltıcıdır; doğru çerçeve üretim modeli, boyut ve indeks davranışı ekseninde düşünmektir.
+Seçim birkaç eksenin ödünleşimidir. **Auto-increment**: kompakt (küçük int/bigint), doğal olarak sıralı ve dolayısıyla **indeks dostu**; ama merkezî üretim (dağıtık ortamda darboğaz/SPOF) ve tahmin edilebilirlik dezavantajları var. **UUIDv4**: her düğümde **koordinasyonsuz** üretilir (dağıtık sistem için ideal), tahmin edilemez (gizlilik); ama 128-bit ve **rastgele** olduğundan kümeleme indeksinde ekleme maliyeti yüksektir. Karar bağlama göre verilir: tek DB + basitlik istiyorsan auto-increment; dağıtık üretim şartsa UUID ailesi. Modern orta yol, **Snowflake / ULID / UUIDv7** ile "dağıtık üretim + sıralılık"ı birleştirmektir; böylece ikisinin de iyi yanları alınır. "UUID daima yavaş/güvenli" gibi genellemeler yanıltıcıdır; doğrusu üretim modeli, boyut ve indeks davranışı üzerinden düşünmektir.
 
 # uid-6 | İleri
 ## Soru

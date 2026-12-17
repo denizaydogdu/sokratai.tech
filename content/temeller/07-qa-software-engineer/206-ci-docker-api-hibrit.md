@@ -10,9 +10,9 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Bu bölümdeki örnek test projesinin (bir e-ticaret sitesini sınayan Playwright + Cucumber projesi) üç ek hedefi vardı. B1: giriş işlemi API üzerinden yapılacak ve oturum tarayıcıya doğrudan yazılacak; böylece arayüz senaryoları hızlanacak. B2: GitHub Actions ile bir iş hattı kurulacak; testler ekransız koşacak ve Allure raporu indirilebilir çıktı olarak yüklenecek. B3: Dockerfile ile proje tek komutla çalıştırılabilir olacak.
+Bu bölümdeki örnek test projesinin (bir e-ticaret sitesini sınayan Playwright + Cucumber projesi) üç ek hedefi vardı. Birincisi: giriş işlemi API üzerinden yapılacak ve oturum tarayıcıya doğrudan yazılacak; böylece arayüz senaryoları hızlanacak. İkincisi: GitHub Actions ile bir iş hattı kurulacak; testler ekransız koşacak ve Allure raporu indirilebilir çıktı olarak yüklenecek. Üçüncüsü: Dockerfile ile proje tek komutla çalıştırılabilir olacak.
 
-Üçü de projede gerçekten var. Ama asıl değer "yapıldı" kutusunu işaretlemek değil, **neden böyle** yapıldığını gerekçelendirebilmektir.
+Üçü de projede uygulandı. Ama asıl değer "yapıldı" kutusunu işaretlemek değil, **neden böyle** yapıldığını gerekçelendirebilmektir.
 
 Bu konu bir hız katmanı değildir; **güvenilirlik ve dürüstlük** katmanıdır. Dört soruya cevap verir: hangi test ne zaman koşacak, bir altyapı engeli test hatasından nasıl ayırt edilecek, oturum yazma yöntemi nerede güvenli ve neyin hâlâ doğrulanmadığı.
 
@@ -22,10 +22,10 @@ Bu konu bir hız katmanı değildir; **güvenilirlik ve dürüstlük** katmanıd
 
 - **İş hattı (pipeline)**: kod değiştiğinde otomatik çalışan adımlar zinciridir: kur, test et, raporu yükle. GitHub Actions'ta tek bir YAML dosyasıyla tanımlanır (`.github/workflows/tests.yml`).
 - **Koşum makinesi (runner)**: GitHub'ın testleri koşturduğu bulut makinesidir. *Paylaşımlı* makine GitHub'ın ortak havuzundan gelir ve çıkış IP adresi herkesle ortaktır. **Kendi barındırdığın makine (self-hosted runner)** ise senin kendi bilgisayarındır; IP adresi sana aittir.
-- **Secret**: parola/token gibi gizli değerlerin repoda değil GitHub'ın kasasında tutulduğu alan (secret); koşum sırasında ortam değişkeni olarak verilir, loglarda maskelenir.
-- **Artifact**: koşum bittikten sonra indirilebilir hâle getirilen çıktı dosyası (artifact); burada Allure raporu ve ham sonuç JSON'ları.
+- **Gizli değer (secret)**: parola/token gibi gizli değerlerin repoda değil GitHub'ın kasasında tutulduğu alan; koşum sırasında ortam değişkeni olarak verilir, loglarda maskelenir.
+- **İndirilebilir çıktı (artifact)**: koşum bittikten sonra indirilebilir hâle getirilen çıktı dosyası; burada Allure raporu ve ham sonuç JSON'ları.
 - **CDN** (içerik dağıtım ağı, content delivery network): siteyi kullanıcıya yakın sunuculardan servis eden ara katman. Siteye gelen tüm trafiği ilk o karşılar; dolayısıyla engelleme de burada yapılır. Örnek sitenin önündeki CDN, Amazon'un **CloudFront** hizmetidir.
-- **Storefront**: e-ticaret uygulamasının müşteriye görünen ön yüzü (storefront). **Spartacus**, SAP Commerce'in Angular tabanlı hazır storefront'udur; örnek site bunu kullanır.
+- **Mağaza ön yüzü (storefront)**: e-ticaret uygulamasının müşteriye görünen kısmı. **Spartacus**, SAP Commerce'in Angular tabanlı hazır storefront'udur; örnek site bunu kullanır.
 - **OAuth**: bir uygulamanın kullanıcı adına yetki token'ı almasını sağlayan standart protokol. `grant_type=password` akışında telefon+şifre doğrudan token uç noktasına gönderilir, karşılığında erişim token'ı (access token) döner.
 - **Storage state**: tarayıcının oturumu tuttuğu yer: çerezler ve `localStorage` içeriği. "Oturumu enjekte etmek", UI'dan giriş yapmak yerine bu değeri doğrudan yazmak demektir.
 
@@ -68,7 +68,7 @@ Bu konu bir hız katmanı değildir; **güvenilirlik ve dürüstlük** katmanıd
 
 Bu iki gerekçe birbirinden bağımsızdır. Biri ortam ve trafikle, diğeri hesap güvenliğiyle ilgilidir. İkisinden yalnızca biri olsaydı bile karar aynı kalırdı.
 
-**CloudFront engeli test hatasından nasıl ayırt edildi?** Gecelik bir zamanlanmış plan denendi; koşum `403 Request blocked` hatasıyla düştü. Sorunun testlerde değil, siteye erişimin kendisinde olduğu kolayca doğrulandı. Hata anında otomatik alınan ekran görüntüsü, sitenin herhangi bir sayfasını değil, **doğrudan CloudFront'un kendi hata sayfasını** gösteriyordu.
+**CloudFront engeli test hatasından nasıl ayırt edildi?** Gecelik bir zamanlanmış plan denendi; koşum `403 Request blocked` hatasıyla başarısız oldu. Sorunun testlerde değil, siteye erişimin kendisinde olduğu kolayca doğrulandı. Hata anında otomatik alınan ekran görüntüsü, sitenin herhangi bir sayfasını değil, **doğrudan CloudFront'un kendi hata sayfasını** gösteriyordu.
 
 Doğru çözüm, çıkış IP adresi engellenmeyen kendi barındırdığın bir makinedir. Bu proje kapsamında böyle bir makine bilinçli olarak kurulmadı. Gecelik plan kaldırıldı ve uçtan uca iş yalnızca elle tetiklenir hâle getirildi.
 
@@ -99,7 +99,7 @@ async function fetchAccessToken({ phone, password }) {
 
 Yazma işlemi bilinçli olarak **tek seferliktir**. `addInitScript` ile yapılsaydı, o bağlamdaki **her sayfa geçişinde** token yeniden yazılırdı.
 
-Çıkış senaryosunda bu ölümcül olurdu. Çıkış işleminden sonraki ilk sayfa yüklemesinde token sessizce geri yazılırdı. Misafir (guest) durumu hiçbir zaman doğrulanamazdı.
+Çıkış senaryosunda bu, testi anlamsız kılardı. Çıkış işleminden sonraki ilk sayfa yüklemesinde token sessizce geri yazılırdı. Misafir (guest) durumu hiçbir zaman doğrulanamazdı.
 
 Tek seferlik yazma ve ardından açık bir `reload()` çağrısı, uygulamanın oturum açık olarak **başlamasını** sağlar. Sonraki sayfa geçişlerine ise müdahale etmez. Böylece çıkış sonrasındaki gerçek misafir durumu gözlemlenebilir kalır.
 
@@ -121,19 +121,19 @@ Tek seferlik yazma ve ardından açık bir `reload()` çağrısı, uygulamanın 
 
 **Neden bu karma yöntem her senaryoda kullanılmıyor?** İki durumda arayüz kullanılır. Birincisi, giriş akışının kendisi test edilen davranışsa: `login.feature` dosyasında form gerçekten doldurulur. İkincisi, "misafir sepeti giriş sonrası korunuyor mu?" sorusu doğrulanıyorsa: `cart_persistence.feature` dosyasında giriş bir **eylem olarak** test edilir.
 
-API üzerinden giriş yalnızca girişin sadece bir **ön koşul** olduğu yerde kullanılır; yani çıkış senaryosunda.
+API üzerinden giriş, girişin yalnızca bir **ön koşul** olduğu yerde kullanılır; yani çıkış senaryosunda.
 
 **`client_id` ve `client_secret` gizli bilgi değildir.** Bunlar ön yüzün herkese açık değerleridir ve her tarayıcı isteğinde açıkça görünürler. Asıl gizli bilgi olan telefon ve şifre `.env` dosyasından gelir; CI ortamında ise GitHub Secrets üzerinden gelir. Bunlar depoda yer almaz.
 
 **Docker: sürüm hizalaması ve dürüst itiraf.** `Dockerfile` içindeki taban imaj etiketi (`v1.61.1-noble`), `package.json` içindeki Playwright sürümüyle kasıtlı olarak eşitlenmiştir. Bu yüzden Playwright sürümü de esnek aralıkla değil, sabit tutulur. Aksi hâlde imajdaki tarayıcılar ile kurulu kütüphane zamanla birbirinden uzaklaşırdı.
 
-Ama REVIEW.md'nin "Yapılmayanlar" bölümü açıkça bir eksiği söylüyor: imaj hiç derlenip içinde test koşturulmadı, çünkü geliştirme makinesinde Docker kurulu değildi. Bu tutum, "her şey test edildi" demek yerine neyin doğrulanmadığını adıyla söylemektir.
+Ama projenin inceleme notunun (REVIEW.md) "Yapılmayanlar" bölümü açıkça bir eksiği söylüyor: imaj hiç derlenip içinde test koşturulmadı, çünkü geliştirme makinesinde Docker kurulu değildi. Bu tutum, "her şey test edildi" demek yerine neyin doğrulanmadığını adıyla söylemektir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Uçtan uca testlerin her push'ta koşmaması bir eksiklik değildir.** İki ayrı gerekçe var: canlı siteye trafik ve negatif senaryonun gerçek hesabı kilitleme riski.
 - **403 hatası test hatası sanılabilir.** Gecelik planın kaldırılma nedeni buydu: CloudFront paylaşımlı runner IP'lerini 403 ile reddediyor ve hata anındaki ekran görüntüsü CloudFront'un sayfasını gösteriyor. Ayırt edici nokta: bu bir test hatası değil, erişim hatasıdır.
-- **API girişi her senaryoda kullanılmaz.** Giriş akışının kendisi test edilen davranışsa (S1, cart_persistence) arayüz kullanılır; hibrit yöntem yalnız girişin ön koşul olduğu yerde (çıkış) devreye girer.
+- **API girişi her senaryoda kullanılmaz.** Giriş akışının kendisi test edilen davranışsa (`login.feature`, `cart_persistence.feature`) arayüz kullanılır; hibrit yöntem yalnız girişin ön koşul olduğu yerde (çıkış) devreye girer.
 - **`addInitScript` tek seferlik yazma değildir.** `addInitScript` her sayfa geçişinde tekrar yazar; çıkış sonrası misafir durumunu doğrulamak imkânsızlaşırdı.
 - **`client_secret` sır sanılır.** Storefront'un herkese açık istemci bilgisidir, sır değildir; gerçek hesap bilgisi `.env`/GitHub Secrets'tadır.
 - **"Dockerfile yazıldı" ile "Docker doğrulandı" aynı şey değildir.** İmaj sürümü Playwright ile hizalandı ama imaj derlenip içinde test koşturulmadı; REVIEW.md bunu açıkça yazar.
@@ -144,7 +144,7 @@ CI, Docker ve API karması üçlüsü bir hız katmanı değil, **güvenilirlik 
 
 # ci-1 | İleri
 ## Soru
-CI pipeline'ında uçtan uca job yalnızca `workflow_dispatch` ile elle tetikleniyor, her push'ta koşmuyor. Projenin notları ve REVIEW.md iki ayrı gerekçe veriyor. Bu gerekçeler nedir?
+CI pipeline'ında uçtan uca job yalnızca `workflow_dispatch` ile elle tetikleniyor, her push'ta koşmuyor. Projede bunun iki ayrı gerekçesi var. Bu gerekçeler nedir?
 ## A
 Yalnızca GitHub Actions'ın ücretsiz dakika kotasını aşmamak için; uçtan uca koşum kotanın büyük kısmını tüketiyor
 🤖 Maliyet gerekçe olarak belgelenmiyor; asıl sebepler canlı site bağımlılığı ve hesap kilitlenme riski.
@@ -160,11 +160,11 @@ Cucumber tag ifadelerinin GitHub Actions'ın push tetikleyicisiyle uyumlu çalı
 ## Doğru
 C
 ## Açıklama
-Projenin notları iki gerekçeyi açıkça ayırıyor. Birincisi, testler canlı siteye bağlı; her commit'te gerçek siteye trafik göndermek doğru değil. İkincisi ve daha önemlisi, site hatalı giriş denemelerini sayıyor. Negatif senaryo gerçek hesaba bir hatalı deneme gönderiyor; bunu her push'ta yapmak hesabı kilitlerdi. REVIEW.md de hesap kilitlenme riskini ayrı bir zayıflık maddesi olarak (madde 2) kayda geçiriyor; README ise CloudFront engelini belgeliyor. Bu iki gerekçe birbirinden bağımsızdır: biri test ortamı/trafik meselesi, diğeri hesap güvenliği meselesidir. Maliyet (A), kurulum süresi (B) veya tag uyumsuzluğu (D) belgelenen gerekçeler değildir.
+Projenin notları iki gerekçeyi açıkça ayırıyor. Birincisi, testler canlı siteye bağlı; her commit'te gerçek siteye trafik göndermek doğru değil. İkincisi ve daha önemlisi, site hatalı giriş denemelerini sayıyor. Negatif senaryo gerçek hesaba bir hatalı deneme gönderiyor; bunu her push'ta yapmak hesabı kilitlerdi. Projenin inceleme notu (REVIEW.md) da hesap kilitlenme riskini ayrı bir zayıflık maddesi olarak kayda geçiriyor; proje belgesi (README) ise CloudFront engelini ayrıca anlatıyor. Bu iki gerekçe birbirinden bağımsızdır: biri test ortamı/trafik meselesi, diğeri hesap güvenliği meselesidir. Maliyet (A), kurulum süresi (B) veya tag uyumsuzluğu (D) belgelenen gerekçeler değildir.
 
 # ci-2 | İleri
 ## Soru
-Gecelik (scheduled) plan denenip kaldırıldı; koşum `403 Request blocked` hatasıyla düştü. Bunun test kodundaki bir hata değil, altyapı erişim engeli olduğu nasıl kanıtlandı?
+Gecelik (scheduled) plan denenip kaldırıldı; koşum `403 Request blocked` hatasıyla başarısız olmuştu. Bunun test kodundaki bir hata değil, altyapı erişim engeli olduğu nasıl kanıtlandı?
 ## A
 Allure raporundaki adım süreleri sıfıra yakın çıktı; bu da testlerin hiç çalışmadan düştüğünü gösterdi
 🤖 Adım süresi tek başına erişim engelini kanıtlamaz; kanıt görsel oldu, süre değil.
@@ -220,11 +220,11 @@ Sayfa yenilemesi olmadan Playwright `localStorage` yazımını hiç desteklemiyo
 ## Doğru
 B
 ## Açıklama
-README bunu açıkça gerekçelendiriyor: "Enjeksiyon bilinçli olarak tek seferlik: `addInitScript` ile yapılsaydı token her navigasyonda geri yazılır ve çıkış sonrası misafir durumu hiç doğrulanamazdı." `addInitScript`, tanımlandığı context'teki her sayfa yüklemesinde yeniden çalışan bir mekanizmadır. Bu, çıkıştan hemen sonraki ilk navigasyonda token'ı sessizce geri yazıp testin doğrulamak istediği "artık misafirsin" durumunu ortadan kaldırırdı. Bunun yerine token bir kez `localStorage`'a yazılır, sayfa bir kez yenilenir; sonraki navigasyonlara müdahale edilmez. A ve C teknik olarak yanlış iddialar, D ise `addInitScript`'in davranışını tam tersine çeviriyor.
+Proje belgesi (README) bunu açıkça gerekçelendiriyor: "Enjeksiyon bilinçli olarak tek seferlik: `addInitScript` ile yapılsaydı token her navigasyonda geri yazılır ve çıkış sonrası misafir durumu hiç doğrulanamazdı." `addInitScript`, tanımlandığı context'teki her sayfa yüklemesinde yeniden çalışan bir mekanizmadır. Bu, çıkıştan hemen sonraki ilk navigasyonda token'ı sessizce geri yazıp testin doğrulamak istediği "artık misafirsin" durumunu ortadan kaldırırdı. Bunun yerine token bir kez `localStorage`'a yazılır, sayfa bir kez yenilenir; sonraki navigasyonlara müdahale edilmez. A ve C teknik olarak yanlış iddialar, D ise `addInitScript`'in davranışını tam tersine çeviriyor.
 
 # ci-5 | İleri
 ## Soru
-Proje yalnızca çıkış senaryosunun ön koşulunu API ile hazırlıyor; login (S1) ve misafir sepeti (cart_persistence) senaryolarında hâlâ UI formu sürülüyor. Bu ayrımın gerekçesi nedir?
+Proje yalnızca çıkış senaryosunun ön koşulunu API ile hazırlıyor; giriş (`login.feature`) ve misafir sepeti (`cart_persistence.feature`) senaryolarında hâlâ arayüzdeki form dolduruluyor. Bu ayrımın gerekçesi nedir?
 ## A
 API girişi yalnızca çıkış senaryosunun kullandığı tarayıcı profiliyle uyumlu, diğer senaryolar farklı profil kullanıyor
 🤖 Profil uyumluluğu gibi bir kısıt belgelenmiyor; ayrım hangi davranışın test edildiğiyle ilgili.
@@ -233,18 +233,18 @@ UI formu sürmek API'den daha hızlı olduğu için hız kazandıran senaryolard
 🤖 Tam tersi: API girişi UI'dan hızlıdır; hız burada ayrımın sebebi değil.
 ## C
 Giriş akışının kendisi o senaryolarda test edilen davranış; API girişi yalnız ön koşul olduğu yerde kullanılıyor
-🤖 Doğru: S1'de giriş formunun kendisi, cart_persistence'ta "giriş yapınca sepet korunuyor mu" doğrulanıyor; ikisinde de giriş, atlanacak bir ön koşul değil.
+🤖 Doğru: `login.feature`'da giriş formunun kendisi, cart_persistence'ta "giriş yapınca sepet korunuyor mu" doğrulanıyor; ikisinde de giriş, atlanacak bir ön koşul değil.
 ## D
 Misafir sepeti senaryosu teknik olarak API girişini desteklemiyor, Spartacus API'si misafir sepetini kabul etmiyor
 🤖 Belgelenen sebep teknik bir API kısıtı değil; hangi davranışın doğrulandığıyla ilgili bilinçli bir tasarım tercihi.
 ## Doğru
 C
 ## Açıklama
-Kural nettir: giriş akışının kendisi test edilmesi gereken bir şeydir. S1 giriş senaryosunda form gerçekten doldurulur. API girişi yalnız ön koşul olduğu yerde kullanılır; çıkış senaryosunda test edilen şey çıkıştır, giriş değil. Misafir sepeti senaryosunda da arayüzden giriş yapılır, çünkü orada test edilen şey tam olarak "giriş yapınca sepet korunuyor mu" sorusudur. Hibrit yaklaşım bir hız optimizasyonu değil, "bu senaryoda gerçekten ne doğrulanıyor?" sorusuna verilen bir cevaptır: test edilen davranışın kendisi asla kısayoldan geçirilmez.
+Kural nettir: giriş akışının kendisi test edilmesi gereken bir şeydir. Giriş senaryosunda (`login.feature`) form gerçekten doldurulur. API girişi yalnız ön koşul olduğu yerde kullanılır; çıkış senaryosunda test edilen şey çıkıştır, giriş değil. Misafir sepeti senaryosunda da arayüzden giriş yapılır, çünkü orada test edilen şey tam olarak "giriş yapınca sepet korunuyor mu" sorusudur. Hibrit yaklaşım bir hız optimizasyonu değil, "bu senaryoda gerçekten ne doğrulanıyor?" sorusuna verilen bir cevaptır: test edilen davranışın kendisi asla kısayoldan geçirilmez.
 
 # ci-6 | İleri
 ## Soru
-Dockerfile, `mcr.microsoft.com/playwright:v1.61.1-noble` imajını temel alıyor ve bu sürüm `package.json`'daki Playwright sürümüyle bilinçli olarak sabitlenmiş (floating range değil). Docker ile ilgili REVIEW.md'de ayrıca ne itiraf ediliyor?
+Dockerfile, `mcr.microsoft.com/playwright:v1.61.1-noble` imajını temel alıyor ve bu sürüm `package.json`'daki Playwright sürümüyle bilinçli olarak sabitlenmiş (esnek sürüm aralığı değil). Projenin inceleme notunda (REVIEW.md) Docker ile ilgili ayrıca ne itiraf ediliyor?
 ## A
 İmajın Chromium yerine yanlışlıkla Firefox içerdiği ve bunun sürüm hizalaması sırasında düzeltilmediği
 🤖 Böyle bir hata belgelenmiyor; imaj resmi Playwright imajı, doğru tarayıcıyı içerir.
@@ -260,4 +260,4 @@ Docker'da koşan testlerin CI'dakinden farklı sonuç verdiği ve bu tutarsızl�
 ## Doğru
 D
 ## Açıklama
-REVIEW.md'nin "Yapılmayanlar" bölümü şunu açıkça söylüyor: "Docker imajının koşum doğrulaması: Dockerfile yazıldı ve temel alınan Playwright imajının sürümü projeyle hizalandı (bu yüzden Playwright sürümü sabit), ancak imaj build edilip içinde tam senaryo seti koşturulmadı." Bu itiraf, sürüm hizalamasının (imaj etiketinin Playwright sürümüyle sabitlenmesi) yapıldığını ama en temel doğrulamanın (imajı gerçekten build edip içinde testleri koşturmak) hiç yapılmadığını dürüstçe belirtiyor; sebep geliştirme makinesinde Docker'ın kurulu olmamasıydı. Bu, "her şey çalışıyor" demek yerine neyin doğrulanmadığını adlandırmaktır.
+REVIEW.md'nin "Yapılmayanlar" bölümü şunu açıkça söylüyor: "Docker imajının koşum doğrulaması: Dockerfile yazıldı ve temel alınan Playwright imajının sürümü projeyle hizalandı (bu yüzden Playwright sürümü sabit), ancak imaj build edilip içinde tam senaryo seti koşturulmadı." Bu itiraf, sürüm hizalamasının (imaj etiketinin Playwright sürümüyle sabitlenmesi) yapıldığını ama en temel doğrulamanın (imajı gerçekten derleyip içinde testleri koşturmak) hiç yapılmadığını dürüstçe belirtiyor; sebep geliştirme makinesinde Docker'ın kurulu olmamasıydı. Bu, "her şey çalışıyor" demek yerine neyin doğrulanmadığını adlandırmaktır.

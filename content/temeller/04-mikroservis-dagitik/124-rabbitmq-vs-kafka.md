@@ -10,7 +10,7 @@ etiketler: 10,11
 
 ### Bu ne işe yarar?
 
-İki farklı iş düşün. Birincisi: bir restoranın mutfağı. Garson sipariş fişini mutfağa asar, boşta olan aşçı fişi alır, yemeği yapar, fiş çöpe gider. Fişin saklanmasına gerek yok; iş bitince biter. İkincisi: bir bankanın hesap defteri. Her işlem satır satır deftere yazılır ve **hiç silinmez**; ay sonunda muhasebeci defteri baştan okur, denetçi ayrı bir yerden başlayıp yine baştan okur.
+İki farklı iş düşün. Birincisi: bir restoranın mutfağı. Garson sipariş fişini mutfağa asar, boşta olan aşçı fişi alır, yemeği yapar, fiş çöpe gider. Fişin saklanmasına gerek yok; iş bitince biter. İkincisi: bir bankanın hesap defteri. Her işlem satır satır deftere yazılır ve **hiç silinmez**; ay sonunda muhasebeci defteri baştan okur, denetçi ise kendi istediği satırdan başlayıp okur.
 
 **RabbitMQ** birinci işin aracıdır: bir **iş kuyruğu**. **Kafka** ikinci işin aracıdır: bir **kayıt defteri (log)**. "Hangisi daha iyi?" sorusunun doğru cevabı yoktur; doğru soru **"hangi iş için?"**dir. Bu konu, o kararı dört ölçüte oturtur.
 
@@ -23,16 +23,16 @@ etiketler: 10,11
 - **Tekrar okuma (replay)**: aynı mesajları geçmişten yeniden okumak.
 - **Okuma konumu (offset)**: kayıt defterindeki satır numarası; her tüketici grubu kendi konumunu taşır.
 - **Bölüm (partition)**: Kafka'da bir konu başlığının (topic) paralel çalışan parçası. Paralellik ve sıra garantisi buna bağlıdır.
-- **Kaynak-doğruluk (source of truth)**: sistemin "asıl gerçek" saydığı, uzun süre saklanan kayıt.
+- **Tek gerçeklik kaynağı (source of truth)**: sistemin "asıl gerçek" saydığı, uzun süre saklanan kayıt.
 - **Ölü mektup kuyruğu (DLQ)**: işlenemeyen mesajların incelenmek üzere biriktiği kuyruk.
 
 ### Nasıl çalışır?
 
 Dört eksende düşün:
 
-1. **Teslim modeli**: RabbitMQ **iter (push)**, Kafka **çektirir (pull)**. İtme, düşük gecikme ve klasik iş kuyruğu için iyidir. Çekme ise tüketicinin kendi hızını dayatmasını ve toplu (batch) okumayı kolaylaştırır. Bu ayrımın ne depolamayla ne de protokolle ilgisi vardır.
-2. **Saklama**: RabbitMQ'nun klasik ve çoğunluk (quorum) kuyruğunda mesaj **onaylanınca (ack) silinir**. Aynı mesajı ikinci bir tüketicinin baştan okuması için yerleşik bir yol yoktur. Kafka ise bir **yazıldığı gibi kalan kayıt defteridir (commit log)**: mesaj saklama süresi boyunca **tutulur** ve farklı tüketiciler farklı okuma konumlarından **tekrar okur (replay)**. RabbitMQ tarafında bu ihtiyacı **Streams** karşılar.
-3. **Yönlendirme mi verim mi**: RabbitMQ'nun gücü **esnek yönlendirmedir**: topic/headers exchange ile "şu desene uyan, şu başlığı taşıyan mesaj şu kuyruğa" kuralı **broker düzeyinde**, uygulama kodu yazmadan kurulur. Kafka'nın gücü **çok yüksek verim + sıralı log + replay**tır; içerik-tabanlı yönlendirme için tüketici kodu veya Kafka Streams/ksqlDB gerekir.
+1. **Teslim modeli**: RabbitMQ **iter (push)**, Kafka'da ise tüketici **çeker (pull)**. İtme, düşük gecikme ve klasik iş kuyruğu için iyidir. Çekme ise tüketicinin kendi hızını dayatmasını ve toplu (batch) okumayı kolaylaştırır. Bu ayrımın ne depolamayla ne de protokolle ilgisi vardır.
+2. **Saklama**: RabbitMQ'nun klasik ve çoğunluk (quorum) kuyruğunda mesaj **onaylanınca (ack) silinir**. Aynı mesajı ikinci bir tüketicinin baştan okuması için yerleşik bir yol yoktur. Kafka ise **yazıldığı gibi kalan bir kayıt defteridir (commit log)**: mesaj saklama süresi boyunca **tutulur** ve farklı tüketiciler farklı okuma konumlarından **tekrar okur (replay)**. RabbitMQ tarafında bu ihtiyacı **Streams** karşılar.
+3. **Yönlendirme mi verim mi**: RabbitMQ'nun gücü **esnek yönlendirmedir**: topic/headers exchange ile "şu desene uyan, şu başlığı taşıyan mesaj şu kuyruğa" kuralı **broker düzeyinde**, uygulama kodu yazmadan kurulur. Kafka'nın gücü **çok yüksek verim + sıralı log + replay**tır; içerik tabanlı yönlendirme için tüketici kodu veya Kafka Streams/ksqlDB gerekir.
 4. **Sıralama ve ölçek**: Kafka sırayı **bölüm (partition) içinde** garanti eder ve bölüm sayısıyla yatay ölçeklenir. RabbitMQ ise sırayı **tek kuyruk içinde** korur. Aynı kuyruğa birden çok tüketici bağlanınca (**yarışan tüketiciler / competing consumers**) sıkı sıra doğal olarak zayıflar. Ölçek de tüketici sayısıyla ya da kuyruğu parçalara bölerek (sharding) büyütülür. Hiçbiri pratikte sistem genelinde **tek ve toplu bir sıra** vermez.
 
 ```svg
@@ -95,7 +95,7 @@ Dört eksende düşün:
 </svg>
 ```
 
-Pratik yüz: **Spring AMQP**, Spring'in RabbitMQ soyutlamasıdır. Tüketici `@RabbitListener` ile tanımlanır, yayım `RabbitTemplate` ile yapılır. Yerel yeniden denemeler tükendiğinde devreye bir **`MessageRecoverer`** girer. Varsayılan `RejectAndDontRequeueRecoverer`, mesajı reddedip (`requeue=false`) kuyruğun DLX'ine bırakır.
+Pratik tarafta **Spring AMQP**, Spring'in RabbitMQ soyutlamasıdır. Tüketici `@RabbitListener` ile tanımlanır, yayım `RabbitTemplate` ile yapılır. Yerel yeniden denemeler tükendiğinde devreye bir **`MessageRecoverer`** girer. Varsayılan `RejectAndDontRequeueRecoverer`, mesajı reddedip (`requeue=false`) kuyruğun DLX'ine bırakır.
 
 Hatanın bağlamını da korumak istiyorsan **`RepublishMessageRecoverer`** kullanılır. Bu sınıf mesajı, istisna türü ve **hata yığın izi (stack trace)** gibi başlıklarla **zenginleştirir**; sonra belirtilen bir DLX/DLQ'ya yeniden yayımlar.
 
@@ -134,10 +134,10 @@ Yanlış alternatifler bellidir. Sonsuz yeniden deneme, zehirli bir mesajla tük
 
 - Teslim modeli farkı: push (RabbitMQ) ve pull (Kafka).
 - Aynı olayı ikinci bir tüketici baştan okuyabilir mi? Klasik RabbitMQ kuyruğunda hayır (ack'lenen silinir), Kafka'da evet; RabbitMQ'da çözüm **Streams**.
-- RabbitMQ'nun alanı: karmaşık, içerik/desen tabanlı yönlendirme + düşük gecikmeli iş kuyruğu. Uzun retention, sürekli stream işleme ve kaynak-doğruluk olarak log saklama Kafka'nın alanıdır.
+- RabbitMQ'nun alanı: karmaşık, içerik/desen tabanlı yönlendirme + düşük gecikmeli iş kuyruğu. Uzun retention, sürekli stream işleme ve tek gerçeklik kaynağı olarak log saklama Kafka'nın alanıdır.
 - Retry bitince mesaj `RepublishMessageRecoverer` ile DLQ'ya gider, kaybolmaz.
 - Sıralama ve ölçek: Kafka partition içinde sıra + partition ile ölçek; RabbitMQ tek kuyruk içinde sıra + tüketici/sharding ile ölçek. Partition Kafka'nın kavramıdır, RabbitMQ'nun değil.
-- İki ihtiyaç birden varsa her ihtiyacı güçlü olduğu araca ver; tek araca zorlamak bir tarafı zayıf bırakır ve mesajlaşmayı veritabanı tablolarına indirgemek de çözüm değildir.
+- İki ihtiyaç birden varsa her ihtiyacı, o işte güçlü olan araca ver; tek araca zorlamak bir tarafı zayıf bırakır. Mesajlaşmayı veritabanı tablolarına indirgemek de çözüm değildir.
 
 ### Tek cümlede
 
@@ -161,7 +161,7 @@ RabbitMQ pull modelidir (tüketici çeker); Kafka ise push modelidir (broker ite
 ## Doğru
 B
 ## Açıklama
-Temel teslim farkı **push ve pull**'dur. RabbitMQ **push** modelidir: broker mesajı tüketiciye **iter**, akış prefetch ile denetlenir. Bu model düşük gecikme ve klasik iş kuyruğu (work queue) için idealdir. Kafka **pull** modelidir: tüketici `poll()` ile broker'dan **kendi hızında çeker**, bu da tüketicinin geri-basıncı (backpressure) doğal yönetmesini ve toplu (batch) okumayı kolaylaştırır. Bu ayrım depolama (A) veya protokolden (D) bağımsız, mimari bir tercihtir ve yönü karıştırmak (C) klasik bir hatadır.
+Temel teslim farkı **push ve pull**'dur. RabbitMQ **push** modelidir: broker mesajı tüketiciye **iter**, akış prefetch ile denetlenir. Bu model düşük gecikme ve klasik iş kuyruğu (work queue) için idealdir. Kafka **pull** modelidir: tüketici `poll()` ile broker'dan **kendi hızında çeker**, bu da tüketicinin geri basıncı (backpressure) doğal biçimde yönetmesini ve toplu (batch) okumayı kolaylaştırır. Bu ayrım depolama (A) veya protokolden (D) bağımsız, mimari bir tercihtir ve yönü karıştırmak (C) klasik bir hatadır.
 
 # rvsk-2 | Orta
 ## Soru
@@ -193,15 +193,15 @@ Günde terabaytlarca olayı en yüksek verimle işleyip günlerce saklamak ve te
 İçerik/desen tabanlı karmaşık yönlendirmeyi broker düzeyinde, kod yazmadan kurmak
 🤖 Doğru: esnek yönlendirme (exchange türleri) RabbitMQ'nun Kafka'ya karşı en belirgin üstünlüğüdür.
 ## C
-Olay akışını gerçek-zamanlı stream işleme ile sürekli dönüştürüp yeni akışlar üretmek
+Olay akışını gerçek zamanlı stream işleme ile sürekli dönüştürüp yeni akışlar üretmek
 🤖 Sürekli stream işleme Kafka (Streams/ksqlDB) ekosisteminin alanıdır; RabbitMQ tercih nedeni değil.
 ## D
-Uzun süreli olay geçmişini sistemin kaynak-doğruluğu (source of truth) olarak saklamak
-🤖 Uzun süreli log/kaynak-doğruluk saklama Kafka'nın modelidir; RabbitMQ klasik kuyruğu bunun için uygun değil.
+Uzun süreli olay geçmişini sistemin tek gerçeklik kaynağı (source of truth) olarak saklamak
+🤖 Olay geçmişini tek gerçeklik kaynağı olarak uzun süre saklamak Kafka'nın modelidir; RabbitMQ klasik kuyruğu bunun için uygun değil.
 ## Doğru
 B
 ## Açıklama
-RabbitMQ'yu seçmenin en güçlü nedeni **esnek yönlendirmedir**: **topic** ve **headers** exchange'leriyle "şu desene uyan veya şu başlığı taşıyan mesajı şu kuyruğa" gibi kararlar **broker düzeyinde, bildirimsel** olarak kurulur ve sonradan uygulama kodu değiştirilmeden yeniden yapılandırılır (ör. `log.*.error` deseni). Diğer şıklar Kafka'nın güçlü olduğu alanları tarif eder: çok yüksek verim + uzun retention + replay (A), sürekli **stream işleme** (C) ve **kaynak-doğruluk** olarak uzun log saklama (D). Karar "hangisi daha iyi" değil "hangi iş için doğru araç" sorusudur; karmaşık yönlendirme + iş kuyruğu + düşük gecikme → RabbitMQ.
+RabbitMQ'yu seçmenin en güçlü nedeni **esnek yönlendirmedir**: **topic** ve **headers** exchange'leriyle "şu desene uyan veya şu başlığı taşıyan mesajı şu kuyruğa" gibi kararlar **broker düzeyinde, bildirimsel** olarak kurulur ve sonradan uygulama kodu değiştirilmeden yeniden yapılandırılır (ör. `log.*.error` deseni). Diğer şıklar Kafka'nın güçlü olduğu alanları tarif eder: çok yüksek verim + uzun retention + replay (A), sürekli **stream işleme** (C) ve **tek gerçeklik kaynağı** olarak uzun log saklama (D). Karar "hangisi daha iyi" değil "hangi iş için doğru araç" sorusudur; karmaşık yönlendirme + iş kuyruğu + düşük gecikme → RabbitMQ.
 
 # rvsk-4 | İleri
 ## Soru
@@ -217,7 +217,7 @@ autoack'i açıp hata durumunda mesajın broker tarafından temizlenmesini sağl
 🤖 autoack hata durumunda mesajı sessizce kaybeder; DLQ'ya güvenli taşıma sağlamaz.
 ## D
 Tüketicide try/catch ile hatayı yutup (swallow) yalnızca log dosyasına yazmak
-🤖 Hatayı yutmak mesajı ack'ler ve etkin biçimde kaybeder; DLQ'ya gitmez.
+🤖 Hatayı yutmak mesajı ack'ler ve fiilen kaybeder; DLQ'ya gitmez.
 ## Doğru
 B
 ## Açıklama
@@ -248,7 +248,7 @@ Kafka sırayı **partition içinde** garanti eder (aynı anahtara giden mesajlar
 Bir ekip mimari karar veriyor: (1) mikroservisler arası **komut/iş kuyruğu** (düşük gecikme, karmaşık yönlendirme, tüketilince biten mesajlar) ve ayrıca (2) tüm sistemin **olay geçmişini** uzun süre saklayıp analitik/yeniden-oynatma için kullanmak. En sağlıklı yaklaşım nedir?
 ## A
 Her şeyi tek bir Kafka kümesiyle yapmak; RabbitMQ'nun sunduğu her şeyi Kafka zaten karşılar
-🤖 Kafka karmaşık broker-düzeyi yönlendirme ve düşük gecikmeli iş kuyruğunda RabbitMQ kadar rahat değildir.
+🤖 Kafka karmaşık broker düzeyi yönlendirme ve düşük gecikmeli iş kuyruğunda RabbitMQ kadar rahat değildir.
 ## B
 İki ihtiyacı ayrı araçla karşılamak: iş kuyruğu için RabbitMQ, uzun log/replay için Kafka
 🤖 Doğru: iki farklı gereksinim iki farklı güçlü tarafa denk gelir; araçları işe göre eşlemek en sağlıklısıdır.
@@ -261,4 +261,4 @@ Her iki ihtiyaç için ilişkisel veritabanı tabloları kullanıp mesajlaşmay�
 ## Doğru
 B
 ## Açıklama
-En sağlıklı yaklaşım **her iki gereksinimi güçlü olduğu araçla eşlemektir**. (1) Düşük gecikmeli **iş/komut kuyruğu** ve **karmaşık yönlendirme** RabbitMQ'nun güçlü alanıdır (exchange türleri, push, tüketilince-biten mesajlar). (2) Uzun **retention + replay + analitik olay log'u** ise Kafka'nın (veya RabbitMQ **Streams**'in) alanıdır. Bu iki ihtiyacı tek araca zorlamak (A: her şey Kafka; C: her şey klasik RabbitMQ) her zaman bir tarafı zayıf bırakır: Kafka broker-düzeyi karmaşık yönlendirmede, klasik RabbitMQ kuyruğu uzun log/replay'de zorlanır. Mesajlaşmayı tamamen veritabanına indirgemek (D) asenkron modelin (yönlendirme, geri-basınç, ölçek) sağladıklarını kaybettirir. İlke: **"hangisi daha iyi" değil, "hangi iş için doğru araç".**
+En sağlıklı yaklaşım **her gereksinimi, o işte güçlü olan araçla eşlemektir**. (1) Düşük gecikmeli **iş/komut kuyruğu** ve **karmaşık yönlendirme** RabbitMQ'nun güçlü alanıdır (exchange türleri, push, tüketilince-biten mesajlar). (2) Uzun **retention + replay + analitik olay log'u** ise Kafka'nın (veya RabbitMQ **Streams**'in) alanıdır. Bu iki ihtiyacı tek araca zorlamak (A: her şey Kafka; C: her şey klasik RabbitMQ) her zaman bir tarafı zayıf bırakır: Kafka broker düzeyi karmaşık yönlendirmede, klasik RabbitMQ kuyruğu uzun log/replay'de zorlanır. Mesajlaşmayı tamamen veritabanına indirgemek (D) asenkron modelin (yönlendirme, geri basınç, ölçek) sağladıklarını kaybettirir. İlke: **"hangisi daha iyi" değil, "hangi iş için doğru araç".**

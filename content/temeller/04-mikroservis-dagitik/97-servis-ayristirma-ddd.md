@@ -15,7 +15,7 @@ Bir hastaneyi düşün. "Hasta" sözcüğü poliklinikte "randevusu olan kişi",
 ### Temel kavramlar
 
 - **Alan (domain)**: yazılımın çözdüğü gerçek iş konusu (e-ticaret, bankacılık, kargo).
-- **Alt-alan (subdomain)**: alanın anlamlı bir parçası (sipariş, ödeme, kimlik doğrulama).
+- **Alt alan (subdomain)**: alanın anlamlı bir parçası (sipariş, ödeme, kimlik doğrulama).
 - **Model**: iş kavramlarının koddaki temsili: sınıflar, alanlar, kurallar.
 - **Servis**: bağımsız çalıştırılan, dışarıya yalnız **ağ çağrısıyla** (milisaniye ölçeğinde, hata verebilen çağrı) erişilen uygulama parçası.
 - **DDD (Domain-Driven Design / Alan Odaklı Tasarım)**: modeli ve sınırları işin dilinden türeten tasarım yaklaşımı.
@@ -31,12 +31,12 @@ Bir hastaneyi düşün. "Hasta" sözcüğü poliklinikte "randevusu olan kişi",
 
 "Sistemi mikroservise böleceğim" dendiğinde asıl soru **nereden bölüneceğidir**. Yanlış sınır, servisleri sürekli birlikte değişmeye zorlar ve dağıtık monolit üretir. DDD'nin yanıtı: sınırı veritabanı tablolarından, teknik katmanlardan veya kod satır sayısından değil, **bounded context'lerden** çıkar.
 
-**Bounded context**, belirli bir modelin ve dilinin tutarlı olduğu açık sınırdır. Kritik içgörü: aynı sözcük farklı bağlamlarda **farklı şey demektir**. "Müşteri" satışta bir alıcı adayı, faturalandırmada bir ödeme hesabı, kargoda bir teslimat adresidir. Her bağlam **kendi modelini** tutar; bağlamlar arasında tam model değil yalnız **kimlik (ID)** ve gerekli birkaç alan paylaşılır. Bu yüzden bounded context, mikroservis sınırı için **birinci adaydır**: içeride tek tutarlı model, dışarıya net sözleşme.
+**Bounded context**, belirli bir modelin ve dilinin tutarlı olduğu açık sınırdır. Buradaki kilit nokta şudur: aynı sözcük farklı bağlamlarda **farklı şey demektir**. "Müşteri" satışta bir alıcı adayı, faturalandırmada bir ödeme hesabı, kargoda bir teslimat adresidir. Her bağlam **kendi modelini** tutar; bağlamlar arasında tam model değil yalnız **kimlik (ID)** ve gerekli birkaç alan paylaşılır. Bu yüzden bounded context, mikroservis sınırı için **birinci adaydır**: içeride tek tutarlı model, dışarıya net sözleşme.
 
 Yaygın üç yanlış bölme ölçütü vardır. Birincisi **tablo başına servis**: birlikte çalışan davranışı parçalara ayırır. Tek bir sorgu için verileri ağ üzerinden birleştirmek gerekir; buna **dağıtık birleştirme (distributed join)** denir, hem yavaştır hem kırılgandır. İkincisi **katmana göre bölme** (bir servis arayüz, bir servis veri): yatay dilimler üretir. Böyle bölünce tek bir iş akışı bütün servislere yayılır, küçük bir değişiklik hepsine dokunur. Üçüncüsü **eşit kod büyüklüğü**: işle hiç ilgisi olmayan, tamamen yapay bir ölçüttür.
 
 ```svg
-<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bounded context ve alt-alan sınıflandırması">
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bounded context ve alt alan sınıflandırması">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Aynı sözcük, farklı bağlam, farklı model</text>
   <rect x="30" y="42" width="180" height="86" rx="11" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="120" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Satış bağlamı</text>
@@ -62,11 +62,11 @@ Yaygın üç yanlış bölme ölçütü vardır. Birincisi **tablo başına serv
 </svg>
 ```
 
-Alt-alanlar stratejik olarak üçe ayrılır ve bu sınıflandırma **nereye yatırım yapılacağını** belirler. **Core subdomain** (çekirdek) işletmeyi rakiplerinden ayıran kısımdır: en iyi mühendisler buraya, **kendin yaz**. **Supporting subdomain** (destekleyici) gerekli ama ayırt edici değildir: basit tut. **Generic subdomain** (jenerik) herkeste aynı olan çözülmüş problemdir (kimlik doğrulama, ödeme, e-posta): **satın al**, yeniden yazma. Dikkat: "jenerik" demek "önemsiz" demek değildir: kimlik doğrulama yanlış yapılırsa şirketi batırır; anlamı, mühendislik gücünü oraya değil çekirdeğe harcamaktır.
+Alt alanlar stratejik olarak üçe ayrılır ve bu sınıflandırma **nereye yatırım yapılacağını** belirler. **Core subdomain** (çekirdek) işletmeyi rakiplerinden ayıran kısımdır: en iyi mühendisler buraya, **kendin yaz**. **Supporting subdomain** (destekleyici) gerekli ama ayırt edici değildir: basit tut. **Generic subdomain** (jenerik) herkeste aynı olan çözülmüş problemdir (kimlik doğrulama, ödeme, e-posta): **satın al**, yeniden yazma. Dikkat: "jenerik" demek "önemsiz" demek değildir. Kimlik doğrulama yanlış yapılırsa şirketi batırır; sınıflandırmanın anlamı, mühendislik gücünü oraya değil çekirdeğe harcamaktır.
 
 ```svg
-<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alt-alan sınıflandırması ve yatırım stratejisi">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Alt-alan sınıflandırması = yatırım stratejisi</text>
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alt alan sınıflandırması ve yatırım stratejisi">
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Alt alan sınıflandırması = yatırım stratejisi</text>
   <rect x="26" y="44" width="188" height="130" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.6"/>
   <text x="120" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#25804C" font-family="system-ui">Core (çekirdek)</text>
   <text x="120" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">rekabet avantajı</text>
@@ -92,10 +92,10 @@ Alt-alanlar stratejik olarak üçe ayrılır ve bu sınıflandırma **nereye yat
 - **Partnership (ortaklık)**: iki ekip birlikte evrilir, kararları birlikte alır.
 - **Customer-Supplier (müşteri-tedarikçi)**: aşağı akıştaki ekibin istekleri, yukarı akıştaki ekibin planına girer.
 - **Conformist (uyum sağlayan)**: aşağı akış, yukarı akışın modelini olduğu gibi kabul eder.
-- **Anti-Corruption Layer / ACL (yozlaşmayı önleyen çeviri katmanı)**: dış veya eski bir modeli kendi diline çeviren koruyucu tampon.
+- **Anti-Corruption Layer / ACL (bozulma önleyici katman)**: dış veya eski bir modeli kendi diline çeviren koruyucu tampon.
 - **Open Host Service + Published Language (açık sunucu servisi + yayımlanmış dil)**: birden çok tüketiciye hizmet veren, sözleşmesi açıkça yayımlanmış genel API.
 
-Conformist ile ACL aynı sorunun iki farklı cevabıdır. Conformist'te çeviri maliyeti yoktur ama bağımlılık yüksektir: yukarı akış değişince aşağı akış da değişmek zorundadır. ACL'de araya bir **çeviri katmanı** konur; maliyet çeviri kodunun geliştirilip bakılmasıdır, kazanç ise **model yalıtımıdır**. Seçim ekonomiktir. Yukarı akış temiz ve kararlıysa Conformist ucuzdur. Yukarı akış karmakarışık veya eski (legacy) ise ya da kendi alanın çekirdekse, ACL'nin sağladığı yalıtım maliyetine değer. ACL, monolitten kademeli geçişte de işe yarar: yeni servisi eski sistemden yalıtır. Bu kademeli geçiş yöntemine **sarmaşık deseni (strangler fig)** denir; eski sistemin işlevleri parça parça yeni servislere taşınır, sonunda eski sistem kurur.
+Conformist ile ACL aynı sorunun iki farklı cevabıdır. Conformist'te çeviri maliyeti yoktur ama bağımlılık yüksektir: yukarı akış değişince aşağı akış da değişmek zorundadır. ACL'de araya bir **çeviri katmanı** konur; maliyet çeviri kodunun geliştirilip bakılmasıdır, kazanç ise **model yalıtımıdır**. Seçim ekonomiktir. Yukarı akış temiz ve kararlıysa Conformist ucuzdur. Yukarı akış karmakarışık veya eski (legacy) ise ya da kendi alanın çekirdekse, ACL'nin sağladığı yalıtım maliyetine değer. ACL, monolitten kademeli geçişte de işe yarar: yeni servisi eski sistemden yalıtır. Bu kademeli geçiş yöntemine **strangler fig deseni** denir; eski sistemin işlevleri parça parça yeni servislere taşınır, sonunda eski sistem kurur.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yukarı akış ilişkisi: Conformist teslim olur, ACL tampon kurar">
@@ -126,15 +126,15 @@ Conformist ile ACL aynı sorunun iki farklı cevabıdır. Conformist'te çeviri 
 
 - **Bounded context tanımı**: bir modelin ve dilinin tek anlamlı olduğu sınır; paket adı, tablo veya sınıf hiyerarşisi değil.
 - **Bölme ölçütü**: tablo, katman veya kod büyüklüğü değil; iş alanının doğal sınırları.
-- **Alt-alan üçlüsü**: core = kendin yaz, supporting = basit tut, generic = satın al. "Nereye en iyi mühendisini koyarsın?" sorusunun cevabı çekirdektir.
+- **Alt alan üçlüsü**: core = kendin yaz, supporting = basit tut, generic = satın al. "Nereye en iyi mühendisini koyarsın?" sorusunun cevabı çekirdektir.
 - **Canonical model neden anti-desen?** Aynı sözcüğün farklı anlamlarını tek şişkin modele zorlar; her değişiklik tüm bağlamları etkiler, koordineli dağıtım ve kırılganlık getirir. Ekip sayısı azken de bağlaşım oluşur, yalnız acısı geç hissedilir.
 - **ACL ne değildir?** Güvenlik katmanı değil, ortak model dayatma aracı değil, genel API yayımlama deseni (Open Host Service) değil; **model çeviri tamponudur**.
-- **Conformist vs ACL takası**: çeviri maliyeti yok/bağımlılık yüksek ile maliyet var/yalıtım yüksek arasında.
+- **Conformist ile ACL arasındaki ödünleşim (trade-off)**: bir yanda çeviri maliyeti yok ama bağımlılık yüksek, öbür yanda maliyet var ama yalıtım yüksek.
 - **Keşif yöntemi**: EventStorming ve alan analiziyle bağlamları ve dili çıkarmak; sonra gerekirse bölmek.
 
 ### Tek cümlede
 
-Servisi nereden böleceğinin cevabı veritabanında veya katmanlarda değil, işin dilinde saklıdır. Her bounded context kendi modelini tutar. Alt-alan sınıflandırması yatırımın nereye gideceğini yönlendirir. Context mapping ise bağlamlar arası bağımlılığı bilinçli bir seçime dönüştürür.
+Servisi nereden böleceğinin cevabı veritabanında veya katmanlarda değil, işin dilinde saklıdır. Her bounded context kendi modelini tutar. Alt alan sınıflandırması yatırımın nereye gideceğini yönlendirir. Context mapping ise bağlamlar arası bağımlılığı bilinçli bir seçime dönüştürür.
 
 # decomp-1 | Temel
 ## Soru
@@ -154,7 +154,7 @@ Tüm ekiplerin üzerinde anlaştığı tek ortak kurumsal veri modeli
 ## Doğru
 A
 ## Açıklama
-**Bounded context**, DDD'nin stratejik tasarımının kalbidir: içinde belirli bir **alan modelinin** ve ona eşlik eden **her yerde geçerli dilin** (ubiquitous language) net, tutarlı ve **tek anlamlı** olduğu açık bir sınır. Sınırın içinde "Sipariş" veya "Müşteri" tek bir kesin anlam taşır; sınırın dışında aynı terim başka bir model demek olabilir. Bu sınır neden önemli: karmaşık bir alanı tek bir dev **kurumsal ortak modelle** (canonical model, D) yönetmeye çalışmak her şeyi birbirine bağlar ve kimse tam anlamaz. Bu, bounded context'in tanımı değil, tam olarak kaçındığı şeydir. Bounded context modeli **anlaşılabilir parçalara** böler ve mikroservis sınırı için birinci adaydır, çünkü içerisi tutarlı, dışarısı net sözleşmelidir.
+**Bounded context**, DDD'nin stratejik tasarımının kalbidir: içinde belirli bir **alan modelinin** ve ona eşlik eden **her yerde geçerli dilin** (ubiquitous language) net, tutarlı ve **tek anlamlı** olduğu açık bir sınır. Sınırın içinde "Sipariş" veya "Müşteri" tek bir kesin anlam taşır; sınırın dışında aynı terim başka bir model demek olabilir. Bu sınır neden önemli? Karmaşık bir alanı tek bir dev **kurumsal ortak modelle** (canonical model, D) yönetmeye çalışmak her şeyi birbirine bağlar ve kimse tam anlamaz. Bu, bounded context'in tanımı değil, tam olarak kaçındığı şeydir. Bounded context modeli **anlaşılabilir parçalara** böler ve mikroservis sınırı için birinci adaydır, çünkü içerisi tutarlı, dışarısı net sözleşmelidir.
 
 # decomp-2 | Temel
 ## Soru
@@ -178,10 +178,10 @@ DDD'nin merkezi katkısı, servis sınırlarını **teknik değil alansal** öl�
 
 # decomp-3 | Orta
 ## Soru
-DDD'de bir alt-alan (subdomain) "generic subdomain" (jenerik) olarak sınıflandırıldıysa, stratejik olarak ne yapılmalıdır?
+DDD'de bir alt alan (subdomain) "generic subdomain" (jenerik) olarak sınıflandırıldıysa, stratejik olarak ne yapılmalıdır?
 ## A
 En iyi mühendisleri atayıp sıfırdan özel bir çözüm olarak yazmak
-🤖 Bu çekirdek (core) alt-alan stratejisidir; jenerik alanda özel yatırım israftır.
+🤖 Bu çekirdek (core) alt alan stratejisidir; jenerik alanda özel yatırım israftır.
 ## B
 Rekabet avantajı sağladığı için gizli tutup patent başvurusu yapmak
 🤖 Jenerik alan tanımı gereği ayırt edici değildir; rekabet avantajı çekirdektedir.
@@ -194,11 +194,11 @@ Ayırt edici olmadığı için hiç önemsememek, deneyimsiz kişilere yazdırı
 ## Doğru
 C
 ## Açıklama
-Alt-alan sınıflandırması bir **yatırım stratejisidir**. **Generic subdomain**, işletmeye özgü olmayan, herkeste benzer biçimde bulunan **çözülmüş problemlerdir**: kimlik doğrulama, ödeme işleme, e-posta gönderimi, bildirim. Bunlar gerekli ama **ayırt edici değildir**: kimse "bizim e-posta gönderme kodumuz rakiplerden iyi" diye pazar kazanmaz. Doğru strateji: **satın al veya olgun bir hazır çözüm kullan** (Auth0/Keycloak, Stripe, SendGrid), kendin yazma. Ancak "jenerik" ile "önemsiz" karıştırılmamalıdır (D): kimlik doğrulama ya da ödeme yanlış çalışırsa sonuç yıkıcıdır; sınıflandırmanın söylediği tek şey, **kendi mühendislik gücünü** oraya değil çekirdeğe harcamandır. Buna karşılık **core subdomain** rekabet avantajının kaynağıdır ve en iyi mühendislerle kendin yazılır; **supporting subdomain** gerekli ama sıradandır, basit tutulur.
+Alt alan sınıflandırması bir **yatırım stratejisidir**. **Generic subdomain**, işletmeye özgü olmayan, herkeste benzer biçimde bulunan **çözülmüş problemlerdir**: kimlik doğrulama, ödeme işleme, e-posta gönderimi, bildirim. Bunlar gerekli ama **ayırt edici değildir**: kimse "bizim e-posta gönderme kodumuz rakiplerden iyi" diye pazar kazanmaz. Doğru strateji: **satın al veya olgun bir hazır çözüm kullan** (Auth0/Keycloak, Stripe, SendGrid), kendin yazma. Ancak "jenerik" ile "önemsiz" karıştırılmamalıdır (D): kimlik doğrulama ya da ödeme yanlış çalışırsa sonuç yıkıcıdır; sınıflandırmanın söylediği tek şey, **kendi mühendislik gücünü** oraya değil çekirdeğe harcamandır. Buna karşılık **core subdomain** rekabet avantajının kaynağıdır ve en iyi mühendislerle kendin yazılır; **supporting subdomain** gerekli ama sıradandır, basit tutulur.
 
 # decomp-4 | Orta
 ## Soru
-"Anti-Corruption Layer" (ACL / yozlaşma önleyici katman) deseni ne işe yarar?
+"Anti-Corruption Layer" (ACL / bozulma önleyici katman) deseni ne işe yarar?
 ## A
 Veritabanı sorgularını SQL enjeksiyonu gibi saldırılara karşı korur
 🤖 Adı çağrıştırsa da ACL bir güvenlik önlemi değildir; koruduğu şey modelin bütünlüğüdür.
@@ -244,7 +244,7 @@ Conformist bir programlama dili, ACL ise bir veritabanı erişim katmanıdır
 🤖 İkisi de context mapping desenidir; dil veya veri erişim katmanı değildir.
 ## B
 Conformist yukarı akışın modelini olduğu gibi benimser; ACL araya çeviri katmanı koyar
-🤖 Doğru: Conformist teslim olur, ACL tampon kurar; takas çeviri maliyeti ile model yalıtımıdır.
+🤖 Doğru: Conformist teslim olur, ACL tampon kurar; ödünleşim çeviri maliyeti ile model yalıtımı arasındadır.
 ## C
 Conformist yalnızca senkron, ACL yalnızca asenkron iletişimde kullanılabilir
 🤖 İkisi de iletişim biçiminden bağımsızdır; ayrım modele teslim olma ya da onu yalıtmadadır.
@@ -254,4 +254,4 @@ Conformist gelen modeli çevirir, ACL ise kendi modelini yukarı akışa dayatı
 ## Doğru
 B
 ## Açıklama
-Her iki desen de bir bağlamın, kontrol edemediği bir **yukarı akış** (upstream) bağlama nasıl bağlandığını tanımlar; fark **stratejik takastadır**. **Conformist**: aşağı akış bağlam, yukarı akışın modelini **olduğu gibi benimser** ve kendi modelini ona uydurur. Avantajı çeviri maliyeti olmamasıdır; bedeli yukarı akışa **yüksek bağımlılıktır**: yukarı akış değişirse aşağı akış da değişmek zorundadır ve kendi ihtiyaçlarına göre modelleyemez. **Anti-Corruption Layer**: aşağı akış, arasına bir **çeviri katmanı** koyarak kendi temiz modelini korur. Avantajı **yalıtımdır**, bedeli çeviri kodunun geliştirme ve bakım maliyetidir. Çeviren taraf her zaman ACL'dir; Conformist çeviri yapmaz (D'nin karıştırdığı nokta) ve hiçbir desende aşağı akış kendi modelini yukarıya dayatmaz. Seçim ekonomiktir: yukarı akış modeli temiz ve kararlıysa Conformist ucuzdur; yukarı akış kaotik/eski ise veya kendi alanın çekirdekse ACL'nin yalıtım değeri maliyetine değer.
+Her iki desen de bir bağlamın, kontrol edemediği bir **yukarı akış** (upstream) bağlama nasıl bağlandığını tanımlar; fark **stratejik ödünleşimdedir**. **Conformist**: aşağı akış bağlam, yukarı akışın modelini **olduğu gibi benimser** ve kendi modelini ona uydurur. Avantajı çeviri maliyeti olmamasıdır; bedeli yukarı akışa **yüksek bağımlılıktır**: yukarı akış değişirse aşağı akış da değişmek zorundadır ve kendi ihtiyaçlarına göre modelleyemez. **Anti-Corruption Layer**: aşağı akış, arasına bir **çeviri katmanı** koyarak kendi temiz modelini korur. Avantajı **yalıtımdır**, bedeli çeviri kodunun geliştirme ve bakım maliyetidir. Çeviren taraf her zaman ACL'dir; Conformist çeviri yapmaz (D'nin karıştırdığı nokta) ve hiçbir desende aşağı akış kendi modelini yukarıya dayatmaz. Seçim ekonomiktir: yukarı akış modeli temiz ve kararlıysa Conformist ucuzdur; yukarı akış kaotik/eski ise veya kendi alanın çekirdekse ACL'nin yalıtım değeri maliyetine değer.

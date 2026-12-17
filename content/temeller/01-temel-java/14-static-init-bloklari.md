@@ -24,7 +24,7 @@ Bir okulu düşün. Her öğrencinin kendi adı, kendi numarası vardır; bunlar
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="static alan sınıfta tek kopya paylaşılır, instance alan her nesnede ayrı">
   <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">static: tek kopya paylaşılır (instance: nesne başına kopya)</text>
   <rect x="230" y="42" width="180" height="58" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="320" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Sinif (class)</text>
+  <text x="320" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Sınıf (class)</text>
   <text x="320" y="88" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">static int sayac (1 kopya)</text>
   <rect x="40" y="146" width="170" height="52" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="125" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">nesne 1</text>
@@ -134,7 +134,7 @@ Bu davranış, "masraflı hazırlık" (yapılandırma okuma, önbellek doldurma)
 
 ### Sık karıştırılanlar ve tuzaklar
 
-**static metotlar override edilmez, GİZLENİR** (method hiding). Override (ezme) yalnızca instance metotlarda çalışır ve nesnenin çalışma-zamanı tipine göre geç bağlanır (dynamic dispatch). `static` metot çağrısı ise referansın **derleme-zamanındaki bildirilen tipine** göre çözülür:
+**static metotlar override edilmez, GİZLENİR** (method hiding). Override (ezme) yalnızca instance metotlarda çalışır ve nesnenin çalışma zamanı tipine göre geç bağlanır (dynamic dispatch). `static` metot çağrısı ise referansın **derleme zamanındaki bildirilen tipine** göre çözülür:
 
 ```java
 class Ust { static String kim() { return "Ust"; } }
@@ -167,7 +167,7 @@ Sık karşılaşılan diğer noktalar: `static` bir alana nesne yaratmadan eriş
 🤖 Anlamlı bir davranış farkı vardır: paylaşım ve erişim biçimi değişir.
 ## C
 `static` alan sınıfa aittir, tüm nesneler tek kopyayı paylaşır; instance alan her nesnede ayrıdır
-🤖 Doğru: `static` = sınıf-düzeyi tek kopya, instance = nesne başına kopya.
+🤖 Doğru: `static` = sınıf düzeyi tek kopya, instance = nesne başına kopya.
 ## D
 `static` alanlara yalnızca constructor içinden, instance alanlara ise her yerden erişilebilir
 🤖 Böyle bir kısıt yok: `static` alana nesne yaratmadan `Sınıf.alan` ile her yerden erişilir.
@@ -204,7 +204,7 @@ new A();
 ## Doğru
 A
 ## Açıklama
-Sıra sabittir: önce sınıf yüklendiğinde **static blok** çalışır (`S`), sonra nesne üretilirken **instance blok** (`I`), en son **constructor gövdesi** (`C`) → `SIC`. instance başlatıcılar her zaman constructor gövdesinden ÖNCE koşar; derleyicinin instance blokları constructor'ın en başına (ama `super(...)` çağrısından hemen sonrasına) taşıdığını düşünebilirsin. Bu yüzden `ISC` ve `SCI` yanlıştır.
+Sıra sabittir: önce sınıf yüklendiğinde **static blok** çalışır (`S`), sonra nesne üretilirken **instance blok** (`I`), en son **constructor gövdesi** (`C`) → `SIC`. Instance başlatıcılar her zaman constructor gövdesinden ÖNCE koşar; derleyicinin instance blokları constructor'ın en başına (ama `super(...)` çağrısından hemen sonrasına) taşıdığını düşünebilirsin. Bu yüzden `ISC` ve `SCI` yanlıştır.
 
 # static-3 | Orta
 ## Soru
@@ -235,7 +235,7 @@ new A();
 ## Doğru
 B
 ## Açıklama
-**static başlatıcılar sınıf belleğe yüklenince yalnız BİR kez** çalışır; kaç nesne üretilirse üretilsin tekrarlanmaz. instance başlatıcı ve constructor ise **her `new` için** yeniden koşar. İlk `new A()` sınıfı yükler (`S`) ve nesneyi kurar (`IC`); ikinci `new A()` sınıf zaten yüklü olduğundan yalnızca `IC` üretir. Sonuç: `S` + `IC` + `IC` = `SICIC`. Bu, "static blok neden yapılandırma/önbellek ilklendirmesi için uygundur" sorusunun da cevabıdır: masraflı hazırlık bir kez yapılır.
+**static başlatıcılar sınıf belleğe yüklenince yalnız BİR kez** çalışır; kaç nesne üretilirse üretilsin tekrarlanmaz. Instance başlatıcı ve constructor ise **her `new` için** yeniden koşar. İlk `new A()` sınıfı yükler (`S`) ve nesneyi kurar (`IC`); ikinci `new A()` sınıf zaten yüklü olduğundan yalnızca `IC` üretir. Sonuç: `S` + `IC` + `IC` = `SICIC`. Bu, "static blok neden yapılandırma/önbellek ilklendirmesi için uygundur" sorusunun da cevabıdır: masraflı hazırlık bir kez yapılır.
 
 # static-4 | Orta
 ## Soru
@@ -274,10 +274,10 @@ System.out.println(r.kim());
 ```
 ## A
 `Alt`
-🤖 static metotlar geç bağlanmaz (override edilmez); çalışma-zamanı tipine bakılmaz.
+🤖 static metotlar geç bağlanmaz (override edilmez); çalışma zamanı tipine bakılmaz.
 ## B
 `Ust`
-🤖 Doğru: static metot çağrısı bildirilen (derleme-zamanı) tipe göre çözülür.
+🤖 Doğru: static metot çağrısı bildirilen (derleme zamanı) tipe göre çözülür.
 ## C
 Derleme hatası verir
 🤖 Kod geçerli; static metot gizleme (hiding) yasal bir durumdur.
@@ -287,7 +287,7 @@ Derleme hatası verir
 ## Doğru
 B
 ## Açıklama
-static metotlar **override edilmez, GİZLENİR** (method hiding). Override (ezme) yalnızca instance metotlarda çalışır ve çalışma-zamanı tipine göre geç bağlanır (dynamic dispatch). static metot çağrısı ise **derleme-zamanındaki bildirilen tip** üzerinden çözülür: `r`'nin tipi `Ust` olduğu için `Ust.kim()` çağrılır → `"Ust"`. `r` bir `Alt` nesnesi olsa da fark etmez. Bu yüzden static metotları nesne referansı üzerinden (`r.kim()`) çağırmak yanıltıcıdır; her zaman `Ust.kim()` gibi sınıf adıyla çağırmak daha nettir.
+static metotlar **override edilmez, GİZLENİR** (method hiding). Override (ezme) yalnızca instance metotlarda çalışır ve çalışma zamanı tipine göre geç bağlanır (dynamic dispatch). static metot çağrısı ise **derleme zamanındaki bildirilen tip** üzerinden çözülür: `r`'nin tipi `Ust` olduğu için `Ust.kim()` çağrılır → `"Ust"`. `r` bir `Alt` nesnesi olsa da fark etmez. Bu yüzden static metotları nesne referansı üzerinden (`r.kim()`) çağırmak yanıltıcıdır; her zaman `Ust.kim()` gibi sınıf adıyla çağırmak daha nettir.
 
 # static-6 | İleri
 ## Soru

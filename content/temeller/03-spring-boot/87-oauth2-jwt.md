@@ -19,7 +19,7 @@ Arabanı otoparkta valeye bırakırken bütün anahtarlığını vermezsin; yaln
 - **Erişim token'ı (access token)**: Korunan API'ye giderken taşınan, kısa ömürlü token.
 - **`Authorization: Bearer <token>` başlığı**: Token'ın HTTP isteğinde taşındığı standart yer.
 - **İddia (claim)**: Token'ın içindeki bilgi parçacığı: kim (`sub`), kim üretti (`iss`), ne zaman dolar (`exp`), kime hitap ediyor (`aud`), hangi yetkiler (`scope`).
-- **İmza (signature)**: Token'ın içeriği değiştirilmediğini kanıtlayan kriptografik mühür. **Şifreleme değildir**: mühür içeriği gizlemez, sadece bozulmadığını gösterir.
+- **İmza (signature)**: Token'ın içeriğinin değiştirilmediğini kanıtlayan kriptografik mühür. **Şifreleme değildir**: mühür içeriği gizlemez, sadece bozulmadığını gösterir.
 - **JWKS (JSON Web Key Set)**: Sağlayıcının, imzayı doğrulamaya yarayan **açık anahtarları** yayınladığı uç nokta.
 - **`kid` (key id)**: Token'ın hangi anahtarla imzalandığını söyleyen etiket.
 
@@ -107,11 +107,11 @@ Peki token'ın içinde ne var?
 
 JWT (JSON Web Token) nokta ile ayrılmış üç parçadır: `header.payload.signature`. Bu parçalar yalnız **Base64Url ile kodlanmıştır, şifreli DEĞİLDİR**. Base64 bir gizleme yöntemi değildir; yalnız metni güvenle taşınabilir karakterlere çeviren bir dönüşümdür. Token'ı eline geçiren herkes gövdedeki (payload) iddiaları okuyabilir. Bu yüzden JWT'ye parola, kimlik numarası gibi **gizli veri konmaz**. Güvenlik imzadan gelir: içerik değiştirilirse imza tutmaz. Doğrulama da imzayla bitmez: `exp` (son kullanma), `iss` (üreten) ve `aud` (hedef kitle) alanları da denetlenmelidir.
 
-Son karar token türündedir.
+Son karar token türüyle ilgilidir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JWT yerelde imzayla doğrulanır; opaque token her istekte introspection'a sorulur">
-  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">JWT vs Opaque: doğrulama nerede?</text>
+  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">JWT mi opaque mı: doğrulama nerede?</text>
   <rect x="24" y="44" width="286" height="140" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="167" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">JWT (self-contained)</text>
   <text x="167" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">imza YERELDE doğrulanır</text>
@@ -240,10 +240,10 @@ JWT her istekte sağlayıcının introspection uç noktasına sorulur; opaque to
 🤖 JWT için introspection gerekmez; imza yerelde doğrulanabilir.
 ## C
 JWT imzalı bilgiyi kendi içinde taşır, yerelde doğrulanır; opaque token sağlayıcıya sorulur
-🤖 Doğru: JWT self-contained ve yerel doğrulanır, opaque token ağ turu gerektirir.
+🤖 Doğru: JWT bilgiyi kendi içinde taşır ve yerelde doğrulanır, opaque token ağ turu gerektirir.
 ## D
 İkisi arasında davranış farkı yoktur; "JWT" ve "opaque token" aynı şeyin iki farklı adlandırmasıdır
-🤖 Fark davranışsaldır: biri yerel doğrulanır, diğeri uzak introspection ister.
+🤖 Fark davranışsaldır: biri yerelde doğrulanır, diğeri uzak introspection ister.
 ## Doğru
 C
 ## Açıklama
@@ -280,7 +280,7 @@ Eski anahtarla imzalanmış token'lar dahil bütün doğrulamalar bozulur ve sis
 🤖 Rotasyon kademeli yapılır; sağlayıcı bir süre iki anahtarı da yayınlar, kesinti olmaz.
 ## C
 Token'ın `kid` başlığına karşılık gelen anahtarı JWKS'ten alıp doğrulamayı sürdürür
-🤖 Doğru: kid ile doğru anahtar JWKS'ten alınır, uygulama müdahalesiz doğrulama sürer.
+🤖 Doğru: kid ile doğru anahtar JWKS'ten alınır, doğrulama müdahale gerekmeden sürer.
 ## D
 Resource Server anahtarları kendi diskinde sabit bir dosyada tutmalı ve elle güncellenmelidir
 🤖 Anahtarları elle dosyada tutmak rotasyonu manuel ve kırılgan yapar; JWKS otomatik çözer.

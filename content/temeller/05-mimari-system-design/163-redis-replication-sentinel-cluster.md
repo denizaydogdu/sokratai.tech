@@ -16,15 +16,15 @@ Tek bir Redis sunucusu iki noktada yetersiz kalır. Sunucu çökerse **hizmet du
 
 - **Replikasyon (çoğaltma)**: Bir sunucu **master** (asıl), diğerleri **replica** (kopya) olur; master'a yazılan her şey replikalara aktarılır. Replikalar varsayılan olarak **salt-okunur**dur.
 - **Eşzamansız (asenkron) olmak**: Ana sunucu yazıyı uygular, istemciye hemen `OK` döner ve kopyalamayı **arka planda** yapar. Aradaki farka **gecikme (lag)** denir. Bu yüzden kopyadan okuyan biri az önce yazılmış değeri göremeyebilir; buna **bayat okuma (stale read)** denir.
-- **Failover (nöbet devri)**: Master çökünce bir replikanın yeni master olarak **terfi ettirilmesi**.
-- **Sentinel (nöbetçi)**: Ana sunucuyu izleyen ayrı süreçlerdir. Bir Sentinel ana sunucuya ulaşamayınca onu **kendi açısından** "down" işaretler. Nöbet devrinin başlaması için en az **yeter sayı (quorum)** kadar Sentinel'in hemfikir olması gerekir. Bu kural, tek bir Sentinel'in kendi ağ arızası yüzünden gereksiz nöbet devri başlatmasını önler. Sentinel veriyi **paylaştırmaz** ve `fsync` sıklığıyla ilgisi yoktur.
-- **Cluster ve özet yuvası (hash slot)**: Cluster, anahtar uzayını **16384 sabit yuvaya** böler. Bir anahtarın yuvası **`CRC16(key) mod 16384`** ile hesaplanır. Bu hesap **belirlenimcidir (deterministik)**: aynı anahtar hep aynı yuvaya, dolayısıyla aynı düğüme düşer. Bu bir **tutarlı özet halkası (consistent hashing ring) değildir**. Yuva sayısının sabit olması, yeniden bölüştürmede (resharding) yuvaların bütün hâlinde taşınmasını kolaylaştırır.
-- **Özet etiketi (hash tag)**: Anahtar adında `{...}` içine alınmış bir alt dize varsa yuva **yalnız o alt dizeden** hesaplanır. Böylece `user:{42}:name` ve `user:{42}:age` aynı yuvaya düşer. Cluster'da çok anahtarlı komutlar (`MGET`, `SUNION`…) ancak tüm anahtarlar aynı yuvadaysa çalışır; aksi hâlde `CROSSSLOT` hatası gelir.
+- **Yedeğe geçiş (failover)**: Master çökünce bir replikanın yeni master olarak **terfi ettirilmesi**.
+- **Sentinel (nöbetçi)**: Ana sunucuyu izleyen ayrı süreçlerdir. Bir Sentinel ana sunucuya ulaşamayınca onu **kendi açısından** "down" işaretler. Yedeğe geçişin başlaması için en az **yeter sayı (quorum)** kadar Sentinel'in hemfikir olması gerekir. Bu kural, tek bir Sentinel'in kendi ağ arızası yüzünden gereksiz yere yedeğe geçiş başlatmasını önler. Sentinel veriyi **paylaştırmaz** ve `fsync` sıklığıyla ilgisi yoktur.
+- **Cluster ve hash slot**: Cluster, anahtar uzayını **16384 sabit yuvaya** böler. Bir anahtarın yuvası **`CRC16(key) mod 16384`** ile hesaplanır. Bu hesap **belirlenimcidir (deterministik)**: aynı anahtar hep aynı yuvaya, dolayısıyla aynı düğüme düşer. Bu bir **tutarlı hash halkası (consistent hashing ring) değildir**. Yuva sayısının sabit olması, yeniden bölüştürmede (resharding) yuvaların bütün hâlinde taşınmasını kolaylaştırır.
+- **Hash tag**: Anahtar adında `{...}` içine alınmış bir alt dize varsa yuva **yalnız o alt dizeden** hesaplanır. Böylece `user:{42}:name` ve `user:{42}:age` aynı yuvaya düşer. Cluster'da çok anahtarlı komutlar (`MGET`, `SUNION`…) ancak tüm anahtarlar aynı yuvadaysa çalışır; aksi hâlde `CROSSSLOT` hatası gelir.
 - **MOVED ve ASK**: İstemci yanlış düğüme giderse **MOVED** yanıtı gelir. Bu, yuva sahipliğinin **kalıcı olarak** değiştiğini bildirir ve istemci yuva→düğüm haritasını günceller. **ASK** ise yuva **taşınırken** verilen, yalnız **o tek istek için** geçerli bir yönlendirmedir; harita değişmez.
 
 ```svg
 <svg viewBox="0 0 640 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Replication, Sentinel, Cluster katmanları">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç ölçek/erişilebilirlik katmanı</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Üç ölçek/kullanılabilirlik katmanı</text>
   <rect x="20" y="44" width="192" height="150" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="116" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">Replication</text>
   <text x="116" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">master → replica</text>
@@ -53,9 +53,9 @@ Tek bir Redis sunucusu iki noktada yetersiz kalır. Sunucu çökerse **hizmet du
 
 En sık atlanan tehlike şudur. Kopyalama **eşzamansız** olduğu için ana sunucu, yazıyı kopyaya aktarmadan istemciye `OK` dönebilir. Tam bu aralıkta ana sunucu çökerse ve Sentinel bir kopyayı terfi ettirirse, terfi eden kopyada o yazı **yoktur**. Yani **onay almış bir yazı kaybolur**.
 
-Dahası, eski ana sunucu geri geldiğinde genellikle yeni ana sunucunun **kopyası** olur. Kendisindeki fazladan yazının üzerine yeni veri yazılır ve o yazı kaybolur; kendiliğinden bir kurtarma olmaz. `WAIT numreplicas timeout` komutu, yazının belirli sayıda kopyaya ulaşmasını bekleyerek riski **azaltır**; ama **tam ACID dayanıklılığı vermez**.
+Dahası, eski ana sunucu geri geldiğinde genellikle yeni ana sunucunun **kopyası** olur. Kendisindeki fazladan yazının üzerine yeni veri yazılır ve o yazı kaybolur; kendiliğinden bir kurtarma olmaz. `WAIT numreplicas timeout` komutu, yazının belirli sayıda kopyaya ulaşmasını bekleyerek riski **azaltır**, ama **tam ACID dayanıklılığı vermez**.
 
-Kaybın nasıl oluştuğunu adım adım görmek gerekir. Ana sunucu `OK` döner, ama yazı henüz kopyaya aktarılmamıştır. Tam bu aralıkta ana sunucu çöker. Sentinel bir kopyayı terfi ettirir ve terfi eden kopyada o yazı bulunmaz:
+Aşağıdaki çizelge, onay almış yazının nasıl kaybolduğunu adım adım gösterir:
 
 ```svg
 <svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Async failover onaylı yazı kaybı zaman çizelgesi">
@@ -85,7 +85,7 @@ Kaybın nasıl oluştuğunu adım adım görmek gerekir. Ana sunucu `OK` döner,
 </svg>
 ```
 
-Cluster'ın anahtar yerleşimi ise belirlenimcidir. Her anahtar `CRC16(key) mod 16384` ile bir yuvaya düşer ve 16384 yuva düğümlere bölüştürülür. `{...}` özet etiketi ile farklı anahtarlar aynı yuvaya, dolayısıyla aynı düğüme getirilebilir. Yerleşim ne sırayla dağıtmaya (round-robin) ne de anahtarın bayt uzunluğuna bakar. `CLUSTER MEET` gibi topoloji komutları da bir anahtarın hangi yuvaya düşeceğini değiştirmez:
+Cluster'ın anahtar yerleşimi ise belirlenimcidir. Her anahtar `CRC16(key) mod 16384` ile bir yuvaya düşer ve 16384 yuva düğümlere bölüştürülür. `{...}` hash tag'i ile farklı anahtarlar aynı yuvaya, dolayısıyla aynı düğüme getirilebilir. Yerleşim ne sırayla dağıtmaya (round-robin) ne de anahtarın bayt uzunluğuna bakar. `CLUSTER MEET` gibi topoloji komutları da bir anahtarın hangi yuvaya düşeceğini değiştirmez:
 
 ```svg
 <svg viewBox="0 0 640 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cluster 16384 hash slot node dağıtımı ve hash tag">
@@ -111,7 +111,7 @@ Cluster'ın anahtar yerleşimi ise belirlenimcidir. Her anahtar `CRC16(key) mod 
   <text x="522" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Node C</text>
   <text x="522" y="138" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">slot 10923–16383</text>
   <text x="320" y="172" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">hash tag: user:{42}:name ve user:{42}:age → AYNI slot, AYNI node</text>
-  <text x="320" y="188" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">böylece çok-anahtarlı işlem (MGET) çalışır</text>
+  <text x="320" y="188" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">böylece çok anahtarlı işlem (MGET) çalışır</text>
 </svg>
 ```
 
@@ -119,11 +119,11 @@ Cluster'ın anahtar yerleşimi ise belirlenimcidir. Her anahtar `CRC16(key) mod 
 
 (1) "Kopyadan okumanın riski nedir?" → Gecikme yüzünden bayat okuma. `MOVED` ile ilgisi yoktur; o bir Cluster yönlendirmesidir.
 
-(2) "Yeter sayı (quorum) ne işe yarar?" → Nöbet devri kararı için gereken en az Sentinel mutabakatıdır. Yuva dağıtımı (Cluster) veya `appendfsync` (fsync sıklığı) ile karıştırılmamalıdır.
+(2) "Yeter sayı (quorum) ne işe yarar?" → Yedeğe geçiş kararı için gereken en az Sentinel mutabakatıdır. Yuva dağıtımı (Cluster) veya `appendfsync` (fsync sıklığı) ile karıştırılmamalıdır.
 
 (3) "Anahtar hangi düğüme gider?" → `CRC16(key) mod 16384` hesabıyla belirlenen düğüme.
 
-(4) "`MGET` neden `CROSSSLOT` verdi?" → Anahtarlar farklı yuvalardadır; çözüm özet etiketi kullanmaktır.
+(4) "`MGET` neden `CROSSSLOT` verdi?" → Anahtarlar farklı yuvalardadır; çözüm hash tag kullanmaktır.
 
 (5) "MOVED mı ASK mı?" → MOVED kalıcı harita güncellemesidir; ASK taşıma sırasında tek istek için verilen geçici yönlendirmedir.
 
@@ -131,7 +131,7 @@ Cluster'ın anahtar yerleşimi ise belirlenimcidir. Her anahtar `CRC16(key) mod 
 
 ### Tek cümlede
 
-Kopyalama eşzamansız çalışır; bedeli bayat okuma ve nöbet devrinde onaylı yazı kaybı riskidir. Sentinel, yeter sayı mutabakatıyla otomatik nöbet devri yapar. Cluster ise veriyi 16384 özet yuvasına böler ve çok anahtarlı işlemleri özet etiketi kullanmaya mecbur eder.
+Kopyalama eşzamansız çalışır; bedeli bayat okuma ve yedeğe geçişte onaylı yazı kaybı riskidir. Sentinel, yeter sayı mutabakatıyla otomatik yedeğe geçiş yapar. Cluster ise veriyi 16384 hash slot'a böler ve çok anahtarlı işlemler için hash tag'i zorunlu kılar.
 
 # rrepl-1 | Uzman
 ## Soru
@@ -151,7 +151,7 @@ Replikasyon gecikmesi (lag) nedeniyle bayat (stale) veri okunabilir
 ## Doğru
 D
 ## Açıklama
-Redis replikasyonu **asenkron**tır: master yazıyı uygular ve istemciye onay dönerken, replikaya kopyalama **arka planda** olur. Bu, master ile replika arasında bir **gecikme (lag)** yaratır. Dolayısıyla bir replikadan okuma yapıldığında, master'a az önce yazılmış değer henüz replikaya ulaşmamışsa **bayat (stale)** veri okunabilir (D). Replika hep güncel değildir (A yanlış); replikalar varsayılan salt-okunurdur, yazma çakışması bu senaryonun konusu değildir (B yanlış); `MOVED` (C) Cluster yönlendirme yanıtıdır, replika okumasıyla ilgisizdir.
+Redis replikasyonu **asenkron**dur: master yazıyı uygular ve istemciye onay dönerken, replikaya kopyalama **arka planda** olur. Bu, master ile replika arasında bir **gecikme (lag)** yaratır. Dolayısıyla bir replikadan okuma yapıldığında, master'a az önce yazılmış değer henüz replikaya ulaşmamışsa **bayat (stale)** veri okunabilir (D). Replika hep güncel değildir (A yanlış); replikalar varsayılan salt-okunurdur, yazma çakışması bu senaryonun konusu değildir (B yanlış); `MOVED` (C) Cluster yönlendirme yanıtıdır, replika okumasıyla ilgisizdir.
 
 # rrepl-2 | Uzman
 ## Soru
@@ -164,7 +164,7 @@ Master'ı 'down' ilan edip failover başlatmak için gereken en az Sentinel say�
 🤖 Doğru: quorum, failover kararı için gereken minimum mutabakat sayısıdır.
 ## C
 Bir anahtarın kaç hash slot'a birden yayılacağını belirleyen çoğaltma katsayısıdır
-🤖 Anahtar tek slota düşer; bu kavram Sentinel'e değil Cluster'a ve yanlış bir tanıma aittir.
+🤖 Anahtar tek slota düşer; bu tanım hem yanlıştır hem de Sentinel'le değil Cluster'la ilgilidir.
 ## D
 AOF `fsync` işleminin saniyede kaç kez yapılacağını ayarlayan dayanıklılık parametresidir
 🤖 fsync sıklığı `appendfsync` ile ayarlanır; quorum ile hiçbir ilgisi yoktur.
@@ -195,10 +195,10 @@ Redis Cluster anahtar alanını **16384 sabit hash slot**'a böler. Bir anahtar�
 
 # rrepl-4 | Uzman
 ## Soru
-Redis Cluster'da `MGET k1 k2` iki anahtar **farklı slotlara** düşünce hata verir. İki anahtarı aynı slotta tutup çok-anahtarlı işlem yapmanın yolu nedir?
+Redis Cluster'da `MGET k1 k2` iki anahtar **farklı slotlara** düşünce hata verir. İki anahtarı aynı slotta tutup çok anahtarlı işlem yapmanın yolu nedir?
 ## A
-Cluster'da çok-anahtarlı işlem hiçbir koşulda mümkün değildir; anahtarlar tek tek okunmalıdır
-🤖 Mümkündür: anahtarlar aynı slota düşerse çok-anahtarlı işlem çalışır; çözüm hash tag'dir.
+Cluster'da çok anahtarlı işlem hiçbir koşulda mümkün değildir; anahtarlar tek tek okunmalıdır
+🤖 Mümkündür: anahtarlar aynı slota düşerse çok anahtarlı işlem çalışır; çözüm hash tag'dir.
 ## B
 İki anahtarı da tamamen aynı isimle adlandırıp aynı slota düşmelerini sağlamak
 🤖 Aynı isim tek anahtar demektir; amaç FARKLI anahtarları aynı slota getirmektir.
@@ -211,7 +211,7 @@ Hash tag: `{...}` içine alınan ortak kısım slot hesabına girer
 ## Doğru
 C
 ## Açıklama
-Cluster'da çok-anahtarlı komutlar (`MGET`, `SUNION`, `MULTI` içinde çok anahtar…) yalnız tüm anahtarlar **aynı slotta** ise çalışır; aksi hâlde `CROSSSLOT` hatası döner. Çözüm **hash tag**'dir: anahtar adında **`{...}`** içine alınan alt dize varsa, slot yalnız o alt dizeden hesaplanır. Böylece `user:{42}:name` ve `user:{42}:age` **aynı slota** (dolayısıyla aynı node'a) düşürülüp birlikte işlenebilir (C). Çok-anahtarlı işlem imkânsız değildir (A); aynı isim vermek (B) tek anahtar demektir; `CLUSTER MEET` (D) topoloji komutudur, anahtar yerleşimini değiştirmez.
+Cluster'da çok anahtarlı komutlar (`MGET`, `SUNION`, `MULTI` içinde çok anahtar…) yalnız tüm anahtarlar **aynı slotta** ise çalışır; aksi hâlde `CROSSSLOT` hatası döner. Çözüm **hash tag**'dir: anahtar adında **`{...}`** içine alınan alt dize varsa, slot yalnız o alt dizeden hesaplanır. Böylece `user:{42}:name` ve `user:{42}:age` **aynı slota** (dolayısıyla aynı node'a) düşürülüp birlikte işlenebilir (C). Çok anahtarlı işlem imkânsız değildir (A); aynı isim vermek (B) tek anahtar demektir; `CLUSTER MEET` (D) topoloji komutudur, anahtar yerleşimini değiştirmez.
 
 # rrepl-5 | Uzman
 ## Soru
@@ -227,7 +227,7 @@ ASK slot sahipliğinin kalıcı değiştiğini söyler ve istemcinin haritasın�
 🤖 Bu tarif MOVED'e aittir; ASK yalnız o tek istek için geçici bir yönlendirmedir.
 ## D
 MOVED slot sahipliğinin kalıcı değiştiğini, ASK ise göç sırasında geçici yönlendirmeyi bildirir
-🤖 Doğru: MOVED kalıcı harita güncellemesi, ASK tek-istek geçici yönlendirmedir.
+🤖 Doğru: MOVED kalıcı harita güncellemesi, ASK tek istek için geçici yönlendirmedir.
 ## Doğru
 D
 ## Açıklama
@@ -244,11 +244,11 @@ Kaybolabilir: onay geldi ama replikaya kopyalanmadan çöktüyse yeni master'da 
 🤖 Doğru: asenkron kopyalama nedeniyle onaylı yazı, terfi eden replikada bulunmayabilir.
 ## C
 Eski master geri gelince yazı otomatik olarak yeni master'a aktarılıp kurtarılır
-🤖 Eski master genelde yeni master'ın replikası olur ve fazlalık yazısını KAYBEDER; otomatik kurtarma olmaz.
+🤖 Eski master genelde yeni master'ın replikası olur ve fazladan yazısını KAYBEDER; otomatik kurtarma olmaz.
 ## D
 Yazı `MOVED` yanıtı üzerinden yönlendirilen yeni node'da bulunur ve okunabilir
 🤖 `MOVED` yalnız bir slotun yerini bildirir; kopyalanmamış yazıyı geri getirmez.
 ## Doğru
 B
 ## Açıklama
-Bu klasik tuzağın özü: replikasyon **asenkron** olduğundan master, yazıyı replikaya **kopyalamadan** istemciye `OK` dönebilir. Master bu aralıkta çöker ve Sentinel bir replikayı terfi ettirirse, terfi eden replikada o yazı **yoktur**. Yani **onay almış yazı kaybolur** (B). Dahası, eski master geri geldiğinde genellikle yeni master'ın **replikası** olur ve kendindeki fazladan yazıyı **üzerine yazılarak kaybeder** (C yanlış). `OK` almak dayanıklılık garantisi değildir (A yanlış); `MOVED` (D) yalnız slot konumunu bildirir. Risk, `WAIT numreplicas timeout` ile azaltılabilir (yazının belirli sayıda replikaya ulaşmasını beklemek) ama bu bile tam ACID dayanıklılığı sağlamaz.
+Bu klasik tuzağın özü: replikasyon **asenkron** olduğundan master, yazıyı replikaya **kopyalamadan** istemciye `OK` dönebilir. Master bu aralıkta çöker ve Sentinel bir replikayı terfi ettirirse, terfi eden replikada o yazı **yoktur**. Yani **onay almış yazı kaybolur** (B). Dahası, eski master geri geldiğinde genellikle yeni master'ın **replikası** olur; kendindeki fazladan yazı, **üzerine yeni veri yazıldığı için kaybolur** (C yanlış). `OK` almak dayanıklılık garantisi değildir (A yanlış); `MOVED` (D) yalnız slot konumunu bildirir. Risk, `WAIT numreplicas timeout` ile azaltılabilir (yazının belirli sayıda replikaya ulaşmasını beklemek) ama bu bile tam ACID dayanıklılığı sağlamaz.

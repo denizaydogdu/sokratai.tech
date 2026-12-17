@@ -10,9 +10,9 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-**Tehdit** (threat), bir saldırganın sisteminde yapmak isteyeceği kötü şeydir: başkasının hesabına girmek, veriyi değiştirmek, gizli bilgiyi okumak, sistemi çalışamaz hâle getirmek. Bir eve benzet: hırsızın kapıyı zorlaması, kilidi kopyalaması, camdan girmesi ayrı ayrı tehditlerdir. **Güvenlik mimarisi** de tam bunu yapar: evi yaptıktan sonra kapıya kilit takmak değil, **planı çizerken** hangi kapıların nereye açıldığını düşünmektir.
+**Tehdit** (threat), bir saldırganın senin sisteminde yapmak isteyeceği kötü şeydir: başkasının hesabına girmek, veriyi değiştirmek, gizli bilgiyi okumak, sistemi çalışamaz hâle getirmek. Bir eve benzet: hırsızın kapıyı zorlaması, kilidi kopyalaması, camdan girmesi ayrı ayrı tehditlerdir. **Güvenlik mimarisi** ise şudur: evi yaptıktan sonra kapıya kilit takmak değil, **planı çizerken** hangi kapıların nereye açıldığını düşünmektir.
 
-Neden mimari bir konu? Çünkü güvenlik sonradan yapıştırılamaz. Yanlış yerde verilen bir yetki, yanlış kurulan bir güven varsayımı ya da yanlış yere yazılmış bir parola, kodun her yerine sızar. Bu bölüm, tehditleri **sistematik** aramanın (threat modeling) ve en sık yapılan hataların listesini (OWASP) bilmenin yoludur.
+Neden mimari bir konu? Çünkü güvenlik sonradan yapıştırılamaz. Yanlış yerde verilen bir yetki, yanlış kurulan bir güven varsayımı ya da yanlış yere yazılmış bir parola, kodun her yerine sızar. Bu bölüm, tehditleri **sistematik** aramanın (threat modeling) ve en sık yapılan hataların listesini (OWASP) bilmenin yolunu anlatır.
 
 ### Temel kavramlar
 
@@ -110,7 +110,7 @@ Sıfır güvenin özü şudur: "**asla güvenme, her zaman doğrula**". Pratikte
   <circle cx="165" cy="120" r="52" fill="none" stroke="#8A2E2E" stroke-width="1.6" stroke-dasharray="5 4"/>
   <circle cx="165" cy="120" r="20" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="165" y="124" text-anchor="middle" font-size="10" fill="#B26B00" font-family="system-ui">servis</text>
-  <text x="165" y="192" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">ele geçince tüm DB açık</text>
+  <text x="165" y="192" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">ele geçirilince tüm DB açık</text>
   <text x="475" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Yalnız gereken yetki</text>
   <circle cx="475" cy="120" r="24" fill="none" stroke="#25804C" stroke-width="1.6" stroke-dasharray="5 4"/>
   <circle cx="475" cy="120" r="20" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -152,7 +152,7 @@ Güvenli değil ama kabul edilebilir; `{id}` tahmin edilemezse (UUID) sorun kalm
 ## Doğru
 A
 ## Açıklama
-Bu, OWASP Top 10'un bir numarası **A01 Broken Access Control**'ün en yaygın biçimi olan **BOLA/IDOR**'dur: kullanıcı **kimliği** doğrulanmıştır (geçerli JWT) ama sunucu, istenen **nesnenin** o kullanıcıya ait olduğunu doğrulamaz. Düzeltme, her istekte **nesne düzeyinde yetkilendirme**: `fatura.sahibiId == oturum.kullaniciId` kontrolünü sunucuda yapmak. UUID kullanmak (D) yalnız "belirsizlikle güvenlik"tir; id sızarsa veya loglardan görülürse erişim yine açıktır. Sorun enjeksiyon (B) veya kimlik doğrulama (C) değil, **yetkilendirmedir**.
+Bu, OWASP Top 10'un bir numaralı maddesi **A01 Broken Access Control**'ün en yaygın biçimi olan **BOLA/IDOR**'dur: kullanıcı **kimliği** doğrulanmıştır (geçerli JWT) ama sunucu, istenen **nesnenin** o kullanıcıya ait olduğunu doğrulamaz. Düzeltme, her istekte **nesne düzeyinde yetkilendirmedir**: `fatura.sahibiId == oturum.kullaniciId` kontrolünü sunucuda yapmak. UUID kullanmak (D) yalnız "belirsizlikle güvenlik"tir; id sızarsa veya loglardan görülürse erişim yine açıktır. Sorun enjeksiyon (B) veya kimlik doğrulama (C) değil, **yetkilendirmedir**.
 
 # owasp-2 | İleri
 ## Soru
@@ -212,7 +212,7 @@ Hiçbir ilkeye aykırı değildir; iç ağ trafiği pratikte düşük riskli say
 ## Doğru
 A
 ## Açıklama
-İç ağı güvenli sayıp iç çağrıları doğrulamadan kabul etmek **geleneksel çevre (perimeter) güvenliği** varsayımıdır ve **zero trust** ilkesine doğrudan aykırıdır. Zero trust'ın özü "**asla güvenme, her zaman doğrula**": güven ağ konumundan (iç/dış) değil, her isteğin **doğrulanabilir kimliğinden ve bağlamından** gelir. Pratikte bu, servisler arası **karşılıklı TLS (mTLS)**, kısa ömürlü kimlik token'ları ve her çağrıda yetki kontrolü demektir. Perimeter varsayımının tehlikesi **yanal hareket**: saldırgan tek bir iç servise girdiğinde, doğrulama olmadığı için ağda serbestçe yayılır (D'nin yanlışlığı). Şifreleme (C) gizliliği sağlar ama kimlik doğrulamanın yerine geçmez.
+İç ağı güvenli sayıp iç çağrıları doğrulamadan kabul etmek **geleneksel çevre (perimeter) güvenliği** varsayımıdır ve **zero trust** ilkesine doğrudan aykırıdır. Zero trust'ın özü "**asla güvenme, her zaman doğrula**": güven ağ konumundan (iç/dış) değil, her isteğin **doğrulanabilir kimliğinden ve bağlamından** gelir. Pratikte bu, servisler arası **karşılıklı TLS (mTLS)**, kısa ömürlü kimlik token'ları ve her çağrıda yetki kontrolü demektir. Perimeter varsayımının tehlikesi **yanal harekettir**: saldırgan tek bir iç servise girdiğinde, doğrulama olmadığı için ağda serbestçe yayılır (D'nin yanlışlığı). Şifreleme (C) gizliliği sağlar ama kimlik doğrulamanın yerine geçmez.
 
 # owasp-5 | İleri
 ## Soru

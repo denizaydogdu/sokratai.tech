@@ -10,19 +10,19 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir öğretmen 10.000 sınav kâğıdını tek başına sırayla okur. Yirmi öğretmen olsa desteyi ikiye, dörde, sekize böler ve paylaşırlar; üstelik erken biten öğretmen boş oturmaz, hâlâ yığını olan arkadaşının destesinden bir tomar alır. `ForkJoinPool` tam olarak böyle çalışan bir thread havuzudur: büyük işi "böl-ve-fethet" (divide and conquer) mantığıyla parçalar ve işçiler arasında kendiliğinden dengeler. `parallelStream()` de altında bu havuzu kullanır. Çözdüğü problem, çok çekirdekli bir makinede çekirdeklerin boş kalması ve parçaların eşit büyüklükte çıkmamasıdır.
+Bir öğretmen 10.000 sınav kâğıdını tek başına sırayla okur. Yirmi öğretmen olsa desteyi ikiye, dörde, sekize bölüp paylaşırlar; üstelik erken biten öğretmen boş oturmaz, hâlâ yığını olan arkadaşının destesinden bir tomar alır. `ForkJoinPool` tam olarak böyle çalışan bir thread havuzudur: büyük işi "böl-ve-fethet" (divide and conquer) mantığıyla parçalar ve işçiler arasında kendiliğinden dengeler. `parallelStream()` de altında bu havuzu kullanır. Çözdüğü problem, çok çekirdekli bir makinede çekirdeklerin boş kalması ve parçaların eşit büyüklükte çıkmamasıdır.
 
 ### Temel kavramlar
 
 - **Havuz (thread pool)**: Görev bekleyen, önceden kurulmuş thread topluluğu.
-- **Çift-uçlu kuyruk (deque)**: Hem baştan hem sondan ekleme/çıkarma yapılabilen kuyruk.
+- **Çift uçlu kuyruk (deque)**: Hem baştan hem sondan ekleme/çıkarma yapılabilen kuyruk.
 - **İş çalma (work-stealing)**: Kendi kuyruğu boşalan işçinin, hâlâ meşgul bir işçinin kuyruğunun DİĞER ucundan görev alması. Amaç boşta çekirdek bırakmamaktır.
 - **Bölücü (`Spliterator`)**: Bir kaynağı paralel işlenebilir parçalara ayıran nesne. Ne kadar ucuz ve dengeli bölerse paralellik o kadar kazandırır.
 - **Açlık (starvation)**: Görevlerin işçi bulamayıp ilerleyememesi.
 
 Konunun iki temel başlığı var:
 
-- **Work-stealing (iş çalma)**: Her işçi thread'in KENDİ çift-uçlu kuyruğu (deque) vardır. İşi biten bir işçi boş beklemez; MEŞGUL bir işçinin kuyruğunun DİĞER ucundan görev "çalar". Bu, yükü dengeler ve çekirdekleri dolu tutar.
+- **Work-stealing (iş çalma)**: Her işçi thread'in KENDİ çift uçlu kuyruğu (deque) vardır. İşi biten bir işçi boş beklemez; MEŞGUL bir işçinin kuyruğunun DİĞER ucundan görev "çalar". Bu, yükü dengeler ve çekirdekleri dolu tutar.
 - **Common pool tehlikesi**: Parallel stream ve executor'suz `...Async` çağrıları, JVM genelinde PAYLAŞILAN tek bir `ForkJoinPool.commonPool()` kullanır. Boyutu genelde `çekirdek sayısı - 1`'dir. Buraya konan bloklayan/uzun bir görev, tüm uygulamanın paralel işlerini aç bırakabilir (starvation).
 
 ```svg
@@ -53,13 +53,13 @@ Konunun iki temel başlığı var:
 
 ### Nasıl çalışır?
 
-Her işçi, kendi ürettiği alt-görevleri kendi deque'ine iter ve oradan LIFO (son giren ilk çıkar) çeker; bu önbellek dostudur, çünkü en taze veri en sıcaktır. Kuyruğu BOŞALAN işçi beklemez: hâlâ meşgul bir işçinin kuyruğunun DİĞER (baş) ucundan FIFO bir görev çalar. Böylece görevler eşitsiz bölünse bile boşta çekirdek kalmaz. Merkezi tek kilitli bir kuyruk bunu sağlayamaz, çünkü kilit çekişmesi yaratır ve amacın tersine çalışır. Bu mekanizma işletim sisteminin thread'leri çekirdekler arasında taşımasıyla da, çöp toplayıcının paralel işaretlemesiyle de aynı şey değildir: havuzun KENDİ görev zamanlamasıdır.
+Her işçi, kendi ürettiği alt görevleri kendi deque'ine iter ve oradan LIFO (son giren ilk çıkar) çeker; bu önbellek dostudur, çünkü en taze veri en sıcaktır. Kuyruğu BOŞALAN işçi beklemez: hâlâ meşgul bir işçinin kuyruğunun DİĞER (baş) ucundan FIFO bir görev çalar. Böylece görevler eşitsiz bölünse bile boşta çekirdek kalmaz. Merkezi tek kilitli bir kuyruk bunu sağlayamaz, çünkü kilit çekişmesi yaratır ve amacın tersine çalışır. Bu mekanizma işletim sisteminin thread'leri çekirdekler arasında taşımasıyla da, çöp toplayıcının paralel işaretlemesiyle de aynı şey değildir: havuzun KENDİ görev zamanlamasıdır.
 
 `parallelStream()` (ve executor verilmeyen `CompletableFuture.*Async` çağrıları) varsayılan olarak `ForkJoinPool.commonPool()` kullanır. Bu havuz JVM genelinde TEK ve PAYLAŞILANDIR; işçi sayısı genelde `Runtime.availableProcessors() - 1`'dir; çağıran thread de işe katıldığı için toplam paralellik yaklaşık çekirdek sayısı olur. Eleman başına thread açılmaz, terminal işlem başına yeni executor kurulmaz, iş yalnız çağıran thread'de de kalmaz.
 
-Tehlike buradan doğar: havuz sınırsız büyümez ve üretimde de etkindir. İçine BLOKLAYAN (ağ, DB, `sleep`, kilit bekleme) ya da çok uzun bir görev koyarsan, o görevler az sayıdaki işçiyi esir alır. Bloklamada CPU boşalsa bile işçi meşgul sayılır; havuz da o işçinin yerine otomatik yeni işçi açmaz. Sonuçta uygulamanın BAŞKA yerlerindeki parallel stream'ler ve async işler işçi bulamaz (thread starvation). Sorun tek bileşenden tüm uygulamaya yayılır.
+Tehlike buradan doğar: havuz sınırsız büyümez ve canlı ortamda (production) da etkindir. İçine BLOKLAYAN (ağ, DB, `sleep`, kilit bekleme) ya da çok uzun bir görev koyarsan, o görevler az sayıdaki işçiyi esir alır. Bloklamada CPU boşalsa bile işçi meşgul sayılır; havuz da o işçinin yerine otomatik yeni işçi açmaz. Sonuçta uygulamanın BAŞKA yerlerindeki parallel stream'ler ve async işler işçi bulamaz (thread starvation). Sorun tek bileşenden tüm uygulamaya yayılır.
 
-Parallel stream ne zaman KAZANDIRIR? Veri büyük, işlem CPU-yoğun/bağımsız/yan etkisiz VE kaynak kolay bölünebilir (splittable: dizi, `ArrayList`) olduğunda. Bu üç koşul BİRLİKTE gerekir. Paralellik bedava değildir: bölme, alt-sonuçları birleştirme ve koordinasyon maliyeti vardır; bu sabit maliyet ancak iş yeterince büyükse amorti edilir. Küçük veride veya `LinkedList` gibi zayıf bölünen kaynakta paralellik overhead'i çoğu zaman zarar yazar. "Her zaman daha hızlıdır" yanlış bir varsayımdır; ölçmeden paralele geçmek çoğu kez regresyon getirir.
+Parallel stream ne zaman KAZANDIRIR? Veri büyük, işlem CPU-yoğun/bağımsız/yan etkisiz VE kaynak kolay bölünebilir (splittable: dizi, `ArrayList`) olduğunda. Bu üç koşul BİRLİKTE gerekir. Paralellik bedava değildir: bölme, alt sonuçları birleştirme ve koordinasyon maliyeti vardır; bu sabit maliyet ancak iş yeterince büyükse amorti edilir. Küçük veride veya `LinkedList` gibi zayıf bölünen kaynakta paralelliğin ek yükü (overhead) çoğu zaman kazançtan büyük olur. "Her zaman daha hızlıdır" yanlış bir varsayımdır; ölçmeden paralele geçmek çoğu kez performansı geriletir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="parallelStream ne zaman kazandırır ne zaman kaybettirir">
@@ -90,7 +90,7 @@ long toplam = ozelHavuz.submit(
 
 Bu, `commonPool`'u temiz tutan pratik bir izolasyon yöntemidir (belgelenmiş bir garanti değil, gözlenen davranıştır). İkincisi ve bloklayan I/O için asıl doğru yol: paralel akış yerine sanal thread'ler (virtual threads, Java 21+) kullanmaktır. Sanal thread bloklandığında altındaki taşıyıcı (carrier) thread serbest kalır, dolayısıyla havuz doymaz.
 
-Kazanç, kaynağın `Spliterator`'ının ne kadar ucuz ve dengeli bölündüğüne bağlıdır. Diziler ve `ArrayList` gibi rastgele erişimli (indeksli) yapılar ortadan O(1) ikiye ayrılır; bölme bir kopyalama değil, yalnızca indeks aralığı ayırmadır. İlkel dizilerin de `Spliterator.OfInt` gibi özel bölücüleri vardır, `IntStream.range(0, n)` ise sınırları tam bilindiği için en ideal bölünen kaynaklardandır. `LinkedList`'te ortayı bulmak baştan gezmeyi gerektirir: dengeli parça üretilemez, alt-görevler eşitsiz olur ve work-stealing bile bunu kurtaramaz. IO tabanlı (ör. satır satır okunan) kaynaklar da benzer şekilde zayıf bölünür.
+Kazanç, kaynağın `Spliterator`'ının ne kadar ucuz ve dengeli bölündüğüne bağlıdır. Diziler ve `ArrayList` gibi rastgele erişimli (indeksli) yapılar ortadan O(1) ikiye ayrılır; bölme bir kopyalama değil, yalnızca indeks aralığı ayırmadır. İlkel dizilerin de `Spliterator.OfInt` gibi özel bölücüleri vardır, `IntStream.range(0, n)` ise sınırları tam bilindiği için en ideal bölünen kaynaklardandır. `LinkedList`'te ortayı bulmak baştan gezmeyi gerektirir: dengeli parça üretilemez, alt görevler eşitsiz olur ve work-stealing bile bunu kurtaramaz. IO tabanlı (ör. satır satır okunan) kaynaklar da benzer şekilde zayıf bölünür.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dizi ve ArrayList ucuz bölünür, LinkedList zayıf bölünür">
@@ -120,7 +120,7 @@ Kazanç, kaynağın `Spliterator`'ının ne kadar ucuz ve dengeli bölündüğü
   <line x1="192" y1="162" x2="218" y2="162" stroke="#8A2E2E" stroke-width="1.5" marker-end="url(#fj-hop)"/>
   <line x1="252" y1="162" x2="278" y2="162" stroke="#8A2E2E" stroke-width="1.5" marker-end="url(#fj-hop)"/>
   <text x="340" y="150" font-size="11" fill="#1C3247" font-family="system-ui">→ dengeli parça üretilemez,</text>
-  <text x="340" y="168" font-size="11" fill="#1C3247" font-family="system-ui">   paralellik overhead'i kazanamaz</text>
+  <text x="340" y="168" font-size="11" fill="#1C3247" font-family="system-ui">   paralelliğin ek yükü karşılanmaz</text>
   <text x="340" y="190" font-size="10.5" fill="#5D7789" font-family="system-ui">IO tabanlı akış kaynakları da zayıf bölünür</text>
 </svg>
 ```
@@ -128,7 +128,7 @@ Kazanç, kaynağın `Spliterator`'ının ne kadar ucuz ve dengeli bölündüğü
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Work-stealing**: işçi başına ayrı deque; kendi görevleri LIFO, çalınan görev meşgul işçinin diğer ucundan FIFO. Merkezi tek kuyruk DEĞİL, OS thread göçü DEĞİL, GC işaretlemesi DEĞİL.
-- **`commonPool` paylaşımı**: JVM'de tek, ~çekirdek-1 işçi, üretimde de etkin, sınırsız büyümez. `parallelStream()` akış başına havuz/executor açmaz.
+- **`commonPool` paylaşımı**: JVM'de tek, ~çekirdek-1 işçi, canlıda da etkin, sınırsız büyümez. `parallelStream()` akış başına havuz/executor açmaz.
 - **Bloklayan iş tehlikesi**: `ForkJoinPool` CPU-yoğun ve KISA görevler içindir; bloklayan çağrı sınırlı işçileri esir alıp havuzu felç eder ve starvation'ı tüm uygulamaya yayar.
 - **Kazanç koşulları BİRLİKTE**: büyük veri + CPU-yoğun/bağımsız/yan etkisiz işlem + ucuz ve dengeli bölünen kaynak. Küçük veride overhead kazancı yer.
 - **Zayıf bölünen kaynak**: `LinkedList` ve IO tabanlı kaynaklar. `ArrayList`, ilkel diziler ve `IntStream.range` iyi bölünür; bölme kopyalama değil indeks ayırmadır.
@@ -168,7 +168,7 @@ Tüm işçiler tek bir merkezi kilitli kuyruğu paylaşır; sıradaki işi kim �
 İşletim sistemi, yoğun bir çekirdekte biriken thread'leri boştaki çekirdeğe taşıyarak yükü dengeler
 🤖 O, OS düzeyinde thread göçüdür; work-stealing havuzun KENDİ görev dağıtım mekanizmasıdır.
 ## C
-Her işçinin kendi çift-uçlu kuyruğu (deque) vardır; boşta kalan, meşgul işçinin kuyruğundan iş çalar
+Her işçinin kendi çift uçlu kuyruğu (deque) vardır; boşta kalan, meşgul işçinin kuyruğundan iş çalar
 🤖 Doğru: boşta kalan işçi meşgul işçiden görev çalarak yükü dengeler.
 ## D
 Çöp toplayıcının (GC) paralel işaretleme fazında bellek bölgelerini işçilere paylaştırma tekniğidir
@@ -176,7 +176,7 @@ Her işçinin kendi çift-uçlu kuyruğu (deque) vardır; boşta kalan, meşgul 
 ## Doğru
 C
 ## Açıklama
-Work-stealing, `ForkJoinPool`'un yük dengeleme kalbidir. Her işçi thread'in KENDİ çift-uçlu kuyruğu (deque) vardır ve kendi ürettiği alt-görevleri buraya iter/çeker (LIFO, önbellek dostu). Bir işçinin kuyruğu BOŞALINCA boş beklemez: hâlâ MEŞGUL başka bir işçinin kuyruğunun DİĞER (baş) ucundan bir görev "çalar" (FIFO). Böylece görevler eşitsiz bölünse bile boşta çekirdek kalmaz, iş dinamik olarak dengelenir. Merkezi tek kuyruk (A) bu dengelemeyi ve düşük kilit çekişmesini sağlayamaz. İşletim sisteminin thread'leri çekirdekler arasında taşıması (B) bambaşka bir katmandır; work-stealing, havuzun KENDİ görev dağıtımıdır, OS zamanlayıcısının değil. Benzer bir fikir bazı çöp toplayıcıların içinde de kullanılır ama burada sorulan mekanizma `ForkJoinPool`'un görev zamanlamasıdır (D).
+Work-stealing, `ForkJoinPool`'un yük dengelemesinin temelidir. Her işçi thread'in KENDİ çift uçlu kuyruğu (deque) vardır ve kendi ürettiği alt görevleri buraya iter/çeker (LIFO, önbellek dostu). Bir işçinin kuyruğu BOŞALINCA boş beklemez: hâlâ MEŞGUL başka bir işçinin kuyruğunun DİĞER (baş) ucundan bir görev "çalar" (FIFO). Böylece görevler eşitsiz bölünse bile boşta çekirdek kalmaz, iş dinamik olarak dengelenir. Merkezi tek kuyruk (A) bu dengelemeyi ve düşük kilit çekişmesini sağlayamaz. İşletim sisteminin thread'leri çekirdekler arasında taşıması (B) bambaşka bir katmandır; work-stealing, havuzun KENDİ görev dağıtımıdır, OS zamanlayıcısının değil. Benzer bir fikir bazı çöp toplayıcıların içinde de kullanılır ama burada sorulan mekanizma `ForkJoinPool`'un görev zamanlamasıdır (D).
 
 # fj-3 | Orta
 ## Soru
@@ -196,7 +196,7 @@ Küçük listelerde; eleman sayısı azaldıkça koordinasyon maliyeti de sıfı
 ## Doğru
 B
 ## Açıklama
-Paralellik bedavaya gelmez: veriyi bölme, alt-sonuçları birleştirme, thread koordinasyonu ve olası önbellek/görünürlük maliyetleri vardır. Bu overhead ancak İŞİN BÜYÜKLÜĞÜ yeterince fazlaysa amorti edilir. Kazanç için tipik koşullar BİRLİKTE gerekir: (1) büyük veri kümesi, (2) eleman başına CPU-yoğun, bağımsız ve yan etkisiz işlem, (3) kolay ve DENGELİ bölünebilen kaynak (dizi, `ArrayList` gibi rastgele erişimli). Küçük veri (C) veya `LinkedList`/IO gibi zayıf bölünen kaynaklar (D) overhead'i kazanamaz. "Her zaman hızlı" (A) yanlış bir varsayımdır; ölçmeden paralele geçmek çoğu zaman regresyon getirir.
+Paralellik bedavaya gelmez: veriyi bölme, alt sonuçları birleştirme, thread koordinasyonu ve olası önbellek/görünürlük maliyetleri vardır. Bu overhead ancak İŞİN BÜYÜKLÜĞÜ yeterince fazlaysa amorti edilir. Kazanç için tipik koşullar BİRLİKTE gerekir: (1) büyük veri kümesi, (2) eleman başına CPU-yoğun, bağımsız ve yan etkisiz işlem, (3) kolay ve DENGELİ bölünebilen kaynak (dizi, `ArrayList` gibi rastgele erişimli). Küçük veri (C) veya `LinkedList`/IO gibi zayıf bölünen kaynaklar (D) bu ek yükü telafi edemez. "Her zaman hızlı" (A) yanlış bir varsayımdır; ölçmeden paralele geçmek çoğu zaman performansı geriletir.
 
 # fj-4 | İleri
 ## Soru
@@ -211,12 +211,12 @@ Parallel stream ve `commonPool` ile ilgili "common pool tehlikesi" nedir?
 Her parallel stream kendi izole havuzunu açtığından paylaşım yoktur; asıl tehlike havuz sayısıdır
 🤖 Hayır; varsayılan olarak ortak `commonPool` paylaşılır, akış başına havuz açılmaz.
 ## D
-`commonPool` yalnız birim testlerinde etkindir; üretimde JVM onu otomatik devre dışı bırakır
-🤖 `commonPool` üretimde de etkindir; tehlike özellikle canlıda gerçekleşir.
+`commonPool` yalnız birim testlerinde etkindir; canlı ortamda JVM onu otomatik devre dışı bırakır
+🤖 `commonPool` canlı ortamda da etkindir; tehlike özellikle canlıda gerçekleşir.
 ## Doğru
 A
 ## Açıklama
-`commonPool` JVM genelinde TEK ve PAYLAŞILANDIR, boyutu da sınırlıdır (~çekirdek-1). Bu havuza BLOKLAYAN (ağ, DB, `sleep`, kilit bekleme) ya da çok uzun süren bir görev koyarsan, o görevler sınırlı işçileri tutar ve uygulamanın BAŞKA yerlerindeki parallel stream'ler/async işler işçi bulamayıp aç kalır (thread starvation). Sorun bir bileşenden tüm uygulamaya yayılır. Doğru yaklaşım: paralel işi ayrı, kendi ömrü yönetilen bir `ForkJoinPool` (ör. `customPool.submit(() -> stream.parallel()...).get()`) veya uygun bir executor içinde izole etmektir. `commonPool` sınırsız değildir (B) ve üretimde de etkindir (D).
+`commonPool` JVM genelinde TEK ve PAYLAŞILANDIR, boyutu da sınırlıdır (~çekirdek-1). Bu havuza BLOKLAYAN (ağ, DB, `sleep`, kilit bekleme) ya da çok uzun süren bir görev koyarsan, o görevler sınırlı işçileri tutar ve uygulamanın BAŞKA yerlerindeki parallel stream'ler/async işler işçi bulamayıp aç kalır (thread starvation). Sorun bir bileşenden tüm uygulamaya yayılır. Doğru yaklaşım: paralel işi ayrı, kendi ömrü yönetilen bir `ForkJoinPool` (ör. `customPool.submit(() -> stream.parallel()...).get()`) veya uygun bir executor içinde izole etmektir. `commonPool` sınırsız değildir (B) ve canlı ortamda da etkindir (D).
 
 # fj-5 | İleri
 ## Soru
@@ -236,7 +236,7 @@ Sorun değildir; `commonPool` bir işçi bloklandığında yerine otomatik yeni 
 ## Doğru
 D
 ## Açıklama
-`ForkJoinPool` az sayıda (yaklaşık çekirdek kadar) işçiyle, CPU-yoğun ve KISA alt-görevleri hızla çevirmek üzere tasarlanmıştır. Bir işçi BLOKLAYAN bir çağrıda (ağ/DB/`sleep`) beklerken o işçi başka iş yapamaz; birkaç bloklayan görev tüm işçileri tutarsa havuz felç olur ve hem bu stream hem de aynı `commonPool`'u kullanan başka işler ilerleyemez (starvation). Havuz bu durumda otomatik olarak sınırsız büyümez (C). Doğru çözüm: bloklayan işleri parallel stream/`commonPool` dışına, uygun boyutlu AYRI bir executor'a taşımak; ya da modern alternatif olarak bloklayan I/O için sanal thread'leri (virtual threads) kullanmaktır.
+`ForkJoinPool` az sayıda (yaklaşık çekirdek kadar) işçiyle, CPU-yoğun ve KISA alt görevleri hızla çevirmek üzere tasarlanmıştır. Bir işçi BLOKLAYAN bir çağrıda (ağ/DB/`sleep`) beklerken o işçi başka iş yapamaz; birkaç bloklayan görev tüm işçileri tutarsa havuz felç olur ve hem bu stream hem de aynı `commonPool`'u kullanan başka işler ilerleyemez (starvation). Havuz bu durumda otomatik olarak sınırsız büyümez (C). Doğru çözüm: bloklayan işleri parallel stream/`commonPool` dışına, uygun boyutlu AYRI bir executor'a taşımak; ya da modern alternatif olarak bloklayan I/O için sanal thread'leri (virtual threads) kullanmaktır.
 
 # fj-6 | Uzman
 ## Soru
@@ -256,4 +256,4 @@ Aşağıdaki kaynaklardan hangisi parallel stream'de ZAYIF bölünür (poor spli
 ## Doğru
 C
 ## Açıklama
-Parallel stream'in verimi, kaynağın `Spliterator`'ının veriyi ne kadar UCUZ ve DENGELİ bölebildiğine bağlıdır. Diziler ve `ArrayList` gibi rastgele erişimli (indeksli) yapılar ortadan O(1) ikiye bölünür, yani mükemmel bölünürler. İlkel dizilerin de `Spliterator.OfInt` gibi özel bölücüleri vardır (A yanlış) ve bölme işlemi kopyalama değil, yalnızca indeks aralığı ayırmadır (B yanlış). `LinkedList` ise ortasını bulmak için baştan gezmeyi gerektirir; `Spliterator` dengeli parçalar çıkaramaz, alt-görevler eşitsiz olur ve work-stealing bile bunu kurtaramaz; paralellik overhead'i kazanç getirmez. IO tabanlı (ör. satır satır okunan) kaynaklar da benzer şekilde zayıf bölünür. `IntStream.range` (D) ise tam tersidir: aralığın alt ve üst sınırı bilindiği için mükemmel ve maliyetsiz bölünür. Kural: bölme ne kadar ucuz ve dengeliyse paralellik o kadar kazandırır. Kesin kazanç yine de ancak ölçümle doğrulanır.
+Parallel stream'in verimi, kaynağın `Spliterator`'ının veriyi ne kadar UCUZ ve DENGELİ bölebildiğine bağlıdır. Diziler ve `ArrayList` gibi rastgele erişimli (indeksli) yapılar ortadan O(1) ikiye bölünür, yani mükemmel bölünürler. İlkel dizilerin de `Spliterator.OfInt` gibi özel bölücüleri vardır (A yanlış) ve bölme işlemi kopyalama değil, yalnızca indeks aralığı ayırmadır (B yanlış). `LinkedList` ise ortasını bulmak için baştan gezmeyi gerektirir; `Spliterator` dengeli parçalar çıkaramaz, alt görevler eşitsiz olur ve work-stealing bile bunu kurtaramaz; paralelliğin ek yükü kazançla karşılanmaz. IO tabanlı (ör. satır satır okunan) kaynaklar da benzer şekilde zayıf bölünür. `IntStream.range` (D) ise tam tersidir: aralığın alt ve üst sınırı bilindiği için mükemmel ve maliyetsiz bölünür. Kural: bölme ne kadar ucuz ve dengeliyse paralellik o kadar kazandırır. Kesin kazanç yine de ancak ölçümle doğrulanır.

@@ -98,6 +98,17 @@ istediğinden emin değilsen dokunma, not düş.
 | foundation model | temel model (foundation model) |
 | client | istemci (client) |
 | streaming | akış (streaming) |
+| thread | thread (ilk geçişte: iş parçacığı); "iplik" kullanılmaz. Sanal thread (virtual thread) |
+| production (ortam) / throughput | canlı ortam (production) / iş hacmi (throughput): ikisi de "üretim" diye yazılmaz |
+| strangler fig | strangler fig deseni (eskiyi parça parça yenisiyle sarmak) |
+| anti-corruption layer | bozulma önleyici katman (anti-corruption layer) |
+| graceful shutdown | zarif kapanış (graceful shutdown) |
+| rolling update | kademeli güncelleme (rolling update) |
+| hash slot / hash tag | hash slot / hash tag (İngilizce kalır; "özet yuvası" yazılmaz) |
+
+**Tireli tamlama yok:** Türkçe sözcüklerle kurulan tamlamalar tireyle bağlanmaz: "çalışma zamanı", "derleme
+zamanı", "bellek içi", "sütun yönlü", "tip güvenli". "-özel" eki yerine "X'e özel" yazılır ("thread'e özel",
+"pakete özel"). Kod adları ve İngilizce bileşik terimler (`try-with-resources`, "read-through") olduğu gibi kalır.
 
 ## 4. Dokunulmayacaklar
 

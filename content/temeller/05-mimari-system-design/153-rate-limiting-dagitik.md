@@ -12,7 +12,7 @@ etiketler: 11
 
 Bir programın başka bir programa gönderdiği "bana şunu ver / şunu kaydet" notuna **istek** (request), geri gelen cevaba **yanıt** (response) denir. Herkes istediği kadar istek gönderebilseydi ne olurdu? Tek bir hatalı döngü ya da tek bir kötü niyetli istemci sunucuyu doldururdu; diğer bütün kullanıcılar hizmet alamazdı. Bu yüzden servisler **kota** koyar. Kota, belirli bir zaman diliminde bir istemciye tanınan izinli istek sayısıdır; örneğin "dakikada 100 istek". Bu kotayı kapıda uygulayan bileşene **rate limiter** (hız sınırlayıcı) denir.
 
-Hız sınırlayıcı üç işi birden yapar: kapasiteyi korur, maliyeti öngörülebilir kılar ve kullanıcılar arasında adaleti sağlar. Bu konuyu iki katmanda düşünmek gerekir. Birincisi hangi algoritmayı seçtiğin. İkincisi, o algoritmayı **birden çok sunucuya** yaydığında neyin bozulduğu.
+Hız sınırlayıcı üç işi birden yapar: kapasiteyi korur, maliyeti öngörülebilir kılar ve kullanıcılar arasında adaleti sağlar. Bu konuyu iki katmanda düşünmek gerekir. Birincisi hangi algoritmayı seçeceğindir. İkincisi, o algoritmayı **birden çok sunucuya** yaydığında neyin bozulduğudur.
 
 ### Temel kavramlar
 
@@ -20,8 +20,8 @@ Hız sınırlayıcı üç işi birden yapar: kapasiteyi korur, maliyeti öngör�
 - **Patlama (burst)**: kısa bir an içinde yoğunlaşan istek yığını. Bir uygulamanın açılışta 20 isteği birden atması normal bir patlamadır.
 - **Token kovası (token bucket)**: Kovaya sabit ortalama hızda token düşer ve her istek bir token harcar. Kova doluysa biriken token'lar kadar **patlamaya izin verilir**. Kova boşsa istek reddedilir. Uzun vadede ortalama hız, token doldurma hızıyla sınırlı kalır.
 - **Sızdıran kova (leaky bucket)**: İstekler bir kuyruğa alınır ve kuyruktan **sabit hızda** çıkar. Giriş ne kadar dalgalı olursa olsun çıkış pürüzsüzdür. Yani bu yöntem patlamayı **düzleştirir (smoothing)**.
-- **Fixed window**: her pencerede sıfırlanan basit bir sayaç.
-- **Sliding window**: gerçekten kayan son N saniyeyi sayan yaklaşım (istek günlüğü ya da iki komşu pencereyi ağırlıklı harmanlayan sayaç).
+- **Sabit pencere (fixed window)**: her pencerede sıfırlanan basit bir sayaç.
+- **Kayan pencere (sliding window)**: gerçekten kayan son N saniyeyi sayan yaklaşım (istek günlüğü ya da iki komşu pencereyi ağırlıklı harmanlayan sayaç).
 - **Atomik işlem**: bölünemeyen, araya başka kimsenin giremediği tek adım.
 
 ```svg
@@ -95,7 +95,7 @@ Asıl tuzak **dağıtıklıktır**. Rate limiter tek sunucuda değil, 20 uygulam
   <line x1="250" y1="132" x2="184" y2="152" stroke="#5D7789" stroke-width="1.3" marker-end="url(#rate-at-ar)"/>
   <rect x="132" y="154" width="70" height="28" rx="6" fill="#F7E9E9" stroke="#8A2E2E" stroke-width="1.4"/>
   <text x="167" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#8A2E2E" font-family="system-ui">SET 6 (5+1)</text>
-  <text x="167" y="196" text-anchor="middle" font-size="9.5" fill="#8A2E2E" font-family="system-ui">bir artış KAYBOLUR (6 olmalı, 7 değil)</text>
+  <text x="167" y="196" text-anchor="middle" font-size="9.5" fill="#8A2E2E" font-family="system-ui">bir artış KAYBOLUR (7 olmalı, 6 değil)</text>
   <rect x="330" y="42" width="286" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="473" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Atomik: INCR (tek adım)</text>
   <rect x="350" y="78" width="80" height="30" rx="6" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
@@ -121,7 +121,7 @@ Diğer kodlar yanlış anlam taşır. `403` bir yetkilendirme reddidir. `200 OK`
 Senaryo ile doğru araç en sık şu eşleşmelerde karıştırılır:
 
 - "Patlamaya izin ver ama ortalamayı sınırla" → token bucket; kova boyutu kadar burst, doldurma hızı kadar ortalama.
-- "Kırılgan downstream sabit 100/sn istiyor" → leaky bucket; kuyruktan sabit hızlı çıkış.
+- "Kırılgan arka servis (downstream) sabit 100/sn istiyor" → leaky bucket; kuyruktan sabit hızlı çıkış.
 - "Limit dakikada 100 ama 2 saniyede 200 geçti" → fixed window sınır patlaması; çözüm sliding window.
 - "20 sunucu aynı sayacı güncelliyor" → atomik `INCR` / Lua; yerel kilit çözmez.
 - "Bir müşteri diğerlerini aç bırakıyor" → anahtar başına kova + kota/ağırlık.
@@ -133,13 +133,13 @@ Hız sınırlamada algoritma, istediğin davranışı seçer: patlamaya izin mi,
 
 # rate-1 | İleri
 ## Soru
-Kısa patlamalara (burst) izin vermek ama uzun-vade ortalama hızı kısıtlamak istiyorsun. Hangi algoritma?
+Kısa patlamalara (burst) izin vermek ama uzun-vade ortalama hızı kısıtlamak istiyorsun. Hangi algoritmayı seçersin?
 ## A
 Leaky bucket, çünkü sabit hıza düzleştirir ve patlamayı yasaklar
 🤖 Leaky bucket patlamayı KALDIRIR; istenen bu değil.
 ## B
 Token bucket, çünkü token'lar ortalama hızda dolar ve dolu kova patlamaya izin verir
-🤖 Doğru: tam bunun için tasarlandı: burst + ortalama sınırı bir arada.
+🤖 Doğru: tam bunun için tasarlandı; burst ile ortalama sınırı bir arada.
 ## C
 Fixed window sayacı, çünkü uygulaması en basit ve en ucuz olanı
 🤖 Sınırlarda 2× patlama sızdırır ama bu kontrollü değildir; amaç bu değil.
@@ -149,7 +149,7 @@ Hiçbir rate limiting algoritması kontrollü patlamaya izin vermez
 ## Doğru
 B
 ## Açıklama
-**Token bucket** patlama + ortalama-sınır ikilisinin klasik çözümüdür: kovaya token'lar sabit ortalama hızda eklenir, her istek bir token harcar. Kova doluysa biriken token'lar sayesinde kısa bir **patlamaya** izin verilir; kova boşsa istek beklemek/reddedilmek zorundadır. Böylece kısa vadede burst serbest, uzun vadede ortalama token doldurma hızıyla sınırlıdır. **Leaky bucket** (A) tam tersine burst'ü düzleştirir; **fixed window** (C) sınır patlamasını kontrolsüz sızdırır. Burst-dostu kota için token bucket seçilir.
+**Token bucket** patlama + ortalama-sınır ikilisinin klasik çözümüdür: kovaya token'lar sabit ortalama hızda eklenir, her istek bir token harcar. Kova doluysa biriken token'lar sayesinde kısa bir **patlamaya** izin verilir; kova boşsa istek bekletilir ya da reddedilir. Böylece kısa vadede burst serbest, uzun vadede ortalama token doldurma hızıyla sınırlıdır. **Leaky bucket** (A) tam tersine burst'ü düzleştirir; **fixed window** (C) sınır patlamasını kontrolsüz sızdırır. Burst-dostu kota için token bucket seçilir.
 
 # rate-2 | İleri
 ## Soru
@@ -169,16 +169,16 @@ Limit çok yüksek ayarlanmış; dakikalık kotayı düşürmek sorunu çözer
 ## Doğru
 C
 ## Açıklama
-**Fixed window** sayacı her pencerede (ör. her dakika) sıfırlanır. İstemci ilk pencerenin **son** anında 100, hemen ardından ikinci pencerenin **ilk** anında 100 istek gönderirse, ~2 saniyelik bir aralıkta 200 isteği sınır çevresinde kümeleyebilir. Buna **boundary spike** (sınır patlaması) denir ve bu sorun limit değeriyle (D) ya da depo tutarlılığıyla (B) ilgili değildir. Çözüm **sliding window**'dur: kayan bir günlük (log) ya da iki komşu pencereyi ağırlıklı harmanlayan bir sayaç, geçmiş son 60 saniyeyi gerçek anlamda kayan bir aralık olarak sayar ve sınır kümelenmesini ortadan kaldırır.
+**Fixed window** sayacı her pencerede (ör. her dakika) sıfırlanır. İstemci ilk pencerenin **son** anında 100, hemen ardından ikinci pencerenin **ilk** anında 100 istek gönderirse, ~2 saniyelik bir aralıkta 200 isteği sınır çevresinde kümeleyebilir. Buna **boundary spike** (sınır patlaması) denir ve bu sorun limit değeriyle (D) ya da depo tutarlılığıyla (B) ilgili değildir. Çözüm **sliding window**'dur: kayan bir günlük (log) ya da iki komşu pencereyi ağırlıklı harmanlayan bir sayaç, son 60 saniyeyi gerçek anlamda kayan bir aralık olarak sayar ve sınır kümelenmesini ortadan kaldırır.
 
 # rate-3 | İleri
 ## Soru
-Bir rate limiter 20 uygulama sunucusunda çalışıp paylaşılan bir Redis sayacını kullanıyor. Naif bir `GET → kontrol → SET` yarış (race) içeriyor. En doğru çözüm nedir?
+Bir rate limiter 20 uygulama sunucusunda çalışıp paylaşılan bir Redis sayacını kullanıyor. Naif bir `GET → kontrol → SET` akışı yarış durumu (race condition) içeriyor. En doğru çözüm nedir?
 ## A
 Kontrol ve artırmayı tek atomik adımda yapan `INCR` (ya da bir Lua script)
 🤖 Doğru: okuma-değiştirme-yazma tek atomik operasyona indirgenir; yarış kalkar.
 ## B
-Her uygulama sunucusuna kendi süreç-içi (yerel) kilidini eklemek
+Her uygulama sunucusuna kendi süreç içi (yerel) kilidini eklemek
 🤖 Yerel kilit 20 sunucu arasında koordinasyon sağlamaz.
 ## C
 Yükü azaltmak için sayaç değerini Redis replikasından okumak
@@ -189,7 +189,7 @@ Her `SET` işleminden önce 10ms bekleyip çakışma ihtimalini düşürmek
 ## Doğru
 A
 ## Açıklama
-Dağıtık sayaçta sorun **okuma-değiştirme-yazma yarışıdır**: iki sunucu aynı anda `GET` yapıp aynı değeri okur, ayrı ayrı artırıp yazar ve bir artış kaybolur. Çözüm operasyonu **tek atomik adıma** indirmektir: Redis `INCR` (veya daha karmaşık mantık için tek bir **Lua script**) kontrol ve artırmayı sunucu tarafında bölünmez biçimde yapar. Yerel kilit (B) yalnız o sunucu içinde çalışır, 20 sunucuyu koordine etmez; replikadan okuma (C) bayat veriyle yarışı büyütür; uyumak (D) yarışı kaldırmaz. Dağıtık durumun sırrı: **atomiklik depoya delege edilir.**
+Dağıtık sayaçta sorun **okuma-değiştirme-yazma yarışıdır**: iki sunucu aynı anda `GET` yapıp aynı değeri okur, ayrı ayrı artırıp yazar ve bir artış kaybolur. Çözüm operasyonu **tek atomik adıma** indirmektir: Redis `INCR` (veya daha karmaşık mantık için tek bir **Lua script**) kontrol ve artırmayı sunucu tarafında bölünmez biçimde yapar. Yerel kilit (B) yalnız o sunucu içinde çalışır, 20 sunucuyu koordine etmez; replikadan okuma (C) bayat veriyle yarışı büyütür; beklemek (D) yarışı kaldırmaz. Dağıtık sayacın sırrı: **atomikliği depoya bırakmak.**
 
 # rate-4 | İleri
 ## Soru
@@ -205,7 +205,7 @@ Global limiti belirgin biçimde yükseltip herkese daha çok pay vermek
 🤖 Ağır kiracı yine diğerlerini aç bırakır; izolasyon gelmez.
 ## D
 Kiracı başına (anahtar başına) ayrı kova, plana göre farklı kota ve ağırlıkla
-🤖 Doğru: per-key izolasyon adaleti sağlar.
+🤖 Doğru: anahtar başına izolasyon adaleti sağlar.
 ## Doğru
 D
 ## Açıklama
@@ -216,20 +216,20 @@ Adil kullanım (fair use) **izolasyon** gerektirir. Tek global sayaç (A) tüm k
 Limiti aşan bir isteği reddederken doğru HTTP cevabı hangisidir?
 ## A
 Hiçbir ek başlık koymadan `403 Forbidden` dönmek
-🤖 403 yetkilendirmedir; yanlış anlam ve geri-çekilme (backoff) ipucu yok.
+🤖 403 yetkilendirme reddidir; anlamı yanlıştır ve geri çekilme (backoff) ipucu vermez.
 ## B
 `200 OK` dönüp isteği sessizce yok saymak
-🤖 İstemciye yalan söyler; hemen tekrar dener.
+🤖 İstemciye yalan söyler; istemci de hemen tekrar dener.
 ## C
 Yönlendirme başlığı olmadan `503 Service Unavailable` dönmek
-🤖 503 servis-geneli bir sorundur; istemci-özel limiti ya da ne zaman deneneceğini iletmez.
+🤖 503 servis geneli bir sorundur; istemciye özel limiti ya da ne zaman deneneceğini iletmez.
 ## D
 `429 Too Many Requests` ile birlikte `Retry-After` başlığını dönmek
-🤖 Doğru: doğru semantik + backoff yönlendirmesi.
+🤖 Doğru: doğru anlam ve geri çekilme (backoff) yönlendirmesi.
 ## Doğru
 D
 ## Açıklama
-Rate limit reddinin standardı **429 Too Many Requests**'tir ve yanına **Retry-After** başlığı (ve ideal olarak `X-RateLimit-*` başlıkları) konur; böylece iyi davranan istemci ne zaman tekrar deneyeceğini bilir ve gereksiz retry fırtınası oluşmaz. **403** (A) yetkilendirme reddidir, anlamı yanlıştır; **200 + sessiz yok sayma** (B) istemciye başarı yalanı söyler ve derhal yeniden denemeye yol açar; **503** (C) servis-geneli arızayı ima eder, istemci-özel limiti iletmez. Doğru sözleşme: doğru durum kodu **artı** backoff yönlendirmesi.
+Rate limit reddinin standardı **429 Too Many Requests**'tir ve yanına **Retry-After** başlığı (ve ideal olarak `X-RateLimit-*` başlıkları) konur; böylece iyi davranan istemci ne zaman tekrar deneyeceğini bilir ve gereksiz retry fırtınası oluşmaz. **403** (A) yetkilendirme reddidir, anlamı yanlıştır; **200 + sessiz yok sayma** (B) istemciye başarı yalanı söyler ve derhal yeniden denemeye yol açar; **503** (C) servis geneli arızayı ima eder, istemciye özel limiti iletmez. Doğru sözleşme: doğru durum kodu **artı** backoff yönlendirmesi.
 
 # rate-6 | İleri
 ## Soru
@@ -245,8 +245,8 @@ Limiter koymamak; downstream kendi aşırı yükünü kendisi yönetsin
 🤖 Kırılgan downstream ezilir.
 ## D
 Limiti yüksek tutulmuş basit bir fixed window sayacı
-🤖 Sınır patlaması sızdırır; downstream yine sıçrar.
+🤖 Sınır patlaması sızdırır; downstream'e giden yük yine sıçrar.
 ## Doğru
 A
 ## Açıklama
-Kırılgan downstream **patlama tolere etmiyor**, sabit bir akış istiyor. **Leaky bucket** tam bunu yapar: gelen istekler bir kuyruğa alınır ve kuyruktan **sabit hızda** (ör. 100/sn) çıkar; giriş ne kadar dalgalı olursa olsun çıkış pürüzsüz bir akıştır. **Token bucket** (B) tasarımı gereği burst'e izin verir, oysa bu senaryo tam da bunu istemiyor; **limiter'sız** (C) downstream ezilir; **fixed window** (D) sınır patlaması sızdırıp yine sıçrama üretir. Kural: **burst dostu ise token bucket, smoothing gerekiyorsa leaky bucket**. İkisi zıt amaçlar için vardır.
+Kırılgan downstream **patlama tolere etmiyor**, sabit bir akış istiyor. **Leaky bucket** tam bunu yapar: gelen istekler bir kuyruğa alınır ve kuyruktan **sabit hızda** (ör. 100/sn) çıkar; giriş ne kadar dalgalı olursa olsun çıkış pürüzsüz bir akıştır. **Token bucket** (B) tasarımı gereği burst'e izin verir, oysa bu senaryo tam da bunu istemiyor; **limiter'sız** (C) downstream ezilir; **fixed window** (D) sınır patlaması sızdırıp yine sıçrama üretir. Kural: **patlamaya izin verilecekse token bucket, düzleştirme gerekiyorsa leaky bucket**. İkisi zıt amaçlar için vardır.

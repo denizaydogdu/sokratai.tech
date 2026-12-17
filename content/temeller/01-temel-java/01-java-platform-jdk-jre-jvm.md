@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Şöyle düşün: bir kitap yazdın ve her ülkede okunmasını istiyorsun. İki yol var: kitabı her ülke için baştan yazmak, ya da tek bir ortak metin yazıp her ülkeye o metni okuyabilen bir çevirmen göndermek. Java ikinci yolu seçti. Sen programı bir kez yazarsın; her işletim sistemine kendi "çevirmeni" kurulur ve aynı program orada da çalışır. Bunun adı **"bir kez yaz, her yerde çalıştır"**tır (write once, run anywhere / WORA). JDK, JRE ve JVM ise bu düzenin sırasıyla **yazma**, **çalıştırma** ve **çeviri** katmanlarıdır.
+Şöyle düşün: bir kitap yazdın ve her ülkede okunmasını istiyorsun. İki yol var: kitabı her ülke için baştan yazmak, ya da tek bir ortak metin yazıp her ülkeye o metni okuyabilen bir çevirmen göndermek. Java ikinci yolu seçti. Sen programı bir kez yazarsın; her işletim sistemine kendi "çevirmeni" kurulur ve aynı program orada da çalışır. Bunun adı **"bir kez yaz, her yerde çalıştır"** ilkesidir (write once, run anywhere / WORA). JDK, JRE ve JVM ise bu düzenin sırasıyla **yazma**, **çalıştırma** ve **çeviri** katmanlarıdır.
 
 ### Temel kavramlar
 
@@ -20,7 +20,7 @@ etiketler: 2
 - **JVM (Java Virtual Machine, Java Sanal Makinesi)**: bytecode'u çalıştıran soyut makine; yazılımla yapılmış bir işlemci gibi düşün. Burada sık karıştırılan ince bir ayrım var:
   - JVM **spesifikasyonu** (specification: kural kitabı) platformdan **bağımsızdır**; herkes aynı kuralları uygular.
   - JVM **gerçeklemesi** (implementation: o kuralları uygulayan asıl program) platforma **özgüdür**: Windows, Linux ve macOS için ayrı ayrı derlenmiş ikililer vardır.
-- **JRE (Java Runtime Environment, çalışma zamanı ortamı)**: JVM + **standart kütüphaneler** (`java.lang`, `java.util` …) + çalışma-zamanı dosyaları. Java **çalıştırmak** için gereken her şeydir; içinde **derleyici yoktur**.
+- **JRE (Java Runtime Environment, çalışma zamanı ortamı)**: JVM + **standart kütüphaneler** (`java.lang`, `java.util` …) + çalışma zamanı dosyaları. Java **çalıştırmak** için gereken her şeydir; içinde **derleyici yoktur**.
 - **JDK (Java Development Kit, geliştirme kiti)**: JRE + **geliştirme araçları**: `javac` (derleyici), `jar` (paketleyici), `javadoc` (belge üretici), `jdb` (hata ayıklayıcı). Kod **yazıp derlemek** için gereken üst kümedir.
 
 Kapsam ilişkisi tek satırda: **JDK ⊃ JRE ⊃ JVM**.
@@ -40,7 +40,7 @@ Kapsam ilişkisi tek satırda: **JDK ⊃ JRE ⊃ JVM**.
 </svg>
 ```
 
-Pratik sonuç: yalnızca çalıştıracaksan **JRE yeter**, JDK gereğinden fazladır. Çıplak JVM ise yetmez, çünkü hemen her program `java.lang`/`java.util` gibi standart kütüphanelere muhtaçtır. Kaynak kod + metin editörü ise hiç yetmez; çalıştırmak için bir çalışma-zamanı şarttır.
+Pratik sonuç: yalnızca çalıştıracaksan **JRE yeter**, JDK gereğinden fazladır. Çıplak JVM ise yetmez, çünkü hemen her program `java.lang`/`java.util` gibi standart kütüphanelere muhtaçtır. Kaynak kod + metin editörü ise hiç yetmez; çalıştırmak için bir çalışma zamanı şarttır.
 
 ### Nasıl çalışır?
 
@@ -58,7 +58,7 @@ public class Merhaba {
 1. `javac Merhaba.java` → `Merhaba.class` üretilir. Bu adımda kaynak, hedef işletim sistemine özgü makine koduna (native machine code) değil, **platformdan bağımsız bytecode**'a çevrilir. Native kod üretmek C/C++ derleyicilerinin işidir.
 2. `java Merhaba` → o makinedeki JVM `.class` dosyasını yükler.
 3. JVM önce bytecode'u **yorumlayarak** (interpreter) adım adım işletir.
-4. Sık çalışan "sıcak" bölümleri fark edince onları **JIT** (Just-In-Time) derleyicisiyle çalışma-zamanında native koda çevirir. Bu yüzden uzun süre ayakta kalan uygulamalar zamanla hızlanır.
+4. Sık çalışan "sıcak" bölümleri fark edince onları **JIT** (Just-In-Time) derleyicisiyle çalışma zamanında native koda çevirir. Bu yüzden uzun süre ayakta kalan uygulamalar zamanla hızlanır.
 
 ```svg
 <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bir kez yaz her yerde çalıştır derleme akışı">
@@ -102,9 +102,9 @@ Alternatif yaklaşım **AOT**'tur (Ahead-Of-Time: önceden derleme): GraalVM'in 
 - **Kapsam yönü.** `JDK ⊃ JRE ⊃ JVM`. Yönü tersine çevirmek (`JVM ⊃ JRE ⊃ JDK`) ya da üçünü eşdeğer saymak en sık yapılan hatadır. Aklında kalacak tek cümle: **derleyici JDK'da vardır, JRE'de yoktur; JVM yalnız yürütücüdür.**
 - **`javac` ne üretir?** Platformdan bağımsız bytecode. Native kod değil, sıkıştırılmış kaynak da değil, taşınamaz bir ikili hiç değil.
 - **Salt çalıştırma için minimum ne?** JRE (yani JVM + standart kütüphaneler).
-- **Sürüm gerçeği:** Java 9'dan itibaren JRE ayrı indirilebilir bir paket olarak dağıtılmıyor; ihtiyaca göre `jlink` ile küçültülmüş özel çalışma-zamanı imajı üretiliyor. Kavramsal ayrım yine geçerli ve hâlâ önemli.
-- **LTS (Long-Term Support).** Üretimde 8, 11, 17, 21, 25 gibi LTS sürümleri tercih edilir. Java her **6 ayda bir** yeni sürüm yayımlar; **ara (non-LTS)** sürümler yalnız bir sonraki sürüm çıkana kadar güncelleme alır, LTS sürümleri ise yıllarca güvenlik yaması ve hata düzeltmesi alır. Tuzak: LTS bir **destek penceresi** etiketidir; "daha hızlı çalışır" ya da "daha çok dil özelliği içerir" demek DEĞİLDİR; yeni özellikler çoğu kez önce ara sürümlerde denenir. Ara sürümler de üretime uygundur ("deneysel" değildir), sadece daha sık yükseltme gerektirir.
-- **Dağıtımlar** (Eclipse Temurin, Oracle JDK, Amazon Corretto, GraalVM): hepsi aynı **Java SE spesifikasyonunu** gerçekler ve **TCK** (Technology Compatibility Kit) uyumludur; aynı sürüm numarasında davranışsal olarak uyumludurlar. Fark **lisans** (Oracle JDK'nin ticari lisans geçmişi ile Temurin'in tamamen açık/ücretsiz oluşu), **destek modeli** ve **paketlemededir**, bytecode uyumunda değil. Temurin "hafif/eksik" bir JDK değil, tam bir Java SE dağıtımıdır; dağıtım değiştirmek uygulama kodunu değiştirmez, yeniden derleme de gerektirmez. İstisna: GraalVM'in `native image`'ı gibi **standart-dışı ek yetenekler**e bağımlı olmak taşınabilirliği kısıtlayabilir.
+- **Sürüm gerçeği:** Java 9'dan itibaren JRE ayrı indirilebilir bir paket olarak dağıtılmıyor; ihtiyaca göre `jlink` ile küçültülmüş özel çalışma zamanı imajı üretiliyor. Kavramsal ayrım yine geçerli ve hâlâ önemli.
+- **LTS (Long-Term Support).** Canlı ortamda 8, 11, 17, 21, 25 gibi LTS sürümleri tercih edilir. Java her **6 ayda bir** yeni sürüm yayımlar; **ara (non-LTS)** sürümler yalnız bir sonraki sürüm çıkana kadar güncelleme alır, LTS sürümleri ise yıllarca güvenlik yaması ve hata düzeltmesi alır. Tuzak: LTS bir **destek penceresi** etiketidir; "daha hızlı çalışır" ya da "daha çok dil özelliği içerir" demek DEĞİLDİR; yeni özellikler çoğu kez önce ara sürümlerde denenir. Ara sürümler de canlı ortama uygundur ("deneysel" değildir), sadece daha sık yükseltme gerektirir.
+- **Dağıtımlar** (Eclipse Temurin, Oracle JDK, Amazon Corretto, GraalVM): hepsi aynı **Java SE spesifikasyonunu** gerçekler ve **TCK** (Technology Compatibility Kit) uyumludur; aynı sürüm numarasında davranışsal olarak uyumludurlar. Fark **lisans** (Oracle JDK'nin ticari lisans geçmişi ile Temurin'in tamamen açık/ücretsiz oluşu), **destek modeli** ve **paketlemededir**, bytecode uyumunda değil. Temurin "hafif/eksik" bir JDK değil, tam bir Java SE dağıtımıdır; dağıtım değiştirmek uygulama kodunu değiştirmez, yeniden derleme de gerektirmez. İstisna: GraalVM'in `native image`'ı gibi **standart dışı ek yetenekler**e bağımlı olmak taşınabilirliği kısıtlayabilir.
 
 ```svg
 <svg viewBox="0 0 640 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Farklı JDK dağıtımları aynı standardı gerçekler">
@@ -129,7 +129,7 @@ Alternatif yaklaşım **AOT**'tur (Ahead-Of-Time: önceden derleme): GraalVM'in 
 </svg>
 ```
 
-- **Native image efsanesi:** "her zaman daha hızlı" yanlıştır. Kısa ömürlü işlerde native kazanır; uzun çalışan tepe yükte JIT genelde öne geçer. Etkisi "sadece kaynak kodu gizlemek" de değildir; asıl mesele başlangıç/bellek/tepe performans takasıdır.
+- **Native image efsanesi:** "her zaman daha hızlı" yanlıştır. Kısa ömürlü işlerde native kazanır; uzun çalışan tepe yükte JIT genelde öne geçer. Etkisi "sadece kaynak kodu gizlemek" de değildir; asıl mesele başlangıç/bellek/tepe performans ödünleşimidir.
 
 ### Tek cümlede
 
@@ -160,7 +160,7 @@ Kapsam iç içedir: **JVM** yalnız bytecode'u çalıştıran motordur. **JRE** 
 `javac` derleyicisinin ürettiği `.class` dosyası neyi içerir?
 ## A
 Hedef işletim sistemine özgü makine kodu (native machine code)
-🤖 `javac` native kod üretmez; onu JVM çalışma-zamanında yorumlar/derler.
+🤖 `javac` native kod üretmez; onu JVM çalışma zamanında yorumlar/derler.
 ## B
 Platformdan bağımsız Java bytecode'u
 🤖 Doğru: bytecode her platformun JVM'inde çalışan ara temsildir (WORA'nın temeli).
@@ -173,7 +173,7 @@ Yalnızca o makinede çalışan, taşınamaz bir ikili (binary)
 ## Doğru
 B
 ## Açıklama
-`javac`, Java kaynağını (`.java`) doğrudan native makine koduna değil, **platformdan bağımsız bytecode**'a (`.class`) çevirir. Bu bytecode her işletim sistemi/işlemci için ayrı yazılmış JVM tarafından çalıştırılır. "Bir kez yaz, her yerde çalıştır" tam olarak budur. Native kod üretimi (A) C/C++ derleyicilerinin işidir; JVM bytecode'u çalışma-zamanında yorumlar ve sık kullanılan yolları **JIT** (Just-In-Time) ile native koda derler. Bytecode kaynak kodu değildir (C), taşınamaz da değildir (D).
+`javac`, Java kaynağını (`.java`) doğrudan native makine koduna değil, **platformdan bağımsız bytecode**'a (`.class`) çevirir. Bu bytecode her işletim sistemi/işlemci için ayrı yazılmış JVM tarafından çalıştırılır. "Bir kez yaz, her yerde çalıştır" tam olarak budur. Native kod üretimi (A) C/C++ derleyicilerinin işidir; JVM bytecode'u çalışma zamanında yorumlar ve sık kullanılan yolları **JIT** (Just-In-Time) ile native koda derler. Bytecode kaynak kodu değildir (C), taşınamaz da değildir (D).
 
 # jdk-3 | Temel
 ## Soru
@@ -189,11 +189,11 @@ JRE (veya JVM + standart kütüphaneler)
 🤖 Doğru: çalıştırma için JVM + kütüphaneler yeter; `javac` gerekmez.
 ## D
 Sadece kaynak kod ve bir metin editörü
-🤖 Kaynağı çalıştırmak için çalışma-zamanı (runtime) şarttır; editör tek başına çalıştırmaz.
+🤖 Kaynağı çalıştırmak için çalışma zamanı (runtime) şarttır; editör tek başına çalıştırmaz.
 ## Doğru
 C
 ## Açıklama
-Salt **çalıştırma** için gereken minimum **JRE**'dir: JVM + programların bağımlı olduğu standart kütüphaneler. `javac` (derleyici) yalnız kod **derlerken** gerekir, bu yüzden çalıştırma için tam JDK şart değildir (A gereğinden fazla). Çıplak JVM tek başına yetmez çünkü hemen her program `java.lang`, `java.util` gibi kütüphaneleri kullanır (B). Not: Java 9+ ile JRE ayrı dağıtım olarak küçülmüş, yerini `jlink` ile üretilen özel çalışma-zamanı imajları almıştır; kavramsal ayrım yine geçerlidir.
+Salt **çalıştırma** için gereken minimum **JRE**'dir: JVM + programların bağımlı olduğu standart kütüphaneler. `javac` (derleyici) yalnız kod **derlerken** gerekir, bu yüzden çalıştırma için tam JDK şart değildir (A gereğinden fazla). Çıplak JVM tek başına yetmez çünkü hemen her program `java.lang`, `java.util` gibi kütüphaneleri kullanır (B). Not: Java 9'dan itibaren JRE ayrı bir paket olarak dağıtılmıyor, yerini `jlink` ile üretilen özel çalışma zamanı imajları aldı; kavramsal ayrım yine geçerlidir.
 
 # jdk-4 | Orta
 ## Soru
@@ -213,27 +213,27 @@ JVM aslında platformdan bağımsızdır, ifade yanlıştır
 ## Doğru
 B
 ## Açıklama
-Taşınabilirliğin (portability) mekanizması tam da bu iş bölümüdür: `javac` her yerde **aynı bytecode**'u üretir (platformdan bağımsız katman), ve her işletim sistemi/işlemci için **ayrı derlenmiş bir JVM** bu ortak bytecode'u kendi platformunda çalıştırır (platforma bağımlı katman). Yani taşınabilirliği sağlayan şey, platforma özgü JVM'in varlığıdır. Bu bir çelişki değil, tasarımın özüdür (A yanlış). Kaynak tek kez yazılır (C yanlış); JVM gerçeklemeleri platforma özgüdür (D yanlış, JVM **spesifikasyonu** bağımsız olsa da gerçeklemesi platforma özeldir).
+Taşınabilirliğin (portability) mekanizması tam da bu iş bölümüdür: `javac` her yerde **aynı bytecode**'u üretir (platformdan bağımsız katman) ve her işletim sistemi/işlemci için **ayrı derlenmiş bir JVM** bu ortak bytecode'u kendi platformunda çalıştırır (platforma bağımlı katman). Yani taşınabilirliği sağlayan şey, platforma özgü JVM'in varlığıdır. Bu bir çelişki değil, tasarımın özüdür (A yanlış). Kaynak tek kez yazılır (C yanlış); JVM gerçeklemeleri platforma özgüdür (D yanlış, JVM **spesifikasyonu** bağımsız olsa da gerçeklemesi platforma özeldir).
 
 # jdk-5 | Orta
 ## Soru
-Üretim (production) ortamı için sürüm seçerken "LTS" (Long-Term Support) sürümleri neden tercih edilir?
+Canlı ortam (production) için sürüm seçerken "LTS" (Long-Term Support) sürümleri neden tercih edilir?
 ## A
-LTS sürümleri ara sürümlerden daha hızlı çalışır; performans avantajı üretimde belirleyicidir
+LTS sürümleri ara sürümlerden daha hızlı çalışır; performans avantajı canlı ortamda belirleyicidir
 🤖 Performans farkı LTS etiketiyle ilgili değil; LTS uzun destek/güncelleme garantisidir.
 ## B
-Yalnız LTS sürümleri üretimde kullanılabilir; ara sürümler deneysel olduğundan yasaktır
-🤖 Ara sürümler de üretime uygundur; fark yalnız destek süresidir, "deneysel" değildir.
+Yalnız LTS sürümleri canlı ortamda kullanılabilir; ara sürümler deneysel olduğundan yasaktır
+🤖 Ara sürümler de canlı ortama uygundur; fark yalnız destek süresidir, "deneysel" değildir.
 ## C
 LTS sürümleri daha fazla dil özelliği içerir; yeni sözdizimi önce LTS'e gelir
 🤖 Yeni özellikler genelde önce ara sürümlerde gelir; LTS özellik değil destek süresi meselesidir.
 ## D
 LTS sürümleri uzun süreli güvenlik ve hata düzeltme desteği alır; ara sürümler kısa sürede desteksiz kalır
-🤖 Doğru: LTS = uzun destek penceresi, üretim için istikrar ve güvenlik yaması sürekliliği.
+🤖 Doğru: LTS = uzun destek penceresi, canlı ortam için istikrar ve güvenlik yaması sürekliliği.
 ## Doğru
 D
 ## Açıklama
-**LTS** (Long-Term Support: 8, 11, 17, 21, 25…), uzun yıllar boyunca güvenlik yaması ve hata düzeltmesi alan sürümlerdir; üretim ortamı için **istikrar ve güncelleme sürekliliği** sağlar. Java her 6 ayda bir yeni sürüm yayımlar; ara (non-LTS) sürümler genelde yalnız bir sonraki sürüm gelene kadar desteklenir; bu da sürekli yükseltme baskısı yaratır. LTS etiketi performans (A) veya özellik zenginliği (C) değil, **destek penceresi** anlamına gelir; yeni özellikler çoğu kez önce ara sürümde denenir. Ara sürümler de üretime uygundur (B yanlış), sadece daha sık yükseltme gerektirir.
+**LTS** (Long-Term Support: 8, 11, 17, 21, 25…), uzun yıllar boyunca güvenlik yaması ve hata düzeltmesi alan sürümlerdir; canlı ortam için **istikrar ve güncelleme sürekliliği** sağlar. Java her 6 ayda bir yeni sürüm yayımlar; ara (non-LTS) sürümler genelde yalnız bir sonraki sürüm gelene kadar desteklenir; bu da sürekli yükseltme baskısı yaratır. LTS etiketi performans (A) veya özellik zenginliği (C) değil, **destek penceresi** anlamına gelir; yeni özellikler çoğu kez önce ara sürümde denenir. Ara sürümler de canlı ortama uygundur (B yanlış), sadece daha sık yükseltme gerektirir.
 
 # jdk-6 | İleri
 ## Soru
@@ -253,11 +253,11 @@ Dağıtım değişince uygulama kodunun tamamı yeni dağıtıma göre yeniden y
 ## Doğru
 C
 ## Açıklama
-Eclipse Temurin, Oracle JDK, Amazon Corretto gibi dağıtımlar hepsi aynı **Java SE spesifikasyonunu** gerçekler ve TCK (Technology Compatibility Kit) uyumludur; bu yüzden aynı sürüm numarasında **davranışsal olarak uyumludurlar**. Uygulama geliştiricisi için asıl fark **lisans** (Oracle JDK'nin ticari lisans geçmişi ile Temurin'in tamamen açık/ücretsiz oluşu), **destek modeli** ve paketlemedir, bytecode uyumluluğu değil (A yanlış). Temurin eksik/hafif değil tam bir SE dağıtımıdır (B yanlış); geçiş kodu değiştirmez (D yanlış). İstisna: GraalVM gibi bazı dağıtımlar **native image** gibi ek yetenekler sunar ki bunlar standart-dışı ek özelliklerdir; oraya bağımlı olmak taşınabilirliği kısıtlayabilir.
+Eclipse Temurin, Oracle JDK, Amazon Corretto gibi dağıtımların hepsi aynı **Java SE spesifikasyonunu** gerçekler ve TCK (Technology Compatibility Kit) uyumludur; bu yüzden aynı sürüm numarasında **davranışsal olarak uyumludurlar**. Uygulama geliştiricisi için asıl fark **lisans** (Oracle JDK'nin ticari lisans geçmişi ile Temurin'in tamamen açık/ücretsiz oluşu), **destek modeli** ve paketlemedir, bytecode uyumluluğu değil (A yanlış). Temurin eksik/hafif değil tam bir SE dağıtımıdır (B yanlış); geçiş kodu değiştirmez (D yanlış). İstisna: GraalVM gibi bazı dağıtımlar **native image** gibi standart dışı ek yetenekler sunar; bunlara bağımlı olmak taşınabilirliği kısıtlayabilir.
 
 # jdk-7 | İleri
 ## Soru
-GraalVM'in "native image" özelliği klasik JVM üzerinde çalıştırmaya göre temel takası (trade-off) nedir?
+GraalVM'in "native image" özelliği klasik JVM üzerinde çalıştırmaya göre temel ödünleşimi (trade-off) nedir?
 ## A
 Native image her platformda çalışan tek bir ikili üretir; bu yüzden taşınabilirliği JVM'den de artırır
 🤖 Native image platforma özgü ikili üretir; taşınabilirliği azaltır, artırmaz.
@@ -266,11 +266,11 @@ Native image ile JVM'e hiç gerek kalmaz ve her tür iş yükünde JIT'ten daha 
 🤖 "Her zaman daha hızlı" yanlış; uzun çalışan yükte JIT tepe performansı native'i geçebilir.
 ## C
 Native image'in tek etkisi kaynak kodu gizlemesidir; başlangıç süresi ve bellek kullanımı değişmez
-🤖 Asıl etki başlangıç/bellek/performans takasıdır; "sadece gizleme" ciddi bir eksik değerlendirmedir.
+🤖 Asıl etki başlangıç/bellek/performans ödünleşimidir; "sadece gizleme" ciddi bir eksik değerlendirmedir.
 ## D
 Önceden derleme (AOT) hızlı başlangıç ve düşük bellek sağlar; karşılığında JIT'in tepe verimi ve tam dinamik esneklik kaybedilir
 🤖 Doğru: AOT hızlı başlangıç/düşük RAM verir; JIT tepe performansı ve dinamiklik ödünü alınır.
 ## Doğru
 D
 ## Açıklama
-GraalVM **native image**, bytecode'u **önceden** (Ahead-Of-Time / AOT) platforma özgü tek bir yürütülebilir ikiliye derler. Kazanç: **çok hızlı başlangıç** ve **düşük bellek**. Sunucusuz (serverless) ve kısa ömürlü servisler için idealdir. Bedel: çalışma-zamanı **JIT** derleyicisinin uzun süreli iş yükünde ulaştığı **tepe performansı** kaybedersin; ayrıca reflection, dinamik proxy, kaynak yükleme gibi dinamik davranışlar derleme anında bilinmediği için ek yapılandırma (reachability metadata) gerektirir. Ayrıca native image **platforma özgüdür**, yani WORA taşınabilirliğinden ödün verir (A yanlış). "Her zaman daha hızlı" bir efsanedir (B): kısa ömürde native kazanır, uzun çalışan tepe yükte JIT genelde öne geçer.
+GraalVM **native image**, bytecode'u **önceden** (Ahead-Of-Time / AOT) platforma özgü tek bir yürütülebilir ikiliye derler. Kazanç: **çok hızlı başlangıç** ve **düşük bellek**. Sunucusuz (serverless) ve kısa ömürlü servisler için idealdir. Bedel: çalışma zamanı **JIT** derleyicisinin uzun süreli iş yükünde ulaştığı **tepe performansı** kaybedersin; ayrıca reflection, dinamik proxy, kaynak yükleme gibi dinamik davranışlar derleme anında bilinmediği için ek yapılandırma (reachability metadata) gerektirir. Son olarak native image **platforma özgüdür**, yani WORA taşınabilirliğinden ödün verir (A yanlış). "Her zaman daha hızlı" bir efsanedir (B): kısa ömürde native kazanır, uzun çalışan tepe yükte JIT genelde öne geçer.

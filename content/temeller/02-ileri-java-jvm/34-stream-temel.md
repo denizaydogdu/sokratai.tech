@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir fabrikanın montaj bandını düşün. Bandın başında ham parçalar var, ortasında ayıklama ve şekil verme istasyonları, sonunda paketleme. Kritik nokta şu: banda düğmeye basılana kadar hiçbir istasyon çalışmaz ve her parça bandın SONUNA kadar tek başına gider. Bant "önce hepsini ayıkla, sonra hepsine şekil ver" diye çalışmaz. Stream API tam olarak böyle bir banttır. Sen bandın nasıl kurulacağını tarif edersin ("şunları ele, kalanları şuna çevir, sonucu topla"), döngü yazmazsın. Bu bildirimsel (declarative) yazım hem daha okunur olur hem de kütüphaneye erken durma ve paralelleştirme gibi optimizasyon fırsatı verir.
+Bir fabrikanın montaj bandını düşün. Bandın başında ham parçalar var, ortasında ayıklama ve şekil verme istasyonları, sonunda paketleme. Kritik nokta şu: banda düğmeye basılana kadar hiçbir istasyon çalışmaz ve her parça bandın SONUNA kadar tek başına gider. Bant "önce hepsini ayıkla, sonra hepsine şekil ver" diye çalışmaz. Stream API tam olarak böyle bir banttır. Sen bandın nasıl kurulacağını tarif edersin ("şunları ele, kalanları şuna çevir, sonucu topla"), döngü yazmazsın. Bu bildirimsel (declarative) yazım hem daha kolay okunur hem de kütüphaneye erken durma ve paralelleştirme gibi optimizasyon fırsatı verir.
 
 ### Temel kavramlar
 
@@ -83,7 +83,7 @@ Optional<Kayit> ilk = kayitlar.stream()
   <text x="80" y="198" text-anchor="middle" font-family="system-ui" font-size="13" fill="#5D7789">2</text>
   <text x="150" y="198" font-family="system-ui" font-size="12" fill="#8A2E2E">işlenmez</text>
   <rect x="28" y="94" width="470" height="120" rx="8" fill="none" stroke="#8A2E2E" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <text x="424" y="86" text-anchor="middle" font-family="system-ui" font-size="11" font-weight="700" fill="#8A2E2E">bu elemanlar hiç çalışmaz</text>
+  <text x="424" y="86" text-anchor="middle" font-family="system-ui" font-size="11" font-weight="700" fill="#8A2E2E">bu elemanlar hiç işlenmez</text>
 </svg>
 ```
 
@@ -95,7 +95,7 @@ list.stream().filter(x -> x > 0).map(x -> x * 2);   // geçerli kod, HİÇBİR e
 
 Bu satır derlenir, istisna atmaz, ama hiçbir eleman işlenmez. Sonucu tüketilmediği için "ölü" bir hattır. Kural: stream'de bir şey olması için MUTLAKA bir sonlandırıcı işlem gerekir.
 
-**Tek kullanımlık (single-use).** Bir stream yalnız BİR KEZ tüketilebilir. İlk sonlandırıcı işlem stream'i tüketip kapatır; aynı stream nesnesi üzerinde ikinci bir işlem çağırırsan `IllegalStateException: stream has already been operated upon or closed` fırlar. Kod DERLENİR (bu bir çalışma-zamanı kısıtıdır) ve ikinci çağrı sessizce boşa da düşmez, açıkça patlar. Stream tekrar tekrar gezilebilen bir veri yapısı değil, akıp geçen bir borudur; veriyi yeniden işlemek için `list.stream()`'i baştan çağırmak gerekir. Bu yüzden stream'ler alanlarda (field) saklanmaz: koleksiyon saklanır, stream ihtiyaç anında üretilir.
+**Tek kullanımlık (single-use).** Bir stream yalnız BİR KEZ tüketilebilir. İlk sonlandırıcı işlem stream'i tüketip kapatır; aynı stream nesnesi üzerinde ikinci bir işlem çağırırsan `IllegalStateException: stream has already been operated upon or closed` fırlar. Kod DERLENİR (bu bir çalışma zamanı kısıtıdır) ve ikinci çağrı sessizce boşa da düşmez, açıkça patlar. Stream tekrar tekrar gezilebilen bir veri yapısı değil, akıp geçen bir borudur; veriyi yeniden işlemek için `list.stream()`'i baştan çağırmak gerekir. Bu yüzden stream'ler alanlarda (field) saklanmaz: koleksiyon saklanır, stream ihtiyaç anında üretilir.
 
 ```svg
 <svg viewBox="0 0 680 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tek kullanımlık stream: ikinci sonlandırıcı işlem IllegalStateException fırlatır">
@@ -126,7 +126,7 @@ int toplam = stream.reduce(0, (a, b) -> a + b);   // kimlik 0 · Integer döner,
 
 Kimliği yanlış seçmek sessiz hata üretir: toplamada `1` ile başlamak sonuca fazladan 1 ekler (1, ÇARPMANIN nötr elemanıdır). Ayrıca `Stream<Integer>` üzerinde `sum()` YOKTUR; `sum()` ve `average()` yalnız ilkel (primitive) stream'lerde (`IntStream`, `LongStream`, `DoubleStream`) bulunur. Geçiş `mapToInt(Integer::intValue).sum()` ile yapılır.
 
-**`peek`: yalnız gözlem için.** `peek(Consumer)` tembel bir ARA işlemdir; sonlandırıcı yoksa hiçbir elemanı görmez, çünkü ara işlemler bağımsız çalışmaz. Dahası, kısa devre yapan bir sonlandırıcı (`findFirst`, `limit`) veya JDK'nın hattı sadeleştiren optimizasyonları yüzünden bazı elemanlar `peek` aşamasına HİÇ ulaşmayabilir; Java 9+ bazı durumlarda `peek`'i tamamen atlayabilir. Bu yüzden `peek`'e iş mantığı (business logic) ya da yan etki bağlamak güvenilmezdir ve üretim kodunda anti-pattern sayılır. `peek` elemanları dönüştürmez de; dönüşüm `map`'in işidir.
+**`peek`: yalnız gözlem için.** `peek(Consumer)` tembel bir ARA işlemdir; sonlandırıcı yoksa hiçbir elemanı görmez, çünkü ara işlemler bağımsız çalışmaz. Dahası, kısa devre yapan bir sonlandırıcı (`findFirst`, `limit`) veya JDK'nın hattı sadeleştiren optimizasyonları yüzünden bazı elemanlar `peek` aşamasına HİÇ ulaşmayabilir; Java 9+ bazı durumlarda `peek`'i tamamen atlayabilir. Bu yüzden `peek`'e iş mantığı (business logic) ya da yan etki bağlamak güvenilmezdir ve canlıya giden kodda anti-pattern sayılır. `peek` elemanları dönüştürmez de; dönüşüm `map`'in işidir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -135,7 +135,7 @@ Kimliği yanlış seçmek sessiz hata üretir: toplamada `1` ile başlamak sonuc
 - **Kısa devre neden mümkün?** Tembellik + dikey akış. `findFirst`, `limit`, `anyMatch`, `allMatch`, `noneMatch` erken durur.
 - **`reduce` inceliği.** Kimlik değerinin doğru seçimi; tek argümanlı biçimin `Optional` döndürmesi; `sum()`'ın yalnız ilkel stream'lerde olması.
 - **`peek` aslında ne yapar?** Tembel ara işlemdir; yalnız bir sonlandırıcı varsa ve eleman oraya ulaşırsa çalışır; gözlem içindir.
-- **Ne zaman klasik `for` daha iyidir?** (1) Sıkı performans gereken sıcak yollarda, çünkü stream'in kurulum/lambda ek yükü ölçülebilir olabilir. (2) Erken `break`/`return`/`continue` gerektiğinde, çünkü stream'de bu dolaylıdır (`findFirst`, `takeWhile`). (3) Kontrol edilen istisnalar (checked exceptions) fırlatılacaksa, çünkü lambda içinde bunlar zahmetlidir. (4) Adım adım hata ayıklamada, çünkü satır satır breakpoint koymak hattı izlemekten kolaydır. (5) İndeks tabanlı erişimde veya iki koleksiyonu paralel gezerken. Buna karşılık zincirleme dönüşüm, gruplama ve paralelleştirme (`parallelStream`) stream'in güçlü olduğu alandır. Ayırt edici nokta şu: seçim bir stil meselesi değil, göreve göre araç seçimidir.
+- **Ne zaman klasik `for` daha iyidir?** (1) Sıkı performans gereken sıcak yollarda, çünkü stream'in kurulum/lambda ek yükü ölçülebilir olabilir. (2) Erken `break`/`return`/`continue` gerektiğinde, çünkü stream'de bu dolaylıdır (`findFirst`, `takeWhile`). (3) Kontrol edilen istisnalar (checked exceptions) fırlatılacaksa, çünkü lambda içinde bunlar zahmetlidir. (4) Adım adım hata ayıklamada, çünkü satır satır breakpoint koymak hattı izlemekten kolaydır. (5) İndeks tabanlı erişimde veya iki koleksiyonu paralel gezerken. Buna karşılık zincirleme dönüşüm, gruplama ve paralelleştirme (`parallelStream`) stream'in güçlü olduğu alandır. Yani seçim bir stil meselesi değil, göreve göre araç seçimidir.
 
 ### Tek cümlede
 
@@ -175,11 +175,11 @@ Aynı stream değişkeni üzerinde iki sonlandırıcı işlem çağrılırsa (`s
 🤖 Sessiz boş çalışma yoktur; ikinci sonlandırıcı işlem doğrudan istisna fırlatır.
 ## D
 Derleme hatası verir; derleyici ikinci sonlandırıcı çağrıyı baştan engeller
-🤖 Kod derlenir; sorun çalışma-zamanında ortaya çıkan tekrar kullanım istisnasıdır.
+🤖 Kod derlenir; sorun çalışma zamanında ortaya çıkan tekrar kullanım istisnasıdır.
 ## Doğru
 A
 ## Açıklama
-Bir stream **tek kullanımlıktır** (single-use). İlk sonlandırıcı işlem stream'i TÜKETİR ve kapatır; aynı stream nesnesi üzerinde ikinci bir sonlandırıcı (veya ara) işlem çağrılırsa `IllegalStateException: stream has already been operated upon or closed` fırlatır. Kod DERLENİR (D yanlış) çünkü bu bir çalışma-zamanı kısıtıdır; ikinci çağrı sessizce boşa da düşmez (C yanlış), açıkça patlar. Stream bir koleksiyon gibi tekrar tekrar gezinilebilir bir veri yapısı DEĞİLDİR; akıp geçen bir boru hattıdır. Veriyi yeniden işlemek gerekiyorsa, stream'i KAYNAKTAN yeniden oluşturmak gerekir: her seferinde `list.stream()` çağırmak. Bu yüzden stream'ler alanlarda (field) saklanmaz; koleksiyon saklanır, stream ihtiyaç anında üretilir.
+Bir stream **tek kullanımlıktır** (single-use). İlk sonlandırıcı işlem stream'i TÜKETİR ve kapatır; aynı stream nesnesi üzerinde ikinci bir sonlandırıcı (veya ara) işlem çağrılırsa `IllegalStateException: stream has already been operated upon or closed` fırlatır. Kod DERLENİR (D yanlış) çünkü bu bir çalışma zamanı kısıtıdır; ikinci çağrı sessizce boşa da düşmez (C yanlış), açıkça patlar. Stream bir koleksiyon gibi tekrar tekrar gezinilebilir bir veri yapısı DEĞİLDİR; akıp geçen bir boru hattıdır. Veriyi yeniden işlemek için stream'i KAYNAKTAN yeniden oluşturmak gerekir: her seferinde `list.stream()` çağırmak. Bu yüzden stream'ler alanlarda (field) saklanmaz; koleksiyon saklanır, stream ihtiyaç anında üretilir.
 
 # strm-3 | İleri
 ## Soru
@@ -206,7 +206,7 @@ Stream işleme **tembel ve dikeydir** (vertical): elemanlar hattı TEK TEK kat e
 `Stream.reduce` ile bir `List<Integer>`'ın toplamını bulmak için doğru kullanım hangisidir?
 ## A
 `stream.reduce((a, b) -> a + b)` her zaman bir `int` döndürür
-🤖 İki argümanlı `reduce` `Optional<Integer>` döndürür; boş stream'de değer olmayabilir.
+🤖 Tek argümanlı `reduce` `Optional<Integer>` döndürür; boş stream'de değer olmayabilir.
 ## B
 `stream.reduce(0, (a, b) -> a + b)`: kimlik (identity) 0 ile toplar
 🤖 Doğru: identity'li reduce boş stream'de bile 0 döner ve sonucu `Optional`'a sarmaz.
@@ -259,4 +259,4 @@ Elemanları değiştirmek (mutate) için tasarlanmıştır ve `map`'in yerini al
 ## Doğru
 A
 ## Açıklama
-`peek(Consumer)` **tembel bir ara işlemdir** ve esas amacı hata ayıklama/gözlemdir (örn. hat boyunca akan elemanları loglamak). Ara işlem olduğu için, hattı çalıştıran bir **sonlandırıcı işlem** olmadan HİÇBİR şey yapmaz (C yanlış). Daha incesi: kısa devre yapan bir sonlandırıcı (`findFirst`, `limit`) veya optimizasyon nedeniyle bazı elemanlar hattın `peek` aşamasına HİÇ ULAŞMAYABİLİR. Bu yüzden `peek`'e iş mantığı (business logic) veya yan etki bağlamak GÜVENİLMEZDİR; yalnız gözlem için kullanılmalıdır. `peek` elemanları dönüştürmez (`map`'in işi, D yanlış) ve sonlandırıcı değildir (B yanlış). Java 9+ bazı durumlarda `peek`'i tamamen atlayacak optimizasyonlar yapabildiğinden, üretim kodunda `peek`'e bel bağlamak bir anti-pattern sayılır.
+`peek(Consumer)` **tembel bir ara işlemdir** ve esas amacı hata ayıklama/gözlemdir (örn. hat boyunca akan elemanları loglamak). Ara işlem olduğu için, hattı çalıştıran bir **sonlandırıcı işlem** olmadan HİÇBİR şey yapmaz (C yanlış). Daha incesi: kısa devre yapan bir sonlandırıcı (`findFirst`, `limit`) veya optimizasyon nedeniyle bazı elemanlar hattın `peek` aşamasına HİÇ ULAŞMAYABİLİR. Bu yüzden `peek`'e iş mantığı (business logic) veya yan etki bağlamak GÜVENİLMEZDİR; yalnız gözlem için kullanılmalıdır. `peek` elemanları dönüştürmez (`map`'in işi, D yanlış) ve sonlandırıcı değildir (B yanlış). Java 9+ bazı durumlarda `peek`'i tamamen atlayacak optimizasyonlar yapabildiğinden, canlıya giden kodda `peek`'e bel bağlamak bir anti-pattern sayılır.

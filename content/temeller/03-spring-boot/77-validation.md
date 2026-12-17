@@ -15,11 +15,11 @@ Bir kuruma dilekçe verirken memur formu alır almaz bakar: ad boş mu, numara 1
 ### Temel kavramlar
 
 - **DTO (Data Transfer Object):** İstek gövdesindeki JSON'un çevrileceği düz Java nesnesi; alanları dışarıdan beklediğin veriyi temsil eder.
-- **Kısıt (constraint):** Bir alanın uyması gereken kuraldır ve alanın üstüne anotasyonla yazılır: `@NotNull` (null olamaz), `@NotBlank` (String: null/boş/yalnız-boşluk olamaz), `@NotEmpty` (koleksiyon veya String boş olamaz), `@Size(min, max)`, `@Min`/`@Max`, `@Email`, `@Pattern` (düzenli ifade), `@Positive` (pozitif sayı) …
+- **Kısıt (constraint):** Bir alanın uyması gereken kuraldır ve alanın üstüne anotasyonla yazılır: `@NotNull` (null olamaz), `@NotBlank` (String: null/boş/yalnız boşluk olamaz), `@NotEmpty` (koleksiyon veya String boş olamaz), `@Size(min, max)`, `@Min`/`@Max`, `@Email`, `@Pattern` (düzenli ifade), `@Positive` (pozitif sayı) …
 - **Jakarta Bean Validation:** Bu kısıtların Java standardıdır (eski adıyla JSR-380, paketi `jakarta.validation`). Spring kendi doğrulama dilini icat etmez, bu standardı kullanır.
 - **Tetikleyici:** Kısıtlar kendiliğinden çalışmaz. Bir nesnenin doğrulanması için `@Valid` ya da `@Validated` ile **açıkça tetiklenmesi** gerekir; tetikleyici yoksa kısıtlar DTO'da tanımlı olsa bile hiçbiri kontrol edilmez.
 - **`@Valid` (Jakarta standardı):** Nesnenin doğrulamasını tetikler ve **iç içe (nested/cascade)** doğrulamayı yayar: `@Valid` konmuş alt nesneler de doğrulanır. **Doğrulama gruplarını desteklemez.**
-- **`@Validated` (Spring'e özgü):** `@Valid`'in yaptıklarına ek olarak **doğrulama gruplarını** destekler ve sınıfa konduğunda **metot-düzeyi doğrulamayı** etkinleştirir.
+- **`@Validated` (Spring'e özgü):** `@Valid`'in yaptıklarına ek olarak **doğrulama gruplarını** destekler ve sınıfa konduğunda **metot düzeyi doğrulamayı** etkinleştirir.
 
 Yön sık karıştırılır: standart olan `@Valid`, Spring'e özgü olan `@Validated`'tır, tersi değil. İkisi de alan tipine göre (sayısal/String) ayrım yapmaz ve aralarındaki fark bir isim tercihi değildir.
 
@@ -36,7 +36,7 @@ Yön sık karıştırılır: standart olan `@Valid`, Spring'e özgü olan `@Vali
   <text x="475" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#25804C" font-family="system-ui">@Validated (Spring)</text>
   <text x="475" y="98" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">nesne doğrula +</text>
   <text x="475" y="118" text-anchor="middle" font-size="11" fill="#25804C" font-family="system-ui">GRUP destekler</text>
-  <text x="475" y="140" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">metot-düzeyi doğrulama</text>
+  <text x="475" y="140" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">metot düzeyi doğrulama</text>
   <text x="475" y="160" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sınıf/metot parametreleri</text>
 </svg>
 ```
@@ -97,7 +97,7 @@ Sık karıştırılan üçlüyü ezberden değil tablodan öğren.
 
 `@NotNull` yalnız `null`'ı reddeder; `""` ve `"   "` geçer. `@NotEmpty` null'ı ve boşu (`length == 0`) reddeder, ama uzunluğu sıfırdan büyük olduğu için `"   "` yine **geçer**. `@NotEmpty`'nin asıl yeri koleksiyon ve dizilerdir: "en az bir eleman olsun" demektir.
 
-`@NotBlank` **yalnız String** içindir. Null'ı, boşu ve baştaki/sondaki boşluklar kırpıldığında (trim) boş kalan değeri reddeder. Kullanıcı adı, e-posta gibi "gerçekten dolu olmalı" alanlarda doğru seçim budur; bu incelik `"   "` gibi görünmez-boş girdilerin üretime sızmasını engeller.
+`@NotBlank` **yalnız String** içindir. Null'ı, boşu ve baştaki/sondaki boşluklar kırpıldığında (trim) boş kalan değeri reddeder. Kullanıcı adı, e-posta gibi "gerçekten dolu olmalı" alanlarda doğru seçim budur; bu incelik `"   "` gibi boş görünen girdilerin canlı ortama sızmasını engeller.
 
 İki yakın tuzak var. `@Size(min = 1)` yalnız uzunluğa bakar (`"   "` geçer) ve `null` değeri **geçerli sayar**. `@Positive` ise sayısal alanlar içindir, String içeriğini doğrulamaz.
 
@@ -165,7 +165,7 @@ Controller sınırındaki akışın tamamı şöyle özetlenir.
 
 - **`@NotNull` / `@NotEmpty` / `@NotBlank` farkı?** `null` → üçü de reddeder; `""` → yalnız `@NotNull` geçirir; `"   "` → yalnız `@NotBlank` reddeder.
 - **Gövdeyi doğrulayan doğru imza?** `kaydet(@RequestBody @Valid KullaniciDto dto)`; tetikleyici olmadan kısıtlar çalışmaz.
-- **`@Valid` vs `@Validated`?** `@Valid` Jakarta standardıdır, cascade yayar, **grup yoktur**; `@Validated` Spring'e özgüdür, **grup + metot-düzeyi doğrulama** getirir.
+- **`@Valid` vs `@Validated`?** `@Valid` Jakarta standardıdır, cascade yayar, **grup yoktur**; `@Validated` Spring'e özgüdür, **grup + metot düzeyi doğrulama** getirir.
 - **Hangi istisna, hangi durum kodu?** Controller'da `MethodArgumentNotValidException` → **400 Bad Request**; `@Validated` bean metot parametresinde `ConstraintViolationException`.
 - **Gruplar ne işe yarar?** Aynı DTO'yu oluşturma/güncelleme gibi senaryolara göre farklı kısıt alt kümeleriyle doğrulamak.
 - **Özel kısıt mantığı nerede yazılır?** `ConstraintValidator`'ı uygulayan sınıfın `isValid(...)` metodunda.
@@ -189,11 +189,11 @@ Bir String alanının `null`, boş (`""`) veya yalnız boşluk karakterlerinden 
 🤖 `@Positive` sayısal değerler içindir; String içerik doğrulamaz.
 ## D
 `@NotBlank`
-🤖 Doğru: `@NotBlank` null, boş ve yalnız-boşluk String'i reddeder; String'e özgüdür.
+🤖 Doğru: `@NotBlank` null, boş ve yalnız boşluk String'i reddeder; String'e özgüdür.
 ## Doğru
 D
 ## Açıklama
-Üç benzer kısıt karıştırılır: **`@NotNull`** yalnız `null`'ı reddeder (`""` geçer); **`@NotEmpty`** null ve boş (`length==0`) olanı reddeder ama `"   "` (yalnız boşluk, uzunluk >0) **geçer**; **`@NotBlank`** ise **yalnız String** içindir ve null'ı, boşu ve **trim sonrası boş kalan** (yalnız boşluk) değeri reddeder. Kullanıcı adı, e-posta gibi "gerçekten dolu olmalı" alanlarda doğru seçim **`@NotBlank`**'tir. `@NotEmpty` daha çok koleksiyon/dizi ("en az bir eleman") için uygundur. Bu incelik, üretimde `"   "` gibi görünmez-boş girdilerin sızmasını engeller.
+Üç benzer kısıt karıştırılır: **`@NotNull`** yalnız `null`'ı reddeder (`""` geçer); **`@NotEmpty`** null ve boş (`length==0`) olanı reddeder ama `"   "` (yalnız boşluk, uzunluk >0) **geçer**; **`@NotBlank`** ise **yalnız String** içindir ve null'ı, boşu ve **trim sonrası boş kalan** (yalnız boşluk) değeri reddeder. Kullanıcı adı, e-posta gibi "gerçekten dolu olmalı" alanlarda doğru seçim **`@NotBlank`**'tir. `@NotEmpty` daha çok koleksiyon/dizi ("en az bir eleman") için uygundur. Bu incelik, canlı ortamda `"   "` gibi boş görünen girdilerin sızmasını engeller.
 
 # val-2 | Temel
 ## Soru
@@ -213,7 +213,7 @@ Bir controller metodunda gelen JSON gövdesini doğrulamak için hangi imza doğ
 ## Doğru
 A
 ## Açıklama
-Controller'da JSON gövdesini bir DTO'ya bağlayıp doğrulamak için **`@RequestBody @Valid`** birlikte kullanılır: `@RequestBody` gövdeyi nesneye çevirir (deserialization), **`@Valid`** ise nesnedeki `jakarta.validation` kısıtlarını tetikler. Kısıt ihlali varsa Spring MVC **`MethodArgumentNotValidException`** fırlatır (varsayılanı `400 Bad Request`). Kritik nokta: **`@Valid` olmadan doğrulama çalışmaz** (B, D yanlış): kısıt anotasyonları DTO'da tanımlı olsa bile tetikleyici gerekir. `@PathVariable` (C) yol parçası içindir, gövde bağlama için değil. Bu, "girdi asla güvenli değildir" ilkesinin controller sınırındaki uygulamasıdır.
+Controller'da JSON gövdesini bir DTO'ya bağlayıp doğrulamak için **`@RequestBody @Valid`** birlikte kullanılır: `@RequestBody` gövdeyi nesneye çevirir (deserialization), **`@Valid`** ise nesnedeki `jakarta.validation` kısıtlarını tetikler. Kısıt ihlali varsa Spring MVC **`MethodArgumentNotValidException`** fırlatır (varsayılan yanıt `400 Bad Request`). Önemli nokta: **`@Valid` olmadan doğrulama çalışmaz** (B, D yanlış): kısıt anotasyonları DTO'da tanımlı olsa bile tetikleyici gerekir. `@PathVariable` (C) yol parçası içindir, gövde bağlama için değil. Bu, "girdi asla güvenli değildir" ilkesinin controller sınırındaki uygulamasıdır.
 
 # val-3 | Orta
 ## Soru
@@ -223,17 +223,17 @@ Controller'da JSON gövdesini bir DTO'ya bağlayıp doğrulamak için **`@Reques
 🤖 Tam tersi: `@Valid` Jakarta standardı, `@Validated` Spring'e özgüdür.
 ## B
 `@Validated` doğrulama gruplarını destekler; `@Valid` desteklemez
-🤖 Doğru: gruplar ve metot-düzeyi doğrulama Spring'in `@Validated`'ıyla gelir; `@Valid`'te grup yok.
+🤖 Doğru: gruplar ve metot düzeyi doğrulama Spring'in `@Validated`'ıyla gelir; `@Valid`'te grup yok.
 ## C
 `@Valid` yalnız sayısal alanları doğrular, `@Validated` ise yalnız String alanları doğrular
-🤖 İkisi de tip ayrımı yapmaz; fark grup/metot-düzeyi desteğidir, alan tipiyle ilgisi yok.
+🤖 İkisi de tip ayrımı yapmaz; fark grup/metot düzeyi desteğidir, alan tipiyle ilgisi yok.
 ## D
 İkisi tamamen aynıdır; hangisini yazacağın bir isim tercihidir
-🤖 Fark gerçektir: gruplar ve metot-düzeyi doğrulama yalnız `@Validated`'ta vardır.
+🤖 Fark gerçektir: gruplar ve metot düzeyi doğrulama yalnız `@Validated`'ta vardır.
 ## Doğru
 B
 ## Açıklama
-**`@Valid`** Jakarta Bean Validation standardıdır; nesneyi doğrular ve iç içe (cascade) doğrulamayı yayar ama **doğrulama gruplarını desteklemez**. **`@Validated`** ise Spring'e özgüdür ve iki ek yetenek getirir: (1) **doğrulama grupları** (`@Validated(Olustur.class)` ile yalnız o gruba ait kısıtları çalıştırma), (2) sınıf düzeyine konulduğunda **metot-düzeyi doğrulamayı** etkinleştirme (servis metodu parametrelerini/dönüşlerini doğrulama). Basit gövde doğrulamasında ikisi de iş görür; ancak aynı DTO'nun **senaryoya göre** (oluşturmada id boş, güncellemede dolu) farklı kurallara tabi olması gerekince `@Validated` + gruplar şarttır.
+**`@Valid`** Jakarta Bean Validation standardıdır; nesneyi doğrular ve iç içe (cascade) doğrulamayı yayar ama **doğrulama gruplarını desteklemez**. **`@Validated`** ise Spring'e özgüdür ve iki ek yetenek getirir: (1) **doğrulama grupları** (`@Validated(Olustur.class)` ile yalnız o gruba ait kısıtları çalıştırma), (2) sınıf düzeyine konulduğunda **metot düzeyi doğrulamayı** etkinleştirme (servis metodu parametrelerini/dönüşlerini doğrulama). Basit gövde doğrulamasında ikisi de iş görür; ancak aynı DTO'nun **senaryoya göre** (oluşturmada id boş, güncellemede dolu) farklı kurallara tabi olması gerekince `@Validated` + gruplar şarttır.
 
 # val-4 | Orta
 ## Soru
@@ -269,20 +269,20 @@ Controller metodunun içinde elle yazılan bir `if` bloğu olarak, her endpoint'
 🤖 Doğru: özel kısıt, `ConstraintValidator<TcKimlik, String>` arayüzünü uygulayan sınıfın `isValid` metodunda mantığı barındırır.
 ## D
 Veritabanı tarafında tanımlanmış bir trigger (tetikleyici) içinde
-🤖 DB trigger uygulama-dışı ve tipe bağlı değildir; Bean Validation mantığı `isValid`'te yaşar.
+🤖 Veritabanı tetikleyicisi uygulamanın dışındadır ve Java tipine bağlı değildir; Bean Validation mantığı `isValid`'te yaşar.
 ## Doğru
 C
 ## Açıklama
-Özel bir kısıt iki parçadan oluşur: (1) `@Constraint(validatedBy = ...)` ile işaretlenmiş **anotasyon** (mesaj, groups, payload öznitelikleriyle), (2) **`ConstraintValidator<A, T>`** arayüzünü uygulayan sınıf. Doğrulama mantığı bu sınıfın **`isValid(T deger, ConstraintValidatorContext ctx)`** metodunda yazılır; `true` geçerli, `false` ihlal demektir. Örneğin bir TC kimlik numarası algoritması burada çalışır. Bu tasarım, doğrulamayı **yeniden kullanılabilir ve bildirimsel** (declarative) kılar: mantık controller'a (A) veya DB'ye (D) dağılmaz. Mesaj `isValid` içinde `ctx` ile özelleştirilebilir veya anotasyonun `message` özniteliği / `messages.properties` üzerinden gelir.
+Özel bir kısıt iki parçadan oluşur: (1) `@Constraint(validatedBy = ...)` ile işaretlenmiş **anotasyon** (mesaj, groups, payload öznitelikleriyle), (2) **`ConstraintValidator<A, T>`** arayüzünü uygulayan sınıf. Doğrulama mantığı bu sınıfın **`isValid(T deger, ConstraintValidatorContext ctx)`** metodunda yazılır; `true` geçerli, `false` ihlal demektir. Örneğin bir TC kimlik numarası algoritması burada çalışır. Bu tasarım, doğrulamayı **yeniden kullanılabilir ve bildirimsel** (declarative) kılar: mantık controller'a (A) veya veritabanına (D) dağılmaz. Mesaj `isValid` içinde `ctx` ile özelleştirilebilir veya anotasyonun `message` özniteliği / `messages.properties` üzerinden gelir.
 
 # val-6 | İleri
 ## Soru
 Bir `@Service` bean'inin metot parametresine `@NotNull`/`@Size` gibi kısıtlar koyup bunların çalışmasını istiyorsan ne gerekir?
 ## A
 Hiçbir şey; Spring, yönetilen tüm bean'lerin metot parametrelerini kendiliğinden doğrular
-🤖 Metot-düzeyi doğrulama otomatik değildir; sınıfın `@Validated` ile işaretlenmesi gerekir.
+🤖 Metot düzeyi doğrulama otomatik değildir; sınıfın `@Validated` ile işaretlenmesi gerekir.
 ## B
-Sınıfı `@Validated` ile işaretleyip metot-düzeyi doğrulamayı açmak
+Sınıfı `@Validated` ile işaretleyip metot düzeyi doğrulamayı açmak
 🤖 Doğru: `@Validated` sınıf düzeyinde metot parametre/dönüş doğrulamasını açar; ihlalde `ConstraintViolationException` fırlar.
 ## C
 Her parametreyi ayrıca `@RequestBody` ile işaretleyip metodu controller üzerinden çağırmak
@@ -293,4 +293,4 @@ Metodu `static` yapmak
 ## Doğru
 B
 ## Açıklama
-Controller dışında, **servis metodu parametrelerini** doğrulamak için sınıfın **`@Validated`** ile işaretlenmesi gerekir. Bu, Spring'in metot-düzeyi doğrulama **AOP proxy'sini** devreye sokar; parametreye konan `@NotNull`, `@Size` gibi kısıtlar her çağrıda kontrol edilir ve ihlalde **`ConstraintViolationException`** fırlar (controller'daki `MethodArgumentNotValidException`'dan farklı tip). Doğrulama proxy tabanlı olduğundan: metot **public** ve bean **Spring tarafından yönetilen** olmalı; `static` (D) veya aynı sınıf içi self-invocation proxy'yi atlar ve doğrulama çalışmaz. Bu, iş katmanında girdi güvencesi sağlamanın (defensive programming) bildirimsel yoludur; controller doğrulamasını tekrarlamak yerine kritik servis sınırında da uygulanabilir.
+Controller dışında, **servis metodu parametrelerini** doğrulamak için sınıfın **`@Validated`** ile işaretlenmesi gerekir. Bu, Spring'in metot düzeyi doğrulama **AOP proxy'sini** devreye sokar; parametreye konan `@NotNull`, `@Size` gibi kısıtlar her çağrıda kontrol edilir ve ihlalde **`ConstraintViolationException`** fırlar (controller'daki `MethodArgumentNotValidException`'dan farklı tip). Doğrulama proxy tabanlı olduğundan metot **public**, bean de **Spring tarafından yönetilen** olmalı; `static` (D) veya aynı sınıf içi self-invocation proxy'yi atlar ve doğrulama çalışmaz. Bu, iş katmanında savunmacı programlamanın (defensive programming) bildirimsel yoludur; controller'daki doğrulamayı elle tekrar yazmadan önemli servis sınırlarında da uygulanabilir.

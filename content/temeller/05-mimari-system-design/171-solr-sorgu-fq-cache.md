@@ -12,16 +12,16 @@ etiketler: 11
 
 Bir alışveriş sitesinde arama kutusuna "kablosuz kulaklık" yazıp Ara'ya bastığını düşün. Sitede milyonlarca ürün var; buna rağmen sonuç yarım saniyede geliyor ve en üstte gerçekten aradığın şey duruyor. Bunu yapan yazılıma **arama motoru** (search engine) denir; Solr da bunlardan biridir.
 
-Solr'a aslında iki ayrı şey söylersin. Birincisi ne aradığındır. İkincisi hangi şartları taşıyan ürünleri görmek istediğindir: "sadece elektronik kategorisi", "sadece stokta olanlar" gibi. Bu ikisi kulağa benzer gelir; ama Solr'da farklı kutulara yazılır: `q` ve `fq`. Hangisinin nereye yazıldığını bilmemenin iki bedeli vardır. Sonuçların sırası bozulur ve sistem zamanla yavaşlar. Bu metin, o ayrımı ve arkasındaki önbellek mantığını sıfırdan anlatır.
+Solr'a aslında iki ayrı şey söylersin. Birincisi ne aradığındır. İkincisi hangi şartları taşıyan ürünleri görmek istediğindir: "sadece elektronik kategorisi", "sadece stokta olanlar" gibi. Bu ikisi kulağa benzer gelir, ama Solr'da farklı kutulara yazılır: `q` ve `fq`. Hangisinin nereye yazıldığını bilmemenin iki bedeli vardır. Sonuçların sırası bozulur ve sistem zamanla yavaşlar. Bu metin, o ayrımı ve arkasındaki önbellek mantığını sıfırdan anlatır.
 
 ### Temel kavramlar
 
-- **Belge (document)**: Solr'ın sakladığı tek bir kayıt: bir ürün, bir haber, bir CV. Kütüphane benzetmesinde bir kitap.
-- **Alan (field)**: Belgenin bir parçası: başlık, açıklama, fiyat, kategori. Kitabın adı, yazarı, rafı.
+- **Belge (document)**: Solr'ın sakladığı tek bir kayıt; örneğin bir ürün, bir haber, bir CV. Kütüphane benzetmesinde bir kitap.
+- **Alan (field)**: Belgenin bir parçası (başlık, açıklama, fiyat, kategori). Kitabın adı, yazarı, rafı.
 - **Terim (term)**: Metnin parçalanmasıyla çıkan tek tek kelimeler; "kablosuz kulaklık" iki terimdir.
-- **Ters indeks (inverted index)**: Kitabın arkasındaki dizin gibidir. Normalde "belge → içindeki kelimeler" bilinir; ters indeks tersini tutar: "kelime → o kelimenin geçtiği belgeler". Aramanın hızlı olmasının tek sebebi budur; hiçbir belge baştan sona okunmaz.
+- **Ters indeks (inverted index)**: Kitabın arkasındaki dizin gibidir. Normalde "belge → içindeki kelimeler" bilinir; ters indeks tersini tutar: "kelime → o kelimenin geçtiği belgeler". Aramanın hızlı olmasının asıl sebebi budur; hiçbir belge baştan sona okunmaz.
 - **Sorgu (query)**: Kullanıcının isteğinin, Solr'ın anlayacağı hale gelmiş biçimi.
-- **Alaka (relevance) ve skor (score)**: Her belgeye "bu sorguya ne kadar uyuyor" diye bir sayı verilir; o sayı skordur ve sonuçlar ona göre sıralanır. Kütüphanecinin "en çok işine yarayacak kitap bu" derken kafasında yaptığı sıralama.
+- **Alaka (relevance) ve skor (score)**: Her belgeye "bu sorguya ne kadar uyuyor" diye bir sayı verilir; o sayı skordur ve sonuçlar ona göre sıralanır. Kütüphanecinin "en çok işine yarayacak kitap bu" derken kafasında yaptığı sıralama gibi.
 - **Önbellek (cache)**: Pahalı bir hesabın sonucunu kenara not edip, aynı hesap yeniden istendiğinde baştan yapmak yerine nottan okumak. Her seferinde 17×24'ü çarpmak yerine bir kez hesaplayıp kâğıdın kenarına yazmak gibi.
 
 ### Nasıl çalışır?
@@ -84,8 +84,8 @@ Buradan iki pratik kural çıkar.
 Son parça `q`'nun nasıl yorumlandığıdır. **eDisMax** bir **sorgu ayrıştırıcısıdır (query parser)**. Son kullanıcının sade girdisini birden çok alanda arar ve her alana ağırlık verir: `qf=baslik^3 aciklama` yazarsan başlıktaki eşleşme üç kat değerli olur. Ayrıca iki araç daha sunar: `pf` (kelimeler yan yana geçince ek puan) ve `bf`/`boost` (bir fonksiyonla puan ekleme). eDisMax indeksleme yapmaz, şema üretmez, SQL'e çevirmez; yalnız sorguyu yorumlayıp skorlar.
 
 ```svg
-<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="eDisMax: kullanıcı girdisi birden çok alanda alan-başına ağırlıkla aranır">
-  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">eDisMax: çok-alanlı, ağırlıklı arama</text>
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="eDisMax: kullanıcı girdisi birden çok alanda alan başına ağırlıkla aranır">
+  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">eDisMax: çok alanlı, ağırlıklı arama</text>
   <rect x="40" y="70" width="150" height="46" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
   <text x="115" y="90" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kullanıcı girdisi</text>
   <text x="115" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="monospace">kablosuz kulaklık</text>
@@ -156,11 +156,11 @@ Her belge için `q`'dan gelen alaka skorunu, aynı sorgu tekrarlandığında sı
 ## Doğru
 C
 ## Açıklama
-**filterCache**, her benzersiz `fq` için o filtreyi **hangi belgelerin geçtiğini** bir **bit kümesi** (DocSet/bitset: her belge için 1 bit, geçti/geçmedi) olarak saklar. Bir sonraki sorgu aynı `fq`'yu kullanınca filtre yeniden **hesaplanmaz**; hazır bitset okunur ve `q` sonucuyla kesişim (intersection) alınır. Bu çok hızlıdır. Bu yüzden tekrar eden, düşük-kardinaliteli filtreler (kategori, durum, stok) filterCache'ten muazzam fayda sağlar. (A) Ham stored alan değerleri **documentCache**'te tutulur. (B) Terim sözlüğü ve belge frekansları ters indeksin kendi yapılarıdır; onlar bir Solr önbelleği değil, indeks dosyalarıdır. (D) Skor kavramı `fq` için hiç yoktur; sıralı sonuç listesini saklayan önbellek ise queryResultCache'tir. Önbellek boyutu ve isabet oranı (hit ratio) Solr admin panelinden izlenir.
+**filterCache**, her benzersiz `fq` için o filtreyi **hangi belgelerin geçtiğini** bir **bit kümesi** (DocSet/bitset: her belge için 1 bit, geçti/geçmedi) olarak saklar. Bir sonraki sorgu aynı `fq`'yu kullanınca filtre yeniden **hesaplanmaz**; hazır bitset okunur ve `q` sonucuyla kesişim (intersection) alınır. Bu çok hızlıdır. Bu yüzden tekrar eden, düşük kardinaliteli filtreler (kategori, durum, stok) filterCache'ten muazzam fayda sağlar. (A) Ham stored alan değerleri **documentCache**'te tutulur. (B) Terim sözlüğü ve belge frekansları ters indeksin kendi yapılarıdır; onlar bir Solr önbelleği değil, indeks dosyalarıdır. (D) Skor kavramı `fq` için hiç yoktur; sıralı sonuç listesini saklayan önbellek ise queryResultCache'tir. Önbellek boyutu ve isabet oranı (hit ratio) Solr admin panelinden izlenir.
 
 # fq-3 | Uzman
 ## Soru
-Bir geliştirici `fq=fiyat:499.99` gibi tam-sayısal fiyatları filtre olarak kullanıyor ve zamanla arama yavaşlıyor. Neden?
+Bir geliştirici `fq=fiyat:499.99` gibi tek tek fiyat değerlerini filtre olarak kullanıyor ve zamanla arama yavaşlıyor. Neden?
 ## A
 `fq` sayısal alanlarla çalışmaz; ondalıklı fiyat metin gibi ayrıştırılıp her sorguda yeniden sayıya dönüştürüldüğü için pahalıdır
 🤖 `fq` sayısal alanlarla sorunsuz çalışır; sorun tip dönüşümü değil, filtrenin kardinalitesidir.
@@ -172,7 +172,7 @@ Fiyat alanı `indexed=false` olduğu için filtre ters indeksi kullanamaz ve her
 🤖 `fq` yavaş değil, kesişim ucuzdur; yavaşlatan şey yanlış kullanım, yani yüksek kardinalitedir.
 ## D
 Neredeyse her fiyat benzersiz (yüksek kardinalite) olduğundan her sorgu yeni bir filterCache girişi üretir ve faydalı girişler atılır
-🤖 Doğru: yüksek-kardinaliteli `fq` önbelleği kirletir ve isabet oranını çökertir.
+🤖 Doğru: yüksek kardinaliteli `fq` önbelleği kirletir ve isabet oranını çökertir.
 ## Doğru
 D
 ## Açıklama
@@ -185,8 +185,8 @@ filterCache her **benzersiz** `fq` değeri için ayrı bir giriş tutar. `fiyat:
 Solr sorgularını SQL'e çevirip Parallel SQL katmanı üzerinden JDBC istemcilerinin sonuç almasını sağlamak
 🤖 SQL arayüzü ayrı bir Solr özelliğidir; eDisMax SQL üretmez, kullanıcı girdisini yorumlar.
 ## B
-Kullanıcının sade girdisini birden çok alanda, alan-başına ağırlıkla (`qf=baslik^3 aciklama`) aramak ve boost/phrase ayarları sunmak
-🤖 Doğru: eDisMax çok-alanlı, ağırlıklı, son-kullanıcı dostu arama içindir.
+Kullanıcının sade girdisini birden çok alanda, alan başına ağırlıkla (`qf=baslik^3 aciklama`) aramak ve boost/phrase ayarları sunmak
+🤖 Doğru: eDisMax çok alanlı, ağırlıklı, son kullanıcı dostu arama içindir.
 ## C
 Belge eklenirken alanların analiz zincirini seçmek ve üretilen terimleri ters indekse yazarak belgeyi aranabilir kılmak
 🤖 Bu indeksleme aşamasının işidir; eDisMax yalnız sorgu zamanında devreye girer.
@@ -196,7 +196,7 @@ Gelen belgelerden alan tiplerini tahmin edip schemaless modda şemaya yeni alanl
 ## Doğru
 B
 ## Açıklama
-**DisMax** (Maximum Disjunction) ve gelişmişi **eDisMax**, son-kullanıcı arama kutusu için tasarlanmış sorgu ayrıştırıcılarıdır. Kullanıcının sade girdisini (`kablosuz kulaklık`) **birden çok alanda** arar ve her alana **ağırlık** verir: `qf=baslik^3 aciklama` (başlıktaki eşleşme 3 kat değerli). eDisMax ek olarak **`pf`** (phrase boost: kelimeler yan yana geçince ekstra puan), **`bf`/`boost`** (fonksiyon tabanlı boost, ör. yeniliğe/popülerliğe göre), operatör güvenliği ve kısmi hata toleransı sunar. Amaç: teknik olmayan kullanıcı girdisinden **iyi alaka** üretmek. (A) SQL'e çevirmez; Parallel SQL bambaşka bir bileşendir. (C) İndeksleme ve analiz zinciri, belge yazılırken çalışır; eDisMax sorgu zamanındadır. (D) Alan tipi tahmini schemaless modun işidir. eDisMax yalnız sorguyu yorumlar ve skorlar.
+**DisMax** (Maximum Disjunction) ve gelişmişi **eDisMax**, son kullanıcı arama kutusu için tasarlanmış sorgu ayrıştırıcılarıdır. Kullanıcının sade girdisini (`kablosuz kulaklık`) **birden çok alanda** arar ve her alana **ağırlık** verir: `qf=baslik^3 aciklama` (başlıktaki eşleşme 3 kat değerli). eDisMax ek olarak **`pf`** (phrase boost: kelimeler yan yana geçince ekstra puan), **`bf`/`boost`** (fonksiyon tabanlı boost, ör. yeniliğe/popülerliğe göre), operatör güvenliği ve kısmi hata toleransı sunar. Amaç: teknik olmayan kullanıcı girdisinden **iyi alaka** üretmek. (A) SQL'e çevirmez; Parallel SQL bambaşka bir bileşendir. (C) İndeksleme ve analiz zinciri, belge yazılırken çalışır; eDisMax sorgu zamanındadır. (D) Alan tipi tahmini schemaless modun işidir. eDisMax yalnız sorguyu yorumlar ve skorlar.
 
 # fq-5 | İleri
 ## Soru
@@ -216,7 +216,7 @@ filterCache yalnız SolrCloud'da bulunur; tek-node kurulumda filtreler queryResu
 ## Doğru
 A
 ## Açıklama
-**filterCache** granüler ve yeniden-kullanılabilirdir: **tek bir `fq`**'nun sonucunu (hangi belgeler geçti: skorsuz, sırasız bir **bitset**) saklar; farklı `q`'larla tekrar tekrar kesişimde kullanılır. **queryResultCache** ise **daha bütünseldir**: **belirli bir `q` + `fq` + sort** kombinasyonunun **sıralı sonuç kimlik listesini** (ilk N belgenin id'leri) saklar; yalnız birebir aynı sorgu tekrarında isabet eder. Yani filterCache "filtre parçalarını", queryResultCache "tam sonuç sayfasını" önbellekler. (B) Aynı şey değildirler, biri diğerinin yeni adı da değildir. (C) Stored alan değerlerini **documentCache** tutar; `fq` skorlanmadığı için filterCache'te skor yoktur. (D) filterCache tek-node kurulumda da çalışır, SolrCloud'a özel değildir.
+**filterCache** granüler ve yeniden kullanılabilirdir: **tek bir `fq`**'nun sonucunu (hangi belgeler geçti: skorsuz, sırasız bir **bitset**) saklar; farklı `q`'larla tekrar tekrar kesişimde kullanılır. **queryResultCache** ise **daha bütünseldir**: **belirli bir `q` + `fq` + sort** kombinasyonunun **sıralı sonuç kimlik listesini** (ilk N belgenin id'leri) saklar; yalnız birebir aynı sorgu tekrarında isabet eder. Yani filterCache "filtre parçalarını", queryResultCache "tam sonuç sayfasını" önbellekler. (B) Aynı şey değildirler, biri diğerinin yeni adı da değildir. (C) Stored alan değerlerini **documentCache** tutar; `fq` skorlanmadığı için filterCache'te skor yoktur. (D) filterCache tek-node kurulumda da çalışır, SolrCloud'a özel değildir.
 
 # fq-6 | İleri
 ## Soru

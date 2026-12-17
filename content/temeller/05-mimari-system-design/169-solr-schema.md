@@ -17,7 +17,7 @@ Peki Solr iki şeyi nereden bilecek? "Fiyat" kutusuna yazılanın sayı mı yaz�
 ### Temel kavramlar
 
 - **Terim** (term): bir metin aramaya hazırlanırken parçalara ayrılır; bu parçaların her birine terim denir. "Ev Aletleri" metni `ev` ve `aletleri` diye iki terime ayrılır.
-- **İndeks** (index): kitabın arkasındaki dizin gibi düşün: hangi terimin hangi belgelerde geçtiğini tutan liste. Arama, bütün metinleri baştan okumaz; bu dizine bakar, bu yüzden hızlıdır.
+- **İndeks** (index): kitabın arkasındaki dizin gibi düşün; hangi terimin hangi belgelerde geçtiğini tutan listedir. Arama, bütün metinleri baştan okumaz; bu dizine bakar, bu yüzden hızlıdır.
 - **fieldType**: alan tipi tanımıdır. Metnin parçalara ayrılıp ayrılmayacağı ve küçük harfe çevrilip çevrilmeyeceği burada belirlenir; bu işleme **analiz (analysis)** denir. `string` analiz **yapmaz**; değeri tek parça hâlinde tutar. `text_general` analiz **yapar**; metni kelimelere böler. `pint` ve `pdate` ise sayı ve tarih içindir.
 - **field**: adı ve tipi olan somut kutu (`baslik: text_general`).
 - **dynamicField**: alan adının **kalıbına** göre tip verme yöntemidir (`*_i` → tam sayı, `*_txt` → metin, `*_dt` → tarih). Böylece `stok_i`, `adet_i` gibi onlarca alanı tek tek yazmadan tiplersin. Kalıp sayıya özel değildir; herhangi bir önek ya da sonek olabilir. Tipi yine **sen** önceden belirlersin. Bu yönüyle tahmine dayalı schemaless kipinden ayrılır ve klasik şemada da kullanılabilir.
@@ -28,7 +28,7 @@ Bir alanın yeteneklerini üç **bağımsız** bayrak belirler; hiçbiri diğeri
 
 - **indexed**: alan aranabilir olur.
 - **stored**: ham değer geri okunabilir, sonuç listesinde gösterilebilir.
-- **docValues**: sütun-yönlü ek yapı; sıralama, **facet** (değerlere göre sayım: "Elektronik 42, Giyim 17") ve toplama bunu kullanır.
+- **docValues**: sütun yönlü ek yapı; sıralama, **facet** (değerlere göre sayım: "Elektronik 42, Giyim 17") ve toplama bunu kullanır.
 
 Dördüncü bir seçenek daha var: **termVectors**. Bu, alandaki terimleri konum ve sıklık bilgisiyle birlikte belge başına ayrıca saklar. İki işi hızlandırır: **highlighting** (eşleşen kelimeyi sonuçta vurgulama) ve **MoreLikeThis** (benzer belge bulma). Bunu belgeyi yeniden analiz etmeden yapar. Bedeli, indeksin belirgin biçimde büyümesidir; gerekmedikçe açılmaz. Aranabilirliği (indexed) veya sıralanabilirliği (docValues) sağlamaz. Adında "vektör" geçse de **dense vektör / kNN** (anlamsal arama) ile karıştırılmamalıdır: o ayrı bir alan tipidir (`DenseVectorField`) ve tamamen farklı bir mekanizmadır.
 
@@ -62,7 +62,7 @@ Dördüncü bir seçenek daha var: **termVectors**. Bu, alandaki terimleri konum
 
 copyField'ın iki klasik amacı vardır. Birincisi **catch-all**: `baslik`, `aciklama`, `etiket` alanlarının hepsi tek bir `_text_` alanına kopyalanır, böylece kullanıcı tek sorguyla hepsinde birden arayabilir. İkincisi **çift analiz**: aynı içerik bir kez analizli `text` alanına (arama için), bir kez analizsiz `string` alanına (docValues ile facet ve sıralama için) yazılır.
 
-İkincisi neden gerekli? Çünkü arama ile facet birbiriyle çelişen analiz ister. Serbest metin araması alanın parçalara ayrılmasını gerektirir. Ama analizli bir `text` alanını facet edersen Solr terimleri sayar. "Ev Aletleri" değeri `ev` ve `aletleri` diye iki ayrı facet satırına bölünür. Kullanıcı listede hiç var olmayan kategoriler görür ve sayımlar anlamını yitirir. `string` alanda ise değer bölünmez; docValues ile tam değer tek satır olarak sayılır. Yani tek alan iki işi birden yapamaz. Alanı `multiValued` yapmak da bunu çözmez; çünkü sorun çok değerlilik değil, analizdir. Çözüm, copyField ile iki ayrı alan tutmaktır.
+İkincisi neden gerekli? Çünkü arama ile facet birbiriyle çelişen analiz ister. Serbest metin araması alanın parçalara ayrılmasını gerektirir. Ama analizli bir `text` alanını facet edersen Solr terimleri sayar. "Ev Aletleri" değeri `ev` ve `aletleri` diye iki ayrı facet satırına bölünür. Kullanıcı listede hiç var olmayan kategoriler görür ve sayımlar anlamını yitirir. `string` alanda ise değer bölünmez; docValues ile tam değer tek satır olarak sayılır. Yani tek alan iki işi birden yapamaz. Alanı `multiValued` yapmak da bunu çözmez, çünkü sorun çok değerlilik değil, analizdir. Çözüm, copyField ile iki ayrı alan tutmaktır.
 
 Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımadığı bir alanın tipini **ilk gelen belgeden tahmin eder ve o tipi kilitler**. İlk belgede `fiyat: "42"` gelirse (tırnaklı, yani metin) alan `string` olur. Sonra `fiyat: 42` (sayı) gelen belge ya `string`'e zorlanır ya reddedilir. Her hâlükârda sayısal sıralama ve aralık sorgusu (`fiyat:[10 TO 50]`) bozulur. Sebebi şudur: `string` alanda değerler sözlük sırasına göre karşılaştırılır ve "100" değeri "9" değerinden **önce** gelir. Solr her belgede tipi yeniden tahmin etmez, iki tipi birleştirip alanı hem sayı hem metin yapmaz.
 
@@ -81,7 +81,7 @@ Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımad�
   <text x="347" y="111" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">artık değişmez</text>
   <rect x="440" y="48" width="174" height="70" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.3"/>
   <text x="527" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">Çözüm</text>
-  <text x="527" y="93" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">üretimde şemayı</text>
+  <text x="527" y="93" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">canlı ortamda şemayı</text>
   <text x="527" y="109" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">açıkça tanımla</text>
   <rect x="26" y="130" width="200" height="52" rx="10" fill="#ffffff" stroke="#8A2E2E" stroke-width="1.4"/>
   <text x="126" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">2. belge</text>
@@ -94,7 +94,7 @@ Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımad�
 </svg>
 ```
 
-Şemayı iki biçimde yönetebilirsin ve Solr 9'da **ikisi de mevcuttur**. **Managed schema** alanları API üzerinden yönetir. Schemaless kipi açıkken bilinmeyen alanları gelen veriden tahmin eder; bu hızlı denemede kolaylık, üretimde ise sürpriz demektir. **Classic schema.xml** ise alanları elle ve açıkça tanımlatır. Dosya git'e girer, sürümlenir ve her değişiklik kod incelemesinden geçer. Üretimde classic'in tercih edilme nedeni hız veya alan sayısı sınırı değil; **öngörülebilirlik ve kontroldür**.
+Şemayı iki biçimde yönetebilirsin ve Solr 9'da **ikisi de mevcuttur**. **Managed schema** alanları API üzerinden yönetir. Schemaless kipi açıkken bilinmeyen alanların tipini gelen veriden tahmin eder; bu hızlı denemede kolaylık, canlı ortamda ise sürpriz demektir. **Classic schema.xml** ise alanları elle ve açıkça tanımlatır. Dosya git'e girer, sürümlenir ve her değişiklik kod incelemesinden geçer. Canlı ortamda classic'in tercih edilme nedeni hız veya alan sayısı sınırı değil; **öngörülebilirlik ve kontroldür**.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Managed schemaless ile classic schema.xml karşılaştırması">
@@ -110,7 +110,7 @@ Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımad�
   <text x="346" y="92" font-size="11" fill="#1C3247" font-family="system-ui">• alanlar elle, açıkça tanımlı</text>
   <text x="346" y="113" font-size="11" fill="#1C3247" font-family="system-ui">• git'e girer, versiyonlanır</text>
   <text x="346" y="134" font-size="11" fill="#1C3247" font-family="system-ui">• öngörülebilir, review'dan geçer</text>
-  <text x="346" y="155" font-size="10.5" fill="#5D7789" font-family="system-ui">→ üretim için</text>
+  <text x="346" y="155" font-size="10.5" fill="#5D7789" font-family="system-ui">→ canlı ortam için</text>
 </svg>
 ```
 
@@ -121,7 +121,7 @@ Bir de **schemaless tuzağı** var. Yönetilen (managed) şemada Solr, tanımad�
 - "indexed, stored, docValues arasındaki fark nedir?" Üçü birbirinden bağımsız yeteneklerdir. Yalnız gösterilecek bir alan `stored` olup `indexed` olmayabilir. Yalnız facet edilecek bir alan `docValues` alıp `stored` olmayabilir.
 - "termVectors ne zaman açılır?" Highlighting/MoreLikeThis ihtiyacı varsa; maliyeti indeks boyutudur. Tuzak, bunu kNN/anlamsal aramayla karıştırmaktır.
 - "Şu alan hem aranacak hem facet edilecek, ne yaparsın?" Analizli `text` + `string` ile docValues, arada copyField. "Tek alan yeter" düşüncesi en klasik hatadır.
-- "Üretimde schemaless kullanır mısın?" Hayır: ilk-belge tip kilidi ve sözlüksel sıralama bozulması. Keşifte evet, üretimde açık şema.
+- "Canlı ortamda schemaless kullanılır mı?" Hayır: ilk-belge tip kilidi ve sözlüksel sıralama bozulması. Keşifte evet, canlı ortamda açık şema.
 
 ### Tek cümlede
 
@@ -154,7 +154,7 @@ D
 Adı belirli bir kalıba uyan alanları, her birini elle tanımlamadan tek kuralla tipler
 🤖 Doğru: kalıp temelli tipleme, şemayı elle şişirmeden esneklik verir.
 ## B
-Belge indekslenirken alanın değerini çalışma-zamanında hesaplayıp yeniden yazar
+Belge indekslenirken alanın değerini çalışma zamanında hesaplayıp yeniden yazar
 🤖 Alanın değerine hiç dokunmaz; yalnız alan tanımını adına göre eşler.
 ## C
 Şemayı schemaless kipe geçirip bilinmeyen alanların tipini gelen veriden tahmin ettirir
@@ -165,7 +165,7 @@ Yalnız sayısal alan kalıplarında çalışır; metin ve tarih sonekleri için
 ## Doğru
 A
 ## Açıklama
-**dynamicField** bir **ad kalıbı** ile tip eşler: `*_i` → int, `*_txt` → text, `*_dt` → date gibi. Böylece `stok_i`, `adet_i` gibi onlarca alanı tek tek tanımlamadan, sonekine göre otomatik doğru tiplersin. Bu, şemayı elle şişirmeden esneklik sağlar. Bu **değer** değiştirmez (B), yalnızca alan **tanımını** kalıpla eşler. Schemaless'tan farkıdır (C): dynamicField'da tipi sen kalıpla önceden belirlersin (öngörülebilir); schemaless ise gelen veriden tip **tahmin eder** (öngörülemez). Kalıp herhangi bir sonek/önek olabilir, yalnız sayı değil (D). Klasik ve managed şemanın ikisinde de kullanılır.
+**dynamicField** bir **ad kalıbı** ile tip eşler: `*_i` → int, `*_txt` → text, `*_dt` → date gibi. Böylece `stok_i`, `adet_i` gibi onlarca alanı tek tek tanımlamadan, sonekine göre otomatik doğru tiplersin. Bu, şemayı elle şişirmeden esneklik sağlar. dynamicField **değer** değiştirmez (B), yalnızca alan **tanımını** kalıpla eşler. Schemaless'tan farkıdır (C): dynamicField'da tipi sen kalıpla önceden belirlersin (öngörülebilir); schemaless ise gelen veriden tip **tahmin eder** (öngörülemez). Kalıp herhangi bir sonek/önek olabilir, yalnız sayı değil (D). Klasik ve managed şemanın ikisinde de kullanılır.
 
 # schema-3 | İleri
 ## Soru
@@ -174,18 +174,18 @@ A
 Alanı aranabilir kılar; indexed bayrağının yerine geçtiği için ikisi birlikte açılmaz
 🤖 Aranabilirliği indexed sağlar; termVectors onun yerine geçmez, ek bir yapıdır.
 ## B
-Alanı sıralanabilir kılar; docValues yerine geçip sütun-yönlü erişimi ucuza sağlar
-🤖 Sıralama ve facet docValues işidir; termVectors sütun-yönlü erişim sunmaz.
+Alanı sıralanabilir kılar; docValues yerine geçip sütun yönlü erişimi ucuza sağlar
+🤖 Sıralama ve facet docValues işidir; termVectors sütun yönlü erişim sunmaz.
 ## C
 Terim, konum ve sıklığı belge başına saklar; highlighting'i hızlandırır, indeksi büyütür
 🤖 Doğru: highlighting ve MoreLikeThis hızlanır, bedeli indeks boyutunun büyümesidir.
 ## D
 Dense vektör (kNN) aramasını açar; gömme vektörlerini alanla birlikte saklayıp eşleştirir
-🤖 kNN ayrı bir `DenseVectorField` işidir; termVectors klasik sözcük-tabanlı bir yapıdır.
+🤖 kNN ayrı bir `DenseVectorField` işidir; termVectors klasik sözcük tabanlı bir yapıdır.
 ## Doğru
 C
 ## Açıklama
-**termVectors**, bir alan için terim listesini ve her terimin **konum/sıklık/offset** bilgisini **belge başına** ayrıca saklar. Bu, **highlighting** (eşleşen kısmı vurgulama) ve **MoreLikeThis** (benzer belge bulma) gibi işlemleri belgeyi yeniden analiz etmeden hızlandırır. Bedeli: indeks boyutu belirgin büyür, bu yüzden **gerçekten gerekmedikçe** açılmaz (modern Solr birçok highlighter'ı termVectors olmadan da çalıştırabilir). termVectors aranabilirlik (indexed) veya sıralama (docValues) sağlamaz (A/B). Ayrıca **dense vektör/kNN** (semantik arama) ile karıştırılmamalıdır (D): o, ayrı bir `DenseVectorField` ve farklı bir mekanizmadır; termVectors klasik sözcük-tabanlı terim vektörüdür.
+**termVectors**, bir alan için terim listesini ve her terimin **konum/sıklık/offset** bilgisini **belge başına** ayrıca saklar. Bu, **highlighting** (eşleşen kısmı vurgulama) ve **MoreLikeThis** (benzer belge bulma) gibi işlemleri belgeyi yeniden analiz etmeden hızlandırır. Bedeli: indeks boyutu belirgin büyür, bu yüzden **gerçekten gerekmedikçe** açılmaz (modern Solr birçok highlighter'ı termVectors olmadan da çalıştırabilir). termVectors aranabilirlik (indexed) veya sıralama (docValues) sağlamaz (A/B). Ayrıca **dense vektör/kNN** (semantik arama) ile karıştırılmamalıdır (D): o, ayrı bir `DenseVectorField` ve farklı bir mekanizmadır; termVectors klasik sözcük tabanlı terim vektörüdür.
 
 # schema-4 | Orta
 ## Soru
@@ -205,7 +205,7 @@ Solr her iki belgeyi de reddeder; tip çakışması yüzünden koleksiyonda hiç
 ## Doğru
 B
 ## Açıklama
-Schemaless modda Solr, bir alanın tipini **ilk gelen belgeden** tahmin eder ve **kilitler**. `fiyat: "42"` (tırnaklı, metin) gelirse alan `string` olur. Sonra `fiyat: 42` (sayı) gelince ya değer `string`'e zorlanır ya belge tip uyuşmazlığından reddedilir; her hâlde **sayısal sıralama ve aralık sorguları** (`fiyat:[10 TO 50]`) bozulur çünkü `string` alanda "100" < "9" gibi sözlüksel sıralanır. Solr her belgede tipi yeniden tahmin etmez (A); tipler birleşmez (C); ilk belge indekslendiği için "hiçbiri indekslenmez" yanlıştır (D). Ders: üretimde şemayı **açıkça** tanımla; schemaless yalnız keşif içindir.
+Schemaless modda Solr, bir alanın tipini **ilk gelen belgeden** tahmin eder ve **kilitler**. `fiyat: "42"` (tırnaklı, metin) gelirse alan `string` olur. Sonra `fiyat: 42` (sayı) gelince ya değer `string`'e zorlanır ya belge tip uyuşmazlığından reddedilir; her hâlde **sayısal sıralama ve aralık sorguları** (`fiyat:[10 TO 50]`) bozulur çünkü `string` alanda "100" < "9" gibi sözlüksel sıralanır. Solr her belgede tipi yeniden tahmin etmez (A); tipler birleşmez (C); ilk belge indekslendiği için "hiçbiri indekslenmez" yanlıştır (D). Ders: canlı ortamda şemayı **açıkça** tanımla; schemaless yalnız keşif içindir.
 
 # schema-5 | İleri
 ## Soru
@@ -225,14 +225,14 @@ Değer bütün kalır ama her belge iki kez sayılır; docValues'ı kapatmak say
 ## Doğru
 D
 ## Açıklama
-Faceting, alandaki **indekslenmiş değerleri** sayar. Analizli bir `text_general` alanda indekse giren şey bütün değer değil **terimlerdir**: "Ev Aletleri" analiz zincirinden `ev` ve `aletleri` diye iki terim olarak çıkar, dolayısıyla facet sonucunda hiç var olmayan iki ayrı satır belirir ve sayımlar anlamsızlaşır (A yanlış). Solr bunu hata olarak bildirmez, sessizce yapar; `multiValued` ise çok-değerlilik içindir, analiz farkını çözmez (B yanlış). Sorun çift sayım da değildir, bölünmedir; `docValues`'ı kapatmak facet'i düzeltmez, yalnızca daha pahalı bir yola (alan önbelleği) düşürür (C yanlış). Doğru çözüm, değeri **analizsiz** tutan bir `string` alanı `docValues` ile facet/sıralamada kullanmaktır (D). Arama hâlâ analizli alandan yapılacağı için iki alan birden gerekir; bu yüzden aynı içerik `copyField` ile `kategori` (text, indexed) ve `kategori_str` (string, docValues) alanlarına yazılır. Kural: arama analiz ister, facet ise bölünmemiş tam değer; tek alan ikisini birden karşılayamaz.
+Faceting, alandaki **indekslenmiş değerleri** sayar. Analizli bir `text_general` alanda indekse giren şey bütün değer değil **terimlerdir**: "Ev Aletleri" analiz zincirinden `ev` ve `aletleri` diye iki terim olarak çıkar, dolayısıyla facet sonucunda hiç var olmayan iki ayrı satır belirir ve sayımlar anlamsızlaşır (A yanlış). Solr bunu hata olarak bildirmez, sessizce yapar; `multiValued` ise çok değerlilik içindir, analiz farkını çözmez (B yanlış). Sorun çift sayım da değildir, bölünmedir; `docValues`'ı kapatmak facet'i düzeltmez, yalnızca daha pahalı bir yola (alan önbelleği) düşürür (C yanlış). Doğru çözüm, değeri **analizsiz** tutan bir `string` alanı `docValues` ile facet/sıralamada kullanmaktır (D). Arama hâlâ analizli alandan yapılacağı için iki alan birden gerekir; bu yüzden aynı içerik `copyField` ile `kategori` (text, indexed) ve `kategori_str` (string, docValues) alanlarına yazılır. Kural: arama analiz ister, facet ise bölünmemiş tam değer; tek alan ikisini birden karşılayamaz.
 
 # schema-6 | Orta
 ## Soru
-Classic `schema.xml`'i managed (schemaless) şemaya kıyasla üretimde tercih etmenin temel nedeni nedir?
+Classic `schema.xml`'i managed (schemaless) şemaya kıyasla canlı ortamda tercih etmenin temel nedeni nedir?
 ## A
 Alan tanımları açık ve versiyon kontrolüne girer; tip tahmininin sürprizleri yaşanmaz
-🤖 Doğru: üretimde öngörülebilirlik ve versiyonlanabilirlik belirleyicidir.
+🤖 Doğru: canlı ortamda öngörülebilirlik ve versiyonlanabilirlik belirleyicidir.
 ## B
 Classic şema her koşulda daha hızlı indeksler ve sorgu gecikmesini belirgin düşürür
 🤖 Hız temel fark değildir; asıl kazanç öngörülebilirlik ve kontroldür.
@@ -245,4 +245,4 @@ Classic şema alan sayısı sınırını kaldırır; managed şemada alan sayıs
 ## Doğru
 A
 ## Açıklama
-Üretimde **classic schema.xml** (ya da managed şemayı elle, açık tanımlarla kullanmak) tercih edilir çünkü alan tipleri **açıkça** bildirilir: tip tahmininin sürprizleri, yani schemaless'ın ilk-belge tuzağı yaşanmaz; şema dosyası **git'e girer** ve versiyonlanır; ekip değişiklikleri kod incelemesinden (review) geçer. Bu **öngörülebilirlik** ve **kontrol**, üretim güvenilirliğinin temelidir. Hız (B) esas ayrım değildir; indeksleme ve sorgu başarımını belirleyen şey şemanın yönetim biçimi değil, alan tipleri ile analiz zinciridir. Managed şema Solr 9'da kaldırılmamıştır (C). Her iki biçim de mevcuttur ve schemaless keşif/prototip aşamasında hâlâ kullanışlıdır, sadece üretim için risklidir. Alan sayısına dair böyle bir sınır farkı da yoktur (D). İlke: keşifte esneklik, üretimde açık şema.
+Canlı ortamda **classic schema.xml** (ya da managed şemayı elle, açık tanımlarla kullanmak) tercih edilir çünkü alan tipleri **açıkça** bildirilir: tip tahmininin sürprizleri, yani schemaless'ın ilk-belge tuzağı yaşanmaz; şema dosyası **git'e girer** ve versiyonlanır; ekip değişiklikleri kod incelemesinden (review) geçer. Bu **öngörülebilirlik** ve **kontrol**, canlı ortam güvenilirliğinin temelidir. Hız (B) esas ayrım değildir; indeksleme ve sorgu başarımını belirleyen şey şemanın yönetim biçimi değil, alan tipleri ile analiz zinciridir. Managed şema Solr 9'da kaldırılmamıştır (C). Her iki biçim de mevcuttur ve schemaless keşif/prototip aşamasında hâlâ kullanışlıdır, sadece canlı ortam için risklidir. Alan sayısına dair böyle bir sınır farkı da yoktur (D). İlke: keşifte esneklik, canlı ortamda açık şema.

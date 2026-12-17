@@ -27,7 +27,7 @@ Kütüphaneden kitap alırsan geri vermen gerekir; vermezsen kitap raftan eksik 
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kaynaklar açılışın tersi sırayla kapatılır">
-  <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">Açılış sırası vs kapatma sırası (ters)</text>
+  <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">Açılış sırası ve kapatma sırası (ters)</text>
   <rect x="60" y="50" width="150" height="40" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="135" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">1. aç: A</text>
   <rect x="245" y="50" width="150" height="40" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
@@ -82,16 +82,16 @@ try (K k = new K()) {
 // çağırana GOVDE gider; KAPAT ona suppressed olarak eklenir
 ```
 
-`close()` istisna fırlatabilir (derleme sorunu yoktur) ve hiçbir istisna yutulmaz: `KAPAT`, `govdeException.getSuppressed()` ile okunabilir ve yığın izinde "Suppressed: ...KAPAT" satırıyla görünür. Eski `try-finally` deseninde ise `finally` içindeki `close()` istisnası gövdedeki gerçek hatayı **eziyor** ve kök neden kayboluyordu; try-with-resources'ın en önemli kazancı budur: sadece daha az kod değil, **doğruluk**.
+`close()` istisna fırlatabilir (derleme sorunu yoktur) ve hiçbir istisna yutulmaz: `KAPAT`, `govdeException.getSuppressed()` ile okunabilir ve yığın izinde "Suppressed: ...KAPAT" satırıyla görünür. Eski `try-finally` deseninde ise `finally` içindeki `close()` istisnası gövdedeki gerçek hatayı **eziyor** ve kök neden kayboluyordu. try-with-resources'ın en önemli kazancı budur: sadece daha az kod değil, **doğruluk**.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="suppressed exception: close hatası asıl hataya eklenir">
-  <text x="320" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">İki hata çakışırsa: asıl fırlar, close hatası "suppressed"</text>
+  <text x="320" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">İki hata çakışırsa: asıl hata yayılır, close hatası bastırılır</text>
   <rect x="30" y="46" width="240" height="66" rx="12" fill="#FBEDEA" stroke="#B23B3B" stroke-width="1.5"/>
-  <text x="150" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#B23B3B" font-family="system-ui">try gövdesi hata: E1</text>
+  <text x="150" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#B23B3B" font-family="system-ui">try gövdesinde hata: E1</text>
   <text x="150" y="96" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ASIL istisna (fırlatılır)</text>
   <rect x="30" y="126" width="240" height="60" rx="12" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
-  <text x="150" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">close() hata: E2</text>
+  <text x="150" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">close() içinde hata: E2</text>
   <text x="150" y="172" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bastırılır (suppressed)</text>
   <rect x="360" y="78" width="250" height="80" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="485" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">Çağırana E1 gider</text>
@@ -109,9 +109,9 @@ try (K k = new K()) {
 
 ### Sık karıştırılanlar ve tuzaklar
 
-**`AutoCloseable` mi `Closeable` mı?** `AutoCloseable` (Java 7) **üst** arayüzdür; `close()` metodu **herhangi bir `Exception`** fırlatabilir, bu yüzden genel amaçlı kaynaklar (JDBC bağlantısı, kilit sarmalayıcısı) için uygundur. `java.io.Closeable` (daha eski, `java.io` paketinde) onu **genişletir** ve I/O'ya özeldir. Onun `close()` metodu yalnızca `IOException` fırlatabilir. Ayrıca sözleşmesi gereği **idempotent** olması beklenir; yani birden çok kez çağrılınca sorun çıkarmamalıdır. Kısacası her `Closeable` aynı zamanda bir `AutoCloseable`'dır, tersi değildir. İlişki asla ters yönde kurulmaz. try-with-resources temel sözleşme olarak `AutoCloseable` ister; `Closeable` onun alt türü olduğu için elbette çalışır.
+**`AutoCloseable` mi `Closeable` mı?** `AutoCloseable` (Java 7) **üst** arayüzdür; `close()` metodu **herhangi bir `Exception`** fırlatabilir, bu yüzden genel amaçlı kaynaklar (JDBC bağlantısı, kilit sarmalayıcısı) için uygundur. `java.io.Closeable` (daha eski, `java.io` paketinde) onu **genişletir** ve I/O'ya özeldir. Onun `close()` metodu yalnızca `IOException` fırlatabilir. Ayrıca sözleşmesi gereği **idempotent** olması beklenir; yani birden çok kez çağrılınca sorun çıkarmamalıdır. Yani her `Closeable` aynı zamanda bir `AutoCloseable`'dır, tersi değildir. try-with-resources temel sözleşme olarak `AutoCloseable` ister; `Closeable` onun alt türü olduğu için elbette çalışır.
 
-**Sürüm gerçeği:** Java 7-8'de kaynağı parantez içinde **yerinde tanımlamak** zorunluydu (`try (Kaynak k = new Kaynak())`). **Java 9** ile kural gevşetildi: dışarıda tanımlanmış **effectively final** (veya `final`) bir değişkeni `try (k) { ... }` biçiminde doğrudan verebilirsin. Effectively final olması şarttır, aksi hâlde kapatılacak nesne belirsizleşirdi. Bu yazımda da kapatma garantisi aynen korunur: kaynak **bir kez** ve doğru sırayla kapatılır; "kapatmaz" ya da "iki kez kapatır" gibi bir davranış yoktur.
+**Sürüm farkı:** Java 7-8'de kaynağı parantez içinde **yerinde tanımlamak** zorunluydu (`try (Kaynak k = new Kaynak())`). **Java 9** ile kural gevşetildi: dışarıda tanımlanmış **effectively final** (veya `final`) bir değişkeni `try (k) { ... }` biçiminde doğrudan verebilirsin. Effectively final olması şarttır, aksi hâlde kapatılacak nesne belirsizleşirdi. Bu yazımda da kapatma garantisi aynen korunur: kaynak **bir kez** ve doğru sırayla kapatılır; "kapatmaz" ya da "iki kez kapatır" gibi bir davranış yoktur.
 
 **Pratik kural:** kapatılması gereken her şeyi (I/O, JDBC, kilit sarmalayıcıları) mümkünse try-with-resources ile yönet; elle `finally`'de `close()` yazmaktan kaçın. Kapatma ortadan kalkmaz; yalnızca otomatik, ters sıralı ve suppressed-korumalı hâle gelir.
 

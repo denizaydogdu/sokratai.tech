@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Dar iki sokağın kavşağında iki araba burun buruna gelir; ikisi de "önce sen geç" diye bekler ve kimse geçemez, trafik durur. Başka bir sahnede ikisi de aynı anda sağa kırar, yine karşılaşır, yine sağa kırar: hareket vardır ama ilerleme yoktur. Üçüncü sahnede bir sürücü sıraya girer ama kimse yol vermediği için hiç geçemez. Bu üç durum programlarda sırasıyla deadlock, livelock ve starvation'dır. Konunun amacı, çok iş parçacıklı (thread) bir sistemin neden "çalışıyor ama ilerlemiyor" hâline düştüğünü anlamaktır. İkinci amacı da bunu nasıl önleyeceğini göstermektir.
+Dar iki sokağın kavşağında iki araba burun buruna gelir; ikisi de "önce sen geç" diye bekler ve kimse geçemez, trafik durur. Başka bir sahnede ikisi de aynı anda sağa kırar, yine karşılaşır, yine sağa kırar: hareket vardır ama ilerleme yoktur. Üçüncü sahnede bir sürücü sıraya girer ama kimse yol vermediği için hiç geçemez. Bu üç durum programlarda sırasıyla deadlock, livelock ve starvation'dır. Konunun amacı, çok iş parçacıklı (thread) bir sistemin neden "çalışıyor ama ilerlemiyor" hâline düştüğünü anlamaktır. İkinci amacı da bunun nasıl önleneceğini göstermektir.
 
 ### Temel kavramlar
 
@@ -18,7 +18,7 @@ Dar iki sokağın kavşağında iki araba burun buruna gelir; ikisi de "önce se
 - **Canlılık (liveness)**: Bir sistemin İLERLEME kaydedebilme yeteneği.
 - **Kilitlenme (deadlock)**: İki veya daha çok thread'in, her biri diğerinin tuttuğu kilidi beklerken kalıcı olarak tıkanması. Kimse ölmez, kimse ilerlemez; thread'ler `BLOCKED` durumda, CPU tüketmeden asılı kalır.
 - **Livelock**: Thread'ler bloklanmaz ama sürekli birbirine tepki verip durum değiştirir; meşguldürler ama hiçbir gerçek iş ilerlemez (ör. ikisi de nezaketen geri çekilip tekrar deneyen iki kişi).
-- **Starvation (açlık)**: Bir thread, kaynağa (CPU, kilit) sürekli başkaları tarafından önlendiği için erişemez.
+- **Starvation (açlık)**: Bir thread'in, kaynağı (CPU, kilit) sürekli başkaları kaptığı için ona erişememesi.
 
 Deadlock'u benzerlerinden ayır: sonsuz döngü CPU yakar, deadlock CPU tüketmez; starvation'da kilit döngüsü yoktur, adaletsiz sıralama vardır; istisnayla ölen bir thread ise çökmedir, deadlock değildir.
 
@@ -89,7 +89,7 @@ Deadlock'un sebebi kaynak baskısı değildir. Thread sayısının artması tek 
 </svg>
 ```
 
-Deadlock, canlılığı bozan üç sorundan yalnız biri; livelock ve starvation da ilerlemeyi engeller. Livelock'ta thread'ler PASİF değil AKTİFTİR: bloklanmaz, `RUNNABLE` kalır ve CPU harcar. Ama çakışmadan kaçınmak için ikisi de kilidi bırakıp yeniden dener; böylece hep aynı çakışmayı üretirler. Dar bir koridorda karşılaşan iki kişinin sürekli aynı yöne kaçması gibidir. Genelde "nazik" geri-çekilme (backoff) mantığının senkronize olmasından doğar; çözümü rastgele bekleme (randomized backoff) eklemektir. JVM bu durumda thread'leri algılayıp zorla sonlandırmaz.
+Deadlock, canlılığı bozan üç sorundan yalnız biri; livelock ve starvation da ilerlemeyi engeller. Livelock'ta thread'ler PASİF değil AKTİFTİR: bloklanmaz, `RUNNABLE` kalır ve CPU harcar. Ama çakışmadan kaçınmak için ikisi de kilidi bırakıp yeniden dener; böylece hep aynı çakışmayı üretirler. Dar bir koridorda karşılaşan iki kişinin sürekli aynı yöne kaçması gibidir. Genelde "nazik" geri çekilme (backoff) mantığının senkronize olmasından doğar; çözümü rastgele bekleme (randomized backoff) eklemektir. JVM bu durumda thread'leri algılayıp zorla sonlandırmaz.
 
 Starvation'da ise thread çalışabilir durumdadır ama sırası hiç gelmez. Tipik sebepler: bazı thread'lere aşırı yüksek öncelik verilmesi ve `synchronized`/varsayılan `ReentrantLock`'un ADİL olmaması (kilidi bırakan thread onu çoğu zaman hemen geri kapar). Çare, adil kilit (`new ReentrantLock(true)`) ya da FIFO kuyruk disiplinidir. Adaletin bedeli iş hacminin (throughput) düşmesidir.
 
@@ -112,7 +112,7 @@ Starvation'da ise thread çalışabilir durumdadır ama sırası hiç gelmez. Ti
   <text x="522" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Starvation</text>
   <text x="522" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">çalışabilir ama</text>
   <text x="522" y="110" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">sıra hiç gelmez</text>
-  <text x="522" y="130" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">başkaları önceler</text>
+  <text x="522" y="130" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">başkaları öne geçer</text>
   <text x="522" y="150" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">CPU/kilit hep başkasına</text>
 </svg>
 ```
@@ -152,7 +152,7 @@ Bir thread'in yakalanmayan bir istisnayla sonlanıp görevini yarım bırakması
 ## Doğru
 B
 ## Açıklama
-Deadlock, iki+ thread'in birbirinin elindeki kaynağı (genelde kilidi) beklemesiyle oluşan karşılıklı ve KALICI bir tıkanmadır: Thread 1 A kilidini tutup B'yi bekler, Thread 2 B'yi tutup A'yı bekler; ikisi de asla ilerleyemez. Thread'ler CPU tüketmeden BLOCKED durumda sonsuza dek asılı kalır. Bu, sonsuz döngüden (A: CPU yakar), starvation'dan (C: kaynağa hiç sıra gelmemesi) ve çökmeden (D: istisnayla ölüm) farklıdır. Deadlock'ta kimse ölmez, kimse ilerlemez.
+Deadlock, iki ya da daha çok thread'in birbirinin elindeki kaynağı (genelde kilidi) beklemesiyle oluşan karşılıklı ve KALICI bir tıkanmadır: Thread 1 A kilidini tutup B'yi bekler, Thread 2 B'yi tutup A'yı bekler; ikisi de asla ilerleyemez. Thread'ler CPU tüketmeden BLOCKED durumda sonsuza dek asılı kalır. Bu, sonsuz döngüden (A: CPU yakar), starvation'dan (C: kaynağa hiç sıra gelmemesi) ve çökmeden (D: istisnayla ölüm) farklıdır. Deadlock'ta kimse ölmez, kimse ilerlemez.
 
 # dl-2 | Orta
 ## Soru
@@ -202,7 +202,7 @@ Kilit alan bloğu `try-catch` ile sarıp fırlatılan `DeadlockException`'ı yak
 🤖 Böyle bir istisna yoktur; deadlock sessizdir, try-catch ile yakalanamaz.
 ## B
 Derleyicinin kilit sırası uyumsuzluğu için verdiği uyarıları derleme çıktısında incelemek
-🤖 Derleyici kilit sırasını analiz etmez; sorun yalnız çalışma-zamanında görünür.
+🤖 Derleyici kilit sırasını analiz etmez; sorun yalnız çalışma zamanında görünür.
 ## C
 Thread dump almak (jstack / `kill -3`) ve JVM'in raporladığı kilit döngüsünü incelemek
 🤖 Doğru: thread dump deadlock teşhisinin standart aracıdır.
@@ -212,7 +212,7 @@ Ek işlem gerekmez; JVM deadlock'u algıladığı anda uygulama loguna otomatik 
 ## Doğru
 C
 ## Açıklama
-Deadlock bir istisna DEĞİLDİR: thread'ler sessizce BLOCKED durumda asılı kalır; bu yüzden `try-catch` (A) veya derleyici uyarısı (B) işe yaramaz, otomatik da loglanmaz (D). Standart teşhis, çalışan JVM'den thread dump almaktır (`jstack <pid>`, `kill -3 <pid>` ya da JMX/profiler). JVM'in deadlock dedektörü dump'ta "Found one Java-level deadlock" başlığıyla döngüyü açıkça raporlar: hangi thread hangi kilidi TUTUYOR ve hangisini BEKLİYOR. BLOCKED thread'lerin "waiting to lock" / "locked" satırlarından bekleme zinciri çıkarılır ve kilit sıralaması hatası tespit edilir.
+Deadlock bir istisna DEĞİLDİR: thread'ler sessizce BLOCKED durumda asılı kalır; bu yüzden `try-catch` (A) veya derleyici uyarısı (B) işe yaramaz, otomatik olarak da loglanmaz (D). Standart teşhis, çalışan JVM'den thread dump almaktır (`jstack <pid>`, `kill -3 <pid>` ya da JMX/profiler). JVM'in deadlock dedektörü dump'ta "Found one Java-level deadlock" başlığıyla döngüyü açıkça raporlar: hangi thread hangi kilidi TUTUYOR ve hangisini BEKLİYOR. BLOCKED thread'lerin "waiting to lock" / "locked" satırlarından bekleme zinciri çıkarılır ve kilit sıralaması hatası tespit edilir.
 
 # dl-5 | İleri
 ## Soru
@@ -232,7 +232,7 @@ Livelock, JVM'in kilitlenmeyi algılayıp ilgili thread'leri zorla sonlandırmas
 ## Doğru
 B
 ## Açıklama
-Deadlock'ta thread'ler PASİFTİR: BLOCKED durumda, CPU tüketmeden birbirini bekler. Livelock'ta ise thread'ler AKTİFTİR ve CPU harcar (C yanlış) ama sürekli birbirlerine tepki vererek durumlarını değiştirdikleri için hiçbir gerçek İŞ ilerlemez. Klasik örnek: dar bir koridorda karşılaşan iki kişinin ikisinin de aynı yöne kaçıp durması gibi, çakışmadan kaçınmak için ikisi de kilidi bırakıp yeniden denerken hep aynı çakışmayı üretmesidir. Livelock genelde "nazik" geri-çekilme (backoff) mantığının senkronize olmasından doğar; rastgele bekleme (randomized backoff) sık kullanılan çözümdür. Çökme (D) veya bloklanma (A) livelock değildir.
+Deadlock'ta thread'ler PASİFTİR: BLOCKED durumda, CPU tüketmeden birbirini bekler. Livelock'ta ise thread'ler AKTİFTİR ve CPU harcar (C yanlış) ama sürekli birbirlerine tepki vererek durumlarını değiştirdikleri için hiçbir gerçek İŞ ilerlemez. Klasik örnek, dar bir koridorda karşılaşıp ikisi de hep aynı yöne kaçan iki kişidir. Thread'lerde de çakışmadan kaçınmak için ikisi de kilidi bırakıp yeniden dener ve her seferinde aynı çakışmayı üretir. Livelock genelde "nazik" geri çekilme (backoff) mantığının senkronize olmasından doğar; rastgele bekleme (randomized backoff) sık kullanılan çözümdür. Çökme (D) veya bloklanma (A) livelock değildir.
 
 # dl-6 | Uzman
 ## Soru
@@ -245,7 +245,7 @@ Kilit alırken deadlock riskini azaltmak için "timeout stratejisi" nasıl uygul
 🤖 `synchronized` timeout desteklemez; süreli kilit için `Lock`/`tryLock` gerekir.
 ## C
 `tryLock` kullanmak deadlock'u matematiksel olarak İMKÂNSIZ kılar; hiçbir yan etkisi ya da sınırı yoktur
-🤖 Abartı; kötü kurgulanmış geri-çekilme livelock/starvation üretebilir, garanti değildir.
+🤖 Abartı; kötü kurgulanmış geri çekilme livelock/starvation üretebilir, garanti değildir.
 ## D
 Zaman aşımı her koşulda gecikme ekleyip verimi düşürdüğü için pratikte hiç kullanılmaz
 🤖 Yanlış; doğru ayarlı timeout, sonsuza dek kilitli kalmaya kıyasla sistemi kurtarır.

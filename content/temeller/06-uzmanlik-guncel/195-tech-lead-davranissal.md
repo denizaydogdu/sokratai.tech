@@ -16,7 +16,7 @@ Tech lead (teknik ekip lideri) işinin yarısı kod değildir. Performans görü
 
 Hiç duymadığını varsayarak:
 
-- **STAR yöntemi:** cevabı dört parçaya bölen anlatım iskeleti. **S**ituation (durum: bağlam neydi), **T**ask (görev: senin sorumluluğun neydi), **A**ction (eylem: **sen** ne yaptın; "biz" değil, "ben"), **R**esult (sonuç: ölçülebilir çıktı ya da öğrenilen ders). Ağırlık Action ve Result'ta olur; Situation ve Task birer-iki cümle kalır.
+- **STAR yöntemi:** cevabı dört parçaya bölen anlatım iskeleti. **S**ituation (durum: bağlam neydi), **T**ask (görev: senin sorumluluğun neydi), **A**ction (eylem: **sen** ne yaptın; "biz" değil, "ben"), **R**esult (sonuç: ölçülebilir çıktı ya da öğrenilen ders). Ağırlık Action ve Result'ta olur; Situation ve Task bir iki cümle kalır.
 - **ADR (Architecture Decision Record):** alınan bir mimari kararı yazıya döken kısa belge; bağlamı, seçilen seçeneği, **reddedilen alternatifleri** ve ödünleri içerir.
 - **Olay sonrası inceleme (postmortem):** bir kesinti bittikten sonra "ne oldu, neden oldu, tekrarı nasıl önlenir" sorularının yazıldığı belge. Adı tıptan gelir: ölüm sonrası inceleme.
 - **Suçsuz (blameless):** o incelemede kişiyi değil sistemi sorgulama ilkesi.
@@ -48,11 +48,11 @@ Hiç duymadığını varsayarak:
 
 ### Nasıl çalışır?
 
-**STAR'ı doğru kullanmak.** En sık hata, Action'ı "biz karar verdik, biz yaptık" diye anlatmaktır: dinleyen kişi ekibin değil senin ne yaptığını değerlendirir, "biz" katkını görünmez kılar. İkinci hata Situation'ı uzatıp sinyali boğmaktır. Üçüncüsü Result'ı hiç söylememektir: "gecikme %40 düştü", "kesinti sayısı yarıya indi" gibi bir çıktı olmadan hikâye eksik kalır. STAR yalnız başarı hikâyeleri için de değildir: başarısızlık sorularında Result'ın yerini **öğrenilen ders** alır.
+**STAR'ı doğru kullanmak.** En sık hata, Action'ı "biz karar verdik, biz yaptık" diye anlatmaktır: dinleyen kişi ekibin değil senin ne yaptığını değerlendirir, "biz" katkını görünmez kılar. İkinci hata Situation'ı uzatıp asıl anlatılacak şeyi boğmaktır. Üçüncüsü Result'ı hiç söylememektir: "gecikme %40 düştü", "kesinti sayısı yarıya indi" gibi bir çıktı olmadan hikâye eksik kalır. STAR yalnız başarı hikâyeleri için de değildir: başarısızlık sorularında Result'ın yerini **öğrenilen ders** alır.
 
 **Karar liderliği.** Kararın kendisi kadar gerekçesi de kalıcı olmalıdır. Sözlü karar unutulur, gizli karar güveni düşürür, ertelenen karar (analiz felci) ekibi kilitler. Doğru refleks **ADR** yazmaktır: altı ay sonra "neden Postgres, neden Mongo değil" sorulduğunda cevap hazırdır ve tartışma yeniden açılmaz.
 
-**Çatışma yönetimi.** Sağlıklı çatışma fikir çatışmasıdır, kişi çatışması değil. Önce anlaşmazlığı nesnelleştir: iddiaları veriyle, küçük bir prototiple veya ölçütle test et. Ama her ayrılık veriyle bitmez; bir noktada karar verilmelidir. Olgun davranışın adı **"katılmasan da arkasında dur" (disagree and commit)**: kendi görüşün seçilmese bile kararı tam destekle, uygulamada sessiz direnç gösterme. Otoriteyle susturmak, sürekli geri çekilmek ve herkes %100 hemfikir olana dek beklemek; üçü de kaliteyi, hızı ya da güveni feda eder.
+**Çatışma yönetimi.** Sağlıklı çatışma fikir çatışmasıdır, kişi çatışması değil. Önce anlaşmazlığı nesnelleştir: iddiaları veriyle, küçük bir prototiple veya ölçütle test et. Ama her ayrılık veriyle bitmez; bir noktada karar verilmelidir. Olgun davranışa **"katılmasan da arkasında dur" (disagree and commit)** denir: kendi görüşün seçilmese bile kararı tam destekle, uygulamada sessiz direnç gösterme. Otoriteyle susturmak, sürekli geri çekilmek ve herkes %100 hemfikir olana dek beklemek: üçü de kaliteyi, hızı ya da güveni feda eder.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suçsuz postmortem: kişiyi değil sistemi sorgula">
@@ -65,7 +65,7 @@ Hiç duymadığını varsayarak:
   <text x="161" y="162" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">analiz durma noktasında biter</text>
   <rect x="344" y="42" width="270" height="144" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="479" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Blameless (sistemi sorgula)</text>
-  <text x="479" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">"tek push nasıl üretime gitti?"</text>
+  <text x="479" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">"tek push nasıl canlı ortama gitti?"</text>
   <text x="479" y="114" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">guardrail / canary / rollback?</text>
   <text x="479" y="136" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">→ aksiyon maddeleri (sahip+tarih)</text>
   <text x="479" y="162" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">öğrenen organizasyon</text>
@@ -74,7 +74,7 @@ Hiç duymadığını varsayarak:
 
 **Suçsuz postmortem.** Bir kesintiden sonra en kolay şey, yanlış komutu yazan kişiyi bulup dosyayı kapatmaktır. Modern **SRE** (Site Reliability Engineering: sistem güvenilirliği mühendisliği) kültürü bunu reddeder. Varsayım şudur: iyi niyetli ve yetkin bir mühendis bu hatayı yapabildiyse, asıl kırılgan olan **sistemdir**. Kişiyi suçlamak korku üretir, korku hatayı gizletir, gizlenen hata daha büyük patlar.
 
-"Kök neden: insan hatası" demek de analizi tam başlaması gereken yerde durdurur. Doğru soru şudur: tek bir yanlış ayar (config) nasıl doğrulanmadan üretime gidebildi? Neden **kademeli yayın (canary)**, koruma bariyeri (guardrail) ya da otomatik geri alma (rollback) yoktu? İncelemeyi hiç yapmamak ("kesinti kısaydı, moral bozulmasın") ise tekrarı davet eder.
+"Kök neden: insan hatası" demek de analizi tam başlaması gereken yerde durdurur. Doğru soru şudur: tek bir yanlış ayar (config) nasıl doğrulanmadan canlı ortama gidebildi? Neden **kademeli yayın (canary)**, koruma bariyeri (guardrail) ya da otomatik geri alma (rollback) yoktu? İncelemeyi hiç yapmamak ("kesinti kısaydı, moral bozulmasın") ise tekrarı davet eder.
 
 Sağlam akış üç parçalıdır: nesnel bir **zaman çizelgesi**, tek bir kök neden yerine **katkıda bulunan faktörler** listesi, bir de sahibi ile tarihi yazılmış **aksiyon maddeleri**. Hesap verebilirlik sürecin sorumluluğudur, günah keçisinin değil.
 
@@ -89,15 +89,15 @@ Sağlam akış üç parçalıdır: nesnel bir **zaman çizelgesi**, tek bir kök
   <text x="109" y="120" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">iş değeri yok, ret</text>
   <line x1="196" y1="105" x2="232" y2="105" stroke="#5D7789" stroke-width="1.5" marker-end="url(#techlead-a)"/>
   <rect x="238" y="44" width="378" height="40" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="427" y="69" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Hız: her özellik %30 daha uzun (velocity düşüşü)</text>
+  <text x="427" y="69" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Hız: her özellik %30 daha uzun (teslim hızı düşer)</text>
   <rect x="238" y="90" width="378" height="40" rx="10" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
-  <text x="427" y="115" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Risk: son çeyrekte 3 üretim incident'i bu modülden</text>
+  <text x="427" y="115" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Risk: son çeyrekte 3 canlı ortam kesintisi bu modülden</text>
   <rect x="238" y="136" width="378" height="40" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="427" y="161" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Maliyet: onboarding 2 hafta uzuyor → ROI + ödeme planı</text>
+  <text x="427" y="161" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Maliyet: uyum süresi 2 hafta uzuyor → getiri + ödeme planı</text>
 </svg>
 ```
 
-**Teknik borcu savunmak.** Bu bir iletişim problemidir. Ürün yöneticisi mühendislik estetiğiyle değil iş sonuçlarıyla konuşur; "bu kod berbat" cümlesi onun dilinde "iş değeri yok" diye karşılık bulur. Borcu tercüme et: **hız** ("bu modüle dokunan her özellik %30 daha uzun sürüyor"), **risk** ("son çeyrekteki üç üretim kesintisi buradan çıktı"), **maliyet** ("yeni mühendisin uyum süresi iki hafta uzuyor"). Sonra borcu ödemeyi bir yatırım gibi sun: ölçüt, beklenen kazanç ve gerçekçi bir plan (her sprint'in %20'si ya da hedefli bir borç sprint'i). Borcu gizlice tahminlerin içine saklamak şeffaflığı bozar; tümden yok saymak ise borcu bileşik faizle büyütür.
+**Teknik borcu savunmak.** Bu bir iletişim problemidir. Ürün yöneticisi mühendislik estetiğiyle değil iş sonuçlarıyla konuşur; "bu kod berbat" cümlesi onun dilinde "iş değeri yok" diye karşılık bulur. Borcu tercüme et: **hız** ("bu modüle dokunan her özellik %30 daha uzun sürüyor"), **risk** ("son çeyrekteki üç canlı ortam kesintisi buradan çıktı"), **maliyet** ("yeni mühendisin uyum süresi iki hafta uzuyor"). Sonra borcu ödemeyi bir yatırım gibi sun: ölçüt, beklenen kazanç ve gerçekçi bir plan (her sprint'in %20'si ya da hedefli bir borç sprint'i). Borcu gizlice tahminlerin içine saklamak şeffaflığı bozar; tümden yok saymak ise borcu bileşik faizle büyütür.
 
 **Mentorluk.** Amaç özerklik üretmektir: yeni mühendis benzer sorunları ileride **sensiz** çözebilmelidir. Hazır cevap vermek de, hatayı sen çözüp göstermek de kısa vadede hızlıdır ama bağımlılık yaratır. Tümüyle yalnız bırakmak ise hüsrana ve güven kaybına yol açar.
 
@@ -105,12 +105,12 @@ Etkili yol **sorularla yönlendirmektir**: "Hatayı ilk nerede fark ettin? Hangi
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu becerilerin her biri tipik bir soruyla sınanır:
+Bu becerilerin her biri, şu konulardan birini anlatman istendiğinde ortaya çıkar:
 
 - STAR ile anlatılan bir zorluk hikâyesi (en sık tuzak: "biz" dili ve eksik Result).
 - Zor bir teknik kararı nasıl verip nasıl belgelediğin.
 - Kıdemli biriyle yaşadığın görüş ayrılığını nasıl kapattığın.
-- Bir üretim kesintisinin ardından olay sonrası incelemeyi nasıl yürüttüğün.
+- Bir canlı ortam kesintisinin ardından olay sonrası incelemeyi nasıl yürüttüğün.
 - Takılan bir mühendise nasıl yol gösterdiğin.
 - Teknik borç için nasıl kapasite kopardığın.
 
@@ -128,17 +128,17 @@ Action kısmını "biz" diye anlatıp kişisel katkını belirsiz bırakmak; ağ
 🤖 Doğru: "biz" tuzağı bireysel katkıyı gizler; STAR senin eylemini ve sonucunu ölçmek içindir.
 ## B
 Situation'ı olabildiğince uzun anlatıp teknik derinlik göstermek; bağlam ne kadar ayrıntılıysa dinleyen o kadar iyi değerlendirir
-🤖 Aksine, uzun bağlam sinyali boğar; Situation ve Task kısa olmalı, ağırlık Action'da kalmalıdır.
+🤖 Aksine, uzun bağlam asıl anlatılacak şeyi boğar; Situation ve Task kısa olmalı, ağırlık Action'da kalmalıdır.
 ## C
 Result'ı hiç söylememek; sonucu vurgulamak övünme sayılır, alçakgönüllülük daha olumlu bir izlenim bırakır
-🤖 Result olmadan cevap eksiktir; ölçülebilir sonuç değerlendirmenin ana sinyalidir.
+🤖 Result olmadan cevap eksiktir; değerlendirme en çok ölçülebilir sonuca dayanır.
 ## D
 STAR yalnız başarı hikâyelerinde işe yarar; başarısızlık ve öğrenilen ders sorularında bambaşka bir çerçeve kullanmak gerekir
 🤖 STAR başarısızlık ve öğrenme sorularında da geçerlidir; Result yerine "öğrenilen ders" konur.
 ## Doğru
 A
 ## Açıklama
-**STAR** (Situation, Task, Action, Result) davranışsal cevabı yapılandırır, ama işe yaramasının koşulu **Action**'ı birinci tekil şahısla anlatmaktır: dinleyen kişi ekibin değil, **senin** ne yaptığını değerlendirir. "Biz karar verdik, biz yaptık" ifadeleri katkıyı silikleştirir ve senin payını görünmez kılar. Doğru denge: Situation ve Task birer-iki cümle (yalnız gerekli bağlam), ağırlık **Action** (aldığın kararlar, uzlaştırdığın taraflar) ve **Result** (metrik: gecikme %X düştü, incident yarıya indi, veya "şunu öğrendim") üzerinde. B (uzun bağlam), C (sonucu atlama), D (yalnız başarı) STAR'ın çalışma biçimini yanlış anlar; başarısızlık sorularında bile Result yerine "öğrenilen ders" konur.
+**STAR** (Situation, Task, Action, Result) davranışsal cevabı yapılandırır, ama işe yaramasının koşulu **Action**'ı birinci tekil şahısla anlatmaktır: dinleyen kişi ekibin değil, **senin** ne yaptığını değerlendirir. "Biz karar verdik, biz yaptık" ifadeleri katkıyı silikleştirir ve senin payını görünmez kılar. Doğru denge: Situation ve Task bir iki cümle (yalnız gerekli bağlam), ağırlık **Action** (aldığın kararlar, uzlaştırdığın taraflar) ve **Result** (metrik: gecikme %X düştü, kesinti sayısı yarıya indi ya da "şunu öğrendim") üzerinde. B (uzun bağlam), C (sonucu atlama), D (yalnız başarı) STAR'ın çalışma biçimini yanlış anlar; başarısızlık sorularında bile Result yerine "öğrenilen ders" konur.
 
 # techlead-2 | Orta
 ## Soru
@@ -158,7 +158,7 @@ Kararı ertelemek ve daha çok veri toplamayı sürdürmek; belirsizlik varken k
 ## Doğru
 C
 ## Açıklama
-Teknik karar liderliğinin özü **kararın kendisi kadar gerekçesini de kalıcılaştırmaktır**. **ADR** (Architecture Decision Record) tam bunu yapar: kısa bir belge: bağlam, değerlendirilen seçenekler, **seçilen** seçenek ve kritik olarak **reddedilen alternatifler ve nedenleri** + trade-off'lar. Faydası: (1) "neden Postgres, neden Mongo değil" sorusu altı ay sonra tekrar açıldığında cevap hazırdır (karar churn'ü azalır); (2) yeni ekip üyesi bağlamı okuyarak öğrenir; (3) karar kişiye değil gerekçeye bağlanır, tartışma nesnelleşir. A (sözlü/uçucu), B (gizli karar), D (analiz felci) hem şeffaflığı hem zamanında kararlılığı ıskalar.
+Teknik karar liderliğinin özü **kararın kendisi kadar gerekçesini de kalıcılaştırmaktır**. **ADR** (Architecture Decision Record) tam bunu yapan kısa bir belgedir: bağlam, değerlendirilen seçenekler, **seçilen** seçenek ve en önemlisi **reddedilen alternatifler ve nedenleri** ile trade-off'lar. Faydası: (1) "neden Postgres, neden Mongo değil" sorusu altı ay sonra tekrar açıldığında cevap hazırdır (aynı karar tekrar tekrar tartışılmaz); (2) yeni ekip üyesi bağlamı okuyarak öğrenir; (3) karar kişiye değil gerekçeye bağlanır, tartışma nesnelleşir. A (sözlü/uçucu), B (gizli karar), D (analiz felci) hem şeffaflığı hem zamanında kararlılığı ıskalar.
 
 # techlead-3 | Orta
 ## Soru
@@ -174,15 +174,15 @@ Anlaşmazlıktan kaçınmak için görüşünü hemen geri çekip her seferinde 
 🤖 Sürekli geri çekilmek (conflict avoidance) daha iyi kararı feda eder; sağlıklı çatışma bilgi üretir.
 ## D
 Tartışmayı herkes %100 aynı fikirde olana dek sürdürmek; tam uzlaşma olmadan alınan karar ekipçe uygulanmaz
-🤖 Tam uzlaşma (consensus) çoğu kez imkânsızdır ve ilerlemeyi kilitler; karar ve commit gerekir.
+🤖 Tam uzlaşma (consensus) çoğu kez imkânsızdır ve ilerlemeyi kilitler; karar verip ona bağlanmak gerekir.
 ## Doğru
 B
 ## Açıklama
-Sağlıklı teknik çatışma **fikir çatışmasıdır, kişi çatışması değil**. Önce anlaşmazlığı **nesnelleştir**: iddiaları veriyle, küçük bir prototiple veya ölçütle (benchmark) test et; böylece tartışma egodan bilgiye kayar. Ama her ayrılık veriyle çözülmez; bir noktada karar sahibinin (veya mutabık karar mekanizmasının) sonuca varması gerekir. Burada olgun davranış Amazon'un da ilkeselleştirdiği **"disagree and commit"**: kararı sen vermemiş/önerin seçilmemiş olsa bile, alınan kararı **tam destekle**, pasif-agresif direnç veya sessiz sabotaj gösterme. A (otoriter dayatma), C (sürekli teslim/kaçınma), D (tam-uzlaşma beklentisi) ya kaliteyi ya hızı ya da güveni feda eder.
+Sağlıklı teknik çatışma **fikir çatışmasıdır, kişi çatışması değil**. Önce anlaşmazlığı **nesnelleştir**: iddiaları veriyle, küçük bir prototiple veya ölçütle (benchmark) test et; böylece tartışma egodan bilgiye kayar. Ama her ayrılık veriyle çözülmez; bir noktada karar sahibinin (veya mutabık karar mekanizmasının) sonuca varması gerekir. Burada olgun davranış, Amazon'un da ilke hâline getirdiği **"disagree and commit"** yaklaşımıdır: kararı sen vermemiş/önerin seçilmemiş olsa bile, alınan kararı **tam destekle**, pasif-agresif direnç veya sessiz sabotaj gösterme. A (otoriter dayatma), C (sürekli boyun eğme/kaçınma), D (tam uzlaşma beklentisi) ya kaliteyi ya hızı ya da güveni feda eder.
 
 # techlead-4 | İleri
 ## Soru
-Bir dağıtımdan (deployment) sonra üretim 40 dakika kesintiye uğradı; nedeni bir mühendisin yanlış config push'u. Postmortem'i nasıl yönetirsin?
+Bir dağıtımdan (deployment) sonra canlı ortam 40 dakika kesintiye uğradı; nedeni, bir mühendisin gönderdiği yanlış bir ayar (config) değişikliği. Postmortem'i nasıl yönetirsin?
 ## A
 Hatayı yapan mühendisi incelemede açıkça adlandırıp sorumlu tutmak; hesap verebilirlik için birinin sonucu üstlenmesi gerekir
 🤖 Kişiyi suçlamak korku kültürü yaratır; insanlar hata saklamaya başlar, sistem asıl kırılganlığı öğrenemez.
@@ -198,7 +198,7 @@ Suçsuz (blameless) bir inceleme yürüt: kişiyi değil sistemi sorgula, sahipl
 ## Doğru
 D
 ## Açıklama
-**Blameless (suçsuz) postmortem** modern SRE kültürünün temelidir. Varsayım: iyi niyetli, yetkin bir mühendis bu hatayı yaptıysa, **sistem** o hataya izin verecek kadar kırılgandır ve asıl düzeltilecek şey budur. Kişiyi suçlamak (A) korku üretir, korku hata gizlemeye yol açar, gizlenen hatalar daha büyük patlar; "insan hatası" demek (C) analizi tam da başlaması gereken yerde durdurur. Doğru akış: nesnel **zaman çizelgesi**, **katkıda bulunan faktörler** (contributing factors, tek "kök neden" değil), ve sahibi/tarihi olan **aksiyon maddeleri** (config değişikliğine review zorunluluğu, canary dağıtım, otomatik rollback, guardrail). Postmortem'i atlamak (B) tekrarı davet eder. Sonuç: hesap verebilirlik **sürecin**dir, günah keçisinin değil.
+**Blameless (suçsuz) postmortem** modern SRE kültürünün temelidir. Varsayım: iyi niyetli, yetkin bir mühendis bu hatayı yaptıysa, **sistem** o hataya izin verecek kadar kırılgandır ve asıl düzeltilecek şey budur. Kişiyi suçlamak (A) korku üretir, korku hata gizlemeye yol açar, gizlenen hatalar daha büyük patlar; "insan hatası" demek (C) analizi tam da başlaması gereken yerde durdurur. Doğru akış: nesnel **zaman çizelgesi**, **katkıda bulunan faktörler** (contributing factors, tek "kök neden" değil) ve sahibi/tarihi olan **aksiyon maddeleri** (ayar değişikliğine zorunlu inceleme, canary dağıtım, otomatik rollback, guardrail). Postmortem'i atlamak (B) tekrarı davet eder. Sonuç: hesap verebilirlik **sürecin**dir, günah keçisinin değil.
 
 # techlead-5 | Orta
 ## Soru
@@ -218,13 +218,13 @@ Bug'ı sen çözüp commit etmek; junior bitmiş çözümü okuyarak doğru yakl
 ## Doğru
 C
 ## Açıklama
-Mentorluğun hedefi **özerklik** (autonomy) üretmektir: junior'ın gelecekte benzer sorunları **sensiz** çözebilmesi. Hazır cevap vermek (A) veya sen çözüp göstermek (D) kısa vadede hızlıdır ama bağımlılık yaratır ve muhakeme kasını çalıştırmaz; tümüyle yalnız bırakmak (B) ise hüsran ve güven erozyonudur. Etkili yol **Sokratik yönlendirmedir**: doğru sorularla junior'ın kendi düşünme sürecini yürütmesini sağla ("logda ne var, nasıl izole edersin, hangi hipotezi test ettin"), böylece **sistematik hata ayıklama** yöntemini modelle. PR review'da da "şunu değiştir" yerine **"neden"i** açıkla: kural değil, ilke öğret. Zamanla müdahaleni azalt (scaffolding'i geri çek). Bu, ölçeklenen bir ekip için "balık tutmayı öğretmek" ilkesidir.
+Mentorluğun hedefi **özerklik** (autonomy) üretmektir: junior'ın gelecekte benzer sorunları **sensiz** çözebilmesi. Hazır cevap vermek (A) veya sen çözüp göstermek (D) kısa vadede hızlıdır ama bağımlılık yaratır ve muhakeme kasını çalıştırmaz; tümüyle yalnız bırakmak (B) ise hüsran ve güven kaybı yaratır. Etkili yol **Sokratik yönlendirmedir**: doğru sorularla junior'ın kendi düşünme sürecini yürütmesini sağla ("logda ne var, nasıl izole edersin, hangi hipotezi test ettin"), böylece **sistematik hata ayıklama** yöntemini modelle. Kod incelemesinde (PR review) de "şunu değiştir" yerine **"neden"i** açıkla: kural değil, ilke öğret. Zamanla müdahaleni azalt (verdiğin desteği adım adım geri çek). Bu, ölçeklenen bir ekip için "balık tutmayı öğretmek" ilkesidir.
 
 # techlead-6 | İleri
 ## Soru
 Ürün yöneticisi (PM) sürekli yeni özellik istiyor; sen bir refactoring/teknik borç ödemesi için sprint kapasitesi talep ediyorsun ama "iş değeri yok" diye reddediliyor. En etkili savunma stratejisi nedir?
 ## A
-Borcu iş etkisine tercüme et: hız kaybını, üretim riskini ve uyum süresini sayıyla göster, ödemeyi planlı bir yatırım olarak sun
+Borcu iş etkisine tercüme et: hız kaybını, canlı ortam riskini ve uyum süresini sayıyla göster, ödemeyi planlı bir yatırım olarak sun
 🤖 Doğru: iş diline çevrilmiş, metrikle desteklenen borç argümanı karar vericiyi ikna eder.
 ## B
 "Bu kod berbat, mühendis olarak buna dayanamıyorum" diyerek estetik ve duygusal gerekçeyle ısrar etmek; kalite kaygısı kendi başına yeterli bir gerekçedir
@@ -238,4 +238,4 @@ Teknik borcu yok sayıp yalnız yeni özelliğe odaklanmak; sistem büyüdükçe
 ## Doğru
 A
 ## Açıklama
-Teknik borç savunması bir **iletişim ve çerçeveleme** problemidir. Karar verici (PM/işletme) mühendislik estetiğiyle değil, **iş sonuçlarıyla** konuşur; bu yüzden borcu onun diline çevirmelisin: (1) **hız**: "bu borç teslim hızımızı (velocity) %X yavaşlatıyor, her özellik daha pahalı"; (2) **risk**: "üretim incident'lerinin Y'si bu kırılgan modülden çıktı"; (3) **maliyet**: "yeni mühendisin onboarding'i bu karmaşa yüzünden uzuyor". Sonra ödemeyi bir **yatırım** olarak sun: somut ölçüt, tahmini kazanç ve gerçekçi bir ödeme planı (her sprint'in %20'si, veya hedefli bir "borç sprint'i"). Mümkünse SLO/metrikle destekle. B (duygusal), C (gizli/şeffaf değil), D (yok sayma) ya ikna edemez ya güveni bozar ya da borcu bileşik biçimde büyütür. Olgun bir tech lead doğru olanı savunmakla kalmaz, onu **doğru dilde** savunur.
+Teknik borç savunması bir **iletişim ve çerçeveleme** problemidir. Karar verici (PM/işletme) mühendislik estetiğiyle değil, **iş sonuçlarıyla** konuşur; bu yüzden borcu onun diline çevirmelisin: (1) **hız**: "bu borç teslim hızımızı (velocity) %X yavaşlatıyor, her özellik daha pahalı"; (2) **risk**: "canlı ortam kesintilerinin Y tanesi bu kırılgan modülden çıktı"; (3) **maliyet**: "yeni mühendisin uyum süresi (onboarding) bu karmaşa yüzünden uzuyor". Sonra ödemeyi bir **yatırım** olarak sun: somut ölçüt, tahmini kazanç ve gerçekçi bir ödeme planı (her sprint'in %20'si, veya hedefli bir "borç sprint'i"). Mümkünse SLO/metrikle destekle. B (duygusal), C (gizli/şeffaf değil), D (yok sayma) ya ikna edemez ya güveni bozar ya da borcu bileşik biçimde büyütür. Olgun bir tech lead doğru olanı savunmakla kalmaz, onu **doğru dilde** savunur.

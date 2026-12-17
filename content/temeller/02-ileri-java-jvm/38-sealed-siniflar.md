@@ -17,7 +17,7 @@ Bir trafik lambası düşün: yeşil, sarı, kırmızı. Dördüncü bir renk yo
 - **Hiyerarşi (hierarchy):** bir üst tip ve onu genişleten (`extends`) ya da uygulayan (`implements`) alt tipler ağacı.
 - **Açık hiyerarşi:** alt tür kümesi sonsuzdur; her an yeni bir sınıf eklenebilir. Java'nın varsayılanı budur.
 - **Kapalı hiyerarşi (closed hierarchy):** izin verilen alt türler önceden sayılmıştır, listeye dışarıdan ekleme yapılamaz. `sealed`'in verdiği şey budur.
-- **`permits`:** izin verilen **doğrudan alt türleri** tek tek sayan yan tümce. Paketle ya da "kim çağırabilir" iznine ilgisi yoktur; yalnız **kimin genişletebileceğini** belirler.
+- **`permits`:** izin verilen **doğrudan alt türleri** tek tek sayan yan tümce. Paketle ya da "kim çağırabilir" izniyle ilgisi yoktur; yalnız **kimin genişletebileceğini** belirler.
 - **Eksiksizlik / exhaustiveness:** bir `switch`'in olası tüm halleri kapsadığının **derleme zamanında ispatlanması**.
 - **Toplam tip (sum type / ADT, algebraic data type):** fonksiyonel dillerden gelen bir kavram. Anlamı şu: "Bir değer sonlu, kapalı bir alternatif kümesinden **tam olarak biridir**." Örneğin bir `Sonuc` ya `Basari(deger)`'dir ya `Hata(mesaj)`; üçüncü ihtimal yoktur.
 
@@ -82,16 +82,16 @@ Bu zorunluluk olmasaydı bir alt türün altından habersizce yeni türler türe
 
 İzinli alt türlerin **nerede durabileceği** de kısıtlıdır: sealed tip isimlendirilmiş bir modüldeyse (named module) alt türler **aynı modülde**, isimsiz modüldeyse (unnamed module, yani klasik classpath) **aynı pakette** bulunmalıdır. Amaç basittir: derleyici tüm alt türleri görebilmelidir. Alt türlerin hepsi sealed tiple **aynı kaynak dosyadaysa** `permits` yan tümcesini yazmak bile gerekmez; derleyici listeyi kendisi çıkarır.
 
-Kapalılığın en somut karşılığı `switch`'te ortaya çıkar. Bir `switch` sealed tipin tüm izinli alt türlerini kapsıyorsa **exhaustive** sayılır ve `default` dalına **gerek kalmaz**, çünkü derleyici zaten başka ihtimal olmadığını ispatlamıştır. Asıl kazanç ise ileride görülür: `permits` listesine yeni bir tür eklenip `switch` güncellenmezse **derleme hatası** alırsın. Yani "yeni bir hal eklendi ama işlenmedi" hatası, üretime çıkmadan derleme anında yakalanır. `default` yazmak bu güvenlik ağını ortadan kaldırır, çünkü unutulan hal sessizce `default`'a düşer.
+Kapalılığın en somut karşılığı `switch`'te ortaya çıkar. Bir `switch` sealed tipin tüm izinli alt türlerini kapsıyorsa **exhaustive** sayılır ve `default` dalına **gerek kalmaz**, çünkü derleyici zaten başka ihtimal olmadığını ispatlamıştır. Asıl kazanç ise ileride görülür: `permits` listesine yeni bir tür eklenip `switch` güncellenmezse **derleme hatası** alırsın. Yani "yeni bir hal eklendi ama işlenmedi" hatası, canlıya çıkmadan derleme anında yakalanır. `default` yazmak bu güvenlik ağını ortadan kaldırır, çünkü unutulan hal sessizce `default`'a düşer.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="permits listesine yeni tür eklenince switch derleme hatası verir">
   <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Yeni alt tür eklendi ama switch güncellenmedi</text>
   <rect x="40" y="48" width="250" height="150" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="165" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">permits Daire, Kare, Ucgen</text>
-  <text x="165" y="98" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">switch: Daire islenir</text>
-  <text x="165" y="120" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">switch: Kare islenir</text>
-  <text x="165" y="142" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">switch: Ucgen islenir</text>
+  <text x="165" y="98" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">switch: Daire işlenir</text>
+  <text x="165" y="120" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">switch: Kare işlenir</text>
+  <text x="165" y="142" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">switch: Ucgen işlenir</text>
   <text x="165" y="172" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">exhaustive → default GEREKMEZ</text>
   <rect x="350" y="48" width="250" height="150" rx="12" fill="#F3E4E4" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="475" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">permits ..., Kalp (yeni)</text>
@@ -113,11 +113,11 @@ Not: ok (`->`) sözdizimli `switch`'te yalnız eşleşen dalın çalışması ve
 
 **"Alt tür kuralları nelerdir?"** Üçünden biri zorunlu: `final` / `sealed` / `non-sealed`. Ayrıca aynı modül (named module) ya da aynı paket (classpath) kuralı; aynı dosyadaysa `permits` isteğe bağlı.
 
-**"Ne kazandırır?"** Exhaustiveness: `default` gerekmez, eksik hal derleme hatasıdır. Bu, ADT modellemesinin kalbidir.
+**"Ne kazandırır?"** Exhaustiveness: `default` gerekmez, eksik hal derleme hatasıdır. Bu, ADT modellemesinin temelidir.
 
 **"Hangi fonksiyonel kavramın Java karşılığıdır?"** Toplam tip (sum type / ADT). Yüksek dereceli fonksiyonlar (lambda), tembel değerlendirme (`Supplier`/stream) ve kuyruk özyinelemesi başka kavramlardır; sealed ile ilgileri yoktur.
 
-**"`sealed` + `record` + pattern matching birlikte ne verir?"** `sealed` olası tür kümesini kapatır, `record` her alternatifi değişmez ve yıkımlanabilir (deconstructable) yapar, `switch` pattern matching her alternatifi bileşenlerine ayırarak işler. Sonuç: `default`'suz, tip güvenli, **derleyici-denetimli davranış dağıtımı (dispatch)**. Bu, `instanceof` zincirlerine ve visitor desenine modern bir alternatiftir. Bu üçlü serileştirmeyi (serialization) otomatikleştirmez, hiyerarşiyi genişletilebilir yapmaz (tam tersini yapar) ve çöp toplayıcı (GC) davranışını değiştirmez.
+**"`sealed` + `record` + pattern matching birlikte ne verir?"** `sealed` olası tür kümesini kapatır, `record` her alternatifi değişmez ve parçalarına ayrılabilir (deconstructable) yapar, `switch` pattern matching her alternatifi bileşenlerine ayırarak işler. Sonuç: `default`'suz, tip güvenli, **derleyici denetimli davranış dağıtımı (dispatch)**. Bu, `instanceof` zincirlerine ve visitor desenine modern bir alternatiftir. Bu üçlü serileştirmeyi (serialization) otomatikleştirmez, hiyerarşiyi genişletilebilir yapmaz (tam tersini yapar) ve çöp toplayıcı (GC) davranışını değiştirmez.
 
 ### Tek cümlede
 
@@ -141,7 +141,7 @@ Sınıfın alanlarını değişmez (immutable) yaparak durumu kilitler
 ## Doğru
 C
 ## Açıklama
-`sealed`, bir tipin **genişletilebilir alt tür kümesini** açıkça sınırlar: `permits` listesinde sayılmayan hiçbir sınıf bu tipi genişletemez/implement edemez. Yani soru "bu tip kaç farklı şey olabilir?" ve cevabı derleyicinin bildiği kapalı bir küme haline gelir. Bu, `final` ile karıştırılmamalıdır: `final` HİÇBİR alt türe izin vermez; `sealed` ise SEÇİLİ bir kümeye izin verir. Paket erişimi (A), metot override'ı (B) ve alan değişmezliği (D) tamamen farklı mekanizmalardır. sealed'in değeri, bu kapalılığın exhaustive `switch` gibi güçlü derleyici garantilerini mümkün kılmasıdır.
+`sealed`, bir tipin **genişletilebilir alt tür kümesini** açıkça sınırlar: `permits` listesinde sayılmayan hiçbir sınıf bu tipi genişletemez/implement edemez. Böylece "bu tip kaç farklı şey olabilir?" sorusunun cevabı, derleyicinin bildiği kapalı bir küme olur. Bu, `final` ile karıştırılmamalıdır: `final` HİÇBİR alt türe izin vermez; `sealed` ise SEÇİLİ bir kümeye izin verir. Paket erişimi (A), metot override'ı (B) ve alan değişmezliği (D) tamamen farklı mekanizmalardır. sealed'in değeri, bu kapalılığın exhaustive `switch` gibi güçlü derleyici garantilerini mümkün kılmasıdır.
 
 # seal-2 | Orta
 ## Soru
@@ -161,7 +161,7 @@ C
 ## Doğru
 D
 ## Açıklama
-`permits`, sealed tipin **izin verilen doğrudan alt türlerini** açıkça listeler. `permits Daire, Kare` demek: "`Sekil`'i yalnız `Daire` ve `Kare` implement edebilir; başka hiçbir tür edemez." Bu bir **genişletme** kısıtıdır (A yanlış: paketle ilgisi yok; B yanlış: çağırmayla değil türetmeyle ilgili). İzinli alt türler soyut olmak zorunda DEĞİLDİR (C yanlış); tersine kapalılığı korumak için `final`, `sealed` ya da `non-sealed` olmalıdırlar. Not: izinli alt türler, sealed tip isimlendirilmiş bir modüldeyse aynı **modülde**, isimsiz modüldeyse (classpath) aynı **pakette** bulunmak zorundadır. Alt türler sealed tiple aynı kaynak dosyadaysa `permits` yazmak bile gerekmez; derleyici listeyi kendisi çıkarır.
+`permits`, sealed tipin **izin verilen doğrudan alt türlerini** açıkça listeler. `permits Daire, Kare` şu demektir: "`Sekil`'i yalnız `Daire` ve `Kare` implement edebilir; başka hiçbir tür edemez." Bu bir **genişletme** kısıtıdır (A yanlış: paketle ilgisi yok; B yanlış: çağırmayla değil türetmeyle ilgili). İzinli alt türler soyut olmak zorunda DEĞİLDİR (C yanlış); tersine kapalılığı korumak için `final`, `sealed` ya da `non-sealed` olmalıdırlar. Not: izinli alt türler, sealed tip isimlendirilmiş bir modüldeyse aynı **modülde**, isimsiz modüldeyse (classpath) aynı **pakette** bulunmak zorundadır. Alt türler sealed tiple aynı kaynak dosyadaysa `permits` yazmak bile gerekmez; derleyici listeyi kendisi çıkarır.
 
 # seal-3 | İleri
 ## Soru
@@ -201,7 +201,7 @@ Alt türler otomatik olarak `Comparable` implement eder
 ## Doğru
 B
 ## Açıklama
-Sealed tipin en güçlü faydası **exhaustiveness (eksiksizlik) denetimidir**. Hiyerarşi kapalı olduğu için derleyici tüm olası alt türleri bilir; `switch` bu türlerin HEPSİNİ kapsıyorsa `default` dalı GEREKMEZ (B doğru). Dahası, ileride `permits` listesine yeni bir tür eklersen ve `switch`'i güncellemezsen **derleme hatası** alırsın. Böylece "yeni bir hal eklendi ama işlenmedi" hatası derleme zamanında yakalanır. Bu, `default` ile sessizce yutulan hatalara karşı büyük bir güvenlik ağıdır. Performans (A) veya "yalnız eşleşen dal çalışır" davranışı (C; bu, ok sözdizimli her switch'te vardır) sealed'e özgü değildir; `Comparable` (D) tamamen alakasızdır. "sealed + exhaustive switch" kombinasyonu, ADT modellemesinin kalbidir.
+Sealed tipin en güçlü faydası **exhaustiveness (eksiksizlik) denetimidir**. Hiyerarşi kapalı olduğu için derleyici tüm olası alt türleri bilir; `switch` bu türlerin HEPSİNİ kapsıyorsa `default` dalı GEREKMEZ (B doğru). Dahası, ileride `permits` listesine yeni bir tür eklersen ve `switch`'i güncellemezsen **derleme hatası** alırsın. Böylece "yeni bir hal eklendi ama işlenmedi" hatası derleme zamanında yakalanır. Bu, `default` ile sessizce yutulan hatalara karşı büyük bir güvenlik ağıdır. Performans (A) veya "yalnız eşleşen dal çalışır" davranışı (C; bu, ok sözdizimli her switch'te vardır) sealed'e özgü değildir; `Comparable` (D) tamamen alakasızdır. "sealed + exhaustive switch" kombinasyonu, ADT modellemesinin temelidir.
 
 # seal-5 | İleri
 ## Soru
@@ -233,12 +233,12 @@ Alt tür kümesi kapalı olduğu için nesneler `Serializable` bildirimine gerek
 Hiyerarşinin dışarıdaki kütüphaneler tarafından sınırsızca genişletilebilmesi; yeni alt türler mevcut `switch`'leri bozmadan eklenir
 🤖 Tam tersine sealed hiyerarşiyi KAPATIR; yeni alt tür eklenirse switch'ler bilerek derleme hatası verir.
 ## C
-Kapalı bir tür kümesi üzerinde, exhaustive ve record-deconstruction'lı `switch` ile tip güvenli, derleyici-denetimli davranış dağıtımı (dispatch)
-🤖 Doğru: üçlü, "kapalı küme + eksiksiz eşleştirme + bileşen yıkımı" ile tip güvenli dispatch verir.
+Kapalı bir tür kümesi üzerinde, exhaustive ve record-deconstruction'lı `switch` ile tip güvenli, derleyici denetimli davranış dağıtımı (dispatch)
+🤖 Doğru: üçlü, "kapalı küme + eksiksiz eşleştirme + bileşenlere ayırma" ile tip güvenli dispatch verir.
 ## D
 Kapalı hiyerarşideki nesnelerin çöp toplayıcı (garbage collector) tarafından ayrı bir havuzda tutulup hiç toplanmaması
 🤖 GC davranışı bu dil özellikleriyle değişmez; sealed/record bellek yönetimini etkilemez.
 ## Doğru
 C
 ## Açıklama
-Bu üçlü, nesne yönelimli `instanceof` zincirlerine ve `visitor` desenine güçlü bir alternatiftir. **sealed** olası tür kümesini kapatır; **record** her alternatifi değişmez ve yıkımlanabilir (deconstructable) yapar; **switch pattern matching** ise `case Basari(var d) -> ...`, `case Hata(var m) -> ...` ile her alternatifi bileşenlerine ayırarak işler. Kapalılık sayesinde derleyici `switch`'in **exhaustive** olduğunu ispatlar: yeni bir alt tür eklenip switch güncellenmezse derleme kırılır. Sonuç: `default` dalı olmadan, tip güvenli, derleyici-denetimli bir davranış **dağıtımı (dispatch)** elde edilir (C doğru). Otomatik serileştirme (A), sınırsız genişletilebilirlik (B; sealed tam tersini yapar) ve GC davranışı (D) bu avantajla ilgisizdir. Bu desen, modern Java'da veri odaklı programlamanın (data-oriented programming) temel taşıdır.
+Bu üçlü, nesne yönelimli `instanceof` zincirlerine ve `visitor` desenine güçlü bir alternatiftir. **sealed** olası tür kümesini kapatır; **record** her alternatifi değişmez ve parçalarına ayrılabilir (deconstructable) yapar; **switch pattern matching** ise `case Basari(var d) -> ...`, `case Hata(var m) -> ...` ile her alternatifi bileşenlerine ayırarak işler. Kapalılık sayesinde derleyici `switch`'in **exhaustive** olduğunu ispatlar: yeni bir alt tür eklenip switch güncellenmezse derleme kırılır. Sonuç: `default` dalı olmadan, tip güvenli, derleyici denetimli bir davranış **dağıtımı (dispatch)** elde edilir (C doğru). Otomatik serileştirme (A), sınırsız genişletilebilirlik (B; sealed tam tersini yapar) ve GC davranışı (D) bu avantajla ilgisizdir. Bu desen, modern Java'da veri odaklı programlamanın (data-oriented programming) temel taşıdır.

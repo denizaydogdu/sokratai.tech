@@ -10,7 +10,7 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Sık karıştırılan iki soru vardır. "Bir istek ne kadar sürüyor?" sorusunun cevabı **gecikmedir (latency)**. Gecikme, kullanıcının notu (istek / request) sunucuya gidip cevabın (yanıt / response) geri gelmesi arasında geçen süredir. "Sistem bir saniyede kaç istek bitirebiliyor?" sorusunun cevabı ise **iş hacmidir (throughput)**. İkisi aynı şey değildir. Bir sistem saniyede 10.000 isteği bitirirken, tek bir isteği 2 saniyede tamamlıyor olabilir. Kullanıcı gecikmeyi hisseder; kapasite planlaması verimi konuşur.
+Sık karıştırılan iki soru vardır. "Bir istek ne kadar sürüyor?" sorusunun cevabı **gecikmedir (latency)**. Gecikme, kullanıcının notu (istek / request) sunucuya gidip cevabın (yanıt / response) geri gelmesi arasında geçen süredir. "Sistem bir saniyede kaç istek bitirebiliyor?" sorusunun cevabı ise **iş hacmidir (throughput)**. İkisi aynı şey değildir. Bir sistem saniyede 10.000 isteği bitirirken, tek bir isteği 2 saniyede tamamlıyor olabilir. Kullanıcı gecikmeyi hisseder; kapasite planlaması ise iş hacmine bakar.
 
 Bu konunun asıl mesajı şudur: **ortalama yalan söyler**. 100 isteğin 99'u 10 milisaniyede, biri 3 saniyede bitse ortalama hâlâ "gayet iyi" görünür, ama o tek kullanıcı uygulamayı kapatır. Gerçek deneyimi ölçmek için ortalamaya değil **yüzdeliklere** bakılır.
 
@@ -18,9 +18,9 @@ Bu konunun asıl mesajı şudur: **ortalama yalan söyler**. 100 isteğin 99'u 1
 
 - **Yüzdelik (percentile)**: bütün ölçümleri küçükten büyüğe dizip belirli bir noktadaki değeri okumaktır. **p50** (medyan) tam ortadaki istektir. **p99** ise en yavaş %1'in başladığı eşiktir. "p99 = 800ms" demek şudur: isteklerin **%99'u 800ms veya daha hızlıdır**, en yavaş %1'i ise daha yavaştır. Bu ne bir ortalamadır ne de en kötü tek örnektir (maksimum).
 - **Kuyruk (tail)**: dağılımın yavaş ucu, yani p95–p99 bölgesi.
-- **Darboğaz (bottleneck)**: toplam süreyi domine eden tek aşama.
-- **Little Yasası** (`L = λ · W`): sistemde aynı anda uçuşta olan iş sayısı = varış hızı × ortalamada sistemde kalış süresi.
-- **Tail latency amplification**: bir isteğin çok sayıda alt çağrıya bölünmesi yüzünden kuyruğa yakalanma olasılığının büyümesi.
+- **Darboğaz (bottleneck)**: toplam sürenin büyük kısmını tutan tek aşama.
+- **Little Yasası** (`L = λ · W`): sistemde aynı anda uçuşta olan iş sayısı = varış hızı × ortalama sistemde kalış süresi.
+- **Kuyruk gecikmesi çoğullanması (tail latency amplification)**: bir isteğin çok sayıda alt çağrıya bölünmesi yüzünden kuyruğa yakalanma olasılığının büyümesi.
 - **Profilleme (profiling)**: zamanın gerçekte nerede geçtiğini tahmin etmek değil, ölçmek.
 
 ### Nasıl çalışır?
@@ -134,7 +134,7 @@ Ortalama bir istek 800ms sürüyor demektir
 🤖 O ortalamadır (mean), p99 değil.
 ## B
 İsteklerin %99'u 800ms'den daha yavaş tamamlanır
-🤖 Ters; ifade tam tersini söyler.
+🤖 Ters: p99, isteklerin %99'unun 800ms ya da daha hızlı bittiğini söyler.
 ## C
 İsteklerin %1'i 800ms'den yavaştır (%99'u ≤ 800ms)
 🤖 Doğru: p99, dağılımın 99. yüzdelik noktasıdır.
@@ -151,7 +151,7 @@ C
 Performans izlenirken neden ortalama gecikme yerine p99'a bakılır?
 ## A
 Ortalamayı hesaplamak p99'a göre daha zordur
-🤖 Ortalama önemsizdir; sebep bu değil.
+🤖 Ortalamayı hesaplamak kolaydır; sebep bu değil.
 ## B
 Ortalama kuyruğu gizler; istek birçok servise dokunduğu için deneyimi kuyruk belirler
 🤖 Doğru: fanout ve zincirleme çağrılarla kuyruk deneyimi belirler.
@@ -160,7 +160,7 @@ p99 pratikte her zaman ortalamaya çok yakın çıkar
 🤖 Yanlış; ikisinin ayrışması zaten meselenin özüdür.
 ## D
 Ortalama gerçek zamanlı olarak izlenemez, p99 izlenebilir
-🤖 İzlenebilir; konuyla ilgisiz.
+🤖 Ortalama da gerçek zamanlı izlenebilir; konuyla ilgisi yok.
 ## Doğru
 B
 ## Açıklama
@@ -168,7 +168,7 @@ Ortalama, birkaç yavaş isteği kalabalık hızlı isteklerin içinde **eritir*
 
 # perf-3 | İleri
 ## Soru
-Bir servis λ=500 istek/sn işliyor, ortalama sistemde-kalış süresi W=0.2 sn. Little Yasası'na göre ortalama eşzamanlı (uçuştaki) istek sayısı L kaçtır?
+Bir servis λ=500 istek/sn işliyor, ortalama sistemde kalış süresi W=0.2 sn. Little Yasası'na göre ortalama eşzamanlı (uçuştaki) istek sayısı L kaçtır?
 ## A
 100
 🤖 Doğru: L = λ·W = 500 × 0.2 = 100.
@@ -184,7 +184,7 @@ Bir servis λ=500 istek/sn işliyor, ortalama sistemde-kalış süresi W=0.2 sn.
 ## Doğru
 A
 ## Açıklama
-**Little Yasası**: `L = λ · W`, yani sistemdeki ortalama iş (eşzamanlı istek) sayısı = varış hızı × ortalamada sistemde kalış süresi. Burada `L = 500 × 0.2 = 100` eşzamanlı istek. Bu, thread havuzu / bağlantı havuzu boyutlandırma ve kuyruk sezgisi için temeldir: 100 iş aynı anda uçuştaysa en az o kadar eşzamanlılık kapasiten olmalı. λ/W (B) formülü ters; yalnız λ (C) veya yalnız W (D) çarpımı atlar. Yasa varış sürecinden bağımsız olarak (kararlı sistemde) geçerlidir; bu yüzden bu kadar güçlüdür.
+**Little Yasası**: `L = λ · W`, yani sistemdeki ortalama iş (eşzamanlı istek) sayısı = varış hızı × ortalama sistemde kalış süresi. Burada `L = 500 × 0.2 = 100` eşzamanlı istek. Bu, thread havuzu / bağlantı havuzu boyutlandırma ve kuyruk sezgisi için temeldir: 100 iş aynı anda uçuştaysa en az o kadar eşzamanlılık kapasiten olmalı. λ/W (B) formülü ters; yalnız λ (C) veya yalnız W (D) çarpımı atlar. Yasa varış sürecinden bağımsız olarak (kararlı sistemde) geçerlidir; bu yüzden bu kadar güçlüdür.
 
 # perf-4 | İleri
 ## Soru
@@ -204,14 +204,14 @@ Veritabanı, çünkü 90ms'lik toplamın 80ms'si orada geçiyor
 ## Doğru
 D
 ## Açıklama
-Toplam gecikme 90ms'nin **80ms'si DB'de**; yani DB **darboğazdır** (bottleneck). Amdahl mantığı: darboğaz-dışı aşamaları (API 5ms, cache 2ms, serialize 3ms) ne kadar hızlandırırsan hızlandır, hepsini sıfırlasan bile toplam en fazla 90→80ms olur. DB'yi %50 iyileştirmek ise toplamı 90→50ms yapar. "İlk olduğu için" (A), "CPU işi kolay olduğu için" (B) veya "önbellekler önemli olduğu için" (C) optimize etmek eforu yanlış yere harcar. Kural: **önce darboğazı bul, sadece onu optimize et**; gerisi teoride bile getirisizdir.
+Toplam gecikme 90ms'nin **80ms'si DB'de**; yani DB **darboğazdır** (bottleneck). Amdahl mantığı: darboğaz dışı aşamaları (API 5ms, cache 2ms, serialize 3ms) ne kadar hızlandırırsan hızlandır, hepsini sıfırlasan bile toplam en fazla 90→80ms olur. DB'yi %50 iyileştirmek ise toplamı 90→50ms yapar. "İlk olduğu için" (A), "CPU işi kolay olduğu için" (B) veya "önbellekler önemli olduğu için" (C) optimize etmek eforu yanlış yere harcar. Kural: **önce darboğazı bul, sadece onu optimize et**; gerisi teoride bile getirisizdir.
 
 # perf-5 | İleri
 ## Soru
-Bir istek 100 arka-uç shard'ına dağılıp hepsinin yanıtını bekliyor. Her shard'ın p99=10ms, p50=1ms. İsteğin toplam gecikmesini ne belirler?
+Bir istek 100 arka uç shard'ına dağılıp hepsinin yanıtını bekliyor. Her shard'ın p99=10ms, p50=1ms. İsteğin toplam gecikmesini ne belirler?
 ## A
 Medyan (p50=1ms), çünkü shard'ların büyük çoğunluğu 1ms'de yanıtlar
-🤖 hepsini beklediğin için en yavaş shard belirler, çoğu değil.
+🤖 Hepsini beklediğin için süreyi çoğunluk değil, en yavaş shard belirler.
 ## B
 En yavaş shard; 100 paralel çağrıda tail'e çarpmak neredeyse kesindir (tail amplification)
 🤖 Doğru: "hepsini bekle" en yavaşı bekler; 100 çağrıda tail'e çarpma neredeyse kesindir.
@@ -220,18 +220,18 @@ Tüm shard gecikmelerinin toplamı, çünkü çağrılar sırayla yapılır
 🤖 Paralel çalışırlar; toplanmaz.
 ## D
 Yalnız ağ gecikmesi; shard'ın kendi işlem süresi belirleyici değildir
-🤖 Tam da shard kuyruğu domine eder.
+🤖 Belirleyici olan tam da shard'ın kuyruk gecikmesidir.
 ## Doğru
 B
 ## Açıklama
-"Hepsini bekle" (scatter-gather) deseninde isteğin gecikmesi = **en yavaş shard**ın gecikmesi. Her shard'ın %1 kuyruk olasılığı olsa bile, 100 bağımsız shard'da **en az birinin** kuyruğa düşme olasılığı `1 − 0.99^100 ≈ %63`'tür. Yani medyanda ~1ms olması gerekirken istek tipik olarak ~10ms'ye (shard p99'una) yaklaşır. Buna **tail latency amplification** (kuyruk gecikmesinin çoğullanması) denir. Medyan (A) tek shard için doğru olurdu; paralel çağrılar toplanmaz (C); domine eden şey ağ değil (D) shard kuyruğudur. Çözüm: hedged request, timeout+fallback, fanout'u küçültme.
+"Hepsini bekle" (scatter-gather) deseninde isteğin gecikmesi = **en yavaş shard**ın gecikmesi. Her shard'ın %1 kuyruk olasılığı olsa bile, 100 bağımsız shard'da **en az birinin** kuyruğa düşme olasılığı `1 − 0.99^100 ≈ %63`'tür. Yani medyanda ~1ms olması gerekirken istek tipik olarak ~10ms'ye (shard p99'una) yaklaşır. Buna **tail latency amplification** (kuyruk gecikmesinin çoğullanması) denir. Medyan (A) tek shard için doğru olurdu; paralel çağrılar toplanmaz (C); belirleyici olan ağ değil (D), shard kuyruğudur. Çözüm: hedged request, timeout+fallback, fanout'u küçültme.
 
 # perf-6 | Orta
 ## Soru
 Bir servis yavaş ama CPU düşük. Nedeni bulmak için en doğru ilk adım nedir?
 ## A
 Tahmin ettiğin en sıcak fonksiyonu ölçmeden yeniden yazmak
-🤖 Ölçmeden tahminle iş; "önce ölç" ilkesini çiğner.
+🤖 Ölçmeden, tahminle iş yapmaktır; "önce ölç" ilkesini çiğner.
 ## B
 Daha fazla CPU çekirdeği ve yeni instance ekleyip kapasiteyi büyütmek
 🤖 CPU zaten düşük; CPU eklemek I/O/bekleme darboğazını çözmez.
@@ -244,4 +244,4 @@ Thread havuzunu kanıt aramadan iki katına çıkarmak
 ## Doğru
 D
 ## Açıklama
-Düşük CPU + yüksek gecikme klasik olarak **bekleme** (wait) demektir: I/O beklemesi, kilit çekişmesi (lock contention) veya downstream gecikmesi; yani sorun CPU'da değil. Doğru ilk adım **profilleme/izleme**dir: dağıtık tracing veya flame graph ile isteğin duvar-saati (wall-clock) zamanının nerede geçtiğini görürsün. Tahminle fonksiyon yeniden yazmak (A), CPU eklemek (B: zaten düşük) veya thread havuzunu körlemesine büyütmek (C: çekişmeyi artırabilir) hepsi ölçmeden müdahaledir. İlke: **önce gözlemle, sonra düzelt**. Çıktı yalan söylemez, varsayım söyler.
+Düşük CPU + yüksek gecikme klasik olarak **bekleme** (wait) demektir: I/O beklemesi, kilit çekişmesi (lock contention) ya da alt servis (downstream) gecikmesi; yani sorun CPU'da değil. Doğru ilk adım **profilleme/izleme**dir: dağıtık tracing veya flame graph ile isteğin duvar-saati (wall-clock) zamanının nerede geçtiğini görürsün. Tahminle fonksiyon yeniden yazmak (A), CPU eklemek (B: zaten düşük) veya thread havuzunu körlemesine büyütmek (C: çekişmeyi artırabilir); bunların hepsi ölçmeden müdahaledir. İlke: **önce gözlemle, sonra düzelt**. Çıktı yalan söylemez, varsayım söyler.

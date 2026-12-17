@@ -19,7 +19,7 @@ Bankada A hesabından B hesabına para gönderdiğini düşün. Aslında iki ayr
 - **Rollback (geri alma)**: "Bir şey ters gitti; paketteki tüm değişiklikleri sil, hiç olmamış gibi yap" kararı.
 - **Spring'in yönettiği nesne (bean)**: Uygulama açılırken Spring'in kendisinin üretip yaşam döngüsünü yönettiği nesne. Sen `new` demezsin, Spring verir.
 - **Vekil nesne (proxy)**: Gerçek nesnenin önüne konan, dışarıdan ondan ayırt edilemeyen sarmalayıcı. Çağrı önce vekile uğrar, vekil ek işi yapar (işlemi açar), sonra gerçek nesneye devreder.
-- **AOP (en-kesen programlama)**: İşlem yönetimi, güvenlik, günlükleme gibi her sınıfta tekrarlayan işleri iş mantığından ayırıp otomatik araya sokma tekniği.
+- **AOP (aspect-oriented programming)**: İşlem yönetimi, güvenlik, günlükleme gibi her sınıfta tekrarlayan işleri iş mantığından ayırıp otomatik araya sokma tekniği.
 - **Unchecked istisna**: `RuntimeException`, `Error` ve alt tipleri; derleyici yakalamanı zorunlu tutmaz.
 - **Checked istisna**: `IOException`, `SQLException` gibi tipler; derleyici ya yakalamanı ya `throws` yazmanı ister.
 
@@ -59,14 +59,14 @@ Bütün mesele 1. adımdadır: **çağrı proxy'den geçmezse hiçbir şey olmaz
 
 İlk tuzak buradan doğar: **nesnenin kendi metodunu kendi içinden çağırması** (self-invocation). Aynı sınıftaki bir metot, `@Transactional` işaretli başka bir metodu `this.icMetot()` (ya da kısaca `icMetot()`) ile çağırırsa çağrı vekile değil doğrudan **gerçek nesneye** gider. Bu yüzden vekil devreye girmez: işlem hiç açılmaz. `propagation` (işlemin yayılma biçimi) ve `readOnly` gibi ayarlar da yok sayılır. Metodun `public` olması bunu kurtarmaz. Ayrıca bu durum `REQUIRES_NEW` gibi "yeni bir işlem" de açmaz; ortada hiç işlem yoktur.
 
-İkinci tuzak proxy'nin araya girme biçiminden gelir. Proxy, işlem tavsiyesini (advice) sokabilmek için metodu **ezmek** (override) zorundadır: JDK proxy'si arayüz metotlarını, CGLIB alt sınıfı `public`/`protected` metotları ezer. Ezilemeyen bir metotta advice'ın tutunacağı yer yoktur.
+İkinci tuzak proxy'nin araya girme biçiminden gelir. Proxy, işlem kodunu (AOP dilinde advice) araya sokabilmek için metodu **ezmek** (override) zorundadır: JDK proxy'si arayüz metotlarını, CGLIB alt sınıfı `public`/`protected` metotları ezer. Ezilemeyen bir metotta advice'ın tutunacağı yer yoktur.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proxy metodu ezerek araya girer; private ve final metot ezilemez, anotasyon yok sayılır">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Proxy metodu EZEBİLİYOR mu?</text>
   <text x="320" y="40" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Advice araya girmek için metodu override etmek zorunda</text>
   <rect x="30" y="58" width="270" height="118" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="165" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">public / non-final</text>
+  <text x="165" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">public / final değil</text>
   <text x="165" y="104" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">alt sınıf/proxy ezebilir</text>
   <text x="165" y="124" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">advice araya girer</text>
   <text x="165" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">@Transactional ÇALIŞIR ✓</text>
@@ -75,11 +75,11 @@ Bütün mesele 1. adımdadır: **çağrı proxy'den geçmezse hiçbir şey olmaz
   <text x="475" y="104" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ezilemez (override yok)</text>
   <text x="475" y="124" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">advice takılamaz</text>
   <text x="475" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">SESSİZCE yok sayılır ✗</text>
-  <text x="320" y="198" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Kural: @Transactional public (ve non-final) metotlara konur</text>
+  <text x="320" y="198" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Kural: @Transactional public (ve final olmayan) metotlara konur</text>
 </svg>
 ```
 
-`private` metotlar hiçbir alt sınıftan ezilemez; CGLIB'de `final` metotlar da ezilemez. Bu yüzden `private` veya `final` bir metoda konan `@Transactional` **sessizce yok sayılır**: derleyici uyarmaz, çalışma zamanında işlem açılmaz. `static` metotlar da işlem yönetimine uygun değildir. Kural nettir: `@Transactional` **`public` ve non-final** örnek metotlarına konur.
+`private` metotlar hiçbir alt sınıftan ezilemez; CGLIB'de `final` metotlar da ezilemez. Bu yüzden `private` veya `final` bir metoda konan `@Transactional` **sessizce yok sayılır**: derleyici uyarmaz, çalışma zamanında işlem açılmaz. `static` metotlar da işlem yönetimine uygun değildir. Kural nettir: `@Transactional` **`public` ve `final` olmayan** örnek metotlarına konur.
 
 Üçüncü tuzak, "hata olunca nasılsa geri alınır" sanılan varsayılandadır.
 
@@ -112,10 +112,10 @@ Bütün mesele 1. adımdadır: **çağrı proxy'den geçmezse hiçbir şey olmaz
   3. `AopContext.currentProxy()` ile geçerli vekili alıp onun üzerinden çağırmak (`exposeProxy = true` ister).
   4. Bildirimsel işlemi bırakıp `TransactionTemplate` ile **programatik** işlem açmak.
 
-  Vekil yerine **AspectJ** dokumaya geçmek de tuzağı ortadan kaldırır; ama ek yapılandırma ve derleme/yükleme-zamanı maliyeti getirir. Metotları `static` yapmak çözüm değildir. `@Transactional` alanlara (field) konmaz ve durum "çözümsüz" de değildir.
+  Vekil yerine **AspectJ** dokumaya geçmek de tuzağı ortadan kaldırır; ama ek yapılandırma ve derleme ya da yükleme zamanında maliyet getirir. Metotları `static` yapmak çözüm değildir. `@Transactional` alanlara (field) konmaz ve durum "çözümsüz" de değildir.
 - **`private`/`final` metotta `@Transactional` çalışmaz:** metot ezilemediği için advice takılamaz, anotasyon sessizce yok sayılır.
 - **Varsayılan rollback kuralı "her hata geri alınır" değildir:** **unchecked → rollback, checked → COMMIT.** `rollbackFor` ile genişletilir, `noRollbackFor` ile daraltılır.
-- **`readOnly = true` bir yazma kilidi değildir:** Hibernate'e verilen bir **optimizasyon ipucudur**. Kalıcı bağlam (persistence context) `FlushMode.MANUAL`'a geçer ve varlıkların anlık görüntüsünü (snapshot) tutmaz. Böylece **kirlilik takibi (dirty checking) ile otomatik flush** (yani belleği veri tabanına boşaltma) atlanır; büyük okumalarda bellek ve CPU tasarrufu sağlar. Bazı sürücü/altyapılarda işleme "read-only" ipucu geçirip okuma replica'sına yönlendirmeye de yarar. Ama **yazmayı fiziksel olarak engelleyen bir kilit değildir**; yanlışlıkla yazma çoğu kez sessizce yok sayılır ya da beklenmedik davranır. Salt bir belge işareti de değildir, önbelleklemeyle de ilgisi yoktur.
+- **`readOnly = true` bir yazma kilidi değildir:** Hibernate'e verilen bir **optimizasyon ipucudur**. Kalıcı bağlam (persistence context) `FlushMode.MANUAL`'a geçer ve varlıkların anlık görüntüsünü (snapshot) tutmaz. Böylece **kirlilik takibi (dirty checking) ile otomatik flush** (yani belleği veritabanına boşaltma) atlanır; büyük okumalarda bellek ve CPU tasarrufu sağlar. Bazı sürücü/altyapılarda işleme "read-only" ipucu geçirip okuma kopyasına (read replica) yönlendirmeye de yarar. Ama **yazmayı fiziksel olarak engelleyen bir kilit değildir**; yanlışlıkla yazma çoğu kez sessizce yok sayılır ya da beklenmedik davranır. Salt bir belge işareti de değildir, önbelleklemeyle de ilgisi yoktur.
 
 ### Tek cümlede
 
@@ -126,7 +126,7 @@ Bütün mesele 1. adımdadır: **çağrı proxy'den geçmezse hiçbir şey olmaz
 Spring, bir servis metoduna koyduğun `@Transactional`'ı varsayılan olarak nasıl uygular?
 ## A
 Anotasyonu görüp sınıfın bytecode'una derleme zamanında (compile-time weaving) işlem yönetim kodunu doğrudan enjekte eder; ek yapılandırma gerekmez.
-🤖 Varsayılan derleme-zamanı weaving değil; Spring çalışma-zamanı proxy kullanır.
+🤖 Varsayılan, derleme zamanında weaving değildir; Spring çalışma zamanında proxy kullanır.
 ## B
 Her `@Transactional` metodu ayrı bir iş parçacığında (thread) çalıştırarak izole eder.
 🤖 İşlem ayrı thread'de çalışmaz; aynı thread'e bağlı bir işlem bağlamı açılır.
@@ -139,14 +139,14 @@ Bean'i bir proxy ile sarar; çağrı dışarıdan proxy üzerinden geçtiğinde 
 ## Doğru
 D
 ## Açıklama
-Spring'in varsayılan işlem yönetimi **proxy tabanlı AOP**'dir. Konteyner, `@Transactional` bean için bir **proxy** üretir (arayüz varsa JDK dinamik proxy, yoksa CGLIB alt sınıfı). Bir çağrı dışarıdan bu proxy'ye geldiğinde, proxy metodu çağırmadan **önce** işlemi (transaction) açar; metot normal dönerse **commit**, uygun bir istisna fırlarsa **rollback** eder. Varsayılan mekanizma derleme-zamanı weaving (A: o AspectJ modudur, ayrıca yapılandırma gerektirir) veya ayrı thread (B) değildir; `@Repository` şartı da yoktur (C). Bu "proxy" gerçeği, sonraki tüm tuzakların (self-invocation, private/final) kökenidir.
+Spring'in varsayılan işlem yönetimi **proxy tabanlı AOP**'dir. Konteyner, `@Transactional` bean için bir **proxy** üretir (arayüz varsa JDK dinamik proxy, yoksa CGLIB alt sınıfı). Bir çağrı dışarıdan bu proxy'ye geldiğinde, proxy metodu çağırmadan **önce** işlemi (transaction) açar; metot normal dönerse **commit**, uygun bir istisna fırlarsa **rollback** eder. Varsayılan mekanizma derleme zamanında weaving (A: o AspectJ modudur, ayrıca yapılandırma gerektirir) veya ayrı thread (B) değildir; `@Repository` şartı da yoktur (C). Bu "proxy" gerçeği, sonraki tüm tuzakların (self-invocation, private/final) kökenidir.
 
 # txself-2 | Orta
 ## Soru
 Bir servis metodu, aynı sınıftaki başka bir `@Transactional` metodu `this.digerMetot()` ile çağırıyor. `digerMetot`'un işlemi (transaction) açılır mı?
 ## A
 Hayır; aynı sınıf içi (self-invocation) çağrı proxy'ye uğramaz, işlem BAŞLAMAZ.
-🤖 Doğru: this. üzerinden çağrı proxy'ye uğramaz; anotasyon etkisizdir.
+🤖 Doğru: this üzerinden yapılan çağrı proxy'ye uğramaz; anotasyon etkisizdir.
 ## B
 Evet; aynı sınıf içi çağrı da proxy üzerinden geçtiğinden `digerMetot`'un `@Transactional`'ı normal biçimde devreye girer ve işlem açılır.
 🤖 İç çağrı gerçek nesneye gider, proxy'ye değil; işlem açılmaz.
@@ -169,17 +169,17 @@ A
 🤖 Proxy metodu ezerek araya girer; private metot ezilemez, bu yüzden anotasyon etkisizdir.
 ## B
 `private` veya `final` metot proxy'nin işini kolaylaştırıp çağrıyı hızlandırır; bu yüzden işlemsel metotlarda tercih edilir.
-🤖 final/private, proxy'nin metodu ezmesini engeller; hızlandırmaz, işlevsizleştirir.
+🤖 `final`/`private`, proxy'nin metodu ezmesini engeller; hızlandırmaz, işlevsizleştirir.
 ## C
 Metot ezilemediği için proxy araya giremez; anotasyon sessizce yok sayılır ve işlem açılmaz.
-🤖 Doğru: ezilemeyen metotta işlem tavsiyesi (advice) uygulanamaz.
+🤖 Doğru: ezilemeyen metotta işlem kodu (advice) araya giremez.
 ## D
 `@Transactional` yalnız `static` metotlarda anlamlıdır; örnek (instance) metotlarında Spring anotasyonu tümüyle yok sayar.
 🤖 Tam tersi: static metotlarda çalışmaz; `public` örnek metotlarında çalışır.
 ## Doğru
 C
 ## Açıklama
-Proxy tabanlı AOP, işlem tavsiyesini (transactional advice) araya sokmak için metodu **ezer** (override): JDK proxy arayüz metotlarını, CGLIB ise alt sınıfta `public`/`protected` metotları ezer. `private` metotlar hiçbir alt sınıftan ezilemez; CGLIB'de `final` metotlar da ezilemez. Bu yüzden `private` (ve `final`) metotlara konan `@Transactional` **sessizce yok sayılır**: derleyici uyarmaz, çalışma zamanında işlem açılmaz. Kural: `@Transactional`'ı **`public`** (ve non-final) metotlara koy. `static` metotlar da işlem yönetimine uygun değildir (D yanlış); görünürlük burada belirleyicidir (A yanlış).
+Proxy tabanlı AOP, işlem kodunu (transactional advice) araya sokmak için metodu **ezer** (override): JDK proxy arayüz metotlarını, CGLIB ise alt sınıfta `public`/`protected` metotları ezer. `private` metotlar hiçbir alt sınıftan ezilemez; CGLIB'de `final` metotlar da ezilemez. Bu yüzden `private` (ve `final`) metotlara konan `@Transactional` **sessizce yok sayılır**: derleyici uyarmaz, çalışma zamanında işlem açılmaz. Kural: `@Transactional`'ı **`public`** (ve `final` olmayan) metotlara koy. `static` metotlar da işlem yönetimine uygun değildir (D yanlış); görünürlük burada belirleyicidir (A yanlış).
 
 # txself-4 | İleri
 ## Soru
@@ -203,23 +203,23 @@ Spring'in çok şaşırtan varsayılanı: işlem yalnız **unchecked** istisnala
 
 # txself-5 | İleri
 ## Soru
-Bir salt-okuma (read-only) servis metoduna `@Transactional(readOnly = true)` koymanın etkisi nedir?
+Bir salt okuma (read-only) servis metoduna `@Transactional(readOnly = true)` koymanın etkisi nedir?
 ## A
 Veritabanı düzeyinde yazmayı fiziksel olarak imkânsız kılar; metot içindeki her `INSERT`/`UPDATE` mutlaka veritabanı hatasıyla reddedilir.
-🤖 readOnly garantili bir yazma engeli değil; asıl etkisi Hibernate optimizasyonudur.
+🤖 `readOnly` garantili bir yazma engeli değil; asıl etkisi Hibernate optimizasyonudur.
 ## B
 Hiçbir işlevsel etkisi yoktur; yalnızca kodu okuyan geliştirici için niyeti anlatan bir belge (dokümantasyon) işaretidir.
 🤖 Gerçek performans etkisi vardır: flush ve dirty checking atlanır.
 ## C
 Metot içindeki her sorgunun sonucunu otomatik olarak ikinci düzey önbelleğe (second-level cache) yazar ve sonraki çağrılarda oradan okur.
-🤖 readOnly önbelleklemeyi açmaz; kirlilik takibini/flush'ı atlamayla ilgilidir.
+🤖 `readOnly` önbelleklemeyi açmaz; kirlilik takibini/flush'ı atlamayla ilgilidir.
 ## D
 Hibernate'e ipucu verir; kirlilik takibi ve flush atlanır, ama garantili bir yazma engeli değildir.
 🤖 Doğru: readOnly bir optimizasyon ipucudur; flush/dirty checking atlanır.
 ## Doğru
 D
 ## Açıklama
-`readOnly = true` bir **optimizasyon ipucudur**, sert bir güvenlik kilidi değil. Hibernate bunu görünce kalıcı bağlamı (persistence context) `FlushMode.MANUAL`'a alır: yönetilen varlıkların **anlık görüntüsünü (snapshot) tutmaz**, dolayısıyla **kirlilik takibi ve otomatik flush yapılmaz**. Bu, büyük okuma sorgularında ciddi bellek ve CPU tasarrufu sağlar. Ayrıca bazı sürücüler/veritabanları için işleme "read-only" ipucu geçebilir (örneğin okuma replica'sına yönlendirme altyapılarında yararlı). Ancak bu **yazmayı fiziksel olarak engellemez** (A yanlış); yanlışlıkla yazma girişimi çoğu kez sessizce yok sayılır ya da beklenmedik davranır. İşlevsizdir demek (B) ve önbelleklemeyle karıştırmak (C) yanlıştır.
+`readOnly = true` bir **optimizasyon ipucudur**, sert bir güvenlik kilidi değil. Hibernate bunu görünce kalıcı bağlamı (persistence context) `FlushMode.MANUAL`'a alır: yönetilen varlıkların **anlık görüntüsünü (snapshot) tutmaz**, dolayısıyla **kirlilik takibi ve otomatik flush yapılmaz**. Bu, büyük okuma sorgularında ciddi bellek ve CPU tasarrufu sağlar. Ayrıca bazı sürücüler/veritabanları için işleme "read-only" ipucu geçebilir (örneğin okuma kopyasına yönlendiren altyapılarda yararlı). Ancak bu **yazmayı fiziksel olarak engellemez** (A yanlış); yanlışlıkla yazma girişimi çoğu kez sessizce yok sayılır ya da beklenmedik davranır. İşlevsizdir demek (B) ve önbelleklemeyle karıştırmak (C) yanlıştır.
 
 # txself-6 | İleri
 ## Soru
@@ -229,7 +229,7 @@ Self-invocation yüzünden iç metodun `@Transactional`'ı çalışmıyor. Aşa�
 🤖 Doğru: çağrıyı proxy'den geçen bir yola taşımak self-invocation'ı çözer.
 ## B
 Tek çözüm ilgili tüm metotları `static` yapmaktır; static metotlar proxy ihtiyacını ortadan kaldırdığı için işlem doğrudan açılır.
-🤖 static metotlar işlem yönetimine hiç uygun değildir; sorunu çözmez.
+🤖 `static` metotlar işlem yönetimine hiç uygun değildir; sorunu çözmez.
 ## C
 Self-invocation Spring'in kapatılamaz bir kısıtıdır; iç çağrılarda işlem sınırı olmadan yaşamayı kabullenmekten başka yol yoktur.
 🤖 Birden çok pratik çözüm vardır; çaresiz bir durum değildir.

@@ -15,7 +15,7 @@ Bir mutfakta tek aşçı varken sıra karışmaz; ama sipariş çoğalınca ikin
 ### Temel kavramlar
 
 - **İş parçacığı (thread)**: aynı program içinde bağımsız ilerleyen yürütme hattı. Kendi çağrı yığını (stack) vardır, ama nesnelerin durduğu belleği (heap) diğerleriyle **paylaşır**.
-- **Eşzamanlılık ve paralellik**: eşzamanlılık işlerin iç içe ilerlemesi, paralellik gerçekten farklı çekirdeklerde aynı anda çalışmasıdır.
+- **Eşzamanlılık ve paralellik**: eşzamanlılık işlerin iç içe ilerlemesi, paralellik ise işlerin gerçekten farklı çekirdeklerde aynı anda çalışmasıdır.
 - **Paylaşılan durum (shared state)**: birden çok iş parçacığının okuyup yazdığı değişken ya da nesne.
 - **Araya girme (interleaving)**: iş parçacıklarının adımlarının birbirinin arasına karışması. Sıra her koşuda değişebilir; kimse garanti vermez.
 - **Yarış durumu (race condition)**: programın doğruluğunun bu araya girme sırasına bağlı ve öngörülemez hâle gelmesi. Klasik örnek `sayac++`: iki iş parçacığı da 7 okur, ikisi de 8 yazar; bir artış kaybolur (kayıp güncelleme).
@@ -63,7 +63,7 @@ Bir iş parçacığı şu durumlardan geçer: `NEW` → `RUNNABLE` → `BLOCKED`
 
 Kritik bölgeyi korumanın en yalın yolu `synchronized`'dır: bir nesnenin monitörünü alır, blok normal ya da istisnayla bittiğinde JVM kilidi otomatik bırakır. Peki kilit **hangi nesnenin**? Örnek (instance) metodunda `this`; statik metotta sınıfın `Class` nesnesi (`Sinif.class`); `synchronized (x) { ... }` bloğunda `x`. Bu ayrım pratikte kritiktir: aynı nesnenin iki `synchronized` örnek metodu aynı anda çalışamaz, ama farklı örnekler birbirini bekletmez; statik ve örnek metotlar FARKLI kilitler kullandığından birbirini dışlamaz. JVM'e ait global tek bir kilit yoktur, kilidi metodun parametreleri belirlemez ve her çağrıda yeni monitör üretilmez. Yanlış nesne üzerinden kilitlemek (her seferinde `new Object()`, ya da kutulanmış/paylaşılan `Integer`) sessiz eşzamanlılık hatalarının kaynağıdır; bu yüzden genelde `private final Object kilit = new Object();` tercih edilir.
 
-`synchronized` iki sorunu birden çözer: karşılıklı dışlama (yarış durumunu keser) ve görünürlük: kilidi BIRAKAN iş parçacığının tüm yazmaları, aynı kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Dikkat: bu garanti yalnız aynı kilidi alanlar arasındadır; kilit dışındaki senkronizasyonsuz okumalar için hiçbir söz verilmez, metot içinde okunan alanlar `volatile` olmaz. Metodu gizlemez ya da bir iş parçacığına sahiplendirmez; erişimi sıraya sokar, sırayla herkes girer. Bedeli de vardır: çekişme (contention) altında iş parçacıkları birbirini bekler, yani hızlanma değil yavaşlama olur. Bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
+`synchronized` iki sorunu birden çözer: karşılıklı dışlama (yarış durumunu keser) ve görünürlük: kilidi BIRAKAN iş parçacığının tüm yazmaları, aynı kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Dikkat: bu garanti yalnız aynı kilidi alanlar arasındadır; kilit dışındaki senkronizasyonsuz okumalar için hiçbir söz verilmez, metot içinde okunan alanlar `volatile` olmaz. `synchronized` metodu gizlemez ya da bir iş parçacığına sahiplendirmez; erişimi sıraya sokar, sırayla herkes girer. Bedeli de vardır: çekişme (contention) altında iş parçacıkları birbirini bekler, yani hızlanma değil yavaşlama olur. Bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sayac++ yarış durumu ve kayıp güncelleme">
@@ -118,10 +118,10 @@ Sebep: yanlış/erken uyanma (spurious wakeup) mümkündür ve uyandıktan sonra
 ### Sık karıştırılanlar ve tuzaklar
 
 - **`start()` mi `run()` mu?** Eşzamanlılığı başlatan `start()`'tır; `run()` doğrudan çağrılırsa yeni iş parçacığı açılmaz (daemon ayarının da bununla ilgisi yoktur).
-- **Yarış durumu nedir?** İki iş parçacığının aynı anda başlatılması ya da birinin daha hızlı bitmesi değil; paylaşılan duruma senkronizasyonsuz erişimdir. Öngörülemez yanlış sonuç bir hatadır, "normal" değildir; nadiren ve yük altında çıktığı, yeniden üretilmesi zor olduğu için en sinsisidir. Çözüm: kritik bölgeyi senkronize etmek ya da atomik/değişmez yapılar kullanmak.
+- **Yarış durumu nedir?** İki iş parçacığının aynı anda başlatılması ya da birinin daha hızlı bitmesi değil; paylaşılan duruma senkronizasyonsuz erişimdir. Öngörülemez yanlış sonuç bir hatadır, "normal" değildir; nadiren ve yük altında çıktığı, yeniden üretilmesi zor olduğu için en sinsi hata türüdür. Çözüm: kritik bölgeyi senkronize etmek ya da atomik/değişmez yapılar kullanmak.
 - **`synchronized` neyi garanti eder, kilit hangi nesnedir?** Karşılıklı dışlama + happens-before görünürlüğü; kilit `this` / `Sinif.class` / blokta verilen nesne.
 - **`wait`/`notify` kuralları**: monitör zorunlu, `wait` kilidi bırakır, `notify` yalnız birini uyandırır (hangisi olduğu garanti değildir, bu yüzden `notifyAll` genelde daha güvenlidir), koşul `while` içinde sınanır.
-- **`Runnable` vs `Callable`**: dönüş değeri ve kontrollü istisna yeteneği; görev-tabanlı eşzamanlılıkta hangisini seçeceğini bu belirler.
+- **`Runnable` vs `Callable`**: dönüş değeri ve kontrollü istisna yeteneği; görev tabanlı eşzamanlılıkta hangisini seçeceğini bu belirler.
 - Modern kodda bu düşük seviyeli mekanizma yerine `BlockingQueue`, `Semaphore`, `CountDownLatch` gibi `java.util.concurrent` araçları tercih edilir.
 
 ### Tek cümlede
@@ -166,7 +166,7 @@ D
 ## Doğru
 B
 ## Açıklama
-`Runnable`, `void run()` metoduna sahiptir: değer döndürmez ve yalnız denetimsiz (unchecked) istisna fırlatabilir. `Callable<V>` ise `V call() throws Exception` imzasına sahiptir: bir **sonuç** üretir ve kontrollü istisna fırlatabilir. Bir görevin sonucuna ihtiyacın varsa `Callable` kullanır ve dönüşü `ExecutorService.submit(callable)` ile aldığın `Future<V>` üzerinden `get()` ile okursun. Eğer görev yalnızca yan etki için çalışıyorsa (log yazmak, kuyruk işlemek) `Runnable` yeterlidir. Bu ayrım, görev-tabanlı eşzamanlılıkta (executor'lar) hangi arayüzü seçeceğini belirler.
+`Runnable`, `void run()` metoduna sahiptir: değer döndürmez ve yalnız kontrolsüz (unchecked) istisna fırlatabilir. `Callable<V>` ise `V call() throws Exception` imzasına sahiptir: bir **sonuç** üretir ve kontrollü istisna fırlatabilir. Bir görevin sonucuna ihtiyacın varsa `Callable` kullanır ve dönüşü `ExecutorService.submit(callable)` ile aldığın `Future<V>` üzerinden `get()` ile okursun. Eğer görev yalnızca yan etki için çalışıyorsa (log yazmak, kuyruk işlemek) `Runnable` yeterlidir. Bu ayrım, görev tabanlı eşzamanlılıkta (executor'lar) hangi arayüzü seçeceğini belirler.
 
 # conc-3 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Metot içinde okunan tüm alanları otomatik `volatile` yapar, dolayısıyla kil
 ## Doğru
 A
 ## Açıklama
-`synchronized`, bir nesnenin **monitörünü** (intrinsic lock) kullanır. Örnek (instance) metodu için kilit `this`, statik metot için sınıf nesnesidir. Aynı kilit üzerinde aynı anda yalnızca bir iş parçacığı çalışabilir. Buna **karşılıklı dışlama** (mutual exclusion) denir ve kritik bölgeyi bu korur. Ek olarak, bir iş parçacığı kilidi BIRAKTIĞINDA yaptığı tüm yazmalar, kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Yani `synchronized` iki sorunu birden çözer: yarış durumu (atomik kritik bölge) ve görünürlük. Karşılığında maliyeti vardır: kilit çekişmesi (contention) altında iş parçacıkları birbirini bekleyeceğinden ölçeklenirlik düşebilir; bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
+`synchronized`, bir nesnenin **monitörünü** (intrinsic lock) kullanır. Örnek (instance) metodu için kilit `this`, statik metot için sınıf nesnesidir. Aynı kilit üzerinde aynı anda yalnızca bir iş parçacığı çalışabilir. Buna **karşılıklı dışlama** (mutual exclusion) denir ve kritik bölgeyi bu korur. Ek olarak, bir iş parçacığı kilidi BIRAKTIĞINDA yaptığı tüm yazmalar, kilidi sonradan ALAN iş parçacığına görünür olur (happens-before). Yani `synchronized` iki sorunu birden çözer: yarış durumu (atomik kritik bölge) ve görünürlük. Karşılığında maliyeti vardır: kilit çekişmesi (contention) altında iş parçacıkları birbirini bekleyeceğinden ölçeklenebilirlik düşebilir; bu yüzden kilitlenen bölge olabildiğince küçük tutulur.
 
 # conc-5 | İleri
 ## Soru

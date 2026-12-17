@@ -20,7 +20,7 @@ Bir restoranda garson siparişi mutfağa iletir ve tepsinin başında bekleyip d
 - **Aşama (stage)**: Zincirdeki her adım. `CompletableFuture<T>`, "gelecekte T tipinde bir sonuç" vaadidir.
 - **Yürütücü (executor) / havuz (pool)**: Görevleri çalıştırmaya hazır bekleyen thread topluluğu.
 
-Klasik `Future` sonucu yalnız `get()` ile BLOKLAYARAK verir. `CompletableFuture` ise sonucun üzerine bloklamadan işlem zincirleri kurmanı sağlar (deklaratif, olay-tabanlı). Üç dönüşüm sürekli karıştırılır:
+Klasik `Future` sonucu yalnız `get()` ile BLOKLAYARAK verir. `CompletableFuture` ise sonucun üzerine bloklamadan işlem zincirleri kurmanı sağlar (deklaratif, olay tabanlı). Üç dönüşüm sürekli karıştırılır:
 
 ```java
 CompletableFuture<Integer> f = CompletableFuture.supplyAsync(() -> 21);
@@ -60,9 +60,9 @@ f.thenCombine(digerF, (a, b) -> a + b);  // BAĞIMSIZ iki iş, ikisi bitince bir
 
 `thenApply`, verdiğin fonksiyonun döndürdüğü değeri OLDUĞU GİBİ sarar. Fonksiyon zaten bir `CompletableFuture<U>` döndürüyorsa elinde iç içe `CompletableFuture<CompletableFuture<U>>` kalır; JVM bunu kendiliğinden düzleştirmez. `thenCompose` tam olarak bunu, `Stream.flatMap` gibi düzleştirir. "Önce kullanıcıyı çek, SONRA onun siparişlerini çek" gibi bağımlı adımların doğru birleştiricisidir. Bağımsız işleri `thenCompose` ile zincirlemek ise onları gereksiz yere SIRAYA sokar; orada `thenCombine` (ya da `allOf`) gerekir.
 
-Peki dönüşüm hangi thread'de çalışır? `thenApply` gibi async-olmayan varyantlar işi genelde önceki aşamayı TAMAMLAYAN thread'de yürütür (aşama zaten bitmişse çağıran thread'de) ve yeni thread AÇMAZ; bloklamaz da; bloklama `get()`/`join()` işidir. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Fark önemlidir: async-olmayan varyantta ağır veya bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri-çağırma thread'ini) meşgul edip zincirin ilerisini yavaşlatır.
+Peki dönüşüm hangi thread'de çalışır? `thenApply` gibi async-olmayan varyantlar işi genelde önceki aşamayı TAMAMLAYAN thread'de yürütür (aşama zaten bitmişse çağıran thread'de) ve yeni thread AÇMAZ; bloklamaz da; bloklama `get()`/`join()` işidir. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Fark önemlidir: async-olmayan varyantta ağır veya bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri çağırma thread'ini) meşgul edip zincirin ilerisini yavaşlatır.
 
-`commonPool` JVM genelinde PAYLAŞILIR ve boyutu genelde `çekirdek sayısı - 1` kadardır; CPU-yoğun ve KISA görevler için tasarlanmıştır, ihtiyaç oldukça sınırsız işçi AÇMAZ. İçine ağ/DB gibi BLOKLAYAN iş koyarsan birkaç görev tüm işçileri tutar ve parallel stream'ler dâhil uygulamanın bütün asenkron işleri aç kalır (thread starvation). Bu bir test kolaylığı değil, üretim gereğidir: bloklayan işlere iş yüküne göre boyutlandırılmış **özel bir executor** verip `commonPool`'u temiz tutmak şarttır.
+`commonPool` JVM genelinde PAYLAŞILIR ve boyutu genelde `çekirdek sayısı - 1` kadardır; CPU-yoğun ve KISA görevler için tasarlanmıştır, ihtiyaç oldukça sınırsız işçi AÇMAZ. İçine ağ/DB gibi BLOKLAYAN iş koyarsan birkaç görev tüm işçileri tutar ve parallel stream'ler dâhil uygulamanın bütün asenkron işleri aç kalır (thread starvation). Bu bir test kolaylığı değil, canlı ortamın (production) gereğidir: bloklayan işlere iş yüküne göre boyutlandırılmış **özel bir executor** verip `commonPool`'u temiz tutmak şarttır.
 
 Hata yolunda üç kanca (hook) vardır. `exceptionally` YALNIZ hata olduğunda devreye girer; alternatif bir değer üretip akışı kurtarır, başarıda hiç çağrılmaz. `handle` HER İKİ durumda çalışır: `(sonuç, throwable)` çiftini alır (biri null olur) ve YENİ bir değer döndürür. `handle` yakaladığı istisnayı kendiliğinden yeniden fırlatmaz. `whenComplete` de her iki durumda çalışır ama gözlem ve yan etki içindir; sonucu DEĞİŞTİRMEZ, zincir aynı sonuçla (ya da aynı hatayla) devam eder.
 
@@ -136,15 +136,15 @@ Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçü
 ### Sık karıştırılanlar ve tuzaklar
 
 - **`thenApply` / `thenCompose` / `thenCombine`**: senkron dönüşüm · bağımlı asenkron adımı düzleştirme (flatMap benzeri) · BAĞIMSIZ iki işi birleştirme. `thenApply` otomatik düzleştirme yapmaz; "`thenCompose` yalnız senkron fonksiyonlarla kullanılır" cümlesi terstir.
-- **`...Async` havuzu**: executor verilmezse `commonPool`. Bu havuz sınırlıdır (~çekirdek-1), sınırsız büyümez, üretimde de etkindir; bloklayan iş orada starvation üretir. Çözüm: ayrı, doğru boyutlu executor.
+- **`...Async` havuzu**: executor verilmezse `commonPool`. Bu havuz sınırlıdır (~çekirdek-1), sınırsız büyümez, canlı ortamda da etkindir; bloklayan iş orada aç kalmaya (starvation) yol açar. Çözüm: ayrı, doğru boyutlu executor.
 - **`join()` vs `get()`**: `join` unchecked `CompletionException`; `get` checked `ExecutionException` + `InterruptedException` (try/catch zorunlu). İkisi de asıl hatayı SARMALAR → `getCause()`.
 - **`exceptionally` / `handle` / `whenComplete`**: yalnız hata + alternatif değer · her iki durum + yeni değer · her iki durum ama sonucu değiştirmeyen gözlem. `handle` istisnayı kendiliğinden yeniden fırlatmaz.
 - **`allOf` `Void` döndürür**: sonuçları taşımaz, değerleri tek tek okumak sana kalır. `anyOf` ilk bitenin sonucunu `Object` olarak verir.
-- **Anti-pattern**: `f1.join()` deyip sonra f2'yi başlatmak; senkron döngüde tek tek çağırmak. İkisi de paralelliği öldürür.
+- **Anti-pattern (kaçınılacak kalıp)**: `f1.join()` deyip sonra f2'yi başlatmak; senkron döngüde tek tek çağırmak. İkisi de paralelliği öldürür.
 
 ### Tek cümlede
 
-`CompletableFuture`, sonucu beklemek yerine "gelince şunu yap" diyerek bağımsız işleri paralel başlatıp bloklamadan birleştirmeni sağlar; iki büyük tuzağı zincirin ortasındaki `join()` ve varsayılan `commonPool`'a konan bloklayan iştir.
+`CompletableFuture`, sonucu beklemek yerine "gelince şunu yap" diyerek bağımsız işleri paralel başlatıp bloklamadan birleştirmeni sağlar; iki büyük tuzak da zincirin ortasındaki `join()` ve varsayılan `commonPool`'a konan bloklayan iştir.
 
 # cf-1 | Temel
 ## Soru
@@ -154,7 +154,7 @@ Bağımsız işleri paralel başlatıp toplamanın anahtarı `allOf`'tur: üçü
 🤖 O `thenCombine`; `thenApply` tek bir aşamanın sonucunu dönüştürür.
 ## B
 Bir aşamanın sonucunu SENKRON bir fonksiyonla dönüştürüp `CompletableFuture<U>` döndürür
-🤖 Doğru: `thenApply` sonucu düz bir değere map'ler.
+🤖 Doğru: `thenApply` sonucu düz bir değere dönüştürür.
 ## C
 Çağıran thread'i bloklayıp aşamanın tamamlanmış sonucunu doğrudan geri döndürür
 🤖 Bloklama `get()`/`join()` işidir; `thenApply` bloklamaz, zincire yeni aşama ekler.
@@ -204,7 +204,7 @@ A
 ## Doğru
 C
 ## Açıklama
-`thenApply` gibi async-olmayan varyantlar, dönüşümü genellikle önceki aşamayı TAMAMLAYAN thread'de (aşama zaten bitmişse çağıran thread'de) çalıştırır; ayrı bir thread'e sıçrama yoktur. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Bu ayrım önemlidir çünkü async-olmayan varyantta ağır/bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri-çağırma thread'i) meşgul edip zincirin ilerisini yavaşlatabilir.
+`thenApply` gibi async-olmayan varyantlar, dönüşümü genellikle önceki aşamayı TAMAMLAYAN thread'de (aşama zaten bitmişse çağıran thread'de) çalıştırır; ayrı bir thread'e sıçrama yoktur. `thenApplyAsync` ise görevi bir `Executor`'a devreder: executor verirsen onu, vermezsen varsayılan `ForkJoinPool.commonPool()` kullanılır. Bu ayrım önemlidir çünkü async-olmayan varyantta ağır/bloklayan bir dönüşüm, sonucu üreten thread'i (ör. bir I/O geri çağırma thread'i) meşgul edip zincirin ilerisini yavaşlatabilir.
 
 # cf-4 | İleri
 ## Soru
@@ -239,8 +239,8 @@ Executor verilmezse görevler paylaşılan `ForkJoinPool.commonPool`'a düşer; 
 `commonPool` ihtiyaç oldukça sınırsız yeni işçi açtığından bloklayan iş hiçbir sorun çıkarmaz
 🤖 `commonPool` sınırlıdır (~çekirdek-1); sınırsız büyümez.
 ## D
-Özel executor yalnız birim testlerinde determinizm sağlamak için gerekir; üretimde `commonPool` yeterlidir
-🤖 Asıl risk üretimdedir; bloklayan iş canlıda havuzu kilitler.
+Özel executor yalnız birim testlerinde determinizm sağlamak için gerekir; canlı ortamda `commonPool` yeterlidir
+🤖 Asıl risk canlı ortamdadır; bloklayan iş orada havuzu kilitler.
 ## Doğru
 B
 ## Açıklama
@@ -264,4 +264,4 @@ Her future'ı başlattıktan hemen sonra `get()` çağırıp sonucu alıp bir so
 ## Doğru
 A
 ## Açıklama
-Bağımsız işlerde amaç, üçünü de AYNI ANDA başlatıp toplam süreyi en yavaş çağrıya indirmektir. Üç `CompletableFuture`'ı başlatıp `CompletableFuture.allOf(...)` ile hepsinin tamamlanmasını bekler, sonra `join()`'leri (artık hepsi bittiği için bloklamadan) okuyup birleştirirsin. Dikkat: `allOf` bir `CompletableFuture<Void>` döndürür: sonuçları taşımaz, yalnız "hepsi bitti" sinyali verir; değerleri tek tek okumak sana kalır. Kritik anti-pattern: zincirin ORTASINDA `f1.join()` deyip sonra f2'yi başlatmak. Bu, işleri istemeden SERİ hale getirir ve paralelliği öldürür (B, D). `thenCompose` (C) ise bağımlı adımlar içindir; bağımsız işleri zincirlemek onları gereksizce sıralı yapar. Doğru desen: önce hepsini başlat, sonra `allOf` ile topla.
+Bağımsız işlerde amaç, üçünü de AYNI ANDA başlatıp toplam süreyi en yavaş çağrıya indirmektir. Üç `CompletableFuture`'ı başlatıp `CompletableFuture.allOf(...)` ile hepsinin tamamlanmasını bekler, sonra `join()`'leri (artık hepsi bittiği için bloklamadan) okuyup birleştirirsin. Dikkat: `allOf` bir `CompletableFuture<Void>` döndürür: sonuçları taşımaz, yalnız "hepsi bitti" sinyali verir; değerleri tek tek okumak sana kalır. Kaçınılacak kalıp (anti-pattern): zincirin ORTASINDA `f1.join()` deyip sonra f2'yi başlatmak. Bu, işleri istemeden SERİ hale getirir ve paralelliği öldürür (B, D). `thenCompose` (C) ise bağımlı adımlar içindir; bağımsız işleri zincirlemek onları gereksizce sıralı yapar. Doğru desen: önce hepsini başlat, sonra `allOf` ile topla.

@@ -27,7 +27,7 @@ Neden şart? Çünkü program büyüdükçe bir yeri düzeltirken farkında olma
   - **mock**: üzerine önceden **beklenti** kurulur ("`stokDus` tam bir kez çağrılmalı") ve bu beklenti test sonunda **doğrulanır**.
   - **fake**: çalışan ama basitleştirilmiş gerçek bir gerçekleme (ör. bellek içi repository).
   Kısa ayrım: stub/fake **durumu** (sonuç ne oldu), spy/mock **etkileşimi** (kim kaç kez çağrıldı) ilgilendirir.
-- **Flaky test** (kararsız test): kod hiç değişmediği hâlde bazen geçen, bazen kalan test. Güveni öldürdüğü için en tehlikeli teknik borçtur.
+- **Flaky test** (kararsız test): kod hiç değişmediği hâlde bazen geçen, bazen kalan test. Ekibin testlere güvenini öldürdüğü için en tehlikeli teknik borçlardandır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Test piramidi: birim, entegrasyon, E2E">
@@ -58,7 +58,7 @@ Sağlayıcıyı yalnızca taklit etmek (mock) yetmez. Taklit nesne, tüketicinin
 **Kararsız testin (flaky test)** kökeni neredeyse her zaman bir **belirsizlik kaynağıdır**. Dört tipik kaynak vardır.
 
 1. **Zamana dayalı varsayım.** `Thread.sleep(200)` işin 200 milisaniyede biteceğini umar; yüklü bir makinede bitmez. Çözüm, koşulu belirli bir zaman aşımı içinde yoklayan beklemedir; örneğin Awaitility kütüphanesi.
-2. **Kontrol edilemeyen saat.** `LocalDate.now()` gece yarısı sınırında testle üretimi ayırır. Çözüm, dışarıdan verilebilen bir `Clock` nesnesidir.
+2. **Kontrol edilemeyen saat.** `LocalDate.now()` gece yarısı sınırında testin beklediği tarihle kodun ürettiği tarihi farklı günlere düşürebilir. Çözüm, dışarıdan verilebilen bir `Clock` nesnesidir.
 3. **Paylaşılan ve değişebilen durum.** `static` alanlar testleri birbirine bağlar. Koşum sırası veya paralellik değişince testler kırılır.
 4. **Dış ağa veya gerçek bir sisteme bağımlılık.**
 
@@ -121,7 +121,7 @@ Kestirme çözümler işe yaramaz. Uyku süresini uzatmak, otomatik yeniden dene
 - **Boru hattı 40 dakika sürüyor ve sürekli kırmızı, testlerin çoğu E2E.** Doğru yön: mantığı birim/entegrasyona indir, E2E'yi kritik yolculuklara sınırla. Paralellik süreyi kısaltır, dağılımı düzeltmez; E2E'yi çoğaltmak piramidi ters çevirir.
 - **Mock ile stub farkı.** Ayırt edici nokta: mock **etkileşim beklentisi** doğrular, stub yalnız hazır cevap döner; dummy hiç kullanılmaz, fake çalışan basit gerçeklemedir.
 - **TDD'de kırmızı adımın amacı.** Amaç, davranışı koddan önce tanımlamak ve testin ölçtüğünü kanıtlamak. Kapsam ölçmek ya da mevcut testleri kırmak değildir.
-- **İki servisin API uyumunu ortam kurmadan doğrulamak.** Çözüm, tüketici-yönlü contract test; sözleşmeyi sağlayıcı bağımsız doğrular. Elle şema karşılaştırması otomatik regresyon güvenliği vermez.
+- **İki servisin API uyumunu ortam kurmadan doğrulamak.** Çözüm, tüketici yönlü contract test; sözleşmeyi sağlayıcı bağımsız doğrular. Elle şema karşılaştırması otomatik regresyon güvenliği vermez.
 - **Flaky testi kalıcı olarak çözmek.** Kök nedeni (zaman, paylaşılan durum) kaldır; retry veya `@Disabled` çözüm değil, örtbastır.
 
 ### Tek cümlede
@@ -162,11 +162,11 @@ Mock
 🤖 Doğru: mock, üzerinde beklenti (kaç kez, hangi argümanla çağrıldı) tanımlanıp doğrulanan double'dır.
 ## D
 Fake
-🤖 Fake çalışan basit bir gerçeklemedir (ör. in-memory); etkileşim beklentisi doğrulamak onun işi değildir.
+🤖 Fake çalışan basit bir gerçeklemedir (ör. bellek içi repository); etkileşim beklentisi doğrulamak onun işi değildir.
 ## Doğru
 C
 ## Açıklama
-**Mock**, üzerinde davranışsal beklenti (expectation) kurulan test double'dır: "`stokDus()` tam bir kez, şu argümanla çağrılmalı" gibi. Mockito'da `verify(envanter, times(1)).stokDus(...)` bunu yapar. **Stub** yalnız girdiye hazır cevap döndürür (durum doğrular, etkileşim değil). **Dummy** sadece parametre doldurur, kullanılmaz. **Fake** ise gerçek bir çalışan gerçeklemedir (in-memory repository gibi); hızlıdır ama etkileşim beklentisi doğrulamaz. Ayrım kritiktir: mock **etkileşimi** (kaç kez çağrıldı), stub/fake ise **durumu** (sonuç ne oldu) doğrular.
+**Mock**, üzerinde davranışsal beklenti (expectation) kurulan test double'dır: "`stokDus()` tam bir kez, şu argümanla çağrılmalı" gibi. Mockito'da `verify(envanter, times(1)).stokDus(...)` bunu yapar. **Stub** yalnız girdiye hazır cevap döndürür (durum doğrular, etkileşim değil). **Dummy** sadece parametre doldurur, kullanılmaz. **Fake** ise gerçek bir çalışan gerçeklemedir (bellek içi repository gibi); hızlıdır ama etkileşim beklentisi doğrulamaz. Ayrımın özü şu: mock **etkileşimi** (kaç kez çağrıldı), stub/fake ise **durumu** (sonuç ne oldu) doğrular.
 
 # teststr-3 | Orta
 ## Soru
@@ -196,17 +196,17 @@ Her iki servisi de içeren tam bir E2E test paketi kurmak
 🤖 E2E uyumu yakalar ama yavaş, kırılgan ve tam ortam gerektirir; sorunun "birlikte ayağa kaldırmadan" kısmını çözmez.
 ## B
 KargoServisi'nin OpenAPI şemasını gözle inceleyip elle karşılaştırmak
-🤖 Manuel şema incelemesi otomatik regresyon güvenliği vermez; her değişiklikte tekrar kırılır.
+🤖 Manuel şema incelemesi otomatik regresyon güvenliği vermez; her değişiklikte baştan yapılması gerekir.
 ## C
 KargoServisi'ni mock'layıp yalnız SiparisServisi'ni birim test etmek
 🤖 Mock, tüketici tarafını test eder ama sağlayıcının o beklentiyi karşıladığını doğrulamaz; sözleşme tek taraflı kalır.
 ## D
-Tüketici-yönlü sözleşme (contract) testi kurup sözleşmeyi sağlayıcıya doğrulatmak
+Tüketici yönlü sözleşme (contract) testi kurup sözleşmeyi sağlayıcıya doğrulatmak
 🤖 Doğru: Pact gibi araçlarla tüketici beklentisi bir sözleşmeye dökülür, sağlayıcı bu sözleşmeye karşı bağımsız doğrulanır.
 ## Doğru
 D
 ## Açıklama
-**Contract test** (tüketici-yönlü sözleşme, ör. Pact) tam bu problemi çözer: tüketici (`SiparisServisi`) beklediği istek/yanıt biçimini bir **sözleşmeye** yazar, bu sözleşme sağlayıcı (`KargoServisi`) tarafında bağımsız olarak doğrulanır. İki servis asla aynı anda ayağa kaldırılmaz; yine de uyum bozulursa boru hattı kırmızı yanar. Salt mock (C) yalnız tüketici tarafını doğrular; sağlayıcının gerçekten uyduğunu garanti etmez. E2E (A) çalışır ama pahalı ve tam ortam ister. Elle şema karşılaştırması (B) ise otomatik regresyon güvenliği vermez, her değişiklikte yeniden gözden kaçar.
+**Contract test** (tüketici yönlü sözleşme, ör. Pact) tam bu problemi çözer: tüketici (`SiparisServisi`) beklediği istek/yanıt biçimini bir **sözleşmeye** yazar, bu sözleşme sağlayıcı (`KargoServisi`) tarafında bağımsız olarak doğrulanır. İki servis asla aynı anda ayağa kaldırılmaz; yine de uyum bozulursa boru hattı kırmızı yanar. Salt mock (C) yalnız tüketici tarafını doğrular; sağlayıcının gerçekten uyduğunu garanti etmez. E2E (A) çalışır ama pahalı ve tam ortam ister. Elle şema karşılaştırması (B) ise otomatik regresyon güvenliği vermez; her değişiklikte baştan yapılır ve uyumsuzluk kolayca gözden kaçar.
 
 # teststr-5 | İleri
 ## Soru
@@ -219,7 +219,7 @@ Testi `@Disabled` ile devre dışı bırakıp ilerideki bir sprint'e borç olara
 🤖 Kapatmak kapsamı yok eder ve borç unutulur; flaky testin ölçtüğü davranış korunmaz.
 ## C
 Sabit uyku yerine koşulu belirli bir zaman aşımı içinde yoklayan (polling) bekleme kullanmak
-🤖 Doğru: deterministik senkronizasyon: koşul sağlanınca hemen devam eder, zaman aşımıyla üst sınır korunur.
+🤖 Doğru: bu deterministik bir senkronizasyondur; koşul sağlanınca hemen devam eder, zaman aşımıyla üst sınır korunur.
 ## D
 Testi başarısız olduğunda 3 kez otomatik yeniden deneyip (retry) biri geçerse yeşil saymak
 🤖 Retry semptomu maskeler; altındaki yarış durumunu (race) gizler ve gerçek regresyonları da yutar.

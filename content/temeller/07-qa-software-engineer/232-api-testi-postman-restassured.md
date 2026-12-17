@@ -22,8 +22,8 @@ Aynı iş kuralını API seviyesinde doğrulamak saniyeler yerine milisaniyeler 
 - **Etkisiz-tekrarlı metot (idempotent, tekrar edilse de sonucu değişmeyen)**: aynı isteği 1 kez de 10 kez de göndersen sunucuda **aynı durumu** bırakan metottur. `GET`, `PUT`, `DELETE` ve `HEAD` böyledir; `POST` **değildir**. Kritik ayrım şudur: bu özellik *sunucu durumu* hakkındadır, *yanıt kodu* hakkında değil. İkinci `DELETE` çağrısı `404` dönebilir; kayıt yine yoktur ve metot yine idempotenttir.
 - **Idempotency-Key (tekrar anahtarı)**: `POST` gibi tekrar güvenli olmayan isteklerde istemcinin ürettiği benzersiz anahtardır. Ağ zaman aşımından sonra istemci aynı anahtarla tekrar dener. Sunucu bunun *aynı* işlem olduğunu tanır ve ikinci siparişi oluşturmaz.
 - **Durum kodu aileleri**: `2xx` başarı, `3xx` yönlendirme veya önbellek, `4xx` istemci hatası, `5xx` sunucu hatası. Sık karışanlar aşağıda ayrı ele alınıyor.
-- **Başlık (header)**: `Content-Type` gönderilen gövdenin tipini bildirir. `Accept` istenen tipi bildirir. `Authorization` kimlik bilgisini taşır (`Bearer <token>`). `Location` yeni oluşturulan kaynağın adresidir ve `201` ile birlikte gelir. `ETag` ile `If-None-Match` ise kaynağın sürüm parmak izini taşır; kaynak değişmemişse sunucu `304 Not Modified` döner. Bu ikili iyimser kilitlemede de kullanılır.
-- **Postman**: istekleri **koleksiyon (collection)** hâlinde saklayan bir araçtır. **Ortam (environment)** ve değişkenler sayesinde aynı koleksiyonu farklı sunuculara yönlendirir. Ayrıca **ön-istek (pre-request) betiği** ve **test betiği** yazmanıza izin verir.
+- **Başlık (header)**: `Content-Type` gönderilen gövdenin tipini bildirir. `Accept` istenen tipi bildirir. `Authorization` kimlik bilgisini taşır (`Bearer <token>`). `Location` yeni oluşturulan kaynağın adresidir ve `201` ile birlikte gelir. `ETag` ile `If-None-Match` ise kaynağın sürüm parmak izini taşır; kaynak değişmemişse sunucu `304 Not Modified` döner. İyimser kilitlemede (optimistic locking) ise `ETag`, `If-Match` ile birlikte kullanılır: kaynak bu arada değiştiyse sunucu `412 Precondition Failed` döner.
+- **Postman**: istekleri **koleksiyon (collection)** hâlinde saklayan bir araçtır. **Ortam (environment)** ve değişkenler sayesinde aynı koleksiyonu farklı sunuculara yönlendirir. Ayrıca **ön istek (pre-request) betiği** ve **test betiği** yazmana izin verir.
 - **Newman**: Postman koleksiyonunu tarayıcısız, komut satırından koşturan çalıştırıcıdır. CI'da kullanılan budur.
 - **REST Assured**: Java'da API testi yazmak için kullanılan kütüphanedir. `given()` (hazırlık), `when()` (istek) ve `then()` (doğrulama) yapısıyla okunur testler kurar.
 - **JSON şema doğrulama (JSON Schema validation)**: yanıtın *alanlarını ve tiplerini* tek tek yazmak yerine bir şema dosyasına sözleşme olarak yazmaktır. Sonra tüm gövde bu şemaya karşı doğrulanır.
@@ -56,7 +56,7 @@ Aynı iş kuralını API seviyesinde doğrulamak saniyeler yerine milisaniyeler 
 
 ### Nasıl çalışır? / Pratikte nasıl yapılır?
 
-**Önce HTTP'yi testçi gözüyle okumak.** Bir API testçisinin metot tablosunu ezberden bilmesi beklenir, çünkü tekrar denemenin (retry) güvenli olup olmadığı buna bağlıdır:
+**Önce HTTP'yi testçi gözüyle okumak.** Bir API testçisi metot tablosunu ezbere bilmelidir, çünkü tekrar denemenin (retry) güvenli olup olmadığı buna bağlıdır:
 
 ```svg
 <svg viewBox="0 0 660 254" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HTTP metotlari: guvenli ve idempotent ayrimi tablosu">
@@ -112,7 +112,7 @@ Ek olarak `201 Created` yanıtında `Location` başlığını doğrulamak, `204 
 
 1. **Koleksiyon ve ortam ayrımı.** İstekler koleksiyonda, adres ve kimlik bilgileri ortamda durur: `{{baseUrl}}`, `{{token}}`, `{{apiKey}}`. Aynı koleksiyon `dev`, `test` ve `staging` ortamlarında değiştirilmeden koşar.
 2. **Sır yönetimi.** API anahtarı, şifre ve token **koleksiyona gömülmez**. Koleksiyonda yalnızca `{{apiKey}}` yer tutucusu bulunur; değeri CI'nın gizli anahtar kasasından gelir. Bir kez depoya girmiş anahtar, sonradan silinse bile git geçmişinde durur. Bu yüzden iptal edilip yenilenmesi gerekir.
-3. **Ön-istek (pre-request) betiği** kimlik doğrulamayı hazırlar; token süresi dolmuşsa tazeler.
+3. **Ön istek (pre-request) betiği** kimlik doğrulamayı hazırlar; token süresi dolmuşsa tazeler.
 4. **Test betiği** `pm.test` + `pm.expect` ile yanıtı doğrular.
 5. **Koleksiyon çalıştırıcısı (Collection Runner)** ve **veri dosyası** birlikte kullanılır. Böylece aynı istek, CSV'deki her satır için tekrar koşar: kupon kodları, geçersiz adetler, farklı ülke kodları.
 6. **Newman** aynı koleksiyonu CI'da tarayıcısız koşar ve JUnit XML üretir. Böylece sonuçlar boru hattı raporuna düşer.
@@ -227,7 +227,7 @@ public void stokYetersizkenSiparisReddedilir() {
 
 **Test verisi ve durum yönetimi.** Bir API test paketinin en sinsi hastalığı **sıra bağımlılığıdır**. Şöyle olur: 3 numaralı test, 1 numaralı testin oluşturduğu sepete güvenir. O zaman testleri tek başına ya da paralel koşturamazsın. 1 numaralı test kalktığında 3 de "kırılır", ama gerçek sebep başkadır. Kural şudur: her test **kendi verisini kendi kurar** (setup) ve bitince **temizler** (cleanup). Yani sepeti boşaltır, oluşturduğu siparişi iptal eder. Temizlik `finally` benzeri bir yapıda olmalıdır ki doğrulama başarısız olsa bile çalışsın. Paylaşılan bir test ortamında benzersizlik de senin sorumluluğundur: `test+{{zamanDamgasi}}@ornek.com` gibi çakışmayan veri üret.
 
-**Taklit nesne / sanal servis ne zaman doğru?** WireMock gibi bir sanal servis üç durumda **doğru** araçtır. (1) Bağımlılık üçüncü partidir ve her koşumda gerçek para veya SMS harcanamaz; ödeme sağlayıcısı ve kargo firması gibi. (2) Gerçekte üretilmesi çok zor olan hata durumlarını tetiklemen gerekir: `503`, zaman aşımı, bozuk gövde. (3) Bağımlı servis henüz yazılmamıştır ve paralel geliştirme yapılıyordur. **Yalancı güven** ise şurada başlar: taklit nesne senin *varsayımını* yansıtır, gerçek sağlayıcının davranışını değil. Sağlayıcı sürüm yükseltip bir alan adını değiştirdiğinde taklit eski cevabı vermeye devam eder. Testler yeşil kalır, üretim kırılır. Bu boşluğu kapatan şey **sözleşme testidir** (contract test, 187). Taklidin yansıttığı beklenti bir sözleşmeye yazılır. Sağlayıcı da kendi boru hattında bu sözleşmeye karşı **bağımsız** olarak doğrulanır.
+**Taklit nesne / sanal servis ne zaman doğru?** WireMock gibi bir sanal servis üç durumda **doğru** araçtır. (1) Bağımlılık üçüncü partidir ve her koşumda gerçek para veya SMS harcanamaz; ödeme sağlayıcısı ve kargo firması gibi. (2) Gerçekte üretilmesi çok zor olan hata durumlarını tetiklemen gerekir: `503`, zaman aşımı, bozuk gövde. (3) Bağımlı servis henüz yazılmamıştır ve paralel geliştirme yapılıyordur. **Yalancı güven** ise şurada başlar: taklit nesne senin *varsayımını* yansıtır, gerçek sağlayıcının davranışını değil. Sağlayıcı sürüm yükseltip bir alan adını değiştirdiğinde taklit eski cevabı vermeye devam eder. Testler yeşil kalır, canlı ortam kırılır. Bu boşluğu kapatan şey **sözleşme testidir** (contract test, 187). Taklidin yansıttığı beklenti bir sözleşmeye yazılır. Sağlayıcı da kendi boru hattında bu sözleşmeye karşı **bağımsız** olarak doğrulanır.
 
 **Sayfalama, filtre ve sınır değerler.** `GET /urunler?kategori=bebek-bezi&sayfa=2&adet=20&sirala=fiyat_artan` gibi bir uç noktada şunlar doğrulanır. Dönen eleman sayısı `adet` ile uyuşuyor mu? `toplamKayit` ile sayfa sayısı tutarlı mı? `sayfa=0` ve `adet=100000` gibi sınır değerlerde ne oluyor: `400`/`422` mi dönüyor, yoksa sessizce üst sınıra mı çekiliyor? Filtre gerçekten uygulanıyor mu; yani dönen her ürünün kategorisi doğru mu? Sıralama gerçekten artan mı? Son olarak: sayfa 1 ile sayfa 2 arasında **tekrar eden kayıt** var mı? Sıralama alanı benzersiz değilse bu klasik bir hatadır.
 
@@ -239,7 +239,7 @@ public void stokYetersizkenSiparisReddedilir() {
 - **401 mi 403 mü?** `401` kimliğin doğrulanamadığını söyler; token yoktur, bozuktur veya süresi dolmuştur. `403` ise kimliğin belli ama yetkinin olmadığını söyler. Süresi dolmuş token'a `403` dönmesi bulgu olarak raporlanır.
 - **Postman koleksiyonu CI'da nasıl koşulur, anahtar nereye konur?** Newman ile koşulur. Anahtar koleksiyonda durmaz; `{{apiKey}}` yer tutucusu olarak durur. Değeri `--env-var` ile CI'nın gizli anahtar kasasından gelir.
 - **Şema doğrulaması neden alan alan doğrulamaya tercih edilir?** Şema, sözleşmenin tamamını tek yerde tutar. Yeni alan eklenince veya tip değişince tek noktadan yakalar. Alan alan yazılan doğrulamalar ise dağınık ve eksik kalır.
-- **Testler paralel koşabilir mi?** Ayırt edici nokta veri yönetimidir. Her test kendi verisini kuruyor ve temizliyorsa, sıra bağımlılığı yoksa ve benzersiz test verisi üretiliyorsa evet.
+- **Testler paralel koşabilir mi?** Belirleyici olan veri yönetimidir. Her test kendi verisini kuruyor ve temizliyorsa, sıra bağımlılığı yoksa ve benzersiz test verisi üretiliyorsa evet.
 - **Taklit nesne (mock) ne zaman kullanılır?** Üçüncü parti servis, üretilmesi zor hata durumu ve henüz yazılmamış servis için evet. Ama taklit, gerçek sağlayıcıyı garanti etmez. Bu boşluk sözleşme testiyle kapatılır.
 
 ### Tek cümlede
@@ -260,11 +260,11 @@ UI seviyesi tercih edilir; kullanıcı gerçekte tarayıcıyı kullandığı iç
 🤖 Fark gerçektir ve ölçülebilir: koşum süresi, kararlılık ve hata yollarını üretme kolaylığı belirgin biçimde farklıdır.
 ## D
 API testi geliştiricilerin sorumluluğundadır; QA mühendisi yalnızca UI seviyesinde test yazar, iş kuralları API testine bırakılmaz
-🤖 API testi QA'in çekirdek işlerinden biridir; piramitteki katman ayrımı rollere göre değil, doğrulamanın maliyetine ve kararlılığına göre yapılır.
+🤖 API testi QA'nın çekirdek işlerinden biridir; piramitteki katman ayrımı rollere göre değil, doğrulamanın maliyetine ve kararlılığına göre yapılır.
 ## Doğru
 A
 ## Açıklama
-Test piramidinin tek kuralı, bir doğrulamayı **yapılabilecek en ucuz ve en kararlı seviyede** yapmaktır. Kupon indirimi bir iş kuralıdır ve sunucuda hesaplanır; API'den doğrulandığında tarayıcı açılmaz, sayfa render edilmez, seçici değişikliğinden etkilenmez ve koşum milisaniyeler sürer. UI testi ise gerçekten arayüze ait olan şeyler için saklanır: kupon kutusu görünüyor mu, hata mesajı kullanıcıya gösteriliyor mu, tutar doğru biçimlendirilmiş mi. B'deki "kullanıcı UI kullanıyor" gerekçesi yaygın bir yanlış inanıştır: kullanıcının arayüzü kullanması, her doğrulamanın arayüzden yapılmasını gerektirmez. C, ölçülebilir bir farkı tercih meselesine indirger. D ise katman ayrımını role bağlar; oysa API testi QA'in çekirdek yetkinliğidir. Yine de dikkat: API testi UI testini **azaltır**, ortadan kaldırmaz.
+Test piramidinin tek kuralı, bir doğrulamayı **yapılabilecek en ucuz ve en kararlı seviyede** yapmaktır. Kupon indirimi bir iş kuralıdır ve sunucuda hesaplanır; API'den doğrulandığında tarayıcı açılmaz, sayfa render edilmez, seçici değişikliğinden etkilenmez ve koşum milisaniyeler sürer. UI testi ise gerçekten arayüze ait olan şeyler için saklanır: kupon kutusu görünüyor mu, hata mesajı kullanıcıya gösteriliyor mu, tutar doğru biçimlendirilmiş mi. B'deki "kullanıcı UI kullanıyor" gerekçesi yaygın bir yanlış inanıştır: kullanıcının arayüzü kullanması, her doğrulamanın arayüzden yapılmasını gerektirmez. C, ölçülebilir bir farkı tercih meselesine indirger. D ise katman ayrımını role bağlar; oysa API testi QA'nın çekirdek yetkinliğidir. Yine de dikkat: API testi UI testini **azaltır**, ortadan kaldırmaz.
 
 # apitest-2 | Orta
 ## Soru
@@ -279,12 +279,12 @@ Hiçbir HTTP metodu tekrar güvenliği vermez; `PUT` ve `DELETE` de idempotent o
 `POST` idempotent değildir; tekrar güvenliği için istemcinin ürettiği bir `Idempotency-Key` başlığıyla sunucunun aynı işlemi tanıması gerekir
 🤖 Doğru: tekrar denenebilirlik `POST` için ancak açık bir idempotentlik anahtarıyla sağlanır.
 ## D
-Sorun testin kendisindedir; testler `POST` isteğini asla tekrar göndermemelidir, üretimde zaman aşımı sonrası tekrar deneme zaten yaşanmaz
-🤖 Zaman aşımı sonrası tekrar deneme üretimde çok yaygındır; testin görevi tam da bu davranışı önceden ortaya çıkarmaktır.
+Sorun testin kendisindedir; testler `POST` isteğini asla tekrar göndermemelidir, canlı ortamda zaman aşımı sonrası tekrar deneme zaten yaşanmaz
+🤖 Zaman aşımı sonrası tekrar deneme canlı ortamda çok yaygındır; testin görevi tam da bu davranışı önceden ortaya çıkarmaktır.
 ## Doğru
 C
 ## Açıklama
-`POST` ne güvenli (safe) ne de etkisiz-tekrarlı (idempotent) bir metottur: her çağrı yeni bir kaynak yaratmak üzere tasarlanmıştır, dolayısıyla iki çağrı iki sipariş demektir. Ağ zaman aşımında istemci ilk isteğin sunucuya ulaşıp ulaşmadığını **bilemez**, bu yüzden tekrar denemek gerçek hayatta kaçınılmazdır. Çözüm, istemcinin her mantıksal işlem için benzersiz bir `Idempotency-Key` üretip başlıkta göndermesi; sunucunun bu anahtarı kaydedip aynı anahtarla gelen ikinci isteğe **yeni kaynak yaratmadan** ilk yanıtı döndürmesidir. A, `POST`'un tanımını yanlış aktarır. B ise `PUT`/`DELETE`'in idempotentliğini reddeder; oysa `PUT` "durumu şu hâle getir" dediği, `DELETE` de "yok et" dediği için tekrar edildiklerinde sunucu durumu değişmez (ikinci `DELETE` `404` dönse bile durum aynıdır). D, üretimde çok yaygın olan bir senaryoyu yok sayar.
+`POST` ne güvenli (safe) ne de etkisiz-tekrarlı (idempotent) bir metottur: her çağrı yeni bir kaynak yaratmak üzere tasarlanmıştır, dolayısıyla iki çağrı iki sipariş demektir. Ağ zaman aşımında istemci ilk isteğin sunucuya ulaşıp ulaşmadığını **bilemez**, bu yüzden tekrar denemek gerçek hayatta kaçınılmazdır. Çözüm, istemcinin her mantıksal işlem için benzersiz bir `Idempotency-Key` üretip başlıkta göndermesi; sunucunun bu anahtarı kaydedip aynı anahtarla gelen ikinci isteğe **yeni kaynak yaratmadan** ilk yanıtı döndürmesidir. A, `POST`'un tanımını yanlış aktarır. B ise `PUT`/`DELETE`'in idempotentliğini reddeder; oysa `PUT` "durumu şu hâle getir" dediği, `DELETE` de "yok et" dediği için tekrar edildiklerinde sunucu durumu değişmez (ikinci `DELETE` `404` dönse bile durum aynıdır). D, canlı ortamda çok yaygın olan bir senaryoyu yok sayar.
 
 # apitest-3 | Orta
 ## Soru
@@ -316,7 +316,7 @@ Koleksiyonu Postman bulut çalışma alanına (workspace) yükleyip repodan silm
 Deponun görünürlüğünü private yapmak yeterlidir; özel depoda saklanan anahtarlar dışarıya sızmadığı için ek bir önlem gerekmez
 🤖 Private depo anahtarı depoya erişimi olan herkese ve tüm klonlara açık bırakır; sır yönetimi görünürlük ayarıyla çözülmez.
 ## C
-Anahtarı ön-istek betiği içinde base64 ile kodlayıp koleksiyona gömmek; okunamaz hâle geldiği için repoda kalması sorun oluşturmaz
+Anahtarı ön istek betiği içinde base64 ile kodlayıp koleksiyona gömmek; okunamaz hâle geldiği için repoda kalması sorun oluşturmaz
 🤖 Base64 şifreleme değil kodlamadır, tek komutla geri çözülür; anahtar hâlâ repoda düz sır olarak durur.
 ## D
 Koleksiyonda yalnızca `{{apiKey}}` yer tutucusu bırakmak, değeri CI secret kasasından `--env-var "apiKey=$API_KEY"` ile vermek ve repoya girmiş eski anahtarı iptal edip yenilemek
@@ -328,7 +328,7 @@ Postman'de doğru ayrım şudur: **koleksiyon** isteklerin yapısını, **ortam*
 
 # apitest-5 | İleri
 ## Soru
-Stok yetersizken sipariş oluşturmayı sınayan REST Assured testi yalnızca `.then().statusCode(200)` doğrulaması yapıyor ve her koşumda yeşil yanıyor. Üretimde ise stoğu tükenmiş ürün için sipariş açılabildiği fark ediliyor. Bu testin temel kusuru nedir?
+Stok yetersizken sipariş oluşturmayı sınayan REST Assured testi yalnızca `.then().statusCode(200)` doğrulaması yapıyor ve her koşumda yeşil yanıyor. Canlı ortamda ise stoğu tükenmiş ürün için sipariş açılabildiği fark ediliyor. Bu testin temel kusuru nedir?
 ## A
 Yanıt süresi doğrulaması eksik; `time(lessThan(...))` eklenmediği için stok kontrolünün gecikmeli çalıştığı fark edilememiş
 🤖 Süre doğrulaması yararlıdır ama iş kuralının hiç doğrulanmamış olmasıyla ilgisi yoktur.
@@ -348,12 +348,12 @@ Bir API testinde "durum kodu `200`" tek başına neredeyse hiçbir şey doğrula
 
 # apitest-6 | İleri
 ## Soru
-Sipariş akışındaki ödeme sağlayıcısı WireMock ile taklit ediliyor (mock/stub); taklit her zaman `{"durum": "ONAYLANDI"}` dönüyor ve tüm testler aylardır yeşil. Sağlayıcı sürüm yükseltip yanıt alanını `status` olarak değiştirince üretimde ödeme akışı kırılıyor, testler ise yeşil kalmaya devam ediyor. Bu boşluğu kapatmanın doğru yolu nedir?
+Sipariş akışındaki ödeme sağlayıcısı WireMock ile taklit ediliyor (mock/stub); taklit her zaman `{"durum": "ONAYLANDI"}` dönüyor ve tüm testler aylardır yeşil. Sağlayıcı sürüm yükseltip yanıt alanını `status` olarak değiştirince canlı ortamda ödeme akışı kırılıyor, testler ise yeşil kalmaya devam ediyor. Bu boşluğu kapatmanın doğru yolu nedir?
 ## A
 Taklidin yansıttığı beklentiyi bir sözleşmeye (contract) yazmak ve sağlayıcının kendi boru hattında bu sözleşmeye karşı bağımsız doğrulanmasını sağlamak
 🤖 Doğru: taklit yalnız tüketicinin varsayımını sınar; o varsayımın sağlayıcıda hâlâ geçerli olduğunu ancak sözleşme testi garanti eder.
 ## B
-Taklidi kaldırıp testleri doğrudan ödeme sağlayıcısının üretim ortamına yönlendirmek, böylece gerçek yanıt biçimiyle çalışıldığından emin olmak
+Taklidi kaldırıp testleri doğrudan ödeme sağlayıcısının canlı ortamına yönlendirmek, böylece gerçek yanıt biçimiyle çalışıldığından emin olmak
 🤖 Her koşumda gerçek para hareketi yaratır, sağlayıcı kotasını tüketir ve genellikle sözleşmeyle yasaktır; bu bir çözüm değil yeni bir risktir.
 ## C
 Taklidi kaldırıp bu akışı yalnızca uçtan uca UI testiyle doğrulamak, çünkü ödeme akışı ancak tarayıcıdan anlamlı biçimde sınanabilir

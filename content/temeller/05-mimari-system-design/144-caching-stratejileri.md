@@ -27,15 +27,15 @@ Bir programın sakladığı bilgiler (kullanıcılar, siparişler, yorumlar) ele
 
 **Okuma tarafında** iki temel desen vardır.
 
-**Yanda önbellek (cache-aside / lazy loading)**: uygulama önce önbelleğe bakar. Veri yoksa (miss) veritabanından okur, dönen sonucu önbelleğe yazar (genelde bir TTL ile) ve çağırana döndürür. Doldurma sorumluluğu **uygulamadadır**. Bu yüzden önbellek tamamen çökse bile sistem yavaşlayarak da olsa çalışmaya devam eder.
+**Cache-aside (uygulamanın doldurduğu önbellek, lazy loading)**: uygulama önce önbelleğe bakar. Veri yoksa (miss) veritabanından okur, dönen sonucu önbelleğe yazar (genelde bir TTL ile) ve çağırana döndürür. Doldurma sorumluluğu **uygulamadadır**. Bu yüzden önbellek tamamen çökse bile sistem yavaşlayarak da olsa çalışmaya devam eder.
 
-**Baştan geçen okuma (read-through)**: ıskayı uygulama değil, **önbellek katmanı** çözer. Veritabanını kendisi okuyup önbelleği doldurur; uygulama yalnız önbellekle konuşur.
+**Read-through (önbellek üzerinden okuma)**: miss'i uygulama değil, **önbellek katmanı** çözer. Veritabanını kendisi okuyup önbelleği doldurur; uygulama yalnız önbellekle konuşur.
 
 **Yazma tarafında** da iki uç vardır.
 
-**Baştan geçen yazma (write-through)**: yazma **hem önbelleğe hem veritabanına aynı anda** gider. İşlem başarılıysa veri kalıcıdır; önbellek düğümü çökse bile veri veritabanında durur. Tutarlıdır; ama yazma gecikmesi iki katmanın toplamı kadardır.
+**Write-through (önbellek üzerinden eşzamanlı yazma)**: yazma **hem önbelleğe hem veritabanına aynı anda** gider. İşlem başarılıysa veri kalıcıdır; önbellek düğümü çökse bile veri veritabanında durur. Tutarlıdır; ama yazma gecikmesi iki katmanın toplamı kadardır.
 
-**Geriden yazma (write-back / write-behind)**: yazma önce yalnız önbelleğe yapılır ve çağırana hemen dönülür. Veritabanına yazma **eşzamansız** olarak ertelenir. Çok hızlıdır; ama bekleyen yazılar diske inmeden önbellek çökerse o veriler **kalıcı olarak kaybolur**. Bu yüzden write-back metrik/sayaç gibi az kayba toleranslı işlerde tercih edilir, para hareketinde asla.
+**Write-back / write-behind (ertelenmiş yazma)**: yazma önce yalnız önbelleğe yapılır ve çağırana hemen dönülür. Veritabanına yazma **eşzamansız** olarak ertelenir. Çok hızlıdır; ama bekleyen yazılar diske inmeden önbellek çökerse o veriler **kalıcı olarak kaybolur**. Bu yüzden write-back metrik/sayaç gibi az kayba toleranslı işlerde tercih edilir, para hareketinde asla.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Write-through ve write-back yazma stratejileri">
@@ -87,9 +87,9 @@ Asıl zor konu **geçersiz kılmadır**. Önbellek ile veritabanı **iki ayrı s
 
 Pratik kural şudur: yazınca önbelleği **güncellemek yerine sil**. Bir sonraki okuma taze değeri kendisi doldurur. Ayrıca değişiklik akışını (CDC / binlog) dinleyip geçersiz kılmayı eşzamansız yapmak da yaygındır.
 
-Bir başka klasik tuzak **önbellek izdihamıdır (cache stampede / thundering herd)**. Sıcak bir anahtarın TTL'i dolar dolmaz, o anda gelen isteklerin hepsi ıska alır ve aynı anda veritabanına saldırır. Üç çözüm vardır. **Tek doldurucu (single-flight / mutex)** ile yalnız bir isteğin doldurmasına izin verip diğerlerini bekletmek. Yenileme sürerken eski değeri sunmak (stale-while-revalidate). Bir de TTL dolmadan önce **erken ve olasılığa dayalı yenileme** yapmak.
+Bir başka klasik tuzak **önbellek izdihamıdır (cache stampede / thundering herd)**. Sıcak bir anahtarın TTL'i dolar dolmaz, o anda gelen isteklerin hepsi miss alır ve aynı anda veritabanına saldırır. Üç çözüm vardır: **tek doldurucu (single-flight / mutex)** ile yalnız bir isteğin doldurmasına izin verip diğerlerini bekletmek; yenileme sürerken eski değeri sunmak (stale-while-revalidate); TTL dolmadan önce **erken ve olasılığa dayalı yenileme** yapmak.
 
-Önbellek tek katmandan da ibaret değildir. Üç katman üst üste konur: süreç içi (in-process), mikrosaniyelik küçük bir L1; paylaşımlı Redis'ten oluşan bir L2; ve coğrafi bir CDN katmanı. Her katman ıska verince bir sonraki, daha yavaş katmana inilir.
+Önbellek tek katmandan da ibaret değildir. Üç katman üst üste konur: süreç içi (in-process), mikrosaniyelik küçük bir L1; paylaşımlı Redis'ten oluşan bir L2; ve coğrafi bir CDN katmanı. Her katman miss verince bir sonraki, daha yavaş katmana inilir.
 
 ```svg
 <svg viewBox="0 0 640 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Çok katmanlı önbellek hiyerarşisi: in-process, Redis, CDN, veritabanı">
@@ -121,11 +121,11 @@ Bir başka klasik tuzak **önbellek izdihamıdır (cache stampede / thundering h
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Cache-aside'da miss akışı nedir?** Uygulama veritabanından okur, sonucu önbelleğe yazar, çağırana döndürür. Miss'i önbellek katmanının kendisinin çözmesi read-through'dur.
-- **Baştan geçen yazma mı, geriden yazma mı?** Kritik fark **dayanıklılıktır**. Baştan geçen yazma (write-through) veritabanına aynı anda yazdığı için kayıp olmaz. Geriden yazmada (write-back) ise bekleyen yazılar önbellekle birlikte yok olabilir.
+- **Write-through mu, write-back mi?** Kritik fark **dayanıklılıktır**. Write-through veritabanına aynı anda yazdığı için kayıp olmaz. Write-back'te ise bekleyen yazılar önbellekle birlikte yok olabilir.
 - **LRU mu LFU mu?** Araya tek-seferlik erişim seli giren senaryoda LRU popüler kayıtları atabilir; LFU frekansı saydığı için korur. Ama LFU'da da eski popülerlik yapışır.
 - **TTL dolunca binlerce istek veritabanına saldırıyor.** Bu **önbellek izdihamıdır (cache stampede)**. Çözüm tek doldurucu + kilit/bekletme ya da erken (olasılığa dayalı) yenilemedir; TTL'i kaldırmak değil.
 - **CDN ne yapar?** Statik içeriği coğrafi olarak yakın kenar düğümlerinde önbelleyip gecikmeyi ve origin yükünü düşürür.
-- **Geçersiz kılma neden zor?** İki ayrı sistem, bölünmez olmayan güncelleme, yarış durumları ve kısmi hatalar yüzünden. TTL yalnız bayatlığın süresini sınırlar; sorunu ortadan kaldırmaz.
+- **Geçersiz kılma neden zor?** İki ayrı sistem, atomik olmayan güncelleme, yarış durumları ve kısmi hatalar yüzünden. TTL yalnız bayatlığın süresini sınırlar; sorunu ortadan kaldırmaz.
 
 ### Tek cümlede
 
@@ -185,7 +185,7 @@ LFU her zaman LRU'dan üstündür; bu yüzden her senaryoda LFU seçilmelidir
 🤖 LFU'nun da zaafı var: eski popülerlik yapışır, yaşlandırma (aging) gerekir.
 ## D
 Sorun tahliye politikasında değil, yalnız TTL süresinin yanlış ayarlanmasındadır
-🤖 TTL ömür verir ama tarama-kaynaklı tahliye (cache pollution) bir eviction sorunudur.
+🤖 TTL ömür verir ama tarama kaynaklı tahliye (cache pollution) bir eviction sorunudur.
 ## Doğru
 A
 ## Açıklama
@@ -196,7 +196,7 @@ A
 Yoğun trafikli bir anahtarın TTL'i dolduğu anda binlerce istek aynı anda cache miss alıp hepsi birden DB'ye gidiyor ve DB'yi çökertiyor. Bu soruna ne denir ve tipik çözümü nedir?
 ## A
 Buna false sharing denir; çözümü sıcak anahtarın TTL'ini tamamen kaldırmaktır
-🤖 False sharing bir CPU önbellek hattı kavramıdır; TTL'i kaldırmak da eskimeyi bozar.
+🤖 False sharing bir CPU önbellek hattı kavramıdır; TTL'i kaldırmak da bayat verinin hiç yenilenmemesine yol açar.
 ## B
 Buna cache stampede denir; çözüm tek doldurucu (single-flight) veya erken yenilemedir
 🤖 Doğru: eşzamanlı miss seli tek doldurucu + kilit ya da erken yenileme ile engellenir.
@@ -209,7 +209,7 @@ Bu normaldir ve önlenemez; tek çözüm veritabanını dikey ölçekleyip donan
 ## Doğru
 B
 ## Açıklama
-Bu klasik soruna **cache stampede** (veya thundering herd / dogpile) denir: sıcak bir anahtarın TTL'i dolar dolmaz eşzamanlı isteklerin hepsi miss alır ve aynı anda DB'yi yeniden doldurmaya kalkar, arka ucu ezer. Tipik çözümler: (1) **single-flight / mutex**: yalnız bir isteğin yeniden doldurmasına izin ver, diğerleri o dolana kadar beklesin veya eski değeri (stale-while-revalidate) alsın; (2) **erken/olasılıksal yenileme (probabilistic early expiration)**: TTL dolmadan biraz önce rastgele bir istek arka planda yeniler; (3) **istek birleştirme (request coalescing)**. TTL'i kaldırmak eskimeyi bozar, çözüm değildir.
+Bu klasik soruna **cache stampede** (veya thundering herd / dogpile) denir: sıcak bir anahtarın TTL'i dolar dolmaz eşzamanlı isteklerin hepsi miss alır ve aynı anda DB'den okuyup önbelleği yeniden doldurmaya kalkar, arka ucu ezer. Tipik çözümler: (1) **single-flight / mutex**: yalnız bir isteğin yeniden doldurmasına izin ver, diğerleri o dolana kadar beklesin veya eski değeri (stale-while-revalidate) alsın; (2) **erken/olasılıksal yenileme (probabilistic early expiration)**: TTL dolmadan biraz önce rastgele bir istek arka planda yeniler; (3) **istek birleştirme (request coalescing)**. TTL'i kaldırmak bayat verinin hiç yenilenmemesine yol açar, çözüm değildir.
 
 # csd-5 | Orta
 ## Soru
@@ -242,11 +242,11 @@ DB ile cache güncellemesi atomik değildir; araya giren yarışlar eski veri b�
 🤖 Doğru: iki ayrı sistemi tutarlı tutmak dağıtık bir tutarlılık problemidir.
 ## C
 Cache hiçbir zaman eski veri tutmaz; her okuma zaten doğrudan veritabanına gider
-🤖 O zaman cache'in anlamı kalmaz; cache veriyi bir süre kopyalar, staleness kaçınılmazdır.
+🤖 O zaman cache'in anlamı kalmaz; cache veriyi bir süre kopyalar, bayatlık kaçınılmazdır.
 ## D
 Sorun Redis'e özgüdür; `DEL` komutu atomik olmadığı için silmede yarış doğar
 🤖 `DEL` zaten atomiktir; invalidation her önbellekte geçerli genel bir problemdir.
 ## Doğru
 B
 ## Açıklama
-Invalidation zordur çünkü cache ve DB **iki ayrı sistemdir** ve güncellemeleri **atomik değildir**: "DB'yi yaz, sonra cache'i sil" ile "cache'i sil, sonra DB'yi yaz" arasında yarış durumları (race conditions) vardır: araya giren bir okuma cache'i eski değerle yeniden doldurabilir ve bu değer TTL'e kadar yapışır. Dağıtık ortamda kısmi hatalar (cache silindi ama DB yazımı başarısız, veya tersi) de tutarsızlık bırakır. Yaklaşımlar: TTL ile nihai tutarlılığı kabul etmek; yazınca cache'i **güncellemek yerine silmek** (sonraki okuma taze doldurur); değişiklik akışını (CDC / binlog) dinleyip cache'i asenkron geçersiz kılmak. Hiçbiri bedelsiz değildir; bu yüzden invalidation "zor" olarak anılır.
+Invalidation zordur çünkü cache ve DB **iki ayrı sistemdir** ve güncellemeleri **atomik değildir**: "DB'yi yaz, sonra cache'i sil" ile "cache'i sil, sonra DB'yi yaz" arasında yarış durumları (race conditions) vardır. Araya giren bir okuma cache'i eski değerle yeniden doldurabilir ve bu değer TTL'e kadar yapışır. Dağıtık ortamda kısmi hatalar (cache silindi ama DB yazımı başarısız, veya tersi) de tutarsızlık bırakır. Yaklaşımlar: TTL ile nihai tutarlılığı kabul etmek; yazınca cache'i **güncellemek yerine silmek** (sonraki okuma taze doldurur); değişiklik akışını (CDC / binlog) dinleyip cache'i asenkron geçersiz kılmak. Hiçbiri bedelsiz değildir; bu yüzden invalidation "zor" olarak anılır.

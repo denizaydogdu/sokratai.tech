@@ -12,7 +12,7 @@ etiketler: 11
 
 İki tür veri işleme vardır. **Batch (toplu)**: veri önce bir yere birikir, sonra hepsi birden işlenir: "dünkü satışları sabah raporla". **Stream processing (akış işleme)**: veri geldikçe, o anda işlenir: "şu an dakikada kaç tıklama geliyor". Akış **sınırsızdır (unbounded)**: hiç bitmez, "hepsi geldi" diyebileceğin bir an yoktur.
 
-Neden gerekir? Dolandırıcılık tespiti, canlı gösterge panosu, stok ve fiyat güncellemesi, uyarı sistemleri. Kısacası, cevabın yarın değil şimdi gerekmesi. JVM dünyasında iki baskın araç var: **Kafka Streams** (uygulamanın içinde koşan bir kütüphane) ve **Apache Flink** (ayrı çalışan dağıtık motor; ağır durum ve düşük **gecikme (latency)** gereken işler için).
+Neden gerekir? Dolandırıcılık tespiti, canlı gösterge panosu, stok ve fiyat güncellemesi, uyarı sistemleri. Hepsinin ortak noktası, cevabın yarın değil şimdi gerekmesidir. JVM dünyasında iki baskın araç var: **Kafka Streams** (uygulamanın içinde koşan bir kütüphane) ve **Apache Flink** (ayrı çalışan dağıtık motor; ağır durum ve düşük **gecikme (latency)** gereken işler için).
 
 ### Temel kavramlar
 
@@ -135,7 +135,7 @@ Her olayı tek tek işleyip hiç toplulaştırma yapmadan sonucu doğrudan yayı
 🤖 Tek tek işleme "1 dakikalık sayım" toplamını vermez; zaman penceresi gerekir.
 ## D
 Olayları bir tabloya yazıp her saniye SELECT COUNT(*) sorgusu koşturmak
-🤖 Sürekli poll etmek ölçeklenmez ve geç/sırasız veriyi doğru ele almaz; pencere gerekir.
+🤖 Sürekli sorgulamak (poll) ölçeklenmez ve geç/sırasız veriyi doğru ele almaz; pencere gerekir.
 ## Doğru
 B
 ## Açıklama
@@ -155,18 +155,18 @@ Kaynakta olayları zaman damgasına göre tam sıralayıp motora sıralı vermek
 🤖 Dağıtık ve sınırsız akışta küresel sıralama pratik değildir; watermark bu yüzden vardır.
 ## D
 Watermark: olay zamanında ilerleyen eşik; pencere sonunu geçince pencere kapanır
-🤖 Doğru: watermark olay-zamanı ilerlemesini izler ve pencerenin kapanmasını ilkeli yönetir.
+🤖 Doğru: watermark olay zamanı ilerlemesini izler ve pencerenin kapanmasını kurallı biçimde yönetir.
 ## Doğru
 D
 ## Açıklama
-**Watermark (su işareti)**, olay-zamanı temelli işlemenin kalbidir: akışta ilerleyen ve "event time T'ye kadar (muhtemelen) tüm olayları aldım" diyen bir eşiktir. Watermark bir pencerenin bitiş zamanını geçtiğinde o pencere kapatılır ve sonucu yayınlanır; sonrasında gelen **geç (late) veri** yapılandırmaya göre tolere edilir (izin verilen gecikme içinde pencere güncellenir) veya ayrı bir yan çıkışa (side output) yönlendirilir. Processing time'a göre kapatmak (A) sırasız ve geç veriyi bozar. Pencereyi atmak (B) agregasyonu yok eder. Kaynakta küresel sıralama yapmak (C) cazip görünen ama uygulanamaz bir fikirdir: sınırsız ve dağıtık bir akışta tüm bölümleri (partition) küresel olarak sıralamak sınırsız tampon ve sınırsız bekleme gerektirir; watermark tam da bunun pratik alternatifidir. Watermark, doğruluk (geç veriyi bekle) ile latency (sonucu üret) arasındaki dengeyi ilkeli biçimde kurar.
+**Watermark (su işareti)**, olay zamanı temelli işlemenin kalbidir: akışta ilerleyen ve "event time T'ye kadar (muhtemelen) tüm olayları aldım" diyen bir eşiktir. Watermark bir pencerenin bitiş zamanını geçtiğinde o pencere kapatılır ve sonucu yayınlanır; sonrasında gelen **geç (late) veri** yapılandırmaya göre tolere edilir (izin verilen gecikme içinde pencere güncellenir) veya ayrı bir yan çıkışa (side output) yönlendirilir. Processing time'a göre kapatmak (A) sırasız ve geç veriyi bozar. Pencereyi atmak (B) agregasyonu yok eder. Kaynakta küresel sıralama yapmak (C) cazip görünen ama uygulanamaz bir fikirdir: sınırsız ve dağıtık bir akışta tüm bölümleri (partition) küresel olarak sıralamak sınırsız tampon ve sınırsız bekleme gerektirir; watermark tam da bunun pratik alternatifidir. Watermark, doğruluk (geç veriyi bekle) ile latency (sonucu üret) arasındaki dengeyi kurallı biçimde kurar.
 
 # dstream-3 | İleri
 ## Soru
-Bir stream işi checkpoint'ten kurtulup (recovery) bazı olayları yeniden işlese bile, çıktı sonucunun her olaydan tam bir kez etkilenmesini istiyorsun. Bu semantik nedir ve tipik olarak nasıl sağlanır?
+Bir stream işi checkpoint'ten geri yüklenip (recovery) bazı olayları yeniden işlese bile, çıktı sonucunun her olaydan tam bir kez etkilenmesini istiyorsun. Bu semantik nedir ve tipik olarak nasıl sağlanır?
 ## A
 Exactly-once: checkpoint'li durum ile idempotent/transactional çıktı yazımının birleşimi
-🤖 Doğru: durum checkpoint'i ve transactional sink birlikte tam-bir-kez etkiyi sağlar.
+🤖 Doğru: durum checkpoint'i ve transactional sink birlikte tam bir kez etkiyi sağlar.
 ## B
 At-most-once: her olay en fazla bir kez işlenir, kayıp olsa bile yeniden denenmez
 🤖 At-most-once veri kaybına izin verir; istenen "tam bir kez etki" bu değildir.
@@ -179,7 +179,7 @@ Best-effort: motor elinden geleni yapar, hata durumunda bir garanti verilmez
 ## Doğru
 A
 ## Açıklama
-Aranan semantik **exactly-once (tam-bir-kez)**'dir: bir olay, hata ve yeniden işleme (recovery) durumunda bile sonucu **tam bir kez** etkiler. Tipik sağlanışı iki parçalıdır: (1) işleme durumu periyodik **checkpoint** ile tutarlı biçimde kaydedilir (Flink checkpoint, Kafka Streams changelog), (2) çıktı yazımı **idempotent veya transactional** olur (Kafka transactions, Flink two-phase commit sink). Kurtulmada durum son checkpoint'e döner ve transactional sink yarım veya yinelenen yazımı geri alır; net etki tam bir kezdir. At-most-once (B) veri kaybına izin verir. At-least-once (C) en sık karıştırılan seçenektir: olayın kaybolmamasını garanti eder ama **yinelenmesine izin verir**: sink idempotent değilse sayaç iki kez artar, dolayısıyla "sonucu bozmaz" ifadesi yanlıştır. Best-effort (D) hiçbir garanti vermez.
+Aranan semantik **exactly-once (tam bir kez)**'dir: bir olay, hata ve yeniden işleme (recovery) durumunda bile sonucu **tam bir kez** etkiler. Tipik sağlanışı iki parçalıdır: (1) işleme durumu periyodik **checkpoint** ile tutarlı biçimde kaydedilir (Flink checkpoint, Kafka Streams changelog), (2) çıktı yazımı **idempotent veya transactional** olur (Kafka transactions, Flink two-phase commit sink). Kurtarmada durum son checkpoint'e döner ve transactional sink yarım veya yinelenen yazımı geri alır; net etki tam bir kezdir. At-most-once (B) veri kaybına izin verir. At-least-once (C) en sık karıştırılan seçenektir: olayın kaybolmamasını garanti eder ama **yinelenmesine izin verir**: sink idempotent değilse sayaç iki kez artar, dolayısıyla "sonucu bozmaz" ifadesi yanlıştır. Best-effort (D) hiçbir garanti vermez.
 
 # dstream-4 | İleri
 ## Soru
@@ -199,7 +199,7 @@ Durumu yalnız süreç belleğinde tutmak en hızlısıdır; yeniden başlatmada
 ## Doğru
 C
 ## Açıklama
-Join, aggregation ve dedup **durumlu (stateful)** işlemlerdir: doğru sonuç için geçmiş olayları ve anahtarları hatırlamak gerekir: join için karşı akışın tampon durumu, dedup için görülmüş anahtarlar, sayım için biriken değer. Bu durum bir **state store**'da tutulur ve **dayanıklı (fault-tolerant)** olmalıdır: Flink'te checkpoint/savepoint, Kafka Streams'te changelog topic'e yazılan state store. Böylece süreç çökse bile durum son tutarlı noktadan kurtulur ve exactly-once mümkün hâle gelir. İşlemleri durumsuz sanmak (A) temel bir yanlıştır; donanım büyütmek (B) sorunu yanlış eksende ele alır (mesele hız değil kurtarılabilirliktir); durumu yedeksiz bellekte tutmak (D) çökmede sayaçları sıfırlar ve yarım kalan join eşleşmelerini kaybettirir. Durum yönetimi ve dayanıklılığı, stateful stream işlerinin en kritik tasarım eksenidir.
+Join, aggregation ve dedup **durumlu (stateful)** işlemlerdir: doğru sonuç için geçmiş olayları ve anahtarları hatırlamak gerekir: join için karşı akışın tampon durumu, dedup için görülmüş anahtarlar, sayım için biriken değer. Bu durum bir **state store**'da tutulur ve **dayanıklı (fault-tolerant)** olmalıdır: Flink'te checkpoint/savepoint, Kafka Streams'te changelog topic'e yazılan state store. Böylece süreç çökse bile durum son tutarlı noktadan kurtarılır ve exactly-once mümkün hâle gelir. İşlemleri durumsuz sanmak (A) temel bir yanlıştır; donanım büyütmek (B) sorunu yanlış eksende ele alır (mesele hız değil kurtarılabilirliktir); durumu yedeksiz bellekte tutmak (D) çökmede sayaçları sıfırlar ve yarım kalan join eşleşmelerini kaybettirir. Durum yönetimi ve dayanıklılığı, stateful stream işlerinin en kritik tasarım eksenidir.
 
 # dstream-5 | Orta
 ## Soru
@@ -239,4 +239,4 @@ Bir satıcı ürünü için "exactly-once garantisi var" diyor. Ekipte bu iddiay
 ## Doğru
 D
 ## Açıklama
-"Exactly-once" iddiası **kapsam** belirtilmeden yanıltıcıdır. Bir motor kendi iç durumunu checkpoint ile exactly-once tutabilir; ama sonuç **dış sistemlere** (veritabanı, başka bir topic, bir API) yazılıyorsa gerçek uçtan uca exactly-once ancak **sink transactional veya idempotent** olduğunda geçerlidir. Bu yüzden kritik soru şudur: garanti uçtan uca mı (kaynak okuma offset'i, durum ve çıkış commit'i birlikte atomik mi), yoksa yalnız motor içi mi? Sink'e yazım nasıl commit ediliyor (two-phase commit, idempotency anahtarı)? Throughput sormak (A) ayrı bir eksendir ve doğruluk garantisini açıklamaz. Otomatik commit (B) yaygın bir yanılgıdır: otomatik offset commit, işlem tamamlanmadan ilerleyebildiği için kayıp veya yineleme üretir, exactly-once'ın tam tersidir. Garantiyi sorgusuz kabul etmek (C) üretimde sessiz çift yazma veya kayıp riskidir.
+"Exactly-once" iddiası **kapsam** belirtilmeden yanıltıcıdır. Bir motor kendi iç durumunu checkpoint ile exactly-once tutabilir; ama sonuç **dış sistemlere** (veritabanı, başka bir topic, bir API) yazılıyorsa gerçek uçtan uca exactly-once ancak **sink transactional veya idempotent** olduğunda geçerlidir. Bu yüzden kritik soru şudur: garanti uçtan uca mı (kaynak okuma offset'i, durum ve çıkış commit'i birlikte atomik mi), yoksa yalnız motor içi mi? Sink'e yazım nasıl commit ediliyor (two-phase commit, idempotency anahtarı)? Throughput sormak (A) ayrı bir eksendir ve doğruluk garantisini açıklamaz. Otomatik commit (B) yaygın bir yanılgıdır: otomatik offset commit, işlem tamamlanmadan ilerleyebildiği için kayıp veya yineleme üretir, exactly-once'ın tam tersidir. Garantiyi sorgusuz kabul etmek (C) canlı ortamda sessiz çift yazma veya kayıp riskidir.

@@ -10,9 +10,9 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Markette kasa sırasına girersin: ilk gelen ilk çıkar. Bulaşıkta tabakları üst üste koyarsın: en son koyduğun ilk alınır. Acil serviste ise sıra değil **aciliyet** işler: en ağır hasta önce girer. Bu üç günlük hayat düzeni, Java'da üç yapıya karşılık gelir.
+Markette kasa sırasına girersin: ilk gelen ilk çıkar. Bulaşıkta tabakları üst üste koyarsın: en son koyduğun ilk alınır. Acil serviste ise sıra değil **aciliyet** işler: en ağır hasta önce girer. Günlük hayattaki bu üç düzen, Java'da üç yapıya karşılık gelir.
 
-Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanların **hangi uçtan girip hangi uçtan çıktığı** kuralı belirler. Bu kural işi basitleştirir ve hızlandırır: iş kuyruğu, geri-al (undo) yığını, en kısa yol algoritması gibi yerlerde tam olarak bu davranış istenir.
+Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanların **hangi uçtan girip hangi uçtan çıktığı** kuralı belirler. Bu kural işi basitleştirir ve hızlandırır: iş kuyruğu, geri al (undo) yığını, en kısa yol algoritması gibi yerlerde tam olarak bu davranış istenir.
 
 ### Temel kavramlar
 
@@ -21,7 +21,7 @@ Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanlar�
 - **Baş (head) / son (tail)**: kuyruğun çıkış ve giriş uçları.
 - **`Deque` (çift uçlu kuyruk, double-ended queue)**: iki uçtan da ekleyip çıkarabildiğin yapı; hem FIFO hem LIFO olarak kullanılabilir.
 - **Öncelik kuyruğu (PriorityQueue)**: ne FIFO ne LIFO; elemanları **önceliğe** göre verir.
-- **İkili yığın / öbek (binary heap)**: `PriorityQueue`'nun iç yapısı. Yalnız "en öncelikli eleman **tepede**" değişmezini korur; tümünü sıralı tutmaz.
+- **İkili yığın / öbek (binary heap)**: `PriorityQueue`'nun iç yapısı. Yalnız "en öncelikli eleman **tepede**" değişmezini (invariant) korur; tümünü sıralı tutmaz.
 - **O(1)**: eleman sayısı artsa da süre değişmez. **O(log n)**: eleman sayısı ikiye katlanınca süreye bir adım eklenir.
 
 ```svg
@@ -81,7 +81,7 @@ Ortak nokta: bu yapılarda "kaçıncı elemanı ver" diye sormazsın. Elemanlar�
 </svg>
 ```
 
-- **İki metot ailesi.** **İstisna fırlatanlar**: `add` (kapasite dolu ise `IllegalStateException`), `remove` / `element` (boş ise `NoSuchElementException`). **Özel değer dönenler**: `offer` (dolu ise `false`), `poll` (boş ise `null`, elemanı çıkarır), `peek` (boş ise `null`, çıkarmadan bakar). İkisi de aynı yapıya erişir; fark hız değil **hata-ele-alma** stilidir. Kapasite sınırlı kuyruklarda (`BlockingQueue`) ve boşluk normal bir durumsa `offer`/`poll`/`peek`; boşluk bir **hata** sayılıyorsa fırlatan aile uygundur. İki aile de `Queue`/`Deque` arayüzünde birlikte tanımlıdır, yapıya göre ayrılmazlar.
+- **İki metot ailesi.** **İstisna fırlatanlar**: `add` (kapasite dolu ise `IllegalStateException`), `remove` / `element` (boş ise `NoSuchElementException`). **Özel değer dönenler**: `offer` (dolu ise `false`), `poll` (boş ise `null`, elemanı çıkarır), `peek` (boş ise `null`, çıkarmadan bakar). İkisi de aynı yapıya erişir; fark hız değil **hata ele alma** biçimidir. Kapasite sınırlı kuyruklarda (`BlockingQueue`) ve boşluk normal bir durumsa `offer`/`poll`/`peek`; boşluk bir **hata** sayılıyorsa fırlatan aile uygundur. İki aile de `Queue`/`Deque` arayüzünde birlikte tanımlıdır, yapıya göre ayrılmazlar.
 - **`pop` ile `poll` farkı.** `ArrayDeque`'te ikisi de **baş** uçtan çıkarır; uç aynıdır. Fark yalnız boş durumdadır: `pop()` = `removeFirst()` **`NoSuchElementException`** atar, `poll()` = `pollFirst()` **`null`** döner. `push` sona değil **başa** ekler. Tutarlılık için tek bir modele sadık kal: yığın için `push`/`pop`, kuyruk için `offer`/`poll`.
 - **`PriorityQueue` iterasyonu sıralı değildir.** Öbek yalnız tepe değişmezini korur; `for`/`toString`/`iterator` heap'in iç dizilişini gösterir. Öncelikli sırayla tüm elemanları almak için elemanlar tükenene dek **`poll()`** etmelisin. `Comparator` vermek de onu `TreeSet` gibi **tam sıralı** yapmaz; tam sıralı yapı istiyorsan `TreeSet`/`TreeMap` düşünülür.
 - **`PriorityQueue` ne FIFO ne LIFO'dur**; FIFO/LIFO kuyruk ve yığın kavramlarıdır.
@@ -117,7 +117,7 @@ Modern Java'da bir **yığın** (stack) davranışı gerektiğinde neden `java.u
 `ArrayDeque` elemanları otomatik olarak sıralı (sorted) tuttuğu için `pop` en küçüğü verir
 🤖 `ArrayDeque` sıralama yapmaz; yalnız LIFO/FIFO düzenini tutar, öncelik/sıralama vermez.
 ## B
-`ArrayDeque` thread-safe olduğu için çok kanallı (multithread) kodda kilit gerekmeden güvenlidir
+`ArrayDeque` thread-safe olduğu için çok iş parçacıklı (multithread) kodda kilit gerekmeden güvenlidir
 🤖 `ArrayDeque` senkronize DEĞİLDİR; avantajı thread-safe olması değil, gereksiz kilit taşımamasıdır.
 ## C
 `java.util.Stack` `push`/`pop` metotlarına sahip değildir, yalnız `add`/`remove` sunar
@@ -128,7 +128,7 @@ Modern Java'da bir **yığın** (stack) davranışı gerektiğinde neden `java.u
 ## Doğru
 D
 ## Açıklama
-`java.util.Stack`, 1.0 döneminden kalma bir **legacy** sınıftır ve `Vector`'dan türer; bu yüzden her işlemi **senkronize** (synchronized) yapar; bu da tek iş parçacıklı kodda gereksiz kilit maliyeti demektir. Ayrıca `Vector`'dan indeksli erişim gibi bir yığında olmaması gereken metotları da miras alır (kapsülleme zayıf). **`ArrayDeque`**, dizi tabanlı, senkronize olmayan, hızlı bir çift uçlu kuyruktur; `push`/`pop`/`peek` ile temiz bir yığın API'si sunar. Not: `ArrayDeque` **thread-safe değildir** (B yanlış); eşzamanlılık gerekirse `ConcurrentLinkedDeque` veya `BlockingDeque` kullanılır.
+`java.util.Stack`, 1.0 döneminden kalma bir **legacy** sınıftır ve `Vector`'dan türer. Bu yüzden her işlemi **senkronize** (synchronized) yapar; bu da tek iş parçacıklı kodda gereksiz kilit maliyeti demektir. Ayrıca `Vector`'dan indeksli erişim gibi bir yığında olmaması gereken metotları da miras alır (kapsülleme zayıf). **`ArrayDeque`**, dizi tabanlı, senkronize olmayan, hızlı bir çift uçlu kuyruktur; `push`/`pop`/`peek` ile temiz bir yığın API'si sunar. Not: `ArrayDeque` **thread-safe değildir** (B yanlış); eşzamanlılık gerekirse `ConcurrentLinkedDeque` veya `BlockingDeque` kullanılır.
 
 # qds-3 | Orta
 ## Soru
@@ -144,7 +144,7 @@ D
 🤖 Doğru: ilk aile "yumuşak" (özel değer), ikinci aile "sert" (istisna) davranır.
 ## D
 `add`/`remove`/`element` daha hızlıdır çünkü kontrol yapmaz
-🤖 Hız farkı değil hata-ele-alma farkıdır; ikisi de aynı yapıya erişir.
+🤖 Hız farkı değil hata ele alma farkıdır; ikisi de aynı yapıya erişir.
 ## Doğru
 C
 ## Açıklama
@@ -183,7 +183,7 @@ B
 `ArrayDeque`'i bir **yığın** (LIFO) olarak kullanıyorsun. `push(x)` ve `pop()` hangi uçta çalışır ve `poll()`'dan farkı nedir?
 ## A
 `push`/`pop` baş (head) uçta çalışır (LIFO); `poll` da baştan çıkarır, bu yüzden `pop` ile `poll` aynı uçta iş görür
-🤖 Doğru: ArrayDeque'te push/pop ve poll hepsi baş uçtandır; push başa ekler, pop/poll baştan çıkarır.
+🤖 Doğru: ArrayDeque'te push/pop ve poll'un hepsi baş uçta çalışır; push başa ekler, pop/poll baştan çıkarır.
 ## B
 `push`/`pop` sonda, `poll` başta çalışır; bu yüzden karıştırılırsa FIFO olur
 🤖 `ArrayDeque`'te `push` başa ekler (`addFirst`), sona değil; ifade yanlış.
@@ -196,7 +196,7 @@ B
 ## Doğru
 A
 ## Açıklama
-`ArrayDeque`'te yığın API'si baş uca eşlenir: `push(x)` = `addFirst(x)` (başa ekler), `pop()` = `removeFirst()` (baştan çıkarır, boşsa `NoSuchElementException`). `poll()` = `pollFirst()` de **baştan** çıkarır ama boşta **`null`** döner. Yani `pop` ile `poll` **aynı uçta** (baş) iş görür; fark yalnız boş durumdaki davranıştır (istisna vs null). Bu tutarlılık sayesinde `ArrayDeque` hem LIFO yığın hem FIFO kuyruk olarak güvenle kullanılabilir; yeter ki tek bir kullanım modeline sadık kal (yığın için `push`/`pop`, kuyruk için `offer`/`poll`).
+`ArrayDeque`'te yığın API'si baş uca eşlenir: `push(x)` = `addFirst(x)` (başa ekler), `pop()` = `removeFirst()` (baştan çıkarır, boşsa `NoSuchElementException`). `poll()` = `pollFirst()` de **baştan** çıkarır ama boşta **`null`** döner. Yani `pop` ile `poll` **aynı uçta** (baş) iş görür; fark yalnız boş durumdaki davranıştır (istisna ya da null). Bu tutarlılık sayesinde `ArrayDeque` hem LIFO yığın hem FIFO kuyruk olarak güvenle kullanılabilir; yeter ki tek bir kullanım modeline sadık kal (yığın için `push`/`pop`, kuyruk için `offer`/`poll`).
 
 # qds-6 | İleri
 ## Soru

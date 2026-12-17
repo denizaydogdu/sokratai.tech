@@ -59,7 +59,7 @@ class Alt extends Orta { Alt() { System.out.print("Alt "); } }
 new Alt();      // Ust Orta Alt
 ```
 
-`Alt()` girer → önce `super()` = `Orta()` → o da önce `super()` = `Ust()` → o da `super()` = `Object()`. Zincir en tepede tamamlanınca gövdeler **yukarıdan aşağıya** yazar: `Ust ` → `Orta ` → `Alt `. Yani nesne **temelden yukarıya** inşa edilir; bir alt sınıf constructor'ının gövdesi çalışmaya başladığında üst katmanlar çoktan hazırdır. Zincir ne en tepede durur ne de yalnız alt constructor çalışır.
+`Alt()` girer → önce `super()` = `Orta()` → o da önce `super()` = `Ust()` → o da `super()` = `Object()`. Zincir en tepede tamamlanınca gövdeler **yukarıdan aşağıya** yazar: `Ust ` → `Orta ` → `Alt `. Yani nesne **üst sınıftan alt sınıfa doğru** inşa edilir; bir alt sınıf constructor'ının gövdesi çalışmaya başladığında üst katmanlar çoktan hazırdır. Zincir ne en tepede durur ne de yalnız alt constructor çalışır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Constructor zinciri super akisi">
@@ -99,7 +99,7 @@ Hesaplayici h = new LoglayanHesaplayici();
 System.out.println(h.hesapla(10));    // 21
 ```
 
-`h`'nin bildirilen tipi `Hesaplayici` olsa da nesnenin **gerçek tipi** `LoglayanHesaplayici`'dir; metotlar çalışma-zamanı tipine göre çözüldüğünden alt sınıfın ezen sürümü çalışır. O da `super.hesapla(10)` ile üst sınıfın **orijinal** metodunu çağırır (`10 * 2 = 20`), üstüne `+ 1` ekler → **21**. `super.metot()` bir override içinde tamamen geçerlidir; üst davranışı **tümüyle atmadan genişletmenin** standart yoludur. `@Override` anotasyonu ise derleyiciye "bu bir ezmedir" diyerek imza uyuşmazlığı gibi hataları erken yakalatır.
+`h`'nin bildirilen tipi `Hesaplayici` olsa da nesnenin **gerçek tipi** `LoglayanHesaplayici`'dir; metotlar çalışma zamanı tipine göre çözüldüğünden alt sınıfın ezen sürümü çalışır. O da `super.hesapla(10)` ile üst sınıfın **orijinal** metodunu çağırır (`10 * 2 = 20`), üstüne `+ 1` ekler → **21**. `super.metot()` bir override içinde tamamen geçerlidir; üst davranışı **tümüyle atmadan genişletmenin** standart yoludur. `@Override` anotasyonu ise derleyiciye "bu bir ezmedir" diyerek imza uyuşmazlığı gibi hataları erken yakalatır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -114,7 +114,7 @@ Alt a = new Alt();
 System.out.println(u.x + " " + a.x);   // 1 2
 ```
 
-Alanlar **override edilmez, gizlenir**. `Alt` içindeki `x`, `Ust`'un `x`'ini ezmez; her nesnede **iki ayrı `x` alanı** birlikte var olur. Hangisinin görüldüğünü **referansın derleme-zamanı (statik) tipi** belirler: `u`'nun tipi `Ust` → **1**, `a`'nın tipi `Alt` → **2**. Bu, metotların davranışından **köklü biçimde farklıdır** (metotlar nesnenin gerçek tipine göre, dinamik dağıtımla çözülür). Tutarsızlık kafa karıştırdığı için pratikte alan gizlemeden kaçınılır.
+Alanlar **override edilmez, gizlenir**. `Alt` içindeki `x`, `Ust`'un `x`'ini ezmez; her nesnede **iki ayrı `x` alanı** birlikte var olur. Hangisinin görüldüğünü **referansın derleme zamanı (statik) tipi** belirler: `u`'nun tipi `Ust` → **1**, `a`'nın tipi `Alt` → **2**. Bu, metotların davranışından **köklü biçimde farklıdır** (metotlar nesnenin gerçek tipine göre, dinamik dağıtımla çözülür). Tutarsızlık kafa karıştırdığı için pratikte alan gizlemeden kaçınılır.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alan gizleme vs metot override">
@@ -122,7 +122,7 @@ Alanlar **override edilmez, gizlenir**. `Alt` içindeki `x`, `Ust`'un `x`'ini ez
   <rect x="24" y="44" width="290" height="130" rx="10" fill="#FBF0E6" stroke="#B4690E" stroke-width="1.5"/>
   <text x="169" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#B4690E" font-family="system-ui">Alan (field)</text>
   <text x="169" y="96" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">GİZLENİR (hidden)</text>
-  <text x="169" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">referansın derleme-zamanı</text>
+  <text x="169" y="120" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">referansın derleme zamanı</text>
   <text x="169" y="136" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">tipine göre çözülür</text>
   <text x="169" y="158" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Ust u = new Alt() → Ust'un alanı</text>
   <rect x="326" y="44" width="290" height="130" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
@@ -134,14 +134,14 @@ Alanlar **override edilmez, gizlenir**. `Alt` içindeki `x`, `Ust`'un `x`'ini ez
 </svg>
 ```
 
-- **`final` incelikleri.** `String`, `Integer`, `LocalDate` gibi sınıflar `final`'dir; genelde güvenlik ve değişmezlik (immutability) garantisini korumak için. `final` metot alt sınıfta **çağrılabilir**, yalnızca ezilemez. `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan: `final` çağrının tek olası hedefi olduğunu garanti eder, ama modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yapar.
+- **`final` incelikleri.** `String`, `Integer`, `LocalDate` gibi sınıflar `final`'dir. Bunun nedeni genelde güvenlik ve değişmezlik (immutability) garantisini korumaktır. `final` metot alt sınıfta **çağrılabilir**, yalnızca ezilemez. `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan: `final` çağrının tek olası hedefi olduğunu garanti eder, ama modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yapar.
 - **`super` ne değildir?** Aynı sınıfın constructor'ını çağırmaz (o `this(...)`'tir ve ilk ifade olmalıdır); bellek serbest bırakma/yıkıcı çalıştırma aracı değildir; statik metot çağırma kısayolu değildir.
 - **Neden tekli kalıtım?** Sebep elmas problemindeki belirsizliktir; çoklu **tip** ihtiyacı arayüzlerle karşılanır.
 - **Zincir sırası:** constructor zinciri her zaman en tepedeki üst sınıftan başlayıp aşağıya doğru tamamlanır.
 
 ### Tek cümlede
 
-Kalıtım, bir sınıfın tek bir üst sınıftan alan ve davranış devralmasıdır; constructor zinciri nesneyi tepeden aşağı kurar, metotlar çalışma-zamanı tipine göre çözülürken alanlar bildirilen tipe göre çözülüp yalnızca gizlenir.
+Kalıtım, bir sınıfın tek bir üst sınıftan alan ve davranış devralmasıdır; constructor zinciri nesneyi tepeden aşağı kurar, metotlar çalışma zamanı tipine göre çözülürken alanlar bildirilen tipe göre çözülüp yalnızca gizlenir.
 
 # inh-1 | Temel
 ## Soru
@@ -181,7 +181,7 @@ Statik (static) bir metodu sınıf adı olmadan çağırmak
 ## Doğru
 C
 ## Açıklama
-`super`, alt sınıftan **üst sınıfa** erişim anahtarıdır ve iki biçimde kullanılır: (1) `super(...)`: üst sınıfın belirli bir constructor'ını çağırır ve alt sınıf constructor'ının **ilk ifadesi** olmalıdır; (2) `super.uye`: üst sınıfın alanına veya (alt sınıfta override edilmiş) metoduna erişir, örn. `super.hesapla()` alt sınıf `hesapla`'yı ezmiş olsa bile üst sınıfınkini çalıştırır. `this(...)` ile karışır (A): `this(...)` **aynı** sınıfın başka constructor'ını, `super(...)` **üst** sınıfın constructor'ını çağırır.
+`super`, alt sınıftan **üst sınıfa** erişim anahtarıdır ve iki biçimde kullanılır: (1) `super(...)`: üst sınıfın belirli bir constructor'ını çağırır ve alt sınıf constructor'ının **ilk ifadesi** olmalıdır; (2) `super.uye`: üst sınıfın alanına veya (alt sınıfta override edilmiş) metoduna erişir, örn. `super.hesapla()` alt sınıf `hesapla`'yı ezmiş olsa bile üst sınıfınkini çalıştırır. A şıkkı `super`'ı `this(...)` ile karıştırır: `this(...)` **aynı** sınıfın başka constructor'ını, `super(...)` **üst** sınıfın constructor'ını çağırır.
 
 # inh-3 | Temel
 ## Soru
@@ -208,7 +208,7 @@ new Alt();
 ## Doğru
 D
 ## Açıklama
-Her constructor'ın ilk işi (açık `super(...)` yoksa örtük `super()` ile) üst sınıf constructor'ını çağırmaktır. `new Alt()` → `Alt()` girer, önce `super()` = `Orta()` çağırır → `Orta()` önce `super()` = `Ust()` çağırır → `Ust()` önce `super()` = `Object()` çağırır. Zincir en tepede tamamlanınca gövdeler **yukarıdan aşağıya** yazdırır: `Ust ` → `Orta ` → `Alt `. Çıktı: `Ust Orta Alt`. Yani nesne **temelden yukarıya** inşa edilir: bir alt sınıf constructor'ı gövdesine girdiğinde, üst kısımları çoktan kurulmuştur.
+Her constructor'ın ilk işi (açık `super(...)` yoksa örtük `super()` ile) üst sınıf constructor'ını çağırmaktır. `new Alt()` → `Alt()` girer, önce `super()` = `Orta()` çağırır → `Orta()` önce `super()` = `Ust()` çağırır → `Ust()` önce `super()` = `Object()` çağırır. Zincir en tepede tamamlanınca gövdeler **yukarıdan aşağıya** yazdırır: `Ust ` → `Orta ` → `Alt `. Çıktı: `Ust Orta Alt`. Yani nesne **üst sınıftan alt sınıfa doğru** inşa edilir: bir alt sınıf constructor'ı gövdesine girdiğinde, üst kısımları çoktan kurulmuştur.
 
 # inh-4 | Orta
 ## Soru
@@ -233,11 +233,11 @@ System.out.println(u.x + " " + a.x);
 🤖 a'nın tipi Alt olduğundan a.x, Alt'ın gizleyen alanını (2) verir; ikisi de 1 olmaz.
 ## D
 `1 2`
-🤖 Doğru: alan erişimi referansın derleme-zamanı tipine göre çözülür: u tipi Ust, a tipi Alt.
+🤖 Doğru: alan erişimi referansın derleme zamanı tipine göre çözülür: u tipi Ust, a tipi Alt.
 ## Doğru
 D
 ## Açıklama
-Alanlar **override edilmez, gizlenir (field hiding)**. `Alt` içindeki `int x = 2`, `Ust`'un `x`'ini ezmez; her nesnede **iki ayrı x alanı** birlikte var olur. Hangisinin görüldüğünü **referansın derleme-zamanı (statik) tipi** belirler: `u`'nun tipi `Ust` olduğundan `u.x` = `Ust`'un alanı = **1**; `a`'nın tipi `Alt` olduğundan `a.x` = `Alt`'ın alanı = **2**. Çıktı: `1 2`. Bu, metotların davranışından **köklü biçimde farklıdır**: metotlar nesnenin **gerçek (runtime) tipine** göre çözülür (dinamik dispatch), alanlar ise **bildirilen tipe** göre. Bu tutarsızlık kafa karıştırıcı olduğundan, pratikte alan gizlemeden kaçınılır.
+Alanlar **override edilmez, gizlenir (field hiding)**. `Alt` içindeki `int x = 2`, `Ust`'un `x`'ini ezmez; her nesnede **iki ayrı x alanı** birlikte var olur. Hangisinin görüldüğünü **referansın derleme zamanı (statik) tipi** belirler: `u`'nun tipi `Ust` olduğundan `u.x` = `Ust`'un alanı = **1**; `a`'nın tipi `Alt` olduğundan `a.x` = `Alt`'ın alanı = **2**. Çıktı: `1 2`. Bu, metotların davranışından **köklü biçimde farklıdır**: metotlar nesnenin **gerçek (runtime) tipine** göre çözülür (dinamik dispatch), alanlar ise **bildirilen tipe** göre. Bu tutarsızlık kafa karıştırıcı olduğundan, pratikte alan gizlemeden kaçınılır.
 
 # inh-5 | Orta
 ## Soru
@@ -257,7 +257,7 @@ Alanlar **override edilmez, gizlenir (field hiding)**. `Alt` içindeki `int x = 
 ## Doğru
 A
 ## Açıklama
-`final` üç bağlamda farklı anlam taşır. **`final class`**: sınıf türetilemez, yani `extends` edilemez. `String`, `Integer`, `LocalDate` bu şekildedir; genelde güvenlik ve değişmezlik (immutability) garantisini korumak için. **`final` metot**: alt sınıflarda **override edilemez**, ama normal devralınır ve çağrılabilir (C yanlış). **`final` alan/değişken**: bir kez atanınca değiştirilemez. Bunlar bağımsızdır: final sınıf, alanlarını otomatik final yapmaz (D yanlış) ve final sınıftan sınırsız nesne yaratılabilir (B yanlış). `final` sınıf/metot çağrının tek olası hedefi olduğunu garanti eder; modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yaptığı için `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan.
+`final` üç bağlamda farklı anlam taşır. **`final class`**: sınıf türetilemez, yani `extends` edilemez. `String`, `Integer`, `LocalDate` bu şekildedir. Bunun nedeni genelde güvenlik ve değişmezlik (immutability) garantisini korumaktır. **`final` metot**: alt sınıflarda **override edilemez**, ama normal devralınır ve çağrılabilir (C yanlış). **`final` alan/değişken**: bir kez atanınca değiştirilemez. Bunlar bağımsızdır: final sınıf, alanlarını otomatik final yapmaz (D yanlış) ve final sınıftan sınırsız nesne yaratılabilir (B yanlış). `final` sınıf/metot çağrının tek olası hedefi olduğunu garanti eder; modern JIT derleyicisi bu çıkarımı çoğu durumda kendi de yaptığı için `final`'i performans için değil, **tasarım niyetini belgelemek** için kullan.
 
 # inh-6 | Orta
 ## Soru
@@ -278,7 +278,7 @@ System.out.println(h.hesapla(10));
 ```
 ## A
 `20`
-🤖 Referans tipi Hesaplayici olsa da metot runtime tipine (LoglayanHesaplayici) göre çözülür; yalnız 20 değil.
+🤖 Referans tipi Hesaplayici olsa da metot runtime tipine (LoglayanHesaplayici) göre çözülür; alt sınıf 20'ye 1 ekler.
 ## B
 `21`
 🤖 Doğru: LoglayanHesaplayici.hesapla çalışır, super.hesapla(10)=20 + 1 = 21.

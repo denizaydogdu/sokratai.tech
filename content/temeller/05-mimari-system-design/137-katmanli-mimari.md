@@ -44,11 +44,11 @@ Bir lokantayı düşün. Garson müşteriyle konuşur, mutfak yemeği pişirir, 
 
 "Siparişi onayla" isteğini izleyelim. Sunum katmanı HTTP isteğini alır, gövdesini nesneye çevirir ve kimliği doğrular. Kendisi **karar vermez**; işi iş katmanına devreder. İş katmanı siparişi kalıcılık katmanından ister, iş kuralını uygular ("ödenmemiş sipariş onaylanamaz") ve sonucu yazdırır. Kalıcılık katmanı SQL ve ORM ayrıntısını bilir, iş kuralını bilmez. Böylece ORM'i değiştirmek yalnız kalıcılık katmanını ilgilendirir; ekranın biçimini değiştirmek de yalnız sunum katmanını.
 
-Katmanlı mimarinin klasik tuzağı şudur: iş kuralları alan nesnelerinden sızar ve servis sınıflarına yığılır. `Siparis` de yalnız getter/setter taşıyan bir veri torbasına döner. Buna **anemik alan modeli (anemic domain model)** denir. Martin Fowler bunu bir **anti-desen** sayar; çünkü nesne yönelimin özü, veriyi ve onu değiştiren davranışı **birlikte** tutmaktır. Anemik modelde sistem "sınıfları olan ama aslında prosedürel" hâle gelir. Aynı kural birden çok serviste tekrarlanır ve zamanla tutarsızlaşır. **Zengin alan modelinde** (rich domain model) kural nesnenin içindedir: `siparis.onayla()` kendi geçerliliğini kendi korur, servis yalnız akışı yönetir.
+Katmanlı mimarinin klasik tuzağı şudur: iş kuralları alan nesnelerinden sızar ve servis sınıflarına yığılır. `Siparis` de yalnız getter/setter taşıyan bir veri torbasına döner. Buna **anemik alan modeli (anemic domain model)** denir. Martin Fowler bunu bir **anti-desen** sayar; çünkü nesne yönelimli programlamanın özü, veriyi ve onu değiştiren davranışı **birlikte** tutmaktır. Anemik modelde sistem "sınıfları olan ama aslında prosedürel" hâle gelir. Aynı kural birden çok serviste tekrarlanır ve zamanla tutarsızlaşır. **Zengin alan modelinde** (rich domain model) kural nesnenin içindedir: `siparis.onayla()` kendi geçerliliğini kendi korur, servis yalnız akışı yönetir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anemik alan modeli ile zengin alan modelinin karşılaştırması">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Anemik model vs zengin model: davranış nerede?</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Anemik ve zengin model: davranış nerede?</text>
   <text x="160" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">Anemik (anti-desen)</text>
   <rect x="46" y="60" width="228" height="50" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="160" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#186399" font-family="system-ui">Service: tüm iş kuralları</text>
@@ -71,7 +71,7 @@ Katmanlı mimarinin klasik tuzağı şudur: iş kuralları alan nesnelerinden s�
 En sık karıştırılan üç nokta var. Birincisi **bağımlılık yönü**: katmanlı mimaride kim kimi çağırabilir? Cevap: yalnızca üstteki alttakini, yani aşağı doğru. İkincisi **anemik model belirtisi**: bütün mantık `@Service` sınıflarında toplanmış, alan nesneleri boş kalmışsa sorun anemik modeldir. Üçüncüsü **alternatif stiller** ve her birinin öne çıkardığı nitelik:
 
 - **Borular ve süzgeçler (pipes and filters):** veri, her biri tek bir dönüşüm yapan bağımsız süzgeçlerden sırayla akar. Süzgeçler birbirini tanımaz; yalnız giriş/çıkış sözleşmesini paylaşır. Örnekleri: ETL işleri, derleyici aşamaları, akış işleme. Güçlü yanı **birleştirilebilirliktir**.
-- **Microkernel / plugin**: en temel işi yapan **minimal bir çekirdek** ve çekirdeğin tanımladığı **genişleme noktalarına** takılan bağımsız eklentiler. IDE'ler, tarayıcılar. Güçlü yanı **özelleştirilebilirliktir**.
+- **Microkernel / plugin**: en temel işi yapan **minimal bir çekirdek** ve çekirdeğin tanımladığı **genişleme noktalarına** takılan bağımsız eklentiler. Örnekleri: IDE'ler, tarayıcılar. Güçlü yanı **özelleştirilebilirliktir**.
 - **Olay tabanlı (event-driven):** bileşenler doğrudan çağrı yapmaz; **olay** yayınlar ve dinler, birbirini tanımazlar. Yayıncı, tüketicinin işini bitirmesini beklemez. Güçlü yanı **ölçeklenebilirlik ve bağımsız dağıtımdır**. Bedeli ise **gözlemlenebilirliktir**: iş akışı olaylara dağıldığı için uçtan uca izleme ve hata ayıklama zorlaşır. Ayrıca sıralama ve nihai tutarlılık yeni sorunlar doğurur.
 
 Seçim kuralı şudur: stil moda ya da alışkanlıkla seçilmez. Sistemin **öncelikli mimari niteliklerine** göre seçilir; bunlar ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans ve maliyettir. Hiçbir stil hepsini birden veremez; her biri bir niteliği güçlendirirken başka bir nitelikten ödün verir.
@@ -91,7 +91,7 @@ Seçim kuralı şudur: stil moda ya da alışkanlıkla seçilmez. Sistemin **ön
   <text x="320" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">özelleştirilebilirlik</text>
   <rect x="428" y="44" width="188" height="140" rx="10" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="522" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">Event-driven</text>
-  <text x="522" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">olayla gevşek bağ</text>
+  <text x="522" y="92" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">olayla gevşek bağlaşım</text>
   <text x="522" y="110" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">bağımsız ölçek</text>
   <text x="522" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">ölçeklenebilirlik</text>
   <text x="522" y="175" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">bedel: izleme zor</text>
@@ -140,7 +140,7 @@ Döngüsel bağımlılık: iki katman birbirini karşılıklı olarak çağırı
 ## Doğru
 A
 ## Açıklama
-**Anemik alan modeli**, alan nesnelerinin veri taşıyıp davranış taşımadığı, iş kurallarının servis katmanına yığıldığı durumdur. Martin Fowler bunu bir **anti-desen** sayar, çünkü nesne yönelimin özünü (veri ile onu değiştiren davranışın birlikte durmasını) ihlal eder; sistem "sınıfları olan ama prosedürel" hale gelir ve aynı kural farklı servislerde tekrarlanıp tutarsızlaşır. Katmanlı mimaride sık görülür, çünkü servis katmanı iş mantığını kendine çekmeye eğilimlidir. Çözüm, değişmezleri (invariant) ve kuralları ilgili alan nesnesine geri taşımaktır: `siparis.onayla()`. God object (B) ve döngüsel bağımlılık (D) başka sorunlardır.
+**Anemik alan modeli**, alan nesnelerinin veri taşıyıp davranış taşımadığı, iş kurallarının servis katmanına yığıldığı durumdur. Martin Fowler bunu bir **anti-desen** sayar, çünkü nesne yönelimli programlamanın özünü (veri ile onu değiştiren davranışın birlikte durmasını) ihlal eder; sistem "sınıfları olan ama prosedürel" hale gelir ve aynı kural farklı servislerde tekrarlanıp tutarsızlaşır. Katmanlı mimaride sık görülür, çünkü servis katmanı iş mantığını kendine çekmeye eğilimlidir. Çözüm, değişmezleri (invariant) ve kuralları ilgili alan nesnesine geri taşımaktır: `siparis.onayla()`. God object (B) ve döngüsel bağımlılık (D) başka sorunlardır.
 
 # layer-3 | Orta
 ## Soru
@@ -184,10 +184,10 @@ B
 
 # layer-5 | Orta
 ## Soru
-Event-driven (olay-tabanlı) mimarinin katmanlı mimariye kıyasla en belirgin **zayıf yönü** hangisidir?
+Event-driven (olay tabanlı) mimarinin katmanlı mimariye kıyasla en belirgin **zayıf yönü** hangisidir?
 ## A
 Bileşenler sıkı bağlı olduğundan bağımsız ölçeklenemez, hepsi birlikte büyütülür
-🤖 Tersine; event-driven gevşek bağlılıkla bağımsız ölçeklenmeyi kolaylaştırır.
+🤖 Tersine; event-driven gevşek bağlaşımla bağımsız ölçeklenmeyi kolaylaştırır.
 ## B
 Yayıncı her tüketicinin işini bitirmesini beklemek zorundadır, gecikme birikir
 🤖 Yayıncı tüketiciyi beklemez; olayı yayınlar ve yoluna devam eder (asenkron).
@@ -196,7 +196,7 @@ Uçtan uca iş akışını izlemek ve hata ayıklamak zordur; akış olaylara da
 🤖 Doğru: dolaylı olay akışı gözlemlenebilirliği ve hata ayıklamayı zorlaştırır.
 ## D
 Bileşenler tek bir dağıtım biriminde toplanmak zorundadır, ayrı dağıtılamaz
-🤖 Tersine; olaylarla gevşek bağlılık ayrı ayrı dağıtımı kolaylaştırır.
+🤖 Tersine; olaylarla gevşek bağlaşım ayrı ayrı dağıtımı kolaylaştırır.
 ## Doğru
 C
 ## Açıklama
@@ -220,4 +220,4 @@ Sektörde en popüler olan modern stili seç; yaygın tercih en güvenli terciht
 ## Doğru
 A
 ## Açıklama
-Mimari seçimi bir **ödünleşim (trade-off) analizidir**: hiçbir stil bütün nitelikleri birden maksimize edemez. Doğru yöntem, sistemin **öncelikli mimari niteliklerini** (-ility: ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans, maliyet) bağlama göre belirlemek, sonra aday stillerin bu niteliklerdeki güçlü ve zayıf yönlerini karşılaştırmaktır. Katmanlı stil basitlik ve test edilebilirlik verir ama dağıtık ölçeklenmede zayıftır; event-driven ölçek verir ama gözlemlenebilirlikten ödün verir; microkernel özelleştirilebilirlik verir. "Her zaman katmanlı" (B), "yalnız performans" (C) veya "en popüler" (D) bağlamı görmezden gelen kör kurallardır. Mimaride bağlamsız, mutlak bir "en iyi" yoktur.
+Mimari seçimi bir **ödünleşim (trade-off) analizidir**: hiçbir stil bütün nitelikleri birden maksimize edemez. Doğru yöntem, sistemin **öncelikli mimari niteliklerini** (ölçeklenebilirlik, dağıtılabilirlik, test edilebilirlik, performans, maliyet) bağlama göre belirlemek, sonra aday stillerin bu niteliklerdeki güçlü ve zayıf yönlerini karşılaştırmaktır. Katmanlı stil basitlik ve test edilebilirlik verir ama dağıtık ölçeklenmede zayıftır; event-driven ölçek verir ama gözlemlenebilirlikten ödün verir; microkernel özelleştirilebilirlik verir. "Her zaman katmanlı" (B), "yalnız performans" (C) veya "en popüler" (D) bağlamı görmezden gelen kör kurallardır. Mimaride bağlamsız, mutlak bir "en iyi" yoktur.

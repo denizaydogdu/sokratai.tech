@@ -10,9 +10,9 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Sınıftaki öğrencileri sıralayacaksın. Boya göre mi, ada göre mi, numaraya göre mi? Bazı şeylerin herkesin kabul ettiği **doğal** bir sırası vardır: sayılar küçükten büyüğe, kelimeler alfabetik. Bazı şeylerin ise yoktur: "kişi" nesnesinin tek doğru sırası yoktur, duruma göre değişir.
+Sınıftaki öğrencileri sıralayacaksın. Boya göre mi, ada göre mi, numaraya göre mi? Bazı şeylerin herkesin kabul ettiği **doğal** bir sırası vardır: sayılar küçükten büyüğe, kelimeler alfabetik. Bazılarının ise yoktur: "kişi" nesnesinin tek doğru sırası olmaz, duruma göre değişir.
 
-Java bu ikisini ayırır. **`Comparable`** nesnenin kendi içine gömülü, tek ve varsayılan sırayı tanımlar. **`Comparator`** ise dışarıdan verilen, istediğin kadar çoğaltabileceğin alternatif ölçüttür. Sıralama algoritmasının tek ihtiyacı vardır: "bu ikisinden hangisi önce gelir?" sorusuna cevap. Bu iki arayüz o cevabı verir.
+Java bu ikisini ayırır. **`Comparable`** nesnenin kendi içine gömülü, tek ve varsayılan sırayı tanımlar. **`Comparator`** ise dışarıdan verilen, istediğin kadar çoğaltabileceğin alternatif ölçüttür. Sıralama algoritmasının tek bir ihtiyacı vardır: "bu ikisinden hangisi önce gelir?" sorusuna cevap. Bu iki arayüz o cevabı verir.
 
 ### Temel kavramlar
 
@@ -43,7 +43,7 @@ Java bu ikisini ayırır. **`Comparable`** nesnenin kendi içine gömülü, tek 
 
 ### Nasıl çalışır?
 
-`Collections.sort(list)` ya da `list.sort(...)` çağırdığında algoritma elemanları defalarca ikişer ikişer karşılaştırır ve dönen sayının **işaretine** bakarak yerlerini belirler. Kaynak nereden gelir: argümansız çağrıda elemanın kendi `compareTo`'sundan (doğal sıra), `Comparator` verilirse ondan. `TreeSet`/`TreeMap` de argümansız kurulduğunda doğal sırayı ister.
+`Collections.sort(list)` ya da `list.sort(...)` çağırdığında algoritma elemanları defalarca ikişer ikişer karşılaştırır ve dönen sayının **işaretine** bakarak yerlerini belirler. Bu cevap nereden gelir? Argümansız çağrıda elemanın kendi `compareTo`'sundan (doğal sıra), `Comparator` verilirse ondan. `TreeSet`/`TreeMap` de argümansız kurulduğunda doğal sırayı ister.
 
 Dönüş değeri **tam olarak** `-1`/`0`/`1` olmak zorunda değildir; `-17` de geçerli bir "önce"dir ve bellek adresiyle hiçbir ilgisi yoktur.
 
@@ -76,8 +76,8 @@ list.sort(Comparator.comparingInt(Kisi::getYas)
 
 - **Taşma (overflow) tuzağı**: `return a - b;` büyük/negatif sayılarda taşabilir ve işareti ters çevirebilir. Doğrusu **`Integer.compare(a, b)`**'dir.
 - **`reversed()` kendinden önceki tüm zinciri ters çevirir.** `comparing(...).thenComparing(...).reversed()` ile yalnız tek bir ölçütü terslemek **aynı şey değildir**. Sadece ikincil ölçütü terslemek istersen: `Comparator.comparing(Kisi::getAd).thenComparing(Comparator.comparing(Kisi::getYas).reversed())`. Var olan bir `Comparator`'ın tersi için en temiz yol `adaGore.reversed()`'dır; `compare` gövdesini elle ters yazmak gereksiz ve hataya açıktır, `Collections.reverse(list)` ise yalnız son listeyi çevirir ve çok ölçütlü niyeti bozabilir.
-- **`equals` ile tutarlılık kuvvetle önerilir**: ideal olarak `compareTo(b) == 0` ⟺ `equals(b)`. Neden kritik: **`TreeSet` ve `TreeMap` eşitliği `equals` ile değil, `compareTo`/`compare`'in `0` dönmesiyle** belirler ve asla `equals`'e geçmez. `compareTo` yalnız `id`'ye bakıyorsa, `id`'si aynı ama `ad`'ı farklı (yani `equals`'e göre **farklı**) iki nesne "aynı" sayılır: `TreeSet` ikincisini **eklemez**, `TreeMap` var olan anahtarı **ezer**. Bu, `Set` sözleşmesiyle çelişiyormuş gibi görünen sessiz bir hatadır; derleyici bu tutarlılığı zorlamaz, dikkat programcıya aittir.
-- **Kararlılık (stability)**: Java'nın **nesne** sıralamaları (`Collections.sort`, `List.sort`, `Arrays.sort(nesne dizisi)`; algoritma TimSort) **kararlıdır**: `compare == 0` olan elemanlar girişteki göreli sıralarını korur. Bu, **çok geçişli** sıralamayı öngörülebilir kılar (önce ada, sonra yaşa göre sıralarsan aynı yaştakiler ada göre sıralı kalır) ve `thenComparing` zincirinin de temelidir. Kararlılık; zaman karmaşıklığı, değişmezlik (immutability) veya çökmezlik hakkında **hiçbir şey** söylemez. (İlkel dizilerde `Arrays.sort` quicksort kullanır ve kararlı değildir, ama orada eşit değerler ayırt edilemediği için fark gözlemlenemez.) Yine de sıralamayı iki ayrı `sort` çağrısıyla kurmak, kararlılığa bağımlı ve kırılgan bir hiledir; tek bir `Comparator` zinciri niyeti açıkça yazar.
+- **`equals` ile tutarlılık kuvvetle önerilir**: ideal olarak `compareTo(b) == 0` ⟺ `equals(b)`. Neden önemli: **`TreeSet` ve `TreeMap` eşitliği `equals` ile değil, `compareTo`/`compare`'in `0` dönmesiyle** belirler ve asla `equals`'e geçmez. `compareTo` yalnız `id`'ye bakıyorsa, `id`'si aynı ama `ad`'ı farklı (yani `equals`'e göre **farklı**) iki nesne "aynı" sayılır: `TreeSet` ikincisini **eklemez**, `TreeMap` var olan anahtarı **ezer**. Bu, `Set` sözleşmesiyle çelişiyormuş gibi görünen sessiz bir hatadır; derleyici bu tutarlılığı zorlamaz, dikkat programcıya aittir.
+- **Kararlılık (stability)**: Java'nın **nesne** sıralamaları (`Collections.sort`, `List.sort`, `Arrays.sort(nesne dizisi)`; algoritma TimSort) **kararlıdır**: `compare == 0` olan elemanlar girişteki göreli sıralarını korur. Bu, **çok geçişli** sıralamayı öngörülebilir kılar (önce ada, sonra yaşa göre sıralarsan aynı yaştakiler ada göre sıralı kalır) ve `thenComparing` zincirinin de temelidir. Kararlılık, zaman karmaşıklığı, değişmezlik (immutability) veya çökmezlik hakkında **hiçbir şey** söylemez. (İlkel dizilerde `Arrays.sort` quicksort kullanır ve kararlı değildir, ama orada eşit değerler ayırt edilemediği için fark gözlemlenemez.) Yine de sıralamayı iki ayrı `sort` çağrısıyla kurmak, kararlılığa bağımlı ve kırılgan bir hiledir; tek bir `Comparator` zinciri niyeti açıkça yazar.
 
 ### Tek cümlede
 
@@ -97,7 +97,7 @@ list.sort(Comparator.comparingInt(Kisi::getYas)
 🤖 Tam ters: `Comparable` içeride (compareTo), `Comparator` dışarıda (compare).
 ## D
 İkisi de tamamen aynıdır, isimleri dışında fark yoktur
-🤖 Fark gerçektir: tanım yeri, metot adı ve çoklu-ölçüt yeteneği farklıdır.
+🤖 Fark gerçektir: tanım yeri, metot adı ve çoklu ölçüt yeteneği farklıdır.
 ## Doğru
 A
 ## Açıklama
@@ -121,7 +121,7 @@ Dönüş değeri iki nesnenin bellek adresleri farkıdır
 ## Doğru
 B
 ## Açıklama
-`compareTo`/`compare` sözleşmesi **işarete** dayanır: **negatif** = `a` sırada `b`'den önce (daha küçük), **0** = sıra bakımından eşit, **pozitif** = `a` sırada `b`'den sonra (daha büyük). Önemli incelik: yalnız **işaret** anlamlıdır; metot `-1`/`0`/`1` döndürmek zorunda **değildir** (bu yüzden C yanlış), `-17` de geçerli bir "önce" değeridir. Dönüş bir `int`'tir, `boolean` değil (A yanlış) ve bellek adresiyle hiçbir ilgisi yoktur (D yanlış). Ayrıca sözleşme **anti-simetri** (`sgn(a.compareTo(b)) == -sgn(b.compareTo(a))`) ve **geçişlilik** (transitivity) gerektirir. Yaygın bir hata, taşma (overflow) riski taşıyan `return a - b;` yerine güvenli `Integer.compare(a, b)` kullanmamaktır.
+`compareTo`/`compare` sözleşmesi **işarete** dayanır: **negatif** = `a` sırada `b`'den önce (daha küçük), **0** = sıra bakımından eşit, **pozitif** = `a` sırada `b`'den sonra (daha büyük). Önemli incelik: yalnız **işaret** anlamlıdır; metot `-1`/`0`/`1` döndürmek zorunda **değildir** (bu yüzden C yanlış), `-17` de geçerli bir "önce" değeridir. Dönüş bir `int`'tir, `boolean` değil (A yanlış) ve bellek adresiyle hiçbir ilgisi yoktur (D yanlış). Ayrıca sözleşme **anti-simetri** (`sgn(a.compareTo(b)) == -sgn(b.compareTo(a))`) ve **geçişlilik** (transitivity) gerektirir. Yaygın bir hata da güvenli `Integer.compare(a, b)` yerine taşma (overflow) riski taşıyan `return a - b;` yazmaktır.
 
 # cmp-3 | Orta
 ## Soru
@@ -168,7 +168,7 @@ D
 Bir sınıfın `compareTo`'su `equals` ile **tutarsız** (ör. `compareTo` yalnız `id`'ye, `equals` `id`+`ad`'a bakıyor). Bu nesneler `TreeSet`'te kullanılınca ne olur?
 ## A
 Derleme hatası oluşur; derleyici `compareTo` ile `equals`'in uyumunu zorunlu tutar
-🤖 Derleyici bu tutarlılığı zorlamaz; sorun çalışma zamanında sessizce davranışsal çıkar.
+🤖 Derleyici bu tutarlılığı zorlamaz; sorun çalışma zamanında, davranışta sessizce ortaya çıkar.
 ## B
 `TreeSet` eşitliği `compareTo`(==0) ile ölçtüğünden `equals`'e göre farklı iki nesneyi aynı sayıp ikincisini eklemez
 🤖 Doğru: TreeSet equals değil compareTo kullanır; tutarsızlık beklenmedik "yutma"ya yol açar.
@@ -191,7 +191,7 @@ Karşılaştırıcıya göre eşit (compare==0) elemanların girişteki göreli 
 🤖 Doğru: kararlılık eşitleri yerinde tutar; ardışık sıralamalarda önceki düzen korunur.
 ## B
 Sıralama girdi ne olursa olsun hep aynı süreyi alır; en iyi ve en kötü durum aynıdır
-🤖 Kararlılık zaman karmaşıklığı değil, eşit elemanların sıra korunumuyla ilgilidir.
+🤖 Kararlılık zaman karmaşıklığı değil, eşit elemanların göreli sırasının korunmasıyla ilgilidir.
 ## C
 Sıralanan liste bir daha asla değiştirilemez; `sort` çağrısı listeyi immutable yapar
 🤖 Kararlılık değişmezlikle ilgili değildir; liste sonrasında değiştirilebilir.
@@ -201,4 +201,4 @@ Aynı listeyi iki kez sıralamak çökme (crash) olmadan çalışır
 ## Doğru
 A
 ## Açıklama
-Bir sıralama **kararlıysa** (stable), karşılaştırıcıya göre **eşit** kabul edilen (`compare`==0) iki eleman, sıralama sonrasında **girişteki göreli sıralarını korur**. Java nesne sıralamaları (TimSort) kararlıdır. Önemi: **çok geçişli** (multi-pass) sıralamayı mümkün kılar: önce ada göre sıralayıp sonra yaşa göre sıralarsan, aynı yaştaki kişiler **ada göre sıralı** kalır (ikinci sıralama eşitleri bozmaz). Bu, `thenComparing` zincirinin de temelidir. Kararlılık; zaman karmaşıklığı (B), değişmezlik (C) veya çökmezlik (D) hakkında bir şey söylemez; yalnız **eşit elemanların göreli düzeninin korunması** demektir. (Not: `Arrays.sort` ilkel dizilerde quicksort kullanır ve kararlılık ilkellerde zaten gözlemlenemez.)
+Bir sıralama **kararlıysa** (stable), karşılaştırıcıya göre **eşit** kabul edilen (`compare`==0) iki eleman, sıralama sonrasında **girişteki göreli sıralarını korur**. Java nesne sıralamaları (TimSort) kararlıdır. Önemi: **çok geçişli** (multi-pass) sıralamayı mümkün kılar: önce ada göre sıralayıp sonra yaşa göre sıralarsan, aynı yaştaki kişiler **ada göre sıralı** kalır (ikinci sıralama eşitleri bozmaz). Bu, `thenComparing` zincirinin de temelidir. Kararlılık, zaman karmaşıklığı (B), değişmezlik (C) veya çökmezlik (D) hakkında bir şey söylemez; yalnız **eşit elemanların göreli düzeninin korunması** demektir. (Not: `Arrays.sort` ilkel dizilerde quicksort kullanır ve kararlılık ilkellerde zaten gözlemlenemez.)

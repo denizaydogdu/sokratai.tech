@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir bavula "kırılacak eşya" etiketi yapıştırdığını düşün. Etiket bavulu korumaz; hiçbir şey yapmaz. Ama yükleme görevlisi onu **okur** ve davranışını ona göre değiştirir: bavulu üste, dikkatli koyar. Etiket bilgi verir, işi yapan okuyandır. Java'da **anotasyon** bu etikettir; **reflection** ise etiketleri okuyup ona göre davranan görevlidir. Spring, JPA/Hibernate ve Jackson gibi kütüphanelerin "sihirli" görünen davranışının tamamı bu iki basit parçadan çıkar.
+Bir bavula "kırılacak eşya" etiketi yapıştırdığını düşün. Etiket bavulu korumaz; hiçbir şey yapmaz. Ama yükleme görevlisi onu **okur** ve davranışını ona göre değiştirir: bavulu üste, dikkatli koyar. Etiket bilgi verir, işi yapan okuyandır. Java'da **anotasyon** bu etikettir; **reflection** ise etiketleri okuyup ona göre davranan görevlidir. Spring, JPA/Hibernate ve Jackson gibi kütüphanelerin "sihirli" görünen davranışının büyük bölümü bu iki basit parçadan çıkar.
 
 ### Temel kavramlar
 
@@ -18,7 +18,7 @@ Bir bavula "kırılacak eşya" etiketi yapıştırdığını düşün. Etiket ba
 - **Anotasyon (annotation):** program öğelerine (sınıf, metot, alan, parametre) iliştirilen meta-veri: `@Override`, `@Deprecated`, `@Entity`, `@Autowired`. **Kendi başına hiçbir davranış üretmez.** Sıradan bir yorum satırı da değildir: yorumu derleyici atar, anotasyonu görür ve işleyebilir. `final` gibi bir değişmezlik anahtarı da değildir.
 - **İşleyici (processor):** anotasyonu okuyup anlam yükleyen taraf: derleyicinin kendisi, bir **annotation processor** (derleme zamanı aracı, `javax.annotation.processing`) ya da reflection kullanan bir framework. `@Entity` bir sınıfı sihirle veritabanına bağlamaz; bir işleyici o etiketi okuduğunda anlam kazanır.
 - **Meta-anotasyon:** anotasyonun kendisine takılan anotasyon; "bu etiket nasıl davransın?" sorusunu yanıtlar.
-- **Yansıma (reflection):** çalışma zamanında sınıfların, metotların, alanların ve anotasyonların yapısını inceleyip onlarla etkileşme (metot çağırma, alan okuma) API'si: `Class`, `Method`, `Field`.
+- **Yansıma (reflection):** çalışma zamanında sınıfların, metotların, alanların ve anotasyonların yapısını inceleyip onlarla etkileşmeyi (metot çağırma, alan okuma) sağlayan API: `Class`, `Method`, `Field`.
 
 Dört meta-anotasyonu ayırt etmek gerekir:
 
@@ -63,7 +63,7 @@ Method m = tip.getMethod("islem");
 if (m.isAnnotationPresent(Zamanla.class)) { /* ... */ }
 ```
 
-`@Target(ElementType.METHOD)` demek: "bu anotasyon **yalnız** metotlara konabilir." Bir alana ya da sınıfa koymaya kalkarsan **derleme hatası** alırsın. `@Target` kullanımı genişletmez, **kısıtlar**; alan değerini değiştirmez (o bir işleyicinin işidir) ve retention'ı belirlemez (o `@Retention`'ın işidir). Hedef hiç belirtilmezse anotasyon çoğu bağlama konabilir; `@Target` bu serbestliği daraltarak API sözleşmesini netleştirir.
+`@Target(ElementType.METHOD)` şu demektir: "bu anotasyon **yalnız** metotlara konabilir." Bir alana ya da sınıfa koymaya kalkarsan **derleme hatası** alırsın. `@Target` kullanımı genişletmez, **kısıtlar**; alan değerini değiştirmez (o bir işleyicinin işidir) ve retention'ı belirlemez (o `@Retention`'ın işidir). Hedef hiç belirtilmezse anotasyon çoğu bağlama konabilir; `@Target` bu serbestliği daraltarak API sözleşmesini netleştirir.
 
 Okuma tarafı hep aynı zinciri izler: nesneden `Class`, `Class`'tan `Method`/`Field`, sonra `isAnnotationPresent(Zamanla.class)` ile varlık sorgusu ya da `getAnnotation(Zamanla.class)` ile anotasyon örneği (ve içindeki değerler). Kaynak kodu metin olarak aramak gerekmez; zaten çalışma zamanında kaynak kod yoktur. Annotation processor da bu iş için değildir: o bir **derleme zamanı** aracıdır.
 
@@ -123,11 +123,11 @@ Java 16'dan itibaren **güçlü kapsülleme (strong encapsulation)** varsayılan
 
 ### Sık karıştırılanlar ve tuzaklar
 
-**Anotasyon nedir?** Davranışı doğrudan değiştirmeyen meta-veri. Ayırt edici nokta, etiket ile işleyici ayrımıdır. Kendiliğinden metot üretmez (bunu bir annotation processor yapabilir).
+**Anotasyon nedir?** Davranışı doğrudan değiştirmeyen meta-veri. Asıl mesele etiket ile işleyici ayrımıdır. Kendiliğinden metot üretmez (bunu bir annotation processor yapabilir).
 
 **Reflection'ın anotasyonu görmesi için ne gerekir?** `@Retention(RetentionPolicy.RUNTIME)`. Varsayılan `CLASS`'tır ve reflection'a görünmez. `@Target`, `@Documented`, `@Inherited` bu görünürlüğü belirlemez.
 
-**`@Target(ElementType.FIELD)` ne yapar?** Anotasyonu yalnız alanlara konabilir kılar; başka yere konursa derleme hatası.
+**`@Target(ElementType.FIELD)` ne yapar?** Anotasyonu yalnız alanlara konabilir kılar; başka yere konursa derleme hatası verir.
 
 **Anotasyon runtime'da nasıl okunur?** `method.isAnnotationPresent(X.class)` / `method.getAnnotation(X.class)`.
 
@@ -175,7 +175,7 @@ A
 ## Doğru
 B
 ## Açıklama
-Bir anotasyonun reflection ile çalışma zamanında okunabilmesi, **`@Retention(RetentionPolicy.RUNTIME)`** ile işaretlenmiş olmasına bağlıdır (B doğru). Retention seviyeleri: `SOURCE` (yalnız derleme zamanı, bytecode'a bile yazılmaz, ör. `@Override`), `CLASS` (bytecode'da var ama JVM runtime'da yüklenmez; VARSAYILAN), `RUNTIME` (JVM'e yüklenir ve reflection görebilir). Varsayılan `CLASS` olduğundan, retention belirtmezsen anotasyonun reflection ile GÖRÜNMEZ. Bu klasik bir hatadır. `@Target` (A) yalnız anotasyonun nereye konabileceğini kısıtlar; `@Documented` (C) Javadoc görünürlüğüyle, `@Inherited` (D) alt sınıf mirasıyla ilgilidir. Spring/JPA/Jackson anotasyonlarının hepsi RUNTIME'dır; aksi halde framework onları okuyamazdı.
+Bir anotasyonun reflection ile çalışma zamanında okunabilmesi, **`@Retention(RetentionPolicy.RUNTIME)`** ile işaretlenmiş olmasına bağlıdır (B doğru). Retention seviyeleri: `SOURCE` (yalnız derleme zamanı, bytecode'a bile yazılmaz, ör. `@Override`), `CLASS` (bytecode'da var ama JVM runtime'da yüklenmez; VARSAYILAN), `RUNTIME` (JVM'e yüklenir ve reflection görebilir). Varsayılan `CLASS` olduğundan, retention belirtmezsen anotasyon reflection'a GÖRÜNMEZ. Bu klasik bir hatadır. `@Target` (A) yalnız anotasyonun nereye konabileceğini kısıtlar; `@Documented` (C) Javadoc görünürlüğüyle, `@Inherited` (D) alt sınıf mirasıyla ilgilidir. Spring/JPA/Jackson anotasyonlarının hepsi RUNTIME'dır; aksi halde framework onları okuyamazdı.
 
 # ann-3 | İleri
 ## Soru
@@ -188,14 +188,14 @@ Anotasyon yalnız `RUNTIME` retention'a sahip olur
 🤖 Retention ayrı bir meta-anotasyondur; @Target onu belirlemez.
 ## C
 Anotasyon tüm program öğelerine serbestçe konabilir hale gelir
-🤖 Tam tersi; @Target koyulabilecek yerleri KISITLAR, genişletmez.
+🤖 Tam tersi; @Target konabilecek yerleri KISITLAR, genişletmez.
 ## D
 Anotasyon YALNIZ alanlara (field) konabilir; metoda/sınıfa konulursa derleme hatası olur
 🤖 Doğru: @Target izin verilen kullanım yerlerini sınırlar; dışına konulursa derleme hatası verir.
 ## Doğru
 D
 ## Açıklama
-**`@Target`**, bir anotasyonun hangi program öğelerine **konabileceğini** kısıtlayan meta-anotasyondur. `@Target(ElementType.FIELD)` demek: "bu anotasyon YALNIZ alanlara (field) konabilir." Onu bir metoda ya da sınıfa koymaya çalışırsan **derleme hatası** alırsın (D doğru). Bu, anotasyonun yanlış yerde kullanılmasını derleme zamanında engelleyen bir güvenlik mekanizmasıdır. Birden çok hedef verilebilir: `@Target({ElementType.FIELD, ElementType.METHOD})`. `@Target` alan değeri DEĞİŞTİRMEZ (A yanlış: bu bir işleyicinin işi), retention'ı BELİRLEMEZ (B yanlış: o `@Retention`'ın işi) ve kullanımı genişletmez, tam tersine KISITLAR (C yanlış). Hedef belirtilmezse anotasyon çoğu bağlama konabilir; `@Target` bu serbestliği daraltıp API sözleşmesini netleştirir.
+**`@Target`**, bir anotasyonun hangi program öğelerine **konabileceğini** kısıtlayan meta-anotasyondur. `@Target(ElementType.FIELD)` şu demektir: "bu anotasyon YALNIZ alanlara (field) konabilir." Onu bir metoda ya da sınıfa koymaya çalışırsan **derleme hatası** alırsın (D doğru). Bu, anotasyonun yanlış yerde kullanılmasını derleme zamanında engelleyen bir güvenlik mekanizmasıdır. Birden çok hedef verilebilir: `@Target({ElementType.FIELD, ElementType.METHOD})`. `@Target` alan değeri DEĞİŞTİRMEZ (A yanlış: bu bir işleyicinin işi), retention'ı BELİRLEMEZ (B yanlış: o `@Retention`'ın işi) ve kullanımı genişletmez, tam tersine KISITLAR (C yanlış). Hedef belirtilmezse anotasyon çoğu bağlama konabilir; `@Target` bu serbestliği daraltıp API sözleşmesini netleştirir.
 
 # ann-4 | İleri
 ## Soru
@@ -235,7 +235,7 @@ Reflektif çağrılar JVM tarafından senkronize edildiğinden kod otomatik thre
 ## Doğru
 B
 ## Açıklama
-Reflection güçlüdür ama bedeli vardır (B doğru): (1) **Performans:** reflektif çağrılar (metot bulma, `invoke`) doğrudan çağrılardan yavaştır; JIT bunları aynı ölçüde optimize edemez. (2) **Tip güvenliği kaybı:** `Class`/`Method` üzerinden yapılan işlemler derleyici tarafından denetlenmez; hatalar (yanlış metot adı, yanlış argüman tipi) ancak ÇALIŞMA zamanında ortaya çıkar. (3) **Kapsülleme ihlali:** `setAccessible(true)` ile `private` üyelere erişilebilir; bu, sınıfın gizli durumunu delerek bakımı ve güvenliği zayıflatır. Java 16'dan beri **güçlü kapsülleme** varsayılan olduğu için JDK iç paketlerine bu yolla erişim `InaccessibleObjectException` ile reddedilir; modül tanımında `opens` ya da çalıştırmada `--add-opens` gerekir. Reflection çalışma zamanı denetimlerini artırır ve yavaştır (A yanlış), maliyeti yalnız bellek değildir (C yanlış) ve thread-safety sağlamaz (D yanlış). Bu yüzden reflection, framework altyapısında yerinde olsa da, uygulama kodunda ölçülü kullanılmalı; mümkünse arayüz/lambda gibi statik alternatifler yeğlenmelidir.
+Reflection güçlüdür ama bedeli vardır (B doğru): (1) **Performans:** reflektif çağrılar (metot bulma, `invoke`) doğrudan çağrılardan yavaştır; JIT bunları aynı ölçüde optimize edemez. (2) **Tip güvenliği kaybı:** `Class`/`Method` üzerinden yapılan işlemler derleyici tarafından denetlenmez; hatalar (yanlış metot adı, yanlış argüman tipi) ancak ÇALIŞMA zamanında ortaya çıkar. (3) **Kapsülleme ihlali:** `setAccessible(true)` ile `private` üyelere erişilebilir; bu, sınıfın gizli durumunu delerek bakımı ve güvenliği zayıflatır. Java 16'dan beri **güçlü kapsülleme** varsayılan olduğu için JDK iç paketlerine bu yolla erişim `InaccessibleObjectException` ile reddedilir; modül tanımında `opens` ya da çalıştırmada `--add-opens` gerekir. Reflection hataları çalışma zamanına erteler ve yavaştır (A yanlış), maliyeti yalnız bellek değildir (C yanlış) ve thread-safety sağlamaz (D yanlış). Bu yüzden reflection, framework altyapısında yerinde olsa da, uygulama kodunda ölçülü kullanılmalı; mümkünse arayüz/lambda gibi statik alternatifler yeğlenmelidir.
 
 # ann-6 | Uzman
 ## Soru

@@ -58,7 +58,7 @@ Modüler monolit tek süreçte çalışır. Ama modüller yalnız birbirlerinin 
 </svg>
 ```
 
-Asıl zorluk şudur: **sınırlar zamanla erir**. Hiçbir dil, bir geliştiricinin başka modülün iç sınıfını `import` etmesini kendiliğinden engellemez. Sınır yalnız konvansiyona ve iyi niyete bırakılırsa, teslim baskısı altında sızıntılar birikir ve birkaç ayda "büyük çamur topu" doğar. Kod incelemesi (code review) yardımcı olur ama ölçeklenmez: gözden kaçar, ekip değişir, acele edilir. Bu yüzden sınır **otomatik olarak zorlanmalıdır**. Java/Spring dünyasında bunun aracı **Spring Modulith**'tir. Dört iş yapar:
+Asıl zorluk şudur: **sınırlar zamanla erir**. Java'nın modül sistemi (JPMS) kullanılmadıkça hiçbir şey, bir geliştiricinin başka modülün iç sınıfını `import` etmesini kendiliğinden engellemez. Sınır yalnız konvansiyona ve iyi niyete bırakılırsa, teslim baskısı altında sızıntılar birikir ve birkaç ayda "büyük çamur topu" doğar. Kod incelemesi (code review) yardımcı olur ama ölçeklenmez: gözden kaçar, ekip değişir, acele edilir. Bu yüzden sınır **otomatik olarak zorlanmalıdır**. Java/Spring dünyasında bunun aracı **Spring Modulith**'tir. Dört iş yapar:
 
 - Modülleri **paket yapısından** tanır; ayrı bir tanım dosyası istemez.
 - `ApplicationModules.of(App.class).verify()` çağrısıyla izin verilmeyen modüller arası bağımlılıkları yakalar ve **birim testini kırar**.
@@ -93,27 +93,27 @@ Aynı işi genel amaçlı **ArchUnit** kuralları da yapabilir. Kritik nokta şu
   <text x="539" y="94" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">modül Y</text>
   <text x="539" y="108" text-anchor="middle" font-size="9" fill="#25804C" font-family="system-ui">açık API</text>
   <line x1="458" y1="96" x2="482" y2="96" stroke="#25804C" stroke-width="1.8"/>
-  <text x="471" y="150" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">izinsiz import → CI build KIRILIR</text>
+  <text x="471" y="150" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">izinsiz import → CI derlemesi KIRILIR</text>
   <text x="471" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">sınır doğrulanabilir sözleşme</text>
 </svg>
 ```
 
 Sınır çizmenin bir de **maliyet asimetrisi** vardır; yani yanlış sınırı düzeltmenin bedeli her yerde aynı değildir.
 
-Yanlış çizilmiş bir sınır **modül içindeyse** düzeltmesi ucuzdur. Sınıfları taşırsın; derleyici ve sınır testleri sana yol gösterir. Tek işlem (transaction) hâlâ çalışmaya devam eder.
+Yanlış çizilmiş bir sınır **modül içindeyse** düzeltmesi ucuzdur. Sınıfları taşırsın; derleyici ve sınır testleri sana yol gösterir. Tek işlem (transaction) hâlâ çalışır.
 
 Aynı sınır bir **servis sınırına** dönüşmüşse pahalıdır. Veri iki ayrı veritabanına ayrılmıştır. İletişim bir ağ sözleşmesine dönmüştür. Üstüne sürüm uyumluluğu ve dağıtık tutarlılık dertleri girer. Erken bölmenin trajedisi budur: sistemi **en az anladığın** anda sınırları **en pahalı** biçimde betona dökersin. Diğer maliyetler (derleme süresi, yeni araç öğrenme, kod tekrarı) gerçektir ama bunun yanında küçük kalır.
 
-Çıkarma yolu ise olay tabanlı tasarımla kolaylaşır. "Sipariş" modülü "bildirim" modülünün metodunu doğrudan çağırırsa ona **derleme-zamanı bağımlılığıyla** bağlanır. Bunun yerine `SiparisOlusturuldu` olayını yayınlarsa kimin dinlediğini bilmez; tüketici bağımsızca abone olur. Modül sonradan servise çıkarıldığında süreç-içi olay doğal olarak bir **mesaj kuyruğuna** dönüşür. Dikkat: süreç-içi olay tek başına teslim garantisi vermez. Uygulama olayı işledikten sonra çökerse olay kaybolabilir. Spring Modulith bunun için yayınlanan olayları veritabanına yazan bir **olay yayın defteri (event publication registry)** sunar; teslim edilmemiş olay yeniden denenir.
+Çıkarma yolu ise olay tabanlı tasarımla kolaylaşır. "Sipariş" modülü "bildirim" modülünün metodunu doğrudan çağırırsa ona **derleme zamanı bağımlılığıyla** bağlanır. Bunun yerine `SiparisOlusturuldu` olayını yayınlarsa kimin dinlediğini bilmez; tüketici bağımsızca abone olur. Modül sonradan servise çıkarıldığında süreç içi olay doğal olarak bir **mesaj kuyruğuna** dönüşür. Dikkat: süreç içi olay tek başına teslim garantisi vermez. İşlem (transaction) commit edildikten sonra, dinleyici olayı işleyemeden uygulama çökerse olay kaybolabilir. Spring Modulith bunun için yayınlanan olayları veritabanına yazan bir **olay yayın defteri (event publication registry)** sunar; teslim edilmemiş olay yeniden denenir.
 
 ```svg
-<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modülü mikroservise çıkarma: süreç-içi olay mesaj kuyruğuna dönüşür">
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modülü mikroservise çıkarma: süreç içi olay mesaj kuyruğuna dönüşür">
   <defs>
     <marker id="modular-monolith-cik" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L8,3.5 L0,7 Z" fill="#186399"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Çıkarma yolu: süreç-içi olay → mesaj kuyruğu</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Çıkarma yolu: süreç içi olay → mesaj kuyruğu</text>
   <rect x="30" y="44" width="250" height="120" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.6"/>
   <text x="155" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Modüler monolit (tek süreç)</text>
   <rect x="50" y="80" width="90" height="60" rx="8" fill="#FFFFFF" stroke="#25804C" stroke-width="1.3"/>
@@ -148,7 +148,7 @@ Aynı sınır bir **servis sınırına** dönüşmüşse pahalıdır. Veri iki a
 - **Spring Modulith kapsamı**: modül tanıma, `verify()` ile sınır testi, uygulama olayları, event publication registry, dokümantasyon. Kod bölmez, dağıtmaz, mesh kurmaz, önbellek değildir.
 - **Neden test?** İnsan disiplini ve kod incelemesi ölçeklenmez; kural CI'da kırılmıyorsa er ya da geç ihlal edilir.
 - **Maliyet asimetrisi**: modül içi sınır ucuz taşınır, servis sınırı ağ + ayrı veritabanı + sözleşme yüzünden pahalı taşınır.
-- **Olay tabanlı bağlaşım**: derleme-zamanı bağımlılığını keser, çıkarmayı ucuzlatır; ama teslim garantisi ayrı bir iştir.
+- **Olay tabanlı bağlaşım**: derleme zamanı bağımlılığını keser, çıkarmayı ucuzlatır; ama teslim garantisi ayrı bir iştir.
 - **Tuzak**: "Modüler monolit mikroservisin ucuz taklidi mi?" Hayır. Farklı bir ödünleşim (trade-off) noktasıdır; sınır kalitesini korur, dağıtım maliyetini ödemez.
 
 ### Tek cümlede
@@ -166,7 +166,7 @@ Modüler monolit her modül için ayrı bir veritabanı ve ayrı şema kullanmak
 🤖 Modüler monolit genelde tek veritabanı kullanır; ayrım fiziksel değil mantıksaldır.
 ## C
 Tek süreçte kalır ama modüller katı sınırlıdır; yalnız açık arayüzden konuşurlar
-🤖 Doğru: fark iç yapıdadır: net modül sınırları ve gizlenmiş iç yapı, tek dağıtım biriminde.
+🤖 Doğru: fark iç yapıdadır; tek dağıtım biriminin içinde net modül sınırları ve gizlenmiş iç yapı vardır.
 ## D
 Modüler monolitte her modülün ayrı kod deposu ve ayrı dağıtım hattı bulunur
 🤖 Ayrı repo/hat şartı yoktur; modüler monolit tek depo ve tek dağıtım hattıyla çalışır.
@@ -206,14 +206,14 @@ Monoliti otomatik olarak mikroservislere bölüp ayrı süreçlerde çalıştır
 🤖 Modulith kodu bölüp dağıtmaz; modülerliği tek süreç içinde tanımlar ve doğrular.
 ## C
 Uygulamayı Kubernetes'e dağıtır ve servisler arasına sidecar proxy yerleştirir
-🤖 Dağıtım ve service mesh onun kapsamı değildir; ilgilendiği alan süreç-içi modül yapısıdır.
+🤖 Dağıtım ve service mesh onun kapsamı değildir; ilgilendiği alan süreç içi modül yapısıdır.
 ## D
 Modüller arası çağrıları önbelleğe alarak veritabanı sorgularını hızlandırır
 🤖 Önbellek aracı değildir; amacı sınır doğrulama ve modüller arası olay yönetimidir.
 ## Doğru
 A
 ## Açıklama
-**Spring Modulith**, modüler monolitin en büyük riskini, yani **sınırların zamanla erimesini**, doğrudan hedefler. Sağladıkları: (1) modülleri **paket yapısından** tanır; (2) `ApplicationModules.of(App.class).verify()` çağrısıyla **izin verilmeyen çapraz-modül bağımlılıklarını bir birim testinde kırar**: bir geliştirici başka modülün iç paketine bağımlılık eklerse test kırmızıya döner; (3) modüller arası gevşek bağlaşım için **uygulama olayları** (`@ApplicationModuleListener`) ve teslim dayanıklılığı için **event publication registry** sunar; (4) modül yapısının dokümantasyonunu ve C4 diyagramlarını üretir. Kritik nokta: sınır **niyetle değil, testle** zorlanır. Modulith kod bölmez, dağıtmaz (B), Kubernetes/mesh kurmaz (C), bir önbellek katmanı değildir (D); kapsamı tek süreç içindeki modülerliktir.
+**Spring Modulith**, modüler monolitin en büyük riskini, yani **sınırların zamanla erimesini**, doğrudan hedefler. Sağladıkları: (1) modülleri **paket yapısından** tanır; (2) `ApplicationModules.of(App.class).verify()` çağrısıyla **izin verilmeyen çapraz modül bağımlılıklarını bir birim testinde kırar**: bir geliştirici başka modülün iç paketine bağımlılık eklerse test kırmızıya döner; (3) modüller arası gevşek bağlaşım için **uygulama olayları** (`@ApplicationModuleListener`) ve teslim dayanıklılığı için **event publication registry** sunar; (4) modül yapısının dokümantasyonunu ve C4 diyagramlarını üretir. Kritik nokta: sınır **niyetle değil, testle** zorlanır. Modulith kod bölmez, dağıtmaz (B), Kubernetes/mesh kurmaz (C), bir önbellek katmanı değildir (D); kapsamı tek süreç içindeki modülerliktir.
 
 # modmono-4 | Orta
 ## Soru
@@ -228,12 +228,12 @@ Yalnız niyete bırakılan sınırlar zamanla erir; otomatik test ihlali daha il
 Kod incelemesi (code review) ihlali zaten yakalar; test yalnızca aynı işi tekrarlar
 🤖 İnceleme yardımcı olur ama ölçeklenmez: gözden kaçar, ekip değişir, acele edilir.
 ## D
-Sınır testleri modüller arası çağrıları hızlandırarak çalışma-zamanı performansını artırır
+Sınır testleri modüller arası çağrıları hızlandırarak çalışma zamanı performansını artırır
 🤖 Performans testlerin konusu değildir; sınır testi hızı değil yapı bütünlüğünü korur.
 ## Doğru
 B
 ## Açıklama
-Modüler monolitin başarısı tümüyle **sınırların korunmasına** bağlıdır, ama hiçbir dil bir geliştiricinin başka modülün iç sınıfını `import` etmesini kendiliğinden engellemez. Sınırlar yalnız **konvansiyona ve niyete** bırakılırsa, zaman baskısı altında sızıntılar birikir ve birkaç ay içinde modüller birbirine dolanır ve "büyük çamur topu" (big ball of mud) oluşur. Kod incelemesine güvenmek (C) kısmi bir çözümdür: insan gözü yorulur, ekip değişir, acele edilir; kural yalnızca **otomatik** çalıştığında güvenilirdir. **Otomatik zorlama** erozyonu önler: Spring Modulith'in `verify()` testi veya ArchUnit kuralları, izin verilmeyen bir çapraz-modül bağımlılığı eklendiği anda CI'da build'i kırar. Böylece mimari kural bir **doğrulanabilir sözleşmeye** dönüşür ve modülü sonradan mikroservise çıkarmak da güvenli hale gelir, çünkü bağımlılıklar hep bilinir ve temizdir.
+Modüler monolitin başarısı tümüyle **sınırların korunmasına** bağlıdır, ama hiçbir dil bir geliştiricinin başka modülün iç sınıfını `import` etmesini kendiliğinden engellemez. Sınırlar yalnız **konvansiyona ve niyete** bırakılırsa, zaman baskısı altında sızıntılar birikir ve birkaç ay içinde modüller birbirine dolanır, "büyük çamur topu" (big ball of mud) oluşur. Kod incelemesine güvenmek (C) kısmi bir çözümdür: insan gözü yorulur, ekip değişir, acele edilir; kural yalnızca **otomatik** çalıştığında güvenilirdir. **Otomatik zorlama** erozyonu önler: Spring Modulith'in `verify()` testi veya ArchUnit kuralları, izin verilmeyen bir çapraz modül bağımlılığı eklendiği anda CI'da derlemeyi kırar. Böylece mimari kural **doğrulanabilir bir sözleşmeye** dönüşür ve modülü sonradan mikroservise çıkarmak da güvenli hale gelir, çünkü bağımlılıklar hep bilinir ve temizdir.
 
 # modmono-5 | İleri
 ## Soru
@@ -246,14 +246,14 @@ Ekibin konteyner, izleme ve dağıtım araçlarını öğrenmek için zaman harc
 🤖 Bir kerelik öğrenme maliyetidir; yanlış sınırın kalıcı bedeliyle kıyaslanamaz.
 ## C
 Yanlış çizilen sınırın dağıtık hale gelip düzeltilmesinin çok pahalılaşması
-🤖 Doğru: modül içi sınır ucuz taşınır; servis sınırı ağ, ayrı veritabanı ve sözleşmelerle betona döker.
+🤖 Doğru: modül içi sınır ucuz taşınır; servis sınırı ise ağ, ayrı veritabanı ve sözleşmelerle betona dökülür.
 ## D
 Servisler arasında kod tekrarı oluşması ve ortak kütüphanenin çoğalması
 🤖 Yönetilebilir bir tasarım sorunudur; sınır hatası gibi geri dönülmez bir maliyet üretmez.
 ## Doğru
 C
 ## Açıklama
-Sınır çizme kararının **maliyet asimetrisi** kritik konudur. Bir sınır **modül içindeyse** ve yanlış çizildiyse düzeltmek ucuzdur: sınıfları bir modülden diğerine taşırsın, derleyici ve sınır testleri sana yol gösterir, tek transaction hâlâ çalışır. Aynı sınır bir **servis sınırına** dönüşmüşse düzeltmek çok pahalıdır: veri iki ayrı veritabanına bölünmüştür (birleştirmek/taşımak zor), iletişim ağ sözleşmesine (API contract) dönmüştür, sürüm uyumluluğu ve dağıtık tutarlılık devreye girmiştir. A, B ve D gerçek maliyetlerdir ama telafi edilebilir; sınır hatası ise geri dönüşü en pahalı olandır. Erken bölmenin trajedisi tam da budur: sistemi **en az anladığın** başlangıç anında sınırları **en pahalı** biçimde (dağıtık) betona dökersin. Bu yüzden modülerlik yatırımı erken, dağıtım kararı geç yapılır.
+Burada kilit kavram, sınır çizme kararının **maliyet asimetrisidir**. Bir sınır **modül içindeyse** ve yanlış çizildiyse düzeltmek ucuzdur: sınıfları bir modülden diğerine taşırsın, derleyici ve sınır testleri sana yol gösterir, tek transaction hâlâ çalışır. Aynı sınır bir **servis sınırına** dönüşmüşse düzeltmek çok pahalıdır: veri iki ayrı veritabanına bölünmüştür (birleştirmek/taşımak zor), iletişim ağ sözleşmesine (API contract) dönmüştür, sürüm uyumluluğu ve dağıtık tutarlılık devreye girmiştir. A, B ve D gerçek maliyetlerdir ama telafi edilebilir; sınır hatası ise geri dönüşü en pahalı olandır. Erken bölmenin trajedisi tam da budur: sistemi **en az anladığın** başlangıç anında sınırları **en pahalı** biçimde (dağıtık) betona dökersin. Bu yüzden modülerlik yatırımı erken, dağıtım kararı geç yapılır.
 
 # modmono-6 | İleri
 ## Soru
@@ -263,14 +263,14 @@ Olaylar veritabanını ortadan kaldırır, modüller tüm durumu bellekte tutabi
 🤖 Olaylar kalıcılık ihtiyacını kaldırmaz; sağladıkları şey gevşek bağlaşımdır.
 ## B
 Olaylar teslim garantisi sağladığı için hata yönetimine artık hiç gerek kalmaz
-🤖 Süreç-içi olay tek başına teslim garantisi vermez; bunun için event publication registry gerekir.
+🤖 Süreç içi olay tek başına teslim garantisi vermez; bunun için event publication registry gerekir.
 ## C
 Olaylar senkron çağrılardan daha yavaştır ve bu yavaşlık istenen bir özelliktir
-🤖 Yavaşlık avantaj değildir; süreç-içi olaylar zaten hızlıdır, amaç hız değil gevşek bağlaşımdır.
+🤖 Yavaşlık avantaj değildir; süreç içi olaylar zaten hızlıdır, amaç hız değil gevşek bağlaşımdır.
 ## D
 Yayıncı tüketiciye bağlı kalmadan onu tetikler; olay sonradan kuyruğa dönüşebilir
-🤖 Doğru: olay tabanlı iletişim derleme-zamanı bağımlılığını keser ve çıkarmayı kolaylaştırır.
+🤖 Doğru: olay tabanlı iletişim derleme zamanı bağımlılığını keser ve çıkarmayı kolaylaştırır.
 ## Doğru
 D
 ## Açıklama
-Modüller arası **senkron çağrı**, yayıncı modülü tüketicinin arayüzüne **derleme-zamanı bağımlılığıyla** bağlar: "siparis" modülü "bildirim" modülünün metodunu doğrudan çağırırsa ona bağımlı hale gelir. **Uygulama olayı** yaklaşımı bunu tersine çevirir: "siparis" yalnız `SiparisOlusturuldu` olayını yayınlar, hangi modüllerin dinlediğini bilmez; tüketiciler `@ApplicationModuleListener` ile bağımsızca abone olur. Bu **gevşek bağlaşım** iki değer üretir: (1) modüller birbirinin iç yapısına bağlı kalmadan evrilebilir; (2) tüketici modül ileride mikroservise çıkarılırken süreç-içi olay **doğal olarak bir mesaj kuyruğuna** (Kafka/RabbitMQ) dönüştürülebilir. Kod zaten olay tabanlı olduğundan geçiş minimum değişiklikle olur. Dikkat: süreç-içi olay kendi başına **teslim garantisi vermez** (B'nin yanılgısı); Spring Modulith bunun için olay yayınlarını kalıcılaştıran bir **event publication registry** sunar.
+Modüller arası **senkron çağrı**, yayıncı modülü tüketicinin arayüzüne **derleme zamanı bağımlılığıyla** bağlar: "siparis" modülü "bildirim" modülünün metodunu doğrudan çağırırsa ona bağımlı hale gelir. **Uygulama olayı** yaklaşımı bunu tersine çevirir: "siparis" yalnız `SiparisOlusturuldu` olayını yayınlar, hangi modüllerin dinlediğini bilmez; tüketiciler `@ApplicationModuleListener` ile bağımsızca abone olur. Bu **gevşek bağlaşım** iki değer üretir: (1) modüller birbirinin iç yapısına bağlı kalmadan evrilebilir; (2) tüketici modül ileride mikroservise çıkarılırken süreç içi olay **doğal olarak bir mesaj kuyruğuna** (Kafka/RabbitMQ) dönüştürülebilir. Kod zaten olay tabanlı olduğundan geçiş minimum değişiklikle olur. Dikkat: süreç içi olay kendi başına **teslim garantisi vermez** (B'nin yanılgısı); Spring Modulith bunun için olay yayınlarını kalıcılaştıran bir **event publication registry** sunar.

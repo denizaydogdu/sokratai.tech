@@ -27,7 +27,7 @@ Bir kütüphanede her kitabı raftan kendin aramak yerine görevliye "Deniz'in 2
 - **Projeksiyon (projection):** Varlığın tamamı yerine yalnız gereken alanları okumak.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repository arayüzü, çalışma-zamanı proxy'si ve üç sorgu yolu">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repository arayüzü, çalışma zamanı proxy'si ve üç sorgu yolu">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Arayüz yazarsın, Spring implementasyonu üretir</text>
   <rect x="24" y="44" width="180" height="70" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="114" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="monospace">interface KullaniciRepo</text>
@@ -64,13 +64,13 @@ List<Kullanici> findByAktifTrueAndYasGreaterThanOrderByYasDesc(int yas);
 
 - **`@Query`**: JPQL (varlık/alan adlarıyla) veya `nativeQuery = true` ile ham SQL (tablo/sütun adlarıyla yazıldığı için veritabanı değişikliklerine daha kırılgandır). Karmaşık sorgular, JOIN'ler ve veritabanına özgü fonksiyonlar için. Veri değiştiren (`UPDATE`/`DELETE`) bir `@Query` metoduna **`@Modifying`** konur ve genelde bir `@Transactional` sınırı gerekir. `Page` döndüren **native** sorguda Spring ham SQL'i "anlamadığından" sayım (count) sorgusunu güvenilir türetemez; `@Query(value = ..., countQuery = "SELECT count(*) FROM ...", nativeQuery = true)` ile **elle** verilir. Native sorgu `Pageable` ile pekâlâ kullanılır; `LIMIT`/`OFFSET` kısmını Spring ekler. Bağlı parametre kullanıldığında native olmak ekstra bir güvenlik de getirmez; JPQL de aynı ölçüde korumalıdır.
 
-- **`Specification` / Querydsl**: koşulların çalışma-zamanında birleştirildiği dinamik filtreler için.
+- **`Specification` / Querydsl**: koşulların çalışma zamanında birleştirildiği dinamik filtreler için.
 
-Pratik kural: basit koşullar için türetilmiş metot, karmaşık okuma için `@Query`, çok değişkenli dinamik filtre için `Specification`. Sayfalama, sıralama ve projeksiyon üçünde de kullanılabilir. Asıl ayırt edici nokta bu ayrıntılardadır.
+Pratik kural: basit koşullar için türetilmiş metot, karmaşık okuma için `@Query`, çok değişkenli dinamik filtre için `Specification`. Sayfalama, sıralama ve projeksiyon üçünde de kullanılabilir. Asıl ustalık bu ayrıntılarda yatar.
 
 Sayfalamada dönüş tipi seçimi de bir performans kararıdır. **`Page<T>`** iki sorgu çalıştırır: (1) sayfa verisi (`LIMIT`/`OFFSET`) ve (2) toplam eleman sayısı için bir **sayım (count) sorgusu**. Böylece toplam kayıt ve toplam sayfa sayısını bilir; ama büyük tabloda bu sayım pahalıdır.
 
-**`Slice<T>`** sayım sorgusu **atmaz**; istenen boyuttan bir kayıt fazla çekerek yalnız "sonraki sayfa var mı" (`hasNext`) bilgisini üretir. Sonsuz kaydırma (infinite scroll) için idealdir. `Slice` de sonuçları sayfa sayfa çeker (hepsini belleğe almaz), `Sort`'u destekler ve önbellekle bir ilgisi yoktur; tek farkı atlanan sayım sorgusudur. Toplam sayfa sayısı gerekmiyorsa `Slice` seçmek doğrudan bir sorgu tasarrufudur.
+**`Slice<T>`** sayım sorgusu **atmaz**; istenen boyuttan bir kayıt fazla çekerek yalnız "sonraki sayfa var mı" (`hasNext`) bilgisini üretir. Sonsuz kaydırma (infinite scroll) için idealdir. `Slice` da sonuçları sayfa sayfa çeker (hepsini belleğe almaz), `Sort`'u destekler ve önbellekle bir ilgisi yoktur; tek farkı atlanan sayım sorgusudur. Toplam sayfa sayısı gerekmiyorsa `Slice` seçmek doğrudan bir sorgu tasarrufudur.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Türetilmiş sorgu metot adının parçalara ayrıştırılması">
@@ -119,7 +119,7 @@ Sayfalamada dönüş tipi seçimi de bir performans kararıdır. **`Page<T>`** i
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **Gövdesiz arayüz nasıl çalışıyor?** Spring açılışta arayüz için bir proxy üretir ve çağrıyı `SimpleJpaRepository` üzerinden `EntityManager`'a delege eder. Implementasyon sınıfı yazmak, `@Query` koymak veya bir SQL eşleme dosyası tutmak gerekmez.
 - **Türetilmiş metot ne üretir?** Ad dilbilgisine göre ayrıştırılır; koşul ve sıralama **SQL'e** çevrilip veritabanında uygulanır, Java'da elle filtreleme yapılmaz.
@@ -135,7 +135,7 @@ Repository arayüzünü sen tanımlarsın, implementasyonu Spring üretir; işin
 
 # sdjpa-1 | Temel
 ## Soru
-`JpaRepository<Kullanici, Long>` genişleten bir arayüz tanımladın ama hiçbir metot gövdesi yazmadın. `kullaniciRepo.findById(5L)` çağrısı çalışma-zamanında nasıl çalışır?
+`JpaRepository<Kullanici, Long>` genişleten bir arayüz tanımladın ama hiçbir metot gövdesi yazmadın. `kullaniciRepo.findById(5L)` çağrısı çalışma zamanında nasıl çalışır?
 ## A
 Çağrı derlenmez; `@Repository` ile işaretli, her metodu elle uygulayan bir sınıf yazmak zorunludur.
 🤖 Tam tersi: gövde yazmak Spring Data'nın var oluş amacına aykırı; implementasyonu o üretir.
@@ -143,7 +143,7 @@ Repository arayüzünü sen tanımlarsın, implementasyonu Spring üretir; işin
 Yalnızca `@Query` ile işaretlenmiş metotlar çalışır; kalanlar `UnsupportedOperationException` fırlatır.
 🤖 `findById` gibi `JpaRepository` metotları da türetilmiş metotlar da çalışır; @Query şart değil.
 ## C
-Spring, arayüz için çalışma-zamanında bir proxy üretip çağrıyı `EntityManager`'a delege eder.
+Spring, arayüz için çalışma zamanında bir proxy üretip çağrıyı `EntityManager`'a delege eder.
 🤖 Doğru: sen arayüzü verirsin, Spring proxy'yi üretip JPA'ya bağlar.
 ## D
 Metot adı bir SQL dosyasında aranır; bulunamazsa uygulama açılışta çöker.
@@ -205,13 +205,13 @@ Toplam sayı için ek `count` sorgusu ÇALIŞTIRMAZ; yalnız `hasNext` bilgisini
 🤖 Doğru: Page count sorgusu koşturur, Slice koşturmaz; pahalı sayımı atlar.
 ## B
 Tüm sonuçları tek seferde belleğe yükleyip sayfaları oradan verdiği için daha hızlıdır.
-🤖 Tam tersi; Slice de sayfa sayfa çeker, hepsini belleğe almaz.
+🤖 Tam tersi; Slice da sayfa sayfa çeker, hepsini belleğe almaz.
 ## C
 Sonuçları veritabanı yerine ikinci seviye önbellekten (cache) okuduğu için hızlıdır.
 🤖 Slice'ın önbellekle ilgisi yok; fark yalnız count sorgusundadır.
 ## D
 `Slice` ile sıralama (`Sort`) yapılamaz; bu yüzden veritabanı daha az iş yapar.
-🤖 Slice de Sort destekler; avantaj sıralamanın kaldırılmasından gelmez.
+🤖 Slice da Sort destekler; avantaj sıralamanın kaldırılmasından gelmez.
 ## Doğru
 A
 ## Açıklama

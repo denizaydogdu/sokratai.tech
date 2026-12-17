@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, arıza lambası. Motoru açıp bakmadan aracın durumunu anlarsın. Spring Boot Actuator, çalışan uygulamaya bu paneli takar. Uygulama ayaktayken "sağlıklı mısın?", "kaç istek aldın?", "hangi sürümdesin?" sorularına standart adreslerden cevap verir. Böylece izleme sistemleri, yük dengeleyiciler ve Kubernetes uygulamanın iç durumunu kendisi sorabilir.
+Bir arabanın gösterge panelini düşün: yakıt seviyesi, motor sıcaklığı, arıza lambası. Motoru açıp bakmadan aracın durumunu anlarsın. Spring Boot Actuator, çalışan uygulamaya bu paneli takar. Uygulama ayaktayken "sağlıklı mısın?", "kaç istek aldın?", "hangi sürümdesin?" sorularına standart adreslerden cevap verir. Böylece izleme sistemleri, yük dengeleyiciler ve Kubernetes uygulamanın iç durumunu kendileri sorabilir.
 
 ### Temel kavramlar
 
@@ -25,7 +25,7 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 - **Yoklama (probe)**: Kubernetes'in belirli aralıklarla "iyi misin?" diye çağırdığı adres.
 - **Pod**: Kubernetes'te uygulamanın çalıştığı en küçük dağıtım birimi.
 
-`spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi uçlar **tanımlanır**. Dikkat: tanımlanmak ile dışarı açılmak aynı şey değildir: HTTP üzerinden varsayılan olarak yalnız `/actuator/health` erişilebilir, gerisi `management.endpoints.web.exposure.include` ile açılır. `/actuator/prometheus` ise ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Actuator derlemeyle, veritabanı migrasyonuyla (o Flyway/Liquibase işidir) veya kod formatlamayla ilgilenmez; işi **çalışma anıdır**.
+`spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi uçlar **tanımlanır**. Dikkat: tanımlanmak ile dışarı açılmak aynı şey değildir. HTTP üzerinden varsayılan olarak yalnız `/actuator/health` erişilebilir, gerisi `management.endpoints.web.exposure.include` ile açılır. `/actuator/prometheus` ise ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Actuator derlemeyle, veritabanı migrasyonuyla (o Flyway/Liquibase işidir) veya kod formatlamayla ilgilenmez; o **çalışma anıyla** ilgilenir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Actuator health probe ve Micrometer OpenTelemetry gözlemlenebilirlik akışı">
@@ -41,7 +41,7 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
   <rect x="430" y="44" width="180" height="70" rx="10" fill="#F1ECF6" stroke="#6B4CA3" stroke-width="1.5"/>
   <text x="520" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#6B4CA3" font-family="system-ui">Micrometer Tracing</text>
   <text x="520" y="86" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">OpenTelemetry köprüsü</text>
-  <text x="520" y="102" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">Sleuth ÖLDÜ</text>
+  <text x="520" y="102" text-anchor="middle" font-size="10" fill="#B23B3B" font-family="system-ui">Sleuth kaldırıldı</text>
   <rect x="150" y="150" width="150" height="42" rx="10" fill="#F3EEE6" stroke="#9A6A1E" stroke-width="1.5"/>
   <text x="225" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#9A6A1E" font-family="system-ui">Prometheus / OTLP</text>
   <rect x="340" y="150" width="150" height="42" rx="10" fill="#F3EEE6" stroke="#9A6A1E" stroke-width="1.5"/>
@@ -114,17 +114,17 @@ Bir arabanın gösterge paneli düşün: yakıt seviyesi, motor sıcaklığı, a
 </svg>
 ```
 
-**3. Dağıtık izleme el değiştirdi.** Eski **Spring Cloud Sleuth ÖLDÜ**: Spring Boot 3 ile kullanımdan kaldırıldı ve bakımı bırakıldı. Yerini `micrometer-tracing` aldı: `micrometer-tracing-bridge-otel` (OpenTelemetry köprüsü) veya `micrometer-tracing-bridge-brave` eklenir; trace/span'lar otomatik üretilir, MDC'ye `traceId`/`spanId` konur ve OTLP ile bir arka uca (Tempo, Jaeger, ticari APM) gönderilir. Destek kaldırılmamıştır, harici agent şart değildir ve izleme hem MVC hem WebFlux yığınında çalışır. **OTel köprüsü** endüstri standardı olduğu ve satıcı kilidini azalttığı için tercih edilir; eski Sleuth'a sürüm sabitleyip (pin) devam etmek yalnız teknik borç ve güvenlik riski biriktirir.
+**3. Dağıtık izleme el değiştirdi.** Eski **Spring Cloud Sleuth artık yok**: Spring Boot 3 ile kullanımdan kaldırıldı ve bakımı bırakıldı. Yerini `micrometer-tracing` aldı: `micrometer-tracing-bridge-otel` (OpenTelemetry köprüsü) veya `micrometer-tracing-bridge-brave` eklenir; trace/span'lar otomatik üretilir, MDC'ye `traceId`/`spanId` konur ve OTLP ile bir arka uca (Tempo, Jaeger, ticari APM) gönderilir. Destek kaldırılmamıştır, harici agent şart değildir ve izleme hem MVC hem WebFlux yığınında çalışır. **OTel köprüsü** endüstri standardı olduğu ve satıcı kilidini azalttığı için tercih edilir; eski Sleuth'a sürüm sabitleyip (pin) devam etmek yalnız teknik borç ve güvenlik riski biriktirir.
 
 **4. Kendi uç noktan.** Spring'in yönettiği bir nesneyi (bean) `@Endpoint(id = "...")` ile işaretlersin (yalnız HTTP için `@WebEndpoint`); içine `@ReadOperation` (GET), `@WriteOperation` (POST), `@DeleteOperation` (DELETE) metotları koyarsın. Böyle bir uç nokta Actuator altyapısına **tam katılır**: `exposure` ayarıyla açılıp kapanır, JMX üzerinden de yayınlanır, güvenlik kurallarına tabi olur. Sıradan bir `@RestController`'a `@GetMapping("/actuator/ozel")` yazmak bunların hiçbirine katılmaz; `application.properties`'e tek satır yazmak da yeni bir davranış tanımlamaz (property yalnız var olanı açar/kapar); `web.xml` servlet eşlemesi Boot'un yolu değildir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Liveness (ayakta mı) vs readiness (hazır mı)**: liveness başarısız → pod öldürülür ve **yeniden başlatılır**; readiness başarısız → pod **yaşar**, yalnız yük dengeleyicinin havuzundan çıkarılır. Rolleri ters çevirmek klasik tuzaktır.
+- **Liveness (ayakta mı) ile readiness (hazır mı)**: liveness başarısız → pod öldürülür ve **yeniden başlatılır**; readiness başarısız → pod **yaşar**, yalnız yük dengeleyicinin havuzundan çıkarılır. Rolleri ters çevirmek klasik tuzaktır.
 - **Micrometer nedir?** Metrik **cephesi**; sunucu değil, kod satıcıdan bağımsız kalır.
-- **Sleuth nerede?** Öldü; `micrometer-tracing` + OTel/Brave köprüsü.
+- **Sleuth nerede?** Bakımı bitti; yerini `micrometer-tracing` + OTel/Brave köprüsü aldı.
 - **Hassas uçlar varsayılan KAPALIDIR**: HTTP üzerinden varsayılan olarak yalnız `/actuator/health` açıktır. `env`, `beans`, `configprops`, `heapdump`, `threaddump` kapalıdır. Açmak için `management.endpoints.web.exposure.include=health,info,prometheus` gibi bir **liste** verilir; `include=*` hassas uçların tamamını da açar.
-- **Güvenlik riski**: `include=*` + kimlik doğrulamasız `/actuator` ciddi bir **bilgi ifşasıdır**. `env`/`configprops` parola ve API anahtarı sızdırabilir, `heapdump` bellekteki token ve oturum verisini indirtir, `threaddump` iç çağrı yığınlarını açar. Asıl risk yavaş başlangıç veya çift metrik toplama değildir; "salt-okunur, zararsız" varsayımı tehlikeli bir yanılgıdır. Doğrusu: yalnız gerekli uçları açmak, `/actuator` altını Spring Security ile korumak, hatta `management.server.port` ile ayrı porta ve iç ağa taşımak.
+- **Güvenlik riski**: `include=*` + kimlik doğrulamasız `/actuator` ciddi bir **bilgi ifşasıdır**. `env`/`configprops` parola ve API anahtarı sızdırabilir, `heapdump` bellekteki token ve oturum verisini indirtir, `threaddump` iç çağrı yığınlarını açar. Asıl risk yavaş başlangıç veya çift metrik toplama değildir; "salt okunur, zararsız" varsayımı tehlikeli bir yanılgıdır. Doğrusu: yalnız gerekli uçları açmak, `/actuator` altını Spring Security ile korumak, hatta `management.server.port` ile ayrı porta ve iç ağa taşımak.
 - **Özel uç nokta**: `@Endpoint` + `@ReadOperation`; `@RestController` yönetim altyapısına katılmaz.
 
 ### Tek cümlede
@@ -136,7 +136,7 @@ Actuator, çalışan uygulamanın sağlığını (liveness/readiness ayrımıyla
 Spring Boot Actuator neyi sağlar?
 ## A
 Uygulamanın derleme süresini kısaltan, build aşamasına takılan bir eklentidir
-🤖 Actuator derlemeyle ilgilenmez; çalışma anındaki gözlemlenebilirlik sağlar.
+🤖 Actuator derlemeyle ilgilenmez; çalışma anında gözlemlenebilirlik sağlar.
 ## B
 Veritabanı şemasını uygulama açılışında otomatik olarak migrate eder
 🤖 Migrasyon Flyway/Liquibase işidir; Actuator'ın görevi değildir.
@@ -149,7 +149,7 @@ Kod formatlama kurallarını zorunlu kılıp ihlal olunca build'i kırar
 ## Doğru
 D
 ## Açıklama
-**Spring Boot Actuator**, çalışan bir uygulamaya üretim düzeyinde **gözlemlenebilirlik ve yönetim uç noktaları** ekler. `spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi HTTP uç noktaları **tanımlanır**. Ama HTTP'den varsayılan olarak yalnız `/actuator/health` açıktır, gerisi açıkça açılmalıdır; `/actuator/prometheus` ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Amaç, uygulamanın iç durumunu (bellek, veritabanı bağlantısı, thread'ler, özel metrikler) dışarıya standart biçimde açmaktır; böylece izleme sistemleri, yük dengeleyiciler ve Kubernetes uygulamanın durumunu sorgulayabilir. Derleme, migrasyon veya formatlama Actuator'ın konusu değildir.
+**Spring Boot Actuator**, çalışan bir uygulamaya canlı ortama uygun **gözlemlenebilirlik ve yönetim uç noktaları** ekler. `spring-boot-starter-actuator` bağımlılığı eklenince `/actuator/health` (sağlık), `/actuator/metrics` (metrikler), `/actuator/info` (yapı bilgisi) gibi HTTP uç noktaları **tanımlanır**. Ama HTTP'den varsayılan olarak yalnız `/actuator/health` açıktır, gerisi açıkça açılmalıdır; `/actuator/prometheus` ayrıca `micrometer-registry-prometheus` bağımlılığını ister. Amaç, uygulamanın iç durumunu (bellek, veritabanı bağlantısı, thread'ler, özel metrikler) dışarıya standart biçimde açmaktır; böylece izleme sistemleri, yük dengeleyiciler ve Kubernetes uygulamanın durumunu sorgulayabilir. Derleme, migrasyon veya formatlama Actuator'ın konusu değildir.
 
 # act-2 | Temel
 ## Soru
@@ -176,7 +176,7 @@ B
 Micrometer'ın Spring Boot metriklerindeki rolü en iyi nasıl tanımlanır?
 ## A
 Metrik üretimini satıcıdan bağımsız kılan bir cephe katmanıdır
-🤖 Doğru: Micrometer, SLF4J'in loglama için yaptığını metrikler için yapar: soyut bir cephedir.
+🤖 Doğru: Micrometer, SLF4J'nin loglama için yaptığını metrikler için yapar: soyut bir cephedir.
 ## B
 Kendi başına bir izleme (monitoring) sunucusudur; ayrıca bir Prometheus kurmaya gerek kalmaz
 🤖 Micrometer sunucu değildir; metriği toplar ve bir arka uca aktarır, depolamayı arka uç yapar.
@@ -189,7 +189,7 @@ Logları yapılandırılmış JSON'a çeviren bir loglama kütüphanesidir
 ## Doğru
 A
 ## Açıklama
-**Micrometer**, metrikler için bir **cephe/soyutlama katmanıdır**, tıpkı SLF4J'in loglama için yaptığı gibi. Uygulama kodu satıcıdan bağımsız API ile metrik üretir: `Counter` (artan sayaç), `Timer` (süre/gecikme), `Gauge` (anlık değer), `DistributionSummary` (dağılım). Altta bir veya daha fazla **kayıt** (registry) bu metrikleri belirli bir sistemin formatına yazar: Prometheus, OTLP, Datadog, CloudWatch. Böylece izleme arka ucunu değiştirmek uygulama kodunu değiştirmeden, yalnızca bağımlılık/konfigürasyon değişimiyle mümkün olur. Spring Boot Actuator, JVM ve HTTP metriklerini otomatik olarak Micrometer üzerinden yayınlar.
+**Micrometer**, metrikler için bir **cephe/soyutlama katmanıdır**, tıpkı SLF4J'nin loglama için olduğu gibi. Uygulama kodu satıcıdan bağımsız API ile metrik üretir: `Counter` (artan sayaç), `Timer` (süre/gecikme), `Gauge` (anlık değer), `DistributionSummary` (dağılım). Altta bir veya daha fazla **kayıt** (registry) bu metrikleri belirli bir sistemin formatına yazar: Prometheus, OTLP, Datadog, CloudWatch. Böylece izleme arka ucunu değiştirmek uygulama kodunu değiştirmeden, yalnızca bağımlılık/konfigürasyon değişimiyle mümkün olur. Spring Boot Actuator, JVM ve HTTP metriklerini otomatik olarak Micrometer üzerinden yayınlar.
 
 # act-4 | Orta
 ## Soru
@@ -246,7 +246,7 @@ B
 
 # act-6 | İleri
 ## Soru
-Bir ekip üretimde tüm Actuator uç noktalarını `management.endpoints.web.exposure.include=*` ile açıp `/actuator`'ı kimlik doğrulamasız bırakmış. En ciddi risk nedir?
+Bir ekip canlı ortamda tüm Actuator uç noktalarını `management.endpoints.web.exposure.include=*` ile açıp `/actuator`'ı kimlik doğrulamasız bırakmış. En ciddi risk nedir?
 ## A
 Uygulama belirgin biçimde daha yavaş başlar, çünkü tüm uçlar açılışta hazırlanır
 🤖 Başlangıç hızı asıl sorun değil; asıl risk hassas bilgi sızıntısıdır.
@@ -254,7 +254,7 @@ Uygulama belirgin biçimde daha yavaş başlar, çünkü tüm uçlar açılışt
 Metrikler iki kez toplanır ve izleme arka ucundaki değerler ikiye katlanır
 🤖 Çift toplama gibi bir sorun oluşmaz; risk güvenlik sızıntısındadır.
 ## C
-Hiçbir risk yok; Actuator uç noktaları salt-okunurdur ve hassas veri döndürmez
+Hiçbir risk yok; Actuator uç noktaları salt okunurdur ve hassas veri döndürmez
 🤖 Yanlış; `env`, `heapdump`, `threaddump` gibi uç noktalar hassas veri ve sırlar sızdırabilir.
 ## D
 `env`, `heapdump`, `configprops` uçları sırları ve bellek dökümünü ifşa eder
@@ -262,4 +262,4 @@ Hiçbir risk yok; Actuator uç noktaları salt-okunurdur ve hassas veri döndür
 ## Doğru
 D
 ## Açıklama
-Tüm Actuator uç noktalarını açıp korumasız bırakmak ciddi bir **bilgi ifşası** açığıdır. `/actuator/env` ve `/actuator/configprops` ortam değişkenlerini ve yapılandırma özelliklerini (veritabanı parolaları, API anahtarları dahil, maskeleme yetersizse) gösterebilir. `/actuator/heapdump` tüm JVM heap'ini indirtir; içinde bellekteki token'lar, oturum verileri bulunabilir. `/actuator/threaddump` iç çağrı yığınlarını açar. Doğru yaklaşım: yalnız gerekli uç noktaları açmak (`exposure.include=health,info,prometheus`), `/actuator` altını Spring Security ile kimlik doğrulama/rol arkasına almak, hatta yönetim uç noktalarını ayrı bir porta (`management.server.port`) ve iç ağa taşımak. "Salt-okunur, zararsız" varsayımı (C) tehlikeli bir yanılgıdır.
+Tüm Actuator uç noktalarını açıp korumasız bırakmak ciddi bir **bilgi ifşası** açığıdır. `/actuator/env` ve `/actuator/configprops` ortam değişkenlerini ve yapılandırma özelliklerini (veritabanı parolaları, API anahtarları dahil, maskeleme yetersizse) gösterebilir. `/actuator/heapdump` tüm JVM heap'ini indirtir; içinde bellekteki token'lar, oturum verileri bulunabilir. `/actuator/threaddump` iç çağrı yığınlarını açar. Doğru yaklaşım: yalnız gerekli uç noktaları açmak (`exposure.include=health,info,prometheus`), `/actuator` altını Spring Security ile kimlik doğrulama/rol arkasına almak, hatta yönetim uç noktalarını ayrı bir porta (`management.server.port`) ve iç ağa taşımak. "Salt okunur, zararsız" varsayımı (C) tehlikeli bir yanılgıdır.

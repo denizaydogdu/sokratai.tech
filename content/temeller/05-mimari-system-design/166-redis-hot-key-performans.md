@@ -10,14 +10,14 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Redis çok hızlıdır; ama iki özelliği tuzak yaratır. Komutları **tek bir iş parçacığında (thread)** işler ve veriyi **bellekte** tutar. Tek iş parçacığı şu demektir: **uzun süren tek bir komut tüm sunucuyu bekletir.** Bu bölüm, "Redis yavaşladı" dendiğinde bakılacak iki asıl sebebi anlatır: **dengesiz erişim** (sıcak anahtar) ve **bloke eden komutlar**.
+Redis çok hızlıdır, ama iki özelliği tuzak yaratır. Komutları **tek bir iş parçacığında (thread)** işler ve veriyi **bellekte** tutar. Tek iş parçacığı şu demektir: **uzun süren tek bir komut tüm sunucuyu bekletir.** Bu bölüm, "Redis yavaşladı" dendiğinde bakılacak iki asıl sebebi anlatır: **dengesiz erişim** (sıcak anahtar) ve **bloke eden komutlar**.
 
 ### Temel kavramlar
 
-- **Sıcak anahtar (hot key)**: Trafiğin orantısız biçimde **tek bir anahtara** yığılmasıdır. Küme (cluster) **veriyi** 16384 özet yuvası (hash slot) üzerinden düğümlere böler. Ama tek bir anahtar her zaman tek bir yuvaya düşer; o yuva da **tek bir ana düğüme (master node)** aittir. Anahtar **bölünemediği** için 6 düğümlü bir kümede bile tüm yük o tek düğüme biner. Küme tek düğümden ibaret değildir ve anahtarı tüm ana düğümlere kopyalamaz. Yani sorun dağıtımın olmaması değil, anahtarın bölünemez oluşudur. Bu yüzden **düğüm eklemek bu sorunu çözmez**.
+- **Sıcak anahtar (hot key)**: Trafiğin orantısız biçimde **tek bir anahtara** yığılmasıdır. Küme (cluster) **veriyi** 16384 hash slot üzerinden düğümlere böler. Ama tek bir anahtar her zaman tek bir yuvaya düşer; o yuva da **tek bir ana düğüme (master node)** aittir. Anahtar **bölünemediği** için 6 düğümlü bir kümede bile tüm yük o tek düğüme biner. Küme tek düğümden ibaret değildir ve anahtarı tüm ana düğümlere kopyalamaz. Yani sorun dağıtımın olmaması değil, anahtarın bölünemez oluşudur. Bu yüzden **düğüm eklemek bu sorunu çözmez**.
 - **Hafifletme katmanları**: Üç katman vardır. (1) Uygulama içindeki **yerel önbellek** (near/L1 cache) çok okunan değeri Redis'e hiç gitmeden karşılar. (2) Sistem okuma ağırlıklıysa **kopyalardan (replika) okumak** yükü yayar. (3) Mümkünse anahtarın kendisi **parçalanır (sharding)**: tek bir sayaç yerine `sayac:{parca}` biçiminde birden çok anahtar tutulur, okurken hepsi toplanır. TTL'i sonsuz yapmak ise erişim yükünü hiç etkilemez.
 - **O(N) ve tıkayan komutlar**: Maliyeti veri büyüklüğüyle orantılı artan komutlardır. `KEYS pattern` tüm anahtar uzayını **tek komutta** gezer. `SMEMBERS`, `HGETALL` ve `LRANGE 0 -1` de büyük koleksiyonların tüm içeriğini tek seferde çeker. Tek iş parçacığı bu süre boyunca **kilitlenir** ve diğer bütün istemciler bekler. Ayrıca **devasa yanıt** hem ağı hem istemci belleğini zorlar. Dikkat: bunlar okuma komutlarıdır, veriyi silmezler; tehlike tıkamada ve yanıt boyutundadır.
-- **Artımlı tarama (`SCAN`)**: `SCAN` ve tip-özel kardeşleri `SSCAN`/`HSCAN`/`ZSCAN`, bir **imleç (cursor)** ile veriyi küçük parçalar hâlinde gezer; her çağrı kısa sürer ve sunucuyu bloklamaz. Üretimde `KEYS` yerine daima bunlar kullanılır.
+- **Artımlı tarama (`SCAN`)**: `SCAN` ve türe özel kardeşleri `SSCAN`/`HSCAN`/`ZSCAN`, bir **imleç (cursor)** ile veriyi küçük parçalar hâlinde gezer; her çağrı kısa sürer ve sunucuyu bloklamaz. Canlı ortamda `KEYS` yerine daima bunlar kullanılır.
 - **Teşhis araçları**: `redis-cli --bigkeys` her tipteki en büyük anahtarları örnekleyerek tarar; `MEMORY USAGE <key>` tek bir anahtarın gerçek bellek maliyetini ölçer; `SLOWLOG GET` eşiği aşan yavaş komutları listeler; `LATENCY` gecikme kaynaklarını izler. Toplam bellek (`INFO memory`) veya anahtar sayısı (`DBSIZE`) hangi anahtarın şiştiğini söylemez.
 - **Bağlantı yönetimi**: Her istekte bağlantı açıp kapatmaya **bağlantı çalkantısı (connection churn)** denir. Her seferinde TCP el sıkışması, varsa `AUTH` ve soket kurulum maliyeti ödenir. Bu da gecikmeyi artırır; sunucunun sınırlı bağlantı bütçesini ve dosya tanıtıcılarını tüketir. Doğrusu bağlantıyı **yeniden kullanmaktır**: Jedis'te bağlantı havuzu, Lettuce'ta paylaşılan eşzamansız bağlantı. Yeni bağlantı açmak Redis'i paralel çalıştırmaz; komutlar yine tek iş parçacığında sırayla işlenir.
 
@@ -43,7 +43,7 @@ Redis çok hızlıdır; ama iki özelliği tuzak yaratır. Komutları **tek bir 
 
 ### Nasıl çalışır?
 
-Anahtar içgörü şudur: Redis tek iş parçacıklı olduğu için **tek bir uzun komut tüm sunucuyu bekletir**. Performans sorunları çoğu zaman bellek yetersizliğinden çıkmaz. Asıl sebepler **tıkayan komutlar** ve **dengesiz erişimdir** (sıcak anahtar). Çözüm de makine eklemek değildir; **erişimi yaymak** ve **komutları küçük parçalara bölmektir**.
+Asıl fikir şudur: Redis tek iş parçacıklı olduğu için **tek bir uzun komut tüm sunucuyu bekletir**. Performans sorunları çoğu zaman bellek yetersizliğinden çıkmaz. Asıl sebepler **tıkayan komutlar** ve **dengesiz erişimdir** (sıcak anahtar). Çözüm de makine eklemek değildir; **erişimi yaymak** ve **komutları küçük parçalara bölmektir**.
 
 Sıcak anahtar düğüm ekleyerek hafiflemez. İsteği o tek düğüme ulaşmadan **katman katman süzmen** gerekir. Uygulama içindeki yerel önbellek (L1) okumaların çoğunu Redis'e hiç götürmeden karşılar. Kalan istekler **kopyalara (replika)** yayılır. Gerekiyorsa anahtarın kendisi **parçalanır (sharding)**. Böylece ana düğüme kalan yük azalır:
 
@@ -88,7 +88,7 @@ Tıkayan komutlarda ise ayrım nettir. `KEYS pattern` tüm anahtar uzayını **t
   <text x="164" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">KEYS pattern</text>
   <rect x="40" y="76" width="248" height="46" rx="8" fill="#FFFFFF" stroke="#8A2E2E" stroke-width="1.4"/>
   <text x="164" y="104" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">tüm anahtar uzayı · TEK komut</text>
-  <text x="164" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">tek-thread uzun süre BLOKLANIR</text>
+  <text x="164" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">tek thread uzun süre BLOKLANIR</text>
   <text x="164" y="166" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">diğer tüm istekler bekler</text>
   <rect x="326" y="36" width="300" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="476" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">SCAN (imleçli)</text>
@@ -115,7 +115,7 @@ Sıcak anahtar ve performans konusunda en sık karıştırılan noktalar şunlar
 
 (3) "Büyük anahtarı nasıl teşhis edersin?" `--bigkeys` taraması ve `MEMORY USAGE` ile; yanında `SLOWLOG` ve `LATENCY`.
 
-(4) "Üretimde `KEYS *` neden yasak?" Tek iş parçacığını tıkar; yerine `SCAN` kullanılır.
+(4) "Canlı ortamda `KEYS *` neden yasak?" Tek iş parçacığını tıkar; yerine `SCAN` kullanılır.
 
 (5) "Devasa bir Set'te `SMEMBERS` neden tehlikeli?" O(N) tıkama ve devasa yanıt yüzünden; yerine `SSCAN` kullanılır.
 
@@ -139,7 +139,7 @@ Anahtar tek bir hash slot'a, slot da tek bir master'a aittir; anahtar bölüneme
 🤖 Doğru: tek anahtar tek slota ve tek node'a düşer, cluster büyüklüğü bunu değiştirmez.
 ## D
 Redis Cluster aslında tek node'dan ibarettir; gerçek bir veri dağıtımı söz konusu değildir
-🤖 Cluster gerçek çok-node bir yapıdır; sorun dağıtımın yokluğu değil, anahtarın bölünemezliğidir.
+🤖 Cluster gerçek çok node'lu bir yapıdır; sorun dağıtımın yokluğu değil, anahtarın bölünemezliğidir.
 ## Doğru
 C
 ## Açıklama
@@ -158,12 +158,12 @@ Anahtarın TTL'ini sonsuz yaparak değerin yeniden hesaplanmasını tamamen önl
 Cluster'a daha fazla master node ekleyip slotları yeniden bölüştürmek
 🤖 Node eklemek tek bir anahtarı bölmez; o anahtarın yükü hâlâ tek node'da kalır.
 ## D
-Üretimde `KEYS *` çalıştırıp sıcak anahtarları listeleyip elle taşımaya çalışmak
+Canlı ortamda `KEYS *` çalıştırıp sıcak anahtarları listeleyip elle taşımaya çalışmak
 🤖 `KEYS *` tüm sunucuyu bloklar; darboğazı çözmez, tam tersine kötüleştirir.
 ## Doğru
 A
 ## Açıklama
-Hot key darboğazının çözümü **ölçek eklemek değil, erişimi yaymak/azaltmak**tır: (1) **uygulama-içi yerel önbellek** (near/L1 cache) ile çok okunan değeri Redis'e hiç gitmeden karşılamak, (2) okuma ağırlıklıysa **replikalardan okuma** ile yükü dağıtmak, (3) mümkünse anahtarı **parçalamak** (ör. sayaç için `sayac:{shard}` çoklu anahtar + toplama) (A). Sonsuz TTL (B) erişim yükünü etkilemez; **node eklemek** tek anahtarı bölmediğinden çözmez (C); üretimde `KEYS *` (D) sunucuyu bloklayarak durumu kötüleştirir.
+Hot key darboğazının çözümü **ölçek eklemek değil, erişimi yaymak/azaltmak**tır: (1) **uygulama içi yerel önbellek** (near/L1 cache) ile çok okunan değeri Redis'e hiç gitmeden karşılamak, (2) okuma ağırlıklıysa **replikalardan okuma** ile yükü dağıtmak, (3) mümkünse anahtarı **parçalamak** (ör. sayaç için `sayac:{shard}` çoklu anahtar + toplama) (A). Sonsuz TTL (B) erişim yükünü etkilemez; **node eklemek** tek anahtarı bölmediğinden çözmez (C); canlı ortamda `KEYS *` (D) sunucuyu bloklayarak durumu kötüleştirir.
 
 # rhot-3 | İleri
 ## Soru
@@ -187,10 +187,10 @@ Büyük/sıcak anahtar teşhisinin standart araçları: **`redis-cli --bigkeys`*
 
 # rhot-4 | İleri
 ## Soru
-Üretimde büyük bir veri setinde anahtarları taramak için `KEYS pattern` yerine ne kullanılmalı ve neden?
+Canlı ortamda büyük bir veri setinde anahtarları taramak için `KEYS pattern` yerine ne kullanılmalı ve neden?
 ## A
-`KEYS pattern` üretimde güvenlidir; büyük veri setinde bile performans farkı yaratmaz
-🤖 `KEYS` tüm anahtar uzayını tek seferde gezip tek-thread'i bloklar; üretimde tehlikelidir.
+`KEYS pattern` canlı ortamda güvenlidir; büyük veri setinde bile performans farkı yaratmaz
+🤖 `KEYS` tüm anahtar uzayını tek seferde gezip tek thread'i bloklar; canlı ortamda tehlikelidir.
 ## B
 `SCAN` (ve `SSCAN`/`HSCAN`/`ZSCAN`): imleçle artımlı çalışır ve sunucuyu bloklamaz
 🤖 Doğru: `SCAN` parça parça tarar ve diğer istemcileri bekletmez.
@@ -203,19 +203,19 @@ Büyük/sıcak anahtar teşhisinin standart araçları: **`redis-cli --bigkeys`*
 ## Doğru
 B
 ## Açıklama
-`KEYS pattern`, eşleşen tüm anahtarları bulmak için **tüm anahtar uzayını tek bir komutta** gezer; Redis tek-thread olduğundan bu, büyük veritabanında sunucuyu **uzun süre bloklar** ve diğer tüm istemciler bekler. Doğru araç **`SCAN`** (ve tip-özel `SSCAN`/`HSCAN`/`ZSCAN`)'dir: bir **imleç (cursor)** ile küçük parçalar hâlinde **artımlı** tarar, her çağrı kısa sürer ve sunucuyu bloklamaz (B). `RANDOMKEY` yalnız örnekleme yapar, tam ve tekrarsız tarama garantisi vermez (C); `MONITOR` bir tarama aracı olmayıp ciddi ek yük getirir (D); `KEYS`'in "güvenli/farksız" olduğu iddiası (A) yanlıştır.
+`KEYS pattern`, eşleşen tüm anahtarları bulmak için **tüm anahtar uzayını tek bir komutta** gezer; Redis tek thread olduğundan bu, büyük veritabanında sunucuyu **uzun süre bloklar** ve diğer tüm istemciler bekler. Doğru araç **`SCAN`** (ve tipe özel `SSCAN`/`HSCAN`/`ZSCAN`)'dir: bir **imleç (cursor)** ile küçük parçalar hâlinde **artımlı** tarar, her çağrı kısa sürer ve sunucuyu bloklamaz (B). `RANDOMKEY` yalnız örnekleme yapar, tam ve tekrarsız tarama garantisi vermez (C); `MONITOR` bir tarama aracı olmayıp ciddi ek yük getirir (D); `KEYS`'in "güvenli/farksız" olduğu iddiası (A) yanlıştır.
 
 # rhot-5 | İleri
 ## Soru
 Milyonlarca üyeli bir Set üzerinde `SMEMBERS` çağırmak neden tehlikelidir?
 ## A
 Hiçbir tehlikesi yoktur; `SMEMBERS` üye sayısından bağımsız olarak sabit sürede döner
-🤖 Devasa Set'te `SMEMBERS` O(N) iş yapıp tek-thread'i bloklar; güvenli değildir.
+🤖 Devasa Set'te `SMEMBERS` O(N) iş yapıp tek thread'i bloklar; güvenli değildir.
 ## B
 Set'in tüm üyelerini okuduktan sonra koleksiyondan kalıcı olarak siler
 🤖 `SMEMBERS` bir okuma komutudur, silmez; tehlike bloklamada ve büyük yanıttadır.
 ## C
-Tek komutta O(N) iş yapıp tek-thread'i bloklar ve devasa bir yanıt üretir
+Tek komutta O(N) iş yapıp tek thread'i bloklar ve devasa bir yanıt üretir
 🤖 Doğru: büyük Set'te `SMEMBERS` sunucuyu bloklar ve ağır bir yanıt oluşturur.
 ## D
 `SMEMBERS` yalnızca Redis Cluster'da çalışır, tek node kurulumunda hata döndürür
@@ -223,7 +223,7 @@ Tek komutta O(N) iş yapıp tek-thread'i bloklar ve devasa bir yanıt üretir
 ## Doğru
 C
 ## Açıklama
-`SMEMBERS`, bir Set'in **tüm üyelerini tek komutta** döndürür ve maliyeti **O(N)**'dir. Milyonlarca üyeli bir Set'te bu, Redis'in tek-thread'ini **uzun süre bloklar** (diğer tüm istekler bekler) ve ayrıca **devasa bir yanıt** üreterek ağı ve istemci belleğini zorlar (C). Doğrusu **`SSCAN`** ile üyeleri **imleçle parça parça** okumaktır. `SMEMBERS` bir okuma komutudur, silmez (B); büyük Set'te "güvenli" değildir (A); Cluster'a özgü de değildir (D).
+`SMEMBERS`, bir Set'in **tüm üyelerini tek komutta** döndürür ve maliyeti **O(N)**'dir. Milyonlarca üyeli bir Set'te bu, Redis'in tek thread'ini **uzun süre bloklar** (diğer tüm istekler bekler) ve ayrıca **devasa bir yanıt** üreterek ağı ve istemci belleğini zorlar (C). Doğrusu **`SSCAN`** ile üyeleri **imleçle parça parça** okumaktır. `SMEMBERS` bir okuma komutudur, silmez (B); büyük Set'te "güvenli" değildir (A); Cluster'a özgü de değildir (D).
 
 # rhot-6 | İleri
 ## Soru
@@ -235,7 +235,7 @@ TCP el sıkışması ve kimlik doğrulama maliyeti gecikme yaratır; bağlantı 
 Hiçbir sorun olmaz; Redis sınırsız sayıda bağlantıyı bedelsiz biçimde karşılayabilir
 🤖 Bağlantı kurmak TCP ve auth maliyetlidir, sunucunun bağlantı bütçesi de sınırlıdır.
 ## C
-Sorun yoktur; bağlantı başına ayrı soket açmak tek-thread'li Redis'i paralelleştirir
+Sorun yoktur; bağlantı başına ayrı soket açmak tek thread'li Redis'i paralelleştirir
 🤖 Yeni bağlantı Redis'i paralelleştirmez; komutlar yine tek thread'de sırayla işlenir.
 ## D
 Bağlantı açmak bedavadır; Redis'te asıl darboğaz her zaman disk giriş/çıkışıdır

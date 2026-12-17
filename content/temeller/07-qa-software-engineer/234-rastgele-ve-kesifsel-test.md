@@ -68,7 +68,7 @@ Bu yüzden en iyi ilk hamle cevap vermek değil, ayrım yapmaktır: "Üç anlam�
 - **Oturum tabanlı test yönetimi (SBTM, session-based test management)**: keşifsel testi denetlenebilir hâle getiren çerçevedir. Dört bileşeni vardır. **Görev beyanı (charter)**: bu oturumda neyin, hangi riske karşı keşfedileceğini yazan 1-2 cümle. **Zaman kutusu (time-box)**: genellikle 60-90 dakikalık kesintisiz bir oturum. **Not tutma**: denenen yollar, gözlemler, sorular ve bulunan hatalar. **Oturum sonu raporu (debrief)**: sürenin ne kadarının kuruluma, ne kadarının test tasarımı ile yürütmeye, ne kadarının hata araştırmasına gittiğini gösteren kısa özet.
 - **Keşif-test oranı (session metrics)**: oturum süresinin kabaca üçe bölünmesidir. Üç parça şunlardır: kurulum (setup), test tasarımı ve yürütme, hata araştırması ve raporlaması. Bir oturumun %60'ı hata araştırmasına gitmişse test edilmiş alan aslında çok dardır. Bu oran raporlanır ki "2 saat keşif yaptım" cümlesi ölçülebilir bir şeye dönüşsün.
 - **Ad-hoc test**: kaydı, görev beyanı ve zaman kutusu olmayan, tamamen anlık denemedir. Keşifsel testin **disiplinsiz** hâli olarak düşünülebilir. Bazen faydalıdır ama tekrar edilemez ve raporlanamaz. Keşifsel test ile ad-hoc testi eş anlamlı kullanmak en yaygın hatadır.
-- **Maymun testi (monkey testing)**: arayüze rastgele ve anlamsız etkileşimler uygulayıp uygulamanın çökmemesini bekleyen otomatik yaklaşımdır. Etkileşimler rastgele tıklama, rastgele tuş, rastgele kaydırma olabilir. Amaç doğrulama değil, **dayanıklılık (robustness)** sınamasıdır. "Akıllı maymun" (smart monkey) varyantı geçerli aksiyonlar arasından rastgele seçer; "aptal maymun" (dumb monkey) ise tamamen rastgele davranır.
+- **Maymun testi (monkey testing)**: arayüze rastgele ve anlamsız etkileşimler uygulayıp uygulamanın çökmemesini bekleyen otomatik yaklaşımdır. Etkileşimler rastgele tıklama, rastgele tuş, rastgele kaydırma olabilir. Amaç doğrulama değil, **dayanıklılık (robustness)** sınamasıdır. "Akıllı maymun" (smart monkey) varyantı geçerli eylemler arasından rastgele seçer; "aptal maymun" (dumb monkey) ise tamamen rastgele davranır.
 - **Fuzzing (bulanık test)**: girdi noktalarına rastgele, aşırı uzun, bozuk veya beklenmedik kodlamada veri göndermektir. Amaç çökme, yakalanmamış hata (unhandled exception) veya güvenlik açığı avlamaktır. Maymun testinden farkı, hedefin arayüz etkileşimi değil **girdi alanı veya protokol** olmasıdır. Örnek: adres formuna 10.000 karakter, emoji, tersten yazılan Unicode kontrol karakteri, `%00` ya da çok baytlı bozuk bir UTF-8 dizisi göndermek.
 - **Gerilla test / hata avı (bug hunt, bug bash)**: birden çok kişinin aynı anda ürünü kurcaladığı, kısa ve zaman kutulu bir oturumdur. Katılımcılar testçi, geliştirici, ürün sahibi, hatta destek ekibi olabilir. Yeni özelliğin yayına çıkışından önce çok sayıda farklı bakış açısını ucuza toplamanın yoludur.
 - **Otomasyonun ve keşifsel testin iş bölümü**: **Otomasyon, bildiğin bir hatanın geri gelmediğini korur; buna regresyon güvencesi denir. Keşifsel test ise henüz bilmediğin hatayı bulur.** Otomatik test yalnızca yazarının aklına gelen şeyi kontrol eder; hiçbir zaman yazarından daha yaratıcı olamaz. Bu yüzden ikisi rakip değil, tamamlayıcıdır.
@@ -78,18 +78,18 @@ Bu yüzden en iyi ilk hamle cevap vermek değil, ayrım yapmaktır: "Üç anlam�
 - **Sabit (hard-coded) veri ile üretilen (generated) veri dengesi**: Sabit veri okunabilir ve yeniden üretilebilirdir. Ama çakışır (aynı e-postayla ikinci kez üye olunamaz) ve dar bir alanı sınar. Üretilen veri ise çakışmayı çözer ve girdi çeşitliliği sağlar. Buna karşılık **sonucun belirliliğini (determinism)** zayıflatır.
 - **Benzersizlik gereken alanlar**: e-posta, kullanıcı adı, sipariş numarası ve kupon kodu gibi alanlarda çakışmayı önlemenin yolu "rastgele bir isim" değildir. Doğru yol **yapısal benzersizliktir**: `UUID` veya zaman damgası (timestamp) eklemek. `test+3f9c1a2e@ornek.test` gibi bir e-posta hem benzersizdir hem de bakılır bakılmaz üretilmiş test verisi olduğu anlaşılır.
 - **Rastgele verinin asıl tehlikesi (yeniden üretilemezlik)**: test bazen kırılır ama hata mesajı "hangi veriyle kırıldı?" sorusuna cevap vermez. Bir sonraki koşumda başka veri üretileceği için hata bir daha görülmez. Hata kaydı "ara sıra oluyor" diye kapanır ve gerçek bir kusur canlıya sızar.
-- **Tohum (seed)**: sözde-rastgele (pseudo-random) üreticiye verilen başlangıç sayısıdır. Aynı tohum, aynı diziyi üretir. Kural nettir: **tohum sabitlenir ve rapora yazılır.** Böylece rastgelelik kaybolmaz. Buna karşılık başarısızlık `-Dtest.seed=1753800000000` ile birebir tekrar üretilebilir hâle gelir. Ayrıca başarısızlık anında **kullanılan verinin kendisi** de rapora eklenir; Allure eki veya bir log satırı olabilir. Tohum dolaylı kanıttır, veri ise doğrudan kanıttır.
+- **Tohum (seed)**: sözde rastgele (pseudo-random) üreticiye verilen başlangıç sayısıdır. Aynı tohum, aynı diziyi üretir. Kural nettir: **tohum sabitlenir ve rapora yazılır.** Böylece rastgelelik kaybolmaz. Üstelik başarısızlık `-Dtest.seed=1753800000000` ile birebir tekrar üretilebilir hâle gelir. Ayrıca başarısızlık anında **kullanılan verinin kendisi** de rapora eklenir; Allure eki veya bir log satırı olabilir. Tohum dolaylı kanıttır, veri ise doğrudan kanıttır.
 - **Sınır değerleri rastgeleye bırakılmaz**: Denklik sınıfı (equivalence partitioning) ve sınır değer analizi (boundary value analysis) ile bulunan değerler **elle ve belirli** seçilir. Örnek: sepette izin verilen en fazla adet 10 ise sınanacak değerler 0, 1, 9, 10 ve 11'dir. Rastgelelik yalnızca sonucu etkilemeyen "önemsiz" alanlarda serbesttir: müşteri adı, adres metni, ürün açıklaması gibi. Sınırı rastgele bir sayıya bırakmak, testin bazen sınırı hiç sınamaması demektir.
 - **Özellik tabanlı test (property-based testing)**: rastgeleliği disiplinli kullanmanın en olgun biçimidir. Tek tek örnek yerine bir **özellik** yazılır; örneğin "sepet toplamı, satır tutarlarının toplamına eşittir". Araç yüzlerce rastgele girdi üretip bu özelliği sınar. Özellik kırılırsa **küçültme (shrinking)** ile hatayı üreten en küçük girdiyi bulur ve tekrar koşum için tohumu raporlar. Java tarafında `jqwik` bunu JUnit 5 üzerinde yapar. Not: bu yaklaşım saf iş mantığı ve hesaplama için çok güçlüdür; uçtan uca arayüz testi için ise pahalıdır.
 - **Veri temizliği (cleanup) ve çöp kayıt**: üretilen her müşteri, sipariş veya sepet arkada bir kayıt bırakır. Temizlik yapılmazsa test ortamı zamanla şişer, arama sonuçları bozulur ve testler birbirini etkiler. Temizlik testin kendi sorumluluğudur: kendi verisini kurar, kendi verisini toplar.
-- **Üretim verisi kopyalamanın sınırı**: "gerçekçi veri" arayışıyla üretim veritabanını test ortamına kopyalamak, Türkiye'de KVKK kapsamında kişisel veri işleme demektir. Ad, telefon, adres ve TCKN gibi alanlar **maskeleme (masking) veya takma adlaştırma (pseudonymization)** olmadan test ortamına taşınamaz. Faker türü üretilmiş veriyi tercih etmenin bir gerekçesi de budur.
+- **Canlı ortam verisi kopyalamanın sınırı**: "gerçekçi veri" arayışıyla canlı ortam veritabanını test ortamına kopyalamak, Türkiye'de KVKK kapsamında kişisel veri işleme demektir. Ad, telefon, adres ve TCKN gibi alanlar **maskeleme (masking) veya takma adlaştırma (pseudonymization)** olmadan test ortamına taşınamaz. Faker türü üretilmiş veriyi tercih etmenin bir gerekçesi de budur.
 
 **Üçüncü anlam: rastgele test sırası**
 
 - **Rastgele sıra (random order)**: testleri her koşumda farklı sırada çalıştırmaktır. Amacı hata üretmek değil, **gizli bağımlılıkları ortaya çıkarmaktır**. Gizli bağımlılık şudur: bir test, kendisinden önce koşan başka bir testin bıraktığı duruma farkında olmadan bel bağlar. O durum bir oturum, bir sepet, bir veritabanı kaydı veya statik bir değişken olabilir. Sabit sırada bu bağımlılık yıllarca görünmez kalır. Testlerden biri silindiği ya da araya yeni bir test girdiği gün her şey kırılır.
 - **Kritik yorum farkı**: rastgele sıra, testi **kararsız (flaky) yapmaz; testin zaten kararsız olduğunu gösterir**. Rastgele sırada kırılan bir testi sabit sıraya döndürerek "düzeltmek", termometreyi kırıp ateşi düşürmeye benzer.
 - **Rastgele sıra ve paralel koşum**: sıra rastgeleleştiğinde hangi testlerin **aynı anda** koşacağı da değişir. Bu durumda paylaşılan bir kaynak üzerinde yarış koşulu (race condition) ortaya çıkar; kaynak aynı test hesabı, aynı kupon kodu veya aynı stok kalemi olabilir. Çözüm sırayı sabitlemek değildir. Çözüm, her testin **kendi verisini kendisinin kurmasıdır**. İzolasyonun nasıl kurulduğu 203 numaralı konuda ayrıntılı işleniyor.
-- **Sıra tohumu da tohumlanır**: rastgele sıra kullanılıyorsa koşum motoru o koşumun sıra tohumunu raporlamalıdır. Aksi hâlde "şu üç testin şu sırada koşması kırıyor" bilgisi tekrar üretilemez. JUnit 5'in `MethodOrderer.Random` uygulaması tam olarak bunun için tohumu log'a yazar. Ayrıca `junit.jupiter.execution.order.random.seed` ile tohumun sabitlenmesine izin verir.
+- **Sıra da tohumlanır**: rastgele sıra kullanılıyorsa koşum motoru o koşumun sıra tohumunu raporlamalıdır. Aksi hâlde "şu üç testin şu sırada koşması kırıyor" bilgisi tekrar üretilemez. JUnit 5'in `MethodOrderer.Random` uygulaması tam olarak bunun için tohumu log'a yazar. Ayrıca `junit.jupiter.execution.order.random.seed` ile tohumun sabitlenmesine izin verir.
 - **Yeniden deneme (retry) tuzağı**: rastgele sıra bir gizli bağımlılığı açığa çıkardığında testi otomatik yeniden denemeyle geçirmek, bulunan bilgiyi çöpe atmaktır. Yeniden denemenin kararsızlığı çözmeyip gizlediği 202 numaralı konuda ayrıntılı işlendi. Burada eklenecek tek şey şudur: yeniden deneme, rastgele sıranın **kazandırdığı** teşhis gücünü doğrudan yok eder.
 
 ```svg
@@ -155,7 +155,7 @@ Katılımcı: 1 testçi
 Oturum notu: notes/2026-07-29-kupon-kesif.md
 ```
 
-Oturum boyunca not tutulur. Örnek bir not: "Kupon uygulanmış sepette adet artırınca indirim yeniden hesaplanmıyor; 3 kez tekrarlandı, ekran görüntüsü alındı." Sonunda kısa bir rapor yazılır: hangi alanlara dokunuldu, hangilerine dokunulmadı, kaç hata açıldı, süre nasıl dağıldı. Kritik bir ayrıntı: bulunan her hata için **hata bulunduktan sonra otomatik bir regresyon testi yazılır**. Keşif hatayı bulur; otomasyon o hatanın bir daha dönmediğini korur.
+Oturum boyunca not tutulur. Örnek bir not: "Kupon uygulanmış sepette adet artırınca indirim yeniden hesaplanmıyor; 3 kez tekrarlandı, ekran görüntüsü alındı." Sonunda kısa bir rapor yazılır: hangi alanlara dokunuldu, hangilerine dokunulmadı, kaç hata açıldı, süre nasıl dağıldı. Kritik bir ayrıntı: bulunan her hata için **hata bulunduktan sonra otomatikleştirilmiş bir regresyon testi yazılır**. Keşif hatayı bulur; otomasyon o hatanın bir daha dönmediğini korur.
 
 **2) Test verisini üretmek, ama tohumlu.** Java + TestNG tarafında kalıp şudur (rastgelelik var, belirlenimcilik de var):
 
@@ -224,7 +224,7 @@ junit.jupiter.execution.order.random.seed = 1753800000000
 class SepetHesaplamaTesti { /* ... */ }
 ```
 
-TestNG'de yerleşik bir "rastgele sırala" anahtarı yoktur. Sıra `preserve-order` ayarı ve bağımlılıklarla yönetilir. Karıştırmak istersen `IMethodInterceptor` uygulayan küçük bir sınıf yazarsın. Bu sınıf metot listesini tohumlu bir `Random` ile karıştırır ve kullanılan tohumu log'a yazar. Playwright ile Cucumber tarafında da doğrudan bir "rastgele sırala" ayarı yoktur. Ancak paralel koşumda senaryoların işçilere (worker) dağılımı koşumdan koşuma değişir. Bu yüzden **fiilen** benzer bir karıştırma etkisi doğar. Bu etki rastgele sıranın yerini tutmaz ama aynı sınıf hataları (yani gizli bağımlılıkları) ortaya çıkarır.
+TestNG'de yerleşik bir "rastgele sırala" anahtarı yoktur. Sıra `preserve-order` ayarı ve bağımlılıklarla yönetilir. Karıştırmak istersen `IMethodInterceptor` uygulayan küçük bir sınıf yazarsın. Bu sınıf metot listesini tohumlu bir `Random` ile karıştırır ve kullanılan tohumu log'a yazar. Playwright ile Cucumber tarafında da doğrudan bir "rastgele sırala" ayarı yoktur. Ancak paralel koşumda senaryoların işçilere (worker) dağılımı koşumdan koşuma değişir. Bu yüzden **fiilen** benzer bir karıştırma etkisi doğar. Bu etki rastgele sıranın yerini tutmaz ama aynı türden hataları (yani gizli bağımlılıkları) ortaya çıkarır.
 
 **5) Fuzzing'i küçük ve hedefli tutmak.** Adres formuna karşı kısa bir bozuk girdi listesi hazırla: 10.000 karakterlik metin, emoji, `<script>` benzeri işaretleme, `%00`, çok baytlı bozuk UTF-8 ve negatif ya da aşırı büyük sayılar. Bu listeyi uçtan uca test paketine koyma; **ayrı ve gece koşan (nightly) bir işe** koy. Beklenti "doğru sonuç" değildir. Beklenti şudur: uygulama 500 dönmemeli, sunucu log'una yakalanmamış hata (unhandled exception) düşmemeli ve kullanıcıya anlaşılır bir doğrulama mesajı gösterilmelidir.
 
@@ -256,7 +256,7 @@ TestNG'de yerleşik bir "rastgele sırala" anahtarı yoktur. Sıra `preserve-ord
 </svg>
 ```
 
-**6) Rastgeleliği CI'da nereye koymak.** Doğru mimari, "rastgele test" adında bir aşama kurmak **değildir**. Doğru mimari şudur. Her PR'da koşan regresyon paketi tamamen belirlidir: sabit sınır değerleri, sabit tohum. Gece koşan ayrı bir iş ise rastgeleliği artırır; yeni tohum, rastgele sıra, fuzzing listesi ve özellik tabanlı testler burada koşar. Bu iş bulduğu her hatayı tohumuyla birlikte raporlar. Gece işi bir hata bulduğunda o vaka **sabit bir örneğe dönüştürülüp** PR paketine eklenir. Böylece rastgelelik bir keşif kanalı olur, kapı bekçisi değil. Çünkü kapı bekçisinin yargısı tekrar edilebilir olmak zorundadır.
+**6) Rastgelelik CI'da nereye konur?** Doğru mimari, "rastgele test" adında bir aşama kurmak **değildir**. Doğru mimari şudur. Her PR'da koşan regresyon paketi tamamen belirlidir: sabit sınır değerleri, sabit tohum. Gece koşan ayrı bir iş ise rastgeleliği artırır; yeni tohum, rastgele sıra, fuzzing listesi ve özellik tabanlı testler burada koşar. Bu iş bulduğu her hatayı tohumuyla birlikte raporlar. Gece işi bir hata bulduğunda o vaka **sabit bir örneğe dönüştürülüp** PR paketine eklenir. Böylece rastgelelik bir keşif kanalı olur, kapı bekçisi değil. Çünkü kapı bekçisinin yargısı tekrar edilebilir olmak zorundadır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -268,7 +268,7 @@ TestNG'de yerleşik bir "rastgele sırala" anahtarı yoktur. Sıra `preserve-ord
 - **"Test sırasını neden rastgeleleştirelim ki, testler zaten yeşil?"** Yeşil olmaları bağımsız oldukları anlamına gelmez. Rastgele sıra **gizli bağımlılığı ortaya çıkarır**. Sık düşülen yanılgı şudur: "Rastgele sıra testleri kararsız yapar." Hayır; zaten kararsız olduklarını gösterir.
 - **"Rastgele sırada bir test kırıldı, sabit sıraya dönelim mi?"** Hayır; bu, termometreyi kırmaktır. Doğru hamle, testin kendi verisini ve durumunu kendisinin kurmasını sağlamaktır. Buna izolasyon denir.
 - **"Maymun testi ile fuzzing aynı şey mi?"** Aynı değildir. Maymun testi **arayüz etkileşimini** rastgeleleştirir: rastgele tıklama, rastgele tuş. Fuzzing ise **girdi veya protokol** verisini bozar: uzun metin, bozuk kodlama, kontrol karakteri. Ortak yanları, doğrulama değil dayanıklılık aramalarıdır.
-- **"Gerçekçi test verisi için üretim veritabanını kopyalayalım mı?"** Önemli şerh: bu, KVKK kapsamında kişisel veridir; maskeleme/takma adlaştırma olmadan taşınamaz. Üretilmiş veri (Faker/Datafaker) bu riski hiç doğurmaz.
+- **"Gerçekçi test verisi için canlı ortam veritabanını kopyalayalım mı?"** Önemli şerh: bu, KVKK kapsamında kişisel veridir; maskeleme/takma adlaştırma olmadan taşınamaz. Üretilmiş veri (Faker/Datafaker) bu riski hiç doğurmaz.
 - **Rastgele testler CI'da nereye konur?** PR kapısı belirlenimci kalır; rastgelelik gece koşan ayrı bir işe konur, bulduğu vaka sabit örneğe çevrilip PR paketine eklenir.
 
 ### Tek cümlede
@@ -303,24 +303,24 @@ Keşifsel test yalnızca otomasyon araçlarıyla yapılır; ad-hoc test elle yap
 🤖 Keşifsel test tanımı gereği insanın öğrenip anında yeni test tasarladığı bir yaklaşımdır; araç kullanılabilir ama ayrım el/otomasyon ekseninde değildir.
 ## B
 Keşifsel testte test senaryoları önceden yazılır ve adım adım takip edilir; ad-hoc testte yazılmaz
-🤖 Tam tersi: keşifsel testin senaryosu önceden yazılmaz; önceden yazılmış adımları takip etmek betimlenmiş (scripted) testtir.
+🤖 Tam tersi: keşifsel testin senaryosu önceden yazılmaz; önceden yazılmış adımları takip etmek senaryolu (scripted) testtir.
 ## C
 Keşifsel test oturum tabanlı yönetilir: görev beyanı, zaman kutusu, not tutma ve oturum sonu raporu vardır; ad-hoc testte bunların hiçbiri yoktur
 🤖 Doğru: senaryo önceden yazılmaz ama oturum planlanır ve raporlanır. Keşifsel testi denetlenebilir kılan tam olarak bu çerçevedir.
 ## D
-Keşifsel test yalnızca üretim ortamında, ad-hoc test yalnızca test ortamında yapılabilir
+Keşifsel test yalnızca canlı ortamda, ad-hoc test yalnızca test ortamında yapılabilir
 🤖 İki yaklaşım da ortamdan bağımsızdır; ayrım koşulan ortamla değil, oturumun yönetilip yönetilmediğiyle ilgilidir.
 ## Doğru
 C
 ## Açıklama
-Keşifsel test, öğrenme, test tasarımı ve test yürütmenin eşzamanlı yapılmasıdır: senaryolar önceden yazılmaz, testçi ürünü kullandıkça öğrenir ve öğrendikçe yeni test fikri üretir. Ama bu "başıboş" demek değildir: oturum tabanlı test yönetimi (SBTM) dört bileşen getirir: bu oturumda neyin, hangi riske karşı keşfedileceğini yazan **görev beyanı (charter)**, genellikle 60-90 dakikalık **zaman kutusu**, denenen yolların ve gözlemlerin **notu**, ve sürenin kuruluma/test yürütmeye/hata araştırmasına nasıl dağıldığını gösteren **oturum sonu raporu**. Dokümantasyonu, planı ve raporu olmayan; yalnızca anlık deneme olan yaklaşım **ad-hoc testtir**; bazen faydalıdır ama tekrar edilemez ve raporlanamaz. B seçeneği keşifsel testi betimlenmiş (scripted) testle karıştırır; A ve D ise ayrımı yanlış eksene (araç, ortam) taşır.
+Keşifsel test, öğrenme, test tasarımı ve test yürütmenin eşzamanlı yapılmasıdır: senaryolar önceden yazılmaz, testçi ürünü kullandıkça öğrenir ve öğrendikçe yeni test fikri üretir. Ama bu "başıboş" demek değildir: oturum tabanlı test yönetimi (SBTM) dört bileşen getirir: bu oturumda neyin, hangi riske karşı keşfedileceğini yazan **görev beyanı (charter)**, genellikle 60-90 dakikalık **zaman kutusu**, denenen yolların ve gözlemlerin **notu**, ve sürenin kuruluma/test yürütmeye/hata araştırmasına nasıl dağıldığını gösteren **oturum sonu raporu**. Dokümantasyonu, planı ve raporu olmayan; yalnızca anlık deneme olan yaklaşım **ad-hoc testtir**; bazen faydalıdır ama tekrar edilemez ve raporlanamaz. B seçeneği keşifsel testi senaryolu (scripted) testle karıştırır; A ve D ise ayrımı yanlış eksene (araç, ortam) taşır.
 
 # rastgele-3 | Orta
 ## Soru
 Sepette bir üründen alınabilecek maksimum adet 10. Ekip, sepet adet doğrulamasını test ederken adet değerini `faker.number().numberBetween(1, 50)` ile rastgele üretmeyi öneriyor. Bu yaklaşımın temel sorunu nedir?
 ## A
-Faker'ın ürettiği sayılar gerçekten rastgele değil sözde-rastgeledir; bu yüzden test verisi olarak kullanılamaz
-🤖 Sözde-rastgelelik bir kusur değil, tam tersine tohumlanabilirliği sağlayan özelliktir; sorun rastgeleliğin türü değil, nerede kullanıldığıdır.
+Faker'ın ürettiği sayılar gerçekten rastgele değil sözde rastgeledir; bu yüzden test verisi olarak kullanılamaz
+🤖 Sözde rastgelelik bir kusur değil, tam tersine tohumlanabilirliği sağlayan özelliktir; sorun rastgeleliğin türü değil, nerede kullanıldığıdır.
 ## B
 Sınır değerleri (0, 1, 9, 10, 11) rastgeleye bırakılamaz; bu değerler denklik sınıfı ve sınır değer analiziyle elle seçilmelidir
 🤖 Doğru: rastgele bir sayı koşumların çoğunda sınıra hiç dokunmaz, yani asıl riskli değerler sınanmamış olur; sınır değerleri belirlenimci verilmelidir.
@@ -333,7 +333,7 @@ Rastgele sayı kullanmak testin koşum süresini öngörülemez hale getirir ve 
 ## Doğru
 B
 ## Açıklama
-Sepet adet sınırı gibi bir kuralda hatanın saklandığı yer tam olarak sınırdır: 9 kabul edilmeli, 10 kabul edilmeli, 11 reddedilmeli, 0 reddedilmelidir. 1-50 arasından rastgele seçilen bir sayı koşumların çoğunda bu değerlerin hiçbirine denk gelmez. Yani test yeşil yanar ama asıl riskli davranışı hiç sınamamıştır. Denklik sınıfı (equivalence partitioning) ve sınır değer analizi (boundary value analysis) ile bulunan değerler bu yüzden **elle ve belirlenimci** verilir; TestNG'de `DataProvider`, Playwright'ta parametreli test bunun içindir. Rastgelelik ise sonucu etkilemeyen "önemsiz" alanlarda serbesttir: müşteri adı, adres metni, ürün açıklaması. A ve C seçenekleri Faker'ın teknik özelliklerini sorun gibi gösterir (sözde-rastgelelik aslında tohumlamayı mümkün kılan iyi bir özelliktir), D ise ilgisiz bir maliyet gerekçesi uydurur.
+Sepet adet sınırı gibi bir kuralda hatanın saklandığı yer tam olarak sınırdır: 9 kabul edilmeli, 10 kabul edilmeli, 11 reddedilmeli, 0 reddedilmelidir. 1-50 arasından rastgele seçilen bir sayı koşumların çoğunda bu değerlerin hiçbirine denk gelmez. Yani test yeşil yanar ama asıl riskli davranışı hiç sınamamıştır. Denklik sınıfı (equivalence partitioning) ve sınır değer analizi (boundary value analysis) ile bulunan değerler bu yüzden **elle ve belirlenimci** verilir; TestNG'de `DataProvider`, Playwright'ta parametreli test bunun içindir. Rastgelelik ise sonucu etkilemeyen "önemsiz" alanlarda serbesttir: müşteri adı, adres metni, ürün açıklaması. A ve C seçenekleri Faker'ın teknik özelliklerini sorun gibi gösterir (sözde rastgelelik aslında tohumlamayı mümkün kılan iyi bir özelliktir), D ise ilgisiz bir maliyet gerekçesi uydurur.
 
 # rastgele-4 | İleri
 ## Soru
@@ -343,7 +343,7 @@ Testi rastgele veriden tamamen arındırıp tek bir sabit kupon koduyla çalış
 🤖 Çakışma ve dar kapsam sorunlarını geri getirir; asıl eksik olan rastgeleliğin kendisi değil, başarısızlığın yeniden üretilebilirliğidir.
 ## B
 Teste yeniden deneme (retry) eklemek; kırıldığında ikinci denemede geçtiği için CI yeşil kalır
-🤖 Retry semptomu gizler, kök nedeni gizler; üstelik rastgeleliğin ortaya çıkardığı bilgiyi (hangi veri kırıyor) tamamen çöpe atar.
+🤖 Retry belirtiyi gizler, kök nedeni çözmez; üstelik rastgeleliğin ortaya çıkardığı bilgiyi (hangi veri kırıyor) tamamen çöpe atar.
 ## C
 Kupon kodunu her koşumda daha uzun ve daha karmaşık üreterek çakışma ihtimalini düşürmek
 🤖 Sorunun çakışma olduğu doğrulanmamıştır; hangi verinin kırdığı bilinmediği sürece bu yalnızca bir tahmin üzerine yapılan değişikliktir.

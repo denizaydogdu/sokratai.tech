@@ -12,7 +12,7 @@ etiketler: 9
 
 Bir restoran açacaksın ve mutfağı kuracaksın. Üç teklif geliyor. Birincisi sana çok iyi bir ocak veriyor; fırını, bulaşık makinesini, dolapları sen seçeceksin. Özgürsün ama her seçim senin sorumluluğunda; iki şubeni ayrı ayrı kuran iki şef sonunda birbirine benzemeyen iki mutfak çıkarıyor. İkincisi ocakla birlikte dolabı ve tezgâhı da öneriyor, ama zorlamıyor; kurulum en hızlısı bu. Üçüncüsü anahtar teslim, tam donanımlı bir mutfak veriyor: her şey resmî, her şey birbirine uyumlu, karşılığında "burada işler böyle yapılır" kuralına uyacaksın.
 
-**React**, **Vue** ve **Angular** arasındaki fark özünde budur. Bu konu sana ön yüz geliştiricisi olmayı öğretmez; bir backend geliştiricisi olarak ön yüz ekibiyle aynı dili konuşabilmen için üçünün **karakterini** ve **seçim gerekçesini** verir. Tıpkı RabbitMQ ile Kafka'da olduğu gibi, buradaki doğru soru da "hangisi daha iyi?" değil, **"hangi iş ve hangi ekip için?"**dir.
+**React**, **Vue** ve **Angular** arasındaki fark özünde budur. Bu konu sana ön yüz geliştiricisi olmayı öğretmez; bir backend geliştiricisi olarak ön yüz ekibiyle aynı dili konuşabilmen için üçünün **karakterini** ve **seçim gerekçesini** verir. Tıpkı RabbitMQ ile Kafka karşılaştırmasında olduğu gibi, buradaki doğru soru da "hangisi daha iyi?" değil, **"hangi iş ve hangi ekip için?"**dir.
 
 ### Temel kavramlar
 
@@ -27,7 +27,7 @@ Bir restoran açacaksın ve mutfağı kuracaksın. Üç teklif geliyor. Birincis
 - **JSX ve tek dosya bileşeni (single-file component, SFC)**: JSX, JavaScript'in içine gömülen şablon söz dizimi; SFC ise şablonu, betiği ve stili tek bir dosyada toplayan bileşen biçimi.
 - **Bağımlılık enjeksiyonu (dependency injection, DI)**: Bir sınıfın ihtiyaç duyduğu servisin, sınıfın kendisi tarafından üretilmek yerine dışarıdan verilmesi. Spring'in çekirdek fikridir.
 - **Standalone bileşen (standalone component)**: Angular'da bileşenin ayrı bir modül bildirimine ihtiyaç duymadan kendi bağımlılıklarını doğrudan tanımlaması; artık varsayılan yol budur.
-- **npm / package.json ve Vite**: `npm` ön yüzün paket yöneticisi, `package.json` bağımlılık listesi (Maven'ın `pom.xml`'i gibi); **Vite** ise geliştirme sunucusunu açan ve üretim paketini üreten derleme aracıdır.
+- **npm / package.json ve Vite**: `npm` ön yüzün paket yöneticisi, `package.json` bağımlılık listesi (Maven'ın `pom.xml`'i gibi); **Vite** ise geliştirme sunucusunu açan ve canlı ortam paketini üreten derleme aracıdır.
 
 ### Nasıl çalışır?
 
@@ -161,9 +161,9 @@ document.querySelector("#uyari").hidden = (sayac < 10);  // görünürlüğü el
 </svg>
 ```
 
-**Üçünde ortak olan mekanik.** Bağımlılıklar `npm` ile kurulur ve `package.json` içinde listelenir. `package.json`, Maven'ın `pom.xml`'inin karşılığıdır. Geliştirme sunucusunu ve üretim paketini bugün ağırlıkla **Vite** üretir. **TypeScript** üçünde de fiilî standarttır: Angular'da zorunlu, React ve Vue'da neredeyse her ciddi projede tercihtir. Sebebi şudur: tip bilgisi olmadan büyük bir bileşen ağacında hangi verinin nereye aktığını izlemek imkânsızlaşır, ayrıca düzenleyicinin (IDE) yardımı kesilir. Veri akışı da disiplinlidir: **props ile yukarıdan aşağı** akar, **olaylar ile aşağıdan yukarı** bildirilir. Bu, senin katman yönü kuralınla (`types → config → repo → service → web`) aynı fikrin ön yüzdeki hâlidir: akış tek yönlü olduğu sürece hatanın nereden geldiği bulunabilir.
+**Üçünde ortak olan mekanik.** Bağımlılıklar `npm` ile kurulur ve `package.json` içinde listelenir. `package.json`, Maven'ın `pom.xml`'inin karşılığıdır. Geliştirme sunucusunu bugün ağırlıkla **Vite** açar, canlı ortam paketini de o üretir. **TypeScript** üçünde de fiilî standarttır: Angular'da zorunlu, React ve Vue'da neredeyse her ciddi projede tercihtir. Sebebi şudur: tip bilgisi olmadan büyük bir bileşen ağacında hangi verinin nereye aktığını izlemek imkânsızlaşır, ayrıca düzenleyicinin (IDE) yardımı kesilir. Veri akışı da disiplinlidir: **props ile yukarıdan aşağı** akar, **olaylar ile aşağıdan yukarı** bildirilir. Bu, backend'deki katman yönü kuralıyla (`types → config → repo → service → web`) aynı fikrin ön yüzdeki hâlidir: akış tek yönlü olduğu sürece hatanın nereden geldiği bulunabilir.
 
-**Backend köprüsü: senin asıl konumun.** Üçü de sonuçta **senin JSON'unu tüketir**. Senin API'n framework'ten (çatıdan) bağımsızdır: aynı uç noktayı React de, Vue da, Angular da çağırabilir; değişen yalnız istemcideki bileşen kodudur. Bu yüzden ekip arkadaşın ya da yöneticin "hangisini biliyorsun?" diye sorduğunda verilecek dürüst ve güçlü cevap şudur: **hangisiyle çalıştığını açıkça söylersin.** Ardından üçünün de tükettiği sözleşmeyi senin tasarladığını ve aralarındaki karakter farkını bildiğini gösterirsin. Sınır konularında asıl sorumlu zaten sensin: CORS, oturum ve çerez, kimlik doğrulama, sayfalama sözleşmesi, hata gövdesi biçimi. Abartılı "üçünü de ileri düzeyde bilirim" iddiası ilk teknik soruda çöker. "Ön yüz benim işim değil" cevabı ise sınır konularını da reddettiği için zayıf kalır.
+**Backend köprüsü: senin asıl konumun.** Üçü de sonuçta **senin JSON'unu tüketir**. Senin API'n framework'ten (çatıdan) bağımsızdır: aynı uç noktayı React de, Vue da, Angular da çağırabilir; değişen yalnız istemcideki bileşen kodudur. Bu yüzden ekip arkadaşın ya da yöneticin "hangisini biliyorsun?" diye sorduğunda verilecek dürüst ve güçlü cevap şudur: **hangisiyle çalıştığını açıkça söylemek.** Ardından üçünün de tükettiği sözleşmeyi senin tasarladığını ve aralarındaki karakter farkını bildiğini gösterirsin. Sınır konularında asıl sorumlu zaten sensin: CORS, oturum ve çerez, kimlik doğrulama, sayfalama sözleşmesi, hata gövdesi biçimi. Abartılı "üçünü de ileri düzeyde bilirim" iddiası ilk teknik soruda çöker. "Ön yüz benim işim değil" cevabı ise sınır konularını da reddettiği için zayıf kalır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -177,7 +177,7 @@ document.querySelector("#uyari").hidden = (sayac < 10);  // görünürlüğü el
 
 ### Tek cümlede
 
-React ince çekirdekli bir kütüphanedir, Angular kutudan bütün çıkan bir çerçevedir, Vue ise ikisinin arasındadır. Üçü de bileşen, durum ve bildirimsellik üzerine kuruludur ve üçü de senin JSON'unu tüketir. Dolayısıyla seçim "hangisi daha iyi" sorusu değildir; **ekibinin sürdürebileceği hangisi** sorusudur.
+React ince çekirdekli bir kütüphanedir, Angular her şeyi kutudan hazır veren bir çerçevedir, Vue ise ikisinin arasındadır. Üçü de bileşen, durum ve bildirimsellik üzerine kuruludur ve üçü de senin JSON'unu tüketir. Dolayısıyla seçim "hangisi daha iyi" sorusu değildir; **ekibinin sürdürebileceği hangisi** sorusudur.
 
 # uclu-1 | Temel
 ## Soru
@@ -201,7 +201,7 @@ Emirsel yaklaşımda ekranın doğru görünmesi senin yazdığın adımlara ba�
 
 # uclu-2 | Temel
 ## Soru
-React ile Angular'ı "kütüphane" ve "çerçeve" ayrımı açısından karşılaştıran ifade hangisidir?
+React ile Angular'ı "kütüphane" ve "çerçeve" ayrımı açısından doğru karşılaştıran ifade hangisidir?
 ## A
 React kutudan çıkan resmî yönlendirme, HTTP ve form katmanlarıyla gelen bir çerçevedir; Angular ise yalnız görünüm katmanı sunan ince bir kütüphanedir.
 🤖 Roller ters yazılmış: kutudan çıkan bütün Angular'dır, çekirdeği ince olan React.

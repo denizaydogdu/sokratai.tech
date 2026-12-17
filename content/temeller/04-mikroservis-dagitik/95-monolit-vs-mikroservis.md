@@ -22,7 +22,7 @@ Bir lokanta düşün. Başlangıçta tek bir mutfak var: aşçılar aynı odada,
 - **Protokol**: iki tarafın mesajlaşırken uyduğu ortak kural takımı (ör. HTTP).
 - **Gecikme (latency)**: isteğin gidip yanıtın dönmesi arasında geçen süre. Aynı veri merkezinde tipik olarak 0,5–2 milisaniye; fonksiyon çağrısından yaklaşık bir milyon kat yavaş.
 - **Kısmi hata (partial failure)**: dağıtık sistemde bir parçanın çalışıp diğerinin çökmesi. Tek süreçte ya hepsi çalışır ya hiçbiri; ağda "belki" diye üçüncü bir hâl vardır.
-- **Dağıtım (deployment)**: yazılımın yeni sürümünün sunucuya kurulup çalıştırılması. **Dağıtım birimi**, birlikte kurulan paket.
+- **Dağıtım (deployment)**: yazılımın yeni sürümünün sunucuya kurulup çalıştırılması. **Dağıtım birimi**, birlikte kurulan pakettir.
 - **Ölçeklenmek (scaling)**: artan yükü karşılamak için kapasite büyütmek. **Dikey**: makineyi güçlendirmek. **Yatay**: aynı uygulamadan çok sayıda kopya (**örnek / instance**) çalıştırmak.
 - **Transaction ve ACID**: birden çok veri değişikliğini "ya hep ya hiç" yapan tek işlem. Tek veritabanı içinde garanti edilir; iki ayrı veritabanı arasında edilmez.
 - **Kullanılabilirlik (availability)**: sistemin çalışır olduğu zaman oranı. %99,9 demek yılda yaklaşık 8,8 saat kesinti demektir.
@@ -31,7 +31,7 @@ Bir lokanta düşün. Başlangıçta tek bir mutfak var: aşçılar aynı odada,
 
 ### Nasıl çalışır?
 
-Monolitte "sipariş" modülü "stok" modülünü çağırdığında bu bir **fonksiyon çağrısıdır**: pratikte bedava, tip güvenli, ve hata olursa tek transaction geri alınır. Bedeli kod büyüyünce görünür: modüller birbirine sızar (coupling), tek bir kütüphane yükseltmesi herkesi etkiler, ekipler aynı dağıtım kuyruğunda sıraya girer.
+Monolitte "sipariş" modülü "stok" modülünü çağırdığında bu bir **fonksiyon çağrısıdır**: pratikte bedava ve tip güvenlidir; hata olursa tek transaction geri alınır. Bedeli kod büyüyünce görünür: modüller birbirine sızar ve aralarındaki bağlaşım (coupling) artar, tek bir kütüphane yükseltmesi herkesi etkiler, ekipler aynı dağıtım kuyruğunda sıraya girer.
 
 Mikroservise bölünce **aynı çağrı ağ üzerinden** yapılır. Kazanç açıktır: her servis ayrı ölçeklenir, ayrı dağıtılır, ayrı ekip sahiplenir. Bedel ise üç başlıkta toplanır:
 
@@ -69,11 +69,11 @@ Mikroservise bölünce **aynı çağrı ağ üzerinden** yapılır. Kazanç aç�
 </svg>
 ```
 
-Bölmenin en sinsi hatası **senkron zincir** kurmaktır: A çağırır B'yi, B çağırır C'yi, C çağırır D'yi ve hepsi yanıtı bekler. Burada iki matematik birden aleyhine işler.
+Bölmenin en sinsi hatası **senkron zincir** kurmaktır: A B'yi, B C'yi, C de D'yi çağırır ve hepsi yanıtı bekler. Burada iki hesap birden aleyhine işler.
 
 Birincisi, **gecikmeler toplanır**, en yavaşa eşitlenmez. A'nın toplam süresi B, C ve D'nin sürelerinin toplamını içerir. İkincisi, **kullanılabilirlikler çarpılır**. Her biri %99,9 ise zincirin tamamı 0,999⁴ ≈ %99,6'ya iner. Üstelik tek bir halka düşerse tüm istek başarısız olur; arıza zincir boyunca yayılır, buna **zincirleme çöküş (cascading failure)** denir.
 
-Panzehir dörttür: eşzamansız (asenkron) olay tabanlı iletişim, **zaman aşımı (timeout)**, **devre kesici (circuit breaker)** ve zinciri düzleştirmek.
+Dört panzehir vardır: eşzamansız (asenkron) olay tabanlı iletişim, **zaman aşımı (timeout)**, **devre kesici (circuit breaker)** ve zinciri düzleştirmek.
 
 ```svg
 <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Senkron çağrı zincirinde kullanılabilirlik çarpımı ve gecikme toplamı">
@@ -141,7 +141,7 @@ Yerine **Saga (adım adım telafili işlem zinciri)** kullanılır. Akış bir d
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **En temel takas**: yerel çağrı ağ çağrısına dönüşür. Buna değecek somut bir fayda yoksa bölme.
+- **En temel ödünleşim (trade-off)**: yerel çağrı ağ çağrısına dönüşür. Buna değecek somut bir fayda yoksa bölme.
 - **Sayılar**: 0,999⁴ ≈ %99,6; senkron zincirde gecikmeler toplanır, kullanılabilirlikler çarpılır.
 - **Conway Yasası**: en sık karıştırılan nokta, yasanın teknik değil örgütsel bir gözlem olmasıdır. Mimari sınırlar er ya da geç ekip sınırlarına oturur; Ters Conway Manevrası bunu bilerek kullanır.
 - **Distributed monolith**: servislere bölünmüş ama sıkı bağlı; belirtileri paylaşılan veritabanı, senkron zincirler, birlikte dağıtım zorunluluğu (lock-step deployment). Monolitin tüm bağımlılığı + ağın tüm maliyeti = her iki dünyanın en kötüsü.
@@ -151,14 +151,14 @@ Yerine **Saga (adım adım telafili işlem zinciri)** kullanılır. Akış bir d
 
 ### Tek cümlede
 
-Mikroservis, ucuz fonksiyon çağrılarını pahalı ağ çağrılarına çevirir; karşılığında bağımsız dağıtım ve bağımsız ölçek satın alır. Bu takas ancak bağımsız ekipler ve gerçek bir ölçek baskısı varsa kârlıdır. Aksi hâlde elde kalan şey dağıtık monolittir.
+Mikroservis, ucuz fonksiyon çağrılarını pahalı ağ çağrılarına çevirir; karşılığında bağımsız dağıtım ve bağımsız ölçek satın alır. Bu ödünleşim ancak bağımsız ekipler ve gerçek bir ölçek baskısı varsa kârlıdır. Aksi hâlde elde kalan şey dağıtık monolittir.
 
 # mono-1 | Temel
 ## Soru
 Monolitten mikroservise geçince "bedava" olan hangi şey artık maliyetli hale gelir?
 ## A
 Modüller arası iletişim: yerel fonksiyon çağrısının yerini ağ çağrısı alır
-🤖 Doğru: süreç-içi çağrı ağa taşınınca gecikme, kısmi hata ve serileştirme bedeli doğar.
+🤖 Doğru: süreç içi çağrı ağa taşınınca gecikme, kısmi hata ve serileştirme bedeli doğar.
 ## B
 Bellek kullanımı: servisler ayrıldığı için toplam bellek tüketimi kendiliğinden düşer
 🤖 Tam tersi olur: her servis kendi çalışma zamanını taşıdığı için toplam bellek genelde artar.
@@ -211,14 +211,14 @@ Zincirin toplam gecikmesi en yavaş servisin gecikmesine eşit kalır ve bu öl�
 ## Doğru
 C
 ## Açıklama
-Senkron çağrı zincirinde **kullanılabilirlik çarpılır**: her servis %99,9 uptime'a sahipse, 4'lü zincirin toplam kullanılabilirliği 0,999⁴ ≈ %99,6'ya düşer. **Gecikmeler ise toplanır**: A'nın yanıt süresi B+C+D'nin toplamını içerir, D'nin (en yavaşın) süresine eşitlenmez. Dahası, zincirin herhangi bir halkası düşerse tüm istek başarısız olur ve **kaskad hatalar** (cascading failures) oluşur. Bu aslında bir **distributed monolith** işaretidir: servisler fiziksel olarak ayrı ama senkron olarak sıkı bağlıdır. Çözüm yönü: asenkron/olay tabanlı mesajlaşma, zaman aşımı + **devre kesici** (circuit breaker), ve zinciri düzleştirip bağımlılık sayısını azaltmaktır.
+Senkron çağrı zincirinde **kullanılabilirlik çarpılır**: her servis %99,9 kullanılabilirliğe sahipse, 4'lü zincirin toplam kullanılabilirliği 0,999⁴ ≈ %99,6'ya düşer. **Gecikmeler ise toplanır**: A'nın yanıt süresi B+C+D'nin toplamını içerir, D'nin (en yavaşın) süresine eşitlenmez. Dahası, zincirin herhangi bir halkası düşerse tüm istek başarısız olur ve **zincirleme çöküş** (cascading failure) oluşur. Bu aslında bir **distributed monolith** işaretidir: servisler fiziksel olarak ayrı ama senkron olarak sıkı bağlıdır. Çözüm yönü: asenkron/olay tabanlı mesajlaşma, zaman aşımı + **devre kesici** (circuit breaker), ve zinciri düzleştirip bağımlılık sayısını azaltmaktır.
 
 # mono-4 | Orta
 ## Soru
 "Distributed monolith" (dağıtık monolit) anti-deseninin tanımı aşağıdakilerden hangisidir?
 ## A
 Tek süreçte çalışan, çok modüllü ve iyi katmanlanmış bir uygulama
-🤖 Bu sadece iyi yapılandırılmış bir monolit; ne dağıtıktır ne de anti-desendir.
+🤖 Bu sadece iyi yapılandırılmış bir monolittir; ne dağıtıktır ne de anti-desendir.
 ## B
 Her servisin bağımsız dağıtıldığı, asenkron haberleşen olgun bir mikroservis mimarisi
 🤖 Bu sağlıklı mikroservis hedefidir; distributed monolith bunun sıkı bağlı tersidir.
@@ -251,7 +251,7 @@ Tek geliştiricinin yazıp işlettiği, kod tabanını küçük parçalarda tutm
 ## Doğru
 A
 ## Açıklama
-Mikroservisin dağıtık maliyeti (ağ, tutarlılık, operasyon) ancak **somut bir kısıt** onu zorunlu kılınca değer üretir. Meşru gerekçeler: (1) **bağımsız ölçeklenme**: bir bileşen (ör. ödeme, arama) diğerlerinden farklı oranda ölçeklenmeli; (2) **örgütsel ölçek**: çok sayıda ekip birbirini beklemeden bağımsız dağıtabilmeli (Conway); (3) **teknoloji/dayanıklılık izolasyonu**: bir bileşenin farklı bir çalışma zamanı veya hata izolasyonu gerektirmesi. B "modaya uyma", C "erken optimizasyon" (sistem hakkında en az bilginin olduğu anda sınır çizme) ve D "gereksiz operasyon yükü" tuzaklarıdır; kodu küçük parçalarda tutmak isteniyorsa doğru araç mikroservis değil, modüler monolittir. Genel bilgelik: **"monolitle başla, ihtiyaç kanıtlanınca parçala"** (start with a monolith).
+Mikroservisin dağıtık maliyeti (ağ, tutarlılık, operasyon) ancak **somut bir kısıt** onu zorunlu kılınca değer üretir. Meşru gerekçeler: (1) **bağımsız ölçeklenme**: bir bileşen (ör. ödeme, arama) diğerlerinden farklı oranda ölçeklenmeli; (2) **örgütsel ölçek**: çok sayıda ekip birbirini beklemeden bağımsız dağıtabilmeli (Conway); (3) **teknoloji/dayanıklılık izolasyonu**: bir bileşenin farklı bir çalışma zamanı veya hata izolasyonu gerektirmesi. B "modaya uyma", C "erken optimizasyon" (sistem hakkında en az bilginin olduğu anda sınır çizme) ve D "gereksiz operasyon yükü" tuzaklarıdır; kodu küçük parçalarda tutmak isteniyorsa doğru araç mikroservis değil, modüler monolittir. Genel kural: **"monolitle başla, ihtiyaç kanıtlanınca parçala"** (start with a monolith).
 
 # mono-6 | İleri
 ## Soru

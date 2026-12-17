@@ -22,7 +22,7 @@ Güvenli kodlama bunları doğru yerde kullanmayı öğretir. En temel refleks t
 - **Allowlist / denylist**: "yalnız beklenen geçerli biçimi kabul et" (izin listesi) ile "bilinen kötüleri engelle" (yasak listesi).
 - **Salt** (tuz): her parolaya eklenen, kullanıcıya özgü rastgele değer.
 - **Simetrik şifreleme** (AES): tek anahtar hem şifreler hem çözer; çok hızlı, büyük veri için.
-- **Asimetrik şifreleme** (RSA/ECC): açık ve gizli anahtardan oluşan çift; anahtar dağıtımını ve dijital imzayı çözer ama yavaştır.
+- **Asimetrik şifreleme** (RSA/ECC): açık ve gizli anahtardan oluşan çift; anahtar dağıtımı sorununu çözer ve dijital imzayı mümkün kılar ama yavaştır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parola: hızlı hash yanlış, yavaş hash doğru">
@@ -48,7 +48,7 @@ Güvenli kodlama bunları doğru yerde kullanmayı öğretir. En temel refleks t
 
 **Allowlist neden denylist'e üstün?** Kötü girdilerin kümesi **açık uçludur**: saldırgan URL kodlaması, çift kodlama veya Unicode varyantıyla listede olmayan bir biçim bulur; yasak listesi hep bir adım geride kalır. İzin listesi ise **kapalı bir kümedir** ("yalnız `[a-z0-9_]`, 3-20 karakter") ve tanımı gereği dışındaki her şeyi reddeder. Gerekçe performans veya kod miktarı değil, **kapsamdır**.
 
-**TLS ikisini neden birleştirir?** Simetrik şifreleme hızlıdır ama iki tarafın **aynı gizli anahtarı** güvenle paylaşması gerekir. İnternette bu tek başına imkânsızdır. Asimetrik şifreleme tam bu boşluğu doldurur: sertifikayla sunucunun kimliğini doğrular ve güvensiz kanalda anahtar üzerinde anlaşmayı mümkün kılar, ama yavaştır. **TLS el sıkışması** (handshake) önce asimetrik kriptoyla (ya da Diffie-Hellman anahtar değişimiyle) bir **simetrik oturum anahtarı** üzerinde anlaşır; sonra tüm uygulama verisi bu anahtarla hızlı simetrik şifreyle akar. Her biri güçlü olduğu işte kullanılır.
+**TLS ikisini neden birleştirir?** Simetrik şifreleme hızlıdır ama iki tarafın **aynı gizli anahtarı** güvenle paylaşması gerekir. İnternette simetrik şifreleme bunu tek başına sağlayamaz. Asimetrik şifreleme tam bu boşluğu doldurur: sertifikayla sunucunun kimliğini doğrular ve güvensiz kanalda anahtar üzerinde anlaşmayı mümkün kılar, ama yavaştır. **TLS el sıkışması** (handshake) önce asimetrik kriptoyla (ya da Diffie-Hellman anahtar değişimiyle) bir **simetrik oturum anahtarı** üzerinde anlaşır; sonra tüm uygulama verisi bu anahtarla hızlı simetrik şifreyle akar. Her biri güçlü olduğu işte kullanılır.
 
 **Anahtar yönetimi.** Anahtar kodda ya da JAR içinde tutulmaz. Derlemek gizlemek değildir; bytecode'dan sabitler kolayca çıkarılır. Üstelik koda gömülü anahtar **değiştirilemez**, çünkü değiştirmek için yeniden derleyip dağıtmak gerekir.
 
@@ -98,9 +98,9 @@ Pratik kural: girdiyi **allowlist** ile doğrula, sorguyu **parametreleştir**, 
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **"Bu JDBC kodundaki açık ne?"** Doğrusu: SQL injection; çözüm `PreparedStatement` + `?`. `getParameter` hiçbir temizleme yapmaz; kaçış karakteri yamaları yapısal çözüm değildir.
+- **"Kullanıcı girdisini SQL metnine birleştiren JDBC kodundaki açık ne?"** Doğrusu: SQL injection; çözüm `PreparedStatement` + `?`. `getParameter` hiçbir temizleme yapmaz; kaçış karakteri yamaları yapısal çözüm değildir.
 - **"Parolayı nasıl saklarsın?"** Doğrusu: kullanıcıya özgü tuz + Argon2/bcrypt. SHA-256 kırık değildir ama parola için **fazla hızlıdır**; AES ile şifrelemek daha kötüdür (geri çözülebilir).
-- **"TLS neden hem asimetrik hem simetrik kullanır?"** Doğrusu: asimetrik anahtar dağıtımı ve kimlik için, simetrik toplu veri için. Roller ters çevrilirse cevap yanlıştır.
+- **"TLS neden hem asimetrik hem simetrik kullanır?"** Doğrusu: asimetrik anahtar dağıtımı ve kimlik için, simetrik toplu veri için. Rolleri ters çevirmek sık yapılan bir hatadır.
 - **"Kullanıcı girdisi kabuğa gidiyor, ne yaparsın?"** Doğrusu: `ProcessBuilder` ile argüman dizisi + allowlist doğrulama. String `exec` güvenli değildir.
 - **"Allowlist mi denylist mi, neden?"** Doğrusu: kötünün kümesi açık uçlu, iyinin kümesi kapalı. Gerekçe performans/kod miktarı değil.
 - **"Anahtar JAR'a gömülü, sorun ne?"** Doğrusu: okunabilir ve döndürülemez; KMS/HSM'e taşı, rotate et. Anahtarı uzatmak çözüm değil.
@@ -153,7 +153,7 @@ Sorun yok; tuz yalnız simetrik şifrelemede gereken ayrı bir kavramdır
 ## Doğru
 A
 ## Açıklama
-`SHA-256` genel amaçlı bir **hızlı** özet fonksiyonudur; parola için bu bir kusurdur çünkü saldırgan GPU ile saniyede milyarlarca tahmin dener. Tuz olmaması ise **rainbow table** (önceden hesaplanmış hash tabloları) saldırısını ve aynı parolaların aynı hash'e düşmesini mümkün kılar. Doğru yaklaşım: her kullanıcıya **özgü tuz** + **kasıtlı yavaş, hafıza-zorlu** algoritma (**Argon2** tercih, **bcrypt**/scrypt kabul). Parolayı AES ile **şifrelemek** (C) yanlıştır: şifreleme geri çözülebilir olduğundan anahtar sızarsa tüm parolalar açığa çıkar; parola **tek yönlü** saklanmalıdır. SHA-256 kırık değildir (B), tuz parolada şarttır (D).
+`SHA-256` genel amaçlı bir **hızlı** özet fonksiyonudur; parola için bu bir kusurdur çünkü saldırgan GPU ile saniyede milyarlarca tahmin dener. Tuz olmaması ise **rainbow table** (önceden hesaplanmış hash tabloları) saldırısını ve aynı parolaların aynı hash'e düşmesini mümkün kılar. Doğru yaklaşım: her kullanıcıya **özgü tuz** + **kasıtlı yavaş, belleği zorlayan** algoritma (**Argon2** tercih, **bcrypt**/scrypt kabul). Parolayı AES ile **şifrelemek** (C) yanlıştır: şifreleme geri çözülebilir olduğundan anahtar sızarsa tüm parolalar açığa çıkar; parola **tek yönlü** saklanmalıdır. SHA-256 kırık değildir (B), tuz parolada şarttır (D).
 
 # seccode-3 | İleri
 ## Soru
@@ -231,7 +231,7 @@ Anahtar uzunluğu 256-bit'e çıkarılırsa gömülü tutmanın bir sakıncası 
 🤖 Uzunluk gömülü sırrı korumaz; JAR'ı tersine çeviren herkes anahtarı okur.
 ## C
 Kodda gömülü anahtar okunabilir ve döndürülemez; kasada tutulup çalışma zamanında verilmeli
-🤖 Doğru: sır koddan ayrılır, dışarıdan enjekte edilir, izlenebilir ve döndürülebilir hale gelir.
+🤖 Doğru: sır koddan ayrılır, dışarıdan enjekte edilir, izlenebilir ve döndürülebilir hâle gelir.
 ## D
 Sorun yok; JAR derlenmiş bytecode olduğu için içindeki anahtar okunamaz
 🤖 Derleme şifreleme değildir; bytecode'dan sabitler kolayca çıkarılır.

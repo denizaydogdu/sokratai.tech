@@ -16,7 +16,7 @@ etiketler: 8
 
 Örnek test projesinde, gereksinimlerin istediği negatif giriş senaryoları bu yapıyla yazılmıştır. *Hatalı şifre*, *eksik haneli telefon* ve *boş telefon* durumlarının adım dizileri birebir aynıdır; bu yüzden tek bir `Senaryo taslağı` altında toplanmışlardır. E-posta ile ilgili iki negatif durum farklı adımlar içerdiği için ayrı `Senaryo:` blokları olarak bırakılmıştır.
 
-Buradaki parametrik veri tasarımı salt bir sözdizimi alıştırması değildir. Testler **gerçek bir hesaba karşı** koştuğu için hesabın kilitlenme riskiyle de hesaplaşmak gerekmiştir.
+Buradaki parametrik veri tasarımı salt bir sözdizimi alıştırması değildir. Testler **gerçek bir hesaba karşı** koştuğu için hesabın kilitlenme riskini de gözetmek gerekmiştir.
 
 ### Temel kavramlar
 
@@ -188,7 +188,7 @@ Bu iki durumda akış telefon format kontrolünde takılıp şifre adımına hi�
 🤖 Doğru: `fixtures/users.js`'te bu iki kullanıcı için `password` alanı yoktur, bu yüzden `auth.steps.js`'teki `if (user.password !== undefined)` koşulu sağlanmaz ve `submitPassword` hiç çağrılmaz; akış şifre adımına hiç ulaşmaz, deneme sayacı artmaz.
 ## B
 Bu iki durum ayrı bir test ortamında (staging) koşulduğu için gerçek hesap hiç devreye girmez
-🤖 Proje tek bir test ortamı kullanır; ayrım staging/production değil, doğrulamanın nerede durduğudur.
+🤖 Projede ayrı bir staging ortamı yoktur, testler canlı siteye karşı koşar; ayrım staging/production değil, doğrulamanın nerede durduğudur.
 ## C
 Cucumber, aynı senaryo adı altında yalnızca ilk satırı gerçek sunucuya gönderir, diğerlerini otomatik olarak simüle eder
 🤖 Cucumber böyle bir otomatik simülasyon yapmaz; her satır gerçekten kendi adımlarını çalıştırır.
@@ -218,7 +218,7 @@ Değerler doğrudan adımın kendisinde yorumlanır, ayrı bir veri kaynağına 
 ## Doğru
 C
 ## Açıklama
-Examples tablosundaki `<kullanıcı>` sütunu yalnızca birer **isim** taşır (`hatalı şifre`, `eksik haneli telefon`, `boş telefon`); bu isimlerin arkasındaki gerçek telefon/şifre verisi `fixtures/users.js` içindeki `users` sözlüğünde tanımlıdır. `auth.steps.js`'teki `When('{string} kullanıcısı ile giriş denenir', async function (userKey) { const user = users[userKey]; ... })` step'i, Examples'tan gelen ismi bu sözlükte arar ve karşılığındaki `phone`/`password` alanlarını kullanır. Bu ayrım, senaryo dosyasını okunabilir tutarken gerçek test verisini (özellikle gerçek hesap bilgilerini, `.env`'den gelen) koddan ayrı bir yerde yönetmeyi sağlar.
+Examples tablosundaki `<kullanıcı>` sütunu yalnızca birer **isim** taşır (`hatalı şifre`, `eksik haneli telefon`, `boş telefon`); bu isimlerin arkasındaki gerçek telefon/şifre verisi `fixtures/users.js` içindeki `users` sözlüğünde tanımlıdır. `auth.steps.js`'teki `When('{string} kullanıcısı ile giriş denenir', async function (userKey) { const user = users[userKey]; ... })` step'i, Examples'tan gelen ismi bu sözlükte arar ve karşılığındaki `phone`/`password` alanlarını kullanır. Bu ayrım, senaryo dosyasını okunabilir tutarken gerçek test verisini (özellikle `.env`'den gelen gerçek hesap bilgilerini) koddan ayrı bir yerde yönetmeyi sağlar.
 
 # outline-6 | Orta
 ## Soru

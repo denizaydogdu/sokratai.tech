@@ -10,28 +10,28 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir uygulamanın verileri **veritabanı** denen programda, bir **sunucu** (hiç kapanmayan bilgisayar) üzerinde durur. Başlangıçta tek sunucu yeter. Ama veri büyür: 50 milyon kullanıcı, günde milyarlarca satır. Bir noktada tek makinenin diski, belleği ve işlemcisi yetmez. Daha güçlü makine almak (**dikey ölçekleme**) bir yere kadar gider. Sonrasında ne fiyatı ne de fiziği buna izin verir.
+Bir uygulamanın verileri **veritabanı** denen programda, bir **sunucu** (hiç kapanmayan bilgisayar) üzerinde durur. Başlangıçta tek sunucu yeter. Ama veri büyür: 50 milyon kullanıcı, günde milyarlarca satır. Bir noktada tek makinenin diski, belleği ve işlemcisi yetmez. Daha güçlü makine almak (**dikey ölçekleme**) bir yere kadar gider. Sonrasında ne bütçe ne de donanımın fiziksel sınırları buna izin verir.
 
 **Bölümleme (partitioning)**, veriyi parçalara ayırıp bu parçaları farklı sunuculara yerleştirmektir. Parçalar ayrı düğümlere dağıtıldığında bu işin yaygın adı **parçalamadır (sharding)**. Her parçaya **bölüm (shard)**, her sunucuya **düğüm (node)** denir. Böylece kapasiteyi makine ekleyerek büyütürsün; buna **yatay ölçekleme** denir.
 
-Benzetme: kütüphane tek bir dev odada değil, harflere göre ayrılmış birçok odada tutulur. Aramanın hangi odaya gideceğini bilmen gerekir. O "hangi odaya" sorusunun cevabını veren kurala **bölüm anahtarı (shard key)** denir; bu da işin en kritik kararıdır.
+Benzetme: kütüphane tek bir dev odada değil, harflere göre ayrılmış birçok odada tutulur. Bir kitabı ararken hangi odaya gideceğini bilmen gerekir. O "hangi odaya" sorusunun cevabını veren kurala **bölüm anahtarı (shard key)** denir; bu da işin en kritik kararıdır.
 
 ### Temel kavramlar
 
 - **Shard / düğüm**: verinin bir parçası ve onu barındıran sunucu.
 - **Shard key**: bir kaydın hangi shard'a düşeceğini belirleyen sütun.
-- **Aralık (range) bölümleme**: anahtarın değer aralığına göre ayırma (kullanıcı 1–1M shard A).
-- **Özet (hash) bölümleme**: anahtarı bir özet fonksiyonundan geçirip düğüme eşleme. Dağılım düzgün olur, ama art arda gelen değerleri isteyen aralık sorgusu bütün düğümlere dağılır.
-- **Dizin (directory) bölümleme**: ayrı bir arama tablosu, hangi anahtarın nerede olduğunu tutar. Esnektir; ama o tablo tek arıza noktası hâline gelebilir.
-- **Sıcak nokta (hotspot)**: yükün belirli bir bölümde yığılması. Sürekli aynı anahtara vurulduğunda buna **sıcak anahtar (hot key)** denir.
+- **Aralık (range) bölümleme**: anahtarın değer aralığına göre ayırma (1–1M arası kullanıcılar shard A'da).
+- **Hash bölümleme**: anahtarı bir hash fonksiyonundan geçirip düğüme eşleme. Dağılım düzgün olur, ama art arda gelen değerleri isteyen aralık sorgusu bütün düğümlere dağılır.
+- **Dizin (directory) bölümleme**: hangi anahtarın nerede olduğunu ayrı bir arama tablosunda tutmak. Esnektir; ama o tablo tek arıza noktası hâline gelebilir.
+- **Sıcak nokta (hotspot)**: yükün belirli bir bölümde yığılması. İstekler sürekli aynı anahtara geliyorsa buna **sıcak anahtar (hot key)** denir.
 - **Yeniden dengeleme (rebalancing)**: bölüm sayısı değişince veriyi düğümler arasında taşıma işi.
 - **Kardinalite (cardinality)**: bir alanın kaç farklı değer alabildiği. `kullanici_id` yüksek kardinalitelidir, `aktif_mi` ise yalnız iki değerlidir.
 
 ### Nasıl çalışır?
 
-Özet bölümlemenin en basit hâli `hash(anahtar) % düğüm_sayısı` formülüdür. Basittir ama **kırılgandır**. Bir düğüm eklenip çıkınca `N` değişir; modül aritmetiği de neredeyse **tüm** anahtarların eşlemesini bozar. Dağıtık önbellekte bu, önbelleğin tamamının ıskalanması demektir. Bölümlemede ise devasa bir veri taşıma dalgası demektir.
+Hash bölümlemenin en basit hâli `hash(anahtar) % düğüm_sayısı` formülüdür. Basittir ama **kırılgandır**. Bir düğüm eklenip çıkınca `N` değişir; modül aritmetiği de neredeyse **tüm** anahtarların eşlemesini bozar. Dağıtık önbellekte bu, önbelleğin tamamının ıskalanması demektir. Bölümlemede ise devasa bir veri taşıma dalgası demektir.
 
-**Tutarlı özetleme (consistent hashing)** bunu çözer. Hem anahtarlar hem düğümler aynı özet halkasına (0..2^m) yerleştirilir. Bir anahtar, halkada saat yönünde rastladığı ilk düğüme aittir. Düğüm eklenince ya da çıkınca yalnız o düğümün komşu yayındaki anahtarlar taşınır; bu da toplamın yaklaşık 1/N'i, yani ~K/N kadardır. Geri kalan her şey yerinde kalır. Amaç güvenlik sağlamak ya da çakışmayı yok etmek değildir; amaç **taşınan veri miktarını en aza indirmektir**.
+**Tutarlı hash'leme (consistent hashing)** bunu çözer. Hem anahtarlar hem düğümler aynı hash halkasına (0..2^m) yerleştirilir. Bir anahtar, halkada saat yönünde rastladığı ilk düğüme aittir. Düğüm eklenince ya da çıkınca yalnız o düğümün komşu yayındaki anahtarlar taşınır; bu da toplamın yaklaşık 1/N'i, yani ~K/N kadardır (K: toplam anahtar sayısı, N: düğüm sayısı). Geri kalan her şey yerinde kalır. Amaç güvenlik sağlamak ya da çakışmayı yok etmek değildir; amaç **taşınan veri miktarını en aza indirmektir**.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mod-N hashing ve consistent hashing yeniden dağıtım farkı">
@@ -51,7 +51,7 @@ Benzetme: kütüphane tek bir dev odada değil, harflere göre ayrılmış birç
 </svg>
 ```
 
-Az sayıda fiziksel düğüm halkaya birer noktayla konursa dağılım çarpık olur. Bazı düğüme büyük bir yay, bazısına küçük bir yay düşer. Üstelik bir düğüm çökünce **tüm** yükü tek bir komşusuna biner.
+Az sayıda fiziksel düğüm halkaya birer noktayla konursa dağılım çarpık olur. Bazı düğümlere büyük bir yay, bazılarına küçük bir yay düşer. Üstelik bir düğüm çökünce onun **tüm** yükü tek bir komşusuna biner.
 
 Çözüm **sanal düğümdür (virtual node / vnode)**: her fiziksel düğüm halkada birçok noktaya, örneğin 128–256 noktaya yerleştirilir. Böylece yay parçaları çok sayıda küçük dilime bölünür ve dağılım istatistiksel olarak düzgünleşir. Bir düğüm eklenince ya da çıkınca yükü tek bir komşu değil, **tüm düğümler** dengeli biçimde devralır. **Farklı güçteki sunucuları (heterojen kapasite)** yönetmek de kolaylaşır: güçlü sunucuya daha çok sanal düğüm verirsin. Sanal düğüm fiziksel makine sayısını azaltmaz ve aralık sorgusunu hızlandırmaz; tek işi yük dağılımını düzeltmektir.
 
@@ -83,11 +83,11 @@ Bölmenin ekseni de üç türlüdür.
 </svg>
 ```
 
-**Bölüm anahtarı** seçimi iki niteliği birlikte ister. Birincisi **eşit dağılımdır**: anahtar yüksek kardinaliteli ve dengeli değerlere sahip olmalı ki yük bölümlere yayılsın. İkincisi **sorgu yerelliğidir**: en yaygın sorgu **tek bölümün içinde** kalmalı. Aksi hâlde her sorgu tüm bölümlere dağılıp sonuçları toplamak zorunda kalır; buna pahalı **saç-topla (scatter-gather)** sorgusu denir.
+**Bölüm anahtarı** seçimi iki niteliği birlikte ister. Birincisi **eşit dağılımdır**: anahtar yüksek kardinaliteli ve dengeli değerlere sahip olmalı ki yük bölümlere yayılsın. İkincisi **sorgu yerelliğidir**: en yaygın sorgu **tek bölümün içinde** kalmalı. Aksi hâlde her sorgu tüm bölümlere dağılıp sonuçları toplamak zorunda kalır; buna pahalı **dağıt-topla (scatter-gather)** sorgusu denir.
 
 Kötü seçimin sonucu **sıcak noktadır**. Üç klasik sebebi vardır. (a) **Çarpık erişim**: bir "ünlü kullanıcı" (celebrity problem) ya da viral içerik kendi bölümüne orantısız trafik çeker. (b) **Sürekli artan anahtar**: otomatik artan id ya da zaman damgası, tüm yeni yazmaları hep "son" bölüme yığar (yazma sıcak noktası). (c) **Düşük kardinaliteli anahtar**: iki değerli bir durum alanı gibi.
 
-Etkisi ağırdır: bir bölüm doygunlukta boğulurken diğerleri boşta kalır ve yatay ölçeklemenin faydası kaybolur. Tutarlı özetleme genel dağılımı düzeltir; ama **tek bir sıcak anahtarı** çözmez. Onun için anahtarı yapay olarak dağıtmak (salting / key splitting), sıcak varlığı ayrı ele almak ya da önbelleğe almak gerekir.
+Etkisi ağırdır: bir bölüm doygunlukta boğulurken diğerleri boşta kalır ve yatay ölçeklemenin faydası kaybolur. Tutarlı hash'leme genel dağılımı düzeltir; ama **tek bir sıcak anahtarı** çözmez. Onun için anahtarı yapay olarak dağıtmak (salting / key splitting), sıcak varlığı ayrı ele almak ya da önbelleğe almak gerekir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hotspot: yükün tek shard'da yığılması, diğer shard'ların boşta kalması">
@@ -108,17 +108,17 @@ Etkisi ağırdır: bir bölüm doygunlukta boğulurken diğerleri boşta kalır 
 
 Son olarak **yeniden bölümleme (resharding)** zor bir iştir. Üç sebebi vardır.
 
-(1) **Tutarlılık**: taşıma sürerken bir anahtar hem eski hem yeni bölümde bulunabilir. Okuma ve yazmanın doğru yere gitmesi gerekir. Bu yüzden genelde bir çift yazma (dual-write) ve geçiş (cutover) dönemi yönetilir. (2) **Kesintisizlik**: iş canlı trafik altında, kullanıcıya kesinti vermeden yapılmalıdır. (3) **G/Ç ve trafik dalgası**: büyük veri kopyalamak disk ile ağı doyurur, ama bu sırada normal üretim yükü de karşılanmalıdır.
+(1) **Tutarlılık**: taşıma sürerken bir anahtar hem eski hem yeni bölümde bulunabilir. Okuma ve yazmanın doğru yere gitmesi gerekir. Bu yüzden genelde bir çift yazma (dual-write) ve geçiş (cutover) dönemi yönetilir. (2) **Kesintisizlik**: iş canlı trafik altında, kullanıcıya kesinti vermeden yapılmalıdır. (3) **G/Ç (girdi/çıktı, I/O) ve trafik dalgası**: büyük veri kopyalamak disk ile ağı doyurur, ama bu sırada normal canlı ortam yükü de karşılanmalıdır.
 
-Bölüm sayısı arttığında anahtar-bölüm eşlemesi değişir; bu yüzden bölüm anahtarı aynı kalsa bile veri taşınır. Tutarlı özetleme bu maliyeti çok azaltır ama sıfırlamaz. Bu nedenle işe bol sayıda sanal düğüm ya da bölümle başlamak tercih edilir.
+Bölüm sayısı arttığında anahtar-bölüm eşlemesi değişir; bu yüzden bölüm anahtarı aynı kalsa bile veri taşınır. Tutarlı hash'leme bu maliyeti çok azaltır ama sıfırlamaz. Bu nedenle işe bol sayıda sanal düğüm ya da bölümle başlamak tercih edilir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
 - **Yatay ve dikey bölümleme farkı?** Yatay satırları düğümlere dağıtır, dikey sütun gruplarını ayrı depolara ayırır. İkisi de hem SQL hem NoSQL'de mümkündür.
 - **Mesajlaşmada bölüm anahtarı ne olmalı?** `sohbet_id` gibi yüksek kardinaliteli bir anahtar. Bu anahtar bir sohbetin bütün mesajlarını tek bölümde toplar. İki değerli bir durum alanı, sürekli artan bir id ya da `ulke` kötü seçimlerdir.
-- **Neden `% N` değil, tutarlı özetleme?** `% N` kullanırsan düğüm sayısı değişince neredeyse tüm anahtarlar taşınır. Halkada ise yalnız ~K/N kadarı taşınır.
+- **Neden `% N` değil, tutarlı hash'leme?** `% N` kullanırsan düğüm sayısı değişince neredeyse tüm anahtarlar taşınır. Halkada ise yalnız ~K/N kadarı taşınır.
 - **Sanal düğüm (vnode) neden var?** Yükü daha eşit dağıtmak, çıkan düğümün yükünü tek komşuya değil tüm düğümlere yaymak ve farklı güçteki sunucuları dengelemek için.
-- **Sıcak nokta nedir?** Yükün tek bölümde yığılmasıdır. Sebebi ünlü kullanıcı, sürekli artan anahtar ya da düşük kardinalitedir. Sorguların tüm bölümlere dağılması ise ayrı bir sorundur (saç-topla).
+- **Sıcak nokta nedir?** Yükün tek bölümde yığılmasıdır. Sebebi ünlü kullanıcı, sürekli artan anahtar ya da düşük kardinalitedir. Sorguların tüm bölümlere dağılması ise ayrı bir sorundur (dağıt-topla).
 - **Canlıda yeniden bölümleme neden zor?** Tutarlılık, kesintisizlik ve G/Ç dalgası yüzünden. "Bedava ve anlık" değildir; ama imkânsız da değildir.
 
 ### Tek cümlede
@@ -163,7 +163,7 @@ Monoton artan `mesaj_id`; sıralı olması dağıtımı öngörülebilir ve düz
 ## Doğru
 A
 ## Açıklama
-İyi bir shard key iki niteliği birlikte taşır: (1) **eşit dağılım**: yükü shard'lara dengeli yayar (yüksek kardinalite, dengeli değer dağılımı); (2) **sorgu yerelliği**: en yaygın sorguyu **tek shard içinde** tutar ki pahalı çapraz-shard (scatter-gather) sorgusu gerekmesin. Mesajlaşmada `sohbet_id` iyi bir adaydır: bir sohbetin tüm mesajları aynı shard'a düşer (o sohbeti okumak tek shard'a gider) ve çok sayıda sohbet olduğundan yük dağılır. `mesaj_durumu` (2 değer) düşük kardinaliteyle dengesizdir; monoton `mesaj_id` tüm yeni yazmaları **son shard'a** yığarak yazma hotspot'u yaratır; `ulke` hem az değerli hem dengesiz nüfusludur. Shard key'i sonradan değiştirmek çok pahalıdır, bu yüzden erken ve dikkatli verilen bir karardır.
+İyi bir shard key iki niteliği birlikte taşır: (1) **eşit dağılım**: yükü shard'lara dengeli yayar (yüksek kardinalite, dengeli değer dağılımı); (2) **sorgu yerelliği**: en yaygın sorguyu **tek shard içinde** tutar ki pahalı çapraz-shard (scatter-gather) sorgusu gerekmesin. Mesajlaşmada `sohbet_id` iyi bir adaydır: bir sohbetin tüm mesajları aynı shard'a düşer (o sohbeti okumak tek shard'a gider) ve çok sayıda sohbet olduğundan yük dağılır. `mesaj_durumu` (2 değer) düşük kardinaliteyle dengesizdir; monoton `mesaj_id` tüm yeni yazmaları **son shard'a** yığarak yazma hotspot'u yaratır; `ulke` hem az değerli hem dengesiz nüfusludur. Shard key'i sonradan değiştirmek çok pahalıdır; bu yüzden bu karar erken ve dikkatle verilir.
 
 # part-3 | İleri
 ## Soru
@@ -203,7 +203,7 @@ Halka üzerinde aralık (range) sorgularını mümkün kılmak ve tarama açmak
 ## Doğru
 B
 ## Açıklama
-Az sayıda fiziksel düğüm halkaya birer noktayla konursa dağılım **çarpık** olur: bazı düğümlere halkanın büyük bir yayı, bazılarına küçük bir yayı düşer ve yük dengesiz olur. Ayrıca bir düğüm çökünce onun **tüm** yükü tek bir komşuya biner. **Sanal düğüm (vnode)** çözümü: her fiziksel düğümü halkada **birçok** noktaya (örn. 128–256 sanal nokta) yerleştirmek. Böylece (1) yay parçaları çok sayıda küçük dilime bölünür, dağılım istatistiksel olarak düzgünleşir; (2) bir düğüm eklenince/çıkınca yükü **tek bir komşu değil, tüm düğümler** dengeli olarak devralır; (3) **heterojen kapasite** kolay yönetilir: güçlü sunucuya daha çok vnode vererek orantılı yük verilir. Cassandra ve benzeri sistemler tam da bu yüzden vnode kullanır.
+Az sayıda fiziksel düğüm halkaya birer noktayla konursa dağılım **çarpık** olur: bazı düğümlere halkanın büyük bir yayı, bazılarına küçük bir yayı düşer ve yük dengesiz olur. Ayrıca bir düğüm çökünce onun **tüm** yükü tek bir komşuya biner. **Sanal düğüm (vnode)** çözümü: her fiziksel düğümü halkada **birçok** noktaya (örn. 128–256 sanal nokta) yerleştirmek. Böylece (1) yay parçaları çok sayıda küçük dilime bölünür, dağılım istatistiksel olarak düzgünleşir; (2) bir düğüm eklenince/çıkınca yükü **tek bir komşu değil, tüm düğümler** dengeli olarak devralır; (3) **heterojen kapasite** kolay yönetilir: güçlü sunucuya daha çok vnode verilir, yük kapasiteyle orantılı dağılır. Cassandra ve benzeri sistemler tam da bu yüzden vnode kullanır.
 
 # part-5 | İleri
 ## Soru
@@ -243,4 +243,4 @@ Canlı veriyi taşırken tutarlılık, kesintisizlik ve I/O dalgası birlikte y�
 ## Doğru
 D
 ## Açıklama
-Resharding (yeniden dengeleme), çalışan bir sistemde veriyi düğümler arasında **fiziksel olarak taşımayı** gerektirir ve bu birkaç sebeple zordur: (1) **Tutarlılık**: taşıma sürerken anahtar hem eski hem yeni shard'da geçici olarak bulunabilir; okuma/yazma doğru yere gitmeli, çoğu zaman bir **çift-yazma (dual-write) / geçiş (cutover)** dönemi yönetilir. (2) **Kesintisizlik**: taşıma canlı trafik altında, kullanıcıya kesinti vermeden yapılmalı. (3) **I/O ve trafik dalgası**: büyük veri kopyalamak disk/ağı doyurur, aynı anda üretim yükünü de karşılamak gerekir. **Consistent hashing** taşınacak veri miktarını `hash % N`'e göre çok azaltır (yalnız ~K/N anahtar), böylece bu operasyonu **çok daha ucuz** kılar ama **sıfırlamaz**; yine planlı, kademeli ve izlenen bir süreç gerekir. Bu yüzden shard sayısını ve stratejisini baştan büyümeye göre tasarlamak (örn. bol vnode / yeterince partition ile başlamak) tercih edilir.
+Resharding (yeniden dengeleme), çalışan bir sistemde veriyi düğümler arasında **fiziksel olarak taşımayı** gerektirir ve bu birkaç sebeple zordur: (1) **Tutarlılık**: taşıma sürerken anahtar hem eski hem yeni shard'da geçici olarak bulunabilir; okuma/yazma doğru yere gitmeli, çoğu zaman bir **çift yazma (dual-write) / geçiş (cutover)** dönemi yönetilir. (2) **Kesintisizlik**: taşıma canlı trafik altında, kullanıcıya kesinti vermeden yapılmalı. (3) **I/O ve trafik dalgası**: büyük veri kopyalamak disk/ağı doyurur, aynı anda canlı ortam yükünü de karşılamak gerekir. **Consistent hashing** taşınacak veri miktarını `hash % N`'e göre çok azaltır (yalnız ~K/N anahtar), böylece bu operasyonu **çok daha ucuz** kılar ama **sıfırlamaz**; yine planlı, kademeli ve izlenen bir süreç gerekir. Bu yüzden shard sayısını ve stratejisini baştan büyümeye göre tasarlamak (örn. bol vnode / yeterince partition ile başlamak) tercih edilir.

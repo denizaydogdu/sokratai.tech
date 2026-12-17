@@ -16,12 +16,12 @@ Bir sistemden iki tür şey istenir. Birincisi **ne yaptığıdır**: "kullanıc
 
 ### Temel kavramlar
 
-- **Mimari nitelik:** üç öbekte toplanır. **Operasyonel** öbek çalışma zamanı davranışıdır: erişilebilirlik (availability), performans, ölçeklenebilirlik, kurtarılabilirlik. **Yapısal** öbek kodun iç yapısı ve evrimidir: modülerlik, test edilebilirlik, dağıtılabilirlik, bakım kolaylığı. **Kesişen (cross-cutting)** öbek ise sistemin her yerini keser: güvenlik, gizlilik, erişilebilirlik (accessibility).
-- **7±2 kuralı:** bir sistem için açıkça hedeflenen nitelik sayısı bir avuçtan fazla olamaz; "hepsi kritik" demek pratikte "hiçbiri öncelikli değil" demektir.
+- **Mimari nitelik:** üç öbekte toplanır. **Operasyonel** öbek çalışma zamanı davranışıdır: kullanılabilirlik (availability), performans, ölçeklenebilirlik, kurtarılabilirlik. **Yapısal** öbek kodun iç yapısı ve evrimidir: modülerlik, test edilebilirlik, dağıtılabilirlik, bakım kolaylığı. **Kesişen (cross-cutting)** öbek ise sistemin her yerini keser: güvenlik, gizlilik, erişilebilirlik (accessibility).
+- **7±2 kuralı:** bir sistem için açıkça hedeflenen nitelik sayısı bir avuçtan fazla olmamalı; "hepsi kritik" demek pratikte "hiçbiri öncelikli değil" demektir.
 - **Trade-off (ödünleşim):** bir niteliği güçlendiren kararın başka bir nitelikten ödün vermesi.
-- **ADR (Architecture Decision Record):** Michael Nygard'ın önerdiği, sürüm kontrolünde kodun yanında duran kısa belge. Bölümleri: **Başlık**, **Durum** (proposed → accepted → superseded/deprecated), **Bağlam**, **Karar**, **Sonuçlar**.
+- **ADR (Architecture Decision Record):** Michael Nygard'ın önerdiği, sürüm kontrolünde kodun yanında duran kısa belge. Bölümleri: **Başlık**, **Durum** (proposed: önerildi → accepted: kabul edildi → superseded/deprecated: yerine yenisi geçti/kullanımdan kalktı), **Bağlam**, **Karar**, **Sonuçlar**.
 - **Fitness function:** bir mimari niteliği ya da kuralı **otomatik ve sürekli** ölçen, ihlalinde derlemeyi kıran nesnel test.
-- **Connascence (birlikte doğma):** iki kod öğesinin **birlikte değişmek zorunda olma** derecesini ölçen bir bağlılık (coupling) ölçüsüdür. Statik türleri vardır: name, type, meaning, position, algorithm. Bir de daha güçlü olan dinamik türleri vardır: execution/timing, value, identity.
+- **Connascence (birlikte doğma):** iki kod öğesinin **birlikte değişmek zorunda olma** derecesini ölçen bir bağlaşım (coupling) ölçüsüdür. Statik türleri vardır: name (ad), type (tip), meaning (anlam), position (sıra), algorithm (algoritma). Bir de daha güçlü olan dinamik türleri vardır: execution/timing (çalışma sırası/zamanlama), value (değer), identity (kimlik).
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mimari nitelikler arasında trade-off dengesi">
@@ -46,11 +46,11 @@ Bir sistemden iki tür şey istenir. Birincisi **ne yaptığıdır**: "kullanıc
 
 ### Nasıl çalışır?
 
-Nitelikler birbiriyle **çatışır**. Yüksek performans genellikle basitlikten ve maliyetten ödün ister. Güçlü tutarlılık erişilebilirlikten ödün ister (CAP). Sıkı güvenlik kullanım kolaylığından ödün ister. Bu yüzden mimarlık "en iyi"yi değil, öncelikli nitelikler için **en az kötü ödünleşimi** aramaktır.
+Nitelikler birbiriyle **çatışır**. Yüksek performans genellikle basitlikten ve maliyetten ödün ister. Güçlü tutarlılık kullanılabilirlikten ödün ister (CAP). Sıkı güvenlik kullanım kolaylığından ödün ister. Bu yüzden mimarlık "en iyi"yi değil, öncelikli nitelikler için **en az kötü ödünleşimi** aramaktır.
 
 Doğru yöntem iki adımlıdır. Önce paydaşlarla somut senaryolar üzerinden konuşup küçük ve **açıkça sıralanmış** bir nitelik çekirdeği belirlersin. Sonra her kararın hangi niteliği güçlendirip hangisini zayıflattığını görünür kılarsın.
 
-Seçilen kararın gerekçesi altı ay sonra buharlaşır. Onu tutan şey **ADR**'dir. ADR yalnız **yük taşıyan** kararlar için yazılır: geri dönüşü pahalı, geniş etkili ve bir niteliği belirgin biçimde değiştiren kararlar. Örnekler: veri deposu seçimi, eşzamanlı/eşzamansız entegrasyon tercihi, katman kuralı. Her küçük tercih için ADR yazmak belgeleri gürültüye boğar. ADR'yi değerli kılan, kararın kendisi değil **neden** alındığı ve **hangi alternatiflerin neden elendiğidir**.
+Seçilen kararın gerekçesi altı ay sonra unutulur. Onu kayıt altında tutan şey **ADR**'dir. ADR yalnız **yük taşıyan** kararlar için yazılır: geri dönüşü pahalı, geniş etkili ve bir niteliği belirgin biçimde değiştiren kararlar. Örnekler: veri deposu seçimi, eşzamanlı/eşzamansız entegrasyon tercihi, katman kuralı. Her küçük tercih için ADR yazmak belgeleri gürültüye boğar. ADR'yi değerli kılan, kararın kendisi değil **neden** alındığı ve **hangi alternatiflerin neden elendiğidir**.
 
 ADR'ler **eklemeli bir defterdir**: bir ADR **accepted** olduktan sonra metni değiştirilmez. Karar geçersizleşince eskisine dokunulmaz; durumu **superseded** yapılır, yerine yeni bir ADR yazılır ve iki belge birbirine atıf verir. Böylece hem bugünkü durum hem de kararların **evrimi** okunabilir kalır.
 
@@ -121,7 +121,7 @@ Mimari nitelikler birbiriyle çatıştığı için önceliklendirilmeleri zorunl
 `testability`, `deployability` ve `maintainability` nitelikleri hangi mimari nitelik öbeğine girer?
 ## A
 Operasyonel nitelikler
-🤖 Operasyonel öbek availability/performance/scalability gibi çalışma-zamanı nitelikleridir.
+🤖 Operasyonel öbek availability/performance/scalability gibi çalışma zamanı nitelikleridir.
 ## B
 Kesişen (cross-cutting) nitelikler
 🤖 Kesişen öbek security/privacy/accessibility gibi her yeri kesen nitelikleri kapsar.
@@ -143,7 +143,7 @@ Bir mimar "sistemimiz aynı anda maksimum performans, maksimum basitlik, maksimu
 Sorun yok; yetkin bir mimar bütün nitelikleri aynı anda maksimize edebilir
 🤖 Nitelikler çatışır; hepsini birden maksimize etmek pratikte mümkün değildir.
 ## B
-Yalnızca erişilebilirlik eksik; onu da listeye eklerse iddia eksiksiz hale gelir
+Yalnızca kullanılabilirlik eksik; onu da listeye eklerse iddia eksiksiz hale gelir
 🤖 Sorun eksik nitelik değil; hepsini birden maksimize etme varsayımının kendisi.
 ## C
 Nitelikler çatışır; mimari maksimizasyon değil en az kötü ödünleşimi arar
@@ -154,7 +154,7 @@ Sorun ölçülebilir hedef verilmemesi; her niteliğe sayısal eşik yazılırsa
 ## Doğru
 C
 ## Açıklama
-Mimarinin temel gerçeği, niteliklerin **çatışmasıdır**: yüksek performans genellikle basitlikten ve maliyetten ödün ister; güçlü tutarlılık erişilebilirlikten (CAP); sıkı güvenlik kullanım kolaylığı ve performanstan. Bu yüzden "hepsini maksimize et" **imkansız** bir hedeftir; her mimari karar bazı nitelikleri güçlendirirken başkalarını zayıflatır. İyi mimarlık "en iyi"yi değil, sistemin **öncelikli** nitelikleri için **en az kötü ödünleşimi** seçmektir. Bu da niteliklerin **açıkça önceliklendirilmesini** gerektirir (7±2 kuralı); "hepsi eşit önemli" demek pratikte "hiçbiri öncelikli değil" demektir ve bir çatışma çıktığında neyin feda edileceğine karar vermeyi imkansız kılar. Sayısal eşik yazmak (D) hedefi ölçülebilir yapar ama çatışmayı ortadan kaldırmaz.
+Mimarinin temel gerçeği, niteliklerin **çatışmasıdır**: yüksek performans genellikle basitlikten ve maliyetten ödün ister; güçlü tutarlılık kullanılabilirlikten (CAP); sıkı güvenlik kullanım kolaylığı ve performanstan. Bu yüzden "hepsini maksimize et" **imkansız** bir hedeftir; her mimari karar bazı nitelikleri güçlendirirken başkalarını zayıflatır. İyi mimarlık "en iyi"yi değil, sistemin **öncelikli** nitelikleri için **en az kötü ödünleşimi** seçmektir. Bu da niteliklerin **açıkça önceliklendirilmesini** gerektirir (7±2 kuralı); "hepsi eşit önemli" demek pratikte "hiçbiri öncelikli değil" demektir ve bir çatışma çıktığında neyin feda edileceğine karar vermeyi imkansız kılar. Sayısal eşik yazmak (D) hedefi ölçülebilir yapar ama çatışmayı ortadan kaldırmaz.
 
 # nfr-3 | İleri
 ## Soru
@@ -194,11 +194,11 @@ Anti-corruption layer: dış sistemin modelini kendi modeline çeviren koruyucu 
 ## Doğru
 A
 ## Açıklama
-**Fitness function**, bir mimari niteliği veya kuralı **otomatik, tekrarlanabilir ve sürekli** ölçen nesnel testtir; ihlal olduğunda derlemeyi veya pipeline'ı kırarak **mimari erozyonu** önler. ArchUnit ile "types → config → repo → service → ai → web bağımlılık yönü" gibi bir katman kuralını doğrulamak klasik örnektir; gecikme eşiği testleri, döngüsel bağımlılık taraması ve kapsam eşikleri de fitness function sayılır. Bunlar mimariyi "yaz ve unut" olmaktan çıkarıp **yürütülebilir ve korunan** bir sözleşmeye dönüştürür, çünkü yazılı bir kural, otomatik olarak denetlenmiyorsa zamanla mutlaka aşınır. ADR (B) kararı *belgeler* ama denetlemez; domain event (C) ve ACL (D) tamamen farklı kavramlardır.
+**Fitness function**, bir mimari niteliği veya kuralı **otomatik, tekrarlanabilir ve sürekli** ölçen nesnel testtir; ihlal olduğunda derlemeyi veya pipeline'ı kırarak **mimari erozyonu** önler. ArchUnit ile "types → config → repo → ai → service → web bağımlılık yönü" gibi bir katman kuralını doğrulamak klasik örnektir; gecikme eşiği testleri, döngüsel bağımlılık taraması ve kapsam eşikleri de fitness function sayılır. Bunlar mimariyi "yaz ve unut" olmaktan çıkarıp **yürütülebilir ve korunan** bir sözleşmeye dönüştürür, çünkü yazılı bir kural, otomatik olarak denetlenmiyorsa zamanla mutlaka aşınır. ADR (B) kararı *belgeler* ama denetlemez; domain event (C) ve ACL (D) tamamen farklı kavramlardır.
 
 # nfr-5 | İleri
 ## Soru
-İki modül bir alan dizisinin **elemanlarının aynı sırada** gelmesine bel bağlıyor; sıra değişirse ikisi de bozuluyor. Bu tür bir bağlılığı (coupling) tanımlayan kavram ve tavsiye edilen yaklaşım nedir?
+İki modül bir alan dizisinin **elemanlarının aynı sırada** gelmesine bel bağlıyor; sıra değişirse ikisi de bozuluyor. Bu tür bir bağlaşımı (coupling) tanımlayan kavram ve tavsiye edilen yaklaşım nedir?
 ## A
 Bu ideal bir tasarımdır; sıraya bağlılık iki modülü birbirine sağlamca kenetler
 🤖 Sıraya bağlılık kırılgan bir coupling türüdür; sağlamlaştırmaz, sessiz hataya açar.
@@ -209,7 +209,7 @@ Bu bir domain event ilişkisidir; olayların sırasını korumak her zaman güve
 Burada connascence yoktur; ayrı modüller hiçbir zaman birlikte değişmek zorunda kalmaz
 🤖 Tam tersi; birlikte değişme zorunluluğu connascence'ın tanımıdır ve burada mevcuttur.
 ## D
-Connascence of position; güçlü bir bağlılık türüdür, sınırlar arasında zayıflatılmalıdır
+Connascence of position; güçlü bir bağlaşım türüdür, sınırlar arasında zayıflatılmalıdır
 🤖 Doğru: konuma bağlılık güçlü connascence'tır; sınır ötesinde daha zayıf türe çevrilmeli.
 ## Doğru
 D

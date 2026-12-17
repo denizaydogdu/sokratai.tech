@@ -17,7 +17,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 - **Büyük dil modeli (LLM)**: Çok büyük metin yığınlarıyla eğitilmiş, "bundan sonra en olası parça ne?" sorusunu cevaplayan program. Kesin bir fonksiyon değil, **olasılıksal** bir üreteçtir.
 - **Token**: Metnin en küçük işleme parçası; kabaca bir kelime ya da kelime parçası. Gönderdiğin ve aldığın her şey token sayılır, maliyet buradan çıkar.
 - **Prompt (istem)**: Modele gönderdiğin metnin tamamı. İki katmanı vardır: **system (sistem/rol) mesajı** kalıcı davranışı ve kimliği sabitler; **user (kullanıcı) mesajı** o anki veriyi ve isteği taşır. Çatışma olursa system önceliklidir.
-- **Örneksiz / örnekli isteme (zero-shot / few-shot)**: Hiç örnek vermeden istemek örneksizdir (zero-shot). İstemin içine 2-5 adet **girdi→çıktı örneği** koymak örneklidir (few-shot). Örnek vermek modelin ağırlıklarını değiştirmez; yalnız o çağrı için beklenen biçimi gösterir (bağlam-içi öğrenme).
+- **Örneksiz / örnekli isteme (zero-shot / few-shot)**: Hiç örnek vermeden istemek örneksizdir (zero-shot). İstemin içine 2-5 adet **girdi→çıktı örneği** koymak örneklidir (few-shot). Örnek vermek modelin ağırlıklarını değiştirmez; yalnız o çağrı için beklenen biçimi gösterir (bağlam içi öğrenme).
 - **Sıcaklık (temperature)**: Modelin bir sonraki parçayı seçerken ne kadar "risk aldığını" ayarlayan sayı. Yüksekse çeşitli ve yaratıcı, düşükse dar ve tekrarlanabilir çıktı gelir.
 - **Çıktı şeması (output schema)**: Cevabın hangi alanlardan oluşacağını tanımlayan katı biçim (genelde JSON). **Yapısal çıktı** ya da **araç çağrısı (function calling)** özelliğiyle model bu şemaya zorlanabilir.
 - **Zincirleme (prompt chaining)**: Büyük bir görevi tek dev prompt yerine, her adımın çıktısı bir sonrakinin girdisi olan küçük adımlara bölmek.
@@ -32,7 +32,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yapılandırılmış prompt bileşenleri">
-  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Prompt bir sözleşmedir, dört parçalı</text>
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Prompt dört parçalı bir sözleşmedir</text>
   <rect x="30" y="48" width="140" height="70" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="100" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Rol / System</text>
   <text x="100" y="98" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kalıcı davranış</text>
@@ -104,7 +104,7 @@ Bir kuryeye "paketi bırak" dersen kapının önüne bırakır. "Paketi 3. kata 
 
 **"Çıktıyı programda nasıl güvenle ayrıştırırsın?"** Serbest metin ile düzenli ifade (regex) birleşimi kırılgandır; modelin ifade tarzı değişince sessizce bozulur. Doğru yol şudur: katı JSON şeması + yapısal çıktı/araç çağrısı + şema doğrulaması.
 
-**"İstem değişince ne yaparsın?"** İstem bir kod parçasıdır; küçük bir düzenleme uç durumlarda davranışı bozabilir. Temsili girdi→beklenen-çıktı örneklerinden bir **geriye gidiş (regresyon) test paketi** kurar ve her değişiklikte CI hattında çalıştırırsın.
+**"İstem değişince ne yaparsın?"** İstem bir kod parçasıdır; küçük bir düzenleme uç durumlarda davranışı bozabilir. Temsili girdi→beklenen çıktı örneklerinden bir **geriye gidiş (regresyon) test paketi** kurar ve her değişiklikte CI hattında çalıştırırsın.
 
 **"Tek dev istem mi, zincir mi?"** Çok adımlı işlerde tek istem talimat yükünü şişirir ve adımlar birbirine karışır. Zincirleme her adımı ayrı ayrı doğrulanabilir kılar. Bedeli daha çok çağrı, yani daha çok maliyet ve gecikmedir.
 
@@ -134,7 +134,7 @@ B
 
 # prompteng-2 | Orta
 ## Soru
-Sıfır-örnek (zero-shot) bir prompt tutarsız biçimde çıktı üretiyor. Few-shot yaklaşımı bunu nasıl iyileştirir?
+Sıfır örnekli (zero-shot) bir prompt tutarsız biçimde çıktı üretiyor. Few-shot yaklaşımı bunu nasıl iyileştirir?
 ## A
 Girdiyi kısaltıp modelin daha hızlı yanıt vermesini sağlayarak
 🤖 Few-shot girdiyi uzatır ve gecikmeyi artırabilir; amacı hız değil biçim netliğidir.
@@ -150,27 +150,27 @@ Bağlamda birkaç girdi→çıktı örneği göstererek istenen biçimi somutla�
 ## Doğru
 D
 ## Açıklama
-**Few-shot**, prompt'un içine birkaç **girdi→çıktı örneği** koyarak modele istenen biçim, tarz ve karar sınırlarını somut olarak gösterir; model bu deseni taklit ederek daha tutarlı üretir (D). Bu, bağlam-içi öğrenmedir (in-context learning): ağırlıklar değişmez (B yanlış), yalnızca o çağrı için yönlendirme yapılır. Few-shot hızı artırmaz, aksine girdiyi uzatır (A yanlış) ve sıcaklıkla ilgisizdir (C yanlış). Zero-shot yeterince kararlıysa few-shot gereksiz token yakar; tutarsızlık varsa 2-5 iyi seçilmiş örnek çoğu zaman en ucuz çözümdür.
+**Few-shot**, prompt'un içine birkaç **girdi→çıktı örneği** koyarak modele istenen biçim, tarz ve karar sınırlarını somut olarak gösterir; model bu deseni taklit ederek daha tutarlı üretir (D). Bu, bağlam içi öğrenmedir (in-context learning): ağırlıklar değişmez (B yanlış), yalnızca o çağrı için yönlendirme yapılır. Few-shot hızı artırmaz, aksine girdiyi uzatır (A yanlış) ve sıcaklıkla ilgisizdir (C yanlış). Zero-shot yeterince kararlıysa few-shot gereksiz token yakar; tutarsızlık varsa 2-5 iyi seçilmiş örnek çoğu zaman en ucuz çözümdür.
 
 # prompteng-3 | Orta
 ## Soru
 `temperature=0` ayarlandığında LLM çıktısı hakkında hangi ifade DOĞRUDUR?
 ## A
-Kararlılık belirgin artar ama bit-düzeyinde mutlak determinizm garanti edilmez
+Kararlılık belirgin artar ama bit düzeyinde mutlak determinizm garanti edilmez
 🤖 Doğru: örnekleme en olası tokene daralır; kararlılık artar, mutlak tekrar garantisi verilmez.
 ## B
-Çıktı her koşulda bit-düzeyinde birebir aynı olur; sürüm veya altyapı farkı sapma yaratamaz
+Çıktı her koşulda bit düzeyinde birebir aynı olur; sürüm veya altyapı farkı sapma yaratamaz
 🤖 Model sürümü, toplu işlem (batching) ve donanım farkları pratikte küçük sapmalar üretebilir.
 ## C
 Rastgelelik sıfırlandığı için model hiçbir token üretemez ve boş cevap döner
-🤖 Sıcaklık 0 üretimi durdurmaz; yalnızca en olası tokeni seçerek deterministik-benzeri üretir.
+🤖 Sıcaklık 0 üretimi durdurmaz; yalnızca en olası tokeni seçerek neredeyse deterministik üretir.
 ## D
 Sıcaklık yalnızca görsel üreten modelleri etkiler; metin üretiminde hiçbir etkisi yoktur
 🤖 Sıcaklık metin üretiminde örnekleme dağılımını doğrudan etkiler; etkisiz değildir.
 ## Doğru
 A
 ## Açıklama
-`temperature=0`, örnekleme dağılımını en olası tokene daraltarak çıktıyı **çok daha kararlı** yapar ama **mutlak/bit-düzeyi determinizm garanti etmez** (A): model sürümü değişiklikleri, sunucu tarafı toplu işlem (batching), kayan-nokta ve donanım farkları küçük sapmalar üretebilir. Bu yüzden "temperature=0 = birebir aynı" (B) tehlikeli bir varsayımdır; çıktıyı iş mantığına gömmeden önce doğrulama şarttır. Sıcaklık üretimi durdurmaz (C) ve metin örneklemesini doğrudan etkiler (D). Mühendislik dersi: kararlılık için sıcaklığı düşür, ama **doğruluğu determinizme değil, doğrulamaya** dayandır.
+`temperature=0`, örnekleme dağılımını en olası tokene daraltarak çıktıyı **çok daha kararlı** yapar ama **mutlak/bit düzeyi determinizm garanti etmez** (A): model sürümü değişiklikleri, sunucu tarafı toplu işlem (batching), kayan nokta ve donanım farkları küçük sapmalar üretebilir. Bu yüzden "temperature=0 = birebir aynı" (B) tehlikeli bir varsayımdır; çıktıyı iş mantığına gömmeden önce doğrulama şarttır. Sıcaklık üretimi durdurmaz (C) ve metin örneklemesini doğrudan etkiler (D). Mühendislik dersi: kararlılık için sıcaklığı düşür, ama **doğruluğu determinizme değil, doğrulamaya** dayandır.
 
 # prompteng-4 | Orta
 ## Soru
@@ -194,23 +194,23 @@ Program tarafından tüketilecek çıktıda amaç **serbest metnin belirsizliği
 
 # prompteng-5 | İleri
 ## Soru
-Bir ekip, üretimdeki bir prompt'u "biraz iyileştirmek" için değiştirdi ve bir hafta sonra bazı uç durumlarda (edge case) çıktının bozulduğunu fark etti. Bu sorunu en iyi önleyen pratik hangisidir?
+Bir ekip, canlı ortamdaki bir prompt'u "biraz iyileştirmek" için değiştirdi ve bir hafta sonra bazı uç durumlarda (edge case) çıktının bozulduğunu fark etti. Bu sorunu en iyi önleyen pratik hangisidir?
 ## A
 Prompt'u hiç değiştirmemek, ilk yazıldığı hâliyle dondurup kilitlemek
 🤖 Dondurmak iyileştirmeyi imkânsız kılar; sorun değişikliğin kendisi değil, denetimsiz olmasıdır.
 ## B
-Girdi→beklenen-çıktı örnekleriyle regresyon paketi kurup CI'da çalıştırmak
+Girdi→beklenen çıktı örnekleriyle regresyon paketi kurup CI'da çalıştırmak
 🤖 Doğru: prompt bir kod parçasıdır; regresyon paketi uç durumların bozulup bozulmadığını yakalar.
 ## C
 Sıcaklığı artırıp daha çeşitli çıktı üreterek sorunlu durumları göz ardı etmek
 🤖 Sıcaklığı artırmak kararlılığı azaltır ve sorunu gizler; hatayı çözmez, büyütür.
 ## D
-Çıktıyı üretimde zaman zaman gözle kontrol etmeyi tek güvence olarak kabul etmek
+Çıktıyı canlı ortamda zaman zaman gözle kontrol etmeyi tek güvence olarak kabul etmek
 🤖 Manuel kontrol ölçeklenmez ve uç durumları kaçırır; otomatik regresyon gerekir.
 ## Doğru
 B
 ## Açıklama
-**Prompt bir kod parçasıdır**: küçük bir değişiklik, görünmeyen uç durumlarda davranışı bozabilir (regresyon). Bunu yakalamanın yolu, temsili **girdi→beklenen-çıktı örneklerinden oluşan bir regresyon test paketidir**; her prompt değişikliğinde CI'da çalıştırılır ve sapma anında görülür (B). Prompt'u dondurmak (A) iyileştirmeyi engeller; sorun değişiklik değil, denetimsiz değişikliktir. Sıcaklığı artırmak (C) kararlılığı bozar; ara sıra gözle bakmak (D) ölçeklenmez. Özet: prompt'ları da kaynak kodu gibi sürümle, test et ve gözden geçir.
+**Prompt bir kod parçasıdır**: küçük bir değişiklik, görünmeyen uç durumlarda davranışı bozabilir (regresyon). Bunu yakalamanın yolu, temsili **girdi→beklenen çıktı örneklerinden oluşan bir regresyon test paketidir**; her prompt değişikliğinde CI'da çalıştırılır ve sapma anında görülür (B). Prompt'u dondurmak (A) iyileştirmeyi engeller; sorun değişiklik değil, denetimsiz değişikliktir. Sıcaklığı artırmak (C) kararlılığı bozar; ara sıra gözle bakmak (D) ölçeklenmez. Özet: prompt'ları da kaynak kodu gibi sürümle, test et ve gözden geçir.
 
 # prompteng-6 | İleri
 ## Soru
@@ -230,4 +230,4 @@ Modeli bu görev için yeniden eğitir (fine-tune) ve adımları ağırlıklara 
 ## Doğru
 B
 ## Açıklama
-Tek bir prompt'a çok sayıda farklı görev yüklendiğinde model talimatların bir kısmını gölgede bırakır; alanlar eksilir, adımlar birbirine karışır. **Zincirleme (prompt chaining)**, görevi sırayla küçük adımlara böler (sınıflandır → önceliklendir → plan yaz) ve her adımın çıktısı doğrulanıp bir sonrakinin girdisi olur (B). Kazanç: her adımın kendi şeması, kendi few-shot örnekleri ve kendi regresyon testi olur; hata hangi adımda oluştuğu görülerek izole edilir. **Bedeli**: birden çok model çağrısı, yani daha yüksek token maliyeti ve gecikme; ayrıca adımlar arası hata birikme riski. Sıcaklığı yükseltmek (A) savrulmayı artırır, örnek eklemek (C) şişkin prompt'u daha da şişirir, fine-tune (D) bu tasarım sorununa gereksiz ağır bir cevaptır.
+Tek bir prompt'a çok sayıda farklı görev yüklendiğinde model talimatların bir kısmını gölgede bırakır; alanlar eksilir, adımlar birbirine karışır. **Zincirleme (prompt chaining)**, görevi sırayla küçük adımlara böler (sınıflandır → önceliklendir → plan yaz) ve her adımın çıktısı doğrulanıp bir sonrakinin girdisi olur (B). Kazanç: her adımın kendi şeması, kendi few-shot örnekleri ve kendi regresyon testi olur; hatanın hangi adımda oluştuğu görülür ve hata o adımda yalıtılır. **Bedeli**: birden çok model çağrısı, yani daha yüksek token maliyeti ve gecikme; ayrıca adımlar arası hata birikme riski. Sıcaklığı yükseltmek (A) savrulmayı artırır, örnek eklemek (C) şişkin prompt'u daha da şişirir, fine-tune (D) bu tasarım sorununa gereksiz ağır bir cevaptır.

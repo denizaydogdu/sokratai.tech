@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Şehirde taksi çağırmayı düşün. Belirli bir şoförün telefon numarasını ezberlersen, o izne çıktığında elinde kullanılamaz bir numara kalır. Bunun yerine bir **çağrı merkezi** vardır: müsait şoförler kendilerini merkeze bildirir, merkez yalnız o an çalışanların listesini tutar, sen tek bir numarayı arar ve müsait olan birine bağlanırsın. Yazılımda bu çağrı merkezinin adı **servis kayıt defteri**, tüm mekanizmanın adı ise **servis keşfidir**. Mikroserviste hiçbir adres kalıcı olmadığı için bu mekanizma zorunludur.
+Şehirde taksi çağırmayı düşün. Belirli bir şoförün telefon numarasını ezberlersen, o izne çıktığında elinde kullanılamaz bir numara kalır. Bunun yerine bir **çağrı merkezi** vardır: müsait şoförler kendilerini merkeze bildirir, merkez yalnız o an çalışanların listesini tutar, sen tek bir numarayı arar ve müsait olan birine bağlanırsın. Yazılımda bu çağrı merkezinin adı **servis kayıt defteri**, tüm mekanizmanın adı ise **servis keşfidir**. Mikroservis mimarisinde hiçbir adres kalıcı olmadığı için bu mekanizma zorunludur.
 
 ### Temel kavramlar
 
@@ -20,8 +20,8 @@ etiketler: 9
 - **Ağ çağrısı**: iki örnek arasında ağ üzerinden yapılan istek; hedefin adresi bilinmeden yapılamaz.
 - **Ölçeklenmek (scaling)**: yükü karşılamak için örnek sayısını artırmak/azaltmak. **Otomatik ölçekleme**, bunu sistemin kendiliğinden yapmasıdır.
 - **Dağıtım (deployment)**: yeni sürümün kurulması. Her dağıtımda konteynerler genelde **yeni IP/portla** doğar.
-- **Kayıt defteri (service registry)**: hangi servisin hangi adreslerde canlı olduğunu tutan liste. **Kayıt (register)** doğunca eklenmek, **kayıt silme (deregister)** listeden düşmektir.
-- **Sağlık kontrolü (health check)**: örneğin çalışır durumda olup olmadığının düzenli sorulması: **heartbeat** (örnek "yaşıyorum" sinyali yollar), HTTP `/health`, ya da Kubernetes'te **readiness probe** ("trafik almaya hazır mıyım?").
+- **Kayıt defteri (service registry)**: hangi servisin hangi adreslerde canlı olduğunu tutan liste. **Kayıt (register)** örneğin doğunca listeye eklenmesi, **kayıt silme (deregister)** listeden düşmesidir.
+- **Sağlık kontrolü (health check)**: bir örneğin çalışır durumda olup olmadığının düzenli olarak sorulması: **heartbeat** (örnek "yaşıyorum" sinyali yollar), HTTP `/health`, ya da Kubernetes'te **readiness probe** ("trafik almaya hazır mıyım?").
 - **Yük dengeleyici (load balancer)**: istekleri sağlıklı örnekler arasında paylaştıran bileşen.
 - **DNS**: bir adı (`odeme.namespace.svc.cluster.local`) IP adresine çeviren isim servisi.
 - **CAP teoremi**: ağ **bölünmesi** (partition) yaşandığında bir dağıtık sistemin ya **tutarlılığı** (C) ya **kullanılabilirliği** (A) önceleyebileceğini söyler.
@@ -33,7 +33,7 @@ Karıştırılan bir kavram: **şema kayıt defteri (schema registry)** mesaj bi
 
 Mikroservis ortamı **dinamiktir**: otomatik ölçekleme örnek sayısını değiştirir, her dağıtımda konteynerler farklı IP/porta doğar, arızalı örnekler ölür. Bu yüzden "ödeme servisi hangi adreste?" sorusunun sabit, koda yazılabilecek bir yanıtı yoktur. Servis keşfi bu adres sorununu çözer; ölçekleme kararı vermek, mesaj şeması doğrulamak veya trafiği şifrelemek onun işi değildir.
 
-İki temel model vardır. **İstemci tarafı keşifte (client-side discovery)** çağıran servis kayıt defterini **doğrudan sorgular**, sağlıklı örnek listesini alır ve **yük dengelemeyi kendisi yapar**. Klasik örnek: **Netflix Eureka** + **Spring Cloud LoadBalancer** (eski Ribbon'ın yerine). Artısı: araya ekstra bir atlama girmez, istemci akıllı (ör. bölge-duyarlı) seçim yapabilir. Eksisi: keşif ve dengeleme mantığı **her istemciye ve her dile** ait bir kütüphane olarak girer, yani uygulamaya sızar.
+İki temel model vardır. **İstemci tarafı keşifte (client-side discovery)** çağıran servis kayıt defterini **doğrudan sorgular**, sağlıklı örnek listesini alır ve **yük dengelemeyi kendisi yapar**. Klasik örnek: **Netflix Eureka** + **Spring Cloud LoadBalancer** (eski Ribbon'ın yerine). Artısı: araya ekstra bir atlama girmez, istemci akıllı (ör. bölgeye duyarlı) seçim yapabilir. Eksisi: keşif ve dengeleme mantığı **her istemciye ve her dile** ait bir kütüphane olarak girer, yani uygulamaya sızar.
 
 **Sunucu tarafı keşifte (server-side discovery)** çağıran, sabit bir **yönlendirici/yük dengeleyici** adresine istek atar; keşif ve dengeleme **altyapıda** yapılır. Örnek: **Kubernetes Service** (kube-proxy + DNS) ve bulut yük dengeleyicileri. Artısı: istemci basit ve dilden bağımsız kalır. Eksisi: araya bir katman girer ve keşif platforma bağımlı hale gelir.
 
@@ -103,11 +103,11 @@ Mikroservis ortamı **dinamiktir**: otomatik ölçekleme örnek sayısını değ
 </svg>
 ```
 
-**Kayıt defteri seçenekleri**: **Eureka** (Netflix, AP-eğilimli, self-preservation modu), **Consul** (HashiCorp; keşif + sağlık kontrolü + anahtar-değer deposu + çok veri merkezi, tutarlılık düzeyi ayarlanabilir), **etcd/ZooKeeper** (Raft/Zab tabanlı, CP-eğilimli).
+**Kayıt defteri seçenekleri**: **Eureka** (Netflix, AP eğilimli, self-preservation modu), **Consul** (HashiCorp; keşif + sağlık kontrolü + anahtar-değer deposu + çok veri merkezi, tutarlılık düzeyi ayarlanabilir), **etcd/ZooKeeper** (Raft/Zab tabanlı, CP eğilimli).
 
 **2026 gerçeği: Kubernetes, Eureka'yı büyük ölçüde geriletti.** Uygulama Kubernetes üzerindeyse keşif **platformun işidir**. Bir **Service** nesnesi kalıcı bir sanal IP (ClusterIP) ve **kararlı bir DNS adı** verir. Arkasındaki Pod'lar gelip gitse de bu ad sabit kalır. Trafiği sağlıklı Pod'lara kube-proxy dağıtır, sağlıksız olanları readiness probe otomatik düşürür. Bu ad **namespace (ad alanı) ile sınırlı değildir**: **tam nitelikli ad (FQDN, fully qualified domain name)** kullanılarak başka ad alanlarına da çağrı yapılır, örneğin `odeme.diger-ns.svc.cluster.local`. Dolayısıyla K8s üzerine ayrıca Eureka koymak iki keşif katmanı ve gereksiz yük demektir. Eureka'nın hâlâ anlamlı olduğu yer: K8s **dışı** dağıtımlar ve mevcut Spring Cloud Netflix sistemleri. Spring tarafında modern yol `spring-cloud-kubernetes` ile platform keşfini benimsemektir.
 
-Son katman **CAP**'tir. Kayıt defteri dağıtık bir veri deposu olduğundan, ağ bölünmesinde ya tutarlılığı ya kullanılabilirliği öncelemek zorundadır. **CP** sistemler (ZooKeeper, etcd) bölünen tarafta yazma/okumayı reddedebilir: veri asla yanlış olmaz ama defter erişilemez olabilir; defter durursa da çağrılar durur. **AP** sistemler (Eureka) her zaman yanıt verir ama liste geçici olarak **bayat** olabilir. Keşif için genelde **AP eğilimi** tercih edilir. Sebebi şu: biraz eski ama erişilebilir bir liste, tutarlı ama erişilemez bir defterden iyidir. Çağıranlar zaten **yeniden deneme (retry)** ve **devre kesici (circuit breaker)** kullanır, üstelik hatalı bir adres yalnız birkaç isteği etkiler. Yine de bu "her zaman AP" demek değildir; lider seçimi gibi işler için CP gerekir.
+Son katman **CAP**'tir. Kayıt defteri dağıtık bir veri deposu olduğundan, ağ bölünmesinde ya tutarlılığı ya kullanılabilirliği öncelemek zorundadır. **CP** sistemler (ZooKeeper, etcd) bölünen tarafta yazma/okumayı reddedebilir: veri asla yanlış olmaz ama defter erişilemez olabilir; defter durursa da çağrılar durur. **AP** sistemler (Eureka) her zaman yanıt verir ama liste geçici olarak **bayat** olabilir. Keşif için genelde **AP eğilimi** tercih edilir. Sebebi şu: biraz eski ama kullanılabilir bir liste, tutarlı ama erişilemez bir defterden iyidir. Çağıranlar zaten **yeniden deneme (retry)** ve **devre kesici (circuit breaker)** kullanır, üstelik hatalı bir adres yalnız birkaç isteği etkiler. Yine de bu "her zaman AP" demek değildir; lider seçimi gibi işler için CP gerekir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Servis keşfinde CAP: AP eğilimi ve CP eğilimi">
@@ -117,14 +117,14 @@ Son katman **CAP**'tir. Kayıt defteri dağıtık bir veri deposu olduğundan, a
   <text x="165" y="88" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">her zaman yanıt verir</text>
   <text x="165" y="108" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">liste biraz bayat olabilir</text>
   <text x="165" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#25804C" font-family="system-ui">keşif için genelde tercih</text>
-  <text x="165" y="152" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">erişilebilir &gt; tutarlı</text>
+  <text x="165" y="152" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kullanılabilir &gt; tutarlı</text>
   <rect x="340" y="42" width="270" height="124" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.6"/>
   <text x="475" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">CP eğilimi (ZooKeeper/etcd)</text>
   <text x="475" y="88" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">veri asla yanlış olmaz</text>
   <text x="475" y="108" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bölünende erişilemez olabilir</text>
   <text x="475" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">defter durursa çağrılar durur</text>
   <text x="475" y="152" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Consul: ayarlanabilir</text>
-  <text x="320" y="188" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Keşifte "bayat ama erişilebilir" liste, "tutarlı ama erişilemez" defterden iyidir</text>
+  <text x="320" y="188" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Keşifte "bayat ama kullanılabilir" liste, "tutarlı ama erişilemez" defterden iyidir</text>
 </svg>
 ```
 
@@ -132,15 +132,15 @@ Son katman **CAP**'tir. Kayıt defteri dağıtık bir veri deposu olduğundan, a
 
 - **Çözdüğü sorun**: dinamik ortamda canlı örneklerin ağ konumunu bulmak. Ölçekleme, şema doğrulama veya şifreleme değil.
 - **Eureka'nın modeli**: istemci tarafı; istemci defteri sorgular ve örneği kendisi seçer.
-- **İki modelin takası**: keşif mantığı uygulamada mı (akıllı ama dile bağımlı, sızan) yoksa altyapıda mı (basit istemci, ekstra katman).
+- **İki modelin ödünleşimi**: keşif mantığı uygulamada mı (akıllı ama dile bağımlı, sızan) yoksa altyapıda mı (basit istemci, ekstra katman).
 - **Sağlık kontrolü**: sürekli çalışır, listeyi canlı tutar, readiness ile hazır olmayan örneği korur.
 - **Kubernetes**: Service + ClusterIP + kararlı DNS = yerleşik sunucu tarafı keşif; namespace'ler arası çağrı FQDN ile yapılır; K8s üzerinde Eureka çoğunlukla gereksiz katmandır.
-- **CAP**: Eureka AP-eğilimli, ZooKeeper/etcd CP-eğilimli, Consul ayarlanabilir. Keşifte "bayat ama erişilebilir" genelde yeğdir.
+- **CAP**: Eureka AP eğilimli, ZooKeeper/etcd CP eğilimli, Consul ayarlanabilir. Keşifte "bayat ama kullanılabilir" genelde yeğdir.
 - **Sık yanılgı**: "Keşif varsa yeniden denemeye ve devre kesiciye gerek yok." Yanlış: liste bayat olabileceği için dayanıklılık desenleri yine gerekir.
 
 ### Tek cümlede
 
-Servis keşfi, adreslerin sürekli değiştiği bir dünyada "kiminle konuşacağım" sorusunu yanıtlar; bunu canlı bir kayıt defteri ve sağlık kontrolüyle yapar. Bu alandaki iki temel karar şudur: keşif mantığı uygulamada mı (Eureka) yoksa platformda mı (Kubernetes Service) duracak, ve ağ bölünmesinde tutarlılık mı erişilebilirlik mi seçilecek.
+Servis keşfi, adreslerin sürekli değiştiği bir dünyada "kiminle konuşacağım" sorusunu yanıtlar; bunu canlı bir kayıt defteri ve sağlık kontrolüyle yapar. Bu alandaki iki temel karar şudur: keşif mantığı uygulamada mı (Eureka) yoksa platformda mı (Kubernetes Service) duracak, ve ağ bölünmesinde tutarlılık mı kullanılabilirlik mi seçilecek.
 
 # disc-1 | Temel
 ## Soru
@@ -180,14 +180,14 @@ Bir devre kesici (circuit breaker) kütüphanesi; keşif değil hata yalıtımı
 ## Doğru
 D
 ## Açıklama
-**Netflix Eureka**, **istemci tarafı keşfin** (client-side discovery) tipik örneğidir. Bu modelde örnekler Eureka **kayıt defterine** kendini kaydeder; çağıran servis kayıt defterini **doğrudan sorgular**, hedef servisin sağlıklı örnek listesini alır ve **yük dengelemeyi kendisi** yapar (modern Spring'de **Spring Cloud LoadBalancer**, eski Ribbon'ın yerine). Avantajı: araya ekstra bir dengeleyici atlaması girmez ve istemci akıllı seçim (bölge-duyarlı vb.) yapabilir. Dezavantajı: keşif ve dengeleme mantığı **her istemciye** ve her dil için bir kütüphaneye girer. Bunun karşıtı **sunucu tarafı keşiftir** (A ve B'nin tarif ettiği Kubernetes Service modeli): orada istemci sabit bir adrese ya da kararlı bir DNS adına çağrı yapar, seçim altyapıda olur. Eureka bir devre kesici (C) de değildir; devre kesici, keşiften bağımsız bir dayanıklılık desenidir.
+**Netflix Eureka**, **istemci tarafı keşfin** (client-side discovery) tipik örneğidir. Bu modelde örnekler Eureka **kayıt defterine** kendini kaydeder; çağıran servis kayıt defterini **doğrudan sorgular**, hedef servisin sağlıklı örnek listesini alır ve **yük dengelemeyi kendisi** yapar (modern Spring'de **Spring Cloud LoadBalancer**, eski Ribbon'ın yerine). Avantajı: araya ekstra bir dengeleyici atlaması girmez ve istemci akıllı seçim (bölgeye duyarlı vb.) yapabilir. Dezavantajı: keşif ve dengeleme mantığı **her istemciye** ve her dil için bir kütüphaneye girer. Bunun karşıtı **sunucu tarafı keşiftir** (A ve B'nin tarif ettiği Kubernetes Service modeli): orada istemci sabit bir adrese ya da kararlı bir DNS adına çağrı yapar, seçim altyapıda olur. Eureka bir devre kesici (C) de değildir; devre kesici, keşiften bağımsız bir dayanıklılık desenidir.
 
 # disc-3 | Orta
 ## Soru
-İstemci tarafı keşif ile sunucu tarafı keşif arasındaki temel takas nedir?
+İstemci tarafı keşif ile sunucu tarafı keşif arasındaki temel ödünleşim nedir?
 ## A
 İstemci tarafında keşif mantığı uygulamaya girer; sunucu tarafında altyapıya iner
-🤖 Doğru: takas, akıllı ama sızan/dile bağımlı istemci ile basit istemci + ek katman arasındadır.
+🤖 Doğru: ödünleşim, akıllı ama sızan/dile bağımlı istemci ile basit istemci + ek katman arasındadır.
 ## B
 İstemci tarafı keşifte kayıt defteri gerekmez; adresler yapılandırma dosyasına elle yazılır
 🤖 Elle yazılan adres zaten keşif değildir; istemci tarafı modelde de kayıt defteri şarttır.
@@ -200,7 +200,7 @@ Sunucu tarafında da kayıt defterini istemci sorgular; fark yalnız dengeleme a
 ## Doğru
 A
 ## Açıklama
-İki modelin takası **keşif ve yük dengeleme mantığının nerede yaşadığıdır**. **İstemci tarafı** (Eureka + Spring Cloud LoadBalancer): istemci kayıt defterini sorgular ve örneği kendisi seçer. Artısı: araya ekstra bir dengeleyici atlaması girmez, istemci akıllı/bölge-duyarlı seçim yapabilir. Eksisi: keşif mantığı **her istemciye** ve **her dile** ait bir kütüphane olarak girer; uygulamaya sızar, dil çeşitliliğinde bakımı zorlaşır. **Sunucu tarafı** (Kubernetes Service, bulut yük dengeleyici): istemci sabit bir adrese/DNS'e çağrı yapar, defteri o hiç sorgulamaz (C'nin yanılgısı); keşif ve dengeleme **altyapıda** olur. Artısı: istemci **basit ve dilden bağımsız** kalır. Eksisi: araya bir yönlendirici katmanı girer ve keşif platforma bağımlı hale gelir. Her iki modelde de bir kayıt defteri vardır (B yanlış) ve ikisi de senkron/asenkron ayrımından bağımsızdır (D yanlış). Modern eğilim, özellikle Kubernetes'te, mantığı uygulamadan çıkarıp platforma indiren sunucu tarafı modeldir.
+İki modelin ödünleşimi **keşif ve yük dengeleme mantığının nerede yaşadığıdır**. **İstemci tarafı** (Eureka + Spring Cloud LoadBalancer): istemci kayıt defterini sorgular ve örneği kendisi seçer. Artısı: araya ekstra bir dengeleyici atlaması girmez, istemci akıllı/bölgeye duyarlı seçim yapabilir. Eksisi: keşif mantığı **her istemciye** ve **her dile** ait bir kütüphane olarak girer; uygulamaya sızar, dil çeşitliliğinde bakımı zorlaşır. **Sunucu tarafı** (Kubernetes Service, bulut yük dengeleyici): istemci sabit bir adrese/DNS'e çağrı yapar, defteri o hiç sorgulamaz (C'nin yanılgısı); keşif ve dengeleme **altyapıda** olur. Artısı: istemci **basit ve dilden bağımsız** kalır. Eksisi: araya bir yönlendirici katmanı girer ve keşif platforma bağımlı hale gelir. Her iki modelde de bir kayıt defteri vardır (B yanlış) ve ikisi de senkron/asenkron ayrımından bağımsızdır (D yanlış). Modern eğilim, özellikle Kubernetes'te, mantığı uygulamadan çıkarıp platforma indiren sunucu tarafı modeldir.
 
 # disc-4 | Orta
 ## Soru
@@ -220,7 +220,7 @@ Sağlık kontrolü CPU ve bellek metriklerini toplar ama trafik yönlendirmesini
 ## Doğru
 B
 ## Açıklama
-Servis keşfi yalnız "hangi örnekler var" değil, "hangi örnekler **sağlıklı**" sorusunu da yanıtlamalıdır; aksi hâlde çağrılar ölü veya yanıt vermeyen örneklere düşer. **Sağlık kontrolü** bunu sağlar: kayıt defteri veya dengeleyici, her örnekten **düzenli** bir sağlık sinyali izler: Eureka'da periyodik **heartbeat**, Consul'da HTTP/TCP/script kontrolleri, Kubernetes'te **readiness/liveness probe** (ör. Spring Boot Actuator'ın `/health` ucu). Kontrolü geçemeyen örnek **keşif listesinden çıkarılır** (deregister/drain), tekrar sağlıklı olunca listeye döner. Bu izleme **süreklidir**; tek seferlik bir kayıt kontrolü (C) işe yaramaz, çünkü örnek sonradan bozulabilir. Sağlık kontrolü salt gözlem amaçlı da değildir (A, D): sonucu doğrudan trafiğin nereye yönleneceğini değiştirir. Özellikle **readiness probe**, henüz hazır olmayan (önyükleme, önbellek ısıtma) bir örneğin erken trafik almasını da önler.
+Servis keşfi yalnız "hangi örnekler var" değil, "hangi örnekler **sağlıklı**" sorusunu da yanıtlamalıdır; aksi hâlde çağrılar ölü veya yanıt vermeyen örneklere düşer. **Sağlık kontrolü** bunu sağlar. Kayıt defteri veya dengeleyici, her örnekten **düzenli** bir sağlık sinyali izler: Eureka'da periyodik **heartbeat**, Consul'da HTTP/TCP/script kontrolleri, Kubernetes'te **readiness/liveness probe** (ör. Spring Boot Actuator'ın `/health` ucu). Kontrolü geçemeyen örnek **keşif listesinden çıkarılır** (deregister/drain), tekrar sağlıklı olunca listeye döner. Bu izleme **süreklidir**; tek seferlik bir kayıt kontrolü (C) işe yaramaz, çünkü örnek sonradan bozulabilir. Sağlık kontrolü salt gözlem amaçlı da değildir (A, D): sonucu doğrudan trafiğin nereye yönleneceğini değiştirir. Özellikle **readiness probe**, henüz hazır olmayan (önyükleme, önbellek ısıtma) bir örneğin erken trafik almasını da önler.
 
 # disc-5 | İleri
 ## Soru
@@ -230,26 +230,26 @@ Eureka gereklidir; Kubernetes yalnız konteyner çalıştırır, servis keşfi s
 🤖 Kubernetes, Service nesnesi ve DNS ile yerleşik servis keşfi sağlar.
 ## B
 Eureka kurulup Kubernetes'in Service nesnesi devre dışı bırakılarak keşif tek yerde toplanmalıdır
-🤖 Platform keşfini kapatmak yerleşik ve bakımsız gelen bir yeteneği elle yeniden kurmaktır.
+🤖 Platform keşfini kapatmak, hazır ve bakım istemeyen yerleşik bir yeteneği elle yeniden kurmaktır.
 ## C
 Kubernetes keşfi yalnız aynı namespace içinde çalıştığından, namespace'ler arası çağrı için Eureka şarttır
-🤖 tam nitelikli DNS adıyla (svc.cluster.local) namespace'ler arası çağrı yapılabilir.
+🤖 Tam nitelikli DNS adıyla (svc.cluster.local) namespace'ler arası çağrı yapılabilir.
 ## D
 Kubernetes Service ve kararlı DNS adı zaten keşif sağlar; Eureka gereksiz bir katman olur
 🤖 Doğru: K8s üzerinde keşif platformun işidir; Eureka çift keşif katmanı ve fazladan yük getirir.
 ## Doğru
 D
 ## Açıklama
-2026 gerçeği: **Kubernetes, servis keşfinde Eureka'yı büyük ölçüde geriletmiştir**. Uygulama Kubernetes üzerindeyse keşif **platformun işidir**: bir **Service** nesnesi kalıcı bir sanal IP (ClusterIP) ve **kararlı bir DNS adı** (`odeme.namespace.svc.cluster.local`) sağlar; arkasındaki Pod'lar ölçekleme/dağıtımla değişse de bu ad sabit kalır, kube-proxy trafiği sağlıklı Pod'lara dağıtır, **readiness probe** sağlıksız Pod'ları listeden düşürür. Bu ad namespace'e hapsolmuş da değildir (C'nin yanılgısı): tam nitelikli adla başka namespace'lerdeki servislere de çağrı yapılır. K8s üzerine ayrıca Eureka koymak **iki keşif katmanı**, çift kayıt, senkronizasyon sorunları ve gereksiz operasyon yükü demektir; platformun yerleşik keşfini kapatıp Eureka'ya geçmek (B) ise bakımsız gelen bir yeteneği elle yeniden kurmaktır. Eureka'nın hâlâ anlamlı olduğu yerler: Kubernetes **dışı** dağıtımlar ve mevcut Spring Cloud Netflix sistemleri. Spring tarafında modern yol `spring-cloud-kubernetes` ile platform keşfini benimsemektir.
+2026 gerçeği: **Kubernetes, servis keşfinde Eureka'yı büyük ölçüde geriletmiştir**. Uygulama Kubernetes üzerindeyse keşif **platformun işidir**: bir **Service** nesnesi kalıcı bir sanal IP (ClusterIP) ve **kararlı bir DNS adı** (`odeme.namespace.svc.cluster.local`) sağlar; arkasındaki Pod'lar ölçekleme/dağıtımla değişse de bu ad sabit kalır, kube-proxy trafiği sağlıklı Pod'lara dağıtır, **readiness probe** sağlıksız Pod'ları listeden düşürür. Bu ad namespace'e hapsolmuş da değildir (C'nin yanılgısı): tam nitelikli adla başka namespace'lerdeki servislere de çağrı yapılır. K8s üzerine ayrıca Eureka koymak **iki keşif katmanı**, çift kayıt, senkronizasyon sorunları ve gereksiz operasyon yükü demektir; platformun yerleşik keşfini kapatıp Eureka'ya geçmek (B) ise hazır ve bakım istemeyen bir yeteneği elle yeniden kurmaktır. Eureka'nın hâlâ anlamlı olduğu yerler: Kubernetes **dışı** dağıtımlar ve mevcut Spring Cloud Netflix sistemleri. Spring tarafında modern yol `spring-cloud-kubernetes` ile platform keşfini benimsemektir.
 
 # disc-6 | İleri
 ## Soru
 Bir kayıt defteri seçilirken Consul ile ZooKeeper/etcd gibi güçlü tutarlı (CP) sistemler arasında CAP açısından hangi değerlendirme doğrudur?
 ## A
 Keşifte tutarlılık her zaman önceliklidir, bu yüzden daima en katı CP sistem seçilmelidir
-🤖 Aşırı genelleme: keşifte çoğu zaman bayat ama erişilebilir liste, erişilemez defterden iyidir.
+🤖 Aşırı genelleme: keşifte çoğu zaman bayat ama kullanılabilir liste, erişilemez defterden iyidir.
 ## B
-CAP kayıt defteri seçimiyle ilgisizdir; tutarlılık-kullanılabilirlik takası burada rol oynamaz
+CAP kayıt defteri seçimiyle ilgisizdir; tutarlılık-kullanılabilirlik ödünleşimi burada rol oynamaz
 🤖 Kayıt defteri dağıtık bir depodur; bölünmedeki tercih davranışını doğrudan belirler.
 ## C
 Bölünmede defter ya tutarlılığı ya kullanılabilirliği önceler; keşifte genelde AP eğilimi yeğlenir
@@ -260,4 +260,4 @@ Consul yalnızca CP, ZooKeeper yalnızca AP çalışır ve bu davranış değiş
 ## Doğru
 C
 ## Açıklama
-Bir servis kayıt defteri dağıtık bir veri deposudur; dolayısıyla **CAP teoremi** onun için doğrudan geçerlidir (B yanlış). Bir **ağ bölünmesinde** sistem ya **tutarlılığı** (CP) ya **kullanılabilirliği** (AP) önceler: **CP** sistemler (ZooKeeper, etcd) bölünen tarafta yazma/okumayı reddedebilir: veri **asla yanlış** olmaz ama defter geçici olarak **erişilemez** olabilir. **AP** sistemler (Eureka) her zaman yanıt verir ama örnek listesi geçici olarak **bayat** olabilir. **Servis keşfi** için genellikle **AP eğilimi tercih edilir**: "biraz bayat ama erişilebilir" bir liste, "tutarlı ama erişilemez" bir defterden iyidir, çünkü defter erişilemezse tüm çağrılar durur, oysa hafifçe eski bir liste yalnız yeni gelen/ölen birkaç örnekte hataya yol açar ve çağıranlar zaten yeniden deneme + devre kesici kullanır. Yine de bu "her zaman CP kötüdür" demek değildir (A'nın tersi bir aşırılık olurdu): lider seçimi gibi işler CP gerektirir. Özet: **Eureka AP eğilimlidir** (self-preservation modu bunu vurgular), **ZooKeeper/etcd CP eğilimlidir**, **Consul** ise Raft tabanlıdır ve okuma tutarlılığı (stale/consistent) ayarlanabilir.
+Bir servis kayıt defteri dağıtık bir veri deposudur; dolayısıyla **CAP teoremi** onun için doğrudan geçerlidir (B yanlış). Bir **ağ bölünmesinde** sistem ya **tutarlılığı** (CP) ya **kullanılabilirliği** (AP) önceler. **CP** sistemler (ZooKeeper, etcd) bölünen tarafta yazma/okumayı reddedebilir: veri **asla yanlış** olmaz ama defter geçici olarak **erişilemez** olabilir. **AP** sistemler (Eureka) her zaman yanıt verir ama örnek listesi geçici olarak **bayat** olabilir. **Servis keşfi** için genellikle **AP eğilimi tercih edilir**: "biraz bayat ama kullanılabilir" bir liste, "tutarlı ama erişilemez" bir defterden iyidir, çünkü defter erişilemezse tüm çağrılar durur, oysa hafifçe eski bir liste yalnız yeni gelen/ölen birkaç örnekte hataya yol açar ve çağıranlar zaten yeniden deneme + devre kesici kullanır. Yine de bu "her zaman CP kötüdür" demek değildir (A'nın tersi bir aşırılık olurdu): lider seçimi gibi işler CP gerektirir. Özet: **Eureka AP eğilimlidir** (self-preservation modu bunu vurgular), **ZooKeeper/etcd CP eğilimlidir**, **Consul** ise Raft tabanlıdır ve okuma tutarlılığı (stale/consistent) ayarlanabilir.

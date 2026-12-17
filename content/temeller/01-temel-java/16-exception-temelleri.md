@@ -80,7 +80,7 @@ catch (IOException e) { }   // ULAŞILAMAZ → derleme hatası
 // "exception IOException has already been caught"
 ```
 
-Doğrusu `IOException` önce, `Exception` en sonda olacak şekilde sıralamaktır. Not: bu bir sıralama hatasıdır; çoklu `catch` yasaktır ya da `Exception` soyut (abstract) olduğu için yakalanamaz gibi bir durum söz konusu değildir.
+Doğrusu `IOException` önce, `Exception` en sonda olacak şekilde sıralamaktır. Not: hata sıralamadan kaynaklanır; çoklu `catch` yasak değildir, `Exception` da soyut (abstract) bir sınıf değildir.
 
 `finally` bloğu, istisna olsun olmasın (hatta `try` içinde `return` yapılsa bile) **hemen hemen her zaman** çalışır; bu yüzden kaynak kapatmanın (dosya, bağlantı) doğal yeridir. Ama içine `return` (ya da `throw`) yazmak tehlikeli bir tuzaktır:
 
@@ -91,7 +91,7 @@ static int f() {
 }
 ```
 
-`finally`, `try` içindeki `return 1` değerlendirildikten SONRA ama metot geri dönmeden ÖNCE çalışır; oradaki `return`, `try`'ın döndüreceği değeri **ezer**. Daha kötüsü: `try` bir istisna fırlatmış olsaydı `finally`'deki `return` onu **yutar** ve metot sessizce normal dönüş yapardı. Kod sorunsuz derlenir, yani derleyici seni uyarmaz. Kural: `finally` içinde ASLA `return` veya `throw` yazma; `finally` yalnız temizlik içindir.
+`finally`, `try` içindeki `return 1` değerlendirildikten SONRA ama metot geri dönmeden ÖNCE çalışır; oradaki `return`, `try`'ın döndüreceği değeri **ezer**. Daha kötüsü: `try` bir istisna fırlatmış olsaydı `finally`'deki `return` onu **yutar** ve metot sessizce normal dönüş yapardı. Kod sorunsuz derlenir; derleyici de varsayılan ayarlarla seni uyarmaz. Kural: `finally` içinde ASLA `return` veya `throw` yazma; `finally` yalnız temizlik içindir.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="try-catch-finally akışı: finally her yolda çalışır">
@@ -121,7 +121,7 @@ static int f() {
 
 ### Sık karıştırılanlar ve tuzaklar
 
-**checked / unchecked ayrımının özü derleme-zamanı zorlamasıdır**; performans farkı değildir. checked istisnada derleyici çağıranı `try-catch` ya da `throws` yapmaya mecbur bırakır; unchecked'te bırakmaz.
+**checked / unchecked ayrımının özü derleme zamanı zorlamasıdır**; performans farkı değildir. checked istisnada derleyici çağıranı `try-catch` ya da `throws` yapmaya mecbur bırakır; unchecked'te bırakmaz.
 
 **`catch (Throwable t)` neredeyse her zaman bir anti-patterndir.** `Throwable` hiyerarşinin tepesidir: hem `Exception`'ları hem `Error`'ları yakalar, hiçbirini atlamaz. `Error` teknik olarak yakalanabilir (derleme hatası vermez); sorun teknik değil, tasarımsaldır: `OutOfMemoryError`, `StackOverflowError` gibi kurtarılamaz durumları yutup "devam etmek" uygulamayı tutarsız bir durumda çalıştırır ve gerçek arızayı maskeler. Genel kural: yalnızca **anlamlı şekilde ele alabileceğin en özel** istisna tipini yakala, `Error`'ları yayılmaya bırak.
 
@@ -136,7 +136,7 @@ Sık karıştırılan diğer noktalar: `finally` `catch` çalışmasa bile koşa
 checked (denetlenen) ve unchecked (denetlenmeyen) istisna arasındaki temel fark nedir?
 ## A
 Derleyici checked istisnaları `catch` veya `throws` ile ele almaya zorlar; unchecked için zorlamaz
-🤖 Doğru: temel ayrım derleme-zamanı zorlaması olup olmamasıdır.
+🤖 Doğru: temel ayrım derleme zamanı zorlaması olup olmamasıdır.
 ## B
 checked istisnalar daha hızlı çalışır, unchecked daha yavaştır
 🤖 Fark performans değil; derleyicinin ele almayı zorlayıp zorlamamasıdır.
@@ -145,11 +145,11 @@ checked istisnalar `Error`, unchecked istisnalar `Exception` altındadır
 🤖 İkisi de `Exception` altındadır; `Error` ayrı bir koldur.
 ## D
 unchecked istisnalar yakalanamaz, yalnızca loglanabilir
-🤖 unchecked istisnalar da `catch` ile yakalanabilir; sadece zorunlu değildir.
+🤖 Unchecked istisnalar da `catch` ile yakalanabilir; sadece zorunlu değildir.
 ## Doğru
 A
 ## Açıklama
-Ayrım **derleme-zamanı zorlaması** üzerinedir. **checked** istisnalar (`Exception`'ın `RuntimeException` dışındaki alt türleri, örn. `IOException`) için derleyici, çağıran kodun ya bunu `try-catch` ile yakalamasını ya da metodun imzasında `throws` ile bildirmesini **zorlar**. **unchecked** istisnalar (`RuntimeException` ve altları) için böyle bir zorlama yoktur; bunlar genelde programlama hatalarıdır (null erişim, geçersiz argüman) ve her yerde `try-catch` yazmak pratik olmayacağından derleyici serbest bırakır. İkisi de `Exception` altındadır; `Error` ayrı bir koldur (C yanlış).
+Ayrım **derleme zamanı zorlaması** üzerinedir. **checked** istisnalar (`Exception`'ın `RuntimeException` dışındaki alt türleri, örn. `IOException`) için derleyici, çağıran kodun ya bunu `try-catch` ile yakalamasını ya da metodun imzasında `throws` ile bildirmesini **zorlar**. **unchecked** istisnalar (`RuntimeException` ve altları) için böyle bir zorlama yoktur; bunlar genelde programlama hatalarıdır (null erişim, geçersiz argüman) ve her yerde `try-catch` yazmak pratik olmayacağından derleyici serbest bırakır. İkisi de `Exception` altındadır; `Error` ayrı bir koldur (C yanlış).
 
 # exc-2 | Temel
 ## Soru
@@ -193,7 +193,7 @@ Akış şöyle ilerler: `try` içinde `T` yazdırılır, sonra `RuntimeException
 🤖 Doğru: `throw` = eylem, `throws` = imza bildirimi.
 ## C
 `throw` derleme zamanında, `throws` çalışma zamanında etki eder
-🤖 İkisi de kaynağın anlamıyla ilgilidir; böyle bir zaman ayrımı yanlış.
+🤖 Ters bir ayrım: `throw` çalışma anında fırlatır, `throws` ise derleyicinin denetlediği bir imza bildirimidir.
 ## D
 `throw` yalnızca checked, `throws` yalnızca unchecked istisnalarla kullanılır
 🤖 İkisi de her iki tür istisnayla kullanılabilir; böyle bir kısıt yok.
@@ -260,7 +260,7 @@ Bir `try` bloğunda birden fazla `catch` yazmak yasaktır; en fazla bir tane ola
 ## Doğru
 B
 ## Açıklama
-`catch` blokları **yukarıdan aşağıya** denenir ve ilk eşleşen çalışır. `IOException` zaten `Exception`'ın alt türü olduğundan, `catch (Exception e)` her `IOException`'ı da yakalar. Bu yüzden ikinci `catch (IOException e)` bloğuna **hiçbir zaman sıra gelmez** ve derleme *"exception IOException has already been caught"* hatasıyla başarısız olur. Kural: `catch` bloklarını **en özelden en genele** doğru sırala (`IOException` önce, `Exception` en sonda). Bu, hem derlenir hem de her istisna türüne uygun işlem yapmanı sağlar.
+`catch` blokları **yukarıdan aşağıya** denenir ve ilk eşleşen çalışır. `IOException` zaten `Exception`'ın alt türü olduğundan, `catch (Exception e)` her `IOException`'ı da yakalar. Bu yüzden ikinci `catch (IOException e)` bloğuna **hiçbir zaman sıra gelmez** ve derleme *"exception IOException has already been caught"* (Türkçesi: "IOException istisnası zaten yakalandı") hatasıyla başarısız olur. Kural: `catch` bloklarını **en özelden en genele** doğru sırala (`IOException` önce, `Exception` en sonda). Bu, hem derlenir hem de her istisna türüne uygun işlem yapmanı sağlar.
 
 # exc-6 | İleri
 ## Soru

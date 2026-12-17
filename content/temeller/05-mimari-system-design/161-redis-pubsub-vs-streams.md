@@ -18,8 +18,8 @@ Redis bu işi iki ayrı yolla yapar ve en sık karıştırılan şey ikisinin fa
 
 - **Kalıcılık (persistence)**: Verinin, onu üreten bağlantı kapansa ya da sunucu yeniden başlasa bile durmaya devam etmesi.
 - **Pub/Sub (yayın/abone)**: `PUBLISH` komutu mesajı yalnız **o an bağlı olan** abonelere anında iletir, sonra unutur. Buna **ateşle-unut (fire-and-forget)** denir. Mesaj hiçbir yere yazılmaz. Abone o an bağlı değilse mesaj **kaybolur** ve geri istenemez. Teslim garantisi bu yüzden "**en fazla bir kez**" (at-most-once) düzeyindedir. `PUBLISH` bu durumda hata da vermez; yalnız mesajı kaç aboneye ulaştırdığını döndürür, abone yoksa `0` döner.
-- **Streams**: **Sona-ekli günlük (append-only log)**: deftere sırayla yazılan, silinmeyen satırlar gibidir. `XADD` ile eklenen her satır bir kimlik (ID) alır ve Redis'te **durur**; `XREAD` ile geçmiş satırlar sonradan da okunabilir.
-- **Tüketici grubu (consumer group)**: Aynı işi paylaşan işçiler takımı. `XREADGROUP` ile bir mesajı takımdan **yalnız bir** işçi alır.
+- **Streams**: **sona eklenen günlük (append-only log)**. Deftere sırayla yazılan, silinmeyen satırlar gibidir. `XADD` ile eklenen her satır bir kimlik (ID) alır ve Redis'te **durur**; `XREAD` ile geçmiş satırlar sonradan da okunabilir.
+- **Tüketici grubu (consumer group)**: Aynı işi paylaşan işçilerden oluşan takım. `XREADGROUP` ile bir mesajı takımdan **yalnız bir** işçi alır.
 - **PEL (Pending Entries List: bekleyen girdiler listesi)**: Teslim edilmiş ama henüz "işledim" denmemiş mesajların tutulduğu listedir. İşçi `XACK` ile onaylayınca mesaj PEL'den düşer. Onaylamadan çökerse mesaj PEL'de kalır. Bu yüzden garanti "**en az bir kez**" (at-least-once) düzeyindedir.
 
 ```svg
@@ -42,9 +42,9 @@ Redis bu işi iki ayrı yolla yapar ve en sık karıştırılan şey ikisinin fa
 
 ### Nasıl çalışır?
 
-Pratik kural nettir. **"Kaçırılırsa kaçsın"** türü bildirimler için Pub/Sub yeter; canlı gösterge ya da "yazıyor…" sinyali gibi. **İşlenmesi garanti olması gereken** olaylar için ise Streams gerekir; sipariş ve ödeme gibi.
+Pratik kural nettir. Canlı gösterge ya da "yazıyor…" sinyali gibi **"kaçırılırsa kaçsın"** türü bildirimler için Pub/Sub yeter. Sipariş ve ödeme gibi **işlenmesi garanti edilmesi gereken** olaylar için ise Streams gerekir.
 
-Streams bellek odaklıdır ve bir akış ağırlıkla tek düğüm üzerinde yaşar. Devasa hacim, günler süren saklama (retention) ve baştan yeniden okuma (replay) gerekiyorsa **Kafka** daha uygundur. Kafka bölüm (partition) sayısıyla yatay ölçeklenir ve veriyi diskte uzun süre tutar. Tüketici grubu kavramı ise ikisinde de vardır; Redis Streams onu Kafka'dan esinlenerek sunar.
+Streams bellek odaklıdır ve bir akış genellikle tek bir düğümde tutulur. Devasa hacim, günler süren saklama (retention) ve baştan yeniden okuma (replay) gerekiyorsa **Kafka** daha uygundur. Kafka bölüm (partition) sayısıyla yatay ölçeklenir ve veriyi diskte uzun süre tutar. Tüketici grubu kavramı ise ikisinde de vardır; Redis Streams onu Kafka'dan esinlenerek sunar.
 
 Streams'te bir mesajın izlediği yol, "en az bir kez" garantisinin temelidir. Mesaj `XADD` ile günlüğe eklenir. `XREADGROUP` ile bir tüketiciye teslim edilir ve aynı anda **PEL**'e düşer. İş bitince `XACK` ile PEL'den silinir. Tüketici çökerse mesaj PEL'de kalır ve **kendiliğinden başka bir tüketiciye geçmez**. `XPENDING` ile görülür; `XCLAIM` ya da `XAUTOCLAIM` ile açıkça devredilir:
 
@@ -74,7 +74,7 @@ Streams'te bir mesajın izlediği yol, "en az bir kez" garantisinin temelidir. M
 </svg>
 ```
 
-Tüketici grubunda iki ayrı davranışı karıştırmamak gerekir. Aynı akışı okuyan **ayrı gruplar**, her biri mesajın kendi kopyasını alır; buna dağıtım (fan-out) denir. **Tek bir grubun** içindeki tüketiciler ise mesajı bölüşür: bir mesaj yalnız bir tüketiciye gider. Buna rekabetçi tüketiciler (competing consumers) denir. Bir mesajın onaylanmamış olması yalnız o girdiyi PEL'de tutar; grubun diğer tüketicileri sıradaki başka mesajları almaya devam eder:
+Tüketici grubunda iki ayrı davranışı karıştırmamak gerekir. Aynı akışı okuyan **ayrı grupların** her biri mesajın kendi kopyasını alır; buna dağıtım (fan-out) denir. **Tek bir grubun** içindeki tüketiciler ise mesajı bölüşür: bir mesaj yalnız bir tüketiciye gider. Buna rekabetçi tüketiciler (competing consumers) denir. Bir mesajın onaylanmamış olması yalnız o girdiyi PEL'de tutar; grubun diğer tüketicileri sıradaki başka mesajları almaya devam eder:
 
 ```svg
 <svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fan-out ayrı gruplar vs rekabetçi tüketiciler tek grup">
@@ -198,7 +198,7 @@ Pub/Sub; düşük gecikmesi olduğundan bu senaryo için en iyi seçimdir
 Pub/Sub + RDB snapshot; anlık görüntü kaçan mesajları da geri getirir
 🤖 RDB anahtar/değer verisini kaydeder, Pub/Sub mesajlarını değil; kaçan olay yine kaybolur.
 ## C
-Keyspace notifications (anahtar-alanı bildirimleri) tek başına bu iş için yeterlidir
+Keyspace notifications (anahtar alanı bildirimleri) tek başına bu iş için yeterlidir
 🤖 Keyspace bildirimleri de Pub/Sub üzerinden gider; abone yokken kaçan bildirim geri gelmez.
 ## D
 Streams; kalıcı günlük sayesinde tüketici geri gelince kaldığı yerden okur

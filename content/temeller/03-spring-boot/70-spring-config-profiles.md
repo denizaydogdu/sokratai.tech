@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir tiyatro oyunu düşün: sahnede kimlerin olacağını yönetmen belirler ve kadro provada başka, galada başka olabilir: provada ucuz dekor, galada gerçeği. Spring'de "hangi nesneler var olacak, nasıl kurulacak, hangi ortamda hangisi devreye girecek" sorusunun cevabına **yapılandırma** (configuration) denir. Amaç, ortam farklarını koda serpiştirilmiş `if` bloklarıyla değil, tek bir kadro listesiyle yönetmektir.
+Bir tiyatro oyunu düşün: sahnede kimlerin olacağını yönetmen belirler. Kadro ve dekor provada başka, galada başka olabilir: provada ucuz dekor kullanılır, galada gerçeği. Spring'de "hangi nesneler var olacak, nasıl kurulacak, hangi ortamda hangisi devreye girecek" sorusunun cevabına **yapılandırma** (configuration) denir. Amaç, ortam farklarını koda serpiştirilmiş `if` bloklarıyla değil, tek bir kadro listesiyle yönetmektir.
 
 ### Temel kavramlar
 
@@ -53,7 +53,7 @@ Bean tanımlamanın iki üslubu vardır:
 
 Component scan verilen **temel paketlerin** ağacını dolaşır. Yalnız stereotype anotasyonlu sınıfları (`@Configuration` dahil) kaydeder; sınıf yolundaki tüm JAR'ları ya da her public sınıfı değil.
 
-Spring Boot'ta `@SpringBootApplication` örtük bir `@ComponentScan` taşır ve taramayı **ana sınıfın bulunduğu paketten** başlatır. Bean'lerini bu paketin altına koymazsan hiç keşfedilmezler; klasik "bean bulunamadı" tuzağı buradan çıkar. Taramanın kullanılmayan bean'leri bellekten düşürmek gibi bir işi yoktur; olay yalnızca başlangıçtaki keşiftir.
+Spring Boot'ta `@SpringBootApplication` örtük bir `@ComponentScan` taşır ve taramayı **ana sınıfın bulunduğu paketten** başlatır. Bean'lerini bu paketin altına koymazsan hiç keşfedilmezler; klasik "bean bulunamadı" tuzağı buradan çıkar. Taramanın kullanılmayan bean'leri bellekten düşürmek gibi bir işi yoktur; yaptığı tek iş başlangıçtaki keşiftir.
 
 Java config şöyle görünür:
 
@@ -85,7 +85,7 @@ Kritik ayrıntı şu: `@Configuration` sınıflarının önüne CGLIB ile bir **
 </svg>
 ```
 
-`@Configuration(proxyBeanMethods = false)` ("hafif (lite) mod" da denir) bu vekili **kapatır**. Kazancı açıktır: vekil üretme maliyeti kalkar, başlangıç hızlanır, bellek düşer. `@Bean` metotları birbirini **çağırmayan** bağımsız yapılandırmalar için idealdir; Boot'un kendi otomatik yapılandırma (auto-configuration) sınıfları çoğunlukla böyle yazılır.
+`@Configuration(proxyBeanMethods = false)` bu vekili **kapatır**; bu kullanıma "hafif mod" (lite mode) da denir. Kazancı açıktır: vekil üretme maliyeti kalkar, başlangıç hızlanır, bellek düşer. `@Bean` metotları birbirini **çağırmayan** bağımsız yapılandırmalar için idealdir; Boot'un kendi otomatik yapılandırma (auto-configuration) sınıfları çoğunlukla böyle yazılır.
 
 Bedeli de var: iç çağrı artık düz bir Java çağrısıdır. **Her çağrıda yeni nesne** üretir ve tek örnek garantisi kaybolur; yukarıdaki örnekte **iki ayrı** `Repo` oluşur. Bu ayarın başka hiçbir yan etkisi yoktur: erişim belirleyicisini değiştirmez, iş parçacığı güvenliği (thread-safety) sağlamaz, derleme zamanında hiçbir şey sabitlemez. Tek mesele çağrıyı yakalayan vekilin var olup olmamasıdır.
 
@@ -115,7 +115,7 @@ Ortama göre bean seçimi iki mekanizmayla yapılır:
 
 `@Profile("prod")`, bir bean'i (veya tüm bir `@Configuration` sınıfını) **yalnız** o profil aktifken kaydeder. Eşleşme yoksa bean **hiç** oluşturulmaz. Aktif profil `spring.profiles.active` ile belirlenir; bunu properties dosyasından, ortam değişkeninden veya komut satırından verebilirsin.
 
-Anlamı "bu profilde aktif"tir, dışlama değil. Dışlamak için `@Profile("!prod")` yazılır; bu da "prod dışındaki her profilde" demektir. Bu bir Java anotasyonudur: properties dosyasındaki ayarları filtrelemez, kod düzeyinde bean kaydını yönetir. Böylece aynı arayüzün dev'de sahte (bellek içi, in-memory), prod'da gerçek implementasyonunu koşulsuz `if` yazmadan seçersin.
+Anlamı "bu profilde aktif"tir, dışlama değil. Dışlamak için `@Profile("!prod")` yazılır; bu da "prod dışındaki her profilde" demektir. Bu bir Java anotasyonudur: properties dosyasındaki ayarları filtrelemez, kod düzeyinde bean kaydını yönetir. Böylece aynı arayüzün dev'de sahte (bellek içi, in-memory), prod'da gerçek implementasyonunu kodda `if` yazmadan seçersin.
 
 `@Conditional` ailesi koşulu daha ince, **özelleştirilebilir** kurallara bağlar: `@ConditionalOnMissingBean` (aynı tipte başka bean yoksa kaydet), `@ConditionalOnProperty` (ayar açıksa), `@ConditionalOnClass` (sınıf classpath'te ise), `@ConditionalOnBean` (başka bir bean varsa).
 
@@ -162,7 +162,7 @@ Yalnız `@Configuration` sınıflarındaki `@Bean` metotlarını tarar; `@Compon
 🤖 Tam tersi: taradığı şey `@Component` ve türevleridir.
 ## B
 Sınıf yolundaki (classpath) tüm JAR'larda bulunan public sınıfları otomatik olarak bean yapar
-🤖 Tüm JAR'ları değil, yalnız belirtilen paketlerdeki stereotype-anotasyonlu sınıfları bean yapar.
+🤖 Tüm JAR'ları değil, yalnız belirtilen paketlerdeki stereotype anotasyonlu sınıfları bean yapar.
 ## C
 Uygulama çalışırken kullanılmayan bean'leri tarayıp bellekten düşürür
 🤖 Bellek yönetimiyle ilgisi yok; başlangıçtaki bean keşfiyle ilgilidir.
@@ -192,7 +192,7 @@ Bean `prod` dışındaki tüm profillerde kaydedilir; `prod` aktifken hariç tut
 ## Doğru
 B
 ## Açıklama
-`@Profile("prod")`, bir bean'in (veya tüm `@Configuration` sınıfının) **yalnız** ilgili profil aktifken kaydedilmesini sağlar. Aktif profil `spring.profiles.active` (properties/env/CLI) ile belirlenir. Böylece aynı arayüzün dev'de sahte (in-memory), prod'da gerçek (managed) implementasyonunu koşulsuz `if` yazmadan seçebilirsin. Eşleşme olmazsa bean **hiç** oluşturulmaz (A yanlış). Anlamı "bu profilde AKTİF" olup dışlama değildir; dışlamak için `@Profile("!prod")` yazılır (C yanlış). Bu bir Java anotasyonudur, kod düzeyinde çalışır (D yanlış). Daha ince koşullar için `@Conditional` ailesi kullanılır.
+`@Profile("prod")`, bir bean'in (veya tüm `@Configuration` sınıfının) **yalnız** ilgili profil aktifken kaydedilmesini sağlar. Aktif profil `spring.profiles.active` (properties dosyası, ortam değişkeni ya da komut satırı) ile belirlenir. Böylece aynı arayüzün dev'de sahte (in-memory), prod'da gerçek (managed) implementasyonunu kodda `if` yazmadan seçebilirsin. Eşleşme olmazsa bean **hiç** oluşturulmaz (A yanlış). Anlamı "bu profilde AKTİF"tir, dışlama değildir; dışlamak için `@Profile("!prod")` yazılır (C yanlış). Bu bir Java anotasyonudur, kod düzeyinde çalışır (D yanlış). Daha ince koşullar için `@Conditional` ailesi kullanılır.
 
 # cfg-4 | Orta
 ## Soru
@@ -216,11 +216,11 @@ Tek bir `Repo`: CGLIB proxy'si `repo()` çağrısını container'daki singleton'
 🤖 Doğru: proxyBeanMethods varsayılan true; içeriden çağrı singleton'a gider.
 ## D
 `servis()` her çağrıldığında yeni bir `Repo` üretilir; örnek sayısı çağrı sayısı kadar olur
-🤖 servis() de singleton olarak bir kez kurulur; hem çağrı hem bean singleton'dır.
+🤖 `servis()` de singleton olarak bir kez kurulur; hem çağrı hem bean singleton'dır.
 ## Doğru
 C
 ## Açıklama
-`@Configuration` sınıfları Spring tarafından **CGLIB ile proxy'lenir** (`proxyBeanMethods = true` varsayılan). Bu proxy, bir `@Bean` metodunun **config içinden** çağrılmasını yakalar ve düz `new` çalıştırmak yerine container'a yönlendirip **var olan singleton'ı** döndürür. Bu yüzden `servis()` içindeki `repo()` çağrısı yeni nesne üretmez; ortada **tek** bir `Repo` singleton'ı olur ve hem `repo` bean'i hem de `servis`'in bağımlılığı aynısını paylaşır. Eğer bu proxy'yi `proxyBeanMethods = false` ile kapatsaydın, `repo()` düz Java çağrısı gibi davranır ve **iki ayrı** `Repo` oluşurdu. Bir sonraki soru bunu ele alıyor.
+`@Configuration` sınıfları Spring tarafından **CGLIB ile proxy'lenir** (`proxyBeanMethods = true` varsayılan). Bu proxy, bir `@Bean` metodunun **config içinden** çağrılmasını yakalar ve düz `new` çalıştırmak yerine container'a yönlendirip **var olan singleton'ı** döndürür. Bu yüzden `servis()` içindeki `repo()` çağrısı yeni nesne üretmez; ortada **tek** bir `Repo` singleton'ı olur ve hem `repo` bean'i hem de `servis`'in bağımlılığı aynısını paylaşır. Eğer bu proxy'yi `proxyBeanMethods = false` ile kapatsaydın, `repo()` düz Java çağrısı gibi davranır ve **iki ayrı** `Repo` oluşurdu. Bu sayfadaki son soru bunu ele alıyor.
 
 # cfg-5 | İleri
 ## Soru
@@ -236,7 +236,7 @@ Varsayılan bean'i `@Primary` yapmak; böylece kullanıcı kendi bean'ini tanım
 🤖 `@Primary` çakışmada SENİN bean'ini öne alır, yani istediğinin tam tersi; kullanıcınınki ezilir.
 ## D
 Bean'i hem kütüphanede hem kullanıcı tarafında tanımlayıp Spring'in uygun olanı seçmesini beklemek
-🤖 Aynı tipten iki tanım çakışma/belirsizlik üretir; kontrollü geri-çekilme sağlamaz.
+🤖 Aynı tipten iki tanım çakışma/belirsizlik üretir; kontrollü geri çekilme sağlamaz.
 ## Doğru
 A
 ## Açıklama
@@ -247,17 +247,17 @@ A
 Bir yapılandırma sınıfında `proxyBeanMethods = false` (ör. `@Configuration(proxyBeanMethods = false)`) ne zaman doğru tercihtir ve etkisi nedir?
 ## A
 Her durumda tercih edilmelidir; proxy kalktığı için bean'ler thread-safe hale gelir
-🤖 Thread-safety ile ilgisi yok; ayrıca inter-bean çağrısı olan config'lerde tehlikelidir.
+🤖 Thread-safety ile ilgisi yok; ayrıca `@Bean` metotlarının birbirini çağırdığı config'lerde tehlikelidir.
 ## B
 `@Bean` metotlarını private erişime çevirir; config sınıfı dışından çağrılmalarını engeller
 🤖 Erişim belirleyicisini değiştirmez; CGLIB proxy'yi kapatır.
 ## C
 Bean tanımlarını çalışma zamanı yerine derleme zamanında sabitler ve reflection kullanımını tamamen kaldırır
-🤖 Derleme-zamanı sabitleme yapmaz; yalnız çağrı-yakalama proxy'sini devre dışı bırakır.
+🤖 Derleme zamanında sabitleme yapmaz; yalnız çağrı yakalama proxy'sini devre dışı bırakır.
 ## D
 İç çağrı yoksa proxy maliyetini atlatır; iç çağrı varsa her çağrıda yeni nesne üretilir
-🤖 Doğru: proxy kalkar, "lite" mod; inter-bean çağrısı olan config'de tehlikeli.
+🤖 Doğru: proxy kalkar ("lite" mod); `@Bean` metotlarının birbirini çağırdığı config'de tehlikeli.
 ## Doğru
 D
 ## Açıklama
-`proxyBeanMethods = false` ("lite" mod), `@Configuration` sınıfı için CGLIB alt-sınıf proxy'sini **kapatır**. Kazanç: proxy oluşturma maliyeti kalkar, başlangıç biraz hızlanır ve bellek düşer. Bu yüzden **`@Bean` metotları birbirini çağırmayan**, bağımsız bean tanımları için idealdir (Boot'un kendi auto-config sınıfları çoğunlukla böyle yazılır). Bedeli: bir `@Bean` metodunu config içinden çağırırsan artık container'a yönlenmez, **düz Java çağrısı** olur ve **her çağrıda yeni nesne** üretir → singleton garantisi kaybolur (bir önceki soruyla tam zıt davranış). Thread-safety (A), erişim belirleyici (B) veya derleme-zamanı sabitleme (C) ile ilgisi yoktur; olay yalnız çağrı-yakalama proxy'sinin varlığıdır.
+`proxyBeanMethods = false` ("lite" mod), `@Configuration` sınıfı için CGLIB alt sınıf proxy'sini **kapatır**. Kazanç: proxy oluşturma maliyeti kalkar, başlangıç biraz hızlanır ve bellek düşer. Bu yüzden **`@Bean` metotları birbirini çağırmayan**, bağımsız bean tanımları için idealdir (Boot'un kendi auto-config sınıfları çoğunlukla böyle yazılır). Bedeli: bir `@Bean` metodunu config içinden çağırırsan artık container'a yönlenmez, **düz Java çağrısı** olur ve **her çağrıda yeni nesne** üretir → singleton garantisi kaybolur (proxy'li durumdaki davranışın tam tersi). Thread-safety (A), erişim belirleyici (B) veya derleme zamanında sabitleme (C) ile ilgisi yoktur; olay yalnız çağrı yakalama proxy'sinin varlığıdır.

@@ -15,7 +15,7 @@ Bir yemek tarifi düşün: malzemeler "x", "y", "z" diye yazılmışsa ve adıml
 ### Temel kavramlar
 
 - **Okunabilirlik**: kodu ilk kez gören birinin, çalıştırmadan ne yaptığını anlayabilmesi.
-- **Kod kokusu (code smell)**: kodun kendisi hatalı olmayabilir, ama "burada bir sorun var" diye bağıran yapısal bir işaret. Süt bozulmuş olmasa da kokusu şüphe uyandırır. Bilinen kokular şunlardır. **Uzun metot.** **Uzun parametre listesi**: bir metodun aldığı argüman sayısının şişmesi. **Yinelenen kod (duplication)**. **Kıskanç özellik (feature envy)**: bir metodun kendi sınıfının verisinden çok başka sınıfın verisiyle uğraşması. **İlkel takıntısı (primitive obsession)**: para, e-posta gibi iş kavramlarını hep `int` veya `String` ile temsil etmek. **Dağınık cerrahi (shotgun surgery)**: tek bir değişiklik için pek çok dosyaya dokunmak zorunda kalmak.
+- **Kod kokusu (code smell)**: kodun kendisi hatalı olmayabilir, ama "burada bir sorun var" diye bağıran yapısal bir işaret. Süt bozulmuş olmasa da kokusu şüphe uyandırır. Bilinen kokulardan bazıları şunlar: **Uzun metot.** **Uzun parametre listesi**: bir metodun aldığı argüman sayısının şişmesi. **Yinelenen kod (duplication)**. **Kıskanç özellik (feature envy)**: bir metodun kendi sınıfının verisinden çok başka sınıfın verisiyle uğraşması. **İlkel takıntısı (primitive obsession)**: para, e-posta gibi iş kavramlarını hep `int` veya `String` ile temsil etmek. **Dağınık cerrahi (shotgun surgery)**: tek bir değişiklik için pek çok dosyaya dokunmak zorunda kalmak.
 - **Refactoring**: **davranışı değiştirmeden** kodun iç yapısını iyileştirmek. Davranış değişiyorsa o refactoring değil, yeni bir özellik ya da bir hatadır.
 - **Teknik borç (technical debt)**: bugün hızlı gitmek için bilerek bırakılan düzensizlik. Faizi vardır: her yeni değişiklik biraz daha pahalıya gelir.
 - **DRY (Don't Repeat Yourself)**: her bilgi parçasının sistemde **tek, yetkili bir temsili** olsun.
@@ -71,7 +71,7 @@ Bir yemek tarifi düşün: malzemeler "x", "y", "z" diye yazılmışsa ve adıml
 
 **3) Fonksiyonlar.** "Küçük olsun" kuralının ölçütü **satır sayısı değildir**: 3, 20 ya da 100 gibi rakamlar keyfîdir. Ölçüt ikilidir: fonksiyon **tek bir iş** yapsın ve **tek bir soyutlama seviyesinde** kalsın. Üst seviye iş akışını (`siparisiOnayla`) düşük seviye ayrıntıyla (bayt kaydırma, metin biçimleme) aynı gövdede karıştıran fonksiyon, kısa olsa bile okunmaz. İki satırlık bir fonksiyon iki iş yapıyorsa kötüdür. Otuz satırlık bir fonksiyon tek işi net anlatıyorsa iyi olabilir.
 
-**4) Yorumlar.** Yorum, kokunun kokusu olabilir. Kodun **ne yaptığını** tekrarlayan yorum (`i++; // i'yi artır`) çoğunlukla kötü isimlendirmenin özrüdür. Üstelik kod değişince güncellenmediği için zamanla **yalan söylemeye** başlar. Kodun **neden** öyle yazıldığını anlatan yorum ise korunur; çünkü koddan çıkarılamayan bilgi taşır. Örnekleri: bir iş kararının gerekçesi, dış kütüphanenin tuhaf davranışına karşı alınan önlem, bilinçli bir performans ödünü, `// HACK` uyarısı.
+**4) Yorumlar.** Yorum bazen bir kokunun işaretidir. Kodun **ne yaptığını** tekrarlayan yorum (`i++; // i'yi artır`) çoğunlukla kötü isimlendirmenin özrüdür. Üstelik kod değişince güncellenmediği için zamanla **yalan söylemeye** başlar. Kodun **neden** öyle yazıldığını anlatan yorum ise korunur; çünkü koddan çıkarılamayan bilgi taşır. Örnekleri: bir iş kararının gerekçesi, dış kütüphanenin tuhaf davranışına karşı alınan önlem, bilinçli bir performans ödünü, `// HACK` uyarısı.
 
 ```svg
 <svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yorumlar: ne yorumu silinir, neden yorumu korunur">
@@ -119,7 +119,7 @@ Veritabanı sütun adıyla birebir aynı kalmak; alan adı usr_nm ise kodda da �
 ## Doğru
 B
 ## Açıklama
-Bir ismin **birincil işi niyeti iletmektir**: "bu değişken neyi temsil ediyor, bu metot ne yapıyor?" sorusuna ismin kendisi yanıt vermeli. `int d;` yerine `int gecenGunSayisi;` yazmak, yorum satırına olan ihtiyacı ortadan kaldırır: "isim yorum gerektiriyorsa, isim niyeti açıklamıyor demektir." Aşırı kısalık (A) hızlı yazdırır ama okumayı yavaşlatır; kod bir kez yazılıp defalarca okunduğu için bu kötü bir takas. Macar notasyonu (C) statik tipli bir dilde tekrar üretir ve tip değişince yalan söyler. Veritabanı kısaltmalarını koda taşımak (D) ise ismi şemanın diline hapseder; kalıcı kural şudur: **ad, kodu okuyan insana hitap eder.** İyi isim ayrıca arama-değiştir dostu, telaffuz edilebilir ve yanıltmayan olmalıdır.
+Bir ismin **birincil işi niyeti iletmektir**: "bu değişken neyi temsil ediyor, bu metot ne yapıyor?" sorusuna ismin kendisi yanıt vermeli. `int d;` yerine `int gecenGunSayisi;` yazmak, yorum satırına olan ihtiyacı ortadan kaldırır: "isim yorum gerektiriyorsa, isim niyeti açıklamıyor demektir." Aşırı kısalık (A) hızlı yazdırır ama okumayı yavaşlatır; kod bir kez yazılıp defalarca okunduğu için bu kötü bir ödünleşim. Macar notasyonu (C) statik tipli bir dilde tekrar üretir ve tip değişince yalan söyler. Veritabanı kısaltmalarını koda taşımak (D) ise ismi şemanın diline hapseder; kalıcı kural şudur: **ad, kodu okuyan insana hitap eder.** İyi isim ayrıca kolay aranır, telaffuz edilebilir ve okuru yanıltmaz.
 
 # clean-2 | Temel
 ## Soru
@@ -199,7 +199,7 @@ Yorum yalnız kıdemsiz geliştiriciler içindir; deneyimli ekipler tamamen yoru
 ## Doğru
 D
 ## Açıklama
-Olgun görüş, yorumları topyekûn övmek ya da reddetmek değil, **"ne" yorumu ile "neden" yorumunu ayırmaktır**. Kodun **ne yaptığını** tekrarlayan yorumlar (`i++; // i'yi artır`) genellikle kötü isimlendirmenin ya da karmaşık bir ifadenin özrüdür; bunları **kodu netleştirerek** (iyi isim, extract method) ortadan kaldırmak gerekir. Ayrıca bu yorumlar kod değişip yorum güncellenmediğinde **yalan söylemeye** başlar ki yanlış yorum, hiç yorum olmamasından kötüdür. Ama kodun **neden** öyle yazıldığını anlatan yorumlar (bir iş kararının gerekçesi, bir dış kütüphanenin tuhaf davranışına karşı önlem, bilinçli bir performans ödünü, `// TODO`/`// HACK` uyarıları) koddan **çıkarılamayan** bilgi taşır ve çok değerlidir. Her iki uç (A ve B) tek bir kurala indirgeyerek bu ayrımı kaybeder; yorumu kıdeme bağlamak (C) ise konuyu tümden ıskalar. Kısaca: **"neden"i yaz, "ne"yi kodun kendisi söylesin.**
+Olgun görüş, yorumları topyekûn övmek ya da reddetmek değil, **"ne" yorumu ile "neden" yorumunu ayırmaktır**. Kodun **ne yaptığını** tekrarlayan yorumlar (`i++; // i'yi artır`) genellikle kötü isimlendirmenin ya da karmaşık bir ifadenin özrüdür; bunları **kodu netleştirerek** (iyi isim, extract method) ortadan kaldırmak gerekir. Ayrıca bu yorumlar kod değişip yorum güncellenmediğinde **yalan söylemeye** başlar. Yanlış yorum ise hiç yorum olmamasından kötüdür. Ama kodun **neden** öyle yazıldığını anlatan yorumlar (bir iş kararının gerekçesi, bir dış kütüphanenin tuhaf davranışına karşı önlem, bilinçli bir performans ödünü, `// TODO`/`// HACK` uyarıları) koddan **çıkarılamayan** bilgi taşır ve çok değerlidir. Her iki uç (A ve B) tek bir kurala indirgeyerek bu ayrımı kaybeder; yorumu kıdeme bağlamak (C) ise konuyu tümden ıskalar. Kısaca: **"neden"i yaz, "ne"yi kodun kendisi söylesin.**
 
 # clean-6 | İleri
 ## Soru

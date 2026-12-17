@@ -18,11 +18,11 @@ Bir lokanta düşün. Klasik düzende her masaya bir garson atanır ve garson mu
 - **Bloke olmak (blocking)**: Bir thread'in sonuç gelene kadar hiçbir iş yapmadan beklemesi. Veritabanı sorgusu, ağ çağrısı ve dosya okuma tipik bekleme noktalarıdır.
 - **Non-blocking (bloke olmayan)**: Thread işi başlatır, beklemez, başka işe geçer; iş bitince bir **geri çağrı** (callback) ile haber verilir.
 - **Event loop (olay döngüsü)**: Hazır olan olayları sırayla işleyen, "asla bekleme" kuralına tabi az sayıdaki thread.
-- **Akış (stream)**: Zaman içinde tek tek gelen öğeler dizisi. Liste "hepsi elimde" demektir; akış "gelecekte gelecekler" demektir.
+- **Akış (stream)**: Zaman içinde tek tek gelen öğeler dizisi. Liste "hepsi elimde" demektir; akış ise "öğeler zamanla gelecek" demektir.
 - **Yayıncı (publisher) / abone (subscriber)**: Öğeleri üreten taraf ve onları tüketen taraf. Reactive Streams bu ikisi arasındaki sözleşmedir.
 - **Reaktif (reactive)**: Veriyi çekerek beklemek yerine, veri geldikçe tepki vermeye dayalı programlama biçimi.
 - **`Mono<T>`**: 0 veya 1 öğe yayan yayıncı. Örnek: tek kullanıcı, tek kayıt sonucu, `void` benzeri tamamlanma.
-- **`Flux<T>`**: 0..N öğe yayan yayıncı. Örnek: bir sorgunun tüm satırları, sunucu-gönderimli olaylar (SSE), sürekli veri akışı.
+- **`Flux<T>`**: 0..N öğe yayan yayıncı. Örnek: bir sorgunun tüm satırları, sunucu gönderimli olaylar (SSE), sürekli veri akışı.
 - **Operatör**: Akışa takılan dönüşüm halkası (`map`, `filter`, `flatMap`).
 - **Scheduler (zamanlayıcı)**: Operatörlerin hangi thread havuzunda yürüyeceğini belirleyen bileşen.
 
@@ -65,17 +65,17 @@ Flux.just("a", "b", "c")
 
 Kod sorunsuz derlenir (`map` hem `Mono`'da hem `Flux`'ta vardır), `just` dolu bir akış üretir, `toUpperCase` `null` döndürmez. Sorun başkadır: yayıncılar **tembeldir** (lazy). Zincir sadece bir işlem tarifi kurar; veri, `subscribe()` çağrılana kadar akmaz. WebFlux controller'ında `Flux` döndürmek yeterlidir, çünkü yanıtı yazarken **framework abone olur**.
 
-**2. Senkron dönüşüm `map`, asenkron dönüşüm `flatMap`.** `map` bire-bir ve senkrondur. Ama `profilServisi.getir(id)` çağrısı `Mono<Profil>` döndürüyorsa, `map` ile yazmak iç içe `Mono<Mono<Profil>>` üretir ve bu kullanılamaz. `flatMap` iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar. Sıra korunacaksa `concatMap`, eşzamanlılık sınırlanacaksa `flatMap`'in eşzamanlılık parametresi kullanılır. `filter` yalnız öğe seçer; `block()` ise zinciri bekletir ve çözüm değildir.
+**2. Senkron dönüşüm `map`, asenkron dönüşüm `flatMap`.** `map` birebir ve senkrondur. Ama `profilServisi.getir(id)` çağrısı `Mono<Profil>` döndürüyorsa, `map` ile yazmak iç içe `Mono<Mono<Profil>>` üretir ve bu kullanılamaz. `flatMap` iç yayıncıya kendisi abone olur ve sonucu **düzleştirerek** dış akışa katar. Sıra korunacaksa `concatMap`, eşzamanlılık sınırlanacaksa `flatMap`'in eşzamanlılık parametresi kullanılır. `filter` yalnız öğe seçer; `block()` ise zinciri bekletir ve çözüm değildir.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="map senkron bire-bir dönüşüm yapar; flatMap her öğeyi asenkron yayıncıya çevirip düzleştirir">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="map senkron birebir dönüşüm yapar; flatMap her öğeyi asenkron yayıncıya çevirip düzleştirir">
   <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">map (senkron) ile flatMap (asenkron) farkı</text>
   <text x="56" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">map</text>
   <rect x="24" y="64" width="64" height="34" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
   <text x="56" y="85" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">öğe T</text>
   <rect x="136" y="64" width="160" height="34" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
   <text x="216" y="80" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">map(T → R)</text>
-  <text x="216" y="93" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">senkron bire-bir</text>
+  <text x="216" y="93" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">senkron birebir</text>
   <rect x="344" y="64" width="72" height="34" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.4"/>
   <text x="380" y="85" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">öğe R</text>
   <text x="536" y="85" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">→ Flux&lt;R&gt;</text>
@@ -104,7 +104,7 @@ Kod sorunsuz derlenir (`map` hem `Mono`'da hem `Flux`'ta vardır), `just` dolu b
 </svg>
 ```
 
-**3. Geri basınç (backpressure) hızları uyumlar.** Hızlı bir üretici (saniyede binlerce olay) yavaş bir tüketiciye (diske yazan) sınırsız öğe iterse ara tamponlar şişer ve `OutOfMemoryError` gelir. Reactive Streams bunu **talep tabanlı** modelle çözer: tüketici `Subscription.request(n)` ile "şu an n öğe kaldırabilirim" der, üretici yalnız o kadar yayar. Reactor'da strateji `onBackpressureBuffer`, `onBackpressureDrop`, `limitRate` ile seçilir. Geri basıncın güvenlikle ya da bağlantı havuzuyla ilgisi yoktur; zinciri de senkronlaştırmaz.
+**3. Geri basınç (backpressure) hızları dengeler.** Hızlı bir üretici (saniyede binlerce olay) yavaş bir tüketiciye (diske yazan) sınırsız öğe iterse ara tamponlar şişer ve `OutOfMemoryError` gelir. Reactive Streams bunu **talep tabanlı** modelle çözer: tüketici `Subscription.request(n)` ile "şu an n öğe kaldırabilirim" der, üretici yalnız o kadar yayar. Reactor'da strateji `onBackpressureBuffer`, `onBackpressureDrop`, `limitRate` ile seçilir. Geri basıncın güvenlikle ya da bağlantı havuzuyla ilgisi yoktur; zinciri de senkronlaştırmaz.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Backpressure: yavaş tüketici request(n) ile talep bildirir, hızlı üretici yalnız o kadar öğe yayar">
@@ -132,15 +132,15 @@ Kod sorunsuz derlenir (`map` hem `Mono`'da hem `Flux`'ta vardır), `just` dolu b
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **`Mono` mu `Flux` mu?** 0..1 ise `Mono`, 0..N ise `Flux`. İkisi de tembel, asenkron ve `Publisher`.
 - **"Neden hiçbir şey olmuyor?"** Abone olunmamıştır. *Nothing happens until you subscribe* (abone olunana kadar hiçbir şey olmaz).
-- **`map` vs `flatMap`**: senkron dönüşüm `map`; yayıncı döndüren asenkron çağrı `flatMap` (yoksa `Mono<Mono<T>>`).
+- **`map` mı `flatMap` mi?** senkron dönüşüm `map`; yayıncı döndüren asenkron çağrı `flatMap` (yoksa `Mono<Mono<T>>`).
 - **Geri basınç (backpressure)**: `request(n)` ile talep tabanlı akış; hızlı üretici yavaş tüketiciyi boğmaz.
-- **Event loop'ta bloklama YASAK**: JDBC/`block()` iş hacmini çökertir; otomatik kurtarma yoktur.
-- **`subscribeOn` vs `publishOn`**: `subscribeOn` zincirin **abonelik/kaynak** tarafının hangi thread'te başlayacağını belirler ve nereye yazılırsa yazılsın **tüm yukarı akışı** etkiler. `publishOn` yalnız **kendisinden sonraki** operatörleri değiştirir ve zincirde birden çok kez kullanılabilir.
-- **2026 sanal thread tartışması**: Sanal thread'ler (Project Loom) MVC'de "her isteğe bir thread"i neredeyse bedava kıldı; bloke eden basit kodla yüksek eş zamanlılık mümkün. Bu, reactive'in tarihsel **ölçek** gerekçesini büyük ölçüde zayıflattı. Sanal thread'ler reactive'e özel değildir, asıl MVC tarzı bloke kodu ucuzlatır; ikisi aynı probleme farklı yanıtlardır. Reactive **akış, backpressure, olay birleştirme** senaryolarında değerini korur; basit CRUD için sanal thread'li MVC yeter.
+- **Event loop'ta bloke çağrı YASAK**: JDBC/`block()` iş hacmini çökertir; otomatik kurtarma yoktur.
+- **`subscribeOn` ile `publishOn` farkı**: `subscribeOn` zincirin **abonelik/kaynak** tarafının hangi thread'te başlayacağını belirler ve nereye yazılırsa yazılsın **tüm yukarı akışı** etkiler. `publishOn` yalnız **kendisinden sonraki** operatörleri değiştirir ve zincirde birden çok kez kullanılabilir.
+- **2026 sanal thread tartışması**: Sanal thread'ler (Project Loom) MVC'de "her isteğe bir thread"i neredeyse bedava kıldı; bloke eden basit kodla yüksek eş zamanlılık mümkün oldu. Bu, reactive'in tarihsel **ölçek** gerekçesini büyük ölçüde zayıflattı. Sanal thread'ler reactive'e özel değildir, asıl MVC tarzı bloke kodu ucuzlatır; ikisi aynı probleme farklı yanıtlardır. Reactive **akış, backpressure, olay birleştirme** senaryolarında değerini korur; basit CRUD için sanal thread'li MVC yeter.
 
 ### Tek cümlede
 
@@ -164,7 +164,7 @@ Reactor'da `Mono` ile `Flux` arasındaki fark nedir?
 ## Doğru
 A
 ## Açıklama
-Reactor iki temel yayıncı (publisher) tipi sunar. **`Mono<T>`** en fazla bir öğe yayar (0 veya 1): tek bir kullanıcı çekmek, bir kayıt işleminin sonucu, `void` benzeri tamamlanma gibi durumlar için. **`Flux<T>`** ise 0'dan N'e öğe yayan bir **akıştır**: bir sorgunun tüm satırları, sunucu-gönderimli olaylar (SSE), sürekli bir veri akışı. İkisi de Reactive Streams `Publisher` sözleşmesini uygular, tembeldir (abone olunana dek çalışmaz) ve aynı operatörlerin çoğunu paylaşır. Doğru tipi seçmek API'nin niyetini belgeler: dönüş tipi `Mono` ise çağıran "tek sonuç", `Flux` ise "akış" bekler.
+Reactor iki temel yayıncı (publisher) tipi sunar. **`Mono<T>`** en fazla bir öğe yayar (0 veya 1): tek bir kullanıcı çekmek, bir kayıt işleminin sonucu, `void` benzeri tamamlanma gibi durumlar için. **`Flux<T>`** ise 0'dan N'e öğe yayan bir **akıştır**: bir sorgunun tüm satırları, sunucu gönderimli olaylar (SSE), sürekli bir veri akışı. İkisi de Reactive Streams `Publisher` sözleşmesini uygular, tembeldir (abone olunana dek çalışmaz) ve aynı operatörlerin çoğunu paylaşır. Doğru tipi seçmek API'nin niyetini belgeler: dönüş tipi `Mono` ise çağıran "tek sonuç", `Flux` ise "akış" bekler.
 
 # flux-2 | Temel
 ## Soru
@@ -176,7 +176,7 @@ Flux.just("a", "b", "c")
 ```
 ## A
 `map` yalnızca `Mono` üzerinde tanımlıdır, `Flux` üzerinde derleme hatası verir
-🤖 Kod geçerli derlenir; `map` her iki tipte de vardır; sorun çalışma anındaki davranıştadır.
+🤖 Kod sorunsuz derlenir; `map` her iki tipte de vardır; sorun çalışma anındaki davranıştadır.
 ## B
 `Flux.just` çağrısı boş bir akış üretir, dolayısıyla yayılacak hiç öğe yoktur
 🤖 `just` verilen öğeleri yayan dolu bir akış üretir; sorun burada değil.
@@ -195,7 +195,7 @@ Reactor yayıncıları **tembeldir** (lazy). `Flux.just(...).map(...)` yalnızca
 ## Soru
 Bir kullanıcının id'siyle başka bir asenkron servisten (dönüşü `Mono<Profil>`) profil çekmek için Reactor zincirinde hangi operatör kullanılmalıdır?
 ## A
-`map`, çünkü her öğeyi bire-bir dönüştürüp yeni bir değere çevirir
+`map`, çünkü her öğeyi birebir dönüştürüp yeni bir değere çevirir
 🤖 `map` senkron dönüşüm içindir; asenkron `Mono` döndüren fonksiyonla iç içe `Mono<Mono<Profil>>` üretir.
 ## B
 `filter`, çünkü koşula uyan öğeyi seçip diğerlerini eler
@@ -256,7 +256,7 @@ WebFlux, çok sayıda isteği **az sayıda** event loop thread'iyle yürütür; 
 2026'da sanal thread'lerin (virtual threads, Project Loom) yaygınlaşmasının, "reactive'e geçme" kararına etkisi en doğru nasıl özetlenir?
 ## A
 Ölçek gerekçesi zayıfladı; reactive akış ve backpressure için değerini korur
-🤖 Doğru: ölçek gerekçesi zayıfladı ama streaming/backpressure için reactive üstünlüğünü korur.
+🤖 Doğru: ölçek gerekçesi zayıfladı ama akış ve backpressure için reactive üstünlüğünü korur.
 ## B
 Sanal thread'ler reactive'i tümüyle gereksiz kıldı; artık hiçbir senaryoda WebFlux kullanılmamalı
 🤖 Aşırı genelleme; akış ve backpressure senaryolarında reactive hâlâ üstündür.
@@ -269,4 +269,4 @@ Sanal thread'ler yalnız reactive kodla çalışır; MVC yığınında etkinleş
 ## Doğru
 A
 ## Açıklama
-**Sanal thread'ler**, "her isteğe bir thread" (thread-per-request) modelinde thread'i neredeyse bedava kıldı: bloke eden **basit, okunması kolay** senkron kod yazıp yine on binlerce eş zamanlı isteği taşımak mümkün oldu. Reactive'in tarihsel ana satış argümanı **"az kaynakla yüksek eş zamanlılık"** olduğundan, bu argüman sanal thread'li MVC ile büyük ölçüde karşılandı. Basit CRUD servisleri için reactive'in bilişsel maliyetine (zor hata ayıklama, öğrenme eğrisi, uçtan uca non-blocking zorunluluğu) katlanmak çoğu ekip için artık gereksiz. Ancak reactive'in **akış işleme, backpressure, olay birleştirme, geriye-basınçlı veri boru hatları** gibi senaryolardaki ifade gücü sanal thread'lerle birebir karşılanmaz. 2026 dengesi: "ölçek için değil, akış modeli için reactive seç."
+**Sanal thread'ler**, "her isteğe bir thread" (thread-per-request) modelinde thread'i neredeyse bedava kıldı: bloke eden **basit, okunması kolay** senkron kod yazıp yine on binlerce eş zamanlı isteği taşımak mümkün oldu. Reactive'in tarihsel ana satış argümanı **"az kaynakla yüksek eş zamanlılık"** olduğundan, bu argüman sanal thread'li MVC ile büyük ölçüde karşılandı. Basit CRUD servisleri için reactive'in bilişsel maliyetine (zor hata ayıklama, öğrenme eğrisi, uçtan uca non-blocking zorunluluğu) katlanmak çoğu ekip için artık gereksiz. Ancak reactive'in **akış işleme, backpressure, olay birleştirme, geri basınçlı veri işleme hatları** gibi senaryolardaki ifade gücü sanal thread'lerle birebir karşılanmaz. 2026 dengesi: "ölçek için değil, akış modeli için reactive seç."

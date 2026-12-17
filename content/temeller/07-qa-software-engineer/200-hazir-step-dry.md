@@ -14,9 +14,9 @@ Cucumber senaryoları **adımlardan (step)** oluşur. Her adımın arkasında bi
 
 Aynı cümle kalıbını (örneğin "X elementine tıklanır") her senaryoda yeniden yazmak gereksizdir. Onun yerine **parametreli ve tekrar kullanılabilir** adımlar tanımlanır. Bunlara **hazır adım (generic step)** denir. Bu bölümde kullanılan örnek test projesinde (bir e-ticaret sitesini sınayan Cucumber + Playwright projesi) on bir hazır adım vardır ve senaryoların çoğu bunlarla yazılmıştır. Özellik (feature) dosyalarında hiç CSS seçici geçmez.
 
-Buradaki asıl mühendislik kararı iki sorudan oluşur. Hazır adımlar **ne zaman yeterlidir?** **Ne zaman alan bilgisi gerektiren özel bir adım yazmak gerekir?**
+Buradaki asıl mühendislik kararı iki soruya dayanır. Hazır adımlar **ne zaman yeterlidir?** **Ne zaman alan bilgisi gerektiren özel bir adım yazmak gerekir?**
 
-Bir de üçüncü soru var. Aynı iş için ikinci bir adım tanımlanırsa buna mükerrer tanım denir. Bu neden tekrar etme ilkesinin (DRY, "kendini tekrar etme") ihlali sayılır?
+Bir de üçüncü soru var. Aynı iş için ikinci bir adım tanımlanırsa buna mükerrer tanım denir. Bu neden "kendini tekrar etme" ilkesinin (DRY, Don't Repeat Yourself) ihlali sayılır?
 
 ### Temel kavramlar
 
@@ -24,7 +24,7 @@ Bir de üçüncü soru var. Aynı iş için ikinci bir adım tanımlanırsa buna
 - **Element sözlüğü (element registry)**, `features/support/element-registry.js` dosyasındadır. İş dilindeki element isimlerini (`'e-posta alanı'`, `'hesap menüsü'`) `pages/locators.js` içindeki gerçek CSS seçicilere çevirir. Hazır adımlar seçiciyi bilmez; yalnızca ismi bilir, çevirmeyi sözlük yapar.
 - **Tek noktadan güncelleme.** Bir seçici değiştiğinde güncellenecek yer `locators.js` dosyasıdır (bkz. Sayfa Nesnesi konusu). Element sözlüğündeki isim-seçici eşlemesi de aynı zincirin parçasıdır. İsim aynı kalırken arkasındaki seçici değişebilir; hazır adımlar ve özellik dosyaları bundan etkilenmez.
 - **Alana özel adım (domain-specific step).** Giriş akışı (`auth.steps.js`) ve sepet matematiği gibi iş mantığı içeren işler hazır adımlarla ifade edilemez. Çünkü bunlar tek bir tıklama veya doldurma değildir; **birden çok adımı ve bir kararı** kapsarlar. Örnek karar: "şifre alanına geçilsin mi, geçilmesin mi?" Bu durumlarda ayrı ve anlamlı isimli adımlar yazılır.
-- **Mükerrer adım tanımı, tekrar etme ilkesinin (DRY) ihlalidir.** Aynı cümle kalıbını, ya da anlamca aynı işi yapan farklı bir cümleyi iki kez tanımlamak sorun çıkarır. Cucumber ya çakışma hatası verir ya da hangi adımın çalışacağı belirsizleşir. Bu yüzden birçok ekibin kodlama kuralı mükerrer adımı doğrudan reddeder.
+- **Mükerrer adım tanımı, kendini tekrar etme ilkesinin (DRY) ihlalidir.** Aynı cümle kalıbını, ya da anlamca aynı işi yapan farklı bir cümleyi iki kez tanımlamak sorun çıkarır. Aynı kalıp iki kez tanımlanırsa Cucumber belirsizlik (ambiguous) hatası verir; anlamca aynı iki farklı cümle ise ayrı adım sayılır ve kod çalışır, ama hangisinin kullanılacağı belirsizleşir. Bu yüzden birçok ekibin kodlama kuralı mükerrer adımı doğrudan reddeder.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generic step akışı: feature, step definition, element registry, locators">
@@ -44,13 +44,13 @@ Bir de üçüncü soru var. Aynı iş için ikinci bir adım tanımlanırsa buna
   <rect x="370" y="128" width="160" height="46" rx="10" fill="#F3E1E1" stroke="#B5504F" stroke-width="1.5"/>
   <text x="450" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#8A2E2E" font-family="system-ui">locators.js</text>
   <text x="450" y="166" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">'#txtEmail'</text>
-  <text x="320" y="204" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">feature dosyasında selector hiç görünmez</text>
+  <text x="320" y="204" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">feature dosyasında seçici hiç görünmez</text>
 </svg>
 ```
 
 ### Nasıl çalışır?
 
-Bu projede hazır adımlar üç yardımcı fonksiyonla çalışır: `resolveLocator`, `resolveElement` ve `resolvePage`:
+Bu projede hazır adımlar üç yardımcı fonksiyonla çalışır: `resolveLocator`, `resolveElement` ve `resolvePage`.
 
 ```js
 function locatorFor(world, name) {
@@ -91,18 +91,18 @@ When('{string} kullanıcısı ile giriş denenir', async function (userKey) {
 
 Aynı ayrım sepet matematiğinde de geçerlidir. "Sepetteki toplam, satırların toplamına eşit mi?" gibi bir kontrol tek bir hazır adıma indirgenemez. Çünkü bu kontrol birden çok satırı gezmeyi ve fiyat metinlerini sayıya çevirmeyi gerektirir. Bu yüzden `CartPage` üzerinden özel bir doğrulama yazılır.
 
-Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir adım tanımlandığını düşün: "X elementine basılır", "X elementine tıklanır"ın neredeyse aynısıdır. Cucumber ya çakışma hatası verir ya da hangi adımın eşleşeceği belirsizleşir. Ekip büyüdükçe kimin hangi adımı kullanacağı da belirsizleşir. Projenin kuralı bu yüzden nettir: gerektiğinde yeni adım yazılabilir, ama var olanı kopyalamak kabul edilmez.
+Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir adım tanımlandığını düşün: "X elementine basılır", "X elementine tıklanır"ın neredeyse aynısıdır. Cucumber ikisini ayrı adım sayar ve kod çalışır; sorun bakımdadır: ekip büyüdükçe kimin hangi adımı kullanacağı belirsizleşir. Projenin kuralı bu yüzden nettir: gerektiğinde yeni adım yazılabilir, ama var olanı kopyalamak kabul edilmez.
 
 ```svg
-<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ne zaman generic step yeter, ne zaman alan-özel step gerekir">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Generic mi, alan-özel mi?</text>
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ne zaman generic step yeter, ne zaman alana özel step gerekir">
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Generic mi, alana özel mi?</text>
   <rect x="40" y="46" width="260" height="118" rx="11" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="170" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">Generic step yeter</text>
   <text x="170" y="96" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">tek eylem: tıkla, yaz, kontrol et</text>
   <text x="170" y="116" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">iş mantığı içermez</text>
   <text x="170" y="136" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ör. "e-posta alanına yazılır"</text>
   <rect x="340" y="46" width="260" height="118" rx="11" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
-  <text x="470" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Alan-özel step gerekir</text>
+  <text x="470" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">Alana özel step gerekir</text>
   <text x="470" y="96" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">çok adımlı + karar içerir</text>
   <text x="470" y="116" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">giriş akışı, sepet matematiği</text>
   <text x="470" y="136" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ör. "kullanıcısı ile giriş denenir"</text>
@@ -115,12 +115,12 @@ Mükerrer tanım burada somut bir bakım riskidir. Aynı işi yapan ikinci bir a
 - **Element sözlüğü olmasaydı ne kaybedilirdi?** Seçici değiştiğinde her step'i veya feature dosyasını tek tek taramak gerekirdi; registry sayesinde isim-seçici eşlemesi tek dosyada değişir.
 - **Her şey hazır adımla yazılabilir mi?** En sık karıştırılan nokta budur. Giriş akışı ve sepet matematiği gibi çok adımlı, koşul ya da karar içeren, alan bilgisi gerektiren işler tek bir "tıkla/yaz" hazır adımına sığmaz; bunlar için özel adım yazılır.
 - **İki adım aynı işi yapıyorsa ne olur?** Bu bir DRY ihlalidir: Cucumber'da çakışma ya da belirsiz eşleşme riski doğar, ekipte bakım maliyeti artar. Projenin kuralı da bunu kabul etmez.
-- **Her yeni senaryo için yeni adım mı yazılır?** Hayır. Önce mevcut generic step'lerle ifade edilip edilemeyeceğine bakılır; sadece gerçekten yeni bir eylem/kontrol kalıbı varsa yeni step yazılır, var olanı kopyalamak yerine.
+- **Her yeni senaryo için yeni adım mı yazılır?** Hayır. Önce mevcut generic step'lerle ifade edilip edilemeyeceğine bakılır; var olanı kopyalamak yerine, yalnız gerçekten yeni bir eylem/kontrol kalıbı varsa yeni step yazılır.
 - **`resolveElement` bilinmeyen bir isim alırsa ne olur?** Hata fırlatır ve tanımlı elementlerin listesini mesaja ekler; bu, yazım hatasının sessizce geçmesini engeller.
 
 ### Tek cümlede
 
-Hazır adımlar tek eylemli, parametreli ve tekrar kullanılabilir yapı taşlarıdır; element sözlüğü sayesinde içlerinde seçici geçmez. Giriş akışı ve sepet matematiği gibi çok adımlı, karar içeren işler ise alana özel adım gerektirir. Var olan bir adımı kopyalamak tekrar etme ilkesinin ihlalidir.
+Hazır adımlar tek eylemli, parametreli ve tekrar kullanılabilir yapı taşlarıdır; element sözlüğü sayesinde içlerinde seçici geçmez. Giriş akışı ve sepet matematiği gibi çok adımlı, karar içeren işler ise alana özel adım gerektirir. Var olan bir adımı kopyalamak kendini tekrar etme ilkesinin (DRY) ihlalidir.
 
 # step-1 | Orta
 ## Soru
@@ -133,7 +133,7 @@ Bu projede feature dosyalarında hiç CSS seçici geçmiyor; senaryolar "e-posta
 🤖 Doğru: `resolveElement()` ismi alır, `elements` sözlüğünden karşılık gelen locator tanımını döndürür.
 ## C
 `generic.steps.js`: her step fonksiyonu kendi içinde bir switch-case ile ismi seçiciye çevirir
-🤖 Generic step'ler çözümleme mantığını kendileri barındırmaz; `resolveElement`'e delege ederler.
+🤖 Generic step'ler çözümleme mantığını kendileri barındırmaz; bu işi `resolveElement`'e devrederler.
 ## D
 Playwright'ın kendi API'si: element isimlerini otomatik olarak DOM'daki metinle eşler
 🤖 Playwright böyle bir otomatik eşleme sunmaz; eşleme bu projeye özgü `element-registry.js` ile yapılır.
@@ -160,7 +160,7 @@ Bu step çok adımlı ve koşullu bir iş akışıdır; generic step'ler tek bir
 ## Doğru
 D
 ## Açıklama
-Generic step'ler ("X elementine tıklanır", "X alanına Y yazılır") tek bir, dallanmayan eylemi ifade etmek için tasarlanmıştır: bir elementi bul, bir işlem yap. `'{string} kullanıcısı ile giriş denenir'` step'i ise `users` sözlüğünden kullanıcıyı bulur, telefon numarasını gönderir ve **yalnızca `password` tanımlıysa** şifre adımına geçer. Numara geçersizse akış orada durur, çünkü site bu durumda şifre alanını hiç göstermez. Bu, tek bir generic step'in taşıyamayacağı kadar iş mantığı (domain knowledge) içerir; bu yüzden alan-özel bir step olarak `auth.steps.js` içinde ayrı tanımlanmıştır.
+Generic step'ler ("X elementine tıklanır", "X alanına Y yazılır") tek bir, dallanmayan eylemi ifade etmek için tasarlanmıştır: bir elementi bul, bir işlem yap. `'{string} kullanıcısı ile giriş denenir'` step'i ise `users` sözlüğünden kullanıcıyı bulur, telefon numarasını gönderir ve **yalnızca `password` tanımlıysa** şifre adımına geçer. Numara geçersizse akış orada durur, çünkü site bu durumda şifre alanını hiç göstermez. Bu, tek bir generic step'in taşıyamayacağı kadar iş mantığı (domain knowledge) içerir; bu yüzden alana özel bir step olarak `auth.steps.js` içinde ayrı tanımlanmıştır.
 
 # step-3 | Orta
 ## Soru
@@ -210,7 +210,7 @@ A
 🤖 `resolvePage` ayrı bir `pages` sözlüğüne bakar ve seçici değil, `/cart` gibi bir URL yolu döndürür.
 ## B
 Cucumber, `Given` ile başlayan step'lerin ayrı bir çözümleyici (resolver) kullanmasını zorunlu kılar
-🤖 Cucumber'da `Given`/`When`/`Then` ayrımı yalnızca okunabilirlik içindir; ayrı bir çözümleyici dil zorunluluğu değildir.
+🤖 Cucumber'da `Given`/`When`/`Then` ayrımı yalnızca okunabilirlik içindir; ayrı bir çözümleyici kullanmak Cucumber'ın dayattığı bir zorunluluk değildir.
 ## C
 İkisi farklı türde değer çözer: `resolveElement` bir locator tanımı, `resolvePage` ise `goto`'ya verilecek URL yolu döndürür
 🤖 Doğru: `pages` sözlüğü `'sepet' → '/cart'` gibi yollar tutar; bunları locator sözlüğüyle birleştirmek hata mesajlarını da yanıltıcı yapardı.
@@ -227,7 +227,7 @@ C
 `resolveElement()` fonksiyonu, `elements` sözlüğünde karşılığı bulunamayan bir isim verildiğinde bir `Error` fırlatıyor. Bu tasarımın generic step yaklaşımına katkısı nedir?
 ## A
 Testin çalışma süresini kısaltır: hata fırlatmak, Playwright'ın bulunamayan element için saniyelerce beklemesinden çok daha hızlı sonuçlanır
-🤖 Amaç hız değil; hata mesajının bilgi içeriği. Timeout karşılaştırması bu tasarımın gerekçesi değildir.
+🤖 Amaç hız değil; hata mesajının bilgi içeriği. Zaman aşımı (timeout) karşılaştırması bu tasarımın gerekçesi değildir.
 ## B
 Generic step'lerin `{string}` parametresi yerine sabit (hardcoded) element isimleri kullanmasını zorunlu kılar
 🤖 Tam tersi: `{string}` parametresi serbest metin taşır, `resolveElement` bu metni sözlükte arar; zorunluluk getirmez.

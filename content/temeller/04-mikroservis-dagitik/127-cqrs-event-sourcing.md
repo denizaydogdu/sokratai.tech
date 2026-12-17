@@ -16,7 +16,7 @@ Alışılmış uygulamada tek bir veri modeli her işi görür. Aynı sınıflar
 
 Benzetme mutfak ile vitrindir. Mutfakta kurallar, ölçüler ve disiplin vardır. Vitrinde ise ürün sadece hızlı görülsün diye hazır dizilir. Bir noktaya dikkat: bu, veritabanına bir okuma kopyası (read replica) ekleyip sorguları oraya yöneltmekle aynı şey değildir. Okuma kopyası bir altyapı ölçekleme yöntemidir; CQRS ise ayrı **modeller** ve ayrı kod yolları demektir.
 
-**Event sourcing** ayrı ama sık birlikte anılan bir fikirdir: durumu bir tabloda değil, başa gelmiş **değişmez olaylar** dizisi olarak sakla. Benzetme: banka hesabında bakiyeyi tek bir sayı olarak tutmak yerine tüm yatırma/çekme hareketlerini saklamak; bakiye bu hareketlerin toplamıdır.
+**Event sourcing** ayrı ama sık birlikte anılan bir fikirdir: durumu bir tabloda değil, olup bitmiş **değişmez olaylar** dizisi olarak sakla. Benzetme: banka hesabında bakiyeyi tek bir sayı olarak tutmak yerine tüm yatırma/çekme hareketlerini saklamak; bakiye bu hareketlerin toplamıdır.
 
 ### Temel kavramlar
 
@@ -116,7 +116,7 @@ Doğru yöntem ileriye doğru çalışır. Olaylara bir **sürüm numarası** ek
   <text x="320" y="24" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C3247" font-family="system-ui">Olaylar değişmez → upcasting okuma anında çevirir</text>
   <rect x="30" y="66" width="150" height="80" rx="10" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="105" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">v1 olay (eski)</text>
-  <text x="105" y="112" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">store'da olduğu gibi</text>
+  <text x="105" y="112" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">depoda olduğu gibi</text>
   <text x="105" y="130" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">DEĞİŞMEZ kalır</text>
   <rect x="245" y="66" width="150" height="80" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="320" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Upcaster</text>
@@ -125,7 +125,7 @@ Doğru yöntem ileriye doğru çalışır. Olaylara bir **sürüm numarası** ek
   <rect x="460" y="66" width="150" height="80" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="535" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">v2 olay</text>
   <text x="535" y="116" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">tüketici tek güncel</text>
-  <text x="535" y="134" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">modele karşı çalışır</text>
+  <text x="535" y="134" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">modele göre çalışır</text>
   <line x1="180" y1="106" x2="243" y2="106" stroke="#186399" stroke-width="2" marker-end="url(#cqrs-up-ar)"/>
   <line x1="395" y1="106" x2="458" y2="106" stroke="#186399" stroke-width="2" marker-end="url(#cqrs-up-ar)"/>
   <text x="320" y="180" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">Depodaki olayları toplu düzenleme YOK: geçmiş korunur</text>
@@ -140,7 +140,7 @@ Son bir netleştirme: CQRS, event sourcing'i **gerektirmez**. Event sourcing de 
 
 Konuyu şu sorularla sına; her biri en sık karıştırılan bir noktaya denk gelir:
 
-- CQRS'in tanımı; read replica eklemekten farkı nedir?
+- CQRS nedir, okuma kopyası (read replica) eklemekten farkı ne?
 - Okuma modeli nasıl güncellenir ve doğrudan sonucu nedir?
 - Event sourcing'de güncel durum nasıl elde edilir?
 - Replay pahalılaşınca ne yaparsın? Snapshot gerçeğin kaynağı mıdır?
@@ -159,7 +159,7 @@ Durumu değiştiren komut yolu ile veri döndüren sorgu yolunu ayrı modellere 
 🤖 Doğru: CQRS tam olarak sorumluluğu komut ve sorgu olarak ayırmaktır.
 ## B
 Tüm okuma ve yazmaları tek, paylaşılan bir domain modeli üzerinden geçmeye zorlamak
-🤖 Bu CQRS'in tersidir; CQRS tam da bu tek-model baskısını kaldırmak için vardır.
+🤖 Bu CQRS'in tersidir; CQRS tam da bu tek model baskısını kaldırmak için vardır.
 ## C
 Event sourcing ile birebir aynı şeydir; biri olmadan diğeri hiç uygulanamaz
 🤖 Yaygın karışıklık: CQRS event sourcing gerektirmez, event sourcing de CQRS'siz kullanılabilir.
@@ -204,22 +204,22 @@ Basit CRUD ve benzer okuma/yazma yüklerinde; getirdiği maliyet faydayı aştı
 Okuma ve yazma yüklerinin ciddi biçimde ayrıştığı yüksek ölçekli sistemlerde
 🤖 Bu tam da CQRS'in parladığı senaryodur; over-engineering değil, yerinde kullanımdır.
 ## D
-Zengin denetim (audit) ve zaman-yolculuğu gerektiren finansal domainlerde
+Zengin denetim (audit) ve zaman yolculuğu gerektiren finansal domainlerde
 🤖 Bu event sourcing'in en güçlü olduğu alandır; over-engineering değil, doğru araçtır.
 ## Doğru
 B
 ## Açıklama
-CQRS+ES bedava değildir: iki model, projeksiyon altyapısı, nihai tutarlılıkla başa çıkma, event store yönetimi, snapshot ve şema evrimi yükü getirir. Bu maliyet ancak **fayda** varsa haklıdır: okuma/yazma yükleri gerçekten ayrıştığında, domain karmaşıksa, güçlü denetim ve zaman-yolculuğu gerekiyorsa. **Basit CRUD**'da, düşük karmaşıklıkta ve benzer yüklerde aynı maliyet karşılıksız kalır; işte **aşırı mühendislik** budur. Doğru refleks "bu desen havalı" değil, "bu problem bu deseni hak ediyor mu"dur. C ve D deseni haklı çıkaran senaryolardır; "daima gerekli" (A) tehlikeli bir genellemedir.
+CQRS+ES bedava değildir: iki model, projeksiyon altyapısı, nihai tutarlılıkla başa çıkma, event store yönetimi, snapshot ve şema evrimi yükü getirir. Bu maliyet ancak **fayda** varsa haklıdır: okuma/yazma yükleri gerçekten ayrıştığında, domain karmaşıksa, güçlü denetim ve zaman yolculuğu gerekiyorsa. **Basit CRUD**'da, düşük karmaşıklıkta ve benzer yüklerde aynı maliyet karşılıksız kalır; işte **aşırı mühendislik** budur. Doğru refleks "bu desen havalı" değil, "bu problem bu deseni hak ediyor mu"dur. C ve D deseni haklı çıkaran senaryolardır; "daima gerekli" (A) tehlikeli bir genellemedir.
 
 # cqrs-4 | İleri
 ## Soru
 Event sourcing kullanan bir sistemde bir **aggregate**'in güncel durumu nasıl elde edilir?
 ## A
 Bir durum tablosundaki son satır okunur; olaylar yalnız denetim için saklanır
-🤖 Bu CRUD'dur; event sourcing'de kaynak-of-truth durum tablosu değil olay akışıdır.
+🤖 Bu CRUD'dur; event sourcing'de gerçeğin kaynağı durum tablosu değil, olay akışıdır.
 ## B
 Yalnız bir önbellekten (cache) okunur; olay akışı bu aşamada hesaba katılmaz
-🤖 Cache bir hızlandırma katmanıdır; kaynak-of-truth olay akışıdır, olaylar yok sayılamaz.
+🤖 Cache bir hızlandırma katmanıdır; gerçeğin kaynağı olay akışıdır, olaylar yok sayılamaz.
 ## C
 Olay akışı okunup baştan veya son snapshot'tan katlanarak (fold) yeniden kurulur
 🤖 Doğru: durum saklanmaz, olaylardan yeniden inşa edilir.
@@ -229,7 +229,7 @@ Sistem açılışında tüm aggregate durumları tek seferde hesaplanıp bellekt
 ## Doğru
 C
 ## Açıklama
-Event sourcing'de güncel durum bir yerde **saklanmaz**; aggregate'in event store'daki **değişmez olay akışı** okunur ve bir başlangıç durumundan itibaren her olay sırayla uygulanarak (fold/replay) durum **yeniden kurulur** (state reconstruction). Bu, geçmişin tam kaydını (denetim) ve herhangi bir andaki durumu üretebilmeyi (zaman yolculuğu) verir. Uzun akışlarda replay pahalılaşacağı için **snapshot** kullanılır (bkz. sonraki soru). Son satırı okumak (A) CRUD'dur; cache'e (B) güvenmek kaynak-of-truth'u değiştirmez; açılışta bir kez sabitlemek (D) sonraki olaylarla güncelliği bozar.
+Event sourcing'de güncel durum bir yerde **saklanmaz**; aggregate'in event store'daki **değişmez olay akışı** okunur ve bir başlangıç durumundan itibaren her olay sırayla uygulanarak (fold/replay) durum **yeniden kurulur** (state reconstruction). Bu, geçmişin tam kaydını (denetim) ve herhangi bir andaki durumu üretebilmeyi (zaman yolculuğu) verir. Uzun akışlarda replay pahalılaşacağı için **snapshot** kullanılır (bkz. sonraki soru). Son satırı okumak (A) CRUD'dur; cache'e (B) güvenmek gerçeğin kaynağını değiştirmez; açılışta bir kez sabitlemek (D) sonraki olaylarla güncelliği bozar.
 
 # cqrs-5 | İleri
 ## Soru
@@ -241,7 +241,7 @@ Snapshot alınır; replay yalnız son snapshot'tan sonraki olaylarla sınırlan�
 Eski olaylar kalıcı olarak silinir; depoda yalnız son N olay saklanmaya devam eder
 🤖 Olayları silmek denetimi ve yeniden projeksiyon yeteneğini yok eder; event sourcing'in özüne aykırıdır.
 ## C
-Güncel durum ayrı bir tabloya yazılıp kaynak-of-truth olarak oraya taşınır
+Güncel durum ayrı bir tabloya yazılıp gerçeğin kaynağı olarak oraya taşınır
 🤖 Durumu gerçeğin kaynağı yapmak event sourcing'i terk etmektir; snapshot ise yalnızca bir optimizasyondur.
 ## D
 Event store ilişkisel bir CRUD tablosuna dönüştürülüp olaylardan tümüyle vazgeçilir
@@ -249,7 +249,7 @@ Event store ilişkisel bir CRUD tablosuna dönüştürülüp olaylardan tümüyl
 ## Doğru
 A
 ## Açıklama
-**Snapshot**, event sourcing'in standart performans tekniğidir: aggregate'in durumu belirli aralıklarla (ör. her N olayda bir) bir **anlık görüntü** olarak saklanır. Durum kurulurken sistem en son snapshot'ı yükler ve yalnız **ondan sonraki** olayları replay eder; böylece maliyet tüm geçmişle değil kısa bir kuyrukla sınırlanır. Snapshot bir **optimizasyondur**, kaynak-of-truth hâlâ olay akışıdır (snapshot bozulsa bile olaylardan yeniden üretilebilir); bu yüzden durumu kalıcı gerçek kaynağı yapmak (C) farklı ve yıkıcı bir karardır. Olayları silmek (B) denetimi ve yeniden projeksiyonu yok eder; event store'dan vazgeçmek (D) problemi çözmez, deseni terk eder.
+**Snapshot**, event sourcing'in standart performans tekniğidir: aggregate'in durumu belirli aralıklarla (ör. her N olayda bir) bir **anlık görüntü** olarak saklanır. Durum kurulurken sistem en son snapshot'ı yükler ve yalnız **ondan sonraki** olayları replay eder; böylece maliyet tüm geçmişle değil kısa bir kuyrukla sınırlanır. Snapshot bir **optimizasyondur**, gerçeğin kaynağı hâlâ olay akışıdır (snapshot bozulsa bile olaylardan yeniden üretilebilir); bu yüzden güncel durumu gerçeğin kaynağı yapmak (C) farklı ve yıkıcı bir karardır. Olayları silmek (B) denetimi ve yeniden projeksiyonu yok eder; event store'dan vazgeçmek (D) problemi çözmez, deseni terk eder.
 
 # cqrs-6 | Uzman
 ## Soru
@@ -269,4 +269,4 @@ Tüketicilerden hangi sürümü bekledikleri sorulur; uyuşmazlıkta sistem hata
 ## Doğru
 C
 ## Açıklama
-Event sourcing'de olaylar **olmuş bitmiş gerçeklerdir** ve değişmezdir. Geçmişe dönüp onları düzenlemek (A) veya kullanımdan kaldırmak (B) sistemin denetim ve yeniden projeksiyon garantilerini yok eder. Şema evrimi bunun yerine **ileriye** yönetilir: olaylara bir **sürüm** eklenir (event versioning) ve eski sürüm olaylar okunurken **upcasting** ile (bir dönüştürücü zinciriyle) çalışma zamanında yeni şemaya çevrilir; alternatif olarak **toleranslı şema** kullanılır (eksik alanı varsayılanla doldur, bilinmeyeni yok say). Böylece eski ve yeni olaylar aynı depoda bir arada yaşar ve tüketiciler tek bir güncel modele karşı çalışır. Uyuşmazlıkta durmak (D) evrimi imkânsız kılar.
+Event sourcing'de olaylar **olmuş bitmiş gerçeklerdir** ve değişmezdir. Geçmişe dönüp onları düzenlemek (A) veya kullanımdan kaldırmak (B) sistemin denetim ve yeniden projeksiyon garantilerini yok eder. Şema evrimi bunun yerine **ileriye** yönetilir: olaylara bir **sürüm** eklenir (event versioning) ve eski sürüm olaylar okunurken **upcasting** ile (bir dönüştürücü zinciriyle) çalışma zamanında yeni şemaya çevrilir; alternatif olarak **toleranslı şema** kullanılır (eksik alanı varsayılanla doldur, bilinmeyeni yok say). Böylece eski ve yeni olaylar aynı depoda bir arada yaşar ve tüketiciler tek bir güncel modele göre çalışır. Uyuşmazlıkta durmak (D) evrimi imkânsız kılar.

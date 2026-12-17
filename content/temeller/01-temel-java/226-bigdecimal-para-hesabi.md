@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-1000 TL'lik bir krediyi üç eşit taksite bölün: 333,33 + 333,33 + 333,33 = 999,99. Bir kuruş ortada kaldı. Bu kuruş kimin? Pastayı üçe bölerken kimse kırıntıyı dert etmez, ama bankada o kırıntı gün sonu mutabakat dosyasında **fark** olarak görünür ve dosya kapanmaz. Para hesabı, "yaklaşık doğru" diye bir şeyin olmadığı tek alandır: 999,99 ile 1000,00 arasındaki fark matematiksel olarak ihmal edilebilir ama muhasebe olarak **hatadır**. Bu yüzden Java'da parayı `double` ile değil `BigDecimal` ile tutarız; kuruş farkını da tesadüfe bırakmaz, açıkça bir yere yazarız.
+1000 TL'lik bir krediyi üç eşit taksite böl: 333,33 + 333,33 + 333,33 = 999,99. Bir kuruş ortada kaldı. Bu kuruş kimin? Pastayı üçe bölerken kimse kırıntıyı dert etmez, ama bankada o kırıntı gün sonu mutabakat dosyasında **fark** olarak görünür ve dosya kapanmaz. Para hesabı, "yaklaşık doğru" diye bir şeyin olmadığı tek alandır: 999,99 ile 1000,00 arasındaki fark matematiksel olarak ihmal edilebilir ama muhasebe olarak **hatadır**. Bu yüzden Java'da parayı `double` ile değil `BigDecimal` ile tutarız; kuruş farkını da tesadüfe bırakmaz, açıkça bir yere yazarız.
 
 ### Temel kavramlar
 
@@ -54,7 +54,7 @@ etiketler: 12
 **2) Hangi yapıcı (constructor)?** Üç yol vardır ve üçü aynı şeyi yapmaz:
 
 - `new BigDecimal(0.1)`: `double` yapıcısı. `double`'ın **bozuk** ikili değerini olduğu gibi alır ve `0.1000000000000000055511151231257827021181583404541015625` gibi devasa bir sayı üretir. Parada kullanma.
-- `BigDecimal.valueOf(0.1)`: `double`'ı önce metne çevirip (`Double.toString`) oradan kurar; sonuç `0.1`, ölçek `1`. Elinde zaten bir `double` varsa doğru seçim budur; ama o `double` bir hesaplamadan geldiyse **kaybı zaten yapmıştır**, bu yöntem kaybı geri getirmez.
+- `BigDecimal.valueOf(0.1)`: `double`'ı önce metne çevirip (`Double.toString`) oradan kurar; sonuç `0.1`, ölçek `1`. Elinde zaten bir `double` varsa doğru seçim budur; ama o `double` bir hesaplamadan geldiyse **kayıp zaten olmuştur**, bu yöntem kaybı geri getirmez.
 - `new BigDecimal("0.1")`: metinden okur, `double`'a hiç uğramaz. Kod içindeki sabitler, yapılandırma dosyasından gelen oranlar ve metin olarak okunan tutarlar için **doğru** yol budur.
 
 ```svg
@@ -86,7 +86,7 @@ etiketler: 12
 
 **3) Yuvarlama: HALF_UP mu HALF_EVEN mi?** `setScale(2, RoundingMode.HALF_UP)` tam yarımı (`2.345`) **her zaman yukarı** yuvarlar; insanın okulda öğrendiği kural budur ve müşteriye gösterilen tek bir tutarda beklenen davranıştır. `HALF_EVEN` (bankacı yuvarlaması) ise tam yarımı **en yakın çift** haneye çeker: `2.345 → 2.34`, `2.355 → 2.36`. Fark tek bir işlemde önemsizdir; **çok sayıda tutarı toplarken** önemlidir. `HALF_UP` yarımların hepsini aynı yöne ittiği için toplamda sistematik bir **yukarı sapma (bias)** üretir; `HALF_EVEN` yarımları yaklaşık yarı yarıya iki yöne dağıttığı için bu sapmayı büyük ölçüde söndürür. Bu yüzden faiz/tahakkuk gibi toplu hesaplarda `HALF_EVEN` tercih edilir. Dikkat: `HALF_EVEN` sapmayı **azaltır**, "toplam her zaman tutar" diye bir garanti **vermez**.
 
-**4) Bölme (divide) yuvarlama olmadan patlar.** `new BigDecimal("1000.00").divide(new BigDecimal("3"))` sessizce yuvarlamaz; `ArithmeticException: Non-terminating decimal expansion` fırlatır. Çünkü sonuç sonsuz ondalık açılıma sahiptir ve `BigDecimal` senin adına karar vermeyi reddeder. Doğrusu ölçeği ve kipi vermektir: `divide(bolen, 2, RoundingMode.HALF_EVEN)`. Bir `MathContext` verirsen kesinlik tabanlı yuvarlama da yapılabilir, ama bu **varsayılan davranış değildir**. Toplama, çıkarma ve çarpmada bu sorun yoktur (sonuç ölçekleri belirlidir), yalnız bölme risklidir.
+**4) Bölme (divide), yuvarlama verilmezse istisna fırlatır.** `new BigDecimal("1000.00").divide(new BigDecimal("3"))` sessizce yuvarlamaz; `ArithmeticException: Non-terminating decimal expansion` fırlatır. Çünkü sonuç sonsuz ondalık açılıma sahiptir ve `BigDecimal` senin adına karar vermeyi reddeder. Doğrusu ölçeği ve kipi vermektir: `divide(bolen, 2, RoundingMode.HALF_EVEN)`. Bir `MathContext` verirsen kesinlik tabanlı yuvarlama da yapılabilir, ama bu **varsayılan davranış değildir**. Toplama, çıkarma ve çarpmada bu sorun yoktur (sonuç ölçekleri belirlidir), yalnız bölme risklidir.
 
 **5) `equals` ile `compareTo` aynı şey değildir.** `new BigDecimal("2.0").equals(new BigDecimal("2.00"))` sonucu **`false`**'tur; çünkü `equals` yalnız sayısal değeri değil **ölçeği de** karşılaştırır. `compareTo` ise yalnız sayısal değere bakar ve `0` (eşit) döndürür. `hashCode` da `equals` ile tutarlıdır, yani `2.0` ile `2.00` **farklı özet değerine** sahiptir. Sonuç: `BigDecimal`'i `HashSet` üyesi veya `HashMap` anahtarı yaparsan aynı parayı iki farklı kayıt sanırsın. Aynı tuzağın en sık görülen biçimi sıfır kontrolüdür: `tutar.equals(BigDecimal.ZERO)` ifadesi `0.00` için `false` verir; doğrusu `tutar.compareTo(BigDecimal.ZERO) == 0`'dır.
 
@@ -128,11 +128,11 @@ etiketler: 12
 
 **8) JSON'da para taşımak.** Tutarı JSON'da **sayı** olarak gönderirsen, tarayıcı tarafındaki JavaScript onu 64 bit ikili kayan noktaya çevirir; JavaScript'in tek sayı tipi budur. Büyük tutarlarda böylece hassasiyet kaybolur ve sunucuda doğru olan değer ekranda kayar. Güvenli yol tutarı **dizge (string)** olarak taşımaktır: `"tutar": "1250.75"`. Sunucu tarafında Jackson'ın `WRITE_BIGDECIMAL_AS_PLAIN` ayarı da açılır; böylece değerler JSON'a `1.25075E+3` gibi bilimsel gösterimle değil düz yazılır.
 
-**9) Alternatif: en küçük birimde `long`.** Tutarı kuruş cinsinden `long` tutmak yaygın bir yaklaşımdır: `1250.75 TL → 125075`. Artısı hızlıdır, toplama/çıkarma **tam** doğrudur, ölçek karmaşası yoktur ve bellek dostudur. Eksisi üç tanedir. Her yerde 100'e bölme/çarpma disiplinini korumak gerekir; bir yerde unutulursa 100 kat hata olur. Faiz gibi bölmeli hesaplarda yuvarlama sorunu **yine** karşına çıkar. Ayrıca tüm para birimlerinin iki ondalık hanesi olduğu varsayımı yanlıştır: Japon Yeni'nde 0, Kuveyt Dinarı'nda 3 hane vardır. Kural olarak: sadece toplama/çıkarma yapan yüksek hacimli sistemlerde `long`, faiz/oran/taksit hesabı olan iş mantığında `BigDecimal`.
+**9) Alternatif: en küçük birimde `long`.** Tutarı kuruş cinsinden `long` tutmak yaygın bir yaklaşımdır: `1250.75 TL → 125075`. Artıları: hızlıdır, toplama/çıkarma **tam** doğrudur, ölçek karmaşası yoktur ve bellek dostudur. Eksileri de üç tanedir. Her yerde 100'e bölme/çarpma disiplinini korumak gerekir; bir yerde unutulursa 100 kat hata olur. Faiz gibi bölmeli hesaplarda yuvarlama sorunu **yine** karşına çıkar. Ayrıca tüm para birimlerinin iki ondalık hanesi olduğu varsayımı yanlıştır: Japon Yeni'nde 0, Kuveyt Dinarı'nda 3 hane vardır. Kural olarak: sadece toplama/çıkarma yapan yüksek hacimli sistemlerde `long`, faiz/oran/taksit hesabı olan iş mantığında `BigDecimal`.
 
 **10) Taksit kuruş farkı.** 1000,00 TL üç taksite bölününce her taksit 333,33 çıkar, toplam 999,99 olur; 1 kuruş eksik kalır. Sektörün standart çözümü: taksitleri hesapla, **anapara ile taksitler toplamı arasındaki farkı bul**, farkı **son taksite** (bazı ürünlerde ilk taksite) ekle → `333,33 + 333,33 + 333,34 = 1000,00`. Bu bir yuvarlama kipi seçimiyle çözülmez, **açık bir düzeltme adımıdır** ve ödeme planı ekranında da böyle görünür.
 
-**11) Para birimi tutardan ayrılmaz.** `BigDecimal` tek başına "1000" der, "1000 TRY" demez. Tutarı ve para birimini birlikte taşıyan bir **Money** tipi kurmak (içinde `BigDecimal` + `Currency`), farklı para birimlerini toplamaya çalışan kodu daha derleme/çalışma anında durdurur. Bunu yapmazsan, dolar hesabıyla lira hesabını toplayan bir satır kimseye çarpmadan üretime çıkar.
+**11) Para birimi tutardan ayrılmaz.** `BigDecimal` tek başına "1000" der, "1000 TRY" demez. Tutarı ve para birimini birlikte taşıyan bir **Money** tipi kurmak (içinde `BigDecimal` + `Currency`), farklı para birimlerini toplamaya çalışan kodu daha derleme/çalışma anında durdurur. Bunu yapmazsan, dolar hesabıyla lira hesabını toplayan bir satır kimsenin gözüne çarpmadan canlıya çıkar.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -141,7 +141,7 @@ etiketler: 12
 - **`new BigDecimal(0.1)` ile `new BigDecimal("0.1")` aynı değildir.** İlki `double`'ın bozuk değerini kopyalar, ikincisi tam `0.1`'dir. Sabitler için **her zaman** metin yapıcısı kullanılır.
 - **`equals` mi `compareTo` mu?** Tutar eşitliği için **`compareTo`**. `equals` ölçeği de karşılaştırdığı için `2.0` ile `2.00`'ı farklı sayar; `HashSet`/`HashMap` anahtarı olarak `BigDecimal` kullanmak bu yüzden hatadır.
 - **`divide` neden istisna fırlatır?** Sebep sonsuz ondalık açılımdır. Ölçek + `RoundingMode` vermek zorundasın; 34 hanelik kesinlik ancak açıkça bir `MathContext` verirsen devreye girer.
-- **HALF_UP mu HALF_EVEN mi?** Tekil gösterimde `HALF_UP` beklenen davranıştır; büyük hacimli toplamlarda `HALF_EVEN` sistematik yukarı sapmayı azaltır. Ama sapmayı azaltmak, "toplam her zaman anaparayı tutar" demek değildir.
+- **HALF_UP mu HALF_EVEN mi?** Tek bir tutarı gösterirken `HALF_UP` beklenen davranıştır; büyük hacimli toplamlarda `HALF_EVEN` sistematik yukarı sapmayı azaltır. Ama sapmayı azaltmak, "toplam her zaman anaparayı tutar" demek değildir.
 - **Taksitler toplamı anaparayı tutmuyorsa** kuruş farkı hesaplanıp son taksite yazılır; bu sorun yuvarlama kipiyle çözülmez.
 - **API'de tutar dizge olarak döner**, çünkü JSON sayısı tarayıcıda 64 bit kayan noktaya çevrilir ve hassasiyet kaybolabilir.
 - **Kuruşu `long` tutmak yeter mi?** Toplama/çıkarma için evet; faiz/taksit gibi bölmeli hesaplarda yuvarlama sorunu geri gelir; ayrıca her para biriminin 2 ondalık hanesi yoktur.
@@ -158,13 +158,13 @@ Kredi bakiyesini `BigDecimal bakiye = new BigDecimal("1000.00");` diye tuttun ve
 🤖 `BigDecimal` değişmezdir, `add` mevcut nesneyi güncellemez.
 ## B
 Derleme hatası alınır; Java `add` sonucunun kullanılmasını zorunlu kılar
-🤖 dönüş değerini yok saymak derleme hatası değildir, kod sorunsuz derlenir.
+🤖 Dönüş değerini yok saymak derleme hatası değildir, kod sorunsuz derlenir.
 ## C
 1000.00 kalır; `BigDecimal` değişmez (immutable) olduğu için `add` yeni bir nesne döndürür ve o nesne atanmadığı için kaybolur
 🤖 Doğru: değişmez tipte dönüş değeri atanmazsa sonuç kaybolur.
 ## D
 1000.00 kalır ama ölçek 2'den 4'e yükselir; `add` yan etki olarak iki nesnenin ölçeğini birleştirir
-🤖 nesne hiç değişmediği için ölçeği de değişmez.
+🤖 Nesne hiç değişmediği için ölçeği de değişmez.
 ## Doğru
 C
 ## Açıklama
@@ -181,7 +181,7 @@ Kodun içine gecikme faiz oranını sabit olarak yazacaksın. Aşağıdakilerden
 🤖 `double` yapıcısı ikili gösterimin bozuk değerini kopyalar, `0.1` yerine çok uzun bir sayı üretir.
 ## C
 `new BigDecimal(0.1f)` tercih edilmelidir; `float` daha az bit kullandığı için gösterim daha temiz olur
-🤖 daha az bit daha az hassasiyet demektir, `float` sorunu büyütür.
+🤖 Daha az bit daha az hassasiyet demektir, `float` sorunu büyütür.
 ## D
 `BigDecimal.valueOf(0.1)` ile `new BigDecimal(0.1)` aynı sonucu verir; ikisi de değeri tam olarak saklar
 🤖 `valueOf` önce metne çevirdiği için `0.1` üretir, `double` yapıcısı bozuk ikili değeri alır.
@@ -201,7 +201,7 @@ Sabit oranlar ve tutarlar için **metin yapıcısı** kullanılır: `new BigDeci
 🤖 34 hanelik kesinlik ancak açıkça bir `MathContext` verilirse geçerlidir, varsayılan değildir.
 ## C
 `333.33` döner; `divide` bölünenin ölçeğini (burada 2) koruyup sonucu ona göre keser
-🤖 bölünenin ölçeği korunmaz, sonuç tam bölünemiyorsa çağrı hiç sonuç üretmez.
+🤖 Bölünenin ölçeği korunmaz, sonuç tam bölünemiyorsa çağrı hiç sonuç üretmez.
 ## D
 `ArithmeticException` fırlatır; sonuç sonsuz ondalık açılıma sahiptir ve ölçek + `RoundingMode` verilmesi zorunludur
 🤖 Doğru: tam bölünemeyen durumda ölçek ve yuvarlama kipi verilmezse istisna fırlar.
@@ -221,7 +221,7 @@ D
 🤖 Doğru: `equals` ölçek dahil karşılaştırır, `compareTo` yalnız değeri karşılaştırır.
 ## C
 `equals` `true` döner, `compareTo` pozitif bir değer döner; `2.00` daha çok ondalık hane taşıdığı için büyük sayılır
-🤖 hane sayısı büyüklük belirlemez, `compareTo` sayısal eşitlik bulur.
+🤖 Hane sayısı büyüklük belirlemez, `compareTo` sayısal eşitlik bulur.
 ## D
 Her ikisi de eşit değil sonucu verir; `compareTo` da ölçeği hesaba kattığı için `0` dışında bir değer döner
 🤖 `compareTo` ölçeği yok sayar ve eşit değerler için `0` döndürür.
@@ -235,7 +235,7 @@ B
 1000,00 TL anapara üç eşit taksite bölünüyor. Her taksit `setScale(2, RoundingMode.HALF_UP)` ile 333,33 çıkıyor ve taksitlerin toplamı 999,99 oluyor; 1 kuruş eksik. Sektörde kabul gören çözüm nedir?
 ## A
 Her taksit yukarı yuvarlanır: 333,34 × 3 = 1000,02; müşteriden 2 kuruş fazla tahsil etmek kabul edilebilir sayılır
-🤖 anaparadan fazla tahsilat, eksik tahsilat kadar hatalıdır ve mutabakatı yine bozar.
+🤖 Anaparadan fazla tahsilat, eksik tahsilat kadar hatalıdır ve mutabakatı yine bozar.
 ## B
 Taksitler `double` ile hesaplanıp en sonda `BigDecimal`'e çevrilir; böylece ara adımlarda kuruş farkı hiç oluşmaz
 🤖 `double` ondalık kesirleri tam tutamadığı için sapmayı çözmez, büyütür.
@@ -264,7 +264,7 @@ Sorun sunucudadır; Jackson `BigDecimal` alanlarını serileştirirken `double`'
 🤖 Jackson `BigDecimal`'i `double`'a düşürmez ve hane sabitlemek tarayıcıdaki kaybı önlemez.
 ## D
 Sorun veritabanı sütununun `DECIMAL` yerine `FLOAT` tanımlı olmasıdır; sütun `DECIMAL(19,2)` yapıldığında tarayıcıdaki sapma da ortadan kalkar
-🤖 değer sunucuda doğru hesaplanıyor, sapma taşıma katmanında oluştuğu için sütun tipi çözüm değildir.
+🤖 Değer sunucuda doğru hesaplanıyor, sapma taşıma katmanında oluştuğu için sütun tipi çözüm değildir.
 ## Doğru
 A
 ## Açıklama

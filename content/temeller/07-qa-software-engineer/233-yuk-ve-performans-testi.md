@@ -12,12 +12,12 @@ etiketler: 12
 
 Yeni açılan bir köprüden bir araba geçirip "sağlam" demek kimseyi ikna etmez. Köprü mühendisleri köprüyü dört ayrı biçimde sınar: **beklenen** trafikle (yük), **kırılana kadar** artan ağırlıkla (stres), **günlerce** süren titreşimle (dayanıklılık) ve ani bir kamyon konvoyuyla (ani yük). Yazılımda da aynı ayrım vardır. Fonksiyonel test "doğru cevabı veriyor mu?" diye sorar. Performans testi ise "**kaç kişi aynı anda sorduğunda** hâlâ doğru cevabı zamanında veriyor mu?" diye sorar.
 
-Bir e-ticaret sitesi için bu soru akademik değildir. Yılın cirosunun kayda değer bir kısmı Black Friday'in ilk saatinde geçer. O saatte ödeme adımı 8 saniye sürüyorsa kaybedilen şey bir hata kaydı değil, doğrudan gelirdir. Performans testinin amacı "sistem hızlı mı?" sorusuna evet demek değildir. Amaç, **hangi yükte hangi metriğin nerede bozulduğunu** sürümden önce isimlendirmektir.
+Bir e-ticaret sitesi için bu soru akademik değildir. Yılın cirosunun kayda değer bir kısmı Black Friday'in ilk saatinde elde edilir. O saatte ödeme adımı 8 saniye sürüyorsa kaybedilen şey bir hata kaydı değil, doğrudan gelirdir. Performans testinin amacı "sistem hızlı mı?" sorusuna evet demek değildir. Amaç, **hangi yükte hangi metriğin nerede bozulduğunu** sürümden önce isimlendirmektir.
 
 ### Temel kavramlar
 
 - **Yük testi (load test)**: sistemi **beklenen/hedeflenen** yükte koşturup hizmet seviyesi hedeflerini (SLO) tutup tutmadığını ölçer. Cevapladığı soru: "Normal bir yoğun günde iyi miyiz?"
-- **Stres testi (stress test)**: yükü kırılma noktasına kadar artırır. Cevapladığı soru: "Nerede **ve nasıl** kırılıyoruz?" Zarifçe mi kırılıyoruz (istek reddi, kuyruk sınırı), yoksa çığ gibi mi (bellek taşması, yeniden başlatma döngüsü)? Ayrıca yük kalktığında sistem kendiliğinden toparlanıyor mu?
+- **Stres testi (stress test)**: yükü kırılma noktasına kadar artırır. Cevapladığı soru: "Nerede **ve nasıl** kırılıyoruz?" Kontrollü mü kırılıyoruz (istek reddi, kuyruk sınırı), yoksa çığ gibi mi (bellek taşması, yeniden başlatma döngüsü)? Ayrıca yük kalktığında sistem kendiliğinden toparlanıyor mu?
 - **Dayanıklılık testi (soak / endurance)**: orta bir yükte **saatlerce** koşar. Cevapladığı soru: "Zamanla ne birikiyor?" Bellek sızıntısı, kapatılmayan bağlantılar, dolan disk, şişen kayıt dosyaları ve önbellek büyümesi burada ortaya çıkar. Bunlar 10 dakikalık testlerde görünmezler.
 - **Ani yük testi (spike test)**: yük saniyeler içinde onlarca kat fırlar. Cevapladığı soru: "Kampanya saniyesine ya da televizyon reklamına yetişiyor muyuz?" Otomatik ölçekleme dakikalar sürer. Bu arada saniyeler içinde gelen yük kuyruğu taşırabilir.
 - **Ölçeklenebilirlik testi (scalability test)**: kaynak eklendiğinde (sunucu/kopya sayısı) verim orantılı artıyor mu, yoksa paylaşılan bir darboğaza mı takılıyor?
@@ -71,11 +71,11 @@ Bir e-ticaret sitesi için bu soru akademik değildir. Yılın cirosunun kayda d
 2. **Kullanıcı yolculuklarını çıkar ve ağırlıklandır.** Gerçek trafik bir hunidir: çok kişi gezinir, daha azı sepete ekler, çok daha azı ödeme yapar. 100 gezinme : 20 sepete ekleme : 5 ödeme gibi bir dağılım gerçek trafiğe benzer. Herkesi ödeme yapan olarak modellemek hem gerçek dışıdır hem de gereksiz pahalıdır. Ama ödeme yolunun **hizmet seviyesi hedefi (SLO)** daha sıkıdır; oradan az kişi geçer ama geçenler para bırakır.
 3. **Yük profilini tasarla.** Kademeli artış (ramp-up) → sabit yük (steady state, ölçüm burada alınır) → soğuma. Ani yük senaryosunda ramp-up bilinçli olarak kaldırılır, çünkü test edilen şey tam da hazırlıksız yakalanmaktır.
 4. **Düşünme süresini koy.** `sleep(2..6)` gibi rastgele bir bekleme iki iş yapar. Üretilen yükü gerçekçi kılar. Ayrıca bağlantı yeniden kullanımını ve önbellek davranışını gerçek trafiğe yaklaştırır. Bedeli şudur: düşünme süresi iş hacmini düşürür. Bu yüzden hedef istek/saniyeyi tutturmak için gereken VU sayısı artar. Bu hesabı Little yasası verir.
-5. **Ortamı ve veriyi gerçekçileştir.** Aşağıda ayrı ele alınıyor; en çok burada yalan söylenir.
+5. **Ortamı ve veriyi gerçekçileştir.** Aşağıda ayrı ele alınıyor; sonuçlar en çok burada yanıltır.
 6. **Koş, ama sunucu tarafını da izle.** İstemci metrikleri (yanıt süresi, hata oranı) ile sunucu metrikleri (CPU, GC, iş parçacığı havuzu, bağlantı havuzu, yavaş sorgu) **aynı zaman ekseninde** okunmalıdır.
 7. **Eşiklerle karar ver, sonucu sakla.** Tek koşumun mutlak sayısı az şey söyler; asıl bilgi sürümler arası eğilimdedir.
 
-**Ortalamanın yalanı ve p99.** Ortalama gecikme, uzun kuyruğu (tail) düzleyerek gizler; bu tek başına bilinen bir konudur (188). Burada iki adım daha derine inelim.
+**Ortalamanın yalanı ve p99.** Ortalama gecikme, uzun kuyruğu (tail) düzleyerek gizler; bunu 188 numaralı konuda gördün. Burada iki adım daha derine inelim.
 
 Birincisi: gerçek gecikme dağılımı çoğu zaman **çok modludur (multimodal)**. Önbellekten dönen istekler bir tepe oluşturur (5 ms). Veritabanına inenler ikinci bir tepe yapar (120 ms). Kilit bekleyenler üçüncü bir tepe oluşturur (3 sn). Böyle bir dağılımda ortalama, **hiçbir gerçek kullanıcının yaşadığı deneyime karşılık gelmez**. Ortalama, tam da hiç isteğin olmadığı bir vadinin ortasına düşer.
 
@@ -108,7 +108,7 @@ Birincisi: gerçek gecikme dağılımı çoğu zaman **çok modludur (multimodal
 - **JMeter** (Apache, Java): en yaygın ve en eski araçtır. Test planı arayüzle (GUI) kurulur. **Thread group** modelinde her sanal kullanıcı bir işletim sistemi iş parçacığıdır; bu yüzden çok yüksek VU sayılarında bellek maliyeti hissedilir. Kritik nokta şudur: **arayüzde yük koşulmaz.** Arayüzün kendisi ciddi kaynak tüketir ve ölçümü bozar; JMeter'ın kendi uyarısı da bu yöndedir. Arayüz yalnız tasarım ve hata ayıklama içindir; yük ekransız (headless) koşar. Eklenti ekosistemi çok geniştir. Buna karşılık test planı XML olduğu için sürüm kontrolünde fark (diff) okumak zordur.
 - **k6** (Grafana): test **kod olarak** JavaScript ile yazılır; çekirdeği Go'dur. Sanal kullanıcılar işletim sistemi iş parçacığı değildir. Bu yüzden tek makineden yüksek VU sayısına çıkmak daha ucuzdur. En ayırt edici özelliği `thresholds`'tur: geçti/kaldı kararı test dosyasının içinde tanımlıdır, dolayısıyla CI kapısı kurmak doğaldır. `executor` seçimiyle iki model arasında bilinçli seçim yapılır: **kapalı model** (`ramping-vus`) ve **açık model** (`constant-arrival-rate`, `ramping-arrival-rate`). Bunun neden kritik olduğu aşağıda anlatılıyor. k6 protokol seviyesinde çalışır; tarayıcının sayfayı çizme süresini ölçmez.
 - **Gatling** (Scala/Java/Kotlin DSL): asenkron ve olay güdümlü bir çekirdek üzerine kuruludur. Bu yüzden VU başına iş parçacığı ayırmaz. JVM ekosisteminde kalarak az kaynakla yüksek yük üretmek isteyen ekipler onu tercih eder. Ürettiği HTML raporu ayrıntılıdır. Bedeli, kendi diline (DSL) alışma süresidir.
-- **Hangisi ne zaman?** Ekip JVM'deyse, geniş protokol ile eklenti desteği ve arayüzden hızlı prototip istiyorsa JMeter uygundur. "Kod olarak test", CI kapısı ve açık model öncelikliyse k6 uygundur. JVM'de kalıp yüksek yük ve zengin rapor isteniyorsa Gatling uygundur. **Şerh:** "X aracı Y'den 10 kat fazla yük üretir" tipindeki satıcı ve blog iddialarını olduğu gibi alma. Ölçülen farkın büyük kısmı çoğu zaman aracın markasından gelmez. Fark; yük üreticinin yapılandırmasından, ölçüm modelinden (kapalı/açık) ve üreticinin kendi doygunluğundan gelir. Aracı seçmeden önce **kendi senaryonda** karşılaştır.
+- **Hangisi ne zaman?** Ekip JVM'deyse, geniş protokol ile eklenti desteği ve arayüzden hızlı prototip istiyorsa JMeter uygundur. "Kod olarak test", CI kapısı ve açık model öncelikliyse k6 uygundur. JVM'de kalıp yüksek yük ve zengin rapor isteniyorsa Gatling uygundur. **Şerh:** "X aracı Y'den 10 kat fazla yük üretir" tipindeki satıcı ve blog iddialarını olduğu gibi alma. Ölçülen farkın büyük kısmı çoğu zaman aracın markasından gelmez. Fark yük üreticinin yapılandırmasından, ölçüm modelinden (kapalı/açık) ve üreticinin kendi doygunluğundan gelir. Aracı seçmeden önce **kendi senaryonda** karşılaştır.
 
 ```javascript
 // k6: Black Friday kampanya saniyesi, AÇIK model (hedef istek/sn sabitlenir)
@@ -146,7 +146,7 @@ export default function () {
 }
 ```
 
-JMeter tarafında karşılığı, aynı planı GUI'de tasarlayıp yükü başsız koşmaktır:
+JMeter tarafında karşılığı, aynı planı GUI'de tasarlayıp yükü ekransız koşmaktır:
 
 ```bash
 jmeter -n -t kampanya-plani.jmx -l sonuc/ham.jtl -e -o sonuc/rapor
@@ -158,11 +158,11 @@ jmeter -n -t kampanya-plani.jmx -l sonuc/ham.jtl -e -o sonuc/rapor
 
 **Açık (open, arrival-rate) modelde** ise hedef istek/saniye sabittir. Sistem yavaşlarsa istekler birikir ve kuyruk gecikmesi ölçüme yansır. Gerçek dünyadaki kullanıcı davranışı da budur; çünkü kullanıcılar "sistem yavaşladı" diye tıklamayı bırakmaz. Kampanya saniyesi gibi senaryolarda açık model neredeyse zorunludur.
 
-**Ortam ve veri gerçekçiliği: en çok burada yalan söylenir.**
+**Ortam ve veri gerçekçiliği: sonuçlar en çok burada yanıltır.**
 
-- **Ortam boyutu.** Üretimin onda biri kaynakla kurulmuş bir test ortamında çıkan sayı doğrusal ölçeklenmez. Bağlantı havuzu, çöp toplayıcı (GC) davranışı ve önbellek isabet oranı farklı çalışır. Küçük ortamda test etmek yine de değerlidir. Ama sonuç **mutlak kapasite** olarak değil, **sürümler arası karşılaştırma** olarak okunmalıdır.
-- **Veri hacmi.** 1000 ürünlük bir test veritabanında hemen her sorgu hızlıdır; indeks olmasa bile. 5 milyon üründe aynı sorgu tam tarama (seq scan) yapıp çöker. Üretim benzeri hacim olmadan yapılan yük testi, üretimdeki asıl darboğazı **tanım gereği** göremez.
-- **Önbelleğin sonucu güzelleştirmesi.** Tüm sanal kullanıcılar aynı 5 ürünü çekiyorsa isabet oranı %100'e yakın olur. O zaman ölçtüğün şey büyük ölçüde önbellek performansıdır; gerçek okuma yolu hiç zorlanmaz. Diğer uçta tamamen düzgün rastgele seçim de gerçek dışıdır; çünkü gerçek trafikte popüler ürünler vardır. Doğru yaklaşım, üretimdeki erişim dağılımına yakın bir seçimdir; yani popüler ürünlerin ağırlıklı olduğu bir seçim.
+- **Ortam boyutu.** Canlı ortamın onda biri kaynakla kurulmuş bir test ortamında çıkan sayı doğrusal ölçeklenmez. Bağlantı havuzu, çöp toplayıcı (GC) davranışı ve önbellek isabet oranı farklı çalışır. Küçük ortamda test etmek yine de değerlidir. Ama sonuç **mutlak kapasite** olarak değil, **sürümler arası karşılaştırma** olarak okunmalıdır.
+- **Veri hacmi.** 1000 ürünlük bir test veritabanında hemen her sorgu hızlıdır; indeks olmasa bile. 5 milyon üründe aynı sorgu tam tarama (seq scan) yapıp çöker. Canlı ortam benzeri hacim olmadan yapılan yük testi, canlı ortamdaki asıl darboğazı **tanım gereği** göremez.
+- **Önbelleğin sonucu güzelleştirmesi.** Tüm sanal kullanıcılar aynı 5 ürünü çekiyorsa isabet oranı %100'e yakın olur. O zaman ölçtüğün şey büyük ölçüde önbellek performansıdır; gerçek okuma yolu hiç zorlanmaz. Diğer uçta tamamen düzgün rastgele seçim de gerçek dışıdır; çünkü gerçek trafikte popüler ürünler vardır. Doğru yaklaşım, canlı ortamdaki erişim dağılımına yakın bir seçimdir; yani popüler ürünlerin ağırlıklı olduğu bir seçim.
 - **Sıcak nokta (hot spot).** Aynı kampanya ürününü satın alan binlerce kullanıcı, veritabanında **aynı stok satırını** güncellemeye çalışır. Bu satır üzerindeki kilit çekişmesi işlemleri sıraya sokar. Sonuç şudur: CPU boşta görünürken iş hacmi çakılır. Bu, okuma tarafındaki önbellek sorununun yazma tarafındaki aynasıdır. Black Friday'in en klasik arızasıdır ve testte bilinçli olarak modellenmelidir.
 - **Üçüncü parti.** Gerçek ödeme sağlayıcısına yük göndermek genellikle hem pahalıdır hem de sözleşmeye aykırıdır; bu yüzden sanal servis kullanılır. Ama sanal servis anında `200` dönerse ölçüm yalan olur. Gerçekçi gecikme ve hata oranı **enjekte edilmelidir**. Aksi hâlde sistemin zaman aşımı ve devre kesici (circuit breaker) davranışı hiç sınanmaz.
 
@@ -212,7 +212,7 @@ Sırasıyla şüphelenilecekler:
 
 1. **Yük üreticinin kendisi.** En sık atlanan madde budur. Tek makineden 5000 VU koşarken üreticinin CPU'su %90'a çıkmışsa, ölçülen gecikmenin bir kısmı **senin makinende** üretilmiştir. Ayrıca kısa ömürlü port tükenmesi ve DNS çözümleme maliyeti de aynı yerde ortaya çıkar. Pratik kural şudur: yük üreticinin CPU'su %70'i geçiyorsa dağıtık koşuma geç ve sonucu şüpheyle oku.
 2. **Ağ ve bağlantı kurulumu.** Keep-alive kapalıysa her istek yeni bir TCP ve TLS el sıkışması demektir. O zaman ölçtüğün şey uygulama değil, el sıkışma maliyeti olur.
-3. **Uygulama sunucusu iş parçacığı havuzu.** Havuz dolduğunda istekler kuyrukta bekler. CPU düşük görünür ama yanıt süresi patlar.
+3. **Uygulama sunucusu iş parçacığı havuzu.** Havuz dolduğunda istekler kuyrukta bekler. CPU düşük görünür ama yanıt süresi fırlar.
 4. **Veritabanı bağlantı havuzu.** Klasik yanlış teşhis buradadır. Veritabanı CPU'su %20 diye "sorun veritabanı değil" denir. Oysa istekler veritabanına **hiç ulaşmadan** havuzda sıra bekliyordur. Havuz doluluğu ve bekleme süresi ayrıca ölçülmelidir.
 5. **Yavaş sorgu, N+1 ve kilit çekişmesi.** Sıcak satır güncellemeleri burada görünür.
 6. **Üçüncü parti servis.** Gecikmesi ve zaman aşımı ayarı; devre kesici davranışı.
@@ -234,7 +234,7 @@ Eşik seçiminde iki yaklaşım birlikte kullanılır. **Mutlak eşik** (`p95 < 
 
 ### Tek cümlede
 
-Yük ve performans testi dört soruyu bilerek yürütülür: **hangi profilde** (yük, stres, dayanıklılık, ani yük, ölçeklenebilirlik, hacim), **hangi metrikte** (ortalama değil; iş hacmi ve p95/p99), **hangi modelde** (kapalı değil, çoğu zaman açık) ve **hangi gerçeklikte** (üretim benzeri veri, gerçekçi ürün dağılımı, gerçekçi üçüncü parti gecikmesi). Sonra Little yasasıyla sonuç kapasite planına çevrilir. Son olarak darboğaz, yük üreticisinden veritabanı bağlantı havuzuna kadar sunucu tarafı metriklerle isimlendirilir.
+Yük ve performans testi dört soruyu bilerek yürütülür: **hangi profilde** (yük, stres, dayanıklılık, ani yük, ölçeklenebilirlik, hacim), **hangi metrikte** (ortalama değil; iş hacmi ve p95/p99), **hangi modelde** (kapalı değil, çoğu zaman açık) ve **hangi gerçeklikte** (canlı ortam benzeri veri, gerçekçi ürün dağılımı, gerçekçi üçüncü parti gecikmesi). Sonra Little yasasıyla sonuç kapasite planına çevrilir. Son olarak darboğaz, yük üreticisinden veritabanı bağlantı havuzuna kadar sunucu tarafı metriklerle isimlendirilir.
 
 # yuk-1 | Orta
 ## Soru
@@ -249,7 +249,7 @@ Dayanıklılık (soak / endurance) testi; orta bir yükte saatlerce koşarak zam
 Stres (stress) testi; yükü kırılma noktasına kadar artırıp sistemin nerede ve nasıl çöktüğünü belirler
 🤖 Stres testi kapasite sınırını bulur; iki saatlik birikimle oluşan sızıntı bu profilde de görünmez.
 ## D
-Hacim (volume) testi; veri boyutunu üretim seviyesine çıkararak sorgu planlarının bozulup bozulmadığını sınar
+Hacim (volume) testi; veri boyutunu canlı ortam seviyesine çıkararak sorgu planlarının bozulup bozulmadığını sınar
 🤖 Hacim testi veri büyüklüğünü değiştirir, koşum süresini değil; zamanla biriken bellek sızıntısını hedeflemez.
 ## Doğru
 B
@@ -314,7 +314,7 @@ Düşünme süresi fazla yüksek ayarlanmış; `sleep` çağrıları kaldırıl�
 ## Doğru
 C
 ## Açıklama
-Kapalı (closed) modelde yük, sistemin hızına **bağımlıdır**: her VU bir yanıtı beklerken yeni istek göndermez, dolayısıyla sistem yavaşladıkça üreticinin ürettiği istek/saniye de düşer. Sonuç, tam da sistemin en çok zorlandığı anda ölçüme girmeyen isteklerdir. Buna **koordine edilmiş atlama** (coordinated omission) denir ve raporu sistematik olarak iyimser yapar. Gerçek dünyada kullanıcılar böyle davranmaz: site yavaşladı diye tıklamayı bırakmazlar, aksine yenilerler; istekler birikir. Açık (open / arrival-rate) modelde hedef istek/saniye sabittir; sistem yavaşladığında istekler kuyruklanır ve o kuyruk süresi ölçülen gecikmeye **dahil olur**. k6'da bu, `ramping-vus` yerine `constant-arrival-rate` / `ramping-arrival-rate` seçmek demektir. A saat senkronizasyonunu suçlar ama gecikme tek makinede ölçülür; B daha çok VU ekler ama aynı geri çekilme davranışı sürer; D think time'ı kaldırarak yükü artırır, modelin kendisini değiştirmez.
+Kapalı (closed) modelde yük, sistemin hızına **bağımlıdır**: her VU bir yanıtı beklerken yeni istek göndermez, dolayısıyla sistem yavaşladıkça üreticinin ürettiği istek/saniye de düşer. Sonuç, tam da sistemin en çok zorlandığı anda ölçüme girmeyen isteklerdir. Buna **koordine edilmiş atlama** (coordinated omission) denir ve raporu sistematik olarak iyimser yapar. Gerçek dünyada kullanıcılar böyle davranmaz: site yavaşladı diye tıklamayı bırakmazlar, aksine sayfayı yenilerler; istekler birikir. Açık (open / arrival-rate) modelde hedef istek/saniye sabittir; sistem yavaşladığında istekler kuyruklanır ve o kuyruk süresi ölçülen gecikmeye **dahil olur**. k6'da bu, `ramping-vus` yerine `constant-arrival-rate` / `ramping-arrival-rate` seçmek demektir. A saat senkronizasyonunu suçlar ama gecikme tek makinede ölçülür; B daha çok VU ekler ama aynı geri çekilme davranışı sürer; D think time'ı kaldırarak yükü artırır, modelin kendisini değiştirmez.
 
 # yuk-5 | İleri
 ## Soru
@@ -354,4 +354,4 @@ p95 yerine ortalama yanıt süresine bakılmalıydı; kampanya senaryolarında o
 ## Doğru
 B
 ## Açıklama
-Beş ürünü çeken iki bin sanal kullanıcı, önbellek isabet oranını %100'e yakın bir yere sabitler: ilk birkaç istekten sonra hiçbir istek gerçek okuma yoluna, uygulama katmanının derinliklerine veya veritabanına **inmez**. Ölçülen 45 ms, önbelleğin hızını raporlar; sistemin Black Friday'de yapacağı işi değil. Gerçekçi kurulum, üretimin erişim dağılımına yakın bir ürün seçimidir. Tamamen düzgün rastgele seçim de gerçek dışıdır, çünkü gerçek trafikte popüler ürünler ağır basar; doğru olan popülerliği ağırlıklandırmaktır. Bu okuma tarafındaki sorunun **yazma tarafındaki aynası** aynı senaryoda gizlidir ve daha tehlikelidir: binlerce kullanıcı aynı kampanya ürününü satın aldığında veritabanında **aynı stok satırı** güncellenir; o satır üzerindeki kilit çekişmesi işlemleri sıraya sokar ve CPU boşta görünürken verim çakılır. Sepet ve ödeme adımı Black Friday'in en kritik yoludur ve tam bu sıcak nokta üzerinden geçer. A uydurma bir VU alt sınırı öne sürer, C metrik seçimini tersine çevirir (ortalama kuyruğu gizler), D ise sayfa seçimini suçlayarak asıl kusuru (veri ve önbellek gerçekçiliğini) ıskalar.
+Beş ürünü çeken iki bin sanal kullanıcı, önbellek isabet oranını %100'e yakın bir yere sabitler: ilk birkaç istekten sonra hiçbir istek gerçek okuma yoluna, uygulama katmanının derinliklerine veya veritabanına **inmez**. Ölçülen 45 ms, önbelleğin hızını raporlar; sistemin Black Friday'de yapacağı işi değil. Gerçekçi kurulum, canlı ortamın erişim dağılımına yakın bir ürün seçimidir. Tamamen düzgün rastgele seçim de gerçek dışıdır, çünkü gerçek trafikte popüler ürünler ağır basar; doğru olan popülerliği ağırlıklandırmaktır. Bu okuma tarafındaki sorunun **yazma tarafındaki aynası** aynı senaryoda gizlidir ve daha tehlikelidir: binlerce kullanıcı aynı kampanya ürününü satın aldığında veritabanında **aynı stok satırı** güncellenir; o satır üzerindeki kilit çekişmesi işlemleri sıraya sokar ve CPU boşta görünürken verim çakılır. Sepet ve ödeme adımı Black Friday'in en kritik yoludur ve tam bu sıcak nokta üzerinden geçer. A uydurma bir VU alt sınırı öne sürer, C metrik seçimini tersine çevirir (ortalama kuyruğu gizler), D ise sayfa seçimini suçlayarak asıl kusuru (veri ve önbellek gerçekçiliğini) ıskalar.

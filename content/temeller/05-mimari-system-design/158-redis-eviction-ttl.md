@@ -16,7 +16,7 @@ Cevap, senin verdiğin iki karara bağlıdır. Birincisi **TTL**: bir anahtar ne
 
 **TTL (time to live)** = anahtara verilen ömür. `SET oturum:42 "..." EX 1800` dersen anahtar 30 dakika sonra kendiliğinden silinir. Kritik kural: **TTL vermezsen anahtar kalıcıdır.** Redis'te varsayılan bir ömür yoktur.
 
-**Tahliye (eviction)** = bellek tavanına çarpıldığında Redis'in yer açmak için anahtar atması. TTL'den bağımsız bir mekanizmadır: TTL "zamanı geldi", tahliye "yer kalmadı" der.
+**Tahliye (eviction)** = bellek tavanına ulaşıldığında Redis'in yer açmak için anahtar atması. TTL'den bağımsız bir mekanizmadır: TTL "zamanı geldi", tahliye "yer kalmadı" der.
 
 ### Temel kavramlar
 
@@ -25,7 +25,7 @@ Cevap, senin verdiğin iki karara bağlıdır. Birincisi **TTL**: bir anahtar ne
 - **LRU (Least Recently Used)**: "en son ne zaman kullanıldı?" sorusuna bakar: en uzun süredir dokunulmayanı at.
 - **LFU (Least Frequently Used)**: "ne sıklıkla kullanılıyor?" sorusuna bakar: en az kullanılanı at.
 - **volatile**: "TTL'i olan" (uçucu) anahtar demektir. **allkeys**: bütün anahtarlar.
-- **Cache kirlenmesi (pollution)**: tek seferlik bir taramanın gerçek sıcak anahtarları önbellekten attırması.
+- **Önbellek kirlenmesi (cache pollution)**: tek seferlik bir taramanın gerçek sıcak anahtarları önbellekten attırması.
 
 ### Nasıl çalışır?
 
@@ -65,7 +65,7 @@ Politika adındaki önek **aday havuzunu** (`allkeys` mi `volatile` mi), son ek 
 
 Fark, tek seferlik büyük bir taramada ortaya çıkar. Gece çalışan bir rapor işi milyonlarca anahtara birer kez dokunsun. LRU'ya göre bu anahtarlar "en taze" olur ve gerçek sıcak anahtarları attırır; buna **önbellek kirlenmesi** denir. LFU ise erişim sayısını yaklaşık bir sayaçla izler; sayaç `lfu-log-factor` ve `lfu-decay-time` ile ayarlanır. Bu yüzden bir kez dokunulan anahtarı düşük frekanslı görür ve nadiren ama **düzenli** okunan sıcak anahtarı korur.
 
-Özetle: erişim frekansı çarpık (skewed) olan yüklerde LFU, düzgün recency yüklerinde LRU uygundur. LFU'nun ne yazma hızıyla ne de TTL ile ilgisi vardır; yalnız bir tahliye seçim kuralıdır.
+Özetle: erişim frekansı çarpık (skewed) olan yüklerde LFU, son kullanımın (recency) iyi bir gösterge olduğu yüklerde LRU uygundur. LFU'nun ne yazma hızıyla ne de TTL ile ilgisi vardır; yalnız bir tahliye seçim kuralıdır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LRU son kullanıma LFU sıklığa bakar, tek seferlik tarama LRUyu kirletir">
@@ -89,7 +89,7 @@ Fark, tek seferlik büyük bir taramada ortaya çıkar. Gece çalışan bir rapo
 
 **Yaklaşık LRU.** Redis **tam** LRU uygulamaz. Tam LRU, her erişimde güncellenen tam sıralı bir yapı tutmayı gerektirir; yani tüm anahtarlar için bir bağlı liste. Milyonlarca anahtarda bunun bellek ve CPU maliyeti ciddidir.
 
-Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`maxmemory-samples`** kadar anahtar seçer (varsayılan 5) ve aralarından kuralına en uygun olanı atar. Sayıyı artırmak (örneğin 10 yapmak) sonucu tam LRU'ya yaklaştırır ama CPU kullanımını artırır. Bu **rastgele atmak değildir**: seçimini kullanım bilgisine göre yapar, yalnızca tüm evreni değil bir örneği görür. Aynı örnekleme LFU için de geçerlidir ve tekil node'da da Cluster'da da böyle çalışır. "Mükemmel değil ama pratikte yeterince iyi ve çok ucuz" tasarım tercihidir.
+Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`maxmemory-samples`** kadar anahtar seçer (varsayılan 5) ve aralarından kuralına en uygun olanı atar. Sayıyı artırmak (örneğin 10 yapmak) sonucu tam LRU'ya yaklaştırır ama CPU kullanımını artırır. Bu **rastgele atmak değildir**: seçimini kullanım bilgisine göre yapar, yalnızca tüm evreni değil bir örneği görür. Aynı örnekleme LFU için de geçerlidir ve tekil node'da da Cluster'da da böyle çalışır. Bu, "mükemmel değil ama pratikte yeterince iyi ve çok ucuz" bir tasarım tercihidir.
 
 **TTL süre dolumu iki yolla yürür:**
 
@@ -126,11 +126,11 @@ Redis bunun yerine **örnekleme (sampling)** yapar. Tahliye anında rastgele **`
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bellek tahliyesi ve TTL konusunda sık gelen sorular ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - "Bellek dolunca ne olur?" → `maxmemory-policy`'ye bağlıdır; varsayılan `noeviction` yazmayı reddeder, okuma sürer.
 - "`allkeys-lru` ile `volatile-lru` farkı?" → aday havuzu: tüm anahtarlar mı, yalnız TTL'liler mi.
-- "LFU ne zaman?" → tek seferlik taramaların sıcak anahtarları süpürmesini istemediğinde.
+- "LFU ne zaman seçilir?" → tek seferlik taramaların sıcak anahtarları süpürmesini istemediğinde.
 - "Neden yaklaşık LRU?" → tam LRU'nun bellek ve CPU maliyetinden kaçınmak; `maxmemory-samples` ile örnekleme.
 - "TTL'ler nasıl siliniyor?" → pasif (erişim anında) ve aktif (arka planda örnekleme) birlikte.
 - "TTL vermezsem?" → anahtar kalıcıdır; sızıntı, bellek şişmesi ve OOM.
@@ -217,7 +217,7 @@ Tek seferlik büyük taramaların sıcak anahtarları süpürmesini istemediğin
 ## Doğru
 D
 ## Açıklama
-**LRU** yalnız "en son ne zaman erişildi" (recency) sorusunu sorar; bu yüzden tek seferlik büyük bir **tarama**, yeni ama değersiz anahtarları "en taze" yapıp gerçek sıcak anahtarları attırabilir. Buna **önbellek kirlenmesi (cache pollution)** denir. **LFU** ise "ne sıklıkla erişildi" (frequency) sayar (yaklaşık bir sayaçla; `lfu-log-factor`/`lfu-decay-time` ile ayarlanır) ve nadiren ama **düzenli** kullanılan sıcak anahtarları, bir kez taranan anahtarlara tercih eder. LFU yazma hızıyla (B) veya TTL ile (C) ilgili değildir ve LRU her koşulda üstün değildir (A). Genel öneri: erişim frekansı çarpık (skewed) yüklerde LFU, düzgün recency yüklerinde LRU.
+**LRU** yalnız "en son ne zaman erişildi" (recency) sorusunu sorar; bu yüzden tek seferlik büyük bir **tarama**, yeni ama değersiz anahtarları "en taze" yapıp gerçek sıcak anahtarları attırabilir. Buna **önbellek kirlenmesi (cache pollution)** denir. **LFU** ise "ne sıklıkla erişildi" (frequency) sayar (yaklaşık bir sayaçla; `lfu-log-factor`/`lfu-decay-time` ile ayarlanır) ve nadiren ama **düzenli** kullanılan sıcak anahtarları, bir kez taranan anahtarlara tercih eder. LFU yazma hızıyla (B) veya TTL ile (C) ilgili değildir ve LRU her koşulda üstün değildir (A). Genel öneri: erişim frekansı çarpık (skewed) yüklerde LFU, son kullanımın (recency) iyi bir gösterge olduğu yüklerde LRU.
 
 # revict-5 | İleri
 ## Soru

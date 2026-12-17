@@ -65,7 +65,7 @@ public class Kullanici {
 }
 ```
 
-Toplu bir dönüşüm gerekiyorsa (örneğin tüm alan adları `alt_cizgili` biçimde, yani snake_case yazılsın) her alana anotasyon yapıştırmak yerine `PropertyNamingStrategies.SNAKE_CASE` kullanılır; bu çözüm büyüdükçe de ayakta kalır.
+Toplu bir dönüşüm gerekiyorsa (örneğin tüm alan adları `alt_cizgili` biçimde, yani snake_case yazılsın) her alana anotasyon yapıştırmak yerine `PropertyNamingStrategies.SNAKE_CASE` kullanılır; bu çözüm proje büyüdükçe de işe yarar.
 
 Parolayı **kabul edip** çıktıya yazmamak istiyorsan `@JsonProperty(access = WRITE_ONLY)` vardır. Sınıf düzeyinde toplu dışlama için de `@JsonIgnoreProperties` kullanılır. Dikkat edilecek iki nokta var. JPA'nın `@Transient` anotasyonu "bu alan veritabanına yazılmasın" der; Jackson'ı hiç ilgilendirmez, alan JSON'a yine girer. `@JsonInclude(NON_EMPTY)` ise alanı yalnız boşken atlar; dolu parola yine sızar.
 
@@ -127,7 +127,7 @@ Boot varsayılanı kapalıdır. Elle `new ObjectMapper()` yarattığında ya da 
   <rect x="24" y="124" width="272" height="70" rx="10" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="160" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">epoch sayısı</text>
   <text x="160" y="168" text-anchor="middle" font-size="11" fill="#1C3247" font-family="monospace">1721815530</text>
-  <text x="160" y="185" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">makine-okunur, insana kapalı</text>
+  <text x="160" y="185" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">makine okunabilir, insana kapalı</text>
   <rect x="344" y="124" width="272" height="70" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="480" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">ISO-8601 metni</text>
   <text x="480" y="168" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="monospace">"2026-07-24T10:15:30"</text>
@@ -166,7 +166,7 @@ Jackson'da bir Java alanının JSON'daki anahtar adını (örn. `kullaniciAdi` �
 ## Doğru
 B
 ## Açıklama
-**`@JsonProperty("user_name")`**, bir Java alanını (veya getter/setter'ı) JSON'daki farklı bir **anahtar adına** eşler; Java'da `kullaniciAdi` iken JSON'da `user_name` üretilir/okunur. Bu, Java isimlendirme geleneği (camelCase) ile dış API sözleşmesi (snake_case) arasındaki farkı köprüler. **`@JsonIgnore`** (A) alanı tamamen dışlar; **`@JsonInclude`** (C) hangi değerlerin (örn. sadece null-olmayanların) çıktıya gireceğini belirler; **`@Column`** (D) ise JPA'nın veritabanı sütun eşlemesidir, JSON'la ilgisizdir. Not: tüm alanlar için toplu snake_case dönüşümü gerekiyorsa `PropertyNamingStrategies.SNAKE_CASE` daha ölçeklenebilir bir çözümdür.
+**`@JsonProperty("user_name")`**, bir Java alanını (veya getter/setter'ı) JSON'daki farklı bir **anahtar adına** eşler; Java'da `kullaniciAdi` iken JSON'da `user_name` üretilir/okunur. Bu, Java isimlendirme geleneği (camelCase) ile dış API sözleşmesi (snake_case) arasındaki farkı kapatır. **`@JsonIgnore`** (A) alanı tamamen dışlar; **`@JsonInclude`** (C) hangi değerlerin (örn. sadece null olmayanların) çıktıya gireceğini belirler; **`@Column`** (D) ise JPA'nın veritabanı sütun eşlemesidir, JSON'la ilgisizdir. Not: tüm alanlar için toplu snake_case dönüşümü gerekiyorsa `PropertyNamingStrategies.SNAKE_CASE` büyük projede daha kolay yönetilir.
 
 # json-2 | Temel
 ## Soru
@@ -186,7 +186,7 @@ Bir DTO'daki `parola` alanının JSON çıktısına **hiç** dâhil edilmemesi i
 ## Doğru
 D
 ## Açıklama
-**`@JsonIgnore`**, bir alanı hem serileştirmeden hem deserileştirmeden **tamamen dışlar**; parola, iç kimlik gibi hassas/istenmeyen alanlar için doğru araçtır. `@JsonProperty` (A) tersine alanı dâhil eder; `@Transient` (B) JPA'ya "bu alan DB'ye yazılmasın" der ama Jackson'ı ilgilendirmez (JSON'a yine girebilir); `@JsonInclude(NON_EMPTY)` (C) yalnız boş olduğunda atlar, dolu parola sızar. Alternatifler: yalnız yazma/okuma yönünü kısmak için `@JsonProperty(access = WRITE_ONLY)` (parolayı kabul et ama çıktıya yazma) veya sınıf düzeyinde `@JsonIgnoreProperties`. Hassas alan sızıntısı gerçek bir güvenlik açığıdır; API DTO'ları entity'den ayrı tutulur.
+**`@JsonIgnore`**, bir alanı hem serileştirmeden hem deserileştirmeden **tamamen dışlar**; parola, iç kimlik gibi hassas/istenmeyen alanlar için doğru araçtır. `@JsonProperty` (A) tersine alanı dâhil eder; `@Transient` (B) JPA'ya "bu alan veritabanına yazılmasın" der ama Jackson'ı ilgilendirmez (JSON'a yine girebilir); `@JsonInclude(NON_EMPTY)` (C) yalnız boş olduğunda atlar, dolu parola sızar. Alternatifler: yalnız yazma/okuma yönünü kısmak için `@JsonProperty(access = WRITE_ONLY)` (parolayı kabul et ama çıktıya yazma) veya sınıf düzeyinde `@JsonIgnoreProperties`. Hassas alan sızıntısı gerçek bir güvenlik açığıdır; API DTO'ları entity'den ayrı tutulur.
 
 # json-3 | Orta
 ## Soru
@@ -206,7 +206,7 @@ JSON standardı tarihleri yalnız sayı (epoch) olarak taşımaya izin verir
 ## Doğru
 C
 ## Açıklama
-`java.time` (JSR-310) tiplerinin Jackson'da düzgün işlenmesi için **JavaTimeModule** gerekir (Spring Boot bunu otomatik kaydeder). Modül kayıtlıyken bile çıktı biçimi **`SerializationFeature.WRITE_DATES_AS_TIMESTAMPS`** ayarına bağlıdır: **açıksa** tarihler makine-okunur bir **epoch sayısı** olarak, **kapalıysa** insan-okunur **ISO-8601 metni** (`2026-07-24T10:15:30`) olarak yazılır. Spring Boot varsayılanı bu özelliği kapatır (ISO-8601), ama elle `new ObjectMapper()` yaratıldığında veya ayar ezildiğinde epoch'a düşülebilir. Doğru çözüm tipi değiştirmek değil (B, A), modülü + ayarı doğru yapılandırmaktır. Boot'un otomatik yapılandırdığı `ObjectMapper`'ı enjekte etmek bu tuzaktan korur.
+`java.time` (JSR-310) tiplerinin Jackson'da düzgün işlenmesi için **JavaTimeModule** gerekir (Spring Boot bunu otomatik kaydeder). Modül kayıtlıyken bile çıktı biçimi **`SerializationFeature.WRITE_DATES_AS_TIMESTAMPS`** ayarına bağlıdır: **açıksa** tarihler makine okunabilir bir **epoch sayısı** olarak, **kapalıysa** insanın okuyabileceği **ISO-8601 metni** (`2026-07-24T10:15:30`) olarak yazılır. Spring Boot varsayılanı bu özelliği kapatır (ISO-8601), ama elle `new ObjectMapper()` yaratıldığında veya ayar ezildiğinde epoch'a düşülebilir. Doğru çözüm tipi değiştirmek değil (B, A), modülü + ayarı doğru yapılandırmaktır. Boot'un otomatik yapılandırdığı `ObjectMapper`'ı enjekte etmek bu tuzaktan korur.
 
 # json-4 | Orta
 ## Soru
@@ -226,17 +226,17 @@ Alanı `@JsonIgnore` ile gizleyip biçimlenmiş metni tutan ayrı bir alan eklem
 ## Doğru
 A
 ## Açıklama
-Standart eşlemenin yetmediği özel biçimler için Jackson'ın uzatma noktası **özel serializer**'dır: `JsonSerializer<T>` (Jackson 3'te `tools.jackson...`) alt sınıfının `serialize(...)` metodunda istenen çıktı yazılır ve alana **`@JsonSerialize(using = ParaSerializer.class)`** ile ya da bir **`Module`** (örn. `SimpleModule`) üzerinden global olarak bağlanır. Simetrik okuma için `JsonDeserializer<T>` yazılır. Bu yaklaşım biçim mantığını **tek, test edilebilir** bir yerde tutar. `toString()`'e güvenmek (B) yanlıştır çünkü Jackson alan-alan eşler; elle JSON kurmak (C) veya `@JsonIgnore` + gölge alan (D) kırılgan geçici çözümlerdir. Özel serializer, alan-adı (`@JsonProperty`) ve gizleme (`@JsonIgnore`) ile karşılanamayan biçim ihtiyaçları içindir.
+Standart eşlemenin yetmediği özel biçimler için Jackson'ın uzatma noktası **özel serializer**'dır: `JsonSerializer<T>` (Jackson 3'te `tools.jackson...`) alt sınıfının `serialize(...)` metodunda istenen çıktı yazılır ve alana **`@JsonSerialize(using = ParaSerializer.class)`** ile ya da bir **`Module`** (örn. `SimpleModule`) üzerinden global olarak bağlanır. Simetrik okuma için `JsonDeserializer<T>` yazılır. Bu yaklaşım biçim mantığını **tek, test edilebilir** bir yerde tutar. `toString()`'e güvenmek (B) yanlıştır çünkü Jackson alan alan eşler; elle JSON kurmak (C) veya `@JsonIgnore` + gölge alan (D) kırılgan geçici çözümlerdir. Özel serializer, alan adı (`@JsonProperty`) ve gizleme (`@JsonIgnore`) ile karşılanamayan biçim ihtiyaçları içindir.
 
 # json-5 | Orta
 ## Soru
 Bir `List<Odeme>` içinde `KrediKarti` ve `Havale` alt tiplerini JSON'a yazıp **geri okurken** somut tip bilgisinin korunması için ne gerekir?
 ## A
-Hiçbir şey; Jackson somut alt tipi çalışma-zamanında kendiliğinden bilir
-🤖 Deserialize'da JSON düz veridir; tip bilgisi gömülmezse Jackson somut alt tipi bilemez.
+Hiçbir şey; Jackson somut alt tipi çalışma zamanında kendiliğinden bilir
+🤖 Okuma (deserileştirme) sırasında JSON düz veridir; tip bilgisi gömülmezse Jackson somut alt tipi bilemez.
 ## B
 `@JsonTypeInfo` + `@JsonSubTypes` ile JSON'a tip ayırt edici alan gömmek
-🤖 Doğru: polymorphic tipler için ayırt edici alan gömülür; okuma sırasında doğru alt tip seçilir.
+🤖 Doğru: polimorfik tipler için ayırt edici alan gömülür; okuma sırasında doğru alt tip seçilir.
 ## C
 Tüm alt tipleri tek bir sınıfta birleştirip bir `tur` alanını elle yönetmek
 🤖 Bu polimorfizmi yok eder; tasarımı bozar, çözüm değildir.
@@ -246,7 +246,7 @@ Alt tipleri JSON'a `String` olarak yazıp okurken elle ayrıştırmak
 ## Doğru
 B
 ## Açıklama
-Polymorphic (çok-biçimli) serileştirmede sorun **deserialize** yönündedir: JSON düz metindir, `{"tutar":100}` bir `KrediKarti` mı `Havale` mi olduğunu içermez. Çözüm, Jackson'a bir **tip ayırt edici** (type discriminator) gömdürmektir: taban tipe **`@JsonTypeInfo(use = Id.NAME, property = "tip")`** ve **`@JsonSubTypes({@Type(value = KrediKarti.class, name = "kredi"), ...})`** konur; JSON'a `"tip":"kredi"` alanı yazılır ve okuma sırasında doğru somut sınıf seçilir. **Güvenlik uyarısı:** ayırt edici olarak sınıf adı/`@class` (`Id.CLASS`) kullanıp güvenilmeyen girdiyi deserialize etmek **uzaktan kod çalıştırma** (RCE) açığıdır; bu yüzden mantıksal ad + kapalı `@JsonSubTypes` listesi (izinli tipler) tercih edilir.
+Polimorfik (çok biçimli) serileştirmede sorun **okuma** (deserileştirme) yönündedir: JSON düz metindir, `{"tutar":100}` bir `KrediKarti` mı `Havale` mi olduğunu içermez. Çözüm, Jackson'a bir **tip ayırt edici** (type discriminator) gömdürmektir: taban tipe **`@JsonTypeInfo(use = Id.NAME, property = "tip")`** ve **`@JsonSubTypes({@Type(value = KrediKarti.class, name = "kredi"), ...})`** konur; JSON'a `"tip":"kredi"` alanı yazılır ve okuma sırasında doğru somut sınıf seçilir. **Güvenlik uyarısı:** ayırt edici olarak sınıf adı/`@class` (`Id.CLASS`) kullanıp güvenilmeyen girdiyi deserileştirmek **uzaktan kod çalıştırma** (RCE) açığıdır; bu yüzden mantıksal ad + kapalı `@JsonSubTypes` listesi (izinli tipler) tercih edilir.
 
 # json-6 | İleri
 ## Soru
@@ -266,4 +266,4 @@ Ana paket `tools.jackson` oldu; import'lar ve özel modül kayıtları güncelle
 ## Doğru
 D
 ## Açıklama
-Jackson **3.x**'in en görünür değişikliği **paket ad alanının** `com.fasterxml.jackson`'dan **`tools.jackson`**'a taşınmasıdır (Jackson 2 ile aynı JVM'de bir arada yaşayabilsin diye). Spring Boot 4 varsayılan olarak Jackson 3 kullandığından, projedeki **import satırları**, özel **`JsonSerializer`/`JsonDeserializer`/`Module`** kayıtları ve `ObjectMapper`/`JsonMapper` yapılandırmaları yeni pakete göre güncellenir; ayrıca `JsonMapper.builder()` gibi builder-temelli kurulum tercih edilir ve bazı varsayılan davranışlar (daha katı null/tip işleme) değişti. Not: taşınan asıl paketler `databind`/`core` tarafıdır; **anotasyon paketi `com.fasterxml.jackson.annotation` olarak kalmıştır**, yani `@JsonProperty`/`@JsonIgnore` import'ları aynen sürer. Jackson kaldırılmadı (A), `ObjectMapper` hâlâ thread-safe (B), anotasyonlar duruyor (C). Migrasyonda dikkat: üçüncü-parti kütüphaneler hâlâ Jackson 2'ye bağımlıysa iki sürüm geçici olarak bir arada bulunabilir.
+Jackson **3.x**'in en görünür değişikliği **paket ad alanının** `com.fasterxml.jackson`'dan **`tools.jackson`**'a taşınmasıdır (Jackson 2 ile aynı JVM'de bir arada yaşayabilsin diye). Spring Boot 4 varsayılan olarak Jackson 3 kullandığından, projedeki **import satırları**, özel **`JsonSerializer`/`JsonDeserializer`/`Module`** kayıtları ve `ObjectMapper`/`JsonMapper` yapılandırmaları yeni pakete göre güncellenir; ayrıca `JsonMapper.builder()` gibi builder temelli kurulum tercih edilir ve bazı varsayılan davranışlar (daha katı null/tip işleme) değişti. Not: taşınan asıl paketler `databind`/`core` tarafıdır; **anotasyon paketi `com.fasterxml.jackson.annotation` olarak kalmıştır**, yani `@JsonProperty`/`@JsonIgnore` import'ları aynen sürer. Jackson kaldırılmadı (A), `ObjectMapper` hâlâ thread-safe (B), anotasyonlar duruyor (C). Geçişte dikkat: üçüncü parti kütüphaneler hâlâ Jackson 2'ye bağımlıysa iki sürüm geçici olarak bir arada bulunabilir.

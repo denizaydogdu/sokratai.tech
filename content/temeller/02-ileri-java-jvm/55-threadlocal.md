@@ -14,7 +14,7 @@ Bir sınıfta tek sözlük varsa herkes sırayla kullanır ve sayfalar karışı
 
 ### Temel kavramlar
 
-- **İş parçacığı-yerel (thread-local)**: Değerin thread başına ayrı tutulması; bir thread'in yazdığını başka thread GÖREMEZ.
+- **İş parçacığına yerel (thread-local)**: Değerin thread başına ayrı tutulması; bir thread'in yazdığını başka thread GÖREMEZ.
 - **Thread havuzu (thread pool)**: Thread'lerin bir kez kurulup görevden göreve yeniden kullanıldığı yapı; thread'ler UZUN yaşar.
 - **Güçlü referans (strong reference)**: Nesneyi canlı tutan, çöp toplayıcının (GC) toplamasını engelleyen bağ.
 - **Zayıf referans (weak reference)**: Nesneyi canlı TUTMAYAN bağ; başka güçlü bağ kalmazsa nesne toplanabilir.
@@ -22,7 +22,7 @@ Bir sınıfta tek sözlük varsa herkes sırayla kullanır ve sayfalar karışı
 
 ### Nasıl çalışır?
 
-`ThreadLocal<T>` nesnesinin kendisi paylaşılır; ama `get()`/`set()` çağıran her thread yalnız KENDİ değerini görür. Böylece paylaşımsız (kilitsiz) bir thread-başına-durum elde edilir. Bu bir KİLİT değildir, `static` bir alan da değildir: `static` tüm thread'ler için TEK değer tutar.
+`ThreadLocal<T>` nesnesinin kendisi paylaşılır; ama `get()`/`set()` çağıran her thread yalnız KENDİ değerini görür. Böylece paylaşımsız (kilitsiz) bir thread başına durum elde edilir. Bu bir KİLİT değildir, `static` bir alan da değildir: `static` tüm thread'ler için TEK değer tutar.
 
 Tipik kullanım iki başlıkta toplanır. (1) Thread-safe OLMAYAN ve yeniden yaratılması pahalı nesneleri thread başına tutmak. Klasik örnek `SimpleDateFormat`'tır: formatlama sırasında dahili durumu bozulduğu için paylaşılamaz. (2) Bir isteğin bağlamını katmanlar arasında parametre geçmeden taşımak; giriş yapan kullanıcı, transaction ya da MDC/izleme kimliği (trace-id) böyledir. Buna karşılık paylaşılan bir sayaç `AtomicInteger` işidir, thread'ler arası veri iletimi `BlockingQueue` işidir, karşılıklı dışlama (mutual exclusion) ise kilit işidir. Hiçbiri `ThreadLocal`'ın alanı değildir.
 
@@ -83,7 +83,7 @@ Peki izolasyon nasıl sağlanıyor? Değer, `ThreadLocal` nesnesinin içinde de�
 </svg>
 ```
 
-Sızıntının kökeni bu haritanın referans yapısıdır: anahtar zayıf, değer güçlü tutulur. Girişler `Entry` olarak saklanır; `Entry`, anahtar olan `ThreadLocal` nesnesine ZAYIF referans verir. Amaç, `ThreadLocal`a başka yerden erişilemez olunca anahtarın GC edilebilmesidir. DEĞER ise `Entry` içinde GÜÇLÜ referansla tutulur. Sonuç asimetriktir: anahtar zayıf olsa bile thread (dolayısıyla harita) yaşadıkça değer güçlü zincirle canlı kalır ve otomatik temizlenmez. Yani sorun anahtarda değil, değerdedir; `ThreadLocal` kullanmak GC'yi devre dışı bırakmaz, yalnız değeri thread ömrü boyunca canlı tutar. JVM bazı işlemler sırasında "anahtarı null olmuş" (stale) girişleri fırsat buldukça temizler, ama bu bir garanti değildir; tek güvenilir yol açıkça `remove()` çağırmaktır.
+Sızıntının kökeni bu haritanın referans yapısıdır: anahtar zayıf, değer güçlü tutulur. Girişler `Entry` olarak saklanır; `Entry`, anahtar olan `ThreadLocal` nesnesine ZAYIF referans verir. Amaç, `ThreadLocal`'a başka yerden erişilemez olunca anahtarın GC edilebilmesidir. DEĞER ise `Entry` içinde GÜÇLÜ referansla tutulur. Sonuç asimetriktir: anahtar zayıf olsa bile thread (dolayısıyla harita) yaşadıkça değer güçlü zincirle canlı kalır ve otomatik temizlenmez. Yani sorun anahtarda değil, değerdedir; `ThreadLocal` kullanmak GC'yi devre dışı bırakmaz, yalnız değeri thread ömrü boyunca canlı tutar. JVM bazı işlemler sırasında "anahtarı null olmuş" (stale) girişleri fırsat buldukça temizler, ama bu bir garanti değildir; tek güvenilir yol açıkça `remove()` çağırmaktır.
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ThreadLocalMap zayıf anahtar güçlü değer asimetrisi">
@@ -114,45 +114,45 @@ Sızıntının kökeni bu haritanın referans yapısıdır: anahtar zayıf, değ
 </svg>
 ```
 
-`InheritableThreadLocal`, bir thread (ebeveyn) YENİ bir thread (çocuk) OLUŞTURDUĞU anda ebeveynin değerini çocuğa kopyalar; bağlam (ör. trace-id) alt thread'lere miras geçer. Sınırı nettir: bu kopyalama yalnız gerçek bir child thread yaratılırken olur. Havuzda thread'ler önceden oluşturulup yeniden kullanıldığı için görev gönderildiğinde yeni bir çocuk doğmaz; çağıran thread'in değeri beklendiği gibi taşınmaz. Görev atanması bir kopyalama olayı değildir ve değer rastgele thread'lere ya da tüm havuza da yayılmaz; havuz tabanlı ortamlarda bağlam taşımak için görev sarmalama gibi özel çözümler ya da `ScopedValue` gerekir.
+`InheritableThreadLocal`, bir thread (ebeveyn) YENİ bir thread (çocuk) OLUŞTURDUĞU anda ebeveynin değerini çocuğa kopyalar; bağlam (ör. trace-id) alt thread'lere miras geçer. Sınırı nettir: bu kopyalama yalnız gerçek bir çocuk thread yaratılırken olur. Havuzda thread'ler önceden oluşturulup yeniden kullanıldığı için görev gönderildiğinde yeni bir çocuk doğmaz; çağıran thread'in değeri beklendiği gibi taşınmaz. Görev atanması bir kopyalama olayı değildir ve değer rastgele thread'lere ya da tüm havuza da yayılmaz; havuz tabanlı ortamlarda bağlam taşımak için görev sarmalama gibi özel çözümler ya da `ScopedValue` gerekir.
 
 Modern alternatif **`ScopedValue`**, `ThreadLocal`'ın iki zaafını hedefler: değiştirilebilirlik ve elle temizlik. `ScopedValue` DEĞİŞMEZDİR (bir kez bağlanır, `set` ile değiştirilemez) ve KAPSAM-BAĞLIDIR: `ScopedValue.where(ANAHTAR, deger).run(() -> ...)` çağrısıyla değer yalnız o `run`/`call` içindeki çağrı ağacında görünür, kapsam bitince OTOMATİK yok olur. `remove()` diye bir metodu yoktur, gerekmez de. Java 21'de önizleme (preview) olarak geldi ve Java 25 ile kalıcı (final) API oldu.
 
-Sanal thread'ler (virtual threads) `ThreadLocal`'ı desteklemeye devam eder. Ama artık havuzlanmadıkları, her görev için yeni bir sanal thread doğup öldüğü için "havuz thread'ine yapışan değer" sızıntısı ortadan kalkar. Buna karşılık yeni bir maliyet doğar: milyonlarca sanal thread varsa, her birinin kendi `ThreadLocalMap` kopyasını taşıması ciddi bellek yükü demektir. `ScopedValue` bu senaryoda kopya yerine paylaşılan, değişmez bir bağlam sunduğu için tercih edilir. Üstelik sanal thread'lerde çalışmamak bir yana, asıl onlar için tasarlanmıştır.
+Sanal thread'ler (virtual threads) `ThreadLocal`'ı desteklemeye devam eder. Ama artık havuzlanmadıkları, her görev için yeni bir sanal thread doğup öldüğü için "havuz thread'ine yapışan değer" sızıntısı ortadan kalkar. Buna karşılık yeni bir maliyet doğar: milyonlarca sanal thread varsa, her birinin kendi `ThreadLocalMap` kopyasını taşıması ciddi bellek yükü demektir. `ScopedValue` bu senaryoda kopya yerine paylaşılan, değişmez bir bağlam sunduğu için tercih edilir. Üstelik `ScopedValue` sanal thread'lerde sorunsuz çalışır; asıl onlar düşünülerek tasarlanmıştır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **`ThreadLocal` ne değildir**: paylaşım aracı değil, kilit değil, `static` alanla aynı şey değil. Thread-başına İZOLASYON sağlar.
+- **`ThreadLocal` ne değildir**: paylaşım aracı değil, kilit değil, `static` alanla aynı şey değil. Thread başına İZOLASYON sağlar.
 - **Yerinde kullanım**: `SimpleDateFormat` gibi thread-safe olmayan pahalı nesneler ve istek bağlamı. Paylaşılan sayaç → `AtomicInteger`, thread'ler arası iletişim → `BlockingQueue`.
 - **`remove()` yoksa sızıntı**: havuz thread'i uzun yaşar, değer `ThreadLocalMap`'te asılı kalır → hem bellek sızıntısı hem eski bağlamın sızması. Havuza dönüş, GC veya `finalize()` bunu temizlemez.
 - **Referans asimetrisi**: anahtar ZAYIF, değer GÜÇLÜ. Stale girişlerin fırsatçı temizliği garanti değildir.
-- **`InheritableThreadLocal`**: yalnız gerçek child thread oluşumunda kopyalar; havuzda çalışmaz.
-- **`ScopedValue`**: değişmez + kapsam-bağlı + otomatik temizlik; `ThreadLocal`'ın yeni adı değil, daha kısıtlı ve güvenli bir modeldir.
+- **`InheritableThreadLocal`**: yalnız gerçek çocuk thread oluşumunda kopyalar; havuzda çalışmaz.
+- **`ScopedValue`**: değişmez + kapsama bağlı + otomatik temizlik; `ThreadLocal`'ın yeni adı değil, daha kısıtlı ve güvenli bir modeldir.
 - **Sanal thread etkisi**: havuz sızıntısı biter, ama thread başına `ThreadLocalMap` kopyası bellek maliyeti getirir; `ScopedValue` bu yüzden tercih edilir.
 
 ### Tek cümlede
 
-`ThreadLocal` paylaşmak yerine her thread'e kendi değerini vererek kilitten kurtarır; havuzda `remove()` unutulursa hem bellek hem bağlam sızdırır, `ScopedValue` ise bu riski değişmez ve kapsam-bağlı yapısıyla ortadan kaldırır.
+`ThreadLocal` paylaşmak yerine her thread'e kendi değerini vererek kilitten kurtarır; havuzda `remove()` unutulursa hem bellek hem bağlam sızdırır, `ScopedValue` ise bu riski değişmez ve kapsama bağlı yapısıyla ortadan kaldırır.
 
 # tl-1 | Temel
 ## Soru
 `ThreadLocal<T>` ne sağlar?
 ## A
 Bir değişkeni tüm thread'lerin ortak görmesini sağlayıp güncellemeleri anında herkese yayar
-🤖 Tam tersi; `ThreadLocal` paylaşımı değil, thread-başına izolasyonu sağlar.
+🤖 Tam tersi; `ThreadLocal` paylaşımı değil, thread başına izolasyonu sağlar.
 ## B
 Bir kaynağa erişimi kilitleyip aynı anda yalnız tek thread'in girmesini garanti eder
 🤖 `ThreadLocal` kilit değildir; senkronizasyon yerine hiç paylaşmamayı önerir.
 ## C
 Her thread'e değişkenin KENDİ izole kopyasını verir; thread'ler birbirinin değerini görmez
-🤖 Doğru: paylaşımsız, thread-başına ayrı değer.
+🤖 Doğru: paylaşımsız, thread başına ayrı değer.
 ## D
 `static` bir alanla tamamen aynı işi yapar; yalnızca daha okunur bir yazım biçimi sunar
 🤖 `static` TEK paylaşılan değer tutar; `ThreadLocal` thread başına ayrı değer tutar.
 ## Doğru
 C
 ## Açıklama
-`ThreadLocal<T>`, aynı nesne birden çok thread arasında paylaşılsa bile, her thread'in `get()`/`set()` ile eriştiği değeri o thread'e ÖZEL yapar. İç mekanizması, değeri thread'in kendi `ThreadLocalMap`'inde saklamaktır; böylece bir thread'in yazdığını başka thread GÖREMEZ. Bu, PAYLAŞIMIN (A) tam tersidir ve bir KİLİT (B) değildir. Amaç, paylaşılan durumu senkronize etmek yerine hiç paylaşmamaktır. `static` (D) tüm thread'ler için TEK bir değer tutar; `ThreadLocal` ise thread başına ayrı değer verdiği için farklıdır. Kilitsiz, thread-başına durum gereken yerlerde kullanılır.
+`ThreadLocal<T>`, aynı nesne birden çok thread arasında paylaşılsa bile, her thread'in `get()`/`set()` ile eriştiği değeri o thread'e ÖZEL yapar. İç mekanizması, değeri thread'in kendi `ThreadLocalMap`'inde saklamaktır; böylece bir thread'in yazdığını başka thread GÖREMEZ. Bu, PAYLAŞIMIN (A) tam tersidir ve bir KİLİT (B) değildir. Amaç, paylaşılan durumu senkronize etmek yerine hiç paylaşmamaktır. `static` (D) tüm thread'ler için TEK bir değer tutar; `ThreadLocal` ise thread başına ayrı değer verdiği için farklıdır. Kilitsiz, thread başına durum gereken yerlerde kullanılır.
 
 # tl-2 | Orta
 ## Soru
@@ -168,7 +168,7 @@ Kilit (lock) yerine kullanılıp kritik bölgede karşılıklı dışlama (mutua
 🤖 `ThreadLocal` kilit değildir; karşılıklı dışlama sunmaz.
 ## D
 Thread-safe olmayan pahalı nesneleri (`SimpleDateFormat`) veya istek bağlamını thread başına tutmak
-🤖 Doğru: thread-başına izole bağlam/nesne için idealdir.
+🤖 Doğru: thread başına izole bağlam/nesne için idealdir.
 ## Doğru
 D
 ## Açıklama
@@ -225,21 +225,21 @@ Ana thread'in değerini, aynı thread grubundaki rastgele seçilen thread'lere k
 🤖 Rastgele değil; yalnız o thread'in kendi oluşturduğu çocuk (child) thread'e kopyalanır.
 ## C
 Bir thread YENİ bir çocuk thread oluşturduğunda değeri ona kopyalar; havuzda çocuk doğmaz
-🤖 Doğru: kalıtım yalnız gerçek child thread oluşumunda gerçekleşir.
+🤖 Doğru: kalıtım yalnız gerçek çocuk thread oluşumunda gerçekleşir.
 ## D
 Kalıtımla hiçbir ilgisi yoktur; yalnızca `ThreadLocal`'ın alt sınıflanabilir (subclass) sürümüdür
 🤖 İsim davranışı yansıtır; değer ebeveynden çocuğa "miras" kopyalanır.
 ## Doğru
 C
 ## Açıklama
-`InheritableThreadLocal`, bir thread (ebeveyn) YENİ bir thread (çocuk) OLUŞTURDUĞU anda, ebeveynin değerini çocuğa KOPYALAR; böylece bağlam (ör. trace-id) alt thread'lere miras geçer. Kritik sınır: bu kopyalama yalnız gerçek bir child thread YARATILDIĞINDA olur. Thread HAVUZLARINDA thread'ler önceden oluşturulup yeniden kullanıldığından, görev submit edildiğinde yeni bir child doğmaz; dolayısıyla çağıran thread'in değeri beklenildiği gibi taşınmaz (çoğu zaman hiç ya da yanlış taşınır). Bu yüzden havuz tabanlı ortamlarda bağlam yayımı için özel çözümler (ör. görev sarmalama, veya modern `ScopedValue`) gerekir. Değeri tüm havuza yaymak (A) veya rastgele thread'lere kopyalamak (B) `InheritableThreadLocal`'ın davranışı değildir.
+`InheritableThreadLocal`, bir thread (ebeveyn) YENİ bir thread (çocuk) OLUŞTURDUĞU anda, ebeveynin değerini çocuğa KOPYALAR; böylece bağlam (ör. trace-id) alt thread'lere miras geçer. Kritik sınır: bu kopyalama yalnız gerçek bir çocuk thread YARATILDIĞINDA olur. Thread HAVUZLARINDA thread'ler önceden oluşturulup yeniden kullanıldığından, görev gönderildiğinde yeni bir çocuk thread doğmaz; dolayısıyla çağıran thread'in değeri beklendiği gibi taşınmaz (çoğu zaman hiç ya da yanlış taşınır). Bu yüzden havuz tabanlı ortamlarda bağlam yayımı için özel çözümler (ör. görev sarmalama, veya modern `ScopedValue`) gerekir. Değeri tüm havuza yaymak (A) veya rastgele thread'lere kopyalamak (B) `InheritableThreadLocal`'ın davranışı değildir.
 
 # tl-6 | Uzman
 ## Soru
 Java 21+ ile gelen `ScopedValue`, `ThreadLocal`'a modern alternatif olarak hangi avantajı sağlar?
 ## A
 `ScopedValue`, `ThreadLocal`'ın yalnızca yeni adıdır; davranışı birebir aynı olduğu için aynı sızıntı riskini taşır
-🤖 Aynı değildir; değişmezlik ve kapsam-bağlılık üzerine kurulu farklı bir modeldir.
+🤖 Aynı değildir; değişmezlik ve kapsama bağlılık üzerine kurulu farklı bir modeldir.
 ## B
 `ScopedValue` değiştirilebilir (mutable) olduğundan kullanımdan sonra yine `remove()` çağırmak gerekir
 🤖 Tersine; `ScopedValue` DEĞİŞMEZDİR ve `remove()` diye bir metodu yoktur.
@@ -248,8 +248,8 @@ Java 21+ ile gelen `ScopedValue`, `ThreadLocal`'a modern alternatif olarak hangi
 🤖 Tam tersi; özellikle çok sayıda sanal thread senaryosu için tasarlanmıştır.
 ## D
 DEĞİŞMEZ ve KAPSAM-BAĞLIDIR: `where(...).run(...)` kapsamı bitince otomatik temizlenir, `remove()` gerekmez
-🤖 Doğru: değişmez, kapsam-bağlı, otomatik temizlenen modern alternatif.
+🤖 Doğru: değişmez, kapsama bağlı, otomatik temizlenen modern alternatif.
 ## Doğru
 D
 ## Açıklama
-`ScopedValue` (Java 21'de önizleme olarak geldi, Java 25 ile kalıcı/final API oldu), `ThreadLocal`'ın en büyük iki zaafını hedefler: değiştirilebilirlik ve elle temizlik. `ScopedValue` DEĞİŞMEZDİR (bir kez bağlanır, `set` ile değiştirilemez) ve KAPSAM-BAĞLIDIR: `ScopedValue.where(ANAHTAR, deger).run(() -> ...)` çağrısıyla değer yalnız o `run`/`call` içindeki çağrı ağacında görünür, kapsam (blok) bittiğinde OTOMATİK olarak yok olur. Bu yüzden `remove()` çağırma zorunluluğu ve havuz thread'lerindeki sızıntı/veri-karışması riski ortadan kalkar (B yanlış). Kapsam-bağlı yapı, milyonlarca sanal thread (virtual threads) senaryosunda `ThreadLocal`'dan daha hafif ve daha güvenlidir. Sanal thread'lerde çalışmamak bir yana, asıl onlar için tasarlanmıştır (C yanlış). Kısaca `ScopedValue`, `ThreadLocal`'ın yeni adı değil (A), daha kısıtlı ve güvenli bir bağlam taşıma modelidir.
+`ScopedValue` (Java 21'de önizleme olarak geldi, Java 25 ile kalıcı/final API oldu), `ThreadLocal`'ın en büyük iki zaafını hedefler: değiştirilebilirlik ve elle temizlik. `ScopedValue` DEĞİŞMEZDİR (bir kez bağlanır, `set` ile değiştirilemez) ve KAPSAM-BAĞLIDIR: `ScopedValue.where(ANAHTAR, deger).run(() -> ...)` çağrısıyla değer yalnız o `run`/`call` içindeki çağrı ağacında görünür, kapsam (blok) bittiğinde OTOMATİK olarak yok olur. Bu yüzden `remove()` çağırma zorunluluğu ve havuz thread'lerindeki sızıntı/veri karışması riski ortadan kalkar (B yanlış). Kapsama bağlı yapı, milyonlarca sanal thread (virtual threads) senaryosunda `ThreadLocal`'dan daha hafif ve daha güvenlidir. `ScopedValue` sanal thread'lerde sorunsuz çalışır; asıl onlar düşünülerek tasarlanmıştır (C yanlış). Kısaca `ScopedValue`, `ThreadLocal`'ın yeni adı değil (A), daha kısıtlı ve güvenli bir bağlam taşıma modelidir.

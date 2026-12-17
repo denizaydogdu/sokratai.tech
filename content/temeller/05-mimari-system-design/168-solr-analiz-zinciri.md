@@ -14,14 +14,14 @@ Elinde on bin sayfalık bir yemek kitabı olduğunu düşün. "zeytinyağı" ge�
 
 Dört kelimeyi bilmen yeter:
 
-- **Belge** (document): aranabilir tek bir kayıt: bir haber yazısı, bir ürün sayfası, bir CV.
+- **Belge** (document): aranabilir tek bir kayıt; örneğin bir haber yazısı, bir ürün sayfası, bir CV.
 - **Terim** (term): indekste saklanan en küçük aranabilir parça; çoğunlukla bir kelime.
 - **İndeks** (index): "hangi terim hangi belgelerde geçiyor" listesi, yani kitabın sonundaki dizin.
 - **Sorgu** (query): kullanıcının arama kutusuna yazdığı metin.
 
 Ama dizin kendiliğinden oluşmaz. Ham metnin önce **aranabilir parçalara doğranması** gerekir. Sorular şunlardır: `<b>Krediler ve Faiz</b>` cümlesinden hangi terimler çıkacak? Etiket kalacak mı? Büyük harf ne olacak? "Krediler" ile "kredi" aynı sayılacak mı?
 
-Bu doğrama işine **analiz (analysis)**, işi yapan boru hattına da **analiz zinciri (analysis chain)** denir. Aynı doğrama hem belgeye hem sorguya uygulanmazsa arama sessizce boş döner. Bu konunun tüm meselesi budur.
+Bu doğrama işine **analiz (analysis)**, işi yapan boru hattına da **analiz zinciri (analysis chain)** denir. Aynı doğrama hem belgeye hem sorguya uygulanmazsa arama sessizce boş döner. Bu konunun özü budur.
 
 ### Temel kavramlar
 
@@ -55,7 +55,7 @@ Zincirin üç tür halkası vardır ve her biri farklı bir şeye dokunur:
   <line x1="448" y1="106" x2="478" y2="106" stroke="#1C3247" stroke-width="1.5"/>
   <polygon points="478,106 469,102 469,110" fill="#1C3247"/>
   <text x="320" y="168" text-anchor="middle" font-size="11" fill="#1C3247" font-family="monospace">"&lt;b&gt;Krediler&lt;/b&gt;" → "krediler" → [kredi]</text>
-  <text x="320" y="190" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Türkçe tuzağı: "İ".toLowerCase() → İngilizce'de "i̇", Türkçe'de "i" olmalı</text>
+  <text x="320" y="190" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Türkçe tuzağı: "İ".toLowerCase() → İngilizcede "i̇", Türkçede "i" olmalı</text>
 </svg>
 ```
 
@@ -100,7 +100,7 @@ Arama, analiz edilmiş terimlerin **birebir eşleşmesidir**. Belge tarafında `
 
 Bu hatanın en sinsi tarafı sessiz olmasıdır: istisna yok, log yok, sadece eksik sonuç var. İki taraf **bilerek** farklılaştırılabilir, ama bu bilinçli bir tasarım kararıdır, kaza değil.
 
-Türkçe'nin kendine has tuzağı i/İ harflerindedir. İngilizce kuralında `I` küçültülünce `i` olur. Türkçe'de ise noktalı/noktasız ayrımı vardır: `İ` → `i` ve `I` → `ı`. Dil ayarını (locale) dikkate almayan bir küçültme, `İSTANBUL` kelimesini `i̇stanbul` gibi bozuk bir terime çevirir; `istanbul` sorgusu da tutmaz. Kelime silinmez, motor da çökmez; sessizce yanlış bir terim üretilir. Çözüm: Türkçe alanlarda `TurkishLowerCaseFilter` ve Türkçe kök bulma (`TurkishStemmer`, snowball) kullanmak.
+Türkçenin kendine has tuzağı i/İ harflerindedir. İngilizce kuralında `I` küçültülünce `i` olur. Türkçede ise noktalı/noktasız ayrımı vardır: `İ` → `i` ve `I` → `ı`. Dil ayarını (locale) dikkate almayan bir küçültme, `İSTANBUL` kelimesini `i̇stanbul` gibi bozuk bir terime çevirir; `istanbul` sorgusu da tutmaz. Kelime silinmez, motor da çökmez; sessizce yanlış bir terim üretilir. Çözüm: Türkçe alanlarda `TurkishLowerCaseFilter` ve Türkçe kök bulma (`TurkishStemmer`, snowball) kullanmak.
 
 Otomatik tamamlama (autocomplete) için **edge n-gram** kullanılır. `kredi` terimi baştan büyüyen öneklere açılır: `k, kr, kre, kred, kredi`. Bu açılım tipik olarak **yalnız indeksleme anında** yapılır. Kullanıcı `kre` yazınca bu ham önek, indeksteki `kre` gramıyla doğrudan eşleşir.
 
@@ -131,7 +131,7 @@ Sorgu tarafında da gram üretmek genelde istenmez. Çünkü sorgu da parçalan�
 
 Eşanlamlı (synonym) genişletmesi hangi tarafta yapılmalı? **İndeksleme anında** yapılırsa eşanlamlılar kalıcı terim olarak indekse yazılır. O zaman indeks büyür ve sözlük her değiştiğinde tüm belgeleri **yeniden indekslemek (reindex)** gerekir.
 
-**Sorgu anında** yapılırsa indekse hiçbir şey yazılmaz. Sözlüğe yeni bir eşleme eklediğin an, bir sonraki sorgudan itibaren geçerli olur. Bu esneklik bedava değildir: çok kelimeli eşanlamlıların konum yönetimi ve skorlamaya etkisi asıl olarak sorgu anında zorlaşır.
+**Sorgu anında** yapılırsa indekse hiçbir şey yazılmaz. Sözlüğe eklediğin yeni bir eşleme, bir sonraki sorgudan itibaren geçerli olur. Bu esneklik bedava değildir: çok kelimeli eşanlamlıların konum yönetimi ve skorlamaya etkisi asıl olarak sorgu anında zorlaşır.
 
 **Durak kelime (stopword)** filtresi, dilde çok sık geçen ve bu yüzden **ayırt ediciliği düşük** kelimeleri atar: `ve, ile, bir, the, is` gibi. Ölçüt kelimenin uzunluğu değil, önceden tanımlanmış bir listedir.
 
@@ -192,10 +192,10 @@ Arama, **analiz edilmiş terimlerin birebir eşleşmesidir**. Belge index-time'd
 
 # analiz-3 | İleri
 ## Soru
-`İSTANBUL` kelimesi yerelden-bağımsız (locale-insensitive) küçültmeyle işlenirse Türkçe aramada ne sorun çıkar?
+`İSTANBUL` kelimesi yerelden bağımsız (locale-insensitive) küçültmeyle işlenirse Türkçe aramada ne sorun çıkar?
 ## A
 Sorun çıkmaz; Unicode küçültme kuralı Türkçe için de aynı sonucu verdiğinden terimler örtüşür
-🤖 Yerelden-bağımsız kural `İ` ve `I`'yı Türkçe'nin beklediği gibi çevirmez; sonuçlar örtüşmez.
+🤖 Yerelden-bağımsız kural `İ` ve `I`'yı Türkçenin beklediği gibi çevirmez; sonuçlar örtüşmez.
 ## B
 Kelime indeksten tümüyle düşer, çünkü noktalı büyük harfler tokenizer'da sınır sayılıp atılır
 🤖 Tokenizer noktalı harfleri sınır saymaz; kelime silinmez, yalnızca yanlış küçültülür.
@@ -208,7 +208,7 @@ Solr analiz sırasında yerel uyuşmazlığını algılar, belgeyi reddedip inde
 ## Doğru
 D
 ## Açıklama
-Türkçe, noktalı/noktasız harfleri ayırır: büyük `İ`'nin küçüğü `i`, büyük `I`'nin küçüğü `ı`'dır. Yerelden-bağımsız (locale-insensitive) küçültme kuralı `İ`'yi doğru çeviremez; sıklıkla ekstra birleşik nokta bırakarak (`i̇`) terimi bozar ve sonuç `istanbul` sorgusuyla **eşleşmez**. Bu sessiz bir hatadır. (A) Unicode'un yerelden bağımsız kuralı Türkçe'nin beklediği çıktıyı vermez, terimler örtüşmez. (B) Tokenizer noktalı büyük harfi kelime sınırı saymaz; kelime indeksten düşmez. (C) Solr'da yerel uyuşmazlığını yakalayan bir denetim yoktur, indeksleme hatası da dönmez. Çözüm: Türkçe alanlarda **TurkishLowerCaseFilter** ve Türkçe kök bulma (TurkishStemmer/snowball) kullanmak; analiz zincirini Türkçe yereline (locale) duyarlı kurmak.
+Türkçe, noktalı/noktasız harfleri ayırır: büyük `İ`'nin küçüğü `i`, büyük `I`'nin küçüğü `ı`'dır. Yerelden-bağımsız (locale-insensitive) küçültme kuralı `İ`'yi doğru çeviremez; sıklıkla ekstra birleşik nokta bırakarak (`i̇`) terimi bozar ve sonuç `istanbul` sorgusuyla **eşleşmez**. Bu sessiz bir hatadır. (A) Unicode'un yerelden bağımsız kuralı Türkçenin beklediği çıktıyı vermez, terimler örtüşmez. (B) Tokenizer noktalı büyük harfi kelime sınırı saymaz; kelime indeksten düşmez. (C) Solr'da yerel uyuşmazlığını yakalayan bir denetim yoktur, indeksleme hatası da dönmez. Çözüm: Türkçe alanlarda **TurkishLowerCaseFilter** ve Türkçe kök bulma (TurkishStemmer/snowball) kullanmak; analiz zincirini Türkçe yereline (locale) duyarlı kurmak.
 
 # analiz-4 | Orta
 ## Soru
@@ -258,7 +258,7 @@ Yazım hatalarını sözlüğe bakarak düzeltir; tuzağı, öneri üretiminin s
 🤖 Yazım düzeltme spellcheck bileşeninin işidir; stopword filtresi kelime düzeltmez.
 ## B
 Kelimeleri köküne indirger; tuzağı, farklı anlamlı kelimelerin aynı köke düşüp karışmasıdır
-🤖 Köke indirgeme stemming'in işidir; anlatılan tuzak da aşırı köktenleştirmeye aittir.
+🤖 Köke indirgeme stemming'in işidir; anlatılan tuzak da aşırı kök bulmaya (overstemming) aittir.
 ## C
 `ve, ile` gibi ayırt ediciliği düşük kelimeleri atar; tuzağı iki tarafta tutarsız uygulanmasıdır
 🤖 Doğru: indeksi küçültür ama bağlama ve iki tarafın uyumuna duyarlı uygulanmalıdır.
@@ -268,4 +268,4 @@ Belirli bir harf sayısının altındaki tüm kelimeleri uzunluk eşiğine göre
 ## Doğru
 C
 ## Açıklama
-**Stopword** filtresi, dilde çok sık geçip **ayırt ediciliği düşük** kelimeleri (`ve, ile, bir, the, is`) indeksten atar; bu, indeks boyutunu ve gürültüyü azaltır. İki tuzağı vardır: (1) index ve query tarafında **tutarsız** uygulanırsa eşleşme sessizce kaçar; (2) bazı bağlamlarda stopword'ler **anlam taşır**: "to be or not to be" tümüyle stopword'lerden oluşur ve hepsini silmek ifadeyi yok eder; marka ve kişi adlarında da risklidir. Modern skorlama (BM25) sık geçen terimleri zaten düşük ağırlıklandırdığından stopword atmak birçok senaryoda gereksizdir. (A) Yazım düzeltme ayrı bir bileşenin (spellcheck) işidir. (B) Köke indirgeme stemming'e aittir; tarif edilen karışma tuzağı da aşırı köktenleştirmenin sorunudur. (D) Ölçüt kelime **uzunluğu değil**, önceden tanımlı bir **listedir**.
+**Stopword** filtresi, dilde çok sık geçip **ayırt ediciliği düşük** kelimeleri (`ve, ile, bir, the, is`) indeksten atar; bu, indeks boyutunu ve gürültüyü azaltır. İki tuzağı vardır: (1) index ve query tarafında **tutarsız** uygulanırsa eşleşme sessizce kaçar; (2) bazı bağlamlarda stopword'ler **anlam taşır**: "to be or not to be" tümüyle stopword'lerden oluşur ve hepsini silmek ifadeyi yok eder; marka ve kişi adlarında da risklidir. Modern skorlama (BM25) sık geçen terimleri zaten düşük ağırlıklandırdığından stopword atmak birçok senaryoda gereksizdir. (A) Yazım düzeltme ayrı bir bileşenin (spellcheck) işidir. (B) Köke indirgeme stemming'e aittir; tarif edilen karışma tuzağı da aşırı kök bulmanın (overstemming) sorunudur. (D) Ölçüt kelime **uzunluğu değil**, önceden tanımlı bir **listedir**.

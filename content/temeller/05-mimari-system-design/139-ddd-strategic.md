@@ -53,7 +53,7 @@ Sınırlar arası entegrasyon **context map** desenleriyle yapılır.
 
 **Open Host Service (herkese açık servis)**, çok sayıda tüketicisi olan yukarı akışın her ekip için ayrı köprü yazmak yerine **tek, belgelenmiş ve herkese açık bir protokol** yayımlamasıdır. Bu protokolün ortak sözlüğü **Published Language** olarak yazıya dökülür.
 
-İkinci karar **yatırımın nereye yapılacağıdır**. **Core domain (çekirdek alan)**, işletmeye rekabet avantajı kazandıran alt-alandır; bir pazaryeri için fiyatlandırma motoru gibi. En iyi mühendisler, en özenli model ve en çok zaman oraya ayrılır. **Supporting (destekleyici)** alan gereklidir ama ayırt edici değildir. **Generic (genel)** alan ise herkeste aynıdır: e-posta gönderimi, kimlik doğrulama, ödeme altyapısı. Bunlar mümkünse **satın alınır** ya da hazır kütüphaneyle çözülür; herkesin yaptığı işi baştan yazmak avantaj getirmez.
+İkinci karar **yatırımın nereye yapılacağıdır**. **Core domain (çekirdek alan)**, işletmeye rekabet avantajı kazandıran alt alandır; bir pazaryeri için fiyatlandırma motoru gibi. En iyi mühendisler, en özenli model ve en çok zaman oraya ayrılır. **Supporting (destekleyici)** alan gereklidir ama ayırt edici değildir. **Generic (genel)** alan ise herkeste aynıdır: e-posta gönderimi, kimlik doğrulama, ödeme altyapısı. Bunlar mümkünse **satın alınır** ya da hazır kütüphaneyle çözülür; herkesin yaptığı işi baştan yazmak avantaj getirmez.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Core, supporting ve generic subdomain yatırım önceliği">
@@ -211,7 +211,7 @@ Fiyatlandırma core domain'dir, en iyi mühendislik oraya; e-posta generic'tir, 
 🤖 Doğru: rekabet avantajı yaratan core'a yatır, generic olanı satın al.
 ## C
 E-postaya daha çok yatır; altyapı işlevleri her zaman iş mantığından önce gelir
-🤖 Ters öncelik; rekabet avantajı iş core'undadır, jenerik altyapıda değil.
+🤖 Ters öncelik; rekabet avantajı core domain'dedir, jenerik altyapıda değil.
 ## D
 İkisini de dış sağlayıcıdan satın al; şirket içinde hiç geliştirme yapılmamalıdır
 🤖 Core domain satın alınmaz; onu içeride geliştirmek rekabet avantajının kaynağıdır.
@@ -224,8 +224,8 @@ DDD alanı üç tür alt-alana ayırır. **Core domain** işletmeye **rekabet av
 ## Soru
 **Event storming** atölyesinin temel amacı nedir?
 ## A
-Üretimdeki gerçek olay akışını Kafka'dan toplayıp görsel bir grafiğe dökmek
-🤖 O teknik gözlemleme; event storming bir keşif atölyesidir, üretim analizi değil.
+Canlı ortamdaki gerçek olay akışını Kafka'dan toplayıp görsel bir grafiğe dökmek
+🤖 O teknik gözlemleme; event storming bir keşif atölyesidir, canlı ortam analizi değil.
 ## B
 Bir mikroservisin birim testlerini olay tabanlı biçimde yazıp otomatikleştirmek
 🤖 Test tekniği değil; alan keşfi için insanların bir araya geldiği çalıştaydır.
@@ -238,4 +238,4 @@ Alan uzmanı ve geliştiricilerin olayları duvara dizip akışı ve sınırlar�
 ## Doğru
 D
 ## Açıklama
-**Event storming**, Alberto Brandolini'nin geliştirdiği, alan uzmanları ile geliştiricileri aynı odada (veya sanal bir duvarda) toplayıp **domain event'leri** turuncu kağıtlarla zaman sırasına dizerek alanı **birlikte keşfetme** atölyesidir. Olaylardan komutlar, aktörler, politikalar ve **bounded context sınırları** ortaya çıkar; çelişkiler ve belirsizlikler ("hot spot") hızla görünür olur. Çıktısı kod ya da şema değil, **paylaşılan anlayış** ve ubiquitous language'in temelidir; girdisi ise insanların kafasındaki bilgidir. Üretim olay analizi (A), birim test (B) veya şema normalleştirme (C) ile karıştırılmamalıdır, çünkü bunların hiçbiri alan uzmanıyla ortak bir zihinsel model kurmayı hedeflemez.
+**Event storming**, Alberto Brandolini'nin geliştirdiği, alan uzmanları ile geliştiricileri aynı odada (veya sanal bir duvarda) toplayıp **domain event'leri** turuncu kâğıtlarla zaman sırasına dizerek alanı **birlikte keşfetme** atölyesidir. Olaylardan komutlar, aktörler, politikalar ve **bounded context sınırları** ortaya çıkar; çelişkiler ve belirsizlikler ("hot spot") hızla görünür olur. Çıktısı kod ya da şema değil, **paylaşılan anlayış** ve ubiquitous language'in temelidir; girdisi ise insanların kafasındaki bilgidir. Canlı ortam olay analizi (A), birim test (B) veya şema normalleştirme (C) ile karıştırılmamalıdır, çünkü bunların hiçbiri alan uzmanıyla ortak bir zihinsel model kurmayı hedeflemez.

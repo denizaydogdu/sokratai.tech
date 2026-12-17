@@ -19,7 +19,7 @@ Amaç iki kelimeyle özetlenir: **tekrarı** ve **kırılganlığı** azaltmak. 
 - **Seçicileri tek yerde toplamak.** `pages/locators.js` dosyasında tüm CSS seçiciler bir arada durur; örneğin `product.addToCartButton: 'button.btn-add'`. Site değişip bir seçici kırılırsa güncellenecek dosya bellidir. Sayfa nesnelerinin ya da özellik dosyalarının içine dağılmış seçicileri tek tek aramak gerekmez.
 - **Davranışı kapsülleme (encapsulation).** "Sepete ekle" işlemi göründüğünden karmaşıktır. Sitenin onay penceresinin (modal) açılmasını beklemek gerekir; açılmazsa tıklamayı tekrarlamak gerekir. Bu mantık `ProductPage.addToCart()` içinde bir kez yazılır. Onu çağıran senaryolar bu ayrıntıyı hiç bilmez.
 - **Kalıtımla paylaşılan davranış.** `BasePage` sınıfı ortak işleri taşır: sayfaya gitme (`goto`), seçici çözümleme ve sayfanın üstünü örten pencereleri kapatma. Bu örten pencereler çerez şeridi (banner) ve sepet onay penceresi olabilir. `ProductPage` ve `CartPage` bu sınıftan türer ve yalnız kendi sayfasına özgü davranışı ekler.
-- **Doğrulama sayfa nesnesinde OLMAZ.** Sayfa nesnesi iki soruyu cevaplar: "ne yapılır" (eylem) ve "ne okunur" (veri). "İş kuralı doğru mu?" sorusunu cevaplamaz; doğrulamalar adım tanımlarında yaşar. Tek görünür istisna `expect.poll` kullanımıdır. `expect.poll` teknik olarak bir doğrulamadır; koşul zaman aşımına kadar sağlanmazsa hata fırlatır ve adımı düşürür. Ama buradaki **rolü** doğrulama değil, eşzamanlamadır. Bir iş beklentisini ("ara toplam şu olmalı") sınamaz; sayfanın kararlı hâle gelmesini yoklar. İş beklentisini yargılayan doğrulamalar yine adımlarda kalır.
+- **Doğrulama sayfa nesnesinde OLMAZ.** Sayfa nesnesi iki soruyu cevaplar: "ne yapılır" (eylem) ve "ne okunur" (veri). "İş kuralı doğru mu?" sorusunu cevaplamaz; doğrulamalar adım tanımlarında yaşar. Tek görünür istisna `expect.poll` kullanımıdır. `expect.poll` teknik olarak bir doğrulamadır; koşul zaman aşımına kadar sağlanmazsa hata fırlatır ve adımı başarısız kılar. Ama buradaki **rolü** doğrulama değil, eşzamanlamadır (senkronizasyon). Bir iş beklentisini ("ara toplam şu olmalı") sınamaz; sayfanın kararlı hâle gelmesini yoklar. İş beklentisini yargılayan doğrulamalar yine adımlarda kalır.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Page object katmanları: BasePage, ProductPage, CartPage ve locators.js ilişkisi">
@@ -73,7 +73,7 @@ async addToCart() {
 }
 ```
 
-Bütün sepet senaryoları bu mantığı tek bir alana özel adım üzerinden kullanır: `Diyelim ki sepete {int} farklı ürün eklenir`. Bu senaryolar `cart.feature` (adet değiştirme, silme ve ara toplam) ve `cart_persistence.feature` (misafir sepetinin giriş sonrası korunması) dosyalarındadır. Hiçbiri "onay penceresi ne zaman açılır, kaç kez denenir" sorusuyla uğraşmaz; hepsi `ProductPage` sınıfının arkasında saklıdır.
+Bütün sepet senaryoları bu mantığı tek bir alana özel adım üzerinden kullanır: `Diyelim ki sepete {int} farklı ürün eklenir`. Bu senaryolar `cart.feature` (adet değiştirme, silme ve ara toplam) ve `cart_persistence.feature` (misafir sepetinin giriş sonrası korunması) dosyalarındadır. Hiçbiri "onay penceresi ne zaman açılır, kaç kez denenir" sorusuyla uğraşmaz; bu ayrıntıların hepsi `ProductPage` sınıfının arkasında saklıdır.
 
 Peki neden bu desen seçildi, alternatifi yok muydu? Projenin gereksinimleri zaten bu deseni istiyordu. Ama katkısı da gerçektir: seçiciler `locators.js` içinde tek yerde, sayfa davranışı ise sayfa nesnesi içinde tek yerde toplanır.
 
@@ -99,12 +99,12 @@ Alternatif olarak **screenplay deseni** düşünülebilirdi; bu desen aktör, g�
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Page object'te assertion olur mu?** İş kuralını yargılayan doğrulamalar step definition'larda yaşar. Page object'ler "ne yapılır / ne okunur" sorusunu cevaplar, "iş beklentisi karşılandı mı" sorusunu değil. Tek görünen istisna `expect.poll`: teknik olarak bir assertion'dır (zaman aşımında adımı düşürür) ama oradaki rolü doğrulama değil senkronizasyondur.
+- **Page object'te assertion olur mu?** İş kuralını yargılayan doğrulamalar step definition'larda yaşar. Page object'ler "ne yapılır / ne okunur" sorusunu cevaplar, "iş beklentisi karşılandı mı" sorusunu değil. Tek görünen istisna `expect.poll`: teknik olarak bir assertion'dır (zaman aşımında adımı başarısız kılar) ama oradaki rolü doğrulama değil senkronizasyondur.
 - **Neden Page Object Pattern, alternatifi yok muydu?** Proje gereksinimi zaten bu deseni istiyordu ama katkısı da net: locator merkezileştirme ve davranış kapsülleme. Alternatif olarak screenplay deseni düşünülebilirdi, ama bu ölçekte fazla soyutlama olurdu.
-- **`addToCart()` neden döngü içinde tıklıyor?** Buton, Angular tıklama işleyicisini bağlamadan önce görünür ve "enabled" görünür; erken tıklama sessizce hiçbir şey yapmaz. Bu yüzden sitenin kendi onay modalı kanıt olarak beklenir, açılmazsa tıklama tekrarlanır.
+- **`addToCart()` neden döngü içinde tıklıyor?** Buton, Angular tıklama işleyicisini bağlamadan önce görünür hâle gelir ve "enabled" (etkin) sayılır; erken tıklama sessizce hiçbir şey yapmaz. Bu yüzden sitenin kendi onay modalı kanıt olarak beklenir, açılmazsa tıklama tekrarlanır.
 - **Bir CSS seçici değişirse kaç dosya güncellenir?** Tek dosya: `pages/locators.js`. Page object'ler ve step'ler bu dosyadan okur, seçiciyi kendileri barındırmaz.
 - **`BasePage` neden ayrı bir sınıf?** Her sayfada tekrar eden işleri taşır: gezinme, çerez banner'ı ve sepet modalı gibi sayfanın üstünü örten pencereleri (overlay) kapatma. Bu ortaklaştırma olmasa her page object bu kodu kendi başına tekrar ederdi.
-- **`expect.poll` POM kuralını çiğnemez, ama "o assertion değil" demek de yanlıştır.** `expect.poll(...).toBe(true)` teknik olarak bir assertion'dır: koşul 25 saniye içinde sağlanmazsa hata fırlatır ve adım düşer. Kuralı çiğnememesinin nedeni kategorisi değil **rolü**: orada bir iş beklentisi ("ara toplam 450 TL olmalı") yargılanmıyor, sunucu onaylı durumun oluşması bekleniyor. İş beklentileri yine step'lerde doğrulanıyor.
+- **`expect.poll` POM kuralını çiğnemez, ama "o assertion değil" demek de yanlıştır.** `expect.poll(...).toBe(true)` teknik olarak bir assertion'dır: koşul 25 saniye içinde sağlanmazsa hata fırlatır ve adım başarısız olur. Kuralı çiğnememesinin nedeni kategorisi değil **rolü**: orada bir iş beklentisi ("ara toplam 450 TL olmalı") yargılanmıyor, sunucu onaylı durumun oluşması bekleniyor. İş beklentileri yine step'lerde doğrulanıyor.
 
 ### Tek cümlede
 
@@ -168,7 +168,7 @@ Evet, çiğniyor; ama bu proje ölçeğinde kabul edilebilir bir istisna olarak 
 ## Doğru
 A
 ## Açıklama
-`increaseQuantity()` metodunda miktar artırma optimistik biçimde güncellenir: sunucu onayından önce ekranda yeni değer görünebilir, isteğin sonuçlanmaması durumunda satır "2" yazsa bile özet toplamı hâlâ tek ürünü yansıtabilir. `expect.poll`, hem miktarın arttığını hem özetin değiştiğini (yani sunucu onaylı sinyali) bekler ve koşul sağlanana kadar (25 sn) periyodik olarak yeniden dener; süre dolarsa hata fırlatır ve adım düşer, yani teknik olarak bir assertion'dır. Bu davranış klasik bir **değer** assertion'ından farklıdır: `expect(x).toBe(y)` tek seferlik bir kontroldür. Playwright'ın locator assertion'ları (`toBeVisible`, `toHaveCount`) da tıpkı `expect.poll` gibi koşul sağlanana kadar yeniden dener; `expect.poll`'un farkı, locator'la ifade edilemeyen keyfi bir hesabı (burada "adet arttı **ve** özet değişti") yoklayabilmesidir. Kuralı çiğnememesinin nedeni kategorisi değil **rolü**: burada bir iş beklentisi ("ara toplam 450 TL olmalı") yargılanmıyor, sayfanın kararlı hâle gelmesi bekleniyor. İş beklentileri (ara toplamın satır toplamlarına eşitliği gibi) yine step definition'larda doğrulanıyor.
+`increaseQuantity()` metodunda miktar ekranda iyimser (optimistic) biçimde güncellenir: sunucu onayından önce ekranda yeni değer görünebilir, isteğin sonuçlanmaması durumunda satır "2" yazsa bile özet toplamı hâlâ tek ürünü yansıtabilir. `expect.poll`, hem miktarın arttığını hem özetin değiştiğini (yani sunucu onaylı sinyali) bekler ve koşul sağlanana kadar (25 sn) periyodik olarak yeniden dener; süre dolarsa hata fırlatır ve adım başarısız olur, yani teknik olarak bir assertion'dır. Bu davranış klasik bir **değer** assertion'ından farklıdır: `expect(x).toBe(y)` tek seferlik bir kontroldür. Playwright'ın locator assertion'ları (`toBeVisible`, `toHaveCount`) da tıpkı `expect.poll` gibi koşul sağlanana kadar yeniden dener; `expect.poll`'un farkı, locator'la ifade edilemeyen herhangi bir hesabı (burada "adet arttı **ve** özet değişti") yoklayabilmesidir. Kuralı çiğnememesinin nedeni kategorisi değil **rolü**: burada bir iş beklentisi ("ara toplam 450 TL olmalı") yargılanmıyor, sayfanın kararlı hâle gelmesi bekleniyor. İş beklentileri (ara toplamın satır toplamlarına eşitliği gibi) yine step definition'larda doğrulanıyor.
 
 # pom-4 | Orta
 ## Soru
@@ -181,7 +181,7 @@ Yalnızca `pages/locators.js`: seçiciler yalnız bu dosyada tanımlıdır, page
 🤖 Page object'ler seçiciyi `locators` üzerinden referans alır, kendi içlerinde string seçici barındırmaz.
 ## C
 Yalnızca ilgili `.feature` dosyası, çünkü seçiciler senaryo adımlarında yazılıdır
-🤖 Bu proje feature dosyalarını selector'suz tutar; seçiciler senaryolarda hiç görünmez.
+🤖 Bu proje feature dosyalarını seçicisiz tutar; seçiciler senaryolarda hiç görünmez.
 ## D
 `pages/locators.js`, ilgili page object ve `features/support/element-registry.js`: üçü birden
 🤖 `element-registry.js` iş dili isimlerini `locators.js`'e eşler; seçici değeri kendisi barındırmaz, güncelleme gerektirmez.
@@ -192,7 +192,7 @@ Bu projede tüm CSS seçiciler `pages/locators.js` içinde tek yerde toplanır (
 
 # pom-5 | Orta
 ## Soru
-Örnek test projesinin gereksinimleri zaten Page Object Pattern kullanılmasını istiyordu. Screenplay pattern gibi daha soyut bir alternatif yerine POM'un tercih edilmesinin ek gerekçesi olarak proje notlarında ne belirtiliyor?
+Örnek test projesinin gereksinimleri zaten Page Object Pattern kullanılmasını istiyordu. Screenplay pattern gibi daha soyut bir alternatif yerine POM'un tercih edilmesinin ek gerekçesi nedir?
 ## A
 Screenplay pattern Playwright ile teknik olarak uyumlu değildir; aktör/görev/soru soyutlaması JavaScript'te kurulamaz
 🤖 Uyumsuzluk teknik değil; screenplay pattern JavaScript'te de uygulanabilir, sorun ölçek-soyutlama dengesidir.
@@ -228,4 +228,4 @@ Bu davranış her sayfada karşılaşılabilecek ortak bir sorundur; `BasePage`'
 ## Doğru
 C
 ## Açıklama
-Çerez banner'ı ve sepete ekleme onay modalı, hangi sayfada olunursa olunsun geç açılabilen ve tıklamaları yutabilen, sayfanın üstünü örten (overlay) pencerelerdir; ikisinin de her sayfada garanti bulunacağı yoktur, bu yüzden `dismissOverlays()` "varsa kapat, yoksa beklemeden devam et" mantığıyla yazılmıştır. Bu davranış sayfaya özgü değil, gezinmenin (`goto()`) doğal bir parçasıdır: `BasePage.goto()` her çağrıldığında `dismissOverlays()`'i tetikler. Eğer bu mantık `ProductPage` ve `CartPage` içine ayrı ayrı yazılsaydı, hem kod tekrar ederdi hem de yeni bir page object eklendiğinde aynı sorun unutulabilirdi. `Before` hook'una taşımak (D) ilk bakışta makul görünür ama yetmez: hook senaryo başında bir kez çalışır, oysa bu pencereler her yeni sayfa açılışında yeniden belirebilir. Davranışın gezinmeye bağlı olması bu yüzden gerekir. Kalıtım burada tam da bunun için kullanılır: ortak davranış üst sınıfta bir kez yazılır, alt sınıflar bunu miras alır.
+Çerez banner'ı ve sepete ekleme onay modalı, hangi sayfada olunursa olunsun geç açılabilen ve tıklamaları yutabilen, sayfanın üstünü örten (overlay) pencerelerdir; ikisinin de her sayfada bulunacağının garantisi yoktur, bu yüzden `dismissOverlays()` "varsa kapat, yoksa beklemeden devam et" mantığıyla yazılmıştır. Bu davranış sayfaya özgü değil, gezinmenin (`goto()`) doğal bir parçasıdır: `BasePage.goto()` her çağrıldığında `dismissOverlays()`'i tetikler. Eğer bu mantık `ProductPage` ve `CartPage` içine ayrı ayrı yazılsaydı, hem kod tekrar ederdi hem de yeni bir page object eklendiğinde aynı sorun unutulabilirdi. `Before` hook'una taşımak (D) ilk bakışta makul görünür ama yetmez: hook senaryo başında bir kez çalışır, oysa bu pencereler her yeni sayfa açılışında yeniden belirebilir. Davranışın gezinmeye bağlı olması bu yüzden gerekir. Kalıtım burada tam da bunun için kullanılır: ortak davranış üst sınıfta bir kez yazılır, alt sınıflar bunu miras alır.

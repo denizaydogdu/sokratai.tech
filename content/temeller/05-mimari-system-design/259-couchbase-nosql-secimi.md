@@ -41,7 +41,7 @@ Bunun bir bedeli var: aynı veri birden çok belgede tekrar edebilir. Bir şehir
 Kural tek cümledir: **birlikte okunan veri birlikte saklanır**, ayrı ayrı okunan veri ise ayrı belgelere bölünür. Yani belgeyi tabloya göre değil, ekranın ihtiyacına göre tasarlarsın.
 
 ```svg
-<svg viewBox="0 0 640 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilişkisel normalizasyon ile belge denormalizasyonunun karşılaştırması">
+<svg viewBox="0 0 640 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İlişkisel normalizasyon ile belge denormalizasyonunun karşılaştırması">
   <defs>
     <marker id="cbase259-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#5D7789"/>
@@ -91,7 +91,7 @@ Couchbase'i beş başlıkta tanıyabilirsin.
 
 **Kova, kapsam, koleksiyon.** Veri bu üç seviyede düzenlenir; aynı kova içinde farklı iş alanlarını kapsamlara ayırabilirsin. SQL bilen biri için tanıdık bir hiyerarşidir.
 
-**N1QL ve indeksler.** JSON belgeler üzerinde doğrudan SELECT yazarsın, ama sorgunun hızlanması için **ikincil indeks (GSI, global secondary index)** tanımlaman gerekir. İndekssiz sorgu tüm belgeleri tarar ve bu üretimde kabul edilmez.
+**N1QL ve indeksler.** JSON belgeler üzerinde doğrudan SELECT yazarsın, ama sorgunun hızlanması için **ikincil indeks (GSI, global secondary index)** tanımlaman gerekir. İndekssiz sorgu tüm belgeleri tarar ve bu canlı ortamda kabul edilmez.
 
 ```sql
 SELECT m.ad, m.adres.sehir
@@ -197,23 +197,23 @@ Her yeni depo şunları beraberinde getirir: ayrı işletme, ayrı yedekleme, ay
 
 **Sıcak anahtar (hot key).** Tek bir anahtar tüm trafiği üstüne çeker ve o anahtarın düğümü tıkanır (`166`). Anahtar tasarımı yükü düğümlere dağıtmalıdır (`147`).
 
-**Nihai tutarlılık (eventual consistency).** Kopyalar anında eşitlenmediği için az önce yazdığın kaydı okumaman mümkündür. Kullanıcı bunu "kaydettim ama görünmüyor" diye yaşar. Kritik akışta ya güçlü okuma iste ya da yazan kullanıcıyı kendi yazdığı düğüme yönlendir (`128`).
+**Nihai tutarlılık (eventual consistency).** Kopyalar anında eşitlenmediği için az önce yazdığın kaydı göremeyebilirsin. Kullanıcı bunu "kaydettim ama görünmüyor" diye yaşar. Kritik akışta ya güçlü okuma iste ya da yazan kullanıcıyı kendi yazdığı düğüme yönlendir (`128`).
 
 **Çift yazma (dual-write).** Hem veritabanına yazıp hem olay yayınlamak risklidir, çünkü biri olup diğeri olmayabilir. Çözüm **giden kutusu (outbox)** desenidir: olayı veriyle aynı atomik yazmada sakla, ayrı bir süreç yayınlasın (`130`, `116`).
 
-Şimdi Java tarafına gelelim. Gerçek projelerde birden çok ORM (object-relational mapping, nesne-ilişkisel eşleme) ile karşılaşırsın ve aralarındaki ayrımı bilmek gerekir.
+Şimdi Java tarafına gelelim. Gerçek projelerde birden çok ORM (object-relational mapping, nesne ilişkisel eşleme) ile karşılaşırsın ve aralarındaki ayrımı bilmek gerekir.
 
 JPA ile Hibernate ilişkisel dünya içindir: nesneyi tabloya eşler, ilişkileri, tembel yüklemeyi ve birinci seviye önbelleği yönetir (`80`).
 
 Belge deposunda bu iş daha basittir: nesnen zaten JSON'a çok yakındır, eşleme katmanı yalnız alan dönüşümü yapar. Tembel yükleme ve JOIN yönetimi diye bir dert kalmaz.
 
-Spring tarafında ortak bir yüz vardır: **Spring Data Couchbase** ve **Spring Data MongoDB**. İkisi de `Repository` soyutlamasını sunar ve metot adından sorgu türetme burada da çalışır (`80`). Yani arayüz tanıdıktır, ama altındaki model bambaşkadır.
+Spring tarafında ortak bir katman vardır: **Spring Data Couchbase** ve **Spring Data MongoDB**. İkisi de `Repository` soyutlamasını sunar ve metot adından sorgu türetme burada da çalışır (`80`). Yani arayüz tanıdıktır, ama altındaki model bambaşkadır.
 
 Tek cümlelik özet şudur: "ORM ilişkisel bir eşleme sorunudur; belge deposunda eşleme sorunu küçülür, yerine modelleme sorunu büyür."
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Couchbase ne zaman seçilir?** Erişim deseni tek-okumalı, belge esnek ve önbellek ile kalıcı depo tek üründe isteniyorsa. Gerekçeyi ürünle değil desenle kur.
+- **Couchbase ne zaman seçilir?** Erişim deseni tek okumalı, belge esnek ve önbellek ile kalıcı depo tek üründe isteniyorsa. Gerekçeyi ürünle değil desenle kur.
 - **Belge modelinin bedeli nedir?** Veri tekrarı ve güncelleme dağılmasıdır: birlikte okunan veriyi birlikte saklarsın, karşılığında tek noktadan güncelleme kolaylığını kaybedersin.
 - **"Yazma onaylandı" ne demek?** Varsayılanda veri belleğe alınmıştır; diskte veya kopyada olduğunu istiyorsan dayanıklılık seviyesini açıkça talep edersin.
 - **Şemasız olmak avantaj mı?** Kısa vadede evet, uzun vadede disiplin ister. Şema koda taşınır; sürüm alanı ve okuma anında dönüşüm gerekir.
@@ -222,7 +222,7 @@ Tek cümlelik özet şudur: "ORM ilişkisel bir eşleme sorunudur; belge deposun
 
 ### Tek cümlede
 
-Couchbase, belgeyi bellek öncelikli tutup hem önbellek hem kalıcı depo olabilen bir NoSQL'dir; ama asıl değerli olan ürün bilgisi değil, erişim deseninden ürüne giden karar zinciridir.
+Couchbase, belgeyi bellek öncelikli tutup hem önbellek hem kalıcı depo olabilen bir NoSQL veritabanıdır; ama asıl değerli olan ürün bilgisi değil, erişim deseninden ürüne giden karar zinciridir.
 
 # cbase-1 | Temel
 ## Soru
@@ -242,7 +242,7 @@ Yalnız önbellek görevi görür; kalıcı depo olarak kullanılamaz
 ## Doğru
 B
 ## Açıklama
-İlişkisel modelde veri **normalize** edilir: bir müşteri; müşteri, adres ve tercih tablolarına dağılır. Ekranda hepsi lazım olduğu için her istekte JOIN yapılır. Belge modelinde ise aynı müşteri **tek bir JSON belgesidir** ve adres ile tercih o belgenin içindedir. Tek anahtarla tek okuma yaparsın, birleştirme olmaz, gecikme düşer. Kural şudur: **birlikte okunan veri birlikte saklanır**. Bedeli veri tekrarıdır: bir şehir adı değişince birçok belge güncellenebilir. Şema da esnektir: her belge aynı alanlara sahip olmak zorunda değildir. Ama "esnek şema" ile "şema yok" aynı şey değildir; şema yalnızca veritabanından uygulama koduna taşınır.
+İlişkisel modelde veri **normalize** edilir: bir müşteri kaydı müşteri, adres ve tercih tablolarına dağılır. Ekranda hepsi lazım olduğu için her istekte JOIN yapılır. Belge modelinde ise aynı müşteri **tek bir JSON belgesidir** ve adres ile tercih o belgenin içindedir. Tek anahtarla tek okuma yaparsın, birleştirme olmaz, gecikme düşer. Kural şudur: **birlikte okunan veri birlikte saklanır**. Bedeli veri tekrarıdır: bir şehir adı değişince birçok belge güncellenebilir. Şema da esnektir: her belge aynı alanlara sahip olmak zorunda değildir. Ama "esnek şema" ile "şema yok" aynı şey değildir; şema yalnızca veritabanından uygulama koduna taşınır.
 
 # cbase-2 | Orta
 ## Soru
@@ -282,7 +282,7 @@ N1QL için her belgenin aynı katı şemaya uyması zorunludur
 ## Doğru
 A
 ## Açıklama
-**N1QL (SQL++)**, JSON belgeler üzerinde çalışan SQL benzeri sorgu dilidir. `SELECT m.ad, m.adres.sehir FROM musteriler m WHERE m.adres.sehir = "Ankara"` gibi bir sorgu tanıdık gelir. Fark şudur: iç içe alanlara noktayla inersin ve katı bir tablo şeması zorunlu değildir. Sorgunun hızlı çalışması için **ikincil indeks (GSI)** tanımlaman gerekir; indekssiz sorgu tüm belgeleri tarar ve üretimde kabul edilmez. Veri organizasyonu da üç seviyelidir: **kova → kapsam → koleksiyon (bucket → scope → collection)**. Bu kabaca veritabanı, şema ve tablo karşılığıdır. Couchbase'in memcached kökeni sebebiyle ikili anahtar-değer protokolüyle doğrudan anahtar erişimi de mümkündür; ama "yalnız anahtar var" demek yanlıştır.
+**N1QL (SQL++)**, JSON belgeler üzerinde çalışan SQL benzeri sorgu dilidir. `SELECT m.ad, m.adres.sehir FROM musteriler m WHERE m.adres.sehir = "Ankara"` gibi bir sorgu tanıdık gelir. Fark şudur: iç içe alanlara noktayla inersin ve katı bir tablo şeması zorunlu değildir. Sorgunun hızlı çalışması için **ikincil indeks (GSI)** tanımlaman gerekir; indekssiz sorgu tüm belgeleri tarar ve canlı ortamda kabul edilmez. Veri organizasyonu da üç seviyelidir: **kova → kapsam → koleksiyon (bucket → scope → collection)**. Bu kabaca veritabanı, şema ve tablo karşılığıdır. Couchbase'in memcached kökeni sebebiyle ikili anahtar-değer protokolüyle doğrudan anahtar erişimi de mümkündür; ama "yalnız anahtar var" demek yanlıştır.
 
 # cbase-4 | İleri
 ## Soru

@@ -10,9 +10,9 @@ etiketler: 11
 
 ### Bu ne işe yarar?
 
-Veriyi tek bir makinede tutarsan hayat basittir ama o makine ölünce her şey durur. Bu yüzden veri birden çok makineye **kopyalanır (replikasyon)**. Kopyalar hayat kurtarır, karşılığında yeni bir soru getirir: iki kopya birbirinden farklı olduğunda hangisi doğrudur ve müşteriye ne söyleyeceğiz?
+Veriyi tek bir makinede tutarsan hayat basittir ama o makine ölünce her şey durur. Bu yüzden veri birden çok makineye **kopyalanır (replikasyon)**. Kopyalar hayat kurtarır, karşılığında yeni bir soru getirir: iki kopya birbirinden farklı olduğunda hangisi doğrudur ve müşteriye ne söylenecek?
 
-CAP ve PACELC bu soruya çerçeve verir. Bunlar "hangi veritabanı iyidir" listesi değil, **hangi kötü haberi kabul edeceğini seçme** kurallarıdır. CAP'i doğru çerçeveleyebilmek, dağıtık sistemleri gerçekten anladığını gösteren en açık işaretlerden biridir.
+CAP ve PACELC bu soruya çerçeve verir. Bunlar "hangi veritabanı iyidir" listesi değil, **hangi kötü haberi kabul edeceğini seçme** kurallarıdır. CAP'i doğru okumak, dağıtık sistemlerdeki birçok tasarım kararını anlamanın ön koşuludur.
 
 ### Temel kavramlar
 
@@ -51,7 +51,7 @@ Bu ayrım "ilişkisel mi NoSQL mü" sorusu değildir. Sınıf sabit de değildir
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ağ bölünmesinde CP tutarlılık için reddeder AP yanıt vermeye devam eder">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Bölünme (P) kaçınılmaz (seçim: C mi A mı?)</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Bölünme (P) kaçınılmaz; seçim: C mi, A mı?</text>
   <circle cx="150" cy="70" r="26" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="150" y="74" text-anchor="middle" font-size="10.5" fill="#186399" font-family="system-ui">N1</text>
   <circle cx="230" cy="70" r="26" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
@@ -67,7 +67,7 @@ Bu ayrım "ilişkisel mi NoSQL mü" sorusu değildir. Sınıf sabit de değildir
   <text x="175" y="186" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">erişilemez taraf yazmayı reddeder</text>
   <text x="175" y="204" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">ZooKeeper, etcd · A'dan vazgeç</text>
   <rect x="330" y="140" width="270" height="74" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="465" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">AP: erişilebilirliği koru</text>
+  <text x="465" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#25804C" font-family="system-ui">AP: kullanılabilirliği koru</text>
   <text x="465" y="186" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">yanıt ver, çakışmayı sonra çöz</text>
   <text x="465" y="204" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">Dynamo/Cassandra · C'den vazgeç</text>
 </svg>
@@ -110,7 +110,7 @@ Tutarlılık ikili bir anahtar (var/yok) değil, bir **spektrumdur**:
 - CAP yalnız bölünme anında C ile A arasında seçim yaptırır. "Üçünden ikisini seç" özeti bu yüzden yanlıştır: P bir seçenek değil, er geç yaşanan bir gerçektir.
 - CP ve AP örneklerini doğru eşle: ZooKeeper ve etcd CP, Cassandra varsayılanıyla AP uçtadır.
 - En sık karıştırılan nokta: CAP'teki C doğrusallaştırılabilirliktir (linearizability), ACID'in C'si değildir.
-- PACELC, CAP'e bölünme yokken de bir takas olduğunu ekler: gecikme ile tutarlılık arasında.
+- PACELC, CAP'e bölünme yokken de bir ödünleşim olduğunu ekler: gecikme ile tutarlılık arasında.
 - Nedensel tutarlılık (causal consistency), güçlü tutarlılık ile nihai tutarlılık arasında durur. Cassandra varsayılanıyla PA/EL profilindedir.
 
 ### Tek cümlede
@@ -182,7 +182,7 @@ En yaygın ve en zararlı yanılgı, CAP'i "**üç özellikten istediğin ikisin
 **PACELC**, CAP'i nasıl genişletir?
 ## A
 Bölünme varsa A ile C arasında; Else yani normal çalışmada Latency ile Consistency arasında
-🤖 Doğru: PACELC hem bölünme anını hem de normal çalışmadaki gecikme-tutarlılık takasını kapsar.
+🤖 Doğru: PACELC hem bölünme anını hem de normal çalışmadaki gecikme-tutarlılık ödünleşimini kapsar.
 ## B
 Bölünme boyutunu tümüyle atar; yalnız gecikme ile tutarlılık eksenini ele almakla yetinir
 🤖 PACELC bölünmeyi atmaz; P durumunu korur ve üzerine "Else" (normal çalışma) durumunu ekler.
@@ -191,7 +191,7 @@ Availability kavramını çerçeveden çıkarır; yalnız tutarlılık ile böl�
 🤖 Availability, PACELC'nin P dalında (A vs C) hâlâ merkezîdir; çıkarılmaz.
 ## D
 Yalnız tek düğümlü veritabanları için tanımlıdır; çok kopyalı dağıtık sistemleri hiç kapsamaz
-🤖 PACELC dağıtık sistemler için tanımlıdır; tek düğümde bölünme/replikasyon takası anlamsız olur.
+🤖 PACELC dağıtık sistemler için tanımlıdır; tek düğümde bölünme/replikasyon ödünleşimi anlamsız olur.
 ## Doğru
 A
 ## Açıklama
@@ -211,11 +211,11 @@ Causal consistency, linearizable (strong) tutarlılıktan daha güçlü bir gara
 🤖 Tersine: linearizable en güçlüsüdür; causal ondan zayıf, eventual'dan güçlüdür.
 ## D
 Eventual consistency, iki kopyanın sonsuza dek birbirinden farklı değer döndürebilmesi demektir
-🤖 eventual, yeni yazma olmazsa kopyaların sonunda aynı değere yakınsayacağını garanti eder.
+🤖 Eventual, yeni yazma olmazsa kopyaların sonunda aynı değere yakınsayacağını garanti eder.
 ## Doğru
 B
 ## Açıklama
-Tutarlılık ikili (var/yok) değil, bir **spektrumdur**. En güçlü uçta **strong / linearizable**: tüm işlemler tek, ortak bir sıraya göre görünür ve her okuma en güncel yazmayı görür (yüksek koordinasyon → yüksek gecikme). Pratik uçların diğerinde **eventual**: yeni yazma durursa kopyalar **sonunda** aynı değere yakınsar, ama arada farklı değerler görülebilir. Ortada **causal consistency** vardır: **nedensel olarak ilişkili** işlemler (birinin diğerini gördüğü) herkeste aynı sırada görünür, ilişkisiz eşzamanlı işlemler farklı sıralanabilir. Bu model, güçlü tutarlılığın maliyetine katlanmadan sezgisel bir sebep-sonuç garantisi verir. A ve C güç sıralamasını, D ise eventual'ın yakınsama garantisini yanlış kurar.
+Tutarlılık ikili (var/yok) değil, bir **spektrumdur**. En güçlü uçta **strong / linearizable**: tüm işlemler tek, ortak bir sıraya göre görünür ve her okuma en güncel yazmayı görür (yüksek koordinasyon → yüksek gecikme). Diğer uçta **eventual** vardır: yeni yazma durursa kopyalar **sonunda** aynı değere yakınsar, ama arada farklı değerler görülebilir. Ortada **causal consistency** vardır: **nedensel olarak ilişkili** işlemler (birinin diğerini gördüğü) herkeste aynı sırada görünür, ilişkisiz eşzamanlı işlemler farklı sıralanabilir. Bu model, güçlü tutarlılığın maliyetine katlanmadan sezgisel bir sebep-sonuç garantisi verir. A ve C güç sıralamasını, D ise eventual'ın yakınsama garantisini yanlış kurar.
 
 # cap-6 | Uzman
 ## Soru

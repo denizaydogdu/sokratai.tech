@@ -22,7 +22,7 @@ Sekiz ilkel tip:
 
 - Tam sayılar (hepsi **işaretlidir**): `byte` (8 bit, -128..127), `short` (16 bit, -32768..32767), `int` (32 bit, -2³¹..2³¹-1 yani -2147483648..2147483647), `long` (64 bit).
 - Kesirli sayılar (**IEEE 754** standardı): `float` (32 bit), `double` (64 bit).
-- `char` (16 bit, **işaretsiz**, 0..65535; bir **UTF-16 kod birimi** / code unit tutar) ve `boolean` (mantıksal; boyutu JVM gerçeklemesine bırakılmıştır).
+- `char` (16 bit, **işaretsiz**, 0..65535; bir **UTF-16 kod birimi** (code unit) tutar) ve `boolean` (mantıksal; boyutu JVM gerçeklemesine bırakılmıştır).
 
 Kritik not: bu boyutlar **dil tarafından sabitlenmiştir**, platformdan bağımsızdır. C'de `int` makineye göre değişebilir; Java'da asla değişmez.
 
@@ -74,7 +74,7 @@ Kritik not: bu boyutlar **dil tarafından sabitlenmiştir**, platformdan bağım
 </svg>
 ```
 
-**2) Taşma (overflow).** Kaplar sabit genişlikte olduğu için sığmayan değer sessizce **sarar** (wrap-around, iki'ye tümleyen aritmetiği):
+**2) Taşma (overflow).** Kaplar sabit genişlikte olduğu için sığmayan değer sessizce **sarar** (wrap-around, ikiye tümleyen aritmetiği):
 
 ```java
 int x = Integer.MAX_VALUE;   // 2147483647
@@ -99,7 +99,7 @@ byte b = (byte) 130;
 System.out.println(b);   // -126
 ```
 
-Satır satır: `130` ikili yazılışta `1000_0010`'dur. `byte` yalnız en düşük 8 biti tutar → `1000_0010`. `byte` işaretli olduğundan en soldaki bit **işaret bitidir**; iki'ye tümleyen kuralıyla bu değer **-126**'dır; en yakın sınır olan `127`'ye çekilmez. Aynı mantıkla `(byte) 200` sonucu **-56**'dır. Cast'i silip `byte b = 130;` yazarsan bu kez **derleme hatası** alırsın (aralık dışı sabit).
+Satır satır: `130` ikili yazılışta `1000_0010`'dur. `byte` yalnız en düşük 8 biti tutar → `1000_0010`. `byte` işaretli olduğundan en soldaki bit **işaret bitidir**; ikiye tümleyen kuralıyla bu değer **-126**'dır; en yakın sınır olan `127`'ye çekilmez. Aynı mantıkla `(byte) 200` sonucu **-56**'dır. Cast'i silip `byte b = 130;` yazarsan bu kez **derleme hatası** alırsın (aralık dışı sabit).
 
 **4) Kayan nokta (floating point).** `float`/`double` **IEEE 754** ikili biçimdedir; `0.1`, `0.2`, `0.3` gibi ondalıkların ikili tabanda **sonsuz açılımı** vardır, yani tam temsil edilemez, **yaklaşık** saklanır:
 
@@ -118,7 +118,7 @@ Kod sözdizimsel olarak geçerlidir (derlenir) ve istisna da fırlatmaz; sorun t
 - **Genişleme/daraltma derlenir mi?** `long a = 100;` evet, `int b = 100L;` hayır.
 - **`(byte) 130` = -126.** Java kırpmaz, bit atar. En sık verilen yanlış cevap `127`'dir.
 - **`double` karşılaştırma.** `==` yanıltıcıdır; küçük bir tolerans (epsilon) ile `Math.abs(a - b) < 1e-9` kullanılır, para gibi kesinlik gereken yerlerde ise `BigDecimal`.
-- **`char` ince noktaları.** 16 bit ve **işaretsizdir** (0..65535); işaretli 16-bit olan `short`'tur (-32768..32767), karıştırma. 8 bit ve ASCII sınırlı değildir (ASCII 7-bittir). Sayısal bağlamda tam sayı gibi kullanılabilir: `int k = 'A';` → 65, `char c = (char) 66;` → `'B'`. `String` ile aynı şey değildir: `char` bir ilkel değer, `String` bir nesnedir. En ince nokta: BMP dışındaki karakterler (çoğu emoji) tek `char`'a sığmaz, iki `char`'lık **surrogate çifti** gerektirir. Bu yüzden `char` "bir karakter" değil, "bir **kod birimi**"dir.
+- **`char` ince noktaları.** 16 bit ve **işaretsizdir** (0..65535); işaretli 16-bit olan `short`'tur (-32768..32767), karıştırma. 8 bit değildir, ASCII ile de sınırlı değildir (ASCII 7-bittir). Sayısal bağlamda tam sayı gibi kullanılabilir: `int k = 'A';` → 65, `char c = (char) 66;` → `'B'`. `String` ile aynı şey değildir: `char` bir ilkel değer, `String` bir nesnedir. En ince nokta: BMP dışındaki karakterler (çoğu emoji) tek `char`'a sığmaz, iki `char`'lık **surrogate çifti** gerektirir. Bu yüzden `char` "bir karakter" değil, "bir **kod birimi**"dir.
 
 ### Tek cümlede
 
@@ -142,7 +142,7 @@ Java'da kaç ilkel (primitive) tip vardır ve `int` kaç bittir?
 ## Doğru
 D
 ## Açıklama
-Java'nın tam olarak **8 ilkel tipi** vardır: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`. `int` **32 bit** işaretli bir tam sayıdır (aralık: -2^31 .. 2^31-1). 64 bit olan `long`'dur (C tuzağı). `String` bir ilkel değil, bir sınıftır (nesnedir); onu saymak (A gibi 9'a çıkarmak) klasik hatadır. `char` ve `boolean` de ilkel oldukları için toplam 7 değil 8'dir (B yanlış).
+Java'nın tam olarak **8 ilkel tipi** vardır: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`. `int` **32 bit** işaretli bir tam sayıdır (aralık: -2^31 .. 2^31-1). 64 bit olan `long`'dur (C şıkkının tuzağı). `String` bir ilkel değil, bir sınıftır (nesnedir); onu saymak (A gibi 9'a çıkarmak) klasik hatadır. `char` ve `boolean` de ilkel oldukları için toplam 7 değil 8'dir (B yanlış).
 
 # prim-2 | Temel
 ## Soru
@@ -187,7 +187,7 @@ System.out.println(x + 1);
 ## Doğru
 B
 ## Açıklama
-Java'da tam sayı aritmetiği **sabit genişliklidir** ve taşma (overflow) **sessizce sarar** (wrap-around, iki'ye tümleyen aritmetiği): `Integer.MAX_VALUE + 1`, `Integer.MIN_VALUE`'ya (-2147483648) döner, hiçbir istisna fırlamaz. `ArithmeticException` yalnızca tam sayıyı **sıfıra bölmede** (`/ 0`) atılır (A yanlış). Değer büyüyüp `2147483648` olamaz çünkü `int` 32 bitle sınırlıdır (C). Taşmayı yakalamak istersen `Math.addExact(x, 1)` kullan; o durumda `ArithmeticException` fırlatır. `long`'a genişletmek de (`(long) x + 1`) taşmayı önler.
+Java'da tam sayı aritmetiği **sabit genişliklidir** ve taşma (overflow) **sessizce sarar** (wrap-around, ikiye tümleyen aritmetiği): `Integer.MAX_VALUE + 1`, `Integer.MIN_VALUE`'ya (-2147483648) döner, hiçbir istisna fırlamaz. `ArithmeticException` yalnızca tam sayıyı **sıfıra bölmede** (`/ 0`) atılır (A yanlış). Değer büyüyüp `2147483648` olamaz çünkü `int` 32 bitle sınırlıdır (C). Taşmayı yakalamak istersen `Math.addExact(x, 1)` kullan; bu metot taşma olduğunda `ArithmeticException` fırlatır. `long`'a genişletmek de (`(long) x + 1`) taşmayı önler.
 
 # prim-4 | Orta
 ## Soru
@@ -205,7 +205,7 @@ Sadece (1) derlenir
 🤖 (2) daraltmadır (long→int), açık cast olmadan derlenmez.
 ## C
 Sadece (2) derlenir
-🤖 Ters: (1) genişleme olduğu için otomatik geçer, (2) daralma cast gerektirir.
+🤖 Ters: (1) genişleme olduğu için otomatik geçer, (2) daraltma olduğu için cast gerektirir.
 ## D
 İkisi de derlenmez
 🤖 (1) geçerli bir genişletmedir; en az biri derlenir.
@@ -233,11 +233,11 @@ System.out.println(b);
 🤖 Doğru: 130'un düşük 8 biti alınır, işaretli byte olarak -126 verir.
 ## D
 Derleme hatası; 130 `byte` aralığında değil
-🤖 Açık cast var; derlenir, çalışma-zamanında bit kırpma sonucu -126 üretir.
+🤖 Açık cast var; derlenir, çalışma zamanında üst bitler atılır ve sonuç -126 olur.
 ## Doğru
 C
 ## Açıklama
-`(byte)` daraltma dönüşümü (narrowing cast) fazla üst bitleri **atar**, en düşük 8 biti tutar, kırpma (clamp) yapmaz. `130` = `1000_0010` (ikili). En düşük 8 bit `1000_0010`; `byte` işaretli olduğundan en yüksek bit işaret bitidir → iki'ye tümleyen ile bu `-126`'dır. Bu yüzden sonuç **-126**, `127`'ye kırpma (B) veya `130` olarak kalma (A) değildir. Açık cast bulunduğu için derleme hatası da olmaz (D); casti kaldırıp `byte b = 130;` yazsaydık O ZAMAN derleme hatası olurdu (aralık dışı sabit).
+`(byte)` daraltma dönüşümü (narrowing cast) fazla üst bitleri **atar**, en düşük 8 biti tutar, kırpma (clamp) yapmaz. `130` = `1000_0010` (ikili). En düşük 8 bit `1000_0010`; `byte` işaretli olduğundan en yüksek bit işaret bitidir → ikiye tümleyen ile bu `-126`'dır. Bu yüzden sonuç **-126**, `127`'ye kırpma (B) veya `130` olarak kalma (A) değildir. Açık cast bulunduğu için derleme hatası da olmaz (D); cast'i kaldırıp `byte b = 130;` yazsaydın, işte o zaman derleme hatası olurdu (aralık dışı sabit).
 
 # prim-6 | İleri
 ## Soru
@@ -261,7 +261,7 @@ Derleme hatası verir; kayan nokta değerleri `==` operatörüyle karşılaştı
 ## Doğru
 D
 ## Açıklama
-`float`/`double`, **IEEE 754** ikili kayan nokta biçimidir; `0.1`, `0.2`, `0.3` gibi ondalıklar ikili tabanda **sonsuz açılıma** sahip olduğundan tam temsil edilemez, yaklaşık saklanır. `0.1 + 0.2` sonucu `0.30000000000000004` gibi çıkar ve `0.3`'ün saklanan yaklaşığına **eşit olmadığından** karşılaştırma **false**'tur. Bu yüzden kayan noktalı sayıları `==` ile karşılaştırmak hatalıdır; küçük bir tolerans (epsilon) ile `Math.abs(a-b) < 1e-9` denir veya para/kesin ondalık için `BigDecimal` kullanılır. Derleme geçerlidir (C), istisna atmaz (B); sorun tamamen anlamsal yuvarlamadır.
+`float`/`double`, **IEEE 754** ikili kayan nokta biçimidir; `0.1`, `0.2`, `0.3` gibi ondalıklar ikili tabanda **sonsuz açılıma** sahip olduğundan tam temsil edilemez, yaklaşık saklanır. `0.1 + 0.2` sonucu `0.30000000000000004` gibi çıkar ve `0.3`'ün saklanan yaklaşığına **eşit olmadığından** karşılaştırma **false**'tur. Bu yüzden kayan noktalı sayıları `==` ile karşılaştırmak hatalıdır; küçük bir tolerans (epsilon) ile `Math.abs(a-b) < 1e-9` kullanılır veya para/kesin ondalık için `BigDecimal` kullanılır. Derleme geçerlidir (C), istisna atmaz (B); sorun tamamen anlamsal yuvarlamadır.
 
 # prim-7 | İleri
 ## Soru
@@ -281,4 +281,4 @@ D
 ## Doğru
 A
 ## Açıklama
-`char` **16 bit işaretsiz** bir ilkeldir; bir **UTF-16 kod birimini** (code unit, 0..65535) temsil eder. Sayısal bağlamda tam sayı gibi kullanılabilir: `int k = 'A';` → 65; `char c = (char) 66;` → `'B'`. İşaretli değildir, bu yüzden aralığı 0..65535'tir; `short`'un işaretli -32768..32767 aralığıyla karıştırılmamalıdır (C). 8 bit ve ASCII sınırlı değildir (B; ASCII 7-bittir, `char` çok daha geniştir). `String`'ten farklıdır: `char` ilkel bir değer, `String` bir nesnedir (D). İnce nokta: BMP dışındaki karakterler (emoji gibi) tek `char`'a sığmaz, iki `char`'lık surrogate çifti gerektirir. Bu yüzden `char` "bir karakter" değil "bir kod birimi"dir.
+`char` **16 bit işaretsiz** bir ilkeldir; bir **UTF-16 kod birimini** (code unit, 0..65535) temsil eder. Sayısal bağlamda tam sayı gibi kullanılabilir: `int k = 'A';` → 65; `char c = (char) 66;` → `'B'`. İşaretli değildir, bu yüzden aralığı 0..65535'tir; `short`'un işaretli -32768..32767 aralığıyla karıştırılmamalıdır (C). 8 bit değildir, ASCII ile de sınırlı değildir (B; ASCII 7-bittir, `char` çok daha geniştir). `String`'ten farklıdır: `char` ilkel bir değer, `String` bir nesnedir (D). İnce nokta: BMP dışındaki karakterler (emoji gibi) tek `char`'a sığmaz, iki `char`'lık surrogate çifti gerektirir. Bu yüzden `char` "bir karakter" değil "bir kod birimi"dir.

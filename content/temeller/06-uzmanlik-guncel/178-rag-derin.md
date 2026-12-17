@@ -20,9 +20,9 @@ Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez
 - **Vektör**: Bir şeyi sayı listesiyle temsil etme (ör. `[0.21, -0.04, 0.88, ...]`). Bir noktanın uzaydaki koordinatları gibi düşün.
 - **Sayısal vektör temsili (embedding / gömme)**: Bir metni, **anlamını** temsil eden vektöre çeviren model. Anlamca yakın metinler uzayda birbirine yakın noktalara düşer.
 - **Benzerlik**: İki vektörün ne kadar yakın olduğunun ölçüsü (en yaygını **kosinüs benzerliği**: aradaki açının küçük olması).
-- **BM25**: Klasik anahtar-kelime araması; kelimenin belgede kaç kez geçtiğine ve ne kadar nadir olduğuna bakar. Anlamı değil, **kelimeyi** eşler.
+- **BM25**: Klasik anahtar kelime araması; kelimenin belgede kaç kez geçtiğine ve ne kadar nadir olduğuna bakar. Anlamı değil, **kelimeyi** eşler.
 - **Reranking (yeniden sıralama)**: Kabaca bulunan adayları, soru ile belgeyi birlikte okuyan daha pahalı bir modelle (**cross-encoder**) yeniden sıralamak.
-- **Guardrail (koruma bandı)**: Modelin kanıt dışına çıkmasını engelleyen kurallar ve kontroller.
+- **Guardrail (koruma kuralı)**: Modelin kanıt dışına çıkmasını engelleyen kurallar ve kontroller.
 
 ### Nasıl çalışır?
 
@@ -111,11 +111,11 @@ Açık kitap sınavını düşün. Sorunun cevabını ezberlemiş olman gerekmez
 
 **"Neden RRF, neden ham skor toplamı değil?"** BM25 skoru ile kosinüs benzerliği **farklı ölçeklerdedir**; toplamak veya normalize etmek kırılgandır. RRF skor yerine **sıraya** bakar, bu yüzden ölçek sorunu ortadan kalkar.
 
-**"Gömme modelini değiştirirsek?"** Kritik nokta şudur: sorgu ile belgeler **aynı vektör uzayında** olmalıdır. Model ya da sürümü değişirse eski vektörler yeni sorgu vektörleriyle kıyaslanamaz. Bu durumda **tüm koleksiyon yeniden indekslenmelidir**; yani sürüm ve maliyet planlaması gerektiren bir karardır. Metadata alanları (dil, tarih, yetki) da parçalarla birlikte saklanır ki filtreli arama yapılabilsin.
+**"Gömme modelini değiştirirsek?"** Kritik nokta şudur: sorgu ile belgeler **aynı vektör uzayında** olmalıdır. Model ya da sürümü değişirse eski vektörler yeni sorgu vektörleriyle kıyaslanamaz. Bu durumda **tüm koleksiyon yeniden indekslenmelidir**; yani model değiştirmek, sürüm ve maliyet planlaması gerektiren bir karardır. Metadata alanları (dil, tarih, yetki) da parçalarla birlikte saklanır ki filtreli arama yapılabilsin.
 
-**"RAG uydurmayı bitirir mi?"** Hayır. Bu satıcı iddiasına şerh düşmek gerekir. RAG uydurmayı **azaltır**, ortadan kaldırmaz: model doğru kanıt önündeyken bile kanıtın ötesine geçebilir. Bir koruma bandı seti gerekir: yalnız verilen bağlama dayan, bilgi yoksa "bilmiyorum" de, her iddiaya **kaynak/atıf** ver, bağlam boş veya alakasızsa üretimi hiç başlatma.
+**"RAG uydurmayı bitirir mi?"** Hayır. Bu satıcı iddiasına şerh düşmek gerekir. RAG uydurmayı **azaltır**, ortadan kaldırmaz: model doğru kanıt önündeyken bile kanıtın ötesine geçebilir. Bir dizi koruma kuralı (guardrail) gerekir: yalnız verilen bağlama dayan, bilgi yoksa "bilmiyorum" de, her iddiaya **kaynak/atıf** ver, bağlam boş veya alakasızsa üretimi hiç başlatma.
 
-**"Kaliteyi nasıl ölçersin?"** RAG bir zincirdir; uçtan uca beğeni ölçmek hatanın nerede olduğunu gizler. Geri getirme katmanı ayrı ölçülür: **recall@k** (ilk k sonuçta doğru belgeyi yakalama oranı), **MRR** (doğru belge ortalama kaçıncı sırada çıkıyor), **nDCG** (sıralamanın kalitesi). Düşük bulma oranı parçalama, gömme veya arama sorununu gösterir. Bulma oranı iyi olduğu hâlde cevap kötüyse sorun üretim ya da koruma bandı katmanındadır.
+**"Kaliteyi nasıl ölçersin?"** RAG bir zincirdir; uçtan uca beğeni ölçmek hatanın nerede olduğunu gizler. Geri getirme katmanı ayrı ölçülür: **recall@k** (ilk k sonuçta doğru belgeyi yakalama oranı), **MRR** (doğru belge ortalama kaçıncı sırada çıkıyor), **nDCG** (sıralamanın kalitesi). Düşük bulma oranı parçalama, gömme veya arama sorununu gösterir. Bulma oranı iyi olduğu hâlde cevap kötüyse sorun üretim ya da guardrail katmanındadır.
 
 ### Tek cümlede
 
@@ -152,14 +152,14 @@ BM25 modası geçmiş bir yöntemdir; yalnızca geriye dönük uyumluluk için h
 🤖 Doğru: sözlüksel ve anlamsal sinyaller tamamlayıcıdır, tek başına her biri bir şeyi kaçırır.
 ## C
 Vektör arama her tür sorguda BM25'ten üstündür; birleşim yalnızca gereksiz maliyet ekler
-🤖 Vektör; tam kod, ürün kodu veya nadir terim eşleşmesinde zayıf kalabilir, BM25 bu boşluğu kapatır.
+🤖 Vektör araması tam kod, ürün kodu veya nadir terim eşleşmesinde zayıf kalabilir; BM25 bu boşluğu kapatır.
 ## D
 İki aramayı paralel çalıştırmanın amacı toplam sorgu gecikmesini yarıya indirmektir
 🤖 İki arama çalıştırmak gecikmeyi genelde artırır; amaç hız değil, alaka ve recall artışıdır.
 ## Doğru
 B
 ## Açıklama
-**Hybrid search**, iki farklı sinyalin **tamamlayıcılığından** güç alır: **BM25** (sözlüksel/seyrek) nadir terimleri, tam anahtar-kelime, kod/isim/ID eşleşmesini iyi bulur ama eş anlamı kaçırır; **vektör** (anlamsal/yoğun) eş anlam ve niyeti yakalar ama tam nadir-terim eşleşmesinde zayıflayabilir. İkisini birleştirmek her birinin kör noktasını kapatır ve recall'ı artırır (B). BM25 eskimiş değildir (A), vektör her durumda üstün değildir (C) ve amaç gecikme düşürmek değildir (D). İki arama genelde gecikmeyi artırır ama isabeti yükseltir.
+**Hybrid search**, iki farklı sinyalin **tamamlayıcılığından** güç alır: **BM25** (sözlüksel/seyrek) nadir terimleri, tam anahtar kelime, kod/isim/ID eşleşmesini iyi bulur ama eş anlamı kaçırır; **vektör** (anlamsal/yoğun) eş anlam ve niyeti yakalar ama tam nadir terim eşleşmesinde zayıflayabilir. İkisini birleştirmek her birinin kör noktasını kapatır ve recall'ı artırır (B). BM25 eskimiş değildir (A), vektör her durumda üstün değildir (C) ve amaç gecikme düşürmek değildir (D). İki arama genelde gecikmeyi artırır ama isabeti yükseltir.
 
 # ragd-3 | Uzman
 ## Soru
@@ -169,7 +169,7 @@ Embedding modelini gereksiz kılarak vektör arama adımını hattan tamamen kal
 🤖 RRF bir birleştirme yöntemidir; aramaları ortadan kaldırmaz, sonuç listelerini kaynaştırır.
 ## B
 Sonuçları rastgele karıştırarak listeye çeşitlilik katar ve tekdüzeliği kırar
-🤖 RRF rastgele değildir; sıra-temelli, deterministik bir füzyon formülüdür.
+🤖 RRF rastgele değildir; sıra temelli, deterministik bir füzyon formülüdür.
 ## C
 Kıyaslanamaz skor ölçekleri sorununu, ham skor yerine SIRAYA dayanarak çözer
 🤖 Doğru: skor = Σ 1/(k + sıra) olduğundan normalizasyona gerek kalmaz, ölçek farkı önemsizleşir.
@@ -199,7 +199,7 @@ Bağlama daha fazla belge doldurup modelin doğru bilgiyi bulma ihtimalini yüks
 ## Doğru
 A
 ## Açıklama
-Doğru belge getirilse bile model "kanıtın ötesine" geçebilir; bunu sınırlamak **guardrail** işidir. Etkili set: (1) talimatla modeli **yalnız verilen bağlama** dayanmaya ve bilgi yoksa **"bilmiyorum"** demeye zorlamak, (2) her iddiayı **kaynak/atıf** ile desteklettirmek (böylece dayanaksız iddia görünür olur), (3) bağlam boş veya alakasızsa üretimi **engellemek**, (4) çıktıyı kanıta karşı doğrulamak (A). Sıcaklığı yükseltmek (B), getirmeyi kapatmak (C) veya ilgisiz doldurma (D) halüsinasyonu artırır. Not: RAG halüsinasyonu **bitirmez, azaltır**. "RAG kurduk, halüsinasyon sorunu çözüldü" iddiası ölçümle değil temenniyle konuşur.
+Doğru belge getirilse bile model "kanıtın ötesine" geçebilir; bunu sınırlamak **guardrail** işidir. Etkili set: (1) talimatla modeli **yalnız verilen bağlama** dayanmaya ve bilgi yoksa **"bilmiyorum"** demeye zorlamak, (2) her iddiayı **kaynak/atıf** ile desteklettirmek (böylece dayanaksız iddia görünür olur), (3) bağlam boş veya alakasızsa üretimi **engellemek**, (4) çıktıyı kanıta karşı doğrulamak (A). Sıcaklığı yükseltmek (B), getirmeyi kapatmak (C) veya ilgisiz doldurma (D) halüsinasyonu artırır. Not: RAG halüsinasyonu **bitirmez, azaltır**. "RAG kurduk, halüsinasyon sorunu çözüldü" iddiası ölçüme değil temenniye dayanır.
 
 # ragd-5 | İleri
 ## Soru
@@ -219,7 +219,7 @@ Zincir en zayıf halkası kadar güçlüdür; katmanlı ölçüm darboğazın ye
 ## Doğru
 D
 ## Açıklama
-RAG bir **zincirdir**; uçtan-uca kullanıcı beğenisi, hatanın **getirmede mi üretimde mi** olduğunu gizler. Model, alakasız kanıttan iyi cevap üretemez, bu yüzden **getirme ayrı ölçülmelidir**: **recall@k** (ilgili belge ilk k içinde mi), **MRR** (ilk ilgili sonucun sırası), **nDCG** (sıralama kalitesi) (D). Bu metrikler darboğazı izole eder: düşük recall parçalama/embedding/arama sorununu, iyi recall'a rağmen kötü cevap ise üretim/guardrail sorununu işaret eder. Getirmeyi ölçülemez saymak (A), üretimin her şeyi telafi ettiğini varsaymak (B) veya yalnız gecikmeye bakmak (C) yanlıştır.
+RAG bir **zincirdir**; uçtan uca kullanıcı beğenisi, hatanın **getirmede mi üretimde mi** olduğunu gizler. Model, alakasız kanıttan iyi cevap üretemez, bu yüzden **getirme ayrı ölçülmelidir**: **recall@k** (ilgili belge ilk k içinde mi), **MRR** (ilk ilgili sonucun sırası), **nDCG** (sıralama kalitesi) (D). Bu metrikler darboğazı izole eder: düşük recall parçalama/embedding/arama sorununu, iyi recall'a rağmen kötü cevap ise üretim/guardrail sorununu işaret eder. Getirmeyi ölçülemez saymak (A), üretimin her şeyi telafi ettiğini varsaymak (B) veya yalnız gecikmeye bakmak (C) yanlıştır.
 
 # ragd-6 | Uzman
 ## Soru

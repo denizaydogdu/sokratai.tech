@@ -10,11 +10,11 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir banka şubesini düşün. Her gişeye ayrılan asgari masa alanı vardır (bu, pod'un `requests` değeri), bir de kimsenin taşamayacağı fiziksel duvar (bu da `limits`). Yoğun saatte müdür gişe sayısını artırır, öğle sonrası azaltır. Ama her dakika bir gişe açıp kapatmaz, çünkü personelin yerleşmesi zaman alır; işte bu "acele etmeme" kuralı **stabilizasyon penceresidir**. Şube tadilata girse bile "aynı anda en fazla bir gişe kapanabilir" kuralı vardır: bu **PodDisruptionBudget**'tır. Bütün gişeleri aynı kata koymamak (**yerleştirme denetimi**), kapanış saatinde sıradaki müşteriyi bitirip yeni müşteri almamak (**zarif kapanış**) da aynı disiplinin parçalarıdır. Kubernetes'te ölçeklenme ve dayanıklılık, bu beş kuralın birlikte kurulmasıdır; biri eksikse kesinti kapıdadır.
+Bir banka şubesini düşün. Her gişeye ayrılan asgari masa alanı vardır (bu, pod'un `requests` değeri), bir de kimsenin taşamayacağı fiziksel duvar (bu da `limits`). Yoğun saatte müdür gişe sayısını artırır, öğle sonrası azaltır. Ama her dakika bir gişe açıp kapatmaz, çünkü personelin yerleşmesi zaman alır; işte bu "acele etmeme" kuralı **stabilizasyon penceresidir**. Şube tadilata girse bile "aynı anda en fazla bir gişe kapanabilir" kuralı vardır: bu **PodDisruptionBudget**'tır. Bütün gişeleri aynı kata koymamak (**yerleştirme denetimi**), kapanış saatinde elindeki müşteriyi bitirip yeni müşteri almamak (**zarif kapanış**) da aynı disiplinin parçalarıdır. Kubernetes'te ölçeklenme ve dayanıklılık, bu beş kuralın birlikte kurulmasıdır; biri eksikse kesinti kapıdadır.
 
 ### Temel kavramlar
 
-- **QoS sınıfı (Quality of Service class):** Kubernetes'in `requests`/`limits` değerlerinden **türettiği**, manifestte elle yazılmayan salt-okunur bir etikettir. Üç değeri vardır. **Guaranteed:** pod'daki *her* konteynerde hem CPU hem bellek için `requests` ile `limits` birebir eşittir. **Burstable:** en az bir `request` tanımlıdır ama Guaranteed şartı sağlanmaz. **BestEffort:** hiçbir konteynerde `request` da `limit` de yoktur.
+- **QoS sınıfı (Quality of Service class):** Kubernetes'in `requests`/`limits` değerlerinden **türettiği**, manifestte elle yazılmayan salt okunur bir etikettir. Üç değeri vardır. **Guaranteed:** pod'daki *her* konteynerde hem CPU hem bellek için `requests` ile `limits` birebir eşittir. **Burstable:** en az bir `request` tanımlıdır ama Guaranteed şartı sağlanmaz. **BestEffort:** hiçbir konteynerde `request` da `limit` de yoktur.
 - **Tahliye (eviction):** düğümün belleği tükenmeye başlayınca (MemoryPressure) kubelet, düğümü kurtarmak için pod öldürür. Sıralama kabaca şöyledir. Önce **kullanımı `request`'ini aşmış** pod'lar gider; `request`'i hiç olmayan **BestEffort** pod pratikte hep bu gruptadır. Sonra düşük öncelikli (priority) **Burstable** pod'lar gelir. En son **Guaranteed** pod'lara sıra gelir. Tahliye edilen pod `Evicted` durumuna düşer ve zamanlayıcı onu başka bir düğümde yeniden ayağa kaldırır.
 - **`OOMKilled` ile `Evicted` farkı:** `OOMKilled`, konteyner **kendi bellek limitini** aştığında çekirdeğin (kernel) verdiği karardır; konteyner aynı düğümde yeniden başlar. `Evicted` ise **düğümün** belleği bittiğinde kubelet'in verdiği karardır; pod o düğümden tamamen çıkarılır.
 
@@ -27,7 +27,7 @@ Bir banka şubesini düşün. Her gişeye ayrılan asgari masa alanı vardır (b
   <text x="122" y="112" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">düğüm baskısında</text>
   <text x="122" y="128" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">İLK tahliye edilen</text>
   <text x="122" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">sıra: 1</text>
-  <text x="122" y="176" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">üretimde kullanma</text>
+  <text x="122" y="176" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">canlı ortamda kullanma</text>
   <rect x="232" y="42" width="196" height="150" rx="12" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
   <text x="330" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#B07D20" font-family="system-ui">Burstable</text>
   <text x="330" y="90" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">request var, limit farklı</text>
@@ -48,9 +48,9 @@ Bir banka şubesini düşün. Her gişeye ayrılan asgari masa alanı vardır (b
 ```
 
 - **Sıkıştırılabilir / sıkıştırılamaz kaynak asimetrisi:** CPU **sıkıştırılabilir (compressible)** bir kaynaktır: tavana çarpan süreç öldürülmez, yalnızca **kısıtlanır (throttling)** ve yavaşlar. Bellek **sıkıştırılamaz**dır: geri alınamayacağı için tavanı aşan konteyner **öldürülür (`OOMKilled`)**. Aynı ayarın iki kaynakta bambaşka sonuç vermesinin sebebi budur.
-- **CPU limitini kaldırma tartışması:** çekirdek, CPU kotasını 100 milisaniyelik dilimler hâlinde uygular. Çok iş parçacıklı (multi-threaded) bir JVM, kotasını dilimin başında tüketip dilimin kalanında bekleyebilir. Sonuç şudur: ortalama CPU düşük görünürken **p99 gecikmesi sıçrar**. Bu yüzden yaygın öneri üç maddedir. **Bellek limitini mutlaka koy**; yoksa gürültücü bir komşu düğümü çökertir. **CPU `request`'ini doğru ölç.** CPU limitini ise ya hiç koyma ya da bol koy. Bunun da bir bedeli vardır: CPU limiti olmayan pod **Guaranteed** olamaz ve komşularının CPU'sunu çalabilir. Bu yüzden karar, kümenin paylaşımlı mı yoksa tek ekibe ait mi olduğuna bağlıdır.
+- **CPU limitini kaldırma tartışması:** çekirdek, CPU kotasını 100 milisaniyelik dilimler hâlinde uygular. Çok iş parçacıklı (multi-threaded) bir JVM, kotasını dilimin başında tüketip dilimin kalanında bekleyebilir. Sonuç şudur: ortalama CPU düşük görünürken **p99 gecikmesi sıçrar**. Bu yüzden yaygın öneri üç maddedir. **Bellek limitini mutlaka koy**; yoksa gürültülü bir komşu (noisy neighbor) düğümü çökertir. **CPU `request`'ini doğru ölç.** CPU limitini ise ya hiç koyma ya da bol koy. Bunun da bir bedeli vardır: CPU limiti olmayan pod **Guaranteed** olamaz ve komşularının CPU'sunu çalabilir. Bu yüzden karar, kümenin paylaşımlı mı yoksa tek ekibe ait mi olduğuna bağlıdır.
 - **HPA (Horizontal Pod Autoscaler):** bir **hedef metriğe** bakıp Deployment'ın kopya sayısını `minReplicas` ile `maxReplicas` arasında değiştirir. Kabaca formülü şudur: `istenenKopya = ceil(mevcutKopya × (ölçülenMetrik / hedefMetrik))`. Hedefe çok yakın değerlerde boşuna oynamasın diye küçük bir **tolerans** payı bırakır; varsayılanı yaklaşık %10'dur. Denetim döngüsü varsayılan olarak 15 saniyede bir çalışır.
-- **Stabilizasyon penceresi (stabilization window):** HPA'nın `behavior` alanında tanımlanır. **Ölçek-aşağıda varsayılan 300 saniyedir**: son 5 dakikanın en yüksek önerisi baz alınır, böylece kopya sayısı dakikada bir inip çıkmaz (**flapping**). Ölçek-yukarıda varsayılan 0'dır, çünkü yükü karşılamada gecikmek istenmez.
+- **Stabilizasyon penceresi (stabilization window):** HPA'nın `behavior` alanında tanımlanır. **Ölçek aşağıda varsayılan 300 saniyedir**: son 5 dakikanın en yüksek önerisi baz alınır, böylece kopya sayısı dakikada bir inip çıkmaz (**flapping**). Ölçek yukarıda varsayılan 0'dır, çünkü yükü karşılamada gecikmek istenmez.
 - **Özel ve harici metrikle ölçekleme:** CPU çoğu zaman dolaylı bir **vekil (proxy)** metriktir. Bir kuyruk tüketicisi için gerçek gösterge **kuyruk derinliği ya da tüketici gecikmesidir (consumer lag)**. Bir HTTP servisi içinse **saniyedeki istek sayısı** olabilir. HPA bunları özel (custom) veya harici (external) metrik olarak kullanabilir. **KEDA** bu işi kolaylaştıran, olay güdümlü bir ölçekleyicidir. Arka planda yine HPA üretir; ama metriği Kafka, RabbitMQ, veritabanı gibi kaynaklardan kendisi toplar ve gerekirse **sıfır kopyaya kadar** indirebilir.
 - **VPA (Vertical Pod Autoscaler):** kopya sayısını değil, pod'un `requests` değerini ayarlar. **HPA ile aynı metrik üzerinde çalışırlarsa çakışırlar.** Şöyle olur: VPA `request`'i büyütünce ölçülen CPU yüzdesi düşer. HPA bunu görüp kopya sayısını azaltır. Yük yoğunlaşınca VPA tekrar büyütür ve sistem salınıma girer. Kural şudur: HPA CPU'yu ölçüyorsa VPA aynı kaynağı otomatik ayarlamamalıdır. Ya yalnız öneri (recommendation) kipinde çalışır, ya da farklı bir kaynağa bakar.
 - **Küme otomatik ölçekleyici (Cluster Autoscaler):** HPA pod sayısını artırdığında yerleştirilecek düğüm kalmayabilir; pod `Pending` kalır. Cluster Autoscaler (bulut sağlayıcılarında Karpenter gibi alternatifleri de vardır) bu durumda **düğüm ekler**, boşalan düğümleri de kaldırır. Yani HPA pod'u, Cluster Autoscaler düğümü ölçekler; ikisi birbirinin yerine geçmez.
@@ -137,16 +137,16 @@ Bir banka şubesini düşün. Her gişeye ayrılan asgari masa alanı vardır (b
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
-- **"QoS sınıfını nasıl seçersin?"** Sorunun kendisi yanıltıcıdır: sınıf seçilmez, `requests`/`limits`'ten **türetilir**. `qosClass` alanı manifeste yazılmaz, salt-okunurdur. Kritik servisi baskı altında en son tahliye edilecek gruba almanın yolu, CPU ve belleği eşitleyip Guaranteed yapmaktır.
+- **"QoS sınıfını nasıl seçersin?"** Sorunun kendisi yanıltıcıdır: sınıf seçilmez, `requests`/`limits`'ten **türetilir**. `qosClass` alanı manifeste yazılmaz, salt okunurdur. Kritik servisi baskı altında en son tahliye edilecek gruba almanın yolu, CPU ve belleği eşitleyip Guaranteed yapmaktır.
 - **"`OOMKilled` ile `Evicted` aynı şey mi?"** Değil. İlki konteynerin **kendi** limitini aşmasıdır (çekirdek öldürür, aynı düğümde yeniden başlar); ikincisi **düğümün** kaynağının bitmesidir (kubelet çıkarır, pod başka düğüme gider). Bu ayrımı yapamamak sorun gidermeyi kökten yanlış yola sokar.
 - **"CPU limitini kaldırmak doğru mu?"** Bunun cevabı "duruma bağlı"dır ve gerekçesi şudur: CPU kotası dilimli uygulandığı için sıkı limit p99 gecikmesini bozar; ama limitsiz pod Guaranteed olamaz ve komşusunun CPU'sunu çalar. **Bellek limitini kaldırmak** ise nadiren savunulabilir, çünkü düğümü çökertme riski vardır.
 - **"CPU %40 iken kuyruk birikiyorsa ne yaparsın?"** Ayırt edici nokta, CPU'nun **vekil metrik** olduğunu görmektir; ölçekleme kuyruk derinliği/tüketici gecikmesi gibi doğrudan metriğe (özel/harici metrik ya da KEDA) bağlanır. "CPU hedefini düşürelim" demek belirtiyi tedavi etmektir.
-- **"Kopya sayısı sürekli inip çıkıyor."** Çözümün adı **stabilizasyon penceresi** ve `behavior` politikalarıdır. Ölçek-aşağı varsayılanı 300 saniyedir; sorun genelde yukarı yöndeki agresiflikten ya da gürültülü metrikten gelir.
+- **"Kopya sayısı sürekli inip çıkıyor."** Çözümün adı **stabilizasyon penceresi** ve `behavior` politikalarıdır. Ölçek aşağı varsayılanı 300 saniyedir; sorun genelde yukarı yöndeki agresiflikten ya da gürültülü metrikten gelir.
 - **"HPA ile VPA'yı birlikte kullanır mısın?"** Aynı kaynak üzerinde **hayır**: birbirlerinin girdisini bozar, salınım üretirler. Ayrı kaynak ya da öneri kipi kabul edilebilir.
-- **"Bakım sırasında servis nasıl ayakta kalır?"** PDB. Ama sınırını bilmek şart: PDB **gönüllü** kesintiyi sınırlar; düğüm çökerse devreye girmez. Yüksek erişilebilirlik için PDB tek başına yetmez, kopyaların farklı düğüm/bölgelere dağıtılmış olması da gerekir.
-- **"Üç kopya aynı düğüme düşmüş, ne yaparsın?"** Doğru araç **pod anti-affinity** veya **topolojik dağıtım**tır. Node affinity ve taint/toleration bu sorunu çözmez; onlar "hangi düğüm" sorusunun cevabıdır, "kardeşlerimden ayrı dur" değil.
+- **"Bakım sırasında servis nasıl ayakta kalır?"** PDB. Ama sınırını bilmek şart: PDB **gönüllü** kesintiyi sınırlar; düğüm çökerse devreye girmez. Yüksek kullanılabilirlik için PDB tek başına yetmez, kopyaların farklı düğüm/bölgelere dağıtılmış olması da gerekir.
+- **"Üç kopya aynı düğüme düşmüş, ne yaparsın?"** Doğru araç **pod anti-affinity** veya **topolojik dağıtım**dır. Node affinity ve taint/toleration bu sorunu çözmez; onlar "hangi düğüm" sorusunun cevabıdır, "kardeşlerimden ayrı dur" değil.
 - **"Zarif kapanışı kurdum ama hâlâ istek kaybediyorum."** İki klasik sebep vardır. (1) "Hazır mısın" denetimi kapanışta düşürülmemiştir ya da `preStop` beklemesi yoktur; uç nokta yayılımı SIGTERM'e yetişemez. (2) Uygulamanın kapanış zaman aşımı `terminationGracePeriodSeconds`'ten uzundur; iş bitmeden SIGKILL gelir. Ayırt edici nokta, sürelerin **iç içe** olması gerektiğidir.
 
 ### Tek cümlede
@@ -158,7 +158,7 @@ Kesintisizlik tek bir ayardan değil bir zincirden gelir. `requests`/`limits` Qo
 Kredi limit servisinin pod'unda her konteyner için CPU ve bellek `requests` değerleri `limits` ile birebir aynı verilmiş. Bu pod hangi QoS sınıfına girer ve düğüm bellek baskısına girdiğinde tahliye sırasında nerede durur?
 ## A
 Burstable sınıfına girer; `requests` ile `limits` eşit olduğunda pod tavana kadar sıçrayabildiği için Kubernetes onu esnek sayar
-🤖 eşitlik tam olarak sıçrama payı bırakmamak demektir ve bu, Burstable'ın değil Guaranteed'ın tanımıdır.
+🤖 Eşitlik tam olarak sıçrama payı bırakmamak demektir ve bu, Burstable'ın değil Guaranteed'ın tanımıdır.
 ## B
 BestEffort sınıfına girer; manifeste `limits` yazıldığı anda `requests` değerleri yok sayılır ve pod tahliyede ilk sıraya düşer
 🤖 BestEffort hiç `requests` ve `limits` tanımlanmamış pod demektir; limit yazmak request'i geçersiz kılmaz.
@@ -167,7 +167,7 @@ Guaranteed sınıfına girer; kullanımı `requests` değerini aşmış BestEffo
 🤖 Doğru: her konteynerde CPU ve belleğin request/limit eşitliği Guaranteed'ın tanımıdır ve bu sınıf baskıda en son tahliye edilir.
 ## D
 QoS sınıfı manifestte `qosClass` alanıyla elle seçilir; bu alan yazılmadığı için tahliye sırası tamamen rastgele belirlenir
-🤖 `qosClass` salt-okunur türetilmiş bir alandır ve tahliye rastgele değil, kaynak kullanımı ile önceliğe göre sıralanır.
+🤖 `qosClass` salt okunur türetilmiş bir alandır ve tahliye rastgele değil, kaynak kullanımı ile önceliğe göre sıralanır.
 ## Doğru
 C
 ## Açıklama
@@ -184,7 +184,7 @@ CPU limiti çekirdek tarafından uygulanmayan bir tavsiye değeridir ve yalnız 
 🤖 CPU limiti çekirdeğin dilimli kotasıyla gerçekten uygulanır; zamanlayıcının kararını etkileyen `limits` değil `requests`'tir.
 ## C
 İki limit de çekirdek tarafından aynı biçimde uygulanır; farkı yaratan tek şey JVM'in konteynerdeki CPU limitini okuyamıyor olmasıdır
-🤖 modern JVM cgroup CPU kotasını okur; fark JVM'den değil, iki kaynağın doğasındaki geri alınabilirlik farkından gelir.
+🤖 Modern JVM cgroup CPU kotasını okur; fark JVM'den değil, iki kaynağın doğasındaki geri alınabilirlik farkından gelir.
 ## D
 CPU tavanı aşılınca pod tahliye edilir (`Evicted`), bellek tavanı aşılınca `OOMKilled` olur; sonuçta ikisi de pod'u sonlandırdığı için fark yalnız durum adındadır
 🤖 CPU tavanını aşmak tahliye sebebi değildir; tahliye düğümün kaynağı bittiğinde olur, konteyner kendi CPU tavanına çarptığında değil.
@@ -198,50 +198,50 @@ Ayrım kaynağın doğasındadır. CPU **sıkıştırılabilir (compressible)** 
 Kredi başvurusu tüketicisi Kafka'dan besleniyor. Zirve saatlerde kuyrukta birikme oluyor ama CPU hiç %40'ı geçmiyor; ayrıca HPA kopya sayısını dakikada birkaç kez aşağı-yukarı oynatıyor. En doğru yaklaşım hangisidir?
 ## A
 HPA'nın CPU hedefini %20'ye çekmek; eşik düştüğü için ölçekleme kuyruk birikmeden önce tetiklenir ve oynama da kendiliğinden azalır
-🤖 bu, yanlış metriğin eşiğini oynatmaktır; hedefi düşürmek tepkiyi daha da agresifleştirip inip çıkmayı artırır.
+🤖 Bu, yanlış metriğin eşiğini oynatmaktır; hedefi düşürmek tepkiyi daha da agresifleştirip inip çıkmayı artırır.
 ## B
 `minReplicas` ile `maxReplicas` değerlerini eşitleyip ölçeklemeyi kapatmak ve kopya sayısını zirve yüküne göre sabitlemek
-🤖 bu otomatik ölçeklemeyi tümden kaldırır; boş saatlerde kaynak israfı, beklenmedik zirvede yetersizlik üretir.
+🤖 Bu otomatik ölçeklemeyi tümden kaldırır; boş saatlerde kaynak israfı, beklenmedik zirvede yetersizlik üretir.
 ## C
 HPA'yı bellek hedefiyle kurmak; JVM heap kullanımı işlenmeyi bekleyen mesaj sayısını CPU'dan çok daha doğru yansıtır
 🤖 JVM heap kullanımı çöp toplama davranışına bağlı olarak yüksek seyreder ve yük azalınca hemen düşmez, bu yüzden kötü bir ölçekleme sinyalidir.
 ## D
-Ölçeklemeyi kuyruk derinliği / tüketici gecikmesi gibi doğrudan bir metriğe bağlamak (ör. KEDA ile) ve `behavior` altında ölçek-aşağı stabilizasyon penceresini uzatmak
+Ölçeklemeyi kuyruk derinliği / tüketici gecikmesi gibi doğrudan bir metriğe bağlamak (ör. KEDA ile) ve `behavior` altında ölçek aşağı stabilizasyon penceresini uzatmak
 🤖 Doğru: gerçek iş yükünü ölçen metrik doğru kararı verir, stabilizasyon penceresi de aşağı yöndeki oynamayı bastırır.
 ## Doğru
 D
 ## Açıklama
-İki ayrı sorun var ve her birinin ayrı çözümü var. Birincisi **yanlış metrik**: CPU burada bir **vekil (proxy)** göstergedir ve tüketici çoğu zaman ağ/veritabanı beklediği için CPU düşük kalır. İş birikmesini doğrudan gösteren şey **kuyruk derinliği / tüketici gecikmesi (consumer lag)**'dir. HPA bunu özel (custom) veya harici (external) metrik olarak kullanabilir; **KEDA** bu kurulumu kolaylaştırır, metriği Kafka'dan kendisi toplar ve gerekirse sıfır kopyaya kadar indirir. CPU hedefini %20'ye çekmek yanlış metriği daha hassas hâle getirmektir: gürültüye daha çabuk tepki verir, inip çıkmayı **artırır**. Bellek hedefi ise daha kötüdür; JVM heap'i çöp toplama ritmine göre dolu görünür ve yük azaldığında hemen boşalmaz, dolayısıyla aşağı ölçekleme hiç tetiklenmez. İkincisi **flapping**: HPA'nın `behavior` alanındaki **stabilizasyon penceresi** tam bunun içindir; ölçek-aşağıda varsayılan 300 saniyedir ve son beş dakikanın en yüksek önerisini baz alır, gerekirse uzatılır ya da ölçek-aşağı politikasıyla adım boyu sınırlanır. `minReplicas` ile `maxReplicas`'ı eşitlemek ise ölçeklemeyi kapatmaktır; gün içi dalgalı bir başvuru akışında hem israf hem risk üretir.
+İki ayrı sorun var ve her birinin ayrı çözümü var. Birincisi **yanlış metrik**: CPU burada bir **vekil (proxy)** göstergedir ve tüketici çoğu zaman ağ/veritabanı beklediği için CPU düşük kalır. İş birikmesini doğrudan gösteren şey **kuyruk derinliği / tüketici gecikmesi (consumer lag)**'dir. HPA bunu özel (custom) veya harici (external) metrik olarak kullanabilir; **KEDA** bu kurulumu kolaylaştırır, metriği Kafka'dan kendisi toplar ve gerekirse sıfır kopyaya kadar indirir. CPU hedefini %20'ye çekmek yanlış metriği daha hassas hâle getirmektir: gürültüye daha çabuk tepki verir, inip çıkmayı **artırır**. Bellek hedefi ise daha kötüdür; JVM heap'i çöp toplama ritmine göre dolu görünür ve yük azaldığında hemen boşalmaz, dolayısıyla aşağı ölçekleme hiç tetiklenmez. İkincisi **flapping**: HPA'nın `behavior` alanındaki **stabilizasyon penceresi** tam bunun içindir; ölçek aşağıda varsayılan 300 saniyedir ve son beş dakikanın en yüksek önerisini baz alır, gerekirse uzatılır ya da ölçek aşağı politikasıyla adım boyu sınırlanır. `minReplicas` ile `maxReplicas`'ı eşitlemek ise ölçeklemeyi kapatmaktır; gün içi dalgalı bir başvuru akışında hem israf hem risk üretir.
 
 # k8sops-4 | İleri
 ## Soru
 Platform ekibi düğüm yükseltmesi için `kubectl drain` çalıştıracak. 3 kopyalı limit servisinin bu işlem sırasında tamamen kapanmayacağını garanti etmek istiyorsun. Ne yaparsın ve bu garantinin sınırı nedir?
 ## A
 `terminationGracePeriodSeconds` değerini büyütmek yeterlidir; uzun süre tanınan pod'lar drain sırasında sırayla ve kesintisiz boşaltılır
-🤖 grace period yalnız her pod'a kapanması için ne kadar süre tanınacağını belirler, aynı anda kaç pod'un boşaltılacağını sınırlamaz.
+🤖 Grace period yalnız her pod'a kapanması için ne kadar süre tanınacağını belirler, aynı anda kaç pod'un boşaltılacağını sınırlamaz.
 ## B
 `PodDisruptionBudget` ile `minAvailable: 2` tanımlamak; bu yalnız gönüllü kesintileri sınırlar, düğüm çökmesi gibi gönüllü olmayan kesintiyi engellemez
 🤖 Doğru: PDB bütçesi dolduğunda drain bekler, ama çöken donanım veya tahliye karşısında hiçbir güvence vermez.
 ## C
 Kopya sayısını 10'a çıkarmak; yeterince kopya olduğunda drain işlemi bunların hepsini aynı anda boşaltamayacağı için servis ayakta kalır
-🤖 kopya sayısı tek başına bütçe koymaz; bütün kopyalar boşaltılan düğümdeyse drain hepsini birden çıkarabilir.
+🤖 Kopya sayısı tek başına bütçe koymaz; bütün kopyalar boşaltılan düğümdeyse drain hepsini birden çıkarabilir.
 ## D
 `PodDisruptionBudget` tanımlamak; PDB düğüm çökmesi ve `OOMKilled` dahil her türlü pod kaybını sınırladığı için ayrıca bir önlem gerekmez
 🤖 PDB'nin kapsamı yalnız gönüllü kesintilerdir; gönüllü olmayan kesintide devreye girmez, dolayısıyla tek başına yetmez.
 ## Doğru
 B
 ## Açıklama
-Doğru araç **PodDisruptionBudget**'tır: `minAvailable: 2` (ya da `maxUnavailable: 1`) dediğinde, tahliye API'si üzerinden ilerleyen `kubectl drain` bütçeyi bozacak pod'u çıkarmayı **reddeder ve bekler**; bütçe açıldıkça pod'lar sırayla taşınır, servis hiç sıfıra düşmez. `terminationGracePeriodSeconds` bambaşka bir şeydir: tek bir pod'a kapanması için tanınan süredir, eşzamanlı kaç pod'un devre dışı kalacağıyla ilgisi yoktur. Kopya sayısını artırmak da garanti değildir: yerleştirme kısıtı yoksa kopyaların hepsi aynı düğümde olabilir ve o düğüm boşaltılınca hepsi birden gider. Asıl ayrım son iki şıkta: **PDB yalnız gönüllü kesintileri (voluntary disruption)** kapsar: drain, düğüm yükseltmesi, küme ölçekleyicinin düğüm boşaltması. **Gönüllü olmayan** kesintide (donanım arızası, düğüm çökmesi, `OOMKilled`, kaynak baskısıyla tahliye) PDB hiçbir şey yapamaz; kimse ondan izin istemez. Bu yüzden gerçek yüksek erişilebilirlik, PDB ile birlikte kopyaların **farklı düğüm ve bölgelere dağıtılmasını** (pod anti-affinity / topolojik dağıtım) ve zarif kapanışın doğru kurulmasını gerektirir.
+Doğru araç **PodDisruptionBudget**'tır: `minAvailable: 2` (ya da `maxUnavailable: 1`) dediğinde, tahliye API'si üzerinden ilerleyen `kubectl drain` bütçeyi bozacak pod'u çıkarmayı **reddeder ve bekler**; bütçe açıldıkça pod'lar sırayla taşınır, servis hiç sıfıra düşmez. `terminationGracePeriodSeconds` bambaşka bir şeydir: tek bir pod'a kapanması için tanınan süredir, eşzamanlı kaç pod'un devre dışı kalacağıyla ilgisi yoktur. Kopya sayısını artırmak da garanti değildir: yerleştirme kısıtı yoksa kopyaların hepsi aynı düğümde olabilir ve o düğüm boşaltılınca hepsi birden gider. Asıl ayrım son iki şıkta: **PDB yalnız gönüllü kesintileri (voluntary disruption)** kapsar: drain, düğüm yükseltmesi, küme ölçekleyicinin düğüm boşaltması. **Gönüllü olmayan** kesintide (donanım arızası, düğüm çökmesi, `OOMKilled`, kaynak baskısıyla tahliye) PDB hiçbir şey yapamaz; kimse ondan izin istemez. Bu yüzden gerçek yüksek kullanılabilirlik, PDB ile birlikte kopyaların **farklı düğüm ve bölgelere dağıtılmasını** (pod anti-affinity / topolojik dağıtım) ve zarif kapanışın doğru kurulmasını gerektirir.
 
 # k8sops-5 | İleri
 ## Soru
 3 kopyalı mutabakat servisinin bütün pod'ları zamanlayıcı tarafından tesadüfen aynı düğüme yerleştirilmiş; o düğüm çökünce servis tamamen düştü. Bu yığılmayı kalıcı olarak önlemenin doğru yolu hangisidir?
 ## A
 Node affinity kuralı ekleyip pod'ları belirli etiketlere sahip düğümlere zorlamak; hedef düğüm kümesi netleşince kopyalar da kendiliğinden dağılır
-🤖 node affinity "hangi tip düğüme gideyim" sorusunu cevaplar, kopyaların birbirinden ayrı durmasını sağlamaz.
+🤖 Node affinity "hangi tip düğüme gideyim" sorusunu cevaplar, kopyaların birbirinden ayrı durmasını sağlamaz.
 ## B
 Düğümlere taint ekleyip pod'a uygun toleration tanımlamak; düğüm itme kuralı devreye girince kopyalar farklı düğümlere dağılır
-🤖 taint/toleration bir düğümü belirli pod'lar dışında herkese kapatır; kopyaların dağılımını hiç etkilemez.
+🤖 Taint/toleration bir düğümü belirli pod'lar dışında herkese kapatır; kopyaların dağılımını hiç etkilemez.
 ## C
 `PodDisruptionBudget` ile `minAvailable: 2` tanımlamak; bütçe kuralı zamanlayıcıyı kopyaları ayrı düğümlere koymaya zorlar
 🤖 PDB yerleştirmeye karışmaz, yalnız gönüllü kesintilerde aynı anda kaç pod'un devre dışı kalacağını sınırlar.
@@ -255,13 +255,13 @@ Sorun bir **yerleştirme (placement)** sorunudur ve her aracın cevapladığı s
 
 # k8sops-6 | Uzman
 ## Soru
-Bir serviste `server.shutdown=graceful` açık, `spring.lifecycle.timeout-per-shutdown-phase=45s`, pod'da `terminationGracePeriodSeconds: 30` ve `preStop` kancasında 10 saniyelik bir bekleme var. Yuvarlanan güncelleme (rolling update) sırasında hâlâ yarım kalan istekler görülüyor. Sorunun kökü nedir?
+Bir serviste `server.shutdown=graceful` açık, `spring.lifecycle.timeout-per-shutdown-phase=45s`, pod'da `terminationGracePeriodSeconds: 30` ve `preStop` kancasında 10 saniyelik bir bekleme var. Kademeli güncelleme (rolling update) sırasında hâlâ yarım kalan istekler görülüyor. Sorunun kökü nedir?
 ## A
 `preStop` içindeki bekleme grace period bütçesinden sayılmaz; asıl sorun zarif kapanışın uygulama tarafında etkin olmamasıdır
 🤖 `preStop` süresi grace period bütçesinden harcanır ve zaten `server.shutdown=graceful` ile zarif kapanış etkin durumdadır.
 ## B
 `terminationGracePeriodSeconds` 15 saniyeye düşürülmelidir; uzun tanınan süre pod'un uç nokta listesinden çıkarılmasını geciktirir
-🤖 uç noktadan çıkarma grace period'a bağlı değildir ve süreyi kısaltmak süregelen istekleri daha da erken keser.
+🤖 Uç noktadan çıkarma grace period'a bağlı değildir ve süreyi kısaltmak süregelen istekleri daha da erken keser.
 ## C
 Uygulamanın kapanış zaman aşımı grace period'dan uzun, üstelik `preStop`'un 10 saniyesi de aynı bütçeden harcanıyor; istekler bitmeden SIGKILL geliyor
 🤖 Doğru: bütçe 30 saniyedir, 10 saniyesi `preStop`'a gider ve kalan 20 saniye 45 saniyelik kapanış zaman aşımına yetmez.

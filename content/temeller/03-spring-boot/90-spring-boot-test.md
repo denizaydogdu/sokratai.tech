@@ -10,20 +10,20 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Yeni bir bina teslim edilirken her şeyi aynı anda denemezsin. Önce tek bir prizin elektriği ölçülür, sonra bir kattaki tesisat, en sonunda bina tümüyle bir gün boyunca çalıştırılır. Küçük denemeler ucuz ve hızlıdır, tam deneme pahalı ama en gerçekçidir. Spring Boot test araçları tam olarak bu üç seviyeyi verir: saf mantığı sınayan birim testleri, tek bir katmanı ayağa kaldıran **dilim** (slice) testleri ve uygulamanın tamamını başlatan entegrasyon testleri.
+Yeni bir bina teslim edilirken her şeyi aynı anda denemezsin. Önce tek bir prizin elektriği ölçülür, sonra bir kattaki tesisat denenir, en sonunda bina tümüyle bir gün boyunca çalıştırılır. Küçük denemeler ucuz ve hızlıdır, tam deneme pahalı ama en gerçekçidir. Spring Boot test araçları tam olarak bu üç seviyeyi verir: saf mantığı sınayan birim testleri, tek bir katmanı ayağa kaldıran **dilim** (slice) testleri ve uygulamanın tamamını başlatan entegrasyon testleri.
 
 ### Temel kavramlar
 
 - **Test**: Kodun beklendiği gibi davrandığını otomatik olarak doğrulayan başka bir kod parçası.
 - **Uygulama bağlamı (application context)**: Spring'in bütün bean'leri (yani kendi üretip yönettiği nesneleri) oluşturup birbirine bağladığı kap. Ayağa kalkması zaman alır.
-- **Birim testi**: Tek bir sınıfın mantığını, Spring bağlamı hiç yüklemeden sınar. En hızlısıdır.
+- **Birim testi**: Tek bir sınıfın mantığını, Spring bağlamını hiç yüklemeden sınar. En hızlısıdır.
 - **Test dilimi (test slice)**: Bağlamın **yalnız bir katmanını** yükleyen test türü. `@WebMvcTest` yalnız web katmanını, `@DataJpaTest` yalnız JPA/repository katmanını, `@JsonTest` yalnız serileştirmeyi getirir.
 - **Entegrasyon testi**: Parçaların birlikte çalıştığını sınar; Spring'de `@SpringBootTest` ile tüm bağlam yüklenir.
 - **Sahte / mock**: Gerçek bir bağımlılığın yerine geçen, ne döneceğini senin belirlediğin taklit nesne.
 - **Profil (profile)**: Ortama göre farklı yapılandırma seti (`test`, `prod`).
 - **Testcontainers**: Test sırasında gerçek bir yazılımı (PostgreSQL, Kafka) Docker konteynerinde başlatan kütüphane.
 
-Temel gerilim **kapsam ile hız** arasındadır. `@SpringBootTest` tüm bean'leri, otomatik yapılandırmaları ve katmanları yükler: en gerçekçi, en yavaş, en çok bellek yiyen testtir. Dilim testleri belirgin biçimde hızlıdır ve hata mesajları daha odaklıdır, ama uçtan uca doğrulama yapmaz. İkisi de test ortamında çalışır; "slice üretimde, `@SpringBootTest` yerelde" gibi bir kısıt yoktur. Kural: mümkün olduğunca dilim kullan, tam bağlamı gerçekten uçtan uca doğrulama gerektiğinde aç.
+Temel gerilim **kapsam ile hız** arasındadır. `@SpringBootTest` tüm bean'leri, otomatik yapılandırmaları ve katmanları yükler: en gerçekçi, en yavaş, en çok bellek yiyen testtir. Dilim testleri belirgin biçimde hızlıdır ve hata mesajları daha odaklıdır, ama uçtan uca doğrulama yapmaz. İkisi de test ortamında çalışır; "slice canlı ortamda, `@SpringBootTest` yerelde" gibi bir kısıt yoktur. Kural: mümkün olduğunca dilim kullan, tam bağlamı gerçekten uçtan uca doğrulama gerektiğinde aç.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SpringBootTest tam bağlam ile slice testlerinin kapsam-hız dengesi">
@@ -83,7 +83,7 @@ mockMvc.perform(get("/kullanicilar/1"))
     .andExpect(jsonPath("$.ad").value("Ayşe"));
 ```
 
-Yönlendirme, serileştirme, doğrulama ve hata işleme davranışını hızlıca sınar. Bağlantı havuzu, üretim trafiği veya bellek sızıntısı `MockMvc`'nin konusu değildir. Reaktif (WebFlux) tarafta karşılığı `WebTestClient`'tır; `WebTestClient`, `@SpringBootTest(webEnvironment = RANDOM_PORT)` ile MVC'yi de test edebilir.
+Yönlendirme, serileştirme, doğrulama ve hata işleme davranışını hızlıca sınar. Bağlantı havuzu, canlı trafik veya bellek sızıntısı `MockMvc`'nin konusu değildir. Reaktif (WebFlux) tarafta karşılığı `WebTestClient`'tır; `WebTestClient`, `@SpringBootTest(webEnvironment = RANDOM_PORT)` ile MVC'yi de test edebilir.
 
 **3. Dilimde bağımlılık sahte olmak zorundadır.** `@WebMvcTest` yalnız controller, `@ControllerAdvice`, filtreler ve `MockMvc`'yi yükler; **servis ve repository bean'lerini yüklemez**. Controller bir servise bağımlıysa bağlam "bean bulunamadı" diye başlamaz. Çözüm, bağımlılığı sahte bir bean olarak sağlamaktır. Boot 3.4+ ile bunun için **`@MockitoBean`** kullanılır (eski `@MockBean` kullanımdan kaldırıldı):
 
@@ -97,7 +97,7 @@ class KullaniciControllerTest {
 
 Bean'leri elle `new` ile üretmek Spring modeliyle uyumsuzdur; test edilen controller'ı mock'lamak ise testi anlamsız kılar.
 
-**4. Veritabanı testinde gerçek motor kullan.** H2 gibi gömülü veritabanları hızlıdır. Ama üretimdeki motoru **tam taklit etmezler**: SQL lehçesi, tip sistemi, kısıtlar, indeks davranışı ve `JSONB`/`ARRAY` gibi özel tipler farklı çalışır. Uyumluluk moduna almak farkları azaltır ama bitirmez. H2'de yeşil olan test üretimde patlayabilir; testin güven verme amacı boşa çıkar. 2026 pratiği **Testcontainers**'tır: üretimdekiyle **aynı** imaj Docker'da başlatılır, test bitince temizlenir. Boot 3.1+ ile `@ServiceConnection` bağlantı özelliklerini otomatik enjekte eder:
+**4. Veritabanı testinde gerçek motor kullan.** H2 gibi gömülü veritabanları hızlıdır. Ama canlı ortamdaki motoru **tam taklit etmezler**: SQL lehçesi, tip sistemi, kısıtlar, indeks davranışı ve `JSONB`/`ARRAY` gibi özel tipler farklı çalışır. Uyumluluk moduna almak farkları azaltır ama bitirmez. H2'de yeşil olan test canlı ortamda patlayabilir; testin güven verme amacı boşa çıkar. 2026 pratiği **Testcontainers**'tır: canlı ortamdakiyle **aynı** imaj Docker'da başlatılır, test bitince temizlenir. Boot 3.1+ ile `@ServiceConnection` bağlantı özelliklerini otomatik enjekte eder:
 
 ```java
 @DataJpaTest
@@ -109,10 +109,10 @@ class SiparisRepositoryTest {
 }
 ```
 
-Testi silmek (kapsamı düşürür) veya üretim veritabanına bağlanmak (veriyi bozar, tehlikelidir) çözüm değildir.
+Testi silmek (kapsamı düşürür) veya canlı veritabanına bağlanmak (veriyi bozar, tehlikelidir) çözüm değildir.
 
 ```svg
-<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="H2 gömülü veritabanı üretimden farklı davranır, Testcontainers testte gerçek veritabanını çalıştırır">
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="H2 gömülü veritabanı canlı ortamdan farklı davranır, Testcontainers testte gerçek veritabanını çalıştırır">
   <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">H2 (gömülü) ile Testcontainers (gerçek DB)</text>
   <rect x="24" y="42" width="290" height="150" rx="12" fill="#FBEDED" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="169" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">H2 gömülü</text>
@@ -120,13 +120,13 @@ Testi silmek (kapsamı düşürür) veya üretim veritabanına bağlanmak (veriy
   <text x="169" y="106" text-anchor="middle" font-size="10.5" fill="#8A2E2E" font-family="system-ui">− farklı SQL lehçesi / kısıt / tip</text>
   <rect x="44" y="124" width="250" height="52" rx="8" fill="#FFFFFF" stroke="#8A2E2E" stroke-width="1.2"/>
   <text x="169" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">H2'de test YEŞİL →</text>
-  <text x="169" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">üretimde (PostgreSQL) patlar</text>
+  <text x="169" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A2E2E" font-family="system-ui">canlı ortamda (PostgreSQL) patlar</text>
   <rect x="326" y="42" width="290" height="150" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="471" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Testcontainers</text>
   <rect x="346" y="80" width="250" height="42" rx="8" fill="#FFFFFF" stroke="#186399" stroke-width="1.2"/>
   <text x="471" y="100" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Docker: gerçek postgres:16</text>
   <text x="471" y="115" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">test bitince temizlenir</text>
-  <text x="471" y="144" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">+ üretimle AYNI motor</text>
+  <text x="471" y="144" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">+ canlı ortamla AYNI motor</text>
   <text x="471" y="164" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">@ServiceConnection ile otomatik</text>
   <text x="471" y="182" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sürprizler testte yakalanır</text>
 </svg>
@@ -134,10 +134,10 @@ Testi silmek (kapsamı düşürür) veya üretim veritabanına bağlanmak (veriy
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Dilim vs tam bağlam**: `@SpringBootTest` tüm bağlamı (yavaş/gerçekçi), `@WebMvcTest`/`@DataJpaTest` tek katmanı (hızlı/odaklı) yükler. Aralarındaki fark yalnız isim değildir.
+- **Dilim mi tam bağlam mı?** `@SpringBootTest` tüm bağlamı (yavaş/gerçekçi), `@WebMvcTest`/`@DataJpaTest` tek katmanı (hızlı/odaklı) yükler. Aralarındaki fark yalnız isim değildir.
 - **`MockMvc` ne yapar?** Sunucu başlatmadan controller'a istek simüle edip durum kodunu, gövdeyi ve başlıkları doğrular.
-- **`@MockitoBean` vs `@Mock`**: `@MockitoBean` sahteyi **Spring bağlamına bean olarak** koyar: o tipte gerçek bir bean varsa yerini alır, yoksa ekler; `@Autowired`/constructor ile enjekte edilen her yerde bu sahte kullanılır. Mockito'nun `@Mock`'u ise yalnız test sınıfında yerel bir sahte nesnedir, konteynere girmez. Yığın (MVC/reaktif) kısıtı yoktur.
-- **Testcontainers vs H2**: gerçek motor, lehçe/kısıt sürprizlerini test aşamasında yakalar.
+- **`@MockitoBean` ile `@Mock` farkı**: `@MockitoBean` sahteyi **Spring bağlamına bean olarak** koyar: o tipte gerçek bir bean varsa yerini alır, yoksa ekler; `@Autowired`/constructor ile enjekte edilen her yerde bu sahte kullanılır. Mockito'nun `@Mock`'u ise yalnız test sınıfında yerel bir sahte nesnedir, konteynere girmez. Yığın (MVC/reaktif) kısıtı yoktur.
+- **H2 yerine Testcontainers**: gerçek motor, lehçe/kısıt sürprizlerini test aşamasında yakalar.
 - **Bağlam önbelleği**: aynı yapılandırma paylaşılırsa bağlam bir kez kurulur; yapılandırma çeşitliliği paketi yavaşlatır.
 - **Ortam ayrımı**: `@ActiveProfiles("test")` + `src/test/resources/application-test.yml`; bean bazında `@Profile("test")`. Spring varsayılan `application.yml` ile `-test` dosyasını birleştirir, test değerleri üsttedir. `application.properties`'i elle düzenleyip geri almak kırılgan ve yarışa açıktır; her test sınıfı için ayrı uygulama yazmak gereksizdir.
 
@@ -158,7 +158,7 @@ Hızlı dilim testlerini (`@WebMvcTest` + `MockMvc` + `@MockitoBean`) çoğunluk
 İkisi de aynı hızda çalışır; aralarındaki tek fark anotasyonun ismidir
 🤖 Slice testi çok daha az bean yüklediği için belirgin biçimde hızlıdır.
 ## D
-Slice testleri üretim ortamında, `@SpringBootTest` yalnız yerel makinede çalışır
+Slice testleri canlı ortamda, `@SpringBootTest` yalnız yerel makinede çalışır
 🤖 İkisi de test ortamında çalışır; böyle bir ortam kısıtı yoktur.
 ## Doğru
 B
@@ -170,13 +170,13 @@ B
 `MockMvc` bir web testinde ne işe yarar?
 ## A
 Gerçek sunucu başlatmadan controller'a istek simüle edip yanıtı doğrular
-🤖 Doğru: MockMvc sunucusuz olarak MVC yığınına istek gönderip durum kodunu, gövdeyi ve başlıkları test eder.
+🤖 Doğru: MockMvc sunucu başlatmadan MVC yığınına istek gönderip durum kodunu, gövdeyi ve başlıkları test eder.
 ## B
 Veritabanı bağlantı havuzunun boyutunu ve sızıntılarını yük altında test eder
 🤖 MockMvc web katmanı içindir; bağlantı havuzu testinin aracı değildir.
 ## C
-Üretim trafiğini kademeli olarak gerçek kullanıcılara yönlendirir
-🤖 MockMvc bir test aracıdır; üretim trafiği yönlendirmez.
+Canlı trafiği kademeli olarak gerçek kullanıcılara yönlendirir
+🤖 MockMvc bir test aracıdır; canlı trafik yönlendirmez.
 ## D
 JVM'deki bellek sızıntılarını heap analiziyle tespit eder
 🤖 Bellek analizi ayrı araçların işidir; MockMvc'nin amacı değildir.
@@ -239,34 +239,34 @@ Böylece test yalnız controller davranışını (yönlendirme, serileştirme, d
 🤖 Ters; bağlamdaki bean'i değiştiren `@MockitoBean`'dir.
 ## C
 `@MockitoBean` yalnız reaktif testlerde, `@Mock` yalnız MVC testlerinde çalışır
-🤖 Böyle bir yığın kısıtı yoktur; fark bağlama girip girmemededir.
+🤖 Böyle bir yığın kısıtı yoktur; fark bağlama girip girmemesindedir.
 ## D
 `@MockitoBean` sahteyi Spring bağlamına bean olarak koyar; `@Mock` koymaz
 🤖 Doğru: `@MockitoBean` konteynere enjekte edilir, `@Mock` yalnız yerel bir sahte nesnedir.
 ## Doğru
 D
 ## Açıklama
-Sıradan Mockito **`@Mock`**, yalnız test sınıfında bir sahte nesne oluşturur; Spring bağlamından habersizdir ve konteynere enjekte edilmez. Test edilen sınıf bağımlılığını `@Autowired` ile alıyorsa `@Mock` işe yaramaz. **`@MockitoBean`** (Spring Boot'un sağladığı; Boot 3.4 öncesi adı `@MockBean`) ise sahte nesneyi **Spring uygulama bağlamına bir bean olarak** yerleştirir: bağlamda o tipte gerçek bir bean varsa **onun yerini alır**, yoksa yeni bir bean ekler. Böylece `@Autowired`/constructor ile enjekte edilen her yerde bu sahte kullanılır. Kısaca: `@Mock` = yerel sahte nesne; `@MockitoBean` = bağlama enjekte edilen sahte bean. Slice ve entegrasyon testlerinde bağımlılıkları izole etmek için `@MockitoBean` kullanılır.
+Sıradan Mockito **`@Mock`**, yalnız test sınıfında bir sahte nesne oluşturur; Spring bağlamından habersizdir ve konteynere enjekte edilmez. Test edilen sınıf bağımlılığını `@Autowired` ile alıyorsa `@Mock` işe yaramaz. **`@MockitoBean`** (Spring Framework 6.2 ile `spring-test`'e geldi; Boot 3.4 öncesinde aynı işi Boot'un `@MockBean`'i görüyordu) ise sahte nesneyi **Spring uygulama bağlamına bir bean olarak** yerleştirir: bağlamda o tipte gerçek bir bean varsa **onun yerini alır**, yoksa yeni bir bean ekler. Böylece `@Autowired`/constructor ile enjekte edilen her yerde bu sahte kullanılır. Kısaca: `@Mock` = yerel sahte nesne; `@MockitoBean` = bağlama enjekte edilen sahte bean. Slice ve entegrasyon testlerinde bağımlılıkları izole etmek için `@MockitoBean` kullanılır.
 
 # test-5 | İleri
 ## Soru
-Bir ekip repository testlerinde H2 gömülü veritabanı kullanıyor; testler yeşil ama üretimde (PostgreSQL) bazı sorgular patlıyor. 2026'da önerilen çözüm nedir?
+Bir ekip repository testlerinde H2 gömülü veritabanı kullanıyor; testler yeşil ama canlı ortamda (PostgreSQL) bazı sorgular patlıyor. 2026'da önerilen çözüm nedir?
 ## A
-Testte üretimdekiyle aynı veritabanını Testcontainers ile çalıştırmak
-🤖 Doğru: gerçek motorla test, lehçe/kısıt farklarından doğan üretim sürprizlerini önler.
+Testte canlı ortamdakiyle aynı veritabanını Testcontainers ile çalıştırmak
+🤖 Doğru: gerçek motorla test, lehçe/kısıt farklarından doğan canlı ortam sürprizlerini önler.
 ## B
 H2'yi PostgreSQL uyumluluk moduna almak her durumda yeterli bir çözümdür
 🤖 Uyumluluk modu farkları azaltır ama tam taklit etmez; lehçe/kısıt/işlev farkları kalır.
 ## C
 Repository testlerini tamamen kaldırıp yalnız servis testlerine güvenmek
-🤖 Testi silmek sorunu çözmez, görünmez kılar; kapsama düşer.
+🤖 Testi silmek sorunu çözmez, görünmez kılar; kapsam düşer.
 ## D
-Üretim veritabanına bağlanıp testleri doğrudan orada çalıştırmak
-🤖 Üretim verisine test yazmak veriyi bozar ve tehlikelidir; asla yapılmaz.
+Canlı veritabanına bağlanıp testleri doğrudan orada çalıştırmak
+🤖 Canlı ortam verisine test yazmak veriyi bozar ve tehlikelidir; asla yapılmaz.
 ## Doğru
 A
 ## Açıklama
-H2 gibi gömülü veritabanları hızlıdır ama üretimdeki motorun (**PostgreSQL/MySQL**) SQL lehçesini, tip sistemini, kısıtlarını, indeks davranışını, `JSONB`/`ARRAY` gibi özel tiplerini ve fonksiyonlarını **tam taklit etmez**. Bu yüzden H2'de geçen bir test, gerçek veritabanında başarısız olabilir ve testin güven verme amacı boşa çıkar. 2026 pratiği **Testcontainers**'tır: test sırasında **üretimdekiyle aynı** veritabanı imajını bir Docker konteynerinde başlatır, test bitince temizler. Spring Boot 3.1+ ile `@ServiceConnection` sayesinde bağlantı özellikleri otomatik enjekte edilir:
+H2 gibi gömülü veritabanları hızlıdır ama canlı ortamdaki motorun (**PostgreSQL/MySQL**) SQL lehçesini, tip sistemini, kısıtlarını, indeks davranışını, `JSONB`/`ARRAY` gibi özel tiplerini ve fonksiyonlarını **tam taklit etmez**. Bu yüzden H2'de geçen bir test, gerçek veritabanında başarısız olabilir ve testin güven verme amacı boşa çıkar. 2026 pratiği **Testcontainers**'tır: test sırasında **canlı ortamdakiyle aynı** veritabanı imajını bir Docker konteynerinde başlatır, test bitince temizler. Spring Boot 3.1+ ile `@ServiceConnection` sayesinde bağlantı özellikleri otomatik enjekte edilir:
 
 ```java
 @DataJpaTest
@@ -278,16 +278,16 @@ class SiparisRepositoryTest {
 }
 ```
 
-Böylece test, üretim veritabanıyla aynı davranış üzerinde çalışır. Sürprizler test aşamasında yakalanır.
+Böylece test, canlı veritabanıyla aynı davranış üzerinde çalışır. Sürprizler test aşamasında yakalanır.
 
 # test-6 | İleri
 ## Soru
-Testlerde üretimden farklı yapılandırma (örn. test veritabanı, kapalı planlayıcı) kullanmanın temiz yolu nedir?
+Testlerde canlı ortamdan farklı yapılandırma (örn. test veritabanı, kapalı planlayıcı) kullanmanın temiz yolu nedir?
 ## A
 Test sırasında `application.properties`'i elle düzenleyip test sonrası geri almak
 🤖 Elle düzenleme kırılgan, yarışa açık ve otomasyona uygun değildir; profil mekanizması bunun için vardır.
 ## B
-Üretim yapılandırmasını test için değiştirmek mümkün değildir; testler üretim ayarıyla çalışmak zorundadır
+Canlı ortam yapılandırmasını test için değiştirmek mümkün değildir; testler canlı ortam ayarıyla çalışmak zorundadır
 🤖 Yanlış; Spring profilleri ve test kaynakları tam da bu ayrımı sağlar.
 ## C
 Bir "test" profili tanımlayıp `@ActiveProfiles("test")` ile etkinleştirmek
@@ -298,4 +298,4 @@ Her test sınıfı için ayrı bir Spring Boot uygulaması yazmak
 ## Doğru
 C
 ## Açıklama
-Spring'in **profil** (profile) mekanizması, ortama özgü yapılandırmayı temiz biçimde ayırır. Test için özel değerleri `src/test/resources/application-test.yml` (veya `application-test.properties`) içine koyarsın: test veritabanı URL'i, kapalı planlayıcı, sahte dış servis adresleri gibi. Test sınıfında **`@ActiveProfiles("test")`** ile bu profili etkinleştirirsin; Spring hem varsayılan `application.yml`'i hem de `-test` ekli dosyayı birleştirir ve test değerleri üsttedir. Belirli bean'leri yalnız bir profilde oluşturmak için ilgili yapılandırmaya `@Profile("test")` konur. Bu, dosyaları elle düzenlemekten (A, yarış ve kirlilik riski) çok daha güvenli ve tekrarlanabilirdir; ayrıca CI'da deterministik çalışır.
+Spring'in **profil** (profile) mekanizması, ortama özgü yapılandırmayı temiz biçimde ayırır. Test için özel değerleri `src/test/resources/application-test.yml` (veya `application-test.properties`) içine koyarsın: test veritabanı URL'si, kapalı planlayıcı, sahte dış servis adresleri gibi. Test sınıfında **`@ActiveProfiles("test")`** ile bu profili etkinleştirirsin; Spring hem varsayılan `application.yml`'i hem de `-test` ekli dosyayı birleştirir ve test değerleri üsttedir. Belirli bean'leri yalnız bir profilde oluşturmak için ilgili yapılandırmaya `@Profile("test")` konur. Bu, dosyaları elle düzenlemekten (A, yarış ve kirlilik riski) çok daha güvenli ve tekrarlanabilirdir; ayrıca CI'da deterministik çalışır.

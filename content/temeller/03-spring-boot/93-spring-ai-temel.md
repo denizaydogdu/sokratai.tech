@@ -15,22 +15,22 @@ Farklı ülkelerden gelen müşterilerle çalışan bir şirket düşün. Her m�
 ### Temel kavramlar
 
 - **LLM (Large Language Model / büyük dil modeli)**: Çok büyük metin yığınından öğrenmiş, verilen metnin devamını olasılıklarla üreten model. Sohbet, özetleme, sınıflandırma bu üretimin biçimleridir.
-- **Belirteç (token)**: Modelin metni işlerken kullandığı en küçük parça (kabaca bir hece ya da kelime parçası). Fiyatlandırma ve sınırlar bu birim üzerinden ölçülür.
+- **Token**: Modelin metni işlerken kullandığı en küçük parça (kabaca bir hece ya da kelime parçası). Fiyatlandırma ve sınırlar bu birim üzerinden ölçülür.
 - **Prompt (istem)**: Modele gönderilen girdi metni.
-- **Prompt rolleri**: Bir prompt, rollerine göre **mesajlardan** oluşur: **sistem** (system: modelin davranış yönergesi), **kullanıcı** (user: asıl soru), **asistan** (assistant: modelin önceki cevabı). Sohbet geçmişi bu rollerle taşınır. Model istekler arasında **durum tutmaz**, bu yüzden sistem mesajı her istekte yeniden gönderilir.
-- **Sayısal vektör temsili (embedding / gömme)**: Bir metnin anlamını temsil eden sayı dizisi. Benzer anlamlı metinler birbirine yakın vektörlere düşer.
+- **Prompt rolleri**: Bir prompt, her biri bir role sahip **mesajlardan** oluşur: **sistem** (system: modelin davranış yönergesi), **kullanıcı** (user: asıl soru), **asistan** (assistant: modelin önceki cevabı). Sohbet geçmişi bu rollerle taşınır. Model istekler arasında **durum tutmaz**, bu yüzden sistem mesajı her istekte yeniden gönderilir.
+- **Embedding (anlam vektörü)**: Bir metnin anlamını temsil eden sayı dizisi. Benzer anlamlı metinler birbirine yakın vektörlere düşer.
 - **Sağlayıcı (provider)**: Modeli sunan servis (Anthropic, OpenAI, Ollama, Azure, Vertex).
 
 Spring AI'ın merkezindeki soyutlamalar:
 
-- **`ChatModel` / `EmbeddingModel`**: Düşük seviyeli sağlayıcı nesneleri (bean: Spring'in üretip yönettiği nesne). Sırasıyla sohbet üretimi ve gömme vektörü üretimi yaparlar.
-- **`ChatClient`**: Akıcı (fluent) ana giriş noktası; `WebClient`/`RestClient` benzeri bir deneyim: `chatClient.prompt().user("...").call().content()`. İstek kurma, mesajlar, seçenekler, araçlar ve advisor zinciri tek yerde toplanır. `ChatClient` alttaki `ChatModel`'i kullanır ama sağlayıcıdan bağımsız yüksek seviyeli arayüz verir; veritabanı istemcisi veya yük dengeleyici değildir.
-- **Yapılandırılmış çıktı (structured output)**: `.entity(Rapor.class)`.
-- **Advisors API**: İstek/yanıt hattına takılan araya-girici halkalar.
-- **Tool/Function Calling (`@Tool`)**: Modele çağrılabilir araç sunma.
+- **`ChatModel` / `EmbeddingModel`**: Düşük seviyeli sağlayıcı nesneleri (bean: Spring'in üretip yönettiği nesne). Sırasıyla sohbet cevabı ve embedding üretirler.
+- **`ChatClient`**: Akıcı (fluent) ana giriş noktası; `WebClient`/`RestClient` benzeri bir deneyim: `chatClient.prompt().user("...").call().content()`. İstek kurma, mesajlar, seçenekler, araçlar ve advisor zinciri tek yerde toplanır. `ChatClient` alttaki `ChatModel`'i kullanır ama sağlayıcıdan bağımsız, yüksek seviyeli bir arayüz verir.
+- **Yapılandırılmış çıktı (structured output)**: Model cevabını `.entity(Rapor.class)` ile doğrudan bir Java tipine çevirmek.
+- **Advisors API**: İstek/yanıt hattına takılan, araya giren halkalar.
+- **Tool/Function Calling (`@Tool`)**: Modele, gerektiğinde çağırabileceği araçlar sunmak.
 - **`PromptTemplate`**: `{konu}` gibi **yer tutucular (placeholder)** içeren şablon.
 
-**Sürüm durumu:** Spring AI **1.0 GA Mayıs 2025**'te, **1.1 Kasım 2025**'te yayımlandı. 2026'da deneysel bir ara sürüm (milestone) değil, üretim için kararlı bir çerçevedir.
+**Sürüm durumu:** Spring AI **1.0 GA** (GA: genel kullanıma açık kararlı sürüm) **Mayıs 2025**'te, **1.1 Kasım 2025**'te yayımlandı. 2026'da deneysel bir ara sürüm (milestone) değil, canlı ortam için kararlı bir çerçevedir.
 
 ```svg
 <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ChatClient akıcı API, advisor zinciri ve sağlayıcı soyutlaması">
@@ -70,11 +70,11 @@ Spring AI'ın merkezindeki soyutlamalar:
 
 ### Nasıl çalışır?
 
-**1. Yapılandırılmış çıktı ham metni tipe bağlar.** `chatClient.prompt().user(...).call().entity(Rapor.class)` yazdığında Spring AI modele **beklenen şema/format** yönlendirmesini ekler ve dönen içeriği hedef `record`/POJO'ya ayrıştırır. Bu, elle JSON ayrıştırma ve kırılgan string işlemeyi ortadan kaldırır, kodu tip-güvenli kılar. Jenerik koleksiyonlar için `ParameterizedTypeReference` desteklenir. Amaç şifreleme, token azaltma veya diske kaydetme değildir.
+**1. Yapılandırılmış çıktı ham metni tipe bağlar.** `chatClient.prompt().user(...).call().entity(Rapor.class)` yazdığında Spring AI modele **beklenen şema/format** yönlendirmesini ekler ve dönen içeriği hedef `record`/POJO'ya ayrıştırır. Böylece elle JSON ayrıştırmaya ve kırılgan string işlemeye gerek kalmaz, kod tip güvenli olur. Jenerik koleksiyonlar için `ParameterizedTypeReference` desteklenir.
 
-**2. Advisor zinciri hattı biçimlendirir.** Advisors API, `ChatClient` istek/yanıt akışına takılan **araya-girici (interceptor) halkalarından** oluşur. Kavramsal olarak servlet filtresi veya AOP around-advice gibi çalışır. Her advisor isteği zenginleştirebilir (bağlama belge/hafıza ekleme), yanıtı işleyebilir veya çağrıyı loglayabilir. Hazır advisor'lar buradan gelir: sohbet hafızası, loglama ve RAG için **`QuestionAnswerAdvisor`** (vektör deposundan ilgili belgeleri çekip prompt'a ekler). Advisor pasif bir dinleyici, derleme-zamanı sağlayıcı seçici veya kalıcılık katmanı değildir; birinci sınıf bir genişletme noktasıdır.
+**2. Advisor zinciri isteği ve yanıtı yol üstünde işler.** Advisors API, `ChatClient` istek/yanıt akışına takılan **araya giren (interceptor) halkalardan** oluşur. Kavramsal olarak servlet filtresi veya AOP around-advice gibi çalışır. Her advisor isteği zenginleştirebilir (bağlama belge/hafıza ekleme), yanıtı işleyebilir veya çağrıyı loglayabilir. Hazır advisor'lar da vardır: sohbet hafızası, loglama ve RAG için **`QuestionAnswerAdvisor`** (vektör deposundan ilgili belgeleri çekip prompt'a ekler). Advisor pasif bir dinleyici değildir; isteği ve yanıtı değiştirebilen, birinci sınıf bir genişletme noktasıdır.
 
-**3. Tool calling modeli deterministik koda bağlar.** `@Tool` ile işaretlenen metot, açıklaması ve parametre şemasıyla modele bildirilir. Model cevap üretirken **aracın çağrılması gerektiğine karar verirse**, Spring AI metodu gerçekten yürütür ve dönen sonucu modele **geri besleyerek** nihai yanıtı ürettirir. Böylece model canlı veriye (hava durumu, DB sorgusu, hesaplama) dayanır. Bu bir önbellek, REST uç noktası (`@RequestMapping` işi) veya paralel yürütme mekanizması değildir; araç yalnız model istediğinde tetiklenir.
+**3. Tool calling modeli deterministik (aynı girdiye hep aynı sonucu veren) koda bağlar.** `@Tool` ile işaretlenen metot, açıklaması ve parametre şemasıyla modele bildirilir. Model cevap üretirken **aracın çağrılması gerektiğine karar verirse**, Spring AI metodu gerçekten yürütür ve dönen sonucu modele **geri besleyerek** nihai yanıtı ürettirir. Böylece model canlı veriye (hava durumu, DB sorgusu, hesaplama) dayanır. Araç her istekte çalışmaz, yalnız model istediğinde tetiklenir.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tool calling döngüsü: model aracı çağırır, Spring AI yürütür, sonucu modele geri besler, model nihai yanıtı üretir">
@@ -104,11 +104,11 @@ Spring AI'ın merkezindeki soyutlamalar:
 </svg>
 ```
 
-**4. Prompt şablonu prompt'u koddan ayırır.** `PromptTemplate`, `{konu}` yer tutucularını çalışma anında doldurur. Kazanç: prompt'lar merkezi, gözden geçirilebilir ve yeniden kullanılabilir olur; kırılgan string birleştirme ortadan kalkar (prompt'lar tipik olarak `prompts/` gibi bir kaynaktan gelir). Sağlayıcı soyutlamasıyla birleşince **aynı şablon** farklı `ChatModel` bean'lerine değişmeden verilebilir. Şablon prompt'u şifrelemez, otomatik çevirmez/kısaltmaz ve token maliyetini eşitlemez.
+**4. Prompt şablonu prompt'u koddan ayırır.** `PromptTemplate`, `{konu}` yer tutucularını çalışma anında doldurur. Kazanç: prompt'lar merkezi, gözden geçirilebilir ve yeniden kullanılabilir olur; kırılgan string birleştirme ortadan kalkar (prompt'lar tipik olarak `prompts/` gibi bir kaynaktan gelir). Sağlayıcı soyutlamasıyla birleşince **aynı şablon** farklı `ChatModel` bean'lerine değişmeden verilebilir. Şablon token maliyetini eşitlemez; maliyet sağlayıcıya ve modele göre değişir.
 
-**5. Sağlayıcı değiştirmek.** OpenAI'dan Anthropic'e geçmek tipik olarak ilgili **starter bağımlılığını** (ör. `spring-ai-starter-model-anthropic`) eklemek ve **yapılandırmayı** (API anahtarı, model adı) ayarlamaktan ibarettir; uygulama kodu büyük ölçüde değişmez. Sağlayıcının kendi SDK'sına göre iş mantığını baştan yazmak soyutlamanın amacına aykırıdır; GraalVM native derleme veya veritabanı şeması bu konuyla ilgisizdir.
+**5. Sağlayıcı değiştirmek.** OpenAI'dan Anthropic'e geçmek tipik olarak ilgili **starter bağımlılığını** (ör. `spring-ai-starter-model-anthropic`) eklemek ve **yapılandırmayı** (API anahtarı, model adı) ayarlamaktan ibarettir; uygulama kodu büyük ölçüde değişmez. İş mantığını sağlayıcının kendi SDK'sına göre baştan yazmak soyutlamanın amacına aykırıdır.
 
-**Satıcı iddiasına şerh:** "Sağlayıcıyı tek satırla değiştir" pazarlaması temel sohbet için büyük ölçüde doğrudur. Ama **istem önbellekleme (prompt caching)**, uzun-bağlam davranışı, araç çağırma ayrıntıları ve fiyat/limitler sağlayıcıya göre değişir. Soyutlama **taşınabilirlik** verir, davranış eşitliği garanti etmez.
+**Satıcı iddiasına şerh:** "Sağlayıcıyı tek satırla değiştir" pazarlaması temel sohbet için büyük ölçüde doğrudur. Ama **istem önbellekleme (prompt caching)**, uzun bağlam davranışı, araç çağırma ayrıntıları ve fiyat/limitler sağlayıcıya göre değişir. Soyutlama **taşınabilirlik** verir, davranışın aynı kalacağını garanti etmez.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -116,10 +116,10 @@ Spring AI'ın merkezindeki soyutlamalar:
 - **Prompt rolleri**: sistem / kullanıcı / asistan; model durumsuzdur, geçmiş her istekte yeniden gönderilir.
 - **`PromptTemplate`**: yer tutuculu, koddan ayrık, sağlayıcıdan bağımsız prompt.
 - **Structured output**: `.entity(...)` şema yönlendirmesi + ayrıştırma ile tip güvenliği.
-- **Advisors**: interceptor zinciri: hafıza, loglama, `QuestionAnswerAdvisor` (RAG).
+- **Advisors**: interceptor zinciri (hafıza, loglama, RAG için `QuestionAnswerAdvisor`).
 - **Tool calling**: model karar verir, Spring AI yürütür, sonuç modele geri beslenir.
 - **Sürümler**: 1.0 GA **Mayıs 2025**, 1.1 **Kasım 2025**.
-- **Prompt caching**: tekrar eden büyük bağlamın (sistem yönergesi, uzun belge) yeniden işlenmesini önleyen, **maliyet ve gecikme** optimizasyonudur. **Sağlayıcı/model-özeldir**: her sağlayıcıda birebir aynı ve otomatik değildir, yanıt **doğruluğunu artıran bir kalite özelliği de değildir**.
+- **Prompt caching**: tekrar eden büyük bağlamın (sistem yönergesi, uzun belge) yeniden işlenmesini önleyen, **maliyet ve gecikme** optimizasyonudur. Sağlayıcıya ve modele özeldir: her sağlayıcıda birebir aynı ve otomatik değildir. Yanıtın **doğruluğunu artıran bir kalite özelliği de değildir**.
 
 ### Tek cümlede
 
@@ -133,13 +133,13 @@ Doğrudan JDBC bağlantısı açan bir veritabanı istemcisidir
 🤖 `ChatClient` veritabanı değil, LLM sohbet çağrılarını kuran akıcı bir API'dir.
 ## B
 Yalnızca embedding (gömme) vektörü üreten bir bileşendir
-🤖 Gömme üretimi `EmbeddingModel`'in işidir; `ChatClient` sohbet üretimini yönetir.
+🤖 Embedding üretimi `EmbeddingModel`'in işidir; `ChatClient` sohbet üretimini yönetir.
 ## C
 LLM istekleri için akıcı bir API sağlar
 🤖 Doğru: prompt, mesaj, seçenek ve advisor'ları `chatClient.prompt().user(...).call().content()` zincirinde toplar.
 ## D
 Uygulamayı otomatik ölçekleyen bir yük dengeleyicidir (load balancer)
-🤖 Ölçekleme/dengelemeyle ilgisi yoktur; sohbet isteği soyutlamasıdır.
+🤖 Ölçekleme ve yük dengelemeyle ilgisi yoktur; sohbet isteklerini soyutlar.
 ## Doğru
 C
 ## Açıklama
@@ -150,7 +150,7 @@ C
 Spring AI'ın sağlayıcı soyutlaması sayesinde OpenAI yerine Anthropic (Claude) kullanmaya geçmek tipik olarak neyi gerektirir?
 ## A
 Starter bağımlılığını ve yapılandırmayı değiştirmek yeterlidir
-🤖 Doğru: `ChatModel`/`ChatClient` soyutlaması sağlayıcıyı bağımlılık + config meselesine indirger, kod aynı kalır.
+🤖 Doğru: `ChatModel`/`ChatClient` soyutlaması sağlayıcıyı bağımlılık + yapılandırma meselesine indirger, kod aynı kalır.
 ## B
 Tüm iş mantığını sağlayıcının kendi SDK'sına göre baştan yazmak gerekir
 🤖 Soyutlamanın amacı tam olarak bunu önlemek; SDK'ya doğrudan bağımlılık gerekmez.
@@ -179,11 +179,11 @@ Yanıtı otomatik olarak diske kaydedip sonraki isteklerde oradan okur
 🤖 Kalıcılık sağlamaz; çıktıyı bir Java tipine bağlamakla ilgilidir.
 ## D
 Model cevabını doğrudan bir Java tipine ayrıştırır
-🤖 Doğru: şema/format istemi eklenir ve dönen içerik hedef `record`/POJO'ya map'lenir.
+🤖 Doğru: şema/format istemi eklenir ve dönen içerik hedef `record`/POJO'ya dönüştürülür.
 ## Doğru
 D
 ## Açıklama
-**Yapılandırılmış çıktı**, LLM'in serbest-metin yanıtını doğrudan tipli bir Java nesnesine bağlar: `chatClient.prompt().user(...).call().entity(Rapor.class)`. Spring AI arka planda modele **beklenen şema/format** yönlendirmesini ekler ve dönen içeriği hedef `record`/POJO'ya ayrıştırır. Bu, elle JSON ayrıştırma ve kırılgan string işleme ihtiyacını ortadan kaldırır, kodu tip-güvenli kılar. Şifreleme (A), token azaltma (B) veya diske kaydetme (C) bu özelliğin amacı değildir. Karmaşık tipler için `ParameterizedTypeReference` ile jenerik koleksiyonlar da desteklenir.
+**Yapılandırılmış çıktı**, LLM'in serbest metin yanıtını doğrudan tipli bir Java nesnesine bağlar: `chatClient.prompt().user(...).call().entity(Rapor.class)`. Spring AI arka planda modele **beklenen şema/format** yönlendirmesini ekler ve dönen içeriği hedef `record`/POJO'ya ayrıştırır. Böylece elle JSON ayrıştırmaya ve kırılgan string işlemeye gerek kalmaz, kod tip güvenli olur. Şifreleme (A), token azaltma (B) veya diske kaydetme (C) bu özelliğin amacı değildir. Karmaşık tipler için `ParameterizedTypeReference` ile jenerik koleksiyonlar da desteklenir.
 
 # sai-4 | Orta
 ## Soru
@@ -203,7 +203,7 @@ Metodu her istekte otomatik olarak paralel biçimde çalıştırır
 ## Doğru
 B
 ## Açıklama
-**Tool/Function Calling**, modele uygulama işlevlerini "araç" olarak sunar. `@Tool` ile işaretlenen bir metot, açıklaması ve parametre şemasıyla modele bildirilir; model bir isteğe cevap verirken **aracın çağrılması gerektiğine karar verirse**, Spring AI metodu gerçekten yürütür ve dönen sonucu modele **geri besleyerek** nihai yanıtı ürettirir. Böylece model, canlı veri (hava durumu, DB sorgusu, hesap) veya yan etkiler için deterministik kodu kullanabilir. Bu bir önbellek (A), REST uç noktası (C) veya paralel yürütme (D) mekanizması değildir; model-güdümlü, isteğe bağlı bir çağrıdır.
+**Tool/Function Calling**, modele uygulama işlevlerini "araç" olarak sunar. `@Tool` ile işaretlenen bir metot, açıklaması ve parametre şemasıyla modele bildirilir; model bir isteğe cevap verirken **aracın çağrılması gerektiğine karar verirse**, Spring AI metodu gerçekten yürütür ve dönen sonucu modele **geri besleyerek** nihai yanıtı ürettirir. Böylece model, canlı veri (hava durumu, DB sorgusu, hesap) veya yan etkiler için deterministik kodu kullanabilir. Bu bir önbellek (A), REST uç noktası (C) veya paralel yürütme (D) mekanizması değildir; yalnız model gerekli gördüğünde yapılan bir çağrıdır.
 
 # sai-5 | İleri
 ## Soru
@@ -212,18 +212,18 @@ Spring AI'ın "Advisors API"si mimari olarak neye benzer ve ne sağlar?
 Yalnızca hataları loglayan pasif bir dinleyicidir
 🤖 Loglama bir örnektir ama advisor'lar isteği/yanıtı değiştirebilen aktif halkalardır.
 ## B
-Model sağlayıcısını derleme zamanında seçen bir açımlayıcıdır (annotation processor)
-🤖 Sağlayıcı seçimi bağımlılık/config işidir; advisor çalışma-zamanı hattıyla ilgilidir.
+Model sağlayıcısını derleme zamanında seçen bir anotasyon işleyicidir (annotation processor)
+🤖 Sağlayıcı seçimi bağımlılık/config işidir; advisor çalışma zamanındaki istek/yanıt hattıyla ilgilidir.
 ## C
-İstek/yanıt hattına takılan araya-girici zinciridir
+İstek/yanıt hattına takılan araya giren halkalar zinciridir
 🤖 Doğru: servlet filtresi/AOP benzeri bir zincirdir; sohbet hafızası, loglama ve RAG (`QuestionAnswerAdvisor`) buradan gelir.
 ## D
 Yanıtları diske yazan bir kalıcılık (persistence) katmanıdır
-🤖 Kalıcılık advisor'ın amacı değil; hattı süsleyen araya-giricilerdir.
+🤖 Kalıcılık advisor'ın amacı değil; advisor'lar hatta araya giren halkalardır.
 ## Doğru
 C
 ## Açıklama
-**Advisors API**, `ChatClient` istek/yanıt akışına takılan **araya-girici (interceptor) halkalarından** oluşan bir zincirdir. Kavramsal olarak servlet filtresi veya AOP around-advice gibi çalışır. Her advisor isteği zenginleştirebilir (bağlama belge/hafıza ekleme), yanıtı işleyebilir veya çağrıyı loglayabilir. Spring AI'ın hazır advisor'ları buradan gelir: sohbet hafızası (konuşma geçmişini enjekte etme), loglama ve en önemlisi **`QuestionAnswerAdvisor`** (RAG için vektör deposundan ilgili belgeleri çekip prompt'a ekler). Advisor pasif bir dinleyici (A), sağlayıcı seçici (B) veya kalıcılık katmanı (D) değil; hattı biçimlendiren birinci sınıf bir genişletme noktasıdır.
+**Advisors API**, `ChatClient` istek/yanıt akışına takılan **araya giren (interceptor) halkalardan** oluşan bir zincirdir. Kavramsal olarak servlet filtresi veya AOP around-advice gibi çalışır. Her advisor isteği zenginleştirebilir (bağlama belge/hafıza ekleme), yanıtı işleyebilir veya çağrıyı loglayabilir. Spring AI'ın hazır advisor'ları buradan gelir: sohbet hafızası (konuşma geçmişini isteğe ekler), loglama ve en önemlisi **`QuestionAnswerAdvisor`** (RAG için vektör deposundan ilgili belgeleri çekip prompt'a ekler). Advisor pasif bir dinleyici (A), sağlayıcı seçici (B) veya kalıcılık katmanı (D) değil; hattı şekillendiren, birinci sınıf bir genişletme noktasıdır.
 
 # sai-6 | İleri
 ## Soru
@@ -253,7 +253,7 @@ Spring AI'ın olgunluğu ve prompt caching hakkında 2026 itibarıyla hangisi do
 🤖 Doğru: sürüm tarihleri doğru; prompt caching sağlayıcıya bağlı bir yetenektir, evrensel garanti değil.
 ## B
 Spring AI hâlâ deneysel bir milestone'dur; henüz bir GA sürümü yayımlanmadı
-🤖 1.0 GA Mayıs 2025'te yayımlandı; proje üretim için kararlı sürüme ulaştı.
+🤖 1.0 GA Mayıs 2025'te yayımlandı; proje canlı ortam için kararlı sürüme ulaştı.
 ## C
 Prompt caching tüm sağlayıcılarda birebir aynı davranır ve daima otomatiktir
 🤖 Caching model/sağlayıcıya göre değişir; kapsamı ve etkinleştirmesi farklıdır, evrensel değildir.
@@ -263,4 +263,4 @@ Prompt caching, modelin yanıt doğruluğunu artıran bir kalite özelliğidir
 ## Doğru
 A
 ## Açıklama
-Spring AI **1.0 GA Mayıs 2025**'te, **1.1 Kasım 2025**'te yayımlandı; yani 2026'da üretim için kararlı ve yaygın kullanılan bir çerçevedir (B yanlış). **Prompt caching**, tekrar eden büyük bağlamın (sistem yönergesi, uzun belge) yeniden işlenmesini önleyerek **maliyet ve gecikmeyi** azaltan, **sağlayıcı/model-özel** bir optimizasyondur. Destekleyen sağlayıcılarda etkinleştirilir; her sağlayıcıda birebir aynı ve otomatik değildir (C yanlış). Yanıt doğruluğunu artıran bir kalite mekanizması da değildir (D yanlış). Bu, "sağlayıcıyı değiştir, her şey aynı kalır" pazarlamasının sınırını gösterir: taşınabilirlik yüksektir ama performans/maliyet davranışı sağlayıcıya bağlıdır.
+Spring AI **1.0 GA Mayıs 2025**'te, **1.1 Kasım 2025**'te yayımlandı; yani 2026'da canlı ortam için kararlı ve yaygın kullanılan bir çerçevedir (B yanlış). **Prompt caching**, tekrar eden büyük bağlamın (sistem yönergesi, uzun belge) yeniden işlenmesini önleyerek **maliyet ve gecikmeyi** azaltan, **sağlayıcıya ve modele özel** bir optimizasyondur. Destekleyen sağlayıcılarda etkinleştirilir; her sağlayıcıda birebir aynı ve otomatik değildir (C yanlış). Yanıt doğruluğunu artıran bir kalite mekanizması da değildir (D yanlış). Bu, "sağlayıcıyı değiştir, her şey aynı kalır" pazarlamasının sınırını gösterir: taşınabilirlik yüksektir ama performans/maliyet davranışı sağlayıcıya bağlıdır.

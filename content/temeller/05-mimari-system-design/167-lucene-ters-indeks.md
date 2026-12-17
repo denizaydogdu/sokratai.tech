@@ -12,21 +12,21 @@ etiketler: 11
 
 Elinde 500 sayfalık bir kitap var ve "enflasyon" kelimesinin nerede geçtiğini bulmak istiyorsun. İki yol var. Birincisi: ilk sayfadan başlayıp son sayfaya kadar her satırı okumak. İkincisi: kitabın arkasındaki **dizin**e bakmak. Orada "enflasyon → 47, 112, 350" yazar, doğrudan o sayfalara gidersin. Arama motorlarının tamamı, ikinci yolun makineleşmiş halidir.
 
-Önce dört kelime. **Belge (document)**: sistemin sakladığı tek bir kayıt: bir haber metni, bir ürün açıklaması, bir CV. **Alan (field)**: belgenin parçaları; başlık, gövde, fiyat. **Terim (term)**: belgeden ayıklanmış tek bir arama birimi, kabaca bir kelime. **Sorgu (query)**: kullanıcının yazdığı arama. **İndeks (index)**: kitabın arkasındaki dizinin makinedeki karşılığı.
+Önce beş kelime. **Belge (document)**: sistemin sakladığı tek bir kayıt; örneğin bir haber metni, bir ürün açıklaması, bir CV. **Alan (field)**: belgenin parçaları (başlık, gövde, fiyat). **Terim (term)**: belgeden ayıklanmış tek bir arama birimi, kabaca bir kelime. **Sorgu (query)**: kullanıcının yazdığı arama. **İndeks (index)**: kitabın arkasındaki dizinin makinedeki karşılığı.
 
 İlişkisel veritabanı birinci yolu izler; satırları "belge 1 → şu metin" biçiminde saklar. `WHERE aciklama LIKE '%kredi%'` yazdığında motor her satırın metnini tek tek kontrol eder. Bu bir **tam tablo taramasıdır (full table scan)** ve maliyet satır sayısıyla **doğrusal** büyür (O(n)).
 
 Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu yüzden `'kredi%'` gibi bir önek aramasını hızlandırır. Ama baştaki `%` işareti "her şeyle başlayabilir" demektir; sıralamadan yararlanılamaz ve indeks devre dışı kalır. Sorun ne diskin yavaşlığıdır ne de `LIKE`'ın yasak oluşu. Sorun, kullanılabilir bir indeksin olmamasıdır.
 
-**Apache Lucene** tam olarak bu problemi çözen kütüphanedir. Solr, Elasticsearch ve OpenSearch ayrı ürünler gibi görünür; ama üçünün de indeksleme ve arama çekirdeği aynı Lucene'dir. Farkları üst katmanlardadır: dağıtım ve küme modeli, sorgu API'si, işletim araçları. OpenSearch ayrıca Elasticsearch'ten çatallanmıştır (fork); o da Lucene tabanlıdır.
+**Apache Lucene** tam olarak bu problemi çözen kütüphanedir. Solr, Elasticsearch ve OpenSearch ayrı ürünler gibi görünür, ama üçünün de indeksleme ve arama çekirdeği aynı Lucene'dir. Farkları üst katmanlardadır: dağıtım ve küme modeli, sorgu API'si, işletim araçları. OpenSearch ayrıca Elasticsearch'ten çatallanmıştır (fork); o da Lucene tabanlıdır.
 
 ### Temel kavramlar
 
 **Ters indeks** (inverted index) ilişkiyi tersine çevirir: "belge → kelimeler" yerine "kelime → belgeler". Kitabın arkasındaki dizin de tam olarak budur.
 
-**Term dictionary** (terim sözlüğü): indekste geçen tüm farklı terimlerin sıralı listesi: dizindeki alfabetik kelime sütunu.
+**Term dictionary** (terim sözlüğü): indekste geçen tüm farklı terimlerin sıralı listesi; dizindeki alfabetik kelime sütununa karşılık gelir.
 
-**Posting list** (gönderi listesi): bir terimin karşısında duran liste. O terimin geçtiği belgeleri, belge kimliğine göre **sıralı** biçimde tutar; dizindeki sayfa numaraları sütunu gibi. Zenginleştirilmiş biçimi her belge için iki bilgi daha taşır: **sıklık** (term frequency; skorlamada kullanılır) ve **konum** (position; tırnak içinde ifade araması için). Posting list ham belge metni saklamaz ve bir sorgu sonucu önbelleği de değildir; indeksin kendi çekirdek yapısıdır.
+**Posting list** (terimin belge listesi): bir terimin karşısında duran liste. O terimin geçtiği belgeleri, belge kimliğine göre **sıralı** biçimde tutar; dizindeki sayfa numaraları sütunu gibi. Zenginleştirilmiş biçimi her belge için iki bilgi daha taşır: **sıklık** (term frequency; skorlamada kullanılır) ve **konum** (position; tırnak içinde ifade araması için). Posting list ham belge metni saklamaz ve bir sorgu sonucu önbelleği de değildir; indeksin kendi çekirdek yapısıdır.
 
 **Segment**: Lucene indeksi tek dev bir dosya değil, çok sayıda segmentten oluşan bir koleksiyondur.
 
@@ -91,7 +91,7 @@ Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu
 
 **Segmentler ve değişmezlik.** Her segment, kendi başına eksiksiz ve küçük bir ters indekstir. Yazıldıktan sonra **değişmezdir (immutable)**. Yeni bir belge var olan segmenti güncellemez; yeni bir segmente yazılır. Silme işlemi belgeyi yalnız "silindi" diye işaretler; fiziksel olarak hemen atmaz. Arka planda çalışan **birleştirme (merge)** küçük segmentleri büyüklere kaynaştırır ve bu sırada silinmiş belgeleri gerçekten çıkarır. Değişmezliğin üç kazancı vardır: kilitsiz eşzamanlı okuma, geçersizleşmeyen önbellek ve çökme sonrası tutarlılık.
 
-**Üç bağımsız alan yeteneği.** **indexed** açıksa alan ters indekse girer, yani aranabilir olur. **stored** açıksa alanın ham değeri belge yönlü saklanır ve sonuç ekranında geri okunabilir. **docValues** açıksa değerler sütun yönlü (columnar) saklanır; sıralama, faceting ve toplama (aggregation) hızlanır.
+**Üç bağımsız alan yeteneği.** **indexed** açıksa alan ters indekse girer, yani aranabilir olur. **stored** açıksa alanın ham değeri belge yönlü saklanır ve sonuç ekranında geri okunabilir. **docValues** açıksa değerler sütun yönlü (columnar) saklanır; sıralama, faceting (kırılım sayımı) ve toplama (aggregation) hızlanır.
 
 Üçü ayrı ayrı açılır. Dev bir gövde metni aranabilir ama saklanmayabilir. Yalnız ekranda gösterilen bir resim adresi saklanabilir ama aranmayabilir. Sadece göstermek için `stored` yeterlidir. `docValues` gösterim için değildir; "tüm belgelerde tek bir sütunu tara" işleri içindir. `stored` ise binlerce belgeyi sıralamak için verimsizdir, çünkü her belgeyi tek tek açmak gerekir.
 
@@ -110,7 +110,7 @@ Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu
   <text x="320" y="138" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">sonuçta gösterilir</text>
   <rect x="424" y="44" width="192" height="112" rx="10" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.5"/>
   <text x="520" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B26B00" font-family="monospace">docValues</text>
-  <text x="520" y="92" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">sütun-yönlü saklama</text>
+  <text x="520" y="92" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">sütun yönlü saklama</text>
   <text x="520" y="110" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">→ SIRALA / FACET</text>
   <text x="520" y="138" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">toplama (aggregation)</text>
   <text x="320" y="184" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Üçü ayrı ayrı açılır: örn. aranır ama saklanmaz, ya da saklanır ama aranmaz</text>
@@ -123,7 +123,7 @@ Sıradan bir B-tree indeksi de kurtarmaz. B-tree değerleri baştan sıralar; bu
 - "Posting list'te ne durur?" Belge kimlikleri, isteğe bağlı sıklık ve konum. Tuzak: "ham belge metni" ya da "sorgu önbelleği" demek.
 - "Segment neden değişmez, silinen belge ne zaman gider?" Değişmezlik kilitsiz okuma ve güvenli önbellek sağlar; silinen belge fiziksel olarak merge sırasında atılır.
 - "Bu alanı gösteriyorum ama aramıyorum, ne yaparsın?" stored açık, indexed kapalı. Üç yeteneğin hepsini açmak indeks boyutunu boşuna büyütür.
-- "stored ile docValues farkı?" Erişim deseni farkıdır: belge-yönlü tekil okuma vs. sütun-yönlü toplu tarama. Klasik hata yönleri ters söylemek ya da "aynı şey" demek.
+- "stored ile docValues farkı?" Erişim deseni farkıdır: belge yönlü tekil okuma vs. sütun yönlü toplu tarama. Klasik hata yönleri ters söylemek ya da "aynı şey" demek.
 - "Solr, Elasticsearch, OpenSearch farkı?" Çekirdek aynıdır (Lucene); fark üst katmandadır.
 
 ### Tek cümlede
@@ -208,7 +208,7 @@ Bir alanı yalnız **sonuç ekranında göstermek** (ama üzerinde arama yapmama
 ## Doğru
 A
 ## Açıklama
-Lucene bir alanın üç yeteneğini **bağımsız** yönetir: **indexed** (ters indekse girer, aranabilir), **stored** (ham değeri geri okunabilir, sonuçta gösterilebilir) ve **docValues** (sütun-yönlü saklama; sıralama, faceting, toplama için). Sadece göstermek için **stored=true** yeterlidir; arama yapılmayacağı için **indexed=false** ile gereksiz indeks maliyeti ve indeks boyutu önlenir. (B) yalnız indexed ile değer geri okunamaz, ekranda gösterilemez; (C) docValues gösterim için değil sıralama/toplama içindir, stored'ın yerini tutmaz; (D) üç yeteneğin hepsini açmak zorunlu değildir ve kullanılmayan yetenek disk ile indeksleme süresine yazılır. Bu ayrımı bilmek indeks boyutunu ve performansını doğrudan etkiler.
+Lucene bir alanın üç yeteneğini **bağımsız** yönetir: **indexed** (ters indekse girer, aranabilir), **stored** (ham değeri geri okunabilir, sonuçta gösterilebilir) ve **docValues** (sütun yönlü saklama; sıralama, faceting, toplama için). Sadece göstermek için **stored=true** yeterlidir; arama yapılmayacağı için **indexed=false** ile gereksiz indeks maliyeti ve indeks boyutu önlenir. (B) yalnız indexed ile değer geri okunamaz, ekranda gösterilemez; (C) docValues gösterim için değil sıralama/toplama içindir, stored'ın yerini tutmaz; (D) üç yeteneğin hepsini açmak zorunlu değildir ve kullanılmayan yetenek boşuna disk alanı ve indeksleme süresi harcatır. Bu ayrımı bilmek indeks boyutunu ve performansını doğrudan etkiler.
 
 # lucene-5 | İleri
 ## Soru
@@ -228,7 +228,7 @@ Yalnız OpenSearch Lucene tabanlıdır; Solr ve Elasticsearch kendi motorların�
 ## Doğru
 B
 ## Açıklama
-Solr, Elasticsearch ve OpenSearch'ün **ortak çekirdeği Apache Lucene**'dir: ters indeks, analiz zinciri, skorlama ve segment yönetimi Lucene'den gelir. Farklar **üst katmanlardadır**: farklı sorgu API'leri (Solr'ın istek parametreleri vs. Elasticsearch'ün JSON DSL'i), farklı küme/koordinasyon modelleri (SolrCloud + ZooKeeper vs. ES'in kendi koordinasyonu) ve farklı operasyon araçları. OpenSearch ise Elasticsearch'ün açık kaynak çatalıdır (fork) ve yine Lucene tabanlıdır. "Aynı motor, farklı elbise" demek bu yüzden yanlış olmaz. (A) ortak çekirdeği inkâr eder; (C) çekirdeği ilişkisel veritabanına oturtur, oysa Lucene kendi dosya biçimini kullanır; (D) Lucene'i yalnız birine yakıştırır.
+Solr, Elasticsearch ve OpenSearch'ün **ortak çekirdeği Apache Lucene**'dir: ters indeks, analiz zinciri, skorlama ve segment yönetimi Lucene'den gelir. Farklar **üst katmanlardadır**: farklı sorgu API'leri (Solr'ın istek parametreleri vs. Elasticsearch'ün JSON DSL'i), farklı küme/koordinasyon modelleri (SolrCloud + ZooKeeper vs. ES'in kendi koordinasyonu) ve farklı operasyon araçları. OpenSearch ise Elasticsearch'ün açık kaynak çatalıdır (fork) ve yine Lucene tabanlıdır. "Aynı motor, farklı elbise" demek bu yüzden yanlış olmaz. (A) ortak çekirdeği inkâr eder; (C) çekirdeği ilişkisel veritabanına oturtur, oysa Lucene kendi dosya biçimini kullanır; (D) Lucene'i yalnız birine bağlar.
 
 # lucene-6 | İleri
 ## Soru
@@ -237,10 +237,10 @@ Solr, Elasticsearch ve OpenSearch'ün **ortak çekirdeği Apache Lucene**'dir: t
 İkisi de aynı fiziksel yapıdır; yalnızca farklı sürümlerde farklı adlar almışlardır
 🤖 Farklı erişim desenleri için farklı fiziksel düzenlerdir; adlandırma farkı değildir.
 ## B
-docValues satır-yönlü, stored sütun-yönlü saklamadır; roller birbirinin tersidir
-🤖 Yönler ters verilmiş: docValues sütun-yönlü, stored belge (satır) yönlüdür.
+docValues satır yönlü, stored sütun yönlü saklamadır; roller birbirinin tersidir
+🤖 Yönler ters verilmiş: docValues sütun yönlü, stored belge (satır) yönlüdür.
 ## C
-docValues sütun-yönlü saklamadır; stored belge-yönlü ham değer saklamasıdır
+docValues sütun yönlü saklamadır; stored belge yönlü ham değer saklamasıdır
 🤖 Doğru: erişim deseni farkı, yani toplu sütun taraması vs. tekil belge okuma.
 ## D
 docValues yalnız metin, stored yalnız sayısal alanlar için kullanılabilir
@@ -248,4 +248,4 @@ docValues yalnız metin, stored yalnız sayısal alanlar için kullanılabilir
 ## Doğru
 C
 ## Açıklama
-**stored** alanlar **belge-yönlüdür**: "şu belgenin şu alanının ham değeri" biçiminde saklanır; sonuç listesinde başlığı ya da fiyatı geri okumak için idealdir, ama binlerce belgeyi tek alan üzerinden sıralamak/toplamak için verimsizdir çünkü her belgeyi tek tek açmak gerekir. **docValues** ise **sütun-yönlüdür** (columnar): bir alanın tüm değerleri bir arada, sıkıştırılmış ve ardışık saklanır; **sıralama** (sort), **faceting** ve **toplama** (aggregation) gibi "tüm belgelerde tek sütunu tara" işlemleri için çok hızlıdır. Bu yüzden sıralanan/facet edilen alanlarda docValues, sonuçta gösterilen alanlarda stored açılır; ikisi birbirinin yerine geçmez. (A) aynı yapı değildirler; (B) yönler ters verilmiştir; (D) ayrım alan tipinde değil, fiziksel düzen ve erişim desenindedir.
+**stored** alanlar **belge yönlüdür**: "şu belgenin şu alanının ham değeri" biçiminde saklanır; sonuç listesinde başlığı ya da fiyatı geri okumak için idealdir, ama binlerce belgeyi tek alan üzerinden sıralamak/toplamak için verimsizdir çünkü her belgeyi tek tek açmak gerekir. **docValues** ise **sütun yönlüdür** (columnar): bir alanın tüm değerleri bir arada, sıkıştırılmış ve ardışık saklanır; **sıralama** (sort), **faceting** ve **toplama** (aggregation) gibi "tüm belgelerde tek sütunu tara" işlemleri için çok hızlıdır. Bu yüzden sıralanan/facet edilen alanlarda docValues, sonuçta gösterilen alanlarda stored açılır; ikisi birbirinin yerine geçmez. (A) aynı yapı değildirler; (B) yönler ters verilmiştir; (D) ayrım alan tipinde değil, fiziksel düzen ve erişim desenindedir.

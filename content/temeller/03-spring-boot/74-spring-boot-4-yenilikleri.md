@@ -14,18 +14,18 @@ Telefonunun işletim sistemi büyük bir sürüm atladığında iki tür haber d
 
 ### Temel kavramlar
 
-- **Sürüm (version) ve LTS:** Yazılımın numaralı yayınıdır. Java'da bazı sürümler **LTS** (Long-Term Support: uzun süreli destek) işaretlidir; kurumlar üretimde genelde LTS kullanır. Java 17, 21 ve 25 LTS'tir.
+- **Sürüm (version) ve LTS:** Yazılımın numaralı yayınıdır. Java'da bazı sürümler **LTS** (Long-Term Support: uzun süreli destek) işaretlidir; kurumlar canlı ortamda genelde LTS kullanır. Java 17, 21 ve 25 LTS'tir.
 - **Taban / baseline:** Bir kütüphanenin çalışabildiği **en düşük** Java sürümü. "Önerilen sürüm" ile aynı şey değildir; en sık karıştırılan nokta tam buradadır.
 - **Paket (package) / ad alanı (namespace):** Java'da sınıflar `com.sirket.modul` gibi noktalı isim ağaçlarında toplanır. Bir kütüphane paket adını değiştirirse onu kullanan **her `import` satırı** değişmek zorunda kalır; bu yüzden paket adı değişimi tipik bir **kırıcı değişikliktir (breaking change)**.
 - **Serileştirme (serialization):** Bellekteki Java nesnesini ağdan gidecek metne (genelde JSON) çevirmek, ters yönde de metni nesneye döndürmek. Spring bunu varsayılan olarak **Jackson** ile yapar; işi yapan sınıf `ObjectMapper`'dır.
-- **Null-güvenliği (null-safety):** Java'da bir değişken "hiçbir şey" anlamına gelen `null` tutabilir ve `null` üzerinde işlem `NullPointerException` verir. Kütüphaneler "bu değer null olabilir/olamaz" bilgisini anotasyonla ilan eder ki araçlar hatayı program çalışmadan yakalasın; buna **statik analiz** denir.
+- **Null güvenliği (null-safety):** Java'da bir değişken "hiçbir şey" anlamına gelen `null` tutabilir ve `null` üzerinde işlem `NullPointerException` verir. Kütüphaneler "bu değer null olabilir/olamaz" bilgisini anotasyonla ilan eder ki araçlar hatayı program çalışmadan yakalasın; buna **statik analiz** denir.
 
 **Spring Framework 7.0** ve **Spring Boot 4.0** Kasım 2025'te yayımlandı ve yeni bir **nesil** (generation) başlattı:
 
-- **JDK tabanı:** Minimum **Java 17** korundu; **Java 25** (en yeni LTS) önerilen sürümdür. "Boot 4 Java 25 zorunlu kılar" yaygın bir yanılgıdır. (Java 11 tabanı Boot 2 dönemiydi, Boot 3 ile 17'ye çıkıldı; Java 21 ara LTS'tir ama alt sınır değildir.)
+- **JDK tabanı:** Minimum **Java 17** korundu; **Java 25** (en yeni LTS) önerilen sürümdür. "Boot 4 Java 25 zorunlu kılar" yaygın bir yanılgıdır. (Java 8 tabanı Boot 2 dönemiydi, Boot 3 ile 17'ye çıkıldı; Java 21 ara LTS'tir ama alt sınır değildir.)
 - **Jakarta EE 11:** Servlet 6.1, JPA 3.2, Bean Validation 3.1 tabanı.
 - **Jackson 3** varsayılan oldu: paket alanı `com.fasterxml.jackson` → **`tools.jackson`**.
-- **JSpecify null-güvenliği:** Spring'in kendi `@Nullable`/`@NonNull`'ı yerine standart JSpecify anotasyonları.
+- **JSpecify null güvenliği:** Spring'in kendi `@Nullable`/`@NonNull`'ı yerine standart JSpecify anotasyonları.
 - **API sürümleme (versioning) yerleşik:** sunucuda `@RequestMapping(version = ...)`, istemcide `@HttpExchange`/`RestClient`.
 - **Modülerlik + dayanıklılık (resilience):** `@Retryable`, `@ConcurrencyLimit` gibi anotasyonlar çekirdeğe taşındı (eskiden ayrı Spring Retry projesindeydi).
 
@@ -48,16 +48,16 @@ Telefonunun işletim sistemi büyük bir sürüm atladığında iki tür haber d
   <text x="546" y="100" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">JSpecify · API sürüm</text>
   <text x="207" y="82" text-anchor="middle" font-size="20" fill="#C0632A" font-family="system-ui">→</text>
   <text x="433" y="82" text-anchor="middle" font-size="20" fill="#25804C" font-family="system-ui">→</text>
-  <text x="320" y="150" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Tab an: Java 17 (min) · Önerilen: Java 25 (LTS)</text>
+  <text x="320" y="150" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Taban: Java 17 (min) · Önerilen: Java 25 (LTS)</text>
   <text x="320" y="176" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">"Boot 4 = Java 25 zorunlu" YANLIŞ · "javax→jakarta = Boot 4" YANLIŞ (o Boot 3'tü)</text>
 </svg>
 ```
 
-Özet ayrım: **Boot 3** kırılımı paket adıydı (`javax`→`jakarta`); **Boot 4** ise nesil yenilenmesidir (Jakarta EE 11, Jackson 3, JSpecify, yerleşik API sürümleme, kaldırılan deprecated API'ler) ve Java 17 tabanını korur. Bu iki geçişi karıştırmak migrasyon planında yanlış efor tahminine yol açar.
+Özet ayrım: **Boot 3** kırılımı paket adıydı (`javax`→`jakarta`); **Boot 4** ise nesil yenilenmesidir (Jakarta EE 11, Jackson 3, JSpecify, yerleşik API sürümleme, kaldırılan eskimiş (deprecated) API'ler) ve Java 17 tabanını korur. Bu iki geçişi karıştırmak, geçiş planında iş yükünün yanlış tahmin edilmesine yol açar.
 
 **2) Jackson 3.** Jackson 3, ana paketini `com.fasterxml.jackson`'dan **`tools.jackson`**'a taşıdı; amaç Jackson 2 ile **aynı JVM'de bir arada yaşayabilmekti**. `ObjectMapper` kaldırılmadı (Jackson 3'te `ObjectMapper`/`JsonMapper` vardır), Spring Gson'a geçmedi ve JSON hâlâ doğrudan üretilir; araya XML gibi bir ara format girmez. Değişenler importlar ve bazı varsayılanlardır: mapper artık değişmez (immutable) kurulur ve `JsonMapper.builder()` ile yapılandırılır.
 
-**3) API sürümleme.** Aynı URL'nin zamanla değişmesi gerekir ama eski istemciler kırılmadan.
+**3) API sürümleme.** Aynı URL'nin davranışı zamanla değişmek zorunda kalır; bunu eski istemcileri bozmadan yapmak gerekir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yerleşik API sürümleme: aynı endpoint'in v1 ve v2'si istek sürümüne göre ayrışır">
@@ -69,7 +69,7 @@ Telefonunun işletim sistemi büyük bir sürüm atladığında iki tür haber d
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Yerleşik API sürümleme (Boot 4)</text>
   <rect x="24" y="70" width="176" height="60" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="112" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">istek + sürüm bilgisi</text>
-  <text x="112" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">başlık / param / medya-tipi</text>
+  <text x="112" y="114" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">başlık / param / medya tipi</text>
   <rect x="416" y="42" width="200" height="52" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="516" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">v1 handler</text>
   <text x="516" y="83" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">@RequestMapping(version="1")</text>
@@ -84,13 +84,13 @@ Telefonunun işletim sistemi büyük bir sürüm atladığında iki tür haber d
 </svg>
 ```
 
-Boot 4 öncesinde bu iş elle yapılırdı: özel `HandlerMapping` yazmak, başlığı kendin ayrıştırmak. Artık çekirdektedir. Sunucuda `@RequestMapping(version = "1.1")` gibi bir öznitelik verilir; aynı yolun farklı sürümleri istek **başlığı**, **parametre** ya da **medya tipi** stratejisiyle ayrışır. İstemci tarafında ise `@HttpExchange` ve `RestClient` sürüm bilgisini taşır. Bu, uygulamanın Maven/Gradle sürüm numarasıyla, veritabanı şema göçüyle (Flyway/Liquibase) veya JVM bytecode sürümüyle ilgili **değildir**; tümüyle HTTP katmanındadır. Değeri: geriye uyumluluğu bozmadan API evrimi: v1 istemcileri çalışırken v2'yi paralel yayına almak.
+Boot 4 öncesinde bu iş elle yapılırdı: özel `HandlerMapping` yazmak, başlığı kendin ayrıştırmak. Artık çekirdektedir. Sunucuda `@RequestMapping(version = "1.1")` gibi bir öznitelik verilir; aynı yolun farklı sürümleri istek **başlığı**, **parametre** ya da **medya tipi** stratejisiyle ayrışır. İstemci tarafında ise `@HttpExchange` ve `RestClient` sürüm bilgisini taşır. Bu, uygulamanın Maven/Gradle sürüm numarasıyla, veritabanı şema göçüyle (Flyway/Liquibase) veya JVM bytecode sürümüyle ilgili **değildir**; tümüyle HTTP katmanındadır. Değeri şu: geriye uyumluluğu bozmadan API'yi geliştirmek, yani v1 istemcileri çalışırken v2'yi paralel yayına almak.
 
 **4) JSpecify.** Framework 7 çekirdeği `org.jspecify.annotations` anotasyonlarına geçti.
 
 ```svg
 <svg viewBox="0 0 640 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JSpecify: jenerik ve dizi elemanı düzeyinde nullness ifade edebilir">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Null-güvenliği: JSpecify'ın farkı</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Null güvenliği: JSpecify'ın farkı</text>
   <rect x="26" y="44" width="278" height="118" rx="11" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
   <text x="165" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Eski Spring @Nullable</text>
   <text x="165" y="94" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">yalnız alan / parametre / dönüş</text>
@@ -104,7 +104,7 @@ Boot 4 öncesinde bu iş elle yapılırdı: özel `HandlerMapping` yazmak, başl
 </svg>
 ```
 
-Farkı şudur. Spring'in eski kendi anotasyonları "null olabilir mi" bilgisini (nullness) yalnız alan, parametre ve dönüş düzeyinde ifade edebiliyordu. JSpecify ise bunu **jenerik tip argümanları ve dizi/değişken sayılı parametre (vararg) elemanları** için de ifade eder. Örnek: `List<String>` içindeki elemanın null olup olamayacağı. Ekosistem çapında ortak bir standart olduğu için Kotlin ve NullAway gibi statik analiz araçları Spring API'lerini daha doğru anlar; NPE'ler derleme/analiz zamanında yakalanır. Alternatifler neden değil: Lombok'un `@NonNull`'ı **çalışma zamanında** kontrol üretir, Checker Framework güçlüdür ama seçilen ekosistem standardı o olmadı, `Optional<T>` ise alan/parametre null'ını ifade etmez ve Spring bunu zorunlu kılmadı.
+Farkı şudur. Spring'in eski kendi anotasyonları "null olabilir mi" bilgisini (nullness) yalnız alan, parametre ve dönüş düzeyinde ifade edebiliyordu. JSpecify ise bunu **jenerik tip argümanları ve dizi/değişken sayılı parametre (vararg) elemanları** için de ifade eder. Örnek: `List<String>` içindeki elemanın null olup olamayacağı. Ekosistem çapında ortak bir standart olduğu için Kotlin ve NullAway gibi statik analiz araçları Spring API'lerini daha doğru anlar; `NullPointerException` riskleri derleme/analiz zamanında yakalanır. Alternatifler neden seçilmedi: Lombok'un `@NonNull`'ı **çalışma zamanında** kontrol üretir, Checker Framework güçlüdür ama seçilen ekosistem standardı o olmadı, `Optional<T>` ise alan/parametre null'ını ifade etmez ve Spring bunu zorunlu kılmadı.
 
 **5) Geçişin (migrasyon) gerçek riski.** Boot 3'ten 4'e geçişte en somut iş Jackson 2'den 3'e geçmektir. Ekosistemdeki bazı üçüncü taraf kütüphaneler hâlâ Jackson 2'ye (`com.fasterxml.jackson`) bağımlı olabilir; bu yüzden iki sürüm geçici olarak bir arada bulunur. Projenin kendi tarafında ise **özel dönüştürücü (serializer) ve `Module` kayıtları ile import satırları** yeni pakete güncellenir.
 
@@ -113,13 +113,13 @@ Farkı şudur. Spring'in eski kendi anotasyonları "null olabilir mi" bilgisini 
 - **Boot 4'ün minimum JDK'sı?** **Java 17**; Java 25 önerilir, zorunlu değildir. "25 olmazsa derlenmez" yanlıştır.
 - **`javax` → `jakarta` hangi geçişteydi?** **Boot 2→3** (Jakarta EE 9, Framework 6). Boot 4 değil, Boot 2 değil, Framework 5.3 hiç değil.
 - **Jackson 3'ün en görünür işareti?** Paket alanı `com.fasterxml.jackson` → **`tools.jackson`**.
-- **Framework 7'nin null-güvenlik standardı?** **JSpecify**: jenerik ve dizi elemanı düzeyinde nullness.
+- **Framework 7'nin null güvenlik standardı?** **JSpecify**: jenerik ve dizi elemanı düzeyinde nullness.
 - **Yerleşik API sürümleme ne sağlar?** Aynı endpoint'in farklı sürümlerini **istek sürüm bilgisine** göre ayrıştırmak.
 - **Gerçekçi Boot 3→4 riski?** Jackson 2'ye bağımlı kütüphaneler yüzünden iki sürümün bir arada bulunması. Sık yanılgılar: `javax`'a geri dönmek, Java 25 zorunluluğu ve "Spring MVC kaldırıldı, WebFlux'a geçin". **MVC kaldırılmadı**, MVC ve WebFlux ikisi de desteklenir.
 
 ### Tek cümlede
 
-Boot 3 paket adını kırdı (`javax`→`jakarta`); Boot 4 ise Java 17 tabanını koruyarak nesli yeniledi: Jakarta EE 11, Jackson 3 (`tools.jackson`), JSpecify null-güvenliği ve çekirdeğe giren API sürümleme.
+Boot 3 paket adını kırdı (`javax`→`jakarta`); Boot 4 ise Java 17 tabanını koruyarak nesli yeniledi: Jakarta EE 11, Jackson 3 (`tools.jackson`), JSpecify null güvenliği ve çekirdeğe giren API sürümleme.
 
 # boot4-1 | Orta
 ## Soru
@@ -134,12 +134,12 @@ Java 25; daha düşük JDK sürümleriyle uygulama hiç derlenmez
 Java 21; Java 17 desteği tamamen kaldırıldı
 🤖 21 ara LTS'tir ama Boot 4'ün alt sınırı değil; taban 17 olarak korundu.
 ## D
-Java 11; Spring bu sürüm için hâlâ geniş geriye-uyum sağlar
-🤖 Java 11 tabanı Boot 2 dönemiydi; Boot 3 ile 17'ye çıktı, Boot 4 de 17'de.
+Java 11; Spring bu sürüm için hâlâ geniş geriye uyum sağlar
+🤖 Boot 2 döneminin tabanı Java 8 idi, 11 değil; Boot 3 ile 17'ye çıktı, Boot 4 de 17'de.
 ## Doğru
 A
 ## Açıklama
-Spring Framework 7 / Boot 4, **Java 17** tabanını (baseline) korur ve **Java 25**'i (en yeni LTS) önerir. Yani 17 alt sınır, 25 hedeflenen sürümdür. "Boot 4 Java 25 zorunlu kılar" ifadesi sık düşülen bir tuzaktır. Bağlam: Boot 2 tabanı Java 8/11, Boot 3 ile 17'ye çıkıldı; Boot 4 bu 17 tabanını sürdürüp üst uçta 25'i kucaklar. Sürüm politikasını bilmek, üretim ortamında hangi JDK ile deploy edileceğini doğru planlamayı sağlar.
+Spring Framework 7 / Boot 4, **Java 17** tabanını (baseline) korur ve **Java 25**'i (en yeni LTS) önerir. Yani 17 alt sınır, 25 hedeflenen sürümdür. "Boot 4 Java 25 zorunlu kılar" ifadesi sık düşülen bir tuzaktır. Bağlam: Boot 2 tabanı Java 8, Boot 3 ile 17'ye çıkıldı; Boot 4 bu 17 tabanını sürdürüp üst uçta 25'i destekler. Sürüm politikasını bilmek, canlı ortamın hangi JDK ile çalışacağını doğru planlamayı sağlar.
 
 # boot4-2 | Orta
 ## Soru
@@ -159,7 +159,7 @@ Spring Boot 3'e geçiş (Jakarta EE 9+ nedeniyle)
 ## Doğru
 D
 ## Açıklama
-Oracle'ın Java EE'yi Eclipse Foundation'a devretmesiyle namespace `javax.*`'tan **`jakarta.*`**'a değişti (Jakarta EE 9). Spring bu değişimi **Framework 6 / Boot 3** ile benimsedi; bu yüzden Boot 2→3 yükseltmesinde `javax.persistence.Entity` → `jakarta.persistence.Entity` gibi binlerce import değişir. **Boot 4** ise zaten `jakarta` çizgisindedir (Jakarta EE 11); onun getirdiği kırılımlar farklıdır (Jackson 3, kaldırılan deprecated API'ler). Bu iki geçişi karıştırmak, migrasyon planında yanlış efor tahminine yol açar.
+Oracle'ın Java EE'yi Eclipse Foundation'a devretmesiyle ad alanı (namespace) `javax.*`'tan **`jakarta.*`**'a değişti (Jakarta EE 9). Spring bu değişimi **Framework 6 / Boot 3** ile benimsedi; bu yüzden Boot 2→3 yükseltmesinde `javax.persistence.Entity` → `jakarta.persistence.Entity` gibi binlerce import değişir. **Boot 4** ise zaten `jakarta` çizgisindedir (Jakarta EE 11); onun getirdiği kırılımlar farklıdır (Jackson 3, kaldırılan eskimiş API'ler). Bu iki geçişi karıştırmak, geçiş planında iş yükünün yanlış tahmin edilmesine yol açar.
 
 # boot4-3 | İleri
 ## Soru
@@ -179,14 +179,14 @@ Jackson tamamen çekirdekten çıkarıldı; JSON serileştirme desteği kalmadı
 ## Doğru
 C
 ## Açıklama
-Jackson **3.x**, paket ad alanını `com.fasterxml.jackson`'dan **`tools.jackson`**'a taşıdı (Jackson 2 ile aynı JVM'de bir arada yaşayabilsin diye). Spring Boot 4 varsayılan olarak Jackson 3 kullanır; bu yüzden özel serializer/`Module` kayıtları ve import satırları yeni pakete göre güncellenir. Bazı varsayılanlar da değişti: mapper artık değişmez (immutable) kurulur ve `JsonMapper.builder()` ile yapılandırılır. Migrasyonda, üçüncü-parti kütüphanelerin hâlâ Jackson 2'ye bağımlı olabileceği ve iki sürümün geçici olarak bir arada bulunabileceği unutulmamalıdır.
+Jackson **3.x**, paket ad alanını `com.fasterxml.jackson`'dan **`tools.jackson`**'a taşıdı (Jackson 2 ile aynı JVM'de bir arada yaşayabilsin diye). Spring Boot 4 varsayılan olarak Jackson 3 kullanır; bu yüzden özel serializer/`Module` kayıtları ve import satırları yeni pakete göre güncellenir. Bazı varsayılanlar da değişti: mapper artık değişmez (immutable) kurulur ve `JsonMapper.builder()` ile yapılandırılır. Migrasyonda, üçüncü parti kütüphanelerin hâlâ Jackson 2'ye bağımlı olabileceği ve iki sürümün geçici olarak bir arada bulunabileceği unutulmamalıdır.
 
 # boot4-4 | İleri
 ## Soru
-Spring Framework 7'nin null-güvenliği (null-safety) için Spring'in kendi `@Nullable`/`@NonNull` anotasyonları yerine benimsediği **standart** nedir?
+Spring Framework 7'nin null güvenliği (null-safety) için Spring'in kendi `@Nullable`/`@NonNull` anotasyonları yerine benimsediği **standart** nedir?
 ## A
 Lombok'un `@NonNull`'ı
-🤖 Lombok runtime null-kontrolü üretir; Framework 7'nin benimsediği statik-analiz standardı bu değil.
+🤖 Lombok çalışma zamanında null kontrolü üretir; Framework 7'nin benimsediği statik analiz standardı bu değil.
 ## B
 Checker Framework'ün özel tip niteleyicileri
 🤖 Checker güçlüdür ama Spring'in seçtiği ekosistem standardı o değil; JSpecify seçildi.
@@ -194,18 +194,18 @@ Checker Framework'ün özel tip niteleyicileri
 `Optional<T>`'yi her alanda zorunlu kılmak
 🤖 `Optional` alan/parametre null'ını ifade etmez; ayrıca Spring bunu zorunlu kılmadı.
 ## D
-JSpecify null-güvenlik anotasyonları
+JSpecify null güvenlik anotasyonları
 🤖 Doğru: Framework 7 çekirdeği JSpecify'a geçti; jenerik ve dizi elemanı düzeyinde nullness ifade edilir.
 ## Doğru
 D
 ## Açıklama
-Spring Framework 7, kod tabanını **JSpecify** (`org.jspecify.annotations`) null-güvenlik anotasyonlarına taşıdı. JSpecify, ekosistem çapında ortak bir standarttır ve **jenerik tip argümanları ile dizi/vararg elemanlarının** nullness'ını da ifade edebilir; Spring'in eski kendi anotasyonları bu inceliği ifade edemiyordu. Bu, Kotlin ve statik analiz araçlarının (NullAway vb.) Spring API'lerini daha doğru anlamasını sağlar. Pratikteki önemi: yeni kodun sözleşmelerini (contract) araçların denetleyebilmesi, NPE'leri derleme/analiz zamanında yakalamaktır.
+Spring Framework 7, kod tabanını **JSpecify** (`org.jspecify.annotations`) null güvenlik anotasyonlarına taşıdı. JSpecify, ekosistem çapında ortak bir standarttır ve **jenerik tip argümanları ile dizi/vararg elemanlarının** nullness'ını da ifade edebilir; Spring'in eski kendi anotasyonları bu inceliği ifade edemiyordu. Bu, Kotlin ve statik analiz araçlarının (NullAway vb.) Spring API'lerini daha doğru anlamasını sağlar. Pratikteki önemi şu: araçlar kodun sözleşmelerini (contract) denetleyebilir ve `NullPointerException` hatalarını derleme/analiz zamanında yakalar.
 
 # boot4-5 | Uzman
 ## Soru
 Spring Boot 4'ün **yerleşik API sürümleme** (API versioning) desteği ne sağlar?
 ## A
-Uygulamanın Maven/Gradle sürüm numarasını çalışma-zamanında otomatik yükseltmek
+Uygulamanın Maven/Gradle sürüm numarasını çalışma zamanında otomatik yükseltmek
 🤖 API sürümleme yapı/derleme sürümüyle ilgili değil; HTTP endpoint sürümlerini ayrıştırmakla ilgilidir.
 ## B
 Veritabanı şema göçlerini (Flyway/Liquibase) sürüm sırasına göre uygulamak
@@ -219,7 +219,7 @@ JVM bytecode sürümünü her endpoint için ayrı ayrı değiştirmek
 ## Doğru
 C
 ## Açıklama
-Boot 4 / Framework 7, **HTTP API sürümlemesini** çekirdeğe getirdi: sunucu tarafında `@RequestMapping(version = "1.1")` gibi bir öznitelikle ve istek başlığı/parametre/medya-tipi stratejisiyle aynı yolun farklı sürümleri ayrıştırılır; istemci tarafında `@HttpExchange` ve `RestClient` sürüm bilgisini taşır. Bu, önceden elle (özel `HandlerMapping`, başlık ayrıştırma) yapılan işi standartlaştırır. Pratikteki değeri: geriye uyumluluğu (backward compatibility) bozmadan API evrimi, yani v1 istemcileri çalışırken v2'yi paralel yayına almak.
+Boot 4 / Framework 7, **HTTP API sürümlemesini** çekirdeğe getirdi: sunucu tarafında `@RequestMapping(version = "1.1")` gibi bir öznitelikle ve istek başlığı/parametre/medya tipi stratejisiyle aynı yolun farklı sürümleri ayrıştırılır; istemci tarafında `@HttpExchange` ve `RestClient` sürüm bilgisini taşır. Bu, önceden elle (özel `HandlerMapping`, başlık ayrıştırma) yapılan işi standartlaştırır. Pratikteki değeri: geriye uyumluluğu (backward compatibility) bozmadan API'yi geliştirmek, yani v1 istemcileri çalışırken v2'yi paralel yayına almak.
 
 # boot4-6 | Uzman
 ## Soru
@@ -228,7 +228,7 @@ Bir ekip Boot 3'ten Boot 4'e geçiyor. Aşağıdakilerden hangisi **gerçekçi**
 Tüm `jakarta.*` importlarını tekrar `javax.*`'a çevirmek gerekir
 🤖 Ters yön yanlış: Boot 4 `jakarta` çizgisindedir; geri `javax`'a dönüş yoktur.
 ## B
-Jackson 2'ye bağımlı üçüncü-parti kütüphaneler yüzünden iki sürüm bir arada bulunabilir
+Jackson 2'ye bağımlı üçüncü parti kütüphaneler yüzünden iki sürüm bir arada bulunabilir
 🤖 Doğru: Jackson 3 (`tools.jackson`) geçişi karışık bağımlılık ve özel serializer/modül güncellemesi gerektirir.
 ## C
 Java 25'e zorunlu geçiş yapılmazsa uygulama hiç derlenmez ve hiç ayağa kalkmaz

@@ -18,17 +18,17 @@ Taksiye binersen sürüşü de bırakırsın; yalnız nereye gideceğini söyler
 
 Otobüse binersen güzergâh bile senin değildir; hazır bir hizmete oturursun.
 
-Bulut tam olarak bu dört seçenektir. Sırasıyla: kendi sunucu odan, IaaS, PaaS ve SaaS. Aradaki tek fark şudur: işin ne kadarını sen yaparsın, ne kadarını sağlayıcı yapar.
+Sunucu dünyasında da tam bu dört seçenek vardır. Sırasıyla: kendi sunucu odan, IaaS, PaaS ve SaaS. Aradaki tek fark şudur: işin ne kadarını sen yaparsın, ne kadarını sağlayıcı yapar.
 
-Bu konu neden gerekli? Gerçek projeler AWS, GCP, Azure, OpenShift gibi farklı platformlarda çalışır; proje taşındığında ya da yeni bir ekibe geçtiğinde platform da değişebilir. Bu yüzden belirli bir satıcının menüsünü ezberlemek yetmez. Gerçek projelerde beklenen şey, bulut kavramlarını bilmen ve yeni bir satıcıya hızla uyum sağlamandır.
+Bu konu neden gerekli? Gerçek projeler AWS, GCP, Azure, OpenShift gibi farklı platformlarda çalışır; proje taşındığında ya da yeni bir ekibe geçtiğinde platform da değişebilir. Bu yüzden belirli bir satıcının menüsünü ezberlemek yetmez. Asıl beklenen şey, bulut kavramlarını bilmen ve yeni bir satıcıya hızla uyum sağlamandır.
 
-Bu yüzden bu konu **sağlayıcıdan bağımsız** yazıldı. Kavramlar her satıcıda aynıdır; yalnız ürün adları değişir. Konteyner ve Kubernetes ayrıntıları 105, 214, 215 ve 216-219 numaralı konulardadır. Burada tekrarlanmaz; yalnız buluta bakan yüzü anlatılır.
+Bu konu bu nedenle **sağlayıcıdan bağımsız** yazıldı. Kavramlar her satıcıda aynıdır; yalnız ürün adları değişir. Konteyner ve Kubernetes ayrıntıları 105, 214, 215 ve 216-219 numaralı konulardadır. Burada tekrarlanmaz; yalnız buluta bakan yüzü anlatılır.
 
 ### Temel kavramlar
 
 - **Bulut sağlayıcı (cloud provider):** sunucu, ağ ve depolama kapasitesini kiralayan şirket.
 - **Bölge (region):** sağlayıcının veri merkezlerini topladığı coğrafi alan. Örneğin Frankfurt bir bölgedir.
-- **Erişilebilirlik alanı (availability zone):** aynı bölge içindeki, birbirinden bağımsız beslenen ayrı veri merkezi. Bir alan çökerse öteki ayakta kalır.
+- **Kullanılabilirlik alanı (availability zone):** aynı bölge içindeki, birbirinden bağımsız beslenen ayrı veri merkezi. Bir alan çökerse öteki ayakta kalır.
 - **IaaS (Infrastructure as a Service):** sana sanal makine, disk ve ağ verilir. İşletim sistemi ve üstü senindir.
 - **PaaS (Platform as a Service):** sana çalışma ortamı verilir. Kodunu verirsin, platform çalıştırır.
 - **SaaS (Software as a Service):** sana bitmiş uygulama verilir. Yalnız kullanırsın.
@@ -41,7 +41,7 @@ Bu yüzden bu konu **sağlayıcıdan bağımsız** yazıldı. Kavramlar her sat�
 - **Nesne depolama (object storage):** dosyaları anahtar-değer mantığıyla saklayan servis. Klasör ağacı yoktur.
 - **Kova (bucket):** nesnelerin toplandığı üst kap. İçindeki her nesnenin bir anahtarı vardır.
 - **İmzalı geçici bağlantı (presigned URL):** belirli bir nesneye, belirli bir süre için erişim veren imzalı adres.
-- **Dayanıklılık (durability):** verinin kaybolmama garantisi. **Erişilebilirlik (availability)** ise şu an ulaşılabilme garantisidir. İkisi ayrı şeydir.
+- **Dayanıklılık (durability):** verinin kaybolmama garantisi. **Kullanılabilirlik (availability)** ise verinin şu an ulaşılabilir olma garantisidir. İkisi ayrı şeydir.
 - **Otomatik ölçekleme (autoscaling):** yüke bakıp kopya sayısını kendiliğinden artırıp azaltmak.
 - **Talebe göre ödeme (pay-as-you-go):** peşin donanım almak yerine kullandığın kadar ödemek.
 - **Soğuk başlangıç (cold start):** yeni açılan bir kopyanın ilk isteği karşılayana kadar geçen hazırlık süresi.
@@ -49,9 +49,9 @@ Bu yüzden bu konu **sağlayıcıdan bağımsız** yazıldı. Kavramlar her sat�
 
 ### IaaS, PaaS, SaaS ve paylaşılan sorumluluk
 
-Bu üç kısaltma ürün adı değildir. Bir **sorumluluk çizgisidir**. Çizgi yığında nereye çekilirse, model onun adını alır.
+Bu üç kısaltma ürün adı değil, bir **sorumluluk çizgisidir**. Çizgi yığında nereye çekilirse, model onun adını alır.
 
-**IaaS**'ta sağlayıcı bina, elektrik, ağ, fiziksel sunucu ve sanallaştırmadan sorumludur. Sana boş bir sanal makine düşer; işletim sistemi yamasını, çalışma zamanını, uygulamayı ve veriyi sen yönetirsin. Esneklik en yüksektir; iş yükü de en yüksektir.
+**IaaS**'ta sağlayıcı bina, elektrik, ağ, fiziksel sunucu ve sanallaştırmadan sorumludur. Sana boş bir sanal makine düşer; işletim sistemi yamasını, çalışma zamanını, uygulamayı ve veriyi sen yönetirsin. Esneklik en yüksektir; sana düşen iş de en fazladır.
 
 **PaaS**'ta sağlayıcı işletim sistemini ve çalışma ortamını da üstlenir. Sen yalnız kodunu ve veriyi verirsin; Java sürümünü yükseltmek ve sunucuyu yamalamak artık senin işin değildir. Karşılığında serbestliğin daralır; platformun izin verdiği şekilde çalışırsın.
 
@@ -108,11 +108,11 @@ Diyelim ki uygulaman için PostgreSQL gerekiyor; önünde iki yol var.
 
 Peki neyi devretmiş olmazsın? Ayırt edici soru budur. Şema tasarımı, sorgu performansı ve indeks kararı sende kalır. Bağlantı havuzu ayarı ve maliyet kontrolü de sende kalır. Yönetilen servis **işletim yükünü** alır, **tasarım sorumluluğunu** almaz.
 
-Ne zaman kendi kurulumun daha doğrudur? Üç durumda bu tercih makul olur. Birincisi, sağlayıcının sunmadığı bir eklentiye veya çok özel bir ayara ihtiyacın varsa. İkincisi, mevzuat verinin belirli bir yerde durmasını şart koşuyorsa. Üçüncüsü, ölçek çok büyükse ve yönetilen servisin marjı fatura olarak geri dönüyorsa.
+Ne zaman kendi kurulumun daha doğrudur? Üç durumda bu tercih makul olur. Birincisi, sağlayıcının sunmadığı bir eklentiye veya çok özel bir ayara ihtiyacın varsa. İkincisi, mevzuat verinin belirli bir yerde durmasını şart koşuyorsa. Üçüncüsü, ölçek çok büyükse ve yönetilen servisin ek ücreti faturada ağır basıyorsa.
 
 Buna karşılık küçük ve orta ölçekte hesap genelde nettir. Yönetilen servisin ek ücreti, bir gece yarısı veri kaybının maliyetinin yanında küçük kalır. Kısaca: "yönetilen servis parayla insan saati satın alır".
 
-Ödünç alınan sorumluluğun bir bedeli daha vardır: satıcıya bağlanma. Standart bir motor (PostgreSQL, Redis, Kafka gibi) yönetilen halde alınırsa çıkış kolaydır. Sağlayıcıya özgü tescilli bir servise yaslanırsan çıkış zorlaşır. Ölçüt basittir: "yarın başka sağlayıcıya taşınsam bu parçayı nasıl değiştiririm?"
+Sorumluluğu devretmenin bir bedeli daha vardır: satıcıya bağlanma. Standart bir motor (PostgreSQL, Redis, Kafka gibi) yönetilen halde alınırsa çıkış kolaydır. Sağlayıcıya özgü tescilli bir servise yaslanırsan çıkış zorlaşır. Ölçüt basittir: "yarın başka sağlayıcıya taşınsam bu parçayı nasıl değiştiririm?"
 
 ### Kimlik ve yetki: anahtar gömmeyi bırak
 
@@ -128,7 +128,7 @@ Bu üç ayrı sorun doğurur. Birincisi, anahtar bir kez sızdığında süresi 
 
 Doğru çözümün adı **rol tabanlı iş yükü kimliğidir**. Fikir şudur: uygulamaya parola verme, nerede çalıştığına bak. Platform, uygulamanın hangi kümede ve hangi hesapla çalıştığını zaten bilir; buna dayanarak ona **kısa ömürlü** bir kimlik belgesi verir. Belge birkaç saatte bir kendiliğinden yenilenir; kimse elle bir şey taşımaz.
 
-Kazanç üç katlıdır. Kodda ve yapılandırmada saklanacak sır kalmaz, sızan belge zaten kısa sürede geçersiz olur. Yetki de rol üzerinden tanımlandığı için tek kovayla sınırlanabilir.
+Kazanç üç yönlüdür. Kodda ve yapılandırmada saklanacak sır kalmaz, sızan belge zaten kısa sürede geçersiz olur. Yetki de rol üzerinden tanımlandığı için tek kovayla sınırlanabilir.
 
 Anahtarı ortam değişkenine taşımak da tam çözüm değildir; sır hâlâ uzun ömürlüdür ve elden ele geçer. Ortam değişkeni yalnız yapılandırmayı koddan ayırır (106). Sır yönetiminin kendisi ayrı bir iştir (189).
 
@@ -182,9 +182,9 @@ Bunun üç pratik sonucu vardır. Birincisi, klasör yeniden adlandırmak diye u
 
 Buna karşılık kazandığın şey büyüktür. Nesne depolama birden çok yere kopyalandığı için **dayanıklılığı** çok yüksektir. Kapasitesi pratikte sınırsız, fiyatı da yerel disk fiyatının çok altındadır. Üstelik ölçeklendiğinde senin bir şey ayarlaman gerekmez.
 
-**Peki neden uygulama sunucusunun diskine dosya yazmak yanlıştır?** Sebebi 12 faktör ilkelerinin altıncı maddesidir (106): süreçler durumsuz ve **atılabilir** olmalıdır. Konteynerin diski geçicidir; kopya yeniden başlatılınca dosya kaybolur. Üstelik üç kopya çalışıyorsa dosya yalnız birinin diskindedir ve kullanıcı ikinci kopyaya düşerse onu bulamaz.
+**Peki neden uygulama sunucusunun diskine dosya yazmak yanlıştır?** Sebebi 12 faktör ilkelerinin altıncı (durumsuz süreçler) ve dokuzuncu (atılabilirlik) maddeleridir (106): süreçler durumsuz ve **atılabilir** olmalıdır. Konteynerin diski geçicidir; kopya yeniden başlatılınca dosya kaybolur. Üstelik üç kopya çalışıyorsa dosya yalnız birinin diskindedir ve kullanıcı ikinci kopyaya düşerse onu bulamaz.
 
-Doğru desen ikiye ayırmaktır: **baytlar nesne deposuna, üstveri veritabanına**. Üstveri ad, boyut, sahip ve izinlerdir. Bu ayrım hem maliyeti hem okuma ölçeğini çözer (150).
+Doğru desen ikiye ayırmaktır: **baytlar nesne deposuna, üstveri veritabanına**. Üstveri ad, boyut, sahip ve izinlerdir. Bu ayrım hem maliyet hem okuma ölçeği sorununu çözer (150).
 
 İndirmeyi de uygulama üzerinden yapmamak gerekir. Uygulama, kullanıcıya **imzalı geçici bağlantı** üretir. Kullanıcı dosyayı doğrudan depodan çeker. Böylece büyük dosya trafiği uygulama sunucusundan tamamen kalkar. Bağlantı belirli bir süre sonra kendiliğinden geçersiz olur.
 
@@ -200,15 +200,15 @@ Servis oturumu kendi belleğinde tutuyorsa ne olur? Yeni açılan kopya o oturum
 
 İkinci tuzak **soğuk başlangıçtır**. Yeni kopya bir anda hazır olmaz: konteyner imajı çekilir, JVM açılır, bağlantı havuzu kurulur ve önbellek boştur. Bu hazırlık süresi saniyelerle ölçülür. Yani ölçekleme ani yük sıçramasına yetişemeyebilir. Pratikte iki önlem alınır: eşiği erken tetiklemek ve bir miktar yedek kapasiteyi hazır tutmak.
 
-Üçüncü tuzak **salınımdır**. Ölçek yukarı ve aşağı çok hızlı tepki verirse kopya sayısı dakikada bir inip çıkar; bunun önlemi ölçek-aşağı yönüne bir bekleme penceresi koymaktır. Kubernetes tarafındaki karşılığı 218 numaralı konuda anlatılır.
+Üçüncü tuzak **salınımdır**. Ölçekleme yukarı ve aşağı yönde çok hızlı tepki verirse kopya sayısı dakikada bir inip çıkar; bunun önlemi ölçek aşağı yönüne bir bekleme penceresi koymaktır. Kubernetes tarafındaki karşılığı 218 numaralı konuda anlatılır.
 
-Maliyet tarafında iki not önemlidir. Otomatik ölçekleme yanlış kurulursa faturayı **düşürmez, artırır**. Ve veri merkezinden dışarı çıkan trafik çoğu sağlayıcıda ayrıca ücretlidir; bu kalem çoğu ekibi şaşırtır.
+Maliyet tarafında iki not önemlidir. Otomatik ölçekleme yanlış kurulursa faturayı **düşürmez, artırır**. Ayrıca veri merkezinden dışarı çıkan trafik çoğu sağlayıcıda ayrıca ücretlidir; bu kalem çoğu ekibi şaşırtır.
 
 ### OpenShift: Kubernetes'in kurumsal dağıtımı
 
 Kurumsal projelerde OpenShift adı sık geçer ve Kubernetes bilen geliştiriciyi tedirgin eder; oysa durum rahatlatıcıdır.
 
-OpenShift, Red Hat'in **Kubernetes dağıtımıdır**. Altında gerçek Kubernetes çalışır: Pod, Deployment, Service, ConfigMap ve Secret hepsi aynıdır, `kubectl` komutları da çalışır. Yani 105 ve 216-219 numaralı konularda öğrendiğin her şey doğrudan geçerlidir.
+OpenShift, Red Hat'in **Kubernetes dağıtımıdır**. Altında gerçek Kubernetes çalışır: Pod, Deployment, Service, ConfigMap, Secret: hepsi aynıdır, `kubectl` komutları da çalışır. Yani 105 ve 216-219 numaralı konularda öğrendiğin her şey doğrudan geçerlidir.
 
 Üstüne eklenen şey kurumsal paketleme ve daha katı varsayılanlardır; pratikte beş farkı bilmek yeter.
 
@@ -216,7 +216,7 @@ OpenShift, Red Hat'in **Kubernetes dağıtımıdır**. Altında gerçek Kubernet
 
 **İki: `DeploymentConfig`.** OpenShift'in eski, kendine özgü dağıtım nesnesidir. Standart `Deployment`'tan farkı, tetikleyici (trigger) kavramı ve farklı yayım stratejileridir. Yeni sürümlerde kullanımdan kaldırılmıştır; yeni işlerde standart `Deployment` önerilir. Ama eski kurumsal kümelerde hâlâ karşına çıkar.
 
-**Üç: `BuildConfig` ve S2I.** Kubernetes imaj derlemez; imajı sen dışarıda derler ve depoya itersin (214). OpenShift ise derlemeyi kümenin içine alır. `BuildConfig` kaynak kodun nereden alınacağını ve nasıl derleneceğini yazar. **S2I** (Source-to-Image) ise Dockerfile yazmadan, kaynak koddan doğrudan imaj üretir; Java için hazır bir taban imaj vardır, kodu koyarsın ve imaj çıkar. CI/CD ile ilişkisi 220 numaralı konudadır.
+**Üç: `BuildConfig` ve S2I.** Kubernetes imaj derlemez; imajı sen dışarıda derler ve depoya itersin (214). OpenShift ise derlemeyi kümenin içine alır. `BuildConfig` kaynak kodun nereden alınacağını ve nasıl derleneceğini yazar. **S2I** (Source-to-Image) ise Dockerfile yazmadan, kaynak koddan doğrudan imaj üretir; Java için hazır bir taban imaj vardır, kodu koyarsın ve imaj çıkar. CI/CD ile ilişkisi 191 numaralı konudadır.
 
 **Dört: entegre imaj deposu.** OpenShift kendi imaj deposuyla gelir. `ImageStream` adlı nesne, imajın yeni sürümünü izler ve dağıtımı tetikleyebilir.
 
@@ -224,7 +224,7 @@ OpenShift, Red Hat'in **Kubernetes dağıtımıdır**. Altında gerçek Kubernet
 
 Sonuç şudur: kendi bilgisayarında sorunsuz çalışan imaj OpenShift'te başlamaz. En sık iki hata görülür. Birincisi, imaj `root` bekleyen bir işlem yapar ve izin hatası alır. İkincisi, uygulama bir dizine yazmaya çalışır ama o dizin rastgele kimliğe yazılabilir değildir.
 
-Çözüm imajı baştan uyumlu yazmaktır. Konteyner içinde root olarak çalışma ve 1024'ün altındaki portlara bağlanma. Yazılacak dizinlerin grup sahipliğini `0` yap, sonra o gruba yazma izni ver. Bu kurallar aslında iyi konteyner alışkanlıklarıdır (214); OpenShift onları zorunlu kılar.
+Çözüm imajı baştan uyumlu yazmaktır. Konteyner içinde süreç root olarak çalışmasın ve 1024'ün altındaki portlara bağlanmasın. Yazılacak dizinlerin grup sahipliğini `0` yap, sonra o gruba yazma izni ver. Bu kurallar aslında iyi konteyner alışkanlıklarıdır (214); OpenShift onları zorunlu kılar.
 
 ```svg
 <svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kubernetes ile OpenShift kavram eslemesi ve varsayilan guvenlik farki">
@@ -261,7 +261,7 @@ Sonuç şudur: kendi bilgisayarında sorunsuz çalışan imaj OpenShift'te başl
   <text x="333" y="278" text-anchor="middle" font-size="12" fill="#5D7789" font-family="system-ui">→</text>
   <rect x="340" y="256" width="306" height="34" rx="7" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.4"/>
   <text x="493" y="278" text-anchor="middle" font-size="10" font-weight="700" fill="#B07D20" font-family="system-ui">rastgele UID, root yasak (SCC)</text>
-  <text x="330" y="310" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Amber satır en sık yaşanan farktır: yerelde çalışan imaj OpenShift'te başlamaz.</text>
+  <text x="330" y="310" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Turuncu satır en sık yaşanan farktır: yerelde çalışan imaj OpenShift'te başlamaz.</text>
   <text x="330" y="326" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Gerisi kavramsal olarak aynıdır; öğrenme maliyeti günlerle ölçülür, aylarla değil.</text>
 </svg>
 ```
@@ -272,11 +272,11 @@ Bu bölüm bilgi değil yaklaşım anlatır; ama yeni bir platforma geçişin na
 
 Durum şudur: ekibin buluta geçiyor ya da katıldığın proje bulutta çalışıyor, ama sen yönetilen bir bulutta çalışmadın. Kubernetes kurdun, konteyner yazdın, yatay ölçekledin ve sır yönettin; yalnız faturası gelen bir bulut hesabın hiç olmadı.
 
-**Uydurmak yasaktır.** Sebebi ahlaki olduğu kadar pratiktir: tek bir alt soru gerçeği ortaya çıkarır. "Hangi bölgede çalışıyordun?" ya da "IAM politikasını kim yazıyordu?" gibi bir soru yeter. Üstelik ekip işi senin söylediğine göre planlar. Yakalandığın anda yalnız o konudaki değil, söylediğin her şeydeki güvenilirliğini kaybedersin.
+**Uydurmak yasaktır.** Sebebi ahlaki olduğu kadar pratiktir: tek bir ayrıntı sorusu gerçeği ortaya çıkarır. "Hangi bölgede çalışıyordun?" ya da "IAM politikasını kim yazıyordu?" gibi bir soru yeter. Üstelik ekip işi senin söylediğine göre planlar. Uydurduğun anlaşıldığında yalnız o konudaki değil, söylediğin her şeydeki güvenilirliğini kaybedersin.
 
 Doğru yapı üç adımlıdır.
 
-**Adım bir: sınırı net söyle.** Örneğin: "Yönetilen bir bulut sağlayıcısında üretim iş yükü işletmedim." Tek cümle kurarsın; özür de savunma da gerekmez. Bu açıklık sana güvenilirlik kazandırır.
+**Adım bir: sınırı net söyle.** Örneğin: "Yönetilen bir bulut sağlayıcısında canlı ortam iş yükü işletmedim." Tek cümle kurarsın; özür de savunma da gerekmez. Bu açıklık sana güvenilirlik kazandırır.
 
 **Adım iki: taşınan deneyimi bağla.** Burada somut olman gerekir. Önce yeri söyle: kendi kurduğun Kubernetes kümesinde servisleri işlettin. Sonra işi bağla: konteyner imajı üretmek, sağlık kontrolü ve zarif kapanış, yatay ölçekleme, yapılandırmayı dışarıdan vermek ve sırları kasada tutmak. Bu işlerin hepsi bulutta da aynı adla ve aynı mantıkla vardır.
 
@@ -290,7 +290,7 @@ Son bir uyarı: bu köprü ancak arkasında gerçek deneyim varsa taşır. Kuber
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **"IaaS, PaaS, SaaS farkı nedir?"** Sorumluluk çizgisinin yığında nereye çekildiğini anlat. Fiyat kademesi değildir.
 - **"Paylaşılan sorumluluk ne demek?"** Sağlayıcı bulutun güvenliğinden, sen buluttaki verinin güvenliğinden sorumlusun. Hiçbir modelde erişim yetkisi sağlayıcıya geçmez.
@@ -311,16 +311,16 @@ Bulut, işin ne kadarını sağlayıcının yaptığına göre IaaS, PaaS ve Saa
 Ekip yeni bir projeyi buluta taşımayı konuşuyor. Bir tasarım toplantısında "IaaS, PaaS ve SaaS arasındaki fark nedir?" diye soruluyor. En doğru cevap hangisidir?
 ## A
 Üçü aynı hizmetin farklı satıcılardaki ticari adıdır; teknik olarak aralarında bir fark yoktur
-🤖 satıcı adı değil, sorumluluk modeli ayrımıdır; aynı satıcı üç modeli birden sunar.
+🤖 Satıcı adı değil, sorumluluk modeli ayrımıdır; aynı satıcı üç modeli birden sunar.
 ## B
 Üçü bir fiyat kademesidir: IaaS ucuz, PaaS orta, SaaS pahalı sunucu kiralama paketi anlamına gelir
-🤖 fiyat sonuçtur, tanım değil; PaaS bazı yüklerde IaaS'tan ucuza gelebilir.
+🤖 Fiyat sonuçtur, tanım değil; PaaS bazı yüklerde IaaS'tan ucuza gelebilir.
 ## C
 IaaS yalnız sanal sunucu, PaaS yalnız veritabanı, SaaS ise yalnız hazır uygulama satan ayrı pazarlardır
 🤖 PaaS veritabanı pazarı değildir; kod çalıştıran bir platform katmanıdır.
 ## D
 Üçü, sorumluluğun yığında nereye kadar sağlayıcıya geçtiğini belirler; işletim sistemi, çalışma ortamı ve uygulama sırayla el değiştirir
-🤖 Doğru: ayrım katman ayrımıdır: IaaS'ta işletim sistemi sende, PaaS'ta değil.
+🤖 Doğru: bu bir katman ayrımıdır; IaaS'ta işletim sistemi sende, PaaS'ta değil.
 ## Doğru
 D
 ## Açıklama
@@ -331,16 +331,16 @@ Bu üç kısaltma ürün adı değil, bir **sorumluluk çizgisidir**. Çizgi yı
 Ekip bulutta PostgreSQL kullanacak. İki seçenek var: sanal makineye kendi elleriyle kurmak ya da sağlayıcının yönetilen veritabanı servisini almak. Yönetilen servisi seçmenin anlamı hangi seçenekte doğru verilmiştir?
 ## A
 Sorgu ayarı ve indeks kararı da sağlayıcıya geçer; performans sorunları artık uygulama ekibinin işi değildir
-🤖 şema, sorgu ve indeks kararları her zaman uygulama ekibinde kalır.
+🤖 Şema, sorgu ve indeks kararları her zaman uygulama ekibinde kalır.
 ## B
 Yedekleme, yama, sürüm yükseltme ve yük devretme sağlayıcıya geçer; şema, sorgu ve maliyet kararları sende kalır
 🤖 Doğru: yönetilen servis işletim yükünü alır, tasarım sorumluluğunu almaz.
 ## C
 Yönetilen servis her ölçekte daha ucuzdur; kendi kurulumun yalnız eski sistemlerde tercih edilen bir yöntemdir
-🤖 çok büyük ölçekte hizmet marjı faturaya biner; karar ölçeğe ve mevzuata bağlıdır.
+🤖 Çok büyük ölçekte hizmet marjı faturaya biner; karar ölçeğe ve mevzuata bağlıdır.
 ## D
 Yönetilen servis veritabanını kendiliğinden sınırsız ölçekler; kötü sorgu yazsan bile darboğaz oluşmaz
-🤖 yönetilen olmak fizik yasalarını değiştirmez; kötü sorgu yine kilitler ve yavaşlatır.
+🤖 Yönetilen olmak fizik yasalarını değiştirmez; kötü sorgu yine kilitler ve yavaşlatır.
 ## Doğru
 B
 ## Açıklama
@@ -351,20 +351,20 @@ Yönetilen servis **işletim yükünü** satın alır. Kendi kurulumunda yedekle
 Bir Spring Boot servisi kullanıcı belgelerini kabul ediyor ve dosyaları uygulama sunucusunun yerel diskine yazıyor. Servis bulutta üç kopya halinde çalışıyor ve kopyalar sık sık yeniden başlatılıyor. Kullanıcılar yükledikleri dosyayı bazen bulamıyor. Doğru yaklaşım hangisidir?
 ## A
 Kullanıcıyı oturum yapışkanlığıyla hep aynı kopyaya sabitlemek; böylece dosyayı yazan kopya onu yine bulur
-🤖 kopya yeniden başlayınca disk zaten silinir; yapışkanlık ölçeklemeyi de bozar.
+🤖 Kopya yeniden başlayınca disk zaten silinir; yapışkanlık ölçeklemeyi de bozar.
 ## B
 Dosyayı ikili veri olarak ilişkisel veritabanına yazmak; yedekleme ve tutarlılık tek yerden yönetilmiş olur
-🤖 büyük baytlar veritabanını şişirir, yedeği ve önbelleği bozar; ölçek pahalıya gelir.
+🤖 Büyük baytlar veritabanını şişirir, yedeklemeyi uzatır ve önbellek verimini düşürür; ölçek pahalıya gelir.
 ## C
 Baytları nesne depolamaya yazmak, üstverisini veritabanında tutmak, indirmeyi imzalı geçici bağlantıyla vermek
 🤖 Doğru: baytlar ile üstveriyi ayırmak buluttaki temel dosya desenidir.
 ## D
 Üç kopyanın diskini gece çalışan toplu bir işle eşitlemek; böylece sabaha üç kopyada da aynı dosyalar bulunur
-🤖 eşitleme gecikmeli ve kırılgandır; gün içinde yüklenen dosya yine kaybolur.
+🤖 Eşitleme gecikmeli ve kırılgandır; gün içinde yüklenen dosya yine kaybolur.
 ## Doğru
 C
 ## Açıklama
-Sorunun kökü 12 faktör ilkelerinin altıncı maddesidir (106): süreçler **durumsuz ve atılabilir** olmalıdır. Konteynerin diski geçicidir; kopya yeniden başlayınca yazılan dosya kaybolur. Üstelik üç kopya varsa dosya yalnız birinin diskindedir ve kullanıcı ikinci kopyaya düşünce dosyayı bulamaz. Doğru desen ikiye ayırmaktır: **baytlar nesne deposuna, üstveri veritabanına** (150). Üstveri ad, boyut, sahip ve izinlerdir. İndirme de uygulama üzerinden yapılmaz; uygulama **imzalı geçici bağlantı** üretir, kullanıcı dosyayı doğrudan depodan çeker ve bağlantı süresi dolunca geçersiz olur. Böylece büyük dosya trafiği uygulama sunucusundan tamamen kalkar. A şıkkı yapışkan oturum önerir; bu hem sorunu çözmez (yeniden başlayan kopyanın diski zaten silinir) hem yük dengesini ve ölçeklemeyi bozar. B şıkkı baytları ilişkisel veritabanına koyar; veritabanı şişer, yedekleme süresi uzar, önbellek verimi düşer ve maliyet hızla artar. D şıkkı gecikmeli eşitleme kurar; gün içinde yüklenen dosya hâlâ tek kopyadadır ve senkron tutarlılık yoktur. Son not: nesne depolama bir dosya sistemi değildir. Kova içinde anahtar-değer mantığıyla çalışır; eğik çizgi klasör değil, isim içindeki karakterdir.
+Sorunun kökü 12 faktör ilkelerinin altıncı (durumsuz süreçler) ve dokuzuncu (atılabilirlik) maddeleridir (106): süreçler **durumsuz ve atılabilir** olmalıdır. Konteynerin diski geçicidir; kopya yeniden başlayınca yazılan dosya kaybolur. Üstelik üç kopya varsa dosya yalnız birinin diskindedir ve kullanıcı ikinci kopyaya düşünce dosyayı bulamaz. Doğru desen ikiye ayırmaktır: **baytlar nesne deposuna, üstveri veritabanına** (150). Üstveri ad, boyut, sahip ve izinlerdir. İndirme de uygulama üzerinden yapılmaz; uygulama **imzalı geçici bağlantı** üretir, kullanıcı dosyayı doğrudan depodan çeker ve bağlantı süresi dolunca geçersiz olur. Böylece büyük dosya trafiği uygulama sunucusundan tamamen kalkar. A şıkkı yapışkan oturum önerir; bu hem sorunu çözmez (yeniden başlayan kopyanın diski zaten silinir) hem yük dengesini ve ölçeklemeyi bozar. B şıkkı baytları ilişkisel veritabanına koyar; veritabanı şişer, yedekleme süresi uzar, önbellek verimi düşer ve maliyet hızla artar. D şıkkı gecikmeli eşitleme kurar; gün içinde yüklenen dosya hâlâ tek kopyadadır ve anlık tutarlılık yoktur. Son not: nesne depolama bir dosya sistemi değildir. Kova içinde anahtar-değer mantığıyla çalışır; eğik çizgi klasör değil, isim içindeki karakterdir.
 
 # bulut-4 | İleri
 ## Soru
@@ -374,50 +374,50 @@ Bir uygulama bulut nesne deposuna erişiyor. Erişim anahtarı yapılandırma do
 🤖 Doğru: sır ortadan kalkar, belge kendiliğinden yenilenir, yetki daraltılır.
 ## B
 Anahtarı ortam değişkenine taşımak; koddan çıkarıldığı için sır artık güvenli sayılır ve bulgu kapanır
-🤖 ortam değişkeni yapılandırmayı ayırır; uzun ömürlü sır sorunu aynen durur.
+🤖 Ortam değişkeni yapılandırmayı ayırır; uzun ömürlü sır sorunu aynen durur.
 ## C
 Anahtarı üç ayda bir elle değiştirmek; geçerlilik süresi kısaldığı için sızma riski tamamen ortadan kalkar
-🤖 elle rotasyon iyileştirir ama unutulur; üç ay boyunca sır yine geçerli kalır.
+🤖 Elle rotasyon iyileştirir ama unutulur; üç ay boyunca sır yine geçerli kalır.
 ## D
 Anahtarı base64 ile kodlayıp depoda saklamak; okunamaz hale geldiği için sızsa bile kullanılamaz
 🤖 base64 kodlamadır, şifreleme değil; herkes tek komutla geri çevirir (189).
 ## Doğru
 A
 ## Açıklama
-Sabit gömülü anahtarın üç ayrı sorunu vardır. Birincisi süresizdir; bir kez sızarsa sonsuza kadar geçerlidir. İkincisi değiştirmek elle yapılan riskli bir iştir, bu yüzden hep ertelenir. Üçüncüsü kolaylık olsun diye genelde geniş yetkiyle üretilir; ihlal anındaki etki alanı büyür. Doğru çözümün adı **rol tabanlı iş yükü kimliğidir**. Fikir şudur: uygulamaya parola verme, **nerede çalıştığına bak**. Platform, uygulamanın hangi kümede ve hangi hesapla çalıştığını zaten bilir; buna dayanarak ona **kısa ömürlü** bir kimlik belgesi verir. Belge birkaç saatte bir kendiliğinden yenilenir ve kimse elle sır taşımaz. Yetki de rol ve politika üzerinden tanımlandığı için **en az yetki ilkesine** (189) uygun biçimde tek kovayla sınırlanabilir. B şıkkı kısmi bir iyileştirmedir: ortam değişkeni yapılandırmayı koddan ayırır (106), ama uzun ömürlü sırrın kendisi aynen durur. C şıkkı da kısmi iyileştirmedir; elle rotasyon pratikte unutulur ve iki rotasyon arasında sır tam yetkiyle geçerlidir. D şıkkı klasik yanılgıdır: base64 bir kodlamadır, şifreleme değildir ve tek komutla geri çevrilir. Bir not daha: anahtar git geçmişine düştüyse artık yanmış sayılır ve mutlaka iptal edilir.
+Sabit gömülü anahtarın üç ayrı sorunu vardır. Birincisi süresizdir; bir kez sızarsa sonsuza kadar geçerlidir. İkincisi değiştirmek elle yapılan riskli bir iştir, bu yüzden hep ertelenir. Üçüncüsü kolaylık olsun diye genelde geniş yetkiyle üretilir; ihlal anındaki etki alanı büyür. Doğru çözümün adı **rol tabanlı iş yükü kimliğidir**. Fikir şudur: uygulamaya parola verme, **nerede çalıştığına bak**. Platform, uygulamanın hangi kümede ve hangi hesapla çalıştığını zaten bilir; buna dayanarak ona **kısa ömürlü** bir kimlik belgesi verir. Belge birkaç saatte bir kendiliğinden yenilenir ve kimse elle sır taşımaz. Yetki de rol ve politika üzerinden tanımlandığı için **en az yetki ilkesine** (189) uygun biçimde tek kovayla sınırlanabilir. B şıkkı kısmi bir iyileştirmedir: ortam değişkeni yapılandırmayı koddan ayırır (106), ama uzun ömürlü sırrın kendisi aynen durur. C şıkkı da kısmi iyileştirmedir; elle rotasyon pratikte unutulur ve iki rotasyon arasında sır tam yetkiyle geçerlidir. D şıkkı klasik yanılgıdır: base64 bir kodlamadır, şifreleme değildir ve tek komutla geri çevrilir. Bir not daha: anahtar git geçmişine düştüyse artık ele geçmiş sayılır ve mutlaka iptal edilir.
 
 # bulut-5 | İleri
 ## Soru
 Bir servis bulutta otomatik ölçeklemeye alındı. Yük artınca kopya sayısı ikiden ona çıkıyor. Ama kullanıcılar rastgele "oturumunuz düştü" hatası almaya başladı ve fatura beklenenin üstünde geldi. Kök sebep ve doğru düzeltme nedir?
 ## A
 Ölçekleme eşiği fazla düşük ayarlanmış; eşiği yükseltmek hem oturum hatasını hem de yüksek faturayı çözer
-🤖 eşik faturayı etkiler ama oturum kaybının sebebi eşik değil, bellekteki durumdur.
+🤖 Eşik faturayı etkiler ama oturum kaybının sebebi eşik değil, bellekteki durumdur.
 ## B
 Kopya sayısı hâlâ yetersiz kalıyor; üst sınırı yirmiye çıkarmak oturum hatalarını tamamen ortadan kaldırır
-🤖 kopya artırmak sorunu büyütür; her yeni kopya oturumu yine bilmez.
+🤖 Kopya artırmak sorunu büyütür; her yeni kopya oturumu yine bilmez.
 ## C
-Servis oturumu kendi belleğinde tutuyor; durum paylaşılan bir katmana taşınmalı ve ölçek-aşağı yumuşatılmalıdır
+Servis oturumu kendi belleğinde tutuyor; durum paylaşılan bir katmana taşınmalı ve ölçek aşağı yumuşatılmalıdır
 🤖 Doğru: yatay ölçekleme durumsuzluk ister; salınım için bekleme penceresi gerekir.
 ## D
 Bulut sağlayıcısının yük dengeleyicisi arızalı çalışıyor; yapışkan oturum açmak bunun kalıcı çözümüdür
-🤖 yapışkanlık belirtiyi örter; kopya ölünce oturum yine kaybolur ve yük dengesizleşir.
+🤖 Yapışkanlık belirtiyi örter; kopya ölünce oturum yine kaybolur ve yük dengesizleşir.
 ## Doğru
 C
 ## Açıklama
-Yatay ölçeklemenin tek ön şartı vardır: **kopyalar birbirinin yerine geçebilmelidir** (151). Bu da durumsuzluk demektir. Servis oturumu kendi belleğinde tutuyorsa yeni açılan kopya o oturumu bilmez; kullanıcı ona düştüğünde "oturumunuz düştü" hatası alır. Ölçek küçülünce bellekteki oturumlar tamamen kaybolur. Çözüm durumu paylaşılan bir katmana taşımaktır: oturum önbelleğe, dosya nesne deposuna, veri veritabanına. Faturanın şişmesi ise ikinci bir belirtidir ve genelde **salınımdan** gelir: ölçek yukarı ve aşağı çok hızlı tepki verirse kopya sayısı dakikada bir inip çıkar, her açılış yeniden ücretlenir. Önlemi ölçek-aşağıya bir bekleme penceresi koymaktır; Kubernetes tarafındaki karşılığı 218 numaralı konudadır. A şıkkı yalnız maliyet tarafına dokunur ve oturum kaybının sebebini ıskalar. B şıkkı sorunu ters yönde büyütür; kopya arttıkça kullanıcının "yanlış" kopyaya düşme olasılığı da artar. D şıkkı belirtiyi örter: yapışkan oturum kullanıcıyı bir kopyaya bağlar, ama o kopya ölünce oturum yine gider ve yük dengesizleşir. Üçüncü bir gerçek de not edilmelidir: **soğuk başlangıç**. Yeni kopya bir anda hazır olmaz: imaj çekilir, JVM açılır, havuz kurulur, önbellek boştur. Bu yüzden ölçeklemenin ani sıçramaya yetişmesi için eşik erken tetiklenir ve bir miktar yedek kapasite hazır tutulur.
+Yatay ölçeklemenin tek ön şartı vardır: **kopyalar birbirinin yerine geçebilmelidir** (151). Bu da durumsuzluk demektir. Servis oturumu kendi belleğinde tutuyorsa yeni açılan kopya o oturumu bilmez; kullanıcı ona düştüğünde "oturumunuz düştü" hatası alır. Ölçek küçülünce bellekteki oturumlar tamamen kaybolur. Çözüm durumu paylaşılan bir katmana taşımaktır: oturum önbelleğe, dosya nesne deposuna, veri veritabanına. Faturanın şişmesi ise ikinci bir belirtidir ve genelde **salınımdan** gelir: ölçek yukarı ve aşağı çok hızlı tepki verirse kopya sayısı dakikada bir inip çıkar, her açılış yeniden ücretlenir. Önlemi ölçek aşağıya bir bekleme penceresi koymaktır; Kubernetes tarafındaki karşılığı 218 numaralı konudadır. A şıkkı yalnız maliyet tarafına dokunur ve oturum kaybının sebebini ıskalar. B şıkkı sorunu ters yönde büyütür; kopya arttıkça kullanıcının "yanlış" kopyaya düşme olasılığı da artar. D şıkkı belirtiyi örter: yapışkan oturum kullanıcıyı bir kopyaya bağlar, ama o kopya ölünce oturum yine gider ve yük dengesizleşir. Üçüncü bir gerçek de not edilmelidir: **soğuk başlangıç**. Yeni kopya bir anda hazır olmaz: imaj çekilir, JVM açılır, havuz kurulur, önbellek boştur. Bu yüzden ölçeklemenin ani sıçramaya yetişmesi için eşik erken tetiklenir ve bir miktar yedek kapasite hazır tutulur.
 
 # bulut-6 | Uzman
 ## Soru
 Şirketin yeni bir proje için OpenShift'e geçiyor. Sen kendi kurduğun Kubernetes kümesinde iki yıl servis işlettin; OpenShift'e hiç dokunmadın. Geçişi planlayan teknik lider "OpenShift deneyimin var mı?" diye soruyor. En iyi cevap hangisidir?
 ## A
 "Evet, OpenShift kullandım" deyip Kubernetes deneyimini OpenShift adıyla anlatmak; kavramlar aynı olduğu için fark edilmez
-🤖 tek alt soruda çöker; Route veya SCC sorulunca cevap yoktur ve güven biter.
+🤖 Tek alt soruda çöker; Route veya SCC sorulunca cevap yoktur ve güven biter.
 ## B
 "Hayır" deyip konuyu kapatmak; bilmediğin bir ürün üzerine konuşmak riskli olacağı için sessiz kalmak
-🤖 dürüst ama eksik; taşınabilir deneyimini anlatmadan fırsatı kendin kapatırsın.
+🤖 Dürüst ama eksik; taşınabilir deneyimini anlatmadan fırsatı kendin kapatırsın.
 ## C
 OpenShift ile Kubernetes arasında hiçbir fark olmadığını söyleyip soruyu geçersiz saymak ve konuyu değiştirmek
-🤖 fark vardır (Route, S2I, SCC); yok demek bilgisizlik olarak okunur.
+🤖 Fark vardır (Route, S2I, SCC); yok demek bilgisizlik olarak okunur.
 ## D
 OpenShift kullanmadığını açıkça söylemek; Kubernetes deneyiminin taşındığını ve Route, S2I, rastgele kullanıcı kimliği gibi farkları bildiğini anlatmak
 🤖 Doğru: sınırı söyle, taşınan deneyimi bağla, farkı bildiğini göster.

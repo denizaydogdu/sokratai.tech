@@ -41,14 +41,14 @@ Bir eve taşındığını düşün. Kapıya kilit takarsın, ama neyi kilitledi�
 
 ### Nasıl çalışır?
 
-`final` bir değişken **tam olarak bir kez** atanabilir; ikinci atama **derleme hatasıdır**, çalışma-zamanına kalmaz:
+`final` bir değişken **tam olarak bir kez** atanabilir; ikinci atama **derleme hatasıdır**, çalışma zamanına kalmaz:
 
 ```java
 final int x = 5;
 x = 6;            // DERLEME HATASI: final değişken yeniden atanamaz
 ```
 
-Ayrıca `final` bir yerel değişken kullanılmadan önce mutlaka atanmış olmalıdır; hiç atanmadan okunursa derleyici *"variable x might not have been initialized"* der.
+Ayrıca `final` bir yerel değişken kullanılmadan önce mutlaka atanmış olmalıdır; hiç atanmadan okunursa derleyici *"variable x might not have been initialized"* der (Türkçesi: "x değişkenine değer atanmamış olabilir").
 
 Nesne referansında kilit **oktadır, nesnenin kendisinde değil**:
 
@@ -100,7 +100,7 @@ Sebep, lambda'nın değişkenin bir **kopyasını (snapshot)** yakalamasıdır; 
   <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1C3247" font-family="system-ui">effectively final: lambda değeri anlık (snapshot) yakalar</text>
   <rect x="30" y="66" width="180" height="60" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="120" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">yerel: int sayac</text>
-  <text x="120" y="111" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bir daha atanmazsa OK</text>
+  <text x="120" y="111" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bir daha atanmazsa geçerli</text>
   <rect x="360" y="66" width="250" height="60" rx="12" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
   <text x="485" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">lambda / iç sınıf</text>
   <text x="485" y="111" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">değerin kopyasını yakalar</text>
@@ -128,7 +128,7 @@ Sebep, lambda'nın değişkenin bir **kopyasını (snapshot)** yakalamasıdır; 
 
 `final` **derinlemesine (deep) immutability** sağlamaz; gösterdiği nesneyi otomatik olarak değişmez yapmaz. Alanları `static final` yapmak da çözüm değildir: `static` paylaşımla ilgilidir, değişmezlikle değil.
 
-Diğer sık tuzaklar: `final` bir öneri değil bağlayıcı bir kuraldır ve ihlali derleme zamanında yakalanır (`IllegalStateException` gibi bir çalışma-zamanı hatası beklenmez); `final` bir listede `add` çağrı sayısı sınırlanmaz, hepsi serbesttir.
+Diğer sık tuzaklar: `final` bir öneri değil bağlayıcı bir kuraldır ve ihlali derleme zamanında yakalanır (`IllegalStateException` gibi bir çalışma zamanı hatası beklenmez); `final` bir listede `add` çağrı sayısı sınırlanmaz, hepsi serbesttir.
 
 ### Tek cümlede
 
@@ -144,15 +144,15 @@ Derleme hatası verir; `final` değişken yeniden atanamaz
 `x` sessizce `6` olur; `final` yalnızca bir öneridir
 🤖 `final` bağlayıcıdır; yeniden atama sessizce geçmez.
 ## C
-Çalışma-zamanında `IllegalStateException` fırlatır
-🤖 Hata derleme zamanında yakalanır; çalışma-zamanına kalmaz.
+Çalışma zamanında `IllegalStateException` fırlatır
+🤖 Hata derleme zamanında yakalanır; çalışma zamanına kalmaz.
 ## D
 `x` çift değer (`5` ve `6`) tutar
 🤖 Böyle bir davranış yok; değişken tek değer tutar ve yeniden atama yasaktır.
 ## Doğru
 A
 ## Açıklama
-`final` bir değişken **tam olarak bir kez** atanabilir; ikinci atama **derleme hatasıdır** (çalışma-zamanına kalmaz). Bu, kodun okunmasını kolaylaştırır: bir `final` değişkeni görünce değerinin bir daha değişmeyeceğini bilirsin. İlkel (`int`) tipte bu, değerin sabitliği demektir. Not: `final` bir yerel değişken kullanılmadan önce mutlaka atanmış olmalıdır; hiç atanmadan okunmaya çalışılırsa yine derleme hatası alınır ("variable x might not have been initialized").
+`final` bir değişken **tam olarak bir kez** atanabilir; ikinci atama **derleme hatasıdır** (çalışma zamanına kalmaz). Bu, kodun okunmasını kolaylaştırır: bir `final` değişkeni görünce değerinin bir daha değişmeyeceğini bilirsin. İlkel (`int`) tipte bu, değerin sabitliği demektir. Not: `final` bir yerel değişken kullanılmadan önce mutlaka atanmış olmalıdır; hiç atanmadan okunmaya çalışılırsa yine derleme hatası alınır ("variable x might not have been initialized", Türkçesi: "x değişkenine değer atanmamış olabilir").
 
 # final-2 | Temel
 ## Soru
@@ -165,7 +165,7 @@ Hiç çağrılamaz, yalnızca tanımlanır
 🤖 `final` metot normal çağrılır; yalnız override kapatılır.
 ## C
 Yalnızca `final` sınıfların içinde tanımlanabilir
-🤖 Böyle bir kısıt yok; ayrıca `final` sınıfta metotları ayrıca `final` yapmak zaten gereksizdir.
+🤖 Böyle bir kısıt yok; üstelik `final` sınıfta metotları ayrıca `final` yapmak zaten gereksizdir.
 ## D
 Otomatik olarak `abstract` sayılır ve alt sınıfta doldurulmak zorundadır
 🤖 `final` ve `abstract` çelişir; `abstract` metot ezilmek zorundadır, `final` ezilemez.
@@ -187,7 +187,7 @@ liste.add("b");
 Derleme hatası; `final` liste değiştirilemez, `add` yasaktır
 🤖 `final` sadece referansı kilitler; `add` nesnenin içini değiştirir, serbesttir.
 ## B
-Çalışma-zamanında `UnsupportedOperationException` fırlatır
+Çalışma zamanında `UnsupportedOperationException` fırlatır
 🤖 `ArrayList` değiştirilebilir; bu istisna değiştirilemez (immutable) listelerde olur.
 ## C
 Sorunsuz derlenir ve çalışır; liste `[a, b]` olur

@@ -108,7 +108,7 @@ Doğrulamayı kurucuya koymanın anlamı şudur: geçersiz bir record **hiç olu
 </svg>
 ```
 
-Record'un asıl sınırı **kalıtımdır**: her record örtük olarak `java.lang.Record`'u genişletir; Java'da tekil kalıtım olduğu için başka bir sınıftan `extends` **yapamaz**, örtük `final` olduğu için alt sınıfı da **olamaz**. Buna karşılık arayüz (interface) **implement edebilir**, `static` alan/metot ve normal örnek metotları içerebilir, hatta jenerik olabilir: `record Cift<A, B>(A ilk, B ikinci)`. Yani record "veri + davranış" taşıyabilir; yalnız sınıf hiyerarşisine giremez.
+Record'un asıl sınırı **kalıtımdır**: her record örtük olarak `java.lang.Record`'u genişletir; Java'da tekli kalıtım olduğu için başka bir sınıftan `extends` **yapamaz**, örtük `final` olduğu için alt sınıfı da **olamaz**. Buna karşılık arayüz (interface) **implement edebilir**, `static` alan/metot ve normal örnek metotları içerebilir, hatta jenerik olabilir: `record Cift<A, B>(A ilk, B ikinci)`. Yani record "veri + davranış" taşıyabilir; yalnız sınıf hiyerarşisine giremez.
 
 Java 21'den itibaren record'lar **record pattern** ile parçalarına ayrılabilir (deconstruction). `if (o instanceof Nokta(int x, int y))` ya da `case Nokta(int x, int y) ->` yazıldığında bileşenler doğrudan yerel değişkenlere bağlanır. Erişimciyi ayrıca çağırmaya gerek kalmaz; reflection gibi dolaylı yollara ise hiç gerek yoktur. Desenler iç içe de geçer: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))`.
 
@@ -206,7 +206,7 @@ Başka bir sınıftan `extends` ile kalıtım alamazlar ve örtük olarak `final
 ## Doğru
 D
 ## Açıklama
-Record'un temel sınırı **kalıtımdır**: her record örtük olarak `java.lang.Record`'u genişletir, bu yüzden başka bir sınıftan `extends` YAPAMAZ (Java tekil kalıtım). Ayrıca record'lar örtük `final`'dır, yani alt sınıfları olamaz. Bu, değişmezlik ve değere dayalı eşitlik garantilerini korur. Ancak record'lar arayüz **implement edebilir** (A yanlış), `static`/örnek metot içerebilir (B yanlış) ve jenerik olabilir (C yanlış). Yani record "veri + davranış" taşıyabilir; yalnız sınıf hiyerarşisine giremez. Bu sınırı bilmek, record'u ne zaman kullanıp ne zaman normal sınıfa döneceğini belirler.
+Record'un temel sınırı **kalıtımdır**: her record örtük olarak `java.lang.Record`'u genişletir, bu yüzden başka bir sınıftan `extends` YAPAMAZ (Java'da tekli kalıtım vardır). Ayrıca record'lar örtük `final`'dır, yani alt sınıfları olamaz. Bu, değişmezlik ve değere dayalı eşitlik garantilerini korur. Ancak record'lar arayüz **implement edebilir** (A yanlış), `static`/örnek metot içerebilir (B yanlış) ve jenerik olabilir (C yanlış). Yani record "veri + davranış" taşıyabilir; yalnız sınıf hiyerarşisine giremez. Bu sınırı bilirsen record'u ne zaman kullanacağına, ne zaman normal sınıfa döneceğine karar verebilirsin.
 
 # rec-5 | İleri
 ## Soru
@@ -216,7 +216,7 @@ Refleksiyon (reflection) ile bileşen alanlarını tek tek okumak
 🤖 Reflection gerekmez; record pattern derleme zamanında bileşenleri doğrudan bağlar.
 ## B
 Record pattern: `case Nokta(int x, int y)` ile bileşenler doğrudan değişkenlere bağlanır
-🤖 Doğru: record pattern bileşenleri yıkımlayıp (destructure) yerel değişkenlere bağlar.
+🤖 Doğru: record pattern bileşenleri ayrıştırıp (destructure) yerel değişkenlere bağlar.
 ## C
 Her bileşen için ayrı `if` ve erişimci (`p.x()`, `p.y()`) çağrısı: başka yol yoktur
 🤖 Erişimci çağrısı hâlâ mümkün ama record pattern bunu tek adımda ve tip kontrollü yapar.
@@ -226,7 +226,7 @@ Her bileşen için ayrı `if` ve erişimci (`p.x()`, `p.y()`) çağrısı: başk
 ## Doğru
 B
 ## Açıklama
-**Record pattern** (Java 21), bir record'u eşleştirirken bileşenlerini tek adımda yerel değişkenlere **yıkımlar (deconstruct)**: `if (o instanceof Nokta(int x, int y))` ya da `case Nokta(int x, int y) -> ...`. Burada `x` ve `y` doğrudan kullanılabilir; ayrı erişimci çağrısı gerekmez. Pattern'ler **iç içe** de geçebilir: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))`. Bu, tip kontrolü + döküm (cast) + bileşen çıkarımını tek, güvenli ifadede birleştirir. Reflection (A) ve toString ayrıştırma (D) kırılgan alternatiflerdir; erişimciyle elle okuma (C) çalışır ama record pattern daha okunur ve exhaustiveness denetimine uygundur.
+**Record pattern** (Java 21), bir record'u eşleştirirken bileşenlerini tek adımda **parçalarına ayırıp (deconstruct)** yerel değişkenlere bağlar: `if (o instanceof Nokta(int x, int y))` ya da `case Nokta(int x, int y) -> ...`. Burada `x` ve `y` doğrudan kullanılabilir; ayrı erişimci çağrısı gerekmez. Pattern'ler **iç içe** de geçebilir: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))`. Bu, tip kontrolü + döküm (cast) + bileşen çıkarımını tek, güvenli ifadede birleştirir. Reflection (A) ve toString ayrıştırma (D) kırılgan alternatiflerdir; erişimciyle elle okuma (C) çalışır ama record pattern daha okunur ve kapsayıcılık (exhaustiveness) denetimine uygundur.
 
 # rec-6 | İleri
 ## Soru
@@ -246,4 +246,4 @@ Derleyici dizi bileşenini canonical constructor'da otomatik klonlar, bu yüzden
 ## Doğru
 A
 ## Açıklama
-Dizi bileşenleri record'un iki üstü kapalı garantisini bozar. Birincisi **eşitlik**: üretilen `equals`, dizi bileşenini `Objects.equals(a, b)` ile karşılaştırır. Bu da dizinin varsayılan `equals`'ini (referans kimliği) kullanır. Sonuç: aynı içerikli iki `byte[]` EŞİT SAYILMAZ (A doğru); içerik karşılaştırması için `Arrays.equals` gerekir. `toString` de diziyi anlamsız `[B@...` biçiminde yazar (D bu yüzden yanlış). İkincisi **değişmezlik sızıntısı**: record bileşeni kopyalamaz, aynı dizi referansını tutar; çağıran dizinin içeriğini sonradan değiştirebilir (C yanlış). Dizi bileşeni tanımlamak derleme hatası DEĞİLDİR; record her tipte bileşen alabilir (B yanlış). Çözüm: canonical/compact constructor'da defensive copy (`icerik.clone()`) yapmak ve gerekiyorsa `equals`/`hashCode`/`toString`'i elle geçersiz kılmak (override). Bu, "record ile dizi" tuzağının tam cevabıdır.
+Dizi bileşenleri record'un iki örtük garantisini bozar. Birincisi **eşitlik**: üretilen `equals`, dizi bileşenini `Objects.equals(a, b)` ile karşılaştırır. Bu da dizinin varsayılan `equals`'ini (referans kimliği) kullanır. Sonuç: aynı içerikli iki `byte[]` EŞİT SAYILMAZ (A doğru); içerik karşılaştırması için `Arrays.equals` gerekir. `toString` de diziyi anlamsız `[B@...` biçiminde yazar (D bu yüzden yanlış). İkincisi **değişmezlik sızıntısı**: record bileşeni kopyalamaz, aynı dizi referansını tutar; çağıran dizinin içeriğini sonradan değiştirebilir (C yanlış). Dizi bileşeni tanımlamak derleme hatası DEĞİLDİR; record her tipte bileşen alabilir (B yanlış). Çözüm: canonical/compact constructor'da defensive copy (`icerik.clone()`) yapmak ve gerekiyorsa `equals`/`hashCode`/`toString`'i elle geçersiz kılmak (override). Bu, "record ile dizi" tuzağının tam cevabıdır.

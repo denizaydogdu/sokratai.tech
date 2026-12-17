@@ -109,11 +109,11 @@ Koşul `true` olduğu için `a` dalı seçilir; ama ifadenin tipi `int`'e sabitl
 ### Sık karıştırılanlar ve tuzaklar
 
 - **"`Integer i = 42;` derleyici arka planda ne üretir?"** → `Integer.valueOf(42)`. `new Integer(42)` değil (o önbelleği atlar), `Integer.parseInt(42)` hiç değil (o `String` bekler), "hiçbir dönüşüm" de değil.
-- **`true false` klasiği.** 100 önbellekte (aynı nesne), 200 aralık dışı (ayrı nesneler). Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun kanonik örneğidir: sonuç **değere göre** değişir.
+- **`true false` klasiği.** 100 önbellekte (aynı nesne), 200 aralık dışı (ayrı nesneler). Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun bilinen en tipik örneğidir: sonuç **değere göre** değişir.
 - **Doğru karşılaştırma:** `a.equals(b)` ya da `a.intValue() == b.intValue()`; ikisi de her değerde tutarlı sonuç verir.
 - **Null unboxing NPE.** NPE'nin kaynağı, kaynak kodda görünmeyen `intValue()` çağrısıdır. Ayırt edici nokta bu gizli çağrıyı görebilmektir.
-- **Performans.** Sarmalayıcıyı döngüde `+=` ile artırmak her turda unbox + box yapar; performans-kritik sayısal döngülerde ilkel tip kullanılır.
-- **Karışık tipli ternary.** En sık gözden kaçan ve üretimde gerçekten hata çıkaran ince kural budur.
+- **Performans.** Sarmalayıcıyı döngüde `+=` ile artırmak her turda unbox + box yapar; performansın kritik olduğu sayısal döngülerde ilkel tip kullanılır.
+- **Karışık tipli ternary.** En sık gözden kaçan ve canlı ortamda gerçekten hata çıkaran ince kural budur.
 
 ### Tek cümlede
 
@@ -163,7 +163,7 @@ System.out.println((a == b) + " " + (c == d));
 ## Doğru
 D
 ## Açıklama
-`valueOf` önbelleği **-128..127** aralığını paylaştırır. `a` ve `b` (100) aynı önbellek nesnesini gösterir → `a == b` **true**. `c` ve `d` (200) aralık dışı olduğu için her biri ayrı kutulanır → `c == d` **false**. Sonuç: `true false`. Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun kanonik örneğidir: sonuç **değere** bağlı değişir. Doğrusu `a.equals(b)` veya `a.intValue() == b.intValue()` kullanmaktır; ikisi de her değerde tutarlı sonuç verir.
+`valueOf`, **-128..127** aralığındaki değerler için önbellekteki paylaşılan nesneyi döndürür. `a` ve `b` (100) aynı önbellek nesnesini gösterir → `a == b` **true**. `c` ve `d` (200) aralık dışı olduğu için her biri ayrı kutulanır → `c == d` **false**. Sonuç: `true false`. Bu, sarmalayıcıları `==` ile karşılaştırmanın neden güvenilmez olduğunun bilinen en tipik örneğidir: sonuç **değere** bağlı değişir. Doğrusu `a.equals(b)` veya `a.intValue() == b.intValue()` kullanmaktır; ikisi de her değerde tutarlı sonuç verir.
 
 # box-3 | Temel
 ## Soru
@@ -181,14 +181,14 @@ int x = sayi;
 🤖 Unboxing null üzerinde 0 üretmez; `intValue()` çağrısı NPE fırlatır.
 ## C
 Derleme hatası verir
-🤖 Sözdizimi geçerli; sorun çalışma-zamanında ortaya çıkar, derleme geçer.
+🤖 Sözdizimi geçerli; sorun çalışma zamanında ortaya çıkar, derleme geçer.
 ## D
 `x` değeri `null` olur
 🤖 `int` ilkeldir, `null` tutamaz; atama denemesi NPE ile sonuçlanır.
 ## Doğru
 A
 ## Açıklama
-`int x = sayi;` satırı unboxing gerektirir; derleyici bunu `int x = sayi.intValue();` biçimine çevirir. `sayi` **null** olduğundan `null.intValue()` çağrısı **NullPointerException** fırlatır. Bu, autoboxing'in en sinsi tuzağıdır: kaynak kodda hiç `.intValue()` görünmez, NPE "havadan" gelir gibi durur. `int` bir ilkeldir ve `null` (D) veya sessiz `0` (B) tutamaz. Derleme geçerlidir (C yanlış); sorun tamamen çalışma-zamanındadır. Koruma: sarmalayıcıyı ilkele açmadan önce null kontrolü yap veya `Optional`/varsayılan değer kullan.
+`int x = sayi;` satırı unboxing gerektirir; derleyici bunu `int x = sayi.intValue();` biçimine çevirir. `sayi` **null** olduğundan `null.intValue()` çağrısı **NullPointerException** fırlatır. Bu, autoboxing'in en sinsi tuzağıdır: kaynak kodda hiç `.intValue()` görünmez, NPE "havadan" gelir gibi durur. `int` bir ilkeldir ve `null` (D) veya sessiz `0` (B) tutamaz. Derleme geçerlidir (C yanlış); sorun tamamen çalışma zamanındadır. Koruma: sarmalayıcıyı ilkele açmadan önce null kontrolü yap veya `Optional`/varsayılan değer kullan.
 
 # box-4 | Orta
 ## Soru
@@ -235,7 +235,7 @@ Sorun yok; bu döngü bir milyon toplama işlemi için yazılabilecek en verimli
 ## Doğru
 D
 ## Açıklama
-`toplam` ilkel `long` değil, sarmalayıcı **`Long`** olarak bildirilmiş. `toplam += i` her iterasyonda: (1) `toplam`'ı ilkele **açar** (unbox), (2) toplar, (3) sonucu tekrar `Long`'a **kutular** (box). Bir milyon tur için bu **bir milyon gereksiz nesne tahsisi** demektir. Bu da CPU ve çöp toplayıcı (GC) üzerinde baskı yaratır. Çözüm: `long toplam = 0L;` (ilkel) kullanmak; hiç kutulama olmaz. Taşma yoktur (C; `long` yeterince geniş), alt çizgili literal geçerlidir (B; `1_000_000` okunabilirlik içindir). Ders: performans-kritik sayısal döngülerde ilkel tip kullan, sarmalayıcıdan kaçın.
+`toplam` ilkel `long` değil, sarmalayıcı **`Long`** olarak bildirilmiş. `toplam += i` her iterasyonda: (1) `toplam`'ı ilkele **açar** (unbox), (2) toplar, (3) sonucu tekrar `Long`'a **kutular** (box). Bir milyon tur için bu **bir milyon gereksiz nesne tahsisi** demektir. Bu da CPU ve çöp toplayıcı (GC) üzerinde baskı yaratır. Çözüm: `long toplam = 0L;` (ilkel) kullanmak; hiç kutulama olmaz. Taşma yoktur (C; `long` yeterince geniş), alt çizgili literal geçerlidir (B; `1_000_000` okunabilirlik içindir). Ders: performansın kritik olduğu sayısal döngülerde ilkel tip kullan, sarmalayıcıdan kaçın.
 
 # box-6 | İleri
 ## Soru
@@ -256,8 +256,8 @@ Object o = (true ? a : 0);
 🤖 Koşul `true` olduğundan seçilen dal `a`'dır; üstelik unboxing zaten NPE atar.
 ## D
 Derleme hatası verir; `Integer` ve `int` dalları aynı ternary'de kullanılamaz
-🤖 Kod derlenir; sorun çalışma-zamanındaki unboxing NPE'sidir.
+🤖 Kod derlenir; sorun çalışma zamanındaki unboxing NPE'sidir.
 ## Doğru
 B
 ## Açıklama
-Bu, ternary (koşullu) operatörün ince bir kuralıdır: bir dal `Integer` (sarmalayıcı), diğeri `int` (ilkel) olduğunda, koşullu ifadenin **ortak tipi ilkel `int`'e** sabitlenir (binary numeric promotion). Bu yüzden seçilen dal `a` (koşul `true`) olsa bile, ifade `a`'yı **unbox** etmeye çalışır: `a.intValue()`. `a` **null** olduğundan **NullPointerException** fırlar. Üstelik hedef değişkenin `Object` olması bu kuralı değiştirmez: ifade önce `int`'e açılır, sonra `Object`'e geri kutulanacaktır; ama unboxing daha ilk adımda patlar. Bu yüzden `o`'ya ne `0` (C) ne de `null` (A) atanabilir; kod derlenir (D yanlış). Bu tuzak gerçek üretim hatalarının kaynağıdır: karışık tipli ternary'lerde iki dalı da aynı tipte (ikisi de sarmalayıcı veya ikisi de ilkel) tutmak gerekir.
+Bu, ternary (koşullu) operatörün ince bir kuralıdır: bir dal `Integer` (sarmalayıcı), diğeri `int` (ilkel) olduğunda, koşullu ifadenin **ortak tipi ilkel `int`'e** sabitlenir (binary numeric promotion). Bu yüzden seçilen dal `a` (koşul `true`) olsa bile, ifade `a`'yı **unbox** etmeye çalışır: `a.intValue()`. `a` **null** olduğundan **NullPointerException** fırlar. Üstelik hedef değişkenin `Object` olması bu kuralı değiştirmez: ifade önce `int`'e açılır, sonra `Object`'e geri kutulanacaktır; ama unboxing daha ilk adımda patlar. Bu yüzden `o`'ya ne `0` (C) ne de `null` (A) atanabilir; kod derlenir (D yanlış). Bu tuzak canlı ortamda gerçek hataların kaynağıdır: karışık tipli ternary'lerde iki dalı da aynı tipte (ikisi de sarmalayıcı veya ikisi de ilkel) tutmak gerekir.

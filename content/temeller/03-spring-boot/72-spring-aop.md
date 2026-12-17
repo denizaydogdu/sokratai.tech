@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir iş merkezi düşün: her ofisin kapısına ayrı güvenlik görevlisi koymak yerine binanın girişine tek turnike koyarsın: kim girdi, kim çıktı, yetkisi var mı, hepsi tek noktada tutulur. Yazılımda da loglama, yetki kontrolü, işlem (transaction) sınırı, önbellek ve metrik gibi işler **yüzlerce metotta** tekrar eder. Bunları her metodun içine elle yazarsan iş mantığı görünmez olur ve kuralı değiştirmek için yüzlerce yeri açman gerekir. AOP bu tekrarları tek yerde toplar ve iş mantığından ayırır.
+Bir iş merkezi düşün. Her ofisin kapısına ayrı güvenlik görevlisi koymak yerine binanın girişine tek turnike koyarsın: kim girdi, kim çıktı, yetkisi var mı, hepsi tek noktada tutulur. Yazılımda da loglama, yetki kontrolü, işlem (transaction) sınırı, önbellek ve metrik gibi işler **yüzlerce metotta** tekrar eder. Bunları her metodun içine elle yazarsan iş mantığı görünmez olur ve kuralı değiştirmek için yüzlerce yeri açman gerekir. AOP bu tekrarları tek yerde toplar ve iş mantığından ayırır.
 
 ### Temel kavramlar
 
@@ -119,7 +119,7 @@ Sonucu şudur: self-invocation dahil her çağrıyı yakalayabilir. **Metot dı�
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **Pointcut vs advice** → biri "nerede" (seçici ifade), diğeri "ne yapılacak" (çalışan kod); ikisini `@Aspect` birleştirir.
 - **JDK proxy mi CGLIB mi?** → arayüz varsa JDK, yoksa CGLIB; **Spring Boot varsayılanı çoğunlukla CGLIB** (`proxyTargetClass=true`).
@@ -127,7 +127,7 @@ Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
 - **Self-invocation** → `this.b()` proxy'yi **atlar**, `@Transactional` çalışmaz; çözüm başka bean / kendi proxy'si / AspectJ.
 - **`@Transactional` mekaniği** → proxy + `TransactionInterceptor`; normal dönüşte commit, runtime exception'da rollback.
 - **Birden çok advice sırası** → aspect üzerindeki `@Order` / `Ordered`.
-- **Spring AOP vs AspectJ** → runtime proxy vs bytecode weaving; AspectJ daha geniş join point kümesi ve bean dışı nesneler, karşılığında ek kurulum.
+- **Spring AOP vs AspectJ** → çalışma zamanında proxy vs bytecode dokuma (weaving); AspectJ daha geniş join point kümesi ve bean dışı nesneler, karşılığında ek kurulum.
 
 ### Tek cümlede
 
@@ -171,7 +171,7 @@ Arayüzleri çalışma zamanında somut sınıflara dönüştürüp `new` ihtiya
 ## Doğru
 C
 ## Açıklama
-Loglama, yetkilendirme, işlem sınırı, önbellek, metrik gibi ilgiler **birçok** metotta tekrar eder ve iş mantığının içine serpiştirilirse hem kodu kirletir hem de tek noktadan değiştirilemez hale gelir. Bunlara **kesişen ilgiler** (cross-cutting concerns) denir. AOP bu ilgileri ayrı **aspect**'lerde toplayıp, pointcut'larla hangi metotlara uygulanacağını bildirerek iş mantığından **ayırır**. Böylece kod tekrarı biter, ilgi tek yerden yönetilir. Bu bir bellek (A) veya paralellik (B) tekniği değildir, arayüz dönüşümüyle (D) de ilgisizdir; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
+Loglama, yetkilendirme, işlem sınırı, önbellek, metrik gibi ilgiler **birçok** metotta tekrar eder ve iş mantığının içine serpiştirilirse hem kodu kirletir hem de tek noktadan değiştirilemez hâle gelir. Bunlara **kesişen ilgiler** (cross-cutting concerns) denir. AOP bu ilgileri ayrı **aspect**'lerde toplayıp, pointcut'larla hangi metotlara uygulanacağını bildirerek iş mantığından **ayırır**. Böylece kod tekrarı biter, ilgi tek yerden yönetilir. Bu bir bellek (A) veya paralellik (B) tekniği değildir, arayüz dönüşümüyle (D) de ilgisizdir; tamamen **ilgi ayrımı** (separation of concerns) meselesidir.
 
 # aop-3 | İleri
 ## Soru
@@ -211,7 +211,7 @@ Her `@Transactional` metot, işlemi izole etmek için ayrı bir thread'de çalı
 ## Doğru
 B
 ## Açıklama
-`@Transactional` de tıpkı diğer Spring anotasyonları gibi **proxy tabanlı** çalışır. Spring, ilgili bean'in yerine bir proxy koyar; `@Transactional` bir metot **proxy üzerinden** çağrıldığında bir işlem interceptor'ı (`TransactionInterceptor`) devreye girer: metottan önce bir işlem (transaction) başlatır/katılır, metot **normal dönerse commit**, bir **runtime exception** atarsa (varsayılan) **rollback** yapar. Bu yüzden davranışı gerçektir (D yanlış), derleyici sihri (A) veya ayrı thread (C) söz konusu değildir. Ve tam da proxy'ye dayandığı için **self-invocation** ile atlanır. Bu, bir sonraki sorunun konusudur.
+`@Transactional` de tıpkı diğer Spring anotasyonları gibi **proxy tabanlı** çalışır. Spring, ilgili bean'in yerine bir proxy koyar; `@Transactional` bir metot **proxy üzerinden** çağrıldığında bir işlem interceptor'ı (`TransactionInterceptor`) devreye girer: metottan önce bir işlem (transaction) başlatır ya da var olana katılır, metot **normal dönerse commit**, bir **runtime exception** atarsa (varsayılan) **rollback** yapar. Bu yüzden davranışı gerçektir (D yanlış), derleyici sihri (A) veya ayrı thread (C) söz konusu değildir. Ve tam da proxy'ye dayandığı için **self-invocation** ile atlanır. Bu, bir sonraki sorunun konusudur.
 
 # aop-5 | İleri
 ## Soru
@@ -262,4 +262,4 @@ AspectJ daha zayıftır; yalnız `@Before` advice'ini destekler, `@Around` gibi 
 ## Doğru
 A
 ## Açıklama
-İki AOP yaklaşımı temelden farklı mekanikler kullanır. **Spring AOP** *runtime proxy* tabanlıdır: yalnız **container'ın yönettiği bean'lerin** dıştan gelen **metot** çağrılarını sarar; bu yüzden self-invocation'da atlanır ve constructor/alan erişimi gibi noktaları göremez. Buna karşılık kurulumu basittir, ek derleme adımı istemez ve vakaların çoğu için yeterlidir. **AspectJ** ise *weaving* yapar: aspect kodunu hedefin **bytecode'una** derleme anında (compile-time) veya sınıf yüklenirken (load-time) **dokur**; sonuç olarak self-invocation dahil her çağrıyı, ayrıca **metot dışı** join point'leri (constructor çalışması, alan okuma/yazma) de yakalayabilir ve bean olmayan nesnelerde bile çalışır. Bedeli: derleme/yükleme aşamasında ek kurulum (weaver/agent). B ilişkiyi ters kurar, C ikisini eşitler, D AspectJ'yi haksızca kısıtlar.
+İki AOP yaklaşımı temelden farklı mekanikler kullanır. **Spring AOP** *runtime proxy* tabanlıdır: yalnız **container'ın yönettiği bean'lerin** dıştan gelen **metot** çağrılarını sarar; bu yüzden self-invocation'da atlanır ve constructor/alan erişimi gibi noktaları göremez. Buna karşılık kurulumu basittir, ek derleme adımı istemez ve vakaların çoğu için yeterlidir. **AspectJ** ise *weaving* yapar: aspect kodunu hedefin **bytecode'una** derleme anında (compile-time) veya sınıf yüklenirken (load-time) **dokur**; sonuç olarak self-invocation dahil her çağrıyı, ayrıca **metot dışı** join point'leri (constructor çalışması, alan okuma/yazma) de yakalayabilir ve bean olmayan nesnelerde bile çalışır. Bedeli: derleme/yükleme aşamasında ek kurulum (dokuyucu ya da JVM ajanı). B ilişkiyi ters kurar, C ikisini eşitler, D AspectJ'yi haksızca kısıtlar.

@@ -18,14 +18,14 @@ Postacı elindeki gönderiye bakar: "Bu bir mektup mu? Öyleyse zarfı posta kut
 - **Bağlama (binding):** desen tuttuğunda değerin doğrudan bir değişkene atanması. `o instanceof String s` içindeki `s` bir **desen değişkenidir**; sıradan bir değişken adıdır, anahtar kelime değildir (istediğin adı verebilirsin).
 - **Döküm (cast):** `(String) o` gibi "bu nesneye şu tipten bak" ifadesi. Yanlış tipe dökersen çalışma zamanında `ClassCastException` alırsın. Pattern matching'in kaldırdığı tekrar tam olarak bu satırdır.
 - **Guard (`when`):** desen tuttuktan **sonra** değerlendirilen ek bir boolean koşul. `when` bir **bağlam anahtar kelimesidir (contextual keyword)**.
-- **Yıkımlama (deconstruction):** bir record'u eşleştirirken bileşenlerini doğrudan yerel değişkenlere ayırmak.
-- **Eksiksizlik (exhaustiveness):** `switch`'in tüm olası halleri kapsadığının derleyicice ispatlanması.
+- **Parçalarına ayırma (deconstruction):** bir record'u eşleştirirken bileşenlerini doğrudan yerel değişkenlere ayırmak.
+- **Eksiksizlik (exhaustiveness):** `switch`'in tüm olası halleri kapsadığının derleyici tarafından ispatlanması.
 
 Java'da pattern matching üç aşamada olgunlaştı:
 
 - **`instanceof` pattern** (Java 16): `if (o instanceof String s)`. Test başarılıysa `s` otomatik olarak `String` tipinde bağlanır; ayrı döküm gerekmez.
 - **`switch` pattern** (Java 21): `case String s ->` ile tür üzerinden dallanma; guard ile ek koşul: `case Integer i when i > 100 ->`.
-- **Record deconstruction** (Java 21): `case Nokta(int x, int y) ->` ile bileşenleri doğrudan değişkenlere yıkımlama; iç içe de geçer.
+- **Record deconstruction** (Java 21): `case Nokta(int x, int y) ->` ile bileşenleri doğrudan değişkenlere ayırma; iç içe de geçer.
 
 ```svg
 <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="pattern matching aşamaları">
@@ -43,7 +43,7 @@ Java'da pattern matching üç aşamada olgunlaştı:
   <rect x="424" y="46" width="186" height="150" rx="12" fill="#FBF3E6" stroke="#B5852A" stroke-width="1.5"/>
   <text x="517" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B5852A" font-family="system-ui">record pattern</text>
   <text x="517" y="98" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">case Nokta(int x, int y)</text>
-  <text x="517" y="120" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bileşen yıkımı</text>
+  <text x="517" y="120" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">bileşenlere ayırma</text>
   <text x="517" y="150" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">iç içe geçebilir</text>
   <text x="320" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="#1C3247" font-family="system-ui">sealed ile: exhaustiveness derleyici tarafından ispatlanır</text>
 </svg>
@@ -118,11 +118,11 @@ Son parça `sealed` ile birleşir: bir `switch`, `sealed` bir tipin tüm izinli 
 
 **"Hangi boilerplate kalktı?"** Tip testinden sonra elle yazılan **açık döküm satırı**. `try-catch`, `import` ya da `equals`/`hashCode` ile ilgisi yoktur.
 
-**"Guard nedir?"** `case Integer i when i > 100 ->`. Desen tuttuktan sonra değerlendirilir; tutmazsa dal atlanır. Guard'lı (dar) dallar guard'sız (genel) dallardan önce gelmelidir; yoksa dominance nedeniyle derleme hatası.
+**"Guard nedir?"** `case Integer i when i > 100 ->`. Desen tuttuktan sonra değerlendirilir; tutmazsa dal atlanır. Guard'lı (dar) dallar guard'sız (genel) dallardan önce gelmelidir; yoksa baskınlık (dominance) nedeniyle derleme hatası alırsın.
 
 **"`case null` ne sağlar?"** `null` girdiyi ayrı bir dalda ele almayı; klasik switch'in null'da NPE fırlatmasını önler. `case null, default ->` birleşimi de mümkündür. Diğer tip desenleri null ile eşleşmez.
 
-**"Record pattern ne yapar?"** Tip testi + bileşen yıkımı. Reflection gerekmez, `toString` ayrıştırmak gibi kırılgan hilelere hiç gerek yoktur; erişimciyle elle okumak çalışır ama daha az okunurdur.
+**"Record pattern ne yapar?"** Tip testi + bileşenlere ayırma. Reflection gerekmez, `toString` ayrıştırmak gibi kırılgan hilelere hiç gerek yoktur; erişimciyle elle okumak çalışır ama daha az okunurdur.
 
 ### Tek cümlede
 
@@ -166,7 +166,7 @@ Tip testinden sonra elle yapılan açık döküm (explicit cast) satırı
 ## Doğru
 A
 ## Açıklama
-Pattern öncesi klasik kalıp şuydu: `if (o instanceof String) { String s = (String) o; ... }`, yani test, sonra **açık döküm (explicit cast)**, sonra atama. Bu üç adım hem tekrarlı hem de hataya açıktı (yanlış tipe cast → `ClassCastException`). `instanceof` pattern bunu `if (o instanceof String s)` ile tek ifadeye indirger; cast tamamen ortadan kalkar (A doğru). Bu, hem daha kısa hem de daha güvenlidir: derleyici bağlamanın tip güvenliğini garanti eder. `try-catch` (B), `import` (C) ve `equals`/`hashCode` (D) tamamen farklı konulardır ve pattern matching ile ilgileri yoktur. Kaldırılan boilerplate spesifik olarak **döküm satırıdır**.
+Pattern öncesi klasik kalıp şuydu: `if (o instanceof String) { String s = (String) o; ... }`, yani test, sonra **açık döküm (explicit cast)**, sonra atama. Bu üç adım hem tekrarlı hem de hataya açıktı (yanlış tipe cast → `ClassCastException`). `instanceof` pattern bunu `if (o instanceof String s)` ile tek ifadeye indirger; cast tamamen ortadan kalkar (A doğru). Bu, hem daha kısa hem de daha güvenlidir: derleyici bağlamanın tip güvenliğini garanti eder. `try-catch` (B), `import` (C) ve `equals`/`hashCode` (D) tamamen farklı konulardır ve pattern matching ile ilgileri yoktur. Kaldırılan boilerplate tam olarak **döküm satırıdır**.
 
 # pat-3 | İleri
 ## Soru
@@ -199,14 +199,14 @@ Eşleşme sırasında `x` ve `y` değerleriyle `Nokta` sınıfının yeni bir ö
 🤖 Böyle bir dönüşüm/toplama yoktur; mevcut `int` bileşenleri ayrı ayrı değişkenlere bağlanır.
 ## C
 Değeri `Nokta` mı diye test eder ve eşleşirse bileşenlerini (`x`, `y`) doğrudan yerel değişkenlere bağlar (deconstruction)
-🤖 Doğru: record pattern hem tip testi yapar hem de bileşenleri yıkımlayıp bağlar.
+🤖 Doğru: record pattern hem tip testi yapar hem de bileşenleri ayrıştırıp bağlar.
 ## D
 Eşleşen `Nokta` nesnesinin bileşenlerini varsayılan değerlerine (`0`) sıfırlar
 🤖 Record değişmezdir; desen bileşenleri değiştirmez, yalnız mevcut değerlerini okuyup bağlar.
 ## Doğru
 C
 ## Açıklama
-**Record pattern**, bir record'u eşleştirirken bileşenlerini tek adımda yerel değişkenlere **yıkımlar (deconstruct)**. `case Nokta(int x, int y) ->` şu üç işi birlikte yapar: (1) değerin `Nokta` olup olmadığını test eder, (2) eşleşirse `x`'e `nokta.x()`, `y`'ye `nokta.y()` değerlerini bağlar, (3) dal gövdesinde `x` ve `y` doğrudan kullanılabilir (C doğru). Yeni nesne oluşturmaz (A yanlış), record'u sayıya dönüştürmez (B yanlış) ve bileşenleri sıfırlamaz/değiştirmez, çünkü record zaten değişmezdir (D yanlış). Pattern'ler **iç içe** de geçebilir: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))` bir bileşik yapıyı tek desende çözer. Bu, veri odaklı kodda karmaşık nesne yapılarını okumak için son derece güçlü bir araçtır ve `var` ile tip çıkarımına da izin verir.
+**Record pattern**, bir record'u eşleştirirken bileşenlerini tek adımda **parçalarına ayırıp (deconstruct)** yerel değişkenlere bağlar. `case Nokta(int x, int y) ->` şu üç işi birlikte yapar: (1) değerin `Nokta` olup olmadığını test eder, (2) eşleşirse `x`'e `nokta.x()`, `y`'ye `nokta.y()` değerlerini bağlar, (3) dal gövdesinde `x` ve `y` doğrudan kullanılabilir (C doğru). Yeni nesne oluşturmaz (A yanlış), record'u sayıya dönüştürmez (B yanlış) ve bileşenleri sıfırlamaz/değiştirmez, çünkü record zaten değişmezdir (D yanlış). Pattern'ler **iç içe** de geçebilir: `case Cizgi(Nokta(var x1, var y1), Nokta(var x2, var y2))` bir bileşik yapıyı tek desende çözer. Desenler `var` ile tip çıkarımına da izin verir ve veri odaklı kodda iç içe nesne yapılarını okumayı kolaylaştırır.
 
 # pat-5 | İleri
 ## Soru

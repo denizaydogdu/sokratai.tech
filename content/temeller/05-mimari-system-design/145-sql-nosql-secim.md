@@ -10,9 +10,9 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir uygulamanın sakladığı bilgiler (kullanıcılar, siparişler, ölçümler) kapanınca kaybolmasın diye **veritabanı** (database) denen özel bir programda tutulur. Veritabanı yalnız bir "dosya" değildir: veriyi düzenli saklar, aynı anda binlerce **istek** karşılar, arıza hâlinde veriyi korur ve sorgulara cevap verir.
+Bir uygulamanın sakladığı bilgiler (kullanıcılar, siparişler, ölçümler) kapanınca kaybolmasın diye **veritabanı** (database) denen özel bir programda tutulur. Veritabanı yalnız bir "dosya" değildir: veriyi düzenli saklar, aynı anda binlerce **isteği** karşılar, arıza hâlinde veriyi korur ve sorgulara cevap verir.
 
-Ama tek tip veritabanı yoktur. Doğru seçimi iki şey belirler. Birincisi verinin şeklidir: bir sipariş mi, bir sosyal ağ mı, saniyede yüz bin sensör ölçümü mü? İkincisi ona nasıl eriştiğindir: kimlikle mi, ilişkileri gezerek mi, zaman aralığıyla mı? Bu iki soru birbirinden çok farklı depolara götürür. "SQL mü NoSQL mü?" sorusunun doğru cevabı bu yüzden **"duruma göre"**dir. Gerçek projelerde senden beklenen, veri modelini ve **erişim desenini (access pattern)** gerekçelendirerek eşleştirmendir.
+Ama tek tip veritabanı yoktur. Doğru seçimi iki şey belirler. Birincisi verinin şeklidir: bir sipariş mi, bir sosyal ağ mı, saniyede yüz bin sensör ölçümü mü? İkincisi veriye nasıl eriştiğindir: kimlikle mi, ilişkileri gezerek mi, zaman aralığıyla mı? Bu iki soru birbirinden çok farklı depolara götürür. "SQL mü NoSQL mü?" sorusunun doğru cevabı bu yüzden **"duruma göre"**dir. Gerçek projelerde senden beklenen, veri modelini ve **erişim desenini (access pattern)** gerekçesiyle doğru depoya eşleştirmendir.
 
 ### Temel kavramlar
 
@@ -25,11 +25,11 @@ Ama tek tip veritabanı yoktur. Doğru seçimi iki şey belirler. Birincisi veri
 
 ### Nasıl çalışır?
 
-**İlişkisel (relational / SQL)** veritabanları veriyi normalize edilmiş tablolara böler, JOIN ile birleştirir ve **ACID** işlemler sunar. **ACID** (Atomicity, Consistency, Isolation, Durability) üç şeyi garanti eder. Her işlem ya tümüyle uygulanır ya hiç uygulanmaz. Aynı anda koşan işlemler birbirini bozmaz. Yazılan veri kalıcıdır. Okuma da her zaman en güncel, tutarlı durumu görür.
+**İlişkisel (relational / SQL)** veritabanları veriyi normalize edilmiş tablolara böler, JOIN ile birleştirir ve **ACID** işlemler sunar. **ACID** (Atomicity, Consistency, Isolation, Durability) şunları garanti eder. Her işlem ya tümüyle uygulanır ya hiç uygulanmaz. Aynı anda koşan işlemler birbirini bozmaz. Yazılan veri kalıcıdır. Okuma da her zaman en güncel, tutarlı durumu görür.
 
-**BASE** (Basically Available, Soft state, Eventual consistency) ise CAP teoreminin baskısı altında erişilebilirliği ve ölçeği önceler. Sistem her zaman yanıt verir. Buna karşılık bir yazma tüm kopyalara yayılana kadar bazı okumalar kısa süre **eski (stale)** veri görebilir. Sonunda tüm kopyalar tutarlı hâle gelir; buna **nihai tutarlılık (eventual consistency)** denir.
+**BASE** (Basically Available, Soft state, Eventual consistency) ise CAP teoreminin baskısı altında kullanılabilirliği ve ölçeği önceler. Sistem her zaman yanıt verir. Buna karşılık bir yazma tüm kopyalara yayılana kadar bazı okumalar kısa süre **eski (stale)** veri görebilir. Sonunda tüm kopyalar tutarlı hâle gelir; buna **nihai tutarlılık (eventual consistency)** denir.
 
-Bu bir "iyi/kötü" ayrımı değil, bir **ödünleşimdir**. Banka bakiyesi ACID ister; beğeni sayacı BASE'in kısa gecikmesini rahatça kaldırır. Modern gerçek şudur: birçok NoSQL artık **ayarlanabilir tutarlılık (tunable consistency)** sunar ve aradaki sınır bulanıklaşmıştır.
+Bu bir "iyi/kötü" ayrımı değil, bir **ödünleşimdir**. Banka bakiyesi ACID ister; beğeni sayacı BASE'in kısa gecikmesini rahatça kaldırır. Bugün birçok NoSQL **ayarlanabilir tutarlılık (tunable consistency)** da sunuyor; iki dünya arasındaki sınır bulanıklaştı.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ACID ve BASE tutarlılık modelleri">
@@ -53,11 +53,11 @@ Veri modeli aileleri şunlardır.
 
 **İlişkisel**: katı şema, JOIN ve güçlü işlem desteği vardır. Karmaşık ilişkiler, önceden bilinmeyen (ad-hoc) sorgular ve kritik tutarlılık varsa idealdir.
 
-**Anahtar-değer (key-value)**: en basit modeldir; anahtarı verirsin, değeri alırsın (Redis, DynamoDB). Değer uygulama açısından **kapalı bir kutudur (opak)**: içindeki alana göre filtreleme yapamaz, tek bir alanı kısmen güncelleyemezsin. Oturum, önbellek ve sayaç için biçilmiş kaftandır.
+**Anahtar-değer (key-value)**: en basit modeldir; anahtarı verirsin, değeri alırsın (Redis, DynamoDB). Değer veritabanı açısından **kapalı bir kutudur (opak)**: içindeki bir alana göre filtreleyemez, tek bir alanı kısmen güncelleyemezsin. Oturum, önbellek ve sayaç için biçilmiş kaftandır.
 
 **Doküman**: JSON benzeri iç içe belgeler tutar (MongoDB). Şema esnektir, "bir varlık = bir belge" mantığı geçerlidir. Alan bazlı filtreleme ve kısmi güncelleme mümkündür.
 
-**Kolon-ailesi / geniş-kolon**: satır anahtarı altında dinamik kolonlar tutar (Cassandra, HBase). Çok yüksek yazma hacmi ve zaman serisi için uygundur; ama sorgu deseninin önceden bilinmesi gerekir.
+**Kolon ailesi / geniş kolon**: satır anahtarı altında dinamik kolonlar tutar (Cassandra, HBase). Çok yüksek yazma hacmi ve zaman serisi için uygundur; ama sorgu deseninin önceden bilinmesi gerekir.
 
 **Graf**: düğüm ve kenarlardan oluşur (Neo4j). Burada ilişkilerin **kendisi** sorgunun konusudur. Kenarlar fiziksel işaretçilerle saklandığı için (index-free adjacency) bir komşuya geçmek sabit maliyetlidir. Derinlik arttıkça ilişkiseldeki gibi her seviye için pahalı bir JOIN eklenmez.
 
@@ -74,7 +74,7 @@ Veri modeli aileleri şunlardır.
   <text x="104" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">Doküman</text>
   <text x="206" y="146" font-size="11" fill="#1C3247" font-family="system-ui">JSON belge, esnek şema · id ile tüm varlık</text>
   <rect x="16" y="166" width="176" height="34" rx="8" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
-  <text x="104" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">Kolon-ailesi</text>
+  <text x="104" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#6B3FA0" font-family="system-ui">Kolon ailesi</text>
   <text x="206" y="188" font-size="11" fill="#1C3247" font-family="system-ui">dinamik kolon · yüksek yazma, zaman-serisi</text>
   <rect x="16" y="208" width="176" height="34" rx="8" fill="#FBEEDC" stroke="#8A2E2E" stroke-width="1.5"/>
   <text x="104" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#8A2E2E" font-family="system-ui">Graf</text>
@@ -123,11 +123,11 @@ Son olarak, gerçek sistemlerde tek bir "her işe uygun" veritabanı yoktur. **P
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **ACID ile BASE en sık karıştırılan çifttir.** ACID güçlü tutarlılık ve işlem garantisi; BASE erişilebilirlik/ölçek için nihai (eventual) tutarlılığı kabul eder. Atomiklik ve izolasyon ACID'in harfleridir, BASE'in değil.
+- **ACID ile BASE en sık karıştırılan çifttir.** ACID güçlü tutarlılık ve işlem garantisi; BASE kullanılabilirlik/ölçek için nihai (eventual) tutarlılığı kabul eder. Atomiklik ve izolasyon ACID'in harfleridir, BASE'in değil.
 - **Her ürünün özellikleri farklı, üstelik alana göre filtre ve kısmi güncelleme gerekiyor.** Cevap doküman modelidir: esnek şema ve tek belgede tüm varlık. Katı şema burada yüzlerce boş sütun ya da hantal bir EAV tablosu doğurur. Anahtar-değer ise değeri kapalı kutu gördüğü için alan bazlı işlem yapamaz.
-- **NoSQL modellemeyi ilişkiselden ayıran nokta:** query-first (önce sorgu): tablolar sorgulara göre kurulur, JOIN yerine denormalizasyon.
+- **NoSQL modellemeyi ilişkiselden ayıran nokta:** query-first (önce sorgu) yaklaşımıdır. Tablolar sorgulara göre kurulur, JOIN yerine denormalizasyon kullanılır.
 - **"Arkadaşın arkadaşının beğendiği ürünler" gibi çok seviyeli gezinme?** Graf; ilişkisel her seviyede yeni bir self-join ister, maliyet derinlikle patlar.
-- **Saniyede yüz binlerce sensör ölçümü ve "şu cihazın şu aralığı" sorgusu?** Kolon-ailesi (Cassandra/HBase) ya da özel bir zaman serisi deposu. Bölüm anahtarı cihaz, sıralama anahtarı zaman olur. Yanlış bölüm anahtarı sıcak nokta (hotspot) yaratır.
+- **Saniyede yüz binlerce sensör ölçümü ve "şu cihazın şu aralığı" sorgusu?** Kolon ailesi (Cassandra/HBase) ya da özel bir zaman serisi deposu. Bölüm anahtarı cihaz, sıralama anahtarı zaman olur. Yanlış bölüm anahtarı sıcak nokta (hotspot) yaratır.
 - **Poliglot kalıcılık nedir?** Tek bir veritabanının her işe yetmeyeceğinin kabulüdür: her iş yüküne uygun depo seçilir. Programlama diliyle ya da yedeklemeyle ilgili bir kavram değildir.
 
 ### Tek cümlede
@@ -142,27 +142,27 @@ ACID nihai tutarlılık sunar; BASE ise anlık ve güçlü tutarlılık garantis
 🤖 Tam tersi; nihai tutarlılık BASE'in, güçlü tutarlılık ACID'in özelliğidir.
 ## B
 BASE işlemlerde atomiklik ve izolasyon garantisi verir; ACID bunları vermez
-🤖 Atomiklik ve izolasyon ACID'in (A ve I) tam da harfleridir; karıştırılmış.
+🤖 Atomiklik ve izolasyon ACID'in harfleridir (A ve I); şık ikisini karıştırıyor.
 ## C
 İkisi aynı garantileri verir; aradaki tek fark SQL/NoSQL etiketinden ibarettir
-🤖 Garantiler farklıdır: ACID güçlü tutarlılık, BASE erişilebilirlik lehine gevşeklik.
+🤖 Garantiler farklıdır: ACID güçlü tutarlılık, BASE kullanılabilirlik lehine gevşeklik.
 ## D
 ACID güçlü tutarlılık verir; BASE ölçek için nihai (eventual) tutarlılığı kabul eder
-🤖 Doğru: ACID sağlamlık, BASE erişilebilirlik/ölçek öncelikli bir felsefedir.
+🤖 Doğru: ACID sağlamlık, BASE kullanılabilirlik/ölçek öncelikli bir felsefedir.
 ## Doğru
 D
 ## Açıklama
-**ACID** (Atomicity, Consistency, Isolation, Durability) her işlemin ya tümüyle uygulanmasını ya da hiç uygulanmamasını, eşzamanlı işlemlerin birbirini bozmamasını ve yazılanın kalıcı olmasını garanti eder; okuma her zaman en güncel, tutarlı durumu görür. **BASE** (Basically Available, Soft state, Eventual consistency) ise CAP teoremi baskısı altında ölçek ve erişilebilirliği önceler: sistem her zaman yanıt verir ama bir yazma tüm kopyalara yayılana kadar bazı okumalar **kısa süre eski (stale)** veri görebilir; sonunda (eventually) tüm kopyalar tutarlı hâle gelir. Fark bir "iyi/kötü" değil, bir **ödünleşimdir**: banka bakiyesi ACID ister, sosyal medya beğeni sayacı BASE'in gecikmesini rahatça tolere eder.
+**ACID** (Atomicity, Consistency, Isolation, Durability) her işlemin ya tümüyle uygulanmasını ya da hiç uygulanmamasını, eşzamanlı işlemlerin birbirini bozmamasını ve yazılanın kalıcı olmasını garanti eder; okuma her zaman en güncel, tutarlı durumu görür. **BASE** (Basically Available, Soft state, Eventual consistency) ise CAP teoremi baskısı altında ölçek ve kullanılabilirliği önceler: sistem her zaman yanıt verir ama bir yazma tüm kopyalara yayılana kadar bazı okumalar **kısa süre eski (stale)** veri görebilir; sonunda (eventually) tüm kopyalar tutarlı hâle gelir. Fark bir "iyi/kötü" ayrımı değil, bir **ödünleşimdir**: banka bakiyesi ACID ister, sosyal medya beğeni sayacı BASE'in gecikmesini rahatça tolere eder.
 
 # sqlnosql-2 | İleri
 ## Soru
 Bir ürün kataloğunda her ürünün özellik seti tamamen farklı (kitapta sayfa sayısı, telefonda pil, ayakkabıda numara). Erişim çoğunlukla "ürün id'siyle tüm ürünü getir"; ayrıca zaman zaman tek bir alanı güncellemek ve alana göre filtrelemek gerekiyor. Hangi model en uygunudur?
 ## A
 Doküman veritabanı; her ürün esnek şemalı tek bir belge olarak saklanır
-🤖 Doğru: heterojen alanlar + id ile tek-varlık erişimi doküman modeliyle örtüşür.
+🤖 Doğru: heterojen alanlar + id ile tek varlık erişimi doküman modeliyle örtüşür.
 ## B
 Graf veritabanı; ürünler arasındaki ilişkiler sorgunun asıl konusudur
-🤖 Senaryo ilişki gezinmesi değil, tekil ürün erişimi; graf'ın gücü burada kullanılmaz.
+🤖 Senaryo ilişki gezinmesi değil, tekil ürün erişimi; grafın gücü burada kullanılmaz.
 ## C
 Katı şemalı ilişkisel tablo; her olası özellik için ayrı bir sütun açılır
 🤖 Heterojen özellikler katı şemada yüzlerce boş sütun ya da hantal bir EAV doğurur.
@@ -172,7 +172,7 @@ Anahtar-değer; ürünün tamamı tek parça, opak bir değer olarak saklanır
 ## Doğru
 A
 ## Açıklama
-Özellik setleri ürünler arasında **çok değişken (heterojen)** ve erişim çoğunlukla "id ile tüm varlığı getir" olduğunda **doküman** modeli en iyi uyumu sağlar: her ürün esnek şemalı bir JSON belgesi olarak saklanır: bir kitapta `sayfaSayisi`, bir telefonda `pilKapasitesi` alanı bulunur, boş sütun sorunu yaşanmaz; üstelik doküman veritabanları alan bazlı filtreleme ve **kısmi güncelleme** sunar. İlişkisel modelde bunu yapmak ya yüzlerce çoğu null sütun ister ya da sorgusu zor bir EAV (entity-attribute-value) deseni doğurur. Graf, ilişki gezinmesi olmadığı için gereksizdir; anahtar-değer ise değeri **opak** tuttuğundan alana göre filtreleme ve kısmi güncelleme veremez. Not: ürünler arasında güçlü JOIN ilişkileri ve karmaşık ad-hoc sorgular gerekseydi ilişkisel yeniden öne çıkardı. Karar erişim desenine bağlıdır.
+Özellik setleri ürünler arasında **çok değişken (heterojen)** ve erişim çoğunlukla "id ile tüm varlığı getir" olduğunda **doküman** modeli en iyi uyumu sağlar. Her ürün esnek şemalı bir JSON belgesi olarak saklanır: bir kitapta `sayfaSayisi`, bir telefonda `pilKapasitesi` alanı bulunur, boş sütun sorunu yaşanmaz. Üstelik doküman veritabanları alan bazlı filtreleme ve **kısmi güncelleme** sunar. İlişkisel modelde bunu yapmak ya çoğu boş (null) kalan yüzlerce sütun ister ya da sorgusu zor bir EAV (entity-attribute-value) deseni doğurur. Graf, ilişki gezinmesi olmadığı için gereksizdir; anahtar-değer ise değeri **opak** tuttuğundan alana göre filtreleme ve kısmi güncelleme veremez. Not: ürünler arasında güçlü JOIN ilişkileri ve karmaşık ad-hoc sorgular gerekseydi ilişkisel yeniden öne çıkardı. Karar erişim desenine bağlıdır.
 
 # sqlnosql-3 | İleri
 ## Soru
@@ -185,14 +185,14 @@ NoSQL şema istemez; bu yüzden veri modelleme diye bir aşama zaten yoktur
 🤖 "Şema esnek" modelleme yok demek değildir; NoSQL modeli bilinçli kurulur.
 ## C
 NoSQL her zaman JOIN destekler; tablo tasarımı ilişkiseldekiyle birebir aynıdır
-🤖 Çoğu NoSQL JOIN'i desteklemez veya kaçınır; tasarım bilerek denormalizedir.
+🤖 Çoğu NoSQL JOIN'i desteklemez ya da ondan kaçınır; tasarım bilerek denormalizedir.
 ## D
 Önce erişim deseni gelir; tablolar sorgulara göre kurulur, veri denormalize edilir
 🤖 Doğru: NoSQL'de "query-first" tasarım; şema sorguya göre şekillenir.
 ## Doğru
 D
 ## Açıklama
-İlişkisel tasarım **veri-önce (normalize et, sonra istediğin sorguyu JOIN'lerle çalıştır)** yaklaşımıdır. Cassandra/DynamoDB gibi sistemlerde ise **erişim deseni önce gelir (query-first)**: "hangi sorguları hangi anahtarla çalıştıracağım?" sorusu, tabloların ve partition/sort anahtarlarının tasarımını belirler. JOIN genelde yoktur veya pahalıdır; bu yüzden veri bilerek **denormalize edilip tekrarlanır**: aynı veri, farklı sorguları ucuz karşılamak için birden çok tabloda kopyalanabilir. Bunun bedeli yazma-zamanı karmaşıklığı ve tutarlılık yönetimidir, karşılığı ise devasa ölçekte öngörülebilir düşük gecikmedir. "Şemasız" olması modelleme yapılmadığı anlamına gelmez; aksine erişim desenini önceden ve dikkatlice tasarlamayı zorunlu kılar.
+İlişkisel tasarım **veri-önce (normalize et, sonra istediğin sorguyu JOIN'lerle çalıştır)** yaklaşımıdır. Cassandra/DynamoDB gibi sistemlerde ise **erişim deseni önce gelir (query-first)**: "hangi sorguları hangi anahtarla çalıştıracağım?" sorusu, tabloların ve partition/sort anahtarlarının tasarımını belirler. JOIN genelde yoktur veya pahalıdır; bu yüzden veri bilerek **denormalize edilip tekrarlanır**: aynı veri, farklı sorguları ucuza karşılamak için birden çok tabloda kopyalanabilir. Bunun bedeli yazma zamanı karmaşıklığı ve tutarlılık yönetimidir, karşılığı ise devasa ölçekte öngörülebilir düşük gecikmedir. "Şemasız" olması modelleme yapılmadığı anlamına gelmez; aksine erişim desenini önceden ve dikkatlice tasarlamayı zorunlu kılar.
 
 # sqlnosql-4 | İleri
 ## Soru
@@ -207,12 +207,12 @@ Graf; kenarları doğrudan işaretçilerle gezer, derinlikte JOIN patlaması olm
 Anahtar-değer; ilişkiler değerin içine gömülür ve tek okumada hepsi birden gelir
 🤖 KV gezinme (traversal) sunmaz; her seviyede ayrı anahtar okuması gerekir.
 ## D
-Kolon-ailesi; geniş satırlar tüm ilişkileri tek satırda tuttuğu için hızlı gezinir
-🤖 Wide-column yüksek yazma/zaman serisi içindir; çok-hop gezinme onun alanı değildir.
+Kolon ailesi; geniş satırlar tüm ilişkileri tek satırda tuttuğu için hızlı gezinir
+🤖 Geniş kolon (wide-column) yüksek yazma ve zaman serisi içindir; çok adımlı gezinme onun alanı değildir.
 ## Doğru
 B
 ## Açıklama
-İlişkilerin **kendisi** sorgunun konusuysa ve gezinme **çok seviyeliyse** (arkadaşın arkadaşının...), **graf** veritabanı en verimli olandır. Graf, düğümler arası kenarları fiziksel işaretçiler (index-free adjacency) olarak sakladığından bir düğümden komşularına geçmek sabit maliyetlidir; derinlik arttıkça ilişkiseldeki gibi her seviye için pahalı bir JOIN eklenmez. İlişkisel modelde aynı sorgu, her ilişki seviyesi için bir self-join gerektirir ve maliyet derinlikle üstel büyür. Graf'ın tipik kullanım alanları: sosyal ağlar, öneri motorları, dolandırıcılık halkası tespiti, erişim/yetki grafikleri. Buna karşılık graf, basit id-tabanlı toplu okuma veya devasa yazma hacmi gibi işlerde en iyi seçim değildir.
+İlişkilerin **kendisi** sorgunun konusuysa ve gezinme **çok seviyeliyse** (arkadaşın arkadaşının...), **graf** veritabanı en verimli olandır. Graf, düğümler arası kenarları fiziksel işaretçiler (index-free adjacency) olarak sakladığından bir düğümden komşularına geçmek sabit maliyetlidir; derinlik arttıkça ilişkiseldeki gibi her seviye için pahalı bir JOIN eklenmez. İlişkisel modelde aynı sorgu, her ilişki seviyesi için bir self-join gerektirir ve maliyet derinlikle üstel büyür. Grafın tipik kullanım alanları: sosyal ağlar, öneri motorları, dolandırıcılık halkası tespiti, erişim/yetki grafları. Buna karşılık graf, basit id tabanlı toplu okuma veya devasa yazma hacmi gibi işlerde en iyi seçim değildir.
 
 # sqlnosql-5 | İleri
 ## Soru
@@ -224,19 +224,19 @@ Tek düğümlü ilişkisel veritabanı; tüm ölçümler tek bir tabloya yazıl�
 Graf veritabanı; her ölçüm bir düğüm, her cihaz bir komşuluk olarak tutulur
 🤖 Milyarlarca ilişkisiz ölçüm için graf hem gereksiz hem verimsizdir.
 ## C
-Kolon-ailesi (Cassandra); cihaz+zaman anahtarıyla yatay olarak ölçeklenir
-🤖 Doğru: yüksek yazma + zaman-aralığı sorgusu wide-column'ın klasik senaryosudur.
+Kolon ailesi (Cassandra); cihaz+zaman anahtarıyla yatay olarak ölçeklenir
+🤖 Doğru: yüksek yazma + zaman aralığı sorgusu wide-column'ın klasik senaryosudur.
 ## D
 Anahtar-değer; her ölçüm rastgele üretilmiş bir anahtarla saklanır
-🤖 Rastgele anahtarla zaman-aralığı sorgusu yapılamaz; KV aralık taramaz.
+🤖 Rastgele anahtarla zaman aralığı sorgusu yapılamaz; KV aralık taramaz.
 ## Doğru
 C
 ## Açıklama
-Çok yüksek **yazma hacmi** ve "belirli bir cihazın belirli zaman aralığı" gibi öngörülebilir sorgular, **kolon-ailesi / geniş-kolon** (Cassandra, HBase, Bigtable) veya özel zaman-serisi depolarının klasik güçlü alanıdır. Bu sistemler yazmayı birçok düğüme **yatay** dağıtır (lineer yazma ölçeği) ve satır anahtarını `cihazId` (partition) + `zaman` (clustering/sort) olarak tasarlarsan, bir cihazın belirli aralığı tek partition içinde sıralı ve verimli okunur. Tek düğümlü ilişkisel bu hacimde dikey ölçek duvarına çarpar; graf ilişkisiz telemetri için anlamsızdır; düz anahtar-değer ise aralık (range) sorgusu sunmaz. Modelleme yine erişim desenine göre (query-first) yapılır: partition anahtarı yanlış seçilirse "sıcak nokta" (hotspot) oluşur.
+Çok yüksek **yazma hacmi** ve "belirli bir cihazın belirli zaman aralığı" gibi öngörülebilir sorgular, **kolon ailesi / geniş kolon** (Cassandra, HBase, Bigtable) veya özel zaman-serisi depolarının klasik güçlü alanıdır. Bu sistemler yazmayı birçok düğüme **yatay** dağıtır (lineer yazma ölçeği) ve satır anahtarını `cihazId` (partition) + `zaman` (clustering/sort) olarak tasarlarsan, bir cihazın belirli aralığı tek partition içinde sıralı ve verimli okunur. Tek düğümlü ilişkisel bu hacimde dikey ölçek duvarına çarpar; graf ilişkisiz telemetri için anlamsızdır; düz anahtar-değer ise aralık (range) sorgusu sunmaz. Modelleme yine erişim desenine göre (query-first) yapılır: partition anahtarı yanlış seçilirse "sıcak nokta" (hotspot) oluşur.
 
 # sqlnosql-6 | Orta
 ## Soru
-"Poliglot persistence" (polyglot persistence) ne demektir?
+"Poliglot kalıcılık" (polyglot persistence) ne demektir?
 ## A
 Tek bir veritabanına birden çok programlama dilinden erişilebilmesi
 🤖 Bu sürücü/istemci desteğidir; poliglot persistence *depoların* çeşitliliğiyle ilgilidir.
@@ -252,4 +252,4 @@ Zamanla tüm NoSQL'den vazgeçip tek bir ilişkisel veritabanına göçmek
 ## Doğru
 C
 ## Açıklama
-**Poliglot persistence**, tek bir "her işe uygun" veritabanının olmadığı gerçeğinden hareketle, bir sistemin **her iş yükü için o işe en uygun deposunu** kullanmasıdır: örneğin siparişler/ödemeler güçlü tutarlılık için PostgreSQL'de, oturum ve önbellek Redis'te, tam-metin arama Elasticsearch'te, öneri grafiği Neo4j'de, telemetri Cassandra'da tutulabilir. Karşılığı, her deponun ayrı işletme/tutarlılık maliyetidir; bu yüzden çeşitlilik bilinçli ve gerekçeli olmalıdır, çünkü gereksiz depo çoğaltmak operasyonel yükü artırır. Anahtar fikir: veritabanı seçimi tek seferlik bir "din" değil, her alt-problem için ayrı verilen bir mühendislik kararıdır.
+**Poliglot kalıcılık**, tek bir "her işe uygun" veritabanının olmadığı gerçeğinden hareketle, bir sistemin **her iş yükü için o işe en uygun deposunu** kullanmasıdır: örneğin siparişler/ödemeler güçlü tutarlılık için PostgreSQL'de, oturum ve önbellek Redis'te, tam-metin arama Elasticsearch'te, öneri grafiği Neo4j'de, telemetri Cassandra'da tutulabilir. Karşılığı, her deponun ayrı işletme/tutarlılık maliyetidir; bu yüzden çeşitlilik bilinçli ve gerekçeli olmalıdır, çünkü gereksiz depo çoğaltmak operasyonel yükü artırır. Anahtar fikir: veritabanı seçimi tek seferlik bir "din" değil, her alt-problem için ayrı verilen bir mühendislik kararıdır.

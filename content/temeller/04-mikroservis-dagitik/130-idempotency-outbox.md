@@ -64,7 +64,7 @@ Bunun kazancı büyüktür. "İş verisi değişti" ile "yayınlanacak bir olay 
   <text x="564" y="128" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">(Kafka)</text>
   <line x1="280" y1="120" x2="350" y2="116" stroke="#186399" stroke-width="2" marker-end="url(#idem-ar)"/>
   <line x1="482" y1="116" x2="510" y2="116" stroke="#186399" stroke-width="2" marker-end="url(#idem-ar)"/>
-  <text x="320" y="200" text-anchor="middle" font-size="10.5" fill="#B0453B" font-family="system-ui">Ayrı yazsaydın: DB commit olur, broker'a yayın patlar → dual write tutarsızlığı</text>
+  <text x="320" y="200" text-anchor="middle" font-size="10.5" fill="#B0453B" font-family="system-ui">Ayrı yazsaydın: DB commit olur, broker'a yayın başarısız olur → çift yazma tutarsızlığı</text>
 </svg>
 ```
 
@@ -78,7 +78,7 @@ Her iki yolda da aktarıcı aynı olayı iki kez yayınlayabilir. Örneğin sat�
 
 Buradan en sık karıştırılan ayrıma geliriz. **"Tam olarak bir kez teslimat" (exactly-once delivery)**, yani her mesajın ağ üzerinden tam bir kez ulaşması, genel dağıtık sistemlerde **sağlanamaz**. Sebebi baştaki belirsizliktir: çökme ve zaman aşımı durumlarında elinde ya "en az bir kez" ya da "en fazla bir kez" kalır, ikisinin ortası yoktur.
 
-Doğru hedef **tam olarak bir kez işleme (exactly-once processing)**, diğer adıyla **effectively-once**'tır. Reçetesi şudur: teslimatın tekrarlamasına izin ver, böylece mesaj kaybolmasın; ama işlemeyi idempotent yap, böylece **etki yalnız bir kez** oluşsun. Kafka'nın "exactly-once" diye anılan özellikleri bile aslında bunu yapar; idempotent üretici (producer) ve işlem paketi içinde yazma ile bu davranışı belirli bir kapsamda kurar. Kısacası garantiyi teslimatta değil, **işlemede** ara.
+Doğru hedef **tam olarak bir kez işleme (exactly-once processing)**, diğer adıyla **effectively-once**'tır. Reçetesi şudur: teslimatın tekrarlanmasına izin ver, böylece mesaj kaybolmasın; ama işlemeyi idempotent yap, böylece **etki yalnız bir kez** oluşsun. Kafka'nın "exactly-once" diye anılan özellikleri bile aslında bunu yapar; idempotent üretici (producer) ve işlem paketi içinde yazma ile bu davranışı belirli bir kapsamda kurar. Kısacası garantiyi teslimatta değil, **işlemede** ara.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="At-least-once teslimat artı idempotent işleme eşittir effectively-once">
@@ -101,11 +101,11 @@ Doğru hedef **tam olarak bir kez işleme (exactly-once processing)**, diğer ad
 </svg>
 ```
 
-**Tüketici (consumer) tarafında** bu ilke şöyle uygulanır. Bir tüketici mesajı işler, ama **onayı (ack)** göndermeden çökerse mesaj kendisine yeniden teslim edilir.
+**Tüketici (consumer) tarafında** bu ilke şöyle uygulanır. Bir tüketici mesajı işler, ama **onayı (ack)** göndermeden çökerse mesaj yeniden teslim edilir (aynı ya da başka bir tüketiciye).
 
 **İdempotent tüketici (idempotent consumer)** deseni buna karşı savunmadır. Her mesajın benzersiz bir kimliği vardır. Tüketici, işlediği kimlikleri bir **tekilleştirme deposunda (dedup store)** tutar; bu depo bir veritabanı tablosu veya Redis olabilir. Yeni mesaj geldiğinde tüketici önce oraya bakar. Kimlik daha önce görülmüşse mesajı **atlar**. Görülmemişse mesajı işler ve kimliği kaydeder. İdeal olan, bu kaydı iş etkisiyle **aynı işlem paketi içinde** yapmaktır; aksi hâlde biri yazılıp öteki yazılmayabilir.
 
-Akla gelen kestirme yol, mesajı işlemeden önce onayı göndermektir. Bu yol tekrarları önler, ama karşılığında mesaj kaybını satın alır: işleme sırasında çökersen mesaj bir daha gelmez.
+Akla gelen kestirme yol, mesajı işlemeden önce onayı göndermektir. Bu yol tekrarları önler, ama karşılığında mesaj kaybı riski getirir: işleme sırasında çökersen mesaj bir daha gelmez.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="İdempotent consumer: dedup deposuyla görülen mesaj atlanır">
@@ -200,14 +200,14 @@ Broker'da exactly-once teslimat açılır; mesaj tam bir kez ulaştığı için 
 🤖 Uçtan uca exactly-once teslimat bir efsanedir; tüketici at-least-once varsayıp kendini idempotent yapmalıdır.
 ## C
 Mesajı işlemeden hemen önce ack gönderir; böylece yeniden teslim penceresi tümüyle kapanır
-🤖 İşlemeden ack göndermek tekrarı değil, çökme durumunda mesaj kaybını satın alır (at-most-once).
+🤖 İşlemeden ack göndermek tekrarı çözmez, çökme durumunda mesaj kaybına yol açar (at-most-once).
 ## D
 Mesajlar TCP üzerinden gittiği için tüketici düzeyinde tekrar zaten hiç oluşamaz
 🤖 TCP paket düzeyinde güvenilirlik verir; uygulama düzeyinde yeniden teslim tekrar üretmeye devam eder.
 ## Doğru
 A
 ## Açıklama
-At-least-once teslimatta bir tüketici, mesajı işleyip ama **ack göndermeden önce** çökerse mesaj yeniden teslim edilir, yani aynı mesaj iki kez işlenebilir. **Idempotent consumer** deseni tüketiciyi buna karşı savunur: her mesajın benzersiz bir kimliği (message id veya iş anahtarı) vardır ve tüketici işlediği kimlikleri bir **dedup deposunda** (tablo, Redis) tutar. Yeni mesaj geldiğinde önce bu depoya bakar; kimlik daha önce görülmüşse mesajı **atlar** (deduplication), yoksa işleyip kimliği kaydeder; ideal olarak iş etkisiyle aynı transaction içinde. Broker exactly-once garanti etmez (B); işlemeden önce ack göndermek (C) mesaj kaybına yol açar; TCP'ye güvenmek (D) uygulama düzeyi tekrarları önlemez.
+At-least-once teslimatta bir tüketici mesajı işler ama **ack göndermeden önce** çökerse mesaj yeniden teslim edilir, yani aynı mesaj iki kez işlenebilir. **Idempotent consumer** deseni tüketiciyi buna karşı savunur: her mesajın benzersiz bir kimliği (message id veya iş anahtarı) vardır ve tüketici işlediği kimlikleri bir **dedup deposunda** (tablo, Redis) tutar. Yeni mesaj geldiğinde önce bu depoya bakar; kimlik daha önce görülmüşse mesajı **atlar** (deduplication), yoksa işleyip kimliği kaydeder; ideal olarak iş etkisiyle aynı transaction içinde. Broker exactly-once garanti etmez (B); işlemeden önce ack göndermek (C) mesaj kaybına yol açar; TCP'ye güvenmek (D) uygulama düzeyi tekrarları önlemez.
 
 # idem-4 | İleri
 ## Soru
@@ -239,7 +239,7 @@ Broker'da bir yapılandırma ayarı açılarak uçtan uca exactly-once teslimat 
 TCP kullanmak mesajın alıcıya tam bir kez ulaşmasını protokol düzeyinde garanti eder
 🤖 TCP paket düzeyinde güvenilirlik verir; uygulama yeniden teslimi ve çökme senaryoları tekrar üretir.
 ## C
-İstemci retry'i tümüyle kapatılır; tekrar olasılığı böylece kökten sıfırlanmış olur
+İstemcinin retry'i tümüyle kapatılır; tekrar olasılığı böylece kökten sıfırlanmış olur
 🤖 Retry'i kapatmak mesaj kaybına yol açar; effectively-once, retry'e rağmen doğru sonuç üretmektir.
 ## D
 At-least-once teslimat ile idempotent işlemenin birleşimi: etki bir kezmiş gibi olur
@@ -247,7 +247,7 @@ At-least-once teslimat ile idempotent işlemenin birleşimi: etki bir kezmiş gi
 ## Doğru
 D
 ## Açıklama
-Ayırt edici kavrayış şudur: "exactly-once **delivery**" (her mesajın ağ üzerinden tam bir kez ulaşması) genel dağıtık sistemlerde **sağlanamaz**, çünkü çökme ve zaman aşımı belirsizlikleri her zaman en fazla "en az bir kez" veya "en fazla bir kez" bırakır. Doğru hedef **exactly-once processing**, yani **effectively-once**'tır: mesajın birden çok kez teslim edilmesine izin ver (at-least-once, kayıp olmasın), ama işlemeyi **idempotent** yap (dedup deposu / idempotency key) ki mesaj kaç kez gelirse gelsin **etki bir kez** oluşsun. Kafka'nın "exactly-once" özellikleri bile aslında idempotent producer ve transactional yazma ile bu semantiği belirli bir kapsamda kurar. Broker ayarı (A), TCP (B) veya retry'i kapatmak (C) bu sonucu vermez.
+Ayırt edici kavrayış şudur: "exactly-once **delivery**" (her mesajın ağ üzerinden tam bir kez ulaşması) genel dağıtık sistemlerde **sağlanamaz**, çünkü çökme ve zaman aşımı belirsizlikleri yüzünden elde her zaman ya "en az bir kez" ya da "en fazla bir kez" kalır. Doğru hedef **exactly-once processing**, yani **effectively-once**'tır: mesajın birden çok kez teslim edilmesine izin ver (at-least-once, kayıp olmasın), ama işlemeyi **idempotent** yap (dedup deposu / idempotency key) ki mesaj kaç kez gelirse gelsin **etki bir kez** oluşsun. Kafka'nın "exactly-once" özellikleri bile aslında idempotent producer ve transactional yazma ile bu semantiği belirli bir kapsamda kurar. Broker ayarı (A), TCP (B) veya retry'i kapatmak (C) bu sonucu vermez.
 
 # idem-6 | İleri
 ## Soru

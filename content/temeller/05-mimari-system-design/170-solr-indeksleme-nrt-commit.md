@@ -12,22 +12,22 @@ etiketler: 11
 
 Bir alışveriş sitesinde arama kutusuna "kırmızı koşu ayakkabısı" yazarsın ve sonuçlar bir saniyeden kısa sürede gelir. Bu işi yapan yazılıma **arama motoru** (search engine) denir; Apache Solr böyle bir arama motorudur.
 
-Asıl mesele iki sorudur. Mağazaya yeni bir ürün eklendiğinde o ürün aramada **ne zaman görünür**? Sunucu tam o anda çökerse ürün **kalıcı** mıdır? Solr'da indeksleme ve commit konusunun tamamı bu iki sorunun cevabıdır. Yanlış ayar üretimde üç biçimde geri döner: "kullanıcı yeni ürünü göremiyor", "sunucu çöktü, veri uçtu" ya da "arama sunucusu CPU'yu tavan yaptı, cevap vermiyor".
+Asıl mesele iki sorudur. Mağazaya yeni bir ürün eklendiğinde o ürün aramada **ne zaman görünür**? Sunucu tam o anda çökerse ürün **kalıcı** mıdır? Solr'da indeksleme ve commit konusunun tamamı bu iki sorunun cevabıdır. Yanlış ayar canlı ortamda üç biçimde geri döner: "kullanıcı yeni ürünü göremiyor", "sunucu çöktü, veri uçtu" ya da "arama sunucusunun CPU'su tavan yaptı, cevap vermiyor".
 
 ### Temel kavramlar
 
-- **Belge (document)**: Arama motorunun sakladığı tek bir kayıt: bir ürün, bir haber, bir CV. Üstünde kutucuklar olan bir fiş gibi düşün.
-- **Alan (field)**: Belgenin üstündeki tek bir kutucuk: başlık, fiyat, açıklama.
+- **Belge (document)**: Arama motorunun sakladığı tek bir kayıt; örneğin bir ürün, bir haber, bir CV. Üstünde kutucuklar olan bir fiş gibi düşün.
+- **Alan (field)**: Belgenin üstündeki tek bir kutucuk (başlık, fiyat, açıklama).
 - **Terim (term)**: Metin parçalara ayrıldığında ortaya çıkan tek tek kelimeler. "kırmızı koşu ayakkabısı" → kırmızı, koşu, ayakkabı.
 - **İndeks (index)**: Kitabın arkasındaki dizin gibidir. Dizin "kırmızı → sayfa 12, 40, 91" der; arama motoru da "kırmızı → belge 12, 40, 91" listesini tutar. Arama bu yüzden tüm belgeleri baştan sona okumadan yapılır.
 - **Sorgu (query)**: Kullanıcının yazdığı arama. Motor sorguyu terimlere böler, dizinden listeleri alır, kesiştirir ve sıralar.
 - **Segment**: İndeks tek bir dosya değil, **değişmez** (immutable) parçalardan oluşur. Yeni belgeler yeni parçalara yazılır, eski parça hiç değiştirilmez.
 - **Searcher**: İndeksin belli bir andaki fotoğrafı. Sorgular searcher'a sorulur; searcher açıldıktan sonra eklenen belgeleri göremez.
-- **Commit**: "Şu ana kadar yazdıklarımı işle" komutu. İki farklı türü ve iki farklı garantisi vardır. Konunun kalbi burasıdır.
+- **Commit**: "Şu ana kadar yazdıklarımı işle" komutu. İki farklı türü ve iki farklı garantisi vardır. Konunun özü burasıdır.
 
 ### Nasıl çalışır?
 
-Belge Solr'a gönderildiğinde önce **transaction log**'a (tlog, yazma günlüğü) ve belleğe alınır; henüz aranabilir değildir, çünkü açık searcher onu görmez.
+Belge Solr'a gönderildiğinde önce **transaction log**'a (tlog, yazma günlüğü) yazılır ve belleğe alınır; henüz aranabilir değildir, çünkü açık searcher onu görmez.
 
 ```svg
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hard commit dayanıklılık, soft commit görünürlük">
@@ -45,20 +45,20 @@ Belge Solr'a gönderildiğinde önce **transaction log**'a (tlog, yazma günlü�
   <text x="475" y="136" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Ucuz → sık (~1 sn)</text>
   <text x="475" y="154" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">disk garantisi YOK (tlog'a güven)</text>
   <rect x="120" y="184" width="400" height="34" rx="8" fill="#F7E9E9" stroke="#B23B3B" stroke-width="1.3"/>
-  <text x="320" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">TUZAK: her istekte commit → commit storm → searcher çöplüğü</text>
+  <text x="320" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B3B" font-family="system-ui">TUZAK: her istekte commit → commit storm → searcher yığılması</text>
 </svg>
 ```
 
-- **Soft commit** = **görünürlük**. Yeni bir searcher açar ve yeni belgeler aranabilir hâle gelir. Buna **NRT (Near Real-Time, neredeyse gerçek zamanlı)** denir. Ucuzdur; ama diske kalıcılığı garanti etmez. Çökme sonrası kurtarma tlog'a bağlıdır.
+- **Soft commit** = **görünürlük**. Yeni bir searcher açar ve yeni belgeler aranabilir hâle gelir. Buna **NRT (Near Real-Time, neredeyse gerçek zamanlı)** denir. Ucuzdur, ama diske kalıcılığı garanti etmez. Çökme sonrası kurtarma tlog'a bağlıdır.
 - **Hard commit** = **dayanıklılık** (durability). Segmentleri diske **fsync**'ler ve tlog'u kırpar. Çökme sonrası veri kaybı olmaz. Disk maliyeti yüksektir.
 
-Doğru üretim deseni ikisini **ayırmaktır**. Görünürlük için sık `autoSoftCommit` kullanırsın (~1 sn). Dayanıklılık için seyrek `autoCommit` kullanırsın (15-60 sn) ve yanına **`openSearcher=false`** koyarsın.
+Canlı ortam için doğru desen ikisini **ayırmaktır**. Görünürlük için sık `autoSoftCommit` kullanırsın (~1 sn). Dayanıklılık için seyrek `autoCommit` kullanırsın (15-60 sn) ve yanına **`openSearcher=false`** koyarsın.
 
 `openSearcher=false` şu demektir: "diske yaz, tlog'u kırp, ama yeni searcher **açma**". Commit iptal olmaz. Yalnızca görünürlük işi tamamen soft commit'e bırakılır. Böylece pahalı searcher açma ve ısıtma işi iki ayrı yerden iki kez tetiklenmez.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sık soft commit görünürlük, seyrek hard commit dayanıklılık zaman çizelgesi">
-  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Doğru üretim: soft (sık) + hard (seyrek), ayrı ayrı</text>
+  <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Canlı ortamda doğru: soft (sık) + hard (seyrek), ayrı ayrı</text>
   <text x="40" y="58" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">autoSoftCommit ~1 sn: GÖRÜNÜRLÜK (NRT)</text>
   <line x1="40" y1="78" x2="600" y2="78" stroke="#5D7789" stroke-width="1.3"/>
   <line x1="70" y1="70" x2="70" y2="86" stroke="#25804C" stroke-width="2.5"/>
@@ -115,7 +115,7 @@ Isıtma, yeni searcher'ı **trafiğe almadan önce** iki şey çalıştırır: y
   <rect x="452" y="120" width="162" height="50" rx="8" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.6"/>
   <text x="533" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#B26B00" font-family="system-ui">HTTP 409</text>
   <text x="533" y="160" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">oku-tekrar dene</text>
-  <text x="533" y="66" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kayıp update</text>
+  <text x="533" y="66" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">kayıp güncelleme</text>
   <text x="533" y="83" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">önlenir</text>
 </svg>
 ```
@@ -127,7 +127,7 @@ Isıtma, yeni searcher'ı **trafiğe almadan önce** iki şey çalıştırır: y
 Commit ve indeksleme konusunda en sık karıştırılan noktalar şunlardır:
 
 - "Soft ile hard commit farkı nedir?" Ayırt edici nokta tek cümledir: görünürlük mü, dayanıklılık mı. İkisini ters anlamak en sık yapılan hatadır.
-- "Üretimde commit ayarların ne olmalı?" Doğru ayar üç maddedir: sık `autoSoftCommit`, seyrek `autoCommit` + `openSearcher=false` ve uygulamadan hiç elle commit göndermemek.
+- "Canlı ortamda commit ayarların ne olmalı?" Doğru ayar üç maddedir: sık `autoSoftCommit`, seyrek `autoCommit` + `openSearcher=false` ve uygulamadan hiç elle commit göndermemek.
 - "`openSearcher=false` ne kazandırır?" Tuzak: "commit'i iptal eder" demek. Hayır, commit olur, tlog kırpılır, sadece searcher açılmaz.
 - "Logda `maxWarmingSearchers aşıldı` uyarısı görüyorsun, ne yaparsın?" Doğru refleks şudur: commit sıklığına ve uygulamadan gelen elle commit'lere bakmak. Sınırı büyütmek çözüm değildir; yalnız belirtiyi gizler.
 - "İki servis aynı belgeyi güncelliyor, ne kullanırsın?" `_version_` + HTTP 409 + oku-tekrar dene.
@@ -159,7 +159,7 @@ C
 
 # nrt-2 | Uzman
 ## Soru
-Üretim `solrconfig.xml` dosyasında `autoCommit` bloğu `openSearcher=false` ile yapılandırılıyor. Bu ayar tam olarak ne sağlar?
+Canlı ortamdaki `solrconfig.xml` dosyasında `autoCommit` bloğu `openSearcher=false` ile yapılandırılıyor. Bu ayar tam olarak ne sağlar?
 ## A
 Commit'i tamamen bellekte tutar; segmentler diske hiç yazılmaz, böylece hard commit'in disk maliyeti sıfırlanır
 🤖 Hard commit tanımı gereği segmentleri diske fsync'ler; bu ayar disk yazımını iptal etmez, yalnız searcher'ı ilgilendirir.
@@ -175,7 +175,7 @@ Segmentleri diske fsync'ler ve tlog'u kırpar ama yeni searcher açmaz; görün�
 ## Doğru
 D
 ## Açıklama
-`openSearcher=false`, hard commit'in **dayanıklılık** işini eksiksiz yapmasını ama **görünürlük** işine hiç karışmamasını sağlar: yeni segmentler diske fsync'lenir, transaction log kırpılır (yani çökme sonrası veri kaybı olmaz), fakat yeni bir **searcher açılmaz**. Görünürlük tamamen `autoSoftCommit`'e kalır. Kazanç şudur: searcher açmak beraberinde **warming** (önbellek ısıtma) getirir; hard commit de searcher açsaydı, sık soft commit'in yanında bir de seyrek hard commit warming tetikler, aynı iş iki ayrı kaynaktan yapılır ve `maxWarmingSearchers` baskısı artardı. (A) yanlış, çünkü commit iptal edilmez; hard commit her hâlükârda diske yazar. (B) yanlış, çünkü tlog kırpma hard commit'e bağlıdır, `openSearcher` değerine değil. (C) yanlış, çünkü ayar bir searcher'ı "arka planda ısıtmaz", hiç açmaz; `maxWarmingSearchers` da yerinde durur.
+`openSearcher=false`, hard commit'in **dayanıklılık** işini eksiksiz yapmasını ama **görünürlük** işine hiç karışmamasını sağlar: yeni segmentler diske fsync'lenir, transaction log kırpılır (yani çökme sonrası veri kaybı olmaz), fakat yeni bir **searcher açılmaz**. Görünürlük tamamen `autoSoftCommit`'e kalır. Kazanç şudur: searcher açmak beraberinde **warming** (önbellek ısıtma) getirir; hard commit de searcher açsaydı, sık soft commit'in yanında bir de seyrek hard commit warming tetiklerdi, aynı iş iki ayrı kaynaktan yapılırdı ve `maxWarmingSearchers` baskısı artardı. (A) yanlış, çünkü commit iptal edilmez; hard commit her hâlükârda diske yazar. (B) yanlış, çünkü tlog kırpma hard commit'e bağlıdır, `openSearcher` değerine değil. (C) yanlış, çünkü ayar bir searcher'ı "arka planda ısıtmaz", hiç açmaz; `maxWarmingSearchers` da yerinde durur.
 
 # nrt-3 | İleri
 ## Soru

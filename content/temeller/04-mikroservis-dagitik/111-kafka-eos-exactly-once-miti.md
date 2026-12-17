@@ -12,7 +12,7 @@ etiketler: 10
 
 Bir arkadaşına para gönderiyorsun ve uygulama "bağlantı hatası" diyor. Para gitti mi, gitmedi mi? Tekrar denersen **iki kez** mi gider? Dağıtık sistemlerin en eski derdi budur. Mesaj karşıya ulaşmış ama onay dönerken hat kopmuşsa, gönderen "bilmiyorum" durumunda kalır. Elinde iki seçenek vardır: **tekrar dene** (yinelenme riski) ya da **vazgeç** (kayıp riski).
 
-Buradan üç "teslim sözü" doğar: en fazla bir kez, en az bir kez, tam bir kez. "Tam bir kez" (exactly-once) kulağa en iyisi gibi gelir. Bu bölümün konusu tam olarak şudur: bu söz **nerede gerçek, nerede mit**?
+Buradan üç "teslim sözü" doğar: en fazla bir kez, en az bir kez, tam bir kez. "Tam bir kez" (exactly-once) kulağa en iyisi gibi gelir. Bu konunun asıl sorusu şudur: bu söz **nerede gerçek, nerede mit**?
 
 ### Temel kavramlar
 
@@ -58,9 +58,9 @@ Buradan üç "teslim sözü" doğar: en fazla bir kez, en az bir kez, tam bir ke
 
 1. Üretici `transactional.id` ile açılır ve `initTransactions()` çağrılır.
 2. `beginTransaction()` → tüketiciden okunan kayıtlar işlenir → sonuç `producer.send(...)` ile çıktı topic'ine yazılır.
-3. **Kritik adım:** okunan okuma konumu, ayrı bir `commitSync` çağrısıyla **değil**, `sendOffsetsToTransaction(...)` ile **aynı işlemin içine** eklenir.
+3. **Kritik adım:** okunan kayıtların okuma konumu (offset), ayrı bir `commitSync` çağrısıyla **değil**, `sendOffsetsToTransaction(...)` ile **aynı işlemin içine** eklenir.
 4. `commitTransaction()` çağrılır; yazma ile okuma konumu **birlikte** görünür olur. Çökme olursa işlem **iptal edilir (abort)**. O zaman ne yarım bir çıktı görünür ne de okuma konumu yanlış ilerler.
-5. Tüketici tarafında `isolation.level=read_committed` şarttır. Yoksa yarım kalmış ya da iptal edilmiş işlerin mesajları da okunur. Bu ayar küçük bir gecikme ekleyebilir; çünkü sonucu henüz belli olmayan bir işlemin ötesindeki mesajları bekletebilir.
+5. Tüketici tarafında `isolation.level=read_committed` şarttır. Yoksa yarım kalmış ya da iptal edilmiş işlerin mesajları da okunur. Bu ayar küçük bir gecikme ekleyebilir, çünkü sonucu henüz belli olmayan bir işlemin ötesindeki mesajları bekletebilir.
 
 Bu kadar uğraşmanın nedeni, üç kademenin risk profilinin farklı olmasıdır:
 
@@ -112,18 +112,18 @@ Tüketicinin transactional mesajlardan hangisini gördüğü `isolation.level` i
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
-- **"Üç semantiğin farkı?"** at-most-once kayıp riski taşır, at-least-once yinelenme riski taşır, exactly-once ikisini de istemez ama bedellidir. at-least-once **kayıp yapmaz**; bunu tersine bilmek sık yapılan bir hatadır.
+- **"Üç semantiğin farkı?"** at-most-once kayıp riski taşır, at-least-once yinelenme riski taşır, exactly-once ikisine de izin vermez ama bir bedeli vardır. at-least-once **kayıp yapmaz**; tersini sanmak sık yapılan bir hatadır.
 - **"Kafka transaction ne sağlar?"** Çok bölüme yazma ile okuma konumu kaydının birlikte bölünmez olmasını, **tek küme (cluster)** içinde sağlar. Kümeler arası değildir, XA benzeri de değildir.
-- **"read-process-write'ta EOS nasıl kurulur?"** Ofseti `sendOffsetsToTransaction` ile aynı transaction'a alıp tek commit yaparak. Ofseti ayrı `commitSync` ile commit etmek EOS'u bozar.
+- **"read-process-write'ta EOS nasıl kurulur?"** Offset'i `sendOffsetsToTransaction` ile aynı transaction'a alıp tek commit yaparak. Offset'i ayrı `commitSync` ile commit etmek EOS'u bozar.
 - **"`read_committed` ne yapar, varsayılan mıdır?"** Yalnız commit'li transactional mesajları gösterir; **varsayılan değildir** (varsayılan `read_uncommitted`), açıkça ayarlanır ve küçük bir gecikme ekleyebilir.
 - **"EOS'un kapsam sınırı?"** Yalnız **Kafka→Kafka**. Harici yan etkiler kapsam dışıdır ve EOS onları idempotent hâle getirmez.
 - **"Gerçek bir mikroservis akışında ne yaparsın?"** **at-least-once + idempotent tüketici** (anahtarla dedup/upsert). "Her yerde exactly-once" pazarlama dilidir; TCP de bu sorunu çözmez.
 
 ### Tek cümlede
 
-Kafka'nın exactly-once'ı gerçektir ama **dardır**: idempotent üretici + transaction + `read_committed` ile Kafka'dan okuyup Kafka'ya yazan akışlarda geçerlidir, dış yan etki girdiği anda doğru cevap at-least-once + idempotent tüketimdir.
+Kafka'nın exactly-once'ı gerçektir ama **dardır**: idempotent üretici + transaction + `read_committed` ile Kafka'dan okuyup Kafka'ya yazan akışlarda geçerlidir; dış yan etki girdiği anda doğru cevap at-least-once + idempotent tüketimdir.
 
 # keos-1 | Orta
 ## Soru
@@ -133,13 +133,13 @@ at-most-once kayıp riski taşır, at-least-once yinelenme; dağıtık sistemler
 🤖 Doğru: üç kademe farklı risk profilini tanımlar; en yaygın gerçekçi hedef at-least-once'tır.
 ## B
 exactly-once, her sistemde ek çaba gerektirmeden gelen varsayılan teslim davranışıdır; ayrıca ayar gerekmez
-🤖 exactly-once bedava değildir; transaction, idempotency gibi mekanizmalar gerektirir.
+🤖 Exactly-once bedava değildir; transaction, idempotency gibi mekanizmalar gerektirir.
 ## C
 at-least-once, tanımı gereği mesajların bir kısmını mutlaka kaybeder ve bu kaybı telafi etmez
-🤖 at-least-once kaybetmez, gerekirse tekrar teslim eder (yinelenme riski taşır).
+🤖 At-least-once kaybetmez, gerekirse tekrar teslim eder (yinelenme riski taşır).
 ## D
 Üç semantik de pratikte aynı sonucu üretir; aralarındaki fark yalnızca isimlendirmeden ibarettir
-🤖 kayıp ve yinelenme davranışları belirgin biçimde farklıdır.
+🤖 Kayıp ve yinelenme davranışları belirgin biçimde farklıdır.
 ## Doğru
 A
 ## Açıklama
@@ -150,13 +150,13 @@ A
 Kafka transactions ne sağlar?
 ## A
 İki ayrı Kafka cluster'ı arasındaki yazmaları atomik hâle getirir; küme sınırını aşan garanti verir
-🤖 transaction tek cluster içindir; cluster'lar arası atomiklik kapsamı dışıdır.
+🤖 Transaction tek cluster içindir; cluster'lar arası atomiklik kapsamı dışıdır.
 ## B
 Birden çok partition'a yazmayı ve tüketilen offset'in commit'ini atomik yapar: ya hepsi görünür ya hiçbiri
-🤖 Doğru: transaction'ın özü, çok-partition yazma + offset commit atomikliğidir.
+🤖 Doğru: transaction'ın özü, çok partition yazma + offset commit atomikliğidir.
 ## C
 Tüketici tarafındaki çift işlemeyi, ek bir ayar gerekmeden tek başına ortadan kaldırır
-🤖 tüketicinin abort edilmişleri atlaması için read_committed gerekir; transaction tek başına yetmez.
+🤖 Tüketicinin abort edilmişleri atlaması için read_committed gerekir; transaction tek başına yetmez.
 ## D
 Kafka dışı veritabanı satırlarını da aynı transaction'a dahil eder (XA benzeri dağıtık işlem)
 🤖 Kafka transaction'ı harici sistemleri (XA) kapsamaz; yalnız Kafka kaynaklarını atomik yapar.
@@ -170,10 +170,10 @@ Kafka **transactions**, birden çok partition'a (hatta birden çok topic'e) yap�
 "read-process-write" akışında exactly-once nasıl doğru kurulur?
 ## A
 Tüketilen offset'i ayrı bir `commitSync` çağrısıyla commit etmek atomikliği sağlamaya yeter
-🤖 ayrı commitSync, yazma ile offset'i farklı atomik birimlere böler; crash arada tutarsızlık yaratır.
+🤖 Ayrı commitSync, yazma ile offset'i farklı atomik birimlere böler; crash arada tutarsızlık yaratır.
 ## B
 `producer.send` yeterlidir; offset'i transaction'dan bağımsız biçimde elle commit etmek gerekir
-🤖 offset'i transaction'dan bağımsız commit etmek EOS'u bozar; ikisi tek transaction'da olmalı.
+🤖 Offset'i transaction'dan bağımsız commit etmek EOS'u bozar; ikisi tek transaction'da olmalı.
 ## C
 Tüketilen offset'i `sendOffsetsToTransaction` ile üretim transaction'ına dahil edip tek commit yaparsın
 🤖 Doğru: offset commit'i yazmayla aynı transaction'a almak EOS'un anahtarıdır.
@@ -193,7 +193,7 @@ Tüketiciyi hiç yavaşlatmaz; açık bir transaction olsa bile tüm mesajları 
 🤖 read_committed, açık transaction'ların sonucu belli olana dek ilgili mesajları bekletebilir.
 ## B
 Varsayılan değer zaten read_committed'tır; EOS için ayrıca bir şey ayarlamaya gerek yoktur
-🤖 varsayılan read_uncommitted'tır; commit'lileri süzmek için read_committed'ı açıkça ayarlaman gerekir.
+🤖 Varsayılan read_uncommitted'tır; commit'lileri süzmek için read_committed'ı açıkça ayarlaman gerekir.
 ## C
 read_committed, abort edilmiş transaction mesajlarını da tüketiciye teslim eder; yalnız sırayı değiştirir
 🤖 read_committed abort edilenleri gizler; tam da onları atlamak için vardır.
@@ -213,7 +213,7 @@ Kafka'nın EOS'u, harici DB ve REST çağrıları dahil bütün downstream yan e
 🤖 EOS harici sistemleri kapsamaz; asıl sınır tam da budur.
 ## B
 EOS, bağlanan her downstream sistem için ek bir yapılandırma olmadan otomatik geçerlidir
-🤖 otomatik değildir; yalnız Kafka→Kafka transactional akışında geçerlidir.
+🤖 Otomatik değildir; yalnız Kafka→Kafka transactional akışında geçerlidir.
 ## C
 EOS yalnız Kafka'dan okuyup Kafka'ya yazan akışlar içindir; harici sistemdeki yan etkiler kapsam dışıdır
 🤖 Doğru: EOS Kafka kaynaklarıyla sınırlıdır; harici yan etkiler kapsam dışıdır.
@@ -236,7 +236,7 @@ Harici çağrılar dahil tüm sistemi tek bir Kafka transaction'ının içine sa
 🤖 Kafka transaction'ı harici sistemleri kapsayamaz; bu mümkün değildir.
 ## C
 at-most-once seçip olası kayıpları kabul etmek en temiz ve en öngörülebilir çözümdür
-🤖 at-most-once veri kaybı riski taşır; kritik akışlarda kabul edilemez ve tekilliği çözmez.
+🤖 At-most-once veri kaybı riski taşır; kritik akışlarda kabul edilemez ve tekilliği çözmez.
 ## D
 Ağ katmanında TCP kullanmak uygulama düzeyinde de uçtan uca exactly-once sağlar
 🤖 TCP paket teslimini yönetir; uygulama düzeyi crash/retry kaynaklı yinelenmeyi çözmez.

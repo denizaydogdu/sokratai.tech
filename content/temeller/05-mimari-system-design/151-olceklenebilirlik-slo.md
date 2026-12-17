@@ -12,7 +12,7 @@ etiketler: 11
 
 Bir sistem 100 kullanıcıyla kusursuz çalışırken 10 milyon kullanıcıyla çökebilir. Kullanıcının sunucuya gönderdiği her not bir **istek (request)**, geri gelen cevap bir **yanıttır (response)**. Sistemin bir saniyede bitirebildiği istek sayısına ise **iş hacmi (throughput)** denir. **Ölçeklenebilirlik**, yük artınca bu kapasiteyi de artırabilme yeteneğidir.
 
-İkinci yarısı **güvenilirliktir**: sistem arıza anında bile hizmet verebiliyor mu? Bu ikisi hep aynı cümlede geçer. Sebebi şu: kapasiteyi büyütmenin yolu makine eklemektir; makine eklemenin sonucu da "bir makine ölürse ne olur?" sorusudur. Ayrıca "sistemim güvenilir" cümlesi tek başına hiçbir şey ifade etmez; güvenilirlik **sayıyla** konuşulur. Bunun dili SLI/SLO/SLA üçlüsü ve **hata bütçesidir**.
+Konunun öbür yüzü **güvenilirliktir**: sistem arıza anında bile hizmet verebiliyor mu? Bu ikisi hep aynı cümlede geçer. Sebebi şu: kapasiteyi büyütmenin yolu makine eklemektir; makine eklemenin sonucu da "bir makine çökerse ne olur?" sorusudur. Ayrıca "sistemim güvenilir" cümlesi tek başına hiçbir şey ifade etmez; güvenilirlik **sayıyla** konuşulur. Bunun dili SLI/SLO/SLA üçlüsü ve **hata bütçesidir**.
 
 ### Temel kavramlar
 
@@ -22,7 +22,7 @@ Bir sistem 100 kullanıcıyla kusursuz çalışırken 10 milyon kullanıcıyla �
 - **SLO (iç hedef)**: o göstergede tutulmak istenen hedef, ör. %99.9.
 - **SLA (sözleşme)**: müşteriyle yapılan, ihlalinde **cezası** olan dış anlaşma; pratikte SLO'dan daha **gevşek** tutulur ki iç hedef önce uyarı versin, sonra ceza gelsin.
 - **Hata bütçesi**: `1 − SLO`. %99.9 hedefte %0.1'lik arıza payı "harcanabilir bütçe"dir.
-- **Failover**: birincil bileşen düşünce yedeğinin devreye girmesi. Elle mi otomatik mi olduğu her şeyi değiştirir.
+- **Yedeğe geçiş (failover)**: birincil bileşen düşünce yedeğinin devreye girmesi. Elle mi otomatik mi olduğu her şeyi değiştirir.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SLI ölçülür, SLO hedeftir, SLA sözleşmedir; hata bütçesi 1-SLO">
@@ -46,7 +46,7 @@ Bir sistem 100 kullanıcıyla kusursuz çalışırken 10 milyon kullanıcıyla �
 
 ### Nasıl çalışır?
 
-Doğru refleks şudur: **önce durumu kenara al, sonra yatay ölçekle**. Uygulama sunucuları oturum, dosya ve sayaç gibi durumları kendi içinde tutmazsa her düğüm ötekinin aynısı olur. O zaman yük dengeleyici isteği herhangi birine yollayabilir; ölen düğümün yerine de hemen yenisi konabilir. Durum, veritabanı / önbellek / nesne deposu gibi bunun için tasarlanmış katmanlara taşınır.
+Doğru refleks şudur: **önce durumu kenara al, sonra yatay ölçekle**. Uygulama sunucuları oturum, dosya ve sayaç gibi durumları kendi içinde tutmazsa her düğüm ötekinin aynısı olur. O zaman yük dengeleyici isteği herhangi birine yollayabilir; çöken düğümün yerine de hemen yenisi konabilir. Durum, veritabanı / önbellek / nesne deposu gibi bunun için tasarlanmış katmanlara taşınır.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dikey ölçek makineyi büyütür, yatay ölçek makine ekler">
@@ -73,13 +73,13 @@ Doğru refleks şudur: **önce durumu kenara al, sonra yatay ölçekle**. Uygula
 </svg>
 ```
 
-Güvenilirlik tarafında ölçü birimi **erişilebilirliktir** (availability) ve konuşma dili "dokuz"lardır. Bir yıl yaklaşık 8760 saattir; hedefin dışında kalan pay, izin verilen kesinti süresidir. %99.9 hedef, 8760 × 0,001 ≈ 8,76 saat/yıl demektir.
+Güvenilirlik tarafında ölçü birimi **kullanılabilirliktir** (availability) ve konuşma dili "dokuz"lardır. Bir yıl yaklaşık 8760 saattir; hedefin dışında kalan pay, izin verilen kesinti süresidir. %99.9 hedef, 8760 × 0,001 ≈ 8,76 saat/yıl demektir.
 
 ```svg
-<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Erişilebilirlik dokuzları ve yıllık kesinti">
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kullanılabilirlik dokuzları ve yıllık kesinti">
   <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Dokuzlar ve yıllık izin verilen kesinti</text>
   <rect x="40" y="40" width="560" height="30" rx="6" fill="#EAF1F7" stroke="#186399" stroke-width="1.3"/>
-  <text x="130" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Erişilebilirlik</text>
+  <text x="130" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Kullanılabilirlik</text>
   <text x="320" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Yıllık kesinti</text>
   <text x="510" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C3247" font-family="system-ui">Ad</text>
   <rect x="40" y="72" width="560" height="28" rx="4" fill="#F7E9E9" stroke="#8A2E2E" stroke-width="1"/>
@@ -101,13 +101,13 @@ Güvenilirlik tarafında ölçü birimi **erişilebilirliktir** (availability) v
 </svg>
 ```
 
-Her ek dokuz izin verilen kesintiyi kabaca 10 kat kısar ve maliyeti hızla büyütür; bu yüzden dokuz sayısı "ne kadar çok o kadar iyi" değil, bilinçli bir maliyet/mühendislik takasıdır.
+Her ek dokuz izin verilen kesintiyi kabaca 10 kat kısar ve maliyeti hızla büyütür; bu yüzden dokuz sayısı "ne kadar çok o kadar iyi" değil, bilinçli bir maliyet/mühendislik ödünleşimidir.
 
 Hata bütçesi, bu tablodaki payı bir **mühendislik kaynağına** çevirir. Bütçe varken ekip risk alabilir: hızlı sürüm çıkarır, deney yapar, göç planlar. Bütçe tükendiğinde ise riskli değişiklikler dondurulur ve güvenilirliğe odaklanılır. Kesintiler bütçeyi **tüketir**, büyütmez. Bütçe, SLA ihlalinde ödenen ceza parası da değildir. Bu mekanizma "her hata felakettir" baskısını, hız ile güvenilirlik arasında **sayıya dayalı** bir karara dönüştürür.
 
-Durumlu (stateful) katmanda "sıfıra yakın kesinti" cümlesi **otomatik nöbet devrini (failover)** zorunlu kılar. Diğer seçenekler yetmez. Sık yedeği olan tek büyük sunucu, geri yükleme (restore) süresi kadar kesinti demektir ve hâlâ tek arıza noktasıdır. Elle nöbet devri dakikalar ve nöbetçi bir insan ister. Soğuk yedek (cold standby) ise açılış ve ısınma gecikmesi taşır.
+Durumlu (stateful) katmanda "sıfıra yakın kesinti" cümlesi **otomatik yedeğe geçişi (failover)** zorunlu kılar. Diğer seçenekler yetmez. Sık yedek alınan tek büyük sunucu, geri yükleme (restore) süresi kadar kesinti demektir ve hâlâ tek arıza noktasıdır. Elle yedeğe geçiş dakikalar ve nöbetçi bir insan ister. Soğuk yedek (cold standby) ise açılış ve ısınma gecikmesi taşır.
 
-Doğru desen şudur: başka bir erişilebilirlik bölgesinde (AZ) hazır bekleyen bir kopya, sağlık kontrolüyle **otomatik terfi** edilir. Böylece kesinti saniyeler mertebesinde kalır.
+Doğru desen şudur: başka bir kullanılabilirlik bölgesinde (AZ) hazır bekleyen bir kopya, sağlık kontrolüyle **otomatik terfi** edilir. Böylece kesinti saniyeler mertebesinde kalır.
 
 Aşırı yük anında hedef "hiç bozulmamak" değildir; **zarif bozulmaktır (graceful degradation)**. Bunun üç aracı vardır: temel olmayan özellikleri kapatmak, bayat önbelleği sunmak ve fazla yükü bilinçli olarak atmak (load shedding). Amaç çekirdek işlevi ayakta tutmaktır. Tüm isteklere 500 dönmek zarif bozulma değil, sert arızadır. Başarısız isteği agresif biçimde yeniden denemek ise **yeniden deneme fırtınası** yaratır ve zincirleme arızayı (cascading failure) hızlandırır.
 
@@ -138,11 +138,11 @@ Yatay ölçekleme her zaman dikeyden daha ucuz ve daha basittir
 🤖 Dağıtık sistem karmaşıklığı ekler; her zaman daha basit/ucuz değildir.
 ## D
 Yatay ve dikey ölçekleme pratikte aynı şeyi anlatan iki addır
-🤖 Değil; biri düğümü büyütür, diğeri düğüm ekler.
+🤖 Aynı şey değildir; biri düğümü büyütür, diğeri düğüm ekler.
 ## Doğru
 B
 ## Açıklama
-**Dikey** ölçekleme tek makineyi büyütür: basittir ama bir **donanım tavanı** vardır ve o tek makine **SPOF**'tur. **Yatay** ölçekleme makine ekler: teorik olarak sınırsız kapasite ve **redundancy** verir, ama düğümlerin değiştirilebilir olması için **durumsuzluk** (durumu kenara alma) ve koordinasyon (yük dağıtımı, tutarlılık) gerekir. Bu karmaşıklık nedeniyle yatay her zaman "daha basit/ucuz" (C) değildir; ikisi de aynı şey (D) değildir. İyi bir tasarım genelde durumu dışarı alıp yatay ölçeklenebilirliği açar.
+**Dikey** ölçekleme tek makineyi büyütür: basittir ama bir **donanım tavanı** vardır ve o tek makine **SPOF**'tur. **Yatay** ölçekleme makine ekler: teorik olarak sınırsız kapasite ve **redundancy** verir, ama düğümlerin değiştirilebilir olması için **durumsuzluk** (durumu kenara alma) ve koordinasyon (yük dağıtımı, tutarlılık) gerekir. Bu karmaşıklık nedeniyle yatay her zaman "daha basit/ucuz" (C) değildir; ikisi de aynı şey (D) değildir. İyi bir tasarım genelde durumu dışarı alıp yatay ölçeklemenin yolunu açar.
 
 # scale-2 | Orta
 ## Soru
@@ -166,7 +166,7 @@ C
 
 # scale-3 | İleri
 ## Soru
-"Üç dokuz" (99.9%) erişilebilirlik yılda kabaca ne kadar kesinti (downtime) bırakır?
+"Üç dokuz" (99.9%) kullanılabilirlik yılda kabaca ne kadar kesinti (downtime) bırakır?
 ## A
 Yılda ~8.76 saat
 🤖 Doğru: 8760 saatin %0.1'i ≈ 8.76 saat.
@@ -182,27 +182,27 @@ Yılda ~5 dakika
 ## Doğru
 A
 ## Açıklama
-Bir yıl ≈ 8760 saattir. **%99.9** ("üç dokuz") kesinti payı %0.1'dir → 8760 × 0.001 ≈ **8.76 saat/yıl**. Referans için: %99 (iki dokuz) ≈ 3.65 gün; %99.99 (dört dokuz) ≈ 52.6 dakika; %99.999 (beş dokuz) ≈ 5.26 dakika. Her ek "dokuz" izin verilen kesintiyi ~10 kat azaltır ve maliyeti hızla artırır. Bu yüzden hedef dokuz sayısı bir mühendislik/maliyet takasıdır, "ne kadar çok o kadar iyi" değildir.
+Bir yıl ≈ 8760 saattir. **%99.9** ("üç dokuz") kesinti payı %0.1'dir → 8760 × 0.001 ≈ **8.76 saat/yıl**. Referans için: %99 (iki dokuz) ≈ 3.65 gün; %99.99 (dört dokuz) ≈ 52.6 dakika; %99.999 (beş dokuz) ≈ 5.26 dakika. Her ek "dokuz" izin verilen kesintiyi ~10 kat azaltır ve maliyeti hızla artırır. Bu yüzden hedef dokuz sayısı bir mühendislik/maliyet ödünleşimidir, "ne kadar çok o kadar iyi" değildir.
 
 # scale-4 | İleri
 ## Soru
-Tek bir erişilebilirlik bölgesi (AZ) arızasında, durumsal (stateful) bir DB için sıfıra yakın kesintiyle hayatta kalmak istiyorsun. En uygun desen hangisidir?
+Tek bir kullanılabilirlik bölgesi (AZ) arızasında, durumlu (stateful) bir DB için sıfıra yakın kesintiyle hayatta kalmak istiyorsun. En uygun desen hangisidir?
 ## A
 Sık yedeği (backup) alınan tek bir büyük instance
-🤖 Geri yükleme (restore) zaman alır; sıfıra yakın kesinti değil, ayrıca SPOF.
+🤖 Geri yükleme (restore) zaman alır; kesinti sıfıra yakın olmaz, üstelik tek makine SPOF'tur.
 ## B
 Elle (manuel) failover ile yönetilen active-passive kurulum
 🤖 Arızayı atlatır ama elle geçiş = dakikalarca kesinti + insan bağımlılığı.
 ## C
 Arıza anında ayağa kaldırılan soğuk yedek (cold standby)
-🤖 Boot + ısınma gecikmesi; sıfıra yakın değil.
+🤖 Açılış (boot) ve ısınma gecikmesi var; kesinti sıfıra yakın olmaz.
 ## D
 Çoklu-AZ replika (hot standby) ve sağlık kontrollü otomatik terfi
-🤖 Doğru: sağlık kontrolü arızayı görüp yedeği otomatik terfi eder; kesinti saniyeler.
+🤖 Doğru: sağlık kontrolü arızayı görüp yedeği otomatik terfi eder; kesinti saniyeler sürer.
 ## Doğru
 D
 ## Açıklama
-"Sıfıra yakın kesinti" ifadesi **otomatik** failover'ı zorunlu kılar. Sağlık kontrollü bir mimaride primary'nin senkron/yarı-senkron replikası (hot standby) başka bir AZ'de hazır bekler; primary düşünce sistem bunu tespit edip replikayı **otomatik terfi** eder; kesinti saniyeler mertebesinde kalır. Yedekli tek instance (A) restore süresi + SPOF demektir; elle failover (B) dakikalar ve insan gerektirir; soğuk yedek (C) boot/ısınma gecikmesi taşır. Yüksek erişilebilirlik = redundancy + **otomatik**, sağlık-kontrollü terfi.
+"Sıfıra yakın kesinti" ifadesi **otomatik** failover'ı zorunlu kılar. Sağlık kontrollü bir mimaride primary'nin senkron/yarı-senkron replikası (hot standby) başka bir AZ'de hazır bekler; primary düşünce sistem bunu tespit edip replikayı **otomatik terfi** eder; kesinti saniyeler mertebesinde kalır. Yedekli tek instance (A) restore süresi + SPOF demektir; elle failover (B) dakikalar ve insan gerektirir; soğuk yedek (C) boot/ısınma gecikmesi taşır. Yüksek kullanılabilirlik = redundancy + **otomatik**, sağlık kontrollü terfi.
 
 # scale-5 | İleri
 ## Soru
@@ -226,20 +226,20 @@ A
 
 # scale-6 | İleri
 ## Soru
-%99.9 erişilebilirlik SLO'suyla "hata bütçesi" (error budget) kavramı ne der?
+%99.9 kullanılabilirlik SLO'suyla "hata bütçesi" (error budget) kavramı ne der?
 ## A
 Hedef %100'dür; yaşanan her hata doğrudan bir SLO ihlali sayılır
 🤖 SLO %100 değildir; bütçenin var olma sebebi tam da budur.
 ## B
 Hata bütçesi, SLA ihlalinde müşteriye ödenen ceza tutarıdır
-🤖 Bu SLA cezasıyla karıştırmadır; bütçe kavramı bu değildir.
+🤖 Bu, bütçeyi SLA cezasıyla karıştırmaktır; bütçe kavramı bu değildir.
 ## C
 İzin verilen %0.1'lik pay, riske harcanabilen bir bütçedir; tükenince riskli değişiklik durur
-🤖 Doğru: bütçe bir mühendislik kaynağıdır; varken risk alınır, bitince frozen.
+🤖 Doğru: bütçe bir mühendislik kaynağıdır; varken risk alınır, bitince değişiklikler dondurulur.
 ## D
 Hata bütçesi yaşanan her kesintiden sonra biraz daha büyür
 🤖 Kesinti bütçeyi TÜKETİR, büyütmez.
 ## Doğru
 C
 ## Açıklama
-**Hata bütçesi**, `1 − SLO`'dur: %99.9 hedef, %0.1 "izin verilen arıza" demektir ve bu pay bir **harcanabilir bütçe** gibi görülür. Bütçe varken ekip risk alabilir (hızlı sürüm, deneme); bütçe **tükenince** riskli değişiklikler dondurulur ve güvenilirliğe odaklanılır. Bu, "her hata felakettir" (A) baskısını kaldırıp hız ile güvenilirlik arasında **niceliksel** bir karar mekanizması kurar. Bütçe SLA cezası parası (B) değildir ve kesintiler onu tüketir, büyütmez (D).
+**Hata bütçesi**, `1 − SLO`'dur: %99.9 hedef, %0.1 "izin verilen arıza" demektir ve bu pay bir **harcanabilir bütçe** gibi görülür. Bütçe varken ekip risk alabilir (hızlı sürüm, deneme); bütçe **tükenince** riskli değişiklikler dondurulur ve güvenilirliğe odaklanılır. Bu, "her hata felakettir" (A) baskısını kaldırıp hız ile güvenilirlik arasında **niceliksel** bir karar mekanizması kurar. Bütçe SLA ceza parası (B) değildir ve kesintiler onu tüketir, büyütmez (D).

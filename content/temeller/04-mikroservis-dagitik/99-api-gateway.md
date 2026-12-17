@@ -21,7 +21,7 @@ Büyük bir iş merkezini düşün: içeride yüzlerce ofis var. Ziyaretçilerin
 - **JWT (token)**: kullanıcı kimliğini taşıyan, imzalı ve doğrulanabilir küçük veri paketi.
 - **Hız sınırlama (rate limiting)**: bir istemcinin belirli sürede atabileceği istek sayısını sınırlamak.
 - **TLS sonlandırma**: şifreli bağlantının açıldığı nokta; sonrasında iç ağda düz veya yeniden şifreli devam eder.
-- **Çapraz kesen işler (cross-cutting concerns)**: her serviste tekrar edecek ortak işler (kimlik, kota, log, izleme).
+- **Çapraz kesen işler (cross-cutting concerns)**: her serviste tekrar yazılması gerekecek ortak işler (kimlik, kota, log, izleme).
 - **Yük dengeleyici (load balancer)**: gelen istekleri aynı işi yapan birden çok kopya arasında paylaştıran bileşen; sağlıksız kopyaya istek göndermez.
 - **Durumsuz (stateless)**: bileşenin istekler arasında kendine özel bilgi saklamaması; bu sayede **herhangi bir kopya** herhangi bir isteği karşılayabilir.
 - **Yatay ölçekleme**: aynı bileşenden çok sayıda kopya (örnek) çalıştırmak. **Dikey ölçekleme**: tek makineyi güçlendirmek. Kopya sayısını artırmadığı için arıza dayanıklılığı sağlamaz.
@@ -38,7 +38,7 @@ Büyük bir iş merkezini düşün: içeride yüzlerce ofis var. Ziyaretçilerin
 - **Hız sınırlama (rate limiting) ve kota**: bir istemcinin belirli sürede atabileceği istek sayısını kısıtlar.
 - **Diğer çapraz kesen işler**: TLS sonlandırma, loglama, dağıtık izleme başlığı ekleme, sıkıştırma, önbellek, protokol çevirisi (dışa REST, içeri gRPC) ve sınırlı istek toplama.
 
-Gateway veritabanına bağlanmaz, kod derleyip dağıtmaz. O bir **çalışma-zamanı trafik ve politika katmanıdır**.
+Gateway veritabanına bağlanmaz, kod derleyip dağıtmaz. O bir **çalışma zamanı trafik ve politika katmanıdır**.
 
 **BFF (Backend for Frontend)**, gateway fikrinin özelleşmiş biçimidir: **her istemci türü için ayrı bir cephe**. Web BFF zengin veri toplar, mobil BFF hafif ve seçili veri gönderir; tek "herkese uyan" gateway'in her istemciyi yarı memnun etmesi önlenir. Ek fayda: her BFF'i ilgili arayüz ekibi sahiplenir, bu da Conway Yasası ile uyumludur.
 
@@ -50,7 +50,7 @@ Gateway veritabanına bağlanmaz, kod derleyip dağıtmaz. O bir **çalışma-za
   <line x1="320" y1="70" x2="320" y2="92" stroke="#9A7B2E" stroke-width="2"/>
   <rect x="200" y="92" width="240" height="42" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.8"/>
   <text x="320" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#186399" font-family="system-ui">API Gateway (kuzey-güney)</text>
-  <text x="320" y="127" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">routing · auth · rate limit · TLS</text>
+  <text x="320" y="127" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">yönlendirme · kimlik · hız sınırı · TLS</text>
   <line x1="250" y1="134" x2="150" y2="168" stroke="#186399" stroke-width="1.8"/>
   <line x1="320" y1="134" x2="320" y2="168" stroke="#186399" stroke-width="1.8"/>
   <line x1="390" y1="134" x2="490" y2="168" stroke="#186399" stroke-width="1.8"/>
@@ -65,13 +65,13 @@ Gateway veritabanına bağlanmaz, kod derleyip dağıtmaz. O bir **çalışma-za
   <text x="490" y="208" text-anchor="middle" font-size="8.5" fill="#5D7789" font-family="system-ui">+ sidecar proxy</text>
   <line x1="214" y1="205" x2="256" y2="205" stroke="#B23B3B" stroke-width="1.8" stroke-dasharray="5 3"/>
   <line x1="384" y1="205" x2="426" y2="205" stroke="#B23B3B" stroke-width="1.8" stroke-dasharray="5 3"/>
-  <text x="320" y="244" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">kesikli = Service Mesh (doğu-batı: mTLS, retry, circuit breaker)</text>
+  <text x="320" y="244" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">kesikli çizgi = Service Mesh (doğu-batı: mTLS, yeniden deneme, devre kesici)</text>
 </svg>
 ```
 
 **Gateway vs Service Mesh** en sık karışan ayrımdır. Rakip değildirler; farklı **trafik eksenlerini** yönetirler. **API Gateway → kuzey-güney (north-south)**: dışarıdan sisteme giren/çıkan trafik. **Service Mesh (Istio, Linkerd) → doğu-batı (east-west)**: sistem içindeki servis-servis trafiği. Her servisin yanına bir **sidecar proxy** konur. Bu vekil sayesinde mTLS, **yeniden deneme (retry)**, **zaman aşımı (timeout)**, **devre kesici (circuit breaker)** ve gözlemlenebilirlik **uygulama koduna hiç dokunmadan** sağlanır. Trafiğin küçük bir yüzdesini yeni sürüme yönlendirme (**canary**, kademeli yayın) da bu katmanda yapılır. Büyük sistemlerde ikisi birlikte kullanılır. Mesh, gateway'in yerini almaz; dış istemcinin gireceği bir kapı yine gerekir.
 
-Kritik risk: gateway **tek nokta arıza** ve darboğaz adayıdır, çünkü tüm dış trafik ondan geçer. Gateway düşerse istekler kendiliğinden servislere dağılmaz; sistem dışarıya kapanır. Azaltma yolu gateway'i kaldırmak da değildir (o zaman kimlik/kota merkezi kaybolur ve istemci iç topolojiye bağlanır). Doğru yol: gateway'i **durumsuz** tut, **yatay ölçekle** (çok örnek), önüne bir **yük dengeleyici** koy ve yüksek erişilebilir (HA, çok bölge, sağlık kontrollü) kurgula. Tek güçlü makineye taşımak (dikey ölçekleme) arızayı ortadan kaldırmaz, çünkü hâlâ tek kopya vardır.
+Kritik risk: gateway **tek nokta arıza** ve darboğaz adayıdır, çünkü tüm dış trafik ondan geçer. Gateway düşerse istekler kendiliğinden servislere dağılmaz; sistem dışarıya kapanır. Riski azaltmanın yolu gateway'i kaldırmak değildir (o zaman kimlik/kota merkezi kaybolur ve istemci iç topolojiye bağlanır). Doğru yol: gateway'i **durumsuz** tut, **yatay ölçekle** (çok örnek), önüne bir **yük dengeleyici** koy ve yüksek kullanılabilirlikli (HA, çok bölge, sağlık kontrollü) kurgula. Tek güçlü makineye taşımak (dikey ölçekleme) arızayı ortadan kaldırmaz, çünkü hâlâ tek kopya vardır.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gateway tek nokta arıza riski: yük dengeleyici arkasında çok örnek">
@@ -80,7 +80,7 @@ Kritik risk: gateway **tek nokta arıza** ve darboğaz adayıdır, çünkü tüm
       <path d="M0,0 L7.5,3 L0,6 Z" fill="#186399"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Tek kapı mantıksal tek, fiziksel yedekli</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Kapı mantıksal olarak tek, fiziksel olarak yedekli</text>
   <rect x="250" y="38" width="140" height="32" rx="8" fill="#FBEEDC" stroke="#B26B00" stroke-width="1.4"/>
   <text x="320" y="59" text-anchor="middle" font-size="11" fill="#B26B00" font-family="system-ui">dış istemciler</text>
   <line x1="320" y1="70" x2="320" y2="86" stroke="#186399" stroke-width="1.8" marker-end="url(#api-gateway-ok)"/>
@@ -135,7 +135,7 @@ Bu yaklaşımın kod tekrarını azalttığı görüntüsü yanıltıcıdır. So
 </svg>
 ```
 
-Son olarak güvenlik. Kimlik gateway'de doğrulansa bile, iç servislerin bunu tamamen görmezden gelmesi risklidir. Buna "sert kabuk, yumuşak çekirdek" modeli denir ve üç durumda çöker. Birincisi: bir saldırgan iç ağa sızıp yanlamasına ilerler. Buna **lateral movement (yanal hareket)** denir; saldırgan ilk girdiği makineden diğerlerine atlar. İkincisi: bir yol yanlış yapılandırılır. Üçüncüsü: bir çağrı gateway'i hiç uğramadan atlar.
+Son olarak güvenlik. Kimlik gateway'de doğrulansa bile, iç servislerin bunu tamamen görmezden gelmesi risklidir. Buna "sert kabuk, yumuşak çekirdek" modeli denir ve üç durumda çöker. Birincisi: bir saldırgan iç ağa sızıp yanlamasına ilerler. Buna **lateral movement (yanal hareket)** denir; saldırgan ilk girdiği makineden diğerlerine atlar. İkincisi: bir yol yanlış yapılandırılır. Üçüncüsü: bir çağrı gateway'e hiç uğramadan iç servise ulaşır.
 
 Doğrusu **katmanlı savunma (defense in depth)** ve **sıfır güven (zero trust)** ilkesidir. Gateway kimliği doğrular ve isteğe **iletilen bir token** ekler. İç servisler bu token'ı **kendileri de doğrular** ve yetki kararını kendileri verir. Servis-servis düzeyinde **mTLS**, çağıranın kimliğini kriptografik olarak garanti eder. Yalnız ağ seviyesinde izolasyon (özel ağ, güvenlik duvarı) yeterli değildir. Tekrar doğrulama, token'ın kötüye kullanım riskini artırmaz; imza ve süre kontrolü sayesinde tam tersine azaltır.
 
@@ -146,7 +146,7 @@ Doğrusu **katmanlı savunma (defense in depth)** ve **sıfır güven (zero trus
 - **Gateway ve service mesh**: gateway kuzey-güney (dışarıdan içeri) trafiği, mesh ise sidecar proxy'lerle doğu-batı (servisler arası) trafiği yönetir. İkisi tamamlayıcıdır, mesh gateway'i gereksiz kılmaz.
 - **Tek nokta arıza (SPOF)**: gateway tek nokta arızadır, ama durumsuzluk + yatay ölçek + yük dengeleyici + HA ile bu risk azaltılır. En sık karıştırılan nokta: dikey ölçekleme çözüm değildir, gateway'i kaldırmak hiç değildir.
 - **Gateway monoliti**: iş mantığı sızmasının dört sonucu: gizli monolit, bağımsızlık kaybı, dağıtım kilidi, sınır bulanıklığı.
-- **Zero trust**: kenarda doğrulama tek başına yetmez; iletilen JWT'nin servislerde de doğrulanması ve mTLS.
+- **Zero trust**: kenarda doğrulama tek başına yetmez; iletilen JWT servislerde de doğrulanır, servisler arasında mTLS kullanılır.
 
 ### Tek cümlede
 
@@ -166,7 +166,7 @@ Servislerin veritabanlarına doğrudan bağlanıp sorguları çalıştırarak ve
 🤖 Gateway veritabanına erişmez; isteği sahibi servise yönlendirir.
 ## D
 Kaynak kodu derleyip servislerin sürüm ve dağıtım süreçlerini yönetmek
-🤖 Bu CI/CD işidir; gateway bir çalışma-zamanı trafik ve politika katmanıdır.
+🤖 Bu CI/CD işidir; gateway bir çalışma zamanı trafik ve politika katmanıdır.
 ## Doğru
 A
 ## Açıklama
@@ -180,7 +180,7 @@ Tüm istemciler için tek dev bir ortak gateway kurup hiç özelleştirme yapmam
 🤖 BFF tam tersidir: "tek beden herkese" yerine istemciye özel cepheler kurar.
 ## B
 Her istemci türü için ihtiyaçlarına uyarlanmış ayrı bir gateway/cephe sağlamak
-🤖 Doğru: BFF her frontend için ona özel bir arka-uç cephesi kurar; veri şekli istemciye göre uyarlanır.
+🤖 Doğru: BFF her frontend için ona özel bir arka uç cephesi kurar; veri şekli istemciye göre uyarlanır.
 ## C
 Frontend kodunu backend'e taşıyıp tek bir sunucu uygulamasında birleştirmek
 🤖 BFF bir cephe desenidir; frontend ile backend'i tek uygulamada birleştirmez.
@@ -190,7 +190,7 @@ Her mikroservise kendi tarayıcı arayüzünü ekleyip ortak istemciyi tamamen k
 ## Doğru
 B
 ## Açıklama
-**BFF (Backend for Frontend)**, API Gateway fikrinin özelleşmiş halidir: tek "herkese uyan" gateway yerine **her istemci türü için ayrı bir cephe** kurulur. Gerekçe: web ile mobilin ihtiyaçları farklıdır: web zengin, çok alanlı veri isterken mobil bant genişliğini korumak için hafif ve seçili veri ister. Tek gateway ikisini de tam memnun edemez (biri fazla veri alır, diğeri eksik). **Web BFF** ve **mobil BFF** ayrı ayrı, kendi istemcisinin ihtiyacına göre veriyi toplar (aggregation) ve şekillendirir. Ek fayda: her BFF'i ilgili frontend ekibi sahiplenir (Conway ile uyumlu), böylece arayüz değişiklikleri diğer istemcileri etkilemeden hızlı ilerler. BFF, frontend'i backend'e birleştirmek (C) ya da arayüzü servislere dağıtmak (D) değildir.
+**BFF (Backend for Frontend)**, API Gateway fikrinin özelleşmiş halidir: tek "herkese uyan" gateway yerine **her istemci türü için ayrı bir cephe** kurulur. Gerekçe şu: web ile mobilin ihtiyaçları farklıdır. Web zengin, çok alanlı veri isterken mobil bant genişliğini korumak için hafif ve seçili veri ister. Tek gateway ikisini de tam memnun edemez (biri fazla veri alır, diğeri eksik). **Web BFF** ve **mobil BFF** ayrı ayrı, kendi istemcisinin ihtiyacına göre veriyi toplar (aggregation) ve şekillendirir. Ek fayda: her BFF'i ilgili frontend ekibi sahiplenir (Conway ile uyumlu), böylece arayüz değişiklikleri diğer istemcileri etkilemeden hızlı ilerler. BFF, frontend'i backend'e birleştirmek (C) ya da arayüzü servislere dağıtmak (D) değildir.
 
 # gw-3 | Orta
 ## Soru
@@ -206,7 +206,7 @@ Gateway kuzey-güney (dış ↔ sistem), mesh doğu-batı (servis ↔ servis) tr
 🤖 Doğru: gateway kenardaki giriş/çıkış cephesidir; mesh iç trafiği sidecar'larla yönetir.
 ## D
 Service Mesh yalnızca REST'i, API Gateway yalnızca gRPC'yi destekler
-🤖 İkisi de protokol-agnostiktir; ayrım protokolde değil trafik ekseninde.
+🤖 İkisi de protokolden bağımsızdır; ayrım protokolde değil trafik eksenindedir.
 ## Doğru
 C
 ## Açıklama
@@ -230,7 +230,7 @@ Doğrudur; gateway durumsuz tutulur, yatay ölçeklenir ve yük dengeleyici arka
 ## Doğru
 D
 ## Açıklama
-Tüm dış trafik gateway'den geçtiği için, gateway düşerse **sistem dışarıya tamamen kapanır**. Bu durum onu klasik bir **tek nokta arıza** ve potansiyel darboğaz yapar; istemcilerin kendiliğinden servislere yönelmesi diye bir mekanizma yoktur (A). Endişe gerçektir ama çözüm gateway'i kaldırmak (B) değildir; bu, merkezîleştirdiği tüm değeri (kimlik, kota, yönlendirme) yok eder ve istemcileri iç topolojiye sıkı bağlar. Dikey ölçekleme (C) de yetmez: makineyi güçlendirmek kapasiteyi artırır ama ortada hâlâ **tek bir kopya** vardır, o kopya düştüğünde sistem yine kapanır. Doğru azaltma: gateway'i **durumsuz** tasarla (böylece herhangi bir örnek herhangi bir isteği karşılar), **yatay ölçekle** (birden çok örnek), önüne bir **yük dengeleyici** koy ve **yüksek erişilebilir** (çok bölge, sağlık kontrolü) kurgula. Böylece "tek kapı" mantıksal olarak tek kalır ama fiziksel olarak yedeklidir.
+Tüm dış trafik gateway'den geçtiği için, gateway düşerse **sistem dışarıya tamamen kapanır**. Bu durum onu klasik bir **tek nokta arıza** ve potansiyel darboğaz yapar; istemcilerin kendiliğinden servislere yönelmesi diye bir mekanizma yoktur (A). Endişe gerçektir ama çözüm gateway'i kaldırmak (B) değildir; bu, merkezîleştirdiği tüm değeri (kimlik, kota, yönlendirme) yok eder ve istemcileri iç topolojiye sıkı bağlar. Dikey ölçekleme (C) de yetmez: makineyi güçlendirmek kapasiteyi artırır ama ortada hâlâ **tek bir kopya** vardır, o kopya düştüğünde sistem yine kapanır. Doğru azaltma: gateway'i **durumsuz** tasarla (böylece herhangi bir örnek herhangi bir isteği karşılar), **yatay ölçekle** (birden çok örnek), önüne bir **yük dengeleyici** koy ve **yüksek kullanılabilirlikli** (çok bölge, sağlık kontrolü) kurgula. Böylece "tek kapı" mantıksal olarak tek kalır ama fiziksel olarak yedeklidir.
 
 # gw-5 | İleri
 ## Soru

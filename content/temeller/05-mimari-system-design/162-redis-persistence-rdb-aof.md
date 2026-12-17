@@ -14,7 +14,7 @@ Redis veriyi **bellekte (RAM)** tutar; bu yüzden çok hızlıdır ama elektrik 
 
 ### Temel kavramlar
 
-- **Anlık görüntü (snapshot / RDB)**: Verinin belirli bir andaki fotoğrafı, yani **noktasal (point-in-time)** kopya. Redis bu fotoğrafı çekerken gelen yazmaları **durdurmaz**. İşi bir iş parçacığı (thread) değil, `fork()` ile yaratılan ayrı bir **çocuk süreç** yapar. Yeniden yükleme hızlıdır; ama iki fotoğraf **arasında** gelen yazılar çökmede kaybolur.
+- **Anlık görüntü (snapshot / RDB)**: Verinin belirli bir andaki fotoğrafı, yani **noktasal (point-in-time)** kopya. Redis bu fotoğrafı çekerken gelen yazmaları **durdurmaz**. İşi bir iş parçacığı (thread) değil, `fork()` ile yaratılan ayrı bir **çocuk süreç** yapar. Yeniden yükleme hızlıdır, ama iki fotoğraf **arasında** gelen yazılar çökmede kaybolur.
 - **fork() ve copy-on-write (COW / yazarken-kopyala)**: Çocuk süreç doğduğunda ana süreçle aynı bellek sayfalarını **paylaşır**. Ek bellek maliyeti başta sıfıra yakındır. Ama ana süreç bir sayfayı **değiştirince** işletim sistemi o sayfanın kopyasını çıkarır. Yazma yoğunsa çok sayıda sayfa kopyalanır. O anda fiziksel bellek, **tepe noktada veri setinin ~2 katına** yaklaşabilir. Bu şişme geçicidir ve yalnız fork süresi boyunca yaşanır; yine de kapasite planında hesaba katılmalıdır.
 - **AOF (Append-Only File, sona-ekli dosya)**: Her yazma komutu bir günlük dosyasının sonuna eklenir; yeniden başlarken bu komutlar sırayla tekrar oynatılıp veri kurulur.
 - **fsync ve `appendfsync`**: `fsync`, işletim sisteminin tampondaki veriyi gerçekten diske bastırmasıdır. Üç ayar vardır. **`always`** her komutta fsync yapar: kayıp ~0, ama en yavaş seçenek. **`everysec`** saniyede bir yapar: çökmede en fazla ~1 saniyelik yazı kaybı olur; dengeli ve yaygın varsayılan budur. **`no`** ise kararı tümüyle işletim sistemine bırakır: en hızlı ama **en riskli** seçenek. "İşletim sistemi nasılsa optimize eder" diye bunu güvenli sanmak klasik hatadır.
@@ -86,7 +86,7 @@ Bellek şişmesinin sebebi copy-on-write'ın işleyişidir. Fork anında ana ve 
 </svg>
 ```
 
-Üçüncü bir seçenek ikisini birleştirir: **hibrit kalıcılık** (`aof-use-rdb-preamble yes`). Burada AOF dosyasının **başına** veri setinin RDB biçiminde kompakt bir **tabanı (preamble)** yazılır. O noktadan **sonrasına** ise yeni yazma komutları AOF satırları olarak eklenir. Yeniden yüklemede verinin büyük kısmı hızlıca RDB olarak okunur; bu, komutları tek tek oynatmaktan çok daha hızlıdır. Son değişiklikler ise AOF sayesinde düşük kayıpla kurtarılır. Bu mod, saf RDB'nin hızıyla saf AOF'un dayanıklılığını birleştirir ve modern varsayılandır. İki sunucuya birden yazmakla (kopyalama / yüksek erişilebilirlik) karıştırılmamalıdır.
+Üçüncü bir seçenek ikisini birleştirir: **hibrit kalıcılık** (`aof-use-rdb-preamble yes`). Burada AOF dosyasının **başına** veri setinin RDB biçiminde kompakt bir **tabanı (preamble)** yazılır. O noktadan **sonrasına** ise yeni yazma komutları AOF satırları olarak eklenir. Yeniden yüklemede verinin büyük kısmı hızlıca RDB olarak okunur; bu, komutları tek tek oynatmaktan çok daha hızlıdır. Son değişiklikler ise AOF sayesinde düşük kayıpla kurtarılır. Bu mod, saf RDB'nin hızıyla saf AOF'un dayanıklılığını birleştirir; güncel sürümlerde AOF açıldığında varsayılan biçim budur (AOF'un kendisi varsayılan olarak kapalıdır). İki sunucuya birden yazmakla (kopyalama / yüksek kullanılabilirlik) karıştırılmamalıdır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -96,7 +96,7 @@ Kalıcılıkta en sık karıştırılan noktalar şunlardır:
 
 (2) "`everysec` ne vaat eder?" Saniyede bir fsync yapar, yani çökmede en fazla ~1 saniyelik kayıp olur. Her komutta fsync `always`, hiç fsync yapmamak `no` demektir.
 
-(3) "Yazma yoğunken bellek neden ikiye katlanıyor?" COW kopyaları yüzünden ve yalnız geçici olarak.
+(3) "Yazma yoğunken bellek neden ikiye katlanıyor?" COW kopyaları yüzünden; bu şişme geçicidir.
 
 (4) "AOF yeniden yazımı ne yapar?" Aynı son durumu üretecek en küçük komut kümesini yeniden yazar.
 
@@ -104,7 +104,7 @@ Kalıcılıkta en sık karıştırılan noktalar şunlardır:
 
 ### Tek cümlede
 
-RDB, hızlı yüklenen ama iki kare arasını kaybettiren bir fotoğraftır. AOF ise her yazıyı tutan, buna karşılık `appendfsync` ile hız/kayıp takası yaptıran bir günlüktür. İkisi hibrit modda birleşir; fork ve COW'un faturası ise tepe bellek kullanımında ödenir.
+RDB, hızlı yüklenen ama iki kare arasını kaybettiren bir fotoğraftır. AOF ise her yazıyı tutan, buna karşılık `appendfsync` ile hız/kayıp ödünleşimi yaptıran bir günlüktür. İkisi hibrit modda birleşir; fork ve COW'un faturası ise tepe bellek kullanımında ödenir.
 
 # rpersist-1 | İleri
 ## Soru
@@ -199,12 +199,12 @@ Yalnızca RDB kullanıp AOF'u kalıcı olarak devre dışı bırakıp günlüğ�
 AOF'un başına RDB biçiminde kompakt bir taban koyup sonrasına komutları eklemek
 🤖 Doğru: hibrit, RDB'nin hızlı yüklemesi ile AOF'un düşük kaybını birleştirir.
 ## D
-Veriyi iki ayrı sunucuya eşzamanlı yazarak yüksek erişilebilirlik ve dayanıklılık sağlamak
+Veriyi iki ayrı sunucuya eşzamanlı yazarak yüksek kullanılabilirlik ve dayanıklılık sağlamak
 🤖 Bu replikasyon/HA konusudur; hibrit kalıcılık tek node'daki dosya biçimiyle ilgilidir.
 ## Doğru
 C
 ## Açıklama
-**Hibrit** (`aof-use-rdb-preamble yes`) yaklaşımında AOF dosyasının **başına** veri setinin RDB formatında **kompakt bir tabanı (preamble)** yazılır; bu tabandan **sonrasına** ise yeni yazma komutları AOF olarak eklenir. Böylece yeniden yüklemede büyük kısım **hızlıca RDB olarak** okunur (AOF'u baştan sona komut komut yürütmekten hızlı), son değişiklikler ise AOF sayesinde **düşük veri kaybıyla** kurtarılır (C). Bu, saf RDB'nin hızıyla saf AOF'un dayanıklılığını birleştiren varsayılan modern moddur. A, B ve D hibridin ne olduğunu yanlış tanımlar.
+**Hibrit** (`aof-use-rdb-preamble yes`) yaklaşımında AOF dosyasının **başına** veri setinin RDB formatında **kompakt bir tabanı (preamble)** yazılır; bu tabandan **sonrasına** ise yeni yazma komutları AOF olarak eklenir. Böylece yeniden yüklemede büyük kısım **hızlıca RDB olarak** okunur (AOF'u baştan sona komut komut yürütmekten hızlı), son değişiklikler ise AOF sayesinde **düşük veri kaybıyla** kurtarılır (C). Bu, saf RDB'nin hızıyla saf AOF'un dayanıklılığını birleştiren moddur; güncel sürümlerde AOF açıkken varsayılan budur. A, B ve D hibridin ne olduğunu yanlış tanımlar.
 
 # rpersist-6 | İleri
 ## Soru

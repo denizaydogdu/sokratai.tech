@@ -17,9 +17,9 @@ Büyük bir otelin resepsiyonunu düşün: gelen herkes önce tek bir bankoya u�
 - **İstemci (client) / sunucu (server):** İstemci veriyi isteyen taraftır (tarayıcı, mobil uygulama, başka bir servis); sunucu sürekli açık durup gelen istekleri karşılayan ve yanıt üreten programdır. Senin Spring Boot uygulaman bir sunucudur.
 - **HTTP isteği (request):** İstemcinin sunucuya gönderdiği, kurallı biçimde yazılmış metin mesajı. Dört parçası vardır: **metot** (niyet: `GET`, `POST`, `PUT`, `DELETE`), **yol** (hedef: `/urun/42?detay=true`), **başlıklar (headers)** (`Accept`, `Content-Type` gibi ek bilgiler) ve isteğe bağlı **gövde (body)** (genelde JSON veri). Yanıt da aynı yapıdadır ve bir **durum kodu** taşır (200, 404 …).
 - **Servlet:** Java'nın "gelen HTTP isteğini alıp yanıt üreten bileşen" standardı; Tomcat gibi sunucular servlet çalıştırır. Spring MVC tek bir servlet kullanır: **DispatcherServlet**. Tüm trafik önce ondan geçtiği için buna **front controller** (önyüz denetleyici) deseni denir.
-- **Controller:** Belirli bir yolu karşılayan metotları barındıran sınıfın; `@GetMapping("/urun/{id}")` gibi anotasyonlarla hangi isteğe baktığı yazılır.
+- **Controller:** Belirli yolları karşılayan metotları barındıran sınıf. Her metodun hangi isteğe baktığı `@GetMapping("/urun/{id}")` gibi anotasyonlarla yazılır.
 - **`HttpMessageConverter`:** Java nesnesi ↔ JSON/XML çevirisini yapan dönüştürücü.
-- **`ViewResolver`:** HTML sayfası döndüren klasik uygulamalarda, metodun döndürdüğü view adını gerçek şablona (JSP/Thymeleaf) çözüp render eden bileşen.
+- **`ViewResolver`:** HTML sayfası döndüren klasik uygulamalarda, metodun döndürdüğü view adını gerçek şablona (JSP/Thymeleaf) çözüp HTML'e dönüştüren bileşen.
 - **REST:** HTTP'yi olduğu gibi kullanan API yaklaşımı: her şey bir **kaynaktır** (`/urun/42`), ne yapılacağını **metot** söyler, sonucu **durum kodu** anlatır.
 
 ### Nasıl çalışır?
@@ -127,7 +127,7 @@ Bunu **`Content-Type`** ile karıştırma. `Content-Type` **gönderilen gövdeni
 
 Üç metot idempotenttir. **GET** okur, durumu hiç değiştirmez. **PUT** tam değiştirmedir; aynı gövdeyle tekrarı hep aynı hedef duruma götürür. **DELETE**'te ilk çağrı kaynağı siler, sonraki çağrılar zaten yok olanı silmeye çalışır. **POST** ise idempotent değildir: aynı siparişi iki kez göndermek iki sipariş yaratır.
 
-Kritik nüans şu: idempotent olmak "yan etkisiz" demek **değildir**. DELETE sunucu durumunu değiştirir, ama tekrarı aynı sonucu bırakır. Bu ayrım, ağ hatasında güvenli **yeniden deneme (retry)** tasarımının temelidir.
+İnce ama önemli bir nokta: idempotent olmak "yan etkisiz" demek **değildir**. DELETE sunucu durumunu değiştirir, ama tekrarı aynı sonucu bırakır. Bu ayrım, ağ hatasında güvenli **yeniden deneme (retry)** tasarımının temelidir.
 
 **Durum kodları:** `200 OK`, `201 Created` (kaynak yaratıldı), `204 No Content` (gövdesiz; güncelleme/silme için), `400 Bad Request`, `404 Not Found`, `409 Conflict`, `422 Unprocessable Entity`, `500 Internal Server Error`.
 
@@ -149,7 +149,7 @@ Seçim kuralı da buradan çıkar. İsteğin tamamını ilgilendiren ve Spring'e
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan noktalar ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **DispatcherServlet akışı?** `HandlerMapping` → `HandlerAdapter` → controller metodu → `HttpMessageConverter` (REST) **veya** `ViewResolver` (HTML).
 - **Filter ile Interceptor farkı?** Filter servlet seviyesindedir ve DispatcherServlet'ten **önce** çalışır, handler'ı bilmez (Spring Security); Interceptor Spring MVC içindedir, handler'a erişir, `preHandle`/`postHandle`/`afterCompletion` kancaları vardır. Sıra: Filter → DispatcherServlet → Interceptor → Controller.
@@ -172,7 +172,7 @@ Spring MVC her isteği DispatcherServlet'ten geçirip doğru controller metoduna
 🤖 `@RestController` web katmanı içindir; servis/işlem yönetimiyle ilgisi yoktur.
 ## B
 `@Component` + `@Configuration`
-🤖 Bunlar bean tanımı/konfigürasyonla ilgilidir; controller'ın gövde-yazma davranışını vermez.
+🤖 Bunlar bean tanımı/konfigürasyonla ilgilidir; controller'ın gövde yazma davranışını vermez.
 ## C
 `@Controller` + `@ResponseBody`
 🤖 Doğru: her metot dönüşü doğrudan yanıt gövdesine (genelde JSON'a) yazılır, view çözümlenmez.
@@ -242,7 +242,7 @@ Idempotency yalnız "yan etkisi olmayan" metotları kapsar; DELETE dışta kalı
 ## Doğru
 B
 ## Açıklama
-**Idempotency**: aynı isteği **N kez** göndermek, **1 kez** göndermekle **aynı sunucu durumunu** bırakır. **GET** (okuma, durumu değiştirmez), **PUT** (tam değiştirme: aynı gövdeyle tekrarı aynı hedef duruma götürür) ve **DELETE** (silme: ilkinde kaynak gider, tekrarlar zaten yok olanı silmeye çalışır, durum değişmez) idempotenttir. **POST** değildir: her çağrı yeni bir kaynak/işlem yaratabilir (aynı siparişi iki kez göndermek iki sipariş). Kritik nüans (D): idempotency "yan etki yok" demek **değildir**: DELETE durumu değiştirir ama tekrarı aynı sonucu verir. Bu, ağ hatasında güvenli **yeniden deneme** (retry) tasarımının temelidir.
+**Idempotency**: aynı isteği **N kez** göndermek, **1 kez** göndermekle **aynı sunucu durumunu** bırakır. **GET** (okuma, durumu değiştirmez), **PUT** (tam değiştirme: aynı gövdeyle tekrarı aynı hedef duruma götürür) ve **DELETE** (silme: ilkinde kaynak gider, tekrarlar zaten yok olanı silmeye çalışır, durum değişmez) idempotenttir. **POST** değildir: her çağrı yeni bir kaynak/işlem yaratabilir (aynı siparişi iki kez göndermek iki sipariş). İnce ama önemli nokta (D): idempotency "yan etki yok" demek **değildir**: DELETE durumu değiştirir ama tekrarı aynı sonucu verir. Bu, ağ hatasında güvenli **yeniden deneme** (retry) tasarımının temelidir.
 
 # mvc-5 | Orta
 ## Soru
@@ -262,7 +262,7 @@ Metodu asenkron (non-blocking) hâle getirip isteği ayrı bir iş parçacığı
 ## Doğru
 C
 ## Açıklama
-`ResponseEntity<T>`, yanıtın **durum kodunu, başlıklarını ve gövdesini** programatik olarak belirlemeyi sağlar. Doğrudan `return kullanici;` dediğinde Spring gövdeyi serileştirir ama durum kodu varsayılan `200 OK` olur ve başlıkları elle set edemezsin. `ResponseEntity` ile aynı metot duruma göre `200 OK` (bulundu), `404 Not Found` (yok), `201 Created` + `Location` (yaratıldı) döndürebilir. İçerik yine aynı `HttpMessageConverter`'larla serileştirilir (B yanlış), işlem yönetimiyle (A) veya asenkronlukla (D) ilgisi yoktur. Doğru durum kodu iletmek REST sözleşmesinin bir gereğidir; `ResponseEntity` bunun aracıdır.
+`ResponseEntity<T>`, yanıtın **durum kodunu, başlıklarını ve gövdesini** programatik olarak belirlemeyi sağlar. Doğrudan `return kullanici;` dediğinde Spring gövdeyi serileştirir ama durum kodu varsayılan `200 OK` olur ve başlık ekleyemezsin. `ResponseEntity` ile aynı metot duruma göre `200 OK` (bulundu), `404 Not Found` (yok), `201 Created` + `Location` (yaratıldı) döndürebilir. İçerik yine aynı `HttpMessageConverter`'larla serileştirilir (B yanlış), işlem yönetimiyle (A) veya asenkronlukla (D) ilgisi yoktur. Doğru durum kodu iletmek REST sözleşmesinin bir gereğidir; `ResponseEntity` bunun aracıdır.
 
 # mvc-6 | İleri
 ## Soru

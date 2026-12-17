@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Postanede bir mektubu elden alıp adrese götürmek ile bir günün tüm mektuplarını taşımak aynı iş değildir. İkincisinde mektupları tek tek arabaya bindirmezsin: çuvala doldurursun, çuval dolunca **mühürlersin** ve yola çıkarsın. Mühürlenmiş çuval artık geride kalmıştır; yolda bir aksilik olursa yalnız **elindeki açık çuval** boşaltılır, mühürlenenler yerinde durur. Bankada gün sonu (end of day) işleri de böyledir: çevrimiçi kanal kapandıktan sonra milyonlarca krediye faiz **tahakkuk** ettirilir, taksitler vadesine göre işaretlenir, mutabakat dosyası üretilir. Bunu tek tek istek işleyen web katmanıyla yapmaya kalkarsan ne pencereye yetişir ne de yarıda kalınca kaldığın yeri bulabilirsin. **Spring Batch** tam olarak bu "çuval" mantığını (parçalara bölerek işleme, her parçayı ayrı mühürleme, nerede kaldığını yazılı tutma) hazır veren çatıdır.
+Postanede bir mektubu elden alıp adrese götürmek ile bir günün tüm mektuplarını taşımak aynı iş değildir. İkincisinde mektupları tek tek arabaya yüklemezsin: çuvala doldurursun, çuval dolunca **mühürlersin** ve yola çıkarsın. Mühürlenmiş çuval artık geride kalmıştır; yolda bir aksilik olursa yalnız **elindeki açık çuval** boşaltılır, mühürlenenler yerinde durur. Bankada gün sonu (end of day) işleri de böyledir: çevrimiçi kanal kapandıktan sonra milyonlarca krediye faiz **tahakkuk** ettirilir, taksitler vadesine göre işaretlenir, mutabakat dosyası üretilir. Bunu tek tek istek işleyen web katmanıyla yapmaya kalkarsan ne ayrılan zaman aralığına yetişirsin ne de yarıda kalınca kaldığın yeri bulabilirsin. **Spring Batch** tam olarak bu "çuval" mantığını (parçalara bölerek işleme, her parçayı ayrı mühürleme, nerede kaldığını yazılı tutma) hazır veren çatıdır.
 
 **Toplu iş (batch) ne zaman doğru araçtır?** Üç işaret birden varsa:
 
@@ -72,7 +72,7 @@ Buna karşılık kullanıcının anında cevap beklediği bir kredi başvurusu d
 ### Nasıl çalışır?
 
 1. **İşi parametreyle başlat.** `JobLauncher.run(job, jobParameters)` çağrılır. JobRepository önce "bu ad + bu tanımlayıcı parametrelerle bir JobInstance var mı?" diye bakar; yoksa yaratır, varsa ona bağlanır.
-2. **Kimlik kuralını uygula.** Aynı JobInstance **başarıyla tamamlanmışsa** yeniden çalıştırılamaz: Spring Batch `JobInstanceAlreadyCompleteException` fırlatır. Bu bir arıza değil, **bilinçli bir koruma**dır: gün sonu tahakkuku iki kez çalışmasın diye vardır. Bu yüzden gün sonu işlerine **tarih parametresi** vermek şarttır: her gece farklı bir `tarih` değeri farklı bir JobInstance üretir. Parametresiz başlatırsan ilk gece çalışır, ikinci gece aynı örneğe düşer ve patlar.
+2. **Kimlik kuralını uygula.** Aynı JobInstance **başarıyla tamamlanmışsa** yeniden çalıştırılamaz: Spring Batch `JobInstanceAlreadyCompleteException` fırlatır. Bu bir arıza değil, **bilinçli bir koruma**dır: gün sonu tahakkuku iki kez çalışmasın diye vardır. Bu yüzden gün sonu işlerine **tarih parametresi** vermek şarttır: her gece farklı bir `tarih` değeri farklı bir JobInstance üretir. Parametresiz başlatırsan ilk gece çalışır, ikinci gece aynı örneğe düşer ve hata verir.
 3. **Adımları sırayla çalıştır.** Job, tanımlı akışa göre Step'leri yürütür; her Step için bir StepExecution açılır ve JobRepository'ye yazılır.
 4. **Parça temelli işle.** Parça (chunk) tipi bir adımda döngü şudur. ItemReader, parça boyutu kadar kaydı **tek tek** okur. ItemProcessor her kaydı **tek tek** dönüştürür; `null` döndürürse o kayıt elenir. Sonunda ItemWriter **listenin tamamını toplu** yazar. Ardından işlem commit edilir ve yeni parça başlar.
 5. **Sayaçları ve konumu kaydet.** Commit'ten hemen önce Spring Batch, StepExecution sayaçlarını ve reader'ın okuma konumunu ExecutionContext'e **aynı işlemin içinde** yazar. Yani veri ile "nerede kaldım" bilgisi birlikte kalıcı olur.
@@ -110,11 +110,11 @@ Buna karşılık kullanıcının anında cevap beklediği bir kredi başvurusu d
 
 **Parça boyutu bir ayardır, sihir değildir.** Çok küçük seçersen (ör. 1) her kayıt için ayrı commit maliyeti ödersin ve iş sürünür. Çok büyük seçersen (ör. 100.000) bellekte tuttuğun liste şişer, geri alma (rollback) maliyeti artar ve uzun süren işlem veritabanında kilit tutar. Uygulamada 100–1000 aralığı yaygın başlangıçtır; doğru değer ölçümle bulunur.
 
-**Tasklet adımı** ise parça döngüsü olmayan adımlardır. `Tasklet.execute` metodu `RepeatStatus.FINISHED` dönene kadar çağrılır ve **her çağrı kendi işleminde** çalışır. Tipik kullanım: mutabakat dosyasını paylaşımlı dizinden alıp arşive taşımak, geçici tabloyu boşaltmak, bir saklı yordamı (stored procedure) tetiklemek. "Bir şey oku, bir şey yaz" akışı yoksa tasklet doğru seçimdir.
+**Tasklet adımı** ise parça döngüsü olmayan adımdır. `Tasklet.execute` metodu `RepeatStatus.FINISHED` dönene kadar çağrılır ve **her çağrı kendi işleminde** çalışır. Tipik kullanım: mutabakat dosyasını paylaşımlı dizinden alıp arşive taşımak, geçici tabloyu boşaltmak, bir saklı yordamı (stored procedure) tetiklemek. "Bir şey oku, bir şey yaz" akışı yoksa tasklet doğru seçimdir.
 
 ### JobRepository ve meta veri tabloları
 
-JobRepository, meta veriyi altı ana tabloda tutar: `BATCH_JOB_INSTANCE` (mantıksal örnekler), `BATCH_JOB_EXECUTION` (denemeler ve durumları), `BATCH_JOB_EXECUTION_PARAMS` (parametreler), `BATCH_JOB_EXECUTION_CONTEXT` ve `BATCH_STEP_EXECUTION_CONTEXT` (serileştirilmiş bağlamlar), `BATCH_STEP_EXECUTION` (adım sayaçları). Şema Spring Boot ile otomatik kurulabilir (`spring.batch.jdbc.initialize-schema`), ama üretimde şemayı elle/göç aracıyla yönetmek yaygındır.
+JobRepository, meta veriyi altı ana tabloda tutar: `BATCH_JOB_INSTANCE` (mantıksal örnekler), `BATCH_JOB_EXECUTION` (denemeler ve durumları), `BATCH_JOB_EXECUTION_PARAMS` (parametreler), `BATCH_JOB_EXECUTION_CONTEXT` ve `BATCH_STEP_EXECUTION_CONTEXT` (serileştirilmiş bağlamlar), `BATCH_STEP_EXECUTION` (adım sayaçları). Şema Spring Boot ile otomatik kurulabilir (`spring.batch.jdbc.initialize-schema`), ama canlı ortamda şemayı elle/göç aracıyla yönetmek yaygındır.
 
 Bunun **işlemsel** bir sonucu vardır: meta veri şeması **uygulama verisiyle aynı veritabanında** ise, parçanın verisi ile "bu parçaya kadar geldim" kaydı **tek bir işlemde** commit edilir. Yani ikisi ya birlikte kalıcı olur ya birlikte geri alınır; yeniden başlatmada tutarlı bir konum bulursun. Meta veriyi ayrı bir veritabanına koyarsan bu atomiklik kaybolur: veri commit edilip meta veri yazılamadığı (veya tersi) bir pencere doğar ve yeniden başlatma yanlış yerden devam edip **çift işlem** üretebilir. Çift kayıt riski taşıyan tahakkuk/taksit işlerinde meta veriyi iş verisiyle aynı veritabanında tutmak varsayılan tercihtir.
 
@@ -150,14 +150,14 @@ Bunun **işlemsel** bir sonucu vardır: meta veri şeması **uygulama verisiyle 
 
 Spring Boot, uygulama açılışında `JobLauncherApplicationRunner` aracılığıyla bağlamdaki Job bean'lerini **kendiliğinden çalıştırır**. Bu davranış web uygulamasının açılışında istenmez; kapatmak için `spring.batch.job.enabled=false` verilir ve iş, tetikleyici geldiğinde `JobLauncher` ile elle başlatılır. Komut satırından çalıştırıldığında parametreler seçenek olmayan argüman olarak geçilir: `java -jar gunsonu.jar tarih=2026-07-28`.
 
-Sürüm notu (2026 gerçeği): **Spring Batch 5** (Spring Boot 3 ile gelen sürüm) Java 17+ ister ve `javax.*` yerine **`jakarta.*`** ad alanını kullanır. En sık takılınan iki değişiklik: (1) `@EnableBatchProcessing` artık Spring Boot 3'te **gerekmez**, çünkü otomatik yapılandırma altyapıyı zaten kurar; anotasyonu elle eklemek Boot'un batch otomatik yapılandırmasını **devre dışı bırakır** ve beklenmedik davranış üretir. (2) `JobBuilderFactory` / `StepBuilderFactory` kaldırılmıştır; bunun yerine `new JobBuilder("gunSonu", jobRepository)` ve `new StepBuilder("tahakkuk", jobRepository)` kullanılır, chunk adımına `PlatformTransactionManager` **açıkça** verilir.
+Sürüm notu (Spring Boot 3 geçişi): **Spring Batch 5** (Spring Boot 3 ile gelen sürüm) Java 17+ ister ve `javax.*` yerine **`jakarta.*`** ad alanını kullanır. En sık takılınan iki değişiklik: (1) `@EnableBatchProcessing` artık Spring Boot 3'te **gerekmez**, çünkü otomatik yapılandırma altyapıyı zaten kurar; anotasyonu elle eklemek Boot'un batch otomatik yapılandırmasını **devre dışı bırakır** ve beklenmedik davranış üretir. (2) `JobBuilderFactory` / `StepBuilderFactory` kaldırılmıştır; bunun yerine `new JobBuilder("gunSonu", jobRepository)` ve `new StepBuilder("tahakkuk", jobRepository)` kullanılır, chunk adımına `PlatformTransactionManager` **açıkça** verilir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan sorular ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **"Job, JobInstance ve JobExecution farkı?"** → Job tanım, JobInstance ad + tanımlayıcı parametrelerin belirlediği mantıksal çalıştırma, JobExecution ise o örneğin tek bir denemesi. Başarısız bir örneği yeniden başlatınca JobInstance aynı kalır, **yeni bir JobExecution** açılır. En sık karıştırılan nokta budur: "her çalıştırma yeni bir JobInstance üretir" yanlıştır.
-- **"Gün sonu işi neden ikinci gece patladı?"** → Parametresiz başlattığın için ikinci gece **aynı JobInstance**'a düştün; o örnek `COMPLETED` olduğundan `JobInstanceAlreadyCompleteException` aldın. Çözüm meta veriyi silmek değil, **tarih parametresi** vermektir. Meta veri tablolarını temizlemek denetim izini yok eder ve aynı işin iki kez çalışmasının önünü açar.
+- **"Gün sonu işi neden ikinci gece hata verdi?"** → Parametresiz başlattığın için ikinci gece **aynı JobInstance**'a düştün; o örnek `COMPLETED` olduğundan `JobInstanceAlreadyCompleteException` aldın. Çözüm meta veriyi silmek değil, **tarih parametresi** vermektir. Meta veri tablolarını temizlemek denetim izini yok eder ve aynı işin iki kez çalışmasının önünü açar.
 - **"`commit-interval` ne demek?"** → Parça boyutu, yani **işlem sınırı**. 500 dersen 500 kayıt okunur, tek tek işlenir, **toplu** yazılır ve tek commit edilir. Toplam kayıt sınırı değildir, iş parçacığı sayısı hiç değildir.
 - **"Reader/processor/writer kaç kez çağrılır?"** → Reader ve processor parça başına **N kez**, writer **1 kez** (listeyle). Writer'ın toplu yazması, `JDBC batch update` sayesinde asıl hız kazancını sağlayan yerdir.
 - **"Tasklet mi chunk mı?"** → Kayıt akışı varsa chunk, tek seferlik yan iş varsa tasklet. "Dosyayı arşive taşı" işini `commit-interval=1` bir chunk adımıyla yapmaya çalışmak zorlama bir çözümdür.
@@ -174,16 +174,16 @@ Spring Batch, büyük veriyi parçalara böler ve her parçayı ayrı bir işlem
 Kredi taksitlerini işleyen bir chunk adımında `commit-interval` (parça boyutu) 500 olarak ayarlandı. Bu ayar tam olarak ne yapar?
 ## A
 Adımın toplamda en fazla 500 kayıt işleyip duracağını, kalan kayıtların bir sonraki çalıştırmaya bırakılacağını belirtir
-🤖 parça boyutu toplam kayıt sınırı değildir; adım tüm kayıtları 500'lük gruplar halinde işler.
+🤖 Parça boyutu toplam kayıt sınırı değildir; adım tüm kayıtları 500'lük gruplar halinde işler.
 ## B
 500 kayıt okunup tek tek işlenir, writer listeyi toplu yazar ve bu 500 kayıt tek bir işlemde (transaction) commit edilir
 🤖 Doğru: parça boyutu doğrudan işlem sınırını belirler; hata olursa yalnız o parça geri alınır.
 ## C
 Her kayıt kendi işleminde commit edilir; 500 değeri yalnızca kaç kayıtta bir günlüğe ilerleme satırı yazılacağını belirler
-🤖 parça boyutu günlükleme sıklığı değil, commit sınırıdır; kayıt başına commit çok daha yavaş olurdu.
+🤖 Parça boyutu günlükleme sıklığı değil, commit sınırıdır; kayıt başına commit çok daha yavaş olurdu.
 ## D
 500 kayıt aynı anda 500 ayrı iş parçacığında (thread) paralel işlenir, böylece adım 500 kat hızlanır
-🤖 parça boyutunun eşzamanlılıkla ilgisi yoktur; paralellik ayrı bir ölçekleme kararıdır.
+🤖 Parça boyutunun eşzamanlılıkla ilgisi yoktur; paralellik ayrı bir ölçekleme kararıdır.
 ## Doğru
 B
 ## Açıklama
@@ -194,16 +194,16 @@ B
 Gün sonu tahakkuk işini her gece hiç parametre vermeden `JobLauncher` ile başlatıyorsun. İlk gece sorunsuz çalıştı, ikinci gece `JobInstanceAlreadyCompleteException` ile düştü. Sebep ve doğru çözüm nedir?
 ## A
 JobRepository tabloları dolduğu için yeni kayıt yazılamıyor; her gece işten önce `BATCH_JOB_EXECUTION` tablosunu temizlemek gerekir
-🤖 hatanın sebebi tablo doluluğu değil kimlik çakışmasıdır; meta veriyi silmek denetim izini yok eder ve çift çalışmanın önünü açar.
+🤖 Hatanın sebebi tablo doluluğu değil kimlik çakışmasıdır; meta veriyi silmek denetim izini yok eder ve çift çalışmanın önünü açar.
 ## B
 Aynı adı taşıyan iki Job bean'i tanımlı olduğu için ad çakışması oluşuyor; işlerden birinin adını değiştirmek gerekir
-🤖 istisna bean adı çakışmasını değil, tamamlanmış bir iş örneğinin yeniden başlatılmaya çalışıldığını bildirir.
+🤖 İstisna bean adı çakışmasını değil, tamamlanmış bir iş örneğinin yeniden başlatılmaya çalışıldığını bildirir.
 ## C
 JobInstance kimliği "iş adı + tanımlayıcı parametreler"dir; parametre verilmeyince her gece aynı örneğe düşülür ve tamamlanmış bir örnek yeniden çalıştırılamaz; çözüm tarih gibi tanımlayıcı bir parametre vermektir
 🤖 Doğru: her gece farklı bir tarih değeri farklı bir JobInstance üretir ve kimlik çakışması ortadan kalkar.
 ## D
 Spring Boot açılışta işi kendiliğinden çalıştırdığı için iş iki kez tetikleniyor; `spring.batch.job.enabled=false` vermek bu istisnayı ortadan kaldırır
-🤖 o ayar açılışta otomatik çalıştırmayı kapatır; parametresizlikten doğan kimlik çakışmasını çözmez.
+🤖 O ayar açılışta otomatik çalıştırmayı kapatır; parametresizlikten doğan kimlik çakışmasını çözmez.
 ## Doğru
 C
 ## Açıklama
@@ -217,10 +217,10 @@ Job işin tanımıdır; JobInstance ad ve tanımlayıcı parametrelerin belirled
 🤖 Doğru: tanım, mantıksal örnek ve fiziksel deneme üç ayrı katmandır.
 ## B
 Her çalıştırma her koşulda yeni bir JobInstance üretir; JobExecution ise bu örneklerin veritabanındaki arşiv kopyasıdır
-🤖 aynı tanımlayıcı parametrelerle yeniden başlatma yeni örnek üretmez; JobExecution arşiv kopyası değil çalıştırma denemesidir.
+🤖 Aynı tanımlayıcı parametrelerle yeniden başlatma yeni örnek üretmez; JobExecution arşiv kopyası değil çalıştırma denemesidir.
 ## C
 JobInstance ile JobExecution aynı kavramın iki adıdır; biri kod tarafında, diğeri veritabanı tarafında kullanılır
-🤖 bir JobInstance'a birden çok JobExecution bağlanabilir; ikisi farklı kavramlardır.
+🤖 Bir JobInstance'a birden çok JobExecution bağlanabilir; ikisi farklı kavramlardır.
 ## D
 Job her çalıştırmada yeniden yaratılan geçici bir nesnedir; JobInstance ise adımların sayaçlarını tutan kayıttır
 🤖 Job kalıcı bir tanımdır ve sayaçları tutan kayıt StepExecution'dır.
@@ -234,13 +234,13 @@ A
 Gün sonu işinin ilk adımı şu: paylaşımlı dizindeki dünkü mutabakat dosyasını arşiv klasörüne taşımak ve geçici çalışma tablosunu boşaltmak. Bu adımı nasıl kurgularsın?
 ## A
 `commit-interval` değeri 1 olan bir chunk adımı; böylece tek seferlik iş de parça döngüsünün içinde çalışmış olur
-🤖 ortada okunacak kayıt akışı yok; parça döngüsünü zorlamak gereksiz bir sarmalayıcı üretir.
+🤖 Ortada okunacak kayıt akışı yok; parça döngüsünü zorlamak gereksiz bir sarmalayıcı üretir.
 ## B
 İlk çağrıda `null` döndüren bir ItemReader ile boş bir chunk adımı; asıl işi ItemWriter'ın içine yazmak
-🤖 reader hemen null dönerse writer hiç çağrılmaz; bu kurgu işi çalıştırmaz bile.
+🤖 Reader hemen null dönerse writer hiç çağrılmaz; bu kurgu işi çalıştırmaz bile.
 ## C
 Ayrı bir Job olarak tanımlayıp gün sonu işinden önce elle çalıştırmak; tek seferlik işler Step olamaz
-🤖 tek seferlik işler pekâlâ Step olur; ayrı işe bölmek akış denetimini ve tek meta veri izini gereksizce parçalar.
+🤖 Tek seferlik işler pekâlâ Step olur; ayrı işe bölmek akış denetimini ve tek meta veri izini gereksizce parçalar.
 ## D
 Tasklet adımı; `Tasklet.execute` metodu `RepeatStatus.FINISHED` dönene kadar çağrılır ve her çağrı kendi işleminde çalışır
 🤖 Doğru: kayıt akışı olmayan tek seferlik işler için tasklet tam olarak bu amaçla vardır.
@@ -254,7 +254,7 @@ Spring Batch iki adım tipi sunar. **Chunk** tipi adım, bir **kayıt akışı**
 İlk adımda okuduğun mutabakat dosyasındaki kayıt sayısını, ikinci adımda üretilecek özet raporda kullanmak istiyorsun. Spring Batch'te doğru yöntem hangisidir?
 ## A
 Değeri bir Spring singleton bean'inin alanında (ya da statik bir alanda) tutup ikinci adımda oradan okumak
-🤖 bellekteki değer meta veriye yazılmadığı için yeniden başlatmada kaybolur ve iş başka bir süreçte devam ederse hiç bulunmaz.
+🤖 Bellekteki değer meta veriye yazılmadığı için yeniden başlatmada kaybolur ve iş başka bir süreçte devam ederse hiç bulunmaz.
 ## B
 Değeri StepExecution'ın ExecutionContext'ine yazıp `ExecutionContextPromotionListener` ile iş düzeyine terfi ettirmek, ikinci adımda iş bağlamından okumak
 🤖 Doğru: küçük skaler değerler için Spring Batch'in öngördüğü ve yeniden başlatmaya dayanıklı yol budur.
@@ -277,7 +277,7 @@ Ekip, gün sonu toplu işlerini Spring Boot 3 ve Spring Batch 5'e taşıyor. Yap
 🤖 Boot 3'te altyapıyı otomatik yapılandırma kurar; anotasyon zorunlu değildir.
 ## B
 `JobBuilderFactory` ve `StepBuilderFactory` hâlâ önerilen kurulum yoludur; Spring Batch 5 bunları tek değişiklik olarak `jakarta` paketine taşımıştır
-🤖 bu iki fabrika sınıfı Spring Batch 5 hattında kaldırılmıştır; yerlerine JobBuilder/StepBuilder gelmiştir.
+🤖 Bu iki fabrika sınıfı Spring Batch 5 hattında kaldırılmıştır; yerlerine JobBuilder/StepBuilder gelmiştir.
 ## C
 Spring Batch 5 `javax.*` ad alanını korur; yalnızca Spring Boot tarafı `jakarta.*` kullandığı için iki ad alanı yan yana çalışır
 🤖 Spring Batch 5 tümüyle `jakarta.*` ad alanına geçmiştir; `javax.*` ile karışık kullanım söz konusu değildir.

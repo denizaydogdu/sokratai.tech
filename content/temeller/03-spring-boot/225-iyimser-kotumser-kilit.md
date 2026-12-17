@@ -59,11 +59,11 @@ Somut kurgu şu: `Kredi` satırında `kalanBorc = 10.000`. Ödeme servisi "satı
 UPDATE kredi SET kalan_borc = ?, surum = surum + 1 WHERE id = ? AND surum = ?
 ```
 
-İkinci işlemin elindeki sürüm eskimişse bu cümle **0 satır** etkiler. Hibernate bunu çakışma olarak yorumlayıp istisna fırlatır: JPA katmanında `OptimisticLockException`, Spring'in çeviri katmanından geçmiş hâli `ObjectOptimisticLockingFailureException`. Dikkat: bu **hiçbir veritabanı kilidi tutmaz**; "iyimser kilit" adı yanıltıcıdır, ortada kilit yoktur, yalnız bir çakışma tespiti vardır.
+İkinci işlemin elindeki sürüm eskimişse bu cümle **0 satır** etkiler. Hibernate bunu çakışma olarak yorumlayıp istisna fırlatır: JPA katmanında `OptimisticLockException`, Spring'in çeviri katmanından geçmiş hâli `ObjectOptimisticLockingFailureException`. Dikkat: bu yöntem **hiçbir veritabanı kilidi tutmaz**; "iyimser kilit" adı yanıltıcıdır, ortada kilit yoktur, yalnız bir çakışma tespiti vardır.
 
 Sürüm alanı bulunmayan ilişkili satırların da korunması gerekebilir. Bunun için iki ek kip vardır. `LockModeType.OPTIMISTIC`, okunan satırın sürümünü commit anında yeniden doğrular. `LockModeType.OPTIMISTIC_FORCE_INCREMENT` ise satır hiç değişmese bile sürümü artırır. Örnek: taksit satırı eklendiğinde ana kredi satırının sürümünü artırıp "bu kredi değişti" demek istersin.
 
-Çakışma yakalandıktan sonra ne yapılacağı asıl mesele: **yeniden deneme**. Buradaki en sık hata, yeniden denemeyi `@Transactional` metodun **içinde** yapmaktır. İstisna fırladığında o işlem çoktan "yalnız geri alınabilir" (rollback-only) damgasını yemiştir. Kalıcı bağlam (persistence context) da tutarsız duruma düşmüştür. Aynı bağlamda ikinci deneme ya aynı hatayı verir, ya da commit anında `UnexpectedRollbackException` ile patlar.
+Çakışma yakalandıktan sonra ne yapılacağı asıl mesele: **yeniden deneme**. Buradaki en sık hata, yeniden denemeyi `@Transactional` metodun **içinde** yapmaktır. İstisna fırladığında o işlem çoktan "yalnız geri alınabilir" (rollback-only) damgasını yemiştir. Kalıcı bağlam (persistence context) da tutarsız duruma düşmüştür. Aynı bağlamda ikinci deneme ya aynı hatayı verir, ya da commit anında `UnexpectedRollbackException` ile başarısız olur.
 
 Yeniden deneme **işlem sınırının dışında**, **yeni bir işlem** açacak biçimde kurulmalıdır. Kurulumu şöyledir: dıştaki bir bean'in (Spring'in yönettiği nesne) metoduna `@Retryable(retryFor = ObjectOptimisticLockingFailureException.class, maxAttempts = 3, backoff = @Backoff(delay = 50, multiplier = 2, random = true))` konur. O metot da içeriden `@Transactional` metodu çağırır. Elle kurmak istersen `RetryTemplate` aynı işi yapar. Bekleme süresine rastgelelik (jitter) eklemek de önemlidir; yoksa düşen istekler hep birlikte aynı anda geri döner ve yeni bir çakışma dalgası yaratır.
 
@@ -114,7 +114,7 @@ UPDATE kredi SET kalan_borc = kalan_borc - :tutar WHERE id = :id AND kalan_borc 
 
 Sonra **etkilenen satır sayısını** kontrol edersin. 1 ise işlem geçerlidir. 0 ise koşul sağlanmamıştır (yetersiz bakiye ya da satır yok) ve isteği reddedersin. Kilit yok, sürüm yok, yeniden deneme yok; çakışma penceresi hiç oluşmaz.
 
-Bedeli şudur: bu bir JPQL/SQL toplu güncellemesidir ve **kalıcı bağlamı atlar**. Bellekteki varlık nesnesi eski değeri taşımaya devam eder; aynı işlem içinde onu okursan bayat veri görürsün. Spring Data'da çözüm `@Modifying(clearAutomatically = true, flushAutomatically = true)` kullanmaktır. `flushAutomatically` bekleyen değişiklikleri sorgudan önce veri tabanına yazar. `clearAutomatically` ise sorgudan sonra bağlamı temizler, böylece bir sonraki okuma taze gelir. Yalnız bu temizleme, bağlamdaki **tüm** varlıkları yönetimden çıkarır. Metodun geri kalanında elindeki nesnelerin artık yönetilmediğini (detached) hesaba katmalısın.
+Bedeli şudur: bu bir JPQL/SQL toplu güncellemesidir ve **kalıcı bağlamı atlar**. Bellekteki varlık nesnesi eski değeri taşımaya devam eder; aynı işlem içinde onu okursan bayat veri görürsün. Spring Data'da çözüm `@Modifying(clearAutomatically = true, flushAutomatically = true)` kullanmaktır. `flushAutomatically` bekleyen değişiklikleri sorgudan önce veritabanına yazar. `clearAutomatically` ise sorgudan sonra bağlamı temizler, böylece bir sonraki okuma taze gelir. Yalnız bu temizleme, bağlamdaki **tüm** varlıkları yönetimden çıkarır. Metodun geri kalanında elindeki nesnelerin artık yönetilmediğini (detached) hesaba katmalısın.
 
 Kilitlerin ikinci klasik tuzağı **kilitlenmedir** (deadlock). Bir virman işlemi Hesap-1'i kilitleyip Hesap-2'yi isterken, eşzamanlı diğer virman Hesap-2'yi kilitleyip Hesap-1'i isterse ikisi de sonsuza kadar bekler. Veritabanı bu döngüyü tespit eder, işlemlerden birini **kurban** (victim) seçip geri alır ve ona hata döner (MySQL'de `Deadlock found when trying to get lock`, PostgreSQL'de `40P01`, Oracle'da `ORA-00060`). Yani veritabanı sistemi kilitli bırakmaz; **hatayı yakalayıp yeniden denemek uygulamanın işidir**. Kalıcı çözüm ise daha basittir: **kaynakları her yerde aynı sırada kilitlemek**. Örneğin virmanda hangi hesap gönderen hangisi alan olursa olsun, satırları her zaman hesap numarasına göre artan sırayla kilitlemek. Sıra sabitlenince döngü kurulamaz.
 
@@ -146,17 +146,17 @@ Kilitlerin ikinci klasik tuzağı **kilitlenmedir** (deadlock). Bir virman işle
 </svg>
 ```
 
-Son olarak dağıtık ortamı konuşalım. Uygulama birden çok örnek (instance) hâlinde çalışıyorsa, Java'nın `synchronized`'ı ya da `ReentrantLock`'ı hiçbir işe yaramaz; o kilit yalnız tek JVM içinde geçerlidir. Akla ilk gelen çözüm Redis tabanlı **dağıtık kilittir**. Ama aradaki fark önemlidir.
+Son olarak dağıtık ortamı konuşalım. Uygulama birden çok örnek (instance) hâlinde çalışıyorsa, Java'nın `synchronized`'ı ya da `ReentrantLock`'ı hiçbir işe yaramaz; o kilit yalnız tek JVM içinde geçerlidir. Akla ilk gelen çözüm Redis tabanlı **dağıtık kilittir**. Ama veritabanı kilidiyle Redis kilidi arasındaki fark önemlidir.
 
-Veri tabanı kilidi, veriyi tutan sistemin **kendi içindedir**. Kilitle veri aynı işlemin içinde durur ve işlem bitince kilit kesin olarak bırakılır. "Kilidi tuttuğunu sanan ama süresi dolmuş" bir düğüm veriye yazamaz. Redis kilidi ise veriden **ayrı bir sistemdedir**. Süre aşımı, saat kayması ve ağ gecikmesi yüzünden iki düğüm aynı anda kendini kilit sahibi sanabilir. Doğruluk isteniyorsa yazma tarafında **fencing token** (her kilit sahibine artan bir numara verip eski numaralı yazmayı reddetme) gibi ek bir korumaya ihtiyaç duyulur; bu tartışma 129 ve 160 numaralı konuların ayrıntısıdır.
+Veritabanı kilidi, veriyi tutan sistemin **kendi içindedir**. Kilitle veri aynı işlemin içinde durur ve işlem bitince kilit kesin olarak bırakılır. "Kilidi tuttuğunu sanan ama süresi dolmuş" bir düğüm veriye yazamaz. Redis kilidi ise veriden **ayrı bir sistemdedir**. Süre aşımı, saat kayması ve ağ gecikmesi yüzünden iki düğüm aynı anda kendini kilit sahibi sanabilir. Doğruluk isteniyorsa yazma tarafında **fencing token** (her kilit sahibine artan bir numara verip eski numaralı yazmayı reddetme) gibi ek bir koruma gerekir; bu tartışmanın ayrıntısı 129 ve 160 numaralı konulardadır.
 
-Pratik kural şudur: **kilitlenecek şey zaten veri tabanındaki bir satırsa, veri tabanı kilidi ya da sürüm sütunu tercih edilir**. Dağıtık kilit ise veri tabanı dışı bir kaynağı korumak gerektiğinde gündeme gelir: dosya, dış API kotası, tekil zamanlanmış iş gibi.
+Pratik kural şudur: **kilitlenecek şey zaten veritabanındaki bir satırsa, veritabanı kilidi ya da sürüm sütunu tercih edilir**. Dağıtık kilit ise veritabanı dışı bir kaynağı korumak gerektiğinde gündeme gelir: dosya, dış API kotası, tekil zamanlanmış iş gibi.
 
 ### Sık karıştırılanlar ve tuzaklar
 
 - **"İyimser kilit hangi kilidi tutar?"** → Hiçbirini. `@Version` bir tespit mekanizmasıdır; `SELECT ... FOR UPDATE` üretmez, satırı bloklamaz. En sık karıştırılan nokta budur: iyimser kilit "okurken kilitlemez".
 - **"Çakışmayı yakaladın, ne yaparsın?"** → Yeniden denersin, ama **yeni bir işlemle**. Aynı `@Transactional` metodun içinde yakalayıp döngüye girmek işe yaramaz: işlem rollback-only damgalıdır, kalıcı bağlam bozuktur.
-- **"Hangisini ne zaman seçersin?"** → Çekişme düşük ve işlem kısaysa iyimser (kimse beklemez, nadir çakışmada iş tekrarlanır). Çekişme yüksekse iyimser kilit "sürekli yeniden deneme" çöplüğüne döner; kısa ve kesin sıralanması gereken bölge için kötümser kilit daha doğrudur.
+- **"Hangisini ne zaman seçersin?"** → Çekişme düşük ve işlem kısaysa iyimser (kimse beklemez, nadir çakışmada iş tekrarlanır). Çekişme yüksekse iyimser kilitte iş sürekli yeniden denemeyle boşa gider; kısa ve kesin sıralanması gereken bölge için kötümser kilit daha doğrudur.
 - **"On çalışan aynı kuyruk tablosundan iş çekiyor"** → `SELECT ... FOR UPDATE SKIP LOCKED`. `NOWAIT` hata verir, satır vermez; sade `FOR UPDATE` herkesi aynı satırda sıraya sokar; `@Version` ile dokuz çalışan boşuna deneyip düşer.
 - **"Bakiye düşümü için en ucuz çözüm?"** → Genelde atomik koşullu güncelleme: `UPDATE ... SET bakiye = bakiye - :tutar WHERE id = :id AND bakiye >= :tutar` ve **etkilenen satır sayısı** kontrolü. JPA ile kullanırken `@Modifying(clearAutomatically = true, flushAutomatically = true)` şart, yoksa bellekteki varlık bayatlar.
 - **"Kilitlenme olursa sistem kilitli mi kalır?"** → Hayır; veritabanı döngüyü tespit edip bir kurbanı geri alır. Uygulamanın görevi hatayı yakalayıp yeniden denemek, kalıcı çözümü ise kilitleri hep aynı sırada almaktır.
@@ -175,33 +175,33 @@ Pratik kural şudur: **kilitlenecek şey zaten veri tabanındaki bir satırsa, v
 🤖 Doğru: bozulmuş bir işlemin içinde tekrar denemek çalışmaz; her deneme yeni bir işlem olmalıdır.
 ## B
 Sorun yoktur; JPA istisna sonrasında kalıcı bağlamı (persistence context) otomatik olarak temizleyip taze bir duruma döndürdüğü için aynı işlem içinde tekrar denemek güvenlidir.
-🤖 istisnadan sonra bağlam otomatik olarak sağlıklı bir duruma dönmez.
+🤖 İstisnadan sonra bağlam otomatik olarak sağlıklı bir duruma dönmez.
 ## C
 Sorun, döngünün sürüm sütununu artırmamasıdır; elle `surum = surum + 1` yazılırsa aynı işlem içindeki yeniden deneme sorunsuz çalışır.
-🤖 sürümü elle artırmak bozulmuş işlemi kurtarmaz, veriyi de bozar.
+🤖 Sürümü elle artırmak bozulmuş işlemi kurtarmaz, veriyi de bozar.
 ## D
 Sorun, Spring'in elle yazılmış yeniden deneme döngülerini engellemesidir; bu yüzden yalnız `@Retryable` ya da `RetryTemplate` kullanılabilir, elle döngü kurmak yasaktır.
 🤖 Spring elle döngü kurmayı engellemez; mesele döngünün nereye konduğudur.
 ## Doğru
 A
 ## Açıklama
-İyimser kilit çakışması fırladığında iki şey birden bozulmuştur: işlem "yalnız geri alınabilir" (rollback-only) olarak **damgalanmıştır** ve **kalıcı bağlam** (persistence context) tutarsızdır: içindeki varlıklar veritabanındaki gerçekle uyuşmayan sürüm bilgisi taşır. Bu yüzden aynı işlem içinde tekrar denemek ya aynı hatayı verir ya da commit anında `UnexpectedRollbackException` ile patlar; JPA bağlamı kendiliğinden onarmaz (B). Sürümü elle artırmak da bir onarım değildir, üstelik çakışmayı yok sayıp veriyi bozar (C). Doğru desen, yeniden denemeyi **işlem sınırının dışına** almaktır: dış bir bean'in metoduna `@Retryable(retryFor = ObjectOptimisticLockingFailureException.class)` konur ve o metot içeriden `@Transactional` metodu çağırır. Böylece her deneme **yepyeni bir işlem ve yeni bir kalıcı bağlamla** başlar. Elle döngü kurmak yasak değildir (D); yeter ki döngü işlemi kapsasın, işlemin içinde kalmasın. Beklemeye rastgelelik (jitter) eklemek de düşen isteklerin aynı anda geri dönüp yeni bir çakışma dalgası yaratmasını önler.
+İyimser kilit çakışması fırladığında iki şey birden bozulmuştur: işlem "yalnız geri alınabilir" (rollback-only) olarak **damgalanmıştır** ve **kalıcı bağlam** (persistence context) tutarsızdır: içindeki varlıklar veritabanındaki gerçekle uyuşmayan sürüm bilgisi taşır. Bu yüzden aynı işlem içinde tekrar denemek ya aynı hatayı verir ya da commit anında `UnexpectedRollbackException` ile başarısız olur; JPA bağlamı kendiliğinden onarmaz (B). Sürümü elle artırmak da bir onarım değildir, üstelik çakışmayı yok sayıp veriyi bozar (C). Doğru desen, yeniden denemeyi **işlem sınırının dışına** almaktır: dış bir bean'in metoduna `@Retryable(retryFor = ObjectOptimisticLockingFailureException.class)` konur ve o metot içeriden `@Transactional` metodu çağırır. Böylece her deneme **yepyeni bir işlem ve yeni bir kalıcı bağlamla** başlar. Elle döngü kurmak yasak değildir (D); yeter ki döngü işlemi kapsasın, işlemin içinde kalmasın. Beklemeye rastgelelik (jitter) eklemek de düşen isteklerin aynı anda geri dönüp yeni bir çakışma dalgası yaratmasını önler.
 
 # kilit-2 | Orta
 ## Soru
 Bir Spring Data JPA depo metodunun üstüne `@Lock(LockModeType.PESSIMISTIC_WRITE)` koyup kredi satırını okudun. Veritabanı seviyesinde ne olur?
 ## A
 Hibernate satırın bir kopyasını bellekte işaretler ve üretilen SQL sıradan bir `SELECT` olur; kilit yalnız aynı uygulama örneği içindeki iş parçacıkları için geçerlidir.
-🤖 kötümser kilit veritabanı kilididir, uygulama belleğinde tutulan bir işaret değildir.
+🤖 Kötümser kilit veritabanı kilididir, uygulama belleğinde tutulan bir işaret değildir.
 ## B
 Sorguya sürüm koşulu eklenir ve çakışma yalnız yazma anında `OptimisticLockException` ile bildirilir; okuma sırasında hiçbir satır kilitlenmez.
-🤖 bu iyimser kilitleme davranışıdır; PESSIMISTIC_WRITE gerçek kilit alır.
+🤖 Bu iyimser kilitleme davranışıdır; PESSIMISTIC_WRITE gerçek kilit alır.
 ## C
 Veritabanına `SELECT ... FOR UPDATE` gönderilir; satır işlem bitene kadar kilitli kalır ve aynı satırı kilitlemek isteyen ikinci işlem bekler.
 🤖 Doğru: PESSIMISTIC_WRITE dışlayıcı satır kilidi alır ve rakip işlemi bekletir.
 ## D
 Satır salt okunur olarak işaretlenir; başka işlemler onu serbestçe okuyabilir ama uygulamanın kendisi de o satırı aynı işlem içinde güncelleyemez.
-🤖 kilidi alan işlem satırı güncellemek için almıştır; kendisi engellenmez.
+🤖 Kilidi alan işlem satırı güncellemek için almıştır; kendisi engellenmez.
 ## Doğru
 C
 ## Açıklama
@@ -212,7 +212,7 @@ C
 Gün sonu tahakkuk işleri bir kuyruk tablosunda tutuluyor ve 10 çalışan (worker) aynı tablodan iş çekiyor. Aynı işin iki kez işlenmemesi, ayrıca çalışanların birbirini beklememesi isteniyor. Hangi yaklaşım bu iki şartı birlikte karşılar?
 ## A
 `PESSIMISTIC_READ` ile paylaşımlı kilit alıp satırı okumak; paylaşımlı kilit birden çok çalışanın aynı anda okumasına izin verdiği için bekleme oluşmaz.
-🤖 paylaşımlı kilit hepsinin aynı satırı okumasına izin verir, aynı iş birden çok kez işlenir.
+🤖 Paylaşımlı kilit hepsinin aynı satırı okumasına izin verir, aynı iş birden çok kez işlenir.
 ## B
 `SELECT ... FOR UPDATE SKIP LOCKED` ile okumak; başkasının kilitlediği satırlar atlanır, her çalışan farklı bir satır alır ve kimse beklemez.
 🤖 Doğru: SKIP LOCKED tam olarak kuyruktan iş dağıtımı için tasarlanmıştır.
@@ -221,7 +221,7 @@ Kilit zaman aşımını 0 yapıp `NOWAIT` davranışı istemek; kilitli satıra 
 🤖 NOWAIT satır vermez, hata verir; çalışanlar iş yerine hata toplar.
 ## D
 Varlığa `@Version` ekleyip iyimser kilit kullanmak; çakışan çalışanlar istisna alıp yeniden deneyeceği için sonunda her iş tam bir kez işlenmiş olur.
-🤖 on çalışan da aynı ilk satırı seçer, dokuzu boşa çalışıp düşer; verim çöker.
+🤖 On çalışan da aynı ilk satırı seçer, dokuzu boşa çalışıp düşer; verim çöker.
 ## Doğru
 B
 ## Açıklama
@@ -232,13 +232,13 @@ Kuyruk tablosundan iş dağıtımının standart çözümü `SELECT ... FOR UPDA
 Limit düşümünü `@Modifying @Query("update Kredi k set k.kullanilan = k.kullanilan + :tutar where k.id = :id and k.kullanilan + :tutar <= k.limit")` biçiminde yazdın ve dönen etkilenen satır sayısı 0 ise isteği reddediyorsun. Bu yaklaşımla ilgili hangisi doğrudur?
 ## A
 Yanlış bir yaklaşımdır; JPQL toplu güncelleme cümleleri satır bazında atomik çalışmadığı için eşzamanlılık kontrolü mutlaka bir `@Version` sütunuyla yapılmalıdır.
-🤖 tek satırlık koşullu UPDATE veritabanında atomiktir, ek bir sürüm sütunu şart değildir.
+🤖 Tek satırlık koşullu UPDATE veritabanında atomiktir, ek bir sürüm sütunu şart değildir.
 ## B
 Doğru ama gereksizdir; `@Transactional` zaten metodun tamamını yalıttığı için koşulu `where` içine koymanın çakışmaya karşı ek bir katkısı olmaz.
 🤖 @Transactional tek başına "oku, karar ver, yaz" boşluğunu kapatmaz.
 ## C
 Doğrudur; ayrıca bu sorgu kalıcı bağlamı (persistence context) da güncellediği için bellekteki `Kredi` nesnesi işlemin geri kalanında taze kalır.
-🤖 toplu güncelleme sorgusu kalıcı bağlamı atlar, bellekteki nesne bayat kalır.
+🤖 Toplu güncelleme sorgusu kalıcı bağlamı atlar, bellekteki nesne bayat kalır.
 ## D
 Doğrudur; kontrol ile yazma tek cümlede olduğu için çakışma penceresi hiç açılmaz, ancak sorgu kalıcı bağlamı atladığından bellekteki varlık bayatlar.
 🤖 Doğru: atomiklik sağlanır ama bağlamın bayatlaması ayrıca ele alınmalıdır.
@@ -252,16 +252,16 @@ Tek satır üzerinde koşullu `UPDATE`, veritabanında **atomiktir**: satır kil
 İki eşzamanlı virman işlemi var: biri Hesap-1'den Hesap-2'ye, diğeri Hesap-2'den Hesap-1'e para gönderiyor ve her biri önce gönderen hesabı kilitliyor. Ortaya çıkan kilitlenme (deadlock) hakkında hangisi doğrudur?
 ## A
 Kilitlenme bir izolasyon seviyesi sorunudur; seviyeyi `SERIALIZABLE`'a çıkarmak döngüyü tamamen ortadan kaldırır ve uygulamada yeniden denemeye gerek bırakmaz.
-🤖 izolasyonu yükseltmek kilitlenmeyi bitirmez, aksine kilit çekişmesini artırabilir.
+🤖 İzolasyonu yükseltmek kilitlenmeyi bitirmez, aksine kilit çekişmesini artırabilir.
 ## B
 Veritabanı bu duruma müdahale etmez; iki işlem de birbirini sonsuza kadar bekler ve tek çözüm uygulama tarafında bir bekleme zaman aşımı tanımlamaktır.
-🤖 modern veritabanları kilitlenme döngüsünü tespit edip bir işlemi geri alır.
+🤖 Modern veritabanları kilitlenme döngüsünü tespit edip bir işlemi geri alır.
 ## C
 Veritabanı döngüyü tespit edip bir kurbanı geri alır; uygulama bu hatayı yakalayıp yeniden denemeli, kalıcı çözüm ise satırları hep aynı sırada kilitlemektir.
 🤖 Doğru: kurban seçimi veritabanının, yeniden deneme ve sıra disiplini uygulamanın işidir.
 ## D
 Kilitlenme yalnız kötümser kilitlemede görülebilen bir durumdur; `@Version` ile iyimser kilit kullanan sistemlerde teorik olarak imkânsızdır.
-🤖 iyimser kilitte de yazma sırasında satır kilitleri alınır, döngü yine kurulabilir.
+🤖 İyimser kilitte de yazma sırasında satır kilitleri alınır, döngü yine kurulabilir.
 ## Doğru
 C
 ## Açıklama
@@ -275,13 +275,13 @@ Yanlıştır; veritabanı kilidi ancak işlemin sonuna kadar yaşar, kullanıcı
 🤖 Doğru: uzun kullanıcı düşünme süresi boyunca işlem/kilit tutulmaz; doğru desen çevrimdışı iyimser kilittir.
 ## B
 Doğrudur; bağlantı havuzu yeterince büyük tutulduğu sürece on dakika açık kalan bir işlemin ve kilidin bir maliyeti olmaz, karşılığında veri bütünlüğü kesin olarak garanti altına alınmış olur.
-🤖 uzun süren işlem bağlantıyı ve kilidi tutar, çekişmeyi ve kilitlenme riskini büyütür.
+🤖 Uzun süren işlem bağlantıyı ve kilidi tutar, çekişmeyi ve kilitlenme riskini büyütür.
 ## C
 Yanlıştır; doğru çözüm satırı Redis tabanlı bir dağıtık kilitle kilitlemektir, çünkü tek bir veritabanı üzerinde bile dağıtık kilit veritabanı kilidinden daha güvenli bir doğruluk garantisi verir.
-🤖 veri zaten veritabanındaysa veritabanı kilidi daha güvenlidir; Redis kilidi süre aşımı riski taşır.
+🤖 Veri zaten veritabanındaysa veritabanı kilidi daha güvenlidir; Redis kilidi süre aşımı riski taşır.
 ## D
 Doğru sayılmasa da zararsızdır; kötümser kilit işlem bitiminde değil oturum (session) kapanınca bırakıldığı için kullanıcı ekranı kapattığında kilit kendiliğinden serbest kalır.
-🤖 kilit oturuma değil işleme bağlıdır ve işlem bitince bırakılır.
+🤖 Kilit oturuma değil işleme bağlıdır ve işlem bitince bırakılır.
 ## Doğru
 A
 ## Açıklama

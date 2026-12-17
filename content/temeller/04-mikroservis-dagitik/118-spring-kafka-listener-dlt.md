@@ -10,12 +10,12 @@ etiketler: 10
 
 ### Bu ne işe yarar?
 
-Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup mesaj istemen, gelen baytları nesneye çevirmen, "nereye kadar okudum" bilgisini kaydetmen ve hata çıkınca ne yapacağına karar vermen gerekir. Spring Kafka bunların hepsini üstlenir. Sen yalnız "şu **konuya (topic)** mesaj gelince şu metodu çalıştır" dersin. Kafka'da topic, mesajların yazıldığı adlandırılmış kanaldır. Asıl mesele de burada başlar: **mesaj işlenemezse ne olacak?** Sürekli patlayan tek bir mesajın bütün akışı kilitlemesine izin veremezsin.
+Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup mesaj istemen, gelen baytları nesneye çevirmen, "nereye kadar okudum" bilgisini kaydetmen ve hata çıkınca ne yapacağına karar vermen gerekir. Spring Kafka bunların hepsini üstlenir. Sen yalnız "şu **konuya (topic)** mesaj gelince şu metodu çalıştır" dersin. Kafka'da topic, mesajların yazıldığı adlandırılmış kanaldır. Asıl mesele de burada başlar: **mesaj işlenemezse ne olacak?** Her denemede hata veren tek bir mesajın bütün akışı kilitlemesine izin veremezsin.
 
 ### Temel kavramlar
 
 - **`@KafkaListener`:** bir metodu bir (veya birkaç) topic'e bağlayan işaret. `topics` bir **dizi** alır, yani tek metot birden çok topic dinleyebilir.
-- **Listener container (dinleyici konteyneri):** arka planda `poll()` döngüsünü çeviren Spring bileşenidir. `poll()`, "yeni mesaj var mı?" diye brokera sorma çağrısıdır. Konteyner gelen mesajı nesneye çevirir ve senin metoduna teslim eder. `containerFactory` ile özelleştirilir. **Belirtmezsen** Spring Boot'un otomatik kurduğu `kafkaListenerContainerFactory` kullanılır; bunu yazmamak hata değildir.
+- **Listener container (dinleyici konteyneri):** arka planda `poll()` döngüsünü çeviren Spring bileşenidir. `poll()`, "yeni mesaj var mı?" diye broker'a sorma çağrısıdır. Konteyner gelen mesajı nesneye çevirir ve senin metoduna teslim eder. `containerFactory` ile özelleştirilir. **Belirtmezsen** Spring Boot'un otomatik kurduğu `kafkaListenerContainerFactory` kullanılır; bunu yazmamak hata değildir.
 - **`groupId` (tüketici grubu / consumer group):** aynı işi yapan tüketicilerin oluşturduğu takımdır. Bir topic'in **bölümleri (partition)** bu takımın üyeleri arasında paylaştırılır; bölüm, topic'in paralel okunabilmesi için ayrıldığı parçalardan her biridir. Her bölüm için **okuma konumu (offset)**, yani "nereye kadar okundu" bilgisi de grup adına saklanır. Farklı `groupId` değerleri aynı mesajları birbirinden bağımsız okur. Yani `groupId` sadece bir log etiketi değildir.
 - **`concurrency`:** konteynerin başlatacağı paralel tüketici thread sayısı.
 - **Yeniden deneme (retry):** hata veren mesajı bir süre sonra tekrar işlemeyi denemek. **Bekleme politikası (BackOff):** denemeler arasında ne kadar bekleneceğini belirler; süre sabit olabilir ya da her denemede katlanarak artabilir.
@@ -68,9 +68,9 @@ Kafka'dan mesaj okuyan kodu elle yazmak külfetlidir. Sonsuz bir döngü kurup m
 
 Denemeler tükenince **`DeadLetterPublishingRecoverer`** devreye girer. Kaydı `<topic>.DLT` adlı topic'e yayınlar, okuma konumu ilerler ve **tüketim devam eder**. Konteyner durmaz. DLT yalnız baytları nesneye çevirme (deserialization) hatalarına özgü de değildir; kalıcı olarak işlenemeyen her mesaj oraya düşebilir.
 
-**Ama `DefaultErrorHandler`'ın yeniden denemesi bloke edicidir (blocking).** Başarısız mesaj **aynı thread** üzerinde ve **aynı partition** içinde senkron olarak beklenir. Bekleme süresi uzunsa o partition'daki bütün mesajlar sırada bekler.
+**Ama `DefaultErrorHandler`'ın yeniden denemesi bloke edicidir (blocking).** Başarısız mesaj için bekleme **aynı thread** üzerinde ve **aynı partition** içinde senkron olarak yapılır. Bekleme süresi uzunsa o partition'daki bütün mesajlar sırada bekler.
 
-Buradan klasik bir tuzak doğar. `FixedBackOff(60_000, 10)` en kötü ihtimalle partition'ı yaklaşık 10 dakika kilitler. Tüketici bu süre boyunca `poll()` çağıramaz. İki `poll()` arasındaki süre **`max.poll.interval.ms`** sınırını (varsayılan 5 dakika) aşar. Bunun üzerine broker tüketiciyi **ölü** sayar, gruptan atar ve **bölümlerin tüketiciler arasında yeniden dağıtılmasını (rebalance)** tetikler. Yani "beklemeyi daha da uzatmak" çözüm değil, sorunun ta kendisidir. `concurrency` artırmak da kurtarmaz; her thread yine kendi partition'ını bloke eder.
+Buradan klasik bir tuzak doğar. `FixedBackOff(60_000, 10)` en kötü ihtimalle partition'ı yaklaşık 10 dakika kilitler. Tüketici bu süre boyunca `poll()` çağıramaz. İki `poll()` arasındaki süre **`max.poll.interval.ms`** sınırını (varsayılan 5 dakika) aşar. Bunun üzerine tüketici istemcisi kendini **ölü** sayıp gruptan ayrılır (LeaveGroup) ve **bölümlerin tüketiciler arasında yeniden dağıtılmasını (rebalance)** tetikler. Yani "beklemeyi daha da uzatmak" çözüm değil, sorunun ta kendisidir. `concurrency` artırmak da kurtarmaz; her thread yine kendi partition'ını bloke eder.
 
 ```svg
 <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Non-blocking retry akışı: ana topic, gecikmeli retry topic'leri ve DLT; blocking retry ile karşıtlık">
@@ -127,9 +127,9 @@ Buradan klasik bir tuzak doğar. `FixedBackOff(60_000, 10)` en kötü ihtimalle 
 
 **Uzun gecikmeli yeniden denemenin doğru yolu: `@RetryableTopic` (bloke etmeyen / non-blocking).** Spring, ana topic'in yanına **ayrı yeniden deneme topic'leri** açar (`...-retry-0`, `...-retry-1`; gecikmeleri gittikçe artar). Ayrıca **DLT'yi de kendisi oluşturur**. Başarısız mesaj ana partition'da beklemez. Bir sonraki yeniden deneme topic'ine kopyalanır ve gecikmenin sonunda orada tekrar işlenir. Ana `poll()` döngüsü akmaya devam ettiği için `max.poll.interval.ms` aşılmaz. Deneme sayısını `attempts`, gecikme ve çarpanı `@Backoff` belirler; bu değerler sabit değildir. DLT'yi elle kurman da gerekmez.
 
-**Manuel onay ve teslim garantisi.** `AckMode.MANUAL` (veya `MANUAL_IMMEDIATE`) modunda otomatik kayıt kapanır. Okuma konumunu sen `Acknowledgment.acknowledge()` ile ilerletirsin; çağırmazsan konum hiç ilerlemez. Bu çağrının **yeri** teslim garantisini belirler.
+**Manuel onay ve teslim garantisi.** `AckMode.MANUAL` (veya `MANUAL_IMMEDIATE`) modunda otomatik onay (commit) kapanır. Okuma konumunu sen `Acknowledgment.acknowledge()` ile ilerletirsin; çağırmazsan konum hiç ilerlemez. Bu çağrının **yeri** teslim garantisini belirler.
 
-Metodun **en başında** `acknowledge()` dersen, iş sonradan patlasa bile okuma konumu ilerlemiş olur ve mesaj kaybolur. Buna **en-fazla-bir-kez (at-most-once)** denir. İş **başarıyla bittikten sonra** çağırırsan, hata hâlinde konum ilerlemez ve mesaj yeniden teslim edilir. Buna da **en-az-bir-kez (at-least-once)** denir. İkinci yol, işin **tekrar edilse de sonucu değişmeyen (idempotent)** olmasını gerektirir; aynı mesaj iki kez işlenebilir çünkü. Onayı ayrı bir thread'e taşımak garantiyi bozar, çünkü kaydı işin sonucundan koparır.
+Metodun **en başında** `acknowledge()` dersen, iş sonradan hata verse bile okuma konumu ilerlemiş olur ve mesaj kaybolur. Buna **en-fazla-bir-kez (at-most-once)** denir. İş **başarıyla bittikten sonra** çağırırsan, hata hâlinde konum ilerlemez ve mesaj yeniden teslim edilir. Buna da **en-az-bir-kez (at-least-once)** denir. İkinci yol, işin **tekrar edilse de sonucu değişmeyen (idempotent)** olmasını gerektirir, çünkü aynı mesaj iki kez işlenebilir. Onayı ayrı bir thread'e taşımak garantiyi bozar, çünkü onayı işin sonucundan koparır.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="acknowledge() işten önce çağrılırsa hata halinde mesaj kaybolur; işten sonra çağrılırsa yeniden işlenir">
@@ -186,7 +186,7 @@ Bir metot yalnızca tek bir topic dinleyebilir; birden fazla topic için ayrı m
 ## Doğru
 B
 ## Açıklama
-**`groupId`** bir **tüketici grubunu** (consumer group) tanımlar: Kafka, bir topic'in partition'larını aynı grup içindeki tüketicilere paylaştırır ve **offset**'leri (nereye kadar okundu) grup bazında saklar. Farklı `groupId`'ler aynı mesajları bağımsızca okur. **`containerFactory`** verilmezse Spring Boot otomatik yapılandırdığı varsayılanı kullanır (zorunlu değil), ve `topics` bir dizi olduğundan tek metot birden fazla topic dinleyebilir. Bu yüzden yalnız B doğrudur.
+**`groupId`** bir **tüketici grubunu** (consumer group) tanımlar: Kafka, bir topic'in partition'larını aynı grup içindeki tüketicilere paylaştırır ve **offset**'leri (nereye kadar okundu) grup bazında saklar. Farklı `groupId`'ler aynı mesajları bağımsızca okur. **`containerFactory`** verilmezse Spring Boot'un otomatik yapılandırdığı varsayılan kullanılır (zorunlu değildir); `topics` bir dizi olduğundan tek metot birden fazla topic dinleyebilir. Bu yüzden yalnız B doğrudur.
 
 # spk-2 | İleri
 ## Soru
@@ -222,11 +222,11 @@ Mesaj sonsuza dek yeniden denenir; `FixedBackOff` yalnız gecikmeyi belirler, de
 🤖 Backoff yok sayılmaz; önce denemeler tükenir, ancak sonra DLT'ye gider.
 ## D
 Hata konteyneri durdurur ve tüketim tümüyle durur; DLT yalnızca deserializasyon hataları için çalışır
-🤖 `DeadLetterPublishingRecoverer` genel işleme hatalarında da devrededir; konteyner durmaz, mesaj DLT'ye gidip devam eder.
+🤖 `DeadLetterPublishingRecoverer` genel işleme hatalarında da devrededir; konteyner durmaz, mesaj DLT'ye gider ve tüketim devam eder.
 ## Doğru
 A
 ## Açıklama
-**`DefaultErrorHandler`** (eski `SeekToCurrentErrorHandler` yerine) başarısız kaydı `BackOff` politikasına göre yeniden dener. **`FixedBackOff(1000L, 3)`** = her deneme arası 1 sn, en fazla **3 yeniden deneme** → toplam 1 ilk deneme + 3 retry = 4 işleme girişimi. Denemeler tükenince kayıt "kurtarılamaz" sayılır ve **`DeadLetterPublishingRecoverer`** onu bir **DLT** topic'ine (`<topic>.DLT`) yayınlar; ardından offset ilerler ve tüketim **devam eder** (zehirli mesaj tüm partition'ı sonsuza kilitlemez). Bu, "poison pill" mesajının akışı tıkamasını önlemenin standart yoludur.
+**`DefaultErrorHandler`** (eski `SeekToCurrentErrorHandler` yerine) başarısız kaydı `BackOff` politikasına göre yeniden dener. **`FixedBackOff(1000L, 3)`** = her deneme arası 1 sn, en fazla **3 yeniden deneme** → toplam 1 ilk deneme + 3 retry = 4 işleme girişimi. Denemeler tükenince kayıt "kurtarılamaz" sayılır ve **`DeadLetterPublishingRecoverer`** onu bir **DLT** topic'ine (`<topic>.DLT`) yayınlar; ardından offset ilerler ve tüketim **devam eder** (zehirli mesaj tüm partition'ı sonsuza dek kilitlemez). Bu, "poison pill" mesajının akışı tıkamasını önlemenin standart yoludur.
 
 # spk-4 | Orta
 ## Soru
@@ -304,4 +304,4 @@ Rebalance her zaman bir ağ sorunudur; kod tarafında yapılabilecek hiçbir şe
 ## Doğru
 B
 ## Açıklama
-**Bu klasik tuzaktır.** `DefaultErrorHandler`'ın retry'ı **bloke-edicidir** (blocking): başarısız mesaj **aynı thread**'de, **aynı partition**'da senkron beklenir. `FixedBackOff(60_000, 10)` en kötü halde ~10 dakika partition'ı kilitler. Kafka tüketicisi bu süre boyunca `poll()`'u çağıramaz; iki `poll()` arasındaki süre **`max.poll.interval.ms`** (varsayılan 5 dk) sınırını aşınca broker tüketiciyi **ölü** sayar, gruptan atar ve **rebalance** tetiklenir. Bu da işi durdurup sorunu büyütür. Doğru çözüm: uzun gecikmeli/çok denemeli retry'ı **partition'ı bloke etmeyen** **`@RetryableTopic` (non-blocking)** ile yapmak; böylece bekleme ayrı retry topic'lerinde olur, ana `poll()` döngüsü akmaya devam eder ve `max.poll.interval.ms` aşılmaz. (Alternatif olarak backoff kısaltılıp `max.poll.interval.ms` artırılabilir ama uzun kesintiler için asıl doğru desen non-blocking retry'dir.)
+**Bu klasik tuzaktır.** `DefaultErrorHandler`'ın retry'ı **bloke edicidir** (blocking): başarısız mesaj **aynı thread**'de, **aynı partition**'da senkron beklenir. `FixedBackOff(60_000, 10)` en kötü halde ~10 dakika partition'ı kilitler. Kafka tüketicisi bu süre boyunca `poll()`'u çağıramaz; iki `poll()` arasındaki süre **`max.poll.interval.ms`** (varsayılan 5 dk) sınırını aşınca tüketici istemcisi kendini **ölü** sayıp gruptan ayrılır (LeaveGroup) ve **rebalance** tetiklenir. Bu da işi durdurup sorunu büyütür. Doğru çözüm: uzun gecikmeli/çok denemeli retry'ı **partition'ı bloke etmeyen** **`@RetryableTopic` (non-blocking)** ile yapmak; böylece bekleme ayrı retry topic'lerinde olur, ana `poll()` döngüsü akmaya devam eder ve `max.poll.interval.ms` aşılmaz. (Alternatif olarak backoff kısaltılıp `max.poll.interval.ms` artırılabilir ama uzun kesintiler için asıl doğru desen non-blocking retry'dir.)

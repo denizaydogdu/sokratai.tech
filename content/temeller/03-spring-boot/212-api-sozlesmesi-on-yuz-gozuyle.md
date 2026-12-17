@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Bir restoranda garsonsun. Müşteri "menüdeki 20 yemeği görmek istiyorum" diyor. Bir yol var: masaya boş bir liste bırakıp her yemek için müşterinin ayrı ayrı mutfağa gidip "bunun içinde ne var, kaç lira?" diye sormasını beklemek: 21 gidiş-geliş. Bir yol daha var: listeyi getirirken herkesin merak edeceği bilgiyi (ad, fiyat, görsel) zaten yanına yazmak: tek gidiş. Yemekler aynı, mutfak aynı; değişen tek şey **sen sözleşmeyi nasıl kurdun**.
+Bir restoranda garsonsun. Müşteri "menüdeki 20 yemeği görmek istiyorum" diyor. Bir yol var: masaya boş bir liste bırakıp her yemek için müşterinin ayrı ayrı mutfağa gidip "bunun içinde ne var, kaç lira?" diye sormasını beklemek: 21 gidiş-geliş. Bir yol daha var: listeyi getirirken herkesin merak edeceği bilgiyi (ad, fiyat, görsel) zaten yanına yazmak: tek gidiş. Yemekler aynı, mutfak aynı; değişen tek şey **sözleşmeyi nasıl kurduğun**.
 
 Senin yazdığın API tam olarak bu menüdür. Ön yüz (frontend) geliştiricisi onu tüketir; ekranın hızlı mı yavaş mı açıldığı, hata mesajının doğru kutunun altında mı çıktığı, uygulamanın eski sürümünün bugün çalışıp çalışmadığı büyük ölçüde **senin backend kararlarına** bağlıdır. Bu konu "ön yüz yazmayı öğren" değil; **"senin API'n ön yüzü nasıl mutlu ya da mutsuz eder"** konusudur. "Ön yüz ekibiyle iyi çalışan backend geliştiricisi" denince gerçekte kastedilen budur.
 
@@ -78,9 +78,9 @@ Karşı denge önemlidir: her şeyi listeye gömersen yanıt devleşir, kimsenin
 
 İkinci gerçek **sayfalamadır**. Klasik `?offset=40&limit=20` yaklaşımı "baştan 40 atla" der. Sorun şu: atlama sayısı, veri kümesinin o andaki sırasına bağlıdır. Kullanıcı ilk 20 kaydı görürken listenin başına yeni bir kayıt eklendiğini düşün. İkinci sayfayı istediğinde her şey bir sıra kaymıştır. Birinci sayfada gördüğü son kaydı **tekrar** görür. Silme olduysa tersi olur: bir kaydı hiç görmeden **atlar**. Sonsuz kaydırmada (infinite scroll) bu, kullanıcının gözüne "aynı ürünü iki kez gördüm" diye çarpar.
 
-**İmleç (cursor/keyset) tabanlı sayfalama** bu sorunu köküne iner. Sayfa numarası yerine "son gördüğüm kayıt buydu" bilgisi taşınır (`?imlecSonrasi=<kayit-anahtari>&limit=20`). Sunucu da `WHERE anahtar > :imlec ORDER BY anahtar LIMIT 20` mantığıyla ilerler. Araya kayıt girmesi bu pencereyi kaydırmaz. Ayrıca büyük `offset` değerlerinde bir maliyet daha kalkar: veri tabanı, atladığı satırları yine de taramak zorundaydı. Bedeli şudur: rastgele sayfaya atlama ("9. sayfaya git") artık yoktur. Sonsuz kaydırma ile ise mükemmel uyuşur.
+**İmleç (cursor/keyset) tabanlı sayfalama** bu sorunu kökünden çözer. Sayfa numarası yerine "son gördüğüm kayıt buydu" bilgisi taşınır (`?imlecSonrasi=<kayit-anahtari>&limit=20`). Sunucu da `WHERE anahtar > :imlec ORDER BY anahtar LIMIT 20` mantığıyla ilerler. Araya kayıt girmesi bu pencereyi kaydırmaz. Ayrıca büyük `offset` değerlerinde bir maliyet daha kalkar: veri tabanı, atladığı satırları yine de taramak zorundaydı. Bedeli şudur: rastgele sayfaya atlama ("9. sayfaya git") artık yoktur. Sonsuz kaydırma ile ise mükemmel uyuşur.
 
-Toplam kayıt sayısı (`total`) vermek ayrı bir karardır: her sayfa isteğinde ikinci bir `COUNT` sorgusu demektir ve büyük tablolarda sayfanın kendisinden pahalıya gelebilir. Ön yüzün gerçekten sayfa numarası göstermesi gerekmiyorsa toplamı vermemek (ya da "yaklaşık" vermek, ya da yalnız "sonraki sayfa var mı" bilgisini vermek) meşru bir tercihtir. Bu bilgiyi nerede taşıyacağın da sözleşmenin parçasıdır: **zarf** içinde gövdede mi, yoksa `X-Total-Count` / `Link` **başlıklarında** mı? Başlığı seçersen bir tuzak vardır. Çapraz kaynaklı (cross-origin) bir çağrıda tarayıcı, güvenli listenin dışındaki yanıt başlıklarını ön yüz koduna **açmaz**. Bunun için sunucunun `Access-Control-Expose-Headers: X-Total-Count, Link` demesi gerekir. CORS konusunda anlatılan izin mekanizmasının burada somut bir sonucu vardır: "başlığı gönderdim ama ön yüz göremiyor" şikâyetinin sebebi neredeyse her zaman budur.
+Toplam kayıt sayısı (`total`) vermek ayrı bir karardır: her sayfa isteğinde ikinci bir `COUNT` sorgusu demektir ve büyük tablolarda sayfanın kendisinden pahalıya gelebilir. Ön yüzün gerçekten sayfa numarası göstermesi gerekmiyorsa toplamı vermemek (ya da "yaklaşık" vermek, ya da yalnız "sonraki sayfa var mı" bilgisini vermek) meşru bir tercihtir. Bu bilgiyi nerede taşıyacağın da sözleşmenin parçasıdır: **zarf** içinde gövdede mi, yoksa `X-Total-Count` / `Link` **başlıklarında** mı? Başlığı seçersen bir tuzak vardır. Köken ötesi (cross-origin) bir çağrıda tarayıcı, güvenli listenin dışındaki yanıt başlıklarını ön yüz koduna **açmaz**. Bunun için sunucunun `Access-Control-Expose-Headers: X-Total-Count, Link` demesi gerekir. CORS konusunda anlatılan izin mekanizmasının burada somut bir sonucu vardır: "başlığı gönderdim ama ön yüz göremiyor" şikâyetinin sebebi neredeyse her zaman budur.
 
 ```svg
 <svg viewBox="0 0 640 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Offset sayfalamada araya kayıt eklenince kayıt tekrarlanır, imleç tabanlı sayfalamada pencere kaymaz">
@@ -126,7 +126,7 @@ Toplam kayıt sayısı (`total`) vermek ayrı bir karardır: her sayfa isteğind
 
 Üçüncü gerçek **hata sözleşmesidir**. Ön yüzü en çok zehirleyen kötü desen buradadır: her yanıta `200 OK` verip gövdeye `{"hata": true, "mesaj": "..."}` koymak. Bunun bedeli ağırdır. Ön yüz artık "istek başarılı mı?" sorusunu HTTP'ye soramaz; **her** yanıtın gövdesini ayrıştırıp bir bayrağa bakmak zorundadır. HTTP'nin anlamına dayanan her şey ölür: `fetch`/`axios` gibi istemcilerin hata dalı, ara katmanların (vekil sunucu, ağ geçidi) hata sayaçları, otomatik yeniden deneme (retry) politikaları, izleme panolarındaki hata oranı: hepsi "her şey yolunda" görür. Üstelik gerçek bir altyapı hatası olduğunda gövde beklenen biçimde gelmez ve ön yüz ayrıştırma hatasıyla çöker.
 
-Doğrusu iki parçalıdır: **doğru durum kodu** + **standart hata gövdesi**. `ProblemDetail` (RFC 9457) bu gövdenin standardıdır: `type` (hata türünü tanımlayan URI), `title` (kısa insan başlığı), `status` (durum kodu), `detail` (bu olaya özgü açıklama), `instance` (olayın adresi). Standart alanların yanına iki şeyi eklemek ön yüzün hayatını değiştirir:
+Doğrusu iki parçalıdır: **doğru durum kodu** + **standart hata gövdesi**. `ProblemDetail` (RFC 9457) bu gövdenin standardıdır: `type` (hata türünü tanımlayan URI), `title` (insanın okuyacağı kısa başlık), `status` (durum kodu), `detail` (bu olaya özgü açıklama), `instance` (olayın adresi). Standart alanların yanına iki şeyi eklemek ön yüzün hayatını değiştirir:
 
 - **Makinece okunabilir hata kodu**: `"kod": "STOK_YETERSIZ"` gibi sabit bir dize. Ön yüz insan metnine göre `if` yazmak zorunda kalmaz; metin değişince kodu bozulmaz ve mesajı kendi dilinde kendisi üretir.
 - **Alan bazlı doğrulama hataları**: `"alanHatalari": [{"alan": "email", "kod": "GECERSIZ_FORMAT"}]`. Ön yüz mesajı hangi input kutusunun altına yazacağını böyle bilir; aksi halde tüm doğrulama uyarıları formun tepesinde tek bir kırmızı kutuya yığılır.
@@ -159,7 +159,7 @@ Durum kodu sınıfının ön yüzde **davranışsal** bir karşılığı vardır
 </svg>
 ```
 
-Dördüncü gerçek **alan adlandırma ve tiplerdir**. Küçük görünür, en çok zaman yakan yer burasıdır:
+Dördüncü gerçek **alan adlandırma ve tiplerdir**. Küçük görünür ama en çok zaman yakan yer burasıdır:
 
 - **Tarih/saat**: Her zaman ISO-8601 ve UTC (`2026-07-29T14:05:00Z`). Kullanıcının saat dilimini ve biçimini (dün / 2 saat önce / 29 Tem 2026) ön yüz zaten biliyor ve uygulayabiliyor. Sunucunun yerel saatinde biçimlenmiş bir metin gönderirsen ön yüz onu geri ayrıştırmak zorunda kalır.
 - **Para**: Kayan noktalı sayı (`double`) **kullanma**: `0.1 + 0.2` klasiği JavaScript'te de aynen yaşanır. En küçük birimde tamsayı (kuruş: `129990`) ya da ondalık koruyan bir dize (`"1299.90"`) ver, para birimini ayrı alanda (`"TRY"`) belirt.
@@ -174,7 +174,7 @@ Dosya yüklemede iki yol vardır. Birincisi, çoklu parça (multipart) ile dosya
 
 Yedinci ve son gerçek **önbellek başlıklarıdır**. Ön yüzün ağ trafiğini azaltmanın en ucuz yolu, yanıta bir sürüm parmak izi (`ETag`) koymaktır. İstemci sonraki isteğinde `If-None-Match` ile o parmak izini geri gönderir. Veri değişmediyse gövdesiz **`304 Not Modified`** dönersin; ağdan hiçbir gövde geçmez. Değişme sıklığını biliyorsan `Cache-Control: max-age=...` ile tarayıcının bir süre hiç istek atmamasını bile sağlayabilirsin. Bu, ön yüzde tek satır kod yazılmadan kazanılan bir hızdır ve tamamen senin kararındır.
 
-**BFF ne zaman?** Tek bir ekran tipi ve tek istemci varsa gerek yoktur; sözleşmeyi düzgün kurmak yeter. BFF, birden çok ekran ve birden çok istemci tipi olduğunda anlamlı hâle gelir. Çünkü web geniş veri ister, mobil ise dar ve az veri ister; ikisi aynı uçtan farklı biçimde veri bekler. Çözüm şudur: her istemci tipine kendi ince katmanını verirsin. O katman arkadaki servislerden veriyi toplar ve ekrana biçilmiş yanıt üretir. Böylece çekirdek servisler "her müşteriye yaranan" şişkin uçlara dönüşmez. (Bunun API ağ geçidiyle ilişkisi ve genel mimarisi ayrı bir konudur.)
+**BFF ne zaman?** Tek bir ekran tipi ve tek istemci varsa gerek yoktur; sözleşmeyi düzgün kurmak yeter. BFF, birden çok ekran ve birden çok istemci tipi olduğunda anlamlı hâle gelir. Çünkü web geniş veri ister, mobil ise dar ve az veri ister; ikisi aynı uçtan farklı biçimde veri bekler. Çözüm şudur: her istemci tipine kendi ince katmanını verirsin. O katman arkadaki servislerden veriyi toplar ve ekrana biçilmiş yanıt üretir. Böylece çekirdek servisler "herkese yaranmaya çalışan" şişkin uçlara dönüşmez. (Bunun API ağ geçidiyle ilişkisi ve genel mimarisi ayrı bir konudur.)
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -183,8 +183,8 @@ Yedinci ve son gerçek **önbellek başlıklarıdır**. Ön yüzün ağ trafiği
 - **"Her hataya 200 + `{"hata": true}` dönen bir API gördün, itirazın ne?"** → Ön yüz **her** yanıtın gövdesini ayrıştırıp bayrağa bakmak zorunda kalır. Dahası, HTTP anlamına dayanan her şey körleşir: istemci hata dalları, ara katman sayaçları, yeniden deneme politikaları ve izleme panoları hatayı hiç görmez. Doğrusu **doğru durum kodu + `ProblemDetail` (RFC 9457)** gövdesidir. Üstüne **makinece okunabilir hata kodu** ve **alan bazlı doğrulama hataları** eklenir. Ön yüzün mesajı doğru giriş kutusunun altına yazabilmesi buna bağlıdır.
 - **"4xx ile 5xx ayrımının ön yüzdeki karşılığı nedir?"** → **4xx**: istemci düzeltebilir → formu işaretle, kullanıcıya söyle, aynı isteği tekrarlama (`401` oturum yenile, `403` yetki uyarısı, `409` çakışma/yeniden yükle). **5xx**: geçici olabilir → geri çekilmeli yeniden deneme (backoff) ve jenerik "tekrar deneyin" mesajı. Bu ayrım yoksa ön yüz her şeye aynı mesajı basar.
 - **"Tarihi ve parayı JSON'da nasıl verirsin?"** → Tarihi **ISO-8601 + UTC**; saat dilimi ve görüntü biçimi ön yüzün işi. Parayı **kuruş cinsinden tamsayı** ya da ondalık koruyan **dize**, para birimi ayrı alanda; kayan nokta (`double`) asla. `null` ile `[]` farkına tutarlı davran. Enum'ları sabit kodla ver; kullanıcıya gösterilecek metni backend üretirse **yerelleştirme kilitlenir**, ön yüz yeni dil için senin dağıtımını bekler.
-- **"Yanıttan bir alanı kaldırmak/yeniden adlandırmak güvenli midir?"** → Hayır, **kırıcıdır**. Alan **eklemek** uyumludur; silmek, yeniden adlandırmak, tip değiştirmek ve zorunlu parametre eklemek değildir. Mobil istemcinin eski sürümü mağazada bir süre daha yaşar; bu yüzden yeni alanı ekleyip eskisini bir süre birlikte döndür, geçiş bitince kaldır. İstemci tarafından beklenen de **hoşgörülü okuyucu** ilkesidir: tanımadığın alanı görmezden gel.
-- **"Sayfalama bilgisini başlıkta verdim ama ön yüz göremiyor, neden?"** → Çapraz kaynak isteklerde tarayıcı, güvenli listenin dışındaki yanıt başlıklarını istemci koduna **açmaz**; `Access-Control-Expose-Headers: X-Total-Count, Link` demek gerekir. Bu, "sunucu gönderdi ama JavaScript okuyamıyor" şikâyetinin standart sebebidir. Bunu unutmak istemiyorsan bilgiyi gövdedeki zarfta taşımak da meşru bir tercihtir.
+- **"Yanıttan bir alanı kaldırmak/yeniden adlandırmak güvenli midir?"** → Hayır, **kırıcıdır**. Alan **eklemek** uyumludur; silmek, yeniden adlandırmak, tip değiştirmek ve zorunlu parametre eklemek değildir. Mobil istemcinin eski sürümü mağazada bir süre daha yaşar; bu yüzden yeni alanı ekleyip eskisini bir süre birlikte döndür, geçiş bitince kaldır. İstemci tarafında beklenen de **hoşgörülü okuyucu** ilkesidir: tanımadığın alanı görmezden gel.
+- **"Sayfalama bilgisini başlıkta verdim ama ön yüz göremiyor, neden?"** → Köken ötesi isteklerde tarayıcı, güvenli listenin dışındaki yanıt başlıklarını istemci koduna **açmaz**; `Access-Control-Expose-Headers: X-Total-Count, Link` demek gerekir. Bu, "sunucu gönderdi ama JavaScript okuyamıyor" şikâyetinin standart sebebidir. Bunu unutmak istemiyorsan bilgiyi gövdedeki zarfta taşımak da meşru bir tercihtir.
 - **"Uzun süren işi ve canlı veriyi nasıl sunarsın?"** → Uzun iş için **`202 Accepted` + durum ucu** ve yoklama (polling). Tek yönlü akış için **SSE** (basit, HTTP üzerinde çalışır), çift yönlü etkileşim için **WebSocket** (ölçekleme bedeli var). Büyük dosyada **ön imzalı URL** ile doğrudan yükleme, sunucunu bant genişliği taşıyıcısı olmaktan kurtarır.
 - **"Ön yüzün ağ trafiğini backend olarak nasıl azaltırsın?"** → `ETag` + `If-None-Match` ile koşullu istek: değişmemişse gövdesiz `304` dön. Uygun yerlerde `Cache-Control` ile isteğin hiç atılmamasını sağla. Sözleşmeyi iri (chunky) kurmak da tur sayısını düşürür.
 
@@ -250,7 +250,7 @@ Aynı kayıt ikinci kez görünür ya da bir kayıt hiç görünmez; çözüm im
 ## Doğru
 D
 ## Açıklama
-`offset` "baştan şu kadarını atla" demektir ve atlama sayısı veri kümesinin **o andaki** sırasına bağlıdır. Kullanıcı ilk sayfayı görürken listenin başına kayıt eklenirse her şey bir sıra kayar; ikinci sayfada birinci sayfanın son kayıtları **tekrar** görünür. Silme olsaydı tersi olur ve bir kayıt hiç görünmeden **atlanırdı**. **İmleç (cursor/keyset) tabanlı sayfalama** bunu köküne iner: sayfa numarası yerine "son gördüğüm kayıt buydu" bilgisi taşınır ve sunucu `WHERE anahtar > :imlec ORDER BY anahtar LIMIT n` ile ilerler; araya kayıt girmesi pencereyi kaydırmaz. Ek fayda, derin sayfalarda veritabanının atlanan satırları yine de taraması maliyetinin kalkmasıdır; bedeli ise rastgele sayfaya atlamanın kaybolmasıdır; sonsuz kaydırmada bu bir kayıp değildir. Offset dayanıklı değildir (A), sıra rastgeleleşmez (B) ve sunucu hata döndürmez, sessizce yanlış veri döner (C).
+`offset` "baştan şu kadarını atla" demektir ve atlama sayısı veri kümesinin **o andaki** sırasına bağlıdır. Kullanıcı ilk sayfayı görürken listenin başına kayıt eklenirse her şey bir sıra kayar; ikinci sayfada birinci sayfanın son kayıtları **tekrar** görünür. Silme olsaydı tersi olurdu: bir kayıt hiç görünmeden **atlanırdı**. **İmleç (cursor/keyset) tabanlı sayfalama** bunu kökünden çözer: sayfa numarası yerine "son gördüğüm kayıt buydu" bilgisi taşınır ve sunucu `WHERE anahtar > :imlec ORDER BY anahtar LIMIT n` ile ilerler; araya kayıt girmesi pencereyi kaydırmaz. Ek fayda, derin sayfalarda veritabanının atlanan satırları yine de taraması maliyetinin kalkmasıdır; bedeli ise rastgele sayfaya atlamanın kaybolmasıdır; sonsuz kaydırmada bu bir kayıp değildir. Offset dayanıklı değildir (A), sıra rastgeleleşmez (B) ve sunucu hata döndürmez, sessizce yanlış veri döner (C).
 
 # sozl-4 | Orta
 ## Soru
@@ -280,7 +280,7 @@ Alan adı değişikliği geriye dönük uyumludur; JSON şemasız olduğundan is
 🤖 Otomatik ad eşleme diye bir garanti yoktur; alan adı sözleşmenin parçasıdır.
 ## B
 Sorun yoktur; uç sürümünü artırdığında (`/v1` → `/v2`) eski istemciler de yeni alan adını otomatik olarak almaya başlar.
-🤖 Sürümleme eskiyi korumak içindir; eski istemci yeni alanı almaz, alamamalıdır.
+🤖 Sürümleme eskiyi korumak içindir; eski istemci yeni alanı almaz, almamalıdır.
 ## C
 Bu kırıcı bir değişikliktir; eski alanı bir süre yenisiyle birlikte döndürüp istemciler geçtikten sonra kaldırmak gerekir.
 🤖 Doğru: ekle-birlikte döndür-sonra kaldır, güvenli geçiş yoludur.
@@ -294,7 +294,7 @@ Alan adı sözleşmenin parçasıdır: `musteriAdi` yerine `musteriTamAdi` dönm
 
 # sozl-6 | İleri
 ## Soru
-Sayfalama bilgisini gövdedeki zarf yerine `X-Total-Count` ve `Link` yanıt başlıklarıyla vermeye karar verdin. Ön yüz farklı bir kaynaktan (origin) çağırıyor ve JavaScript tarafında bu başlıkları hiç göremiyor. Sebep ve çözüm nedir?
+Sayfalama bilgisini gövdedeki zarf yerine `X-Total-Count` ve `Link` yanıt başlıklarıyla vermeye karar verdin. Ön yüz farklı bir kökenden (origin) çağırıyor ve JavaScript tarafında bu başlıkları hiç göremiyor. Sebep ve çözüm nedir?
 ## A
 Tarayıcılar standart dışı yanıt başlıklarını tümüyle yasaklar; sayfalama bilgisi her koşulda gövdede bir zarf içinde taşınmak zorundadır.
 🤖 Yasak değil, varsayılan olarak gizlidir; sunucu açıkça izin verirse okunur.
@@ -305,9 +305,9 @@ Tarayıcılar standart dışı yanıt başlıklarını tümüyle yasaklar; sayfa
 Başlık adı `X-` önekiyle başladığı için modern tarayıcılar onu sessizce düşürür; adı `Total-Count` yapmak sorunu çözer.
 🤖 `X-` öneki artık önerilmez ama tarayıcı bu yüzden başlığı düşürmez.
 ## D
-Tarayıcı çapraz kaynak yanıtta yalnız güvenli listedeki başlıkları açar; `Access-Control-Expose-Headers` ile izin verilmelidir.
+Tarayıcı köken ötesi yanıtta yalnız güvenli listedeki başlıkları açar; `Access-Control-Expose-Headers` ile izin verilmelidir.
 🤖 Doğru: sunucu hangi başlıkların okunabileceğini açıkça bildirmelidir.
 ## Doğru
 D
 ## Açıklama
-Çapraz kaynak (cross-origin) bir yanıtta tarayıcı, istemci koduna varsayılan olarak yalnızca küçük bir **güvenli liste** başlığı açar (`Content-Type`, `Cache-Control` gibi). Sunucu başlığı gerçekten göndermiş olsa da, JavaScript onu `null` görür; çözüm sunucunun `Access-Control-Expose-Headers: X-Total-Count, Link` diyerek hangi başlıkların okunabileceğini açıkça bildirmesidir. Bu, CORS'un izin mekanizmasının somut bir sonucudur ve "sunucu gönderdi ama ön yüz okuyamıyor" şikâyetinin standart sebebidir. Başlıklar yasak değildir (A), `Access-Control-Allow-Methods` HTTP **metotlarını** ilgilendirir ve yanıt başlığı açmaz (B), `X-` öneki artık önerilmese de tarayıcının başlığı düşürmesine yol açmaz (C). Bu ayrıntıyı unutmamak için sayfalama bilgisini gövdedeki zarfta taşımak da meşru bir tercihtir; ikisi arasındaki seçim sözleşme kararıdır.
+Köken ötesi (cross-origin) bir yanıtta tarayıcı, istemci koduna varsayılan olarak yalnızca küçük bir **güvenli liste** başlığı açar (`Content-Type`, `Cache-Control` gibi). Sunucu başlığı gerçekten göndermiş olsa da, JavaScript onu `null` görür; çözüm sunucunun `Access-Control-Expose-Headers: X-Total-Count, Link` diyerek hangi başlıkların okunabileceğini açıkça bildirmesidir. Bu, CORS'un izin mekanizmasının somut bir sonucudur ve "sunucu gönderdi ama ön yüz okuyamıyor" şikâyetinin standart sebebidir. Başlıklar yasak değildir (A), `Access-Control-Allow-Methods` HTTP **metotlarını** ilgilendirir ve yanıt başlığı açmaz (B), `X-` öneki artık önerilmese de tarayıcının başlığı düşürmesine yol açmaz (C). Bu ayrıntıyı unutmamak için sayfalama bilgisini gövdedeki zarfta taşımak da meşru bir tercihtir; ikisi arasındaki seçim sözleşme kararıdır.

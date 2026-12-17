@@ -21,7 +21,7 @@ Sorun şudur: veri büyüyünce tek bilgisayar yetmez. Ne disk yeter, ne bellek,
 Bir kütüphane düşün. Kitaplar o kadar çoğaldı ki tek binaya sığmıyor.
 
 - **Bölme (shard)**: Kitapları ikiye ayırıp yarısını A binasına, yarısını B binasına koyuyorsun. Her bina koleksiyonun **bir dilimini** tutar ve toplam kapasite ikiye katlanır. SolrCloud'da bir uygulamanın tüm belgeleri **koleksiyon (collection)** adlı mantıksal indekste durur. Koleksiyon da bölmelere **ayrılır (partition)**.
-- **Kopya (replica)**: A binası yanarsa kitapların yarısı gider. Bu yüzden her binanın birebir yedeğini başka bir adreste tutuyorsun. Kopya (replica) tam olarak budur: aynı bölmenin **birebir eşi**. İki fayda verir. Bir makine düşse de veri kaybolmaz; buna dayanıklılık denir. Ayrıca okuyucular kopyalara dağıtılabildiği için **okuma kapasitesi** artar.
+- **Kopya (replica)**: A binası yanarsa kitapların yarısı gider. Bu yüzden her binanın birebir yedeğini başka bir adreste tutuyorsun. Kopya (replica) tam olarak budur: aynı bölmenin **birebir eşi**. Kopyanın iki faydası vardır. Bir makine düşse de veri kaybolmaz; buna dayanıklılık denir. Ayrıca okuyucular kopyalara dağıtılabildiği için **okuma kapasitesi** artar.
 
 Bölmek ve kopyalamak birbirinden bağımsız iki boyuttur. Bölme (shard) veriyi **böler**; kopya (replica) her bölmeyi **çoğaltır**. Her bölmenin kopyalarından biri **lider (leader)** seçilir. Yazmaları lider koordine eder; diğerleri ondan eşitlenir.
 
@@ -57,9 +57,9 @@ Solr'da üç **kopya tipi** vardır. **NRT** belgeleri kendisi indeksler ve sani
 
 Kümede "hangi shard hangi makinede, kim leader" bilgisinin tek bir yerde tutulması gerekir. SolrCloud bu işi **ZooKeeper**'a verir. ZooKeeper üç şeyi koordine eder: küme durumu, merkezî yapılandırma ve şema, bir düğüm düştüğünde yapılan **lider seçimi (leader election)**. SolrCloud onsuz çalışmaz. Dikkat: ZooKeeper belge indekslemez, sorgu skorlamaz, belgeleri bölmelere dağıtmaz ve sonuçları birleştirmez. Bunların hepsi Solr düğümlerinin işidir. ZooKeeper yalnızca kümenin "gerçek defteri"dir.
 
-Yazma yolu şöyle işler. Belge gelir. Yönlendirici (router) kimlik değerinin özetini alıp belgenin hangi bölmeye düştüğünü hesaplar. O bölmenin lideri belgeyi yazar ve kopyalarına yayar. Okuma yolunda ise sorguyu alan düğüm tüm bölmelere sorar; dönen sonuçları birleştirip sıralar.
+Yazma yolu şöyle işler. Belge gelir. Yönlendirici (router) kimlik değerinin özetini (hash) alıp belgenin hangi bölmeye düştüğünü hesaplar. O bölmenin lideri belgeyi yazar ve kopyalarına yayar. Okuma yolunda ise sorguyu alan düğüm tüm bölmelere sorar; dönen sonuçları birleştirip sıralar.
 
-Şimdi en kritik mimari konu. Arama motoru bir **türetilmiş indekstir (derived index)**; **kayıt sistemi (system of record)** değildir. Gerçek kaynak, dayanıklı bir veritabanı olmalıdır (Postgres gibi). Arama motoru oradan beslenir: **CDC (Change Data Capture, değişiklik yakalama)**, olay akışı ya da **giden kutusu tablosu (outbox)** deseniyle. Gerektiğinde de kaynaktan **yeniden inşa edilebilir**.
+Şimdi gelelim en önemli mimari konuya. Arama motoru bir **türetilmiş indekstir (derived index)**; **kayıt sistemi (system of record)** değildir. Gerçek kaynak, dayanıklı bir veritabanı olmalıdır (Postgres gibi). Arama motoru oradan beslenir: **CDC (Change Data Capture, değişiklik yakalama)**, olay akışı ya da **giden kutusu tablosu (outbox)** deseniyle. Gerektiğinde de kaynaktan **yeniden inşa edilebilir**.
 
 ```svg
 <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doğru mimari: veritabanı kayıt sistemi, Solr türev indeks, CDC ile beslenir">
@@ -85,7 +85,7 @@ Yazma yolu şöyle işler. Belge gelir. Yönlendirici (router) kimlik değerinin
 </svg>
 ```
 
-Bu neden bu kadar önemli? Sebebi şudur. Analiz zinciri (tokenizer, stemmer, eş anlamlılar) ya da şema değişirse, yeni davranış **yalnız o andan sonra indekslenen belgelere** uygulanır. Mevcut segmentler değişmez (immutable) olduğu için eski belgelere **geriye dönük uygulanmaz**. Tutarlılık için tüm veriyi **yeniden indekslemek (reindex)** gerekir.
+Bu neden bu kadar önemli? Analiz zinciri (tokenizer, stemmer, eş anlamlılar) ya da şema değişirse, yeni davranış **yalnız o andan sonra indekslenen belgelere** uygulanır. Mevcut segmentler değişmez (immutable) olduğu için eski belgelere **geriye dönük uygulanmaz**. Tutarlılık için tüm veriyi **yeniden indekslemek (reindex)** gerekir.
 
 Yeniden indeksleme ise ham veriyi bir kaynaktan okumak zorundadır. Veri yalnız arama motorundaysa o kaynak yoktur: analizden geçmiş terimler ve docValues sana ham metni geri vermez. Üstelik o durumda bir indeks bozulması doğrudan veri kaybına dönüşür.
 
@@ -117,7 +117,7 @@ SolrCloud ve Elasticsearch konusunda en sık karıştırılan noktalar şunlard�
 
 - "Bölme (shard) ile kopya (replica) farkı nedir?" En sık karıştırılan nokta budur. Tek cümleyle: bölme veriyi **böler** ve kapasite verir; kopya **çoğaltır**, dayanıklılık ve okuma kapasitesi verir. Tuzak: ikisini eş anlamlı sanmak ya da rolleri ters söylemek.
 - "ZooKeeper ne yapar; Elasticsearch'te karşılığı nedir?" Küme durumu + config/şema + lider seçimi; ES aynı işi kendi içinde çözer. Tuzak: ZooKeeper'a indeksleme, skorlama, belge yönlendirme veya sonuç birleştirme gibi Solr işlerini yüklemek.
-- "Solr mu Elasticsearch mü?" Olgun bakış şudur: çekirdek ikisinde de ortaktır (Lucene). Seçim; ekosistem, ekip tecrübesi ve işletme kolaylığıyla ilgilidir. Tuzak: "biri Lucene kullanır, diğeri kullanmaz" demek ya da sorgu dili / koordinasyon rollerini ters çevirmek.
+- "Solr mu Elasticsearch mü?" Doğru bakış şudur: çekirdek ikisinde de ortaktır (Lucene). Seçim ekosistem, ekip tecrübesi ve işletme kolaylığıyla ilgilidir. Tuzak: "biri Lucene kullanır, diğeri kullanmaz" demek ya da sorgu dili / koordinasyon rollerini ters çevirmek.
 - "Analiz zincirini değiştirdik, eski belgeler neden hâlâ eski davranıyor?" Değişiklik geriye dönük uygulanmaz, reindex gerekir. Bunun ardından asıl soru gelir: "Reindex'i neyden yapacaksın?"
 - "Verimizi yalnızca Solr'da tutsak olur mu?" Hayır: türev indeks kayıt sistemi olamaz. Doğru mimari, arama motorunu CDC/outbox ile besler ve gerektiğinde kaynaktan yeniden inşa eder.
 - "PULL replica'yı ne zaman kullanırsın?" Ağır okuma, hafif yazma senaryosunda; indekslemediği için ucuz okuma ölçeği verir, ama leader olamaz.
@@ -144,7 +144,7 @@ Shard yalnız yazma trafiğini, replica yalnız okuma trafiğini taşıyan iki a
 ## Doğru
 B
 ## Açıklama
-İki farklı boyut: **Shard** = **bölme** (partition). Koleksiyonun belgeleri shard'lara dağıtılır; her shard verinin **bir dilimini** tutar. Daha çok shard = daha çok kapasite ve **yatay ölçek** (veri tek makineye sığmadığında). **Replica** = **kopya**. Bir shard'ın birden çok replica'sı olur; hepsi aynı veriyi taşır, **dayanıklılık** (biri düşerse diğeri devam eder) ve **okuma kapasitesi** (sorgular replica'lara dağılır) sağlar; her shard için bir replica **leader** seçilir ve yazmaları koordine eder. Yani shard "veriyi böler", replica "her bölümü çoğaltır". (A) eş anlamlı değiller, sürüm terminolojisi meselesi hiç değil; (C) roller tam ters verilmiş; (D) okuma/yazma diye bir rol ayrımı yoktur: yazma leader replica'ya gider, okuma tüm replica'lara dağılır. DDIA'nın partitioning + replication ikilisi tam olarak budur.
+İki farklı boyut: **Shard** = **bölme** (partition). Koleksiyonun belgeleri shard'lara dağıtılır; her shard verinin **bir dilimini** tutar. Daha çok shard = daha çok kapasite ve **yatay ölçek** (veri tek makineye sığmadığında). **Replica** = **kopya**. Bir shard'ın birden çok replica'sı olur; hepsi aynı veriyi taşır, **dayanıklılık** (biri düşerse diğeri devam eder) ve **okuma kapasitesi** (sorgular replica'lara dağılır) sağlar; her shard için bir replica **leader** seçilir ve yazmaları koordine eder. Yani shard "veriyi böler", replica "her bölümü çoğaltır". (A) eş anlamlı değiller, sürüm terminolojisi meselesi hiç değil; (C) roller tam ters verilmiş; (D) okuma/yazma diye bir rol ayrımı yoktur: yazma leader replica'ya gider, okuma tüm replica'lara dağılır. DDIA'nın (Martin Kleppmann'ın "Designing Data-Intensive Applications" kitabı) partitioning (bölümleme) + replication (çoğaltma) ikilisi tam olarak budur.
 
 # scloud-2 | İleri
 ## Soru
@@ -184,7 +184,7 @@ Koordinasyon rolleri şöyledir: Elasticsearch küme durumu için ZooKeeper'a ba
 ## Doğru
 D
 ## Açıklama
-Solr ve Elasticsearch **aynı Lucene çekirdeğini** paylaşır; ayrım **üst katmanlardadır**. Elasticsearch **JSON Query DSL** ve REST-öncelikli bir API sunar, **ELK/Elastic Stack** (Kibana + Beats + Logstash) ile log toplama ve gözlemlenebilirlikte pazar lideridir, koordinasyonu **kendi içinde** yapar (ayrı ZooKeeper yok). Solr ise Apache açık kaynak yönetişimi, güçlü faceting/streaming ifade gücü ve derin config esnekliğiyle öne çıkar; sorgu arayüzü klasik olarak **parametre tabanlıdır** (q, fq, facet…) ve koordinasyon **ZooKeeper** üzerinedir. Seçim genelde saf teknik üstünlük değil; ekip tecrübesi, mevcut ekosistem (log yığını ELK ise ES doğal) ve operasyon tercihiyle belirlenir. (A) Elasticsearch de Lucene tabanlıdır, ayrı bir çekirdeği yoktur. (B) sorgu dili rollerini ters çevirir. (C) koordinasyon rollerini ters çevirir: ZooKeeper bağımlısı olan SolrCloud'dur.
+Solr ve Elasticsearch **aynı Lucene çekirdeğini** paylaşır; ayrım **üst katmanlardadır**. Elasticsearch **JSON Query DSL** ve REST-öncelikli bir API sunar, **ELK/Elastic Stack** (Kibana + Beats + Logstash) ile log toplama ve gözlemlenebilirlikte pazar lideridir, koordinasyonu **kendi içinde** yapar (ayrı ZooKeeper yok). Solr ise Apache açık kaynak yönetişimi, güçlü faceting/streaming ifade gücü ve derin config esnekliğiyle öne çıkar; sorgu arayüzü klasik olarak **parametre tabanlıdır** (q, fq, facet…) ve koordinasyon **ZooKeeper** üzerinedir. Seçimi genelde saf teknik üstünlük belirlemez; ekip tecrübesi, mevcut ekosistem (log yığını ELK ise ES doğal seçimdir) ve operasyon tercihi belirler. (A) Elasticsearch de Lucene tabanlıdır, ayrı bir çekirdeği yoktur. (B) sorgu dili rollerini ters çevirir. (C) koordinasyon rollerini ters çevirir: ZooKeeper bağımlısı olan SolrCloud'dur.
 
 # scloud-4 | İleri
 ## Soru
@@ -204,7 +204,7 @@ Solr her segmentte kendi analiz zincirini saklar ve sorgu anında dönüştürer
 ## Doğru
 C
 ## Açıklama
-Analiz zinciri (tokenizer, stemmer, synonym…) veya şema değişikliği **yalnız yeni indekslenen belgelere** uygulanır; mevcut segmentler değişmez (immutable) olduğu için değişiklik **geriye dönük uygulanmaz**; tutarlı olmak için tüm veriyi **yeniden indekslemek** (reindex) gerekir. Reindex ham veriyi bir **kaynaktan** okumayı gerektirir. Eğer tek yer Solr ise (stored alanlar her zaman tam ham veriyi taşımaz; docValues ve analizden geçmiş terimler ham metni geri vermez), reindex edecek güvenilir kaynak **yoktur** ve değişiklik güvenle uygulanamaz; üstelik indeks bozulması doğrudan veri kaybı olur. (A) transaction log yalnızca commit öncesi dayanıklılık tamponudur, kalıcı kayıt sistemi değildir. (B) segment merge sadece segmentleri birleştirir, belgeleri yeni analizle yeniden çözümlemez. (D) Solr sorgu anında eski belgeleri yeni analize göre dönüştürmez. Ders: reindex yeteneği için kalıcı ve güvenilir bir kaynak şarttır.
+Analiz zinciri (tokenizer, stemmer, synonym…) veya şema değişikliği **yalnız yeni indekslenen belgelere** uygulanır; mevcut segmentler değişmez (immutable) olduğu için değişiklik **geriye dönük uygulanmaz**; tutarlı olmak için tüm veriyi **yeniden indekslemek** (reindex) gerekir. Reindex ham veriyi bir **kaynaktan** okumayı gerektirir. Veri yalnız Solr'daysa (stored alanlar her zaman tam ham veriyi taşımaz; docValues ve analizden geçmiş terimler ham metni geri vermez), reindex edecek güvenilir kaynak **yoktur** ve değişiklik güvenle uygulanamaz; üstelik indeks bozulması doğrudan veri kaybı olur. (A) transaction log yalnızca commit öncesi dayanıklılık tamponudur, kalıcı kayıt sistemi değildir. (B) segment merge sadece segmentleri birleştirir, belgeleri yeni analizle yeniden çözümlemez. (D) Solr sorgu anında eski belgeleri yeni analize göre dönüştürmez. Ders: reindex yeteneği için kalıcı ve güvenilir bir kaynak şarttır.
 
 # scloud-5 | Uzman
 ## Soru
@@ -220,7 +220,7 @@ Sıcak veri için önbellek katmanı; Redis gibi TTL'li anahtar-değer deposu ol
 🤖 Arama motoru anahtar-değer önbelleği değildir; işi tam-metin ve facet aramadır.
 ## D
 Türev indeks (derived index): gerçek kaynak dayanıklı bir veritabanıdır, arama motoru oradan CDC/outbox ile beslenir
-🤖 Doğru: arama motoru türev indekstir, kaynaktan senkronla beslenir ve yeniden inşa edilir.
+🤖 Doğru: arama motoru türev indekstir, kaynakla eşitlenerek beslenir ve gerektiğinde yeniden inşa edilir.
 ## Doğru
 D
 ## Açıklama
@@ -240,8 +240,8 @@ Yalnız yazma trafiği alır; arama isteği karşılamaz, gelen sorguları NRT r
 🤖 Yön tam ters: PULL arama/okuma içindir, yazma ve indeksleme yapmaz.
 ## D
 ZooKeeper'daki küme durumunu diğer düğümlere dağıtan koordinasyon replica'sıdır; belge verisi tutmaz
-🤖 PULL bir veri replica'sıdır; koordinasyon işi ZooKeeper'ın, belge segmentlerini de tutar.
+🤖 PULL bir veri replica'sıdır ve belge segmentlerini tutar; koordinasyon ZooKeeper'ın işidir.
 ## Doğru
 B
 ## Açıklama
-SolrCloud'un üç replica tipi indeksleme ve okuma yükünü ayırmayı sağlar. **NRT** hem indeksler hem near-real-time arama sunar (leader olabilir). **TLOG** transaction log'dan indeksler, leader olabilir ama soft-commit'in NRT görünürlüğünü sağlamaz. **PULL** ise **hiç indekslemez**; leader'dan **hazır segmentleri çeker** (eski master-slave replikasyonuna benzer) ve yalnız **arama/okuma** yüküne katkı verir; bu yüzden **leader olamaz**. PULL, ağır okuma-hafif yazma senaryolarında okuma kapasitesini ucuza ölçeklemek için kullanılır (indeksleme CPU'sunu harcamaz). (A) indeksleme + transaction log + leader olabilme NRT/TLOG özellikleridir. (C) yön terstir: PULL yazma değil okuma tarafındadır. (D) PULL bir koordinasyon bileşeni değildir; küme durumunu dağıtan ZooKeeper'dır ve PULL belge segmentlerini fiilen tutar. Doğru replica karışımı, yük profiline göre indeksleme ve arama kaynaklarını dengeler.
+SolrCloud'un üç replica tipi indeksleme ve okuma yükünü ayırmayı sağlar. **NRT** hem indeksler hem near-real-time (gerçek zamana yakın) arama sunar (leader olabilir). **TLOG** transaction log'dan indeksler, leader olabilir ama soft-commit'in NRT görünürlüğünü sağlamaz. **PULL** ise **hiç indekslemez**; leader'dan **hazır segmentleri çeker** (eski master-slave replikasyonuna benzer) ve yalnız **arama/okuma** yüküne katkı verir; bu yüzden **leader olamaz**. PULL, ağır okuma-hafif yazma senaryolarında okuma kapasitesini ucuza ölçeklemek için kullanılır (indeksleme CPU'sunu harcamaz). (A) indeksleme + transaction log + leader olabilme NRT/TLOG özellikleridir. (C) yön terstir: PULL yazma değil okuma tarafındadır. (D) PULL bir koordinasyon bileşeni değildir; küme durumunu dağıtan ZooKeeper'dır ve PULL belge segmentlerini fiilen tutar. Doğru replica karışımı, yük profiline göre indeksleme ve arama kaynaklarını dengeler.

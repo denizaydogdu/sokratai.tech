@@ -10,7 +10,7 @@ etiketler: 2
 
 ### Bu ne işe yarar?
 
-Bir kitabı okurken parmağını satırda tutarsın: nerede kaldığını parmağın bilir, kitap bilmez. `Iterator` (yineleyici) tam olarak bu parmaktır: koleksiyonun **içini bilmeden** elemanları tek tek gezmenin standart yolu. Sayesinde aynı `for-each` döngüsü `ArrayList`'te de, `HashSet`'te de, `HashMap`'in anahtarlarında da çalışır.
+Bir kitabı okurken parmağını satırda tutarsın: nerede kaldığını parmağın bilir, kitap bilmez. `Iterator` (yineleyici) tam olarak bu parmaktır: koleksiyonun **içini bilmeden** elemanları tek tek gezmenin standart yolu. Iterator sayesinde aynı `for-each` döngüsü `ArrayList`'te de, `HashSet`'te de, `HashMap`'in anahtarlarında da çalışır.
 
 Peki okurken kitaptan sayfa koparırsan ne olur? Parmağın yanlış yeri gösterir. Koleksiyonu **gezerken değiştirmek** de aynı sorunu doğurur. Java bunu sessizce yanlış sonuç üretmek yerine erken bir hatayla haber vermeye çalışır; bu davranışın adı **fail-fast**'tir.
 
@@ -20,7 +20,7 @@ Peki okurken kitaptan sayfa koparırsan ne olur? Parmağın yanlış yeri göste
 - **İmleç (cursor)**: iteratörün "kaçıncı elemandayım" bilgisi.
 - **Yapısal değişiklik (structural modification)**: koleksiyonun boyutunu değiştiren işlem (`add`, `remove`, `clear`). Var olan bir elemanın değerini değiştirmek yapısal değildir.
 - **`modCount`**: koleksiyonun içinde tutulan **değişiklik sayacı**; her yapısal değişiklikte artar.
-- **fail-fast (hızlı-başarısızlık)**: iteratör, kendi `expectedModCount`'u ile koleksiyonun `modCount`'u uyuşmuyorsa **`ConcurrentModificationException` (CME)** fırlatır.
+- **fail-fast (hatayı erken bildirme)**: iteratör, kendi `expectedModCount`'u ile koleksiyonun `modCount`'u uyuşmuyorsa **`ConcurrentModificationException` (CME)** fırlatır.
 - **fail-safe**: CME atmayan iteratör; bir **anlık görüntü** (snapshot) veya **zayıf tutarlı** (weakly consistent) görünüm üzerinde çalışır.
 
 ### Nasıl çalışır?
@@ -76,12 +76,12 @@ Java 8+ ile aynı işi tek satırda ve daha okunaklı yapan yol: `liste.removeIf
   <text x="471" y="110" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">snapshot / zayıf tutarlı görünüm</text>
   <text x="471" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">→ CME atmaz</text>
   <text x="471" y="152" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">dolaşırken yapılan değişikliği</text>
-  <text x="471" y="168" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">yansıtmaz; yazımda maliyet</text>
+  <text x="471" y="168" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">yansıtmaz; yazma maliyetlidir</text>
 </svg>
 ```
 
 - **fail-fast vs fail-safe.** `ArrayList`/`HashMap`/`HashSet` iteratörleri **canlı** görünüm sunar ve değişikliği `modCount` ile fark edip CME atar. `CopyOnWriteArrayList`, iteratör oluşturulduğu andaki dizinin bir **anlık görüntüsü** üzerinde dolaşır: CME atmaz, ama dolaşırken yapılan değişiklikleri de **yansıtmaz**. Bedeli her yazımda tüm dizinin **kopyalanmasıdır**. Yani daha hızlı ve daha az bellekli değil, aksine pahalıdır; okuma ağırlıklı, nadir yazımlı eşzamanlı senaryolar için uygundur. `ConcurrentHashMap` iteratörü de CME atmaz ama snapshot değil **zayıf tutarlı** bir görünüm verir.
-- **"Garanti değil, en iyi çaba (best-effort)" ne demek?** fail-fast tespiti `modCount`'a dayanır ve her yasadışı değişikliği yakalamayı **garanti etmez**. Bazı durumlarda iteratör CME atmadan **sessizce yanlış** sonuç üretebilir; senkronizasyonsuz çok iş parçacıklı erişim ile yukarıdaki tek-thread silme deseni bunun tipik örnekleridir. Pratik sonuç: CME'yi bir **program mantığı aracı** olarak kullanma. CME bir **hata ayıklama yardımıdır**; yakalayıp yutmak değil, onu doğuran hatalı desen düzeltilir. CME **tek thread'de de** atılır (mesele thread sayısı değildir) ve tüm fail-fast koleksiyonlar için geçerlidir; `Collections.synchronizedList` gibi tek bir sarmalayıcıya özgü değildir.
+- **"Garanti değil, en iyi çaba (best-effort)" ne demek?** fail-fast tespiti `modCount`'a dayanır ve her izin verilmeyen değişikliği yakalamayı **garanti etmez**. Bazı durumlarda iteratör CME atmadan **sessizce yanlış** sonuç üretebilir; senkronizasyonsuz çok iş parçacıklı erişim ile yukarıdaki tek thread'li silme deseni bunun tipik örnekleridir. Pratik sonuç: CME'yi bir **program mantığı aracı** olarak kullanma. CME bir **hata ayıklama yardımıdır**; yakalayıp yutmak değil, onu doğuran hatalı desen düzeltilir. CME **tek thread'de de** atılır (mesele thread sayısı değildir) ve tüm fail-fast koleksiyonlar için geçerlidir; `Collections.synchronizedList` gibi tek bir sarmalayıcıya özgü değildir.
 - **`ListIterator`** (yalnız `List` uygulamalarında bulunur): sıradan `Iterator`'ın `hasNext`/`next`/`remove`'una ek olarak **geriye** dolaşma (`hasPrevious()`/`previous()`), konum sorgulama (`nextIndex()`/`previousIndex()`), en son dönen elemanı **değiştirme** (`set(x)`) ve imleç konumuna **ekleme** (`add(x)`) sunar. Bu işlemler iteratörün sayaçlarını da güncellediğinden CME oluşmadan güvenle yapılır. Sıralamayla veya eşzamanlılıkla ilgisi yoktur; hash tabanlı yapılar `listIterator()` sunmaz.
 
 ### Tek cümlede
@@ -96,7 +96,7 @@ Java 8+ ile aynı işi tek satırda ve daha okunaklı yapan yol: `liste.removeIf
 🤖 Doğru: hasNext kontrol eder, next hem değeri verir hem ilerler.
 ## B
 `hasNext()` bir sonraki elemanı döner; `next()` ise geriye kalan eleman sayısını verir
-🤖 Karışmış: değeri `next` verir, `hasNext` yalnız var/yok bilgisini döner.
+🤖 Görevler karışmış: değeri `next` verir, `hasNext` yalnız var/yok bilgisini döner.
 ## C
 İkisi de aynı elemanı döner, biri kopya biri orijinal
 🤖 `hasNext` eleman döndürmez; boolean döner. Böyle bir kopya/orijinal ayrımı yoktur.
@@ -126,7 +126,7 @@ Sorunsuz çalışır ve `"a"` silinir
 🤖 Doğru: for-each'in gizli iteratörü modCount değişimini fark edip CME atar.
 ## C
 Derleme hatası verir
-🤖 Kod geçerli derlenir; sorun çalışma zamanında ortaya çıkar.
+🤖 Kod sorunsuz derlenir; sorun çalışma zamanında ortaya çıkar.
 ## D
 Sonsuz döngüye girer
 🤖 Sonsuz döngü değil; döngü bir sonraki `next()` çağrısında CME ile kesilir.
@@ -160,7 +160,7 @@ B
 `ArrayList`'in fail-fast iteratörü ile `CopyOnWriteArrayList`'in fail-safe iteratörü arasındaki temel fark nedir?
 ## A
 fail-fast iteratör thread-safe olduğu için CME atar; fail-safe iteratör thread-safe değildir
-🤖 Tam ters çağrışım; fail-safe koleksiyonlar eşzamanlı okuma için tasarlanır, `ArrayList` değildir.
+🤖 İlişki tam ters kurulmuş; fail-safe koleksiyonlar eşzamanlı okuma için tasarlanır, `ArrayList` değildir.
 ## B
 fail-safe iteratör her zaman daha hızlıdır ve kopya tutmadığı için daha az bellek kullanır
 🤖 Aksine; `CopyOnWriteArrayList` her yazımda diziyi kopyalar, bellek ve yazma maliyeti yüksektir.
@@ -169,7 +169,7 @@ fail-fast yapısal değişikliği fark edip CME atar; fail-safe anlık görünt�
 🤖 Doğru: biri değişikliği hata sayar; diğeri snapshot üzerinde sessizce çalışır, ama güncel görmez.
 ## D
 İkisi de yapısal değişiklikte CME atar; fark yalnızca isimlendirmedir
-🤖 fail-safe koleksiyonlar tanımı gereği CME atmaz; fark gerçektir.
+🤖 Fail-safe koleksiyonlar tanımı gereği CME atmaz; fark gerçektir.
 ## Doğru
 C
 ## Açıklama
@@ -183,7 +183,7 @@ Elemanları otomatik sıralı tutma
 🤖 `ListIterator` sıralama yapmaz; yalnız dolaşma/düzenleme yeteneği ekler.
 ## B
 Koleksiyonu paralel olarak birden çok thread'de dolaşabilme
-🤖 `ListIterator` eşzamanlılık sağlamaz; tek kanallı, iki yönlü bir imleçtir.
+🤖 `ListIterator` eşzamanlılık sağlamaz; tek iş parçacığında kullanılan, iki yönlü bir imleçtir.
 ## C
 `HashMap` ve `HashSet` üzerinde de çalışabilme
 🤖 `ListIterator` yalnız `List` uygulamalarında bulunur; hash tabanlı yapılar `listIterator()` sunmaz.
@@ -205,12 +205,12 @@ Yapısal değişiklik olsa bile iteratör bazı durumlarda CME atmadan sessizce 
 CME hiçbir zaman gerçek bir sorunu işaret etmez, güvenle bastırılabilir (catch edilip yutulabilir)
 🤖 Tam tersi; CME gerçek bir eşzamanlılık/değiştirme hatasının işaretidir, yutulmamalı.
 ## C
-"Garanti değil" ifadesi CME'nin yalnız çok kanallı (multithread) kodda atıldığı anlamına gelir
+"Garanti değil" ifadesi CME'nin yalnız çok iş parçacıklı (multithread) kodda atıldığı anlamına gelir
 🤖 CME tek thread'de de atılır (for-each içinde remove gibi); mesele thread sayısı değil.
 ## D
 Bu ifade yalnızca `Collections.synchronizedList` için geçerlidir
-🤖 fail-fast/best-effort tüm standart fail-fast koleksiyonlar için geçerlidir, tek bir sarmalayıcıya özgü değil.
+🤖 Fail-fast/best-effort tüm standart fail-fast koleksiyonlar için geçerlidir, tek bir sarmalayıcıya özgü değil.
 ## Doğru
 A
 ## Açıklama
-fail-fast tespiti `modCount` sayacına dayalı **en iyi çaba** (best-effort) bir mekanizmadır; her yasadışı değişikliği yakalamayı **garanti etmez**. Belirli durumlarda (özellikle senkronizasyonsuz çok iş parçacıklı erişimde, ya da bazı tek-thread silme desenlerinde) iteratör CME atmadan **sessizce yanlış** sonuç üretebilir. Pratik sonuç: **CME'yi bir program mantığı aracı olarak kullanma**: "CME atmadıysa değişiklik güvenliydi" diye düşünmek yanlıştır. CME bir **hata ayıklama yardımıdır** (bir hatanın erken işareti); onu yakalayıp yutmak (B) değil, onu doğuran hatalı değiştirme desenini düzeltmek gerekir. CME tek thread'de de atılabilir (C yanlış) ve tüm fail-fast koleksiyonlar için geçerlidir (D yanlış).
+fail-fast tespiti `modCount` sayacına dayalı **en iyi çaba** (best-effort) bir mekanizmadır; her izin verilmeyen değişikliği yakalamayı **garanti etmez**. Belirli durumlarda (özellikle senkronizasyonsuz çok iş parçacıklı erişimde, ya da bazı tek thread'li silme desenlerinde) iteratör CME atmadan **sessizce yanlış** sonuç üretebilir. Pratik sonuç: **CME'yi bir program mantığı aracı olarak kullanma**: "CME atmadıysa değişiklik güvenliydi" diye düşünmek yanlıştır. CME bir **hata ayıklama yardımıdır** (bir hatanın erken işareti); onu yakalayıp yutmak (B) değil, onu doğuran hatalı değiştirme desenini düzeltmek gerekir. CME tek thread'de de atılabilir (C yanlış) ve tüm fail-fast koleksiyonlar için geçerlidir (D yanlış).

@@ -52,7 +52,7 @@ Kafka'ya mesaj yazan programa **üretici** (producer) denir ve bu iki soru onun 
 4. Onay gelmezse üretici mesajı **yeniden gönderir (retry)**. Idempotence açıkken broker gelen sıra numarasına bakar. Beklediğinden **küçük** bir numara gelirse bunu **yinelenme (duplicate)** sayıp sessizce atar. Arada boşluk bırakan, beklenenden **büyük** bir numara gelirse hata verir. Böylece hem çift kayıt önlenir hem de **sıra** korunur.
 5. Kafka **3.0'dan beri `enable.idempotence=true` varsayılandır**; yanında `acks=all` da varsayılan gelir. Idempotence açıkken `max.in.flight.requests.per.connection` değeri **5'i geçmemelidir**. Bu sınır içinde sıra numarası takibi bölüm içi sırayı korur. Idempotence **kapalıyken** iş değişir: aynı anda yolda olan birden çok istek ve araya giren yeniden denemeler sırayı bozabilir. O durumda sırayı garanti etmenin tek yolu `max.in.flight=1`'dir, bu da verimi düşürür.
 
-`acks` seçimi hız ile dayanıklılık arasında bir kademe seçtirir:
+`acks` ile hız ve dayanıklılık arasında bir kademe seçersin:
 
 ```svg
 <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="acks sifir bir all onay seviyeleri hiz dayaniklilik dengesi">
@@ -82,7 +82,7 @@ Kafka'ya mesaj yazan programa **üretici** (producer) denir ve bu iki soru onun 
 
 Verimin kaynağı ise partilemedir. Tekil mesajlar yerine **az sayıda ama büyük** istek gönderilir; böylece ağ turu sayısı düşer. Sıkıştırma da parti düzeyinde yapıldığı için sıkıştırma oranı yüksek çıkar.
 
-`linger.ms=0` gecikmeyi en aza indirir ama küçük partiler yollar. Birkaç milisaniyelik bekleme çoğu zaman **iş hacmini (throughput)** belirgin biçimde artırır. Yani partileme bir **gecikme ↔ iş hacmi** takasıdır.
+`linger.ms=0` gecikmeyi en aza indirir ama küçük partiler yollar. Birkaç milisaniyelik bekleme çoğu zaman **iş hacmini (throughput)** belirgin biçimde artırır. Yani partileme bir **gecikme ↔ iş hacmi** ödünleşimidir (trade-off).
 
 ```svg
 <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Batching linger ms batch size compression ile daha az istek">
@@ -143,27 +143,27 @@ Verimin kaynağı ise partilemedir. Tekil mesajlar yerine **az sayıda ama büy�
 ## Doğru
 C
 ## Açıklama
-`acks` onay seviyesidir ve hız/dayanıklılık dengesini kademeler: **`acks=0`** üretici onay beklemeden gönderir: en hızlı ama kayıp riski en yüksek (A tersini iddia eder); **`acks=1`** yalnız **lider** yazınca onay verir: lider hemen çökerse veri kaybolabilir (B, bunu tüm replikalar sanır); **`acks=all`** **ISR'ın tümü** yazınca onay verir: en dayanıklısıdır, ama garantisi `min.insync.replicas` ile birlikte anlamlıdır (D'nin "her koşulda" iddiası bu yüzden yanlıştır).
+`acks` onay seviyesidir ve hız/dayanıklılık dengesini kademeler: **`acks=0`** ile üretici onay beklemeden gönderir; en hızlısı budur ama kayıp riski de en yüksektir (A tersini iddia eder). **`acks=1`** yalnız **lider** yazınca onay verir; lider hemen çökerse veri kaybolabilir (B bunu tüm replikalar sanır). **`acks=all`** **ISR'ın tümü** yazınca onay verir; en dayanıklısıdır, ama garantisi `min.insync.replicas` ile birlikte anlamlıdır (D'nin "her koşulda" iddiası bu yüzden yanlıştır).
 
 # kprod-2 | İleri
 ## Soru
 Idempotent producer (idempotent üretici) nasıl çalışır ve varsayılan durumu nedir?
 ## A
 Broker mesaj gövdesinin hash'ini hesaplar; aynı hash ikinci kez gelirse mesajı yazmaz
-🤖 dedup içerik hash'ine değil, (PID, partition) başına artan sequence numarasına dayanır.
+🤖 Dedup içerik hash'ine değil, (PID, partition) başına artan sequence numarasına dayanır.
 ## B
 Elle açılması gerekir; Kafka 3.0 ve sonrasında da varsayılan olarak kapalı gelir
 🤖 3.0'dan beri varsayılan AÇIKTIR (enable.idempotence=true).
 ## C
 Üretici her mesaja rastgele bir UUID ekler; broker bu string'leri karşılaştırarak yinelenmeyi bulur
-🤖 mekanizma UUID string karşılaştırması değil; (PID, partition) başına artan sequence takibidir.
+🤖 Mekanizma UUID string karşılaştırması değil; (PID, partition) başına artan sequence takibidir.
 ## D
 Broker her (PID, partition) için beklenen sequence'i takip eder; tekrar gelen sequence atılır, 3.0+ varsayılan açıktır
 🤖 Doğru: sequence takibi retry duplicate'ini eler ve 3.0'dan beri varsayılan etkindir.
 ## Doğru
 D
 ## Açıklama
-Idempotent producer, ağ hatası sonrası **retry**'ın aynı mesajı iki kez yazmasını engeller. Broker, her **(producer PID, partition)** için beklediği bir **sequence number** tutar; üretici retry'da aynı sequence'i tekrar gönderirse broker onu **duplicate** olarak **atar**, ama sırayı ve tam-bir-kez yazımı korur. Kafka **3.0'dan beri** bu varsayılan olarak **açıktır** (B tersini söyler). Mekanizma içerik hash'i (A) veya UUID string karşılaştırması (C) değildir; hafif, sequence tabanlı bir dedup'tır. Kapsamı **tek üretici oturumu** ve **tek partition**tır.
+Idempotent producer, ağ hatası sonrası **retry**'ın aynı mesajı iki kez yazmasını engeller. Broker, her **(producer PID, partition)** için beklediği bir **sequence number** tutar; üretici retry'da aynı sequence'i tekrar gönderirse broker onu **duplicate** olarak **atar**; böylece sıra korunur ve mesaj bir kez yazılır. Kafka **3.0'dan beri** bu varsayılan olarak **açıktır** (B tersini söyler). Mekanizma içerik hash'i (A) veya UUID string karşılaştırması (C) değildir; hafif, sequence tabanlı bir tekilleştirmedir (dedup). Kapsamı **tek üretici oturumu** ve **tek partition**tır.
 
 # kprod-3 | İleri
 ## Soru
@@ -173,17 +173,17 @@ Idempotence kapalıyken `max.in.flight > 1` + retry sırayı bozabilir; açıkke
 🤖 Doğru: sequence numarası, birden çok uçuştaki isteğe rağmen sıranın korunmasını sağlar.
 ## B
 Sıralama yalnızca `max.in.flight=1` ile korunur; idempotence açık olsa bile birden çok in-flight sırayı bozar
-🤖 idempotence açıkken broker sequence ile ≤5 in-flight'ta sırayı garanti eder; max.in.flight=1 zorunlu değildir.
+🤖 İdempotence açıkken broker sequence ile ≤5 in-flight'ta sırayı garanti eder; max.in.flight=1 zorunlu değildir.
 ## C
 En güvenli sıralama için `retries=0` ayarlanmalıdır; yeniden deneme her durumda sırayı bozar
 🤖 retries=0 dayanıklılığı düşürür; idempotence ile retry hem güvenli hem sıralı olur.
 ## D
 Sıralama partition sınırının dışında, topic genelinde de bu ayarlarla garanti altına alınabilir
-🤖 sıralama yalnız partition içindir; bu ayarlar o kapsamda anlamlıdır.
+🤖 Sıralama yalnız partition içindir; bu ayarlar o kapsamda anlamlıdır.
 ## Doğru
 A
 ## Açıklama
-Sorun şudur: birden çok istek aynı anda "uçuşta" iken (`max.in.flight > 1`) biri başarısız olup **retry** edilirse, sonraki başarılı istek önce yazılıp sıra bozulabilir. **Idempotence kapalıyken** bunu önlemenin klasik yolu `max.in.flight=1`'dir (ama throughput düşer). **Idempotence açıkken** broker her mesajın **sequence**'ini bildiğinden, `max.in.flight` **≤5** olsa bile out-of-order yazımları reddedip sırayı **korur**. Böylece hem sıralı hem yüksek verimli olursun (B'nin yanıldığı nokta). `retries=0` (C) dayanıklılığı gereksiz feda eder. Tüm bu garantiler yalnız **partition içi** sıralama içindir (D yanlış).
+Sorun şudur: birden çok istek aynı anda "uçuşta" iken (`max.in.flight > 1`) biri başarısız olup **retry** edilirse, sonraki başarılı istek önce yazılıp sıra bozulabilir. **Idempotence kapalıyken** bunu önlemenin klasik yolu `max.in.flight=1`'dir (ama throughput düşer). **Idempotence açıkken** broker her mesajın **sequence**'ini bildiğinden, `max.in.flight` **≤5** olsa bile sıra dışı (out-of-order) yazımları reddedip sırayı **korur**. Böylece hem sıra korunur hem verim yüksek kalır (B'nin yanıldığı nokta). `retries=0` (C) dayanıklılığı gereksiz feda eder. Tüm bu garantiler yalnız **partition içi** sıralama içindir (D yanlış).
 
 # kprod-4 | İleri
 ## Soru
@@ -199,7 +199,7 @@ Batching (`linger.ms`, `batch.size`, `compression.type`) throughput'u nasıl etk
 🤖 batch.size bayt (byte) cinsindendir, mesaj adedi değil.
 ## D
 Compression yalnızca tüketici tarafında uygulanır; üretici sıkıştırılmamış veri göndermek zorundadır
-🤖 sıkıştırma üreticide parti düzeyinde yapılır; tüketici açar.
+🤖 Sıkıştırma üreticide parti düzeyinde yapılır; tüketici açar.
 ## Doğru
 B
 ## Açıklama
@@ -213,13 +213,13 @@ Garanti tek üretici oturumu (session) ve tek partition kapsamındadır; produce
 🤖 Doğru: PID session'a bağlıdır; restart yeni PID demektir, önceki oturumun mesajıyla dedup yapılmaz.
 ## B
 Idempotent producer aynı mesajı farklı topic'ler arasında da tekilleştirir; kapsam topic üstüdür
-🤖 garanti partition düzeyindedir; topic'ler arası bir dedup yoktur.
+🤖 Garanti partition düzeyindedir; topic'ler arası bir dedup yoktur.
 ## C
 Farklı producer'ların gönderdiği aynı içerikli mesajlar da otomatik olarak de-dup edilir
-🤖 dedup (PID, partition, sequence) üçlüsüne bağlıdır; farklı producer'lar farklı PID'lerdir, dedup edilmez.
+🤖 Dedup (PID, partition, sequence) üçlüsüne bağlıdır; farklı producer'lar farklı PID'lerdir, dedup edilmez.
 ## D
 Uygulama seviyesindeki her türlü yinelenmeyi ortadan kaldırır; ek bir önlemeye gerek kalmaz
-🤖 yalnız retry duplicate'ini önler; iş mantığı kaynaklı yinelenmeler için ayrıca önlem gerekir.
+🤖 Yalnız retry duplicate'ini önler; iş mantığı kaynaklı yinelenmeler için ayrıca önlem gerekir.
 ## Doğru
 A
 ## Açıklama
@@ -230,10 +230,10 @@ Idempotent producer'ın garantisi **dardır**: yalnız **tek üretici oturumu** 
 [TUZAK] "Idempotent producer'ı açtık, artık uçtan uca exactly-once garantimiz var." Bu iddia neden yanlıştır?
 ## A
 Doğrudur; idempotent producer tek başına uçtan uca exactly-once sağlar, başka mekanizma gerekmez
-🤖 idempotent producer yalnız üretici→broker retry duplicate'ini önler; uçtan uca EOS'u kapsamaz.
+🤖 İdempotent producer yalnız üretici→broker retry duplicate'ini önler; uçtan uca EOS'u kapsamaz.
 ## B
 Idempotent producer, üretici tarafıyla birlikte tüketicideki çift işlemeyi de otomatik kapsar
-🤖 tüketicinin çift işlemesi ayrı bir problemdir; idempotent producer buna dokunmaz.
+🤖 Tüketicinin çift işlemesi ayrı bir problemdir; idempotent producer buna dokunmaz.
 ## C
 Yalnız üretici→broker retry yinelenmesini önler; tüketicinin çift işlemesini ve dış yan etkileri kapsamaz
 🤖 Doğru: EOS çok katmanlı bir sözleşmedir; idempotent producer sadece bir katmanı çözer.
@@ -243,4 +243,4 @@ Yalnız üretici→broker retry yinelenmesini önler; tüketicinin çift işleme
 ## Doğru
 C
 ## Açıklama
-Bu, en sık düşülen **kapsam tuzaklarından** biridir. Idempotent producer yalnız **üretici→broker** yolundaki **retry** kaynaklı yinelenmeyi (tek session, tek partition) önler. **Uçtan uca exactly-once** (EOS) ise daha geniştir: tüketicinin bir mesajı **çift işlememesi**, birden çok partition'a yazımın **atomikliği** ve **downstream yan etkilerin** (DB, e-posta, ödeme) tekilliği de gerekir. Bunun için **transactions**, tüketicide `isolation.level=read_committed` ve genelde **idempotent tüketim/uygulama seviyesi dedup** şarttır. `acks=all` (D) yalnız dayanıklılıktır, EOS değil. Idempotent producer'ı EOS ile eşitlemek (A, B), sistemin çift-işleme risklerini görünmez kılar.
+Bu, en sık düşülen **kapsam tuzaklarından** biridir. Idempotent producer yalnız **üretici→broker** yolundaki **retry** kaynaklı yinelenmeyi (tek session, tek partition) önler. **Uçtan uca exactly-once** (EOS) ise daha geniştir: tüketicinin bir mesajı **çift işlememesi**, birden çok partition'a yazımın **atomikliği** ve **downstream yan etkilerin** (DB, e-posta, ödeme) tekilliği de gerekir. Bunun için **transactions**, tüketicide `isolation.level=read_committed` ve genelde **idempotent tüketim/uygulama seviyesi dedup** şarttır. `acks=all` (D) yalnız dayanıklılıktır, EOS değil. Idempotent producer'ı EOS ile eşitlemek (A, B), sistemin çift işleme risklerini görünmez kılar.

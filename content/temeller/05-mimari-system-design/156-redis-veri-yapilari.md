@@ -22,18 +22,18 @@ Bu yüzden doğru yapıyı seçmek bir performans ayarı değil, bir tasarım ka
 - **O(1)**: veri büyüse de süre sabittir. **O(log N)**: süre çok yavaş büyür. **O(N)**: süre veri kadar büyür. Tehlikeli olan budur; çünkü tek iş parçacığını uzun süre meşgul eder.
 - **Kardinalite**: bir kümedeki **benzersiz** eleman sayısı ("kaç farklı ziyaretçi?").
 - **Encoding (iç gösterim)**: Redis'in aynı yapıyı bellekte tutmak için seçtiği fiziksel biçim.
-- **Big key**: tek anahtar altında çok büyümüş (yüz binlerce/milyonlarca üyeli) yapı.
+- **Büyük anahtar (big key)**: tek anahtar altında çok büyümüş (yüz binlerce/milyonlarca üyeli) yapı.
 
 ### Nasıl çalışır?
 
-Temel repertuar ve tipik işi:
+Temel yapılar ve tipik işleri:
 
 - **String**: metin, sayı, JSON, ham byte. Sayaç için atomik `INCR`; süreli yazma `SET k v EX 60`.
 - **Hash**: tek anahtar altında **alan-değer** çiftleri tutar; yani bir nesnenin alanlarını. Örnek: `HSET user:1 ad Ali yas 30`. Tek bir alanı `HSET user:1 yas 31` ile, diğerlerine hiç dokunmadan güncellersin. Aynı veriyi String içinde JSON olarak tutarsan, tek bir alan için tüm belgeyi okuyup yeniden yazman gerekir.
 - **List**: sıralı, iki uçlu; kuyruk ya da yığın (`LPUSH`, `RPOP`). Ekleme sırasını tutar, skora göre sıralamaz.
 - **Set**: sırasız, **benzersiz** üyeler; kesişim/birleşim (`SADD`, `SINTER`).
 - **Sorted Set (Sıralı Küme / ZSet)**: her üyeye bir **skor** bağlar ve üyeleri bu skora göre sıralı tutar. Skor tablosunun (leaderboard) doğal aracıdır. `ZADD board 1500 ali` komutu O(log N) çalışır; `ZREVRANGE board 0 9 WITHSCORES` ile ilk 10'u alırsın. İçeride iki yapı birlikte çalışır: hashtable (üye→skor, O(1)) ve skiplist (sıralı aralık sorgusu).
-- **Stream**: sona eklenen (append-only) olay günlüğü, tüketici grupları (consumer group) ile.
+- **Stream**: sona eklenen (append-only) olay günlüğü; tüketici gruplarıyla (consumer group) okunur.
 - **Bitmap**: kullanıcı kimliğini bit konumu olarak kullanır; kişi başına yalnız **1 bit** harcar. `SETBIT active:2026-07-24 1234 1` ile işaretlersin, `BITCOUNT` ile sayarsın, `BITOP AND` ile iki günü kesiştirirsin. Tek koşulu vardır: kimlikler yoğun ve küçük tam sayılar olmalı. Seyrek kimliklerde devasa boşluk oluşur.
 - **HyperLogLog**: **yaklaşık** benzersiz sayım yapar. Üyeleri saklamaz; kardinaliteyi yaklaşık **%0,81** standart hatayla tahmin eder. Üye sayısından bağımsız olarak yaklaşık **12 KB** yer tutar (`PFADD`, `PFCOUNT`, `PFMERGE`). Set kesin sayar; ama 100 milyon üyeyi saklamak gigabaytlar demektir.
 - **Geo**: koordinat ve yarıçap sorgusu (`GEOADD`, `GEOSEARCH`).
@@ -133,7 +133,7 @@ Redis'te doğru veri yapısını seçmek bir tasarım kararıdır. Yapı hangi i
 
 # rdata-1 | Temel
 ## Soru
-Bir oyunda skor tablosu (leaderboard) tutacaksın: skora göre sıralı, O(log N) güncelleme ve "ilk 10" sorgusu istiyorsun. En uygun yapı?
+Bir oyunda skor tablosu (leaderboard) tutacaksın: skora göre sıralı, O(log N) güncelleme ve "ilk 10" sorgusu istiyorsun. En uygun yapı hangisidir?
 ## A
 List
 🤖 List ekleme sırasını tutar ama skora göre sıralamaz; "ilk 10 skor" O(N) sıralama gerektirir.
@@ -153,7 +153,7 @@ B
 
 # rdata-2 | Temel
 ## Soru
-Bir kullanıcının profil alanlarını (ad, e-posta, yaş) tek anahtarda tutup **tek bir alanı** verimli güncellemek istiyorsun. En uygun yapı?
+Bir kullanıcının profil alanlarını (ad, e-posta, yaş) tek anahtarda tutup **tek bir alanı** verimli güncellemek istiyorsun. En uygun yapı hangisidir?
 ## A
 String'e JSON serileştirmek
 🤖 Çalışır ama tek alanı değiştirmek için tüm JSON'u okuyup yeniden yazman gerekir.
@@ -173,7 +173,7 @@ D
 
 # rdata-3 | Orta
 ## Soru
-Bir sayfayı ziyaret eden ~100 milyon **benzersiz** kullanıcıyı, ufak bir hata payına razı olarak, sabit ve minik bellekte saymak istiyorsun. Hangisi?
+Bir sayfayı ziyaret eden ~100 milyon **benzersiz** kullanıcıyı, ufak bir hata payına razı olarak, sabit ve minik bellekte saymak istiyorsun. Hangi yapıyı kullanırsın?
 ## A
 HyperLogLog
 🤖 Doğru: ~%0,81 hatayla, üye sayısından bağımsız ~12 KB'de benzersiz sayım verir.
@@ -193,7 +193,7 @@ A
 
 # rdata-4 | Orta
 ## Soru
-Kullanıcı id'leri 1'den başlayan yoğun tamsayılar. "Bugün giriş yapanlar" kümesini kullanıcı başına 1 bit ile tutup, iki günün **kesişimini** (ikisinde de aktif) almak istiyorsun. Hangisi?
+Kullanıcı id'leri 1'den başlayan yoğun tamsayılar. "Bugün giriş yapanlar" kümesini kullanıcı başına 1 bit ile tutup, iki günün **kesişimini** (ikisinde de aktif) almak istiyorsun. Hangi yapıyı kullanırsın?
 ## A
 HyperLogLog
 🤖 Yalnız sayım verir; iki küme arasında bit düzeyi kesişim (AND) yapamazsın.

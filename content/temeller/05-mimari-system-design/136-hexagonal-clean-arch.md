@@ -46,7 +46,7 @@ Bir hastaneyi düşün: hastalığın nasıl tedavi edileceği bilgisi doktorun 
 
 **Bağımlılık Kuralı (Dependency Rule)** bu mimarinin bel kemiğidir. Kural şudur: **kaynak kod bağımlılıkları yalnız içeriye** işaret edebilir; yani dıştaki ayrıntıdan içteki soyutlamaya doğru. İç katmanlar dış katmanların **varlığından bile habersizdir**. Bu yüzden domain katmanı `org.springframework.*`, `jakarta.persistence` ya da JDBC tiplerini **import edemez**.
 
-Peki domain kaydetmek için dışarıya nasıl "ulaşır"? **Bağımlılığı tersine çevirerek (DIP)**: `SiparisDeposu` **arayüzünü** çekirdek tanımlar (port çekirdeğe aittir), dıştaki JPA adaptörü onu **implemente eder**. Böylece çalışma-zamanı akışı dışa gitse de **derleme-zamanı bağımlılığı içe** kalır.
+Peki domain kaydetmek için dışarıya nasıl "ulaşır"? **Bağımlılığı tersine çevirerek (DIP)**: `SiparisDeposu` **arayüzünü** çekirdek tanımlar (port çekirdeğe aittir), dıştaki JPA adaptörü onu **implemente eder**. Böylece çalışma zamanı akışı dışa gitse de **derleme zamanı bağımlılığı içe** kalır.
 
 ```svg
 <svg viewBox="0 0 640 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inbound ve outbound port ile adaptörler">
@@ -89,7 +89,7 @@ Kullanım senaryosu bir orkestra şefidir. Dışarı bakan portları çağırır
       <path d="M0,0 L8,4 L0,8 z" fill="#186399"/>
     </marker>
   </defs>
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Port bir dikiştir: testte sahte, üretimde gerçek</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Port bir dikiştir: testte sahte, canlı ortamda gerçek</text>
   <rect x="40" y="66" width="170" height="60" rx="10" fill="#E9F4EE" stroke="#25804C" stroke-width="1.6"/>
   <text x="125" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#25804C" font-family="system-ui">Use case (saf)</text>
   <text x="125" y="110" text-anchor="middle" font-size="10.5" fill="#5D7789" font-family="system-ui">SiparisDeposu'na bağlı</text>
@@ -100,7 +100,7 @@ Kullanım senaryosu bir orkestra şefidir. Dışarı bakan portları çağırır
   <text x="530" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="#186399" font-family="system-ui">Testte: in-memory</text>
   <text x="530" y="75" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">mock/fake: DB yok</text>
   <rect x="450" y="110" width="160" height="40" rx="9" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.5"/>
-  <text x="530" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Üretimde: JPA</text>
+  <text x="530" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B3FA0" font-family="system-ui">Canlı ortamda: JPA</text>
   <text x="530" y="143" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">gerçek adapter</text>
   <line x1="210" y1="96" x2="268" y2="96" stroke="#186399" stroke-width="1.6" marker-end="url(#hex-test-ok)"/>
   <line x1="390" y1="90" x2="448" y2="66" stroke="#186399" stroke-width="1.4" marker-end="url(#hex-test-ok)"/>
@@ -111,9 +111,9 @@ Kullanım senaryosu bir orkestra şefidir. Dışarı bakan portları çağırır
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **"Clean, katmanlı mimarinin yeni adı mı?"** Hayır. Klasik katmanlı mimaride bağımlılık **yukarıdan aşağı**, veritabanına doğru akar: `Servis → Repository (somut) → DB`. Yani iş mantığı kalıcılığa dolaylı olarak bağımlıdır. Clean'de ise ok **daima içeriye** bakar: repository **arayüzü** çekirdeğe aittir, gerçekleştirimi kenara. Paket adlarını `service` yerine `usecase` yapmak bu yönü değiştirmez. Belirleyici olan katmanların varlığı ya da sayısı değil, **bağımlılığın yönüdür**.
-- **"Test edilebilirlik nereden geliyor?"** Sihirden değil, **geometriden**. Çekirdek dış dünyaya somut sınıflarla değil **portlarla** bağlıdır; bu yüzden testte portların yerine hızlı sahteler konur (mock, fake, bellek içi gerçekleştirim). Domain saf Java olduğu için Spring konteyneri hiç ayağa kalkmadan milisaniyelik birim testleri çalışır. Gerçek veritabanına bağlanmak testi yavaşlatır ve kırılganlaştırır; hexagonal mimari tam da bunu gereksiz kılar.
-- **Ölçü.** Hexagonal bedava değildir. Küçük bir CRUD servisinde port/adaptör tabakası **gereksiz tören** olabilir. Değeri, iş kuralının **karmaşık ve uzun ömürlü** olduğu ve teknolojinin değişmesi beklenen sistemlerde ortaya çıkar. Java'da katman yönünü söz vererek korumak da yetmez; **ArchUnit** ile mekanik olarak zorlanmalıdır.
+- **"Clean, katmanlı mimarinin yeni adı mı?"** Hayır. Klasik katmanlı mimaride bağımlılık **yukarıdan aşağı**, veritabanına doğru akar: `Servis → Repository (somut) → DB`. Yani iş mantığı kalıcılığa dolaylı olarak bağımlıdır. Clean'de ise ok **daima içeriye** bakar: repository **arayüzü** çekirdeğe aittir, gerçekleştirimi ise kenarda durur. Paket adlarını `service` yerine `usecase` yapmak bu yönü değiştirmez. Belirleyici olan katmanların varlığı ya da sayısı değil, **bağımlılığın yönüdür**.
+- **"Test edilebilirlik nereden geliyor?"** Sihirden değil, **yapıdan**. Çekirdek dış dünyaya somut sınıflarla değil **portlarla** bağlıdır; bu yüzden testte portların yerine hızlı sahteler konur (mock, fake, bellek içi gerçekleştirim). Domain saf Java olduğu için Spring konteyneri hiç ayağa kalkmadan milisaniyelik birim testleri çalışır. Gerçek veritabanına bağlanmak testi yavaşlatır ve kırılganlaştırır; hexagonal mimari tam da bunu gereksiz kılar.
+- **Ölçü.** Hexagonal bedava değildir. Küçük bir CRUD servisinde port/adaptör tabakası **gereksiz tören** olabilir. Değeri, iş kuralının **karmaşık ve uzun ömürlü** olduğu ve teknolojinin değişmesi beklenen sistemlerde ortaya çıkar. Java'da katman yönünü söz vererek korumak da yetmez; bunu bir **ArchUnit** testi otomatik olarak denetlemelidir.
 
 ### Tek cümlede
 
@@ -157,27 +157,27 @@ Kaynak-kod bağımlılıkları yalnız içeriye, merkeze doğru işaret etmelidi
 ## Doğru
 D
 ## Açıklama
-**Bağımlılık Kuralı**, mimarinin bel kemiğidir: **kaynak-kod bağımlılıkları yalnızca içeriye**, yani dıştaki ayrıntıdan (web, DB, framework) içteki soyutlamaya (use case, domain) doğru işaret edebilir. İç katmanlar dış katmanların **varlığından bile habersizdir**: domain, JPA'yı, Spring'i ya da REST'i import edemez. Peki domain dışa nasıl "ulaşır" (ör. kaydetmek için)? **Bağımlılığı tersine çevirerek (DIP)**: çekirdek bir `SiparisDeposu` **arayüzü** tanımlar (port, çekirdeğe aittir), dıştaki JPA adaptörü bu arayüzü **implemente eder**. Böylece çalışma-zamanı akışı dışa gitse de **derleme-zamanı bağımlılığı içe** kalır. C'nin karıştırdığı nokta tam budur: iç katman dıştaki **somut** tipi çağırırsa kural çoktan kırılmıştır; iç katman yalnız **kendi tanımladığı arayüzü** çağırır. Serbest bağ (A) ve domain'in DB'ye bağlanması (B) kuralı doğrudan ihlal eder. Bu kural Java'da **ArchUnit** ile test aşamasında mekanik olarak zorlanabilir; sözle verilen mimari sözü, ilk teslim baskısında bozulur.
+**Bağımlılık Kuralı**, mimarinin bel kemiğidir: **kaynak-kod bağımlılıkları yalnızca içeriye**, yani dıştaki ayrıntıdan (web, DB, framework) içteki soyutlamaya (use case, domain) doğru işaret edebilir. İç katmanlar dış katmanların **varlığından bile habersizdir**: domain, JPA'yı, Spring'i ya da REST'i import edemez. Peki domain dışa nasıl "ulaşır" (ör. kaydetmek için)? **Bağımlılığı tersine çevirerek (DIP)**: çekirdek bir `SiparisDeposu` **arayüzü** tanımlar (port, çekirdeğe aittir), dıştaki JPA adaptörü bu arayüzü **implemente eder**. Böylece çalışma zamanı akışı dışa gitse de **derleme zamanı bağımlılığı içe** kalır. C'nin karıştırdığı nokta tam budur: iç katman dıştaki **somut** tipi çağırırsa kural çoktan kırılmıştır; iç katman yalnız **kendi tanımladığı arayüzü** çağırır. Serbest bağ (A) ve domain'in DB'ye bağlanması (B) kuralı doğrudan ihlal eder. Bu kural Java'da **ArchUnit** testiyle otomatik olarak denetlenebilir; yalnız sözle verilen mimari karar, ilk teslim baskısında bozulur.
 
 # hex-3 | İleri
 ## Soru
 Domain (çekirdek) katmanının "izole" olması pratikte hangi kod disiplinini gerektirir?
 ## A
 Domain sınıfları hiçbir çerçeve/altyapı tipini import etmemeli, saf Java kalmalıdır
-🤖 Doğru: izolasyon = domain'in dış teknolojiye sıfır derleme-zamanı bağımlılığıdır.
+🤖 Doğru: izolasyon = domain'in dış teknolojiye sıfır derleme zamanı bağımlılığıdır.
 ## B
 Domain sınıfları performans için sorgularını doğrudan JDBC ile çalıştırmalıdır
 🤖 JDBC bir dış ayrıntıdır; domain'e sızması izolasyonu ve test edilebilirliği bozar.
 ## C
 Domain, ihtiyaç duyduğu dış servisleri statik singleton'lar üzerinden çağırmalıdır
-🤖 Statik dış çağrı gizli bir global bağımlılıktır; bağımlılık port'lanıp enjekte edilmelidir.
+🤖 Statik dış çağrı gizli bir global bağımlılıktır; bağımlılık bir port arkasına alınıp enjekte edilmelidir.
 ## D
 Domain sınıfları Spring bean'i olmalı ve bağımlılıklarını @Autowired ile almalıdır
 🤖 Çerçeveye bağlanmak izolasyonun tersidir; domain Spring'in varlığını bilmemelidir.
 ## Doğru
 A
 ## Açıklama
-Domain izolasyonu, çekirdeğin **hiçbir dış teknoloji tipine derleme-zamanı bağımlılığı olmaması** demektir. Pratikte bu şu disiplindir: domain sınıfları `jakarta.persistence` (JPA anotasyonları), `org.springframework.*`, HTTP/servlet tipleri ya da JDBC/SQL sürücülerini **import edemez**; yalnız saf Java ve gerekirse kendi tanımladığı **port arayüzlerini** kullanır. Neden? Çünkü bu tipler **ayrıntıdır** ve değişir; domain'e sızarlarsa iş kuralını teknolojiye zincirler, testi yavaşlatır ve DB/çerçeve değişiminde çekirdeği kırar. `@Entity`'li bir sınıf hem domain hem persistence modeli olmaya çalışırsa izolasyon çoktan kaybedilmiştir; bu yüzden çoğu ekip **domain modeli ile JPA entity'sini ayırır**. JDBC çağrısı (B) performans bahanesiyle ayrıntıyı merkeze taşır; statik singleton (C) gizli global bağımlılık üretip testte yer değiştirmeyi imkânsızlaştırır; `@Autowired` (D) ise çekirdeği doğrudan çerçeveye bağlar. Kural mekaniktir: ArchUnit ile "domain paketi şu paketlere bağımlı olmasın" testi yazılır.
+Domain izolasyonu, çekirdeğin **hiçbir dış teknoloji tipine derleme zamanı bağımlılığı olmaması** demektir. Pratikte bu şu disiplindir: domain sınıfları `jakarta.persistence` (JPA anotasyonları), `org.springframework.*`, HTTP/servlet tipleri ya da JDBC/SQL sürücülerini **import edemez**; yalnız saf Java ve gerekirse kendi tanımladığı **port arayüzlerini** kullanır. Neden? Çünkü bu tipler **ayrıntıdır** ve değişir; domain'e sızarlarsa iş kuralını teknolojiye zincirler, testi yavaşlatır ve DB/çerçeve değişiminde çekirdeği kırar. `@Entity`'li bir sınıf hem domain hem persistence modeli olmaya çalışırsa izolasyon çoktan kaybedilmiştir; bu yüzden çoğu ekip **domain modeli ile JPA entity'sini ayırır**. JDBC çağrısı (B) performans bahanesiyle ayrıntıyı merkeze taşır; statik singleton (C) gizli global bağımlılık üretip testte yer değiştirmeyi imkânsızlaştırır; `@Autowired` (D) ise çekirdeği doğrudan çerçeveye bağlar. Kural otomatik olarak denetlenebilir: ArchUnit ile "domain paketi şu paketlere bağımlı olmasın" testi yazılır.
 
 # hex-4 | İleri
 ## Soru
@@ -217,7 +217,7 @@ Klasik katmanlıda bağımlılık aşağı, veritabanına doğru akar; Clean'de 
 ## Doğru
 D
 ## Açıklama
-Ayırt edici ölçüt **katmanın varlığı değil, bağımlılığın yönüdür**. Klasik katmanlı mimaride ok yukarıdan aşağı, **veritabanına doğru** akar: `Controller → Servis → Repository (somut) → DB`. Servis, somut bir repository sınıfına ya da JPA tiplerine bağımlıdır; yani iş mantığı kalıcılığa **transitif olarak** bağlıdır ve DB değişimi yukarı doğru dalgalanır. **Clean/Hexagonal**'da ok **daima içeriye** bakar: repository **arayüzü** (port) çekirdeğe aittir, JPA implementasyonu (adapter) kenardadır ve **içeriye** bağlanır. DIP sayesinde çalışma-zamanı akışı dışa gitse de derleme-zamanı bağımlılığı içe kalır. Bu yüzden paket adlarını `service`'ten `usecase`'e çevirmek hiçbir şey değiştirmez (B): domain hâlâ `@Entity` ve `JpaRepository` import ediyorsa mimari katmanlıdır, clean değildir. Katmanların Clean ile icat edildiğini söylemek (A) tarihsel olarak yanlıştır; halka sayısını bir kural sanmak (C) ise Uncle Bob'ın açıkça reddettiği bir okumadır: halka sayısı serbesttir, değişmeyen tek şey **Bağımlılık Kuralı**'dır.
+Ayırt edici ölçüt **katmanın varlığı değil, bağımlılığın yönüdür**. Klasik katmanlı mimaride ok yukarıdan aşağı, **veritabanına doğru** akar: `Controller → Servis → Repository (somut) → DB`. Servis, somut bir repository sınıfına ya da JPA tiplerine bağımlıdır; yani iş mantığı kalıcılığa **dolaylı olarak** bağlıdır ve DB değişikliği yukarıdaki katmanlara da yansır. **Clean/Hexagonal**'da ok **daima içeriye** bakar: repository **arayüzü** (port) çekirdeğe aittir, JPA implementasyonu (adapter) kenardadır ve **içeriye** bağlanır. DIP sayesinde çalışma zamanı akışı dışa gitse de derleme zamanı bağımlılığı içe kalır. Bu yüzden paket adlarını `service`'ten `usecase`'e çevirmek hiçbir şey değiştirmez (B): domain hâlâ `@Entity` ve `JpaRepository` import ediyorsa mimari katmanlıdır, clean değildir. Katmanların Clean ile icat edildiğini söylemek (A) tarihsel olarak yanlıştır; halka sayısını bir kural sanmak (C) ise Uncle Bob'ın (Robert C. Martin) açıkça reddettiği bir okumadır: halka sayısı serbesttir, değişmeyen tek şey **Bağımlılık Kuralı**'dır.
 
 # hex-6 | Uzman
 ## Soru
@@ -237,4 +237,4 @@ Testler gerçek veritabanına bağlandığı için sonuçlar daha güvenilir olu
 ## Doğru
 B
 ## Açıklama
-Test edilebilirlik, hexagonal'ın **bağımlılık yapısının doğrudan bir sonucudur**: sihir değil, geometrinin getirisidir. Çekirdek (domain + use case), dış dünyaya **somut sınıflar üzerinden değil, port (arayüz) üzerinden** bağlıdır (Bağımlılık Kuralı + DIP). Bu iki şeyi mümkün kılar: (1) Bir use case'i test ederken outbound port'ların (`SiparisDeposu`, `OdemeGecidi`) yerine **hızlı sahteler** (mock/fake/in-memory) enjekte edersin; gerçek DB, ağ ya da mesaj kuyruğu gerekmez. (2) Domain saf Java olduğu için **Spring konteynerini ayağa kaldırmadan**, milisaniyeler süren birim testleriyle iş kurallarını izole sınarsın. Sonuç: **hızlı, deterministik, dış sistemlerden bağımsız** bir test piramidinin geniş tabanı. Test çerçevesi (A) yalnız yazımı kolaylaştırır, bağımlılığı koparamaz; hexagonal kodu tek modülde toplamaz, tersine **ayırır** (C); gerçek veritabanına bağlanmak (D) entegrasyon testinde yerinde olsa da birim testte yavaşlık ve kırılganlık getirir. Kısaca: **portlar dikiştir (seam)**, yani testin çekirdeği dünyadan ayırdığı yerler tam da bu arayüzlerdir.
+Test edilebilirlik, hexagonal'ın **bağımlılık yapısının doğrudan bir sonucudur**: sihir değil, yapının getirisidir. Çekirdek (domain + use case), dış dünyaya **somut sınıflar üzerinden değil, port (arayüz) üzerinden** bağlıdır (Bağımlılık Kuralı + DIP). Bu iki şeyi mümkün kılar: (1) Bir use case'i test ederken outbound port'ların (`SiparisDeposu`, `OdemeGecidi`) yerine **hızlı sahteler** (mock/fake/in-memory) enjekte edersin; gerçek DB, ağ ya da mesaj kuyruğu gerekmez. (2) Domain saf Java olduğu için **Spring konteynerini ayağa kaldırmadan**, milisaniyeler süren birim testleriyle iş kurallarını izole sınarsın. Sonuç: **hızlı, deterministik, dış sistemlerden bağımsız** bir test piramidinin geniş tabanı. Test çerçevesi (A) yalnız yazımı kolaylaştırır, bağımlılığı koparamaz; hexagonal kodu tek modülde toplamaz, tersine **ayırır** (C); gerçek veritabanına bağlanmak (D) entegrasyon testinde yerinde olsa da birim testte yavaşlık ve kırılganlık getirir. Kısaca: **portlar dikiştir (seam)**, yani testin çekirdeği dünyadan ayırdığı yerler tam da bu arayüzlerdir.

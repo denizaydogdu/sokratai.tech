@@ -49,11 +49,11 @@ Restoranda arkadaşınla oturuyorsun. Masaya yeni biri geldiğinde iki seçenek 
 </svg>
 ```
 
-Varsayılan `Isolation.DEFAULT` bir düzey **dayatmaz**; izolasyonu **veritabanının kendi varsayılanına** bırakır. Sorun şu ki her motorun varsayılanı farklıdır: PostgreSQL ve Oracle `READ_COMMITTED`, MySQL/InnoDB `REPEATABLE_READ` kullanır. Aynı kod bu yüzden iki ortamda farklı anomali davranışı gösterebilir: testlerde sessizce geçip üretimde bozulabilir. İzolasyon uygulama kodunda değil **veritabanı motorunda** uygulanır; taşınabilir davranış istiyorsan açıkça yaz: `@Transactional(isolation = Isolation.READ_COMMITTED)`.
+Varsayılan `Isolation.DEFAULT` bir düzey **dayatmaz**; izolasyonu **veritabanının kendi varsayılanına** bırakır. Sorun şu ki her motorun varsayılanı farklıdır: PostgreSQL ve Oracle `READ_COMMITTED`, MySQL/InnoDB `REPEATABLE_READ` kullanır. Aynı kod bu yüzden iki ortamda farklı anomali davranışı gösterebilir: testlerde sessizce geçip canlı ortamda bozulabilir. İzolasyon uygulama kodunda değil **veritabanı motorunda** uygulanır; taşınabilir davranış istiyorsan açıkça yaz: `@Transactional(isolation = Isolation.READ_COMMITTED)`.
 
 ### Nasıl çalışır?
 
-Yayılımın en kritik üç değeri şunlardır:
+Yayılımın en önemli üç değeri şunlardır:
 
 - **REQUIRED** (varsayılan): Mevcut bir işlem varsa **ona katıl**, yoksa yeni aç. İç içe metotlar tek mantıksal işlemi paylaşır; biri düşerse hepsi birlikte geri alınır.
 - **REQUIRES_NEW**: Mevcut işlemi **askıya al**, tamamen **bağımsız** yeni bir işlem aç, onu ayrıca commit/rollback et.
@@ -119,10 +119,10 @@ Bunun bir bedeli vardır: bağımsız işlem **ayrı bir veritabanı bağlantıs
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu konuda en sık karıştırılan sorular ve ayırt edici cevapları:
+Bu konuda en sık karıştırılan noktalar:
 
 - **"Varsayılan yayılım nedir?"** → `REQUIRED`: varsa katıl, yoksa aç. `readOnly` ile ilgisi yoktur. Anahtar sonuç: iç metottaki hata, aynı işleme katıldığı için dış metodu da geri aldırır.
-- **"REQUIRES_NEW vs NESTED?"** → `REQUIRES_NEW` dışı askıya alır, **ayrı bağlantıda bağımsız** işlem açar, dış rollback onu bozmaz. `NESTED` bağımsız değildir; aynı işlem içinde **savepoint**'tir, dış rollback onu da götürür. İkisi aynı şey değildir.
+- **"REQUIRES_NEW ile NESTED farkı?"** → `REQUIRES_NEW` dışı askıya alır, **ayrı bağlantıda bağımsız** işlem açar, dış rollback onu bozmaz. `NESTED` bağımsız değildir; aynı işlem içinde **savepoint**'tir, dış rollback onu da götürür. İkisi aynı şey değildir.
 - **"`UnexpectedRollbackException` neden fırlar?"** → `REQUIRED` ile iç metot dış işleme **katılır**. İç metotta oluşan istisna işlemi "yalnız geri alınabilir" (rollback-only) diye işaretlemiş olabilir. Dış metot bu istisnayı yakalayıp **yutabilir** ve normal bitebilir. O zaman commit denemesi başarısız olur ve Spring `UnexpectedRollbackException` fırlatır. Özeti şudur: "her şey yolunda sandın, oysa işlem çoktan geri almaya damgalanmıştı." İç adımı gerçekten yutulabilir kılmak için onu `REQUIRES_NEW` ya da `NESTED` ile ayırman gerekir.
 - **"Üç okuma anomalisi nedir?"** → Kirli okuma: commit edilmemiş veriyi okumak. Tekrarlanamayan okuma: aynı satırda **farklı değer** görmek. Hayalet okuma: **yeni satırların** belirmesi. `READ_UNCOMMITTED` hiçbirini engellemez ve en yüksek eşzamanlılığı verir; `SERIALIZABLE` en katıdır, hiçbirine izin vermez, eşzamanlılığı en düşüktür.
 - **"Aynı kod PostgreSQL ve MySQL'de neden farklı davranır?"** → `Isolation.DEFAULT` düzeyi veritabanına devreder; PostgreSQL/Oracle `READ_COMMITTED`, MySQL/InnoDB `REPEATABLE_READ`. Spring `DEFAULT`'u `SERIALIZABLE`'a yükseltmez.
@@ -194,7 +194,7 @@ A
 
 # txprop-4 | İleri
 ## Soru
-İzolasyon düzeyleriyle önlenen üç okuma anomalisi (read phenomena) doğru tanımlanmış hangi seçenektir?
+İzolasyon düzeylerinin önlediği üç okuma anomalisini (read phenomena) hangi seçenek doğru tanımlar?
 ## A
 `READ_UNCOMMITTED` hayalet okumayı (phantom read) engeller ama kirli okumaya (dirty read) izin verir; bu yüzden ikinci en katı düzey sayılır.
 🤖 En düşük düzey hiçbirini engellemez; kirli okumaya bile izin verir.
@@ -206,7 +206,7 @@ Tekrarlanamayan okuma (non-repeatable read), aynı sorgunun iki kez çalıştır
 🤖 O tanım hayalet okumaya (phantom) aittir; non-repeatable read aynı satırın değerinin değişmesidir.
 ## D
 Kirli okuma: commit edilmemiş veriyi okumak. Tekrarlanamayan okuma: aynı satırda farklı DEĞER görmek. Hayalet okuma: yeni SATIRLARIN belirmesi.
-🤖 Doğru: üç anomali ve izolasyonla ilişkisi tam olarak budur.
+🤖 Doğru: üç anomalinin tanımı tam olarak budur.
 ## Doğru
 D
 ## Açıklama
@@ -230,7 +230,7 @@ Kodunda izolasyon belirtmeden `@Transactional` kullandın (yani `Isolation.DEFAU
 ## Doğru
 A
 ## Açıklama
-`Isolation.DEFAULT`, "izolasyonu **veritabanının kendi varsayılanına** bırak" demektir; Spring bir düzey dayatmaz. Sorun şu: her motorun varsayılanı farklıdır. **PostgreSQL** ve **Oracle** varsayılan `READ_COMMITTED`; **MySQL/InnoDB** varsayılan `REPEATABLE_READ`. Aynı kod, `REPEATABLE_READ`'de tekrarlanamayan okumaları engelleyip `READ_COMMITTED`'de engellememesi gibi **farklı anomali davranışları** gösterebilir. Üstelik testlerde sessizce geçip üretimde bozulabilir. Taşınabilir ve öngörülebilir davranış için, gerekli olduğunda izolasyonu **açıkça** belirt: `@Transactional(isolation = Isolation.READ_COMMITTED)`. İzolasyon veritabanı motorunda uygulanır (D yanlış); DEFAULT SERIALIZABLE'a zorlamaz (B/C yanlış).
+`Isolation.DEFAULT`, "izolasyonu **veritabanının kendi varsayılanına** bırak" demektir; Spring bir düzey dayatmaz. Sorun şu: her motorun varsayılanı farklıdır. **PostgreSQL** ve **Oracle** varsayılan olarak `READ_COMMITTED`, **MySQL/InnoDB** ise `REPEATABLE_READ` kullanır. Aynı kod bu yüzden **farklı anomali davranışları** gösterebilir: örneğin tekrarlanamayan okuma `REPEATABLE_READ`'de engellenir, `READ_COMMITTED`'de engellenmez. Üstelik testlerde sessizce geçip canlı ortamda bozulabilir. Taşınabilir ve öngörülebilir davranış için, gerekli olduğunda izolasyonu **açıkça** belirt: `@Transactional(isolation = Isolation.READ_COMMITTED)`. İzolasyon veritabanı motorunda uygulanır (D yanlış); DEFAULT SERIALIZABLE'a zorlamaz (B/C yanlış).
 
 # txprop-6 | İleri
 ## Soru

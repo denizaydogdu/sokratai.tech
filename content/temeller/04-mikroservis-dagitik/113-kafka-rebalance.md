@@ -35,7 +35,7 @@ Rebalance kendiliğinden olmaz. Onu **üyelik ya da üst veri (metadata) değiş
 - bir tüketici iki `poll()` çağrısı arasında `max.poll.interval.ms` sınırını aşar;
 - topic'in partition sayısı değişir.
 
-Buna karşılık **zamanında `poll()` eden sağlıklı bir tüketici hiçbir şey tetiklemez**. O, işlerin yolunda gittiği normal durumdur.
+Buna karşılık **zamanında `poll()` eden sağlıklı bir tüketici hiçbir şey tetiklemez**. Bu, işlerin yolunda gittiği normal durumdur.
 
 ```svg
 <svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rebalance tetikleyicileri grup koordinatörünü partition'ları yeniden paylaştırmaya yöneltir; sağlıklı poll tetiklemez">
@@ -74,7 +74,7 @@ Buna karşılık **zamanında `poll()` eden sağlıklı bir tüketici hiçbir ş
 
 Kafka 2.4 ile gelen **cooperative (incremental)**, yani **kademeli** protokol bu maliyeti düşürür. Rebalance iki tura yayılır. Birinci turda yalnız **sahibi değişecek** partition'lar bırakılır. İkinci turda bunlar yeni sahiplerine verilir. Taşınmayan partition'lar hiç bırakılmadığı için **kesintisiz işlenmeye devam eder**. Bu davranışı `CooperativeStickyAssignor` (KIP-429) sağlar.
 
-Dikkat edilecek nokta: diğer atayıcılar hâlâ **eager** protokolle çalışır. `RangeAssignor` her topic için ayrı bir aralık verir ve çok sayıda topic'te dağılım dengesizleşebilir. `RoundRobinAssignor` partition'ları sırayla dağıtır. `StickyAssignor` ise eski dağılımı olabildiğince korumaya çalışır. Şunu karıştırma: "sticky" (yapışkan dağıtım) ile "cooperative" (kademeli bırakma) **ayrı** şeylerdir. İkisini tek başına yalnız `CooperativeStickyAssignor` birleştirir.
+Dikkat edilecek nokta: diğer atayıcılar hâlâ **eager** protokolle çalışır. `RangeAssignor` her topic için ayrı bir aralık verir ve çok sayıda topic'te dağılım dengesizleşebilir. `RoundRobinAssignor` partition'ları sırayla dağıtır. `StickyAssignor` ise eski dağılımı olabildiğince korumaya çalışır. Şunu karıştırma: "sticky" (yapışkan dağıtım) ile "cooperative" (kademeli bırakma) **ayrı** şeylerdir. İkisini birleştiren tek atayıcı `CooperativeStickyAssignor`'dır.
 
 ```svg
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eager rebalance tüm partition'ları bırakır, cooperative yalnız taşınanları bırakır">
@@ -122,7 +122,7 @@ Dikkat edilecek nokta: diğer atayıcılar hâlâ **eager** protokolle çalış�
 </svg>
 ```
 
-Üçüncü kaldıraç **statik üyeliktir** (static membership, `group.instance.id`, KIP-345). Burada tüketiciye kalıcı bir kimlik verirsin. Kubernetes'te bir pod'un yeni sürüm yüklenirken yeniden başladığını düşün. Tüketici `session.timeout.ms` dolmadan **aynı kimlikle** geri dönerse, koordinatör onu hâlâ aynı üye sayar. Bu durumda **rebalance tetiklenmez** ve tüketici eski partition'larıyla kaldığı yerden devam eder. Tek şart şudur: `session.timeout.ms`, tipik yeniden başlatma süresinden uzun olmalıdır.
+Rebalance'ı azaltmanın bir başka yolu **statik üyeliktir** (static membership, `group.instance.id`, KIP-345). Burada tüketiciye kalıcı bir kimlik verirsin. Kubernetes'te bir pod'un yeni sürüm yüklenirken yeniden başladığını düşün. Tüketici `session.timeout.ms` dolmadan **aynı kimlikle** geri dönerse, koordinatör onu hâlâ aynı üye sayar. Bu durumda **rebalance tetiklenmez** ve tüketici eski partition'larıyla kaldığı yerden devam eder. Tek şart şudur: `session.timeout.ms`, tipik yeniden başlatma süresinden uzun olmalıdır.
 
 ```svg
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Statik üyelik: kısa restart'ta aynı group.instance.id ile dönen tüketici rebalance tetiklemez">
@@ -188,7 +188,7 @@ Abone olunan topic'in partition sayısı artırılır ve metadata değişir
 ## Doğru
 B
 ## Açıklama
-Rebalance; **üyelik veya metadata değişince** olur: yeni üye katılması (A), bir üyenin `session.timeout.ms` içinde heartbeat gönderememesi (C) veya topic partition sayısının değişmesi (D). Buna karşın **sağlıklı, zamanında `poll()` eden** bir tüketici (B) grupta kalır ve hiçbir yeniden paylaşım gerektirmez; bu normal işleyen durumdur. Not: heartbeat arka planda ayrı bir thread'de gider ama tüketici `max.poll.interval.ms` içinde `poll` çağırmazsa "canlı görünüp işlemeyi bırakmış" sayılır ve gruptan atılır; B seçeneği tam da bu sınırın içinde kalmayı tarif ettiği için tetiklemez.
+Rebalance, **üyelik veya metadata değişince** olur: yeni üye katılması (A), bir üyenin `session.timeout.ms` içinde heartbeat gönderememesi (C) veya topic partition sayısının değişmesi (D). Buna karşın **sağlıklı, zamanında `poll()` eden** bir tüketici (B) grupta kalır ve hiçbir yeniden paylaşım gerektirmez; bu, normal işleyiştir. Not: heartbeat arka planda ayrı bir thread'de gider ama tüketici `max.poll.interval.ms` içinde `poll` çağırmazsa "canlı görünüp işlemeyi bırakmış" sayılır ve gruptan atılır; B seçeneği tam da bu sınırın içinde kalmayı tarif ettiği için tetiklemez.
 
 # kreb-2 | Orta
 ## Soru
@@ -208,7 +208,7 @@ Tüm tüketiciler tüm partition'larını bırakır (revoke) ve yeni atama gelen
 ## Doğru
 D
 ## Açıklama
-**Eager rebalance** "dünyayı durdur" (stop-the-world) modelidir: rebalance başlar başlamaz grubun **tüm** üyeleri ellerindeki **tüm** partition'ları bırakır, koordinatör yeni atamayı hesaplar ve dağıtır; bu süre boyunca **hiçbir partition işlenmez**. Yalnız bir tek partition taşınacak olsa bile tüm grup durur. Cooperative rebalance'ın çözdüğü asıl maliyet budur. A cooperative davranışını, B uydurma bir broker-lokal davranışını, C ise "bırakma yok" iddiasını tarif ettiği için yanlıştır.
+**Eager rebalance** "dünyayı durdur" (stop-the-world) modelidir: rebalance başlar başlamaz grubun **tüm** üyeleri ellerindeki **tüm** partition'ları bırakır, koordinatör yeni atamayı hesaplar ve dağıtır; bu süre boyunca **hiçbir partition işlenmez**. Tek bir partition taşınacak olsa bile tüm grup durur. Cooperative rebalance'ın çözdüğü asıl maliyet budur. A cooperative davranışını, B var olmayan, broker'a özgü bir davranışı, C ise "bırakma yok" iddiasını tarif ettiği için yanlıştır.
 
 # kreb-3 | İleri
 ## Soru
@@ -228,7 +228,7 @@ Partition'ları tüketiciler yerine broker'lara atayarak istemci tarafındaki re
 ## Doğru
 A
 ## Açıklama
-**Cooperative (incremental) rebalance** (Kafka 2.4+, `CooperativeStickyAssignor`, KIP-429) rebalance'ı **iki tura** yayar: ilk turda mevcut atama korunur ve yalnız sahibi değişecek partition'lar tespit edilip **revoke** edilir; ikinci turda bu boşta kalan partition'lar yeni sahiplerine atanır. Taşınmayan partition'lar **hiç bırakılmadığı için kesintisiz işlenir**. Bu, "stop-the-world" duruşunu tüm grup yerine yalnız hareket eden partition'larla sınırlar. B hâlâ hepsini bırakan bir model tarif eder (yanlış), C rebalance'ı tümden kaldırdığını iddia eder (yanlış), D ise partition atamasının tüketici grubu içinde olduğu gerçeğini çiğner.
+**Cooperative (incremental) rebalance** (Kafka 2.4+, `CooperativeStickyAssignor`, KIP-429) rebalance'ı **iki tura** yayar: ilk turda mevcut atama korunur ve yalnız sahibi değişecek partition'lar tespit edilip **revoke** edilir; ikinci turda bu boşta kalan partition'lar yeni sahiplerine atanır. Taşınmayan partition'lar **hiç bırakılmadığı için kesintisiz işlenir**. Bu, "stop-the-world" duruşunu tüm grup yerine yalnız hareket eden partition'larla sınırlar. B hâlâ hepsini bırakan bir model tarif eder (yanlış), C rebalance'ı tümden kaldırdığını iddia eder (yanlış), D ise partition atamasının tüketici grubu içinde yapıldığını yok sayar.
 
 # kreb-4 | İleri
 ## Soru
@@ -243,7 +243,7 @@ Dördü de incremental (cooperative) protokolü kullanır; aradaki fark yalnız 
 🤖 Yalnız `CooperativeStickyAssignor` cooperative protokolü kullanır; diğer üçü eager'dır.
 ## B
 `RangeAssignor` partition'ları her zaman en dengeli biçimde dağıtır; çok topic'te bile dengesizlik oluşmaz
-🤖 Range topic başına aralık atar ve çok-topic'te dengesizlik üretebilir; "her zaman en dengeli" yanlış.
+🤖 Range topic başına aralık atar ve çok topic'te dengesizlik üretebilir; "her zaman en dengeli" yanlış.
 ## C
 `RangeAssignor`, `RoundRobinAssignor` ve `StickyAssignor` eager protokol kullanır; `CooperativeStickyAssignor` cooperative kullanır
 🤖 Doğru: yalnız sonuncusu cooperative; ilk üçü eager rebalance yapar.
@@ -253,14 +253,14 @@ Dördü de incremental (cooperative) protokolü kullanır; aradaki fark yalnız 
 ## Doğru
 C
 ## Açıklama
-`partition.assignment.strategy` ile seçilen atayıcılardan `RangeAssignor` (topic başına aralık), `RoundRobinAssignor` (tüm partition'ları sırayla dağıtır) ve `StickyAssignor` (yeniden atamada mevcut dağılımı olabildiğince korur) **eager protokolle** çalışır: rebalance'da hepsi tüm partition'ları bırakır. Yalnız `CooperativeStickyAssignor` **incremental/cooperative protokolü** kullanır ve StickyAssignor'ın yapışkanlığını cooperative rebalance ile birleştirir. Kritik ayrım: "sticky" (yapışkan dağıtım) ile "cooperative" (kademeli bırakma) **farklı** şeylerdir; D bunları karıştırır. A tümünü cooperative sanır, B ise Range'i abartır (çok topic'te dengesizdir).
+`partition.assignment.strategy` ile seçilen atayıcılardan `RangeAssignor` (topic başına aralık), `RoundRobinAssignor` (tüm partition'ları sırayla dağıtır) ve `StickyAssignor` (yeniden atamada mevcut dağılımı olabildiğince korur) **eager protokolle** çalışır: rebalance'da hepsi tüm partition'ları bırakır. Yalnız `CooperativeStickyAssignor` **incremental/cooperative protokolü** kullanır ve StickyAssignor'ın yapışkanlığını cooperative rebalance ile birleştirir. Önemli ayrım: "sticky" (yapışkan dağıtım) ile "cooperative" (kademeli bırakma) **farklı** şeylerdir; D bunları karıştırır. A tümünü cooperative sanır, B ise Range'i abartır (çok topic'te dengesizdir).
 
 # kreb-5 | İleri
 ## Soru
 Kubernetes'te 10 tüketicili bir grup her deploy'da (pod'lar hızlıca yeniden başlıyor) tam rebalance yaşıyor ve işleme birkaç saniye duruyor. Kısa restart'larda bu gereksiz rebalance'ı önlemenin en doğrudan yolu nedir?
 ## A
 `session.timeout.ms` değerini 0'a çekmek, böylece koordinatör tüketicileri hiç zaman aşımına uğratmaz
-🤖 0 timeout tüketiciyi anında ölü sayar; rebalance'ı azaltmaz, kötüleştirir.
+🤖 0 değeri broker'ın alt sınırının altında kalır ve reddedilir; tüketici gruba hiç katılamaz, sorun çözülmez.
 ## B
 `enable.auto.commit`'i kapatıp offset'leri elle commit etmek, böylece üyelik kimliği restart boyunca korunur
 🤖 Offset commit davranışını değiştirir; üyelik kimliğiyle ilgisi yoktur, rebalance'ı önlemez.
@@ -293,4 +293,4 @@ Partition sayısı tüketici sayısından fazla olduğu için üyeler zorlanıyo
 ## Doğru
 B
 ## Açıklama
-**Rebalance fırtınası (storm)** çoğu zaman şu döngüden doğar: bir tüketici `poll()` çağrıları arasında **`max.poll.interval.ms`'ten uzun** işleme yapar → koordinatör onu ölü sayıp gruptan atar → rebalance → tüketici geri döner → yine yavaş işler → yine atılır. Kök neden **yavaş/uzun işlemedir**, üyelik ayarı değil. Doğru düzeltme: işlemeyi hızlandırmak veya `poll` başına iş yükünü küçültmek (`max.poll.records`'u düşürmek), gerekirse `max.poll.interval.ms`'i gerçekçi işleme süresine göre **artırmak** ve ağır işi ayrı bir thread havuzuna almak. A (`session.timeout.ms`'i milisaniyeye düşürmek) sağlıklı üyeleri de atarak durumu kötüleştirir; C partition silmeyi önerir (genelde imkânsız ve konudan uzak); D ise cooperative'in kök nedeni çözdüğünü sanır; oysa poll aşımı devam ettikçe storm da sürer.
+**Rebalance fırtınası (storm)** çoğu zaman şu döngüden doğar: bir tüketici `poll()` çağrıları arasında **`max.poll.interval.ms`'ten uzun** işleme yapar → tüketici kendini gruptan çeker (LeaveGroup) → rebalance → tüketici geri döner → yine yavaş işler → yine atılır. Kök neden **yavaş/uzun işlemedir**, üyelik ayarı değil. Doğru düzeltme: işlemeyi hızlandırmak veya `poll` başına iş yükünü küçültmek (`max.poll.records`'u düşürmek), gerekirse `max.poll.interval.ms`'i gerçekçi işleme süresine göre **artırmak** ve ağır işi ayrı bir thread havuzuna almak. A (`session.timeout.ms`'i milisaniyeye düşürmek) sağlıklı üyeleri de atarak durumu kötüleştirir; C partition silmeyi önerir (genelde imkânsız ve konudan uzak); D ise cooperative'in kök nedeni çözdüğünü sanır; oysa poll aşımı devam ettikçe storm da sürer.

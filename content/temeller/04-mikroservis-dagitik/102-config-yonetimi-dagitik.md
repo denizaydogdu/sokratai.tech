@@ -15,7 +15,7 @@ Bir çamaşır makinesinin sıcaklığını ve devrini düğmeden seçersin; mak
 ### Temel kavramlar
 
 - **Yapılandırma (configuration, kısaca config):** Kodun kendisi değil, kodun davranışını belirleyen değerler; adres, süre, boyut, açık/kapalı bayrağı.
-- **Ortam (environment):** Uygulamanın çalıştığı ayrı dünyalar: geliştirme (dev), test, canlı (production, kısaca prod). Kod aynıdır, değerler farklıdır.
+- **Ortam (environment):** Uygulamanın çalıştığı ayrı kurulumlar: geliştirme (dev), test, canlı (production, kısaca prod). Kod aynıdır, değerler farklıdır.
 - **Ortam değişkeni (environment variable):** İşletim sisteminin sürece açılışta verdiği ad=değer çifti, örneğin `SPRING_DATASOURCE_URL=...`.
 - **Profil (profile):** Bir ortama ait ayar kümesine verilen isim. Spring'de `application-prod.yml` dosyası, `prod` profili etkinken devreye girer.
 - **İmaj (image):** Uygulamanın kurulu haldeki dondurulmuş paketi. Aynı imaj her ortamda çalışır; farkı yalnızca dışarıdan verilen yapılandırma yaratır.
@@ -37,7 +37,7 @@ Bir çamaşır makinesinin sıcaklığını ve devrini düğmeden seçersin; mak
   <text x="115" y="83" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">versiyonlu, denetim izi</text>
   <rect x="30" y="100" width="170" height="46" rx="10" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
   <text x="115" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#186399" font-family="system-ui">ConfigMap</text>
-  <text x="115" y="138" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">düz konfig, K8s-yerli</text>
+  <text x="115" y="138" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">düz konfig, K8s yerli</text>
   <rect x="30" y="155" width="170" height="46" rx="10" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.4"/>
   <text x="115" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#B23B3B" font-family="system-ui">Secret / Vault</text>
   <text x="115" y="191" text-anchor="middle" font-size="10" fill="#5D7789" font-family="system-ui">gizli; base64 ≠ şifreleme</text>
@@ -63,7 +63,7 @@ Kubernetes'te `ConfigMap` ve `Secret` de bu kaynaklara katılır. Değerler ya o
 
 **Öncelik sırası (precedence).** Aynı anahtar birden fazla kaynakta tanımlıysa değerler birleştirilmez. En yüksek öncelikli kaynak diğerinin değerini **ezer (override)**. Sıra yüksekten düşüğe şöyledir: komut satırı argümanı > ortam değişkeni > yapılandırma sunucusu veya profil dosyası > uygulama içi varsayılan.
 
-Çakışma bir hata değildir. Hangi değerin kazanacağı önceden bellidir; uygulama açılışa devam eder. Bu yüzden canlıda kritik bir adresi ortam değişkeniyle vermek, aynı anahtarın dosyalardaki tüm karşılıklarını geçersiz kılar.
+Çakışma bir hata değildir. Hangi değerin kazanacağı önceden bellidir; uygulama açılışa devam eder. Örneğin canlıda kritik bir adresi ortam değişkeniyle vermek, aynı anahtarın dosyalardaki tüm karşılıklarını geçersiz kılar.
 
 **Çalışırken değişiklik.** Normalde **Spring'in yönettiği nesne (bean)** açılışta bir kez kurulur. `@Value` ile doldurulan alan sonradan kendiliğinden değişmez, çünkü Spring yapılandırma dosyalarını çalışırken izlemez.
 
@@ -82,7 +82,7 @@ Ama her ayar böyle tazelenmez. Açılışta kurulan bağlantı havuzu boyutu ya
   <line x1="40" y1="200" x2="40" y2="48" stroke="#25804C" stroke-width="1.6" marker-end="url(#dcfg-pre-arw)"/>
   <text x="34" y="128" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui" transform="rotate(-90 34 128)">öncelik artar / kazanır</text>
   <rect x="70" y="44" width="500" height="34" rx="8" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
-  <text x="86" y="66" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">komut-satırı argümanları  (en yüksek)</text>
+  <text x="86" y="66" font-size="11" font-weight="700" fill="#25804C" font-family="system-ui">komut satırı argümanları  (en yüksek)</text>
   <rect x="70" y="86" width="500" height="34" rx="8" fill="#EAF1F7" stroke="#186399" stroke-width="1.4"/>
   <text x="86" y="108" font-size="11" font-weight="700" fill="#186399" font-family="system-ui">OS ortam değişkeni  (SPRING_DATASOURCE_URL)</text>
   <rect x="70" y="128" width="500" height="34" rx="8" fill="#F3EEF9" stroke="#6B3FA0" stroke-width="1.4"/>
@@ -120,7 +120,7 @@ Ama her ayar böyle tazelenmez. Açılışta kurulan bağlantı havuzu boyutu ya
 </svg>
 ```
 
-**Gizli bilgi ayrı durur.** Şifre, token veya anahtar koda, `application.yml`'e ve git deposuna asla düz metin yazılmaz. Git geçmişi kalıcıdır; bir kez giren sır sızmış sayılır ve değiştirilmesi gerekir. Doğru desen şudur: dosyada yalnızca `${DB_SIFRE}` gibi bir **yer tutucu (placeholder)** bulunur. Gerçek değer çalışma anında dışarıdan verilir. Kaynağı Kubernetes `Secret` ya da HashiCorp Vault gibi bir kasadır. Vault ayrıca kısa ömürlü kimlik bilgisi üretip değiştirmeyi (rotasyon) otomatikleştirebilir.
+**Gizli bilgi ayrı durur.** Şifre, token veya anahtar koda, `application.yml`'e ve git deposuna asla düz metin yazılmaz. Git geçmişi kalıcıdır; bir kez giren sır sızmış sayılır ve değiştirilmesi gerekir. Doğru desen şudur: dosyada yalnızca `${DB_SIFRE}` gibi bir **yer tutucu (placeholder)** bulunur. Gerçek değer çalışma anında dışarıdan verilir. Kaynağı Kubernetes `Secret` ya da HashiCorp Vault gibi bir kasadır. Vault ayrıca kısa ömürlü kimlik bilgisi üretebilir ve bu bilgilerin düzenli değiştirilmesini (rotasyon) otomatikleştirebilir.
 
 Burada sık düşülen bir tuzak var. `Secret` varsayılan olarak base64 kodlamasıyla saklanır. Bu şifreleme değildir; tek komutla geri çevrilebilen bir yazım biçimidir. Gerçek koruma için ya etcd şifrelemesi (encryption at rest) açılır ya da kasa kullanılır. `ConfigMap` sıradan ayarlar içindir; sır oraya konmaz.
 
@@ -132,7 +132,7 @@ Değerin pod'a nasıl bağlandığı da sonucu değiştirir. Ortam değişkeni o
 - **`@RefreshScope` neyi yeniler, neyi yenilemez?** Bu kapsamdaki (scope) bean'ler yeniden yaratılır ve yeni değerleri alır. Havuz boyutu, port gibi açılışta bağlanan kaynaklar yenilenmez.
 - **Sır config server'ın git deposunda düz metin durabilir mi?** Hayır. Ya şifrelenmiş değer saklanır ya da değer harici bir kasadan alınır; `Secret`'ın base64'ü koruma sayılmaz.
 - **Config sunucusu düşerse ne olur?** Ayakta olan servisler değerleri bellekte tuttuğu için etkilenmez; asıl risk yeni açılan veya yeniden başlayan örneğin ayar çekememesidir. Çare: yerel önbellek, yedekli config sunucusu ve son bilinen iyi değere düşme.
-- **Geri alma (rollback) nasıl olur?** Ayarlar versiyonlandığı için hatalı değişiklik commit geri alınıp refresh tetiklenerek düzelir; imajı geri almak gerekmez. Bu, yapılandırmanın imajdan ayrılmasının en somut kazancıdır.
+- **Geri alma (rollback) nasıl olur?** Ayarlar versiyonlandığı için hatalı değişikliğin commit'i geri alınıp refresh tetiklenerek düzeltilir; imajı geri almak gerekmez. Bu, yapılandırmanın imajdan ayrılmasının en somut kazancıdır.
 
 ### Tek cümlede
 
@@ -143,7 +143,7 @@ Yapılandırma imajdan ayrılır, net bir öncelik sırasıyla çözülür, gizl
 Bir ekip "config'i git'te versiyonlamak, denetim izi (audit trail) tutmak ve tüm servisler için tek merkezden yönetmek istiyoruz" diyor. Hangi yaklaşım bu ihtiyaca doğrudan cevap verir?
 ## A
 Her servisin `application.yml`'ini kendi imajına (image) gömüp değişiklik gerektiğinde imajı yeniden derleyip dağıtmak
-🤖 İmaja gömülü config ortam-bağımsız imajı bozar, merkezî yönetim vermez ve her ayar değişikliğini yeni bir sürüm çıkmaya bağlar.
+🤖 İmaja gömülü config ortamdan bağımsız imajı bozar, merkezî yönetim vermez ve her ayar değişikliğini yeni bir sürüm çıkarmaya bağlar.
 ## B
 Merkezî bir Config Server (ör. Spring Cloud Config) kullanmak; tüm servislerin ayarları bir git deposunda tutulur
 🤖 Doğru: git versiyonlama, denetim izi ve tek merkez tam olarak Config Server'ın sunduğu değerdir.
@@ -156,14 +156,14 @@ Tüm ayarları kaynak kodda sabit (constant) tutup her ortam için ayrı bir der
 ## Doğru
 B
 ## Açıklama
-İhtiyaç **git-versiyonlama + denetim izi + merkezî yönetim** olarak tanımlanmış; bu tam olarak **Config Server** (Spring Cloud Config gibi) desenidir. Konfigürasyon bir git deposunda tutulur (her değişiklik commit'le izlenir), servisler açılışta Config Server'dan kendi `{uygulama}-{profil}` dosyalarını çeker. İmaja gömmek (A), koda sabitlemek (D) config'i dışsallaştırma (externalized config) ilkesini bozar; veritabanına yazmak (C) istenen git-tabanlı denetim modelini vermez. Alternatif olarak Kubernetes `ConfigMap` da merkezîdir ama git-versiyonlama ve denetim izini kendiliğinden getirmez (GitOps ile ayrıca kurulur).
+İhtiyaç **git-versiyonlama + denetim izi + merkezî yönetim** olarak tanımlanmış; bu tam olarak **Config Server** (Spring Cloud Config gibi) desenidir. Konfigürasyon bir git deposunda tutulur (her değişiklik commit'le izlenir), servisler açılışta Config Server'dan kendi `{uygulama}-{profil}` dosyalarını çeker. İmaja gömmek (A), koda sabitlemek (D) config'i dışsallaştırma (externalized config) ilkesini bozar; veritabanına yazmak (C) istenen git tabanlı denetim modelini vermez. Alternatif olarak Kubernetes `ConfigMap` da merkezîdir ama git-versiyonlama ve denetim izini kendiliğinden getirmez (GitOps ile ayrıca kurulur).
 
 # dcfg-2 | Orta
 ## Soru
 Spring uygulamasında bir property değeri değişti ve servisi **yeniden başlatmadan** yeni değeri almasını istiyorsun. Hangi mekanizma bunu sağlar?
 ## A
 Değeri sade `@Value` ile enjekte etmek yeterlidir; Spring bu alanları kaynak değişince kendiliğinden canlı günceller
-🤖 sade `@Value` alanı bean kurulurken bir kez doldurulur ve sonradan izlenmez; değer bean ömrü boyunca sabit kalır.
+🤖 Sade `@Value` alanı bean kurulurken bir kez doldurulur ve sonradan izlenmez; değer bean ömrü boyunca sabit kalır.
 ## B
 Değeri sınıf içinde `static final` bir sabit olarak tanımlayıp doğrudan oradan okumak
 🤖 `static final` derleme zamanında sabitlenir; çalışırken hiçbir mekanizma onu değiştiremez, sıcak güncelleme imkânsızdır.
@@ -176,7 +176,7 @@ Diskteki `application.yml` dosyasını elle değiştirmek; Spring Boot dosyayı 
 ## Doğru
 D
 ## Açıklama
-Spring bean'leri varsayılan olarak **açılışta tek kez** enjekte edilir; `@Value` alanları da (A) bu anda oturur ve sonradan kendiliğinden değişmez. **`@RefreshScope`** özel bir scope'tur: bu scope'taki bean, `/actuator/refresh` uç noktası veya `Spring Cloud Bus` (tüm örneklere yayınlayan) tetiklendiğinde **atılıp yeniden yaratılır**, böylece güncel property değerlerini alır. Bu, servisi yeniden başlatmadan bazı ayarların (özellik bayrakları, eşikler, URL'ler) canlı değişmesini sağlar. Uyarı: bağlantı havuzu boyutu gibi başlangıçta oturan bazı kaynaklar refresh ile değil, ancak yeniden başlatmayla güncellenir.
+Spring bean'leri varsayılan olarak **açılışta tek kez** enjekte edilir; `@Value` alanları da (A) bu anda oturur ve sonradan kendiliğinden değişmez. **`@RefreshScope`** özel bir scope'tur: bu scope'taki bean, `/actuator/refresh` uç noktası veya `Spring Cloud Bus` (olayı tüm örneklere yayan) tetiklendiğinde **atılıp yeniden yaratılır**, böylece güncel property değerlerini alır. Bu, servisi yeniden başlatmadan bazı ayarların (özellik bayrakları, eşikler, URL'ler) canlı değişmesini sağlar. Uyarı: bağlantı havuzu boyutu gibi başlangıçta oturan bazı kaynaklar refresh ile değil, ancak yeniden başlatmayla güncellenir.
 
 # dcfg-3 | Orta
 ## Soru
@@ -186,7 +186,7 @@ Kubernetes `Secret` nesnesi varsayılan olarak base64 kodlamayla saklanır; bu �
 🤖 Doğru: base64 tek komutla geri çevrilir; "Secret" adı içeriğin şifreli saklandığı anlamına gelmez.
 ## B
 `Secret`'a yazılan veri kümede güçlü şifreleme ile korunduğu için ayrıca bir önlem almaya gerek yoktur
-🤖 varsayılan kurulumda değer etcd'de kodlanmış ama okunabilir durur; şifreleme ayrıca etkinleştirilmelidir.
+🤖 Varsayılan kurulumda değer etcd'de kodlanmış ama okunabilir durur; şifreleme ayrıca etkinleştirilmelidir.
 ## C
 Şifreyi düz metin olarak `ConfigMap`'e koymak `Secret` kullanmaktan daha güvenlidir, çünkü `ConfigMap` daha basittir
 🤖 `ConfigMap` gizli veri için tasarlanmamıştır; erişim ayrımı ve maskeleme sağlamaz, sır orada daha açıktadır.
@@ -196,27 +196,27 @@ En güvenlisi şifreyi imajın (image) içine gömüp değeri git deposunda vers
 ## Doğru
 A
 ## Açıklama
-Kubernetes `Secret` nesnesi verimi **base64** ile saklar. Bu bir **kodlamadır, şifreleme değildir** ve `echo ... | base64 -d` ile anında çözülür. Yani `Secret`, `ConfigMap`'e göre RBAC/erişim ayrımı ve mounting kolaylığı getirir ama içeriği tek başına şifrelemez; etcd düzeyinde şifreleme (encryption at rest) açıkça etkinleştirilmeli ya da **HashiCorp Vault** gibi bir kasa kullanılmalıdır. Vault ayrıca **dinamik/kısa ömürlü** kimlik bilgileri üretir ve rotasyonu otomatikleştirir. Sırrı `ConfigMap`'e (C) veya imaja/git'e (D) koymak temel güvenlik ihlalidir; ekip kurallarında da genellikle açıkça yasaktır.
+Kubernetes `Secret` nesnesi veriyi **base64** ile saklar. Bu bir **kodlamadır, şifreleme değildir** ve `echo ... | base64 -d` ile anında çözülür. Yani `Secret`, `ConfigMap`'e göre RBAC/erişim ayrımı ve dosya olarak bağlama kolaylığı getirir ama içeriği tek başına şifrelemez; etcd düzeyinde şifreleme (encryption at rest) açıkça etkinleştirilmeli ya da **HashiCorp Vault** gibi bir kasa kullanılmalıdır. Vault ayrıca **dinamik/kısa ömürlü** kimlik bilgileri üretir ve rotasyonu otomatikleştirir. Sırrı `ConfigMap`'e (C) veya imaja/git'e (D) koymak temel güvenlik ihlalidir; ekip kurallarında da genellikle açıkça yasaktır.
 
 # dcfg-4 | İleri
 ## Soru
 Spring Boot'ta hem `application.yml` hem `application-prod.yml` var, ayrıca `SPRING_DATASOURCE_URL` ortam değişkeni tanımlı. `prod` profili aktifken aynı `spring.datasource.url` anahtarı için hangi değer kazanır?
 ## A
 Her zaman varsayılan `application.yml` dosyasındaki değer kazanır; profil ve ortam onu ezemez
-🤖 varsayılan `application.yml` sıranın en altındadır; hem profil dosyası hem ortam değişkeni onu ezer.
+🤖 Varsayılan `application.yml` sıranın en altındadır; hem profil dosyası hem ortam değişkeni onu ezer.
 ## B
 İki kaynaktaki değerler birleştirilip virgülle art arda eklenir (concatenation) ve liste olarak okunur
-🤖 aynı anahtar için birleştirme yapılmaz; en yüksek öncelikli kaynağın tek değeri kazanır (override).
+🤖 Aynı anahtar için birleştirme yapılmaz; en yüksek öncelikli kaynağın tek değeri kazanır (override).
 ## C
 `SPRING_DATASOURCE_URL` ortam değişkeninin değeri kazanır ve iki dosyadaki tanımların ikisini de ezer
 🤖 Doğru: öncelik sırasında ortam değişkeni profil ve varsayılan dosyaların üstündedir.
 ## D
 Aynı anahtar birden çok kaynakta tanımlı olduğu için uygulama açılışta çakışma hatası verip durur
-🤖 çakışma bir hata durumu değildir; Spring tanımlı öncelik sırasını uygulayıp tek değeri seçer ve açılışa devam eder.
+🤖 Çakışma bir hata durumu değildir; Spring tanımlı öncelik sırasını uygulayıp tek değeri seçer ve açılışa devam eder.
 ## Doğru
 C
 ## Açıklama
-Spring Boot property'leri **tek bir birleşik ortamdan** (Environment) belirli bir **öncelik sırasıyla** (precedence) çözer; çakışmada en yüksek öncelikli kaynağın değeri **ezer** (override eder), birleştirme (B) olmaz. Sıra (yüksekten düşüğe, ilgili kısım): komut-satırı argümanları > OS ortam değişkenleri (`SPRING_DATASOURCE_URL`) > profil dosyası (`application-prod.yml`) > varsayılan `application.yml`. Dolayısıyla ortam değişkeni hem profil dosyasını hem varsayılanı ezer (C). Bu, "aynı imaj, ortama göre değişen enjekte config" ilkesinin (Twelve-Factor) temelidir: prod'da hassas URL'yi dosyaya değil ortam değişkenine koyarsın.
+Spring Boot property'leri **tek bir birleşik ortamdan** (Environment) belirli bir **öncelik sırasıyla** (precedence) çözer; çakışmada en yüksek öncelikli kaynağın değeri **ezer** (override eder), birleştirme (B) olmaz. Sıra (yüksekten düşüğe, ilgili kısım): komut satırı argümanları > OS ortam değişkenleri (`SPRING_DATASOURCE_URL`) > profil dosyası (`application-prod.yml`) > varsayılan `application.yml`. Dolayısıyla ortam değişkeni hem profil dosyasını hem varsayılanı ezer (C). Bu, "aynı imaj, ortama göre dışarıdan verilen config" ilkesinin (Twelve-Factor) temelidir: prod'da hassas URL'yi dosyaya değil ortam değişkenine koyarsın.
 
 # dcfg-5 | Orta
 ## Soru
@@ -226,7 +226,7 @@ Enjeksiyon biçimine bağlıdır: ortam değişkeninde yeniden başlatma gerekir
 🤖 Doğru: env enjeksiyonu pod açılışında dondurulur; volume olarak bağlanan dosya tazelenir ama uygulamanın yeniden okuması gerekir.
 ## B
 Her iki enjeksiyon biçiminde de değişiklik anında ve otomatik olarak çalışan uygulamaya yansır, ek adım gerekmez
-🤖 ortam değişkeni olarak verilen değer pod ömrü boyunca sabittir; dosya yolunda da uygulamanın yeniden okuması gerekir.
+🤖 Ortam değişkeni olarak verilen değer pod ömrü boyunca sabittir; dosya yolunda da uygulamanın yeniden okuması gerekir.
 ## C
 Kubernetes değişikliği algılayıp o `ConfigMap`'i kullanan tüm pod'ları kendiliğinden yeniden başlatır (rolling restart)
 🤖 Kubernetes böyle bir otomatik yeniden başlatma yapmaz; rollout elle veya Reloader benzeri bir araçla tetiklenir.
@@ -236,24 +236,24 @@ Kubernetes değişikliği algılayıp o `ConfigMap`'i kullanan tüm pod'ları ke
 ## Doğru
 A
 ## Açıklama
-`ConfigMap`'in pod'a nasıl enjekte edildiği kritik ayrımdır. Ortam değişkeni olarak enjekte edildiyse, değerler pod başlangıcında dondurulur; `ConfigMap` sonradan değişse de pod yeniden başlatılana kadar eski değerler kalır. Bağlanmış dosya (mounted volume) olarak verildiyse, kubelet dosyanın içeriğini bir süre sonra günceller, ama uygulamanın bu dosyayı yeniden okuması (veya `@RefreshScope`/watch mekanizması) gerekir; dosyanın değişmesi tek başına çalışan süreci güncellemez. Bu yüzden "her iki biçimde de anında yansır" iddiası yanlıştır. Kubernetes `ConfigMap` değişince pod'ları kendiliğinden yeniden başlatmaz; ekipler ya rollout'u elle tetikler ya da Reloader gibi araçlar kullanır. `ConfigMap` değiştirilemez de değildir; `immutable: true` performans/güvenlik için seçilen isteğe bağlı bir işarettir.
+Sonucu, `ConfigMap`'in pod'a nasıl enjekte edildiği belirler. Ortam değişkeni olarak enjekte edildiyse, değerler pod başlangıcında dondurulur; `ConfigMap` sonradan değişse de pod yeniden başlatılana kadar eski değerler kalır. Bağlanmış dosya (mounted volume) olarak verildiyse, kubelet dosyanın içeriğini bir süre sonra günceller, ama uygulamanın bu dosyayı yeniden okuması (veya `@RefreshScope`/watch mekanizması) gerekir; dosyanın değişmesi tek başına çalışan süreci güncellemez. Bu yüzden "her iki biçimde de anında yansır" iddiası yanlıştır. Kubernetes `ConfigMap` değişince pod'ları kendiliğinden yeniden başlatmaz; ekipler ya rollout'u elle tetikler ya da Reloader gibi araçlar kullanır. `ConfigMap` değiştirilemez de değildir; `immutable: true` performans/güvenlik için seçilen isteğe bağlı bir işarettir.
 
 # dcfg-6 | Orta
 ## Soru
 Bir geliştirici kolaylık olsun diye `application.yml`'e prod veritabanı şifresini düz metin yazıp git'e commit'lemek istiyor. Bu isteğe verilecek doğru yanıt nedir?
 ## A
 Sorun değil; depo private olduğu ve yalnızca ekip eriştiği sürece şifrenin git'te durması güvenlidir
-🤖 private depo bile sırrı geçmişe kalıcı yazar; erişimi olan herkes, klonlar ve ileride açılan fork'lar risktir.
+🤖 Private depo bile sırrı geçmişe kalıcı yazar; erişimi olan herkes, klonlar ve ileride açılan fork'lar risktir.
 ## B
 Şifreyi base64'leyip öyle commit'lemek yeterli korumadır, çünkü değer artık okunur düz metin değildir
 🤖 base64 gizleme değil yazım biçimidir; tek komutla çözülür ve commit'lenmiş sır yine sızmış sayılır.
 ## C
 Şifre yalnızca yorum satırında (comment) tutulursa git'e girmesi sakıncasızdır, çünkü uygulama o satırı okumaz
-🤖 yorumdaki değer de düz metindir ve geçmişe girer; dosyadaki konumu sırrı korumaz.
+🤖 Yorumdaki değer de düz metindir ve geçmişe girer; dosyadaki konumu sırrı korumaz.
 ## D
 Dosyada yalnız `${DB_SIFRE}` yer tutucusu bulunmalı; gerçek değer çalışma anında dışarıdan verilmeli
 🤖 Doğru: yer tutucu + dışsallaştırılmış kaynak, sırrı kodun ve versiyon geçmişinin tamamen dışında tutar.
 ## Doğru
 D
 ## Açıklama
-Temel ilke: **sır (şifre/token/anahtar) asla kaynak koda, `application.yml`'e veya git'e girmez**. Bu kuralın istisnası yoktur. Git geçmişi kalıcıdır; bir kez commit'lenen sır repo private olsa (A) veya base64'lense (B) ya da yorumda dursa (C) da "sızmış" kabul edilir ve rotasyon gerektirir. Doğru desen: `application.yml`'de yalnız `${DB_SIFRE}` gibi bir **yer tutucu** (placeholder) bulunur; gerçek değer çalışma anında **ortam değişkeni** ile enjekte edilir ve kaynağı Kubernetes `Secret` ya da Vault'tur. Bu, Twelve-Factor'ın "config in environment" ilkesiyle ve dışsallaştırılmış gizli yönetimiyle örtüşür.
+Temel ilke: **sır (şifre/token/anahtar) asla kaynak koda, `application.yml`'e veya git'e girmez**. Bu kuralın istisnası yoktur. Git geçmişi kalıcıdır; bir kez commit'lenen sır repo private olsa (A) veya base64'lense (B) ya da yorumda dursa (C) da "sızmış" kabul edilir ve rotasyon gerektirir. Doğru desen: `application.yml`'de yalnız `${DB_SIFRE}` gibi bir **yer tutucu** (placeholder) bulunur; gerçek değer çalışma anında **ortam değişkeni** ile enjekte edilir ve kaynağı Kubernetes `Secret` ya da Vault'tur. Bu, Twelve-Factor'ın "config in environment" (yapılandırma ortamda durur) ilkesiyle ve gizli bilgilerin uygulama dışında yönetilmesi ilkesiyle örtüşür.

@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Arabanız garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça değiştirmez; önce ölçer, dinler, arıza kodunu okur. Üretimdeki bir Java uygulaması yavaşladığında, takıldığında ya da belleği şiştiğinde de aynısı geçerlidir. JVM, içinde ne olup bittiğini anlatan hazır ölçü aletleriyle gelir. İş, doğru aracı doğru soruya bağlamaktır: "sanırım GC sorunu" demek yerine logu açıp bakmaktır.
+Araban garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça değiştirmez; önce ölçer, dinler, arıza kodunu okur. Canlı ortamdaki bir Java uygulaması yavaşladığında, takıldığında ya da belleği şiştiğinde de aynısı geçerlidir. JVM, içinde ne olup bittiğini anlatan hazır ölçü aletleriyle gelir. İş, doğru aracı doğru soruya bağlamaktır: "sanırım GC sorunu" demek yerine logu açıp bakmaktır.
 
 ### Temel kavramlar
 
@@ -19,7 +19,7 @@ Arabanız garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça de
 - **Duraklama (pause / stop-the-world)**: GC'nin uygulamanın tüm iş parçacıklarını dondurduğu an. Kullanıcı bunu takılma olarak görür.
 - **Canlı taban (live set)**: bir toplama BİTTİKTEN sonra hâlâ hayatta olan nesnelerin toplam boyutu. Sağlıklı uygulamada yatay seyreder.
 - **Profil (profiling)**: programın zamanı/belleği NEREDE harcadığını ölçmek. Modern profilciler **örnekleme (sampling)** yapar: belirli aralıklarla "şu an hangi metottasın?" diye bakar, sonucu istatistiğe döker.
-- **Ek yük (overhead)**: ölçüm aracının uygulamaya bindirdiği ek maliyet. Bir aracın üretimde açık bırakılıp bırakılamayacağını bu belirler.
+- **Ek yük (overhead)**: ölçüm aracının uygulamaya bindirdiği ek maliyet. Bir aracın canlı ortamda açık bırakılıp bırakılamayacağını bu belirler.
 - **Thread dump (iş parçacığı dökümü)**: o anda tüm iş parçacıklarının nerede olduğunun anlık fotoğrafı.
 - **Heap dump (yığın dökümü)**: yığındaki tüm nesnelerin ve aralarındaki referansların diske yazılmış tam kopyası.
 - **Alev grafiği (flame graph)**: hangi çağrı yolunun ne kadar CPU yediğini gösteren görselleştirme.
@@ -30,14 +30,14 @@ Arabanız garip ses çıkarıyorsa iyi bir usta kaputu açıp rastgele parça de
 Her araç FARKLI bir soruyu yanıtlar:
 
 - **Yığın bayrakları**: `-Xms` başlangıç, `-Xmx` maksimum yığın boyutu. İkisini **eşit** vermek (ör. `-Xms4g -Xmx4g`), çalışma sırasında yığın yeniden boyutlandırmasını ve buna bağlı duraklamaları önler. Konteyner/servis dünyasında yaygın bir pratiktir.
-- **GC logları**: `-Xlog:gc*` ile açılır; duraklama süreleri, toplama sıklığı ve yığın doluluk eğilimini gösterir. "Sızıntı var mı?" sorusunun ilk durağıdır: her toplama sonrası **live set** sürekli yükseliyorsa sızıntı sinyalidir.
+- **GC logları**: `-Xlog:gc*` ile açılır; duraklama süreleri, toplama sıklığı ve yığın doluluk eğilimini gösterir. "Sızıntı var mı?" sorusunun ilk durağıdır: her toplama sonrası **canlı taban (live set)** sürekli yükseliyorsa sızıntı sinyalidir.
 - **`jstack`**: iş parçacığı yığın izlerini (thread dump) döker. Kilitlenme (deadlock), takılan iş parçacığı ve sıcak döngü teşhisinde kullanılır.
 - **`jmap`**: heap özeti, sınıf histogramı ve **heap dump** üretimi. (Kaza anını yakalamak için `-XX:+HeapDumpOnOutOfMemoryError` bayrağı da eklenir: OOM anında otomatik dump alınır.)
 - **`jstat`**: çalışan JVM'in GC ve sınıf yükleme sayaçlarını periyodik basar (ör. `jstat -gcutil <pid> 1s`). Eğilim izlemek için ucuzdur, ama dump alamaz.
-- **`jcmd`**: tek kapıdan çok komut (thread dump, heap dump, GC tetikleme, sınıf histogramı, JFR başlat/durdur). Modern pratikte `jstack`/`jmap` yerine sıkça tercih edilir.
-- **JFR (Java Flight Recorder)**: JVM'e gömülü, **çok düşük ek yükle** sürekli çalışabilen olay kaydedicisi: ayırma (allocation), GC, kilit çekişmesi, CPU örnekleme, IO. Üretimde açık bırakılabilecek kadar ucuzdur; `.jfr` dosyası JDK Mission Control ile incelenir.
-- **async-profiler**: örnekleme temelli CPU ve ayırma profilcisi; **alev grafiği** üretir. Düşük ek yüklüdür ve safepoint yanlılığından kaçınır.
-- **Heap dump analizi (MAT)**: Eclipse Memory Analyzer'da **hâkim ağacı (dominator tree)**: bir nesne serbest bırakılırsa ne kadar bellek geri gelir? Sızıntının KÖKÜNÜ bulmanın en hızlı yolu.
+- **`jcmd`**: tek kapıdan çok komut çalıştırır (thread dump, heap dump, GC tetikleme, sınıf histogramı, JFR başlat/durdur). Modern pratikte `jstack`/`jmap` yerine sıkça tercih edilir.
+- **JFR (Java Flight Recorder)**: JVM'e gömülü, **çok düşük ek yükle** sürekli çalışabilen olay kaydedicisi: ayırma (allocation), GC, kilit çekişmesi, CPU örnekleme, IO. Canlı ortamda açık bırakılabilecek kadar ucuzdur; `.jfr` dosyası JDK Mission Control ile incelenir.
+- **async-profiler**: örnekleme temelli CPU ve ayırma profilcisi; **alev grafiği** üretir. Düşük ek yüklüdür ve safepoint yanlılığından (yalnız güvenli noktalarda örnek alıp sonucu çarpıtma) kaçınır.
+- **Heap dump analizi (MAT)**: Eclipse Memory Analyzer'daki **hâkim ağacı (dominator tree)** şu soruyu yanıtlar: bir nesne serbest bırakılırsa ne kadar bellek geri gelir? Sızıntının KÖKÜNÜ bulmanın en hızlı yoludur.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teşhis araçlarını sorulara eşleme">
@@ -105,13 +105,13 @@ Pratik akış: önce **çıktıya bak** (GC logu, JFR kaydı), soruyu daralt, AN
 </svg>
 ```
 
-**Üretimde CPU nerede yanıyor?** Yanıt **örnekleme temelli profillemedir**: JFR veya async-profiler. İkisi de üretimde açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Hata ayıklayıcıda her satırda durup adım adım izlemek uygulamayı felç eder; her metoda elle `System.out.println` serpiştirmek ölçeklemez ve ölçümü çarpıtır. Heap dump + MAT doğru araçtır ama **bellek** sorunu için, CPU sıcak noktası için değil.
+**Canlı ortamda CPU nerede yanıyor?** Yanıt **örnekleme temelli profillemedir**: JFR veya async-profiler. İkisi de canlı ortamda açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Hata ayıklayıcıda her satırda durup adım adım izlemek uygulamayı felç eder; her metoda elle `System.out.println` serpiştirmek ölçeklenmez ve ölçümü çarpıtır. Heap dump + MAT doğru araçtır ama **bellek** sorunu için, CPU sıcak noktası için değil.
 
 **Tek araçla hepsi: `jcmd`.** `jcmd <pid> Thread.print` (thread dump), `GC.heap_dump` (heap dump), `GC.run` (GC tetikleme), `GC.class_histogram` (sınıf histogramı), `JFR.start`/`JFR.stop` (Flight Recorder kontrolü): hepsi tek araçtan. Diğerleri gerçek tanılama araçlarıdır ama her biri TEK iş görür: `jstack` sadece thread dump; `jmap` sadece heap dump/histogram, thread dump alamaz ve JFR başlatamaz; `jstat` sadece GC/sınıf yükleme sayaçlarının periyodik raporu.
 
-**JFR neden üretimde açık bırakılabilir?** Çünkü JVM'e **gömülüdür** ve **çok düşük ek yükle** olay toplar; tipik ayarlarda etkisi yüzde birkaçın altındadır. Kod derlemez (o JIT'in işi), uygulamayı olay başına durdurup senkronize etmez (tam zıddı) ve mimariden bağımsızdır; "yalnız 32-bit JVM'lerde çalışır" iddiası yanlıştır.
+**JFR neden canlı ortamda açık bırakılabilir?** Çünkü JVM'e **gömülüdür** ve **çok düşük ek yükle** olay toplar; tipik ayarlarda etkisi yüzde birkaçın altındadır. Kod derlemez (o JIT'in işi), uygulamayı olay başına durdurup senkronize etmez (tam zıddı) ve mimariden bağımsızdır; "yalnız 32-bit JVM'lerde çalışır" iddiası yanlıştır.
 
-**Dominator tree neyi yanıtlar?** Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiden her nesnenin **tuttuğu boyutunu (retained size)** hesaplar: "bunu serbest bıraksam GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan sızıntı kökleri tepede belirir. Deadlock (thread dump), CPU sıcak noktası (flame graph) ya da başlangıç süresi soruları değildir; dominator tree tamamen **bellek tutulumu (retention)** hakkındadır.
+**Dominator tree neyi yanıtlar?** Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiden her nesnenin **tuttuğu boyutunu (retained size)** hesaplar: "bunu serbest bıraksam GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan sızıntı kökleri tepede belirir. Deadlock (thread dump), CPU sıcak noktası (flame graph) ya da başlangıç süresi onun yanıtladığı sorular değildir; dominator tree tamamen **bellek tutulumu (retention)** hakkındadır.
 
 ### Tek cümlede
 
@@ -139,7 +139,7 @@ D
 
 # tune-2 | İleri
 ## Soru
-Üretimde bir bellek sızıntısından şüphelenildiğinde, GC logunda (`-Xlog:gc*`) aranacak en güçlü sinyal nedir?
+Canlı ortamda bir bellek sızıntısından şüphelenildiğinde, GC logunda (`-Xlog:gc*`) aranacak en güçlü sinyal nedir?
 ## A
 Toplam GC sayısının artması; toplamaların giderek sıklaşması
 🤖 Sıklaşma tek başına yüksek ayırma hızını da gösterebilir; belirleyici sinyal TABANDIR.
@@ -159,23 +159,23 @@ Bellek sızıntısının GC logundaki imzası, **toplama sonrası canlı taban (
 
 # tune-3 | İleri
 ## Soru
-Çalışan bir üretim JVM'inde CPU'nun nerede yandığını **düşük ek yükle** bulmak için en uygun araç hangisidir?
+Canlı ortamda çalışan bir JVM'de CPU'nun nerede yandığını **düşük ek yükle** bulmak için en uygun araç hangisidir?
 ## A
 JFR (Java Flight Recorder) veya async-profiler: örnekleme temelli profilciler
-🤖 Doğru: ikisi de üretimde açık bırakılabilecek kadar ucuz ve CPU sıcak noktasını gösterir.
+🤖 Doğru: ikisi de canlı ortamda açık bırakılabilecek kadar ucuz ve CPU sıcak noktasını gösterir.
 ## B
 Uygulamayı hata ayıklayıcıda (debugger) her satırda durdurup adım adım izlemek
-🤖 Adım adım debug üretimde uygulamayı felç eder; profil için uygun değildir.
+🤖 Adım adım debug canlı ortamda uygulamayı felç eder; profil için uygun değildir.
 ## C
 Her metodun başına ve sonuna `System.out.println` ile zaman damgası basmak
-🤖 Elle log serpiştirme ölçeklemez, ölçümü bozar ve sıcak noktayı güvenilir göstermez.
+🤖 Elle log serpiştirme ölçeklenmez, ölçümü bozar ve sıcak noktayı güvenilir göstermez.
 ## D
 Heap dump alıp MAT'ta en çok bellek tutan nesneleri incelemek
 🤖 Heap dump BELLEK sorununu gösterir; CPU sıcak noktası için doğru araç değildir.
 ## Doğru
 A
 ## Açıklama
-"CPU nerede harcanıyor?" sorusunun üretim-güvenli yanıtı **örnekleme temelli profillemedir**. **JFR**, JVM'e gömülü, çok düşük ek yükle sürekli çalışabilen bir kaydedicidir; **async-profiler** ise safepoint yanlılığından kaçınan, CPU ve ayırma için **alev grafiği** üreten harici bir profilcidir. İkisi de üretimde açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Adım-adım debug (B) uygulamayı durdurur, elle `println` (C) hem ölçeklemez hem ölçümü çarpıtır. Heap dump + MAT (D) doğru araçtır ama **bellek** sorunu için; CPU sıcak noktası için değil. Araç-soru eşlemesi teşhisin özüdür.
+"CPU nerede harcanıyor?" sorusunun canlı ortamda güvenle kullanılabilecek yanıtı **örnekleme temelli profillemedir**. **JFR**, JVM'e gömülü, çok düşük ek yükle sürekli çalışabilen bir kaydedicidir; **async-profiler** ise safepoint yanlılığından kaçınan, CPU ve ayırma için **alev grafiği** üreten harici bir profilcidir. İkisi de canlı ortamda açık bırakılabilecek kadar ucuzdur ve sıcak çağrı yollarını görselleştirir. Adım adım hata ayıklama (B) uygulamayı durdurur, elle `println` (C) hem ölçeklenmez hem ölçümü çarpıtır. Heap dump + MAT (D) doğru araçtır ama **bellek** sorunu için; CPU sıcak noktası için değil. Araç-soru eşlemesi teşhisin özüdür.
 
 # tune-4 | İleri
 ## Soru
@@ -215,11 +215,11 @@ Uygulamanın başlangıç süresi ne kadar, hangi ilklendirme adımı yavaş?
 ## Doğru
 C
 ## Açıklama
-**Hâkim ağacı (dominator tree)**, heap dump analizinde sızıntının KÖKÜNÜ bulmanın en hızlı yoludur. Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiyi kullanıp her nesnenin **tuttuğu boyutu (retained size)** hesaplar: "bu nesneyi serbest bıraksam, GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan "sızıntı kökleri" tepede belirir. Bu bir CPU (B), deadlock (A) veya başlangıç süresi (D) sorusu değildir; dominator tree tamamen **bellek tutulumu (retention)** hakkındadır ve leak avının merkezidir.
+**Hâkim ağacı (dominator tree)**, heap dump analizinde sızıntının KÖKÜNÜ bulmanın en hızlı yoludur. Bir X nesnesi, Y'ye giden TÜM yollar X'ten geçiyorsa Y'ye "hâkimdir". MAT bu ilişkiyi kullanıp her nesnenin **tuttuğu boyutu (retained size)** hesaplar: "bu nesneyi serbest bıraksam, GC ne kadar bellek geri kazanır?" Böylece küçük görünen ama arkasında dev bir nesne grafiği tutan "sızıntı kökleri" tepede belirir. Bu bir CPU (B), deadlock (A) veya başlangıç süresi (D) sorusu değildir; dominator tree tamamen **bellek tutulumu (retention)** hakkındadır ve sızıntı avının merkezidir.
 
 # tune-6 | İleri
 ## Soru
-JFR'nin (Java Flight Recorder) üretimde sürekli açık bırakılabilmesinin temel nedeni nedir?
+JFR'nin (Java Flight Recorder) canlı ortamda sürekli açık bırakılabilmesinin temel nedeni nedir?
 ## A
 Uygulama kodunu otomatik olarak yeniden derlemesi
 🤖 JFR kod derlemez; olay kaydeder. Yeniden derleme JIT'in işidir.
@@ -231,8 +231,8 @@ Yalnızca 32-bit JVM'lerde çalışıp modern sürümlerde kendiliğinden devre 
 🤖 Mimariyle ilgisi yok; JFR modern 64-bit JVM'lerin standart parçasıdır.
 ## D
 JVM'e gömülü olması ve çok düşük ek yükle sürekli olay toplayabilmesi
-🤖 Doğru: JFR düşük maliyetle çalışır, bu yüzden üretimde açık bırakılabilir.
+🤖 Doğru: JFR düşük maliyetle çalışır, bu yüzden canlı ortamda açık bırakılabilir.
 ## Doğru
 D
 ## Açıklama
-**JFR**, JVM'in içine gömülü bir olay kaydedicisidir (ayırma, GC, kilit çekişmesi, CPU örnekleme, IO ...). Ayırt edici özelliği **çok düşük ek yüküdür (low overhead)**: tipik ayarlarla performansa etkisi yüzde birkaçın altında kalır. Bu sayede, sorun çıktığında "acaba profilci açsam mı" telaşı yerine, JFR üretimde **sürekli açık** bırakılabilir; olay çıktığında geriye dönük kayıt (`.jfr` dosyası) JDK Mission Control ile incelenir. Kod derlemez (A), uygulamayı durdurmaz (B; bu onun tam zıddı) ve mimariden bağımsızdır (C). Düşük ek yük + gömülü olması, JFR'yi üretim teşhisinin bel kemiği yapar.
+**JFR**, JVM'in içine gömülü bir olay kaydedicisidir (ayırma, GC, kilit çekişmesi, CPU örnekleme, IO ...). Ayırt edici özelliği **çok düşük ek yüküdür (low overhead)**: tipik ayarlarla performansa etkisi yüzde birkaçın altında kalır. Bu sayede, sorun çıktığında "acaba profilci açsam mı" telaşı yerine, JFR canlı ortamda **sürekli açık** bırakılabilir; olay çıktığında geriye dönük kayıt (`.jfr` dosyası) JDK Mission Control ile incelenir. Kod derlemez (A), uygulamayı durdurmaz (B; bu onun tam zıddı) ve mimariden bağımsızdır (C). Düşük ek yük + gömülü olması, JFR'yi canlı ortam teşhisinin bel kemiği yapar.

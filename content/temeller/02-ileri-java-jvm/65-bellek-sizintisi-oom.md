@@ -43,7 +43,7 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
       <path d="M0 0 L9 4.5 L0 9 z" fill="#5D7789"/>
     </marker>
   </defs>
-  <text x="320" y="210" text-anchor="middle" font-size="11" font-weight="600" fill="#1C3247" font-family="system-ui">Leak avı: live set izle → heap dump → dominator tree → kök referans</text>
+  <text x="320" y="210" text-anchor="middle" font-size="11" font-weight="600" fill="#1C3247" font-family="system-ui">Sızıntı avı: live set izle → heap dump → dominator tree → kök referans</text>
 </svg>
 ```
 
@@ -77,10 +77,10 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 **OOM türleri: hepsi "heap doldu" değildir.**
 
 - **Java heap space**: nesne yığını doldu (klasik sızıntı ya da yetersiz `-Xmx`).
-- **GC overhead limit exceeded**: yığın teknik olarak henüz dolmadı ama GC toplam zamanın ~%98'ini harcayıp her seferinde çok az bellek geri kazanıyor. Sızıntının "OOM'dan hemen önceki" tipik habercisidir. Bu kontrol paralel/G1 gibi toplayıcılarda vardır; ZGC gibi eşzamanlı toplayıcılar bunun yerine ayırma bekletmesiyle kendini gösterir.
+- **GC overhead limit exceeded**: yığın teknik olarak henüz dolmadı ama GC toplam zamanın ~%98'ini harcayıp her seferinde çok az bellek geri kazanıyor. Sızıntının "OOM'dan hemen önceki" tipik habercisidir. Bu kontrol uzun süre yalnız Parallel GC'deydi, diğer toplayıcılardaki desteği sürüme bağlıdır; ZGC gibi eşzamanlı toplayıcılar bunun yerine ayırma bekletmesiyle kendini gösterir.
 - **Metaspace**: sınıf meta verisi alanı doldu. Heap DIŞIDIR ve yüklenen sınıfların yapı bilgisini tutar. Tipik sebep kontrolsüz sınıf yüklemedir: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak**; özellikle uygulama sunucularında yeniden dağıtımda).
 - **Direct buffer / off-heap**: `DirectByteBuffer`/native bellek tükendi. Heap dışıdır, `-Xmx` kapsamaz.
-- **Unable to create native thread**: işletim sisteminin iş parçacığı ya da native bellek sınırına takılındı.
+- **Unable to create native thread**: işletim sisteminin iş parçacığı ya da native bellek sınırına takıldı.
 
 ```svg
 <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OOM türleri: heap, Metaspace, direct buffer, native thread">
@@ -109,7 +109,7 @@ Büyük bir nesne ayırmak tek başına sızıntı değildir; sızıntı, ZAMANL
 
 **OOM türlerini karıştırma.** Şişen koleksiyon → "Java heap space"; kontrolsüz sınıf yükleme → "Metaspace"; heap dışı tampon tükenmesi → "direct buffer memory"; iş parçacığı taşması → "unable to create native thread". Hata mesajını okumak doğru teşhisin ilk adımıdır.
 
-**Leak avı iş akışı (doğru sıra budur):** (1) GC logunda (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak; ilk kanıt budur. (2) Şüphe kesinleşince **heap dump** al. (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle. (4) O köke giden **referans zincirini (GC root path)** izle ve "bu neden hâlâ erişilebilir?" sorusunu yanıtla. `-Xmx`'i iki katına çıkarmak yalnızca OOM'u erteler; körlemesine tüm statikleri/önbellekleri temizlemek davranışı bozar; gece yarısı yeniden başlatan cron işi ise semptomu maskeler ve borcu büyütür.
+**Sızıntı avı iş akışı (doğru sıra budur):** (1) GC logunda (`-Xlog:gc*`) toplama sonrası **canlı taban (live set)**, yani toplamadan sağ çıkan nesnelerin toplamı, kalıcı tırmanıyor mu diye bak; ilk kanıt budur. (2) Şüphe kesinleşince **heap dump** al. (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle. (4) O köke giden **referans zincirini (GC root path)** izle ve "bu neden hâlâ erişilebilir?" sorusunu yanıtla. `-Xmx`'i iki katına çıkarmak yalnızca OOM'u erteler; körlemesine tüm statikleri/önbellekleri temizlemek davranışı bozar; gece yarısı yeniden başlatan cron işi ise semptomu maskeler ve borcu büyütür.
 
 ### Tek cümlede
 
@@ -133,7 +133,7 @@ Uygulamanın çok büyük nesneler ayırıp yığını hızla doldurması
 ## Doğru
 A
 ## Açıklama
-Java'da GC, **erişilemez (unreachable)** hale gelen her nesneyi eninde sonunda toplar. Dolayısıyla sızıntı, C/C++'taki "serbest bırakmayı unutma" değildir (B; Java'da elle `free` yoktur). Java sızıntısı, **artık mantıken gerekmeyen ama bir GC kökünden hâlâ erişilebilir** kalan nesnelerdir: static bir koleksiyon, kaydı silinmeyen bir dinleyici veya temizlenmeyen bir ThreadLocal onları canlı tutar. GC "canlı" gördüğü için toplayamaz, bellek birikir ve sonunda OOM gelir. Sorun GC'nin bozukluğu (C) veya nesne boyutu (D) değil, **istemsiz erişilebilirliktir**. Bu tanım, leak avının neden "referans zinciri izleme" işine dönüştüğünü açıklar.
+Java'da GC, **erişilemez (unreachable)** hale gelen her nesneyi eninde sonunda toplar. Dolayısıyla sızıntı, C/C++'taki "serbest bırakmayı unutma" değildir (B; Java'da elle `free` yoktur). Java sızıntısı, **artık mantıken gerekmeyen ama bir GC kökünden hâlâ erişilebilir** kalan nesnelerdir: static bir koleksiyon, kaydı silinmeyen bir dinleyici veya temizlenmeyen bir ThreadLocal onları canlı tutar. GC "canlı" gördüğü için toplayamaz, bellek birikir ve sonunda OOM gelir. Sorun GC'nin bozukluğu (C) veya nesne boyutu (D) değil, **istemsiz erişilebilirliktir**. Bu tanım, sızıntı avının neden "referans zinciri izleme" işine dönüştüğünü açıklar.
 
 # leak-2 | İleri
 ## Soru
@@ -173,7 +173,7 @@ Direct ByteBuffer'ların tükendiğini; heap dışı tampon belleğinin sızdı�
 ## Doğru
 B
 ## Açıklama
-JVM'de OOM tek çeşit değildir; hata mesajının **soneki** kaynağı söyler. **Metaspace**, yüklenen sınıfların meta verisini (bytecode değil, yapı bilgisi) tutan, heap DIŞI bir alandır. `OutOfMemoryError: Metaspace`, tipik olarak **kontrolsüz sınıf yüklemeyi** işaret eder: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler, ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak**; özellikle uygulama sunucularında yeniden dağıtımda). Bu; büyük heap nesnesi (A → "Java heap space"), direct buffer tükenmesi (C) veya iş parçacığı taşması (D → "unable to create native thread") ile karıştırılmamalıdır. Doğru teşhis, doğru OOM türünü tanımaktan geçer.
+JVM'de OOM tek çeşit değildir; hata mesajının **soneki** kaynağı söyler. **Metaspace**, yüklenen sınıfların meta verisini (bytecode değil, yapı bilgisi) tutan, heap DIŞI bir alandır. `OutOfMemoryError: Metaspace`, tipik olarak **kontrolsüz sınıf yüklemeyi** işaret eder: çalışma zamanında sürekli dinamik proxy/sınıf üreten çerçeveler, ya da eski sınıf yükleyicilerin serbest kalmayıp yükledikleri sınıfları canlı tutması (**classloader leak**; özellikle uygulama sunucularında yeniden dağıtımda). Bu durum büyük heap nesnesi (A → "Java heap space"), direct buffer tükenmesi (C) veya iş parçacığı taşması (D → "unable to create native thread") ile karıştırılmamalıdır. Doğru teşhis, doğru OOM türünü tanımaktan geçer.
 
 # leak-4 | İleri
 ## Soru
@@ -197,7 +197,7 @@ Bir nesneyi olay kaynağına dinleyici olarak eklediğinde, kaynak o dinleyiciye
 
 # leak-5 | İleri
 ## Soru
-Üretimde bellek sızıntısı avlarken en makul iş akışı hangisidir?
+Canlı ortamda bellek sızıntısı avlarken en makul iş akışı hangisidir?
 ## A
 GC logunda live set eğilimi → heap dump → dominator tree → referans zinciri
 🤖 Doğru: gözlemden köke doğru sistematik daralt; çıktıya bakmadan koda dokunma.
@@ -213,7 +213,7 @@ Uygulamayı gece yarısı yeniden başlatan bir cron işi kurup belleği sıfır
 ## Doğru
 A
 ## Açıklama
-Leak avı bir **gözlem** disiplinidir, tahmin değil. Doğru sıra: (1) **GC logunda** (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak, sızıntının ilk kanıtı budur; (2) şüphe kesinleşince **heap dump** al; (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle; (4) o köke giden **referans zincirini (GC root path)** izleyip "bu neden hâlâ erişilebilir?" sorusunu yanıtla. Kök neden orada ortaya çıkar. `-Xmx` büyütmek (B) sadece erteler; körü körüne static silmek (C) davranışı bozar; periyodik restart (D) semptomu maskeler, borcu büyütür. Kanıttan köke giden akış tek sürdürülebilir yoldur.
+Sızıntı avı bir **gözlem** disiplinidir, tahmin değil. Doğru sıra: (1) **GC logunda** (`-Xlog:gc*`) toplama sonrası **live set** kalıcı tırmanıyor mu diye bak, sızıntının ilk kanıtı budur; (2) şüphe kesinleşince **heap dump** al; (3) MAT'ta **dominator tree** ile en çok belleği TUTAN kökü belirle; (4) o köke giden **referans zincirini (GC root path)** izleyip "bu neden hâlâ erişilebilir?" sorusunu yanıtla. Kök neden orada ortaya çıkar. `-Xmx` büyütmek (B) sadece erteler; körü körüne static silmek (C) davranışı bozar; periyodik yeniden başlatma (D) semptomu maskeler, borcu büyütür. Kanıttan köke giden akış tek sürdürülebilir yoldur.
 
 # leak-6 | İleri
 ## Soru
@@ -233,4 +233,4 @@ Direct ByteBuffer havuzunun tükendiğini; heap dışı tampon sızıntısını
 ## Doğru
 D
 ## Açıklama
-Bu OOM türü heap'le İLGİLİ DEĞİLDİR. Her Java iş parçacığı, işletim sisteminde bir yerel (native) iş parçacığına eşlenir ve kendi **çağrı yığını (stack)** için native bellek ister (`-Xss` ile ayarlanır). Uygulama sınırsız/çok fazla iş parçacığı açarsa (ör. her istek için yeni thread, sınırsız havuz, thread sızıntısı), OS'in iş parçacığı sayısı ya da native bellek sınırına takılınır ve **`unable to create native thread`** gelir. İlginç bir sonuç: heap'i büyütmek (`-Xmx`) bunu KÖTÜLEŞTİREBİLİR, çünkü native bellek daralır. Çözüm: iş parçacığı sayısını sınırla (sınırlı havuzlar), sanal iş parçacıklarını (virtual threads) düşün. Bu; heap (A), Metaspace (B) veya direct buffer (C) tükenmesiyle karıştırılmamalıdır. Hata mesajını okumak doğru teşhisin ilk adımıdır.
+Bu OOM türü heap'le İLGİLİ DEĞİLDİR. Her Java iş parçacığı, işletim sisteminde bir yerel (native) iş parçacığına eşlenir ve kendi **çağrı yığını (stack)** için native bellek ister (`-Xss` ile ayarlanır). Uygulama sınırsız/çok fazla iş parçacığı açarsa (ör. her istek için yeni thread, sınırsız havuz, thread sızıntısı), OS'in iş parçacığı sayısı ya da native bellek sınırına takılır ve **`unable to create native thread`** gelir. İlginç bir sonuç: heap'i büyütmek (`-Xmx`) bunu KÖTÜLEŞTİREBİLİR, çünkü native bellek daralır. Çözüm: iş parçacığı sayısını sınırla (sınırlı havuzlar), sanal iş parçacıklarını (virtual threads) düşün. Bu hata heap (A), Metaspace (B) veya direct buffer (C) tükenmesiyle karıştırılmamalıdır. Hata mesajını okumak doğru teşhisin ilk adımıdır.

@@ -10,7 +10,7 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Aynı kahve makinesini evde ve ofiste kullandığını düşün: makine aynı, ama su sertliği ve öğütme ayarı bulunduğu yere göre değişiyor. Yazılımda da aynı uygulama, geliştirici bilgisayarında test veritabanına, üretimde gerçek veritabanına bağlanmalıdır, ama **kod değişmemelidir**. Bunu sağlayan şeye **dış konfigürasyon** (externalized configuration) denir: değişen değerleri koddan çıkarıp dosyaya, ortam değişkenine veya başlatma komutuna taşımak. Spring Boot bu kaynakları katmanlar hâlinde okur ve sabit bir **öncelik sırasıyla** birleştirir.
+Aynı kahve makinesini evde ve ofiste kullandığını düşün: makine aynı, ama su sertliği ve öğütme ayarı bulunduğu yere göre değişiyor. Yazılımda da aynı uygulama, geliştirici bilgisayarında test veritabanına, canlı ortamda gerçek veritabanına bağlanmalıdır, ama **kod değişmemelidir**. Bunu sağlayan şeye **dış konfigürasyon** (externalized configuration) denir: değişen değerleri koddan çıkarıp dosyaya, ortam değişkenine veya başlatma komutuna taşımak. Spring Boot bu kaynakları katmanlar hâlinde okur ve sabit bir **öncelik sırasıyla** birleştirir.
 
 ### Temel kavramlar
 
@@ -33,7 +33,7 @@ uygulama.max-baglanti=20
 
 - **`Environment`:** Spring'in açılışta tüm kaynakları yükleyip birleştirdiği tek okuma noktası. İki dosya biçimi de aynı `Environment`'a yüklenir. Ayarlar her istekte yeniden yorumlanmaz; bu yüzden aralarında hız farkı da **yoktur**. İkisi de profilleri destekler ve YAML desteği yıllardır vardır; belirli bir Boot sürümüne bağlı değildir. Aynı konumda ikisi birden varsa Spring ikisini de yükler; çakışan anahtarlarda **`.properties`, `.yml`'yi ezer**. Karışıklığı önlemek için ekipçe birini seç.
 - **Ortam değişkeni (environment variable):** İşletim sisteminin, başlattığı programa verdiği `AD=deger` çiftleri. Docker/Kubernetes'te ayar geçmenin standart yoludur; kabuk kısıtları yüzünden adlarında **nokta ve tire bulunamaz**.
-- **Profil (profile):** Ortama ad vermektir (`dev`, `prod`). `spring.profiles.active=prod` ile seçilir; `application-prod.yml` gibi profil-özel dosyalar ve `@Profile` anotasyonu bu ada göre çalışır.
+- **Profil (profile):** Ortama ad vermektir (`dev`, `prod`). `spring.profiles.active=prod` ile seçilir; `application-prod.yml` gibi profile özel dosyalar ve `@Profile` anotasyonu bu ada göre çalışır.
 
 ### Nasıl çalışır?
 
@@ -63,14 +63,14 @@ Kod içi varsayılan en zayıf halkadır; yalnız hiçbir kaynak değer vermezse
 İki tipik sonuç:
 
 - `application.yml`'de `server.port: 8080` yazsa bile uygulama `SERVER_PORT=9090` ortam değişkeniyle başlatılırsa **9090** dinlenir; bu bir çakışma hatası veya rastgele seçim değildir.
-- `spring.profiles.active=prod` iken hem `application.yml` hem `application-prod.yml` `veritabani.url` tanımlıyorsa **profil-özel değer varsayılanı ezer**. Belirleyici olan yükleme sırası değil, önceliktir. Metin (String) değerler **birleştirilmez**, yani virgülle uç uca eklenmez. Liste ve harita gibi yapılarda birleşme kuralları ayarlanabilir; ama varsayılan davranış yine "profil değeri kazanır"dır.
+- `spring.profiles.active=prod` iken hem `application.yml` hem `application-prod.yml` `veritabani.url` tanımlıyorsa **profile özel değer varsayılanı ezer**. Belirleyici olan yükleme sırası değil, önceliktir. Metin (String) değerler **birleştirilmez**, yani virgülle uç uca eklenmez. Liste ve harita gibi yapılarda birleşme kuralları ayarlanabilir; ama varsayılan davranış yine "profil değeri kazanır"dır.
 
 Pratik kural şudur. `application.yml`'de mantıklı geliştirme varsayılanlarını tut. Ortama özel farkları (prod veritabanı adresi, havuz boyutu) profil dosyasına koy. **Parolaları ve erişim anahtarlarını (token) dosyaya değil ortam değişkenine** ver; hem dosyayı ezer hem git'e sızmaz. Tek imajı yeniden derlemeden birçok ortamda çalıştırmanın temeli budur. Bu, 12-Factor App adıyla bilinen modern uygulama ilkelerinden biridir.
 
 Ayarları koda almanın iki yolu vardır.
 
 ```svg
-<svg viewBox="0 0 640 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="@Value tek değer, @ConfigurationProperties tip-güvenli grup bağlama">
+<svg viewBox="0 0 640 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="@Value tek değer, @ConfigurationProperties tip güvenli grup bağlama">
   <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">@Value vs @ConfigurationProperties</text>
   <rect x="26" y="44" width="278" height="128" rx="11" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="165" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#186399" font-family="system-ui">@Value("${x}")</text>
@@ -103,9 +103,9 @@ public class UygulamaAyarlari {
 }
 ```
 
-`@Value("${...}")` **tek bir değeri** enjekte eder ve Spring'in ifade dili SpEL'i destekler. Örnek (instance) alanlarına ve metot parametrelerine çalışır; `static` alanlara doğrudan enjekte edilmez.
+`@Value("${...}")` **tek bir değeri** enjekte eder ve Spring'in ifade dili SpEL'i destekler. Örnek (instance) alanlarında ve metot parametrelerinde çalışır; `static` alanlara doğrudan enjekte edilmez.
 
-`@ConfigurationProperties(prefix = "...")` ise **bir anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` …) tek bir **tip-güvenli düz Java nesnesine (POJO)** bağlar. Yanında iç içe yapı ve liste desteği, editör otomatik tamamlaması, `@Validated` + `jakarta.validation` ile **doğrulama** ve **esnek eşleme (relaxed binding)** gelir.
+`@ConfigurationProperties(prefix = "...")` ise **bir anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` …) tek bir **tip güvenli düz Java nesnesine (POJO)** bağlar. Yanında iç içe yapı ve liste desteği, editör otomatik tamamlaması, `@Validated` + `jakarta.validation` ile **doğrulama** ve **esnek eşleme (relaxed binding)** gelir.
 
 Pratikteki tercih nettir: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties`, tek ve dağınık değer için `@Value`. İkisi yalnız isim farkı olan eşdeğerler **değildir**; fark davranıştadır.
 
@@ -146,7 +146,7 @@ Ortam değişkenleri de birer ayar kaynağıdır: `@ConfigurationProperties` nes
 ### Sık karıştırılanlar ve tuzaklar
 
 - **`.yml` ile `.properties` arasında hız ya da yetenek farkı yoktur:** fark yalnız sözdizimidir. İkisi de aynı `Environment`'a yüklenir, ikisi de profilleri destekler; çakışmada `.properties` `.yml`'yi ezer.
-- **`@Value` ile `@ConfigurationProperties` eşdeğer değildir:** biri tek değer ve SpEL verir; diğeri tip-güvenli grup bağlama, relaxed binding ve doğrulama verir.
+- **`@Value` ile `@ConfigurationProperties` eşdeğer değildir:** biri tek değer ve SpEL verir; diğeri tip güvenli grup bağlama, relaxed binding ve doğrulama verir.
 - **Öncelik sırası:** komut satırı > ortam değişkeni / sistem property > profil dosyası > `application.yml` > `@PropertySource` > kod içi varsayılan. En tepede komut satırı argümanları vardır.
 - **`SERVER_PORT=9090` varken dosyada 8080 yazıyorsa** uygulama 9090'ı dinler. Bu bir çakışma hatası ya da rastgele seçim değil, deterministik önceliğin sonucudur.
 - **Profil dosyası varsayılanı ezer,** üzerine biner; String değerler birleştirilmez.
@@ -160,7 +160,7 @@ Spring Boot ayarları birçok kaynaktan okuyup sabit bir öncelik sırasıyla bi
 ## Soru
 `application.yml` ile `application.properties` arasındaki temel fark nedir?
 ## A
-`.yml` çalışma-zamanında daha hızlı okunur; `.properties` her istekte yeniden yorumlanır
+`.yml` çalışma zamanında daha hızlı okunur; `.properties` her istekte yeniden yorumlanır
 🤖 İkisi de açılışta aynı Environment'a yüklenir; istek başına yorumlama yoktur, fark biçimseldir.
 ## B
 İkisi de aynı konfigürasyonu ifade eder; fark yalnız sözdizimidir
@@ -180,11 +180,11 @@ B
 ## Soru
 `@ConfigurationProperties(prefix = "uygulama")` ile `@Value("${uygulama.zaman-asimi}")` arasındaki en doğru fark hangisidir?
 ## A
-`@Value` bir anahtar grubunu tip-güvenli bir POJO'ya bağlar, `@ConfigurationProperties` ise tek bir değeri okur
+`@Value` bir anahtar grubunu tip güvenli bir POJO'ya bağlar, `@ConfigurationProperties` ise tek bir değeri okur
 🤖 Ters: grup bağlama `@ConfigurationProperties`'in işi; `@Value` tek değer enjekte eder.
 ## B
 İkisi tamamen aynıdır, aralarında yalnızca isim farkı vardır
-🤖 Fark davranışsaldır: biri tek değer (SpEL), diğeri tip-güvenli grup bağlama + doğrulama.
+🤖 Fark davranışsaldır: biri tek değer (SpEL), diğeri tip güvenli grup bağlama + doğrulama.
 ## C
 `@ConfigurationProperties` bir anahtar grubunu POJO'ya bağlar; `@Value` tek bir değeri enjekte eder
 🤖 Doğru: grup + tip güvenliği + relaxed binding + validation `@ConfigurationProperties`'te; `@Value` tekil ve SpEL'lidir.
@@ -194,7 +194,7 @@ B
 ## Doğru
 C
 ## Açıklama
-`@ConfigurationProperties(prefix = "uygulama")` bir **anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` ...) tek bir **tip-güvenli POJO'ya** bağlar; **relaxed binding** (`zamanAsimi`/`zaman-asimi`/`ZAMAN_ASIMI` hepsi eşleşir), **doğrulama** (`@Validated` + `jakarta.validation`) ve iç içe yapı/liste desteği sağlar. `@Value("${...}")` ise **tek bir değeri** enjekte eder ve SpEL ifadelerini destekler. Pratik tercih: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties` (tip güvenliği + IDE otomatik tamamlama + doğrulama), tek/dağınık değer için `@Value`.
+`@ConfigurationProperties(prefix = "uygulama")` bir **anahtar grubunu** (`uygulama.zaman-asimi`, `uygulama.url` ...) tek bir **tip güvenli POJO'ya** bağlar; **relaxed binding** (`zamanAsimi`/`zaman-asimi`/`ZAMAN_ASIMI` hepsi eşleşir), **doğrulama** (`@Validated` + `jakarta.validation`) ve iç içe yapı/liste desteği sağlar. `@Value("${...}")` ise **tek bir değeri** enjekte eder ve SpEL ifadelerini destekler. Pratik tercih: birbiriyle ilişkili çok sayıda ayar için `@ConfigurationProperties` (tip güvenliği + IDE otomatik tamamlama + doğrulama), tek/dağınık değer için `@Value`.
 
 # prop-3 | Orta
 ## Soru
@@ -210,11 +210,11 @@ Rastgele biri seçilir
 🤖 Seçim rastgele değil, deterministik öncelik sırasına göredir.
 ## D
 9090: ortam değişkeni `application.yml`'deki değeri ezer
-🤖 Doğru: OS ortam değişkeni, application.yml'den daha yüksek önceliklidir; relaxed binding ile `SERVER_PORT` → `server.port`.
+🤖 Doğru: işletim sistemi ortam değişkeni, application.yml'den daha yüksek önceliklidir; relaxed binding ile `SERVER_PORT` → `server.port`.
 ## Doğru
 D
 ## Açıklama
-Spring Boot öncelik sırasında **OS ortam değişkenleri**, `application.yml`/`.properties` dosyalarından **daha yüksektir**. Bu yüzden `SERVER_PORT=9090`, dosyadaki `server.port: 8080` değerini **ezer** ve uygulama **9090**'ı dinler. Buradaki ikinci incelik **relaxed binding**'dir: `SERVER_PORT` (büyük harf + alt çizgi) otomatik olarak `server.port` anahtarına eşlenir. Bu davranış, aynı imajı farklı ortamlarda (dev/prod) yeniden derlemeden yapılandırmayı ve **sırları** (parola, token) ortam değişkeniyle güvenle geçirmeyi mümkün kılar. Bu bir 12-Factor App ilkesidir.
+Spring Boot öncelik sırasında **işletim sistemi ortam değişkenleri**, `application.yml`/`.properties` dosyalarından **daha yüksektir**. Bu yüzden `SERVER_PORT=9090`, dosyadaki `server.port: 8080` değerini **ezer** ve uygulama **9090**'ı dinler. Buradaki ikinci incelik **relaxed binding**'dir: `SERVER_PORT` (büyük harf + alt çizgi) otomatik olarak `server.port` anahtarına eşlenir. Bu davranış, aynı imajı farklı ortamlarda (dev/prod) yeniden derlemeden yapılandırmayı ve **sırları** (parola, token) ortam değişkeniyle güvenle geçirmeyi mümkün kılar. Bu bir 12-Factor App ilkesidir.
 
 # prop-4 | Orta
 ## Soru
@@ -234,27 +234,27 @@ Kod içi `@Value` varsayılanı (`${x:varsayilan}`)
 ## Doğru
 A
 ## Açıklama
-Spring Boot'un dış konfigürasyon öncelik sırasında en tepede (kabaca) **komut satırı argümanları** bulunur: `java -jar app.jar --server.port=9090` her şeyi ezer. Onu sırasıyla OS ortam değişkenleri / sistem property'leri, aktif profil dosyası (`application-<profil>.yml`), varsayılan `application.yml`, `@PropertySource` ve en altta kod içi varsayılanlar izler. Bu deterministik sıra, üretimde davranışı öngörülebilir kılar: "değer neden bu geldi?" sorusunun cevabı her zaman **en yüksek öncelikli kaynağın kazanmasıdır**. (Tam liste sürüme göre daha ayrıntılıdır; kritik olan bu genel hiyerarşidir.)
+Spring Boot'un dış konfigürasyon öncelik sırasında en tepede (kabaca) **komut satırı argümanları** bulunur: `java -jar app.jar --server.port=9090` her şeyi ezer. Onu sırasıyla işletim sistemi ortam değişkenleri / sistem property'leri, aktif profil dosyası (`application-<profil>.yml`), varsayılan `application.yml`, `@PropertySource` ve en altta kod içi varsayılanlar izler. Bu deterministik sıra, canlı ortamda davranışı öngörülebilir kılar: "değer neden bu geldi?" sorusunun cevabı her zaman **en yüksek öncelikli kaynağın kazanmasıdır**. (Tam liste sürüme göre daha ayrıntılıdır; önemli olan bu genel hiyerarşidir.)
 
 # prop-5 | Orta
 ## Soru
 `spring.profiles.active=prod` iken hem `application.yml` hem `application-prod.yml` `veritabani.url` tanımlıyorsa ne olur?
 ## A
 İki değer birleştirilip virgülle eklenir
-🤖 String property'ler birleştirilmez; profil-özel değer varsayılanı bütünüyle ezer.
+🤖 String property'ler birleştirilmez; profile özel değer varsayılanı bütünüyle ezer.
 ## B
 `application-prod.yml`'deki değer varsayılanı ezer
 🤖 Doğru: aktif profil dosyası daha yüksek önceliklidir; aynı anahtar için varsayılanın üzerine biner.
 ## C
 `application.yml` kazanır, çünkü profil dosyasından önce yüklenir ve sonraki dosyalar yok sayılır
-🤖 Yükleme sırası değil öncelik belirleyicidir; profil-özel dosya varsayılandan yüksektir.
+🤖 Yükleme sırası değil öncelik belirleyicidir; profile özel dosya varsayılandan yüksektir.
 ## D
 Uygulama aynı anahtar iki dosyada tanımlandığı için hiç başlamaz
 🤖 Aynı anahtarın iki dosyada olması hata değildir; öncelik sırasıyla çözülür.
 ## Doğru
 B
 ## Açıklama
-Aktif profil dosyası (`application-prod.yml`), varsayılan `application.yml`'den **daha yüksek** önceliktedir. Aynı anahtar (`veritabani.url`) her ikisinde tanımlıysa, **profil-özel değer** varsayılanı **ezer** (üzerine biner). Bu, tipik desendir: `application.yml`'de mantıklı/dev varsayılanları tut, ortama özel farkları (`prod` DB URL'si, havuz boyutu) `application-prod.yml`'de belirt. Not: String değerler **birleştirilmez** (A yanlış); liste/harita gibi yapılarda birleşme kuralları ayarlanabilir olsa da varsayılan davranış "profil değeri kazanır"dır. Bu mekanizma, tek imajı çok ortamda çalıştırmanın temelidir.
+Aktif profil dosyası (`application-prod.yml`), varsayılan `application.yml`'den **daha yüksek** önceliktedir. Aynı anahtar (`veritabani.url`) her ikisinde tanımlıysa, **profile özel değer** varsayılanı **ezer** (üzerine biner). Bu, tipik desendir: `application.yml`'de mantıklı/dev varsayılanları tut, ortama özel farkları (`prod` veritabanı adresi, havuz boyutu) `application-prod.yml`'de belirt. Not: String değerler **birleştirilmez** (A yanlış); liste/harita gibi yapılarda birleşme kuralları ayarlanabilir olsa da varsayılan davranış "profil değeri kazanır"dır. Bu mekanizma, tek imajı çok ortamda çalıştırmanın temelidir.
 
 # prop-6 | İleri
 ## Soru
@@ -264,7 +264,7 @@ Aktif profil dosyası (`application-prod.yml`), varsayılan `application.yml`'de
 🤖 Ortam değişkeni adı nokta içeremez; relaxed binding burada `UYGULAMA_MAXBAGLANTI` biçimini bekler.
 ## B
 Hiçbir biçimde beslenemez; ortam değişkenleri `@ConfigurationProperties`'e hiç bağlanmaz
-🤖 ortam değişkenleri de bir property kaynağıdır ve relaxed binding ile POJO alanlarına bağlanır.
+🤖 Ortam değişkenleri de bir property kaynağıdır ve relaxed binding ile POJO alanlarına bağlanır.
 ## C
 Yalnız `application.yml` içinden beslenebilir; ortam değişkeni bu bağlamada desteklenmez
 🤖 Ortam değişkenleri desteklenir ve dosyayı ezecek önceliktedir; alan bağlama da geçerlidir.
