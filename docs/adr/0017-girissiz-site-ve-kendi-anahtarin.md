@@ -188,3 +188,8 @@ demekti; kazancı yok. Site birden çok örneğe çıkarsa bu karar yeniden aç�
 - §6'nın tek istisnası: yaz görevi değerlendirmesi (`POST /api/gorev/cevap/degerlendir`), yalnız ziyaretçinin
   kendi anahtarıyla; sunucu anahtarı sitede yine hiç okunmaz. Diğer sohbet dışı AI uçları kapalı kalır.
   Ayrıntı: ADR-0022.
+
+## Ek (Faz 25.7, 2026-12-17): §6'ya ikinci istisna (ADR-0026 eki)
+- Yazılım Temelleri sorusu için AI açıklaması (`POST /api/temeller/acikla`), aynı kuralla: yalnız ziyaretçinin kendi
+  anahtarıyla, anahtarsız 400 `ANAHTAR_GEREKLI`, sunucu anahtarı okunmaz; ziyaretçi başına "degerlendir" hız kovası.
+  Ayrıntı: ADR-0026 "Ek (2026-12-17): kalıcı cevap ve AI açıklaması (25.7)".

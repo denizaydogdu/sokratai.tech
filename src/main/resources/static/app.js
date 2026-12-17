@@ -26,7 +26,7 @@ const durum = {
   kutuphane: null,  // GET /api/kutuphane (Faz 16; bir kez yüklenir, cache)
   temelAlanlar: [], // GET /api/temeller (Faz 25.6; açılışta bir kez): Yazılım Temelleri bölümleri (gövdesiz)
   temelAktifAlan: null, // seçili Yazılım Temelleri bölümü (sol menüde active)
-  temelSonuclar: {},    // soru kimliği → seçilen şık indeksi (bu sekmede; kaydedilmez). Kart yeniden çizilince geri gelir
+  temelSonuclar: {},    // soru kimliği → seçilen şık indeksi (Faz 25.7: açılışta GET /api/temeller/cevaplar; seçim sunucuya da yazılır)
   mulakatEtkin: false, // GET /api/ozellikler → mulakat (ADR-0011; varsayılan KAPALI — bölüm/kart gizli)
   site: false,      // GET /api/ozellikler → site (ADR-0017): girişsiz site — anahtar kartı, ilerleme kodu, site metinleri
   hataBildir: false, // GET /api/ozellikler → hataBildir (ADR-0023): yalnız sitede ve SMTP ayarlıyken "Hata bildir" görünür
@@ -290,7 +290,8 @@ function kendinIsaretler(tip) {
 function kutuSaltDurum(tip) {
   return tip === "yaz" ? durum.sunucuAi : durum.sohbetAcik;
 }
-/** Ziyaretçi anahtarını isteğe ekleyen TEK yer (ADR-0017, ADR-0022): yalnız sohbet ve yaz görevi değerlendirmesi. */
+/** Ziyaretçi anahtarını isteğe ekleyen TEK yer (ADR-0017, ADR-0022, ADR-0026 eki): yalnız sohbet, yaz görevi
+ *  değerlendirmesi ve Yazılım Temelleri AI açıklaması. */
 function anahtarliBasliklar(basliklar, anahtar) {
   return anahtar ? { ...basliklar, "X-OpenRouter-Anahtar": anahtar } : basliklar;
 }
@@ -2133,15 +2134,56 @@ function kutuphaneCiz(kut) {
 // ---------- orta panel: Yazılım Temelleri (Faz 25.6, ADR-0026 eki) ----------
 // Mülakat görünümünün deseni: sol menüde bölümler (program menüsünden ayrı #temeller-menu), orta panelde konu akordeonu.
 // Veri: açılışta durum.temelAlanlar = GET /api/temeller; konu, kartı açılınca GET /api/temeller/<alan>/<konu>.
-// Cevap kaydı YOK (ADR-0026): şıkka tıklayınca doğru şık, açıklama ve şık notları açılır; seçim yalnız bu sekmenin
-// belleğinde (durum.temelSonuclar: soru → seçilen şık) ve bölüm yeniden açılınca sorular aynı durumla çizilir (sayaç ile
-// soru durumu hep aynı kaynaktan). innerHTML'e YALNIZ sunucunun çizdiği güvenli HTML (dersHtml, soruHtml, siklarHtml,
-// aciklamaHtml, notlarHtml: ham HTML kaçışlı, ```svg süzülü) girer; başlık, açıklama, slug hep textContent (el()).
+// Şıkka tıklayınca doğru şık, açıklama ve şık notları açılır. Seçim durum.temelSonuclar'da (soru → seçilen şık) tutulur
+// ve bölüm yeniden açılınca sorular aynı durumla çizilir (sayaç ile soru durumu hep aynı kaynaktan). Faz 25.7: seçim
+// sunucuya da yazılır (POST /api/temeller/cevap, "yeniden çöz" DELETE; kimlik sunucuda çerezden), açılışta
+// GET /api/temeller/cevaplar ile geri gelir. Ekran önce yerelde güncellenir; yazma düşerse ekran bozulmaz.
+// "AI ile açıkla" POST /api/temeller/acikla (sitede yalnız ziyaretçi anahtarıyla); AI metni YALNIZ textContent ile basılır.
+// innerHTML'e YALNIZ sunucunun çizdiği güvenli HTML (dersHtml, soruHtml, siklarHtml, aciklamaHtml, notlarHtml: ham HTML
+// kaçışlı, ```svg süzülü) girer; başlık, açıklama, slug hep textContent (el()).
 let temelNesli = 0; // yarış koruması: hızlı bölüm değişiminde bayat yanıt ekranı ezmesin
 const TEMEL_HARFLER = "ABCD";
 
 function temellerVar() {
   return Array.isArray(durum.temelAlanlar) && durum.temelAlanlar.length > 0;
+}
+
+/** Kayıtlı cevaplar (Faz 25.7): yalnız tam sayı ve geçerli aralıktaki değerler alınır; hata olursa boş başlanır. */
+async function temelCevaplariYukle() {
+  const ham = await api("/api/temeller/cevaplar").catch(() => null);
+  const sonuc = {};
+  if (ham && typeof ham === "object" && !Array.isArray(ham)) {
+    Object.keys(ham).forEach((id) => {
+      const i = ham[id];
+      if (Number.isInteger(i) && i >= 0 && i < TEMEL_HARFLER.length) sonuc[id] = i;
+    });
+  }
+  return sonuc;
+}
+
+// Aynı sorunun yazmaları sırayla gider: "cevapla → yeniden çöz → yeniden cevapla" hızlı yapılsa da sunucuya aynı
+// sırayla ulaşır (son durum ekranla aynı kalır). Bu yüzden istemci zaman aşımıyla İPTAL ETMEZ: iptal edilen bir yazma
+// sunucuda sürerken sıradaki gönderilirse sıra bozulurdu (yanıt gelene ya da tarayıcı bağlantıyı düşürene kadar
+// beklenir). Yazma düşerse (ağ, 429) kartta kısa bir not görünür (konsola yazım yok: SiteOnYuzIcerikTest).
+const TEMEL_YAZMA_BEKLEME = 2147483647; // setTimeout üst sınırı (~24 gün): pratikte iptal yok
+const temelYazmaZinciri = new Map();
+let temelYazmaKapali = false; // Sıfırla başladı: yeni yazma başlamaz (silinen satırı geri yaratmasın)
+function temelYaz(soruId, istek, hatada) {
+  if (temelYazmaKapali) return;
+  const onceki = temelYazmaZinciri.get(soruId) || Promise.resolve();
+  const sonraki = onceki.then(istek).catch(() => { if (hatada) hatada(); });
+  temelYazmaZinciri.set(soruId, sonraki);
+  sonraki.then(() => { if (temelYazmaZinciri.get(soruId) === sonraki) temelYazmaZinciri.delete(soruId); });
+}
+function temelCevapKaydet(soruId, secilenIndex, hatada) {
+  temelYaz(soruId, () => api("/api/temeller/cevap", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ soruId, secilenIndex }),
+  }, TEMEL_YAZMA_BEKLEME), hatada);
+}
+function temelCevapSil(soruId) {
+  temelYaz(soruId, () => api("/api/temeller/cevap/" + encodeURIComponent(soruId), { method: "DELETE" },
+    TEMEL_YAZMA_BEKLEME));
 }
 
 // ---------- sol: Yazılım Temelleri bölümleri ----------
@@ -2274,7 +2316,9 @@ function temelKonuCiz(alan, k, sira, nesil) {
       ders.innerHTML = konu.dersHtml; // sunucunun güvenli HTML'i (ham HTML kaçışlı, svg süzülü)
       govde.appendChild(ders);
       govde.appendChild(el("h3", "temel-sorular-baslik", "Sorular"));
-      govde.appendChild(el("p", "qmeta mono", "Önce kendin düşün, sonra şıkkı seç. Cevap kaydedilmez."));
+      govde.appendChild(el("p", "qmeta mono", "Önce kendin düşün, sonra şıkkı seç. " + (durum.site
+          ? "Cevapların bu tarayıcıya bağlı saklanır; Sıfırla ile silinir."
+          : "Cevapların kaydedilir; Sıfırla ile silinir.")));
       const sorular = konu.sorular || [];
       const sayacYaz = () => temelSayacYaz(stat, sorular);
       sorular.forEach((s, i) => govde.appendChild(temelSoruCiz(s, i + 1, sayacYaz)));
@@ -2334,7 +2378,7 @@ function temelSoruCiz(s, sira, sayacYaz) {
     const metin = el("div", "opt-metin");
     metin.innerHTML = html; // sunucunun güvenli HTML'i
     opt.append(el("span", "opt-harf", TEMEL_HARFLER[i]), metin);
-    opt.addEventListener("click", () => sec(i));
+    opt.addEventListener("click", () => sec(i, true));
     opt.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
       ev.preventDefault(); // Boşluk sayfayı kaydırmasın
@@ -2348,7 +2392,8 @@ function temelSoruCiz(s, sira, sayacYaz) {
   q.appendChild(aciklama);
   kutu.appendChild(q);
 
-  function sec(i) {
+  /** kaydet: kullanıcı seçtiyse true (sunucuya yazılır); kayıtlı cevapla yeniden çizimde false. */
+  function sec(i, kaydet) {
     if (kutu.classList.contains("bitti")) return; // tek cevap; yeniden çözmek için "yeniden çöz"
     const dogru = i === s.dogruIndex;
     kutu.classList.add("bitti");
@@ -2370,6 +2415,7 @@ function temelSoruCiz(s, sira, sayacYaz) {
     const metin = el("div", "tsoru-aciklama");
     metin.innerHTML = s.aciklamaHtml; // sunucunun güvenli HTML'i
     aciklama.appendChild(metin);
+    if (durum.site || durum.sunucuAi) aciklama.appendChild(temelAiBolumu(s, i));
     const tekrar = dugme("karsilama-bag tsoru-tekrar", "Bu soruyu yeniden çöz");
     tekrar.addEventListener("click", () => {
       kutu.classList.remove("bitti");
@@ -2380,17 +2426,77 @@ function temelSoruCiz(s, sira, sayacYaz) {
       });
       aciklama.innerHTML = "";
       delete durum.temelSonuclar[s.id];
+      temelCevapSil(s.id);
       sayacYaz();
       if (siklar[0]) siklar[0].focus();
     });
     aciklama.appendChild(tekrar);
     durum.temelSonuclar[s.id] = i;
     sayacYaz();
+    if (kaydet) {
+      temelCevapKaydet(s.id, i, () => {
+        // yalnız bu cevap hâlâ ekrandaysa (bu arada yeniden çözülmediyse) not düşülür
+        if (durum.temelSonuclar[s.id] !== i || !aciklama.isConnected || aciklama.querySelector(".tsoru-kayit-hata")) return;
+        aciklama.insertBefore(el("p", "tsoru-kayit-hata",
+          "Bu cevap kaydedilemedi (bağlantı ya da hız sınırı). Sayfa yenilenince soru boş gelebilir."), aciklama.firstChild);
+      });
+    }
   }
-  // Bu sekmede daha önce cevaplandıysa (bölümden çıkıp dönüldü) aynı durumla çiz: sayaç ile kart uyuşsun
+  // Daha önce cevaplandıysa (kayıtlı cevap ya da bölümden çıkıp dönüldü) aynı durumla çiz: sayaç ile kart uyuşsun
   const onceki = durum.temelSonuclar[s.id];
-  if (Number.isInteger(onceki) && onceki >= 0 && onceki < siklar.length) sec(onceki);
+  if (Number.isInteger(onceki) && onceki >= 0 && onceki < siklar.length) sec(onceki, false);
   return kutu;
+}
+
+// ---------- soru için AI açıklaması (Faz 25.7) ----------
+/** "AI ile açıkla" düğmesi ve sonuç alanı. Yerelde sunucu AI'ı varsa, sitede herkese görünür (anahtar yoksa ipucu). */
+function temelAiBolumu(s, secilen) {
+  const kutu = el("div", "tsoru-ai-alan");
+  const btn = dugme("btn-ikincil tsoru-ai-dugme", "🤖 AI ile açıkla");
+  const sonuc = el("div", "tsoru-ai-sonuc");
+  sonuc.setAttribute("aria-live", "polite");
+  btn.addEventListener("click", () => temelAiAcikla(s, secilen, btn, sonuc));
+  kutu.append(btn, sonuc);
+  return kutu;
+}
+
+/**
+ * Sunucu kanonik soruyu kendisi bulur; istemci yalnız soru kimliği ve seçilen şıkkı gönderir. Sitede anahtar yalnız
+ * anahtarliBasliklar ile eklenir; anahtar hatası (401, ANAHTAR_GEREKLI/BICIMI) yaz görevi değerlendirmesindeki gibi
+ * ele alınır. AI metni textContent ile basılır (HTML olarak yorumlanmaz).
+ */
+async function temelAiAcikla(s, secilen, btn, sonuc) {
+  const anahtar = durum.site ? anahtarOku() : null;
+  sonuc.replaceChildren();
+  if (durum.site && !anahtar) {
+    sonuc.appendChild(el("p", "ipucu tsoru-ai-ipucu", "AI açıklaması için önce sohbet panelinden kendi OpenRouter "
+        + "anahtarını ekle. Yazılı açıklama yukarıda, anahtarsız da açık."));
+    return;
+  }
+  btn.disabled = true;
+  sonuc.appendChild(el("p", "qmeta mono", "AI açıklıyor…"));
+  try {
+    const yanit = await api("/api/temeller/acikla", {
+      method: "POST", headers: anahtarliBasliklar({ "Content-Type": "application/json" }, anahtar),
+      body: JSON.stringify({ soruId: s.id, secilenIndex: secilen }),
+    }, 90000);
+    if (!sonuc.isConnected) return;
+    const kart = el("div", "tsoru-ai");
+    kart.append(el("p", "tsoru-ai-etiket", "🤖 AI açıklaması (yanılabilir)"),
+        el("div", "tsoru-ai-metin", String(yanit.aciklama || "")));
+    sonuc.replaceChildren(kart);
+  } catch (h) {
+    const anahtarHatasi = h.status === 401 || (h.status === 400 && ANAHTAR_400_NEDENLERI.includes(h.neden));
+    if (sonuc.isConnected) sonuc.replaceChildren(el("p", "quiz-sonuc kaldi", "AI açıklaması alınamadı: " + h.message));
+    if (durum.site && anahtarHatasi) {
+      if (anahtarOku() === anahtar) { // compare-and-clear: bu arada yeni anahtar eklendiyse onu silme
+        anahtarSil();
+        anahtarDegisti(h.status === 401 ? h.message + " Yeni bir anahtar oluşturup buraya ekle." : h.message);
+      }
+    }
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // ---------- derin bağ (?alan=temeller[&bolum=<alan>[&konu=<konu>]]) ----------
@@ -2953,13 +3059,17 @@ function degerlendirmeKart(d) {
 async function sifirla() {
   // Sitede (Faz 17.3, Gizlilik §6) Sıfırla bu tarayıcıya bağlı her şeyi siler: AI kullanım ve ziyaretçi kaydı dahil.
   const soru = durum.site
-    ? "Bu tarayıcıya bağlı tüm verin sunucudan SİLİNECEK: ilerlemen, quiz sonuçların, sohbetlerin, AI'ın seninle ilgili notları, AI kullanım kaydın ve ziyaretçi kaydın.\nSilinen veri geri getirilemez. (Dersler korunur.)\nEmin misin?"
+    ? "Bu tarayıcıya bağlı tüm verin sunucudan SİLİNECEK: ilerlemen, quiz sonuçların, Yazılım Temelleri cevapların, sohbetlerin, AI'ın seninle ilgili notları, AI kullanım kaydın ve ziyaretçi kaydın.\nSilinen veri geri getirilemez. (Dersler korunur.)\nEmin misin?"
     : "Tüm ilerlemen, sohbet geçmişin ve AI'ın seninle ilgili notları SİLİNECEK.\n(Kitaplığın, dersler ve müfredat korunur.)\nEmin misin?";
   if (!confirm(soru)) return;
+  // Bekleyen temeller cevap yazmaları ÖNCE bitsin, yenisi başlamasın: sıfırlamadan sonra varıp satırı geri yaratmasın
+  temelYazmaKapali = true;
+  await Promise.all([...temelYazmaZinciri.values()]);
   try {
     await api("/api/sifirla", { method: "POST" });
     location.reload();
   } catch (h) {
+    temelYazmaKapali = false;
     alert("Sıfırlanamadı: " + h.message);
   }
 }
@@ -3396,6 +3506,7 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
     durum.kaynaklar = await api("/api/kaynaklar").catch(() => []);
     durum.kutuphane = await api("/api/kutuphane").catch(() => null); // Faz 16: menü satırı + arama türü
     durum.temelAlanlar = await api("/api/temeller").catch(() => []); // Faz 25.6: sol menü bölümü + arama + karşılama
+    durum.temelSonuclar = temellerVar() ? await temelCevaplariYukle() : {}; // Faz 25.7: kayıtlı cevaplar
     await ozetYenile();
     aiPaneliKur(durum.site ? oauthHata : null);
     sifirlaButonuEkle();

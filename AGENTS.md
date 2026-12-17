@@ -3,7 +3,7 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (798 test, 6 atlanan: 5 PostgreSQL + 1 quiz ölçümü opt-in; 69 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (828 test, 6 atlanan: 5 PostgreSQL + 1 quiz ölçümü opt-in; 73 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
@@ -13,9 +13,10 @@
     Yerel http denemesi: `APP_SITE_GUVENLI_CEREZ=false`
   - Site veritabanı (ADR-0014): `SPRING_DATASOURCE_URL` (+ `_USERNAME`, `_PASSWORD`) ŞART — canlıda
     PostgreSQL; yoksa açılmaz. Yerel deneme: `SPRING_DATASOURCE_URL='jdbc:h2:file:./data/site-deneme'`
-  - Site hız sınırları (isteğe bağlı, tek NAT arkasındaki sınıf/ofis için): `APP_SITE_HIZ_*` (yazma/dk 60, sohbet/dk 20, geri-yükle/saat 10, yeni ziyaretçi/saat 20, yaz görevi değerlendirmesi/dk 5, cevap kaydı/dk 30, hata bildirimi/saat 5; `docs/kurulum-site.md` §7.6)
+  - Site hız sınırları (isteğe bağlı, tek NAT arkasındaki sınıf/ofis için): `APP_SITE_HIZ_*` (yazma/dk 60, sohbet/dk 20, geri-yükle/saat 10, yeni ziyaretçi/saat 20, yaz görevi değerlendirmesi ve Yazılım Temelleri AI açıklaması/dk 5, cevap kaydı (yaz görevi ve Yazılım Temelleri cevabı)/dk 30, hata bildirimi/saat 5; `docs/kurulum-site.md` §7.6)
   - Sitede "Hata bildir" (ADR-0023, isteğe bağlı): `SPRING_MAIL_HOST/PORT/USERNAME/PASSWORD` (Workspace `smtp.gmail.com:587`, uygulama şifresi) üçü doluysa `POST /api/hata-bildir` açılır (yoksa 404, düğme gizli); `APP_HATA_BILDIR_ALICI/GONDEREN/GUNLUK_UST_SINIR`, `APP_SITE_HIZ_HATA_BILDIR_SAAT` (`docs/kurulum-site.md` §7.7)
-  - Sitede "Yaz" görevi (ADR-0022): `GET/POST /api/gorev/cevap…` cevabı çereze bağlı saklar; tek sohbet dışı AI ucu `POST /api/gorev/cevap/degerlendir`, YALNIZ ziyaretçi anahtarıyla
+  - Sitede "Yaz" görevi (ADR-0022): `GET/POST /api/gorev/cevap…` cevabı çereze bağlı saklar; sohbet dışı İKİ AI ucu var, ikisi de YALNIZ ziyaretçi anahtarıyla: `POST /api/gorev/cevap/degerlendir` ve `POST /api/temeller/acikla` (ADR-0026 eki 25.7)
+  - Yazılım Temelleri cevapları (Faz 25.7, tüm profiller, kimlik `KullaniciBaglami`'ndan): `GET /api/temeller/cevaplar`, `POST /api/temeller/cevap` `{soruId, secilenIndex}`, `DELETE /api/temeller/cevap/<soruId>` (tablo `temel_cevap`, Sıfırla ve 180 gün temizliği siler); AI açıklaması `POST /api/temeller/acikla` (`prompts/temel-acikla.st`)
   - Site dağıtımı/işletmesi: `docs/kurulum-site.md` (runbook) + `deploy/` (systemd, nginx, env, PostgreSQL
     şablonları — gerçek host/IP/sır YOK); nginx arkasında `APP_SITE_IZINLI_ORIGINLER`
   - SEO + GA4 (isteğe bağlı, ADR-0019): `APP_SITE_TEMEL_URL` (canonical/sitemap) + `APP_SITE_GA_OLCUM_KIMLIGI` (boş = analitik yok); `docs/kurulum-site.md` §10.7

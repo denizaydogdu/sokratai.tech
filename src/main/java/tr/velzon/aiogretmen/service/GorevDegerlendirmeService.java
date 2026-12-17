@@ -9,7 +9,8 @@ import tr.velzon.aiogretmen.types.Degerlendirme;
 import tr.velzon.aiogretmen.types.Gonderim;
 
 /**
- * "Yaz" görevinin cevabını AI öğretmene değerlendirtir (Faz 19, ADR-0022). Sitede tek açılan sohbet dışı AI yolu:
+ * "Yaz" görevinin cevabını AI öğretmene değerlendirtir (Faz 19, ADR-0022). Sitede açılan iki sohbet dışı AI yolundan
+ * biri (öteki {@link TemelAciklamaService}, Faz 25.7):
  * çağrı {@link OgretmenAiClient} üzerinden, yani sitede YALNIZ ziyaretçinin bu istekteki
  * {@code X-OpenRouter-Anahtar} başlığıyla (sunucu anahtarı sitede hiç okunmaz, ADR-0017 §3).
  *

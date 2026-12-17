@@ -33,8 +33,9 @@ class SiteOnYuzIcerikTest {
     }
 
     /**
-     * Anahtar başlığı app.js'te tek yerde ({@code anahtarliBasliklar}) kurulur ve yalnız iki uca gider: sohbet ve
-     * (Faz 19, ADR-0022) yaz görevi değerlendirmesi. Başka bir uca sızmanın en ucuz bekçisi.
+     * Anahtar başlığı app.js'te tek yerde ({@code anahtarliBasliklar}) kurulur ve yalnız üç uca gider: sohbet,
+     * (Faz 19, ADR-0022) yaz görevi değerlendirmesi ve (Faz 25.7, ADR-0026 eki) Yazılım Temelleri AI açıklaması.
+     * Başka bir uca sızmanın en ucuz bekçisi.
      */
     @Test
     void anahtarBasligiTekCagriNoktasinda() throws IOException {
@@ -44,18 +45,19 @@ class SiteOnYuzIcerikTest {
         assertThat(tanim).isPositive();
         int baslik = app.indexOf("X-OpenRouter-Anahtar");
         assertThat(baslik).isBetween(tanim, app.indexOf("\n}", tanim));
-        // tanım + iki çağrı; her çağrı izinli uçlardan birinin hemen yanında
-        assertThat(say(app, "anahtarliBasliklar(")).isEqualTo(3);
+        // tanım + üç çağrı; her çağrı izinli uçlardan birinin hemen yanında
+        assertThat(say(app, "anahtarliBasliklar(")).isEqualTo(4);
         int cagri = app.indexOf("anahtarliBasliklar(", tanim + 1);
         int izinli = 0;
         while (cagri >= 0) {
             String once = app.substring(Math.max(0, cagri - 300), cagri);
-            if (once.contains("\"/api/sohbet\"") || once.contains("\"/api/gorev/cevap/degerlendir\"")) {
+            if (once.contains("\"/api/sohbet\"") || once.contains("\"/api/gorev/cevap/degerlendir\"")
+                    || once.contains("\"/api/temeller/acikla\"")) {
                 izinli++;
             }
             cagri = app.indexOf("anahtarliBasliklar(", cagri + 1);
         }
-        assertThat(izinli).isEqualTo(2);
+        assertThat(izinli).isEqualTo(3);
         // mülakat modülü anahtarı hiç bilmez
         assertThat(oku("mulakat.js")).doesNotContain("X-OpenRouter-Anahtar").doesNotContain("aio.openrouter");
     }
@@ -86,8 +88,8 @@ class SiteOnYuzIcerikTest {
     @Test
     void gecDonen401YeniAnahtariSilmez() throws IOException {
         String app = oku("app.js");
-        // her anahtar hatası dalı (sohbet + Faz 19 değerlendirme) aynı kurala uyar
-        assertThat(say(app, "h.status === 401 ||")).isEqualTo(2);
+        // her anahtar hatası dalı (sohbet + Faz 19 değerlendirme + Faz 25.7 AI açıklaması) aynı kurala uyar
+        assertThat(say(app, "h.status === 401 ||")).isEqualTo(3);
         for (int hataDali = app.indexOf("h.status === 401 ||"); hataDali >= 0;
              hataDali = app.indexOf("h.status === 401 ||", hataDali + 1)) {
             int karsilastir = app.indexOf("if (anahtarOku() === anahtar)", hataDali);

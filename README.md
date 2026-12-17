@@ -266,7 +266,10 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
   Uygulamada da açılır (Faz 25.6): sol menüde ayrı "Yazılım Temelleri" bölümü, orta panelde konu kartları ve
   tıklanınca cevabı gösteren sorular (`GET /api/temeller`, `GET /api/temeller/<alan>/<konu>`; derin bağ
   `/?alan=temeller&bolum=<alan>&konu=<konu>`, JS'siz sayfalardaki "uygulamada çalış" bağlantısı buna gider).
-- Ziyaretçi verisini kendisi "🔄 Sıfırla" ile tamamen ve hemen siler (Faz 17.3): ilerleme, quiz, sohbet, AI
+  Faz 25.7: uygulamadaki cevaplar sunucuda saklanır (sayfa yenilense de çözülen sorular yerinde kalır, "Bu soruyu
+  yeniden çöz" kaydı siler) ve her soru için "🤖 AI ile açıkla" düğmesi seçilen şıkkın neden doğru ya da yanlış
+  olduğunu anlatır (sitede yalnız ziyaretçinin kendi OpenRouter anahtarıyla).
+- Ziyaretçi verisini kendisi "🔄 Sıfırla" ile tamamen ve hemen siler (Faz 17.3): ilerleme, quiz, Yazılım Temelleri cevapları, sohbet, AI
   notları, AI kullanım kaydı ve ziyaretçi kaydı. Çerez kalır; sonraki yazma yeni bir kayıt açar
   ([docs/kurulum-site.md](docs/kurulum-site.md) §7.3).
 - **Güven sayfaları (Faz 17.3):** JS'siz `/hakkinda` ve `/gizlilik` (metin: `content/sayfalar/*.md`; çerezsiz,
@@ -877,8 +880,9 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 > başlığında taşımalıdır; yoksa **403**. Veri uçları yalnız o ziyaretçinin verisini okur/yazar.
 > Sohbet dışındaki YZ uçları (`/api/degerlendir`, `/api/ornek`, `/api/aciklama`, `/api/quiz/uret`,
 > `/api/rapor/**`, `/api/atolye/degerlendir`), kitap uçları ve `/api/mulakat/**` sitede kayıtlı
-> değildir (404). Tek istisna yaz görevi değerlendirmesidir (`POST /api/gorev/cevap/degerlendir`, ADR-0022):
-> yalnız sitede ve yalnız ziyaretçinin anahtarıyla. `POST /api/sohbet` ziyaretçinin anahtarını `X-OpenRouter-Anahtar` başlığında ister
+> değildir (404). İki istisna var: yaz görevi değerlendirmesi (`POST /api/gorev/cevap/degerlendir`, ADR-0022) ve
+> Yazılım Temelleri AI açıklaması (`POST /api/temeller/acikla`, ADR-0026 eki 25.7); ikisi de sitede yalnız
+> ziyaretçinin anahtarıyla. `POST /api/sohbet` ziyaretçinin anahtarını `X-OpenRouter-Anahtar` başlığında ister
 > (yoksa 400 `{"hata": …, "neden": "ANAHTAR_GEREKLI"}`, biçimsizse 400 `neden: "ANAHTAR_BICIMI"`);
 > OpenRouter anahtarı reddederse 401, kredi biterse 402, çok istekte 429 döner. Hız sınırı aşımı 429.
 
@@ -899,6 +903,16 @@ istekler 403 ile reddedilir; yerel modda `curl` gibi araçlar etkilenmez.
 | GET | `/api/gorev/cevap/{hafta}/{gun}/{gorevIndex}` | Bu ziyaretçinin kayıtlı cevabı: `{kayitli: false}` ya da `{kayitli: true, icerik, tarih, degerlendirme?}` |
 | POST | `/api/gorev/cevap` | "Kaydet ve işaretle": cevabı saklar (görev başına tek satır), görevi tamamlar; YZ yok. Gövde `{hafta, gun, gorevIndex, icerik}`; boş/20 000 karakterden uzun 400, müfredatta olmayan görev 404 |
 | POST | `/api/gorev/cevap/degerlendir` | Aynı gövde; `X-OpenRouter-Anahtar` ŞART (yoksa 400 `ANAHTAR_GEREKLI`, YZ çağrılmaz). Cevabı saklar, rubrikle değerlendirir (görev metni müfredattan), görevi tamamlar: `{degerlendirme, tamamlandi}` |
+
+### Yazılım Temelleri (`TemellerController`, tüm profiller, Faz 25.6-25.7, ADR-0026)
+| Metot | Yol | Amaç |
+|---|---|---|
+| GET | `/api/temeller` | Bölümler ve konular (gövdesiz) |
+| GET | `/api/temeller/{alan}/{konu}` | Konu anlatımı ve sorular (güvenli HTML); bilinmeyen slug 404 |
+| GET | `/api/temeller/cevaplar` | Bu kullanıcının son cevapları: `{"<soruId>": secilenIndex, …}` |
+| POST | `/api/temeller/cevap` | Cevabı saklar (soru başına tek satır, son cevap kalır); YZ yok. Gövde `{soruId, secilenIndex}` → `{dogru, dogruIndex}`; bilinmeyen soru 404, aralık dışı şık 400 |
+| DELETE | `/api/temeller/cevap/{soruId}` | "Bu soruyu yeniden çöz": kaydı siler → `{silindi: true}` (eşgüçlü; bilinmeyen soru 404) |
+| POST | `/api/temeller/acikla` | Aynı gövde → `{aciklama}` (düz metin). Sitede `X-OpenRouter-Anahtar` ŞART (yoksa 400 `ANAHTAR_GEREKLI`, YZ çağrılmaz) |
 
 ### Hata bildir (`HataBildirController`, yalnız site, ADR-0023)
 | Metot | Yol | Amaç |

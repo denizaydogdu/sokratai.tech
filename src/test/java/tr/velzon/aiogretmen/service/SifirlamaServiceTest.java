@@ -7,6 +7,7 @@ import tr.velzon.aiogretmen.repo.KullanimRepo;
 import tr.velzon.aiogretmen.repo.MulakatCevapRepo;
 import tr.velzon.aiogretmen.repo.QuizSonucRepo;
 import tr.velzon.aiogretmen.repo.SohbetRepo;
+import tr.velzon.aiogretmen.repo.TemelCevapRepo;
 import tr.velzon.aiogretmen.repo.ZiyaretciRepo;
 
 import java.util.Optional;
@@ -24,13 +25,14 @@ class SifirlamaServiceTest {
     QuizSonucRepo quizSonucRepo = mock(QuizSonucRepo.class);
     SohbetRepo sohbetRepo = mock(SohbetRepo.class);
     MulakatCevapRepo mulakatCevapRepo = mock(MulakatCevapRepo.class);
+    TemelCevapRepo temelCevapRepo = mock(TemelCevapRepo.class);
     HafizaService hafizaService = mock(HafizaService.class);
     RaporService raporService = mock(RaporService.class);
     KullanimRepo kullanimRepo = mock(KullanimRepo.class);
     ZiyaretciRepo ziyaretciRepo = mock(ZiyaretciRepo.class);
     /** Yerel mod: ziyaretçi kaydı yok (ZiyaretciRepo yalnız site profilinde). */
     SifirlamaService servis = new SifirlamaService(
-            ilerlemeRepo, gonderimRepo, quizSonucRepo, sohbetRepo, mulakatCevapRepo,
+            ilerlemeRepo, gonderimRepo, quizSonucRepo, sohbetRepo, mulakatCevapRepo, temelCevapRepo,
             hafizaService, raporService, () -> "yerel", kullanimRepo, Optional.empty(), props());
 
     /** Var olmayan geçici kökler: kişisel dizin denetimi "silindi" görür. */
@@ -52,6 +54,13 @@ class SifirlamaServiceTest {
     void mulakatCevaplariniDaTemizler() {
         servis.sifirla();
         verify(mulakatCevapRepo).deleteByKullaniciId("yerel"); // Mülakat modülü izole sıfırlama
+    }
+
+    /** Faz 25.7: Yazılım Temelleri cevapları da bu kullanıcıya bağlı veridir; Sıfırla (ve 180 gün temizliği) siler. */
+    @Test
+    void temelCevaplariniDaTemizler() {
+        servis.sifirla();
+        verify(temelCevapRepo).deleteByKullaniciId("yerel");
     }
 
     @Test
@@ -88,11 +97,12 @@ class SifirlamaServiceTest {
     @Test
     void sitedeAiKullanimVeZiyaretciKaydiDaSilinir() {
         SifirlamaService site = new SifirlamaService(ilerlemeRepo, gonderimRepo, quizSonucRepo, sohbetRepo,
-                mulakatCevapRepo, hafizaService, raporService, () -> "z-AAAAAAAAAAAAAAAAAAAAAa", kullanimRepo,
+                mulakatCevapRepo, temelCevapRepo, hafizaService, raporService, () -> "z-AAAAAAAAAAAAAAAAAAAAAa", kullanimRepo,
                 Optional.of(ziyaretciRepo), props());
         site.sifirla();
         verify(ilerlemeRepo).deleteByKullaniciId("z-AAAAAAAAAAAAAAAAAAAAAa");
         verify(sohbetRepo).deleteByKullaniciId("z-AAAAAAAAAAAAAAAAAAAAAa");
+        verify(temelCevapRepo).deleteByKullaniciId("z-AAAAAAAAAAAAAAAAAAAAAa");
         verify(kullanimRepo).deleteByKullaniciId("z-AAAAAAAAAAAAAAAAAAAAAa");
         verify(ziyaretciRepo).kaldir("z-AAAAAAAAAAAAAAAAAAAAAa");
         // dosya silme (hata yutan) DB silmelerinden SONRA kalır

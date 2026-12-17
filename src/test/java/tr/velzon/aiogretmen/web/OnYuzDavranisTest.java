@@ -2,6 +2,7 @@ package tr.velzon.aiogretmen.web;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Dialog;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Request;
@@ -706,6 +707,131 @@ class OnYuzDavranisTest {
         assertThat(ayniSoru.locator(".opt").nth(d).getAttribute("class")).contains("dogru");
         assertThat(ayniSoru.locator(".tsoru-cevap").innerText()).contains("✓ Doğru.");
         assertThat(donus.locator(".dstat").textContent()).startsWith("1/");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** İlk bölümün ilk konusunu açar; döner: o konunun ilk sorusunun doğru şıkkı. */
+    private int ilkTemelKonusunuAc() {
+        sayfa.evaluate("() => { document.getElementById('temeller-menu').open = true; }"); // tercih yeniden yüklemede kalır
+        sayfa.locator("#temeller-haritasi button.layer.temel-alan").first().click();
+        var kart = sayfa.locator(".temel-konu").first();
+        kart.waitFor();
+        kart.locator(".day-head").click();
+        sayfa.waitForSelector(".temel-konu.open .tsoru");
+        String alanSlug = (String) sayfa.evaluate("() => durum.temelAktifAlan");
+        Number dogru = (Number) sayfa.evaluate("async ([a, k]) => (await (await fetch(`/api/temeller/${a}/${k}`)).json())"
+                + ".sorular[0].dogruIndex", List.of(alanSlug, kart.getAttribute("data-konu")));
+        return dogru.intValue();
+    }
+
+    /**
+     * Faz 25.7 (ADR-0026 eki): Yazılım Temelleri cevabı sunucuda ziyaretçiye bağlı saklanır. Sayfa yeniden yüklenince
+     * cevaplanan soru aynı durumla gelir; "yeniden çöz" kaydı siler, yeniden yüklemede soru cevapsızdır.
+     */
+    @Test
+    void temelCevabiYenidenYuklemedeKalirYenidenCozSiler() {
+        anaSayfa("/");
+        int d = ilkTemelKonusunuAc();
+        int yanlis = (d + 1) % 4;
+        var soru = sayfa.locator(".temel-konu.open .tsoru").first();
+        String soruId = soru.getAttribute("data-soru");
+        assertThat(sayfa.locator(".temel-konu.open .qmeta", new Page.LocatorOptions()
+                .setHasText("bu tarayıcıya bağlı saklanır")).count()).isEqualTo(1);
+        var kayit = sayfa.waitForResponse(r -> r.url().endsWith("/api/temeller/cevap")
+                && "POST".equals(r.request().method()), () -> soru.locator(".opt").nth(yanlis).click());
+        assertThat(kayit.status()).isEqualTo(200);
+        assertThat(((Number) sayfa.evaluate("async (id) => (await (await fetch('/api/temeller/cevaplar')).json())[id]",
+                soruId)).intValue()).isEqualTo(yanlis);
+
+        anaSayfa("/");
+        ilkTemelKonusunuAc();
+        var ayni = sayfa.locator(".temel-konu.open .tsoru").first();
+        assertThat(ayni.getAttribute("class")).as("kayıtlı cevap geri gelir").contains("bitti");
+        assertThat(ayni.locator(".opt").nth(yanlis).getAttribute("class")).contains("yanlis");
+        assertThat(sayfa.locator(".temel-konu.open .dstat").textContent()).startsWith("0/");
+
+        var silme = sayfa.waitForResponse(r -> r.url().contains("/api/temeller/cevap/")
+                && "DELETE".equals(r.request().method()), () -> ayni.locator(".tsoru-tekrar").click());
+        assertThat(silme.status()).isEqualTo(200);
+        assertThat(sayfa.evaluate("async (id) => id in (await (await fetch('/api/temeller/cevaplar')).json())", soruId))
+                .isEqualTo(false);
+        anaSayfa("/");
+        ilkTemelKonusunuAc();
+        assertThat(sayfa.locator(".temel-konu.open .tsoru").first().getAttribute("class")).doesNotContain("bitti");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /** Faz 25.7 (inceleme bulgusu): cevap yazması düşerse (ör. 429) sessiz kalmaz, kartta not görünür. */
+    @Test
+    void temelCevapKaydedilemezseKartaNotDuser() {
+        anaSayfa("/");
+        int d = ilkTemelKonusunuAc();
+        sayfa.route(Pattern.compile(".*/api/temeller/cevap$"), r -> r.fulfill(new Route.FulfillOptions().setStatus(429)
+                .setContentType("application/json").setBody("{\"hata\":\"Çok fazla istek\"}")));
+        var soru = sayfa.locator(".temel-konu.open .tsoru").first();
+        soru.locator(".opt").nth(d).click();
+        soru.locator(".tsoru-kayit-hata").waitFor();
+        assertThat(soru.locator(".tsoru-kayit-hata").textContent()).contains("kaydedilemedi");
+        assertThat(soru.getAttribute("class")).as("ekran yine güncel").contains("bitti");
+    }
+
+    /**
+     * Faz 25.7 (Codex bulgusu): Sıfırla, bekleyen temeller cevap yazmasını bitmeden göndermez; aksi halde sıfırlamadan
+     * sonra varan kayıt silinen satırı geri yaratırdı. Cevap yazması askıdayken /api/sifirla isteği çıkmaz.
+     */
+    @Test
+    void sifirlaBekleyenTemelCevapYazmasiniBekler() {
+        anaSayfa("/");
+        int d = ilkTemelKonusunuAc();
+        var askida = new java.util.ArrayList<Route>();
+        var sifirlaIstekleri = new java.util.concurrent.atomic.AtomicInteger();
+        sayfa.route(Pattern.compile(".*/api/temeller/cevap$"), askida::add); // yanıt verilmez: yazma askıda
+        sayfa.route(Pattern.compile(".*/api/sifirla$"), r -> {
+            sifirlaIstekleri.incrementAndGet();
+            r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("{}"));
+        });
+        sayfa.onDialog(Dialog::accept);
+        sayfa.locator(".temel-konu.open .tsoru").first().locator(".opt").nth(d).click();
+        sayfa.waitForCondition(() -> !askida.isEmpty());
+        sayfa.locator("#sifirla-ac").click();
+        sayfa.waitForTimeout(400);
+        assertThat(sifirlaIstekleri.get()).as("cevap yazması bitmeden sıfırlama gitmez").isZero();
+        sayfa.waitForRequest(Pattern.compile(".*/api/sifirla$"), () -> askida.get(0).fulfill(new Route.FulfillOptions()
+                .setStatus(200).setContentType("application/json").setBody("{\"dogru\":true,\"dogruIndex\":" + d + "}")));
+        sayfa.waitForCondition(() -> sifirlaIstekleri.get() == 1); // yazma bitince sıfırlama gider
+    }
+
+    /**
+     * Faz 25.7: "AI ile açıkla" anahtarsız ziyaretçide istek atmaz, anahtar paneline yönlendiren ipucu gösterir;
+     * anahtarlıyken anahtar yalnız bu isteğin başlığında gider ve AI metni HTML olarak değil düz metin olarak basılır.
+     */
+    @Test
+    void temelAiAciklaAnahtarsizIpucuAnahtarliMetin() {
+        List<String> aciklaIstekleri = Collections.synchronizedList(new ArrayList<>());
+        String saldiri = "Çünkü <img src=x onerror=\"window.__xss=1\"><b>kalin</b>";
+        sayfa.route(Pattern.compile(".*/api/temeller/acikla$"), r -> {
+            aciklaIstekleri.add(String.valueOf(r.request().headers().get("x-openrouter-anahtar")) + "|"
+                    + r.request().postData());
+            r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                    .setBody("{\"aciklama\":" + jsonDizesi(saldiri) + "}"));
+        });
+        anaSayfa("/");
+        int d = ilkTemelKonusunuAc();
+        var soru = sayfa.locator(".temel-konu.open .tsoru").first();
+        soru.locator(".opt").nth(d).click();
+        soru.locator(".tsoru-ai-dugme").click();
+        assertThat(soru.locator(".tsoru-ai-ipucu").textContent()).contains("OpenRouter").contains("sohbet panelinden");
+        assertThat(aciklaIstekleri).as("anahtarsız istek atılmaz").isEmpty();
+
+        sayfa.evaluate("(a) => sessionStorage.setItem('aio.openrouter', a)", TEST_ANAHTARI);
+        soru.locator(".tsoru-ai-dugme").click();
+        soru.locator(".tsoru-ai-metin").waitFor();
+        assertThat(soru.locator(".tsoru-ai-metin").textContent()).isEqualTo(saldiri);
+        assertThat(soru.locator(".tsoru-ai img, .tsoru-ai b").count()).isZero();
+        assertThat(sayfa.evaluate("() => typeof window.__xss")).isEqualTo("undefined");
+        assertThat(aciklaIstekleri).singleElement().asString().startsWith(TEST_ANAHTARI + "|")
+                .contains("\"soruId\":\"" + soru.getAttribute("data-soru") + "\"").contains("\"secilenIndex\":" + d);
+        assertThat(sayfa.locator("#hafta-paneli [style]").count()).as("satır içi stil yok (CSP)").isZero();
         assertThat(konsolHatalari).isEmpty();
     }
 

@@ -107,7 +107,7 @@ public class ZiyaretciRepo {
 
     /** Kullanıcıya ait satır tutan tablolar (yetim taraması; {@code SifirlamaService}'in sildikleriyle aynı). */
     static final List<String> KULLANICI_TABLOLARI = List.of("gorev_ilerleme", "gonderim", "quiz_sonuc",
-            "sohbet_mesaj", "mulakat_cevap", "ai_kullanim");
+            "sohbet_mesaj", "mulakat_cevap", "temel_cevap", "ai_kullanim");
 
     private static final String YETIM_SORGUSU = "SELECT t.k FROM ("
             + String.join(" UNION ", KULLANICI_TABLOLARI.stream()

@@ -1,7 +1,7 @@
 ---
 baslik: "Gizlilik"
 aciklama: "SokratAI hangi verileri tutar, nerede ve ne kadar süre: ziyaretçi çerezi, sunucudaki ilerleme, AI sohbeti, Google Analytics ve verini Sıfırla ile silme."
-tarih: "2026-12-03"
+tarih: "2026-12-17"
 ---
 
 > Bu metin sitenin verileri nasıl işlediğini anlatır; hukuki danışmanlık değildir.
@@ -39,6 +39,8 @@ tutulur:
 - Yaz görevlerinde yazıp kaydettiğin cevaplar. Her görev için son kaydettiğin metin tutulur; böylece görevi
   yeniden açtığında yazdığın yerinde durur. Cevabını AI öğretmene değerlendirttiysen, değerlendirme (puan ve geri
   bildirim) de aynı cevabın yanında saklanır.
+- Yazılım Temelleri sorularına verdiğin cevaplar: her soru için seçtiğin son şık ve doğru olup olmadığı. Böylece
+  sayfayı yeniden açtığında çözdüğün sorular yerinde durur. "Bu soruyu yeniden çöz" o sorunun kaydını siler.
 - AI öğretmenle yaptığın sohbetler: senin mesajların ve AI'ın cevapları, hafta hafta. Bunlar sayfayı yeniden
   açtığında sohbete kaldığın yerden devam edebilmen için saklanır.
 - AI öğretmenin senin hakkında tuttuğu kısa notlar. AI, sohbette senin her dört mesajında bir, neyi anladığını ve
@@ -72,7 +74,7 @@ yazarsan o da bize ulaşır. Gönderdiğin bir bildirimin silinmesini istersen i
 - **Nerede:** Veriler sitenin veritabanında ve sunucunun veri diskinde tutulur. Sunucu, Almanya'daki bir veri
   merkezinde çalışır (Hostinger).
 - **Ne kadar:** 180 gün boyunca hiç gelmezsen, kimliğine bağlı **bütün** veriler (ilerleme, quiz, yazdığın
-  cevaplar ve değerlendirmeleri, sohbetler, AI notları, AI kullanım kaydı ve ziyaretçi kaydı) silinir. Silme işi her gece otomatik çalışır. Beklemek
+  cevaplar ve değerlendirmeleri, Yazılım Temelleri cevapları, sohbetler, AI notları, AI kullanım kaydı ve ziyaretçi kaydı) silinir. Silme işi her gece otomatik çalışır. Beklemek
   istemiyorsan **Sıfırla** düğmesi aynı verileri hemen siler (bkz. 6. bölüm).
 - **Yedekler:** Şu an veritabanının ayrı bir yedeği alınmıyor; veriler yalnız bu sunucuda durur. Bu yüzden
   silinen veri geri getirilemez.
@@ -92,8 +94,8 @@ AI öğretmeni kullanmak isteğe bağlıdır. Kullanırsan kendi OpenRouter anah
 
 - Anahtarın yalnız senin tarayıcında saklanır. **Bu cihazda hatırla** işaretliyse tarayıcı kapanıp açılsa da
   kalır (`localStorage`). İşaretli değilse sekmeyi kapatınca silinir (`sessionStorage`).
-- Anahtar yalnız AI öğretmene mesaj gönderdiğinde ya da bir yaz görevindeki cevabını değerlendirttiğinde, o
-  isteğin içinde sunucumuza gelir. Sunucu onu o isteği OpenRouter'a iletmek için kullanır ve unutur. Anahtar veritabanına, dosyaya ya da loglara **yazılmaz.**
+- Anahtar yalnız AI öğretmene mesaj gönderdiğinde, bir yaz görevindeki cevabını değerlendirttiğinde ya da bir
+  Yazılım Temelleri sorusu için AI açıklaması istediğinde, o isteğin içinde sunucumuza gelir. Sunucu onu o isteği OpenRouter'a iletmek için kullanır ve unutur. Anahtar veritabanına, dosyaya ya da loglara **yazılmaz.**
 - **OpenRouter ile bağlan** düğmesini kullanırsan OpenRouter'ın sayfasına gidersin. Dönüşte anahtarı senin
   tarayıcın doğrudan OpenRouter'dan alır; bu adımda anahtar sunucumuzdan geçmez.
 - İstediğin an sohbet panelindeki **Anahtarı kaldır** düğmesiyle anahtarı bu tarayıcıdan silebilirsin.
@@ -125,6 +127,12 @@ gönderir:
 Ardından AI öğretmen, değerlendirmeyi de hesaba katarak senin hakkındaki notlarını günceller; bu ikinci bir
 istektir ve o da senin anahtarınla yapılır. Yukarıdaki OpenRouter ve sağlayıcı kuralları burada da geçerlidir.
 Cevabına kişisel ya da gizli bilgi yazma.
+
+**Yazılım Temelleri sorusunu AI'a açıklatırsan ne gider?**
+
+Soruyu yalnız çözersen hiçbir yere gitmez. **AI ile açıkla** düğmesine basarsan sunucumuz senin anahtarınla
+OpenRouter'a yalnız şunları gönderir: sorunun metni, seçtiğin şık, doğru şık ve sorunun yazılı açıklaması. İlerlemen,
+sohbetlerin ve AI öğretmenin senin hakkındaki notları bu istekte gitmez; notların da güncellenmez.
 
 Çerezdeki kimliğin, ilerleme kodun ya da adın OpenRouter'a gönderilmez. Ücret senin OpenRouter hesabına
 yazılır.
@@ -167,18 +175,20 @@ bilgisayarda **Bu cihazda hatırla**'yı işaretlememek.
 ## 5. Tarayıcında tutulanlar
 
 Çerezlerin dışında site, tarayıcının kendi deposuna (`localStorage` ve `sessionStorage`) şunları yazar. Bunlar
-sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla ve değerlendirme isteğiyle gider).
+sunucuya gönderilmez (anahtar hariç; o yalnız sohbet mesajıyla, değerlendirme isteğiyle ve AI açıklaması
+isteğiyle gider).
 
 | Ad | Nerede | Ne için |
 |---|---|---|
 | `aio.openrouter` | `localStorage` (Bu cihazda hatırla) ya da `sessionStorage` | OpenRouter anahtarın |
 | `aio.oauth.dogrulayici`, `aio.oauth.durum`, `aio.oauth.hatirla` | `sessionStorage` | "OpenRouter ile bağlan" sırasında geçici güvenlik bilgisi; dönüşte silinir |
 | `aio.menuAcik` | `localStorage` | Sol menünün açık mı kapalı mı olmasını tercih ettiğin |
+| `aio.temellerMenuAcik` | `localStorage` | Sol menüdeki Yazılım Temelleri bölümünün açık mı kapalı mı olmasını tercih ettiğin |
 
 ## 6. Verilerini nasıl silersin?
 
 - **Sıfırla:** Üst bardaki **Sıfırla** düğmesi bu tarayıcıya bağlı her şeyi sunucudan hemen siler:
-  ilerlemeni, quiz sonuçlarını, yazdığın cevapları ve değerlendirmelerini, sohbetlerini, AI öğretmenin senin
+  ilerlemeni, quiz sonuçlarını, yazdığın cevapları ve değerlendirmelerini, Yazılım Temelleri cevaplarını, sohbetlerini, AI öğretmenin senin
   hakkındaki notlarını, AI kullanım kaydını ve ziyaretçi kaydını (kimlik ve tarihler). Aynı ilerleme kodunu başka bir tarayıcıda da kullanıyorsan oradaki
   ilerleme de silinir, çünkü ikisi aynı kayda bağlıdır. Çerez tarayıcında kalır: sıfırladıktan sonra ilk kez bir
   şey kaydettiğinde yeni, boş bir kayıt açılır. Yedek alınmadığı için silinen veri geri getirilemez.
@@ -199,4 +209,4 @@ anahtarını yazma.**
 
 Site değiştikçe bu metin de güncellenir. Önemli bir değişiklik olursa aşağıdaki güncelleme tarihi yenilenir.
 
-Son güncelleme: 2026-12-03
+Son güncelleme: 2026-12-17

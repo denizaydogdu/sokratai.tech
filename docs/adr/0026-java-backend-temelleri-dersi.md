@@ -84,4 +84,35 @@ modülünün deseniyle uygulamanın İÇİNDE açılır.
   konudur (`/?alan=temeller&bolum=…&konu=…`).
 - **Stil:** uygulama içi soru kartı `.tsoru*` sınıflarını kullanır; JS'siz konu sayfasının `.temel-soru` kurallarıyla
   (aynı `style.css`) çakışmasın diye bilerek ayrı.
-- **Açık kalan:** ziyaretçinin kendi anahtarıyla soru başına AI açıklaması ve cevapların kalıcı takibi ayrı karardır.
+- **Açık kalan:** ziyaretçinin kendi anahtarıyla soru başına AI açıklaması ve cevapların kalıcı takibi ayrı karardır
+  (25.7'de karara bağlandı, aşağıdaki ek).
+
+## Ek (2026-12-17): kalıcı cevap ve AI açıklaması (25.7)
+
+25.6'da cevaplar yalnız sekmenin belleğindeydi: sayfa yenilenince 1.449 sorudaki ilerleme kayboluyordu. Karar:
+
+- **Kalıcı cevap:** yeni `temel_cevap` tablosu, (kullanıcı, soru) başına TEK satır = son cevap (benzersiz dizin
+  `ux_temel_cevap_kullanici_soru`). Geçmiş tutulmaz: amaç "kaldığım yer", istatistik değil; tablo kişi başına soru
+  sayısıyla sınırlı kalır. Yazma eşgüçlü ve işlemsiz: önce UPDATE, satır yoksa INSERT, eşzamanlı ilk kayıtta (çift tık)
+  benzersiz dizin çakışır ve UPDATE'e dönülür (PostgreSQL çakışmadan sonra açık işlemi geri aldığı için dış işlem yok,
+  `GorevCevapService` ile aynı ders). Kimlik yalnız `KullaniciBaglami`'ndan (sitede çerez), doğru şık sunucuda hesaplanır.
+  Soru kimlikleri açılışta `TemellerService` dizininde toplanır; benzersiz değilse ya da kolona sığmıyorsa açılış düşer.
+  İçerikten kaldırılan bir sorunun satırı yanıtta görünmez; Sıfırla ve 180 gün temizliği tabloyu kapsar.
+  Alternatif: tarayıcının `localStorage`'ı. Reddedildi: ilerleme kodu ile başka tarayıcıya taşınmaz, Sıfırla'nın
+  "bu tarayıcıya bağlı her şey sunucuda" modeline uymaz.
+- **AI açıklaması:** `POST /api/temeller/acikla` seçilen şıkka göre "neden doğru, neden yanlış" açıklar
+  (`TemelAciklamaService`, `prompts/temel-acikla.st`; mülakat açıklayıcısının deseni ama mülakat bayrağına bağlı değil).
+  İstemci yalnız soru kimliği ve seçilen şıkkı gönderir; soru, doğru şık ve yazılı açıklama sunucudan gelir ve AI'a
+  dayanak olarak verilir. Düz metin döner, ön yüz onu yalnız `textContent` ile basar.
+- **İçerik değişirse (inceleme bulgusu):** satırda `soru_imza` (şık metinleri + doğru şık, SHA-256 ilk 16 hex) tutulur;
+  şıklar yeniden sıralanır ya da doğru şık düzeltilirse eski kayıt yok sayılır, soru cevapsız gelir. Yazma kaybı
+  sessiz kalmaz (kartta "kaydedilemedi" notu); istemci bu yazmaları zaman aşımıyla iptal etmez (sıra bozulmasın);
+  Sıfırla bekleyen yazmaları bitirip yenisini başlatmadan çalışır.
+- **ADR-0017'ye ikinci istisna:** ADR-0017 sitede sohbet dışı AI uçlarını kapatır; ADR-0022 yaz görevi değerlendirmesini
+  aynı gerekçeyle açmıştı. Bu uç da o gerekçeyle açılır: çağrı yalnız ziyaretçinin bu istekteki kendi anahtarıyla yapılır
+  (sunucu anahtarı sitede hiç okunmaz), maliyet ziyaretçinindir; anahtar yoksa 400 `ANAHTAR_GEREKLI` ve hiçbir şey
+  çağrılmaz. Kötüye kullanıma karşı ziyaretçi başına "degerlendir" kovası (dakikada 5), cevap yazmaları "cevap" kovası
+  (dakikada 30) sayılır; CSRF zinciri aynen geçerli. Gönderilen veri en azdır: ilerleme, sohbet ve öğrenci notları
+  gitmez, notlar güncellenmez (gizlilik sayfası §3).
+- **Kapsam dışı:** sol menüde bölüm başına "doğru sayısı" (soru kimliklerinin bölüme eşlemesi istemcide yok; konu
+  kartındaki sayaç yeterli görüldü).

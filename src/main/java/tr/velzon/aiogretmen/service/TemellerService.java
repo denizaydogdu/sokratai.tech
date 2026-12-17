@@ -11,6 +11,8 @@ import tr.velzon.aiogretmen.types.TemelKonuGorunumu;
 import tr.velzon.aiogretmen.types.TemelKonuOzeti;
 import tr.velzon.aiogretmen.types.TemelSoruGorunumu;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,7 +25,9 @@ import java.util.regex.Pattern;
  * <p>İçerik {@link AcikDersService}'in açılışta denetlediği alanlardır (JS'siz {@code /temeller} sayfalarıyla aynı
  * küme ve aynı slug kuralı); markdown aynı çiziciyle güvenli HTML olur (ham HTML kaçışlı, URL'ler süzülü, ```svg
  * {@link SvgSuzgeci}'den geçer). Yalnız {@code content/temeller} okunur; kapalı mülakat içeriği (ADR-0011) bu
- * servise hiç bağlanmaz. Kişiye özel durum yoktur: cevap kaydı ve AI açıklaması yok, doğru şık soruyla birlikte gider.
+ * servise hiç bağlanmaz. Bu sınıf kişiye özel durum tutmaz (doğru şık soruyla birlikte gider); cevap kaydı
+ * {@link TemelCevapService}'te, AI açıklaması {@link TemelAciklamaService}'te (Faz 25.7). İkisi de kanonik soruyu
+ * buradaki {@link #soru(String)} dizininden alır: istemci yalnız soru kimliği ve seçtiği şıkkı gönderir.
  */
 @Service
 public class TemellerService {
@@ -41,10 +45,56 @@ public class TemellerService {
      * yüzden boyut konu sayısıyla sınırlıdır; dışarıdan gelen rastgele slug önbelleği büyütemez.
      */
     private final Map<String, TemelKonuGorunumu> cizilenler = new ConcurrentHashMap<>();
+    /** soru kimliği → kanonik soru (Faz 25.7); açılışta bir kez kurulur, salt okunur. */
+    private final Map<String, MulakatSoru> sorular;
 
     public TemellerService(AcikDersService icerik) {
         this.icerik = icerik;
         this.alanlar = icerik.temelAlanlari().stream().map(TemellerService::ozet).toList();
+        this.sorular = soruDizini(icerik.temelAlanlari());
+    }
+
+    /**
+     * soru kimliği → soru dizini. Kimlik cevap tablosunda yabancı anahtar gibi saklanır: bütün konularda benzersiz
+     * olmalı ve {@code temel_cevap.soru_id} kolonuna (VARCHAR({@value #SORU_ID_AZAMI})) sığmalı; değilse açılış düşer
+     * (fail-fast). Ayrıştırıcı ({@code MulakatRepo}) benzersizliği zaten zorlar; burada ikinci kez denetlenir, çünkü
+     * kayıtlı cevapların doğru soruya bağlanması bu varsayıma dayanır.
+     */
+    static Map<String, MulakatSoru> soruDizini(List<MulakatAlan> alanlar) {
+        Map<String, MulakatSoru> dizin = new HashMap<>();
+        for (MulakatAlan a : alanlar) {
+            for (MulakatKonu k : a.konular()) {
+                for (MulakatSoru s : k.sorular()) {
+                    if (s.id() == null || s.id().isBlank() || s.id().length() > SORU_ID_AZAMI) {
+                        throw new IllegalStateException("Temeller soru kimliği boş ya da çok uzun: '" + s.id() + "'");
+                    }
+                    if (dizin.put(s.id(), s) != null) {
+                        throw new IllegalStateException("Temeller soru kimliği benzersiz değil: '" + s.id() + "'");
+                    }
+                }
+            }
+        }
+        return Collections.unmodifiableMap(dizin);
+    }
+
+    /** {@code temel_cevap.soru_id} kolon genişliği. */
+    static final int SORU_ID_AZAMI = 100;
+
+    /**
+     * @return kanonik soru (doğru şık ve açıklama dahil; istemciye doğrudan gönderilmez)
+     * @throws BulunamadiException kimlik yoksa (web → 404)
+     */
+    public MulakatSoru soru(String soruId) {
+        MulakatSoru s = soruId == null ? null : sorular.get(soruId);
+        if (s == null) {
+            throw new BulunamadiException("Soru bulunamadı");
+        }
+        return s;
+    }
+
+    /** @return kimlik içerikte var mı (kayıtlı cevaplar okunurken kaldırılmış sorular atılır) */
+    public boolean soruVar(String soruId) {
+        return soruId != null && sorular.containsKey(soruId);
     }
 
     /** @return alanlar dizin sırasıyla, konular {@code sira} sırasıyla (gövdesiz) */

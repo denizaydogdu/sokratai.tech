@@ -8,6 +8,11 @@ import tr.velzon.aiogretmen.repo.KutuphaneRepo;
 import tr.velzon.aiogretmen.repo.SayfaRepo;
 import tr.velzon.aiogretmen.repo.TemellerRepo;
 import tr.velzon.aiogretmen.types.BulunamadiException;
+import tr.velzon.aiogretmen.types.MulakatAlan;
+import tr.velzon.aiogretmen.types.MulakatKonu;
+import tr.velzon.aiogretmen.types.MulakatSik;
+import tr.velzon.aiogretmen.types.MulakatSoru;
+import tr.velzon.aiogretmen.types.MulakatZorluk;
 import tr.velzon.aiogretmen.types.TemelAlanOzeti;
 import tr.velzon.aiogretmen.types.TemelKonuGorunumu;
 import tr.velzon.aiogretmen.types.TemelSoruGorunumu;
@@ -15,6 +20,7 @@ import tr.velzon.aiogretmen.types.TemelSoruGorunumu;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -83,5 +89,42 @@ class TemellerServiceTest {
     void ayniKonuIkinciIstekteOnbellektenGelir() throws IOException {
         TemellerService s = servis();
         assertThat(s.konu("ornek-alan", "ornek-konu")).isSameAs(s.konu("ornek-alan", "ornek-konu"));
+    }
+
+    // ---------- Faz 25.7: soru dizini (kayıtlı cevap ve AI açıklaması kanonik soruyu buradan alır) ----------
+
+    @Test
+    void soruKimliktenBulunurBilinmeyen404() throws IOException {
+        TemellerService s = servis();
+        assertThat(s.soru("ornek-1").dogruIndex()).isEqualTo(2);
+        assertThat(s.soruVar("ornek-1")).isTrue();
+        assertThat(s.soruVar("yok")).isFalse();
+        assertThat(s.soruVar(null)).isFalse();
+        for (String id : new String[]{"yok", "", null}) {
+            assertThatThrownBy(() -> s.soru(id)).isInstanceOf(BulunamadiException.class).hasMessage("Soru bulunamadı");
+        }
+    }
+
+    @Test
+    void ayniSoruKimligiIkiKonudaVarsaAcilisDuser() {
+        List<MulakatAlan> alanlar = List.of(new MulakatAlan("a", "A", "", List.of(
+                new MulakatKonu("a", "k1", "K1", MulakatZorluk.TEMEL, 1, "", List.of(soru("ayni-1"))),
+                new MulakatKonu("a", "k2", "K2", MulakatZorluk.TEMEL, 2, "", List.of(soru("ayni-1"))))));
+        assertThatThrownBy(() -> TemellerService.soruDizini(alanlar)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("benzersiz değil").hasMessageContaining("ayni-1");
+    }
+
+    @Test
+    void kolonaSigmayanSoruKimligiAcilistaDuser() {
+        String uzun = "x".repeat(TemellerService.SORU_ID_AZAMI + 1);
+        List<MulakatAlan> alanlar = List.of(new MulakatAlan("a", "A", "", List.of(
+                new MulakatKonu("a", "k1", "K1", MulakatZorluk.TEMEL, 1, "", List.of(soru(uzun))))));
+        assertThatThrownBy(() -> TemellerService.soruDizini(alanlar)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("çok uzun");
+    }
+
+    private static MulakatSoru soru(String id) {
+        return new MulakatSoru(id, "Soru?", List.of(new MulakatSik("a", null), new MulakatSik("b", null),
+                new MulakatSik("c", null), new MulakatSik("d", null)), 0, "Açıklama.", MulakatZorluk.TEMEL);
     }
 }

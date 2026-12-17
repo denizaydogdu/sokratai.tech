@@ -260,6 +260,7 @@ DELETE FROM gonderim       WHERE kullanici_id = :'k';
 DELETE FROM quiz_sonuc     WHERE kullanici_id = :'k';
 DELETE FROM sohbet_mesaj   WHERE kullanici_id = :'k';
 DELETE FROM mulakat_cevap  WHERE kullanici_id = :'k';
+DELETE FROM temel_cevap    WHERE kullanici_id = :'k';
 DELETE FROM ai_kullanim    WHERE kullanici_id = :'k';
 DELETE FROM ziyaretci      WHERE id = :'k';
 COMMIT;
@@ -279,8 +280,9 @@ Sitede kota yok; AI maliyeti ziyaretçinin kendi anahtarına yazılır. Ziyaret�
 
 ### 7.6 Hız sınırları (bilgi)
 Aşımda 429 Türkçe mesaj döner: yazan istekler IP başına 60/dk, sohbet ziyaretçi başına 20/dk, ilerleme kodu
-geri yükleme IP başına 10/saat, yeni ziyaretçi IP başına 20/saat, yaz görevi AI değerlendirmesi ziyaretçi başına 5/dk,
-yaz görevi cevap kaydı ziyaretçi başına 30/dk (son ikisi Faz 19, ADR-0022), hata bildirimi IP başına 5/saat ve tüm
+geri yükleme IP başına 10/saat, yeni ziyaretçi IP başına 20/saat, yaz görevi AI değerlendirmesi ve Yazılım Temelleri AI
+açıklaması ziyaretçi başına 5/dk (ortak kova), yaz görevi cevap kaydı ile Yazılım Temelleri cevap kaydı ve silmesi ziyaretçi
+başına 30/dk (ortak kova; Faz 19, ADR-0022; Faz 25.7), hata bildirimi IP başına 5/saat ve tüm
 site için 24 saatte 50 (ADR-0023; varsayılanlar). Sayaçlar bellekte; restart
 sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanır (sonra `systemctl restart`):
 
@@ -290,8 +292,8 @@ sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanı
 | `APP_SITE_HIZ_SOHBET_DAKIKA` | 20 | sohbet mesajı / dakika / ziyaretçi |
 | `APP_SITE_HIZ_GERI_YUKLE_SAAT` | 10 | ilerleme kodu geri yükleme / saat / IP |
 | `APP_SITE_HIZ_YENI_ZIYARETCI_SAAT` | 20 | yeni ziyaretçi / saat / IP |
-| `APP_SITE_HIZ_DEGERLENDIRME_DAKIKA` | 5 | yaz görevi AI değerlendirmesi / dakika / ziyaretçi (Faz 19) |
-| `APP_SITE_HIZ_CEVAP_DAKIKA` | 30 | yaz görevi cevap kaydı / dakika / ziyaretçi (Faz 19) |
+| `APP_SITE_HIZ_DEGERLENDIRME_DAKIKA` | 5 | yaz görevi AI değerlendirmesi + Yazılım Temelleri AI açıklaması (`POST /api/temeller/acikla`) / dakika / ziyaretçi (Faz 19, 25.7) |
+| `APP_SITE_HIZ_CEVAP_DAKIKA` | 30 | yaz görevi cevap kaydı + Yazılım Temelleri cevap kaydı ve silmesi (`POST`/`DELETE /api/temeller/cevap…`) / dakika / ziyaretçi (Faz 19, 25.7) |
 | `APP_SITE_HIZ_HATA_BILDIR_SAAT` | 5 | hata bildirimi / saat / IP (ADR-0023) |
 | `APP_HATA_BILDIR_GUNLUK_UST_SINIR` | 50 | hata bildirimi / 24 saat / tüm site; aşımda 429 "Bugün çok sayıda hata bildirimi geldi…" (ortak posta kotasını korur, ADR-0023) |
 
@@ -299,6 +301,9 @@ sıfırlar. Pencereler sabit, sayılar `/etc/ai-ogretmen/site.env`'den ayarlanı
 (ör. 30 kişilik sınıf ilk derste 20 yeni ziyaretçiden sonra 429 alır). Böyle bir kullanım bekleniyorsa
 `APP_SITE_HIZ_YENI_ZIYARETCI_SAAT` (ör. 60) ve `APP_SITE_HIZ_YAZMA_DAKIKA` (ör. 300) yükseltilir; sohbet sınırı
 ziyaretçi başına olduğundan etkilenmez. Değerler en az 1 olmalı (yoksa uygulama açılmaz).
+Yazılım Temelleri'nde her şık tıklaması ve "yeniden çöz" bir yazmadır (Faz 25.7): IP başına `yazma` kovasını ve ilk
+yazmada `yeni ziyaretçi` kovasını tüketir. Sınıfça soru çözülecekse bu iki değer yükseltilmeli; aşımda cevap ekranda
+kalır ama kaydedilmez, kartta "Bu cevap kaydedilemedi" notu görünür.
 
 ### 7.7 Hata bildirimi e-postası (isteğe bağlı, ADR-0023)
 

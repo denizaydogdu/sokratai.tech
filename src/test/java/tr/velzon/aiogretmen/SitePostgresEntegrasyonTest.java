@@ -19,7 +19,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import tr.velzon.aiogretmen.ai.OgretmenAiClient;
 import tr.velzon.aiogretmen.config.ZiyaretciCerezi;
 import tr.velzon.aiogretmen.config.ZiyaretciKullaniciBaglami;
+import tr.velzon.aiogretmen.service.TemellerService;
 import tr.velzon.aiogretmen.service.ZiyaretciTemizlikService;
+import tr.velzon.aiogretmen.types.TemelSoruGorunumu;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -73,6 +75,9 @@ class SitePostgresEntegrasyonTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    TemellerService temellerService;
 
     @Autowired
     DataSource dataSource;
@@ -144,9 +149,27 @@ class SitePostgresEntegrasyonTest {
         mvc.perform(get("/api/kullanim").cookie(ziyaretci)).andExpect(status().isOk())
                 .andExpect(jsonPath("$..islem").value(org.hamcrest.Matchers.hasItem("RAPOR")));
 
+        // Faz 25.7: Yazılım Temelleri cevabı (UPDATE → INSERT; ikinci kayıt aynı satırı günceller, benzersiz dizin)
+        TemelSoruGorunumu soru = temellerService.konu(temellerService.alanlar().get(0).slug(),
+                temellerService.alanlar().get(0).konular().get(0).slug()).sorular().get(0);
+        for (int secilen : new int[]{0, soru.dogruIndex()}) {
+            mvc.perform(post("/api/temeller/cevap").with(xsrf()).cookie(ziyaretci)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"soruId\":\"" + soru.id() + "\",\"secilenIndex\":" + secilen + "}"))
+                    .andExpect(status().isOk());
+        }
+        assertThat(jdbc.queryForObject("SELECT secilen_index FROM temel_cevap WHERE kullanici_id = ? AND soru_id = ?",
+                Integer.class, kullanici, soru.id())).isEqualTo(soru.dogruIndex());
+        assertThatThrownBy(() -> jdbc.update("INSERT INTO temel_cevap (kullanici_id, soru_id, secilen_index, dogru, "
+                + "soru_imza) VALUES (?, ?, 0, FALSE, '0000000000000000')", kullanici, soru.id())).isInstanceOf(DuplicateKeyException.class);
+        mvc.perform(get("/api/temeller/cevaplar").cookie(ziyaretci)).andExpect(status().isOk())
+                .andExpect(jsonPath("$['" + soru.id() + "']").value(soru.dogruIndex()));
+
         // temiz başlangıç: tüm tablolardaki kullanıcıya-özel DELETE'ler
         mvc.perform(post("/api/sifirla").with(xsrf()).cookie(ziyaretci)).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM quiz_sonuc WHERE kullanici_id = ?", Integer.class,
+                kullanici)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM temel_cevap WHERE kullanici_id = ?", Integer.class,
                 kullanici)).isZero();
     }
 

@@ -1,6 +1,6 @@
 # Faz 25: Java ve Backend Temelleri dersi (mülakat içeriğinin genel kısmı sitede)
 
-- **Durum:** 25.0-25.6 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); 25.7 (AI açıklaması, kalıcı takip) ayrı karar. Karar: ADR-0026 ve ekleri.
+- **Durum:** 25.0-25.7 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); cevaplar kalıcı, soru başına AI açıklaması ziyaretçi anahtarıyla (25.7). Açık: insan gözü okuması (25.8). Karar: ADR-0026 ve ekleri.
 - **İstek (kullanıcı):** 2026-12-05 "Mülakat modülünün genel kısmını Java/Spring/Backend temelleri dersine çevirip sitede
   aç, yapılacaklara ekle"; 2026-12-16 "başla, adım adım".
 
@@ -64,7 +64,16 @@
       etkileşimli sorular (cevap kaydı yok), `GET /api/temeller[/<alan>/<konu>]`, derin bağ, arama ve karşılama kartı;
       JS'siz sayfalarda "uygulamada çalış" bağlantısı ve site renginde bağlantılar. İlk denemedeki "sol menüden JS'siz
       sayfaya bağlantı" kullanıcı tarafından reddedildi (uygulamadan çıkılıyordu).
-- [ ] 25.7 (ayrı karar) Ziyaretçi anahtarıyla soru başına AI açıklaması; cevapların kalıcı takibi. İnsan gözü okuması önerilen dosyalar:
+- [x] 25.7 (2026-12-17) Kalıcı cevap ve AI açıklaması (ADR-0026 eki): `temel_cevap` tablosu ((kullanıcı, soru) başına
+      tek satır, benzersiz dizin; çift tıkta UPDATE, INSERT, çakışmada UPDATE), `GET /api/temeller/cevaplar`,
+      `POST /api/temeller/cevap`, `DELETE /api/temeller/cevap/<soruId>` (kimlik `KullaniciBaglami`'ndan, doğru şık
+      sunucuda); Sıfırla ve 180 gün temizliği siler, gizlilik sayfası güncellendi. `POST /api/temeller/acikla`
+      (`TemelAciklamaService`, `prompts/temel-acikla.st`, `Islem.TEMEL_ACIKLAMA`): sitede yalnız ziyaretçi anahtarıyla
+      (yoksa 400 `ANAHTAR_GEREKLI`). Sitede hız sınırı: yazmalar "cevap", açıklama "degerlendir" kovasında. Ön yüz:
+      açılışta kayıtlı cevaplar yüklenir, seçim ve "yeniden çöz" sunucuya sırayla yazılır (ekran önce yerelde güncellenir),
+      "🤖 AI ile açıkla" düğmesi, AI metni yalnız `textContent` ile. Testler: `TemelCevapServiceTest`,
+      `TemelAciklamaServiceTest`, `SiteTemelCevapTest`, `OnYuzDavranisTest` (yeniden yüklemede kalır, AI düğmesi).
+- [ ] 25.8 İnsan gözü okuması önerilen dosyalar:
       `195-tech-lead-davranissal`, `207-ai-hesap-verebilirligi-code-review` (2026-12-17 düzeltildi), `260-bulut-temelleri`
       "dürüst köprü" bölümü, `141-system-design-iskelet`.
 

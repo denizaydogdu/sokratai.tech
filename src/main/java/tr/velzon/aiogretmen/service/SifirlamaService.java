@@ -10,6 +10,7 @@ import tr.velzon.aiogretmen.repo.KullanimRepo;
 import tr.velzon.aiogretmen.repo.MulakatCevapRepo;
 import tr.velzon.aiogretmen.repo.QuizSonucRepo;
 import tr.velzon.aiogretmen.repo.SohbetRepo;
+import tr.velzon.aiogretmen.repo.TemelCevapRepo;
 import tr.velzon.aiogretmen.repo.ZiyaretciRepo;
 
 import java.nio.file.Files;
@@ -39,6 +40,8 @@ public class SifirlamaService {
     private final QuizSonucRepo quizSonucRepo;
     private final SohbetRepo sohbetRepo;
     private final MulakatCevapRepo mulakatCevapRepo;
+    /** Faz 25.7: Yazılım Temelleri soru cevapları. */
+    private final TemelCevapRepo temelCevapRepo;
     private final HafizaService hafizaService;
     private final RaporService raporService;
     private final KullaniciBaglami kullaniciBaglami;
@@ -50,7 +53,8 @@ public class SifirlamaService {
 
     public SifirlamaService(IlerlemeRepo ilerlemeRepo, GonderimRepo gonderimRepo,
                             QuizSonucRepo quizSonucRepo, SohbetRepo sohbetRepo,
-                            MulakatCevapRepo mulakatCevapRepo, HafizaService hafizaService,
+                            MulakatCevapRepo mulakatCevapRepo, TemelCevapRepo temelCevapRepo,
+                            HafizaService hafizaService,
                             RaporService raporService, KullaniciBaglami kullaniciBaglami,
                             KullanimRepo kullanimRepo, Optional<ZiyaretciRepo> ziyaretciRepo,
                             AppProperties props) {
@@ -59,6 +63,7 @@ public class SifirlamaService {
         this.quizSonucRepo = quizSonucRepo;
         this.sohbetRepo = sohbetRepo;
         this.mulakatCevapRepo = mulakatCevapRepo;
+        this.temelCevapRepo = temelCevapRepo;
         this.hafizaService = hafizaService;
         this.raporService = raporService;
         this.kullaniciBaglami = kullaniciBaglami;
@@ -75,7 +80,7 @@ public class SifirlamaService {
     }
 
     /**
-     * Verilen kullanıcının görev ilerleme + gönderim + quiz + sohbet + mülakat cevapları (sitede ayrıca AI kullanım
+     * Verilen kullanıcının görev ilerleme + gönderim + quiz + sohbet + mülakat ve Yazılım Temelleri cevapları (sitede ayrıca AI kullanım
      * kaydı ve ziyaretçi kaydı; DB, atomik) VE öğrenci hafızası + rapor önbelleği (dosya; Faz 9b: yalnız O
      * kullanıcının dizini) temizlenir. Dosya silme DB silmelerinden SONRA ve kendi içinde hata-yutan
      * (best-effort) — DB rollback'i tetiklemez. Terk edilmiş ziyaretçi temizliği ({@link ZiyaretciTemizlikService})
@@ -89,6 +94,7 @@ public class SifirlamaService {
         quizSonucRepo.deleteByKullaniciId(kullaniciId);
         sohbetRepo.deleteByKullaniciId(kullaniciId);
         mulakatCevapRepo.deleteByKullaniciId(kullaniciId);
+        temelCevapRepo.deleteByKullaniciId(kullaniciId);
         ziyaretciRepo.ifPresent(ziyaretciler -> {
             kullanimRepo.deleteByKullaniciId(kullaniciId);
             ziyaretciler.kaldir(kullaniciId);

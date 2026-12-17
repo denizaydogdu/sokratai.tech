@@ -952,6 +952,15 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .tsoru-sonuc.dogru { color: var(--green); }
 .tsoru-sonuc.yanlis { color: var(--red); }
 .tsoru-tekrar { margin-top: 8px; font-size: 13.5px; min-height: 32px; padding: 4px 0; }
+/* Faz 25.7: soru için AI açıklaması (düz metin, textContent; satır sonları korunur) */
+.tsoru-ai-alan { margin-top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tsoru-ai-alan .tsoru-ai-dugme { margin-left: 0; min-height: 32px; }
+.tsoru-ai-sonuc { align-self: stretch; }
+.tsoru-kayit-hata { font-size: 13px; color: var(--amber); margin: 0 0 8px; }
+.tsoru-ai-sonuc .ipucu, .tsoru-ai-sonuc .quiz-sonuc { margin: 0; font-size: 13px; }
+.tsoru-ai { border: 1px solid var(--line-soft); border-left: 3px solid var(--cyan); border-radius: 6px; padding: 10px 12px; }
+.tsoru-ai-etiket { font-size: 12px; color: var(--cyan); margin: 0 0 6px; }
+.tsoru-ai-metin { font-size: 13.5px; color: var(--paper); white-space: pre-line; overflow-wrap: anywhere; }
 .temel-sonraki { margin-top: 20px; }
 .temel-gezinme { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 @media (max-width: 860px) {

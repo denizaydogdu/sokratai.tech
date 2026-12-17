@@ -65,6 +65,13 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
     static final String CEVAP_YOLU = "/api/gorev/cevap";
     static final String DEGERLENDIRME_YOLU = "/api/gorev/cevap/degerlendir";
 
+    /**
+     * Faz 25.7 (ADR-0026 eki): Yazılım Temelleri cevap yazmaları ({@code POST /api/temeller/cevap},
+     * {@code DELETE /api/temeller/cevap/{soruId}}) "cevap" kovasını, AI açıklaması "degerlendir" kovasını paylaşır.
+     */
+    static final String TEMEL_CEVAP_YOLU = "/api/temeller/cevap";
+    static final String TEMEL_ACIKLA_YOLU = "/api/temeller/acikla";
+
     /** ADR-0023: hata bildirimi IP başına sayılır (ziyaretçi kimliği istenmez); yeni ziyaretçi kovasına girmez. */
     static final String HATA_BILDIR_YOLU = "/api/hata-bildir";
 
@@ -117,10 +124,13 @@ public class HizSiniriInterceptor implements HandlerInterceptor, WebMvcConfigure
         if (post && "/api/sohbet".equals(yol) && kimlik != null) {
             kovalar.add(new Kova("sohbet|" + ZiyaretciKullaniciBaglami.ONEK + kimlik, sinirlar.sohbetDakika(), SOHBET_PENCERE));
         }
-        if (post && CEVAP_YOLU.equals(yol) && kimlik != null) {
+        boolean cevapYazmasi = (post && CEVAP_YOLU.equals(yol))
+                || (post && TEMEL_CEVAP_YOLU.equals(yol))
+                || ("DELETE".equals(istek.getMethod()) && yol.startsWith(TEMEL_CEVAP_YOLU + "/"));
+        if (cevapYazmasi && kimlik != null) {
             kovalar.add(new Kova("cevap|" + ZiyaretciKullaniciBaglami.ONEK + kimlik, sinirlar.cevapDakika(), CEVAP_PENCERE));
         }
-        if (post && DEGERLENDIRME_YOLU.equals(yol) && kimlik != null) {
+        if (post && (DEGERLENDIRME_YOLU.equals(yol) || TEMEL_ACIKLA_YOLU.equals(yol)) && kimlik != null) {
             kovalar.add(new Kova("degerlendir|" + ZiyaretciKullaniciBaglami.ONEK + kimlik,
                     sinirlar.degerlendirmeDakika(), DEGERLENDIRME_PENCERE));
         }

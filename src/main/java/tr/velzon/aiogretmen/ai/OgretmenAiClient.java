@@ -26,7 +26,7 @@ public interface OgretmenAiClient {
                            String kullaniciMesaji, byte[] goruntu, String mimeType, int maxTokens);
 
     /** İşlem türü — kullanım logunda (ai_kullanim.islem) görünür; maliyet raporunun etiketi (ADR-0003). */
-    enum Islem { DEGERLENDIRME, SOHBET, QUIZ, KITAP, HAFIZA, ORNEK, ACIKLAMA, RAPOR, MULAKAT }
+    enum Islem { DEGERLENDIRME, SOHBET, QUIZ, KITAP, HAFIZA, ORNEK, ACIKLAMA, RAPOR, MULAKAT, TEMEL_ACIKLAMA }
 
     record AiIstek(Islem islem, ModelTuru modelTuru, String sistemPrompt,
                    List<GecmisMesaj> gecmis, String kullaniciMesaji, int maxTokens) {

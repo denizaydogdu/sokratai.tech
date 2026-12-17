@@ -38,7 +38,7 @@ types → config → repo → ai → service → web
   (`service.ZiyaretciTemizlikService`).
 - **Sitede "Yaz" görevi (Faz 19, ADR-0022):** `web.GorevCevapController` (yalnız `site`): cevap `gonderim`'de görev
   başına tek satır (`gorev_index`; `service.GorevCevapService`, token-SIZ), "Kaydet ve işaretle" görevi tamamlar.
-  Sohbet dışındaki tek site AI yolu `POST /api/gorev/cevap/degerlendir` (`service.GorevDegerlendirmeService` →
+  Sohbet dışındaki site AI yollarından biri `POST /api/gorev/cevap/degerlendir` (`service.GorevDegerlendirmeService` →
   `DegerlendirmeService` rubriği), yalnız ziyaretçi anahtarıyla. Atölye metni `AtolyeKatalogService.gorunum()` ile
   sunucuda `MarkdownCizici` üzerinden güvenli HTML (giriş bloğu dahil); MCP ham katalogu kullanır.
 - **Hata bildir (ADR-0023, yalnız `site`, isteğe bağlı):** `web.HataBildirController` → `service.HataBildirimService`
@@ -69,6 +69,12 @@ types → config → repo → ai → service → web
   HTML'e çizer (`GET /api/temeller/{alan}/{konu}`, `web.TemellerController`; bilinmeyen slug 404, çizilen konu bellekte
   tutulur, boyutu konu sayısıyla sınırlı). Her profilde açık, kişiye özel durum yok; doğru şık soruyla gider. SPA: sol
   menüde ayrı `#temeller-menu` bölümü, `app.js` "Yazılım Temelleri" bölümü (konu akordeonu, istemci tarafı cevap gösterimi).
+- **Yazılım Temelleri cevabı ve AI açıklaması (Faz 25.7, ADR-0026 eki):** `service.TemelCevapService` (token-SIZ)
+  `temel_cevap`'ta (kullanıcı, soru) başına tek satır tutar; kanonik soru `TemellerService.soru(id)` dizininden, doğru şık
+  sunucuda. Uçlar `web.TemellerController`'da, her profilde, kimlik `KullaniciBaglami`'ndan: `GET /api/temeller/cevaplar`,
+  `POST /api/temeller/cevap`, `DELETE /api/temeller/cevap/{soruId}`. `service.TemelAciklamaService` (`@LlmKullanan`,
+  `prompts/temel-acikla.st`, `Islem.TEMEL_ACIKLAMA`) `POST /api/temeller/acikla`'nın arkasında: sitede sohbet dışındaki
+  İKİNCİ AI yolu, yalnız ziyaretçi anahtarıyla. `SifirlamaService` (dolayısıyla 180 gün temizliği) tabloyu siler.
 - **Markdown çizimi (Faz 17):** ders, kaynak (uygulama içi okuma paneli) ve herkese açık sayfalar tek
   `service/MarkdownCizici` üzerinden HTML'e çevrilir: `escapeHtml` + `sanitizeUrls`, kardeş `x.md` bağlantısı
   `/kaynak/x`'e, diğer depo yolları GitHub'a, ```svg blokları `SvgSuzgeci` izin listesinden geçer.

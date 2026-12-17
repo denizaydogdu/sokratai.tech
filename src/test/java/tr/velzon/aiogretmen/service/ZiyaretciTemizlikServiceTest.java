@@ -68,6 +68,7 @@ class ZiyaretciTemizlikServiceTest {
     @Autowired QuizSonucRepo quizSonucRepo;
     @Autowired SohbetRepo sohbetRepo;
     @Autowired MulakatCevapRepo mulakatCevapRepo;
+    @Autowired tr.velzon.aiogretmen.repo.TemelCevapRepo temelCevapRepo;
     @Autowired KullanimRepo kullanimRepo;
     @Autowired PlatformTransactionManager islemYoneticisi;
 
@@ -81,7 +82,7 @@ class ZiyaretciTemizlikServiceTest {
     @AfterEach
     void temizle() {
         for (String t : new String[]{"gorev_ilerleme", "gonderim", "quiz_sonuc", "sohbet_mesaj", "mulakat_cevap",
-                "ai_kullanim", "ziyaretci"}) {
+                "temel_cevap", "ai_kullanim", "ziyaretci"}) {
             jdbc.update("DELETE FROM " + t);
         }
     }
@@ -403,6 +404,17 @@ class ZiyaretciTemizlikServiceTest {
         assertThat(hafizaKok.resolve("OGRENCI.md")).hasContent("yerel profil");
     }
 
+    /** Faz 25.7: yalnız Yazılım Temelleri cevabı kalmış yetim kimlik de bulunur ve silinir (KULLANICI_TABLOLARI). */
+    @Test
+    void yalnizTemelCevabiOlanYetimDeSilinir() throws Exception {
+        String id = "z-TTTTTTTTTTTTTTTTTTTTTa";
+        jdbc.update("INSERT INTO temel_cevap (kullanici_id, soru_id, secilen_index, dogru, soru_imza) VALUES (?,'s-1',0,TRUE,'0000000000000000')", id);
+        assertThat(ziyaretciRepo.yetimKimlikler("", 10)).contains(id);
+
+        assertThat(servis.temizleAyrintili().yetim()).isEqualTo(1);
+        assertThat(say("temel_cevap", id)).isZero();
+    }
+
     /**
      * İkinci inceleme #1: "z-" ile başlayan ama ziyaretçi kimliği biçiminde OLMAYAN (giriş dönemi e-posta) kimlik
      * yetim sayılmaz. Biri 24 karakter (SQL uzunluk süzgecinden geçer, Java biçim bekçisi durdurur), biri kısa.
@@ -530,7 +542,7 @@ class ZiyaretciTemizlikServiceTest {
     private SifirlamaService sifirlamaYap() {
         HafizaService hafiza = new HafizaService(props, mock(OgretmenAiClient.class),
                 new PromptFactory(Path.of("prompts")), new JsonCevapParser(), () -> "yerel");
-        return new SifirlamaService(ilerlemeRepo, gonderimRepo, quizSonucRepo, sohbetRepo, mulakatCevapRepo, hafiza,
+        return new SifirlamaService(ilerlemeRepo, gonderimRepo, quizSonucRepo, sohbetRepo, mulakatCevapRepo, temelCevapRepo, hafiza,
                 mock(RaporService.class), () -> "yerel", kullanimRepo, java.util.Optional.of(ziyaretciRepo), props);
     }
 
@@ -541,6 +553,7 @@ class ZiyaretciTemizlikServiceTest {
         jdbc.update("INSERT INTO gonderim (kullanici_id, hafta, tur, icerik) VALUES (?,1,'OZET','x')", id);
         jdbc.update("INSERT INTO quiz_sonuc (kullanici_id, hafta, tur, puan) VALUES (?,1,'STATIK',3)", id);
         jdbc.update("INSERT INTO sohbet_mesaj (kullanici_id, hafta, rol, icerik) VALUES (?,1,'USER','x')", id);
+        jdbc.update("INSERT INTO temel_cevap (kullanici_id, soru_id, secilen_index, dogru, soru_imza) VALUES (?,'s-1',0,TRUE,'0000000000000000')", id);
         jdbc.update("INSERT INTO ai_kullanim (kullanici_id, islem, model) VALUES (?,'SOHBET','m')", id);
         Path d = KisiselDizin.coz(hafizaKok, id);
         Files.createDirectories(d);
@@ -554,6 +567,6 @@ class ZiyaretciTemizlikServiceTest {
 
     private boolean sifirKalan(String id) {
         return say("gorev_ilerleme", id) + say("gonderim", id) + say("quiz_sonuc", id)
-                + say("sohbet_mesaj", id) + say("ai_kullanim", id) == 0;
+                + say("sohbet_mesaj", id) + say("temel_cevap", id) + say("ai_kullanim", id) == 0;
     }
 }
