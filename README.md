@@ -263,6 +263,9 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
   içerik yalnız `content/temeller/` (7 alan: Temel Java, İleri Java ve JVM, Spring, Mikroservis, Mimari, Uzmanlık,
   Yazılım Testi; 240 konu). Konu sayfasında anlatım ve dört şıklı sorular; doğru cevap ve açıklama
   "Cevabı göster" (`<details>`) içinde, cevap kaydı yok. `/dersler`, site haritası ve `llms*.txt` bu sayfaları içerir.
+  Uygulamada da açılır (Faz 25.6): sol menüde ayrı "Yazılım Temelleri" bölümü, orta panelde konu kartları ve
+  tıklanınca cevabı gösteren sorular (`GET /api/temeller`, `GET /api/temeller/<alan>/<konu>`; derin bağ
+  `/?alan=temeller&bolum=<alan>&konu=<konu>`, JS'siz sayfalardaki "uygulamada çalış" bağlantısı buna gider).
 - Ziyaretçi verisini kendisi "🔄 Sıfırla" ile tamamen ve hemen siler (Faz 17.3): ilerleme, quiz, sohbet, AI
   notları, AI kullanım kaydı ve ziyaretçi kaydı. Çerez kalır; sonraki yazma yeni bir kayıt açar
   ([docs/kurulum-site.md](docs/kurulum-site.md) §7.3).

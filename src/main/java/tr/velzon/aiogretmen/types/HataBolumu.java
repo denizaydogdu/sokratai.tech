@@ -13,6 +13,7 @@ public enum HataBolumu {
     KAYNAK("kaynak", "Kaynak metni"),
     ATOLYE("atolye", "Prompt Atölyesi"),
     KUTUPHANE("kutuphane", "Mimarın Kütüphanesi"),
+    TEMELLER("temeller", "Yazılım Temelleri"),
     ARAYUZ("arayuz", "Arayüz ya da teknik sorun"),
     DIGER("diger", "Diğer");
 

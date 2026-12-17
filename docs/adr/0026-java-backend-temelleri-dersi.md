@@ -64,6 +64,24 @@ ziyaretçi anahtarıyla AI açıklaması) ayrı karardır.
 Kullanıcı kararı: ileride .NET, Rust gibi başka diller de eklenecek, bu yüzden çatı adı tek dile bağlı olmamalı.
 `/temeller` dizininin adı "Java ve Backend Temelleri"nden **"Yazılım Temelleri"**ne çevrildi (tek sabit:
 `AcikDersController.TEMELLER_ADI`; sayfa başlığı, kırıntı, schema.org, llms.txt ve alt bilgi buradan beslenir). Yol
-(`/temeller`) ve içerik dizini değişmedi. Uygulamanın sol menüsüne, Mimarın Kütüphanesi'nin altına, yalnız sitede görünen
-"Yazılım Temelleri" satırı eklendi; satır JS'siz `/temeller` sayfasına giden gerçek bağlantıdır (`<a>`). Uygulama içi
-görünüm 25.6'da ayrı karar olarak kalır. Yeni dil eklemek = `content/temeller/` altına yeni alan dizini.
+(`/temeller`) ve içerik dizini değişmedi. Yeni dil eklemek = `content/temeller/` altına yeni alan dizini.
+
+## Ek (2026-12-17): uygulama içi görünüm (25.6)
+
+İlk deneme sol menüye JS'siz `/temeller` sayfasına giden bir bağlantı koymaktı; kullanıcı denedi ve reddetti: tıklayınca
+uygulamadan çıkılıyor, sol menü kayboluyor, sayfa uygulamanın görünümünü taşımıyor. Karar: Yazılım Temelleri, mülakat
+modülünün deseniyle uygulamanın İÇİNDE açılır.
+
+- **Sol menü:** program menüsünden ayrı, katlanabilir "Yazılım Temelleri" bölümü (`#temeller-menu`); satırlar bölümlerdir.
+  Program menüsü kapalıyken de görünür. Her profilde açık (içerik zaten herkese açık).
+- **Orta panel:** bölüm başlığı, konu akordeonu; konu açılınca anlatım ve sorular. Şıkka tıklayınca doğru/yanlış, doğru şık,
+  açıklama ve şık notları açılır; "yeniden çöz" sıfırlar. **Cevap kaydı yok**: sonuç yalnız sekmenin belleğinde.
+- **API:** `GET /api/temeller` (gövdesiz özet), `GET /api/temeller/{alan}/{konu}` (anlatım ve sorular, JS'siz sayfayla aynı
+  güvenli çizici). Doğru şık istemciye bilerek gider (JS'siz sayfa da aynı sayfada veriyor). Yalnız `content/temeller`.
+- **Bağlantılar:** JS'siz sayfalarda "uygulamada çalış" bağlantısı (`/?alan=temeller[&bolum=…[&konu=…]]`, değerler yalnız
+  sunucunun slug'larıyla eşleşince kullanılır); uygulama içi arama konuları bulur; karşılama ekranında kart.
+- **Hata bildir:** "Nerede?" listesinde "Yazılım Temelleri" (`HataBolumu.TEMELLER`); bildirimin konumu açık bölüm ve
+  konudur (`/?alan=temeller&bolum=…&konu=…`).
+- **Stil:** uygulama içi soru kartı `.tsoru*` sınıflarını kullanır; JS'siz konu sayfasının `.temel-soru` kurallarıyla
+  (aynı `style.css`) çakışmasın diye bilerek ayrı.
+- **Açık kalan:** ziyaretçinin kendi anahtarıyla soru başına AI açıklaması ve cevapların kalıcı takibi ayrı karardır.

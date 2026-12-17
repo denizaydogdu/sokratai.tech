@@ -1,6 +1,6 @@
 # Faz 25: Java ve Backend Temelleri dersi (mülakat içeriğinin genel kısmı sitede)
 
-- **Durum:** 25.0-25.5 bitti (2026-12-16): yedi bölüm, 240 konu açık; push ve dağıtım kullanıcıda; 25.6 ayrı karar. Karar: ADR-0026.
+- **Durum:** 25.0-25.6 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); 25.7 (AI açıklaması, kalıcı takip) ayrı karar. Karar: ADR-0026 ve ekleri.
 - **İstek (kullanıcı):** 2026-12-05 "Mülakat modülünün genel kısmını Java/Spring/Backend temelleri dersine çevirip sitede
   aç, yapılacaklara ekle"; 2026-12-16 "başla, adım adım".
 
@@ -57,10 +57,14 @@
       iz, şık ve soru kimliği değişimi sıfır. Bir ajan 121'deki SVG alt yazısının metinle çeliştiğini bulup düzeltti
       (prefetch açlığı: mesajlar yavaş işçide birikir). Mülakat sızıntı testinin nöbetçi başlığı, artık bilerek açık olan
       Java konusundan kapalı kalan iki konuya taşındı.
-- [x] 25.5b (2026-12-17) Çatı adı "Yazılım Temelleri" (ileride .NET, Rust; ADR-0026 eki), sitede sol menüde `/temeller`
-      bağlantı satırı (Kütüphane'nin altında, `<a>`; yerel modda yok), Playwright testi; 207 numaralı konu ödev metni
+- [x] 25.5b (2026-12-17) Çatı adı "Yazılım Temelleri" (ileride .NET, Rust; ADR-0026 eki), sol menüde `/temeller`
+      bağlantı satırı (25.6'da uygulama içi görünümle değişti); 207 numaralı konu ödev metni
       dilinden ekip kod inceleme pratiğine çevrildi (%15 ağırlık ve "demo" çıktı; 195, 141, 260 zaten iş ortamı dilinde).
-- [ ] 25.6 (ayrı karar) Uygulama içi görünüm ve ziyaretçi anahtarıyla AI açıklaması. İnsan gözü okuması önerilen dosyalar:
+- [x] 25.6 (2026-12-17) Uygulama içi görünüm (ADR-0026 eki): sol menüde ayrı bölüm, orta panelde konu akordeonu ve
+      etkileşimli sorular (cevap kaydı yok), `GET /api/temeller[/<alan>/<konu>]`, derin bağ, arama ve karşılama kartı;
+      JS'siz sayfalarda "uygulamada çalış" bağlantısı ve site renginde bağlantılar. İlk denemedeki "sol menüden JS'siz
+      sayfaya bağlantı" kullanıcı tarafından reddedildi (uygulamadan çıkılıyordu).
+- [ ] 25.7 (ayrı karar) Ziyaretçi anahtarıyla soru başına AI açıklaması; cevapların kalıcı takibi. İnsan gözü okuması önerilen dosyalar:
       `195-tech-lead-davranissal`, `207-ai-hesap-verebilirligi-code-review` (2026-12-17 düzeltildi), `260-bulut-temelleri`
       "dürüst köprü" bölümü, `141-system-design-iskelet`.
 

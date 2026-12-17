@@ -313,7 +313,7 @@ class SiteAcikDersSayfalariTest {
     @Test
     void mulakatIcerigiHicbirYerdeYok() throws Exception {
         for (String yol : List.of("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/dersler", "/hakkinda",
-                "/gizlilik", "/kutuphane", "/api/kutuphane", "/temeller")) {
+                "/gizlilik", "/kutuphane", "/api/kutuphane", "/temeller", "/api/temeller")) {
             String govde = mvc.perform(get(yol)).andReturn().getResponse().getContentAsString();
             // mülakat sayfası/URL'si yok (kaynak metni düz yazıda repo yolunu anabilir — bağlantı değil)
             assertThat(govde).as(yol).doesNotContain(KOK + "/mulakat").doesNotContain("href=\"/mulakat")
@@ -764,6 +764,40 @@ class SiteAcikDersSayfalariTest {
             MvcResult bas = mvc.perform(head(yol)).andExpect(status().isOk()).andReturn();
             assertThat(bas.getResponse().getHeaders("Set-Cookie")).as(yol).isEmpty();
         }
+    }
+
+    /**
+     * Faz 25.6: uygulama içi görünümün verisi. {@code GET /api/temeller} JS'siz dizinle aynı alanlar ve konular
+     * (gövdesiz); konu ucu anlatımı ve soruları güvenli HTML olarak verir. Bilinmeyen, biçimsiz ya da mülakatta kalan
+     * konu 404 (kapalı içerik bu uçtan okunamaz). JS'siz sayfalar uygulama görünümüne derin bağ verir.
+     */
+    @Test
+    void temellerApiUygulamaGorunumunuBesler() throws Exception {
+        JsonNode alanlar = JSON.readTree(mvc.perform(get("/api/temeller")).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString());
+        assertThat(alanlar.size()).isEqualTo(icerik.temelAlanlari().size());
+        for (int i = 0; i < alanlar.size(); i++) {
+            MulakatAlan a = icerik.temelAlanlari().get(i);
+            assertThat(alanlar.get(i).path("slug").asText()).isEqualTo(a.slug());
+            assertThat(alanlar.get(i).path("konular").size()).isEqualTo(a.konular().size());
+            assertThat(alanlar.get(i).path("konular").get(0).has("dersHtml")).as("özet gövdesiz").isFalse();
+        }
+        JsonNode konu = JSON.readTree(mvc.perform(get("/api/temeller/spring-boot/spring-ioc-di"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(konu.path("dersHtml").asText()).contains("<svg").doesNotContain("<script");
+        JsonNode soru = konu.path("sorular").get(0);
+        assertThat(soru.path("siklarHtml").size()).isEqualTo(4);
+        assertThat(soru.path("dogruIndex").asInt()).isBetween(0, 3);
+        assertThat(soru.path("aciklamaHtml").asText()).isNotBlank();
+        for (String yol : List.of("/api/temeller/spring-boot/yok", "/api/temeller/yok/spring-ioc-di",
+                "/api/temeller/temel-java/online-kodlama-testleri", "/api/temeller/Spring-Boot/spring-ioc-di")) {
+            mvc.perform(get(yol)).andExpect(status().isNotFound());
+        }
+        assertThat(sayfa("/temeller").getResponse().getContentAsString()).contains("href=\"/?alan=temeller\"");
+        assertThat(sayfa("/temeller/spring-boot").getResponse().getContentAsString())
+                .contains("href=\"/?alan=temeller&amp;bolum=spring-boot\"");
+        assertThat(sayfa("/temeller/spring-boot/spring-ioc-di").getResponse().getContentAsString())
+                .contains("href=\"/?alan=temeller&amp;bolum=spring-boot&amp;konu=spring-ioc-di\"");
     }
 
     /** llms.txt dizin + her konu bağlantısı; llms-full.txt anlatım (diyagramsız) + sorular ve doğru cevaplar. */

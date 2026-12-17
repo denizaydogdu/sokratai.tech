@@ -3,7 +3,7 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (791 test, 6 atlanan: 5 PostgreSQL + 1 quiz ölçümü opt-in; 68 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (798 test, 6 atlanan: 5 PostgreSQL + 1 quiz ölçümü opt-in; 69 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
@@ -19,7 +19,7 @@
   - Site dağıtımı/işletmesi: `docs/kurulum-site.md` (runbook) + `deploy/` (systemd, nginx, env, PostgreSQL
     şablonları — gerçek host/IP/sır YOK); nginx arkasında `APP_SITE_IZINLI_ORIGINLER`
   - SEO + GA4 (isteğe bağlı, ADR-0019): `APP_SITE_TEMEL_URL` (canonical/sitemap) + `APP_SITE_GA_OLCUM_KIMLIGI` (boş = analitik yok); `docs/kurulum-site.md` §10.7
-  - JS'siz herkese açık ders sayfaları (ADR-0020, yalnız site): `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>`, `/llms.txt`, `/llms-full.txt`; güven sayfaları `/hakkinda`, `/gizlilik` (metin `content/sayfalar/`, Faz 17.3); Mimarın Kütüphanesi dizini `/kutuphane` (Faz 16); Yazılım Temelleri `/temeller` (çatı adı dile bağlı değil: ileride .NET, Rust; sitede sol menü satırı bu sayfaya bağlantı), `/temeller/<alan>[/<konu>]` (ADR-0026, yalnız `content/temeller/`); hepsi çerezsiz, mülakat HARİÇ; uygulamada derin bağ `/?hafta=N&gun=G`, `/?alan=atolye`, `/?alan=kutuphane`
+  - JS'siz herkese açık ders sayfaları (ADR-0020, yalnız site): `/dersler`, `/hafta/N[/gun/G]`, `/kaynak/<slug>`, `/llms.txt`, `/llms-full.txt`; güven sayfaları `/hakkinda`, `/gizlilik` (metin `content/sayfalar/`, Faz 17.3); Mimarın Kütüphanesi dizini `/kutuphane` (Faz 16); Yazılım Temelleri `/temeller` (çatı adı dile bağlı değil: ileride .NET, Rust; uygulamada sol menüde ayrı bölüm, orta panelde açılır: `GET /api/temeller[/<alan>/<konu>]`, derin bağ `/?alan=temeller[&bolum=<alan>[&konu=<konu>]]`), `/temeller/<alan>[/<konu>]` (ADR-0026, yalnız `content/temeller/`); hepsi çerezsiz, mülakat HARİÇ; uygulamada derin bağ `/?hafta=N&gun=G`, `/?alan=atolye`, `/?alan=kutuphane`
   - Docker imajı (Dokploy + Traefik, ADR-0018): `docker build -t ai-ogretmen .` — kurulum/ortam/volume/sağlık
     (canlılık `/api/saglik/canli`, hazırlık `/api/saglik`): `docs/kurulum-site.md` §10
 - PostgreSQL uyumluluk testi (opt-in, atılabilir DB ile): `PG_TEST_URL=jdbc:postgresql://localhost:5432/<db>

@@ -19,11 +19,14 @@ const durum = {
   aktifGorev: null, // {gun, index, metin, tip, kutu, satir, stat, g} — panelde işlenen görev
   okunanGorev: null,// okuma yan-sayfası açık görev bağlamı
   gorevBekleyen: null, // {hafta, gun, index, tip} — bir oku/tartış görevi öğretmen kapısında cevap bekliyorken dolu
-  gorunum: "program", // "program" | "atolye" | "kutuphane" | "mulakat" | "mulakat-tekrar" — orta panelin modu
+  gorunum: "program", // "program" | "atolye" | "kutuphane" | "temeller" | "mulakat" | "mulakat-tekrar" — orta panelin modu
                       // (atölye + mülakat ayrı görünümler; hafta/kilit mantığı bozulmaz. mülakat: mulakat.js)
   atolye: null,     // GET /api/atolye (bir kez yüklenir, cache)
   atolyeKat: 0,     // seçili atölye kategorisi (sekme) indeksi
   kutuphane: null,  // GET /api/kutuphane (Faz 16; bir kez yüklenir, cache)
+  temelAlanlar: [], // GET /api/temeller (Faz 25.6; açılışta bir kez): Yazılım Temelleri bölümleri (gövdesiz)
+  temelAktifAlan: null, // seçili Yazılım Temelleri bölümü (sol menüde active)
+  temelSonuclar: {},    // soru kimliği → seçilen şık indeksi (bu sekmede; kaydedilmez). Kart yeniden çizilince geri gelir
   mulakatEtkin: false, // GET /api/ozellikler → mulakat (ADR-0011; varsayılan KAPALI — bölüm/kart gizli)
   site: false,      // GET /api/ozellikler → site (ADR-0017): girişsiz site — anahtar kartı, ilerleme kodu, site metinleri
   hataBildir: false, // GET /api/ozellikler → hataBildir (ADR-0023): yalnız sitede ve SMTP ayarlıyken "Hata bildir" görünür
@@ -93,23 +96,29 @@ const MENU_YERI = "aio.menuAcik";
 // Eşik style.css'teki tek sütun kırılımıyla (max-width: 860px) AYNI olmalı (Faz 17.2): arada menü yanda durur.
 // "not all and (max-width)" = CSS kuralının tam tümleyeni: kesirli genişlikte (860.5 px) boşluk kalmaz.
 const MENU_GENIS_EKRAN = "not all and (max-width: 860px)";
-function menuKur() {
-  const menu = document.getElementById("egitim-menu");
+function menuKur(kimlik, yer, varsayilanAcik) {
+  const menu = document.getElementById(kimlik);
   if (!menu) return;
   let tercih = null;
-  try { tercih = localStorage.getItem(MENU_YERI); } catch (e) { /* erişilemez */ }
+  try { tercih = localStorage.getItem(yer); } catch (e) { /* erişilemez */ }
   let genis = false;
   try { genis = window.matchMedia(MENU_GENIS_EKRAN).matches; } catch (e) { /* eski tarayıcı */ }
-  menu.open = tercih === "1" ? true : tercih === "0" ? false : genis;
+  menu.open = tercih === "1" ? true : tercih === "0" ? false : (varsayilanAcik === undefined ? genis : varsayilanAcik);
   const baslik = menu.querySelector("summary");
   if (!baslik) return;
   // click, <details> açılıp kapanmadan ÖNCE gelir (klavye Enter/Boşluk da click üretir): yeni durum = !menu.open.
   // Yalnız kullanıcı tıklaması kaydedilir — yukarıdaki varsayılan atama tercih sayılmaz.
   baslik.addEventListener("click", () => {
-    try { localStorage.setItem(MENU_YERI, menu.open ? "0" : "1"); } catch (e) { /* erişilemez */ }
+    try { localStorage.setItem(yer, menu.open ? "0" : "1"); } catch (e) { /* erişilemez */ }
   });
 }
-menuKur();
+menuKur("egitim-menu", MENU_YERI);
+/** Menünün yanda durduğu geniş ekran mı (MENU_GENIS_EKRAN); bilinemezse geniş sayılır. */
+function genisEkranMi() {
+  try { return window.matchMedia(MENU_GENIS_EKRAN).matches; } catch (e) { return true; }
+}
+// Yazılım Temelleri (Faz 25.6): program haritasının üstünde, varsayılan KAPALI (programı aşağı itmez); ayrı tercih
+menuKur("temeller-menu", "aio.temellerMenuAcik", false);
 
 // ---------- ziyaretçinin OpenRouter anahtarı (yalnız site; ADR-0017) ----------
 // Anahtar YALNIZ bu tarayıcıda durur ("Bu cihazda hatırla" → localStorage, değilse sekme ömürlü sessionStorage)
@@ -423,17 +432,6 @@ function haritaCiz() {
     kutRow.addEventListener("click", kutuphaneAc);
     kok.appendChild(kutRow);
   }
-  // Yazılım Temelleri (Faz 25, ADR-0026): JS'siz /temeller sayfaları yalnız sitede var; satır o sayfalara gerçek
-  // bağlantıdır (uygulama içi görünüm 25.6'da ayrı karar). Çatı adı dile bağlı değil: ileride .NET, Rust vb. eklenir.
-  if (durum.site) {
-    const temRow = el("a", "layer temeller");
-    temRow.href = "/temeller";
-    temRow.dataset.anahtar = "temeller";
-    temRow.append(el("span", "no mono", "🧱"), el("span", "nm", "Yazılım Temelleri"),
-        el("span", "pct mono", "aç →"));
-    temRow.title = "Dil ve platform temelleri (bugün Java, Spring ve backend): konu anlatımı ve sorular";
-    kok.appendChild(temRow);
-  }
   // kullanıcı tercihi: hafta 1 en üstte, hafta 12 en altta (okuma sırası)
   [...durum.ozetler].sort((a, b) => a.no - b.no).forEach((h) => {
     const acik = haftaAcikMi(h.no);
@@ -464,6 +462,7 @@ function haritaCiz() {
   document.getElementById("toplam-ilerleme").textContent =
       toplam ? Math.round((100 * biten) / toplam) + "%" : "-";
 
+  temellerHaritaCiz(); // Yazılım Temelleri sol menüsü (ayrı bölüm) senkron kalsın
   if (durum.mulakatEtkin && window.mulakatHaritaCiz) mulakatHaritaCiz(); // mülakat sol-menüsü (mulakat.js) senkron kalsın
 }
 
@@ -2131,6 +2130,285 @@ function kutuphaneCiz(kut) {
   });
 }
 
+// ---------- orta panel: Yazılım Temelleri (Faz 25.6, ADR-0026 eki) ----------
+// Mülakat görünümünün deseni: sol menüde bölümler (program menüsünden ayrı #temeller-menu), orta panelde konu akordeonu.
+// Veri: açılışta durum.temelAlanlar = GET /api/temeller; konu, kartı açılınca GET /api/temeller/<alan>/<konu>.
+// Cevap kaydı YOK (ADR-0026): şıkka tıklayınca doğru şık, açıklama ve şık notları açılır; seçim yalnız bu sekmenin
+// belleğinde (durum.temelSonuclar: soru → seçilen şık) ve bölüm yeniden açılınca sorular aynı durumla çizilir (sayaç ile
+// soru durumu hep aynı kaynaktan). innerHTML'e YALNIZ sunucunun çizdiği güvenli HTML (dersHtml, soruHtml, siklarHtml,
+// aciklamaHtml, notlarHtml: ham HTML kaçışlı, ```svg süzülü) girer; başlık, açıklama, slug hep textContent (el()).
+let temelNesli = 0; // yarış koruması: hızlı bölüm değişiminde bayat yanıt ekranı ezmesin
+const TEMEL_HARFLER = "ABCD";
+
+function temellerVar() {
+  return Array.isArray(durum.temelAlanlar) && durum.temelAlanlar.length > 0;
+}
+
+// ---------- sol: Yazılım Temelleri bölümleri ----------
+function temellerHaritaCiz() {
+  const menu = document.getElementById("temeller-menu");
+  const kok = document.getElementById("temeller-haritasi");
+  if (!menu || !kok) return;
+  menu.hidden = !temellerVar();
+  if (!temellerVar()) return;
+  const baslik = menu.querySelector(":scope > summary");
+  if (baslik) baslik.textContent = `Yazılım Temelleri (${durum.temelAlanlar.length} bölüm)`;
+  // Geniş ekranda bir temeller bölümü açıkken menü de açık: etkin satır görünsün (tercih olarak kaydedilmez). Dar
+  // ekranda menü içeriğin ÜSTÜNDE durur; kendiliğinden açılırsa içeriği aşağı iterdi
+  if (durum.gorunum === "temeller" && genisEkranMi()) menu.open = true;
+  // Menü baştan çizilir: odak bir satırdaysa yeni çizimde AYNI satıra geri konur (app.js haritaCiz ile aynı kural)
+  const odak = document.activeElement;
+  const odakAnahtari = odak && kok.contains(odak) && odak.dataset ? odak.dataset.anahtar : null;
+  kok.innerHTML = "";
+  durum.temelAlanlar.forEach((alan, i) => {
+    const aktif = durum.gorunum === "temeller" && durum.temelAktifAlan === alan.slug;
+    const satir = dugme("layer temel-alan" + (aktif ? " active" : ""));
+    satir.dataset.anahtar = "temel-" + alan.slug;
+    if (aktif) satir.setAttribute("aria-current", "true");
+    satir.append(el("span", "no mono", String(i + 1).padStart(2, "0")), el("span", "nm", alan.baslik),
+        el("span", "pct mono", alan.konular.length + " konu"));
+    satir.title = alan.aciklama || alan.baslik;
+    satir.addEventListener("click", () => temelAlanSec(alan.slug));
+    kok.appendChild(satir);
+  });
+  if (odakAnahtari) {
+    const yeni = [...kok.querySelectorAll("[data-anahtar]")].find((e) => e.dataset.anahtar === odakAnahtari);
+    if (yeni) yeni.focus();
+  }
+}
+
+// ---------- orta: bölüm görünümü (konu akordeonu) ----------
+/** Bölümü orta panelde açar; konuSlug verilirse o konunun kartı da açılır (arama ve derin bağ). */
+async function temelAlanSec(alanSlug, konuSlug) {
+  const nesil = ++temelNesli;
+  const alan = (durum.temelAlanlar || []).find((a) => a.slug === alanSlug);
+  durum.gorunum = "temeller";
+  durum.temelAktifAlan = alan ? alan.slug : null;
+  analitikSayfa(alan ? alan.baslik + " · Yazılım Temelleri" : "Yazılım Temelleri",
+      alan ? "/temeller/" + alan.slug : "/temeller");
+  haritaCiz(); // sol menü: bu bölüm active, hafta/kütüphane active kalkar (temellerHaritaCiz de çağrılır)
+  const gb = document.getElementById("gorev-bar");
+  if (gb) gb.hidden = true; // program görev barı bu görünümde bayat kalmasın
+
+  const panel = document.getElementById("hafta-paneli");
+  panel.innerHTML = "";
+  if (!alan) {
+    panel.appendChild(el("p", "ipucu", "Bölüm bulunamadı."));
+    return;
+  }
+  const bas = el("div", "week-head");
+  bas.append(el("span", "tag", "🧱 Yazılım Temelleri"), el("h2", null, alan.baslik));
+  panel.appendChild(bas);
+  if (alan.aciklama) panel.appendChild(el("p", "week-goal", alan.aciklama));
+  const soruSayisi = alan.konular.reduce((t, k) => t + k.soruSayisi, 0);
+  panel.appendChild(el("p", "ipucu", `${alan.konular.length} konu, ${soruSayisi} soru. Bir konuya tıkla: önce `
+      + "anlatımı oku, sonra soruları çöz. Şıkka tıklayınca doğru cevap ve açıklaması açılır."));
+
+  const liste = el("div", "temel-konular");
+  const kartlar = alan.konular.map((k, i) => temelKonuCiz(alan, k, i, nesil));
+  kartlar.forEach((k) => liste.appendChild(k));
+  panel.appendChild(liste);
+  panel.appendChild(temelGezinme(alan));
+
+  const hedef = konuSlug ? kartlar.find((k) => k.dataset.konu === konuSlug) : null;
+  if (hedef) {
+    hedef.querySelector(":scope > .day-head").click();
+  } else if (genisEkranMi()) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    // dar ekranda menü üstte: içeriğe in (yapışkan üst başlığın altında kalmasın)
+    const ust = document.querySelector("header");
+    const pay = (ust ? ust.getBoundingClientRect().height : 0) + 8;
+    window.scrollTo({ top: Math.max(0, panel.getBoundingClientRect().top + window.scrollY - pay), behavior: "smooth" });
+  }
+}
+
+/** Bölümler arası gezinme (önceki / sonraki bölüm); gerçek düğmeler. */
+function temelGezinme(alan) {
+  const nav = el("nav", "temel-gezinme");
+  nav.setAttribute("aria-label", "Bölümler arası");
+  const i = durum.temelAlanlar.indexOf(alan);
+  const onceki = i > 0 ? durum.temelAlanlar[i - 1] : null;
+  const sonraki = i >= 0 && i < durum.temelAlanlar.length - 1 ? durum.temelAlanlar[i + 1] : null;
+  nav.appendChild(onceki ? temelGecisDugmesi("← " + onceki.baslik, onceki.slug) : el("span"));
+  if (sonraki) nav.appendChild(temelGecisDugmesi(sonraki.baslik + " →", sonraki.slug));
+  return nav;
+}
+
+function temelGecisDugmesi(metin, slug) {
+  const b = dugme("karsilama-bag temel-gecis", metin);
+  b.addEventListener("click", gecisteOdakKoru(() => temelAlanSec(slug)));
+  return b;
+}
+
+/** Konu akordeon kartı (app.js gunCiz .day/.day-head/.day-body deseni). İçerik kart ilk açılınca yüklenir. */
+function temelKonuCiz(alan, k, sira, nesil) {
+  const kart = el("div", "day temel-konu");
+  kart.dataset.konu = k.slug;
+  const bas = dugme("day-head"); // klavyeyle açılır (Faz 17.2)
+  bas.setAttribute("aria-expanded", "false");
+  const stat = el("span", "dstat mono", k.soruSayisi + " soru");
+  bas.append(el("span", "dno mono", k.kademe), el("span", "dtitle", `${sira + 1}. ${k.baslik}`), stat,
+      el("span", "chev", "▶"));
+  const govde = el("div", "day-body");
+  let yuklendi = false;
+
+  bas.addEventListener("click", async () => {
+    const aciliyor = !kart.classList.contains("open");
+    if (aciliyor && kart.parentElement) { // akordeon: aynı anda tek konu açık
+      kart.parentElement.querySelectorAll(".day.open").forEach((d) => gunAcikYaz(d, false));
+    }
+    gunAcikYaz(kart, aciliyor);
+    if (!aciliyor) return;
+    // Üstteki uzun kart kapanınca bu kart yukarı kayar: başlığı ekrana getir
+    bas.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (yuklendi) return;
+    yuklendi = true;
+    govde.innerHTML = "";
+    govde.appendChild(el("p", "qmeta mono", "yükleniyor…"));
+    try {
+      const konu = await api(`/api/temeller/${encodeURIComponent(alan.slug)}/${encodeURIComponent(k.slug)}`);
+      if (nesil !== temelNesli) return; // başka bölüme geçildi: bayat çizme
+      govde.innerHTML = "";
+      const ders = el("div", "ders");
+      ders.innerHTML = konu.dersHtml; // sunucunun güvenli HTML'i (ham HTML kaçışlı, svg süzülü)
+      govde.appendChild(ders);
+      govde.appendChild(el("h3", "temel-sorular-baslik", "Sorular"));
+      govde.appendChild(el("p", "qmeta mono", "Önce kendin düşün, sonra şıkkı seç. Cevap kaydedilmez."));
+      const sorular = konu.sorular || [];
+      const sayacYaz = () => temelSayacYaz(stat, sorular);
+      sorular.forEach((s, i) => govde.appendChild(temelSoruCiz(s, i + 1, sayacYaz)));
+      sayacYaz();
+      const sonraki = kart.nextElementSibling;
+      if (sonraki && sonraki.classList.contains("temel-konu")) {
+        const ad = alan.konular[sira + 1] ? alan.konular[sira + 1].baslik : "";
+        const b = dugme("karsilama-bag temel-sonraki", "Sonraki konu: " + ad + " →");
+        b.addEventListener("click", () => { // açılan kartın başlığına odak: bu düğme kapanan kartta kalır
+          const h = sonraki.querySelector(":scope > .day-head");
+          h.click();
+          h.focus();
+        });
+        govde.appendChild(b);
+      }
+    } catch (h) {
+      if (nesil !== temelNesli) return;
+      govde.innerHTML = "";
+      govde.appendChild(el("p", "quiz-sonuc kaldi", "Konu açılamadı: " + h.message));
+      yuklendi = false; // yeniden denenebilsin
+    }
+  });
+
+  kart.append(bas, govde);
+  return kart;
+}
+
+/** Kart başlığındaki sayaç: cevaplanan varsa "doğru/toplam doğru", hepsi doğruysa yeşil. */
+function temelSayacYaz(stat, sorular) {
+  const cevaplanan = sorular.filter((s) => s.id in durum.temelSonuclar);
+  const dogru = cevaplanan.filter((s) => durum.temelSonuclar[s.id] === s.dogruIndex).length;
+  if (cevaplanan.length === 0) {
+    stat.textContent = sorular.length + " soru";
+    stat.classList.remove("done");
+    return;
+  }
+  stat.textContent = `${dogru}/${sorular.length} doğru`;
+  stat.classList.toggle("done", dogru === sorular.length);
+}
+
+// ---------- soru kartı (haftalık quiz görünümü: .quiz/.opt/.aciklama) ----------
+function temelSoruCiz(s, sira, sayacYaz) {
+  const kutu = el("div", "quiz tsoru");
+  kutu.dataset.soru = s.id;
+  kutu.appendChild(el("p", "qmeta", `Soru ${sira} · ${s.zorluk}`));
+  const kok = el("div", "tsoru-metni");
+  kok.innerHTML = s.soruHtml; // sunucunun güvenli HTML'i
+  kutu.appendChild(kok);
+
+  const q = el("div", "q");
+  const siklar = (s.siklarHtml || []).map((html, i) => {
+    // <button> DEĞİL (mulakat.js ile aynı gerekçe): şık metni sürükleyerek seçilebilsin; role/tabindex + Enter/Boşluk
+    const opt = el("div", "opt");
+    opt.setAttribute("role", "button");
+    opt.tabIndex = 0;
+    opt.setAttribute("aria-pressed", "false");
+    const metin = el("div", "opt-metin");
+    metin.innerHTML = html; // sunucunun güvenli HTML'i
+    opt.append(el("span", "opt-harf", TEMEL_HARFLER[i]), metin);
+    opt.addEventListener("click", () => sec(i));
+    opt.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault(); // Boşluk sayfayı kaydırmasın
+      if (!ev.repeat) opt.click();
+    });
+    q.appendChild(opt);
+    return opt;
+  });
+  const aciklama = el("div", "aciklama tsoru-cevap"); // .quiz.bitti olunca görünür
+  aciklama.setAttribute("aria-live", "polite");
+  q.appendChild(aciklama);
+  kutu.appendChild(q);
+
+  function sec(i) {
+    if (kutu.classList.contains("bitti")) return; // tek cevap; yeniden çözmek için "yeniden çöz"
+    const dogru = i === s.dogruIndex;
+    kutu.classList.add("bitti");
+    siklar.forEach((o, j) => {
+      if (j === s.dogruIndex) o.classList.add("dogru");
+      else if (j === i) o.classList.add("yanlis");
+      o.setAttribute("aria-pressed", j === i ? "true" : "false");
+      const notHtml = (s.notlarHtml || [])[j];
+      if (notHtml) {
+        const n = el("div", "aciklama tsoru-not");
+        n.innerHTML = notHtml; // sunucunun güvenli HTML'i
+        n.prepend(document.createTextNode("🤖 "));
+        o.querySelector(".opt-metin").appendChild(n);
+      }
+    });
+    aciklama.innerHTML = "";
+    aciklama.appendChild(el("p", "tsoru-sonuc " + (dogru ? "dogru" : "yanlis"),
+        dogru ? "✓ Doğru." : `✗ Yanlış. Doğru cevap: ${TEMEL_HARFLER[s.dogruIndex]}`));
+    const metin = el("div", "tsoru-aciklama");
+    metin.innerHTML = s.aciklamaHtml; // sunucunun güvenli HTML'i
+    aciklama.appendChild(metin);
+    const tekrar = dugme("karsilama-bag tsoru-tekrar", "Bu soruyu yeniden çöz");
+    tekrar.addEventListener("click", () => {
+      kutu.classList.remove("bitti");
+      siklar.forEach((o) => {
+        o.classList.remove("dogru", "yanlis");
+        o.setAttribute("aria-pressed", "false");
+        o.querySelectorAll(".tsoru-not").forEach((n) => n.remove());
+      });
+      aciklama.innerHTML = "";
+      delete durum.temelSonuclar[s.id];
+      sayacYaz();
+      if (siklar[0]) siklar[0].focus();
+    });
+    aciklama.appendChild(tekrar);
+    durum.temelSonuclar[s.id] = i;
+    sayacYaz();
+  }
+  // Bu sekmede daha önce cevaplandıysa (bölümden çıkıp dönüldü) aynı durumla çiz: sayaç ile kart uyuşsun
+  const onceki = durum.temelSonuclar[s.id];
+  if (Number.isInteger(onceki) && onceki >= 0 && onceki < siklar.length) sec(onceki);
+  return kutu;
+}
+
+// ---------- derin bağ (?alan=temeller[&bolum=<alan>[&konu=<konu>]]) ----------
+/** JS'siz /temeller sayfalarından gelen bağlantı. Değerler DOM'a/metne yazılmaz; yalnız sunucudan gelen bölüm ve konu
+ *  slug'larıyla birebir eşleşirse kullanılır. Bölüm yoksa ya da bilinmiyorsa ilk bölüm, konu bilinmiyorsa yok sayılır.
+ *  @return {alan, konu|null} ya da temeller yoksa null */
+function temelDerinBag() {
+  if (!temellerVar()) return null;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const alan = durum.temelAlanlar.find((a) => a.slug === p.get("bolum")) || durum.temelAlanlar[0];
+    const konu = alan.konular.find((k) => k.slug === p.get("konu"));
+    return { alan: alan.slug, konu: konu ? konu.slug : null };
+  } catch (e) {
+    return null;
+  }
+}
+
 // ---------- orta panel: Prompt Atölyesi görünümü ----------
 /** Atölye kategorilerini bir kez yükler (cache). GET /api/atolye anahtarsız da çalışır. */
 async function atolyeYukle() {
@@ -2795,6 +3073,7 @@ function hataBolumuTahmin() {
   if (drawer && !drawer.hidden) return "kaynak";
   if (durum.gorunum === "atolye") return "atolye";
   if (durum.gorunum === "kutuphane") return "kutuphane";
+  if (durum.gorunum === "temeller") return "temeller";
   if (durum.gorunum === "program" && durum.detay) {
     if (document.querySelector("#hafta-paneli .calisma-kart")) return "gorev";
     const quiz = document.querySelector("#hafta-paneli .quiz");
@@ -2818,6 +3097,12 @@ function hataSayfasi() {
     if (durum.acikGun != null) p.set("gun", String(Number(durum.acikGun)));
   } else if (durum.gorunum === "atolye" || durum.gorunum === "kutuphane") {
     p.set("alan", durum.gorunum);
+  } else if (durum.gorunum === "temeller") { // Faz 25.6: hangi bölüm ve hangi konu (derin bağ biçimi)
+    p.set("alan", "temeller");
+    const slugMu = (v) => /^[a-z0-9-]{1,100}$/.test(v || "");
+    if (slugMu(durum.temelAktifAlan)) p.set("bolum", durum.temelAktifAlan);
+    const acik = document.querySelector("#hafta-paneli .temel-konu.open");
+    if (acik && slugMu(acik.dataset.konu)) p.set("konu", acik.dataset.konu);
   }
   const drawer = document.getElementById("oku-drawer");
   if (drawer && !drawer.hidden && okumaSimdiki && /^[a-z0-9-]{1,100}$/.test(okumaSimdiki.slug || "")) {
@@ -3010,6 +3295,12 @@ function karsilamaCiz() {
     kartlar.appendChild(karsilamaKarti(kutuphaneBasligi(), "Mimari, veri, teslimat ve güvenlik üzerine Türkçe "
         + "metinler, konu konu ayrılmış. Merak ettiğin konuyu aç, oku.", "Kütüphaneyi aç", kutuphaneAc));
   }
+  if (Array.isArray(durum.temelAlanlar) && durum.temelAlanlar.length > 0) { // Faz 25.6: sunucuda bölüm varsa
+    kartlar.appendChild(karsilamaKarti("Yazılım Temelleri", "Java, Spring, mikroservis, sistem tasarımı ve test "
+        + "temelleri. Her konu bir anlatımla başlar, çözümlü sorularla biter.", "Temellere git", () => {
+      return temelAlanSec(durum.temelAlanlar[0].slug);
+    }));
+  }
   if (durum.mulakatEtkin) { // modül kapalıysa kart hiç çizilmez (ADR-0011)
     kartlar.appendChild(karsilamaKarti("Mülakat Hazırlığı", "Kademe kademe çoktan seçmeli sorular. Konu anlatımını "
         + "oku, soruları çöz; doğru cevapların birikir ve takip edilir.", "Mülakata git", () => {
@@ -3060,10 +3351,11 @@ function derinBag() {
   }
 }
 
-/** Derin bağla açılabilen görünümler (izin listesi): Prompt Atölyesi (Faz 17.4), Mimarın Kütüphanesi (Faz 16). */
-const DERIN_ALANLAR = ["atolye", "kutuphane"];
+/** Derin bağla açılabilen görünümler (izin listesi): Prompt Atölyesi (Faz 17.4), Mimarın Kütüphanesi (Faz 16), Yazılım
+ *  Temelleri (Faz 25.6; bölüm ve konu temelDerinBag'de, sunucudan gelen slug'larla doğrulanır). */
+const DERIN_ALANLAR = ["atolye", "kutuphane", "temeller"];
 
-/** Derin bağla açılacak görünüm: {@code ?alan=atolye|kutuphane} (/dersler ve /kutuphane'deki bağlantılar). Yalnız
+/** Derin bağla açılacak görünüm: {@code ?alan=atolye|kutuphane|temeller} (/dersler, /kutuphane, /temeller). Yalnız
  *  izin listesindeki değer kabul edilir; değer DOM'a/metne yazılmaz. Bilinmeyen/eksik → null. */
 function derinAlan() {
   try {
@@ -3103,6 +3395,7 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
     durum.sohbetAcik = sohbetAcikHesapla();
     durum.kaynaklar = await api("/api/kaynaklar").catch(() => []);
     durum.kutuphane = await api("/api/kutuphane").catch(() => null); // Faz 16: menü satırı + arama türü
+    durum.temelAlanlar = await api("/api/temeller").catch(() => []); // Faz 25.6: sol menü bölümü + arama + karşılama
     await ozetYenile();
     aiPaneliKur(durum.site ? oauthHata : null);
     sifirlaButonuEkle();
@@ -3121,6 +3414,10 @@ const ozellikler = api("/api/ozellikler").catch(() => ({ mulakat: false }));
       await atolyeAc(); // /dersler'deki "Prompt Atölyesi'ni aç" bağlantısı
     } else if (derinAlan() === "kutuphane") {
       await kutuphaneAc(); // /kutuphane'deki "Kütüphaneyi etkileşimli aç" bağlantısı
+    } else if (derinAlan() === "temeller" && temelDerinBag()) {
+      // /temeller sayfalarındaki "Uygulamada çalış" bağlantısı (?alan=temeller[&bolum=<alan>[&konu=<konu>]])
+      const tb = temelDerinBag();
+      await temelAlanSec(tb.alan, tb.konu);
     } else if (!DERIN_BAGLA_ACILDI && !ilerlemeVar()) {
       karsilamaCiz(); // Faz 24: hiç ilerlemesi olmayan, derin bağsız ziyaretçi karşılama görünümüyle açılır
     } else {
@@ -3165,6 +3462,10 @@ function aramaAdaylari() {
         gunuAc(g.gun);
       } }));
   }
+  // Yazılım Temelleri konuları (Faz 25.6) EN SONDA: 240 konu bölüm adıyla da eşleşir, öne konsa sınırlı listede hafta
+  // ve gün sonuçlarını dışarı iterdi. ek = bölüm adı; açınca o bölüm ve konu kartı açılır
+  (durum.temelAlanlar || []).forEach((a) => (a.konular || []).forEach((k) => l.push({ tur: "temel", ad: k.baslik,
+    ek: a.baslik, ac: () => temelAlanSec(a.slug, k.slug) })));
   return l;
 }
 

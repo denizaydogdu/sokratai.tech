@@ -521,12 +521,6 @@ details.calisma-ornek[open] summary::before { content: "▾ "; }
 .layer.atolye.active { border-style: solid; border-color: var(--primary); }
 
 
-/* ---------- Yazılım Temelleri (Faz 25): sol menü satırı /temeller'e bağlantıdır (<a>), düğme değil ---------- */
-a.layer { color: inherit; text-decoration: none; }
-.layer.temeller { border-style: dashed; border-color: var(--green); background: rgba(37,128,76,.06); margin-bottom: 4px; }
-.layer.temeller .no { font-size: 15px; width: auto; }
-.layer.temeller .pct { color: var(--green); }
-
 /* ---------- Mimarın Kütüphanesi (Faz 16) ---------- */
 /* sol menü satırı: kilitsiz, mavi vurgulu (Prompt Atölyesi'nin altında) */
 .layer.kutuphane { border-style: dashed; border-color: var(--cyan); background: rgba(24,99,153,.07); margin-bottom: 4px; }
@@ -617,6 +611,8 @@ a.layer { color: inherit; text-decoration: none; }
   transition: transform .15s ease; flex-shrink: 0; width: 12px; text-align: center;
 }
 .menu-bolum:not([open]) > summary.map-title::before { transform: rotate(-90deg); }
+/* kapalı bölümün başlığı altında içerik yok: boşluk bırakma (mobilde iki kapalı bölüm üst üste durur, Faz 25.6) */
+.menu-bolum:not([open]) > summary.map-title { margin-bottom: 0; }
 .menu-bolum > summary.map-title:hover { color: var(--primary); }
 
 /* Katlanabilir mülakat sorusu (native <details>) — .quiz kimliği (cyan sol şerit) korunur,
@@ -679,7 +675,7 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 }
 .karsilama-bag:hover { text-decoration-color: currentColor; }
 .karsilama-bolum-baslik { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
-.karsilama-kartlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.karsilama-kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .karsilama-kart {
   display: flex; flex-direction: column; gap: 8px; background: var(--ink-2); border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 24px;
@@ -817,6 +813,10 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .acik-yol ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 .acik-yol li + li::before { content: "›"; margin-right: 6px; }
 .acik-yol a { color: var(--cyan); }
+/* gövde bağlantıları tarayıcı varsayılanı (mavi/mor) değil, site vurgusu; bölüm başlığı bağlantısı başlık renginde */
+.acik-icerik a:not(.btn), .acik-icerik a:not(.btn):visited { color: var(--cyan); text-underline-offset: 3px; }
+.acik-icerik h2 a:not(.btn), .acik-icerik h2 a:not(.btn):visited { color: var(--paper); text-decoration: none; }
+.acik-icerik h2 a:not(.btn):hover { color: var(--cyan); text-decoration: underline; }
 .acik-icerik { font-size: 17px; line-height: 1.7; overflow-wrap: anywhere; }
 .acik-icerik h1 { font-size: 28px; line-height: 1.25; margin: 6px 0 12px; }
 .acik-icerik h2 { font-size: 21px; margin: 26px 0 8px; }
@@ -916,3 +916,46 @@ details.mulakat-soru > .q { padding: 14px 16px 8px; margin-bottom: 0; }
 .arama-tur { font-size: 10px; text-transform: uppercase; color: var(--cyan); }
 .arama-ad { flex: 1 1 100%; line-height: 1.3; }
 .arama-ek { font-size: 11px; color: var(--muted); }
+
+/* ---------- Yazılım Temelleri, uygulama içi (Faz 25.6, ADR-0026 eki) ---------- */
+/* sol menü: program menüsünden ayrı bölüm; satırlar bölümlerdir (01-07), haftalarla aynı görünüm */
+#temeller-menu .layer .no { width: 22px; }
+/* orta panel: konu kartları (.day) içinde anlatım ve sorular; soru kartı haftalık quiz görünümünü kullanır. Sınıflar
+   bilerek .tsoru*: JS'siz konu sayfasının .temel-soru/.temel-cevap kurallarıyla (aynı style.css) çakışmasın */
+.temel-konular { margin-top: 8px; }
+.temel-konu .ders { font-size: 14.5px; line-height: 1.65; }
+.temel-konu .ders h3 { font-size: 16px; margin: 20px 0 6px; }
+.temel-konu .ders h3:first-child { margin-top: 4px; }
+.temel-konu .ders h4 { font-size: 14.5px; margin: 14px 0 4px; }
+.temel-konu .ders ul, .temel-konu .ders ol { padding-left: 22px; margin: 6px 0 10px; }
+.temel-konu .ders li { margin-bottom: 4px; }
+.temel-konu .ders pre { overflow-x: auto; background: var(--line-soft); padding: 10px 12px; border-radius: var(--radius-sm); margin: 8px 0 12px; font-size: 13px; }
+.temel-konu .ders svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+.temel-konu .day-head .dno { width: 56px; }
+.temel-konu .day-head .dstat.done { color: var(--green); }
+.tsorular-baslik { font-size: 16px; color: var(--cyan); margin: 24px 0 2px; }
+.tsoru { margin-top: 14px; padding: 16px 18px; }
+.tsoru .qmeta { margin-bottom: 8px; }
+.tsoru-metni { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.tsoru-metni p { margin-bottom: 6px; }
+.tsoru .opt { align-items: flex-start; }
+.tsoru .opt-harf { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--cyan); flex-shrink: 0; width: 16px; padding-top: 1px; }
+.tsoru .opt-metin { flex: 1; min-width: 0; }
+.tsoru .opt-metin pre, .tsoru-metni pre, .tsoru-aciklama pre { overflow-x: auto; }
+.tsoru.bitti .opt { cursor: default; }
+.tsoru.bitti .opt:hover { border-color: var(--line-soft); }
+.tsoru.bitti .opt.dogru:hover { border-color: var(--green); }
+.tsoru.bitti .opt.yanlis:hover { border-color: var(--red); }
+.tsoru .opt .aciklama { margin-top: 6px; }
+.tsoru-aciklama { font-size: 13.5px; color: var(--paper); }
+.tsoru-sonuc { font-weight: 700; margin-bottom: 4px; }
+.tsoru-sonuc.dogru { color: var(--green); }
+.tsoru-sonuc.yanlis { color: var(--red); }
+.tsoru-tekrar { margin-top: 8px; font-size: 13.5px; min-height: 32px; padding: 4px 0; }
+.temel-sonraki { margin-top: 20px; }
+.temel-gezinme { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+@media (max-width: 860px) {
+  /* dar ekranda zorluk etiketi başlığın üstüne çıkar: başlık tüm genişliği kullanır */
+  .temel-konu .day-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 2px; }
+  .temel-konu .day-head .dno { grid-column: 1 / -1; width: auto; }
+}

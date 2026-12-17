@@ -259,7 +259,7 @@ class SiteOnYuzIcerikTest {
         int bas = app.indexOf("function derinAlan()");
         String derin = app.substring(bas, app.indexOf("\n}\n", bas));
         assertThat(derin).contains("DERIN_ALANLAR.includes(");
-        assertThat(app).contains("const DERIN_ALANLAR = [\"atolye\", \"kutuphane\"];")
+        assertThat(app).contains("const DERIN_ALANLAR = [\"atolye\", \"kutuphane\", \"temeller\"];")
                 .contains("derinAlan() === \"kutuphane\"")
                 .contains("analitikSayfa(kutuphaneBasligi(), \"/kutuphane\")");
         // menü satırı sunucunun kurduğu kütüphaneden (bölüm sayısı), kaynak listesindeki alandan değil
@@ -269,5 +269,29 @@ class SiteOnYuzIcerikTest {
         String atolyeGovde = app.substring(atolye, app.indexOf("\n}\n", atolye));
         String yakala = atolyeGovde.substring(atolyeGovde.indexOf("} catch (h) {"));
         assertThat(yakala).contains("if (durum.gorunum !== \"atolye\") return;");
+    }
+
+    /**
+     * Faz 25.6: Yazılım Temelleri görünümü innerHTML'e yalnız sunucunun çizdiği güvenli HTML alanlarını yazar (başlık,
+     * açıklama, slug textContent ile); derin bağ değerleri yalnız sunucudan gelen slug'larla birebir eşleşince kullanılır.
+     */
+    @Test
+    void temellerGorunumuYalnizSunucuHtmliniInnerHtmlYapar() throws IOException {
+        String app = oku("app.js");
+        int bas = app.indexOf("// ---------- orta panel: Yazılım Temelleri");
+        int son = app.indexOf("// ---------- orta panel: Prompt Atölyesi");
+        assertThat(bas).isPositive().isLessThan(son);
+        String bolum = app.substring(bas, son);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("innerHTML = ([^;]+);").matcher(bolum);
+        java.util.Set<String> kaynaklar = new java.util.HashSet<>();
+        while (m.find()) {
+            kaynaklar.add(m.group(1).strip());
+        }
+        assertThat(kaynaklar).containsExactlyInAnyOrder("\"\"", "konu.dersHtml", "s.soruHtml", "html", "notHtml",
+                "s.aciklamaHtml");
+        assertThat(bolum).doesNotContain("insertAdjacentHTML").doesNotContain("outerHTML");
+        int derin = bolum.indexOf("function temelDerinBag()");
+        String d = bolum.substring(derin, bolum.indexOf("\n}\n", derin));
+        assertThat(d).contains("a.slug === p.get(\"bolum\")").contains("k.slug === p.get(\"konu\")");
     }
 }

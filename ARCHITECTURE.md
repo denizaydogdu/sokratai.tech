@@ -64,6 +64,11 @@ types → config → repo → ai → service → web
   açılışta doğrular (bilinmeyen kod = açılış durur), katalog sırasıyla gruplar, grup içini Türkçe `Collator` ile sıralar;
   `GET /api/kutuphane` (`web.KutuphaneController`) SPA'ya, `AcikDersService` herkese açık `/kutuphane` dizinine ve site
   haritasına verir. Metinlerin kanonik adresi `/kaynak/<slug>` kalır.
+- **Yazılım Temelleri, uygulama içi (Faz 25.6, ADR-0026 eki):** `service.TemellerService` `AcikDersService`'in açılışta
+  denetlediği temeller alanlarını gövdesiz özete çevirir (`GET /api/temeller`) ve konuyu aynı `MarkdownCizici` ile güvenli
+  HTML'e çizer (`GET /api/temeller/{alan}/{konu}`, `web.TemellerController`; bilinmeyen slug 404, çizilen konu bellekte
+  tutulur, boyutu konu sayısıyla sınırlı). Her profilde açık, kişiye özel durum yok; doğru şık soruyla gider. SPA: sol
+  menüde ayrı `#temeller-menu` bölümü, `app.js` "Yazılım Temelleri" bölümü (konu akordeonu, istemci tarafı cevap gösterimi).
 - **Markdown çizimi (Faz 17):** ders, kaynak (uygulama içi okuma paneli) ve herkese açık sayfalar tek
   `service/MarkdownCizici` üzerinden HTML'e çevrilir: `escapeHtml` + `sanitizeUrls`, kardeş `x.md` bağlantısı
   `/kaynak/x`'e, diğer depo yolları GitHub'a, ```svg blokları `SvgSuzgeci` izin listesinden geçer.

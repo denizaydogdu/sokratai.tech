@@ -289,9 +289,7 @@ class OnYuzDavranisTest {
         sayfa.keyboard().press("Tab");
         assertThat(odakta("#katman-haritasi .layer.kutuphane")).as("Tab → Mimarın Kütüphanesi satırı (Faz 16)").isTrue();
         sayfa.keyboard().press("Tab");
-        assertThat(odakta("#katman-haritasi a.layer.temeller")).as("Tab → Yazılım Temelleri bağlantısı (Faz 25)").isTrue();
-        sayfa.keyboard().press("Tab");
-        assertThat(odakta("#katman-haritasi .layer:not(.anasayfa):not(.baslangic):not(.atolye):not(.kutuphane):not(.temeller)")).as("Tab → Hafta 1")
+        assertThat(odakta("#katman-haritasi .layer:not(.anasayfa):not(.baslangic):not(.atolye):not(.kutuphane)")).as("Tab → Hafta 1")
                 .isTrue();
         sayfa.keyboard().press("Enter");
         sayfa.waitForSelector(".day[data-gun=\"1\"] .day-head");
@@ -476,7 +474,7 @@ class OnYuzDavranisTest {
         assertThat(sayfa.locator(".karsilama-ana h3").textContent()).isEqualTo("Başlangıç Kılavuzu");
         assertThat(sayfa.locator(".karsilama-bolum-baslik").textContent()).isEqualTo("İstediğin zaman, sırasız");
         assertThat(sayfa.locator(".karsilama-kart h4").allTextContents())
-                .containsExactly("Prompt Atölyesi", "Mimarın Kütüphanesi");
+                .containsExactly("Prompt Atölyesi", "Mimarın Kütüphanesi", "Yazılım Temelleri");
         assertThat(sayfa.locator(".karsilama-hafta-btn").textContent()).isEqualTo("Hafta 1'e geç");
         // Site modu satırları: hesap/tarayıcı cümlesi, OpenRouter notu, Hakkında bağlantısı
         String metin = sayfa.locator(".karsilama").innerText();
@@ -620,28 +618,127 @@ class OnYuzDavranisTest {
                 .contains("Sağdaki AI öğretmen cevabı hemen vermez, soru sorarak düşündürür.")
                 .doesNotContain("Hesap açman gerekmez").doesNotContain("OpenRouter");
         assertThat(sayfa.locator(".karsilama a[href=\"/hakkinda\"]").count()).isZero();
-        // /temeller yalnız site profilinde var: yerel modda sol menüde Yazılım Temelleri satırı çizilmez
-        assertThat(sayfa.locator("#katman-haritasi .layer.temeller").count()).isZero();
         assertThat(konsolHatalari).isEmpty();
     }
 
     /**
-     * Faz 25 (ADR-0026): sitede sol menüde "Yazılım Temelleri" satırı Mimarın Kütüphanesi'nin altında durur ve JS'siz
-     * /temeller dizinine giden gerçek bağlantıdır; tıklanınca o sayfa açılır.
+     * Faz 25.6 (ADR-0026 eki): sol menüde "Yazılım Temelleri" program menüsünden AYRI bölümdür (o menü kapalıyken de
+     * görünür), satırları sunucunun bölümleridir. Satır uygulamanın İÇİNDE açılır: adres ve sol menü yerinde kalır, orta
+     * panelde konu kartları çizilir. Konu açılınca anlatım ve sorular gelir; şıkka tıklayınca doğru/yanlış, doğru şık ve
+     * açıklama görünür, kart başlığındaki sayaç güncellenir; "yeniden çöz" soruyu sıfırlar.
      */
     @Test
-    void sitedeSolMenudeYazilimTemelleriBaglantisiTemellerSayfasiniAcar() {
+    void yazilimTemelleriUygulamaIcindeAcilirSolMenuYerindeKalir() {
         anaSayfa("/");
-        var satir = sayfa.locator("#katman-haritasi a.layer.temeller");
-        assertThat(satir.count()).isEqualTo(1);
-        assertThat(satir.getAttribute("href")).isEqualTo("/temeller");
-        assertThat(satir.textContent()).contains("Yazılım Temelleri");
-        assertThat(sayfa.evaluate("() => document.querySelector('#katman-haritasi .layer.kutuphane').nextElementSibling "
-                + "=== document.querySelector('#katman-haritasi .layer.temeller')")).as("kütüphanenin hemen altında")
-                .isEqualTo(true);
-        satir.click();
-        sayfa.waitForURL("**/temeller");
-        assertThat(sayfa.locator("h1").textContent()).isEqualTo("Yazılım Temelleri");
+        sayfa.evaluate("() => { document.getElementById('egitim-menu').open = false; }");
+        var menuBasligi = sayfa.locator("#temeller-menu > summary");
+        assertThat(menuBasligi.isVisible()).as("program menüsü kapalıyken de görünür").isTrue();
+        assertThat(menuBasligi.textContent()).startsWith("Yazılım Temelleri (");
+        assertThat(sayfa.evaluate("() => document.getElementById('temeller-menu').compareDocumentPosition("
+                + "document.getElementById('egitim-menu')) & Node.DOCUMENT_POSITION_FOLLOWING")).as("program haritasının üstünde")
+                .isNotEqualTo(0);
+        assertThat(sayfa.evaluate("() => document.getElementById('temeller-menu').open")).as("varsayılan kapalı").isEqualTo(false);
+        menuBasligi.click();
+        var satirlar = sayfa.locator("#temeller-haritasi button.layer.temel-alan");
+        satirlar.first().waitFor();
+        Number alanSayisi = (Number) sayfa.evaluate("async () => (await (await fetch('/api/temeller')).json()).length");
+        assertThat(satirlar.count()).isEqualTo(alanSayisi.intValue()).isGreaterThan(1);
+        String ilkAlan = satirlar.first().locator(".nm").textContent();
+        String adres = sayfa.url();
+
+        satirlar.first().focus();
+        sayfa.keyboard().press("Enter");
+        sayfa.waitForSelector(".temel-konu");
+        assertThat(sayfa.url()).as("ayrı sayfaya gidilmez").isEqualTo(adres);
+        assertThat(sayfa.locator(".week-head h2").textContent()).isEqualTo(ilkAlan);
+        assertThat(sayfa.locator("#temeller-haritasi .layer.active").count()).isEqualTo(1);
+        assertThat(sayfa.locator("#temeller-haritasi .layer.active").getAttribute("aria-current")).isEqualTo("true");
+        assertThat(sayfa.locator("#katman-haritasi .layer.active").count()).as("hafta/ana sayfa aktif değil").isZero();
+        assertThat(odakta("#temeller-haritasi .layer.active")).as("yeniden çizimde odak kaybolmaz").isTrue();
+        assertThat(sayfa.locator("#temeller-haritasi").isVisible()).as("sol menü yerinde").isTrue();
+
+        var kart = sayfa.locator(".temel-konu").first();
+        kart.locator(".day-head").click();
+        sayfa.waitForSelector(".temel-konu.open .tsoru");
+        assertThat(kart.locator(".ders").innerText()).isNotBlank();
+        String alanSlug = (String) sayfa.evaluate("() => durum.temelAktifAlan");
+        String konuSlug = kart.getAttribute("data-konu");
+        Number dogru = (Number) sayfa.evaluate("async ([a, k]) => (await (await fetch(`/api/temeller/${a}/${k}`)).json())"
+                + ".sorular[0].dogruIndex", List.of(alanSlug, konuSlug));
+        int d = dogru.intValue();
+        int yanlis = (d + 1) % 4;
+        // "Hata bildir" bu görünümü tanır: bölüm Yazılım Temelleri, konum açık bölüm ve konu (derin bağ biçimi)
+        assertThat(sayfa.evaluate("() => hataBolumuTahmin()")).isEqualTo("temeller");
+        assertThat(sayfa.evaluate("() => hataSayfasi()"))
+                .isEqualTo("/?alan=temeller&bolum=" + alanSlug + "&konu=" + konuSlug);
+        var soru = kart.locator(".tsoru").first();
+        var siklar = soru.locator(".opt");
+        assertThat(siklar.count()).isEqualTo(4);
+        assertThat(soru.locator(".tsoru-cevap").isVisible()).as("cevap önce gizli").isFalse();
+
+        siklar.nth(yanlis).click();
+        assertThat(soru.getAttribute("class")).contains("bitti");
+        assertThat(siklar.nth(d).getAttribute("class")).contains("dogru");
+        assertThat(siklar.nth(yanlis).getAttribute("class")).contains("yanlis");
+        assertThat(soru.locator(".tsoru-cevap").innerText()).contains("✗ Yanlış. Doğru cevap: " + "ABCD".charAt(d));
+        assertThat(kart.locator(".dstat").textContent()).startsWith("0/");
+        siklar.nth(d).click(); // tek cevap: ikinci tıklama sonucu değiştirmez
+        assertThat(siklar.nth(yanlis).getAttribute("class")).contains("yanlis");
+
+        soru.locator(".tsoru-tekrar").click();
+        assertThat(soru.getAttribute("class")).doesNotContain("bitti");
+        assertThat(soru.locator(".opt.dogru, .opt.yanlis").count()).isZero();
+        siklar.nth(d).click();
+        assertThat(soru.locator(".tsoru-cevap").innerText()).contains("✓ Doğru.");
+        assertThat(kart.locator(".dstat").textContent()).startsWith("1/");
+        assertThat(sayfa.locator("#hafta-paneli [style]").count()).as("satır içi stil yok (CSP)").isZero();
+
+        // Başka bölüme geçip dönünce kartlar yeniden çizilir: cevaplanan soru aynı durumla gelir, sayaç onunla tutarlı
+        satirlar.nth(1).click();
+        sayfa.waitForSelector(".temel-konu");
+        sayfa.locator("#temeller-haritasi button.layer.temel-alan").first().click();
+        var donus = sayfa.locator(".temel-konu[data-konu=\"" + konuSlug + "\"]");
+        donus.waitFor();
+        donus.locator(".day-head").click();
+        sayfa.waitForSelector(".temel-konu.open .tsoru");
+        var ayniSoru = donus.locator(".tsoru").first();
+        assertThat(ayniSoru.getAttribute("class")).contains("bitti");
+        assertThat(ayniSoru.locator(".opt").nth(d).getAttribute("class")).contains("dogru");
+        assertThat(ayniSoru.locator(".tsoru-cevap").innerText()).contains("✓ Doğru.");
+        assertThat(donus.locator(".dstat").textContent()).startsWith("1/");
+        assertThat(konsolHatalari).isEmpty();
+    }
+
+    /**
+     * Faz 25.6: JS'siz konu sayfasındaki "Bu konuyu uygulamada çalış" bağlantısı (?alan=temeller&bolum=…&konu=…) o
+     * bölümü ve konuyu açar; bilinmeyen değer DOM'a yazılmaz, ilk bölüme düşer. Uygulama içi arama konuları bulur.
+     */
+    @Test
+    void temellerDerinBagVeAramadanAcilir() {
+        anaSayfa("/?alan=temeller&bolum=spring-boot&konu=spring-ioc-di");
+        sayfa.waitForSelector(".temel-konu.open .tsoru");
+        assertThat(sayfa.locator(".temel-konu.open").getAttribute("data-konu")).isEqualTo("spring-ioc-di");
+        assertThat(sayfa.locator("#temeller-haritasi .layer.active").getAttribute("data-anahtar"))
+                .isEqualTo("temel-spring-boot");
+
+        anaSayfa("/?alan=temeller&bolum=%3Cimg%20src%3Dx%3E&konu=yok");
+        sayfa.waitForSelector(".temel-konu");
+        assertThat(sayfa.locator("#temeller-haritasi .layer.active").getAttribute("data-anahtar"))
+                .isEqualTo(sayfa.locator("#temeller-haritasi .layer").first().getAttribute("data-anahtar"));
+        assertThat(sayfa.locator(".temel-konu.open").count()).isZero();
+        assertThat(sayfa.content()).doesNotContain("<img src=\"x\">");
+
+        // temeller sonuçları listenin sonunda: bölüm adıyla eşleşen onlarca konu hafta sonuçlarını dışarı itmez
+        sayfa.fill("#arama-girdi", "sistem");
+        sayfa.waitForSelector("#arama-sonuc .arama-satir");
+        assertThat(sayfa.locator("#arama-sonuc .arama-tur").first().textContent()).isNotEqualTo("temel");
+        assertThat(sayfa.locator("#arama-sonuc .arama-tur").allTextContents()).contains("hafta");
+        sayfa.fill("#arama-girdi", "IoC");
+        var sonuc = sayfa.locator("#arama-sonuc .arama-satir", new Page.LocatorOptions().setHasText("temel")).first();
+        sonuc.click();
+        sayfa.waitForSelector(".temel-konu.open .tsoru");
+        assertThat(sayfa.locator(".week-head h2").textContent()).isNotBlank();
+        assertThat(konsolHatalari).isEmpty();
     }
 
     /** Mobilde kartlar alt alta, birincil düğme kaydırmadan görünür; satır içi stil yok (CSP). */

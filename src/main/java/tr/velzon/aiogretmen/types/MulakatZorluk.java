@@ -7,6 +7,16 @@ package tr.velzon.aiogretmen.types;
 public enum MulakatZorluk {
     TEMEL, ORTA, ILERI, UZMAN;
 
+    /** @return içerikteki Türkçe etiket ("İleri"); {@link #ayikla(String)} tersidir. */
+    public String etiket() {
+        return switch (this) {
+            case TEMEL -> "Temel";
+            case ORTA -> "Orta";
+            case ILERI -> "İleri";
+            case UZMAN -> "Uzman";
+        };
+    }
+
     /**
      * İçerikteki Türkçe etiketi enum'a çevirir ("İleri" → {@link #ILERI}).
      *

@@ -74,6 +74,8 @@ public class AcikDersController {
     static final String BASLANGIC_KILAVUZU = "00-baslangic-kilavuzu";
     /** Uygulamada Mimarın Kütüphanesi görünümünü açan derin bağ (Faz 16; {@code app.js} {@code derinAlan}). */
     static final String KUTUPHANE_BAGI = "/?alan=kutuphane";
+    /** Yazılım Temelleri'nin uygulama içi görünümü (Faz 25.6): {@code &bolum=<alan>[&konu=<konu>]} eklenebilir. */
+    static final String TEMELLER_BAGI = "/?alan=temeller";
     static final String PROGRAM_ADI = "AI Çağı Yazılım Mimarlığı: 12 Haftalık Yapay Zekâ Mühendisliği Programı";
     /** Çatı adı tek bir dile bağlı değil: bugün Java/Spring bölümleri var, ileride .NET, Rust vb. aynı çatıya girer. */
     static final String TEMELLER_ADI = "Yazılım Temelleri";
@@ -520,6 +522,7 @@ public class AcikDersController {
         StringBuilder g = new StringBuilder();
         g.append("<article class=\"acik-icerik\">\n<h1>").append(AcikSayfa.kac(TEMELLER_ADI)).append("</h1>\n")
                 .append("<p class=\"acik-ozet\">").append(AcikSayfa.kac(TEMELLER_OZETI)).append("</p>\n");
+        etkilesimliBag(g, TEMELLER_BAGI, "Uygulamada etkileşimli çalış →");
         List<Map<String, Object>> parcalar = new ArrayList<>();
         for (MulakatAlan a : icerik.temelAlanlari()) {
             String aYol = AcikDersService.temelAlanYolu(a.slug());
@@ -556,6 +559,7 @@ public class AcikDersController {
         if (!a.aciklama().isBlank()) {
             g.append("<p class=\"acik-ozet\">").append(AcikSayfa.kac(a.aciklama())).append("</p>\n");
         }
+        etkilesimliBag(g, AcikSayfa.kac(TEMELLER_BAGI + "&bolum=" + a.slug()), "Bu bölümü uygulamada çalış →");
         g.append("<h2>Konular</h2>\n<ol class=\"acik-liste\">\n");
         List<Map<String, Object>> parcalar = new ArrayList<>();
         for (MulakatKonu k : a.konular()) {
@@ -614,6 +618,8 @@ public class AcikDersController {
                 .append(" · ").append(AcikSayfa.kac(a.baslik())).append(" · ").append(zorlukEtiketi(k.kademe()))
                 .append("</p>\n<h1>").append(AcikSayfa.kac(k.baslik())).append("</h1>\n");
         MarkdownCizici.Cizim cizim = icerik.okumaCizimi(k.konuAnlatimi(), taban);
+        etkilesimliBag(g, AcikSayfa.kac(TEMELLER_BAGI + "&bolum=" + a.slug() + "&konu=" + k.slug()),
+                "Bu konuyu uygulamada çalış →");
         okumaYardimi(g, OkumaYardimi.dakika(k.konuAnlatimi()), cizim.basliklar());
         g.append("<div class=\"oku-metin\">\n").append(cizim.html()).append("</div>\n");
         sorulariCiz(g, k, taban);
@@ -682,12 +688,7 @@ public class AcikDersController {
     }
 
     static String zorlukEtiketi(MulakatZorluk z) {
-        return switch (z) {
-            case TEMEL -> "Temel";
-            case ORTA -> "Orta";
-            case ILERI -> "İleri";
-            case UZMAN -> "Uzman";
-        };
+        return z.etiket();
     }
 
     /** Yazılım Temelleri dersi (schema.org {@code Course}). */

@@ -213,6 +213,7 @@
         <option value="kaynak">Kaynak metni</option>
         <option value="atolye">Prompt Atölyesi</option>
         <option value="kutuphane">Mimarın Kütüphanesi</option>
+        <option value="temeller">Yazılım Temelleri</option>
         <option value="arayuz">Arayüz ya da teknik sorun</option>
         <option value="diger">Diğer</option>
       </select>
@@ -248,6 +249,14 @@
       <p class="arama-durum" id="arama-durum" aria-live="polite"></p>
       <ul class="arama-sonuc" id="arama-sonuc" aria-label="Arama sonuçları" hidden></ul>
     </div>
+    <!-- Yazılım Temelleri (Faz 25.6, ADR-0026 eki): GET /api/temeller dolu dönerse açılır (app.js temellerHaritaCiz). Program
+         menüsünden AYRI bölüm, onun ÜSTÜNDE tek satırlık başlık: varsayılan kapalı (programı aşağı itmez), tıklayınca ya da
+         bir temeller bölümü açılınca açılır; o menü kapalıyken de görünür. Satırlar bölümlerdir (alan); tıklayınca orta panelde açılır,
+         sol menü yerinde kalır. Çatı adı dile bağlı değil: ileride .NET, Rust vb. bölümleri buraya eklenir. -->
+    <details class="menu-bolum" id="temeller-menu" hidden>
+      <summary class="map-title">Yazılım Temelleri</summary>
+      <div class="layer-stack" id="temeller-haritasi"></div>
+    </details>
     <!-- Açık/kapalı: app.js menuKur: ≥ 900 px varsayılan açık, dar ekranda kapalı; kullanıcı seçimi hatırlanır. -->
     <details class="menu-bolum" id="egitim-menu">
       <summary class="map-title">Eğitim: Program Haritası (Başlangıç + Hafta 1 → 12)</summary>
