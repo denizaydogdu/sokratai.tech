@@ -10,17 +10,17 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Örnek bir test projesinin 1.4 numaralı kuralı şunu söylüyor: kod asistanları (Cursor, Claude Code, Copilot ve benzerleri) serbesttir, hatta kullanımı teşvik edilir. Ancak üretilen her satırın sahibi sensin.
+Bir ekibin test otomasyonu projesinde yazılı bir çalışma kuralı var (kurallar listesinde 1.4 numaralı): kod asistanları (Cursor, Claude Code, Copilot ve benzerleri) serbesttir, hatta kullanımı teşvik edilir. Ancak üretilen her satırın sahibi sensin.
 
-Kural üç şeyi zorunlu tutuyor. Değişiklik isteğinin (PR) açıklamasında hangi bölümlerin yapay zekâ ile üretildiğini yazacaksın. Yapay zekânın çıktısında neyi değiştirdiğini yazacaksın. Ve neden değiştirdiğini yazacaksın. Ayrıca demo sırasında koddan rastgele seçilecek bir bölümü satır satır açıklaman istenecek.
+Kural üç şeyi zorunlu tutuyor. Değişiklik isteğinin (PR) açıklamasında hangi bölümlerin yapay zekâ ile üretildiğini yazacaksın. Yapay zekânın çıktısında neyi değiştirdiğini yazacaksın. Ve neden değiştirdiğini yazacaksın. Ayrıca kod inceleme toplantısında ekipten biri koddan rastgele bir bölüm seçip satır satır açıklamanı isteyebilir.
 
-Bu bir dipnot değildir. Projenin değerlendirme ölçütlerinde **%15 ağırlıkla** ayrı bir başlıktır: "AI hesap verebilirliği ve kod incelemesi". Ölçülen şeyler şunlar: PR'daki yapay zekâ açıklamasının dürüstlüğü ve derinliği, REVIEW.md bulgularının isabeti ve kalitesi, demo performansı. Yani bu eksen, kodun çalışıp çalışmadığından **bağımsız olarak** ölçülür.
+Bu bir dipnot değildir. Ekip, kod incelemesinde bu konuyu **ayrı bir başlık** olarak ele alır: "AI hesap verebilirliği ve kod incelemesi". Bakılan şeyler şunlar: PR'daki yapay zekâ açıklamasının dürüstlüğü ve derinliği, REVIEW.md bulgularının isabeti ve kalitesi, inceleme toplantısında kodu açıklayabilmek. Yani bu eksen, kodun çalışıp çalışmadığından **bağımsız olarak** değerlendirilir.
 
 ### Temel kavramlar
 
 - **PR açıklaması zorunludur**: hangi bölümler yapay zekâ ile üretildi, ne değiştirildi ve **neden** değiştirildi. Üçü de zorunludur, isteğe bağlı değildir.
 - **REVIEW.md dört ayrı bölümden oluşur.** (a) *Bilinçli tasarım kararları*: göreli (delta) doğrulama, dinamik ürün seçimi, mükerrer adım yazılmaması. (b) *İncelemede bulunan ve düzeltilen 10 hata*: fiyat ayrıştırma, sepete eklemenin sessiz başarısızlığı, `After` kancasındaki bağlam sızıntısı, Allure biçimlendiricisinin sessizce düşmesi ve diğerleri. (c) *Hâlâ açık 6 zayıflık*. Bunlar sırasıyla şunlardır. Arama için seçilen %70 eşiği deneyseldir. Negatif giriş senaryosu gerçek hesabı kullanır. Sepete ekleme tekrarı çift ekleme riski taşır. Uçtan uca testler paylaşımlı CI makinesinde koşamaz (CloudFront engeli). İzleme kaydı her senaryoda toplanır. Sepet satırı seçimi sıra numarasına dayanır. (d) *Yapılmayanlar*: Docker imajının koşum doğrulaması ve API'nin daha geniş kullanımı.
-- **Somut yapay zekâ hatası kategorileri** (demo notlarından alınmış, gerçek): uydurma veya tahmine dayalı seçiciler, gereksinim metnindeki varsayımlara güvenen senaryo tasarımı, yasaklı API kullanımı (`waitForTimeout`), paralel koşumu hesaba katmayan yaklaşım (karakterleri tek tek yazma).
+- **Somut yapay zekâ hatası kategorileri** (projenin inceleme notlarından alınmış, gerçek): uydurma veya tahmine dayalı seçiciler, gereksinim metnindeki varsayımlara güvenen senaryo tasarımı, yasaklı API kullanımı (`waitForTimeout`), paralel koşumu hesaba katmayan yaklaşım (karakterleri tek tek yazma).
 - **"Bilmiyorum" demek uydurmaktan iyidir**: rastgele bir satır sorulduğunda hatırlamamak, yanlış veya uydurma cevap vermekten her zaman daha iyi bir sinyaldir.
 
 ```svg
@@ -56,7 +56,7 @@ Adı konmuş altı açık zayıflık ise ters yönde bir sinyal verir. "Arama so
 
 Dördüncü bölüm olan "Yapılmayanlar" ayrı tutulur. Çünkü oradakiler kusur değildir; bilerek kapsam dışı bırakılmış işlerdir. Docker imajının koşum doğrulaması ve API'nin daha geniş kullanımı böyledir. Bunların zayıflıkla karıştırılmaması gerekir. Bu yapı, "her şey mükemmel" iddiasından çok daha güçlü bir dürüstlük kanıtıdır.
 
-**Dört somut yapay zekâ hatası ve mühendisin doğrulama rolü.** Demo notları, yapay zekâ ile üretilen ilk kod tabanının **çalışmadığını** açıkça söylüyor. Sebep basit: yapay zekâ siteyi bilmiyordu. Değiştirilenler şunlar:
+**Dört somut yapay zekâ hatası ve mühendisin doğrulama rolü.** Projenin inceleme notları, yapay zekâ ile üretilen ilk kod tabanının **çalışmadığını** açıkça söylüyor. Sebep basit: yapay zekâ siteyi bilmiyordu. Değiştirilenler şunlar:
 
 1. **Seçiciler.** İlk üretilen seçiciler tahmine dayalıydı. Hesap menüsü gibi bölümler için uydurulmuş id değerleri vardı ve bunlar siteyle uyuşmuyordu. Düzeltme: her birini gerçek tarayıcıda incelemek ve gerçek id, rol veya sınıf değerleriyle değiştirmek.
 2. **Senaryo tasarımı.** İlk taslak, gereksinim metnindeki varsayımlara göre yazılmıştı: e-posta ve şifreyle giriş, bir de "boş sonuç mesajı". Sitede ikisi de yoktu. Giriş telefon ve şifreyle iki adımlıdır. Arama ise hiçbir zaman boş sonuç döndürmez; en anlamsız terimde bile "665 ürün bulundu" der. Düzeltme: senaryoları gözlemlenen gerçek davranışa göre yeniden yazmak.
@@ -65,11 +65,11 @@ Dördüncü bölüm olan "Yapılmayanlar" ayrı tutulur. Çünkü oradakiler kus
 
 Ortak desen şudur: yapay zekânın çıktısı **makul görünür**, ama projenin özel kısıtlarını bilmez. Bu kısıtlar proje kurallarının yasakları, sitenin gerçek davranışı ve koşumun gerçek koşullarıdır. Mühendisin işi üretmek değil **doğrulamaktır**: gözlemlemek, karşılaştırmak ve gerçek koşum koşullarında sınamak.
 
-**"Gerçekten sen mi yazdın?" sorusunun doğru çerçevesi.** Sahiplik, hangi elin hangi karakteri yazdığıyla ölçülmez. Doğru yanıt şuna benzer: "Üretimin büyük kısmını yapay zekâ ile yaptım ve bunu PR açıklamasında da yazdım. Ama doğrulama, düzeltme ve tasarım kararları bana ait."
+**"Gerçekten sen mi yazdın?" sorusunun doğru çerçevesi.** Bu soru bir kod incelemesinde ya da bir olay sonrası değerlendirmede gelebilir. Sahiplik, hangi elin hangi karakteri yazdığıyla ölçülmez. Doğru yanıt şuna benzer: "Üretimin büyük kısmını yapay zekâ ile yaptım ve bunu PR açıklamasında da yazdım. Ama doğrulama, düzeltme ve tasarım kararları bana ait."
 
-Sahiplik burada üç yetenektir: doğrulama, tasarım kararı ve herhangi bir satırı talep üzerine açıklayabilme. "Neyi yanlış yaptın?" sorusunun cevabı da aynı derse çıkar: "Başta gereksinim metnindeki varsayımlara güvenip senaryoları öyle yazmaya başladım. Siteyi önce incelemem gerekirdi." Ders şu: yapay zekânın çıktısına güvenmeden önce gözlemle.
+Sahiplik burada üç yetenektir: doğrulama, tasarım kararı ve herhangi bir satırı talep üzerine açıklayabilme. Bir retrospektifte gelen "Neyi yanlış yaptın?" sorusunun cevabı da aynı derse çıkar: "Başta gereksinim metnindeki varsayımlara güvenip senaryoları öyle yazmaya başladım. Siteyi önce incelemem gerekirdi." Ders şu: yapay zekânın çıktısına güvenmeden önce gözlemle.
 
-**"Bilmiyorum" demek uydurmaktan iyidir.** Demo sırasında rastgele bir satır seçilip açıklanması istenebilir. Önerilen sıra şu: kodu yüksek sesle oku, niyeti anlat, hatırlamıyorsan dürüstçe söyle ve fonksiyonun genel amacını anlat.
+**"Bilmiyorum" demek uydurmaktan iyidir.** İnceleme toplantısında rastgele bir satır seçilip açıklanması istenebilir. Önerilen sıra şu: kodu yüksek sesle oku, niyeti anlat, hatırlamıyorsan dürüstçe söyle ve fonksiyonun genel amacını anlat.
 
 Asla uydurma. Çünkü uydurma cevap iki şeyden birini ima eder: ya kodu yazıp anlamamışsındır, ya da baskı altında güvenilmez cevaplar veriyorsundur. İkisi de, yapay zekâ çıktısını inceleyecek bir mühendis için ciddi uyarı işaretidir.
 
@@ -88,7 +88,7 @@ AI hesap verebilirliği "yapay zekâ mı yazdı?" sorusuna cevap aramaz. Şunu s
 
 # aiacc-1 | Orta
 ## Soru
-Örnek test projesinin 1.4 kuralı "Kod asistanları serbesttir... ama üretilen her satırın sahibi sizsiniz" diyor ve PR açıklamasında AI ile üretilen bölümlerin, neyin değiştirildiğinin ve NEDEN değiştirildiğinin açıklanmasını zorunlu kılıyor. Bu kural en doğru biçimde nasıl yorumlanır?
+Ekibin 1.4 numaralı kuralı "Kod asistanları serbesttir... ama üretilen her satırın sahibi sensin" diyor ve PR açıklamasında AI ile üretilen bölümlerin, neyin değiştirildiğinin ve NEDEN değiştirildiğinin açıklanmasını zorunlu kılıyor. Bu kural en doğru biçimde nasıl yorumlanır?
 ## A
 AI araçlarının kullanımını dolaylı biçimde yasaklıyor, PR'da AI'dan bahsedilmesi aslında caydırıcı bir uyarı
 🤖 Kural tam tersini söylüyor: "kullanımı teşvik edilmektedir"; yasak değil, şeffaflık zorunluluğu var.
@@ -97,21 +97,21 @@ AI kullanımı serbest, ama mühendis her satırı savunmak ve neyi neden deği�
 🤖 Doğru: kural AI'yı yasaklamıyor, hesap verebilirliği (üretilen koddan mühendisin sorumlu olmasını) zorunlu kılıyor.
 ## C
 Yalnızca AI'nin ürettiği kısımların PR'da işaretlenmesi yeterli, değişiklik gerekçesi isteğe bağlı bir ayrıntı
-🤖 Kural açıkça "neyi değiştirdiğinizi ve NEDEN değiştirdiğinizi açıklamanız zorunludur" diyor; gerekçe isteğe bağlı değil.
+🤖 Kural açıkça "neyi değiştirdiğini ve NEDEN değiştirdiğini açıklaman zorunludur" diyor; gerekçe isteğe bağlı değil.
 ## D
-Kural yalnızca demo sırasında rastgele bir satırın açıklanmasını kapsıyor, PR açıklamasıyla ilgisi yok
-🤖 Kural hem PR açıklamasını hem demo'daki satır açıklamasını birlikte istiyor; ikisi ayrı değil aynı hesap verebilirlik gerekliliğinin parçası.
+Kural yalnızca inceleme toplantısında rastgele bir satırın açıklanmasını kapsıyor, PR açıklamasıyla ilgisi yok
+🤖 Kural hem PR açıklamasını hem toplantıdaki satır açıklamasını birlikte istiyor; ikisi ayrı değil aynı hesap verebilirlik gerekliliğinin parçası.
 ## Doğru
 B
 ## Açıklama
-Kuralın iki cümlesi birlikte okunmalı: AI kullanımı serbest ve teşvik ediliyor (yasak yok), ama "üretilen her satırın sahibi sizsiniz". Yani mühendis kodu savunmakla, hangi kısmı neden değiştirdiğini somut olarak anlatmakla yükümlü. Bu, değerlendirme kriterlerinde ayrı ve %15 ağırlıklı bir başlık olarak da karşımıza çıkıyor: "PR'daki AI açıklamasının dürüstlüğü ve derinliği." Kural bir yasak (A) değil, bir şeffaflık zorunluluğudur; gerekçe isteğe bağlı bir ayrıntı değildir (C); PR açıklaması ile demo'daki satır açıklaması aynı gerekliliğin iki farklı anıdır (D yanlış, ayrı değil).
+Kuralın iki cümlesi birlikte okunmalı: AI kullanımı serbest ve teşvik ediliyor (yasak yok), ama "üretilen her satırın sahibi sensin". Yani mühendis kodu savunmakla, hangi kısmı neden değiştirdiğini somut olarak anlatmakla yükümlü. Ekip kod incelemesinde de buna ayrı bir başlık olarak bakar: "PR'daki AI açıklamasının dürüstlüğü ve derinliği." Kural bir yasak (A) değil, bir şeffaflık zorunluluğudur; gerekçe isteğe bağlı bir ayrıntı değildir (C); PR açıklaması ile toplantıdaki satır açıklaması aynı gerekliliğin iki farklı anıdır (D yanlış, ayrı değil).
 
 # aiacc-2 | Orta
 ## Soru
 REVIEW.md dört bölüme sahip: bilinçli tasarım kararları, incelemede bulunup düzeltilen 10 hata, hâlâ açık 6 zayıflık ve "Yapılmayanlar". Düzeltilen hatalar zaten kapatıldığına göre, "hâlâ açık zayıflıklar" bölümünü ayrıca tutmanın değeri nedir?
 ## A
-Bu bölüm yalnızca gelecekteki bir sprint planlaması için tutulan referans listesi; proje değerlendirmesiyle doğrudan ilgisi yok
-🤖 Projenin %15 ağırlıklı ölçütü doğrudan "REVIEW.md bulgularının isabet ve kalitesini" değerlendiriyor; bölüm değerlendirmeyle doğrudan ilgili.
+Bu bölüm yalnızca gelecekteki bir sprint planlaması için tutulan referans listesi; kod incelemesiyle doğrudan ilgisi yok
+🤖 Ekibin kod incelemesi doğrudan "REVIEW.md bulgularının isabeti ve kalitesine" bakıyor; bölüm incelemenin merkezinde.
 ## B
 Zayıflıkları listelemek, ekibin bu hataları asla düzeltmeyeceğini önceden ilan etmek anlamına gelir
 🤖 Listelemek bir taahhüt değil, mevcut durumun dürüst tarifi; "asla düzeltilmeyecek" anlamı çıkarılamaz.
@@ -120,15 +120,15 @@ Zayıflıkları listelemek, ekibin bu hataları asla düzeltmeyeceğini önceden
 🤖 Doğru: bir raporun kusur bulamaması ya gerçekten kusursuzluk ya da yetersiz inceleme anlamına gelir; ikincisi çok daha olasıdır ve adlandırılmış zayıflıklar tam tersi bir sinyaldir: derinlemesine bakıldığını gösterir.
 ## D
 Zayıflıkları ayrı tutmak yalnızca REVIEW.md dosyasının okunabilirliğini artırır, biçimsel bir tercihtir
-🤖 Biçim faydası yan etkidir; asıl amaç değerlendirici için dürüstlük ve derinlik sinyali üretmektir.
+🤖 Biçim faydası yan etkidir; asıl amaç okuyan ekip için dürüstlük ve derinlik sinyali üretmektir.
 ## Doğru
 C
 ## Açıklama
-Bir gözden geçirmenin hiçbir zayıflık bulamaması iki ihtimalden birine işaret eder: proje gerçekten kusursuzdur (nadiren doğru) ya da inceleme yeterince derin yapılmamıştır (çok daha olası). "Arama sonucu %70 eşiği deneysel", "negatif giriş gerçek hesabı kullanıyor" gibi somut, adı konmuş zayıflıklar tam tersini kanıtlar: yazar projeyi eleştirel biçimde incelemiş ve bulduğunu saklamamıştır. Projenin değerlendirme ölçütü de bunu doğrudan ölçüyor: "REVIEW.md bulgularının isabet ve kalitesi." Bu bölüm bir taahhüt (B) değil bir durum tespitidir; biçimsel okunabilirlik (D) yan etkidir, asıl amaç değildir.
+Bir gözden geçirmenin hiçbir zayıflık bulamaması iki ihtimalden birine işaret eder: proje gerçekten kusursuzdur (nadiren doğru) ya da inceleme yeterince derin yapılmamıştır (çok daha olası). "Arama sonucu %70 eşiği deneysel", "negatif giriş gerçek hesabı kullanıyor" gibi somut, adı konmuş zayıflıklar tam tersini kanıtlar: yazar projeyi eleştirel biçimde incelemiş ve bulduğunu saklamamıştır. Ekibin kod incelemesi de buna doğrudan bakıyor: "REVIEW.md bulgularının isabet ve kalitesi." Bu bölüm bir taahhüt (B) değil bir durum tespitidir; biçimsel okunabilirlik (D) yan etkidir, asıl amaç değildir.
 
 # aiacc-3 | Orta
 ## Soru
-Demo notlarına göre AI'nin ürettiği ilk kod tabanında hesap menüsü gibi bazı elementler için "uydurulmuş id'ler" vardı ve siteyle uyuşmuyordu. Bu bulgunun kök nedeni ve düzeltme yaklaşımı nedir?
+İnceleme notlarına göre AI'nin ürettiği ilk kod tabanında hesap menüsü gibi bazı elementler için "uydurulmuş id'ler" vardı ve siteyle uyuşmuyordu. Bu bulgunun kök nedeni ve düzeltme yaklaşımı nedir?
 ## A
 AI, id'leri kasıtlı olarak yanlış üretti çünkü siteye erişimi yoktu ve rastgele değer döndürdü
 🤖 "Kasıtlı yanlış üretim" doğru çerçeve değil; AI olası görünen ama gözlemlenmemiş değerler üretti; bu farklı bir mekanizma.
@@ -144,7 +144,7 @@ AI siteyi incelemeden olası görünen locator'lar üretti; mühendis hepsini ta
 ## Doğru
 D
 ## Açıklama
-Demo notlarındaki ifade net: "İlk üretilen locator'lar tahmine dayalıydı, mesela hesap menüsü için uydurulmuş id'ler vardı, siteyle uyuşmuyordu. Hepsini tarayıcıda inceleyip gerçek olanlarla değiştirdim." AI, siteyi ziyaret edip gözlemlemeden, benzer projelerde sık görülen isimlendirme kalıplarına dayanarak "olası" locator'lar üretmiştir. Bu kasıtlı bir yanlış üretim değildir (A), gözlem eksikliğidir. Düzeltme id yerine XPath'e geçmek değil (proje zaten XPath'e ihtiyaç duymadığını belgeliyor, C yanlış), gerçek id/rol/sınıf değerlerini tarayıcıda doğrulayıp yerine koymaktır.
+İnceleme notlarındaki ifade net: "İlk üretilen locator'lar tahmine dayalıydı, mesela hesap menüsü için uydurulmuş id'ler vardı, siteyle uyuşmuyordu. Hepsini tarayıcıda inceleyip gerçek olanlarla değiştirdim." AI, siteyi ziyaret edip gözlemlemeden, benzer projelerde sık görülen isimlendirme kalıplarına dayanarak "olası" locator'lar üretmiştir. Bu kasıtlı bir yanlış üretim değildir (A), gözlem eksikliğidir. Düzeltme id yerine XPath'e geçmek değil (proje zaten XPath'e ihtiyaç duymadığını belgeliyor, C yanlış), gerçek id/rol/sınıf değerlerini tarayıcıda doğrulayıp yerine koymaktır.
 
 # aiacc-4 | Orta
 ## Soru
@@ -160,7 +160,7 @@ Sorun yalnızca fonksiyon isimlendirmesindeydi; `waitForTimeout` kendi adıyla d
 🤖 Sorun isimlendirme değil, sabit süreli bekleme kalıbının kendisiydi; isim değişse davranış aynı kalırdı.
 ## D
 AI bu API'yi hiç kullanmadı, bulgu proje geçmişinde hiç yaşanmamış kurgusal bir örnek
-🤖 Bulgu gerçek: demo notlarında AI'nin ilk ürettiği yardımcı fonksiyonun `waitForTimeout` içerdiği açıkça belirtiliyor.
+🤖 Bulgu gerçek: inceleme notlarında AI'nin ilk ürettiği yardımcı fonksiyonun `waitForTimeout` içerdiği açıkça belirtiliyor.
 ## Doğru
 A
 ## Açıklama
@@ -188,9 +188,9 @@ Kod, tek karakter tek karakter yazan (`pressSequentially`) bir yaklaşımla seri
 
 # aiacc-6 | Orta
 ## Soru
-Demo sırasında kodda rastgele bir satır seçilip satır satır açıklaman istenirse ve o satırı tam hatırlamıyorsan, önerilen yaklaşım nedir?
+Kod inceleme toplantısında rastgele bir satır seçilip satır satır açıklaman istenirse ve o satırı tam hatırlamıyorsan, önerilen yaklaşım nedir?
 ## A
-Satırı hatırlıyormuş gibi makul bir açıklama üretip demoyu akıcı tutmak, küçük ayrıntı hatası önemli değildir
+Satırı hatırlıyormuş gibi makul bir açıklama üretip toplantıyı akıcı tutmak, küçük ayrıntı hatası önemli değildir
 🤖 Uydurma cevap, "bilmiyorum" cevabından daha kötü kabul ediliyor; akıcılık dürüstlüğün önüne geçmemeli.
 ## B
 Konuyu değiştirip başka bir bölüme geçmeyi teklif etmek, o satırın önemsiz olduğunu ima etmek
