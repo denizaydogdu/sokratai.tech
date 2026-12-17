@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bir testin "geçmesi" ile bir testin **doğru şeyi** doğrulaması aynı şey değildir. Örnek test projesinin gereksinimlerinden biri bunu açıkça istiyordu: fiyat metinleri ayrıştırılacak (para birimi, binlik ayracı) ve sayısal olarak karşılaştırılacak. Ekran görüntüsü karşılaştırması veya salt metin eşitliği yeterli sayılmıyordu.
+Bir testin "geçmesi" ile bir testin **doğru şeyi** doğrulaması aynı şey değildir. Bu konudaki örnekler, bu bölümün örnek test projesinden geliyor: canlı bir e-ticaret sitesinde sepet akışını Playwright ve Cucumber ile sınayan, fiyatların Türk lirası biçiminde (`1.299,90 TL`) göründüğü bir proje. Projenin gereksinimlerinden biri bunu açıkça istiyordu: fiyat metinleri ayrıştırılacak (para birimi, binlik ayracı) ve sayısal olarak karşılaştırılacak. Ekran görüntüsü karşılaştırması veya salt metin eşitliği yeterli sayılmıyordu.
 
 Bu istek ilk bakışta biçimsel bir kural gibi görünse de gerçek bir mühendislik tuzağını hedefler. Metin karşılaştırması ve ekran görüntüsü biçime bağlıdır; dil ayarı veya dinamik veri değişince kırılır. Daha kötüsü, asıl doğrulanmak istenen şeyi hiç sınamaz: sepet **matematiğinin** doğruluğunu.
 
@@ -78,7 +78,7 @@ function parsePrice(text) {
 }
 ```
 
-Projenin inceleme notu (REVIEW.md) bu dosyada gerçek bir hatayı belgeliyor. `subtotal()` özet satırının tamamını metin olarak okuyup **ilk** sayıyı fiyat kabul ediyordu. Satır `Ürünler Toplamı (2 Ürün) 1.299,90 TL` biçiminde gelirse, tüm sepet doğrulaması `2` sayısı üzerinden çalışırdı. Üstelik bunu sessizce, hiçbir uyarı vermeden yapardı.
+Örnek projenin inceleme notu (projede bulunan hataları ve tasarım kararlarını listeleyen belge) bu dosyada gerçek bir hatayı belgeliyor. `subtotal()` özet satırının tamamını metin olarak okuyup **ilk** sayıyı fiyat kabul ediyordu. Satır `Ürünler Toplamı (2 Ürün) 1.299,90 TL` biçiminde gelirse, tüm sepet doğrulaması `2` sayısı üzerinden çalışırdı. Üstelik bunu sessizce, hiçbir uyarı vermeden yapardı.
 
 Düzeltme basit oldu: ilk sayıyı değil, **para birimi taşıyan sonuncu** eşleşmeyi almak. `"(2 Ürün)"` içindeki `2`'nin ardından `TL` veya `₺` gelmez. Bu yüzden `WITH_CURRENCY` deseni o sayıyı hiç eşleştirmez; yalnızca `"1.299,90 TL"` eşleşir.
 
@@ -115,7 +115,7 @@ async sumOfLineTotals() {
 
 Bu iki metot üzerine üç kontrol kurulur. (1) `subtotal() === sumOfLineTotals()` mi? (2) Adet bir artırıldığında `subtotal()` tam birim fiyat kadar mı yükseliyor? (3) Bir satır silindiğinde `subtotal()` o satırın tutarı kadar mı düşüyor?
 
-**Mutlak değil, göreli doğrulama.** REVIEW.md şöyle diyor: "Ara toplam doğrulaması mutlak değil, göreli yapıldı." Gerekçe şu: kampanyalar ve fiyatlar canlı ortamda değişir. Sabit bir tutar beklemek yerine değişim miktarı (delta) doğrulanır. Böylece hesaplama hatası yakalanır, fiyat değişimi ise testi kırmaz.
+**Mutlak değil, göreli doğrulama.** Örnek projenin inceleme notu şöyle diyor: "Ara toplam doğrulaması mutlak değil, göreli yapıldı." Gerekçe şu: kampanyalar ve fiyatlar canlı ortamda değişir. Sabit bir tutar beklemek yerine değişim miktarı (delta) doğrulanır. Böylece hesaplama hatası yakalanır, fiyat değişimi ise testi kırmaz.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -179,7 +179,7 @@ B
 
 # sepet-3 | İleri
 ## Soru
-REVIEW.md şunu not ediyor: "`subtotal()` özet satırının tamamını metin olarak okuyup ilk sayıyı fiyat kabul ediyordu... tüm sepet doğrulaması `2` üzerinden çalışır, üstelik sessizce yanlış sonuç verirdi." Bu hatanın özellikle tehlikeli olmasının nedeni nedir?
+Örnek projenin inceleme notu şunu yazıyor: "`subtotal()` özet satırının tamamını metin olarak okuyup ilk sayıyı fiyat kabul ediyordu... tüm sepet doğrulaması `2` üzerinden çalışır, üstelik sessizce yanlış sonuç verirdi." Bu hatanın özellikle tehlikeli olmasının nedeni nedir?
 ## A
 `2` de geçerli bir sayıydı; test hata fırlatmadan, yanlış bir tutar üzerinden sessizce "geçiyordu"
 🤖 Doğru: hata bir çökme (crash) değil, sessiz bir yanlış hesaplamaydı; testler "2 TL" üzerinden tutarlı çalışmaya devam ettiği için görünürde her şey normaldi.
@@ -239,7 +239,7 @@ e2e testler `parsePrice`'ın ürettiği sayıları **birbirleriyle** karşılaş
 
 # sepet-6 | İleri
 ## Soru
-Projenin inceleme notu (REVIEW.md) şöyle diyor: "Ara toplam doğrulaması mutlak değil, göreli yapıldı." Sepet kontrolleri "ara toplam == sabit bir TL tutarı" yerine "adet artışı == birim fiyat kadar artış" gibi göreli (delta) ilişkiler doğruluyor. Canlı bir e-ticaret sitesine karşı koşan bir test paketinde bu tercihin gerekçesi nedir?
+Örnek projenin inceleme notu şöyle diyor: "Ara toplam doğrulaması mutlak değil, göreli yapıldı." Sepet kontrolleri "ara toplam == sabit bir TL tutarı" yerine "adet artışı == birim fiyat kadar artış" gibi göreli (delta) ilişkiler doğruluyor. Canlı bir e-ticaret sitesine karşı koşan bir test paketinde bu tercihin gerekçesi nedir?
 ## A
 Göreli doğrulama, mutlak doğrulamadan matematiksel olarak daha kesin sonuç verir, yuvarlama hatalarını tamamen ortadan kaldırır
 🤖 İkisi de aynı `parsePrice`/kayan nokta hassasiyetine tabidir (kod bu yüzden bir "kuruş toleransı" da taşır); fark kesinlik değil, canlı ortamda kırılganlık.

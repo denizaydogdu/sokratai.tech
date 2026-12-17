@@ -14,7 +14,7 @@ etiketler: 8
 
 Şablonun altındaki **Örnekler (Examples)** tablosunun her satırı, o şablondan üretilen **bağımsız bir senaryo örneğidir**. Her satırın kendi adı, kendi sonucu ve kendi raporu vardır.
 
-Örnek test projesinde, gereksinimlerin istediği negatif giriş senaryoları bu yapıyla yazılmıştır. *Hatalı şifre*, *eksik haneli telefon* ve *boş telefon* durumlarının adım dizileri birebir aynıdır; bu yüzden tek bir `Senaryo taslağı` altında toplanmışlardır. E-posta ile ilgili iki negatif durum farklı adımlar içerdiği için ayrı `Senaryo:` blokları olarak bırakılmıştır.
+Bu bölümün örnek test projesi, Türkçe bir e-ticaret sitesinin canlı sürümünü Cucumber ve Playwright ile sınıyor. Sitede giriş iki adımlıdır: önce telefon numarası, sonra şifre. Projenin gereksinim listesi, hatalı bilgilerle girişin engellendiğini gösteren negatif senaryolar istiyordu ve bunlar bu yapıyla yazılmıştır. *Hatalı şifre*, *eksik haneli telefon* ve *boş telefon* durumlarının adım dizileri birebir aynıdır; bu yüzden tek bir `Senaryo taslağı` altında toplanmışlardır. E-posta ile ilgili iki negatif durum farklı adımlar içerdiği için ayrı `Senaryo:` blokları olarak bırakılmıştır.
 
 Buradaki parametrik veri tasarımı salt bir sözdizimi alıştırması değildir. Testler **gerçek bir hesaba karşı** koştuğu için hesabın kilitlenme riskini de gözetmek gerekmiştir.
 

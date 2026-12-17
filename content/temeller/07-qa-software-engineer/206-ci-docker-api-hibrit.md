@@ -12,7 +12,7 @@ etiketler: 10
 
 Bu bölümdeki örnek test projesinin (bir e-ticaret sitesini sınayan Playwright + Cucumber projesi) üç ek hedefi vardı. Birincisi: giriş işlemi API üzerinden yapılacak ve oturum tarayıcıya doğrudan yazılacak; böylece arayüz senaryoları hızlanacak. İkincisi: GitHub Actions ile bir iş hattı kurulacak; testler ekransız koşacak ve Allure raporu indirilebilir çıktı olarak yüklenecek. Üçüncüsü: Dockerfile ile proje tek komutla çalıştırılabilir olacak.
 
-Üçü de projede uygulandı. Ama asıl değer "yapıldı" kutusunu işaretlemek değil, **neden böyle** yapıldığını gerekçelendirebilmektir.
+Bu bölümün önceki konularından tanıdığın bu proje, canlı ve üçüncü tarafa ait bir siteye gerçek bir test hesabıyla bağlanıyor; aşağıdaki kararların çoğu bu iki kısıttan doğuyor. Üçü de projede uygulandı. Ama asıl değer "yapıldı" kutusunu işaretlemek değil, **neden böyle** yapıldığını gerekçelendirebilmektir.
 
 Bu konu bir hız katmanı değildir; **güvenilirlik ve dürüstlük** katmanıdır. Dört soruya cevap verir: hangi test ne zaman koşacak, bir altyapı engeli test hatasından nasıl ayırt edilecek, oturum yazma yöntemi nerede güvenli ve neyin hâlâ doğrulanmadığı.
 
@@ -127,7 +127,7 @@ API üzerinden giriş, girişin yalnızca bir **ön koşul** olduğu yerde kulla
 
 **Docker: sürüm hizalaması ve dürüst itiraf.** `Dockerfile` içindeki taban imaj etiketi (`v1.61.1-noble`), `package.json` içindeki Playwright sürümüyle kasıtlı olarak eşitlenmiştir. Bu yüzden Playwright sürümü de esnek aralıkla değil, sabit tutulur. Aksi hâlde imajdaki tarayıcılar ile kurulu kütüphane zamanla birbirinden uzaklaşırdı.
 
-Ama projenin inceleme notunun (REVIEW.md) "Yapılmayanlar" bölümü açıkça bir eksiği söylüyor: imaj hiç derlenip içinde test koşturulmadı, çünkü geliştirme makinesinde Docker kurulu değildi. Bu tutum, "her şey test edildi" demek yerine neyin doğrulanmadığını adıyla söylemektir.
+Ama örnek projenin inceleme notunun (projede yapılan ve yapılmayan işleri listeleyen belge) "Yapılmayanlar" bölümü açıkça bir eksiği söylüyor: imaj hiç derlenip içinde test koşturulmadı, çünkü geliştirme makinesinde Docker kurulu değildi. Bu tutum, "her şey test edildi" demek yerine neyin doğrulanmadığını adıyla söylemektir.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -136,7 +136,7 @@ Ama projenin inceleme notunun (REVIEW.md) "Yapılmayanlar" bölümü açıkça b
 - **API girişi her senaryoda kullanılmaz.** Giriş akışının kendisi test edilen davranışsa (`login.feature`, `cart_persistence.feature`) arayüz kullanılır; hibrit yöntem yalnız girişin ön koşul olduğu yerde (çıkış) devreye girer.
 - **`addInitScript` tek seferlik yazma değildir.** `addInitScript` her sayfa geçişinde tekrar yazar; çıkış sonrası misafir durumunu doğrulamak imkânsızlaşırdı.
 - **`client_secret` sır sanılır.** Storefront'un herkese açık istemci bilgisidir, sır değildir; gerçek hesap bilgisi `.env`/GitHub Secrets'tadır.
-- **"Dockerfile yazıldı" ile "Docker doğrulandı" aynı şey değildir.** İmaj sürümü Playwright ile hizalandı ama imaj derlenip içinde test koşturulmadı; REVIEW.md bunu açıkça yazar.
+- **"Dockerfile yazıldı" ile "Docker doğrulandı" aynı şey değildir.** İmaj sürümü Playwright ile hizalandı ama imaj derlenip içinde test koşturulmadı; örnek projenin inceleme notu bunu açıkça yazar.
 
 ### Tek cümlede
 
@@ -144,7 +144,7 @@ CI, Docker ve API karması üçlüsü bir hız katmanı değil, **güvenilirlik 
 
 # ci-1 | İleri
 ## Soru
-CI pipeline'ında uçtan uca job yalnızca `workflow_dispatch` ile elle tetikleniyor, her push'ta koşmuyor. Projede bunun iki ayrı gerekçesi var. Bu gerekçeler nedir?
+CI pipeline'ında uçtan uca job yalnızca `workflow_dispatch` ile elle tetikleniyor, her push'ta koşmuyor. Örnek projede bunun iki ayrı gerekçesi var. Bu gerekçeler nedir?
 ## A
 Yalnızca GitHub Actions'ın ücretsiz dakika kotasını aşmamak için; uçtan uca koşum kotanın büyük kısmını tüketiyor
 🤖 Maliyet gerekçe olarak belgelenmiyor; asıl sebepler canlı site bağımlılığı ve hesap kilitlenme riski.
@@ -160,7 +160,7 @@ Cucumber tag ifadelerinin GitHub Actions'ın push tetikleyicisiyle uyumlu çalı
 ## Doğru
 C
 ## Açıklama
-Projenin notları iki gerekçeyi açıkça ayırıyor. Birincisi, testler canlı siteye bağlı; her commit'te gerçek siteye trafik göndermek doğru değil. İkincisi ve daha önemlisi, site hatalı giriş denemelerini sayıyor. Negatif senaryo gerçek hesaba bir hatalı deneme gönderiyor; bunu her push'ta yapmak hesabı kilitlerdi. Projenin inceleme notu (REVIEW.md) da hesap kilitlenme riskini ayrı bir zayıflık maddesi olarak kayda geçiriyor; proje belgesi (README) ise CloudFront engelini ayrıca anlatıyor. Bu iki gerekçe birbirinden bağımsızdır: biri test ortamı/trafik meselesi, diğeri hesap güvenliği meselesidir. Maliyet (A), kurulum süresi (B) veya tag uyumsuzluğu (D) belgelenen gerekçeler değildir.
+Örnek projenin belgeleri iki gerekçeyi açıkça ayırıyor. Birincisi, testler canlı siteye bağlı; her commit'te gerçek siteye trafik göndermek doğru değil. İkincisi ve daha önemlisi, site hatalı giriş denemelerini sayıyor. Negatif senaryo gerçek hesaba bir hatalı deneme gönderiyor; bunu her push'ta yapmak hesabı kilitlerdi. Örnek projenin inceleme notu da hesap kilitlenme riskini ayrı bir zayıflık maddesi olarak kayda geçiriyor; projenin kullanım belgesi ise CloudFront engelini ayrıca anlatıyor. Bu iki gerekçe birbirinden bağımsızdır: biri test ortamı/trafik meselesi, diğeri hesap güvenliği meselesidir. Maliyet (A), kurulum süresi (B) veya tag uyumsuzluğu (D) belgelenen gerekçeler değildir.
 
 # ci-2 | İleri
 ## Soru
@@ -220,7 +220,7 @@ Sayfa yenilemesi olmadan Playwright `localStorage` yazımını hiç desteklemiyo
 ## Doğru
 B
 ## Açıklama
-Proje belgesi (README) bunu açıkça gerekçelendiriyor: "Enjeksiyon bilinçli olarak tek seferlik: `addInitScript` ile yapılsaydı token her navigasyonda geri yazılır ve çıkış sonrası misafir durumu hiç doğrulanamazdı." `addInitScript`, tanımlandığı context'teki her sayfa yüklemesinde yeniden çalışan bir mekanizmadır. Bu, çıkıştan hemen sonraki ilk navigasyonda token'ı sessizce geri yazıp testin doğrulamak istediği "artık misafirsin" durumunu ortadan kaldırırdı. Bunun yerine token bir kez `localStorage`'a yazılır, sayfa bir kez yenilenir; sonraki navigasyonlara müdahale edilmez. A ve C teknik olarak yanlış iddialar, D ise `addInitScript`'in davranışını tam tersine çeviriyor.
+Örnek projenin kullanım belgesi bunu açıkça gerekçelendiriyor: "Enjeksiyon bilinçli olarak tek seferlik: `addInitScript` ile yapılsaydı token her navigasyonda geri yazılır ve çıkış sonrası misafir durumu hiç doğrulanamazdı." `addInitScript`, tanımlandığı context'teki her sayfa yüklemesinde yeniden çalışan bir mekanizmadır. Bu, çıkıştan hemen sonraki ilk navigasyonda token'ı sessizce geri yazıp testin doğrulamak istediği "artık misafirsin" durumunu ortadan kaldırırdı. Bunun yerine token bir kez `localStorage`'a yazılır, sayfa bir kez yenilenir; sonraki navigasyonlara müdahale edilmez. A ve C teknik olarak yanlış iddialar, D ise `addInitScript`'in davranışını tam tersine çeviriyor.
 
 # ci-5 | İleri
 ## Soru
@@ -244,7 +244,7 @@ Kural nettir: giriş akışının kendisi test edilmesi gereken bir şeydir. Gir
 
 # ci-6 | İleri
 ## Soru
-Dockerfile, `mcr.microsoft.com/playwright:v1.61.1-noble` imajını temel alıyor ve bu sürüm `package.json`'daki Playwright sürümüyle bilinçli olarak sabitlenmiş (esnek sürüm aralığı değil). Projenin inceleme notunda (REVIEW.md) Docker ile ilgili ayrıca ne itiraf ediliyor?
+Dockerfile, `mcr.microsoft.com/playwright:v1.61.1-noble` imajını temel alıyor ve bu sürüm `package.json`'daki Playwright sürümüyle bilinçli olarak sabitlenmiş (esnek sürüm aralığı değil). Örnek projenin inceleme notunda Docker ile ilgili ayrıca ne itiraf ediliyor?
 ## A
 İmajın Chromium yerine yanlışlıkla Firefox içerdiği ve bunun sürüm hizalaması sırasında düzeltilmediği
 🤖 Böyle bir hata belgelenmiyor; imaj resmi Playwright imajı, doğru tarayıcıyı içerir.
@@ -256,8 +256,8 @@ Docker'da koşan testlerin CI'dakinden farklı sonuç verdiği ve bu tutarsızl�
 🤖 `.env` `.dockerignore` ile hariç tutuluyor; belgelenen itiraf bu değil.
 ## D
 İmajın hiç build edilip içinde koşturulmadığı, bu yüzden gerçekten çalıştığının doğrulanmadığı
-🤖 Doğru: REVIEW.md "Yapılmayanlar" bölümünde bu açıkça yazılı; sürüm hizalaması yapıldı ama çalıştırma doğrulanmadı.
+🤖 Doğru: inceleme notunun "Yapılmayanlar" bölümünde bu açıkça yazılı; sürüm hizalaması yapıldı ama çalıştırma doğrulanmadı.
 ## Doğru
 D
 ## Açıklama
-REVIEW.md'nin "Yapılmayanlar" bölümü şunu açıkça söylüyor: "Docker imajının koşum doğrulaması: Dockerfile yazıldı ve temel alınan Playwright imajının sürümü projeyle hizalandı (bu yüzden Playwright sürümü sabit), ancak imaj build edilip içinde tam senaryo seti koşturulmadı." Bu itiraf, sürüm hizalamasının (imaj etiketinin Playwright sürümüyle sabitlenmesi) yapıldığını ama en temel doğrulamanın (imajı gerçekten derleyip içinde testleri koşturmak) hiç yapılmadığını dürüstçe belirtiyor; sebep geliştirme makinesinde Docker'ın kurulu olmamasıydı. Bu, "her şey çalışıyor" demek yerine neyin doğrulanmadığını adlandırmaktır.
+Örnek projenin inceleme notunun "Yapılmayanlar" bölümü şunu açıkça söylüyor: "Docker imajının koşum doğrulaması: Dockerfile yazıldı ve temel alınan Playwright imajının sürümü projeyle hizalandı (bu yüzden Playwright sürümü sabit), ancak imaj build edilip içinde tam senaryo seti koşturulmadı." Bu itiraf, sürüm hizalamasının (imaj etiketinin Playwright sürümüyle sabitlenmesi) yapıldığını ama en temel doğrulamanın (imajı gerçekten derleyip içinde testleri koşturmak) hiç yapılmadığını dürüstçe belirtiyor; sebep geliştirme makinesinde Docker'ın kurulu olmamasıydı. Bu, "her şey çalışıyor" demek yerine neyin doğrulanmadığını adlandırmaktır.

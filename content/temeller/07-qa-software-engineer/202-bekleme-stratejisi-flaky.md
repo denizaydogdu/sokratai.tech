@@ -14,7 +14,7 @@ etiketler: 8
 
 Bu, kullanıcı arayüzü (UI) testlerinde en sık görülen kalite sorunudur. Sayfanın çizilmesi, ağ isteği, animasyon ve tarayıcının olay döngüsü: hepsi eşzamansız (asenkron) çalışır. Test kodu "şu an hazır" diye varsayıp devam ederse bazen haklı, bazen haksız çıkar.
 
-Bu konuda örnek aldığımız test projesinin açık bir kuralı vardı: **sabit süre beklemek (`sleep` / `waitForTimeout`) yasak**. Sebep teknik değil, kavramsaldır. Sabit bir bekleme süresi iki türlü de yanlıştır. Ya gereksiz uzundur; durum hızlı gerçekleşince boşuna beklenir. Ya da yetersizdir; durum yavaş gerçekleşince hâlâ erken davranılır.
+Bu konuda örnek aldığımız test projesi, Angular ile yazılmış canlı bir e-ticaret sitesini Playwright ve Cucumber ile sınıyor. Aşağıdaki kararsızlık vakaları (sepete ekleme, arama yönlendirmesi gibi) o sitede yaşandı. Projenin açık bir kuralı vardı: **sabit süre beklemek (`sleep` / `waitForTimeout`) yasak**. Sebep teknik değil, kavramsaldır. Sabit bir bekleme süresi iki türlü de yanlıştır. Ya gereksiz uzundur; durum hızlı gerçekleşince boşuna beklenir. Ya da yetersizdir; durum yavaş gerçekleşince hâlâ erken davranılır.
 
 Hiçbir sabit sayı **yarış durumunu (race condition)** çözmez; yalnızca görünmez kılar. Test bir süre yeşil kalır. Ortam yavaşladığında test yeniden kırmızı yanar: sürekli tümleştirme (CI) sunucusu yüklendiğinde, ağ geciktiğinde ya da paralel koşumda.
 

@@ -61,7 +61,7 @@ Bir çamaşır makinesinin sıcaklığını ve devrini düğmeden seçersin; mak
 
 Kubernetes'te `ConfigMap` ve `Secret` de bu kaynaklara katılır. Değerler ya ortam değişkeni olarak ya da **bağlanmış dosya (mounted volume)** olarak sürece verilir.
 
-**Öncelik sırası (precedence).** Aynı anahtar birden fazla kaynakta tanımlıysa değerler birleştirilmez. En yüksek öncelikli kaynak diğerinin değerini **ezer (override)**. Sıra yüksekten düşüğe şöyledir: komut satırı argümanı > ortam değişkeni > yapılandırma sunucusu veya profil dosyası > uygulama içi varsayılan.
+**Öncelik sırası (precedence).** Aynı anahtar birden fazla kaynakta tanımlıysa değerler birleştirilmez. En yüksek öncelikli kaynak diğerinin değerini **ezer (override)**. Spring Boot'ta yerel kaynakların sırası yüksekten düşüğe şöyledir: komut satırı argümanı > ortam değişkeni > profil dosyası > uygulama içi varsayılan. Yapılandırma sunucusundan gelen değerlerin bu sıradaki yeri ise ayara bağlıdır: Spring Cloud Config varsayılan olarak uzak değerleri yerel dosyaların üstüne koyar, yerelden ezilebilmelerine `allowOverride`, `overrideNone` ve `overrideSystemProperties` ayarları karar verir. Bu yüzden hangi değerin kazandığını tahmin etme, çalışan uygulamada `/actuator/env` ile kontrol et.
 
 Çakışma bir hata değildir. Hangi değerin kazanacağı önceden bellidir; uygulama açılışa devam eder. Örneğin canlıda kritik bir adresi ortam değişkeniyle vermek, aynı anahtarın dosyalardaki tüm karşılıklarını geçersiz kılar.
 
@@ -128,7 +128,7 @@ Değerin pod'a nasıl bağlandığı da sonucu değiştirir. Ortam değişkeni o
 
 ### Sık karıştırılanlar ve tuzaklar
 
-- **Öncelik sırası.** Komut satırı argümanı > ortam değişkeni > config server / profil dosyası > varsayılan. Birleştirme yoktur; tek değer kazanır.
+- **Öncelik sırası.** Yerelde komut satırı argümanı > ortam değişkeni > profil dosyası > varsayılan. Config server değerlerinin yeri `allowOverride`/`overrideNone`/`overrideSystemProperties` ayarlarına bağlıdır. Birleştirme yoktur; tek değer kazanır.
 - **`@RefreshScope` neyi yeniler, neyi yenilemez?** Bu kapsamdaki (scope) bean'ler yeniden yaratılır ve yeni değerleri alır. Havuz boyutu, port gibi açılışta bağlanan kaynaklar yenilenmez.
 - **Sır config server'ın git deposunda düz metin durabilir mi?** Hayır. Ya şifrelenmiş değer saklanır ya da değer harici bir kasadan alınır; `Secret`'ın base64'ü koruma sayılmaz.
 - **Config sunucusu düşerse ne olur?** Ayakta olan servisler değerleri bellekte tuttuğu için etkilenmez; asıl risk yeni açılan veya yeniden başlayan örneğin ayar çekememesidir. Çare: yerel önbellek, yedekli config sunucusu ve son bilinen iyi değere düşme.

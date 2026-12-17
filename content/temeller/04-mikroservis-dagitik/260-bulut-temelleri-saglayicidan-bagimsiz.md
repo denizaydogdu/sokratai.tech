@@ -262,7 +262,7 @@ Sonuç şudur: kendi bilgisayarında sorunsuz çalışan imaj OpenShift'te başl
   <rect x="340" y="256" width="306" height="34" rx="7" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.4"/>
   <text x="493" y="278" text-anchor="middle" font-size="10" font-weight="700" fill="#B07D20" font-family="system-ui">rastgele UID, root yasak (SCC)</text>
   <text x="330" y="310" text-anchor="middle" font-size="10.5" fill="#B23B3B" font-family="system-ui">Turuncu satır en sık yaşanan farktır: yerelde çalışan imaj OpenShift'te başlamaz.</text>
-  <text x="330" y="326" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Gerisi kavramsal olarak aynıdır; öğrenme maliyeti günlerle ölçülür, aylarla değil.</text>
+  <text x="330" y="326" text-anchor="middle" font-size="10.5" fill="#25804C" font-family="system-ui">Gerisi kavramsal olarak aynıdır; öğrenme maliyeti haftalarla ölçülür, aylarla değil.</text>
 </svg>
 ```
 
@@ -286,7 +286,7 @@ Kapanış cümlesi şöyle olabilir: "Kavramlar aynı, satıcı arayüzü farkl�
 
 Aynı yapı OpenShift için de işler. "OpenShift kullanmadım; Kubernetes kullandım. Route, S2I ve rastgele kullanıcı kimliği farklarını biliyorum" cümlesi, "evet kullandım" demekten çok daha güçlüdür.
 
-Son bir uyarı: bu köprü ancak arkasında gerçek deneyim varsa taşır. Kubernetes'i de bilmiyorsan köprünün öteki ucu yoktur ve o zaman doğru cevap öğrenme planını anlatmaktır.
+Son bir uyarı: bu köprü ancak arkasında gerçek deneyim varsa taşır. Kubernetes'i de bilmiyorsan köprünün öteki ucu yoktur ve o zaman yapılacak dürüst iş, bir öğrenme planı ortaya koymaktır.
 
 ### Sık karıştırılanlar ve tuzaklar
 

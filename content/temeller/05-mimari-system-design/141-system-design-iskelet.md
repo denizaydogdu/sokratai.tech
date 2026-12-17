@@ -10,7 +10,7 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Bir tasarım toplantısında ya da yeni bir projenin başında sana tek bir cümle verilir ("bir URL kısaltma servisi tasarla", "bir sohbet uygulaması tasarla") ve elinde kısıtlı bir süre vardır, örneğin 45 dakikalık bir toplantı. Soru **açık uçludur**; tek bir doğru cevabı yoktur. Belirleyici olan ezberlediğin mimari değildir. İki beceri belirleyicidir: **belirsiz bir problemi düzenli bir sırayla ele alabilmek** ve her kararı bedelini görerek gerekçelendirebilmek.
+Bir tasarım toplantısında ya da yeni bir projenin başında sana tek bir cümle verilir ("bir URL kısaltma servisi tasarla", "bir sohbet uygulaması tasarla") ve elinde kısıtlı bir zaman vardır: bir saatlik bir tasarım toplantısı ya da birkaç günde yazılacak bir tasarım belgesi. Soru **açık uçludur**; tek bir doğru cevabı yoktur. Belirleyici olan ezberlediğin mimari değildir. İki beceri belirleyicidir: **belirsiz bir problemi düzenli bir sırayla ele alabilmek** ve her kararı bedelini görerek gerekçelendirebilmek.
 
 Bu yüzden asıl edinilecek şey hazır çözüm ezberi değil, her problemde tekrar edebileceğin bir **iskelettir**. İskelet üç işi birden yapar: zamanı dengeli böler, hiçbir kritik adımı atlamanı engeller ve karşındakilerle (ekip arkadaşların, ekip liderin) aynı noktada kalmanı sağlar. Bu iskelet, günlük mühendislik akıl yürütmesinin düzenli hâlidir; kısa bir tasarım toplantısında da, yazılı bir tasarım belgesinde de aynı sırayla çalışır.
 
@@ -51,15 +51,17 @@ Bu yüzden asıl edinilecek şey hazır çözüm ezberi değil, her problemde te
 
 ### Nasıl çalışır?
 
-**1. Gereksinimleri netleştir (yaklaşık 5 dk).** İskeletin en kritik adımıdır ve en sık atlanandır. Soru sor: "Günde kaç istek? Okuma mı yazma mı ağırlıklı? Hangi özellik kapsamda, hangisi değil? Tutarlılık mı gecikme mi öncelikli?" Cevaplanamayan noktalarda varsayımı **sesli** yap: "günde 100 milyon yazma varsayıyorum, uygun mu?" Soru sormak zayıflık değil, olgunluk işaretidir. Fonksiyonel ve non-fonksiyonel gereksinimleri de burada ayırırsın.
+**1. Gereksinimleri netleştir (zamanın yaklaşık %10'u).** İskeletin en kritik adımıdır ve en sık atlanandır. Soru sor: "Günde kaç istek? Okuma mı yazma mı ağırlıklı? Hangi özellik kapsamda, hangisi değil? Tutarlılık mı gecikme mi öncelikli?" Cevaplanamayan noktalarda varsayımı **sesli** yap: "günde 100 milyon yazma varsayıyorum, uygun mu?" Soru sormak zayıflık değil, olgunluk işaretidir. Fonksiyonel ve non-fonksiyonel gereksinimleri de burada ayırırsın.
 
-**2. Kapasiteyi tahmin et (yaklaşık 5 dk).** Kaba hesapla saniyedeki istek sayısı (QPS), depolama ve bant genişliği çıkarılır. Amaç ondalık kesinlik değil, doğru **büyüklük mertebesidir**: 100 mü, 100 bin mi? Çıkan sayı bir sonraki adımın tamamını belirler: tek sunucu mu yeter, önbellek mi gerekir, veriyi parçalara bölmek (sharding) şart mı?
+**2. Kapasiteyi tahmin et (yaklaşık %10).** Kaba hesapla saniyedeki istek sayısı (QPS), depolama ve bant genişliği çıkarılır. Amaç ondalık kesinlik değil, doğru **büyüklük mertebesidir**: 100 mü, 100 bin mi? Çıkan sayı bir sonraki adımın tamamını belirler: tek sunucu mu yeter, önbellek mi gerekir, veriyi parçalara bölmek (sharding) şart mı?
 
-**3. Yüksek seviye tasarım (10-15 dk).** Bu adımın kendi iç sırası vardır. Önce **API sözleşmesi** gelir: sistem dışarıya neyi vaat ediyor? Sonra bu çağrıları besleyecek **veri modeli** çıkar: hangi varlık, hangi indeks? En son ana bileşenleri ve aralarındaki akışı gösteren **kutu-ok diyagramını** çizersin. API'yi önce sabitlemek, tasarımın geri kalanını somut bir sözleşmeye bağlar.
+**3. Yüksek seviye tasarım (yaklaşık %30).** Bu adımın kendi iç sırası vardır. Önce **API sözleşmesi** gelir: sistem dışarıya neyi vaat ediyor? Sonra bu çağrıları besleyecek **veri modeli** çıkar: hangi varlık, hangi indeks? En son ana bileşenleri ve aralarındaki akışı gösteren **kutu-ok diyagramını** çizersin. API'yi önce sabitlemek, tasarımın geri kalanını somut bir sözleşmeye bağlar.
 
-**4. Deep dive (10-15 dk).** Ekip (ya da sen) bir bileşeni veya darboğazı seçer ("benzersiz kısa anahtarı nasıl üretirsin?"). Doğru ele alış, tek bir cevap vermek değil **alternatifleri karşılaştırmaktır**. Şu seçenekler karşılaştırılır: özet fonksiyonu (hash) + çakışma kontrolü, önceden üretilmiş anahtar havuzu, base62 ile kodlanmış artan id, Snowflake benzeri dağıtık id. Her birini dört eksende tart: çarpışma riski, dışarıdan tahmin edilebilirlik, sunucular arası koordinasyon ihtiyacı ve ölçeğe etkisi.
+**4. Deep dive (yaklaşık %30-40).** Ekip (ya da sen) bir bileşeni veya darboğazı seçer ("benzersiz kısa anahtarı nasıl üretirsin?"). Doğru ele alış, tek bir cevap vermek değil **alternatifleri karşılaştırmaktır**. Şu seçenekler karşılaştırılır: özet fonksiyonu (hash) + çakışma kontrolü, önceden üretilmiş anahtar havuzu, base62 ile kodlanmış artan id, Snowflake benzeri dağıtık id. Her birini dört eksende tart: çarpışma riski, dışarıdan tahmin edilebilirlik, sunucular arası koordinasyon ihtiyacı ve ölçeğe etkisi.
 
-**5. Ödünleşimler ve ölçekleme (yaklaşık 5 dk).** Darboğazları, tek hata noktalarını ve büyüme planını özetler, kararların bedelini açıkça söylersin.
+**5. Ödünleşimler ve ölçekleme (yaklaşık %10).** Darboğazları, tek hata noktalarını ve büyüme planını özetler, kararların bedelini açıkça söylersin.
+
+Parantezdeki paylar kesin kural değil, denge ölçüsüdür. Toplantıda zamanın, tasarım belgesinde bölümlerin uzunluğunun kabaca nasıl dağılacağını gösterir. Ağırlık ortadaki iki adımdadır; ilk ikisi kısa ama atlanmaz. Belgede ilk iki adım genellikle "Gereksinimler ve varsayımlar" bölümüne, son adım da "Ödünleşimler ve açık sorular" bölümüne dönüşür.
 
 ```svg
 <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fonksiyonel ne yapar, non-fonksiyonel nasıl olur">

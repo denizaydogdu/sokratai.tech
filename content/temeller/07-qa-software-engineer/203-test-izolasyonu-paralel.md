@@ -16,7 +16,7 @@ Birincisi **hız**. Senaryoları tek tek, sırayla koşturmak koşum süresini g
 
 İkincisi ve daha kritik olanı **doğruluk**. Senaryolar aynı anda koşarken birbirinin çerezini, oturumunu veya sepetini görüp ezebilir. O zaman testler öngörülebilir (deterministik) olmaktan çıkar. Bir senaryonun geçip geçmemesi, o an hangi senaryolarla birlikte koştuğuna bağlı hâle gelir.
 
-Bu bölümdeki örnek test projesinde izolasyon özellikle önemlidir. Testler canlı ve gerçek bir e-ticaret sitesine karşı koşuyor. Giriş gerektiren senaryolar da **aynı test hesabını** paylaşıyor. Ortada sıfırlanabilecek bir test veritabanı yok; izolasyon yalnızca test kodunun kendi tasarımıyla sağlanabilir.
+Bu bölümdeki örnek test projesinde izolasyon özellikle önemlidir. Proje, Playwright ve Cucumber ile yazılmış; senaryolar iki işçi süreçle paralel koşuyor ve her senaryo kendi tarayıcı bağlamını (`BrowserContext`) alıyor. Testler canlı ve gerçek bir e-ticaret sitesine karşı koşuyor. Giriş gerektiren senaryolar da **aynı test hesabını** paylaşıyor. Ortada sıfırlanabilecek bir test veritabanı yok; izolasyon yalnızca test kodunun kendi tasarımıyla sağlanabilir.
 
 ### Temel kavramlar
 
@@ -109,7 +109,7 @@ After(async function ({ pickle, result }) {
 });
 ```
 
-Projenin inceleme notu (REVIEW.md) bu düzeltmenin nedenini belgeliyor. Ekran görüntüsü veya izleme kaydı toplarken bir hata çıkarsa `closeBrowser()` hiç çalışmıyordu. Sayfası çökmüş bir senaryo, işçi sürecinin kalan koşumu boyunca açık bir bağlam bırakıyordu. Artık çıktı toplama `try/finally` içinde.
+Örnek projenin inceleme notu (projede bulunan hataları ve açık kalan zayıflıkları listeleyen belge) bu düzeltmenin nedenini belgeliyor. Ekran görüntüsü veya izleme kaydı toplarken bir hata çıkarsa `closeBrowser()` hiç çalışmıyordu. Sayfası çökmüş bir senaryo, işçi sürecinin kalan koşumu boyunca açık bir bağlam bırakıyordu. Artık çıktı toplama `try/finally` içinde.
 
 **Paylaşılan hesapla çakışma.** Sepet, oturuma bağlı bir kaynaktır. İki senaryo aynı anda giriş yapıp sepete dokunsaydı çakışabilirdi. Çözüm bir kilitleme mekanizması değil, bir **tasarım kararıdır**: giriş gerektiren senaryolar arasında sepeti değiştiren tek bir senaryo vardır; sepet matematiği ise misafir kullanıcı olarak koşar.
 
@@ -190,7 +190,7 @@ Cucumber, her senaryo için ayrı bir `World` örneği oluşturur. `CustomWorld`
 
 # izol-4 | İleri
 ## Soru
-`features/support/hooks.js`'teki `After` hook'unda artefakt (ekran görüntüsü, trace) toplama kodu `try { ... } finally { await this.closeBrowser(); }` biçiminde yazılmış. REVIEW.md bunun bir düzeltme olduğunu not ediyor: "…sayfası çökmüş bir senaryo, worker'ın kalan koşumu boyunca açık context bırakıyordu." Bu hatanın kök nedeni neydi?
+`features/support/hooks.js`'teki `After` hook'unda artefakt (ekran görüntüsü, trace) toplama kodu `try { ... } finally { await this.closeBrowser(); }` biçiminde yazılmış. Örnek projenin inceleme notu bunun bir düzeltme olduğunu yazıyor: "…sayfası çökmüş bir senaryo, worker'ın kalan koşumu boyunca açık context bırakıyordu." Bu hatanın kök nedeni neydi?
 ## A
 `closeBrowser()` fonksiyonunun kendisinde bir mantık hatası vardı; context'i kapatmak yerine yalnızca sayfayı kapatıyordu
 🤖 `closeBrowser()`'ın kendi mantığı doğruydu (`context.close()`); sorun onun hiç çağrılmamasıydı, yanlış çalışmasında değildi.

@@ -50,7 +50,7 @@ Soru "hangi kütüphane daha havalı" değildir. Soru şudur: bağımlılık, ko
 
 ### Nasıl çalışır?
 
-Seçim kuralı sadedir. Uygulama zaten **Spring Boot** ise Spring AI en az sürtünmeyi verir: `ChatClient`, auto-config ve observability hazır gelir. Uygulama Spring kullanmıyorsa veya taşınabilir bir kütüphane yazıyorsan **LangChain4j** doğal seçimdir. İhtiyaç tek bir basit çağrıysa ve yeni bağımlılık istemiyorsan direkt API yeterlidir. Hangi yolu seçersen seç **çağrıyı tek bir soyutlama arkasında tut**: bu projede `ai/` paketi ve ArchUnit kuralları LLM çağrısını tek yere hapseder, sağlayıcı OpenRouter üzerinden Spring AI ile soyutlanır (ADR-0004).
+Seçim kuralı sadedir. Uygulama zaten **Spring Boot** ise Spring AI en az sürtünmeyi verir: `ChatClient`, auto-config ve observability hazır gelir. Uygulama Spring kullanmıyorsa veya taşınabilir bir kütüphane yazıyorsan **LangChain4j** doğal seçimdir. İhtiyaç tek bir basit çağrıysa ve yeni bağımlılık istemiyorsan direkt API yeterlidir. Hangi yolu seçersen seç **çağrıyı tek bir soyutlama arkasında tut**: örneğin bu siteyi çalıştıran uygulamada (SokratAI) LLM çağrıları yalnız `ai/` paketinden yapılır, bunu ArchUnit kuralları zorlar; sağlayıcı da OpenRouter üzerinden Spring AI ile soyutlanır. Böylece sağlayıcı değişse bile kodun geri kalanı etkilenmez.
 
 **Akıtma (streaming)** uzun yanıtlarda vazgeçilmezdir. Toplam süre aynı kalsa bile kullanıcı ilk token'ı hemen gördüğü için **algılanan gecikme (perceived latency)** çarpıcı biçimde düşer. JVM'de tipik yol reaktif bir akıştır: Spring AI'da `chatClient…stream()` bir `Flux<String>` döner ve Server-Sent Events ile tarayıcıya akıtılır. LangChain4j'nin akıtma API'si de aynı işi yapar.
 

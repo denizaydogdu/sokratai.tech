@@ -14,7 +14,9 @@ etiketler: 8
 
 Playwright, Selenium'un yıllardır çözdüğü işi yapar; ama farklı bir varsayımla kurulmuştur. Varsayım şudur: testin en büyük düşmanı kararsızlıktır. Kararsızlığın en büyük kaynağı da "elemente ne zaman dokunulacağını bilmemektir". Playwright bu soruyu senin yerine cevaplar.
 
-Bu konuda örnek aldığımız test projesinde testler bir e-ticaret sitesinin **canlı sürümüne** karşı koşuyor; ayrı bir test ortamı yok. Böyle bir ortam Playwright'ı asıl sınavına sokar: gerçek ağ gecikmesi, geç yüklenen bileşenler ve beklenmedik üst katman pencereleri (overlay).
+Bu konudaki örnekler, bu bölümdeki konular boyunca kullanacağımız **örnek bir test projesinden** geliyor. Proje, Türkçe bir e-ticaret sitesini JavaScript ile yazılmış Playwright testleriyle sınıyor; senaryolar Cucumber ile yazılıyor, sonuçlar Allure raporunda toplanıyor. Projenin kodunu görmüyorsun: geçen dosya adları (`utils/expect.js` gibi) o projeye ait, gereken her ayrıntıyı metin veriyor.
+
+Örnek projede testler sitenin **canlı sürümüne** karşı koşuyor; ayrı bir test ortamı yok. Böyle bir ortam Playwright'ı asıl sınavına sokar: gerçek ağ gecikmesi, geç yüklenen bileşenler ve beklenmedik üst katman pencereleri (overlay). Bu bir ders örneğidir: kendi denemende bir test ortamı ya da otomasyona izin veren bir site kullan; başkasının canlı sitesine izinsiz otomasyon çalıştırma.
 
 ### Temel kavramlar
 

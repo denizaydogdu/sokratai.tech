@@ -10,7 +10,7 @@ etiketler: 8
 
 ### Bu ne işe yarar?
 
-Bu konuda örnek aldığımız test projesinin raporlama için koyduğu iki şart nettir. Birincisi: senaryolar anlamlı etiketlerle gruplanacak, senaryo öncesi ve sonrası çalışan kancalar kullanılacak, başarısız senaryolarda ekran görüntüsü otomatik olarak rapora eklenecek. İkincisi: Allure raporu adım açıklamalarını, ortam bilgisini ve hata anındaki ekran görüntüsünü içerecek.
+Bu konuda örnek aldığımız test projesi, canlı bir e-ticaret sitesini Cucumber senaryoları ve Playwright ile sınıyor; senaryolar iki işçi süreçle paralel koşuyor ve sonuçlar Allure raporunda toplanıyor. Projenin gereksinim listesinin raporlama için koyduğu iki şart nettir. Birincisi: senaryolar anlamlı etiketlerle gruplanacak, senaryo öncesi ve sonrası çalışan kancalar kullanılacak, başarısız senaryolarda ekran görüntüsü otomatik olarak rapora eklenecek. İkincisi: Allure raporu adım açıklamalarını, ortam bilgisini ve hata anındaki ekran görüntüsünü içerecek.
 
 Bu bir "güzel görünsün" isteği değildir. Testin sonucunu inceleyen kişinin bakacağı asıl kanıt katmanı budur. Bir testin "geçti" demesi yetmez. Test, **neden** geçtiğini, hangi ortamda koştuğunu ve kaldıysa nerede kaldığını gösteren bir iz bırakmalıdır.
 
@@ -155,7 +155,7 @@ Tag ifadeleri (`npm run test:smoke` → `--tags @smoke`, `test:regression` → `
 🤖 `finally` performans için değil; senkron/asenkron ayrımı burada belirleyici değil.
 ## B
 Artefakt toplama hata fırlatabilir; `finally` olmadan context hiç kapanmaz, worker boyunca açık kalır
-🤖 Doğru: bu, projenin inceleme notunda (REVIEW.md) belgelenip düzeltilen gerçek bir hataydı; `finally` olmadan artefakt toplama hatası context sızıntısına yol açıyordu.
+🤖 Doğru: bu, örnek projenin inceleme notunda belgelenip düzeltilen gerçek bir hataydı; `finally` olmadan artefakt toplama hatası context sızıntısına yol açıyordu.
 ## C
 Trace dosyasının diske yazılmasını hızlandırmak için `finally` bloğu kullanılır
 🤖 Trace yazımı `finally`'den önce tamamlanır; `finally`'nin amacı yazım hızı değil.

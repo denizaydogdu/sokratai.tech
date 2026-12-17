@@ -44,8 +44,8 @@ Bir lokanta düşün: her müşteriye bir garson atanıyor ve garson, müşterin
 Thread türü artık açıkça seçilir: `Thread.ofVirtual()` bir **sanal thread kurucusu (builder)**, `Thread.ofPlatform()` ise platform thread'i kurucusu döndürür; ikisinde de `.name(...)` ve `.start(Runnable)` zinciri kullanılır. `start` normal biçimde bir `Thread` döndürür, istisna fırlatmaz.
 
 ```java
-Thread t = Thread.ofVirtual().name("isci").start(() -> islemYap());   // sanal iplik
-Thread p = Thread.ofPlatform().name("agir").start(() -> islemYap());  // platform iplik
+Thread t = Thread.ofVirtual().name("isci").start(() -> islemYap());   // sanal thread
+Thread p = Thread.ofPlatform().name("agir").start(() -> islemYap());  // platform thread
 ```
 
 `Executors.newVirtualThreadPerTaskExecutor()` sabit boyutlu bir havuz **değildir**; gönderilen **her görev için yeni bir sanal thread** açar. 10.000 görev gönderirsen 10.000 sanal thread doğar (10.000 OS thread'i değil) ve bunlar birkaç taşıyıcı üzerinde mount/unmount ile çoğullanır. Sabit havuzlu bir executor'daki gibi "çekirdek sayısı kadarı başlar, kalanı kuyrukta bekler" davranışı yoktur; görevler tek bir thread'de sırayla da çalışmaz.

@@ -261,29 +261,29 @@ Dikiş açıldıktan sonra artık normal TDD döngüsüne girebilirsin. Yeni dav
 
 Eski kodda TDD'ye **en kolay giriş hata düzeltmedir**. Sıra şudur: önce hatayı gösteren kırmızı bir test yaz. Sonra hatayı düzelt ve testi yeşile al. Bu tek alışkanlık iki iş birden yapar. Hatayı belgeler ve aynı hatanın geri dönmesini engeller.
 
-### Kendi pratiğini anlatmak: "TDD yapıyor musun?"
+### Pratik karar: TDD'yi nerede uygular, nerede uygulamazsın?
 
-Yeni katıldığın bir ekipte ya da bir tasarım toplantısında bu soru gelebilir. Verdiğin cevap, teknik bilgiden çok olgunluğu gösterir.
+TDD'yi her işte aynı katılıkla uygulamak da, hiç uygulamamak da yanlış sonuç verir. Olgun bir geliştirici her iş için ayrı karar verir: test-önce gitmek bu işte tasarıma ve güvenliğe bir şey katıyor mu?
 
-Önce zayıf cevapları görelim. **"Her zaman, istisnasız TDD yaparım."** Bu cevabın iki sorunu var. Birincisi, tek bir alt soruyla çöker: "Son ne zaman yeniden düzenleme adımını atladın?" İkincisi, çoğu ekipte TDD kısmen uygulanır ve deneyimli herkes bunu bilir. Ezber izlenimi doğar.
+Önce sık görülen zayıf tutumları görelim. **"Her zaman, istisnasız TDD."** Bu kural kâğıt üstünde kalır. Gerçekte keşif kodunda ya da arayüz düzeninde test-önce gitmek ya imkânsızdır ya da boşa iştir. Kural delindiğinde de kimse söylemez; üçüncü adım (yeniden düzenleme) sessizce atlanmaya başlar ve ekip TDD yaptığını sanırken yapmıyordur.
 
-**"TDD'yi denedik, yavaşlattı, bıraktık."** Bu cevap deneyim anlatmaz. Yalnız bir sonucu bildirir.
+**"TDD'yi denedik, yavaşlattı, bıraktık."** Bu bir deneyim değil, bir sonuçtur. Neyin yavaşlattığı (çoğu zaman yavaş testler ya da aşırı taklit) bulunmadan bırakmak, TDD'nin en çok kazandırdığı yerleri de kaybettirir.
 
-**"Ekibin süreci neyse onu uygularım."** Bu da sorumluluğu başkasına devreder.
+**"Ekibin süreci neyse o."** Ekip kuralı önemlidir ama kendi çalışma düzenin hakkında düşünmeyi kaldırmaz. Hangi işte test-önce gideceğine yine sen karar verirsin.
 
-**Uydurmak ise en kötüsüdür.** "Evet, TDD ile geliştirdik" dersen alt soru gelir: "Peki hangi noktada test yazmayı bıraktınız?" Cevap yoksa söylediğin her şeyin güvenilirliği sarsılır.
+**Kâğıt üstünde TDD ise en kötüsüdür.** "TDD ile geliştiriyoruz" denip testler kod bittikten sonra yazılıyorsa, ekip test-önce yazmanın tasarım baskısından mahrum kalır ama sürecin ona verdiğini sanır. Ne yapıldığı ile ne yapıldığı sanılan arasındaki fark, ileride yanlış kararlar doğurur.
 
-Güçlü cevabın üç parçası vardır.
+Sağlam bir pratik üç sorunun cevabıyla kurulur.
 
-**Bir: nerede yaptığını söyle.** Somut ol. Örneğin hata düzeltmede, iş kurallarında, sınır durumlarında ve saf hesaplamalarda.
+**Bir: nerede uygularsın?** Somut ol. Örneğin hata düzeltmede, iş kurallarında, sınır durumlarında ve saf hesaplamalarda. Bu yerlerde beklenen davranış bellidir ve test hem tasarımı yönlendirir hem de geri dönüşü engeller.
 
-**İki: nerede yapmadığını ve nedenini söyle.** Örneğin tanımadığın bir kütüphaneyle çalışırken önce keşif kodu yazarsın. Arayüz düzeninde ve şeması belirsiz entegrasyonda test-önce gitmezsin.
+**İki: nerede uygulamazsın ve neden?** Örneğin tanımadığın bir kütüphaneyle çalışırken önce keşif kodu yazarsın. Arayüz düzeninde ve şeması belirsiz entegrasyonda da test-önce gitmezsin, çünkü doğru cevabı henüz bilmiyorsundur.
 
-**Üç: neyi koruduğunu söyle.** Döngüyü hızlı tutmak ve yeniden düzenleme adımını atlamamak. Bu cümle senin TDD'yi tören olarak değil, araç olarak gördüğünü gösterir.
+**Üç: neyi korursun?** Döngüyü hızlı tutmak ve yeniden düzenleme adımını atlamamak. Bu iki koruma TDD'yi tören olmaktan çıkarıp araç olarak çalıştırır.
 
-Örnek bir cevap şöyle kurulabilir. "Hata düzeltmede istisnasız test-önce giderim; önce hatayı gösteren kırmızı testi yazarım. Yeni iş kuralında da genelde test-önce çalışırım. Tanımadığım bir kütüphaneyle uğraşırken önce keşif kodu yazar, sonra atıp döngüye dönerim. En çok zorlandığım yer üçüncü adım; onu atlamamak için kendime kural koydum."
+Bir geliştiricinin kendi kuralları şöyle görünebilir. "Hata düzeltmede istisnasız test-önce giderim; önce hatayı gösteren kırmızı testi yazarım. Yeni iş kuralında da genelde test-önce çalışırım. Tanımadığım bir kütüphaneyle uğraşırken önce keşif kodu yazar, sonra atıp döngüye dönerim. En çok zorlandığım yer üçüncü adım; onu atlamamak için kendime kural koydum."
 
-Bu cevap "her zaman yaparım" cümlesinden daha güçlüdür. Çünkü doğrulanabilir ve gerçek deneyime dayanır.
+Bu kurallar "her zaman yaparım" cümlesinden daha işe yarardır. Çünkü sınırları bellidir, ekipte paylaşılabilir ve her biri gerçek bir gerekçeye dayanır.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -292,14 +292,14 @@ Bu cevap "her zaman yaparım" cümlesinden daha güçlüdür. Çünkü doğrulan
 - **"TDD döngüsünde hangi testleri koşarsın?"** Doğrusu: iç döngüde milisaniyelik birim testleri; `@SpringBootTest` ve uçtan uca testler dış döngüde (90, 187).
 - **"Klasik ve taklitçi okul farkı nedir?"** Doğrusu: klasik durumu doğrular ve gerçek nesne kullanır; taklitçi davranışı doğrular ve işbirlikçileri taklit eder.
 - **"Aşırı taklidin bedeli nedir?"** Doğrusu: test uygulama kodunun aynası olur; davranış değişmeden yapılan düzenleme testleri kırar ve ekip düzenlemeyi bırakır.
-- **"TDD'nin uygun olmadığı yer var mı?"** Doğrusu: keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon. "Her yerde" cevabı ezber okunur.
+- **"TDD'nin uygun olmadığı yer var mı?"** Doğrusu: keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon. "Her yerde" kuralı gerçekte tutulmaz.
 - **"Testsiz eski koda nasıl başlarsın?"** Doğrusu: karakterizasyon testiyle mevcut davranışı dondur, dikiş aç, sonra TDD döngüsüne gir (132).
 - **"TDD yüksek kapsam garanti eder mi?"** Doğrusu: kapsam yan çıktıdır, hedef değildir; testin gerçekten ölçtüğünü mutasyon testi gösterir (188).
-- **"TDD yapıyor musun?"** Doğrusu: nerede yaptığını, nerede yapmadığını ve nedenini anlat. Uydurma.
+- **"TDD'yi her işte mi uygulamalıyım?"** Doğrusu: nerede uygulayacağını, nerede uygulamayacağını ve nedenini kendin belirle. Kâğıt üstünde TDD, hiç yapmamaktan daha yanıltıcıdır.
 
 ### Tek cümlede
 
-TDD bir test tekniği değil, testi koddan önce yazarak tasarıma baskı uygulayan bir çalışma düzenidir. Döngü üç adımdır ve değeri en çok atlanan üçüncü adımdan gelir. İç döngüde testleri koşmak saniyeler sürmelidir; bu yüzden iş kuralı çerçeveden bağımsız ve hızlı test edilebilir olmalıdır. Doğrulamayı çekirdekte durum üzerinden, sınırda davranış üzerinden yaparsın; aşırı taklit testi prangaya çevirir. Eski kodda önce karakterizasyon testiyle davranışı dondurur, sonra dikiş açıp döngüye girersin. Kendi pratiğini anlatırken de "her zaman yaparım" demek yerine nerede yaptığını ve nerede yapmadığını anlatmak daha güçlüdür.
+TDD bir test tekniği değil, testi koddan önce yazarak tasarıma baskı uygulayan bir çalışma düzenidir. Döngü üç adımdır ve değeri en çok atlanan üçüncü adımdan gelir. İç döngüde testleri koşmak saniyeler sürmelidir; bu yüzden iş kuralı çerçeveden bağımsız ve hızlı test edilebilir olmalıdır. Doğrulamayı çekirdekte durum üzerinden, sınırda davranış üzerinden yaparsın; aşırı taklit testi prangaya çevirir. Eski kodda önce karakterizasyon testiyle davranışı dondurur, sonra dikiş açıp döngüye girersin. Kendi pratiğini kurarken de "her zaman" kuralı yerine nerede uygulayıp nerede uygulamadığını gerekçesiyle belirlemek daha sağlamdır.
 
 # tdd-1 | Temel
 ## Soru
@@ -403,20 +403,20 @@ Michael Feathers'ın tanımı nettir: **testi olmayan kod eski koddur**. Ölçü
 
 # tdd-6 | Uzman
 ## Soru
-Yeni katıldığın ekipte takım lideri "TDD uyguluyor musun?" diye soruyor. Gerçek durumun şu: hata düzeltmelerinde ve yeni iş kurallarında test-önce gidiyorsun, ama tanımadığın kütüphanelerle çalışırken önce keşif kodu yazıp atıyorsun. En güçlü cevap hangisidir?
+Yeni katıldığın ekipte TDD'yi nasıl uygulayacağınızı konuşuyorsunuz. Senin gerçek durumun şu: hata düzeltmelerinde ve yeni iş kurallarında test-önce gidiyorsun, ama tanımadığın kütüphanelerle çalışırken önce keşif kodu yazıp atıyorsun. Ekibe önereceğin en sağlam çalışma kuralı hangisidir?
 ## A
-"Her zaman ve istisnasız TDD uygularım; test yazmadan tek satır kod yazmam"
-🤖 Tek alt soruyla çöker ve ezber izlenimi verir; çoğu ekipte TDD kısmen uygulanır.
+"Her zaman ve istisnasız TDD uygularız; test yazmadan tek satır kod yazılmaz"
+🤖 Keşif kodunda ve arayüz düzeninde tutulamaz; delinen kural sessizce gevşer ve kâğıt üstünde kalır.
 ## B
 "TDD'yi denedik, yavaşlattığı için bıraktık; testleri artık kod bittikten sonra yazıyoruz"
-🤖 Bir sonucu bildirir ama deneyim anlatmaz; nerede işe yaradığını hiç göstermez.
+🤖 Yavaşlığın nedenini bulmadan bırakır; TDD'nin en çok kazandırdığı yerleri de kaybettirir.
 ## C
-"Hata düzeltmede ve iş kuralında test-önce giderim; keşif kodunda gitmem, nedeni de şu"
-🤖 Doğru: sınırı ve gerekçeyi söylemek, doğrulanabilir ve deneyime dayanan cevaptır.
+"Hata düzeltmede ve iş kuralında test-önce gideriz; keşif kodunda gitmeyiz, nedeni de şu"
+🤖 Doğru: sınırı ve gerekçesi belli bir kural uygulanabilir, paylaşılabilir ve gerçek işe dayanır.
 ## D
 "Ekibin süreci neyse onu uygularım; TDD kararı benim vereceğim bir şey değil"
-🤖 Sorumluluğu başkasına devreder; kendi çalışma düzenin hakkında bilgi vermez.
+🤖 Sorumluluğu başkasına devreder; ekip tam da bu konuşmada senin deneyimine ihtiyaç duyuyor.
 ## Doğru
 C
 ## Açıklama
-Bu soruya verilen cevap teknik bilgiden çok olgunluğu gösterir. Güçlü cevabın üç parçası vardır. **Bir: nerede yaptığını söyle** (hata düzeltme, iş kuralları, sınır durumları, saf hesaplamalar). **İki: nerede yapmadığını ve nedenini söyle** (keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon). Bu dört yerde test-önce gitmemenin gerekçesi vardır: keşif kodunda doğru cevabı henüz bilmezsin, arayüz düzeni teste dökülmez, performans ölçümle çalışır, belirsiz şemada test yalnız tahminini dondurur. **Üç: neyi koruduğunu söyle.** Döngüyü saniyeler içinde tutmak ve yeniden düzenleme adımını atlamamak. A şıkkı en riskli olanıdır; "son ne zaman üçüncü adımı atladınız?" sorusu onu tek hamlede yıkar. B şıkkı yalnız bir sonucu bildirir ve TDD'nin nerede işe yaradığını göstermez. D şıkkı sorumluluğu ekibe devreder. Uydurmak ise en kötüsüdür: "TDD ile geliştirdik" dendiğinde gelen alt soru cevapsız kalırsa söylediğin her şeyin güvenilirliği sarsılır. Kapanış şöyle kurulabilir: "En çok zorlandığım yer üçüncü adım; onu atlamamak için kendime kural koydum." Bu cümle TDD'yi tören olarak değil araç olarak gördüğünü gösterir.
+TDD'yi nerede uygulayacağın teknik bilgiden çok olgunluk işidir. Sağlam bir kuralın üç parçası vardır. **Bir: nerede uygularsın** (hata düzeltme, iş kuralları, sınır durumları, saf hesaplamalar). **İki: nerede uygulamazsın ve neden** (keşif kodu, arayüz düzeni, performans ayarı, şeması belirsiz entegrasyon). Bu dört yerde test-önce gitmemenin gerekçesi vardır: keşif kodunda doğru cevabı henüz bilmezsin, arayüz düzeni teste dökülmez, performans ölçümle çalışır, belirsiz şemada test yalnız tahminini dondurur. **Üç: neyi korursun.** Döngüyü saniyeler içinde tutmak ve yeniden düzenleme adımını atlamamak. A şıkkı en riskli olanıdır: tutulamayacak bir kural koyar, ilk istisnada sessizce delinir ve üçüncü adım fark edilmeden atlanmaya başlar. B şıkkı yavaşlığın nedenini aramadan TDD'yi bırakır ve onun en çok işe yaradığı yerleri de kaybettirir. D şıkkı sorumluluğu ekibe devreder. Kâğıt üstünde TDD ise en kötüsüdür: "TDD ile geliştiriyoruz" denip testler sonradan yazılırsa ekip, sahip olmadığı bir tasarım baskısına güvenir. Kurala şu not da eklenebilir: "En çok zorlandığımız yer üçüncü adım; onu atlamamak için incelemede ayrıca bakıyoruz." Bu not TDD'yi tören olarak değil araç olarak gördüğünü gösterir.

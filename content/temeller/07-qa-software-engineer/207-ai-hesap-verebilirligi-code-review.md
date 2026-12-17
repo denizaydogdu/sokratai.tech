@@ -10,17 +10,17 @@ etiketler: 9
 
 ### Bu ne işe yarar?
 
-Bir ekibin test otomasyonu projesinde yazılı bir çalışma kuralı var (kurallar listesinde 1.4 numaralı): kod asistanları (Cursor, Claude Code, Copilot ve benzerleri) serbesttir, hatta kullanımı teşvik edilir. Ancak üretilen her satırın sahibi sensin.
+Bu konudaki örnekler, bu bölüm boyunca kullandığımız örnek test projesinden geliyor: canlı bir e-ticaret sitesini Playwright ve Cucumber ile sınayan, kodunun büyük kısmı yapay zekâ yardımıyla üretilmiş bir proje. Projeyi isteyen ekibin yazılı çalışma kurallarından biri şöyle: kod asistanları (Cursor, Claude Code, Copilot ve benzerleri) serbesttir, hatta kullanımı teşvik edilir. Ancak üretilen her satırın sahibi sensin.
 
 Kural üç şeyi zorunlu tutuyor. Değişiklik isteğinin (PR) açıklamasında hangi bölümlerin yapay zekâ ile üretildiğini yazacaksın. Yapay zekânın çıktısında neyi değiştirdiğini yazacaksın. Ve neden değiştirdiğini yazacaksın. Ayrıca kod inceleme toplantısında ekipten biri koddan rastgele bir bölüm seçip satır satır açıklamanı isteyebilir.
 
-Bu bir dipnot değildir. Ekip, kod incelemesinde bu konuyu **ayrı bir başlık** olarak ele alır: "AI hesap verebilirliği ve kod incelemesi". Bakılan şeyler şunlar: PR'daki yapay zekâ açıklamasının dürüstlüğü ve derinliği, REVIEW.md bulgularının isabeti ve kalitesi, inceleme toplantısında kodu açıklayabilmek. Yani bu eksen, kodun çalışıp çalışmadığından **bağımsız olarak** değerlendirilir.
+Bu bir dipnot değildir. Ekip, kod incelemesinde bu konuyu **ayrı bir başlık** olarak ele alır: "AI hesap verebilirliği ve kod incelemesi". Bakılan şeyler şunlar: PR'daki yapay zekâ açıklamasının dürüstlüğü ve derinliği, projenin inceleme notundaki bulguların isabeti ve kalitesi, inceleme toplantısında kodu açıklayabilmek. Yani bu eksen, kodun çalışıp çalışmadığından **bağımsız olarak** değerlendirilir.
 
 ### Temel kavramlar
 
 - **PR açıklaması zorunludur**: hangi bölümler yapay zekâ ile üretildi, ne değiştirildi ve **neden** değiştirildi. Üçü de zorunludur, isteğe bağlı değildir.
-- **REVIEW.md dört ayrı bölümden oluşur.** (a) *Bilinçli tasarım kararları*: göreli (delta) doğrulama, dinamik ürün seçimi, mükerrer adım yazılmaması. (b) *İncelemede bulunan ve düzeltilen 10 hata*: fiyat ayrıştırma, sepete eklemenin sessiz başarısızlığı, `After` kancasındaki bağlam sızıntısı, Allure biçimlendiricisinin sessizce düşmesi ve diğerleri. (c) *Hâlâ açık 6 zayıflık*. Bunlar sırasıyla şunlardır. Arama için seçilen %70 eşiği deneyseldir. Negatif giriş senaryosu gerçek hesabı kullanır. Sepete ekleme tekrarı çift ekleme riski taşır. Uçtan uca testler paylaşımlı CI makinesinde koşamaz (CloudFront engeli). İzleme kaydı her senaryoda toplanır. Sepet satırı seçimi sıra numarasına dayanır. (d) *Yapılmayanlar*: Docker imajının koşum doğrulaması ve API'nin daha geniş kullanımı.
-- **Somut yapay zekâ hatası kategorileri** (projenin inceleme notlarından alınmış, gerçek): uydurma veya tahmine dayalı seçiciler, gereksinim metnindeki varsayımlara güvenen senaryo tasarımı, yasaklı API kullanımı (`waitForTimeout`), paralel koşumu hesaba katmayan yaklaşım (karakterleri tek tek yazma).
+- **İnceleme notu dört ayrı bölümden oluşur.** Örnek projede bu not `REVIEW.md` adlı bir dosyadır; yazar projeyi kendisi inceleyip bulduklarını buraya yazar. (a) *Bilinçli tasarım kararları*: göreli (delta) doğrulama, dinamik ürün seçimi, mükerrer adım yazılmaması. (b) *İncelemede bulunan ve düzeltilen 10 hata*: fiyat ayrıştırma, sepete eklemenin sessiz başarısızlığı, `After` kancasındaki bağlam sızıntısı, Allure biçimlendiricisinin sessizce düşmesi ve diğerleri. (c) *Hâlâ açık 6 zayıflık*. Bunlar sırasıyla şunlardır. Arama için seçilen %70 eşiği deneyseldir. Negatif giriş senaryosu gerçek hesabı kullanır. Sepete ekleme tekrarı çift ekleme riski taşır. Uçtan uca testler paylaşımlı CI makinesinde koşamaz (CloudFront engeli). İzleme kaydı her senaryoda toplanır. Sepet satırı seçimi sıra numarasına dayanır. (d) *Yapılmayanlar*: Docker imajının koşum doğrulaması ve API'nin daha geniş kullanımı.
+- **Somut yapay zekâ hatası kategorileri** (örnek projenin inceleme notundan alınmış, gerçek): uydurma veya tahmine dayalı seçiciler, gereksinim metnindeki varsayımlara güvenen senaryo tasarımı, yasaklı API kullanımı (`waitForTimeout`), paralel koşumu hesaba katmayan yaklaşım (karakterleri tek tek yazma).
 - **"Bilmiyorum" demek uydurmaktan iyidir**: rastgele bir satır sorulduğunda hatırlamamak, yanlış veya uydurma cevap vermekten her zaman daha iyi bir sinyaldir.
 
 ```svg
@@ -56,7 +56,7 @@ Adı konmuş altı açık zayıflık ise ters yönde bir sinyal verir. "Arama so
 
 Dördüncü bölüm olan "Yapılmayanlar" ayrı tutulur. Çünkü oradakiler kusur değildir; bilerek kapsam dışı bırakılmış işlerdir. Docker imajının koşum doğrulaması ve API'nin daha geniş kullanımı böyledir. Bunların zayıflıkla karıştırılmaması gerekir. Bu yapı, "her şey mükemmel" iddiasından çok daha güçlü bir dürüstlük kanıtıdır.
 
-**Dört somut yapay zekâ hatası ve mühendisin doğrulama rolü.** Projenin inceleme notları, yapay zekâ ile üretilen ilk kod tabanının **çalışmadığını** açıkça söylüyor. Sebep basit: yapay zekâ siteyi bilmiyordu. Değiştirilenler şunlar:
+**Dört somut yapay zekâ hatası ve mühendisin doğrulama rolü.** Örnek projenin inceleme notu, yapay zekâ ile üretilen ilk kod tabanının **çalışmadığını** açıkça söylüyor. Sebep basit: yapay zekâ siteyi bilmiyordu. Değiştirilenler şunlar:
 
 1. **Seçiciler.** İlk üretilen seçiciler tahmine dayalıydı. Hesap menüsü gibi bölümler için uydurulmuş id değerleri vardı ve bunlar siteyle uyuşmuyordu. Düzeltme: her birini gerçek tarayıcıda incelemek ve gerçek id, rol veya sınıf değerleriyle değiştirmek.
 2. **Senaryo tasarımı.** İlk taslak, gereksinim metnindeki varsayımlara göre yazılmıştı: e-posta ve şifreyle giriş, bir de "boş sonuç mesajı". Sitede ikisi de yoktu. Giriş telefon ve şifreyle iki adımlıdır. Arama ise hiçbir zaman boş sonuç döndürmez; en anlamsız terimde bile "665 ürün bulundu" der. Düzeltme: senaryoları gözlemlenen gerçek davranışa göre yeniden yazmak.
@@ -84,11 +84,11 @@ Asla uydurma. Çünkü uydurma cevap iki şeyden birini ima eder: ya kodu yazıp
 
 ### Tek cümlede
 
-AI hesap verebilirliği "yapay zekâ mı yazdı?" sorusuna cevap aramaz. Şunu sorar: sen doğruladın mı, neden değiştirdin, hâlâ neyin eksik olduğunu biliyor musun? REVIEW.md'nin dört bölümü ayrı tutması (bilinçli tasarım kararı, düzeltilen hata, açık zayıflık, yapılmayanlar) bu hesap verebilirliğin somut kanıtıdır. "Bilmiyorum" demeyi uydurmaya tercih etmek de öyle.
+AI hesap verebilirliği "yapay zekâ mı yazdı?" sorusuna cevap aramaz. Şunu sorar: sen doğruladın mı, neden değiştirdin, hâlâ neyin eksik olduğunu biliyor musun? İnceleme notunun dört bölümü ayrı tutması (bilinçli tasarım kararı, düzeltilen hata, açık zayıflık, yapılmayanlar) bu hesap verebilirliğin somut kanıtıdır. "Bilmiyorum" demeyi uydurmaya tercih etmek de öyle.
 
 # aiacc-1 | Orta
 ## Soru
-Ekibin 1.4 numaralı kuralı "Kod asistanları serbesttir... ama üretilen her satırın sahibi sensin" diyor ve PR açıklamasında AI ile üretilen bölümlerin, neyin değiştirildiğinin ve NEDEN değiştirildiğinin açıklanmasını zorunlu kılıyor. Bu kural en doğru biçimde nasıl yorumlanır?
+Ekibin yazılı çalışma kuralı "Kod asistanları serbesttir... ama üretilen her satırın sahibi sensin" diyor ve PR açıklamasında AI ile üretilen bölümlerin, neyin değiştirildiğinin ve NEDEN değiştirildiğinin açıklanmasını zorunlu kılıyor. Bu kural en doğru biçimde nasıl yorumlanır?
 ## A
 AI araçlarının kullanımını dolaylı biçimde yasaklıyor, PR'da AI'dan bahsedilmesi aslında caydırıcı bir uyarı
 🤖 Kural tam tersini söylüyor: "kullanımı teşvik edilmektedir"; yasak değil, şeffaflık zorunluluğu var.
@@ -108,10 +108,10 @@ Kuralın iki cümlesi birlikte okunmalı: AI kullanımı serbest ve teşvik edil
 
 # aiacc-2 | Orta
 ## Soru
-REVIEW.md dört bölüme sahip: bilinçli tasarım kararları, incelemede bulunup düzeltilen 10 hata, hâlâ açık 6 zayıflık ve "Yapılmayanlar". Düzeltilen hatalar zaten kapatıldığına göre, "hâlâ açık zayıflıklar" bölümünü ayrıca tutmanın değeri nedir?
+Örnek projenin inceleme notu dört bölüme sahip: bilinçli tasarım kararları, incelemede bulunup düzeltilen 10 hata, hâlâ açık 6 zayıflık ve "Yapılmayanlar". Düzeltilen hatalar zaten kapatıldığına göre, "hâlâ açık zayıflıklar" bölümünü ayrıca tutmanın değeri nedir?
 ## A
 Bu bölüm yalnızca gelecekteki bir sprint planlaması için tutulan referans listesi; kod incelemesiyle doğrudan ilgisi yok
-🤖 Ekibin kod incelemesi doğrudan "REVIEW.md bulgularının isabeti ve kalitesine" bakıyor; bölüm incelemenin merkezinde.
+🤖 Ekibin kod incelemesi doğrudan "inceleme notundaki bulguların isabeti ve kalitesine" bakıyor; bölüm incelemenin merkezinde.
 ## B
 Zayıflıkları listelemek, ekibin bu hataları asla düzeltmeyeceğini önceden ilan etmek anlamına gelir
 🤖 Listelemek bir taahhüt değil, mevcut durumun dürüst tarifi; "asla düzeltilmeyecek" anlamı çıkarılamaz.
@@ -119,12 +119,12 @@ Zayıflıkları listelemek, ekibin bu hataları asla düzeltmeyeceğini önceden
 "Her şey mükemmel" demek yerine gerçek sınırları adıyla söylemek, daha güçlü bir dürüstlük ve derinlik sinyali verir
 🤖 Doğru: bir raporun kusur bulamaması ya gerçekten kusursuzluk ya da yetersiz inceleme anlamına gelir; ikincisi çok daha olasıdır ve adlandırılmış zayıflıklar tam tersi bir sinyaldir: derinlemesine bakıldığını gösterir.
 ## D
-Zayıflıkları ayrı tutmak yalnızca REVIEW.md dosyasının okunabilirliğini artırır, biçimsel bir tercihtir
+Zayıflıkları ayrı tutmak yalnızca inceleme notunun okunabilirliğini artırır, biçimsel bir tercihtir
 🤖 Biçim faydası yan etkidir; asıl amaç okuyan ekip için dürüstlük ve derinlik sinyali üretmektir.
 ## Doğru
 C
 ## Açıklama
-Bir gözden geçirmenin hiçbir zayıflık bulamaması iki ihtimalden birine işaret eder: proje gerçekten kusursuzdur (nadiren doğru) ya da inceleme yeterince derin yapılmamıştır (çok daha olası). "Arama sonucu %70 eşiği deneysel", "negatif giriş gerçek hesabı kullanıyor" gibi somut, adı konmuş zayıflıklar tam tersini kanıtlar: yazar projeyi eleştirel biçimde incelemiş ve bulduğunu saklamamıştır. Ekibin kod incelemesi de buna doğrudan bakıyor: "REVIEW.md bulgularının isabet ve kalitesi." Bu bölüm bir taahhüt (B) değil bir durum tespitidir; biçimsel okunabilirlik (D) yan etkidir, asıl amaç değildir.
+Bir gözden geçirmenin hiçbir zayıflık bulamaması iki ihtimalden birine işaret eder: proje gerçekten kusursuzdur (nadiren doğru) ya da inceleme yeterince derin yapılmamıştır (çok daha olası). "Arama sonucu %70 eşiği deneysel", "negatif giriş gerçek hesabı kullanıyor" gibi somut, adı konmuş zayıflıklar tam tersini kanıtlar: yazar projeyi eleştirel biçimde incelemiş ve bulduğunu saklamamıştır. Ekibin kod incelemesi de buna doğrudan bakıyor: "inceleme notundaki bulguların isabeti ve kalitesi." Bu bölüm bir taahhüt (B) değil bir durum tespitidir; biçimsel okunabilirlik (D) yan etkidir, asıl amaç değildir.
 
 # aiacc-3 | Orta
 ## Soru
@@ -160,7 +160,7 @@ Sorun yalnızca fonksiyon isimlendirmesindeydi; `waitForTimeout` kendi adıyla d
 🤖 Sorun isimlendirme değil, sabit süreli bekleme kalıbının kendisiydi; isim değişse davranış aynı kalırdı.
 ## D
 AI bu API'yi hiç kullanmadı, bulgu proje geçmişinde hiç yaşanmamış kurgusal bir örnek
-🤖 Bulgu gerçek: inceleme notlarında AI'nin ilk ürettiği yardımcı fonksiyonun `waitForTimeout` içerdiği açıkça belirtiliyor.
+🤖 Bulgu gerçek: örnek projenin inceleme notunda AI'nin ilk ürettiği yardımcı fonksiyonun `waitForTimeout` içerdiği açıkça belirtiliyor.
 ## Doğru
 A
 ## Açıklama

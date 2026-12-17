@@ -1,6 +1,6 @@
 ---
 slug: tech-lead-davranissal
-baslik: "Tech Lead Davranışsal: STAR Yöntemi, Karar Liderliği, Blameless Postmortem ve Teknik Borç Savunması"
+baslik: "Tech Lead'in Günlük Davranışları: STAR ile Anlatım, Karar Liderliği, Blameless Postmortem ve Teknik Borç Savunması"
 kademe: Orta
 sira: 195
 etiketler: 12
@@ -10,13 +10,13 @@ etiketler: 12
 
 ### Bu ne işe yarar?
 
-Tech lead (teknik ekip lideri) işinin yarısı kod değildir. Performans görüşmesinde, terfi değerlendirmesinde ya da bir retrospektifte sana "bir çatışmayı anlat", "zor bir teknik kararı nasıl verdin", "yeni bir mühendise nasıl yol gösterdin" diye sorulur. Bunlara **davranışsal** (behavioral) soru denir. Dayandıkları varsayım basittir: bir insanın geçmişte gerçekten ne yaptığı, gelecekte ne yapacağının en iyi habercisidir. Bu sorularda ölçülen şey teknik bilgi değil, **liderlik olgunluğudur**: karar verebilme, gerekçeni açıklayabilme, anlaşmazlığı yönetebilme, hatadan öğrenme.
+Tech lead (teknik ekip lideri) işinin yarısı kod değildir. Her hafta bir karar verilir, iki kişi bir tasarımda ayrışır, bir kesinti yaşanır, yeni bir mühendis takılır, ürün yöneticisi yeni özellik ister. Bu anlarda nasıl **davrandığın** (behavior), ekibin hızını ve güvenini koddan çok etkiler. Bu konu o zor anlarda işin ne gerektirdiğini anlatır: kararı vermek ve gerekçesini kalıcı kılmak, anlaşmazlığı kişiselleştirmeden kapatmak, hatayı kişide değil sistemde aramak, teknik borcu iş diline çevirmek, yeni mühendisi bağımsız hâle getirmek. Bir de bu deneyimleri bir retrospektifte, olay sonrası yazıda ya da geri bildirim toplantısında başkalarına aktarmanın düzenli bir yolu vardır: STAR.
 
 ### Temel kavramlar
 
 Hiç duymadığını varsayarak:
 
-- **STAR yöntemi:** cevabı dört parçaya bölen anlatım iskeleti. **S**ituation (durum: bağlam neydi), **T**ask (görev: senin sorumluluğun neydi), **A**ction (eylem: **sen** ne yaptın; "biz" değil, "ben"), **R**esult (sonuç: ölçülebilir çıktı ya da öğrenilen ders). Ağırlık Action ve Result'ta olur; Situation ve Task bir iki cümle kalır.
+- **STAR yöntemi:** yaşanmış bir deneyimi dört parçaya bölen anlatım iskeleti. **S**ituation (durum: bağlam neydi), **T**ask (görev: senin sorumluluğun neydi), **A**ction (eylem: **sen** ne yaptın; "biz" değil, "ben"), **R**esult (sonuç: ölçülebilir çıktı ya da öğrenilen ders). Ağırlık Action ve Result'ta olur; Situation ve Task bir iki cümle kalır.
 - **ADR (Architecture Decision Record):** alınan bir mimari kararı yazıya döken kısa belge; bağlamı, seçilen seçeneği, **reddedilen alternatifleri** ve ödünleri içerir.
 - **Olay sonrası inceleme (postmortem):** bir kesinti bittikten sonra "ne oldu, neden oldu, tekrarı nasıl önlenir" sorularının yazıldığı belge. Adı tıptan gelir: ölüm sonrası inceleme.
 - **Suçsuz (blameless):** o incelemede kişiyi değil sistemi sorgulama ilkesi.
@@ -25,7 +25,7 @@ Hiç duymadığını varsayarak:
 
 ```svg
 <svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STAR yöntemi dört adım">
-  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">STAR: davranışsal cevabın iskeleti</text>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">STAR: bir deneyimi anlatmanın iskeleti</text>
   <rect x="24" y="44" width="140" height="104" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="94" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#186399" font-family="system-ui">S</text>
   <text x="94" y="92" text-anchor="middle" font-size="11.5" fill="#1C3247" font-family="system-ui">Situation</text>
@@ -48,7 +48,7 @@ Hiç duymadığını varsayarak:
 
 ### Nasıl çalışır?
 
-**STAR'ı doğru kullanmak.** En sık hata, Action'ı "biz karar verdik, biz yaptık" diye anlatmaktır: dinleyen kişi ekibin değil senin ne yaptığını değerlendirir, "biz" katkını görünmez kılar. İkinci hata Situation'ı uzatıp asıl anlatılacak şeyi boğmaktır. Üçüncüsü Result'ı hiç söylememektir: "gecikme %40 düştü", "kesinti sayısı yarıya indi" gibi bir çıktı olmadan hikâye eksik kalır. STAR yalnız başarı hikâyeleri için de değildir: başarısızlık sorularında Result'ın yerini **öğrenilen ders** alır.
+**STAR'ı doğru kullanmak.** Bir retrospektifte, olay sonrası yazıda ya da yöneticinle geri bildirim toplantısında bir deneyimi anlatırken amaç, başkalarının ondan ders çıkarabilmesidir. En sık hata, Action'ı "biz karar verdik, biz yaptık" diye anlatmaktır: "biz" hangi kararın kimden çıktığını, kimin neyi farklı yapabileceğini görünmez kılar. Ekip başarısını sahiplenmek değil, kendi kararlarının sorumluluğunu almak için "ben" dersin. İkinci hata Situation'ı uzatıp asıl anlatılacak şeyi boğmaktır. Üçüncüsü Result'ı hiç söylememektir: "gecikme %40 düştü", "kesinti sayısı yarıya indi" gibi bir çıktı olmadan hikâye eksik kalır. STAR yalnız başarı hikâyeleri için de değildir: başarısızlık sorularında Result'ın yerini **öğrenilen ders** alır.
 
 **Karar liderliği.** Kararın kendisi kadar gerekçesi de kalıcı olmalıdır. Sözlü karar unutulur, gizli karar güveni düşürür, ertelenen karar (analiz felci) ekibi kilitler. Doğru refleks **ADR** yazmaktır: altı ay sonra "neden Postgres, neden Mongo değil" sorulduğunda cevap hazırdır ve tartışma yeniden açılmaz.
 
@@ -105,40 +105,40 @@ Etkili yol **sorularla yönlendirmektir**: "Hatayı ilk nerede fark ettin? Hangi
 
 ### Sık karıştırılanlar ve tuzaklar
 
-Bu becerilerin her biri, şu konulardan birini anlatman istendiğinde ortaya çıkar:
+Her zor durumun kısa vadede rahat görünen ama uzun vadede pahalıya patlayan bir tuzağı vardır:
 
-- STAR ile anlatılan bir zorluk hikâyesi (en sık tuzak: "biz" dili ve eksik Result).
-- Zor bir teknik kararı nasıl verip nasıl belgelediğin.
-- Kıdemli biriyle yaşadığın görüş ayrılığını nasıl kapattığın.
-- Bir canlı ortam kesintisinin ardından olay sonrası incelemeyi nasıl yürüttüğün.
-- Takılan bir mühendise nasıl yol gösterdiğin.
-- Teknik borç için nasıl kapasite kopardığın.
+- Bir deneyimi anlatırken "biz" dili ve eksik Result: kimin neyi yaptığı ve ne öğrenildiği kaybolur.
+- Kararı sözlü verip geçmek: altı ay sonra aynı tartışma baştan açılır.
+- Görüş ayrılığını otoriteyle kapatmak ya da hep geri çekilmek: ya güven ya da kalite kaybedilir.
+- Kesintiden sonra "insan hatası" deyip dosyayı kapatmak: sistemdeki kırılganlık yerinde kalır.
+- Takılan mühendise hazır cevap vermek: bir sonraki takılmada yine sana gelir.
+- Teknik borcu "kod çirkin" diye savunmak ya da tahminlere gizlemek: ya reddedilir ya güveni bozar.
 
-Her birinde ayırt edici nokta aynıdır: somut eylem, açık gerekçe, ölçülebilir sonuç.
+Her birinde doğru davranışın ortak noktası aynıdır: somut eylem, açık gerekçe, ölçülebilir sonuç.
 
 ### Tek cümlede
 
-Davranışsal bir soruya tech lead olarak cevap vermek, kararı verip gerekçesini yazabildiğini, anlaşmazlığı kişiselleştirmeden kapatabildiğini, hatayı kişide değil sistemde arayabildiğini ve teknik borcu iş diline çevirebildiğini STAR iskeletiyle somut örnekler üzerinden göstermektir.
+Zor anlarda tech lead'den beklenen beş davranıştır: kararı verip gerekçesini yazmak, anlaşmazlığı kişiselleştirmeden kapatmak, hatayı kişide değil sistemde aramak, teknik borcu iş diline çevirmek ve yeni mühendisi bağımsız kılmak. Bu deneyimleri başkalarına aktarırken de STAR iskeleti işe yarar.
 
 # techlead-1 | Orta
 ## Soru
-Yıl sonu performans görüşmesinde yöneticin "Zor bir sorunu nasıl çözdüğünü anlat" diye soruyor. **STAR yöntemiyle** cevap verirken en sık yapılan hata nedir?
+Bir kesintiyi çözdükten sonra retrospektifte ekibe ne yaşandığını anlatacaksın. Deneyimi **STAR yöntemiyle** aktarırken en sık yapılan hata nedir?
 ## A
 Action kısmını "biz" diye anlatıp kişisel katkını belirsiz bırakmak; ağırlık Action ve Result'ta olmalıdır
-🤖 Doğru: "biz" tuzağı bireysel katkıyı gizler; STAR senin eylemini ve sonucunu ölçmek içindir.
+🤖 Doğru: "biz" tuzağı kimin hangi kararı verdiğini gizler; ders çıkarmak için eylemin ve sonucun net olması gerekir.
 ## B
-Situation'ı olabildiğince uzun anlatıp teknik derinlik göstermek; bağlam ne kadar ayrıntılıysa dinleyen o kadar iyi değerlendirir
+Situation'ı olabildiğince uzun anlatıp teknik derinlik göstermek; bağlam ne kadar ayrıntılıysa ekip o kadar iyi ders çıkarır
 🤖 Aksine, uzun bağlam asıl anlatılacak şeyi boğar; Situation ve Task kısa olmalı, ağırlık Action'da kalmalıdır.
 ## C
-Result'ı hiç söylememek; sonucu vurgulamak övünme sayılır, alçakgönüllülük daha olumlu bir izlenim bırakır
-🤖 Result olmadan cevap eksiktir; değerlendirme en çok ölçülebilir sonuca dayanır.
+Result'ı hiç söylememek; sonucu vurgulamak övünme sayılır, alçakgönüllülük ekipte daha olumlu karşılanır
+🤖 Result olmadan anlatım eksiktir; neyin işe yaradığını ancak ölçülebilir sonuç gösterir.
 ## D
-STAR yalnız başarı hikâyelerinde işe yarar; başarısızlık ve öğrenilen ders sorularında bambaşka bir çerçeve kullanmak gerekir
-🤖 STAR başarısızlık ve öğrenme sorularında da geçerlidir; Result yerine "öğrenilen ders" konur.
+STAR yalnız başarı hikâyelerinde işe yarar; başarısızlık ve öğrenilen ders anlatımlarında bambaşka bir çerçeve kullanmak gerekir
+🤖 STAR başarısızlık ve öğrenme anlatımlarında da geçerlidir; Result yerine "öğrenilen ders" konur.
 ## Doğru
 A
 ## Açıklama
-**STAR** (Situation, Task, Action, Result) davranışsal cevabı yapılandırır, ama işe yaramasının koşulu **Action**'ı birinci tekil şahısla anlatmaktır: dinleyen kişi ekibin değil, **senin** ne yaptığını değerlendirir. "Biz karar verdik, biz yaptık" ifadeleri katkıyı silikleştirir ve senin payını görünmez kılar. Doğru denge: Situation ve Task bir iki cümle (yalnız gerekli bağlam), ağırlık **Action** (aldığın kararlar, uzlaştırdığın taraflar) ve **Result** (metrik: gecikme %X düştü, kesinti sayısı yarıya indi ya da "şunu öğrendim") üzerinde. B (uzun bağlam), C (sonucu atlama), D (yalnız başarı) STAR'ın çalışma biçimini yanlış anlar; başarısızlık sorularında bile Result yerine "öğrenilen ders" konur.
+**STAR** (Situation, Task, Action, Result) bir deneyimin anlatımını yapılandırır, ama işe yaramasının koşulu **Action**'ı birinci tekil şahısla anlatmaktır: ekibin ders çıkarabilmesi için hangi kararı **senin** verdiğin ve neyi farklı yapabileceğin görünmelidir. "Biz karar verdik, biz yaptık" ifadeleri bunu silikleştirir ve sorumluluğu belirsiz bırakır. Doğru denge: Situation ve Task bir iki cümle (yalnız gerekli bağlam), ağırlık **Action** (aldığın kararlar, uzlaştırdığın taraflar) ve **Result** (metrik: gecikme %X düştü, kesinti sayısı yarıya indi ya da "şunu öğrendim") üzerinde. B (uzun bağlam), C (sonucu atlama), D (yalnız başarı) STAR'ın çalışma biçimini yanlış anlar; başarısızlık anlatımlarında bile Result yerine "öğrenilen ders" konur.
 
 # techlead-2 | Orta
 ## Soru

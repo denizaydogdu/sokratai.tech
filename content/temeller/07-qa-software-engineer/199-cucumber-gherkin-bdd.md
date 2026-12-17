@@ -14,7 +14,7 @@ etiketler: 8
 
 Fikir şudur: testler yalnız yazılımcının değil, **ürün sahibinin de** okuyup anlayabileceği bir dille yazılır. Böylece "bu senaryo doğru mu?" sorusuna teknik bilgisi olmayan biri de cevap verebilir.
 
-Bu projede karar somuttur: senaryolar **Türkçe Gherkin** ile yazılmıştır. Sebebi, projeyi isteyen ekibin Türk olması ve iş dilinin Türkçe olmasıdır.
+Bu konudaki örnekler, bu bölümün örnek test projesinden geliyor: Türkçe bir e-ticaret sitesinin giriş, arama ve sepet akışlarını Cucumber senaryolarıyla tanımlayıp Playwright ile koşturan bir proje. Orada karar somuttur: senaryolar **Türkçe Gherkin** ile yazılmıştır. Sebebi, projeyi isteyen ekibin Türk olması ve iş dilinin Türkçe olmasıdır.
 
 Kod tarafı ise ağırlıklı olarak İngilizcedir. Değişken ve fonksiyon adları tamamen, yorumların çoğu İngilizcedir; birkaç yerde siteye özgü Türkçe not vardır. Bu ayrım kendi başına BDD'nin "iş dili ile teknik detayı ayır" ilkesinin bir yansımasıdır.
 

@@ -14,7 +14,7 @@ Bir uçtan uca (e2e) testin her adımı, sayfadaki bir elementi bulmakla başlar
 
 Seçici, testin en kırılgan noktasıdır. Çünkü sayfanın tasarımı, kullandığı çatı (framework) ve iç yapısı sana haber verilmeden değişebilir. İyi bir seçici stratejisi iki şey sağlar. Birincisi, sayfa görsel olarak değişse bile test kırılmaz. İkincisi, sayfanın iç yapısı değiştiğinde test **doğru yerden** ve **tek bir dosyadan** güncellenir.
 
-Bu bölümde örnek bir test projesi üzerinden gideceğiz. Projenin test ettiği e-ticaret sitesi bir **SAP Spartacus (Angular)** uygulamasıdır. Anlamlı `id` değerleri ve bileşen sınıfları (class) kararlı olduğu için kırılgan XPath zincirlerine hiç ihtiyaç duyulmamıştır.
+Bu bölümde, önceki konuda tanıdığın örnek test projesi üzerinden gideceğiz (Playwright + Cucumber ile canlı bir e-ticaret sitesini sınayan proje). Projenin test ettiği site bir **SAP Spartacus (Angular)** uygulamasıdır ve test ekibinin kontrolünde değildir; yani testler için siteye özel işaret eklenemez. Anlamlı `id` değerleri ve bileşen sınıfları (class) kararlı olduğu için kırılgan XPath zincirlerine hiç ihtiyaç duyulmamıştır.
 
 Tüm CSS ve rol seçicileri tek dosyada toplanmıştır: `pages/locators.js`. Yalnız birkaç metin sabiti kullanıldığı yerde durur; örneğin `'Ürünler Toplamı'` özet satırı. Böylece bir seçici değiştiğinde güncellenecek yer tektir.
 

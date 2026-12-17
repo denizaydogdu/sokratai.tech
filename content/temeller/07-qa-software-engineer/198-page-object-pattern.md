@@ -14,6 +14,8 @@ etiketler: 8
 
 Amaç iki kelimeyle özetlenir: **tekrarı** ve **kırılganlığı** azaltmak. Bir düğmenin CSS seçicisi değişirse tek bir dosya güncellenir; bir işlemin (mesela "sepete ekle") arka planda ne kadar karmaşık olduğu tek bir yerde yazılıdır ve onu kullanan her senaryo bu detaydan habersiz kalır.
 
+Örnekler yine bu bölümün örnek test projesinden geliyor: canlı bir e-ticaret sitesini Playwright ve Cucumber ile sınayan küçük-orta ölçekli bir proje. Projenin gereksinim listesi Page Object Pattern kullanılmasını açıkça istiyordu. Sayfa nesneleri `BasePage`, `ProductPage` ve `CartPage`, seçiciler de `pages/locators.js` adlı tek dosyada duruyor; aşağıda bu adlar geçtiğinde o projeyi düşün.
+
 ### Temel kavramlar
 
 - **Seçicileri tek yerde toplamak.** `pages/locators.js` dosyasında tüm CSS seçiciler bir arada durur; örneğin `product.addToCartButton: 'button.btn-add'`. Site değişip bir seçici kırılırsa güncellenecek dosya bellidir. Sayfa nesnelerinin ya da özellik dosyalarının içine dağılmış seçicileri tek tek aramak gerekmez.

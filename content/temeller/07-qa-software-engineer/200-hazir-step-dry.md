@@ -12,7 +12,7 @@ etiketler: 8
 
 Cucumber senaryoları **adımlardan (step)** oluşur. Her adımın arkasında bir JavaScript fonksiyonu vardır; buna **adım tanımı (step definition)** denir.
 
-Aynı cümle kalıbını (örneğin "X elementine tıklanır") her senaryoda yeniden yazmak gereksizdir. Onun yerine **parametreli ve tekrar kullanılabilir** adımlar tanımlanır. Bunlara **hazır adım (generic step)** denir. Bu bölümde kullanılan örnek test projesinde (bir e-ticaret sitesini sınayan Cucumber + Playwright projesi) on bir hazır adım vardır ve senaryoların çoğu bunlarla yazılmıştır. Özellik (feature) dosyalarında hiç CSS seçici geçmez.
+Aynı cümle kalıbını (örneğin "X elementine tıklanır") her senaryoda yeniden yazmak gereksizdir. Onun yerine **parametreli ve tekrar kullanılabilir** adımlar tanımlanır. Bunlara **hazır adım (generic step)** denir. Bu bölümde kullanılan örnek test projesinde (bir e-ticaret sitesini sınayan Cucumber + Playwright projesi) on bir hazır adım vardır ve senaryoların çoğu bunlarla yazılmıştır. Özellik (feature) dosyalarında hiç CSS seçici geçmez. Senaryolardaki "e-posta alanı" gibi iş dilindeki adları gerçek seçicilere çeviren `element-registry.js` dosyası da o projeye özgüdür; Cucumber'ın hazır sunduğu bir parça değildir.
 
 Buradaki asıl mühendislik kararı iki soruya dayanır. Hazır adımlar **ne zaman yeterlidir?** **Ne zaman alan bilgisi gerektiren özel bir adım yazmak gerekir?**
 
