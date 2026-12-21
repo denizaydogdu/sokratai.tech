@@ -814,8 +814,25 @@ function sahneKur(f, baglam) {
   }
   geri.addEventListener("click", () => goster(simdi - 1));
   ileri.addEventListener("click", () => goster(simdi + 1));
+  if (onek === "mimarisiparis") {
+    f.classList.add("sahne-deney");
+    tuval.tabIndex = 0;
+    tuval.setAttribute("role", "region");
+    tuval.setAttribute("aria-label", "Mimari diyagramı. Dar ekranda sağa ve sola kaydır.");
+    const secimler = el("div", "sahne-secimler");
+    const siparis = dugme("btn sahne-siparis", "Sipariş ver");
+    const ariza = dugme("btn sahne-ariza", "Ödeme yanıt vermiyor");
+    const yuk = dugme("btn sahne-yuk", "Yük arttı");
+    siparis.addEventListener("click", () => goster(3));
+    ariza.addEventListener("click", () => goster(4));
+    yuk.addEventListener("click", () => goster(5));
+    secimler.append(siparis, ariza, yuk);
+    yan.insertBefore(secimler, kontrol);
+  }
   f.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const kaydirmaAlani = e.target.closest && e.target.closest(".sahne-tuval");
+    if (kaydirmaAlani && kaydirmaAlani.scrollWidth > kaydirmaAlani.clientWidth) return;
     if (e.target.closest && e.target.closest("input, textarea, select")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); goster(simdi + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); goster(simdi - 1); }

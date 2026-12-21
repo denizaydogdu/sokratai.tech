@@ -444,6 +444,8 @@ details.calisma-ornek[open] summary::before { content: "▾ "; }
 .sahne-not { font-weight: 500; font-size: 12px; color: var(--muted); }
 .sahne-tuval { text-align: center; }
 .sahne-tuval svg { max-width: 100%; height: auto; }
+figure[data-sahne="mimarisiparis"] .sahne-tuval { overflow-x: auto; }
+figure[data-sahne="mimarisiparis"] .sahne-tuval svg { width: 100%; min-width: 520px; max-width: none; }
 .sahne-adimlar { margin: 12px 0 0 22px; }
 .sahne-adimlar li { margin: 6px 0; }
 .sahne:focus-visible { outline: 3px solid var(--odak-renk); outline-offset: 2px; }
@@ -470,6 +472,10 @@ details.calisma-ornek[open] summary::before { content: "▾ "; }
 .sahne-etkin [data-durum="gelecek"] { opacity: 0; }
 .sahne-etkin [data-durum="gecmis"] { opacity: .55; }
 .sahne-etkin [data-durum="simdi"] { opacity: 1; filter: drop-shadow(0 0 3px rgba(79,70,229,.55)); }
+.sahne-secimler { display: flex; gap: 8px; flex-wrap: wrap; }
+.sahne-secimler .btn { flex: 1 1 130px; background: var(--ink-2); color: var(--cyan); border: 1px solid var(--cyan); }
+.sahne-deney #mimarisiparis-adim-4[data-durum="gecmis"],
+.sahne-deney #mimarisiparis-adim-5[data-durum="gecmis"] { opacity: 0; }
 
 .sicaklik-istem { margin: 0 0 8px; }
 .sicaklik-tablo caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 4px; }

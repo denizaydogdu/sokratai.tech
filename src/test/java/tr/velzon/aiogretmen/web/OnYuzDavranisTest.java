@@ -1835,6 +1835,64 @@ class OnYuzDavranisTest {
     // ---------- etkileşimli ders sahneleri ve sıcaklık oyun alanı (ADR-0024) ----------
 
     private static final String RAG_SAHNESI = ".day[data-gun=\"1\"] .ders figure.sahne[data-sahne=\"rag\"]";
+    private static final String SIPARIS_DENEYI = ".day[data-gun=\"2\"] .ders figure.sahne[data-sahne=\"mimarisiparis\"]";
+
+    @Test
+    void siparisDeneyiSenaryolariVeAdimlariGosterir() {
+        anaSayfa("/?hafta=6&gun=2");
+        sayfa.waitForSelector(SIPARIS_DENEYI + ".sahne-etkin");
+        var deney = sayfa.locator(SIPARIS_DENEYI);
+        deney.locator(".sahne-siparis").click();
+        assertThat(deney.locator(".sahne-sayac").textContent()).isEqualTo("Adım 3 / 6");
+        assertThat(durumu("mimarisiparis-adim-2")).isEqualTo("gecmis");
+        assertThat(durumu("mimarisiparis-adim-3")).isEqualTo("simdi");
+        deney.locator(".sahne-ariza").click();
+        assertThat(deney.locator(".sahne-sayac").textContent()).isEqualTo("Adım 4 / 6");
+        assertThat(deney.locator(".sahne-metin").textContent()).contains("zaman aşımı");
+        deney.locator(".sahne-yuk").click();
+        assertThat(deney.locator(".sahne-sayac").textContent()).isEqualTo("Adım 5 / 6");
+        assertThat(deney.locator(".sahne-metin").textContent()).contains("bağımsız");
+        sayfa.waitForFunction("() => getComputedStyle(document.getElementById('mimarisiparis-adim-4')).opacity === '0'");
+        deney.locator(".sahne-ileri").click();
+        assertThat(deney.locator(".sahne-metin").textContent()).contains("hangi mimariyi");
+    }
+
+    @Test
+    void siparisDeneyiJsOlmadanTamAnlatimiGosterir() {
+        sayfa.navigate(taban() + "/hafta/6/gun/2");
+        var deney = sayfa.locator(SIPARIS_DENEYI.replace(".day[data-gun=\"2\"] .ders ", ""));
+        assertThat(deney.locator(".sahne-adimlar li").count()).isEqualTo(6);
+        assertThat(deney.locator(".sahne-adimlar").isVisible()).isTrue();
+        assertThat(deney.locator(".sahne-siparis").count()).isZero();
+    }
+
+    @Test
+    void siparisDeneyiMobildeKlavyeIleYatayKaydirilir() {
+        sayfa.setViewportSize(MOBIL_GENISLIK, 900);
+        anaSayfa("/?hafta=6&gun=2");
+        sayfa.waitForSelector(SIPARIS_DENEYI + ".sahne-etkin");
+        var deney = sayfa.locator(SIPARIS_DENEYI);
+        var tuval = deney.locator(".sahne-tuval");
+        assertThat(tuval.getAttribute("tabindex")).isEqualTo("0");
+        assertThat(tuval.getAttribute("aria-label")).contains("kaydır");
+        tuval.focus();
+        sayfa.keyboard().press("ArrowRight");
+        sayfa.waitForFunction("() => document.querySelector('figure[data-sahne=\"mimarisiparis\"] .sahne-tuval').scrollLeft > 0");
+        assertThat(deney.locator(".sahne-sayac").textContent()).isEqualTo("Adım 1 / 6");
+    }
+
+    @Test
+    void siparisDeneyiGenisEkrandaTuvalOdaktaykenOkTusuylaIlerler() {
+        anaSayfa("/?hafta=6&gun=2");
+        sayfa.waitForSelector(SIPARIS_DENEYI + ".sahne-etkin");
+        var deney = sayfa.locator(SIPARIS_DENEYI);
+        deney.evaluate("(f) => { f.style.width = '960px'; f.style.maxWidth = 'none'; }");
+        var tuval = deney.locator(".sahne-tuval");
+        tuval.focus();
+        assertThat((int) tuval.evaluate("(t) => t.scrollWidth - t.clientWidth")).isZero();
+        sayfa.keyboard().press("ArrowRight");
+        assertThat(deney.locator(".sahne-sayac").textContent()).isEqualTo("Adım 2 / 6");
+    }
 
     private String durumu(String kimlik) {
         return (String) sayfa.evaluate("(k) => document.getElementById(k).getAttribute('data-durum')", kimlik);
