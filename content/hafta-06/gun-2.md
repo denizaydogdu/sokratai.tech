@@ -34,10 +34,10 @@ Adımları sırayla izleyerek iki sipariş akışını karşılaştır. Uygulama
 baslik: Sipariş akışı: monolit ile mikroservis hangi bedelleri getirir?
 onek: mimarisiparis
 ---
-<svg viewBox="0 0 640 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aynı sipariş için solda tek uygulamalı monolit, sağda ayrı sipariş ve ödeme servisleri; arıza ve yük senaryolarının farklı etkileri">
+<svg viewBox="0 0 640 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aynı sipariş için solda tek uygulamalı monolit, sağda ayrı sipariş ve ödeme servisleri. Ödeme yükü artışı örneğinde monolitin tüm uygulaması, mikroservislerde yalnız ödeme servisi kopyalanır">
   <defs><marker id="mimarisiparis-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5D7789"/></marker></defs>
-  <rect x="8" y="8" width="304" height="394" rx="12" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
-  <rect x="328" y="8" width="304" height="394" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
+  <rect x="8" y="8" width="304" height="484" rx="12" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
+  <rect x="328" y="8" width="304" height="484" rx="12" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
   <text x="160" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Modüler monolit</text>
   <text x="480" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">Mikroservisler</text>
   <g id="mimarisiparis-adim-1">
@@ -63,15 +63,41 @@ onek: mimarisiparis
     <text x="480" y="210" text-anchor="middle" font-size="10" fill="#186399" font-family="system-ui">zaman aşımı, belirsiz sonuç</text>
   </g>
   <g id="mimarisiparis-adim-5">
-    <text x="160" y="259" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Yük artarsa</text>
-    <text x="160" y="279" text-anchor="middle" font-size="10" fill="#C77A17" font-family="system-ui">uygulama birlikte ölçeklenir</text>
-    <text x="480" y="259" text-anchor="middle" font-size="11" fill="#1C3247" font-family="system-ui">Yük artarsa</text>
-    <text x="480" y="279" text-anchor="middle" font-size="10" fill="#186399" font-family="system-ui">ilgili servis bağımsız ölçeklenebilir</text>
+    <text x="160" y="239" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Ödeme yükü artıyor</text>
+    <text x="480" y="239" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">Ödeme yükü artıyor</text>
+    <text x="70" y="261" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">ÖNCE</text>
+    <text x="222" y="261" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">SONRA</text>
+    <rect x="40" y="271" width="60" height="41" rx="6" fill="#FFFFFF" stroke="#C77A17" stroke-width="1.5"/>
+    <text x="70" y="296" text-anchor="middle" font-size="10" fill="#1C3247" font-family="system-ui">S + Ö</text>
+    <line x1="104" y1="291" x2="131" y2="291" stroke="#C77A17" stroke-width="1.8" marker-end="url(#mimarisiparis-ok)"/>
+    <rect x="137" y="271" width="48" height="41" rx="6" fill="#FFFFFF" stroke="#C77A17" stroke-width="1.5"/>
+    <rect x="192" y="271" width="48" height="41" rx="6" fill="#FFFFFF" stroke="#C77A17" stroke-width="1.5"/>
+    <rect x="247" y="271" width="48" height="41" rx="6" fill="#FFFFFF" stroke="#C77A17" stroke-width="1.5"/>
+    <text x="161" y="296" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">S + Ö</text>
+    <text x="216" y="296" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">S + Ö</text>
+    <text x="271" y="296" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">S + Ö</text>
+    <text x="160" y="350" text-anchor="middle" font-size="11" font-weight="700" fill="#1C3247" font-family="system-ui">3 uygulama kopyası</text>
+    <text x="160" y="370" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Sipariş + Ödeme birlikte çoğalır</text>
+    <text x="372" y="261" text-anchor="middle" font-size="8" fill="#5D7789" font-family="system-ui">DEĞİŞMEZ</text>
+    <text x="448" y="261" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">ÖNCE</text>
+    <text x="559" y="261" text-anchor="middle" font-size="9" fill="#5D7789" font-family="system-ui">SONRA</text>
+    <rect x="342" y="271" width="60" height="41" rx="6" fill="#FFFFFF" stroke="#186399" stroke-width="1.5"/>
+    <text x="372" y="296" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Sipariş</text>
+    <rect x="418" y="271" width="60" height="41" rx="6" fill="#FFFFFF" stroke="#186399" stroke-width="1.5"/>
+    <text x="448" y="296" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Ödeme</text>
+    <line x1="481" y1="291" x2="510" y2="291" stroke="#186399" stroke-width="1.8" marker-end="url(#mimarisiparis-ok)"/>
+    <rect x="516" y="266" width="86" height="25" rx="5" fill="#FFFFFF" stroke="#186399" stroke-width="1.5"/>
+    <rect x="516" y="297" width="86" height="25" rx="5" fill="#FFFFFF" stroke="#186399" stroke-width="1.5"/>
+    <rect x="516" y="328" width="86" height="25" rx="5" fill="#FFFFFF" stroke="#186399" stroke-width="1.5"/>
+    <text x="559" y="283" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Ödeme</text>
+    <text x="559" y="314" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Ödeme</text>
+    <text x="559" y="345" text-anchor="middle" font-size="9" fill="#1C3247" font-family="system-ui">Ödeme</text>
+    <text x="480" y="370" text-anchor="middle" font-size="9.5" fill="#5D7789" font-family="system-ui">Sipariş 1, 3 ödeme kopyası</text>
   </g>
   <g id="mimarisiparis-adim-6">
-    <rect x="64" y="318" width="512" height="66" rx="10" fill="#FFFFFF" stroke="#5D7789"/>
-    <text x="320" y="348" text-anchor="middle" font-size="12" font-weight="700" fill="#1C3247" font-family="system-ui">Kazanç ve bedel, ekibin koşullarına göre değişir.</text>
-    <text x="320" y="370" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Tek bir doğru mimari yok.</text>
+    <rect x="64" y="414" width="512" height="66" rx="10" fill="#FFFFFF" stroke="#5D7789"/>
+    <text x="320" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#1C3247" font-family="system-ui">Kazanç ve bedel, ekibin koşullarına göre değişir.</text>
+    <text x="320" y="466" text-anchor="middle" font-size="11" fill="#5D7789" font-family="system-ui">Tek bir doğru mimari yok.</text>
   </g>
 </svg>
 ---
@@ -79,7 +105,7 @@ onek: mimarisiparis
 2. **Sipariş ver, monolit:** Sipariş modülü ödeme modülünü aynı süreç içinde çağırır. Bu iç çağrıda ağ sınırı yoktur; veritabanı erişimi yine ayrı bir maliyet olabilir.
 3. **Sipariş ver, mikroservis:** Sipariş servisi ödeme servisini ağ üzerinden çağırır. Gecikme ve hata ihtimali vardır; bağımsız dağıtım da mümkündür.
 4. **Ödeme kesintisi:** Monolitte ödeme hatası siparişi başarısız kılabilir. Mikroserviste sipariş ile ödeme arasındaki ağ çağrısı zaman aşımı verebilir; ödemenin gerçekleşip gerçekleşmediği belirsiz kalabilir. Dış ödeme sağlayıcısı iki mimaride de ayrı bir ağ sınırıdır ve aynı belirsizlik orada da yaşanabilir. Yeniden deneme ve uzlaştırma tasarımı gerekir.
-5. **Yük artışı:** Monolitte uygulamayı birlikte ölçeklersin. Mikroservislerde yoğunlaşan servisi bağımsız ölçekleyebilirsin; bunun izleme ve işletme bedeli vardır.
+5. **Yük artışı (örnek):** Yalnız ödeme trafiği artıyor. Monolitte üç uygulama kopyası açarsan sipariş ve ödeme modülleri birlikte çoğalır. Mikroservislerde sipariş servisi tek kalırken ödeme servisini üç kopyaya çıkarabilirsin. Üç kopya ölçülmüş bir gereksinim değil, farkı gösteren örnek sayıdır; mikroservislerin izleme ve işletme bedeli de vardır.
 6. **Karar:** Üç kişilik ekip ve düşük trafikte hangi mimariyi seçerdin, neden? Birden çok ekip bağımsız dağıtım istediğinde kararın değişir mi? Tek bir kazanan yoktur.
 ```
 

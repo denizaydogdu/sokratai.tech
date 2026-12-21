@@ -1851,8 +1851,15 @@ class OnYuzDavranisTest {
         assertThat(deney.locator(".sahne-metin").textContent()).contains("zaman aşımı");
         deney.locator(".sahne-yuk").click();
         assertThat(deney.locator(".sahne-sayac").textContent()).isEqualTo("Adım 5 / 6");
-        assertThat(deney.locator(".sahne-metin").textContent()).contains("bağımsız");
+        assertThat(deney.locator(".sahne-metin").textContent()).contains("sipariş servisi tek kalırken");
+        assertThat(deney.locator("#mimarisiparis-adim-5 rect").count()).isEqualTo(9);
+        assertThat(svgYaziSayisi(deney, "S + Ö")).isEqualTo(4);
+        assertThat(svgYaziSayisi(deney, "Sipariş")).isEqualTo(1);
+        assertThat(svgYaziSayisi(deney, "Ödeme")).isEqualTo(4);
+        assertThat(deney.locator("#mimarisiparis-adim-5").textContent())
+                .contains("DEĞİŞMEZ", "3 uygulama", "3 ödeme");
         sayfa.waitForFunction("() => getComputedStyle(document.getElementById('mimarisiparis-adim-4')).opacity === '0'");
+        sayfa.waitForFunction("() => getComputedStyle(document.getElementById('mimarisiparis-adim-1')).opacity === '1'");
         deney.locator(".sahne-ileri").click();
         assertThat(deney.locator(".sahne-metin").textContent()).contains("hangi mimariyi");
     }
@@ -1896,6 +1903,11 @@ class OnYuzDavranisTest {
 
     private String durumu(String kimlik) {
         return (String) sayfa.evaluate("(k) => document.getElementById(k).getAttribute('data-durum')", kimlik);
+    }
+
+    private int svgYaziSayisi(com.microsoft.playwright.Locator deney, String yazi) {
+        return (int) deney.locator("#mimarisiparis-adim-5").evaluate(
+                "(g, yazi) => [...g.querySelectorAll('text')].filter(t => t.textContent.trim() === yazi).length", yazi);
     }
 
     /** Hafta 8 Gün 1 (RAG) derin bağıyla açılır; sahne app.js ile zenginleşir. */
