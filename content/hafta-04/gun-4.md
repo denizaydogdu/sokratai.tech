@@ -50,6 +50,98 @@ Ayrıntı "Bu haftanın kaynakları" kutusunda: `llm-uygulama-guvenligi` metni e
 ### Görevlere geçmeden önce
 Sırayla ilerle: önce `gitleaks`'i CI'ya ekle (en yüksek fayda/en düşük emek), sonra Semgrep OWASP setini PR hattına koy. En sonda geriye dönük bir iş var. Son 5 AI üretimi PR'ı dört maddelik listeyle tara: sır sızıntısı, sunucu tarafı girdi doğrulama, yetki kontrolü, eklenen bağımlılıkların gerçekliği. Bulduklarını düzelt; düzeltemediklerini `docs/tech-debt-tracker.md`'ye yaz ki kaybolmasınlar.
 
+Bu hattı, bir AI PR'ının birleşmeye giderken geçtiği kapılar ve ajanın kendi sınırlarıyla birlikte adım adım izle:
+
+```sahne
+baslik: Bir AI değişikliği güvenlik hattından nasıl geçer?
+onek: guvenlikhatti
+---
+<svg viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bir AI değişikliğinin güvenlik hattı yedi adımda: ajan PR açar; gitleaks sırları tarar; Semgrep SAST ile kodu çalıştırmadan tarar; bağımlılığın gerçekliği ve ADR doğrulanır; sunucu kimlik, yetki ve girdi doğrulamasını yapar; ajan en az yetki, sandbox ve insan onayıyla sınırlanır; son 5 AI PR'ı geriye dönük taranır ve kalan açıklar borç listesine yazılır" font-family="system-ui">
+  <defs>
+    <marker id="guvenlikhatti-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5D7789"/></marker>
+  </defs>
+  <text x="320" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1C3247">Bir AI değişikliği güvenlik hattından nasıl geçer?</text>
+  <text x="320" y="42" text-anchor="middle" font-size="8.8" fill="#5D7789">Her kapı bir sensördür: geçemeyen PR birleşmez; ajanın kendisi ayrıca sınırlanır.</text>
+
+  <g id="guvenlikhatti-adim-1">
+    <rect x="24" y="62" width="184" height="88" rx="9" fill="#FFFFFF" stroke="#5D7789" stroke-width="1.5"/>
+    <circle cx="45" cy="83" r="10.5" fill="#5D7789"/>
+    <text x="45" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">1</text>
+    <text x="61" y="86" font-size="9.4" font-weight="700" fill="#1C3247">Ajan PR açar</text>
+    <text x="40" y="109" font-size="8.4" fill="#1C3247">üretilen kod henüz kanıtlanmadı</text>
+    <text x="40" y="126" font-size="8.4" fill="#5D7789">önce güvenlik kapılarından geçer</text>
+    <line x1="208" y1="106" x2="224" y2="106" stroke="#5D7789" stroke-width="1.6" marker-end="url(#guvenlikhatti-ok)"/>
+  </g>
+
+  <g id="guvenlikhatti-adim-2">
+    <rect x="228" y="62" width="184" height="88" rx="9" fill="#FBEDEA" stroke="#BE4433" stroke-width="1.5"/>
+    <circle cx="249" cy="83" r="10.5" fill="#BE4433"/>
+    <text x="249" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">2</text>
+    <text x="265" y="86" font-size="9.4" font-weight="700" fill="#1C3247">Sır taraması (gitleaks)</text>
+    <text x="244" y="109" font-size="8.4" fill="#1C3247">commit + tüm geçmiş taranır</text>
+    <text x="244" y="126" font-size="8.4" fill="#5D7789">sızıntı varsa PR birleşmez</text>
+    <line x1="412" y1="106" x2="428" y2="106" stroke="#5D7789" stroke-width="1.6" marker-end="url(#guvenlikhatti-ok)"/>
+  </g>
+
+  <g id="guvenlikhatti-adim-3">
+    <rect x="432" y="62" width="184" height="88" rx="9" fill="#FBF0DE" stroke="#C77A17" stroke-width="1.5"/>
+    <circle cx="453" cy="83" r="10.5" fill="#C77A17"/>
+    <text x="453" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">3</text>
+    <text x="469" y="86" font-size="9.4" font-weight="700" fill="#1C3247">SAST (Semgrep)</text>
+    <text x="448" y="109" font-size="8.4" fill="#1C3247">kodu çalıştırmadan tarar</text>
+    <text x="448" y="126" font-size="8.4" fill="#5D7789">OWASP kalıpları, bulgu = dur</text>
+    <line x1="524" y1="150" x2="524" y2="186" stroke="#5D7789" stroke-width="1.6" marker-end="url(#guvenlikhatti-ok)"/>
+  </g>
+
+  <g id="guvenlikhatti-adim-4">
+    <rect x="432" y="190" width="184" height="88" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
+    <circle cx="453" cy="211" r="10.5" fill="#186399"/>
+    <text x="453" y="215" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">4</text>
+    <text x="469" y="214" font-size="9.4" font-weight="700" fill="#1C3247">Bağımlılık doğrulaması</text>
+    <text x="448" y="237" font-size="8.4" fill="#1C3247">paket gerçekten var mı?</text>
+    <text x="448" y="254" font-size="8.4" fill="#5D7789">yeni paket = önce ADR</text>
+    <line x1="432" y1="234" x2="416" y2="234" stroke="#5D7789" stroke-width="1.6" marker-end="url(#guvenlikhatti-ok)"/>
+  </g>
+
+  <g id="guvenlikhatti-adim-5">
+    <rect x="228" y="190" width="184" height="88" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
+    <circle cx="249" cy="211" r="10.5" fill="#25804C"/>
+    <text x="249" y="215" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">5</text>
+    <text x="265" y="214" font-size="9.4" font-weight="700" fill="#1C3247">Sunucu tarafı sınır</text>
+    <text x="244" y="237" font-size="8.4" fill="#1C3247">kimlik + yetki sunucuda</text>
+    <text x="244" y="254" font-size="8.4" fill="#5D7789">girdi de sunucuda doğrulanır</text>
+    <line x1="228" y1="234" x2="212" y2="234" stroke="#5D7789" stroke-width="1.6" marker-end="url(#guvenlikhatti-ok)"/>
+  </g>
+
+  <g id="guvenlikhatti-adim-6">
+    <rect x="24" y="190" width="184" height="88" rx="9" fill="#EEF0FF" stroke="#4F46E5" stroke-width="1.5"/>
+    <circle cx="45" cy="211" r="10.5" fill="#4F46E5"/>
+    <text x="45" y="215" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">6</text>
+    <text x="61" y="214" font-size="9.4" font-weight="700" fill="#1C3247">Ajan çalışma zamanı</text>
+    <text x="40" y="237" font-size="8.4" fill="#1C3247">en az yetki + sandbox</text>
+    <text x="40" y="254" font-size="8.4" fill="#5D7789">riskli işte insan onayı</text>
+    <line x1="116" y1="278" x2="116" y2="314" stroke="#5D7789" stroke-width="1.6" marker-end="url(#guvenlikhatti-ok)"/>
+  </g>
+
+  <g id="guvenlikhatti-adim-7">
+    <rect x="24" y="318" width="592" height="88" rx="9" fill="#FFFFFF" stroke="#186399" stroke-width="1.5"/>
+    <circle cx="46" cy="340" r="10.5" fill="#186399"/>
+    <text x="46" y="344" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">7</text>
+    <text x="62" y="343" font-size="9.4" font-weight="700" fill="#1C3247">Geriye dönük tarama + borç kaydı</text>
+    <text x="40" y="366" font-size="8.4" fill="#1C3247">Son 5 AI PR'ı: sır, girdi doğrulama, yetki ve bağımlılık</text>
+    <text x="40" y="383" font-size="8.4" fill="#5D7789">düzeltilemeyenler docs/tech-debt-tracker.md'ye yazılır</text>
+  </g>
+</svg>
+---
+1. **Ajan PR'ı açar:** Üretilen kod güvenilir kabul edilmez; önce otomatik güvenlik kapılarından geçer.
+2. **Sır taraması (gitleaks):** Her commit ve tüm git geçmişi taranır; API anahtarı gibi bir sır bulunursa PR kırmızı yanar ve birleşmez.
+3. **SAST (Semgrep OWASP):** Kod çalıştırılmadan güvenlik açığı kalıpları taranır; birleştirmeyi gerçekten engelleyen bir kapıdır, uyarı seviyesinde kalmaz.
+4. **Bağımlılık doğrulaması:** Yeni paketin gerçekten var ve doğru paket olduğu doğrulanır (slopsquatting'e karşı); `ASK FIRST` gereği `docs/adr/` altına ADR açılır.
+5. **Sunucu tarafı sınır:** Kimlik doğrulama ("sen kimsin?") ve yetkilendirme ("hakkın var mı?") sunucuda yapılır; girdi doğrulama sunucuda tekrarlanır, çünkü tarayıcıdaki kontrol atlanabilir.
+6. **Ajan çalışma zamanı:** Prompt enjeksiyonu bir yamayla kapanmaz; ajan en az yetkiyle, sandbox içinde çalışır ve geri alınamaz işler insan onayı ister.
+7. **Geriye dönük tarama ve borç:** Son 5 AI PR'ı sır sızıntısı, girdi doğrulama, yetki ve bağımlılık listesiyle taranır; düzeltilemeyen `docs/tech-debt-tracker.md`'ye yazılır.
+```
+
 ## Görevler
 - [ ] CI'ya gitleaks ekle
   > CI hattına her PR'da çalışan gitleaks adımı; sızıntı bulursa adım başarısız olur, PR birleştirilemez.
