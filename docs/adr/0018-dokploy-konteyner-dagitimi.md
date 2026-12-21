@@ -145,3 +145,8 @@ yazma), `SiteZiyaretciKimlikTest`, `OnYuzDavranisTest.csrfTokeniOnceHostOnekliCe
 - **Flyway:** şema zaten idempotent `schema.sql`; yeni bağımlılık ve göç tablosu getirirdi.
 - **Host portu yayınlayıp (`-p 8090:8090`) nginx'i host'ta tutmak:** Dokploy'un Traefik'iyle çakışır; port
   yanlışlıkla dışarı açılabilir.
+
+## Ek (2026-12-21): Java 21 imajları
+Temel imajlar Java 21'ye yükseltildi (ADR-0001 eki): derleme `maven:3.9.16-eclipse-temurin-21`, çalışma
+imajı `eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b` (digest; dört parçalı sürüm etiketi sızıntı tarayıcısında IPv4 sanıldığı için etiket yerine digest kullanıldı). Kesin etiket/digest kuralı, çok aşamalı imaj ve HEALTHCHECK korunur; `docker build`
+ve çalışma imajında HEALTHCHECK yeniden doğrulandı.

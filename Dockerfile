@@ -3,10 +3,10 @@
 # Çalıştırma/ortam değişkenleri: docs/kurulum-site.md "Dokploy ile kurulum (Docker + Traefik)".
 # İmaja GİRMEZ: data/, thoughts/, .git, sırlar (.dockerignore). Testler imajda koşmaz — yerelde `./mvnw verify`.
 
-# Temel imajlar KESİN etiketle sabit (tekrarlanabilir derleme; 2026-11-27'de var olduğu doğrulandı). Güncellerken
+# Temel imajlar KESİN etiket/digest ile sabit (tekrarlanabilir derleme; 2026-12-21'de doğrulandı). Güncellerken
 # ikisini birlikte yükselt ve `docker build` + HEALTHCHECK'i yeniden doğrula.
 # --- 1) Derleme ---
-FROM maven:3.9.16-eclipse-temurin-17 AS derleme
+FROM maven:3.9.16-eclipse-temurin-21 AS derleme
 WORKDIR /derleme
 # Bağımlılık katmanı önce: pom.xml değişmedikçe çoğu yeniden indirilmez (go-offline her eklentiyi çekmez →
 # paketlemede -o KULLANILMAZ, eksikler o adımda iner).
@@ -19,7 +19,8 @@ RUN mvn -B -q -Donyuz.atla -Dmaven.test.skip=true package \
     && cp target/ai-ogretmen-*.jar /derleme/uygulama.jar
 
 # --- 2) Çalışma imajı ---
-FROM eclipse-temurin:17.0.21_9-jre
+# Çalışma imajı: Temurin 21 LTS JRE, multi-arch digest ile sabit.
+FROM eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
 # Sabit uid/gid: volume (/app/data) sahipliği imaj yeniden kurulsa da değişmez.
 RUN groupadd --system --gid 10001 aiogretmen \
     && useradd --system --uid 10001 --gid 10001 --home-dir /app --shell /usr/sbin/nologin aiogretmen

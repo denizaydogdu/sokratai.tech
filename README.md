@@ -473,7 +473,7 @@ Sürümler `pom.xml`'den alınmıştır.
 
 | Bileşen | Sürüm / not |
 |---|---|
-| Java | 17 (`java.version`) |
+| Java | 21 (`java.version`) |
 | Spring Boot | 3.5.16 (`spring-boot-starter-parent`) |
 | Spring AI | 1.1.8 (BOM) — `spring-ai-starter-model-openai` (OpenRouter'ın OpenAI-uyumlu API'si), `spring-ai-vector-store` (`SimpleVectorStore`) |
 | MCP | `spring-ai-starter-mcp-server` (stdio) + `spring-ai-starter-mcp-server-webmvc` (streamable-HTTP) |
@@ -494,7 +494,7 @@ Varsayılan modeller (OpenRouter kimlikleri): `anthropic/claude-sonnet-4.6` (gü
 ## Kurulum ve çalıştırma
 
 ### Gereksinimler
-- **Java 17 veya üzeri** (JDK). Maven kurmanız gerekmez; depo Maven Wrapper (`./mvnw`) içerir.
+- **Java 21 veya üzeri** (JDK). Maven kurmanız gerekmez; depo Maven Wrapper (`./mvnw`) içerir.
 - **Git**.
 - **Node.js** — yalnızca müfredatı HTML kaynağından yeniden üretmek isterseniz (bkz.
   [Müfredat ve içerik yapısı](#müfredat-ve-içerik-yapısı)); uygulamayı çalıştırmak için gerekmez.
@@ -577,7 +577,7 @@ Aynı uygulama `site` profiliyle herkese açık, girişsiz bir eğitim sitesi ol
 (ADR-0017, ADR-0014). Varsayılan (profilsiz) yerel mod bundan etkilenmez.
 
 ```
-tarayıcı ──https──▶ nginx (443, TLS) ──http──▶ uygulama 127.0.0.1:8090 (systemd, Java 17, tek örnek)
+tarayıcı ──https──▶ nginx (443, TLS) ──http──▶ uygulama 127.0.0.1:8090 (systemd, Java 21, tek örnek)
           (klasik yol; canlı sokratai.tech'te nginx yerine Dokploy'un Traefik'i ve Docker konteyneri vardır)
                                                    ├──▶ PostgreSQL 127.0.0.1:5432
                                                    └──▶ OpenRouter (YALNIZ sohbet; ziyaretçinin kendi anahtarıyla)
@@ -586,7 +586,7 @@ tarayıcı ──https──▶ nginx (443, TLS) ──http──▶ uygulama 12
 Adım adım kurulum, güncelleme, yedekleme/geri yükleme, ziyaretçi verisi silme ve sorun giderme
 **[docs/kurulum-site.md](docs/kurulum-site.md)** kılavuzundadır. Özetle:
 
-1. **Önkoşullar:** Java 17 JRE, PostgreSQL 14+, nginx, certbot, alan adı için DNS kaydı
+1. **Önkoşullar:** Java 21 JRE, PostgreSQL 14+, nginx, certbot, alan adı için DNS kaydı
    (örnek: `egitim.ornek.com`). OpenRouter anahtarı ve SMTP hesabı **gerekmez**. Güvenlik duvarında
    dışarıya yalnız 80/443 (+ SSH) açık; 8090 ve 5432 kapalı kalır.
 2. **Sistem kullanıcısı ve dizinler:** `/opt/ai-ogretmen/` (jar, `content/`, `prompts/` salt okunur;
@@ -1296,7 +1296,7 @@ kayıtlıdır.
 
 | No | Başlık | Özet |
 |---|---|---|
-| 0001 | Spring Boot + Spring AI | Java 17 + Spring Boot 3.5 + Spring AI 1.1; YZ çağrıları tek pakete hapsedilir |
+| 0001 | Spring Boot + Spring AI | Java 21 (2026-12-21'de 17'den yükseltildi) + Spring Boot 3.5 + Spring AI 1.1; YZ çağrıları tek pakete hapsedilir |
 | 0002 | Frontmatter'lı Markdown içerik deposu | Müfredat veritabanında değil, git'te sürümlenen Markdown'da; açılışta belleğe okunur |
 | 0003 | Model kademeleme | Güçlü/hızlı iki kademe, modeller özellik olarak; her çağrının token kullanımı kaydedilir |
 | 0004 | OpenRouter sağlayıcısı | OpenAI-uyumlu API üzerinden tek anahtarla model erişimi |
@@ -1373,7 +1373,6 @@ Kaynak: `docs/tech-debt-tracker.md`, `docs/exec-plans/` ve ADR-0017.
 
 **Genel:**
 
-- **Java 17 → 21:** Şu an 17; yükseltme `java.version` + JDK kurulumu gerektirir.
 - **Frontmatter ayrıştırıcısı elle yazılmıştır** (YAML kütüphanesi yok); biçim karmaşıklaşırsa
   ADR ile bir kütüphane eklenebilir.
 - **İçerik için anında yeniden yükleme (hot-reload) yok:** `content/` değişikliği için yeniden

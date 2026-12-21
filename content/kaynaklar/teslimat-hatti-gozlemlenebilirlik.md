@@ -318,8 +318,9 @@ değeri). Terfide digest'e bağlanmak "denediğim şey bu mu?" sorusunu kesin ce
 
 **SokratAI'da durum.** Tek ortam var: canlı. `docs/kurulum-site.md` §10.1'e göre Dokploy uygulaması, kaynağı
 Git deposu olan bir Dockerfile derlemesiyle kurulur (belge önceden derlenmiş imajı da seçenek olarak anar);
-yani her Redeploy imajı sunucuda yeniden derler. `Dockerfile` temel imajları kesin etiketle sabitler
-(`maven:3.9.16-eclipse-temurin-17`, `eclipse-temurin:17.0.21_9-jre`), ama bunlar etikettir, digest değildir.
+yani her Redeploy imajı sunucuda yeniden derler. `Dockerfile` derleme imajını kesin etiketle
+(`maven:3.9.16-eclipse-temurin-21`), çalışma imajını digest ile
+(`eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b`) sabitler; derleme imajı hâlâ etikettir, digest değildir.
 Yapılandırma doğru yerdedir: imaj yalnız `SPRING_PROFILES_ACTIVE=site`, `SERVER_ADDRESS=0.0.0.0` ve JVM
 bellek ayarlarını taşır; veritabanı adresi ve şifresi Dokploy'un ortam değişkenlerinden gelir (§10.3).
 Hazırlık ortamı eklendiği gün kural değişir: imaj bir kayıt defterine (registry) bir kez itilir, iki ortam da
@@ -919,7 +920,7 @@ ya da sistemin gerçek çıktısıyla karşılaştır.**
    ikinci kilittir.
 7. Denediğin ile yayınladığın aynı olsun diye imaj bir kez derlenir; ortamlar arasında yalnız yapılandırma
    değişir. Etiket taşınabilir, digest içerikten hesaplanır. SokratAI'da tek ortam var, her Redeploy yeniden
-   derler, temel imajlar etiketle sabitlidir.
+   derler; derleme imajı etiketle, çalışma imajı digest ile sabitlidir.
 8. Canlılık: konteyner yeniden başlatılır. Hazırlık: Pod, Service uç noktalarından çıkarılır. Başlangıç:
    başarılı olana kadar diğer ikisi çalışmaz, başarısızsa konteyner öldürülür. Yeniden başlatma veritabanını
    düzeltmez; bütün kopyalar birlikte yeniden başlar, zincirleme arıza doğar.

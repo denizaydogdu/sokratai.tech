@@ -4,7 +4,6 @@ Küçük, sürekli ödemeler ilkesi: borç birikmeden hafta kapanışlarında 1 
 
 | # | Borç | Neden ertelendi | Faiz (risk) | Plan |
 |---|---|---|---|---|
-| 1 | Java 17 → 21 yükseltme | Makinede 17 kuruluydu, kurulum istenmedi | Düşük — record patterns / virtual threads kullanılamıyor | İstenirse `java.version` + JDK kurulumu |
 | 2 | Frontmatter parser elle yazıldı (YAML kütüphanesi yok) | Bağımlılık eklememek (ADR gerektirir) | Düşük — format bizim kontrolümüzde | Format karmaşıklaşırsa snakeyaml ADR'si aç |
 | 4 | content/ hot-reload yok (restart gerekir) | Basitlik (ADR-0002) | Düşük | İhtiyaç doğarsa dosya izleyici ekle |
 | 6 | Rapor cache'i el ile yenileniyor (hafta verisi değişince otomatik düşmez) | Basitlik | Düşük — "Yenile" düğmesi var | Gerekirse gonderim/quiz yazımlarında cache dosyasını sil |
@@ -13,6 +12,7 @@ Küçük, sürekli ödemeler ilkesi: borç birikmeden hafta kapanışlarında 1 
 ## Kapanan borçlar
 | # | Borç | Nasıl kapandı |
 |---|---|---|
+| 1 | Java 17 → 21 yükseltme | `java.version` 21; Dockerfile derleme imajı `maven:3.9.16-eclipse-temurin-21`, çalışma imajı `eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b` (digest); README ve `docs/kurulum-site.md` güncellendi, `./mvnw verify` Java 21 ile yeşil (2026-12-21) |
 | 5 | KitapService/KaynakService'te kopya, blok ortasından kesen bağlam kırpma | Ortak `service/BaglamKirpici` (per-parça + toplam sınır, blok sınırında kesme); iki servis de onu kullanır — `39db3d9`. İki sınıftaki `BAGLAM_KARAKTER_SINIRI` artık bilinçli olarak farklı bütçelerdir (kitap 6000, kaynak 14000), kopya mantık değil. |
 | 3 | Hızlı modelin quiz üretim kalitesi hiç ölçülmemişti (ADR-0003) | Kalıcı ölçüm: `service/QuizKaliteDenetimi` her üretilen soruyu 8 ölçülebilir kusura karşı denetler (boş soru/seçenek, seçenek sayısı, tekrarlanan seçenek, geçersiz doğru indeksi, açıklama yok, statik sorunun aynısı, uzun çizgi); kusurlu soru öğrenciye gitmez, kusur sayıları her üretimde günlüğe yazılır. Örneklem karşılaştırması: `QuizModelKarsilastirmaTest` (Hafta 2 ve 7, `QUIZ_OLCUM=1` + anahtarla, iki model ayrı koşu, sonuç `target/quiz-olcum/<model>.json`). Ölçemediği şey (çeldiricinin makullüğü, cevabın gerçek doğruluğu) insan gözüne bırakıldı: bilinçli sınır. Gerçek koşu anahtar ister, kullanıcıda (2026-12-16) |
 | 7 | Kitap notu işlemede hızlı model bazen etiket/kavram alanlarını boş dönüyordu; boş etiket varsayılan Hafta 1'e düşüp notu yanlış haftanın bağlamına sokuyordu | `KitapService.notEkle`: geçerli etiket (1-12) ya da kavram yoksa TEK düzeltme çağrısı (`prompts/kitap-notu-etiketle.st`), yalnız boş alanları doldurur. Düzeltme de boş/bozuksa varsayılan hafta YAZILMAZ: not `etiketler:` satırıyla etiketsiz kaydedilir, hiçbir haftanın bağlamına girmez, anlam aramasıyla (ADR-0005) yine bulunur. `KitapDosyaFormati.etiketleriSinirla` artık boş liste döndürür. Testler: `KitapServiceTest` (4 yeni) (2026-12-16) |

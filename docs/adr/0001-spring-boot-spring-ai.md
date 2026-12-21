@@ -27,3 +27,10 @@ yükseltme tek satır (`java.version`).
 - (+) Spring AI ChatClient soyutlaması ile model kademeleme (ADR-0003) kolay.
 - (−) Spring AI hızlı evrilen bir API; sürüm yükseltmelerinde breaking change riski —
   Claude çağrıları tek pakete (ai/) hapsedilerek yüzey daraltıldı.
+
+## Ek (2026-12-21): Java 21'ye yükseltme
+Karar `java.version` 21'e çekilerek uygulandı (yukarıdaki "yükseltme tek satır" notu). Gerekçe: geliştirme
+makinesinde Amazon Corretto 21 kurulu; Java 21 LTS olduğu için record pattern'ları, virtual threads ve yeni
+API'ler kullanılabilir. Spring Boot 3.5 + Spring AI 1.1 uyumlu; `./mvnw verify` Java 21 ile yeşil. Dockerfile
+derleme imajı `maven:3.9.16-eclipse-temurin-21`, çalışma imajı `eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b` (digest) oldu
+(ADR-0018 eki).

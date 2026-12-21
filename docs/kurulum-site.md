@@ -17,7 +17,7 @@
 ## 1. Genel resim
 
 ```
-tarayıcı ──https──▶ nginx (443, TLS, certbot) ──http──▶ uygulama 127.0.0.1:8090 (systemd, Java 17)
+tarayıcı ──https──▶ nginx (443, TLS, certbot) ──http──▶ uygulama 127.0.0.1:8090 (systemd, Java 21)
    │                                                        │
    │ (ziyaretçinin kendi OpenRouter anahtarı,               ├──▶ PostgreSQL 127.0.0.1:5432 (ai_ogretmen)
    │  yalnız sohbet isteğinde başlıkta)                     └──▶ OpenRouter (YALNIZ sohbet; ziyaretçinin anahtarıyla)
@@ -51,7 +51,7 @@ Sunucu (Ubuntu 22.04/24.04 veya Debian 12 varsayıldı; komutlar `apt` ile):
 
 | Gereken | Komut / not |
 |---|---|
-| Java 17 çalışma ortamı (JRE) | `sudo apt install openjdk-17-jre-headless` → `java -version` 17 göstermeli |
+| Java 21 çalışma ortamı (JRE) | Ubuntu: `sudo apt install openjdk-21-jre-headless`. Debian 12: paket ana depoda yok; Adoptium/Temurin 21 deposundan `temurin-21-jre` kur (`adoptium.net/installation/linux/`). `java -version` 21 göstermeli |
 | PostgreSQL 14+ | `sudo apt install postgresql` (yalnız `localhost` dinlesin — varsayılan) |
 | nginx | `sudo apt install nginx` |
 | certbot | `sudo apt install certbot` |
@@ -160,7 +160,7 @@ denemek için kendi OpenRouter anahtarını sohbet paneline yapıştır (harcama
 
 ## 5. Yeni sürüme güncelleme
 
-1. Geliştirici makinesinde: `./mvnw verify` YEŞİL → `./mvnw -DskipTests package`.
+1. Geliştirici makinesinde: `./mvnw verify` YEŞİL → `./mvnw -DskipTests package`. **Systemd kurulumunda** JAR'ı kopyalamadan önce sunucuda Java 21 kurulu olmalı (§2): yeni JAR Java 21 hedeflidir, Java 17'de `UnsupportedClassVersionError` ile açılmaz; `java -version` 21 göstermeli. Docker/Dokploy imajı Java 21'i kendi içinde taşır.
 2. Önce yedek al (§6).
 3. Jar + content/prompts'u §3.3'teki gibi `/tmp`'ye kopyala; sunucuda:
 ```bash
@@ -382,7 +382,7 @@ tarayıcı ──https──▶ Traefik (Dokploy, TLS, Let's Encrypt) ──http
 - Dokploy'da **Application** oluştur; derleme türü **Dockerfile** (repo kökündeki `Dockerfile`). Kaynak: Git
   deposu (dal seçilir) ya da önceden derlenmiş bir imaj (`docker build -t ai-ogretmen .` ile kendi kayıt
   defterine itilmiş).
-- İmaj: çok aşamalı (Maven derleme → `eclipse-temurin:17.0.21_9-jre`; sürüm `Dockerfile`'da etiketle sabit), root olmayan kullanıcı `uid 10001`, `WORKDIR /app`
+- İmaj: çok aşamalı (Maven derleme → `eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b`; çalışma imajı digest ile sabit), root olmayan kullanıcı `uid 10001`, `WORKDIR /app`
   (`uygulama.jar`, `content/`, `prompts/`). Testler imajda koşmaz — dağıtımdan önce yerelde `./mvnw verify`.
   `thoughts/`, `data/`, `.git`, `.env*` imaja girmez (`.dockerignore`).
 - İmaj kendisi verir: `SPRING_PROFILES_ACTIVE=site`, `SERVER_ADDRESS=0.0.0.0` (yalnız konteyner içinde — ADR-0018),
