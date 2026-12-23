@@ -261,7 +261,7 @@ Site modunda (`site` profili, ADR-0017) uygulama herkese açık bir eğitim site
   ona bağlanır; `llms.txt` dizine bağlanır, `llms-full.txt` yalnız dizini ekler (gövdeler tekrarlanmaz).
   Yazılım Temelleri (Faz 25, ADR-0026; ilk ad "Java ve Backend Temelleri"): `/temeller` (dizin), `/temeller/<alan>`, `/temeller/<alan>/<konu>`;
   içerik yalnız `content/temeller/` (7 alan: Temel Java, İleri Java ve JVM, Spring, Mikroservis, Mimari, Uzmanlık,
-  Yazılım Testi; 240 konu). Konu sayfasında anlatım ve dört şıklı sorular; doğru cevap ve açıklama
+  Yazılım Testi; 245 konu). Konu sayfasında anlatım ve dört şıklı sorular; doğru cevap ve açıklama
   "Cevabı göster" (`<details>`) içinde, cevap kaydı yok. `/dersler`, site haritası ve `llms*.txt` bu sayfaları içerir.
   Uygulamada da açılır (Faz 25.6): sol menüde ayrı "Yazılım Temelleri" bölümü, orta panelde konu kartları ve
   tıklanınca cevabı gösteren sorular (`GET /api/temeller`, `GET /api/temeller/<alan>/<konu>`; derin bağ

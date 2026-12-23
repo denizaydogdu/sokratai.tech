@@ -59,7 +59,7 @@ Veri modeli aileleri şunlardır.
 
 **Kolon ailesi / geniş kolon**: satır anahtarı altında dinamik kolonlar tutar (Cassandra, HBase). Çok yüksek yazma hacmi ve zaman serisi için uygundur; ama sorgu deseninin önceden bilinmesi gerekir.
 
-**Graf**: düğüm ve kenarlardan oluşur (Neo4j). Burada ilişkilerin **kendisi** sorgunun konusudur. Kenarlar fiziksel işaretçilerle saklandığı için (index-free adjacency) bir komşuya geçmek sabit maliyetlidir. Derinlik arttıkça ilişkiseldeki gibi her seviye için pahalı bir JOIN eklenmez.
+**Graf**: düğüm ve kenarlardan oluşur (Neo4j). Burada ilişkilerin **kendisi** sorgunun konusudur. Kenarlar fiziksel işaretçilerle saklandığı için (index-free adjacency) bir komşuya geçmek sabit maliyetlidir. Derinlik arttıkça ilişkiseldeki gibi her seviye için bir JOIN daha eklenmez. Ama adım azsa indeksli SQL de hızlıdır; ölçümü 300 numaralı konuda.
 
 ```svg
 <svg viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Beş veri modeli ailesi ve tipik kullanımları">

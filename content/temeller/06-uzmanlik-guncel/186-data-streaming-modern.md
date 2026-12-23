@@ -57,7 +57,7 @@ Sınırsız bir akışta "son 1 dakikadaki tıklama sayısı" ancak pencerelemey
 
 Zor kısım şudur: olaylar **sırasız (out-of-order)** ve **geç** gelir. Mobil cihaz çevrimdışıydı, kuyruk birikti, bir **bölüm (partition: konunun paralel işlenen parçalarından biri)** yavaştı. İşleme zamanına göre pencereyi kapatırsan, 12:00:59'da gerçekleşen ama 12:01:03'te ulaşan olay yanlış pencereye düşer veya tümüyle kaybolur.
 
-Doğrusu **olay zamanına göre** hesaplamak, pencereyi ne zaman kapatacağına da **su işaretiyle** karar vermektir. Su işareti pencerenin bitiş zamanını geçtiğinde pencere kapanır ve sonuç yayınlanır. Sonradan gelen **geç (late) veri** izin verilen gecikme payı (allowed lateness) içindeyse pencereyi günceller; değilse ayrı bir yan çıkışa (side output) yönlendirilir. Su işareti özünde bir denge ayarıdır: ne kadar beklersen doğruluk artar, gecikme de artar.
+Doğrusu **olay zamanına göre** hesaplamak, pencereyi ne zaman kapatacağına da **su işaretiyle** karar vermektir. Su işareti pencerenin bitiş zamanını geçtiğinde pencere kapanır ve sonuç yayınlanır. Sonradan gelen **geç (late) veri** izin verilen gecikme payı (allowed lateness) içindeyse pencereyi günceller; değilse varsayılan olarak atılır; istersen ayrı bir yan çıkışa (side output) yönlendirirsin. Su işareti özünde bir denge ayarıdır: ne kadar beklersen doğruluk artar, gecikme de artar.
 
 ```svg
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Olaylar sırasız gelir, watermark pencereyi kapatır">
@@ -110,6 +110,79 @@ Karşılaştırma için iki zayıf garanti daha vardır. **En fazla bir kez (at-
   <text x="283" y="172" text-anchor="middle" font-size="10.5" fill="#6B3FA0" font-family="system-ui">Üçü birlikte atomik commit: biri transactional değilse garanti kopar</text>
 </svg>
 ```
+
+### Deneyerek gör: aynı dokuz olay, üç ayar
+
+Su işaretinin ne yaptığını görmek için Flink 2.0 ile küçük bir program çalıştırdık. Bir kartın harcamalarını 60 saniyelik pencerelerde topluyor. Olaylar şu sırayla ulaştı (parantez içindeki, olayın gerçekte olduğu saniye):
+
+```text
+100 TL (5)   200 TL (50)   300 TL (62)   400 TL (40)   500 TL (75)
+600 TL (30)  700 TL (95)   800 TL (20)   900 TL (130)
+```
+
+İlk 60 saniyeye ait beş olay var: 100 + 200 + 400 + 600 + 800 = **2.100**. Bunların üçü sırasız geldi.
+
+```svg
+<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aynı dokuz olay üç ayarla farklı sonuç verir">
+  <defs>
+    <marker id="dstreamdeney-ok" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6 Z" fill="#5D7789"/>
+    </marker>
+  </defs>
+  <text x="330" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="#1C3247" font-family="system-ui">0-60. saniye penceresi: doğru toplam 2.100</text>
+  <rect x="12" y="38" width="204" height="122" rx="9" fill="#FBE9E9" stroke="#B23B3B" stroke-width="1.5"/>
+  <text x="114" y="57" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B23B3B" font-family="system-ui">Hiç bekleme</text>
+  <text x="114" y="75" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">62. saniyenin olayı gelince</text>
+  <text x="114" y="91" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">pencere kapandı</text>
+  <text x="114" y="107" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">sonuç: 300</text>
+  <text x="114" y="123" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">3 olay geç kaldı</text>
+  <rect x="228" y="38" width="204" height="122" rx="9" fill="#FDF3E0" stroke="#B07D20" stroke-width="1.5"/>
+  <text x="330" y="57" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B07D20" font-family="system-ui">20 saniye bekle</text>
+  <text x="330" y="75" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">95. saniyenin olayı gelince</text>
+  <text x="330" y="91" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">pencere kapandı</text>
+  <text x="330" y="107" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">sonuç: 1.300</text>
+  <text x="330" y="123" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">1 olay geç kaldı</text>
+  <rect x="444" y="38" width="204" height="122" rx="9" fill="#E9F4EE" stroke="#25804C" stroke-width="1.5"/>
+  <text x="546" y="57" text-anchor="middle" font-size="11.5" font-weight="700" fill="#25804C" font-family="system-ui">20 sn bekle + 30 sn izin</text>
+  <text x="546" y="75" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">önce 1.300 yayınlandı</text>
+  <text x="546" y="91" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">geç olay gelince düzeltildi</text>
+  <text x="546" y="107" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">ikinci sonuç: 2.100</text>
+  <text x="546" y="123" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">geç kalan yok</text>
+  <rect x="12" y="174" width="636" height="62" rx="9" fill="#EAF1F7" stroke="#186399" stroke-width="1.5"/>
+  <text x="330" y="193" text-anchor="middle" font-size="11.5" font-weight="700" fill="#186399" font-family="system-ui">Üçüncü ayarın bedeli</text>
+  <text x="330" y="211" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Aynı pencere için iki sonuç çıkar. Yazdığın yer eskisinin ÜSTÜNE yazmalıdır.</text>
+  <text x="330" y="227" text-anchor="middle" font-size="10.5" fill="#1C3247" font-family="system-ui">Sonuçları toplayan bir hedef 1.300 + 2.100 = 3.400 bulur.</text>
+</svg>
+```
+
+Buradaki 20 saniye duvar saati değil, olay zamanıdır: su işareti, görülen en ileri olay saniyesinin 20 saniye gerisinden gelir.
+
+```java
+akis.assignTimestampsAndWatermarks(
+        WatermarkStrategy.<Harcama>forBoundedOutOfOrderness(Duration.ofSeconds(20)) // ne kadar beklenecek
+            .withTimestampAssigner((h, t) -> h.saniye() * 1000L))
+    .keyBy(Harcama::kart)
+    .window(TumblingEventTimeWindows.of(Duration.ofSeconds(60)))
+    .allowedLateness(Duration.ofSeconds(30))   // kapandıktan sonra düzeltme payı
+    .sideOutputLateData(gecKalanlar)           // yine de geç kalanlar buraya
+    .process(new Topla());
+```
+
+Birinci ayarda sonuç, doğru toplamın yedide biriydi ve program **hiçbir hata vermedi**. Geç kalan olaylar varsayılan olarak sessizce atılır; onları yalnız yan çıkışa yönlendirdiğimiz için gördük. Bu yüzden geç kalan olay sayısını mutlaka ölç. Bekleme süresini de tahminle değil, gerçek gecikme dağılımına bakarak seç.
+
+Bir de ters sorun vardır: kaynağın bir bölümünden hiç olay gelmezse su işareti ilerlemez ve pencereler **hiç kapanmaz**. Flink'te sessiz kalan bölümü hesaptan çıkaran ayar `withIdleness`'tır.
+
+### Kafka Streams, Flink, Spark: hangisi?
+
+| | Kafka Streams | Flink | Spark Structured Streaming |
+|---|---|---|---|
+| Nedir? | uygulamanın içindeki kütüphane | ayrı çalışan akış motoru | toplu iş motorunun akış yüzü |
+| Nasıl işler? | olay olay | olay olay | varsayılan olarak küçük partilerle |
+| Kaynak | Kafka | birçok kaynak | birçok kaynak |
+| İşletme yükü | düşük: sıradan bir servis | yüksek: küme ve checkpoint deposu | yüksek: küme |
+| Uygun olduğu yer | Kafka'dan Kafka'ya, orta boy durum | büyük durum, zor zaman kuralları | ekipte Spark ve büyük toplu işler zaten varsa |
+
+Veri zaten Kafka'daysa ve ekip Java servisi işletiyorsa en az yük getiren seçenek Kafka Streams'tir (115 numaralı konu). Dakikalık gecikme kabul ediliyorsa hiçbiri gerekmeyebilir: her dakika çalışan bir SQL sorgusu işi görür.
 
 ### Sık karıştırılanlar ve tuzaklar
 
@@ -240,3 +313,23 @@ Bir satıcı ürünü için "exactly-once garantisi var" diyor. Ekipte bu iddiay
 D
 ## Açıklama
 "Exactly-once" iddiası **kapsam** belirtilmeden yanıltıcıdır. Bir motor kendi iç durumunu checkpoint ile exactly-once tutabilir; ama sonuç **dış sistemlere** (veritabanı, başka bir topic, bir API) yazılıyorsa gerçek uçtan uca exactly-once ancak **sink transactional veya idempotent** olduğunda geçerlidir. Bu yüzden kritik soru şudur: garanti uçtan uca mı (kaynak okuma offset'i, durum ve çıkış commit'i birlikte atomik mi), yoksa yalnız motor içi mi? Sink'e yazım nasıl commit ediliyor (two-phase commit, idempotency anahtarı)? Throughput sormak (A) ayrı bir eksendir ve doğruluk garantisini açıklamaz. Otomatik commit (B) yaygın bir yanılgıdır: otomatik offset commit, işlem tamamlanmadan ilerleyebildiği için kayıp veya yineleme üretir, exactly-once'ın tam tersidir. Garantiyi sorgusuz kabul etmek (C) canlı ortamda sessiz çift yazma veya kayıp riskidir.
+
+# dstream-7 | İleri
+## Soru
+Flink işin 60 saniyelik pencerelerde toplam hesaplıyor ve `allowedLateness(30 sn)` kullanıyor. Sonuçlar bir tabloya `INSERT` ile ekleniyor, rapor da bu satırları topluyor. Rapor bazen gerçekten yüksek çıkıyor. Neden?
+## A
+Geç gelen olaylar atıldığı için eksik kalan toplamı Flink tahmini bir değerle tamamlıyor.
+🤖 Flink eksik veriyi tahminle doldurmaz.
+## B
+Geç olay gelince pencere yeniden hesaplanıp ikinci bir sonuç yayınlanıyor; tablo ikisini de tuttuğu için rapor çift sayıyor.
+🤖 Doğru: düzeltme sonucu eskisinin üstüne yazılmalıdır.
+## C
+`allowedLateness` pencereyi 90 saniyeye çıkarıyor, komşu pencerelerin olayları iki kez sayılıyor.
+🤖 Pencerenin sınırları değişmez, yalnız durumu daha uzun saklanır.
+## D
+Su işareti geri gittiği için kapanmış pencereler baştan açılıyor ve bütün olaylar yeniden okunuyor.
+🤖 Su işareti geri gitmez.
+## Doğru
+B
+## Açıklama
+`allowedLateness`, pencere sonucu yayınlandıktan sonra da durumu bir süre saklar. Bu sürede geç olay gelirse pencere yeniden hesaplanır ve **düzeltilmiş ikinci sonuç** yayınlanır (B). Denememizde aynı pencere için önce 1.300, sonra 2.100 çıktı. Hedef, kart ve pencere başlangıcını anahtar kabul edip eski satırın üstüne yazmalıdır (upsert). Pencerenin sınırları değişmez (C), Flink veri uydurmaz (A) ve su işareti geriye gitmez (D).

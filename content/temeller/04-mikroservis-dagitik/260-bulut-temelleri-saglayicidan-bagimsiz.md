@@ -44,7 +44,7 @@ Bu konu bu nedenle **sağlayıcıdan bağımsız** yazıldı. Kavramlar her sat�
 - **Dayanıklılık (durability):** verinin kaybolmama garantisi. **Kullanılabilirlik (availability)** ise verinin şu an ulaşılabilir olma garantisidir. İkisi ayrı şeydir.
 - **Otomatik ölçekleme (autoscaling):** yüke bakıp kopya sayısını kendiliğinden artırıp azaltmak.
 - **Talebe göre ödeme (pay-as-you-go):** peşin donanım almak yerine kullandığın kadar ödemek.
-- **Soğuk başlangıç (cold start):** yeni açılan bir kopyanın ilk isteği karşılayana kadar geçen hazırlık süresi.
+- **Soğuk başlangıç (cold start):** yeni açılan bir kopyanın ilk isteği karşılayana kadar geçen hazırlık süresi. Sunucusuz işlevlerdeki hâli 301 numaralı konudadır.
 - **Satıcıya bağlanma (vendor lock-in):** bir sağlayıcının özel servislerine öyle yaslanmak ki çıkmak pahalıya gelir.
 
 ### IaaS, PaaS, SaaS ve paylaşılan sorumluluk
