@@ -858,6 +858,8 @@ dair her iddia ilgili dosya okunarak doğrulandı; PIT bu depoda koşturulmadı�
 
 ### Bu programdaki ilgili kaynaklar
 - Aynı dizinin kardeş metinleri (AI çağında teslimat döngüsü): [`tehdit-modelleme-stride.md`](tehdit-modelleme-stride.md), [`api-sozlesme-once.md`](api-sozlesme-once.md), [`teslimat-hatti-gozlemlenebilirlik.md`](teslimat-hatti-gozlemlenebilirlik.md).
+- [`bicimsel-dogrulama.md`](bicimsel-dogrulama.md): iyi testin de kaçırdığı sıralama hataları ve çelişen kurallar;
+  bir sonraki güvence basamağı.
 - [`temel-developer-testing.md`](temel-developer-testing.md): test türleri, test piramidi, TDD döngüsü,
   test sahteleri. Bu metin onların üzerine kurulur.
 - [`harness-mekanigi.md`](harness-mekanigi.md) §5.1–5.3: doğrulama kapısı, "kanıtı kanıtla", ajanın kendi

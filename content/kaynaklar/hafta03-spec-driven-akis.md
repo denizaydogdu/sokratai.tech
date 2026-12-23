@@ -417,6 +417,8 @@ halkayı sessizce çıkarıyor demektir. Hangi halkanın çıktığını ve o ha
   §5.1 doğrulama kapısı ("bitti" bir çıkış kodudur), §5.2 ajanın kendi yargıcını düzenleyememesi.
 - [`test-kalitesi-ai-cagi.md`](test-kalitesi-ai-cagi.md): AI'ın yazdığı testin tuzakları, kapsam ve
   mutasyon testi.
+- [`bicimsel-dogrulama.md`](bicimsel-dogrulama.md): spec'teki kuralların çeliştiğini ya da tasarımın bir kuralı
+  bozduğunu kod yazmadan bulmak (TLA+ ve Z3).
 - [`harness-engineering-openai.md`](harness-engineering-openai.md): spec ve plan akışı ile inceleme
   döngüsünün bir satıcı vakasındaki uygulaması.
 - [`domain-storytelling.md`](domain-storytelling.md) §10: gereksinimleri konuşarak çıkarmak.

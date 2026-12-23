@@ -612,7 +612,7 @@ class SiteAcikDersSayfalariTest {
                 .startsWith("temeller", "mimari-stiller", "veri-dagitik", "teslimat-isletim", "guvenlik");
         java.util.Map<String, String> beklenen = new java.util.LinkedHashMap<>();
         for (String s : List.of("temel-solid", "temel-clean-code", "temel-design-patterns", "temel-developer-testing",
-                "test-kalitesi-ai-cagi", "terim-sozlugu")) {
+                "test-kalitesi-ai-cagi", "terim-sozlugu", "bicimsel-dogrulama")) {
             beklenen.put(s, "temeller");
         }
         for (String s : List.of("mikroservis-monolit-hatalar", "api-tasarim-grpc", "api-sozlesme-once",
