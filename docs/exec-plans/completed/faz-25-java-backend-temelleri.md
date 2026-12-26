@@ -1,6 +1,6 @@
 # Faz 25: Java ve Backend Temelleri dersi (mülakat içeriğinin genel kısmı sitede)
 
-- **Durum:** 25.0-25.7 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); cevaplar kalıcı, soru başına AI açıklaması ziyaretçi anahtarıyla (25.7). 25.8 insan gözü okuması bitti (iki tur, 240 dosya). Karar: ADR-0026 ve ekleri.
+- **Durum:** KAPANDI (2026-12-26 arşivlendi; bütün adımlar canlıda). 25.0-25.7 bitti (2026-12-17): yedi bölüm, 240 konu açık, uygulama içinde de (sol menü bölümü); cevaplar kalıcı, soru başına AI açıklaması ziyaretçi anahtarıyla (25.7). 25.8 insan gözü okuması bitti (iki tur, 240 dosya). Karar: ADR-0026 ve ekleri.
 - **İstek (kullanıcı):** 2026-12-05 "Mülakat modülünün genel kısmını Java/Spring/Backend temelleri dersine çevirip sitede
   aç, yapılacaklara ekle"; 2026-12-16 "başla, adım adım".
 
@@ -91,6 +91,8 @@
       Kullanıcı kararına bırakılan içerik soruları: 196-207 okurun göremediği örnek projeye (REVIEW.md, ödev gereksinim
       kodları) yaslanıyor; 195 baştan sona davranışsal mülakat kurgusunda; 261 "TDD yapıyor musun?" bölümü; 141 dakika
       bütçeleri; 260 "dürüst köprü"; 185 "bu projede (ADR-0004)" atfı; 102 config önceliği uzman doğrulaması.
+      KARAR (2026-12-17, `d221222`): kullanıcı kararı uygulayıcıya bıraktı, hepsi kapandı.
+- [x] Sonraki eklemeler (2026-12-23, `3194318`): 297-301 numaralı beş konu ve 186 akış işleme eki; toplam 245 konu.
 
 ### 25.8 okuma kuralları (temeller dosyalarına özgü, Faz 22 kurallarına EK)
 
