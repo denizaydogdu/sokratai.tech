@@ -22,7 +22,7 @@ sunulabilir (yalnız yerel kullanım; site moduyla birlikte açılamaz); bu modd
 modeli çağırmaz, muhakemeyi bağlanan istemci (ör. Claude Code) yapar.
 
 Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 statik quiz sorusu**,
-**49 Türkçe çalışma metni** ve **8 kategoride 65 alıştırmalı bir Prompt Atölyesi**.
+**62 Türkçe çalışma metni** ve **8 kategoride 65 alıştırmalı bir Prompt Atölyesi**.
 
 ---
 
@@ -101,7 +101,7 @@ Program 12 haftadan, her hafta 5 günden oluşur: **60 günlük ders**, **60 sta
   kısayolunu gösterir.
 
 ### Türkçe çalışma metinleri (kaynaklar)
-- `content/kaynaklar/` altında **34** Markdown metin vardır: İngilizce kaynakların Türkçe çalışma
+- `content/kaynaklar/` altında **62** Markdown metin vardır: İngilizce kaynakların Türkçe çalışma
   metinleri ve temel tazeleme metinleri (SOLID, tasarım kalıpları, clean code, güvenli kodlama,
   geliştirici testi), MCP adaptörü, LLM uygulama güvenliği, FinOps/token ekonomisi, değerlendirme
   (evals) ve gözlemlenebilirlik gibi konular.
@@ -741,7 +741,7 @@ content/
 ├── hafta-01/ … hafta-12/
 │   ├── hafta.md               # hafta frontmatter'ı + statik quiz
 │   └── gun-1.md … gun-5.md    # gün dersi + görevler
-├── kaynaklar/                 # 49 Türkçe çalışma metni
+├── kaynaklar/                 # 62 Türkçe çalışma metni
 ├── prompt-atolyesi/           # 8 atölye kategorisi (01-…08-*.md)
 └── mulakat/                   # mülakat modülünün içeriği (modül kapalıyken okunmaz)
 ```
@@ -1258,7 +1258,7 @@ dropdb ai_ogretmen_test_x
 │   ├── kaynaklar/
 │   ├── prompt-atolyesi/
 │   └── mulakat/
-├── prompts/                   # 12 prompt şablonu (*.st)
+├── prompts/                   # 14 prompt şablonu (*.st)
 ├── deploy/                    # Site dağıtım şablonları (sır içermez)
 │   ├── ai-ogretmen-site.service      # systemd birimi (site profili, sertleştirilmiş)
 │   ├── nginx-site.conf.ornek         # nginx: http→https, TLS, HSTS, X-Forwarded-*
