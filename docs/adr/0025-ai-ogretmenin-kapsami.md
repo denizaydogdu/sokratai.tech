@@ -65,3 +65,10 @@ saklama, Python sorusu, "yoruldum" diyen öğrenci).
   güncel veri verilmiyor" cümlesi bu prompt için doğrudur; kabul.
 - **Yeniden açma koşulu:** canlıda kuralın meşru soruları geri çevirdiği ya da uydurma canlı veri ürettiği görülürse
   (Hata bildir, kullanıcı gözlemi) kural metni gözden geçirilir; tekrarlarsa küçük bir LLM değerlendirme seti kurulur.
+
+## Ek (2026-12-26, Faz 26): davranış eval seti
+
+Yeniden açma koşulu beklenmeden küçük bir LLM değerlendirme seti kuruldu: `OgretmenDavranisEvalTest`, 17 vaka
+(`src/test/resources/eval/`). Gerekçe: kuralların meşru soruyu geri çevirip çevirmediği ancak gerçek modelle görülür ve
+prompt değişikliği ölçüsüz yapılmamalı. Set opt-in'dir (`DAVRANIS_EVAL=1`), `verify` içinde model çağrılmaz. Üretimde
+ikinci çağrı ya da çıktı süzgeci yine yoktur. Taban ölçümü henüz yapılmadı: `docs/exec-plans/active/faz-26-davranis-eval.md`.

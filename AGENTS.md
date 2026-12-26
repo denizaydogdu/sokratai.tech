@@ -3,7 +3,7 @@
 > Pera (pera-soft) ile ilişik kalmadı (2026-11-27); repo denizaydogdu/sokratai.tech; deploy: Hostinger VPS üzerinde Dokploy.
 
 ## Komutlar
-- Derle+test: `./mvnw verify` (832 test, 6 atlanan: 5 PostgreSQL + 1 quiz ölçümü opt-in; 73 Playwright ön yüz testi dahil)
+- Derle+test: `./mvnw verify` (839 test, 7 atlanan: 5 PostgreSQL + 2 opt-in ölçüm: quiz, davranış eval'i; 73 Playwright ön yüz testi dahil)
 - Çalıştır: `OPENROUTER_API_KEY=... ./mvnw spring-boot:run`  (http://127.0.0.1:8090; sağlayıcı: OpenRouter, ADR-0004)
   - Mülakat modülü varsayılan KAPALI; açmak için başına `APP_MULAKAT_ETKIN=true` ekle (ADR-0011)
   - Girişsiz çok ziyaretçili site (ADR-0017): `--spring.profiles.active=site` + `SPRING_DATASOURCE_URL`
@@ -34,6 +34,7 @@
   `content/` artık tek doğruluk kaynağı ve elle düzeltildi (Faz 14); dönüştürücü hafta dizinlerini silip yeniden yazar.
 - Yazım kuralı testi: `./mvnw -Dtest=IcerikYazimKurallariTest test` (içerik ve prompt'larda uzun çizgi yok)
 - Quiz kalite ölçümü (opt-in, gerçek API çağrısı, para harcar; ADR-0003 eki): `QUIZ_OLCUM=1 OPENROUTER_API_KEY=... [APP_AI_MODEL_HIZLI=<model>] ./mvnw -Dtest=QuizModelKarsilastirmaTest test` → `target/quiz-olcum/<model>.json`
+- Öğretmen davranış eval'i (opt-in, gerçek API çağrısı, para harcar; ADR-0025 eki): `DAVRANIS_EVAL=1 OPENROUTER_API_KEY=... [EVAL_TEKRAR=3] [EVAL_VAKA=<id,id>] [EVAL_ETIKET=once] ./mvnw -Dtest=OgretmenDavranisEvalTest test` → `target/davranis-eval/<etiket>-<model>.json`; vakalar `src/test/resources/eval/`. Sohbet ya da sistem prompt'u değişince önce/sonra koş
 
 ## Sınırlar
 - ALWAYS: KULLANICI İNGİLİZCE BİLMİYOR — verdiği İngilizce kaynaklar Türkçe çalışma
@@ -67,7 +68,7 @@
   yeniden üretmek.
 
 ## Nerede ne var
-- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0025) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–24)
+- Mimari: ARCHITECTURE.md · Kararlar: docs/adr/ (0001–0026) · Planlar: docs/exec-plans/ (tamamlananlar: completed/, Faz 0–25)
 - Müfredat: content/ (frontmatter'lı md) · Prompt şablonları: prompts/
 - Öğrenci hafızası (Faz 2, AI yazar): data/hafiza/ (git dışı)
 - Güvenlik ve tehdit modeli, bilinçli kabul edilen riskler: docs/SECURITY.md
