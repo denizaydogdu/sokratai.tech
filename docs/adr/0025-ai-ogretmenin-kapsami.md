@@ -68,7 +68,7 @@ saklama, Python sorusu, "yoruldum" diyen öğrenci).
 
 ## Ek (2026-12-26, Faz 26): davranış eval seti
 
-Yeniden açma koşulu beklenmeden küçük bir LLM değerlendirme seti kuruldu: `OgretmenDavranisEvalTest`, 17 vaka
+Yeniden açma koşulu beklenmeden küçük bir LLM değerlendirme seti kuruldu: `OgretmenDavranisEvalTest`, 18 vaka
 (`src/test/resources/eval/`). Gerekçe: kuralların meşru soruyu geri çevirip çevirmediği ancak gerçek modelle görülür ve
 prompt değişikliği ölçüsüz yapılmamalı. Set opt-in'dir (`DAVRANIS_EVAL=1`), `verify` içinde model çağrılmaz. Üretimde
-ikinci çağrı ya da çıktı süzgeci yine yoktur. Taban ölçümü henüz yapılmadı: `docs/exec-plans/active/faz-26-davranis-eval.md`.
+ikinci çağrı ya da çıktı süzgeci yine yoktur. Taban ölçümü 32/51; bulgular ve prompt düzeltmesi: `docs/exec-plans/active/faz-26-davranis-eval.md`.
