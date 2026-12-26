@@ -1205,9 +1205,10 @@ yetkilidir) — ADR-0017.
 ./mvnw -Dtest='DegerlendirmeServiceTest#*' test # bir sınıfın tüm metotları (desen örneği)
 ```
 
-- `./mvnw clean verify` şu an **654 test** çalıştırır (0 hata) ve yeşildir; bunların **5'i
-  atlanır** (aşağıdaki isteğe bağlı PostgreSQL testi). Ayrıca **48 Playwright gerçek tarayıcı testi** koşar
-  (`OnYuzDavranisTest`, ADR-0021; Chromium kurulu olmalı — kurulu değilse CI'da hata verir).
+- `./mvnw clean verify` şu an **839 test** çalıştırır (0 hata) ve yeşildir; bunların **7'si
+  atlanır**: aşağıdaki isteğe bağlı PostgreSQL testi (5) ve gerçek model çağırıp para harcadığı için yalnız istenince
+  koşan iki ölçüm (`QuizModelKarsilastirmaTest`, `OgretmenDavranisEvalTest`; komutları `AGENTS.md`'de). Toplamın
+  **73'ü Playwright gerçek tarayıcı testidir** (`OnYuzDavranisTest`, ADR-0021; Chromium kurulu olmalı — kurulu değilse CI'da hata verir).
 - Testler katman katman düzenlenmiştir: `ai/` (prompt doldurma, JSON ayrıştırma, anlam araması),
   `repo/` (içerik ve atölye ayrıştırıcıları, kullanım sorguları, şema taşınabilirliği), `service/`
   (değerlendirme, sohbet, quiz, rapor, hafıza, kitap, sıfırlama, kullanıcı izolasyonu, ilerleme yarış
@@ -1264,7 +1265,7 @@ dropdb ai_ogretmen_test_x
 │   ├── site.env.ornek                # /etc/ai-ogretmen/site.env şablonu
 │   └── postgres-kurulum.sql.ornek    # PostgreSQL rolü + veritabanı (en az yetki)
 ├── docs/
-│   ├── adr/                   # Mimari karar kayıtları (0001–0018)
+│   ├── adr/                   # Mimari karar kayıtları (0001–0026)
 │   ├── exec-plans/            # Uygulama planları (active/, completed/)
 │   ├── kurulum-site.md        # Site kurulum ve işletme kılavuzu (runbook)
 │   ├── SECURITY.md            # Tehdit modeli
