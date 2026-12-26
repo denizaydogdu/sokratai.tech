@@ -13,7 +13,8 @@ kod yazmayı anlatıyor. Ana fikir tek cümlede: **dışarıdan gelen hiçbir ve
 bir şey ters gittiğinde saldırgana bilgi verme.** Sırasıyla şunları göreceksin: gelen veriyi
 denetleme, güvendiğin bölgeyle güvenmediğin bölgenin sınırı, en yaygın saldırı olan enjeksiyon
 ve ona karşı parametreli sorgu, hataları güvenli yönetme, güvenli varsayılanlar, parolaların
-nasıl saklanacağı ve şifrelemenin iki temel türüyle TLS.
+nasıl saklanacağı, şifrelemenin iki temel türüyle TLS ve kimlik numarası gibi az olasılıklı
+verilerde düz hash'in neden yetmediği.
 
 ## Neden bu özet
 Güvenlik (security) sonradan eklenen bir özellik değildir; kodun **tasarımında** başlar.
@@ -273,6 +274,42 @@ korur; sunucuya ulaşan girdinin kötü niyetli olmadığını, uygulamanın yet
 yaptığını ya da parolaların doğru saklandığını garanti etmez. Bu metindeki diğer bütün kurallar
 HTTPS'in arkasında da aynen geçerlidir.
 
+## Kimlik numarası saklama: düz hash neden yetmez
+"Kimlik numarasını düz metin tutmayalım, SHA-256 özetini saklayalım" kulağa doğru gelir ama
+korumaz. Hash tek yönlüdür; saldırgan da zaten geri çözmeye çalışmaz, **bütün olasılıkları
+dener**. T.C. kimlik numarası 11 hanelidir, ilk hanesi sıfır olamaz ve son iki hanesi ilk dokuzdan
+hesaplanır. Geriye en çok 900 milyon olasılık kalır. Saniyede milyarlarca deneme yapabilen bir
+donanım bu listenin tamamını saniyeler içinde özetler ve sızan tabloyla eşleştirir. Telefon numarası,
+doğum tarihi ve plaka için de durum aynıdır.
+
+Tuz burada tek başına kurtarmaz: tuz gizli değildir ve bir kaydın 900 milyon olasılığını denemek
+yine kısa sürer. Üstelik her kayda ayrı tuz verirsen "bu numara kayıtlı mı?" diye arama da
+yapamazsın. Doğru soru şudur: **bu veriyle ne yapacaksın?**
+
+| İhtiyaç | Yöntem | Dikkat |
+|---|---|---|
+| Yalnız eşleştirme ya da tekillik ("bu kişi kayıtlı mı?") | **Anahtarlı özet (HMAC)**, ör. HMAC-SHA256 | Anahtar veritabanında durmaz; anahtarı bilmeyen olasılıkları deneyemez |
+| Numarayı sonradan okumak (fatura, resmî bildirim) | **Kimlik doğrulamalı şifreleme**, ör. AES-GCM | Aynı anahtarla her şifrelemede yeni bir nonce (tek kullanımlık değer) |
+| İkisi birden | Şifreli sütun ve yanında arama için HMAC sütunu | İki iş için iki ayrı anahtar |
+| Ekranda ya da logda göstermek | **Maskeleme**, ör. son iki hane | Tam değer loga hiç yazılmaz |
+| Hiçbiri | Numarayı hiç toplama | En güvenli veri, sende olmayan veridir |
+
+```java
+Mac mac = Mac.getInstance("HmacSHA256");
+mac.init(new SecretKeySpec(anahtar, "HmacSHA256")); // anahtar sır yönetim aracından gelir
+String aramaDegeri = HexFormat.of()
+        .formatHex(mac.doFinal(kimlikNo.getBytes(StandardCharsets.UTF_8)));
+```
+
+HMAC aynı girdi ve aynı anahtarla hep aynı çıktıyı verir; bu yüzden sütuna benzersiz indeks
+konabilir. Bedeli, anahtarı değiştirmenin zor olmasıdır: elinde yalnız özet varsa yeni anahtarla
+yeniden hesaplayamazsın. Bunu baştan düşün ve kararı ADR'ye yaz.
+
+**Şerh:** Bu yöntemler veriyi anonim yapmaz. Anahtar sende olduğu sürece kişiyle bağ kurulabilir;
+kayıtları kişisel veri saymaya devam et. Anahtar veritabanıyla birlikte sızarsa koruma da biter.
+Hangi veriyi hangi gerekçeyle ve ne kadar süre tutabileceğin ise hukuki bir sorudur; KVKK tarafını
+bir uzmana danış.
+
 ## Öz-sınav (kendini test et)
 1. Bir kullanıcı adı alanını doğrularken izin listesi (allowlist) mi kara liste
    (denylist) mi kullanırsın ve neden?
@@ -290,3 +327,5 @@ HTTPS'in arkasında da aynen geçerlidir.
    kayıtları tuzla nasıl farklılaşır?
 9. Simetrik ve asimetrik şifrelemenin farkı nedir? TLS ikisini birden neden kullanır?
 10. Bir sitede HTTPS olması hangi riskleri ortadan kaldırır, hangilerini kaldırmaz?
+11. Kimlik numarasının SHA-256 özetini saklamak neden korumaz? Yalnız "bu kişi kayıtlı mı?"
+    sorusuna cevap vermen gerekiyorsa hangi yöntemi seçer, anahtarı nerede tutarsın?

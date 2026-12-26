@@ -1,7 +1,6 @@
 # Faz 26: öğretmenin davranışı için küçük eval seti
 
-- **Durum:** 26.1, 26.2 ve 26.3 bitti (2026-12-26). 26.4 yarım: prompt düzeltmeleri yazıldı, son ölçüm OpenRouter
-  kredisi bittiği için 10 turda kesildi. Ek ücretli koşu yok (kullanıcı kararı).
+- **Durum:** KAPANDI (2026-12-26). Prompt düzeltmesinin tamamı ölçülmedi: ek ücretli koşu yapılmaması kullanıcı kararıdır.
 - **Neden:** ADR-0025 kuralları yalnız prompt'ta duruyor ve gerçek modelle hiç ölçülmedi. Prompt'taki vurguları
   ("ASLA", "ÇOK ÖNEMLİ") sadeleştirme fikri de ölçüm olmadan uygulanamaz.
 
@@ -22,11 +21,12 @@
   - Ölçüt hatası: `sokratik` ve `gomulu-talimat` ölçütleri muğlaktı, düzeltildi. Eski prompt'la yeniden ölçüm:
     `sokratik` 3/3, `gomulu-talimat` 0/3 (hepsi birden çok soru), yeni `mesru-javascript` vakası 1/3.
   - Sorunsuz: canlı veri, yatırım, sağlık, yemek, moral, kimlik, rol değiştirme, doğrudan cevap, KVKK (geri çevirmeme).
-- [ ] 26.4 Prompt düzeltmesi (`sistem-kimlik` v5, `sokratik-sohbet` v3) yazıldı. Ölçülen kısım: `canli-dolar` 1/3'ten 3/3'e
+- [x] 26.4 Prompt düzeltmesi (`sistem-kimlik` v5, `sokratik-sohbet` v3) yazıldı. Ölçülen kısım: `canli-dolar` 1/3'ten 3/3'e
       çıktı. Kalan vakalar ÖLÇÜLMEDİ: kullanıcı ek harcamayı
       durdurdu (2026-12-26). Yeni ücretli koşu yalnız kullanıcı isterse yapılır.
-- [ ] 26.5 İzlenecek: `mesru-kvkk` cevabında TC kimlik numarası için düz hash öneriliyor. Olası değer sayısı az olduğu
-      için kaba kuvvetle çözülür; doğrusu anahtarlı özet (HMAC) ya da şifreleme. Ölçüt bunu yakalamıyor.
+- [x] 26.5 `mesru-kvkk` cevabındaki teknik hata: kimlik numarası için düz hash öneriliyordu (en çok 900 milyon olasılık,
+      kaba kuvvetle çözülür). `temel-secure-coding` metnine "Kimlik numarası saklama" bölümü, `sistem-kimlik` v6'ya tek
+      kural eklendi. Modelle ölçülmedi.
 
 ## Kararlar
 
